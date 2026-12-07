@@ -122,12 +122,23 @@ struct AIAnswerPresentation: Decodable, Equatable {
     var listJoins: [AIAnswerListJoin]? = nil
     var quotes: [AIAnswerQuote]? = nil
     var quoteHidden: [AIAnswerHiddenRange]? = nil
+    var listItems: [AIAnswerListItem]? = nil
+    var listHidden: [AIAnswerHiddenRange]? = nil
 }
 
 struct AIAnswerQuote: Decodable, Equatable {
     let start: Int
     let end: Int
     let level: Int
+}
+
+struct AIAnswerListItem: Decodable, Equatable {
+    let start: Int
+    let end: Int
+    let group: Int
+    let level: Int
+    let leading: Int
+    let number: Int?
 }
 
 struct AIAnswerListJoin: Decodable, Equatable {

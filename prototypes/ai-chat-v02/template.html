@@ -261,6 +261,18 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .passage li,.rich-text li { margin-bottom:6px }
 .answer .passage :is(ul,ol) { margin:0; }
 .answer .passage li { margin:0 }
+.answer .passage :is(ul,ol)[data-reading-list] { padding-left:var(--reading-list-indent); list-style:none }
+.answer .passage [data-reading-list] > li { position:relative }
+.answer .passage [data-reading-list] > li > p { margin:0 }
+.answer .passage li > :is(.list-ink,p) { position:relative; top:2.177px }
+.answer .passage [data-reading-list="unordered"] > li::before { content:''; position:absolute;
+  pointer-events:none; left:-20.779px; top:13.071px; width:5.203px; height:5.203px;
+  border-radius:50%; background:currentColor }
+.answer .passage [data-reading-list="ordered"] > li::before { content:attr(data-list-label); position:absolute;
+  pointer-events:none; right:calc(100% + 14.07px); top:2.177px; white-space:nowrap }
+.answer .passage [data-reading-list] > li > :is(p,ul,ol,pre,blockquote,table):not(:first-child) {
+  margin-top:var(--answer-paragraph-gap)
+}
 .answer .passage-body > :is(p,ul,ol) + :is(p,ul,ol),
 .answer .passage li > p + p { margin-top:var(--answer-paragraph-gap) }
 .answer strong,.question strong,.sent-summary strong,.snapshot-scroll strong { font-weight:inherit; color:var(--answer-emphasis) }

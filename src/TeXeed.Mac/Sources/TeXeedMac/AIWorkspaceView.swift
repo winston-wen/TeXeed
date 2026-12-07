@@ -1595,6 +1595,7 @@ enum AIKeychain {
         if scrollToEnd { cancelWidthReadingRestore() }
         transcript.hasAnswerCodeBlocks = false
         transcript.hasAnswerQuotes = false
+        transcript.hasAnswerLists = false
         transcript.hasAnswerInlineCode = false
         hasReadingJoinBaselines = false
         updateEmptyIntro()
@@ -2124,13 +2125,14 @@ enum AIKeychain {
         guard glyphRange.length > 0, let storage = layoutManager.textStorage else { return false }
         let start = layoutManager.characterIndexForGlyph(at: glyphRange.location)
         guard start < storage.length else { return false }
-        if storage.attribute(.texeedQuoteBaseline, at: start, effectiveRange: nil) != nil,
+        let listBaseline = storage.attribute(.texeedAnswerListBaseline, at: start, effectiveRange: nil) as? CGFloat
+        if (listBaseline != nil || storage.attribute(.texeedQuoteBaseline, at: start, effectiveRange: nil) != nil),
            let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle {
             let opening = style.paragraphSpacingBefore > 0 &&
                 (start == 0 || (storage.string as NSString).character(at: start - 1) == 10)
             let top = opening ? style.paragraphSpacingBefore : 0
             if fragment.pointee.height <= AIReadingTypography.lineHeight + top + style.paragraphSpacing + 0.02 {
-                baselineOffset.pointee = top + AIReadingQuote.proseBaseline
+                baselineOffset.pointee = top + (listBaseline ?? AIReadingQuote.proseBaseline)
                 return true
             }
         }
@@ -3403,12 +3405,9 @@ enum AIKeychain {
         let markdownStyles = segment.presentation?.styles ?? []
         var markdownLinkIndex = 0
         let tables = segment.presentation?.tables ?? []
-        let hidden: [AIAnswerHiddenRange]
-        if let quoteHidden = segment.presentation?.quoteHidden {
-            hidden = ((segment.hidden ?? []) + quoteHidden).sorted { $0.start < $1.start }
-        } else {
-            hidden = segment.hidden ?? []
-        }
+        let structureHidden = (segment.presentation?.quoteHidden ?? []) + (segment.presentation?.listHidden ?? [])
+        let hidden = structureHidden.isEmpty ? segment.hidden ?? []
+            : ((segment.hidden ?? []) + structureHidden).sorted { $0.start < $1.start }
         var hiddenIndex = 0
         var marker = 0
         var formulaIndex = 0
@@ -3895,36 +3894,45 @@ enum AIKeychain {
         }
         appendBody(from: cursor, to: source.length)
         var hasQuotes = false
-        if let quotes = segment.presentation?.quotes, !quotes.isEmpty {
+        var hasLists = false
+        let quotes = segment.presentation?.quotes ?? []
+        let listItems = segment.presentation?.listItems ?? []
+        if !quotes.isEmpty || !listItems.isEmpty {
             let spans = bodySpans[firstBodySpan...].filter { $0.reader == nil }
-            var start = 0
-            let mapped: [(range: NSRange, level: Int)] = quotes.compactMap { quote in
-                guard quote.start < quote.end else { return nil }
-                while start < spans.count, NSMaxRange(spans[start].source) <= quote.start { start += 1 }
-                var bounds: NSRange?
-                for span in spans[start...] {
-                    if span.source.location >= quote.end { break }
-                    let touched = NSIntersectionRange(span.source, NSRange(location: quote.start, length: quote.end - quote.start))
-                    guard touched.length > 0 else { continue }
-                    let visible = span.atom ? span.range : NSRange(
-                        location: span.range.location + touched.location - span.source.location, length: touched.length)
-                    bounds = bounds.map { NSUnionRange($0, visible) } ?? visible
+            func project<T>(_ elements: [T], bounds: (T) -> (Int, Int)) -> [(NSRange, T)] {
+                var start = 0
+                return elements.compactMap { element in
+                    let (low, high) = bounds(element)
+                    guard low >= 0 && low < high else { return nil }
+                    while start < spans.count, NSMaxRange(spans[start].source) <= low { start += 1 }
+                    let interval = NSRange(location: low, length: high - low)
+                    var projected: NSRange?
+                    for span in spans[start...] {
+                        if span.source.location >= high { break }
+                        let touched = NSIntersectionRange(span.source, interval)
+                        guard touched.length > 0 else { continue }
+                        let visible = span.atom ? span.range : NSRange(
+                            location: span.range.location + touched.location - span.source.location, length: touched.length)
+                        projected = projected.map { NSUnionRange($0, visible) } ?? visible
+                    }
+                    return projected.map { ($0, element) }
                 }
-                return bounds.map { ($0, quote.level) }
             }
             let leading = (attributes[.paragraphStyle] as? NSParagraphStyle)?.headIndent ?? 0
-            hasQuotes = AIReadingQuote.install(mapped, into: result, baseLeading: leading, color: palette.accent)
-            if hasQuotes {
-                transcript.hasAnswerQuotes = true
-                hasReadingJoinBaselines = true
-            }
+            hasQuotes = AIReadingQuote.install(project(quotes) { ($0.start, $0.end) }.map { ($0.0, $0.1.level) },
+                                               into: result, baseLeading: leading, color: palette.accent)
+            hasLists = AIReadingListItem.install(project(listItems) { ($0.start, $0.end) },
+                                                into: result, color: attributes[.foregroundColor] as? NSColor ?? palette.ink)
+            if hasQuotes { transcript.hasAnswerQuotes = true }
+            if hasLists { transcript.hasAnswerLists = true }
+            if hasQuotes || hasLists { hasReadingJoinBaselines = true }
         }
         let alignMixedLines = !historyOnly && !draftOrigin
         if alignMixedLines && (!projectedListJoins.isEmpty || !codeInlines.isEmpty) { hasReadingJoinBaselines = true }
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
                                      fields: standaloneSingleLines, headings: headingStarts, formulas: formulaStarts,
                                      listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
-                                     hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, alignMixedLines: alignMixedLines)
+                                     hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists, alignMixedLines: alignMixedLines)
     }
 
     private func readingMarkupStyle(_ kind: AIAnswerStyle.Traits, from base: [NSAttributedString.Key: Any])
@@ -5700,6 +5708,7 @@ private extension NSAttributedString.Key {
 
     var hasAnswerCodeBlocks = false
     var hasAnswerQuotes = false
+    var hasAnswerLists = false
     var hasAnswerInlineCode = false
     var hasTableBranchLinks = false
     private var pendingPointerMenu: (menu: NSMenu?, release: NSEvent.EventType, origin: NSPoint)?
@@ -5840,7 +5849,7 @@ private extension NSAttributedString.Key {
 
     override func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
-        guard hasAnswerInlineCode || hasAnswerCodeBlocks || hasAnswerQuotes,
+        guard hasAnswerInlineCode || hasAnswerCodeBlocks || hasAnswerQuotes || hasAnswerLists,
               let layoutManager, let textContainer, let textStorage else { return }
         let origin = textContainerOrigin
         let local = rect.offsetBy(dx: -origin.x, dy: -origin.y)
@@ -5852,6 +5861,9 @@ private extension NSAttributedString.Key {
         }
         if hasAnswerQuotes {
             AIReadingQuote.draw(visible: visible, local: local, storage: textStorage, layout: layoutManager, origin: origin)
+        }
+        if hasAnswerLists {
+            AIReadingListItem.draw(visible: visible, storage: textStorage, layout: layoutManager, origin: origin)
         }
         guard hasAnswerCodeBlocks else { return }
         let padding = AIReadingParagraphGaps.codePadding
@@ -6320,7 +6332,8 @@ private extension NSAttributedString.Key {
                 customized = true
                 output.appendText(control)
             } else if values[.texeedBranchMarker] != nil || values[.texeedFoldSpacer] != nil ||
-                        values[.texeedAnswerCodePadding] != nil || values[.texeedQuoteBreak] != nil {
+                        values[.texeedAnswerCodePadding] != nil || values[.texeedQuoteBreak] != nil ||
+                        values[.texeedAnswerListBreak] != nil {
                 customized = true
             } else if let copy = values[.texeedReferenceCopy] as? String, let link = values[.link] as? String,
                       values[.texeedSentCitation] == nil || coversSentCitation(selection, at: selection.location + range.location, in: storage) {

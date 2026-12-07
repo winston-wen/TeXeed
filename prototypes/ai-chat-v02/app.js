@@ -764,7 +764,7 @@ function serializeReadingClipboard(root, rootBreak = true, quoteSelection = fals
  }
  function visit(node, addBreak) {
   if (node.nodeType === Node.TEXT_NODE) {
-   if (!node.nodeValue.trim() && (node.parentElement?.matches('table,thead,tbody,tfoot,tr,colgroup,blockquote') ||
+   if (!node.nodeValue.trim() && (node.parentElement?.matches('table,thead,tbody,tfoot,tr,colgroup,blockquote,ul,ol,li') ||
         quoteSelection && node.parentNode===root && root.nodeType===Node.DOCUMENT_FRAGMENT_NODE)) return;
    appendText(node.nodeValue);
    return;
@@ -772,6 +772,9 @@ function serializeReadingClipboard(root, rootBreak = true, quoteSelection = fals
   if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return;
   if (node.nodeType === Node.ELEMENT_NODE) {
    if (node.matches('.margin-notes,.equation-number,.heading-marker,.same-turn-link,svg')) return;
+   if (node.matches('li > :is(ul,ol)') && output && !output.endsWith('\n')) {
+    output += '\n'; afterInline = false; afterDisplay = false;
+   }
    if (node.matches('img')) { appendText('[图片] ' + node.alt); return; }
    if (node.matches('.math[data-tex]')) {
     const tex = node.dataset.tex.replace(/\r\n?/g, '\n').trim();
@@ -801,7 +804,14 @@ function readingClipboardRange(range,fragment=range.cloneContents()){
  const quoted=node=>(node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest('blockquote');
  const from=quoted(range.startContainer), to=quoted(range.endContainer);
  const sameQuote=!!(from&&to&&(from.contains(to)||to.contains(from)));
- return serializeReadingClipboard(fragment,true,sameQuote);
+ const rootList=node=>{
+  let list=(node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest('ul,ol');
+  while(list?.parentElement.closest('ul,ol'))list=list.parentElement.closest('ul,ol');
+  return list;
+ };
+ const firstList=rootList(range.startContainer),lastList=rootList(range.endContainer);
+ const sameList=!!firstList&&firstList===lastList;
+ return serializeReadingClipboard(fragment,true,sameQuote||sameList);
 }
 function showWholeFormulaSelection(target,selectObject=false){
  const selection=window.getSelection();
@@ -2237,7 +2247,32 @@ function resolveEquationReference(key,sourceId,local){
  const found=(same?local:publishedEquationIndex(destination)).find(owner?.equationReferenceAliases?.[key]??qualified[2]);
  return found&&{...found,tag:same?found.tag:(turns.indexOf(destination)+1)+':'+found.tag};
 }
+function prepareReadingLists(answer){
+ for(const list of answer.querySelectorAll('.passage-body :is(ol,ul)')){
+  if(list.dataset.readingList)continue;
+  const items=[...list.children].filter(el=>el.tagName==='LI'),ordered=list.tagName==='OL';
+  const start=ordered?Math.max(1,list.start):1,end=start+items.length-1;
+  list.dataset.readingList=ordered?'ordered':'unordered';
+  list.setAttribute('role','list');
+  list.style.setProperty('--reading-list-indent',(27+(ordered?9*(String(end).length-1):0))+'px');
+  for(const [index,item] of items.entries()){
+   if(ordered)item.dataset.listLabel=(start+index)+'.';
+   // A tight paragraph has inline children, unlike a loose item's <p>.
+   // Move only its ink; the line/descendant blocks retain their own boxes.
+   const inline=[];
+   for(let node=item.firstChild;node;node=node.nextSibling){
+    if(node.nodeType===Node.ELEMENT_NODE&&node.matches('p,ul,ol,pre,blockquote,table,div,hr,h1,h2,h3,h4,h5,h6'))break;
+    inline.push(node);
+   }
+   if(inline.some(node=>node.textContent.trim()||node.nodeType===Node.ELEMENT_NODE)){
+    const ink=document.createElement('span');ink.className='list-ink';
+    item.insertBefore(ink,inline[0]);ink.append(...inline);
+   }
+  }
+ }
+}
 function prepareReadingLayout(answer){
+ prepareReadingLists(answer);
  for(const paragraph of answer.querySelectorAll('.passage-body blockquote > p')){
   if(paragraph.firstElementChild?.classList.contains('quote-ink'))continue;
   const ink=document.createElement('span');ink.className='quote-ink';ink.append(...paragraph.childNodes);paragraph.append(ink);

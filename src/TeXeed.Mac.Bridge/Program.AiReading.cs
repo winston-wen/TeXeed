@@ -15,7 +15,10 @@ internal static partial class Program
         MacReadingLink[]? Links = null, MacReadingStyle[]? Styles = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacListJoin[]? ListJoins = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacReadingQuote[]? Quotes = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? QuoteHidden = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? QuoteHidden = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacReadingListItem[]? ListItems = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? ListHidden = null);
+    private sealed record MacReadingListItem(int Start, int End, int Group, int Level, int Leading, long? Number);
     private sealed record MacReadingQuote(int Start, int End, int Level);
     private sealed record MacListJoin(int Start, bool Sibling);
     private sealed record MacReadingStyle(int Start, int Length, int Traits);
@@ -103,7 +106,8 @@ internal static partial class Program
         var linkDocument = includeHeadings && CouldContainLink(source) ? Markdown.Parse(source, ChatMarkdown.ReadingPipeline) : null;
         var formulas = ReadingMath(source, linkDocument);
         var tables = ReadingTables(source, formulas);
-        var (headings, listJoins, quotes, quoteHidden) = includeHeadings ? ReadingBlockStructure(segment) : ([], null, null, null);
+        var (headings, listJoins, quotes, quoteHidden, listItems, listHidden) = includeHeadings
+            ? ReadingBlockStructure(segment) : ([], null, null, null, null, null);
         var links = linkDocument is null ? null : ReadingLinks(source, linkDocument);
         var styles = includeHeadings ? ReadingStyles(source, formulas, segment.IsRevision) : null;
         if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null && styles is null && listJoins is null && quotes is null) return segment;
@@ -111,7 +115,7 @@ internal static partial class Program
         {
             Presentation = new(formulas.Select(token => new MacReadingFormula(token.OriginalOffset, token.OriginalLength,
                 token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(),
-                tables, headings, links, styles, listJoins, quotes, quoteHidden)
+                tables, headings, links, styles, listJoins, quotes, quoteHidden, listItems, listHidden)
         };
     }).ToArray();
 
@@ -258,11 +262,12 @@ internal static partial class Program
     private static MacReadingHeading[] ReadingHeadings(MacAnswerSegment segment) =>
         ReadingBlockStructure(segment, includeListJoins: false).Headings;
 
-    private static (MacReadingHeading[] Headings, MacListJoin[]? ListJoins, MacReadingQuote[]? Quotes, MacHiddenRange[]? QuoteHidden) ReadingBlockStructure(
+    private static (MacReadingHeading[] Headings, MacListJoin[]? ListJoins, MacReadingQuote[]? Quotes, MacHiddenRange[]? QuoteHidden,
+        MacReadingListItem[]? ListItems, MacHiddenRange[]? ListHidden) ReadingBlockStructure(
         MacAnswerSegment segment, bool includeListJoins = true)
     {
         var source = segment.Text;
-        if (!CouldContainBlockStructure(source)) return ([], null, null, null);
+        if (!CouldContainBlockStructure(source)) return ([], null, null, null, null, null);
         var math = source.AsSpan().ContainsAny('$', '\\') ? new ChatMath() : null;
         var prepared = math?.Prepare(source, ChatMarkdown.ReadingPipeline) ?? source;
         var document = ChatMarkdown.Parse(prepared, ChatMarkdown.ReadingPipeline, out _, segment.IsRevision);
@@ -281,19 +286,66 @@ internal static partial class Program
             if (start < end && start <= titleStart && titleStart <= titleEnd && titleEnd <= end)
                 result.Add(new(segment.Id + ":" + heading.Span.Start, heading.Level, start, end, titleStart, titleEnd - titleStart));
         }
-        if (!includeListJoins) return ([.. result], null, null, null);
+        if (!includeListJoins) return ([.. result], null, null, null, null, null);
+        var (joins, listItems, listHidden) = ReadingLists(document, source, Original);
+        var (quotes, quoteHidden) = source.Contains('>') ? ReadingQuotes(document, source, Original) : default;
+        return ([.. result], joins, quotes, quoteHidden, listItems, listHidden);
+    }
+
+    private static (MacListJoin[]?, MacReadingListItem[]?, MacHiddenRange[]?) ReadingLists(
+        MarkdownDocument document, string source, Func<int,int> original)
+    {
         List<MacListJoin>? joins = null;
+        List<MacReadingListItem>? projection = null;
+        List<MacHiddenRange>? prefixes = null;
+        var groups = new Dictionary<ListBlock,(int Level,int Leading)>();
         foreach (var list in document.Descendants<ListBlock>())
         {
-            var sibling = false;
-            foreach (var item in list.OfType<ListItemBlock>())
+            var items = list.OfType<ListItemBlock>().ToArray();
+            if (items.Length == 0) continue;
+            var firstNumber = list.IsOrdered && int.TryParse(list.OrderedStart, out var initial) && initial > 0 ? initial : 1;
+            var columns = list.IsOrdered ? ((long)firstNumber + items.Length - 1).ToString().Length : 1;
+            var level = 1;
+            var leading = 27 + (columns - 1) * 9;
+            for (var parent = list.Parent; parent is not null; parent = parent.Parent)
             {
-                (joins ??= []).Add(new(Original(item.Span.Start), sibling));
-                sibling = true;
+                if (parent is not ListBlock owner || !groups.TryGetValue(owner, out var prior)) continue;
+                level += prior.Level;
+                leading += prior.Leading;
+                break;
+            }
+            groups.Add(list, (level,leading));
+            var group = original(list.Span.Start);
+            for (var index = 0; index < items.Length; index++)
+            {
+                var item = items[index];
+                var marker = original(item.Span.Start);
+                var end = original(item.Span.End + 1);
+                if (end > marker && source[end - 1] is not ('\r' or '\n'))
+                {
+                    while (end < source.Length && source[end] is not ('\r' or '\n')) end++;
+                    if (end < source.Length && source[end] == '\r') end++;
+                    if (end < source.Length && source[end] == '\n') end++;
+                }
+                if (marker >= end) continue;
+                var start = marker;
+                while (start > 0 && source[start - 1] is not ('\r' or '\n')) start--;
+                var prefix = marker;
+                if (char.IsAsciiDigit(source[prefix]))
+                {
+                    while (prefix < end && char.IsAsciiDigit(source[prefix])) prefix++;
+                    if (prefix < end && source[prefix] is '.' or ')') prefix++;
+                }
+                else if (source[prefix] is '-' or '+' or '*') prefix++;
+                if (prefix == marker) continue;
+                while (prefix < end && source[prefix] is ' ' or '\t') prefix++;
+                (prefixes ??= []).Add(new(start, prefix - start));
+                (joins ??= []).Add(new(prefix, index != 0));
+                (projection ??= []).Add(new(start, end, group, level, leading, list.IsOrdered ? (long)firstNumber + index : null));
             }
         }
-        var (quotes, quoteHidden) = source.Contains('>') ? ReadingQuotes(document, source, Original) : default;
-        return ([.. result], joins?.OrderBy(join => join.Start).ToArray(), quotes, quoteHidden);
+        return (joins?.OrderBy(j => j.Start).ToArray(),
+                projection?.OrderBy(p => p.Start).ThenBy(p => p.Level).ToArray(), prefixes?.OrderBy(p => p.Start).ToArray());
     }
 
     private static (MacReadingQuote[]?, MacHiddenRange[]?) ReadingQuotes(MarkdownDocument document, string source, Func<int,int> original)

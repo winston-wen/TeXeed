@@ -1,0 +1,2765 @@
+{
+  "verification": {
+    "dark": {
+      "captures": [
+        {
+          "code": {
+            "baseline": 144.677,
+            "face": "CascadiaMono-Regular",
+            "size": 14
+          },
+          "events": {
+            "selectedBullets": "无序短项 Bullet A。\n无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n无序代码项 x + 1，继续检查。",
+            "selectedNumbered": "九号起始 Nine。\n十号项目 Ten。\n内层无序 Inner Bullet。\n内层无序末尾 Inner End。\n十一号末项 Eleven。\n内层有序 Inner One。\n内层有序 Inner Two。"
+          },
+          "paragraphs": {
+            "九号起始": {
+              "baseline": 325.302,
+              "firstInkX": 41.792,
+              "lines": [
+                [
+                  41,
+                  303.125,
+                  28.125
+                ]
+              ],
+              "text": "九号起始 Nine。\n",
+              "x": 41,
+              "y": 303.125
+            },
+            "内层无序 Inner": {
+              "baseline": 391.552,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  369.375,
+                  28.125
+                ]
+              ],
+              "text": "内层无序 Inner Bullet。\n",
+              "x": 68,
+              "y": 369.375
+            },
+            "内层无序末尾": {
+              "baseline": 419.677,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  397.5,
+                  28.125
+                ]
+              ],
+              "text": "内层无序末尾 Inner End。\n",
+              "x": 68,
+              "y": 397.5
+            },
+            "内层有序 Inner One": {
+              "baseline": 485.927,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  463.75,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner One。\n",
+              "x": 68,
+              "y": 463.75
+            },
+            "内层有序 Inner Two": {
+              "baseline": 514.052,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  491.875,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner Two。\n",
+              "x": 68,
+              "y": 491.875
+            },
+            "列表前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.7379999999999995,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "列表前正文 Preface 01。\n",
+              "x": 5,
+              "y": 0
+            },
+            "十一号末项": {
+              "baseline": 447.802,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  425.625,
+                  38.125
+                ]
+              ],
+              "text": "十一号末项 Eleven。\n",
+              "x": 41,
+              "y": 425.625
+            },
+            "十号项目": {
+              "baseline": 353.427,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  331.25,
+                  38.125
+                ]
+              ],
+              "text": "十号项目 Ten。\n",
+              "x": 41,
+              "y": 331.25
+            },
+            "单位编号": {
+              "baseline": 220.92700000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  198.75,
+                  28.125
+                ]
+              ],
+              "text": "单位编号 One。\n",
+              "x": 32,
+              "y": 198.75
+            },
+            "恢复正文": {
+              "baseline": 552.177,
+              "firstInkX": 5.612,
+              "lines": [
+                [
+                  5,
+                  530,
+                  28.125
+                ]
+              ],
+              "text": "恢复正文 End 99。\n",
+              "x": 5,
+              "y": 530
+            },
+            "无序代码项": {
+              "baseline": 144.677,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "无序代码项  x + 1 ，继续检查。\n",
+              "x": 32,
+              "y": 122.5
+            },
+            "无序短项": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "无序短项 Bullet A。\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "无序长项": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ],
+                [
+                  32,
+                  94.375,
+                  28.125
+                ]
+              ],
+              "text": "无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "正文转到一位数列表": {
+              "baseline": 182.80200000000002,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  160.625,
+                  28.125
+                ]
+              ],
+              "text": "正文转到一位数列表。\n",
+              "x": 5,
+              "y": 160.625
+            },
+            "正文转到九起始列表": {
+              "baseline": 287.177,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  265,
+                  28.125
+                ]
+              ],
+              "text": "正文转到九起始列表。\n",
+              "x": 5,
+              "y": 265
+            },
+            "连排编号": {
+              "baseline": 249.05200000000002,
+              "firstInkX": 32.666,
+              "lines": [
+                [
+                  32,
+                  226.875,
+                  28.125
+                ]
+              ],
+              "text": "连排编号 Two。\n",
+              "x": 32,
+              "y": 226.875
+            }
+          },
+          "right": 746,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 19,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 88.42699999999999,
+              "group": 19,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 144.677,
+              "group": 19,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 220.92700000000002,
+              "group": 120,
+              "ink": {
+                "count": 160,
+                "height": 12.5,
+                "left": -29,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 1,
+              "x": 32
+            },
+            {
+              "baseline": 249.05200000000002,
+              "group": 120,
+              "ink": {
+                "count": 173,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 2,
+              "x": 32
+            },
+            {
+              "baseline": 325.302,
+              "group": 159,
+              "ink": {
+                "count": 172,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 9,
+              "x": 41
+            },
+            {
+              "baseline": 353.427,
+              "group": 159,
+              "ink": {
+                "count": 346,
+                "height": 13,
+                "left": -40,
+                "right": -15.5,
+                "top": -13,
+                "width": 24.5
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 10,
+              "x": 41
+            },
+            {
+              "baseline": 391.552,
+              "group": 191,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 419.677,
+              "group": 191,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 447.802,
+              "group": 159,
+              "ink": {
+                "count": 304,
+                "height": 12.5,
+                "left": -40,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 24.5
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 11,
+              "x": 41
+            },
+            {
+              "baseline": 485.927,
+              "group": 258,
+              "ink": {
+                "count": 160,
+                "height": 12.5,
+                "left": -29,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 1,
+              "x": 68
+            },
+            {
+              "baseline": 514.052,
+              "group": 258,
+              "ink": {
+                "count": 173,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 2,
+              "x": 68
+            }
+          ],
+          "width": 876
+        },
+        {
+          "code": {
+            "baseline": 172.802,
+            "face": "CascadiaMono-Regular",
+            "size": 14
+          },
+          "events": {
+            "selectedBullets": "无序短项 Bullet A。\n无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n无序代码项 x + 1，继续检查。",
+            "selectedNumbered": "九号起始 Nine。\n十号项目 Ten。\n内层无序 Inner Bullet。\n内层无序末尾 Inner End。\n十一号末项 Eleven。\n内层有序 Inner One。\n内层有序 Inner Two。"
+          },
+          "paragraphs": {
+            "九号起始": {
+              "baseline": 353.427,
+              "firstInkX": 41.792,
+              "lines": [
+                [
+                  41,
+                  331.25,
+                  28.125
+                ]
+              ],
+              "text": "九号起始 Nine。\n",
+              "x": 41,
+              "y": 331.25
+            },
+            "内层无序 Inner": {
+              "baseline": 419.677,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  397.5,
+                  28.125
+                ]
+              ],
+              "text": "内层无序 Inner Bullet。\n",
+              "x": 68,
+              "y": 397.5
+            },
+            "内层无序末尾": {
+              "baseline": 447.802,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  425.625,
+                  28.125
+                ]
+              ],
+              "text": "内层无序末尾 Inner End。\n",
+              "x": 68,
+              "y": 425.625
+            },
+            "内层有序 Inner One": {
+              "baseline": 514.052,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  491.875,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner One。\n",
+              "x": 68,
+              "y": 491.875
+            },
+            "内层有序 Inner Two": {
+              "baseline": 542.177,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  520,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner Two。\n",
+              "x": 68,
+              "y": 520
+            },
+            "列表前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.7379999999999995,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "列表前正文 Preface 01。\n",
+              "x": 5,
+              "y": 0
+            },
+            "十一号末项": {
+              "baseline": 475.927,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  453.75,
+                  38.125
+                ]
+              ],
+              "text": "十一号末项 Eleven。\n",
+              "x": 41,
+              "y": 453.75
+            },
+            "十号项目": {
+              "baseline": 381.552,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  359.375,
+                  38.125
+                ]
+              ],
+              "text": "十号项目 Ten。\n",
+              "x": 41,
+              "y": 359.375
+            },
+            "单位编号": {
+              "baseline": 249.05200000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  226.875,
+                  28.125
+                ]
+              ],
+              "text": "单位编号 One。\n",
+              "x": 32,
+              "y": 226.875
+            },
+            "恢复正文": {
+              "baseline": 580.302,
+              "firstInkX": 5.612,
+              "lines": [
+                [
+                  5,
+                  558.125,
+                  28.125
+                ]
+              ],
+              "text": "恢复正文 End 99。\n",
+              "x": 5,
+              "y": 558.125
+            },
+            "无序代码项": {
+              "baseline": 172.802,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  150.625,
+                  28.125
+                ]
+              ],
+              "text": "无序代码项  x + 1 ，继续检查。\n",
+              "x": 32,
+              "y": 150.625
+            },
+            "无序短项": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "无序短项 Bullet A。\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "无序长项": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ],
+                [
+                  32,
+                  94.375,
+                  28.125
+                ],
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "正文转到一位数列表": {
+              "baseline": 210.92700000000002,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  188.75,
+                  28.125
+                ]
+              ],
+              "text": "正文转到一位数列表。\n",
+              "x": 5,
+              "y": 188.75
+            },
+            "正文转到九起始列表": {
+              "baseline": 315.302,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  293.125,
+                  28.125
+                ]
+              ],
+              "text": "正文转到九起始列表。\n",
+              "x": 5,
+              "y": 293.125
+            },
+            "连排编号": {
+              "baseline": 277.177,
+              "firstInkX": 32.666,
+              "lines": [
+                [
+                  32,
+                  255,
+                  28.125
+                ]
+              ],
+              "text": "连排编号 Two。\n",
+              "x": 32,
+              "y": 255
+            }
+          },
+          "right": 320,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 19,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 88.42699999999999,
+              "group": 19,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 172.802,
+              "group": 19,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 249.05200000000002,
+              "group": 120,
+              "ink": {
+                "count": 160,
+                "height": 12.5,
+                "left": -29,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 1,
+              "x": 32
+            },
+            {
+              "baseline": 277.177,
+              "group": 120,
+              "ink": {
+                "count": 173,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 2,
+              "x": 32
+            },
+            {
+              "baseline": 353.427,
+              "group": 159,
+              "ink": {
+                "count": 172,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 9,
+              "x": 41
+            },
+            {
+              "baseline": 381.552,
+              "group": 159,
+              "ink": {
+                "count": 346,
+                "height": 13,
+                "left": -40,
+                "right": -15.5,
+                "top": -13,
+                "width": 24.5
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 10,
+              "x": 41
+            },
+            {
+              "baseline": 419.677,
+              "group": 191,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 447.802,
+              "group": 191,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 475.927,
+              "group": 159,
+              "ink": {
+                "count": 304,
+                "height": 12.5,
+                "left": -40,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 24.5
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 11,
+              "x": 41
+            },
+            {
+              "baseline": 514.052,
+              "group": 258,
+              "ink": {
+                "count": 160,
+                "height": 12.5,
+                "left": -29,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 1,
+              "x": 68
+            },
+            {
+              "baseline": 542.177,
+              "group": 258,
+              "ink": {
+                "count": 173,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 2,
+              "x": 68
+            }
+          ],
+          "width": 450
+        },
+        {
+          "code": {
+            "baseline": 144.677,
+            "face": "CascadiaMono-Regular",
+            "size": 14
+          },
+          "events": {
+            "selectedBullets": "无序短项 Bullet A。\n无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n无序代码项 x + 1，继续检查。",
+            "selectedNumbered": "九号起始 Nine。\n十号项目 Ten。\n内层无序 Inner Bullet。\n内层无序末尾 Inner End。\n十一号末项 Eleven。\n内层有序 Inner One。\n内层有序 Inner Two。"
+          },
+          "paragraphs": {
+            "九号起始": {
+              "baseline": 325.302,
+              "firstInkX": 41.792,
+              "lines": [
+                [
+                  41,
+                  303.125,
+                  28.125
+                ]
+              ],
+              "text": "九号起始 Nine。\n",
+              "x": 41,
+              "y": 303.125
+            },
+            "内层无序 Inner": {
+              "baseline": 391.552,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  369.375,
+                  28.125
+                ]
+              ],
+              "text": "内层无序 Inner Bullet。\n",
+              "x": 68,
+              "y": 369.375
+            },
+            "内层无序末尾": {
+              "baseline": 419.677,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  397.5,
+                  28.125
+                ]
+              ],
+              "text": "内层无序末尾 Inner End。\n",
+              "x": 68,
+              "y": 397.5
+            },
+            "内层有序 Inner One": {
+              "baseline": 485.927,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  463.75,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner One。\n",
+              "x": 68,
+              "y": 463.75
+            },
+            "内层有序 Inner Two": {
+              "baseline": 514.052,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  491.875,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner Two。\n",
+              "x": 68,
+              "y": 491.875
+            },
+            "列表前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.7379999999999995,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "列表前正文 Preface 01。\n",
+              "x": 5,
+              "y": 0
+            },
+            "十一号末项": {
+              "baseline": 447.802,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  425.625,
+                  38.125
+                ]
+              ],
+              "text": "十一号末项 Eleven。\n",
+              "x": 41,
+              "y": 425.625
+            },
+            "十号项目": {
+              "baseline": 353.427,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  331.25,
+                  38.125
+                ]
+              ],
+              "text": "十号项目 Ten。\n",
+              "x": 41,
+              "y": 331.25
+            },
+            "单位编号": {
+              "baseline": 220.92700000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  198.75,
+                  28.125
+                ]
+              ],
+              "text": "单位编号 One。\n",
+              "x": 32,
+              "y": 198.75
+            },
+            "恢复正文": {
+              "baseline": 552.177,
+              "firstInkX": 5.612,
+              "lines": [
+                [
+                  5,
+                  530,
+                  28.125
+                ]
+              ],
+              "text": "恢复正文 End 99。\n",
+              "x": 5,
+              "y": 530
+            },
+            "无序代码项": {
+              "baseline": 144.677,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "无序代码项  x + 1 ，继续检查。\n",
+              "x": 32,
+              "y": 122.5
+            },
+            "无序短项": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "无序短项 Bullet A。\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "无序长项": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ],
+                [
+                  32,
+                  94.375,
+                  28.125
+                ]
+              ],
+              "text": "无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "正文转到一位数列表": {
+              "baseline": 182.80200000000002,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  160.625,
+                  28.125
+                ]
+              ],
+              "text": "正文转到一位数列表。\n",
+              "x": 5,
+              "y": 160.625
+            },
+            "正文转到九起始列表": {
+              "baseline": 287.177,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  265,
+                  28.125
+                ]
+              ],
+              "text": "正文转到九起始列表。\n",
+              "x": 5,
+              "y": 265
+            },
+            "连排编号": {
+              "baseline": 249.05200000000002,
+              "firstInkX": 32.666,
+              "lines": [
+                [
+                  32,
+                  226.875,
+                  28.125
+                ]
+              ],
+              "text": "连排编号 Two。\n",
+              "x": 32,
+              "y": 226.875
+            }
+          },
+          "right": 746,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 19,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 88.42699999999999,
+              "group": 19,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 144.677,
+              "group": 19,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 220.92700000000002,
+              "group": 120,
+              "ink": {
+                "count": 160,
+                "height": 12.5,
+                "left": -29,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 1,
+              "x": 32
+            },
+            {
+              "baseline": 249.05200000000002,
+              "group": 120,
+              "ink": {
+                "count": 173,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 2,
+              "x": 32
+            },
+            {
+              "baseline": 325.302,
+              "group": 159,
+              "ink": {
+                "count": 172,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 9,
+              "x": 41
+            },
+            {
+              "baseline": 353.427,
+              "group": 159,
+              "ink": {
+                "count": 346,
+                "height": 13,
+                "left": -40,
+                "right": -15.5,
+                "top": -13,
+                "width": 24.5
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 10,
+              "x": 41
+            },
+            {
+              "baseline": 391.552,
+              "group": 191,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 419.677,
+              "group": 191,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 447.802,
+              "group": 159,
+              "ink": {
+                "count": 304,
+                "height": 12.5,
+                "left": -40,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 24.5
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 11,
+              "x": 41
+            },
+            {
+              "baseline": 485.927,
+              "group": 258,
+              "ink": {
+                "count": 160,
+                "height": 12.5,
+                "left": -29,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 1,
+              "x": 68
+            },
+            {
+              "baseline": 514.052,
+              "group": 258,
+              "ink": {
+                "count": 173,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 2,
+              "x": 68
+            }
+          ],
+          "width": 876
+        }
+      ],
+      "loadedMs": 970.376292,
+      "netHeapBytes": 16091744,
+      "resizeMs": 462.705624,
+      "visibleControls": 21
+    },
+    "light": {
+      "captures": [
+        {
+          "code": {
+            "baseline": 144.677,
+            "face": "CascadiaMono-Regular",
+            "size": 14
+          },
+          "events": {
+            "selectedBullets": "无序短项 Bullet A。\n无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n无序代码项 x + 1，继续检查。",
+            "selectedNumbered": "九号起始 Nine。\n十号项目 Ten。\n内层无序 Inner Bullet。\n内层无序末尾 Inner End。\n十一号末项 Eleven。\n内层有序 Inner One。\n内层有序 Inner Two。"
+          },
+          "paragraphs": {
+            "九号起始": {
+              "baseline": 325.302,
+              "firstInkX": 41.792,
+              "lines": [
+                [
+                  41,
+                  303.125,
+                  28.125
+                ]
+              ],
+              "text": "九号起始 Nine。\n",
+              "x": 41,
+              "y": 303.125
+            },
+            "内层无序 Inner": {
+              "baseline": 391.552,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  369.375,
+                  28.125
+                ]
+              ],
+              "text": "内层无序 Inner Bullet。\n",
+              "x": 68,
+              "y": 369.375
+            },
+            "内层无序末尾": {
+              "baseline": 419.677,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  397.5,
+                  28.125
+                ]
+              ],
+              "text": "内层无序末尾 Inner End。\n",
+              "x": 68,
+              "y": 397.5
+            },
+            "内层有序 Inner One": {
+              "baseline": 485.927,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  463.75,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner One。\n",
+              "x": 68,
+              "y": 463.75
+            },
+            "内层有序 Inner Two": {
+              "baseline": 514.052,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  491.875,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner Two。\n",
+              "x": 68,
+              "y": 491.875
+            },
+            "列表前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.7379999999999995,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "列表前正文 Preface 01。\n",
+              "x": 5,
+              "y": 0
+            },
+            "十一号末项": {
+              "baseline": 447.802,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  425.625,
+                  38.125
+                ]
+              ],
+              "text": "十一号末项 Eleven。\n",
+              "x": 41,
+              "y": 425.625
+            },
+            "十号项目": {
+              "baseline": 353.427,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  331.25,
+                  38.125
+                ]
+              ],
+              "text": "十号项目 Ten。\n",
+              "x": 41,
+              "y": 331.25
+            },
+            "单位编号": {
+              "baseline": 220.92700000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  198.75,
+                  28.125
+                ]
+              ],
+              "text": "单位编号 One。\n",
+              "x": 32,
+              "y": 198.75
+            },
+            "恢复正文": {
+              "baseline": 552.177,
+              "firstInkX": 5.612,
+              "lines": [
+                [
+                  5,
+                  530,
+                  28.125
+                ]
+              ],
+              "text": "恢复正文 End 99。\n",
+              "x": 5,
+              "y": 530
+            },
+            "无序代码项": {
+              "baseline": 144.677,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "无序代码项  x + 1 ，继续检查。\n",
+              "x": 32,
+              "y": 122.5
+            },
+            "无序短项": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "无序短项 Bullet A。\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "无序长项": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ],
+                [
+                  32,
+                  94.375,
+                  28.125
+                ]
+              ],
+              "text": "无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "正文转到一位数列表": {
+              "baseline": 182.80200000000002,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  160.625,
+                  28.125
+                ]
+              ],
+              "text": "正文转到一位数列表。\n",
+              "x": 5,
+              "y": 160.625
+            },
+            "正文转到九起始列表": {
+              "baseline": 287.177,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  265,
+                  28.125
+                ]
+              ],
+              "text": "正文转到九起始列表。\n",
+              "x": 5,
+              "y": 265
+            },
+            "连排编号": {
+              "baseline": 249.05200000000002,
+              "firstInkX": 32.666,
+              "lines": [
+                [
+                  32,
+                  226.875,
+                  28.125
+                ]
+              ],
+              "text": "连排编号 Two。\n",
+              "x": 32,
+              "y": 226.875
+            }
+          },
+          "right": 746,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 19,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 88.42699999999999,
+              "group": 19,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 144.677,
+              "group": 19,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 220.92700000000002,
+              "group": 120,
+              "ink": {
+                "count": 147,
+                "height": 12.5,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 1,
+              "x": 32
+            },
+            {
+              "baseline": 249.05200000000002,
+              "group": 120,
+              "ink": {
+                "count": 159,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 2,
+              "x": 32
+            },
+            {
+              "baseline": 325.302,
+              "group": 159,
+              "ink": {
+                "count": 153,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 9,
+              "x": 41
+            },
+            {
+              "baseline": 353.427,
+              "group": 159,
+              "ink": {
+                "count": 309,
+                "height": 13,
+                "left": -39.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 24
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 10,
+              "x": 41
+            },
+            {
+              "baseline": 391.552,
+              "group": 191,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 419.677,
+              "group": 191,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 447.802,
+              "group": 159,
+              "ink": {
+                "count": 280,
+                "height": 12.5,
+                "left": -39.5,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 24
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 11,
+              "x": 41
+            },
+            {
+              "baseline": 485.927,
+              "group": 258,
+              "ink": {
+                "count": 147,
+                "height": 12.5,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 1,
+              "x": 68
+            },
+            {
+              "baseline": 514.052,
+              "group": 258,
+              "ink": {
+                "count": 159,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 2,
+              "x": 68
+            }
+          ],
+          "width": 876
+        },
+        {
+          "code": {
+            "baseline": 172.802,
+            "face": "CascadiaMono-Regular",
+            "size": 14
+          },
+          "events": {
+            "selectedBullets": "无序短项 Bullet A。\n无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n无序代码项 x + 1，继续检查。",
+            "selectedNumbered": "九号起始 Nine。\n十号项目 Ten。\n内层无序 Inner Bullet。\n内层无序末尾 Inner End。\n十一号末项 Eleven。\n内层有序 Inner One。\n内层有序 Inner Two。"
+          },
+          "paragraphs": {
+            "九号起始": {
+              "baseline": 353.427,
+              "firstInkX": 41.792,
+              "lines": [
+                [
+                  41,
+                  331.25,
+                  28.125
+                ]
+              ],
+              "text": "九号起始 Nine。\n",
+              "x": 41,
+              "y": 331.25
+            },
+            "内层无序 Inner": {
+              "baseline": 419.677,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  397.5,
+                  28.125
+                ]
+              ],
+              "text": "内层无序 Inner Bullet。\n",
+              "x": 68,
+              "y": 397.5
+            },
+            "内层无序末尾": {
+              "baseline": 447.802,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  425.625,
+                  28.125
+                ]
+              ],
+              "text": "内层无序末尾 Inner End。\n",
+              "x": 68,
+              "y": 425.625
+            },
+            "内层有序 Inner One": {
+              "baseline": 514.052,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  491.875,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner One。\n",
+              "x": 68,
+              "y": 491.875
+            },
+            "内层有序 Inner Two": {
+              "baseline": 542.177,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  520,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner Two。\n",
+              "x": 68,
+              "y": 520
+            },
+            "列表前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.7379999999999995,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "列表前正文 Preface 01。\n",
+              "x": 5,
+              "y": 0
+            },
+            "十一号末项": {
+              "baseline": 475.927,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  453.75,
+                  38.125
+                ]
+              ],
+              "text": "十一号末项 Eleven。\n",
+              "x": 41,
+              "y": 453.75
+            },
+            "十号项目": {
+              "baseline": 381.552,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  359.375,
+                  38.125
+                ]
+              ],
+              "text": "十号项目 Ten。\n",
+              "x": 41,
+              "y": 359.375
+            },
+            "单位编号": {
+              "baseline": 249.05200000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  226.875,
+                  28.125
+                ]
+              ],
+              "text": "单位编号 One。\n",
+              "x": 32,
+              "y": 226.875
+            },
+            "恢复正文": {
+              "baseline": 580.302,
+              "firstInkX": 5.612,
+              "lines": [
+                [
+                  5,
+                  558.125,
+                  28.125
+                ]
+              ],
+              "text": "恢复正文 End 99。\n",
+              "x": 5,
+              "y": 558.125
+            },
+            "无序代码项": {
+              "baseline": 172.802,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  150.625,
+                  28.125
+                ]
+              ],
+              "text": "无序代码项  x + 1 ，继续检查。\n",
+              "x": 32,
+              "y": 150.625
+            },
+            "无序短项": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "无序短项 Bullet A。\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "无序长项": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ],
+                [
+                  32,
+                  94.375,
+                  28.125
+                ],
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "正文转到一位数列表": {
+              "baseline": 210.92700000000002,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  188.75,
+                  28.125
+                ]
+              ],
+              "text": "正文转到一位数列表。\n",
+              "x": 5,
+              "y": 188.75
+            },
+            "正文转到九起始列表": {
+              "baseline": 315.302,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  293.125,
+                  28.125
+                ]
+              ],
+              "text": "正文转到九起始列表。\n",
+              "x": 5,
+              "y": 293.125
+            },
+            "连排编号": {
+              "baseline": 277.177,
+              "firstInkX": 32.666,
+              "lines": [
+                [
+                  32,
+                  255,
+                  28.125
+                ]
+              ],
+              "text": "连排编号 Two。\n",
+              "x": 32,
+              "y": 255
+            }
+          },
+          "right": 320,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 19,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 88.42699999999999,
+              "group": 19,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 172.802,
+              "group": 19,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 249.05200000000002,
+              "group": 120,
+              "ink": {
+                "count": 147,
+                "height": 12.5,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 1,
+              "x": 32
+            },
+            {
+              "baseline": 277.177,
+              "group": 120,
+              "ink": {
+                "count": 159,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 2,
+              "x": 32
+            },
+            {
+              "baseline": 353.427,
+              "group": 159,
+              "ink": {
+                "count": 153,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 9,
+              "x": 41
+            },
+            {
+              "baseline": 381.552,
+              "group": 159,
+              "ink": {
+                "count": 309,
+                "height": 13,
+                "left": -39.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 24
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 10,
+              "x": 41
+            },
+            {
+              "baseline": 419.677,
+              "group": 191,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 447.802,
+              "group": 191,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 475.927,
+              "group": 159,
+              "ink": {
+                "count": 280,
+                "height": 12.5,
+                "left": -39.5,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 24
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 11,
+              "x": 41
+            },
+            {
+              "baseline": 514.052,
+              "group": 258,
+              "ink": {
+                "count": 147,
+                "height": 12.5,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 1,
+              "x": 68
+            },
+            {
+              "baseline": 542.177,
+              "group": 258,
+              "ink": {
+                "count": 159,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 2,
+              "x": 68
+            }
+          ],
+          "width": 450
+        },
+        {
+          "code": {
+            "baseline": 144.677,
+            "face": "CascadiaMono-Regular",
+            "size": 14
+          },
+          "events": {
+            "selectedBullets": "无序短项 Bullet A。\n无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n无序代码项 x + 1，继续检查。",
+            "selectedNumbered": "九号起始 Nine。\n十号项目 Ten。\n内层无序 Inner Bullet。\n内层无序末尾 Inner End。\n十一号末项 Eleven。\n内层有序 Inner One。\n内层有序 Inner Two。"
+          },
+          "paragraphs": {
+            "九号起始": {
+              "baseline": 325.302,
+              "firstInkX": 41.792,
+              "lines": [
+                [
+                  41,
+                  303.125,
+                  28.125
+                ]
+              ],
+              "text": "九号起始 Nine。\n",
+              "x": 41,
+              "y": 303.125
+            },
+            "内层无序 Inner": {
+              "baseline": 391.552,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  369.375,
+                  28.125
+                ]
+              ],
+              "text": "内层无序 Inner Bullet。\n",
+              "x": 68,
+              "y": 369.375
+            },
+            "内层无序末尾": {
+              "baseline": 419.677,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  397.5,
+                  28.125
+                ]
+              ],
+              "text": "内层无序末尾 Inner End。\n",
+              "x": 68,
+              "y": 397.5
+            },
+            "内层有序 Inner One": {
+              "baseline": 485.927,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  463.75,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner One。\n",
+              "x": 68,
+              "y": 463.75
+            },
+            "内层有序 Inner Two": {
+              "baseline": 514.052,
+              "firstInkX": 69.746,
+              "lines": [
+                [
+                  68,
+                  491.875,
+                  28.125
+                ]
+              ],
+              "text": "内层有序 Inner Two。\n",
+              "x": 68,
+              "y": 491.875
+            },
+            "列表前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.7379999999999995,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "列表前正文 Preface 01。\n",
+              "x": 5,
+              "y": 0
+            },
+            "十一号末项": {
+              "baseline": 447.802,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  425.625,
+                  38.125
+                ]
+              ],
+              "text": "十一号末项 Eleven。\n",
+              "x": 41,
+              "y": 425.625
+            },
+            "十号项目": {
+              "baseline": 353.427,
+              "firstInkX": 41.972,
+              "lines": [
+                [
+                  41,
+                  331.25,
+                  38.125
+                ]
+              ],
+              "text": "十号项目 Ten。\n",
+              "x": 41,
+              "y": 331.25
+            },
+            "单位编号": {
+              "baseline": 220.92700000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  198.75,
+                  28.125
+                ]
+              ],
+              "text": "单位编号 One。\n",
+              "x": 32,
+              "y": 198.75
+            },
+            "恢复正文": {
+              "baseline": 552.177,
+              "firstInkX": 5.612,
+              "lines": [
+                [
+                  5,
+                  530,
+                  28.125
+                ]
+              ],
+              "text": "恢复正文 End 99。\n",
+              "x": 5,
+              "y": 530
+            },
+            "无序代码项": {
+              "baseline": 144.677,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "无序代码项  x + 1 ，继续检查。\n",
+              "x": 32,
+              "y": 122.5
+            },
+            "无序短项": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "无序短项 Bullet A。\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "无序长项": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ],
+                [
+                  32,
+                  94.375,
+                  28.125
+                ]
+              ],
+              "text": "无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "正文转到一位数列表": {
+              "baseline": 182.80200000000002,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  160.625,
+                  28.125
+                ]
+              ],
+              "text": "正文转到一位数列表。\n",
+              "x": 5,
+              "y": 160.625
+            },
+            "正文转到九起始列表": {
+              "baseline": 287.177,
+              "firstInkX": 6.044,
+              "lines": [
+                [
+                  5,
+                  265,
+                  28.125
+                ]
+              ],
+              "text": "正文转到九起始列表。\n",
+              "x": 5,
+              "y": 265
+            },
+            "连排编号": {
+              "baseline": 249.05200000000002,
+              "firstInkX": 32.666,
+              "lines": [
+                [
+                  32,
+                  226.875,
+                  28.125
+                ]
+              ],
+              "text": "连排编号 Two。\n",
+              "x": 32,
+              "y": 226.875
+            }
+          },
+          "right": 746,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 19,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 88.42699999999999,
+              "group": 19,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 144.677,
+              "group": 19,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 220.92700000000002,
+              "group": 120,
+              "ink": {
+                "count": 147,
+                "height": 12.5,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 1,
+              "x": 32
+            },
+            {
+              "baseline": 249.05200000000002,
+              "group": 120,
+              "ink": {
+                "count": 159,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 2,
+              "x": 32
+            },
+            {
+              "baseline": 325.302,
+              "group": 159,
+              "ink": {
+                "count": 153,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 9,
+              "x": 41
+            },
+            {
+              "baseline": 353.427,
+              "group": 159,
+              "ink": {
+                "count": 309,
+                "height": 13,
+                "left": -39.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 24
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 10,
+              "x": 41
+            },
+            {
+              "baseline": 391.552,
+              "group": 191,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 419.677,
+              "group": 191,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 0,
+              "x": 68
+            },
+            {
+              "baseline": 447.802,
+              "group": 159,
+              "ink": {
+                "count": 280,
+                "height": 12.5,
+                "left": -39.5,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 24
+              },
+              "leading": 36,
+              "level": 1,
+              "number": 11,
+              "x": 41
+            },
+            {
+              "baseline": 485.927,
+              "group": 258,
+              "ink": {
+                "count": 147,
+                "height": 12.5,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -12.5,
+                "width": 13
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 1,
+              "x": 68
+            },
+            {
+              "baseline": 514.052,
+              "group": 258,
+              "ink": {
+                "count": 159,
+                "height": 13,
+                "left": -28.5,
+                "right": -15.5,
+                "top": -13,
+                "width": 13
+              },
+              "leading": 63,
+              "level": 2,
+              "number": 2,
+              "x": 68
+            }
+          ],
+          "width": 876
+        }
+      ],
+      "loadedMs": 414.418333,
+      "netHeapBytes": 16083648,
+      "resizeMs": 457.54558399999996,
+      "visibleControls": 21
+    }
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "loadedMs": 406.86775,
+        "resizeMs": 461.484041,
+        "netHeapBytes": 6373232,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 403.00025,
+        "resizeMs": 482.223708,
+        "netHeapBytes": 6250304,
+        "visibleControls": 22
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 403.28875,
+        "resizeMs": 473.23433300000005,
+        "netHeapBytes": 6018832,
+        "visibleControls": 22
+      },
+      "candidate": {
+        "loadedMs": 405.470083,
+        "resizeMs": 476.775208,
+        "netHeapBytes": 6517536,
+        "visibleControls": 22
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 395.998791,
+        "resizeMs": 472.492126,
+        "netHeapBytes": 6371056,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 403.233542,
+        "resizeMs": 477.836625,
+        "netHeapBytes": 6019008,
+        "visibleControls": 22
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 410.33775,
+        "resizeMs": 466.8212520000001,
+        "netHeapBytes": 6245424,
+        "visibleControls": 22
+      },
+      "candidate": {
+        "loadedMs": 414.100209,
+        "resizeMs": 462.02304200000003,
+        "netHeapBytes": 6372320,
+        "visibleControls": 22
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 406.817833,
+        "resizeMs": 461.53316699999993,
+        "netHeapBytes": 6132304,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 407.020292,
+        "resizeMs": 464.142666,
+        "netHeapBytes": 6246048,
+        "visibleControls": 22
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 406.066,
+        "resizeMs": 469.93004200000007,
+        "netHeapBytes": 6251104,
+        "visibleControls": 22
+      },
+      "candidate": {
+        "loadedMs": 394.85025,
+        "resizeMs": 459.347208,
+        "netHeapBytes": 6124000,
+        "visibleControls": 22
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 410.405208,
+        "resizeMs": 478.259583,
+        "netHeapBytes": 6363504,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 413.056708,
+        "resizeMs": 471.056042,
+        "netHeapBytes": 6251488,
+        "visibleControls": 22
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "loadedMs": -0.20245899999997619,
+    "resizeMs": -4.79821000000004,
+    "netHeapBytes": 122928,
+    "visibleControls": 0
+  },
+  "baseline": "a466a5e2"
+}

@@ -17,7 +17,7 @@ extension NSAttributedString.Key {
     static let codeExitGap: CGFloat = 14
 
     static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [Int], headings: [Int],
-                      formulas: [Int], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int], hasCodeBlocks: Bool, hasQuotes: Bool, alignMixedLines: Bool) {
+                      formulas: [Int], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int], hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool, alignMixedLines: Bool) {
         let blocks = headings + formulas
         let text = content.mutableString
         guard contentStart < text.length else { return }
@@ -35,8 +35,8 @@ extension NSAttributedString.Key {
         }
         // The visible text uses a common line baseline. The list marker and
         // inline code have different ascenders but do not own the body row.
-        if alignMixedLines {
-            let formulaLines = Set(listMath.compactMap { line(at: $0)?.location })
+        let formulaLines = Set(listMath.compactMap { line(at: $0)?.location })
+        if alignMixedLines && !hasLists {
             let joinedLines = Set(listLines.keys).union(codeInlines.compactMap { line(at: $0)?.location })
             let ordinaryBaseline: CGFloat = AIReadingTypography.lineHeight - 2
             let mathLift: CGFloat = 22.175 - 18.45
@@ -50,6 +50,18 @@ extension NSAttributedString.Key {
             guard hasQuotes else { return [] }
             return content.attribute(.texeedAnswerQuotes, at: line.location, effectiveRange: nil) as? [AIReadingQuote] ?? []
         }
+        func itemsAt(_ line: NSRange) -> [AIReadingListItem] {
+            guard hasLists else { return [] }
+            return content.attribute(.texeedAnswerList, at: line.location, effectiveRange: nil) as? [AIReadingListItem] ?? []
+        }
+        // Sibling ListItems own no extra space, including when the preceding
+        // visible paragraph is in a child list. Entering a child is a block gap.
+        func sharesSiblingBoundary(_ left: [AIReadingListItem], _ right: [AIReadingListItem]) -> Bool {
+            for (old, new) in zip(left, right) where old !== new {
+                return old.group == new.group
+            }
+            return false
+        }
         func changedQuote(_ preceding: NSRange, _ following: NSRange) -> Bool {
             quotesAt(preceding).last !== quotesAt(following).last
         }
@@ -61,7 +73,10 @@ extension NSAttributedString.Key {
             if old.count > zip(old,new).prefix(while: { $0.0 === $0.1 }).count { return codeExitGap }
             if isCode(preceding) { return codeExitGap }
             if isCode(following) || old.count < new.count { return AIReadingTypography.paragraphGap }
-            return (listLines[following.location] == true ? 0 : AIReadingTypography.paragraphGap)
+            let left = itemsAt(preceding), right = itemsAt(following)
+            let sibling = (left.isEmpty && right.isEmpty && listLines[following.location] == true)
+                || sharesSiblingBoundary(left, right)
+            return (sibling ? 0 : AIReadingTypography.paragraphGap)
                 + (centered.contains(following.location) ? joinCorrection : 0)
                 - (centered.contains(preceding.location) ? joinCorrection : 0)
         }
@@ -120,11 +135,23 @@ extension NSAttributedString.Key {
                 let neighboringCode = previous.map { isCode($0) && NSMaxRange($0) == current.location } ?? false
                 let followingCode = line(at: cursor).map(isCode) ?? false
                 let stack = quotesAt(current)
-                if !stack.isEmpty || code && (!neighboringCode || !followingCode) {
+                let item = itemsAt(current).last
+                if hasLists && !code && isProse(current) && !centered.contains(current.location) {
+                    // A TeX attachment keeps the mixed line's higher baseline;
+                    // its marker, when present, follows that same baseline.
+                    let baseline = item != nil && formulaLines.contains(current.location)
+                        ? 18.45 : AIReadingQuote.proseBaseline
+                    content.addAttribute(.texeedAnswerListBaseline, value: baseline, range: current)
+                }
+                if item != nil || !stack.isEmpty || code && (!neighboringCode || !followingCode) {
                     let style = spacingStyle(at: current.location)
                     if code {
                         if !neighboringCode { style.paragraphSpacingBefore += codePadding }
                         if !followingCode { style.paragraphSpacing += codePadding }
+                    }
+                    if let item {
+                        style.firstLineHeadIndent += item.leading
+                        style.headIndent += item.leading
                     }
                     if !stack.isEmpty {
                         let indent = CGFloat(stack.count) * AIReadingQuote.levelIndent
@@ -140,7 +167,8 @@ extension NSAttributedString.Key {
                     content.addAttribute(.paragraphStyle, value: style, range: current)
                 }
                 if let previous, NSMaxRange(previous) == current.location,
-                   (listLines[current.location] == false || isCode(previous) != code || changedQuote(previous,current)),
+                   (itemsAt(previous).last !== item || listLines[current.location] == false ||
+                    isCode(previous) != code || changedQuote(previous,current)),
                    lineGap(previous, current) {
                     addEndGap(after: previous, before: current)
                 }
@@ -159,6 +187,10 @@ extension NSAttributedString.Key {
                 let emptyLine: CGFloat = 0.001
                 setSeparator(current, height: max(emptyLine, desiredGap(previous, following) - emptyLine * CGFloat(count - 1)))
                 if last > cursor { setSeparator(NSRange(location: cursor, length: last - cursor), height: emptyLine) }
+                if sharesSiblingBoundary(itemsAt(previous), itemsAt(following)) {
+                    content.addAttribute(.texeedAnswerListBreak, value: true,
+                                         range: NSRange(location: current.location, length: last - current.location))
+                }
                 if !quotesAt(current).isEmpty && !quotesAt(previous).isEmpty && !quotesAt(following).isEmpty {
                     content.addAttribute(.texeedQuoteBreak, value: true,
                                          range: NSRange(location: current.location, length: last - current.location))

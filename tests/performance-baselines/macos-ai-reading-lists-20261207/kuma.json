@@ -1,0 +1,162 @@
+{
+  "host": "KUMA",
+  "version": "TeXeed WPF 0.6.20+2235abb6",
+  "dpi": 192,
+  "controlPath": [
+    "List",
+    "ListItem",
+    "Paragraph"
+  ],
+  "colors": {
+    "dark": "#FFF1F3",
+    "light": "#1F2328"
+  },
+  "numberFace": "IBM Plex Sans Regular",
+  "bodyPointSize": 18,
+  "lineHeight": 28.127,
+  "minimumListIndent": 24,
+  "firstLevelRatio": 1.5,
+  "extraDigitRatio": 0.5,
+  "bulletSize": 5.203,
+  "bulletLeftRelativeToText": -20.779,
+  "bulletCenterAboveBaseline": 6.5045,
+  "periodRightGap": 15.414,
+  "periodMaximumX": [
+    16.586,
+    25.586,
+    52.586
+  ],
+  "preListGap": 10,
+  "postListGap": 10,
+  "enterNestedGap": 10,
+  "exitNestedGap": 0,
+  "siblingGap": 0,
+  "frames": {
+    "876": [
+      [
+        5,
+        38.127,
+        741,
+        112.507
+      ],
+      [
+        5,
+        198.76,
+        741,
+        56.253
+      ],
+      [
+        5,
+        303.14,
+        741,
+        216.887
+      ],
+      [
+        41,
+        369.393,
+        705,
+        56.253
+      ],
+      [
+        41,
+        463.773,
+        705,
+        56.253
+      ]
+    ],
+    "450": [
+      [
+        5,
+        38.127,
+        315,
+        140.633
+      ],
+      [
+        5,
+        226.887,
+        315,
+        56.253
+      ],
+      [
+        5,
+        331.267,
+        315,
+        216.887
+      ],
+      [
+        41,
+        397.52,
+        279,
+        56.253
+      ],
+      [
+        41,
+        491.9,
+        279,
+        56.253
+      ]
+    ]
+  },
+  "textLeft": [
+    32,
+    32,
+    41,
+    68,
+    68
+  ],
+  "copyIncludesMarkers": false,
+  "longItemLines": {
+    "876": 2,
+    "450": 3
+  },
+  "selection": {
+    "selectedBullets": "无序短项 Bullet A。\n无序长项 Bullet B，为了核对窄栏自动折行，第二行和它后面的文字都应该从同一列继续排。\n无序代码项 x + 1，继续检查。",
+    "selectedNumbered": "九号起始 Nine。\n十号项目 Ten。\n内层无序 Inner Bullet。\n内层无序末尾 Inner End。\n十一号末项 Eleven。\n内层有序 Inner One。\n内层有序 Inner Two。"
+  },
+  "baselines": {
+    "876": {
+      "items": [
+        60.303,
+        88.43,
+        144.683,
+        220.937,
+        249.063,
+        325.317,
+        353.443,
+        391.57,
+        419.697,
+        447.823,
+        485.95,
+        514.077
+      ],
+      "prose": [
+        22.177,
+        182.81,
+        287.19,
+        552.203
+      ]
+    },
+    "450": {
+      "items": [
+        60.303,
+        88.43,
+        172.81,
+        249.063,
+        277.19,
+        353.443,
+        381.57,
+        419.697,
+        447.823,
+        475.95,
+        514.077,
+        542.203
+      ],
+      "prose": [
+        22.177,
+        210.937,
+        315.317,
+        580.33
+      ]
+    }
+  }
+}
