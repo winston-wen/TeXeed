@@ -785,14 +785,12 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func attachPractice(turn: String, edit: AIPracticeEdit, kind: String) {
-        guard let root, let id = selectedID, let window, sendTask == nil else { return }
-        let panel = NSOpenPanel()
-        panel.title = kind == "upload" ? "上传练习附件" : kind == "directory" ? "引用练习文件夹" : "引用练习文件"
-        panel.allowsMultipleSelection = true
-        panel.canChooseFiles = kind != "directory"
-        panel.canChooseDirectories = kind == "directory"
-        panel.directoryURL = URL(fileURLWithPath: root, isDirectory: true)
-        panel.beginSheetModal(for: window) { [weak self] answer in
+        guard let root, let id = selectedID, let window, sendTask == nil,
+              let selection = AIPracticeFileButton.Selection(rawValue: kind) else { return }
+        let panel = selection.makePanel(projectRoot: root)
+        AIPracticeFileButton.presentPicker(panel, on: window, stillCurrent: { [weak self] in
+            self?.root == root && self?.selectedID == id
+        }) { [weak self] answer in
             guard answer == .OK else { return }
             Task { [weak self] in
                 guard let self, self.root == root, selectedID == id else { return }

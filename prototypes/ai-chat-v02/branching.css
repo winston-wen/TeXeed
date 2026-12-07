@@ -103,3 +103,11 @@
 .exercise-choice:has(>input:focus-visible:not([aria-disabled=true]))::after{content:"";position:absolute;pointer-events:none;border:1px dashed #fff1f3}
 .exercise-choice-radio::after{inset:0 0 0 14px}
 .exercise-choice-checkbox::after{inset:2px}
+
+.exercise .exercise-file-line .exercise-file-button{height:29.4px;margin:0 3px;padding:2px 8px;border:1px solid #403838;border-radius:4px;background:transparent;color:#fff1f3;font:18px/23.4px "TeXeed Reading Plex","Hiragino Sans GB",var(--sans);white-space:nowrap;font-feature-settings:"ss04"}
+.exercise .exercise-file-line .exercise-file-button:hover,.exercise .exercise-file-line .exercise-file-button[aria-expanded=true]{background:#4b4242}
+.exercise .exercise-file-line .exercise-file-button[aria-disabled=true]{opacity:.4;background:transparent}
+.exercise .form-attachment-menu{position:fixed;z-index:35;display:flex;flex-direction:column;gap:0;width:130px;padding:4px;border:1px solid #5b5353;border-radius:5px;background:#2c2525}
+.exercise .form-attachment-menu[hidden]{display:none}
+.exercise .form-attachment-menu button{width:120px;height:25.24px;padding:0 8px 0 28px;border:0;border-radius:0;color:#fff1f3;background:transparent;text-align:left;font:13px/25.24px "Segoe UI","Microsoft YaHei UI",sans-serif}
+.exercise .form-attachment-menu button:hover,.exercise .form-attachment-menu button[data-highlighted=true]{background:#4b4242}

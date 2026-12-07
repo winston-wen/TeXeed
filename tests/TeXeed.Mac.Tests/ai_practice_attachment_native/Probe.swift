@@ -55,17 +55,45 @@ import Darwin
         let controls = views(in: row).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count
         let point = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
         let actionTitles = ["上传文件", "引用文件", "引用文件夹"]
-        let right = try menu(for: .rightMouseDown, flags: [], button: button, point: point, window: window)
-        let control = try menu(for: .leftMouseDown, flags: .control, button: button, point: point, window: window)
         var actions: [String] = []
         row.onAttachment = { actions.append($0) }
-        for item in right.items {
-            if let action = item.action { NSApp.sendAction(action, to: item.target, from: item) }
-        }
-        let openActions = actions
-        row.apply(try field("locked", from: fields), enabled: true)
-        for item in right.items {
-            if let action = item.action { NSApp.sendAction(action, to: item.target, from: item) }
+        var rightTitles: [String], controlTitles: [String], openActions: [String]
+        if let provider = button as? any TeXeedPointerContextMenu {
+            func shownRows(_ type: NSEvent.EventType, _ flags: NSEvent.ModifierFlags = []) throws -> [NSButton] {
+                guard let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: flags, timestamp: 0,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1) else {
+                    throw Failure(errorDescription: "Missing pointer event")
+                }
+                provider.preparePointerContextMenu(event)
+                provider.presentPointerContextMenu(event)
+                return NSApp.windows.last { $0.accessibilityIdentifier() == "TeXeed.AI.PracticeFileMenu" }
+                    .flatMap { $0.contentView }.map { views(in: $0).compactMap { $0 as? NSButton } } ?? []
+            }
+            let right = try shownRows(.rightMouseUp)
+            rightTitles = right.map(\.title)
+            right.first?.performClick(nil)
+            let control = try shownRows(.leftMouseUp, .control)
+            controlTitles = control.map(\.title)
+            control.dropFirst().first?.performClick(nil)
+            try shownRows(.rightMouseUp).last?.performClick(nil)
+            openActions = actions
+            row.apply(try field("locked", from: fields), enabled: true)
+            try require(!provider.ownsPointerContextMenu, "Locked attachment retained an actionable menu")
+            for item in right { item.performClick(nil) }
+        } else {
+            let right = try menu(for: .rightMouseDown, flags: [], button: button, point: point, window: window)
+            let control = try menu(for: .leftMouseDown, flags: .control, button: button, point: point, window: window)
+            try require(right === control && button.menu === right, "Pointer gestures did not resolve one menu")
+            rightTitles = right.items.map(\.title)
+            controlTitles = control.items.map(\.title)
+            for item in right.items {
+                if let action = item.action { NSApp.sendAction(action, to: item.target, from: item) }
+            }
+            openActions = actions
+            row.apply(try field("locked", from: fields), enabled: true)
+            for item in right.items {
+                if let action = item.action { NSApp.sendAction(action, to: item.target, from: item) }
+            }
         }
         if !historical {
             try require(title == expected, "Unexpected displayed state \(title)")
@@ -73,13 +101,13 @@ import Darwin
                         details[3].contains("本次提交：\nnotes.txt") && !details[3].contains("additional.txt") &&
                         details[4].contains("上次提交（不会自动再次上传）：\nnotes.txt\n未勾选：additional.txt"), "Attachment tooltips differed: \(details)")
             try require(details[4] == details[5] && enabled == [true, true, true, false, true, true], "Reopen changed the form state")
-            try require(right.items.map(\.title) == actionTitles && control === right && button.menu === right,
+            try require(rightTitles == actionTitles && controlTitles == rightTitles,
                         "Pointer gestures do not share the exercise menu")
             try require(openActions == ["upload", "file", "directory"] && actions == openActions, "Picker dispatched in the wrong lock state")
             try require(!window.isVisible && !NSApp.isActive, "The probe exposed a desktop window")
         }
         return ["titles": title, "details": details, "enabled": enabled, "menuActions": openActions,
-                "rightMenu": right.items.map(\.title), "controlMenu": control.items.map(\.title), "lockedActions": actions.count - openActions.count,
+                "rightMenu": rightTitles, "controlMenu": controlTitles, "lockedActions": actions.count - openActions.count,
                 "dispatchMS": dispatch, "settledMS": settled, "liveBytesChanged": liveBytes, "visibleControls": controls]
     }
 

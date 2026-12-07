@@ -1,0 +1,295 @@
+{
+  "baseline": "88e370c0",
+  "windowsBaseline": "2235abb6",
+  "probeSHA256": "6ae8e5bea7d3447f42a8c955102211c0177ade449294565e96392ad15bbb6251",
+  "environment": {
+    "macOS": "27.2.1",
+    "architecture": "arm64",
+    "cpu": "Apple M6",
+    "conditions": "Optimized AppKit probes, window out of viewport, 876 DIP reader, dark theme, 60 ms settle"
+  },
+  "resizeOnly": false,
+  "windowOrdered": true,
+  "captures": {
+    "before": {
+      "button": [
+        204.248,
+        585.8125,
+        121,
+        16
+      ],
+      "menu": [],
+      "metrics": {
+        "dismissedMS": 37.67766666715033,
+        "liveBytesChanged": 1130336,
+        "openedMS": 17.754874999809545,
+        "settledMS": 98.6282083322294,
+        "showDispatchMS": 25.963041669456288,
+        "showHeap": 2380176,
+        "showSettledMS": 87.32483333005803,
+        "visibleControls": 25
+      },
+      "openedColors": [],
+      "options": [
+        "上传文件",
+        "引用文件",
+        "引用文件夹"
+      ],
+      "pickerCases": [],
+      "requests": [],
+      "rows": []
+    },
+    "candidate": {
+      "button": [
+        207.248,
+        578.475,
+        176.36399999999998,
+        29.399999999999977
+      ],
+      "menu": [
+        0,
+        0,
+        130,
+        85.72
+      ],
+      "metrics": {
+        "dismissedMS": 37.90987499814946,
+        "liveBytesChanged": 316320,
+        "openedMS": 5.578541662544012,
+        "settledMS": 102.00866666127695,
+        "showDispatchMS": 23.233791667735204,
+        "showHeap": 2151936,
+        "showSettledMS": 85.20083333132789,
+        "visibleControls": 24
+      },
+      "openedColors": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          75,
+          66,
+          66,
+          255
+        ]
+      ],
+      "options": [
+        "上传文件",
+        "引用文件",
+        "引用文件夹"
+      ],
+      "pickerCases": [
+        {
+          "kind": "upload",
+          "owner": true,
+          "returnFocus": true,
+          "title": "选择要上传的文件"
+        },
+        {
+          "kind": "file",
+          "owner": true,
+          "returnFocus": true,
+          "title": "选择要引用的文件"
+        },
+        {
+          "kind": "directory",
+          "owner": true,
+          "returnFocus": true,
+          "title": "选择要引用的文件夹"
+        }
+      ],
+      "requests": [
+        "upload"
+      ],
+      "rows": [
+        [
+          5,
+          5,
+          120,
+          25.24
+        ],
+        [
+          5,
+          30.24,
+          120,
+          25.24
+        ],
+        [
+          5,
+          55.48,
+          120,
+          25.24
+        ]
+      ]
+    }
+  },
+  "pairedMedianChange": {
+    "dismissedMS": -9.085958336072508,
+    "liveBytesChanged": -942336,
+    "openedMS": -15.30770833051065,
+    "settledMS": -10.378958329965826,
+    "showDispatchMS": -1.4274999994086102,
+    "showHeap": -149952,
+    "showSettledMS": -2.6045416670967825,
+    "visibleControls": -1
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "dismissedMS": 29.91479166666977,
+        "liveBytesChanged": 193408,
+        "openedMS": 2.4741666711634025,
+        "settledMS": 91.6271250025602,
+        "showDispatchMS": 23.03320833016187,
+        "showHeap": 2191072,
+        "showSettledMS": 85.52008333208505,
+        "visibleControls": 24
+      },
+      "before": {
+        "dismissedMS": 41.846041662211064,
+        "liveBytesChanged": 1139744,
+        "openedMS": 16.598708331002854,
+        "settledMS": 105.94908332859632,
+        "showDispatchMS": 24.25516666698968,
+        "showHeap": 2378976,
+        "showSettledMS": 86.57237500301562,
+        "visibleControls": 25
+      }
+    },
+    {
+      "before": {
+        "dismissedMS": 41.38116666581482,
+        "liveBytesChanged": 1140384,
+        "openedMS": 19.19120833190391,
+        "settledMS": 104.72879166627536,
+        "showDispatchMS": 25.54495833464898,
+        "showHeap": 2324896,
+        "showSettledMS": 87.82454166794196,
+        "visibleControls": 25
+      },
+      "candidate": {
+        "dismissedMS": 30.256000005465467,
+        "liveBytesChanged": 198048,
+        "openedMS": 2.565833339758683,
+        "settledMS": 94.34983333630953,
+        "showDispatchMS": 24.11745833524037,
+        "showHeap": 2207312,
+        "showSettledMS": 85.22000000084518,
+        "visibleControls": 24
+      }
+    },
+    {
+      "candidate": {
+        "dismissedMS": 30.872541668941267,
+        "liveBytesChanged": 190048,
+        "openedMS": 3.449791664024815,
+        "settledMS": 91.2787083289004,
+        "showDispatchMS": 24.222625004767906,
+        "showHeap": 2216032,
+        "showSettledMS": 86.44904167158529,
+        "visibleControls": 24
+      },
+      "before": {
+        "dismissedMS": 37.34029166662367,
+        "liveBytesChanged": 1141728,
+        "openedMS": 17.58033333317144,
+        "settledMS": 98.28366666624788,
+        "showDispatchMS": 31.650083328713663,
+        "showHeap": 2365984,
+        "showSettledMS": 95.85579166741809,
+        "visibleControls": 25
+      }
+    },
+    {
+      "before": {
+        "dismissedMS": 37.14691666391445,
+        "liveBytesChanged": 1128480,
+        "openedMS": 17.63924999977462,
+        "settledMS": 101.24779166653752,
+        "showDispatchMS": 28.99887500097975,
+        "showHeap": 2353216,
+        "showSettledMS": 91.96758333564503,
+        "visibleControls": 25
+      },
+      "candidate": {
+        "dismissedMS": 29.31841666577384,
+        "liveBytesChanged": 190032,
+        "openedMS": 2.33154166926397,
+        "settledMS": 90.4771666682791,
+        "showDispatchMS": 24.42295833316166,
+        "showHeap": 2217184,
+        "showSettledMS": 86.62008333340054,
+        "visibleControls": 24
+      }
+    },
+    {
+      "candidate": {
+        "dismissedMS": 29.78291666659061,
+        "liveBytesChanged": 189088,
+        "openedMS": 2.33154166926397,
+        "settledMS": 93.8771250002901,
+        "showDispatchMS": 27.942083332163747,
+        "showHeap": 2182432,
+        "showSettledMS": 89.73741666704882,
+        "visibleControls": 24
+      },
+      "before": {
+        "dismissedMS": 38.86887500266312,
+        "liveBytesChanged": 1137664,
+        "openedMS": 19.089541667199228,
+        "settledMS": 100.85104166500969,
+        "showDispatchMS": 26.72891666588839,
+        "showHeap": 2368864,
+        "showSettledMS": 89.49449999636272,
+        "visibleControls": 25
+      }
+    },
+    {
+      "before": {
+        "dismissedMS": 49.5113750002929,
+        "liveBytesChanged": 1120864,
+        "openedMS": 29.399375001958106,
+        "settledMS": 111.07654166698921,
+        "showDispatchMS": 25.26870833389694,
+        "showHeap": 2329856,
+        "showSettledMS": 85.93549999932293,
+        "visibleControls": 25
+      },
+      "candidate": {
+        "dismissedMS": 29.78537500166567,
+        "liveBytesChanged": 187872,
+        "openedMS": 2.3405000029015355,
+        "settledMS": 90.14437500445638,
+        "showDispatchMS": 25.515041663311422,
+        "showHeap": 2186912,
+        "showSettledMS": 88.08899999712594,
+        "visibleControls": 24
+      }
+    },
+    {
+      "candidate": {
+        "dismissedMS": 28.578541670867708,
+        "liveBytesChanged": 198144,
+        "openedMS": 2.227000004495494,
+        "settledMS": 92.00812500057509,
+        "showDispatchMS": 22.823874998721294,
+        "showHeap": 2187536,
+        "showSettledMS": 83.24362499843119,
+        "visibleControls": 24
+      },
+      "before": {
+        "dismissedMS": 35.548916668631136,
+        "liveBytesChanged": 1138000,
+        "openedMS": 16.890124999918044,
+        "settledMS": 95.74916667042999,
+        "showDispatchMS": 25.024166665389203,
+        "showHeap": 2387152,
+        "showSettledMS": 86.82416666852077,
+        "visibleControls": 25
+      }
+    }
+  ]
+}

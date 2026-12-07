@@ -1,0 +1,154 @@
+{
+  "group": "file",
+  "build": "2235abb6",
+  "theme": "ristretto",
+  "dpi": 192,
+  "panelDip": [
+    876,
+    727
+  ],
+  "units": "panelXYWH 用 DIP，screen 和 offset 用物理像素。",
+  "button": {
+    "label": "合成证据 · 添加附件",
+    "accessibleName": "添加附件：合成证据",
+    "panelXYWH": [
+      207.24667,
+      257.29,
+      176.36,
+      29.4
+    ],
+    "screenXY": [
+      1048,
+      703
+    ],
+    "em": 18,
+    "cjkFace": "Hiragino Sans GB / W3",
+    "separatorFace": "IBM Plex Sans / Regular",
+    "text": "#FFFFF1F3",
+    "paddingLTRB": [
+      8,
+      2,
+      8,
+      2
+    ],
+    "marginLTRB": [
+      3,
+      0,
+      3,
+      0
+    ],
+    "stroke": "#FF403838",
+    "strokeWidth": 1,
+    "radius": 4,
+    "idleFill": "#00FFFFFF",
+    "menuOpenFill": "#FF4B4242"
+  },
+  "menu": {
+    "placement": "MousePoint",
+    "placementTarget": "file button",
+    "direction": "从点击点向右下展开",
+    "hitScreenXY": [
+      1225,
+      732
+    ],
+    "menuScreenXY": [
+      1225,
+      732
+    ],
+    "menuPanelXYWH": [
+      295.5,
+      272,
+      130,
+      85.72
+    ],
+    "offsetFromButtonTopLeftPx": [
+      177,
+      29
+    ],
+    "offsetFromButtonBottomLeftPx": [
+      177,
+      -29
+    ],
+    "items": [
+      {
+        "title": "上传文件",
+        "panelXYWH": [
+          300.5,
+          277,
+          120,
+          25.24
+        ],
+        "screenXY": [
+          1235,
+          742
+        ],
+        "hasSubmenu": false
+      },
+      {
+        "title": "引用文件",
+        "panelXYWH": [
+          300.5,
+          302,
+          120,
+          25.24
+        ],
+        "screenXY": [
+          1235,
+          792
+        ],
+        "hasSubmenu": false
+      },
+      {
+        "title": "引用文件夹",
+        "panelXYWH": [
+          300.5,
+          327.5,
+          120,
+          25.24
+        ],
+        "screenXY": [
+          1235,
+          843
+        ],
+        "hasSubmenu": false
+      }
+    ],
+    "allItemsEnabled": true,
+    "highlightOnOpen": null,
+    "focusOnOpen": "附件按钮",
+    "esc": {
+      "privateDesktopWpfMenuMode": false,
+      "afterPointerOpen": {
+        "menuStillOpen": true,
+        "focus": "附件按钮"
+      },
+      "afterNativeContextMenuKey": {
+        "menuStillOpen": true,
+        "focus": "附件按钮"
+      },
+      "afterFixtureFocusToPopupRoot": {
+        "menuStillOpen": true,
+        "focus": "PopupRoot"
+      },
+      "interactiveDesktopFocusRestoration": "未验证。隔离桌面上的 Escape 未关闭菜单。"
+    }
+  },
+  "originalPicker": {
+    "command": "上传文件",
+    "title": "选择要上传的文件",
+    "outerSizeDip": [
+      676,
+      480
+    ],
+    "owner": "主窗口",
+    "rootOwner": "主窗口",
+    "nativeFocusWhileOpen": "文件选择器",
+    "action": "取消",
+    "selectedFiles": 0,
+    "focusAfterCancel": "合成证据 · 添加附件",
+    "mainActiveAfterCancel": true,
+    "menuOpenAfterCancel": false,
+    "entryDelta": 0,
+    "attachmentDelta": 0
+  }
+}

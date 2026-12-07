@@ -327,7 +327,7 @@ struct AIPracticeState: Decodable, Equatable {
     private var multilineHeight: NSLayoutConstraint?
     private var multiline: NSTextView? { multilineArea?.editor }
     private var toggle: AIPracticeChoice?
-    private var picker: NSButton?
+    private var picker: AIPracticeFileButton?
     private var gradeMark: NSTextField?
     private weak var gradeTarget: NSView?
     private var originalGradeHelp: String?
@@ -384,31 +384,25 @@ struct AIPracticeState: Decodable, Equatable {
             control = button
             gradeTarget = button
         default:
-            let button = ActionButton("") { [weak self] in self?.showPicker() }
+            let button = AIPracticeFileButton()
             button.setAccessibilityLabel("添加附件：" + (field.label ?? field.id))
-            button.menu = pickerMenu()
+            button.onChoose = { [weak self] kind in
+                guard let self, enabled, !self.field.locked else { return }
+                onAttachment?(kind.rawValue)
+            }
+            button.onMeasureChanged = { [weak self] in self?.onResize?() }
             picker = button
             control = button
             gradeTarget = button
         }
         self.gradeTarget = gradeTarget
         originalGradeHelp = gradeTarget.accessibilityHelp()
-        if toggle != nil {
+        if hasFixedChrome {
             addSubview(control)
-        } else if picker == nil {
+        } else {
             content.addArrangedSubview(control)
             control.setContentHuggingPriority(.defaultLow, for: .horizontal)
             addPinned(content, to: self)
-        } else {
-            content.addArrangedSubview(control)
-            content.translatesAutoresizingMaskIntoConstraints = false
-            addSubview(content)
-            NSLayoutConstraint.activate([
-                content.leadingAnchor.constraint(equalTo: leadingAnchor),
-                content.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
-                content.topAnchor.constraint(equalTo: topAnchor),
-                content.bottomAnchor.constraint(equalTo: bottomAnchor)
-            ])
         }
         apply(field, enabled: true)
     }
@@ -417,34 +411,39 @@ struct AIPracticeState: Decodable, Equatable {
 
     override func layout() {
         super.layout()
-        guard let toggle else { return }
-        let size = toggle.intrinsicContentSize
-        toggle.frame = NSRect(x: AIPracticeChoice.leadingMargin, y: bounds.midY - size.height / 2,
+        guard let button = fixedButton else { return }
+        let size = button.intrinsicContentSize
+        button.frame = NSRect(x: leadingButtonMargin, y: bounds.midY - size.height / 2,
                               width: size.width, height: size.height)
         if let mark = gradeMark, !mark.isHidden {
             let markSize = mark.fittingSize
-            mark.frame = NSRect(x: toggle.frame.maxX + AIPracticeChoice.trailingMargin + content.spacing,
+            mark.frame = NSRect(x: button.frame.maxX + trailingButtonMargin + content.spacing,
                                 y: bounds.midY - markSize.height / 2, width: markSize.width, height: markSize.height)
         }
     }
 
     var preferredHeight: CGFloat {
-        if let toggle { return toggle.intrinsicContentSize.height }
+        if let fixedButton { return fixedButton.intrinsicContentSize.height }
         return singleLine == nil ? ceil(max(24, fittingSize.height)) : AIPracticeReadOnlyField.fieldHeight
     }
     var preferredWidth: CGFloat {
         if singleLine != nil { return AIPracticeReadOnlyField.fieldWidth + gradeColumnWidth }
-        if let toggle {
-            return AIPracticeChoice.leadingMargin + toggle.intrinsicContentSize.width + AIPracticeChoice.trailingMargin + gradeColumnWidth
+        if let fixedButton {
+            return leadingButtonMargin + fixedButton.intrinsicContentSize.width + trailingButtonMargin + gradeColumnWidth
         }
         return ceil(max(85, fittingSize.width))
     }
     var hasSingleLine: Bool { singleLine != nil }
     var hasMultiline: Bool { multilineArea != nil }
+    var hasFixedChrome: Bool { fixedButton != nil }
+    private var fixedButton: NSButton? { (toggle as NSButton?) ?? picker }
+    private var leadingButtonMargin: CGFloat { toggle == nil ? AIPracticeFileButton.margin : AIPracticeChoice.leadingMargin }
+    private var trailingButtonMargin: CGFloat { toggle == nil ? AIPracticeFileButton.margin : AIPracticeChoice.trailingMargin }
     var choiceType: AIPracticeChoice.Kind? { toggle?.kind }
     var readingBaselineFromTop: CGFloat? {
         if hasSingleLine { return AIPracticeReadOnlyField.readingBaselineFromTop }
-        return toggle?.readingBaselineFromTop
+        if let toggle { return toggle.readingBaselineFromTop }
+        return picker == nil ? nil : AIPracticeFileButton.readingBaselineFromTop
     }
     var practiceFocusTarget: NSView? {
         if let singleLine { return singleLine }
@@ -456,7 +455,7 @@ struct AIPracticeState: Decodable, Equatable {
 
     private var gradeColumnWidth: CGFloat {
         guard let mark = gradeMark, !mark.isHidden else { return 0 }
-        if toggle != nil { return mark.fittingSize.width + content.spacing + 2 }
+        if hasFixedChrome { return mark.fittingSize.width + content.spacing + 2 }
         return mark.fittingSize.width + content.spacing + content.edgeInsets.right - mark.alignmentRectInsets.right
     }
 
@@ -470,6 +469,7 @@ struct AIPracticeState: Decodable, Equatable {
         singleLine?.applyTheme(palette)
         multilineArea?.applyTheme(palette)
         toggle?.applyTheme(palette)
+        picker?.applyTheme(palette)
         gradeMark?.textColor = palette.practiceGrade
     }
 
@@ -537,6 +537,7 @@ struct AIPracticeState: Decodable, Equatable {
         toggle?.isEnabled = editable
         if let picker {
             picker.isEnabled = editable
+            if !editable { picker.dismissPickerMenu(restoreFocus: false) }
             let purpose = field.label ?? field.id
             var title = purpose + " · 添加附件"
             if !field.attachments.isEmpty {
@@ -545,7 +546,7 @@ struct AIPracticeState: Decodable, Equatable {
             if !field.locked, let previous = field.previousAttachmentCount, previous > 0 {
                 title += " · 上次提交 \(previous) 项"
             }
-            if picker.title != title { picker.title = title }
+            if picker.title != title { picker.title = title; needsLayout = true }
             let description = field.attachmentDescription ?? field.attachments.joined(separator: "\n")
             let help = description.isEmpty ? purpose : purpose + "\n" + description
             if picker.toolTip != help { picker.toolTip = help }
@@ -561,7 +562,7 @@ struct AIPracticeState: Decodable, Equatable {
                 gradeMark.setAccessibilityLabel(nil)
                 content.edgeInsets = NSEdgeInsets()
                 gradeTarget?.setAccessibilityHelp(originalGradeHelp)
-                if toggle != nil { needsLayout = true }
+                if hasFixedChrome { needsLayout = true }
             }
             return
         }
@@ -581,7 +582,7 @@ struct AIPracticeState: Decodable, Equatable {
             mark.setContentHuggingPriority(.required, for: .horizontal)
             mark.setContentCompressionResistancePriority(.required, for: .horizontal)
             mark.isHidden = true
-            if toggle != nil { addSubview(mark) }
+            if hasFixedChrome { addSubview(mark) }
             else { content.addArrangedSubview(mark) }
             if let input = content.arrangedSubviews.first {
                 // The AppKit stack spaces alignment rectangles. Use the visible edges of the field and mark.
@@ -592,12 +593,12 @@ struct AIPracticeState: Decodable, Equatable {
         }
         mark.stringValue = symbol
         if mark.isHidden {
-            if toggle == nil {
+            if !hasFixedChrome {
                 content.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 2 + mark.alignmentRectInsets.right)
             }
             mark.isHidden = false
         }
-        if toggle != nil { needsLayout = true }
+        if hasFixedChrome { needsLayout = true }
         mark.toolTip = detail
         mark.setAccessibilityLabel(detail)
         let previous = originalGradeHelp ?? ""
@@ -628,27 +629,4 @@ struct AIPracticeState: Decodable, Equatable {
         onChange?(field.type == "radio" ? field.option ?? "" : toggle.state == .on ? "true" : "false")
     }
 
-    private func showPicker() {
-        guard enabled, !field.locked, let picker else { return }
-        picker.menu?.popUp(positioning: nil, at: .zero, in: picker)
-    }
-
-    private func pickerMenu() -> NSMenu {
-        let menu = NSMenu()
-        let choices = [("上传文件", "upload", "保存所选文件的内容快照。"),
-                       ("引用文件", "file", "引用文件路径，按需读取当前内容。"),
-                       ("引用文件夹", "directory", "引用文件夹路径，按需读取当前内容。")]
-        for (title, kind, help) in choices {
-            let item = NSMenuItem(title: title, action: #selector(chooseFile(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = kind
-            item.toolTip = help
-            menu.addItem(item)
-        }
-        return menu
-    }
-
-    @objc private func chooseFile(_ item: NSMenuItem) {
-        if enabled, !field.locked, let kind = item.representedObject as? String { onAttachment?(kind) }
-    }
 }

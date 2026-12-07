@@ -2601,9 +2601,9 @@ enum AIKeychain {
         let changes: [(Int, NSSize)] = practicePlacements.indices.compactMap { index in
             let placement = practicePlacements[index]
             guard let field = placement.view as? AIPracticeControl,
-                  field.hasMultiline || field.hasSingleLine || field.choiceType != nil || placement.followsReadingWidth else { return nil }
+                  field.hasMultiline || field.hasSingleLine || field.hasFixedChrome || placement.followsReadingWidth else { return nil }
             let width = placement.followsReadingWidth ? tableViewportWidth
-                : field.hasSingleLine || field.choiceType != nil ? field.preferredWidth : placement.size.width
+                : field.hasSingleLine || field.hasFixedChrome ? field.preferredWidth : placement.size.width
             let size = NSSize(width: width, height: field.preferredHeight(forWidth: width))
             return size != placement.size ? (index, size) : nil
         }
@@ -3015,11 +3015,7 @@ enum AIKeychain {
                     let followsReadingWidth = standalone && !inTable
                     let control = practice.inlineControl(segmentId: segment.id, field: candidate.field,
                         occurrence: candidate.occurrence, multiline: followsReadingWidth && candidate.field.type == "textarea")
-                    let width: CGFloat
-                    if followsReadingWidth { width = tableViewportWidth }
-                    else if textField || control.choiceType != nil { width = control.preferredWidth }
-                    else if inTable { width = 115 }
-                    else { width = min(165, tableViewportWidth) }
+                    let width = followsReadingWidth ? tableViewportWidth : control.preferredWidth
                     let start = output.length
                     if followsReadingWidth && control.hasSingleLine { standaloneSingleLines.append(start) }
                     let height = control.preferredHeight(forWidth: width)

@@ -36,7 +36,7 @@
   const initial = () => ({ version: 1, active: 'root', selected: 'root', pending: null, bookmarks: [], sessions: [{ id: 'root', title: 'Saber OT 的代数结构', parent: null, source: null, draft: '', turns: [{ id: 'root-turn', question: '请给我讲讲 Saber OT 底层的代数结构。', answer: rootBlocks(), demo: true }] }] });
   const readState = () => { try { const value = JSON.parse(localStorage.getItem(KEY) || 'null'); const loaded = value && value.version === 1 && Array.isArray(value.sessions) && value.sessions.length ? value : initial(); loaded.pendingBySession ||= {}; loaded.bookmarks ||= []; if (loaded.pending?.parentId && !loaded.pendingBySession[loaded.pending.parentId]) loaded.pendingBySession[loaded.pending.parentId] = loaded.pending; for (const s of loaded.sessions) { s.references ||= []; s.attachments ||= []; for (const turn of s.turns || []) { if (!turn.answer?.some(item => item.kind === 'exercise')) continue; try { const values = JSON.parse(localStorage.getItem(formKey(s.id, turn.id)) || 'null'); if (values && typeof values === 'object' && !Array.isArray(values)) { if (values.values && typeof values.values === 'object') { turn.formValues = values.values; turn.formInvalidations = values.invalidations || {}; } else turn.formValues = values; } } catch { /* Preserve the rest of the session if a form draft is unreadable. */ } } const references = JSON.parse(localStorage.getItem(referencesKey(s.id)) || 'null'); if (Array.isArray(references)) s.references = references; const viewport = localStorage.getItem(viewportKey(s.id)); if (viewport !== null && Number.isFinite(Number(viewport))) s.viewport = Number(viewport); const draft = JSON.parse(localStorage.getItem(draftKey(s.id)) || 'null'); if (draft) { s.draft = draft.draft; if (draft.attachments) s.attachments = draft.attachments; if (draft.pending) loaded.pendingBySession[s.id] = draft.pending; else delete loaded.pendingBySession[s.id]; } const old = loaded.pendingBySession[s.id]; if (old?.kind === 'quote') { if (!s.references.some(r => r.legacyPending)) s.references.push({ id: uid(), blockId: old.blockId, quote: old.quote, textOffset: old.sourceTextOffset, comment: '', selected: true, attachments: [], legacyPending: old }); delete loaded.pendingBySession[s.id]; } } loaded.pending = loaded.pendingBySession[loaded.active] || null; return loaded; } catch { return initial(); } };
   let state = readState(), currentSelection = null, currentParagraph = null, focusedBlock = null, bookmarkCandidate = null, editingReference = null, mapOpen = false, pendingFileReads = 0;
-  let formAttachmentOrigin = null, answerMarking = false, answerMarkingStatusTimer = null;
+  let formAttachmentOrigin = null, formAttachmentTarget = null, answerMarking = false, answerMarkingStatusTimer = null;
   function setAnswerMarking(active) {
     const was = answerMarking; answerMarking = active; transcript.classList.toggle('answer-marking', active);
     if (answerMarkingStatusTimer !== null) { clearTimeout(answerMarkingStatusTimer); answerMarkingStatusTimer = null; }
@@ -301,6 +301,7 @@
     return true;
   }
   let dismissFormUnlock = null, pendingFormUnlock = null, formUnlockTarget = null, restoringUnlockFocus = false;
+  let dismissPracticeFileMenu = null;
   const formUnlockLabel = '解锁本轮题目';
   function focusWithoutUnlockPrompt(target) {
     restoringUnlockFocus = true;
@@ -552,22 +553,60 @@
         }
         el.appendChild(group);
       }
-      const fileGroup = document.createElement('fieldset');
+      const fileGroup = document.createElement('fieldset'); fileGroup.className = 'exercise-file-line';
       const choices = document.createElement('span'); choices.className = 'form-attachment-menu'; choices.hidden = true;
+      choices.setAttribute('role', 'menu');
       const pick = document.createElement('button');
-      pick.type = 'button'; pick.disabled = locked;
+      pick.type = 'button'; pick.disabled = locked; pick.className = 'exercise-file-button';
       pick.dataset.formField = 'source-material'; pick.dataset.formPurpose = '核对题目的参考资料'; pick.dataset.formTurn = turn.id;
       pick.setAttribute('aria-label', '添加附件：' + pick.dataset.formPurpose);
+      pick.setAttribute('aria-haspopup', 'menu');
       pick.setAttribute('aria-expanded', 'false');
-      function showChoices(visible) { choices.hidden = !visible; pick.setAttribute('aria-expanded', String(visible)); }
-      pick.addEventListener('click', () => showChoices(choices.hidden));
-      pick.addEventListener('contextmenu', event => { event.preventDefault(); event.stopPropagation(); if (!pick.hasAttribute('aria-disabled')) showChoices(true); });
-      fileGroup.addEventListener('keydown', event => { if (event.key === 'Escape' && !choices.hidden) { event.preventDefault(); showChoices(false); pick.focus(); } });
+      let index = -1;
+      function outsideChoice(event) { if (!fileGroup.contains(event.target)) closeChoices(false); }
+      function closeChoices(restoreFocus = false) {
+        choices.hidden = true; pick.setAttribute('aria-expanded', 'false'); index = -1;
+        if (dismissPracticeFileMenu === closeChoices) dismissPracticeFileMenu = null;
+        document.removeEventListener('pointerdown', outsideChoice, true);
+        if (restoreFocus) pick.focus({ preventScroll: true });
+      }
+      function openChoices(event) {
+        if (locked) return;
+        dismissPracticeFileMenu?.();
+        choices.hidden = false; pick.setAttribute('aria-expanded', 'true');
+        for (const item of choices.children) delete item.dataset.highlighted;
+        const origin = pick.getBoundingClientRect();
+        const fromPointer = event.type === 'contextmenu' || event.detail > 0;
+        const x = fromPointer ? event.clientX : origin.left + origin.width / 2;
+        const y = fromPointer ? event.clientY : origin.top + origin.height / 2;
+        const size = choices.getBoundingClientRect();
+        choices.style.left = Math.max(0, Math.min(x, innerWidth - size.width)) + 'px';
+        choices.style.top = Math.max(0, Math.min(y + size.height <= innerHeight ? y : y - size.height, innerHeight - size.height)) + 'px';
+        pick.focus({ preventScroll: true });
+        dismissPracticeFileMenu = closeChoices;
+        document.addEventListener('pointerdown', outsideChoice, true);
+      }
+      pick.addEventListener('click', event => choices.hidden ? openChoices(event) : closeChoices(true));
+      pick.addEventListener('contextmenu', event => { event.preventDefault(); event.stopPropagation(); openChoices(event); });
+      fileGroup.addEventListener('keydown', event => {
+        if (choices.hidden) return;
+        if (event.key === 'Escape') { event.preventDefault(); closeChoices(true); }
+        else if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+          event.preventDefault();
+          const delta = event.key === 'ArrowDown' ? 1 : -1;
+          index = ((index < 0 ? (delta > 0 ? -1 : 0) : index) + delta + choices.children.length) % choices.children.length;
+          Array.from(choices.children).forEach((item, i) => i === index ? item.dataset.highlighted = 'true' : delete item.dataset.highlighted);
+        } else if (['Enter', ' '].includes(event.key)) {
+          event.preventDefault();
+          if (index >= 0) choices.children[index].click();
+        }
+      });
       fileGroup.append(pick, choices);
       for (const [title, picker, help] of [['上传文件', 'form-file-input', '保存所选文件的内容快照。'], ['引用文件', 'form-path-file-input', '引用文件路径，按需读取当前内容。'], ['引用文件夹', 'form-folder-input', '引用文件夹路径，按需读取当前内容。']]) {
         const button = document.createElement('button');
         button.type = 'button'; button.textContent = title; button.title = help; button.disabled = locked;
-        button.addEventListener('click', () => { showChoices(false); formAttachmentOrigin = { sessionId: current().id, turnId: turn.id, fieldId: pick.dataset.formField, purpose: pick.dataset.formPurpose }; $(picker).click(); });
+        button.setAttribute('role', 'menuitem'); button.tabIndex = -1;
+        button.addEventListener('click', () => { closeChoices(true); formAttachmentTarget = pick; formAttachmentOrigin = { sessionId: current().id, turnId: turn.id, fieldId: pick.dataset.formField, purpose: pick.dataset.formPurpose }; $(picker).click(); });
         choices.appendChild(button);
       }
       updateExerciseAttachment(pick, turn, form); el.appendChild(fileGroup);
@@ -706,6 +745,7 @@
       appendText('div', 'time', '示例时间　答复', wrap); return wrap;
   }
   function renderTranscript() {
+    dismissPracticeFileMenu?.();
     dismissFormUnlock?.();
     indexSameSessionLinks();
     transcript.replaceChildren();
@@ -1419,9 +1459,18 @@
   $('file-input').addEventListener('change', e => { const files = Array.from(e.target.files || []); e.target.value = ''; if (files.length) appendFiles(files); });
   $('path-file-input').addEventListener('change', e => { const files = Array.from(e.target.files || []); e.target.value = ''; if (files.length) addPathReferences(files.map(file => file.name), 'file'); });
   $('folder-input').addEventListener('change', e => { const files = Array.from(e.target.files || []); e.target.value = ''; if (files.length) addPathReferences([...new Set(files.map(file => file.webkitRelativePath.split('/')[0]))], 'directory'); else $('status').textContent = '浏览器无法选择空文件夹，或选择已取消。'; });
-  $('form-file-input').addEventListener('change', e => { const files = Array.from(e.target.files || []), origin = formAttachmentOrigin; e.target.value = ''; formAttachmentOrigin = null; if (origin?.sessionId !== state.active) { $('status').textContent = '会话已切换，请在原会话重新选择文件。'; return; } if (files.length) appendFiles(files, null, origin); });
-  $('form-path-file-input').addEventListener('change', e => { const files = Array.from(e.target.files || []), origin = formAttachmentOrigin; e.target.value = ''; formAttachmentOrigin = null; if (origin?.sessionId !== state.active) { $('status').textContent = '会话已切换，请在原会话重新选择文件。'; return; } if (files.length) addPathReferences(files.map(file => file.name), 'file', origin); });
-  $('form-folder-input').addEventListener('change', e => { const files = Array.from(e.target.files || []), origin = formAttachmentOrigin; e.target.value = ''; formAttachmentOrigin = null; if (origin?.sessionId !== state.active) { $('status').textContent = '会话已切换，请在原会话重新选择文件夹。'; return; } if (files.length) addPathReferences([...new Set(files.map(file => file.webkitRelativePath.split('/')[0]))], 'directory', origin); });
+  function finishPracticeFilePicker() {
+    const origin = formAttachmentOrigin, target = formAttachmentTarget;
+    formAttachmentOrigin = null; formAttachmentTarget = null;
+    if (origin?.sessionId === state.active && target?.isConnected) target.focus({ preventScroll: true });
+    return origin;
+  }
+  for (const key of ['form-file-input', 'form-path-file-input', 'form-folder-input']) {
+    $(key).addEventListener('cancel', finishPracticeFilePicker);
+  }
+  $('form-file-input').addEventListener('change', e => { const files = Array.from(e.target.files || []), origin = finishPracticeFilePicker(); e.target.value = ''; if (origin?.sessionId !== state.active) { $('status').textContent = '会话已切换，请在原会话重新选择文件。'; return; } if (files.length) appendFiles(files, null, origin); });
+  $('form-path-file-input').addEventListener('change', e => { const files = Array.from(e.target.files || []), origin = finishPracticeFilePicker(); e.target.value = ''; if (origin?.sessionId !== state.active) { $('status').textContent = '会话已切换，请在原会话重新选择文件。'; return; } if (files.length) addPathReferences(files.map(file => file.name), 'file', origin); });
+  $('form-folder-input').addEventListener('change', e => { const files = Array.from(e.target.files || []), origin = finishPracticeFilePicker(); e.target.value = ''; if (origin?.sessionId !== state.active) { $('status').textContent = '会话已切换，请在原会话重新选择文件夹。'; return; } if (files.length) addPathReferences([...new Set(files.map(file => file.webkitRelativePath.split('/')[0]))], 'directory', origin); });
   if (!('webkitdirectory' in $('folder-input'))) { $('attach-folder').disabled = true; $('attach-folder').textContent = '引用文件夹（浏览器不支持）'; }
   $('demo-assets').addEventListener('click', () => { const turn = { id: uid(), question: '图文交互示例', answer: demoAssetBlocks(), demo: true }; current().turns.push(turn); if (!save()) { current().turns.pop(); return; } transcript.appendChild(renderTurn(turn, current().turns.length - 1)); queueReaderPosition(() => { reader.scrollTop = reader.scrollHeight; }); $('status').textContent = '已添加图文示例；右键公式或图片可操作。'; });
   $('demo-forms').addEventListener('click', () => { const turn = { id: uid(), question: '给我出几道可以填写的题。', answer: [block('heading', '什么时候进一格？'), block('paragraph', '填写下表，再说明两个相邻输入的输出为什么不同。'), { id: uid(), kind: 'exercise', text: '' }], demo: true }; current().turns.push(turn); if (!save()) { current().turns.pop(); return; } renderTranscript(); queueReaderPosition(() => { reader.scrollTop = reader.scrollHeight; }); $('status').textContent = '填写示例已添加；发送下一条消息后锁定。'; });
