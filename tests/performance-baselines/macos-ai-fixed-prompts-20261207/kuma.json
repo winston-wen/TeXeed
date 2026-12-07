@@ -1,0 +1,206 @@
+{
+  "machine": "KUMA",
+  "reference": "TeXeed 0.6.20 / 2235abb6",
+  "dpi": 192,
+  "forms": {
+    "rename": {
+      "window": [
+        333,
+        151.5
+      ],
+      "client": [
+        6.5,
+        29,
+        320,
+        116
+      ],
+      "roles": {
+        "Input": [
+          20,
+          20,
+          280,
+          30.5
+        ],
+        "Cancel": [
+          183,
+          62.5,
+          54,
+          33
+        ],
+        "Accept": [
+          243,
+          62.5,
+          54,
+          33
+        ]
+      },
+      "note": "WPF double-click PreviewMouseDown routed on actual tab; native double-click injection did not verify on isolated KUMA. Right-click tab only showed close actions.",
+      "caption": {
+        "background": "#202020",
+        "closeHit": [
+          291,
+          6.5,
+          35.5,
+          22
+        ]
+      },
+      "widths": {
+        "minimum": [
+          333,
+          320,
+          280
+        ],
+        "ascii80": [
+          595,
+          582,
+          542
+        ],
+        "ascii120": [
+          855,
+          842,
+          802
+        ],
+        "ascii160": [
+          1115,
+          1102,
+          1062
+        ],
+        "ascii200": [
+          1375,
+          1362,
+          1322
+        ],
+        "han80": [
+          1115,
+          1102,
+          1062
+        ],
+        "han120": [
+          1635,
+          1622,
+          1582
+        ],
+        "han160and200": [
+          1935,
+          1922,
+          1882
+        ],
+        "workWidth": 1920,
+        "columns": [
+          "outer DIP",
+          "client DIP",
+          "input DIP"
+        ],
+        "observed": "Widen and return to minimum in place without reopening."
+      }
+    },
+    "bookmark": {
+      "window": [
+        380,
+        166.5
+      ],
+      "client": [
+        6.5,
+        29,
+        367,
+        131
+      ],
+      "roles": {
+        "Label": [
+          18,
+          18,
+          331,
+          17.5
+        ],
+        "Input": [
+          18,
+          43.5,
+          331,
+          30
+        ],
+        "Cancel": [
+          223,
+          85.5,
+          56,
+          27.5
+        ],
+        "Accept": [
+          290,
+          85.5,
+          56,
+          27.5
+        ]
+      },
+      "note": "Opened from actual selection; first 40 Unicode scalars selected. Blank Add remains enabled but does not close. Saved anchor matched original selected text.",
+      "caption": {
+        "background": "#F3F3F3",
+        "closeHit": [
+          338,
+          6.5,
+          35.5,
+          22
+        ]
+      }
+    },
+    "delete": {
+      "window": [
+        383,
+        183
+      ],
+      "client": [
+        6.5,
+        29,
+        370,
+        147.5
+      ],
+      "roles": {
+        "Stack": [
+          20,
+          20,
+          330,
+          107
+        ],
+        "Label": [
+          20,
+          20,
+          330,
+          17.5
+        ],
+        "Detail": [
+          20,
+          43.5,
+          330,
+          34.5
+        ],
+        "Actions": [
+          230,
+          94,
+          120,
+          33
+        ],
+        "Cancel": [
+          233,
+          94,
+          54,
+          33
+        ],
+        "Accept": [
+          293,
+          94,
+          54,
+          33
+        ]
+      },
+      "note": "Isolated Magpie connection, controls and active connection remained unchanged on both default Return and Escape. No credentials used.",
+      "caption": {
+        "background": "#202020",
+        "closeHit": [
+          341,
+          6.5,
+          35.5,
+          22
+        ]
+      }
+    }
+  }
+}

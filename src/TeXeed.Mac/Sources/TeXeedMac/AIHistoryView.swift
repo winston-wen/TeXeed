@@ -750,7 +750,7 @@ private final class AIHistoryRow: AIHistoryLayer {
 }
 
 @MainActor
-private final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
+final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
     fileprivate var palette = Palette(dark: false)
     var inputPointSize: CGFloat = 13
     var maximumLength: Int?

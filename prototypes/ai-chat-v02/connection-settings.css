@@ -6,11 +6,11 @@
 .settings h3 { margin:0; font-size:17px; line-height:1.45; font-weight:550 }
 .connection-heading,.field-action,.editor-actions { display:flex; align-items:center; gap:10px }
 .connection-heading { justify-content:space-between; margin-bottom:12px }
-.settings button,#workspace-delete-dialog button {
+.settings button {
  border:1px solid var(--guide); border-radius:4px; background:var(--panel);
  padding:5px 11px; font:inherit; line-height:1.45;
 }
-.settings button:hover,#workspace-delete-dialog button:hover { background:var(--hover) }
+.settings button:hover { background:var(--hover) }
 .settings .connection-primary { border-color:var(--focus); background:var(--focus-soft) }
 .settings .connection-back { color:var(--muted); background:transparent; border:0; padding:2px 0 }
 .settings .connection-back:hover { color:var(--ink); text-decoration:underline }
@@ -41,9 +41,6 @@
 #settings-status { min-height:0; margin:12px 0 }
 #settings-status:empty { display:none }
 .settings .prototype-note { border-top:1px solid var(--line); padding-top:12px; margin-top:24px }
-#workspace-delete-dialog { box-sizing:border-box; width:360px }
-#workspace-delete-dialog .row { justify-content:flex-end; margin-top:20px }
-#workspace-delete-dialog p { overflow-wrap:anywhere }
 @media(max-width:430px) {
  .connection-entry { gap:6px; grid-template-columns:32px minmax(0,1fr) auto auto }
  .connection-entry .row-action { padding:5px }

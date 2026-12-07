@@ -579,7 +579,7 @@ import CoreText
     }
 }
 
-@MainActor private final class ApprovalButton: ActionButton {
+@MainActor final class ApprovalButton: ActionButton {
     private let palette: Palette
     private let disclosure: Bool
     private let sidePadding: CGFloat
@@ -607,6 +607,9 @@ import CoreText
     required init?(coder: NSCoder) { nil }
     @objc private func activate() { fire?() }
     override var acceptsFirstResponder: Bool { true }
+    override var isEnabled: Bool {
+        didSet { needsDisplay = true }
+    }
     override func becomeFirstResponder() -> Bool { needsDisplay = true; return true }
     override func resignFirstResponder() -> Bool { needsDisplay = true; return true }
     override func highlight(_ flag: Bool) { super.highlight(flag); needsDisplay = true }
@@ -629,7 +632,7 @@ import CoreText
     override func draw(_ dirtyRect: NSRect) {
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
-        NSGraphicsContext.current?.cgContext.setAlpha(isHighlighted ? 0.7 : 1)
+        NSGraphicsContext.current?.cgContext.setAlpha(!isEnabled ? 0.4 : isHighlighted ? 0.7 : 1)
         if disclosure {
             let mark = NSBezierPath()
             if expanded {
@@ -647,7 +650,7 @@ import CoreText
             mark.stroke()
         } else {
             let box = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 4, yRadius: 4)
-            if hovering { palette.composerChoiceHover.setFill(); box.fill() }
+            if isEnabled && hovering { palette.composerChoiceHover.setFill(); box.fill() }
             palette.line.setStroke()
             box.lineWidth = 1
             box.stroke()

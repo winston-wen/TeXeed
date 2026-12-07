@@ -83,6 +83,9 @@ import Darwin
         window.orderBack(nil)
         let controller = AIWorkspaceController(view: pane, window: window)
         controller.show(root: CommandLine.arguments[1], selecting: "context-fixture")
+        func bookmarkContents() -> NSView? {
+            (window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.AddBookmark" } ?? window.attachedSheet)?.contentView
+        }
 
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "Missing reader")
         let viewport = try require(reader.enclosingScrollView?.contentView, "Missing reader viewport")
@@ -338,12 +341,15 @@ import Darwin
                     popup.performActionForItem(at: popup.index(of: item))
                 }
                 reader.scrollRangeToVisible(phrase)
+                if !window.isVisible { window.orderBack(nil) }
                 try invoke("添加标签", on: key("bookmarkAction", in: reader, selection: phrase,
                                            menuTitle: body, enabled: mouse.enabled))
-                let sheet = try await awaitValue("keyboard bookmark sheet") { window.attachedSheet?.contentView }
+                let sheet = try await awaitValue("keyboard bookmark window") { bookmarkContents() }
                 let label = try require(views(sheet).compactMap { $0 as? NSTextField }
                     .first { $0.accessibilityLabel() == "标签名称" }, "Missing bookmark label")
-                label.stringValue = "键盘正文标签"
+                if let editor = label.currentEditor() as? NSTextView {
+                    editor.insertText("键盘正文标签", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+                } else { label.stringValue = "键盘正文标签" }
                 try require(views(sheet).compactMap { $0 as? NSButton }.first { $0.title == "添加" },
                             "Missing bookmark confirmation").performClick(nil)
                 let notebook = try await awaitValue("saved keyboard bookmark") {
@@ -546,11 +552,14 @@ import Darwin
                 try await parent()?.references.first { $0.text == "等待时的批注" && $0.answerAnchor?.quote == quote }
             }
 
+            if !window.isVisible { window.orderBack(nil) }
             try invoke("添加标签")
-            let sheet = try await awaitValue("bookmark sheet") { window.attachedSheet?.contentView }
+            let sheet = try await awaitValue("bookmark window") { bookmarkContents() }
             let label = try require(views(sheet).compactMap { $0 as? NSTextField }
                 .first { $0.accessibilityLabel() == "标签名称" }, "Missing bookmark text")
-            label.stringValue = "等待时的标签"
+            if let editor = label.currentEditor() as? NSTextView {
+                editor.insertText("等待时的标签", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+            } else { label.stringValue = "等待时的标签" }
             try require(views(sheet).compactMap { $0 as? NSButton }.first { $0.title == "添加" },
                         "Missing bookmark confirmation").performClick(nil)
             _ = try await awaitValue("saved bookmark") {

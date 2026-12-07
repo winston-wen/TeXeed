@@ -373,11 +373,16 @@ private struct NativeAIRichProbe {
     }
 
     private static func nameBookmark(_ label: String, window: NSWindow) async throws {
-        try await until("bookmark naming sheet opened") { window.attachedSheet?.contentView != nil }
-        let sheet = try require(window.attachedSheet?.contentView, "Missing bookmark naming sheet")
+        func contents() -> NSView? {
+            (window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.AddBookmark" } ?? window.attachedSheet)?.contentView
+        }
+        try await until("bookmark naming window opened") { contents() != nil }
+        let sheet = try require(contents(), "Missing bookmark naming window")
         let input = try require(walk(sheet).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "标签名称" },
                                 "Missing local bookmark label field")
-        input.stringValue = label
+        if let editor = input.currentEditor() as? NSTextView {
+            editor.insertText(label, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        } else { input.stringValue = label }
         try require(button("添加", in: sheet), "Missing bookmark confirmation button").performClick(nil)
     }
 

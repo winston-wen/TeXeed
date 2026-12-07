@@ -1194,23 +1194,8 @@ enum ProjectFileRenameConflict: Error {
 
     private func nameBookmark(_ selection: AIAnswerSelection, label: String?) {
         guard let root, let id = selectedID, let window = view.window else { return }
-        let dialog = NSAlert()
-        dialog.messageText = "添加标签"
-        dialog.addButton(withTitle: "添加")
-        dialog.addButton(withTitle: "取消")
-        let input = NSTextField(string: String((label ?? selection.quote).trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)))
-        input.setAccessibilityLabel("标签名称")
-        input.placeholderString = "标签名称"
-        input.frame.size.width = 280
-        dialog.accessoryView = input
-        dialog.window.initialFirstResponder = input
-        dialog.beginTeXeedSheetModal(for: window) { [weak self] response in
-            guard response == .alertFirstButtonReturn, let self, self.root == root, selectedID == id else { return }
-            let label = input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !label.isEmpty, label.utf16.count <= 120 else {
-                view.showNotice("请输入有效的标签名称。")
-                return
-            }
+        AIFixedPrompt.bookmark(label ?? selection.quote, over: window) { [weak self] label in
+            guard let self, self.root == root, selectedID == id else { return }
             var request = BridgeRequest("aiBookmarkAdd")
             request.answerSelection = selection
             request.text = label

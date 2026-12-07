@@ -105,15 +105,21 @@ import AppKit
                     window.makeFirstResponder(composer)
                     composer.insertText(independentDraft, replacementRange: composer.selectedRange())
                     let action = try need(label.action, "Missing bookmark handler")
+                    if !window.isVisible { window.orderBack(nil) }
                     try check(NSApp.sendAction(action, to: label.target, from: label), "Bookmark command did not dispatch")
-                    try await wait("Bookmark sheet opened") { window.attachedSheet != nil }
-                    let sheet = try need(window.attachedSheet, "Missing bookmark sheet")
+                    func bookmarkWindow() -> NSWindow? {
+                        window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.AddBookmark" } ?? window.attachedSheet
+                    }
+                    try await wait("Bookmark window opened") { bookmarkWindow() != nil }
+                    let sheet = try need(bookmarkWindow(), "Missing bookmark window")
                     sheet.alphaValue = 0
                     let field = try need(sheet.contentView.flatMap { views($0).compactMap { $0 as? NSTextField }
                         .first { $0.accessibilityLabel() == "标签名称" } }, "Missing bookmark name field")
-                    field.stringValue = "实时提问标签"
+                    if let editor = field.currentEditor() as? NSTextView {
+                        editor.insertText("实时提问标签", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+                    } else { field.stringValue = "实时提问标签" }
                     try need(sheet.contentView.flatMap { button("添加", in: $0) }, "Missing Add action").performClick(nil)
-                    try await wait("Bookmark sheet closed") { window.attachedSheet == nil }
+                    try await wait("Bookmark window closed") { bookmarkWindow() == nil }
                     let durable = try await waitForBookmark(root)
                     try check(durable.bookmarks?.first?.anchor?.quote == quote && durable.turns.last?.incomplete == true,
                               "The bookmark was not saved on the still-running durable question")

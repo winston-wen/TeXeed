@@ -1041,6 +1041,7 @@ final class PDFDockTab: NSButton, NSDraggingSource {
 
     func trackPress(_ event: NSEvent, in window: NSWindow, selectOnClick: Bool) {
         if event.clickCount == 2, !event.modifierFlags.contains(.control), let onDoubleClick {
+            _ = window.makeFirstResponder(self)
             onDoubleClick()
             return
         }

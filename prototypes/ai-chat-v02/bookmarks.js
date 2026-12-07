@@ -191,7 +191,7 @@
  };
  $('copy-citation').onclick=()=>{if(citationScope?.isConnected)copyCitation(citationScope);closePopups();};
  $('thread').addEventListener('contextmenu',event=>{if(event.target.closest('.turn-footer,[data-question-citation],.question-text'))return;const quote=window.getSelection()?.toString().trim(),inside=event.target.closest('.turn'),turn=current().turns.find(item=>item.id===inside?.id);const reason=unavailable()||(event.target.closest('.answer')&&!canReferenceTurn(turn)?'回答生成结束后可添加标签。':'');pending=reason?null:currentSelection(event);const button=$('bookmark-selection');button.disabled=!pending?.quote;button.title=reason;if(!event.target.closest('.answer')&&inside&&quote){event.preventDefault();context={quote,selected:true};closePopups();showContextAt($('answer-menu'),event.clientX,event.clientY);$('annotate').disabled=true;$('copy-selection').disabled=false;$('copy-answer').disabled=true;}else{$('copy-answer').disabled=false;}});
- function nameBookmark(){if(!pending?.quote)return;closePopups();name.value=[...pending.quote.replace(/\s+/g,' ')].slice(0,120).join('');dialog.showModal();name.focus();name.select();}
+ function nameBookmark(){if(!pending?.quote)return;closePopups();name.value=[...pending.quote.trim()].slice(0,40).join('');dialog.showModal();name.focus();name.select();}
  $('bookmark-selection').onclick=nameBookmark;
  $('bookmark-citation').onclick=nameBookmark;
  $('bookmark-cancel').onclick=()=>dialog.close();$('bookmark-form').onsubmit=event=>{event.preventDefault();const label=name.value.trim();if(!label||!pending)return;current().bookmarks||=[];current().bookmarks.push({...pending,id:crypto.randomUUID(),name:label});persist();dialog.close();pending=null;window.refreshUserBookmarkMarkers();};

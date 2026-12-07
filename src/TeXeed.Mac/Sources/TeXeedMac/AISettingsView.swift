@@ -177,9 +177,15 @@ import AppKit
             let toggle = AIConnectionSwitch(title: switchLabel, enabled: active) { [weak self] in
                 self?.changeActive(profile, activate: !active)
             }
+            let remove = AIConnectionDeleteButton("删除", fire: {})
+            remove.isBordered = true
+            remove.bezelStyle = .rounded
+            remove.fire = { [weak self, weak remove] in
+                if let remove { _ = remove.window?.makeFirstResponder(remove) }
+                self?.confirmDelete(profile)
+            }
             let actions = row([toggle, labels, NSView(),
-                               button("编辑") { [weak self] in self?.showEditor(profile.kind, profile) },
-                               button("删除") { [weak self] in self?.confirmDelete(profile) }])
+                               button("编辑") { [weak self] in self?.showEditor(profile.kind, profile) }, remove])
             add(actions, fill: true)
             let divider = NSBox()
             divider.boxType = .separator
@@ -351,15 +357,14 @@ import AppKit
 
     private func confirmDelete(_ profile: AIProfile) {
         guard let window else { return }
-        let confirm = NSAlert()
-        confirm.messageText = "删除「\(profile.name)」？"
-        confirm.informativeText = profile.kind == "agy"
+        let provider = providerName(profile.kind)
+        let account = profile.kind == "chatgpt" ? (try? AIOAuth.account(for: profile))?.email : nil
+        let description = account.flatMap { $0.isEmpty ? nil : provider + " · " + $0 } ?? provider
+        let detail = profile.kind == "agy"
             ? "仅移除 TeXeed 的连接配置，不会退出 Antigravity CLI 登录。"
             : "将移除本机保存的连接配置与凭据。"
-        confirm.addButton(withTitle: "取消")
-        confirm.addButton(withTitle: "删除")
-        confirm.beginTeXeedSheetModal(for: window) { [weak self] result in
-            if result == .alertSecondButtonReturn { self?.delete(profile) }
+        AIFixedPrompt.deleteConnection(name: profile.name, provider: description, detail: detail, over: window) { [weak self] in
+            self?.delete(profile)
         }
     }
 
@@ -585,6 +590,10 @@ import AppKit
         }
         effort.selectItem(at: (([""] + choices).firstIndex(of: selected) ?? 0))
     }
+}
+
+@MainActor private final class AIConnectionDeleteButton: ActionButton {
+    override var acceptsFirstResponder: Bool { isEnabled }
 }
 
 @MainActor private final class AISettingsDocument: NSView {

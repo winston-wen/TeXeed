@@ -2536,7 +2536,7 @@ import UniformTypeIdentifiers
               let root = state.entry?.project.root else { return }
         let session = state.projectSession
         let controller = tab.controller
-        let sheet = AIConversationRenameSheet(title: tab.title) { [weak self, weak controller] title in
+        AIFixedPrompt.rename(tab.title, over: window) { [weak self, weak controller] title in
             guard let self, let controller else { return }
             @MainActor func isCurrent() -> Bool {
                 self.state.projectSession == session && !self.state.opening && self.state.entry?.project.root == root &&
@@ -2555,7 +2555,6 @@ import UniformTypeIdentifiers
                 throw error
             }
         }
-        sheet.show(in: window)
     }
 
     private func applyHistoryMutation(_ mutation: AIHistoryMutation) {

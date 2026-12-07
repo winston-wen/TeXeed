@@ -97,6 +97,8 @@ def main():
     parser.add_argument("--baseline")
     parser.add_argument("--probe", type=Path)
     parser.add_argument("--paired-baseline", type=Path)
+    parser.add_argument("--baseline-has-rename", action="store_true",
+                        help="Compare the same rename gesture and cancellation with the previous implementation")
     parser.add_argument("--pairs", type=int, default=7)
     parser.add_argument("--build-only", action="store_true")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/ai-tab-rename-native")
@@ -116,7 +118,7 @@ def main():
             for name in (("base", "candidate") if pair % 2 == 0 else ("candidate", "base")):
                 base = name == "base"
                 group[name] = sample(directory / f"{pair}-{name}", previous if base else executable, args.bridge,
-                                     baseline=base, measure=True)["padding"]
+                                     baseline=base and not args.baseline_has_rename, measure=True)["padding"]
             pairs.append(group)
         keys = ["returnedMilliseconds", "settledMilliseconds", "netHeapBytes", "workspaceControls", "dialogControls"]
         summary = {

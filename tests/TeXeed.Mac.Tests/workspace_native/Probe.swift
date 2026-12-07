@@ -986,11 +986,21 @@ struct WorkspaceMenuProbe {
                 && views(settings).contains { $0.accessibilityLabel() == "激活「Probe connection」" }
         }
         try press("删除", in: settings)
-        try await until("Connection deletion did not ask for confirmation") { window.attachedSheet != nil }
-        let confirm = try require(window.attachedSheet?.contentView, "Deletion sheet has no content")
+        func deletionWindow() -> NSWindow? { window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.DeleteConnection" } }
+        try await until("Connection deletion did not ask for confirmation") { deletionWindow() != nil }
+        let cancelWindow = try require(deletionWindow(), "Deletion window disappeared")
+        let cancelKey = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: cancelWindow.windowNumber,
+            context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36), "No native Return key")
+        cancelWindow.sendEvent(cancelKey)
+        try await until("Default Return did not cancel deletion") { deletionWindow() == nil }
+        try check(views(settings).contains { $0.accessibilityLabel() == "激活「Probe connection」" }, "Default Return deleted the connection")
+        try press("删除", in: settings)
+        try await until("Connection deletion did not reopen") { deletionWindow() != nil }
+        let confirm = try require(deletionWindow()?.contentView, "Deletion window has no content")
         try press("删除", in: confirm)
         try await until("Confirmed deletion did not clear the connection list") {
-            window.attachedSheet == nil && views(settings).compactMap { $0 as? NSTextField }.contains { $0.stringValue == "尚未添加连接。" }
+            deletionWindow() == nil && views(settings).compactMap { $0 as? NSTextField }.contains { $0.stringValue == "尚未添加连接。" }
         }
         try trigger("文件", "关闭当前标签")
         try await until("Closing AI settings did not return to the document or home page") {

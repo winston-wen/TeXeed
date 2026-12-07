@@ -1,0 +1,410 @@
+{
+  "rename": {
+    "samples": [
+      {
+        "before": {
+          "sync": 1.0999999940395355,
+          "settled": 27.099999994039536,
+          "open": true,
+          "width": 360,
+          "visibleControls": 3,
+          "liveHeap": 31904
+        },
+        "after": {
+          "sync": 3.8999999910593033,
+          "settled": 22.099999994039536,
+          "open": true,
+          "width": 333,
+          "visibleControls": 4,
+          "liveHeap": 32876
+        }
+      },
+      {
+        "after": {
+          "sync": 3.7000000029802322,
+          "settled": 24.400000005960464,
+          "open": true,
+          "width": 333,
+          "visibleControls": 4,
+          "liveHeap": 32876
+        },
+        "before": {
+          "sync": 1,
+          "settled": 23.799999997019768,
+          "open": true,
+          "width": 360,
+          "visibleControls": 3,
+          "liveHeap": 31876
+        }
+      },
+      {
+        "before": {
+          "sync": 1.0999999940395355,
+          "settled": 25.19999998807907,
+          "open": true,
+          "width": 360,
+          "visibleControls": 3,
+          "liveHeap": 31876
+        },
+        "after": {
+          "sync": 3.5999999940395355,
+          "settled": 26.799999997019768,
+          "open": true,
+          "width": 333,
+          "visibleControls": 4,
+          "liveHeap": 32904
+        }
+      },
+      {
+        "after": {
+          "sync": 3.8999999910593033,
+          "settled": 24.5,
+          "open": true,
+          "width": 333,
+          "visibleControls": 4,
+          "liveHeap": 32876
+        },
+        "before": {
+          "sync": 1.2000000029802322,
+          "settled": 25.5,
+          "open": true,
+          "width": 360,
+          "visibleControls": 3,
+          "liveHeap": 31876
+        }
+      },
+      {
+        "before": {
+          "sync": 1.0999999940395355,
+          "settled": 24.899999991059303,
+          "open": true,
+          "width": 360,
+          "visibleControls": 3,
+          "liveHeap": 31876
+        },
+        "after": {
+          "sync": 3.7999999970197678,
+          "settled": 24,
+          "open": true,
+          "width": 333,
+          "visibleControls": 4,
+          "liveHeap": 32904
+        }
+      },
+      {
+        "after": {
+          "sync": 3.7999999970197678,
+          "settled": 27.299999997019768,
+          "open": true,
+          "width": 333,
+          "visibleControls": 4,
+          "liveHeap": 32904
+        },
+        "before": {
+          "sync": 1.1000000089406967,
+          "settled": 27.5,
+          "open": true,
+          "width": 360,
+          "visibleControls": 3,
+          "liveHeap": 31904
+        }
+      },
+      {
+        "before": {
+          "sync": 1,
+          "settled": 29.80000001192093,
+          "open": true,
+          "width": 360,
+          "visibleControls": 3,
+          "liveHeap": 31556
+        },
+        "after": {
+          "sync": 3.8999999910593033,
+          "settled": 25.19999998807907,
+          "open": true,
+          "width": 333,
+          "visibleControls": 4,
+          "liveHeap": 32876
+        }
+      }
+    ],
+    "delta": {
+      "sync": 2.7000000029802322,
+      "settled": -0.8999999910593033,
+      "liveHeap": 1000,
+      "visibleControls": 1
+    }
+  },
+  "bookmark": {
+    "samples": [
+      {
+        "before": {
+          "sync": 1.2000000029802322,
+          "settled": 25.600000008940697,
+          "open": true,
+          "width": 720,
+          "visibleControls": 3,
+          "liveHeap": 29848
+        },
+        "after": {
+          "sync": 1.3999999910593033,
+          "settled": 23.5,
+          "open": true,
+          "width": 380,
+          "visibleControls": 4,
+          "liveHeap": 29804
+        }
+      },
+      {
+        "after": {
+          "sync": 1.3999999910593033,
+          "settled": 24.399999991059303,
+          "open": true,
+          "width": 380,
+          "visibleControls": 4,
+          "liveHeap": 29804
+        },
+        "before": {
+          "sync": 1.0999999940395355,
+          "settled": 25.099999994039536,
+          "open": true,
+          "width": 720,
+          "visibleControls": 3,
+          "liveHeap": 29820
+        }
+      },
+      {
+        "before": {
+          "sync": 1.199999988079071,
+          "settled": 23.19999998807907,
+          "open": true,
+          "width": 720,
+          "visibleControls": 3,
+          "liveHeap": 29820
+        },
+        "after": {
+          "sync": 1.2999999970197678,
+          "settled": 23.5,
+          "open": true,
+          "width": 380,
+          "visibleControls": 4,
+          "liveHeap": 29804
+        }
+      },
+      {
+        "after": {
+          "sync": 1.5999999940395355,
+          "settled": 33.20000000298023,
+          "open": true,
+          "width": 380,
+          "visibleControls": 4,
+          "liveHeap": 29792
+        },
+        "before": {
+          "sync": 1.199999988079071,
+          "settled": 25.399999991059303,
+          "open": true,
+          "width": 720,
+          "visibleControls": 3,
+          "liveHeap": 29820
+        }
+      },
+      {
+        "before": {
+          "sync": 1.2000000029802322,
+          "settled": 27.600000008940697,
+          "open": true,
+          "width": 720,
+          "visibleControls": 3,
+          "liveHeap": 29848
+        },
+        "after": {
+          "sync": 1.2999999970197678,
+          "settled": 26.5,
+          "open": true,
+          "width": 380,
+          "visibleControls": 4,
+          "liveHeap": 29804
+        }
+      },
+      {
+        "after": {
+          "sync": 1.2999999970197678,
+          "settled": 24.700000002980232,
+          "open": true,
+          "width": 380,
+          "visibleControls": 4,
+          "liveHeap": 29804
+        },
+        "before": {
+          "sync": 1.2999999970197678,
+          "settled": 24.599999994039536,
+          "open": true,
+          "width": 720,
+          "visibleControls": 3,
+          "liveHeap": 29848
+        }
+      },
+      {
+        "before": {
+          "sync": 1.2999999970197678,
+          "settled": 24.399999991059303,
+          "open": true,
+          "width": 720,
+          "visibleControls": 3,
+          "liveHeap": 29820
+        },
+        "after": {
+          "sync": 1.5,
+          "settled": 24.400000005960464,
+          "open": true,
+          "width": 380,
+          "visibleControls": 4,
+          "liveHeap": 29804
+        }
+      }
+    ],
+    "delta": {
+      "sync": 0.19999998807907104,
+      "settled": 1.4901161193847656e-8,
+      "liveHeap": -28,
+      "visibleControls": 1
+    }
+  },
+  "delete": {
+    "samples": [
+      {
+        "before": {
+          "sync": 1.4000000059604645,
+          "settled": 25.5,
+          "open": true,
+          "width": 360,
+          "visibleControls": 2,
+          "liveHeap": 25956
+        },
+        "after": {
+          "sync": 1.3999999910593033,
+          "settled": 27.5,
+          "open": true,
+          "width": 383,
+          "visibleControls": 3,
+          "liveHeap": 26120
+        }
+      },
+      {
+        "after": {
+          "sync": 0.5999999940395355,
+          "settled": 27.5,
+          "open": true,
+          "width": 383,
+          "visibleControls": 3,
+          "liveHeap": 25968
+        },
+        "before": {
+          "sync": 0.7000000029802322,
+          "settled": 28.200000002980232,
+          "open": true,
+          "width": 360,
+          "visibleControls": 2,
+          "liveHeap": 25804
+        }
+      },
+      {
+        "before": {
+          "sync": 1.5,
+          "settled": 27.099999994039536,
+          "open": true,
+          "width": 360,
+          "visibleControls": 2,
+          "liveHeap": 25956
+        },
+        "after": {
+          "sync": 1.4000000059604645,
+          "settled": 27.099999994039536,
+          "open": true,
+          "width": 383,
+          "visibleControls": 3,
+          "liveHeap": 26120
+        }
+      },
+      {
+        "after": {
+          "sync": 0.7000000029802322,
+          "settled": 27.200000002980232,
+          "open": true,
+          "width": 383,
+          "visibleControls": 3,
+          "liveHeap": 25968
+        },
+        "before": {
+          "sync": 1.2999999970197678,
+          "settled": 24.799999997019768,
+          "open": true,
+          "width": 360,
+          "visibleControls": 2,
+          "liveHeap": 25956
+        }
+      },
+      {
+        "before": {
+          "sync": 1.300000011920929,
+          "settled": 26.600000008940697,
+          "open": true,
+          "width": 360,
+          "visibleControls": 2,
+          "liveHeap": 25956
+        },
+        "after": {
+          "sync": 1.3999999910593033,
+          "settled": 26.299999997019768,
+          "open": true,
+          "width": 383,
+          "visibleControls": 3,
+          "liveHeap": 26120
+        }
+      },
+      {
+        "after": {
+          "sync": 0.699999988079071,
+          "settled": 27.099999994039536,
+          "open": true,
+          "width": 383,
+          "visibleControls": 3,
+          "liveHeap": 26064
+        },
+        "before": {
+          "sync": 1.4000000059604645,
+          "settled": 25.200000002980232,
+          "open": true,
+          "width": 360,
+          "visibleControls": 2,
+          "liveHeap": 25956
+        }
+      },
+      {
+        "before": {
+          "sync": 1.300000011920929,
+          "settled": 26.600000008940697,
+          "open": true,
+          "width": 360,
+          "visibleControls": 2,
+          "liveHeap": 25956
+        },
+        "after": {
+          "sync": 1.4000000059604645,
+          "settled": 27.100000008940697,
+          "open": true,
+          "width": 383,
+          "visibleControls": 3,
+          "liveHeap": 26120
+        }
+      }
+    ],
+    "delta": {
+      "sync": -0.09999999403953552,
+      "settled": 0.5,
+      "liveHeap": 164,
+      "visibleControls": 1
+    }
+  }
+}

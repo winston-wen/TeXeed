@@ -77,13 +77,17 @@ import AppKit
         workspace.placeBaseTab(left, in: .left, at: nil)
         delegate.renameProbeOpen("target")
         try await wait("same title in the second grid") { tab(target)?.toolTip == original && composer("target")?.string == "Preserved draft" }
+        workspace.placeBaseTab(target, in: .right, at: nil)
         delegate.renameProbeOpen("right")
+        try await wait("neighbor tab is loaded") { tab(right)?.toolTip == "Visible neighbor" }
+        workspace.placeBaseTab(right, in: .right, at: nil)
         try await wait("a visible neighbor beside the target tab") { tab(right)?.toolTip == "Visible neighbor" && workspace.activeBaseTab(in: .right) == right }
         delegate.renameProbeOpen("left")
         try await wait("opposite pane focus") { workspace.baseTabLayout.focused == .left && workspace.activeBaseTab(in: .left) == left }
         let leftComposer = try need(composer("left"), "Missing first conversation editor")
         leftComposer.insertText(" + local", replacementRange: NSRange(location: leftComposer.string.utf16.count, length: 0))
         try expect(leftComposer.string == "Preserved draft left + local", "The other pane's draft was not edited")
+        window.orderBack(nil)
         window.contentView?.layoutSubtreeIfNeeded()
 
         func press(_ key: String, padding: Bool, count: Int) throws {
@@ -112,11 +116,16 @@ import AppKit
             app.discardEvents(matching: .leftMouseUp, before: nil)
         }
 
+        func renameWindow() -> NSWindow? {
+            window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.RenameConversation" } ?? window.attachedSheet
+        }
+
         func keyboard(_ character: String, code: UInt16, responder: NSResponder, sheet: NSWindow) throws {
             let event = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: sheet.windowNumber, context: nil,
                 characters: character, charactersIgnoringModifiers: character, isARepeat: false, keyCode: code), "Missing native key")
-            responder.keyDown(with: event)
+            if sheet.parent === window { sheet.sendEvent(event) }
+            else { responder.keyDown(with: event) }
         }
 
         func measurePress(padding: Bool) async throws -> [String: Any] {
@@ -126,8 +135,9 @@ import AppKit
             try press(target, padding: padding, count: 2)
             let returned = milliseconds(start)
             await withCheckedContinuation { continuation in DispatchQueue.main.async { continuation.resume() } }
+            if !baseline { try await wait("actual modal entered") { renameWindow() != nil } }
             window.contentView?.layoutSubtreeIfNeeded()
-            let sheet = window.attachedSheet
+            let sheet = renameWindow()
             try expect((sheet == nil) == baseline, "Unexpected rename sheet after the actual tab gesture")
             try expect(workspace.activeBaseTab(in: .left) == left && workspace.activeBaseTab(in: .right) == (padding ? right : target) &&
                 leftComposer.string == "Preserved draft left + local", "Double-click changed the wrong tab or opposite draft")
@@ -136,8 +146,8 @@ import AppKit
         }
 
         func nameField() throws -> (NSWindow, NSTextField, NSTextView) {
-            let sheet = try need(window.attachedSheet, "Missing modal rename sheet")
-            try expect(sheet.title == "重命名 AI 对话" && sheet.sheetParent === window, "Rename is not an owned sheet")
+            let sheet = try need(renameWindow(), "Missing modal rename sheet")
+            try expect(sheet.title == "重命名 AI 对话" && (sheet.parent ?? sheet.sheetParent) === window, "Rename is not an owned sheet")
             let style = try need(sheet.contentView, "Missing modal contents")
             let input = try need(views(style).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "AI 对话标题" }, "Missing filename field")
             let editor = try need(input.currentEditor() as? NSTextView, "The title did not take focus automatically")
@@ -152,7 +162,7 @@ import AppKit
             let (sheet, _, editor) = try nameField()
             editor.insertText("Cancelled title", replacementRange: editor.selectedRange())
             try keyboard("\u{1b}", code: 53, responder: editor, sheet: sheet)
-            try await wait("Escape dismissed only the rename sheet") { window.attachedSheet == nil }
+            try await wait("Escape dismissed only the rename sheet") { renameWindow() == nil }
             try expect((try await durableTitles())["target"] == original && tab(target)?.toolTip == original,
                        "Escape saved a rename")
         }
@@ -170,7 +180,7 @@ import AppKit
             replace("  ")
             try expect(!save.isEnabled, "Whitespace enabled confirmation")
             try keyboard("\r", code: 36, responder: editor, sheet: sheet)
-            try expect(window.attachedSheet === sheet, "Return committed a whitespace title")
+            try expect(renameWindow() === sheet, "Return committed a whitespace title")
             replace(String(repeating: "x", count: 200))
             try expect(editor.string.utf16.count == 200 && save.isEnabled, "The 200 UTF-16 limit was not usable")
             editor.setSelectedRange(NSRange(location: 200, length: 0))
@@ -178,7 +188,7 @@ import AppKit
             try expect(editor.string.utf16.count == 200, "A 201st UTF-16 unit was accepted")
             replace("  " + updated + "  ")
             try keyboard("\r", code: 36, responder: editor, sheet: sheet)
-            try await wait("The title sheet finished after the native key") { window.attachedSheet == nil }
+            try await wait("The title sheet finished after the native key") { renameWindow() == nil }
             let titles = try await durableTitles()
             try expect(titles["target"] == updated && titles["left"] == original && tab(target)?.toolTip == updated && tab(left)?.toolTip == original,
                        "The chosen ID did not own the only persisted title change")

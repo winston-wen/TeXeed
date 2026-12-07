@@ -199,11 +199,14 @@ import Darwin
             try await parent()?.references.first { $0.text == "中止后看这一句" && $0.answerAnchor?.quote == quote }
         }
 
+        if !window.isVisible { window.orderBack(nil) }
         try invoke("添加标签", for: quote, label: "bookmark")
-        let sheet = try await until("actual bookmark sheet") { window.attachedSheet?.contentView }
+        let sheet = try await until("actual bookmark window") { (window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.AddBookmark" } ?? window.attachedSheet)?.contentView }
         let title = try need(views(sheet).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "标签名称" },
                              "Missing bookmark label input")
-        title.stringValue = "中止回答中的标签"
+        if let editor = title.currentEditor() as? NSTextView {
+            editor.insertText("中止回答中的标签", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        } else { title.stringValue = "中止回答中的标签" }
         try need(button("添加", in: sheet), "Missing bookmark save action").performClick(nil)
         _ = try await until("saved stopped-answer bookmark") {
             try await parent()?.bookmarks?.first { $0.label == "中止回答中的标签" && $0.anchor?.quote == quote }

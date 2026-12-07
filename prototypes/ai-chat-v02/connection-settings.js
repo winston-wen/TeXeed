@@ -288,9 +288,12 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
       openEditor(item.type, item);
     } else {
       removal = item;
-      byId('workspace-delete-target').textContent = '删除「' + item.name + ' · ' + (types[item.type] || item.type) + '」？' +
-        (item.type === 'agy' ? '仅删除 TeXeed 保存的配置，不会退出 CLI 登录。' : '');
+      byId('workspace-delete-target').textContent = '删除「' + item.name + '」？';
+      byId('workspace-delete-detail').textContent = (types[item.type] || item.type) +
+        (item.type === 'agy' ? '\n仅移除 TeXeed 的连接配置，不会退出 Antigravity CLI 登录。' : '\n将移除本机保存的连接配置与凭据。');
+      button.focus();
       dialog.showModal();
+      byId('workspace-delete-cancel').focus();
     }
   };
   byId('workspace-delete-cancel').onclick = () => dialog.close();

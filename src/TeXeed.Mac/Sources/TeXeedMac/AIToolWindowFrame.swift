@@ -10,10 +10,12 @@ import AppKit
 
     let client: NSView
     private let caption: Caption
+    private let roundsClientHeight: Bool
 
-    init(client: NSView, title: String) {
+    init(client: NSView, title: String, resizable: Bool = true, darkCaption: Bool = false) {
         self.client = client
-        caption = Caption(title: title)
+        roundsClientHeight = resizable
+        caption = Caption(title: title, resizable: resizable, dark: darkCaption)
         super.init(frame: .zero)
         addSubview(client)
         addSubview(caption)
@@ -25,8 +27,9 @@ import AppKit
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         caption.frame = NSRect(x: 0, y: 0, width: bounds.width, height: Self.captionHeight)
+        let clientHeight = bounds.height - Self.verticalInset
         client.frame = NSRect(x: Self.rim, y: Self.captionHeight, width: max(1, bounds.width - Self.horizontalInset),
-                              height: max(1, floor(bounds.height - Self.verticalInset)))
+                              height: max(1, roundsClientHeight ? floor(clientHeight) : clientHeight))
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -43,10 +46,15 @@ import AppKit
         private let minimize = CaptionButton(.minimize)
         private let zoom = CaptionButton(.maximize)
         private let close = CaptionButton(.close)
-        private let activePaper = NSColor(srgbRed: 243/255, green: 243/255, blue: 243/255, alpha: 1)
-        private let ink = NSColor(srgbRed: 146/255, green: 146/255, blue: 146/255, alpha: 1)
+        private let paper: NSColor
+        private let resizable: Bool
 
-        init(title: String) {
+        init(title: String, resizable: Bool, dark: Bool) {
+            self.resizable = resizable
+            let value: CGFloat = dark ? 32/255 : 243/255
+            paper = NSColor(srgbRed: value, green: value, blue: value, alpha: 1)
+            let text: CGFloat = dark ? 207/255 : 146/255
+            let ink = NSColor(srgbRed: text, green: text, blue: text, alpha: 1)
             self.title = AIBranchNavigationTypography.label(title, size: 12, ink: ink)
             super.init(frame: .zero)
             setAccessibilityIdentifier("TeXeed.AI.ToolCaption")
@@ -55,7 +63,10 @@ import AppKit
             iconView.imageScaling = .scaleProportionallyDown
             addSubview(iconView)
             addSubview(systemMenuButton)
-            for button in [minimize, zoom, close] { addSubview(button) }
+            for button in resizable ? [minimize, zoom, close] : [close] {
+                button.normalInk = ink
+                addSubview(button)
+            }
             minimize.fire = { [weak self] in self?.window?.miniaturize(nil) }
             zoom.fire = { [weak self] in self?.window?.zoom(nil) }
             close.fire = { [weak self] in self?.window?.performClose(nil) }
@@ -75,18 +86,18 @@ import AppKit
         }
 
         override func draw(_ dirtyRect: NSRect) {
-            activePaper.setFill()
+            paper.setFill()
             dirtyRect.intersection(bounds).fill()
             NSGraphicsContext.saveGraphicsState()
             defer { NSGraphicsContext.restoreGraphicsState() }
-            let available = NSRect(x: 34, y: 0, width: max(0, minimize.frame.minX - 38), height: bounds.height)
+            let available = NSRect(x: 34, y: 0, width: max(0, (resizable ? minimize : close).frame.minX - 38), height: bounds.height)
             NSBezierPath(rect: available).addClip()
             let size = title.size()
             title.draw(at: NSPoint(x: available.minX, y: (bounds.height - size.height) / 2))
         }
 
         override func mouseDown(with event: NSEvent) {
-            if event.clickCount == 2 { window?.zoom(nil) }
+            if event.clickCount == 2, resizable { window?.zoom(nil) }
             else { window?.performDrag(with: event) }
         }
 
@@ -136,6 +147,7 @@ import AppKit
     private final class CaptionButton: ActionButton {
         enum Kind: String { case minimize, maximize, restore, close }
         var kind: Kind { didSet { configure(); needsDisplay = true } }
+        var normalInk = NSColor(srgbRed: 146/255, green: 146/255, blue: 146/255, alpha: 1)
         private var hovering = false
         private var tracking: NSTrackingArea?
 
@@ -188,7 +200,7 @@ import AppKit
             }
             let ink: NSColor = hovering || isHighlighted
                 ? (kind == .close ? .white : .black)
-                : NSColor(srgbRed: 146/255, green: 146/255, blue: 146/255, alpha: 1)
+                : normalInk
             ink.setStroke()
             let center = min(bounds.midY, 8)
             let x = bounds.midX - 5, y = center - 5

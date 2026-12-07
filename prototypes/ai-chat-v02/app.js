@@ -1628,7 +1628,7 @@ $('workspace-tabs').ondblclick=e=>{
  const tab=e.target.closest('[data-tab]');if(!tab||e.target.closest('[data-close-tab]'))return;
  const conversation=state.conversations.find(c=>c.id===tab.dataset.tab);if(!conversation)return;
  e.preventDefault();renamingConversation=conversation.id;$('rename-title').value=conversation.title;$('rename-save').disabled=!conversation.title.trim();
- $('rename-dialog').showModal();$('rename-title').focus();$('rename-title').select();
+ $('rename-dialog').showModal();window.fitRenamePrompt?.();$('rename-title').focus();$('rename-title').select();
 };
 $('rename-title').oninput=()=>{$('rename-save').disabled=!$('rename-title').value.trim();};
 $('rename-cancel').onclick=()=>$('rename-dialog').close();
