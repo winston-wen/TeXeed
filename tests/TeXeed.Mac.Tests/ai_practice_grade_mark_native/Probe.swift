@@ -116,7 +116,7 @@ import Darwin
             try await show(fixture.notebook(grade: "incorrect", comment: fixture.comment, locked: true), in: pane)
             let lockedMark = try checkGrade("✕", errorDetail)
             let lightGradeInk = NSColor(srgbRed: 139.0 / 255, green: 100.0 / 255, blue: 40.0 / 255, alpha: 1)
-            try expect(!field.isEnabled && lockedMark.textColor == lightGradeInk,
+            try expect(field.isEnabled && !field.isEditable && lockedMark.textColor == lightGradeInk,
                        "Locked grade or light theme is missing")
             try await show(fixture.notebook(comment: "旧提示"), in: pane)
             try expect(visibleFeedback() == nil && field.accessibilityHelp() == beforeHelp && host.bounds.height == beforeHeight,
@@ -156,8 +156,9 @@ import Darwin
             let control = try require(views(row).first { $0 is AIPracticeMultiline || $0 is NSButton }, "Missing \(type) field")
             let markFrame = mark.convert(mark.bounds, to: row)
             let controlFrame = control.convert(control.bounds, to: row)
+            let expectedGap: CGFloat = type == "textarea" ? 5 : 15
             try expect(abs(startingHeight - row.preferredHeight(forWidth: width)) < 0.5 &&
-                       abs(markFrame.minX - controlFrame.maxX - 5) < 0.5 && abs(markFrame.midY - controlFrame.midY) < 0.5,
+                       abs(markFrame.minX - controlFrame.maxX - expectedGap) < 0.5 && abs(markFrame.midY - controlFrame.midY) < 0.5,
                        "The \(type) grade changed height or moved away from its field: \(controlFrame), \(markFrame)")
         }
     }

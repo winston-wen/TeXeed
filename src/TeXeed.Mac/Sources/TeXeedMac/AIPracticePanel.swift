@@ -178,9 +178,15 @@ struct AIPracticeState: Decodable, Equatable {
             onEdit?(change)
         }
         row.onAttachment = { [weak self] kind in self?.onAttachment?(edit, kind) }
+        row.onTraverseChoice = { [weak self] direction, sameLine in
+            self?.traverseChoice(from: position, direction: direction, sameLine: sameLine) ?? false
+        }
         row.onResize = { [weak self] in self?.onResize?() }
         row.onLocked = { [weak self, weak row] in
             if let row { self?.requestUnlock(from: row.unlockTarget) }
+        }
+        row.onFocusUnlock = { [weak self, weak row] in
+            if let row { self?.requestUnlock(from: row.unlockTarget, focusCommand: true) }
         }
         row.onDetached = { [weak self, weak row] in
             if let self, let row, let anchor = unlockAnchor, anchor === row || anchor.isDescendant(of: row) { dismissUnlock() }
@@ -192,6 +198,26 @@ struct AIPracticeState: Decodable, Equatable {
             row.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -8).isActive = true
         }
         return row
+    }
+
+    private func traverseChoice(from position: Position, direction: Int, sameLine: Bool) -> Bool {
+        guard let index = order.firstIndex(of: position), let current = rows[position], let window = current.window else { return false }
+        let origin = current.convert(current.bounds, to: nil)
+        var next = index + direction
+        while order.indices.contains(next) {
+            defer { next += direction }
+            guard let row = rows[order[next]], row.window === window, let target = row.practiceFocusTarget else { continue }
+            if sameLine {
+                let box = row.convert(row.bounds, to: nil)
+                guard row.choiceType == current.choiceType, row.superview === current.superview,
+                      abs(box.midY - origin.midY) < 1 else { return true }
+            }
+            if window.makeFirstResponder(target) {
+                if !target.visibleRect.contains(target.bounds) { target.scrollToVisible(target.bounds) }
+                return true
+            }
+        }
+        return sameLine
     }
 
     private func updateFooter() {
@@ -214,7 +240,7 @@ struct AIPracticeState: Decodable, Equatable {
         footer.style(palette, showsRule: replacesAnswerTime)
     }
 
-    private func requestUnlock(from anchor: NSView) {
+    private func requestUnlock(from anchor: NSView, focusCommand: Bool = false) {
         guard state?.canUnlock == true, !busy, anchor.window != nil else { return }
         onUnlockPresented?()
         let popup: AIPracticeUnlockPopup
@@ -227,7 +253,7 @@ struct AIPracticeState: Decodable, Equatable {
             unlockPopup = popup
         }
         unlockAnchor = anchor
-        popup.open(from: anchor, palette: palette)
+        popup.open(from: anchor, palette: palette, focusCommand: focusCommand)
     }
 
     private func beginUnlock() {
@@ -288,7 +314,9 @@ struct AIPracticeState: Decodable, Equatable {
 @MainActor final class AIPracticeControl: NSView, NSTextFieldDelegate, NSTextViewDelegate, TeXeedFocusBoundary {
     var onChange: ((String) -> Void)?
     var onAttachment: ((String) -> Void)?
+    var onTraverseChoice: ((_ direction: Int, _ sameLine: Bool) -> Bool)?
     var onLocked: (() -> Void)?
+    var onFocusUnlock: (() -> Void)?
     var onDetached: (() -> Void)?
     var onResize: (() -> Void)?
 
@@ -298,7 +326,7 @@ struct AIPracticeState: Decodable, Equatable {
     private var multilineArea: AIPracticeMultiline?
     private var multilineHeight: NSLayoutConstraint?
     private var multiline: NSTextView? { multilineArea?.editor }
-    private var toggle: NSButton?
+    private var toggle: AIPracticeChoice?
     private var picker: NSButton?
     private var gradeMark: NSTextField?
     private weak var gradeTarget: NSView?
@@ -348,9 +376,10 @@ struct AIPracticeState: Decodable, Equatable {
             gradeTarget = text
         case "radio", "checkbox":
             let title = field.label ?? field.id
-            let button = field.type == "radio"
-                ? NSButton(radioButtonWithTitle: title, target: self, action: #selector(toggled))
-                : NSButton(checkboxWithTitle: title, target: self, action: #selector(toggled))
+            let button = AIPracticeChoice(kind: field.type == "radio" ? .radio : .checkbox, title: title)
+            button.target = self
+            button.action = #selector(toggled)
+            button.onTraverse = { [weak self] direction, sameLine in self?.onTraverseChoice?(direction, sameLine) ?? false }
             toggle = button
             control = button
             gradeTarget = button
@@ -364,11 +393,14 @@ struct AIPracticeState: Decodable, Equatable {
         }
         self.gradeTarget = gradeTarget
         originalGradeHelp = gradeTarget.accessibilityHelp()
-        content.addArrangedSubview(control)
-        if toggle == nil && picker == nil {
+        if toggle != nil {
+            addSubview(control)
+        } else if picker == nil {
+            content.addArrangedSubview(control)
             control.setContentHuggingPriority(.defaultLow, for: .horizontal)
             addPinned(content, to: self)
         } else {
+            content.addArrangedSubview(control)
             content.translatesAutoresizingMaskIntoConstraints = false
             addSubview(content)
             NSLayoutConstraint.activate([
@@ -383,18 +415,48 @@ struct AIPracticeState: Decodable, Equatable {
 
     required init?(coder: NSCoder) { nil }
 
+    override func layout() {
+        super.layout()
+        guard let toggle else { return }
+        let size = toggle.intrinsicContentSize
+        toggle.frame = NSRect(x: AIPracticeChoice.leadingMargin, y: bounds.midY - size.height / 2,
+                              width: size.width, height: size.height)
+        if let mark = gradeMark, !mark.isHidden {
+            let markSize = mark.fittingSize
+            mark.frame = NSRect(x: toggle.frame.maxX + AIPracticeChoice.trailingMargin + content.spacing,
+                                y: bounds.midY - markSize.height / 2, width: markSize.width, height: markSize.height)
+        }
+    }
+
     var preferredHeight: CGFloat {
-        singleLine == nil ? ceil(max(24, fittingSize.height)) : AIPracticeReadOnlyField.fieldHeight
+        if let toggle { return toggle.intrinsicContentSize.height }
+        return singleLine == nil ? ceil(max(24, fittingSize.height)) : AIPracticeReadOnlyField.fieldHeight
     }
     var preferredWidth: CGFloat {
         if singleLine != nil { return AIPracticeReadOnlyField.fieldWidth + gradeColumnWidth }
+        if let toggle {
+            return AIPracticeChoice.leadingMargin + toggle.intrinsicContentSize.width + AIPracticeChoice.trailingMargin + gradeColumnWidth
+        }
         return ceil(max(85, fittingSize.width))
     }
     var hasSingleLine: Bool { singleLine != nil }
     var hasMultiline: Bool { multilineArea != nil }
+    var choiceType: AIPracticeChoice.Kind? { toggle?.kind }
+    var readingBaselineFromTop: CGFloat? {
+        if hasSingleLine { return AIPracticeReadOnlyField.readingBaselineFromTop }
+        return toggle?.readingBaselineFromTop
+    }
+    var practiceFocusTarget: NSView? {
+        if let singleLine { return singleLine }
+        if let multiline { return multiline }
+        if let toggle, toggle.isEnabled { return toggle }
+        if let picker, picker.isEnabled { return picker }
+        return nil
+    }
 
     private var gradeColumnWidth: CGFloat {
         guard let mark = gradeMark, !mark.isHidden else { return 0 }
+        if toggle != nil { return mark.fittingSize.width + content.spacing + 2 }
         return mark.fittingSize.width + content.spacing + content.edgeInsets.right - mark.alignmentRectInsets.right
     }
 
@@ -407,6 +469,7 @@ struct AIPracticeState: Decodable, Equatable {
         self.palette = palette
         singleLine?.applyTheme(palette)
         multilineArea?.applyTheme(palette)
+        toggle?.applyTheme(palette)
         gradeMark?.textColor = palette.practiceGrade
     }
 
@@ -424,12 +487,29 @@ struct AIPracticeState: Decodable, Equatable {
     }
 
     func keyboardFocusWithinChanged(_ focused: Bool) {
+        toggle?.needsDisplay = true
         if focused, NSEvent.pressedMouseButtons & 1 == 0 { showReadOnlyPrompt() }
     }
 
     override func mouseDown(with event: NSEvent) {
+        if field.locked, toggle != nil {
+            _ = window?.makeFirstResponder(superview as? AIReadingTextView)
+            return
+        }
         if field.locked { showReadOnlyPrompt(); return }
         super.mouseDown(with: event)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if field.locked, toggle != nil,
+           event.modifierFlags.intersection([.control, .option, .command, .shift]).isEmpty {
+            if event.keyCode == 48 || event.keyCode == 49 {
+                onFocusUnlock?()
+                return
+            }
+            if event.keyCode == 123 || event.keyCode == 124 { return }
+        }
+        super.keyDown(with: event)
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
@@ -481,6 +561,7 @@ struct AIPracticeState: Decodable, Equatable {
                 gradeMark.setAccessibilityLabel(nil)
                 content.edgeInsets = NSEdgeInsets()
                 gradeTarget?.setAccessibilityHelp(originalGradeHelp)
+                if toggle != nil { needsLayout = true }
             }
             return
         }
@@ -500,7 +581,8 @@ struct AIPracticeState: Decodable, Equatable {
             mark.setContentHuggingPriority(.required, for: .horizontal)
             mark.setContentCompressionResistancePriority(.required, for: .horizontal)
             mark.isHidden = true
-            content.addArrangedSubview(mark)
+            if toggle != nil { addSubview(mark) }
+            else { content.addArrangedSubview(mark) }
             if let input = content.arrangedSubviews.first {
                 // The AppKit stack spaces alignment rectangles. Use the visible edges of the field and mark.
                 let gap = content.spacing + input.alignmentRectInsets.right + mark.alignmentRectInsets.left
@@ -510,9 +592,12 @@ struct AIPracticeState: Decodable, Equatable {
         }
         mark.stringValue = symbol
         if mark.isHidden {
-            content.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 2 + mark.alignmentRectInsets.right)
+            if toggle == nil {
+                content.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 2 + mark.alignmentRectInsets.right)
+            }
             mark.isHidden = false
         }
+        if toggle != nil { needsLayout = true }
         mark.toolTip = detail
         mark.setAccessibilityLabel(detail)
         let previous = originalGradeHelp ?? ""

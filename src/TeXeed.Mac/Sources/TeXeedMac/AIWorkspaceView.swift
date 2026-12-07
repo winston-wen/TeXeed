@@ -2601,9 +2601,9 @@ enum AIKeychain {
         let changes: [(Int, NSSize)] = practicePlacements.indices.compactMap { index in
             let placement = practicePlacements[index]
             guard let field = placement.view as? AIPracticeControl,
-                  field.hasMultiline || field.hasSingleLine || placement.followsReadingWidth else { return nil }
+                  field.hasMultiline || field.hasSingleLine || field.choiceType != nil || placement.followsReadingWidth else { return nil }
             let width = placement.followsReadingWidth ? tableViewportWidth
-                : field.hasSingleLine ? field.preferredWidth : placement.size.width
+                : field.hasSingleLine || field.choiceType != nil ? field.preferredWidth : placement.size.width
             let size = NSSize(width: width, height: field.preferredHeight(forWidth: width))
             return size != placement.size ? (index, size) : nil
         }
@@ -3017,7 +3017,7 @@ enum AIKeychain {
                         occurrence: candidate.occurrence, multiline: followsReadingWidth && candidate.field.type == "textarea")
                     let width: CGFloat
                     if followsReadingWidth { width = tableViewportWidth }
-                    else if textField { width = control.preferredWidth }
+                    else if textField || control.choiceType != nil { width = control.preferredWidth }
                     else if inTable { width = 115 }
                     else { width = min(165, tableViewportWidth) }
                     let start = output.length
@@ -3025,7 +3025,7 @@ enum AIKeychain {
                     let height = control.preferredHeight(forWidth: width)
                     appendReadingSpacer(control, size: NSSize(width: width, height: height), to: output, attributes: style,
                                         reader: nested, followsReadingWidth: followsReadingWidth, stretchesToCell: inTable && standalone,
-                                        baselineFromTop: control.hasSingleLine ? AIPracticeReadOnlyField.readingBaselineFromTop : nil)
+                                        baselineFromTop: control.readingBaselineFromTop)
                     if inTable {
                         output.addAttribute(.texeedTableControlSource, value: candidate.field.token,
                                             range: NSRange(location: start, length: 1))

@@ -306,9 +306,13 @@
     restoringUnlockFocus = true;
     try { target.focus({ preventScroll: true }); } finally { restoringUnlockFocus = false; }
   }
-  function offerFormUnlock(turn, target) {
-    if (restoringUnlockFocus || formUnlockTarget === target) return;
-    if (pendingFormUnlock?.turn === turn) { pendingFormUnlock.move(target); return; }
+  function offerFormUnlock(turn, target, focusCommand = false) {
+    if (restoringUnlockFocus) return;
+    if (formUnlockTarget === target || pendingFormUnlock?.turn === turn) {
+      if (formUnlockTarget !== target) pendingFormUnlock.move(target);
+      if (focusCommand) document.querySelector('.exercise-unlock-popover button')?.focus({ preventScroll: true });
+      return;
+    }
     dismissFormUnlock?.();
     const popover = document.createElement('div'); popover.className = 'exercise-unlock-popover';
     const message = document.createElement('span'); message.textContent = '已锁定';
@@ -340,6 +344,7 @@
       }
     };
     formUnlockTarget = target; dismissFormUnlock = dismiss;
+    if (focusCommand) button.focus({ preventScroll: true });
     document.addEventListener('keydown', keys, true); window.addEventListener('resize', position); position();
     const restorePrompt = text => {
       waiting?.abort(); waiting = null; pendingFormUnlock = null;
@@ -522,8 +527,29 @@
       const updateLines = mountMultilineAnswer(note, numbers, mirror);
       note.addEventListener('input', () => { values.explain = note.value; saveForm(turn); updateLines(); });
       for (const [type, id, title, options] of [['radio', 'choice', '哪一种情况发生了？', ['进一格', '没有进一格']], ['checkbox', 'check', '适用的操作：', ['先取模', '再取整']]]) {
-        const group = document.createElement('fieldset'); const legend = document.createElement('legend'); legend.textContent = title; group.appendChild(legend);
-        for (const option of options) { const choice = document.createElement('label'), control = document.createElement('input'); control.type = type; control.name = `${turn.id}-${id}`; control.disabled = locked; control.checked = type === 'radio' ? values[id] === option : Boolean(values[id]?.includes(option)); control.addEventListener('change', () => { if (type === 'radio') values[id] = option; else { const checked = new Set(values[id] || []); control.checked ? checked.add(option) : checked.delete(option); values[id] = [...checked]; } saveForm(turn); }); choice.append(control, document.createTextNode(option)); group.appendChild(choice); }
+        const group = document.createElement('div'); group.className = 'exercise-choice-line';
+        group.setAttribute('role', 'group'); group.setAttribute('aria-label', title);
+        group.append(document.createTextNode(title + ' '));
+        for (const option of options) {
+          const choice = document.createElement('label'), control = document.createElement('input');
+          choice.className = 'exercise-choice exercise-choice-' + type;
+          control.type = type; control.name = `${turn.id}-${id}`; control.disabled = locked;
+          control.checked = type === 'radio' ? values[id] === option : Boolean(values[id]?.includes(option));
+          control.addEventListener('change', () => {
+            if (type === 'radio') values[id] = option;
+            else { const checked = new Set(values[id] || []); control.checked ? checked.add(option) : checked.delete(option); values[id] = [...checked]; }
+            saveForm(turn);
+          });
+          const glyph = document.createElement('span'); glyph.className = 'exercise-choice-glyph'; glyph.setAttribute('aria-hidden', 'true');
+          if (type === 'checkbox') {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            const tick = document.createElementNS(svg.namespaceURI, 'path');
+            svg.setAttribute('viewBox', '0 0 12 12'); tick.setAttribute('d', 'M2 6L5 9L10 2');
+            svg.append(tick); glyph.append(svg);
+          }
+          choice.append(control, glyph, document.createTextNode(option));
+          group.append(choice, document.createTextNode(' '));
+        }
         el.appendChild(group);
       }
       const fileGroup = document.createElement('fieldset');
@@ -552,14 +578,47 @@
           else control.setAttribute('aria-disabled', 'true');
         });
         const prompt = event => {
-          const target = event.target.closest('input, textarea, fieldset button');
+          const target = event.target.closest('input, textarea, fieldset button') ??
+            event.target.closest('.exercise-choice')?.querySelector('input');
           if (!target || !el.contains(target) || !formState(turn).locked) return;
+          if (target.closest('.exercise-choice')) {
+            if (event.type === 'pointerdown' || event.type === 'click') {
+              event.preventDefault(); event.stopImmediatePropagation(); $('reader').focus({ preventScroll: true });
+            } else if (event.type === 'focusin') offerFormUnlock(turn, target);
+            else if ([' ', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(event.key) && !event.shiftKey) {
+              event.preventDefault(); event.stopImmediatePropagation();
+              if (event.key === ' ' || event.key === 'Tab') offerFormUnlock(turn, target, true);
+            }
+            return;
+          }
+          if (event.type === 'pointerdown') return;
           if (event.type !== 'focusin' && !target.readOnly) { event.preventDefault(); event.stopImmediatePropagation(); }
           offerFormUnlock(turn, target);
         };
         el.addEventListener('focusin', prompt);
+        el.addEventListener('pointerdown', prompt, true);
         el.addEventListener('click', prompt, true);
-        el.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ' || (event.target.matches('input[type=radio]') && event.key.startsWith('Arrow'))) prompt(event); }, true);
+        el.addEventListener('keydown', event => {
+          if (event.target.closest('.exercise-choice') || event.key === 'Enter' || event.key === ' ') prompt(event);
+        }, true);
+      } else {
+        el.addEventListener('keydown', event => {
+          if (event.ctrlKey || event.altKey || event.metaKey) return;
+          const control = event.target;
+          let candidates, direction;
+          if (event.key === 'Tab') {
+            candidates = [...el.querySelectorAll('input,textarea,button')].filter(item => !item.disabled && item.getClientRects().length);
+            direction = event.shiftKey ? -1 : 1;
+          } else if (control.closest('.exercise-choice') && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+            candidates = [...control.closest('.exercise-choice-line').querySelectorAll('input:not(:disabled)')];
+            direction = event.key === 'ArrowLeft' ? -1 : 1;
+            event.preventDefault(); // Moving focus is not checking the option.
+          } else return;
+          const index = candidates.indexOf(control), next = candidates[index + direction];
+          if (index < 0 || !next) return;
+          event.preventDefault();
+          next.focus();
+        });
       }
       if (locked) appendText('small', 'exercise-locked', '已随下一条消息提交', el);
       else if (form.assessment) appendText('small', 'exercise-locked', '已根据 AI 判题重新开放，可修改后再次提交。', el);

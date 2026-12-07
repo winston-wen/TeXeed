@@ -54,13 +54,23 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await unlock.isVisible(), true, '键盘可从多行框呼出解锁入口');
     await dismissUnlock();
     const radio = page.locator('.exercise input[type=radio]').first();
+    assert.equal(await radio.evaluate(el => getComputedStyle(el).opacity), '0', '锁定时也不露出系统默认图块');
     await clickLocked(radio);
-    assert.equal(await unlock.isVisible(), true, '单选控件也可呼出');
+    assert.equal(await unlock.count(), 0, '点击禁用单选只聚焦阅读区');
+    assert.equal(await page.locator('#reader').evaluate(el => document.activeElement === el), true);
     assert.equal(await radio.isChecked(), false, '未解锁时不能改选');
-    await dismissUnlock();
-    await clickLocked(page.locator('.exercise input[type=checkbox]').first());
-    assert.equal(await unlock.isVisible(), true, '多选控件也可呼出');
-    assert.equal(await page.locator('.exercise input[type=checkbox]').first().isChecked(), false, '未解锁时不能改变多选');
+    await radio.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await radio.evaluate(el => document.activeElement === el), true, '锁定单选方向键不离开外层焦点');
+    await page.keyboard.press('Space');
+    assert.equal(await unlock.evaluate(el => document.activeElement === el), true, '锁定单选的空格移到解锁命令，不选中');
+    await page.keyboard.press('Escape');
+    assert.equal(await unlock.count(), 0);
+    const checkbox = page.locator('.exercise input[type=checkbox]').first();
+    await clickLocked(checkbox);
+    assert.equal(await unlock.count(), 0, '点击禁用复选不打开解锁入口');
+    assert.equal(await checkbox.isChecked(), false, '未解锁时不能改变多选');
+    await checkbox.focus();
     await dismissUnlock();
     const attachmentButton = page.locator('.exercise').getByRole('button', { name: '添加附件：核对题目的参考资料', exact: true });
     await clickLocked(attachmentButton);
@@ -82,6 +92,38 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await page.getByLabel('A 的 a').isEditable(), true, '主动解锁状态可恢复');
     assert.equal(await page.locator('#composer').inputValue(), '保留尚未发送的草稿');
     await page.getByLabel('A 的 a').fill('83');
+    const secondRadio = page.locator('.exercise input[type=radio]').nth(1);
+    const secondCheckbox = page.locator('.exercise input[type=checkbox]').nth(1);
+    for (const [field, expected] of [[radio, [73, 22.4, 1, 1, 12, 12]], [checkbox, [74, 23.4, 0, 4.7, 14, 14]]]) {
+      const sizes = await field.evaluate(el => {
+        const row = el.parentElement.getBoundingClientRect();
+        const glyph = el.nextElementSibling.getBoundingClientRect();
+        return [row.width, row.height, glyph.left - row.left, glyph.top - row.top, glyph.width, glyph.height];
+      });
+      assert.ok(sizes.every((value, i) => Math.abs(value - expected[i]) < 0.2), '选项容器和矢量标记对应 Windows：' + sizes);
+    }
+    await radio.focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await secondRadio.evaluate(el => document.activeElement === el), true);
+    assert.equal(await radio.isChecked(), true, '切换单选焦点不改变勾选');
+    await page.keyboard.press('Space');
+    assert.equal(await secondRadio.isChecked(), true);
+    assert.equal(await radio.isChecked(), false);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Space'); // Restore the answer submitted later in this fixture.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    assert.equal(await checkbox.evaluate(el => document.activeElement === el), true, 'Tab 依次遍历两个单选再进入复选');
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await secondCheckbox.evaluate(el => document.activeElement === el), true);
+    await page.keyboard.press('Space');
+    assert.equal(await checkbox.isChecked(), true);
+    assert.equal(await secondCheckbox.isChecked(), true, '两个复选独立保留状态');
+    await page.keyboard.press('Space'); // Restore the second checkbox.
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Space'); // Restore the first; the pointer flow checks it again below.
     await page.locator('#send').click();
     assert.equal(await page.getByLabel('A 的 a').isEditable(), false, '再次发送后重新锁定');
     const afterResubmission = await page.evaluate(() => branchDemo.getState());
