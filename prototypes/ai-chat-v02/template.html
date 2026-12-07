@@ -158,12 +158,12 @@ details[open]>summary:before { transform:rotate(90deg) }
 .question-text:empty { display:none }
 .question pre { font-family:var(--code-font) }
 .segments { margin:0; padding:0 }
-.answer { margin-top:-1px; padding:0; overflow-wrap:anywhere; cursor:text }
+.answer { margin-top:-1px; padding:0; overflow-wrap:anywhere; cursor:text; color:var(--chat-ink,#fff1f3) }
 .answer, .streaming-answer { margin-right:min(39px,max(0px,calc(100% - 80px))) }
 .question-text { cursor:text }
 .sent-summary { cursor:pointer }
 .answer :is(.math,.equation-number) { cursor:default }
-.answer :is(h1,h2,h3,h4,h5,h6,.heading-marker,a,.equation-ref) { cursor:pointer }
+.answer :is(.heading-toggle,.heading-marker,a,.equation-ref) { cursor:pointer }
 #reader::-webkit-scrollbar,#reader .answer :is(.table-wrap,.equation > .math)::-webkit-scrollbar { cursor:default }
 #thread.answer-marking .answer,#thread.answer-marking .answer *,
 #thread.answer-marking .answer :is(.table-wrap,.equation > .math)::-webkit-scrollbar { cursor:var(--reading-pen) }
@@ -218,7 +218,7 @@ details[open]>summary:before { transform:rotate(90deg) }
 .fold-line:not(.has-hint)::after, .fold-track::after { content:""; flex:1; border-top:1px solid var(--round-divider,#443a36) }
 .fold-track::before { content:""; flex:0 1 4em; border-top:1px solid var(--round-divider,#443a36) }
 .fold-run-hint { appearance:none; border:0; background:transparent; color:var(--muted); margin:0 3px; padding:0 8px; height:var(--reading-line); font:12.8px/var(--reading-line) var(--reading-face,var(--sans)); cursor:pointer }
-:root[data-theme="light"] { --round-heading:#8b6428; --round-divider:#8c959f }
+:root[data-theme="light"] { --round-heading:#8b6428; --round-divider:#8c959f; --chat-ink:#1f2328; --heading-fold-ink:#656d76 }
 .fold-run-hint:hover, .fold-run-hint:focus-visible { color:var(--ink) }
 .incomplete-label { color:#ccaa92 }
 .turn-time:has(>.retry-turn) { display:flex; flex-wrap:wrap; align-items:center }
@@ -311,10 +311,11 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .rich-equation { overflow:auto; margin:10px 0 }
 .rich-text .katex-display { margin:10px 0; text-align:left }
 .rich-text .katex-display>.katex { text-align:left }
-.heading-toggle { font:inherit; text-align:left; padding:0; border:0; display:block; width:100% }
-.heading-toggle:hover { background:none; color:var(--accent) }
-.heading-toggle:before { display:none }
-.heading-collapsed { color:var(--muted); font-size:12.8px; font-weight:400; white-space:nowrap }
+.heading-toggle { font:inherit; color:inherit; cursor:pointer }
+.heading-toggle .math { cursor:inherit }
+.heading-toggle:focus, .answer:focus, .question:focus { outline:none }
+.answer > .passage:not(:last-child):has(.heading-toggle, + .passage .heading-toggle) { margin-bottom:10px }
+.heading-collapsed { color:var(--heading-fold-ink,#c3b7b8); font-size:12.8px; font-weight:400; white-space:nowrap }
 .heading-label { line-height:inherit; min-width:0; text-align:left }
 .file-link,.rich-text a { color:var(--accent) }
 .file-link { font:inherit; padding:0; text-decoration:underline; text-underline-offset:3px }

@@ -1,0 +1,3620 @@
+{
+  "historical": "f03ccf30",
+  "width": 876,
+  "light": false,
+  "median": {
+    "before": {
+      "loadedMilliseconds": 309.785417,
+      "clickPairMs": 12.145166,
+      "dispatchMs": 30.405709,
+      "settledMs": 148.896667,
+      "netHeapBytes": 7323088,
+      "visibleControls": 30,
+      "visibleViews": 73
+    },
+    "candidate": {
+      "loadedMilliseconds": 309.795625,
+      "clickPairMs": 13.173459,
+      "dispatchMs": 11.791333,
+      "settledMs": 126.286459,
+      "netHeapBytes": 6700096,
+      "visibleControls": 30,
+      "visibleViews": 73
+    }
+  },
+  "pairedMedianDelta": {
+    "loadedMilliseconds": -4.781875000000014,
+    "clickPairMs": 1.4507499999999993,
+    "dispatchMs": -18.372791999999997,
+    "settledMs": -20.540667000000013,
+    "netHeapBytes": -627856,
+    "visibleControls": 0,
+    "visibleViews": 0
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "loadedMilliseconds": 315.378667,
+        "netHeapBytes": 6685408,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 627.571125,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 15.000375,
+        "dispatchMs": 11.791333,
+        "focus": [
+          "click focuses title hyperlink:matched",
+          "Space does not open the focused heading:matched",
+          "Enter opens the same heading without moving it:matched",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:matched",
+          "Tab from reply focuses next question:matched",
+          "Shift+Tab from heading focuses reader:matched",
+          "Shift+Tab from that reader focuses sent time:matched",
+          "clicking inline TeX folds its owning heading without changing the viewport:matched"
+        ],
+        "foldedTag": {
+          "baselineY": 369.75,
+          "box": [
+            224.36010999999996,
+            346.625,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 346.625,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 369.75,
+            "box": [
+              184.11210999999997,
+              346.625,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 331.625,
+            "box": [
+              205.98342399999999,
+              308.5,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 369.174,
+            "box": [
+              44,
+              346.625,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 331.625,
+            "box": [
+              120.248,
+              308.5,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 369.75,
+            "box": [
+              165.212,
+              346.625,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 369.75,
+            "box": [
+              106.964,
+              346.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 331.625,
+            "box": [
+              44,
+              308.5,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          38.125,
+          38.125
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 122.230583
+      },
+      "before": {
+        "loadedMilliseconds": 312.17125,
+        "netHeapBytes": 7332608,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 618.210084,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 13.549625,
+        "dispatchMs": 35.264958,
+        "focus": [
+          "click focuses title hyperlink:different",
+          "Space does not open the focused heading:different",
+          "Enter opens the same heading without moving it:different",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:different",
+          "Tab from reply focuses next question:different",
+          "Shift+Tab from heading focuses reader:different",
+          "Shift+Tab from that reader focuses sent time:different",
+          "clicking inline TeX folds its owning heading without changing the viewport:different"
+        ],
+        "foldedTag": {
+          "baselineY": 406,
+          "box": [
+            224.36010999999996,
+            382.875,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 382.875,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 406,
+            "box": [
+              184.11210999999997,
+              382.875,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 349.75,
+            "box": [
+              205.98342399999999,
+              326.625,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 405.424,
+            "box": [
+              44,
+              382.875,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 349.75,
+            "box": [
+              120.248,
+              326.625,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 406,
+            "box": [
+              165.212,
+              382.875,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 406,
+            "box": [
+              106.964,
+              382.875,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 349.75,
+            "box": [
+              44,
+              326.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          56.25,
+          56.25
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 153.709792
+      }
+    },
+    {
+      "before": {
+        "loadedMilliseconds": 308.73075,
+        "netHeapBytes": 7312064,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 610.124917,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 13.058125,
+        "dispatchMs": 31.219167,
+        "focus": [
+          "click focuses title hyperlink:different",
+          "Space does not open the focused heading:different",
+          "Enter opens the same heading without moving it:different",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:different",
+          "Tab from reply focuses next question:different",
+          "Shift+Tab from heading focuses reader:different",
+          "Shift+Tab from that reader focuses sent time:different",
+          "clicking inline TeX folds its owning heading without changing the viewport:different"
+        ],
+        "foldedTag": {
+          "baselineY": 406,
+          "box": [
+            224.36010999999996,
+            382.875,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 382.875,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 406,
+            "box": [
+              184.11210999999997,
+              382.875,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 349.75,
+            "box": [
+              205.98342399999999,
+              326.625,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 405.424,
+            "box": [
+              44,
+              382.875,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 349.75,
+            "box": [
+              120.248,
+              326.625,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 406,
+            "box": [
+              165.212,
+              382.875,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 406,
+            "box": [
+              106.964,
+              382.875,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 349.75,
+            "box": [
+              44,
+              326.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          56.25,
+          56.25
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 149.060958
+      },
+      "candidate": {
+        "loadedMilliseconds": 304.232625,
+        "netHeapBytes": 6700096,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 618.59625,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 14.534792,
+        "dispatchMs": 12.846375,
+        "focus": [
+          "click focuses title hyperlink:matched",
+          "Space does not open the focused heading:matched",
+          "Enter opens the same heading without moving it:matched",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:matched",
+          "Tab from reply focuses next question:matched",
+          "Shift+Tab from heading focuses reader:matched",
+          "Shift+Tab from that reader focuses sent time:matched",
+          "clicking inline TeX folds its owning heading without changing the viewport:matched"
+        ],
+        "foldedTag": {
+          "baselineY": 369.75,
+          "box": [
+            224.36010999999996,
+            346.625,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 346.625,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 369.75,
+            "box": [
+              184.11210999999997,
+              346.625,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 331.625,
+            "box": [
+              205.98342399999999,
+              308.5,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 369.174,
+            "box": [
+              44,
+              346.625,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 331.625,
+            "box": [
+              120.248,
+              308.5,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 369.75,
+            "box": [
+              165.212,
+              346.625,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 369.75,
+            "box": [
+              106.964,
+              346.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 331.625,
+            "box": [
+              44,
+              308.5,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          38.125,
+          38.125
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 127.46425
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 309.795625,
+        "netHeapBytes": 6710592,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 629.082958,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 13.173459,
+        "dispatchMs": 13.128209,
+        "focus": [
+          "click focuses title hyperlink:matched",
+          "Space does not open the focused heading:matched",
+          "Enter opens the same heading without moving it:matched",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:matched",
+          "Tab from reply focuses next question:matched",
+          "Shift+Tab from heading focuses reader:matched",
+          "Shift+Tab from that reader focuses sent time:matched",
+          "clicking inline TeX folds its owning heading without changing the viewport:matched"
+        ],
+        "foldedTag": {
+          "baselineY": 369.75,
+          "box": [
+            224.36010999999996,
+            346.625,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 346.625,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 369.75,
+            "box": [
+              184.11210999999997,
+              346.625,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 331.625,
+            "box": [
+              205.98342399999999,
+              308.5,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 369.174,
+            "box": [
+              44,
+              346.625,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 331.625,
+            "box": [
+              120.248,
+              308.5,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 369.75,
+            "box": [
+              165.212,
+              346.625,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 369.75,
+            "box": [
+              106.964,
+              346.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 331.625,
+            "box": [
+              44,
+              308.5,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          38.125,
+          38.125
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 126.286459
+      },
+      "before": {
+        "loadedMilliseconds": 345.962541,
+        "netHeapBytes": 7563904,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 651.603041,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 4.512916,
+        "dispatchMs": 24.995667,
+        "focus": [
+          "click focuses title hyperlink:different",
+          "Space does not open the focused heading:different",
+          "Enter opens the same heading without moving it:different",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:different",
+          "Tab from reply focuses next question:different",
+          "Shift+Tab from heading focuses reader:different",
+          "Shift+Tab from that reader focuses sent time:different",
+          "clicking inline TeX folds its owning heading without changing the viewport:different"
+        ],
+        "foldedTag": {
+          "baselineY": 406,
+          "box": [
+            224.36010999999996,
+            382.875,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 382.875,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 406,
+            "box": [
+              184.11210999999997,
+              382.875,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 349.75,
+            "box": [
+              205.98342399999999,
+              326.625,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 405.424,
+            "box": [
+              44,
+              382.875,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 349.75,
+            "box": [
+              120.248,
+              326.625,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 406,
+            "box": [
+              165.212,
+              382.875,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 406,
+            "box": [
+              106.964,
+              382.875,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 349.75,
+            "box": [
+              44,
+              326.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          56.25,
+          56.25
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 135.711792
+      }
+    },
+    {
+      "before": {
+        "loadedMilliseconds": 306.113291,
+        "netHeapBytes": 7354304,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 618.656625,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 12.145166,
+        "dispatchMs": 29.233334,
+        "focus": [
+          "click focuses title hyperlink:different",
+          "Space does not open the focused heading:different",
+          "Enter opens the same heading without moving it:different",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:different",
+          "Tab from reply focuses next question:different",
+          "Shift+Tab from heading focuses reader:different",
+          "Shift+Tab from that reader focuses sent time:different",
+          "clicking inline TeX folds its owning heading without changing the viewport:different"
+        ],
+        "foldedTag": {
+          "baselineY": 406,
+          "box": [
+            224.36010999999996,
+            382.875,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 382.875,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 406,
+            "box": [
+              184.11210999999997,
+              382.875,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 349.75,
+            "box": [
+              205.98342399999999,
+              326.625,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 405.424,
+            "box": [
+              44,
+              382.875,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 349.75,
+            "box": [
+              120.248,
+              326.625,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 406,
+            "box": [
+              165.212,
+              382.875,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 406,
+            "box": [
+              106.964,
+              382.875,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 349.75,
+            "box": [
+              44,
+              326.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          56.25,
+          56.25
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 144.582417
+      },
+      "candidate": {
+        "loadedMilliseconds": 312.13825,
+        "netHeapBytes": 6696656,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 632.909792,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 13.281292,
+        "dispatchMs": 13.244875,
+        "focus": [
+          "click focuses title hyperlink:matched",
+          "Space does not open the focused heading:matched",
+          "Enter opens the same heading without moving it:matched",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:matched",
+          "Tab from reply focuses next question:matched",
+          "Shift+Tab from heading focuses reader:matched",
+          "Shift+Tab from that reader focuses sent time:matched",
+          "clicking inline TeX folds its owning heading without changing the viewport:matched"
+        ],
+        "foldedTag": {
+          "baselineY": 369.75,
+          "box": [
+            224.36010999999996,
+            346.625,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 346.625,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 369.75,
+            "box": [
+              184.11210999999997,
+              346.625,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 331.625,
+            "box": [
+              205.98342399999999,
+              308.5,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 369.174,
+            "box": [
+              44,
+              346.625,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 331.625,
+            "box": [
+              120.248,
+              308.5,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 369.75,
+            "box": [
+              165.212,
+              346.625,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 369.75,
+            "box": [
+              106.964,
+              346.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 331.625,
+            "box": [
+              44,
+              308.5,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          38.125,
+          38.125
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 130.379917
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 305.003542,
+        "netHeapBytes": 6695232,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 621.828,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 11.974,
+        "dispatchMs": 10.865333,
+        "focus": [
+          "click focuses title hyperlink:matched",
+          "Space does not open the focused heading:matched",
+          "Enter opens the same heading without moving it:matched",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:matched",
+          "Tab from reply focuses next question:matched",
+          "Shift+Tab from heading focuses reader:matched",
+          "Shift+Tab from that reader focuses sent time:matched",
+          "clicking inline TeX folds its owning heading without changing the viewport:matched"
+        ],
+        "foldedTag": {
+          "baselineY": 369.75,
+          "box": [
+            224.36010999999996,
+            346.625,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 346.625,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 369.75,
+            "box": [
+              184.11210999999997,
+              346.625,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 331.625,
+            "box": [
+              205.98342399999999,
+              308.5,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 369.174,
+            "box": [
+              44,
+              346.625,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 331.625,
+            "box": [
+              120.248,
+              308.5,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 369.75,
+            "box": [
+              165.212,
+              346.625,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 369.75,
+            "box": [
+              106.964,
+              346.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 331.625,
+            "box": [
+              44,
+              308.5,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          38.125,
+          38.125
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 128.356
+      },
+      "before": {
+        "loadedMilliseconds": 309.785417,
+        "netHeapBytes": 7323088,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 629.472542,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 11.921625,
+        "dispatchMs": 30.405709,
+        "focus": [
+          "click focuses title hyperlink:different",
+          "Space does not open the focused heading:different",
+          "Enter opens the same heading without moving it:different",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:different",
+          "Tab from reply focuses next question:different",
+          "Shift+Tab from heading focuses reader:different",
+          "Shift+Tab from that reader focuses sent time:different",
+          "clicking inline TeX folds its owning heading without changing the viewport:different"
+        ],
+        "foldedTag": {
+          "baselineY": 406,
+          "box": [
+            224.36010999999996,
+            382.875,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 382.875,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 406,
+            "box": [
+              184.11210999999997,
+              382.875,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 349.75,
+            "box": [
+              205.98342399999999,
+              326.625,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 405.424,
+            "box": [
+              44,
+              382.875,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 349.75,
+            "box": [
+              120.248,
+              326.625,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 406,
+            "box": [
+              165.212,
+              382.875,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 406,
+            "box": [
+              106.964,
+              382.875,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 349.75,
+            "box": [
+              44,
+              326.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          56.25,
+          56.25
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 148.896667
+      }
+    },
+    {
+      "before": {
+        "loadedMilliseconds": 308.974166,
+        "netHeapBytes": 7321120,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 625.892875,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 12.955625,
+        "dispatchMs": 37.167625,
+        "focus": [
+          "click focuses title hyperlink:different",
+          "Space does not open the focused heading:different",
+          "Enter opens the same heading without moving it:different",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:different",
+          "Tab from reply focuses next question:different",
+          "Shift+Tab from heading focuses reader:different",
+          "Shift+Tab from that reader focuses sent time:different",
+          "clicking inline TeX folds its owning heading without changing the viewport:different"
+        ],
+        "foldedTag": {
+          "baselineY": 406,
+          "box": [
+            224.36010999999996,
+            382.875,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 382.875,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 406,
+            "box": [
+              184.11210999999997,
+              382.875,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 349.75,
+            "box": [
+              205.98342399999999,
+              326.625,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 405.424,
+            "box": [
+              44,
+              382.875,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 349.75,
+            "box": [
+              120.248,
+              326.625,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 406,
+            "box": [
+              165.212,
+              382.875,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 406,
+            "box": [
+              106.964,
+              382.875,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 349.75,
+            "box": [
+              44,
+              326.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          56.25,
+          56.25
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 156.862458
+      },
+      "candidate": {
+        "loadedMilliseconds": 300.716,
+        "netHeapBytes": 6733696,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 613.431584,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 8.881166,
+        "dispatchMs": 9.077584,
+        "focus": [
+          "click focuses title hyperlink:matched",
+          "Space does not open the focused heading:matched",
+          "Enter opens the same heading without moving it:matched",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:matched",
+          "Tab from reply focuses next question:matched",
+          "Shift+Tab from heading focuses reader:matched",
+          "Shift+Tab from that reader focuses sent time:matched",
+          "clicking inline TeX folds its owning heading without changing the viewport:matched"
+        ],
+        "foldedTag": {
+          "baselineY": 369.75,
+          "box": [
+            224.36010999999996,
+            346.625,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 346.625,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 369.75,
+            "box": [
+              184.11210999999997,
+              346.625,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 331.625,
+            "box": [
+              205.98342399999999,
+              308.5,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 369.174,
+            "box": [
+              44,
+              346.625,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 331.625,
+            "box": [
+              120.248,
+              308.5,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 369.75,
+            "box": [
+              165.212,
+              346.625,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 369.75,
+            "box": [
+              106.964,
+              346.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 331.625,
+            "box": [
+              44,
+              308.5,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          38.125,
+          38.125
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 122.382417
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 323.331292,
+        "netHeapBytes": 6707680,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 632.8675,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 12.375292,
+        "dispatchMs": 10.481,
+        "focus": [
+          "click focuses title hyperlink:matched",
+          "Space does not open the focused heading:matched",
+          "Enter opens the same heading without moving it:matched",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:matched",
+          "Tab from reply focuses next question:matched",
+          "Shift+Tab from heading focuses reader:matched",
+          "Shift+Tab from that reader focuses sent time:matched",
+          "clicking inline TeX folds its owning heading without changing the viewport:matched"
+        ],
+        "foldedTag": {
+          "baselineY": 369.75,
+          "box": [
+            224.36010999999996,
+            346.625,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 346.625,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 369.75,
+            "box": [
+              184.11210999999997,
+              346.625,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 331.625,
+            "box": [
+              205.98342399999999,
+              308.5,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 369.174,
+            "box": [
+              44,
+              346.625,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 331.625,
+            "box": [
+              120.248,
+              308.5,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 369.75,
+            "box": [
+              165.212,
+              346.625,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 369.75,
+            "box": [
+              106.964,
+              346.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 346.625,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 331.625,
+            "box": [
+              44,
+              308.5,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 308.5,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          38.125,
+          38.125
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 121.846292
+      },
+      "before": {
+        "loadedMilliseconds": 341.729708,
+        "netHeapBytes": 7321376,
+        "projectedCharacters": 549,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 643.594417,
+        "visibleControls": 30,
+        "visibleViews": 73,
+        "clickPairMs": 9.403125,
+        "dispatchMs": 28.149958,
+        "focus": [
+          "click focuses title hyperlink:different",
+          "Space does not open the focused heading:different",
+          "Enter opens the same heading without moving it:different",
+          "prose focus is reader:matched",
+          "Tab from prose skips heading and equation reference:different",
+          "Tab from reply focuses next question:different",
+          "Shift+Tab from heading focuses reader:different",
+          "Shift+Tab from that reader focuses sent time:different",
+          "clicking inline TeX folds its owning heading without changing the viewport:different"
+        ],
+        "foldedTag": {
+          "baselineY": 406,
+          "box": [
+            224.36010999999996,
+            382.875,
+            12.800000000000011,
+            28.125
+          ],
+          "color": [
+            0.7647058823529411,
+            0.7176470588235294,
+            0.7215686274509804
+          ],
+          "font": "HiraginoSansGB-W3",
+          "lineY": 382.875,
+          "size": 12.8,
+          "x": 236.36010999999996
+        },
+        "geometry": {
+          " 子段": {
+            "baselineY": 406,
+            "box": [
+              184.11210999999997,
+              382.875,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 196.11210999999997
+          },
+          " 接公式": {
+            "baselineY": 293.5,
+            "box": [
+              169.87851999999998,
+              270.375,
+              4.2479999999999905,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 181.87851999999998
+          },
+          "(1)": {
+            "baselineY": 349.75,
+            "box": [
+              205.98342399999999,
+              326.625,
+              6.030000000000001,
+              28.125
+            ],
+            "color": [
+              0.9764705882352941,
+              0.8,
+              0.4235294117647059
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 217.98342399999999
+          },
+          "[7:1.1]": {
+            "baselineY": 405.424,
+            "box": [
+              44,
+              382.875,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 56
+          },
+          "[7:1]": {
+            "baselineY": 292.87,
+            "box": [
+              44,
+              270.375,
+              5.706000000000003,
+              28.125
+            ],
+            "color": [
+              0.8470588235294118,
+              0.7529411764705882,
+              0.6078431372549019
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 56
+          },
+          "a+b": {
+            "baselineY": 349.75,
+            "box": [
+              120.248,
+              326.625,
+              41.239424,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 132.248
+          },
+          "x^2": {
+            "baselineY": 293.5,
+            "box": [
+              149.516,
+              270.375,
+              20.36251999999999,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 161.516
+          },
+          "y_1": {
+            "baselineY": 406,
+            "box": [
+              165.212,
+              382.875,
+              18.900109999999984,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "IBMPlexSans",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 177.212
+          },
+          "主标题": {
+            "baselineY": 293.5,
+            "box": [
+              91.268,
+              270.375,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 270.375,
+            "size": 18,
+            "x": 103.268
+          },
+          "子标题": {
+            "baselineY": 406,
+            "box": [
+              106.964,
+              382.875,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 382.875,
+            "size": 18,
+            "x": 118.964
+          },
+          "正文公式": {
+            "baselineY": 349.75,
+            "box": [
+              44,
+              326.625,
+              18,
+              28.125
+            ],
+            "color": [
+              1,
+              0.9450980392156862,
+              0.9529411764705882
+            ],
+            "font": "HiraginoSansGB-W3",
+            "lineY": 326.625,
+            "size": 18,
+            "x": 56
+          }
+        },
+        "markers": [
+          -0.6299999999999955,
+          -0.5760000000000218
+        ],
+        "pitch": [
+          56.25,
+          56.25
+        ],
+        "sameLine": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "settledMs": 140.309583
+      }
+    }
+  ]
+}

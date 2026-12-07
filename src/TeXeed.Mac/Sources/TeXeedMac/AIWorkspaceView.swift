@@ -290,6 +290,12 @@ enum AIKeychain {
         var range: NSRange
     }
     private var headingControls: [HeadingControl] = []
+    private enum InlineStop {
+        case heading(turn: String, key: String)
+        case reply(String)
+    }
+    private var inlineStop: (conversation: String, target: InlineStop)?
+    private var inlineFocus: AIReadingInlineFocus?
     private static let foldHintInset = "\u{2003}\u{2003}\u{2003}\u{2003}\u{2002}\u{2002}"
 
     private struct TableIdentity: Hashable {
@@ -953,8 +959,8 @@ enum AIKeychain {
             return clickRevisionRow(event) || clickTurnFold(event)
         }
         transcript.foldKey = { [weak self] in self?.useFocusedTurnFold() == true }
-        transcript.headingClick = { [weak self] point in self?.clickHeading(point) }
-        transcript.headingKey = { [weak self] in self?.useFocusedHeading() == true }
+        transcript.headingClick = { [weak self] point in self?.clickHeading(point) == true }
+        transcript.tabReading = { [weak self] backward in self?.traverseReading(backward: backward) == true }
         transcript.annotationSelected = { [weak self] in
             guard let self else { return }
             menuReader = transcript
@@ -964,6 +970,7 @@ enum AIKeychain {
         transcript.onLayout = { [weak self] in
             self?.schedulePracticeLayout()
             self?.updateFoldOverlay()
+            self?.refreshInlineFocus()
             self?.restoreWidthReadingOrigin()
         }
         transcript.setAccessibilityLabel("AI 回答阅读区")
@@ -1575,7 +1582,7 @@ enum AIKeychain {
         let bodyFont = AIReadingTypography.body
         let style = NSMutableParagraphStyle()
         style.minimumLineHeight = AIReadingTypography.lineHeight
-        let body: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.ink, .paragraphStyle: style]
+        let body: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.chatInk, .paragraphStyle: style]
         let lanes = readingLanes
         renderedReadingInsets = lanes.insets
         renderedFormulaNumberTabStop = nil
@@ -1945,6 +1952,7 @@ enum AIKeychain {
         }
         resolveAnswerAnnotations()
         resolveBookmarkFlags()
+        refreshInlineFocus()
         updateVisibleFormulas()
     }
 
@@ -2530,19 +2538,15 @@ enum AIKeychain {
         return true
     }
 
-    private func clickHeading(_ point: NSPoint) {
-        let offset = transcript.characterIndexForInsertion(at: point)
-        if let heading = headingControls.first(where: {
-            NSLocationInRange(offset, $0.range) && foldTextRect($0.range)?.contains(point) == true
-        }) { toggleHeading(heading) }
-    }
-
-    private func useFocusedHeading() -> Bool {
-        let selection = transcript.selectedRange()
-        guard selection.length == 0, let heading = headingControls.first(where: { NSLocationInRange(selection.location, $0.range) })
-        else { return false }
+    private func clickHeading(_ point: NSPoint) -> Bool {
+        guard let offset = transcript.characterIndex(at: point),
+              let heading = headingControls.first(where: { NSLocationInRange(offset, $0.range) }) else { return false }
         toggleHeading(heading)
         return true
+    }
+
+    private func headingLocation(_ turn: String, _ key: String) -> HeadingControl? {
+        headingControls.first { $0.turnID == turn && $0.key == key }
     }
 
     private func toggleHeading(_ heading: HeadingControl) {
@@ -2550,13 +2554,173 @@ enum AIKeychain {
         let offset = foldTextRect(heading.range, line: true).map { $0.minY - reading.documentVisibleRect.minY }
         guard setHeadingFolds([heading.key], in: heading.turnID, collapsed: !closed) else { return }
         renderTranscript(scrollToEnd: false)
-        guard let offset, let current = headingControls.first(where: { $0.turnID == heading.turnID && $0.key == heading.key }),
-              let row = foldTextRect(current.range, line: true) else { return }
-        let clip = reading.contentView
-        let anchor = NSPoint(x: clip.bounds.minX, y: row.minY - offset)
+        guard let current = headingLocation(heading.turnID, heading.key) else { return }
+        if let offset, let row = foldTextRect(current.range, line: true) {
+            let clip = reading.contentView
+            scrollReading(to: row.minY - offset, clip: clip)
+        }
+        _ = setInlineFocus(.heading(turn: heading.turnID, key: heading.key), reveal: false)
+    }
+
+    private func scrollReading(to y: CGFloat, clip: NSClipView) {
+        let anchor = NSPoint(x: clip.bounds.minX, y: y)
         clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: anchor, size: clip.bounds.size)).origin)
         reading.reflectScrolledClipView(clip)
-        transcript.setSelectedRange(NSRange(location: current.range.location, length: 0))
+    }
+
+    private func revealFocusLine(_ range: NSRange) {
+        cancelWidthReadingRestore()
+        guard let row = foldTextRect(range, line: true) else { return }
+        let viewport = reading.documentVisibleRect
+        if row.minY < viewport.minY || row.maxY > viewport.maxY {
+            followsLiveReply = false
+            scrollReading(to: row.minY < viewport.minY ? row.minY : row.maxY - viewport.height,
+                          clip: reading.contentView)
+        }
+    }
+
+    private func focusReadingText(at range: NSRange, reveal: Bool) -> Bool {
+        guard let window, range.location < (transcript.textStorage?.length ?? 0) else { return false }
+        transcript.setSelectedRange(NSRange(location: range.location, length: 0))
+        if reveal { revealFocusLine(range) }
+        return window.makeFirstResponder(transcript)
+    }
+
+    private func focusFoldSurface(_ control: FoldControl) -> Bool {
+        revealFocusLine(control.target)
+        placeFoldFocusSurfaces()
+        guard let surface = foldFocusSurfaces[control.id]?.primary else { return false }
+        return window?.makeFirstResponder(surface) == true
+    }
+
+    private func inlineFocusRange(_ stop: InlineStop) -> NSRange? {
+        switch stop {
+        case let .heading(turn, key): return headingLocation(turn, key)?.range
+        case let .reply(turn):
+            guard let footer = replyFooters.first(where: { $0.id == turn }) else { return nil }
+            return foldControls.first { $0.id == turn && $0.target.location == footer.range.location }?.target
+        }
+    }
+
+    private func inlineFocusBox(_ stop: InlineStop, range: NSRange) -> NSRect? {
+        if case .reply = stop, let line = foldTextRect(range, line: true) {
+            let lanes = readingLanes
+            return NSRect(x: lanes.textLeading, y: line.minY, width: lanes.footerWidth, height: line.height)
+        }
+        return foldTextRect(range)
+    }
+
+    private func refreshInlineFocus() {
+        guard let inlineFocus, window?.firstResponder === inlineFocus, let inlineStop else { return }
+        guard current?.id == inlineStop.conversation,
+              let range = inlineFocusRange(inlineStop.target), let rect = inlineFocusBox(inlineStop.target, range: range) else {
+            _ = window?.makeFirstResponder(transcript)
+            self.inlineStop = nil
+            return
+        }
+        if inlineFocus.frame != rect { inlineFocus.frame = rect }
+    }
+
+    private func setInlineFocus(_ stop: InlineStop, reveal: Bool) -> Bool {
+        guard let window, let conversation = current?.id, let range = inlineFocusRange(stop),
+              let storage = transcript.textStorage, NSMaxRange(range) <= storage.length,
+              let rect = inlineFocusBox(stop, range: range) else { return false }
+        if reveal { revealFocusLine(range) }
+        if case .reply = stop,
+           let actual = practicePlacements.first(where: { $0.offset == range.location })?.view as? AIRetryReplyFooter {
+            placeReadingOverlays()
+            if actual.window === window { return window.makeFirstResponder(actual) }
+        }
+        let target = inlineFocus ?? {
+            let view = AIReadingInlineFocus(frame: .zero)
+            view.focusRingType = .none
+            view.invoke = { [weak self] in self?.activateInlineStop() == true }
+            view.move = { [weak self] backward in self?.traverseInlineStop(backward: backward) == true }
+            view.openMenu = { [weak self] in self?.openInlineStopMenu() == true }
+            transcript.addSubview(view)
+            inlineFocus = view
+            return view
+        }()
+        inlineStop = (conversation, stop)
+        target.frame = rect
+        switch stop {
+        case .heading:
+            target.setAccessibilityIdentifier("TeXeed.AI.HeadingLink")
+            target.setAccessibilityRole(.link)
+            target.setAccessibilityLabel(storage.mutableString.substring(with: range))
+            target.spaceActivates = false
+        case let .reply(turn):
+            target.setAccessibilityIdentifier("TeXeed.AI.ReplyTimestamp")
+            target.setAccessibilityRole(.button)
+            target.setAccessibilityLabel(current?.turns.first { $0.id == turn }?.answerTime)
+            target.spaceActivates = true
+        }
+        return window.makeFirstResponder(target)
+    }
+
+    private func activateInlineStop() -> Bool {
+        guard let inlineStop, inlineStop.conversation == current?.id else { return false }
+        switch inlineStop.target {
+        case let .heading(turn, key):
+            guard let heading = headingLocation(turn, key) else { return false }
+            toggleHeading(heading)
+        case let .reply(turn):
+            guard let range = inlineFocusRange(.reply(turn)),
+                  let surface = foldControls.first(where: { $0.id == turn && $0.target == range }) else { return false }
+            changeTurnFold(.toggle, id: turn, preserving: surface, nativeFocus: true)
+        }
+        return true
+    }
+
+    private func openInlineStopMenu() -> Bool {
+        guard let inlineStop, inlineStop.conversation == current?.id, case let .reply(turn) = inlineStop.target,
+              let model = current?.turns.first(where: { $0.id == turn }), canReviseAnswer(model),
+              let range = inlineFocusRange(.reply(turn)), let rect = foldTextRect(range, line: true),
+              rect.intersects(transcript.visibleRect) else { return false }
+        return showReadingMenu(makeReplyFooterMenu(turn),
+                               at: NSPoint(x: readingLanes.textLeading, y: rect.maxY), in: transcript)
+    }
+
+    private func traverseInlineStop(backward: Bool) -> Bool {
+        guard let inlineStop, inlineStop.conversation == current?.id else { return false }
+        switch inlineStop.target {
+        case let .heading(turn, key):
+            if backward, let heading = headingLocation(turn, key) {
+                return focusReadingText(at: heading.range, reveal: false)
+            }
+            return setInlineFocus(.reply(turn), reveal: true)
+        case let .reply(turn):
+            if backward, let answer = answerSpans.first(where: { $0.id == turn })?.range {
+                return focusReadingText(at: answer, reveal: true)
+            }
+            guard let range = inlineFocusRange(.reply(turn)) else { return false }
+            let nextQuestion = questionSpans.first { $0.range.location > range.location }
+            let nextFold = foldedRows.first { $0.target.location > range.location }
+            if let nextFold, nextQuestion.map({ nextFold.target.location < $0.range.location }) ?? true {
+                return focusFoldSurface(nextFold)
+            }
+            if let nextQuestion { return focusReadingText(at: nextQuestion.range, reveal: true) }
+            guard let window else { return false }
+            return window.makeFirstResponder(composer)
+        }
+    }
+
+    private func traverseReading(backward: Bool) -> Bool {
+        guard !historyOnly, !transcript.annotationMarking else { return false }
+        let offset = transcript.selectedRange().location
+        if let answer = answerSpans.first(where: { NSLocationInRange(offset, $0.range) }) {
+            // Embedded practice and revision editors already own their tab
+            // routes. Do not bypass them from their containing answer.
+            if practicePanels[answer.id] != nil || revisionSurface?.revision.turnId == answer.id { return false }
+            if !backward { return setInlineFocus(.reply(answer.id), reveal: true) }
+            if let sent = foldControls.first(where: { $0.id == answer.id && $0.isTimestamp }) {
+                return focusFoldSurface(sent)
+            }
+        } else if !backward, let question = questionSpans.first(where: { NSLocationInRange(offset, $0.range) }),
+                  let sent = foldControls.first(where: { $0.id == question.turn && $0.isTimestamp }) {
+            return focusFoldSurface(sent)
+        }
+        return false
     }
 
     @discardableResult
@@ -2762,7 +2926,9 @@ enum AIKeychain {
             for index in replyFooters.indices { replyFooters[index].range = transform(replyFooters[index].range) }
             foldControls = foldControls.map { control in
                 FoldControl(id: control.id, target: transform(control.target),
-                            label: control.label.map(transform), hint: control.hint.map(transform))
+                            label: control.label.map(transform), hint: control.hint.map(transform),
+                            isTimestamp: control.isTimestamp, paint: control.paint,
+                            unfoldedScrollAnchor: control.unfoldedScrollAnchor.map(transform))
             }
             foldedRows = foldControls.filter { $0.label != nil }
             for index in headingControls.indices { headingControls[index].range = transform(headingControls[index].range) }
@@ -2995,6 +3161,7 @@ enum AIKeychain {
         var output = result
         let segmentStart = result.length
         var standaloneSingleLines: [Int] = []
+        var headingStarts: [Int] = []
         var nested: AIReadingTextView?
         let formulas = segment.presentation?.formulas ?? []
         let markdownLinks = segment.presentation?.links ?? []
@@ -3436,18 +3603,20 @@ enum AIKeychain {
             let closed = collapsedSections?[heading.key] == true
             if closed {
                 var hint = markerStyle
-                hint[.foregroundColor] = palette.muted
+                hint[.foregroundColor] = palette.chatMuted
                 hint[.font] = AIReadingTypography.foldHint
                 hint.removeValue(forKey: .baselineOffset)
                 result.append(NSAttributedString(string: "（已折叠）", attributes: hint))
             }
+            headingStarts.append(start)
             headingControls.append(.init(turnID: turn, key: heading.key,
                                          range: NSRange(location: start, length: result.length - start)))
             result.append(NSAttributedString(string: "\n", attributes: attributes))
             cursor = closed ? section.end : heading.end
         }
         appendBody(from: cursor, to: source.length)
-        AIPracticeParagraphGaps.apply(to: result, contentStart: segmentStart, fields: standaloneSingleLines)
+        AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
+                                     fields: standaloneSingleLines, headings: headingStarts)
     }
 
     private func readingMarkupStyle(_ kind: AIAnswerStyle.Traits, from base: [NSAttributedString.Key: Any])
@@ -3482,7 +3651,7 @@ enum AIKeychain {
                                attributes: [NSAttributedString.Key: Any], wraps: Bool = true,
                                displayRow: AIFormulaGroup.DisplayRow? = nil) -> AIFormulaGroup {
         let group = AIFormulaGroup(spec, source: copy, clipboardTeX: clipboardTeX, wraps: wraps, displayRow: displayRow)
-        result.append(formulaAssets.attributedFormula(group, color: palette.ink, attributes: attributes))
+        result.append(formulaAssets.attributedFormula(group, color: palette.chatInk, attributes: attributes))
         return group
     }
 
@@ -3705,7 +3874,7 @@ enum AIKeychain {
                 for key: NSAttributedString.Key in [.attachment, .texeedFormulaGroup, .texeedFormulaSource] {
                     base.removeValue(forKey: key)
                 }
-                changed.append((extent, formulaAssets.attributedFormula(group, color: palette.ink, attributes: base)))
+                changed.append((extent, formulaAssets.attributedFormula(group, color: palette.chatInk, attributes: base)))
             }
             guard !changed.isEmpty else { continue }
             let mapper = AIReadingRangeMap(changed.map { .init(range: $0.0, length: $0.1.length) })
@@ -4614,7 +4783,7 @@ enum AIKeychain {
         let spec = AIMathSpec(source: source, display: display)
         formulaAssets.preview(spec) { [weak self] image in
             guard let self, image != nil else { ready(nil); return }
-            ready(formulaAssets.attachment(spec, color: palette.ink, maximumWidth: 340).image)
+            ready(formulaAssets.attachment(spec, color: palette.chatInk, maximumWidth: 340).image)
         }
     }
 
@@ -5047,7 +5216,6 @@ private extension NSAttributedString.Key {
 }
 
 private extension NSAttributedString.Key {
-    static let texeedAnswerCodeBlock = Self("TeXeed.AIAnswerCodeBlock")
     static let texeedAnswerInlineCode = Self("TeXeed.AIAnswerInlineCode")
     static let texeedAnswerCodePadding = Self("TeXeed.AIAnswerCodePadding")
 }
@@ -5166,8 +5334,8 @@ private extension NSAttributedString.Key {
     var onLayout: (() -> Void)?
     var foldClick: ((NSEvent) -> Bool)?
     var foldKey: (() -> Bool)?
-    var headingClick: ((NSPoint) -> Void)?
-    var headingKey: (() -> Bool)?
+    var headingClick: ((NSPoint) -> Bool)?
+    var tabReading: ((Bool) -> Bool)?
     var onRevisionCommand: ((String) -> Bool)?
     var onRevisionLockedInsert: ((Bool) -> Bool)?
 
@@ -5352,6 +5520,10 @@ private extension NSAttributedString.Key {
     }
 
     override func keyDown(with event: NSEvent) {
+        if event.keyCode == 48, !annotationMarking {
+            let modifiers = event.modifierFlags.intersection([.control, .shift, .command, .option])
+            if (modifiers.isEmpty || modifiers == .shift), tabReading?(modifiers == .shift) == true { return }
+        }
         if event.keyCode == 109, event.modifierFlags.intersection([.control, .shift, .command, .option]) == .shift,
            contextMenuKey?() == true { return }
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .control,
@@ -5376,7 +5548,7 @@ private extension NSAttributedString.Key {
         }
         if !annotationMarking, [36, 49, 76].contains(event.keyCode), !event.isARepeat,
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
-           (openPicture(at: selectedRange().location) || foldKey?() == true || headingKey?() == true) { return }
+           (openPicture(at: selectedRange().location) || foldKey?() == true) { return }
         let page = [115, 116, 119, 121].contains(event.keyCode)
         let documentEdge = event.modifierFlags.contains(.command) && [125, 126].contains(event.keyCode)
         if page || documentEdge { onVerticalNavigation?(false) }
@@ -5384,7 +5556,7 @@ private extension NSAttributedString.Key {
         if page || documentEdge { onVerticalNavigation?(true) }
     }
 
-    private func characterIndex(at localPoint: NSPoint) -> Int? {
+    fileprivate func characterIndex(at localPoint: NSPoint) -> Int? {
         guard let layoutManager, let textContainer, let storage = textStorage, storage.length > 0 else { return nil }
         let origin = textContainerOrigin
         let point = NSPoint(x: localPoint.x - origin.x, y: localPoint.y - origin.y)
@@ -5528,20 +5700,22 @@ private extension NSAttributedString.Key {
             annotationSelected?()
             return
         }
+        if visibleRect.contains(point) { _ = window?.makeFirstResponder(self) }
         super.mouseDown(with: event)
         if !annotationMarking, let picture, event.clickCount == 1, selectedRange().length == 0,
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty {
             setSelectedRange(NSRange(location: picture, length: 0))
             if openPicture(at: picture) { return }
         }
-        if selectedRange().length > 0 {
-            let selection = atomicSelection(selectedRange())
+        let selected = selectedRange()
+        if !annotationMarking, event.clickCount == 1,
+           event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
+           selected.length == 0 || formulaRange(at: point) == selected,
+           headingClick?(point) == true { return }
+        if selected.length > 0 {
+            let selection = atomicSelection(selected)
             if selection != selectedRange() { setSelectedRange(selection) }
             if annotationMarking { annotationSelected?() }
-        } else if !annotationMarking, event.clickCount == 1,
-                  event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty {
-            let point = convert(event.locationInWindow, from: nil)
-            if formulaRange(at: point) == nil { headingClick?(point) }
         }
     }
 

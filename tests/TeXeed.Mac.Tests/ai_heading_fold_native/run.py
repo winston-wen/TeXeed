@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import plistlib
 import shutil
+import statistics
 import subprocess
 import tempfile
 
@@ -63,7 +64,15 @@ def main():
     parser.add_argument("--output", default=ROOT / "artifacts/heading/native", type=Path)
     parser.add_argument("--sources", default=ROOT / "src/TeXeed.Mac/Sources/TeXeedMac", type=Path)
     parser.add_argument("--measure", type=int, default=0)
+    parser.add_argument("--mixed", action="store_true", help="Use the KUMA mixed heading fixture")
+    parser.add_argument("--parity", action="store_true", help="Assert measured KUMA geometry and focused objects")
+    parser.add_argument("--baseline", help="Git ref for interleaved --mixed samples")
+    parser.add_argument("--probe", type=Path, help="Reuse a probe compiled by this runner")
+    parser.add_argument("--width", type=int, choices=(876, 520), default=876)
+    parser.add_argument("--light", action="store_true")
     args = parser.parse_args()
+    if args.baseline and not (args.mixed and args.measure and args.parity):
+        parser.error("--baseline requires --mixed --measure N --parity")
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", run, flush=True)
@@ -76,33 +85,86 @@ def main():
     home.mkdir()
     store = path / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
     bridge = args.bridge.resolve()
-    env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
+    env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home),
+               TEXEED_HEADING_PARITY="1" if args.parity else "0",
+               TEXEED_HEADING_WIDTH=str(args.width), TEXEED_HEADING_LIGHT="1" if args.light else "0")
 
     def call(request):
         result = subprocess.run([bridge], input=json.dumps(request), text=True, env=env,
                                 capture_output=True, timeout=20)
         return json.loads(result.stdout)
 
-    seed(project, store, call)
-    sources = run / "sources"
-    shutil.copytree(args.sources, sources)
-    delegate = sources / "AppDelegate.swift"
-    delegate.write_text(delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1))
-    probe = run / "TeXeedHeadingProbe.app/Contents/MacOS/TeXeedHeadingProbe"
-    probe.parent.mkdir(parents=True)
-    fonts = probe.parent.parent / "Resources/Assets/Fonts"
-    fonts.mkdir(parents=True)
-    shutil.copy2(ROOT / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", fonts)
-    (probe.parent.parent / "Info.plist").write_bytes(plistlib.dumps({
-        "CFBundleIdentifier": "org.texeed.AIHeadingProbe", "CFBundleExecutable": probe.name,
-        "CFBundlePackageType": "APPL",
-    }))
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library",
-                    *map(str, sorted(sources.glob("*.swift"))), str(HERE / "Probe.swift"), "-o", str(probe)], check=True)
-    phases = ["--measure"] * (args.measure + 1) if args.measure else ["--test", "--reopen"]
+    if args.mixed:
+        answer = ("# 主标题 $x^2$ 接公式\n\n正文公式 $a+b$ 再看 \\eqref{mark}\n\n"
+                  "## 子标题 $y_1$ 子段\n\n二级说明\n\n"
+                  "$$\na+b\\label{mark}\n$$\n\n"
+                  "# 文末标题\n\n" + "末尾段落用于确保能够居中。\n\n" * 18)
+        previous = [turn(f"prior-{i}", "Earlier answer.", collapsed=True) for i in range(1, 7)]
+        book = {"ActiveConversationId": "root", "Conversations": [
+            {"Id": "root", "Draft": "保留现有草稿", "Turns": [*previous, turn("mixed", answer), turn("next", "下一轮说明")]}]}
+        store.write_text(json.dumps(book, ensure_ascii=False))
+    else:
+        seed(project, store, call)
+    def compile_probe(source_root, tag):
+        sources = run / tag / "sources"
+        shutil.copytree(source_root, sources)
+        delegate = sources / "AppDelegate.swift"
+        delegate.write_text(delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1))
+        probe = run / tag / "TeXeedHeadingProbe.app/Contents/MacOS/TeXeedHeadingProbe"
+        probe.parent.mkdir(parents=True)
+        fonts = probe.parent.parent / "Resources/Assets/Fonts"
+        fonts.mkdir(parents=True)
+        shutil.copy2(ROOT / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", fonts)
+        (probe.parent.parent / "Info.plist").write_bytes(plistlib.dumps({
+            "CFBundleIdentifier": "org.texeed.AIHeadingProbe", "CFBundleExecutable": probe.name,
+            "CFBundlePackageType": "APPL",
+        }))
+        subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library",
+                        *map(str, sorted(sources.glob("*.swift"))), str(HERE / "Probe.swift"), "-o", str(probe)], check=True)
+        return probe
+
+    probe = args.probe.resolve() if args.probe else compile_probe(args.sources, "candidate")
+    if args.baseline:
+        compare = run / "historical"
+        compare.mkdir()
+        relative = Path("src/TeXeed.Mac/Sources/TeXeedMac")
+        archived = subprocess.check_output(["git", "archive", args.baseline, str(relative)], cwd=ROOT)
+        subprocess.run(["tar", "-xf", "-", "-C", compare], input=archived, check=True)
+        ref = compile_probe(compare / relative, "baseline")
+        original = store.read_bytes()
+        pairs = []
+        for repeat in range(args.measure + 1):
+            pair = {}
+            ordering = (("before", ref), ("candidate", probe))
+            for label, app in ordering if repeat % 2 == 0 else reversed(ordering):
+                store.write_bytes(original)
+                sample = subprocess.run([app, "--mixed", project], text=True, stdout=subprocess.PIPE,
+                                        env=dict(env, TEXEED_HEADING_PARITY="0" if label == "before" else "1"),
+                                        check=True, timeout=40)
+                rows = [json.loads(line) for line in sample.stdout.splitlines() if line.startswith("{")]
+                assert len(rows) == 2, sample.stdout
+                pair[label] = dict(rows[0], **rows[1])
+            if repeat > 0:
+                pairs.append(pair)
+            print("Pair", repeat, flush=True)
+        metrics = ("loadedMilliseconds", "clickPairMs", "dispatchMs", "settledMs", "netHeapBytes", "visibleControls", "visibleViews")
+        report = {"historical": args.baseline, "width": args.width, "light": args.light,
+                  "median": {key: {m: statistics.median(p[key][m] for p in pairs) for m in metrics}
+                             for key in ("before", "candidate")},
+                  "pairedMedianDelta": {m: statistics.median(p["candidate"][m] - p["before"][m] for p in pairs)
+                                        for m in metrics},
+                  "pairs": pairs}
+        (run / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        print(json.dumps(report["pairedMedianDelta"], ensure_ascii=False))
+        return
+    phases = (["--mixed"] * max(1, args.measure + 1) if args.mixed else
+              ["--measure"] * (args.measure + 1) if args.measure else ["--test", "--reopen"])
+    original = store.read_bytes() if args.mixed else None
     for phase in phases:
+        if original is not None:
+            store.write_bytes(original)
         subprocess.run([probe, phase, project], env=env, check=True, timeout=40)
-    if args.measure:
+    if args.measure or args.mixed:
         return
     book = json.loads(store.read_text())
     first, second = book["Conversations"][0]["Turns"]
