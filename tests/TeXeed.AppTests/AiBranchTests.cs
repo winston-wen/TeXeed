@@ -169,6 +169,10 @@ internal static partial class Program
             var tableScroll = Descendants<ScrollViewer>(mediaView).Single(scroll => scroll.Content is MarkdownView tableView && tableView.Document.Blocks.FirstBlock is Table);
             tableScroll.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Right)
                 { RoutedEvent = UIElement.PreviewMouseRightButtonDownEvent });
+            if (mediaView.SelectedReferenceTableMarkdown() is not null)
+                throw new Exception("Pressing the right button selected the table before the button was released");
+            tableScroll.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Right)
+                { RoutedEvent = UIElement.PreviewMouseRightButtonUpEvent });
             var selectedTable = mediaView.SelectedReferenceTableMarkdown();
             if (selectedTable is null || !selectedTable.Contains("| 题号 | 数值 |") || !selectedTable.Contains("| `x_y` | $|x|$ |"))
                 throw new Exception("Right-clicking a table did not capture its row and column structure");

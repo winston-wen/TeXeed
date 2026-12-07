@@ -198,6 +198,15 @@ internal static partial class Program
                 Check(table.HorizontalOffset > prior + 50, "Dragging the existing horizontal scrollbar did not move the wide table");
                 Capture(host, Path.Combine(output, "drag-table.png"));
                 SaveCursor(DragCursors.Grabbing, Path.Combine(output, "drag-cursor.png"));
+
+                var target = table.TranslatePoint(new Point(260, 28), outer);
+                SetCapture(source.Handle);
+                await MouseMessage(outer, 0x0200, 0, target);
+                await MouseMessage(outer, 0x0204, 2, target);
+                await MouseMessage(outer, 0x0205, 0, target);
+                Check(view.ContextMenu is { IsOpen: true } && answer.SelectedReferenceTableMarkdown()?.Contains("宽表字段 12") == true,
+                    "A regular right-click must open the table menu with the whole table selected");
+                view.ContextMenu.IsOpen = false;
             }
             File.WriteAllText(Path.Combine(output, "drag-scroll.json"), JsonSerializer.Serialize(samples, new JsonSerializerOptions { WriteIndented = true }));
             Console.WriteLine(supported ? "PASS: PDF and AI table drag axes, visible motion, both button orders, release and overflowing table scrollbar" : "Measured the earlier build with the same pointer input and viewport fixtures");
