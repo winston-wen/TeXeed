@@ -10,10 +10,12 @@ from pathlib import Path
 import platform
 import runpy
 from statistics import median
+from struct import pack
 import subprocess
 import tempfile
 from threading import Thread
 import time
+from zlib import crc32
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -46,15 +48,22 @@ class DelayedImage(BaseHTTPRequestHandler):
         (self.server.gate / "returned").touch()
 
 
-def seed(fixture, project, core, png, delay_url=None):
+def seed(fixture, project, core, png, delay_url=None, leading=False, dpi=None):
     project.mkdir()
     (project / "main.tex").write_text("\\documentclass{article}\n\\begin{document}\nHistory.\n\\end{document}\n")
     versions = []
     for item in fixture["versions"]:
         picture = project / item["file"]
         picture.parent.mkdir(exist_ok=True)
-        picture.write_bytes(png(item["width"], item["height"], (item["color"],) * 4))
+        payload = png(item["width"], item["height"], (item["color"],) * 4)
+        if dpi is not None:
+            ppm = round(dpi / 0.0254)
+            chunk = b"pHYs" + pack(">IIB", ppm, ppm, 1)
+            payload = payload[:33] + pack(">I", 9) + chunk + pack(">I", crc32(chunk)) + payload[33:]
+        picture.write_bytes(payload)
         paragraphs = [item["marker"] + "。", f"![{item['alt']}]({item['file']})", "图后标记。"]
+        if leading:
+            paragraphs = ["第一段额外标记。", "第二段额外标记。", *paragraphs]
         if item["id"] == "original" and delay_url:
             paragraphs.append(f"![延迟旧图]({delay_url})")
         versions.append(dict(Id=item["id"], Author=item["author"], At=item["timestamp"],
@@ -118,6 +127,8 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/ai-revision-history-pictures")
     parser.add_argument("--probe", type=Path, help="Reuse a compiled probe")
     parser.add_argument("--baseline-probe", type=Path, help="Reuse a compiled historical probe")
+    parser.add_argument("--geometry", action="store_true", help="Record native line boxes and actual painted pixels at two widths")
+    parser.add_argument("--preview-action", action="store_true", help="Also run a separate native modal preview activation")
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("The pair count must be positive")
@@ -130,16 +141,20 @@ def main():
     build.__globals__["HERE"] = HERE
     candidate = args.probe or build(ROOT, run / "candidate", "Probe.swift", ("-O", "-j", "4"), foreground=False)
 
-    def replay(executable, name, gate=None, url=None):
+    def replay(executable, name, gate=None, url=None, leading=False, geometry=False, dpi=None, preview=False):
         folder = run / name
         core, project, home = (folder / item for item in ("Core", "Project", "Home"))
         home.mkdir(parents=True)
-        store = seed(fixture, project, core, png, url)
+        store = seed(fixture, project, core, png, url, leading=leading, dpi=dpi)
         notebook = store.read_bytes()
         environment = dict(os.environ, TEXEED_HOME=str(core), CFFIXED_USER_HOME=str(home), TEXEED_MAC_BRIDGE=str(args.bridge.resolve()))
         command = [str(executable), str(project), str(FIXTURE)]
         if gate:
             command += [str(gate), "--delayed"]
+        if geometry:
+            command += ["--geometry"]
+        if preview:
+            command += ["--preview-action"]
         result = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=55)
         (folder / "probe.log").write_text(result.stdout + result.stderr, encoding="utf-8")
         if result.returncode:
@@ -148,7 +163,12 @@ def main():
         assert store.read_bytes() == notebook, "Browsing history changed the persisted notebook"
         return json.loads(result.stdout)
 
-    save_json(run / "functional.json", replay(candidate, "functional"))
+    save_json(run / "functional.json", replay(candidate, "functional", geometry=args.geometry))
+    if args.geometry:
+        save_json(run / "leading.json", replay(candidate, "leading", leading=True, geometry=True))
+        save_json(run / "dpi-192.json", replay(candidate, "dpi-192", geometry=True, dpi=192))
+    if args.preview_action:
+        save_json(run / "preview.json", replay(candidate, "preview", preview=True))
     save_json(run / "legacy.json", verify_legacy(fixture, run / "legacy", args.bridge.resolve(), png))
     gate = run / "image-gate"
     gate.mkdir()
@@ -174,7 +194,12 @@ def main():
         previous.mkdir()
         archive = subprocess.check_output(["git", "archive", args.before, str(SOURCE)], cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", previous], input=archive, check=True)
-        baseline = build(previous, run / "baseline", "Probe.swift", ("-O", "-j", "4", "-D", "AI_HISTORY_PICTURES_BASELINE"), foreground=False)
+        flags = ["-O", "-j", "4", "-D", "AI_HISTORY_PICTURE_ANCHOR_BASELINE"]
+        if "init(page: AIRevisionHistoryPage, projectRoot:" not in (previous / SOURCE / "AIRevisionHistoryDialog.swift").read_text():
+            flags += ["-D", "AI_HISTORY_PICTURES_BASELINE"]
+        baseline = build(previous, run / "baseline", "Probe.swift", tuple(flags), foreground=False)
+    if args.geometry:
+        save_json(run / "before-geometry.json", replay(baseline, "before-geometry", geometry=True))
     samples = []
     for index in range(args.pairs + 1):
         sample = {}

@@ -150,8 +150,17 @@
 .history-version-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .history-version-arrow { position:absolute; right:8px; top:50%; width:8px; height:5px; transform:translateY(-2.5px);
   background:currentColor; color:#c3b7b8; clip-path:polygon(0 0,50% 70%,100% 0,100% 30%,50% 100%,0 30%) }
-.revision-history-window .revision-history-body { grid-row:3; margin:10px 0 0; min-height:0; max-height:none; overflow:auto;
-  padding:0 39px 0 5px; outline:none; }
+.revision-history-window .revision-history-body { grid-row:3; margin:10px 34px 0 0; min-height:0; max-height:none; overflow:auto;
+  padding:0 5px; outline:none; }
+.revision-history-body:has(.history-picture-anchor) .passage { margin-block:0 10px; }
+.revision-history-body .history-picture-anchor {
+  display:block; position:relative; height:var(--reading-line); overflow:visible;
+}
+.revision-history-body .history-picture-anchor > img {
+  position:absolute; left:0; bottom:calc(var(--reading-line) - 22.175px);
+  height:auto; max-height:none; max-width:100%;
+}
+.revision-history-body .history-picture-anchor > img:hover { cursor:pointer; }
 .revision-history-window .equation { padding-inline-start:72px }
 .revision-history-window .revision-history-body::-webkit-scrollbar { width:14px }
 .revision-history-window .equation > .math::-webkit-scrollbar { height:12px }

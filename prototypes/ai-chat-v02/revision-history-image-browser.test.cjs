@@ -43,8 +43,12 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       const imageBounds = await image.boundingBox();
       const before = await history.getByText(marker, { exact: true }).boundingBox();
       const after = await history.getByText('图后标记。', { exact: true }).boundingBox();
+      const anchor = await history.locator('.history-picture-anchor').boundingBox();
       assert.equal(await image.getAttribute('src'), 'assets/flight-comparison.svg');
-      assert.ok(imageBounds.width > 0 && imageBounds.y >= before.y && after.y > imageBounds.y);
+      assert.ok(imageBounds.width > 0 && imageBounds.y < before.y && after.y > anchor.y);
+      assert.ok(Math.abs(anchor.height - 28.125) <= 0.02);
+      assert.ok(Math.abs(imageBounds.y + imageBounds.height - anchor.y - 22.175) <= 0.03);
+      assert.ok(Math.abs(after.y - anchor.y - 38.125) <= 0.03);
     }
     await history.getByRole('button', { name: '关闭' }).click();
     assert.equal(await page.locator('#composer').inputValue(), '保留历史夹具草稿');

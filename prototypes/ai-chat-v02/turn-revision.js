@@ -1373,6 +1373,11 @@
    function display(){
      closeEquationPreview();
      preview.innerHTML=selected?html(turn,revisions[selected-1].rows):svgHtml(turn);
+     for(const image of preview.querySelectorAll('.passage > .passage-body > p img.zoomable-image')){
+       const flow=make('span','history-picture-anchor');
+       image.before(flow);
+       flow.append(image);
+     }
      const nums=Array(6).fill(0);
      for(const h of preview.querySelectorAll('h1,h2,h3,h4,h5,h6')){
        const depth=Number(h.tagName[1]);nums[depth-1]++;nums.fill(0,depth);

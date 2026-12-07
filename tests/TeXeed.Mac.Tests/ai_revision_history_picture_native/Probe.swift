@@ -68,6 +68,8 @@ private enum Probe {
         let opened = elapsed(started)
         var results: [[String: Any]] = []
         var renderedImages: [(version: Fixture.Version, image: NSImage)] = []
+        let capturesGeometry = args.contains("--geometry")
+        let opensPreview = args.contains("--preview-action")
 
         func select(_ index: Int) throws {
             chooser.selectItem(at: index)
@@ -113,10 +115,45 @@ private enum Probe {
                 let asset = URL(fileURLWithPath: project, isDirectory: true).appendingPathComponent(version.file).standardizedFileURL
                 try expect(found.picture.url == asset, "Wrong projected image URL for \(version.id)")
                 let frame = try rectangle(found.range, in: reader)
+                #if !AI_HISTORY_PICTURE_ANCHOR_BASELINE
+                if found.picture.anchoredHistory {
+                    try await until("visible projected picture") {
+                        views(body).contains { $0 is AIHistoryPictureSurface && $0.frame.height > 0 }
+                    }
+                } else {
+                    try expect(box.contains(NSPoint(x: frame.midX, y: frame.midY)) && frame.height >= CGFloat(version.height),
+                               "Decoded bitmap is outside the history viewport: \(frame)")
+                }
+                #else
                 try expect(box.contains(NSPoint(x: frame.midX, y: frame.midY)) && frame.height >= CGFloat(version.height),
                            "Decoded bitmap is outside the history viewport: \(frame)")
+                #endif
                 stage["imageFrame"] = [frame.minX - box.minX, frame.minY - box.minY, frame.width, frame.height]
                 renderedImages.append((version, found.bitmap))
+                if capturesGeometry {
+                    var shapes: [[String: Any]] = []
+                    let outer = panel.frame
+                    for (width, height): (CGFloat, CGFloat) in [(720, 560), (420, 235), (720, 170)] {
+                        panel.setFrame(NSRect(x: outer.minX, y: outer.maxY - height, width: width, height: height),
+                                       display: true)
+                        body.layoutSubtreeIfNeeded()
+                        try await Task.sleep(for: .milliseconds(35))
+                        let place = try rectangle(found.range, in: reader)
+                        let viewport = scroller.documentVisibleRect
+                        let expected = try require(Int(version.color, radix: 16), "Invalid fixture color")
+                        let color = [16, 8, 0].map { (expected >> $0) & 255 }
+                        let media = try picturePixels(in: scroller.contentView, document: reader,
+                                                     sampleX: place.minX + 2, color: color)
+                        let projected = views(reader).filter { $0.accessibilityIdentifier() == "TeXeed.AI.History.Picture" }
+                        shapes.append(["width": width, "height": height, "clip": rect(viewport),
+                                       "rawAttachment": rect(place), "visibleInkBands": media,
+                                       "visiblePictureControls": projected.map { rect($0.frame) },
+                                       "textLines": try lines(for: [before, found.range, after], in: reader)])
+                    }
+                    panel.setFrame(outer, display: true)
+                    body.layoutSubtreeIfNeeded()
+                    stage["geometry"] = shapes
+                }
             }
             results.append(stage)
         }
@@ -131,6 +168,35 @@ private enum Probe {
             if step > 0 { try select(index) }
             try await record(versions[index])
         }
+        var openedFullImage = false
+        weak var exercisedPreview: NSWindow?
+        #if !AI_HISTORY_PICTURE_ANCHOR_BASELINE
+        if opensPreview, !old {
+            try expect(!panel.isVisible && !NSApp.isActive, "Opening history changed focus before requesting a preview")
+            try await until("visible history image action") { views(reader).contains { $0 is AIHistoryPictureSurface } }
+            let imageControl = try require(views(reader).compactMap { $0 as? AIHistoryPictureSurface }.first,
+                                           "No projected native history image control")
+            let close = Timer(timeInterval: 0.12, repeats: false) { _ in
+                MainActor.assumeIsolated {
+                    if let preview = NSApp.modalWindow, preview.title == versions[0].alt,
+                       let canvas = preview.contentView, let original = views(canvas).compactMap({ ($0 as? NSImageView)?.image }).first {
+                        exercisedPreview = preview
+                        openedFullImage = Int(original.size.width) == versions[0].width &&
+                                          Int(original.size.height) == versions[0].height
+                        if let dismiss = views(canvas).compactMap({ $0 as? NSButton }).first(where: { $0.title == "关闭" }) {
+                            dismiss.performClick(nil)
+                            return
+                        }
+                    }
+                    NSApp.stopModal()
+                }
+            }
+            RunLoop.main.add(close, forMode: .modalPanel)
+            imageControl.performClick(nil)
+            close.invalidate()
+            try expect(openedFullImage, "History control did not open its complete original image")
+        }
+        #endif
         let finished = elapsed(started)
         let liveBytes = heap() - initialHeap
         for (index, rendered) in renderedImages.enumerated() {
@@ -188,10 +254,20 @@ private enum Probe {
             capturedQuote = true
             #endif
         }
-        try expect(NSApp.windows.allSatisfy { !$0.isVisible } && !NSApp.isActive &&
-                   NSWorkspace.shared.frontmostApplication?.processIdentifier == front, "Hidden history moved to the foreground")
+        let foregroundChanged = NSApp.isActive || NSWorkspace.shared.frontmostApplication?.processIdentifier != front
+        if opensPreview {
+            // The act of previewing may order its owner. The preview must not
+            // retain a modal session or remain attached after the close action.
+            try await until("preview closes and detaches") {
+                guard let preview = exercisedPreview else { return true }
+                return !preview.isVisible && preview.parent !== panel && NSApp.modalWindow !== preview
+            }
+        } else {
+            try expect(NSApp.windows.allSatisfy { !$0.isVisible } && !foregroundChanged, "Hidden history moved to the foreground")
+        }
         return ["openedMilliseconds": opened, "settledMilliseconds": finished, "netLiveHeapBytes": liveBytes,
-                "stages": results, "rapidSelectionVerified": rapid, "capturedQuoteAlternateTextVerified": capturedQuote, "foregroundChanged": false]
+                "stages": results, "rapidSelectionVerified": rapid, "capturedQuoteAlternateTextVerified": capturedQuote,
+                "openedFullImage": openedFullImage, "foregroundChanged": foregroundChanged]
     }
 
     static func elapsed(_ started: ContinuousClock.Instant) -> Double {
@@ -209,6 +285,52 @@ private enum Probe {
         let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
         let origin = reader.textContainerOrigin
         return layout.boundingRect(forGlyphRange: glyphs, in: container).offsetBy(dx: origin.x, dy: origin.y)
+    }
+
+    static func rect(_ box: NSRect) -> [CGFloat] { [box.minX, box.minY, box.width, box.height] }
+
+    static func lines(for ranges: [NSRange], in reader: NSTextView) throws -> [[String: Any]] {
+        let layout = try require(reader.layoutManager, "Missing line layout")
+        return try ranges.map { range in
+            try expect(range.length > 0 && range.location != NSNotFound, "Missing requested line")
+            layout.ensureLayout(forCharacterRange: range)
+            let glyph = layout.glyphIndexForCharacter(at: range.location)
+            let line = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            let location = layout.location(forGlyphAt: glyph)
+            let origin = reader.textContainerOrigin
+            return ["rect": rect(line.offsetBy(dx: origin.x, dy: origin.y)),
+                    "glyph": [line.minX + origin.x + location.x, line.minY + origin.y + location.y]]
+        }
+    }
+
+    static func picturePixels(in clip: NSClipView, document: NSView, sampleX: CGFloat, color: [Int]) throws -> [[CGFloat]] {
+        let area = clip.bounds
+        let bitmap = try require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(area.width.rounded(.up)),
+            pixelsHigh: Int(area.height.rounded(.up)), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0), "Missing rendered viewport")
+        bitmap.size = area.size
+        let context = try require(NSGraphicsContext(bitmapImageRep: bitmap), "Missing viewport drawing context")
+        clip.displayIgnoringOpacity(area, in: context)
+        context.flushGraphics()
+        let sample = clip.convert(NSPoint(x: sampleX, y: 0), from: document)
+        let x = Int((sample.x - area.minX) * CGFloat(bitmap.pixelsWide) / area.width)
+        try expect((0..<bitmap.pixelsWide).contains(x), "Picture sample is outside the viewport")
+        var height: [[CGFloat]] = []
+        var beginning: Int?
+        let factor = area.height / CGFloat(bitmap.pixelsHigh)
+        for y in 0...bitmap.pixelsHigh {
+            let matches: Bool
+            if y < bitmap.pixelsHigh, let pixel = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) {
+                matches = zip([pixel.redComponent, pixel.greenComponent, pixel.blueComponent], color)
+                    .allSatisfy { abs($0.0 * 255 - CGFloat($0.1)) < 4 }
+            } else { matches = false }
+            if matches, beginning == nil { beginning = y }
+            if !matches, let start = beginning {
+                height.append([CGFloat(start) * factor, CGFloat(y) * factor])
+                beginning = nil
+            }
+        }
+        return height
     }
 
     static func until(_ description: String, ready: () -> Bool) async throws {
