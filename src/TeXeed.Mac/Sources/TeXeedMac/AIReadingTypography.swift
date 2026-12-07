@@ -6,6 +6,7 @@ enum AIReadingTypography {
     static let bodySize: CGFloat = 18
     static let chatBubble = "🗨️"
     static let lineHeight: CGFloat = 28.125
+    static let paragraphGap: CGFloat = 10
     static let code = codeFont(size: 14)
     static let activityCode = codeFont(size: 13, light: true)
     static let inlineCodeSidePadding: CGFloat = 4.365

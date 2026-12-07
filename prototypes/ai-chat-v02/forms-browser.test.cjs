@@ -113,6 +113,12 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.setViewportSize({ width: 1000, height: 800 });
     const full = await page.locator('.exercise-single-full').evaluate(el => [el.getBoundingClientRect().width, el.parentElement.getBoundingClientRect().width]);
     assert.ok(Math.abs(full[0] - full[1]) < 2, '独占一行的单行框铺满宽度');
+    const blockSpacing = await page.locator('.exercise-single-full').evaluate(el => {
+      const field = el.getBoundingClientRect();
+      return [field.top - el.previousElementSibling.getBoundingClientRect().bottom,
+        el.parentElement.nextElementSibling.getBoundingClientRect().top - field.bottom];
+    });
+    assert.deepEqual(blockSpacing, [10, 10], '独占输入框按段落间距排列，前后不插入一行空白正文');
     for (const field of [page.locator('.exercise-single-full'), page.getByLabel('A 的 a')]) {
       const metrics = await field.evaluate(el => {
         const style = getComputedStyle(el);

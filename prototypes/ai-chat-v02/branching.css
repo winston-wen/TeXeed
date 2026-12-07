@@ -54,7 +54,10 @@
 @media(prefers-reduced-motion:reduce){.demo-running-dot{animation:demo-blink 1s steps(1,end) infinite;opacity:1}@keyframes demo-blink{0%,100%{background:#86c99e}50%{background:transparent}}}
 @media(max-width:650px){.followup-actions{right:15px}}
 .exercise{overflow-x:auto}.exercise table{width:100%;border-collapse:collapse;min-width:520px}.exercise th,.exercise td{text-align:left;padding:10px;border-bottom:1px solid var(--guide,#59494a)}.exercise th{background:#393132}.exercise th:nth-child(-n+2),.exercise td:nth-child(-n+2){width:70px;white-space:nowrap}.exercise input[type=text],.exercise textarea{box-sizing:border-box;width:100%;min-width:60px;border:1px solid #80696a;border-radius:3px;background:#302829;color:inherit;font:inherit;font-size:16px;line-height:25px;padding:3px 7px}.exercise input:disabled,.exercise textarea:disabled{opacity:.7}.exercise-label{display:block;margin:18px 0}.exercise-label textarea{display:block;margin-top:5px}.exercise fieldset{display:flex;flex-wrap:wrap;gap:8px 20px;border:0;padding:0;margin:12px 0}.exercise legend{padding:0}.exercise fieldset label{display:inline-flex;align-items:center;gap:6px}.exercise-locked{color:#aa9999;font:13px var(--sans)}
-.exercise .exercise-single-full{display:block;margin-top:5px}
+.exercise .exercise-single-label{margin:10px 0}
+.exercise-single-caption{display:block;font:18px/28.125px "TeXeed Reading Plex","Hiragino Sans GB",var(--sans)}
+.exercise .exercise-single-full{display:block;margin-top:10px}
+.exercise .exercise-single-label+.exercise-label{margin-top:0}
 .exercise input[type=text]{height:36.5px;min-width:90px;padding:6px 9px;border:1px solid #403838;border-radius:0;background:#211c1c;color:#fff1f3;font-size:18px;line-height:22.5px;font-family:"TeXeed Sarasa Light","TeXeed Sarasa Regular","Sarasa Mono SC",var(--mono)}
 .exercise input[type=text]::selection{color:#17243a;background:#a8c7fa}
 .exercise input[type=text]:focus{border-color:#569de5;outline:none}

@@ -510,7 +510,9 @@
         }
       }
       el.appendChild(table);
-      const singleLabel = appendText('label', 'exercise-label', '用一句话写出结论：', el);
+      const singleLabel = document.createElement('label'); singleLabel.className = 'exercise-label exercise-single-label';
+      appendText('span', 'exercise-single-caption', '用一句话写出结论：', singleLabel);
+      el.appendChild(singleLabel);
       const summary = document.createElement('input'); summary.type = 'text'; summary.className = 'exercise-single-full'; summary.value = values.summary || ''; summary.disabled = locked; summary.addEventListener('input', () => { values.summary = summary.value; saveForm(turn); }); singleLabel.appendChild(summary);
       const label = appendText('label', 'exercise-label', '解释为什么两个输出不同：', el);
       const multiline = document.createElement('span'); multiline.className = 'exercise-multiline';

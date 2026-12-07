@@ -165,7 +165,7 @@ extension NSAttributedString.Key {
                 block.setWidth(6, type: .absoluteValueType, for: .padding)
                 // TextKit drops paragraphSpacing at cell boundaries. Add
                 // the paragraph's bottom margin inside the cell's border.
-                if formTable { block.setWidth(6 + 10, type: .absoluteValueType, for: .padding, edge: .maxY) }
+                if formTable { block.setWidth(6 + AIReadingTypography.paragraphGap, type: .absoluteValueType, for: .padding, edge: .maxY) }
                 block.setWidth(9, type: .absoluteValueType, for: .padding, edge: .minX)
                 block.setWidth(9, type: .absoluteValueType, for: .padding, edge: .maxX)
                 block.setWidth(1, type: .absoluteValueType, for: .border, edge: .maxY)

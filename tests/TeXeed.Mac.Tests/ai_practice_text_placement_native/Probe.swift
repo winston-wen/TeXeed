@@ -46,8 +46,11 @@ import Darwin
         app.run()
     }
 
-    static func model() throws -> AINotebook {
-        let original = answer as NSString
+    static func model(standaloneFixture: Bool = false) throws -> AINotebook {
+        let source = standaloneFixture
+            ? "前导不动\n\n\n  {{text:first}}  \n\n{{text:second}}\n\n\n\n普通后文未移。"
+            : answer
+        let original = source as NSString
         let cells = ["字段", "对照", "{{text:table-alone}}", "右侧列宽参考文字",
                      "字段前 {{text:table-mixed}} 字段后", "同列第二行", "{{textarea:table-area}}", "同列第三行"]
         let cellValues: [[String: Any]] = cells.map {
@@ -56,9 +59,11 @@ import Darwin
         }
         let rows = stride(from: 0, to: cellValues.count, by: 2).map { Array(cellValues[$0 ..< $0 + 2]) }
         let tableRange = original.range(of: table)
-        let tables: [[String: Any]] = [["start": tableRange.location, "length": tableRange.length, "rows": rows]]
-        let fields: [[String: Any]] = [("textarea", "inline-area"), ("text", "inline-text"), ("text", "block-text"), ("text", "table-alone"),
-            ("textarea", "table-area"), ("text", "table-mixed"), ("textarea", "block-area")].map { type, id in
+        let tables: [[String: Any]] = standaloneFixture ? [] : [["start": tableRange.location, "length": tableRange.length, "rows": rows]]
+        let keys = standaloneFixture ? [("text", "first"), ("text", "second")] :
+            [("textarea", "inline-area"), ("text", "inline-text"), ("text", "block-text"), ("text", "table-alone"),
+             ("textarea", "table-area"), ("text", "table-mixed"), ("textarea", "block-area")]
+        let fields: [[String: Any]] = keys.map { type, id in
             let token = "{{\(type):\(id)}}"
             return ["type": type, "id": id, "token": token, "start": original.range(of: token).location,
                     "value": "答 " + id, "locked": false, "attachments": []]
@@ -67,8 +72,8 @@ import Darwin
                                    "blocks": [["segmentId": "text-placement", "fields": fields]]]
         let presentation: [String: Any] = ["formulas": [], "tables": tables]
         let segment: [String: Any] = ["id": "text-placement", "kind": "final", "revision": "original",
-                                      "text": answer, "presentation": presentation]
-        let turn: [String: Any] = ["id": "turn", "question": "排版位置与输入方式", "answer": answer, "incomplete": false,
+                                      "text": source, "presentation": presentation]
+        let turn: [String: Any] = ["id": "turn", "question": "排版位置与输入方式", "answer": source, "incomplete": false,
                                    "sentTime": "", "answerTime": "", "segments": [segment], "form": form, "references": [],
                                    "attachmentNames": [], "hasRevisions": false, "hasRevisionDraft": false]
         let session: [String: Any] = ["id": "root", "title": "文本框放置", "draft": "主输入草稿", "turns": [turn],
@@ -86,8 +91,15 @@ import Darwin
         window.contentView = pane
         if !CommandLine.arguments.contains("--no-window-order") { window.orderBack(nil) }
         defer { window.close() }
-        pane.show(try model())
+        let notebook = try model()
+        let initialHeap = heap()
+        let initialStart = ProcessInfo.processInfo.systemUptime
+        pane.show(notebook)
+        pane.layoutSubtreeIfNeeded()
+        let showDispatchMS = (ProcessInfo.processInfo.systemUptime - initialStart) * 1000
         try await settle(pane)
+        let showSettledMS = (ProcessInfo.processInfo.systemUptime - initialStart) * 1000
+        let showHeap = heap() - initialHeap
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "main reader absent")
         let grid = try require(views(reader).compactMap { $0 as? AIReadingTable }.first, "table absent")
         let composer = try require(views(pane).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" },
@@ -105,6 +117,7 @@ import Darwin
         let block = fields["block-area"]!
         var edited: AIPracticeEdit?
         pane.onPracticeEdit = { _, change in edited = change }
+        let showVisibleControls = visibleControls(in: pane).count
 
         func observe() throws -> [String: Any] {
             let bounds = Dictionary(uniqueKeysWithValues: try ids.map { id in
@@ -152,8 +165,7 @@ import Darwin
         try await settle(pane)
         let settledMS = (ProcessInfo.processInfo.systemUptime - start) * 1000
         let liveBytesChanged = heap() - heapBefore
-        let visible = views(pane).filter { ($0 is NSControl || $0 is NSTextView) &&
-            !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+        let visible = visibleControls(in: pane)
         if let active {
             try check(window.firstResponder === active && active.string == "new table value", "table resize lost the editing focus or draft")
         }
@@ -161,6 +173,7 @@ import Darwin
         window.setContentSize(NSSize(width: 480, height: 780))
         try await settle(pane)
         let small = try observe()
+        var consecutiveFields: [String: Any] = [:]
         if !historical {
             try check([inline, cell, cellArea, mixed].allSatisfy { $0 is NSTextField } && block is NSTextView,
                       "ordinary/mixed/standalone/table text field modes differ")
@@ -185,6 +198,9 @@ import Darwin
                           near(frames["table-alone"]![1], 54) && near(frames["table-mixed"]![1], 113.5) &&
                           near(frames["table-area"]![1], 173),
                           "the table's local field origins or inline prefix differ: \(frames), \(tableX), \(inlineX)")
+                let baselines = sample["standaloneNeighborBaselines"] as! [CGFloat]
+                try check(near(baselines[0], -15.95) && near(baselines[1], 32.17667),
+                          "standalone text paragraph retained incorrect spacing: \(baselines)")
             }
             try check(near(wide["firstColumnContentWidth"] as! CGFloat, 437.68841) &&
                       near(narrow["firstColumnContentWidth"] as! CGFloat, 240.74) &&
@@ -202,14 +218,39 @@ import Darwin
             if sampleStroke {
                 try check(idleStroke == [64, 56, 56] && focusStroke == [86, 157, 229],
                           "the border didn't follow native focus: \(idleStroke) → \(focusStroke)")
+                consecutiveFields = try await checkConsecutiveFields(pane: pane, reader: reader, window: window)
             }
         }
         let visibleInputs = visible.compactMap { $0.accessibilityLabel() }.filter { ids.contains($0) }.sorted()
         return ["wide": wide, "narrow": narrow, "small": small, "idleStroke": idleStroke, "focusStroke": focusStroke,
-                "visibleInputs": visibleInputs,
+                "visibleInputs": visibleInputs, "consecutiveFields": consecutiveFields,
                 "metrics": ["dispatchMS": dispatchMS, "settledMS": settledMS,
                             "afterFocusMS": afterFocusMS, "heapAfterFocus": heapAfterFocus,
-                            "liveBytesChanged": liveBytesChanged, "visibleControls": visible.count]]
+                            "liveBytesChanged": liveBytesChanged, "visibleControls": visible.count,
+                            "showDispatchMS": showDispatchMS, "showSettledMS": showSettledMS,
+                            "showHeap": showHeap, "showVisibleControls": showVisibleControls]]
+    }
+
+    static func checkConsecutiveFields(pane: AIWorkspaceView, reader: AIReadingTextView, window: NSWindow) async throws -> [String: Any] {
+        pane.show(try model(standaloneFixture: true))
+        try await settle(pane)
+        let parsed = (reader.string as NSString)
+        try check(parsed.range(of: "前导不动\n\n\n\u{fffc}\n\n\u{fffc}\n\n\n\n普通后文未移。").location != NSNotFound,
+                  "normalizing the visual gap lost a source separator")
+        func input(_ id: String) throws -> NSTextField {
+            try require(views(reader).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == id }, "missing consecutive field")
+        }
+        let first = try input("first"), second = try input("second")
+        let firstBox = first.convert(first.bounds, to: reader), secondBox = second.convert(second.bounds, to: reader)
+        let before = try baseline(for: "前导不动", in: reader) - firstBox.minY
+        let after = try baseline(for: "普通后文未移。", in: reader) - secondBox.maxY
+        let between = secondBox.minY - firstBox.maxY
+        try check(near(firstBox.minX, secondBox.minX) && near(firstBox.width, secondBox.width) &&
+                  near(before, -15.95) && near(after, 32.17667) && near(between, 10),
+                  "repeated or shared separators created extra blank space: \(before), \(between), \(after)")
+        try check(window.makeFirstResponder(second) && (second.currentEditor() as? NSTextView)?.string == "答 second",
+                  "the consecutive full-width control lost its editable contents")
+        return ["before": before, "after": after, "between": between, "width": firstBox.width]
     }
 
     static func baseline(for text: String, in view: NSTextView) throws -> CGFloat {
@@ -256,6 +297,9 @@ import Darwin
     }
     static func rect(_ r: NSRect) -> [CGFloat] { [r.minX, r.minY, r.width, r.height] }
     static func views(_ v: NSView) -> [NSView] { [v] + v.subviews.flatMap(views) }
+    static func visibleControls(in view: NSView) -> [NSView] {
+        views(view).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+    }
     static func ancestor<T>(_ v: NSView, _ select: (NSView) -> T?) -> T? {
         var node = v.superview
         while let item = node {

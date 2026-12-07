@@ -2797,6 +2797,8 @@ enum AIKeychain {
                               to result: NSMutableAttributedString, attributes: [NSAttributedString.Key: Any], draftOrigin: Bool = false) {
         let source = segment.text as NSString
         var output = result
+        let segmentStart = result.length
+        var standaloneSingleLines: [Int] = []
         var nested: AIReadingTextView?
         let formulas = segment.presentation?.formulas ?? []
         let markdownLinks = segment.presentation?.links ?? []
@@ -3005,8 +3007,10 @@ enum AIKeychain {
                     let span = inTable ? raw : source.lineRange(for: candidate.range)
                     let standalone = textField &&
                         source.substring(with: span).trimmingCharacters(in: .whitespacesAndNewlines) == candidate.field.token
-                    if !inTable || !standalone {
+                    if !standalone {
                         appendText(NSRange(location: cursor, length: candidate.range.location - cursor), style)
+                    } else if !inTable, cursor < span.location {
+                        appendText(NSRange(location: cursor, length: span.location - cursor), style)
                     }
                     let followsReadingWidth = standalone && !inTable
                     let control = practice.inlineControl(segmentId: segment.id, field: candidate.field,
@@ -3017,6 +3021,7 @@ enum AIKeychain {
                     else if inTable { width = 115 }
                     else { width = min(165, tableViewportWidth) }
                     let start = output.length
+                    if followsReadingWidth && control.hasSingleLine { standaloneSingleLines.append(start) }
                     let height = control.preferredHeight(forWidth: width)
                     appendReadingSpacer(control, size: NSSize(width: width, height: height), to: output, attributes: style,
                                         reader: nested, followsReadingWidth: followsReadingWidth, stretchesToCell: inTable && standalone,
@@ -3028,6 +3033,9 @@ enum AIKeychain {
                     bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: 1),
                                            source: candidate.range, atom: true, reader: nested))
                     cursor = inTable && standalone ? NSMaxRange(raw) : NSMaxRange(candidate.range)
+                    if followsReadingWidth {
+                        while cursor < NSMaxRange(raw), [9, 32].contains(source.character(at: cursor)) { cursor += 1 }
+                    }
                     fieldIndex += 1
                 } else if let formula {
                     appendText(NSRange(location: cursor, length: formula.start - cursor), style)
@@ -3246,6 +3254,7 @@ enum AIKeychain {
             cursor = closed ? section.end : heading.end
         }
         appendBody(from: cursor, to: source.length)
+        AIPracticeParagraphGaps.apply(to: result, contentStart: segmentStart, fields: standaloneSingleLines)
     }
 
     private func readingMarkupStyle(_ kind: AIAnswerStyle.Traits, from base: [NSAttributedString.Key: Any])
