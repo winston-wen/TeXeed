@@ -298,6 +298,8 @@ enum AIKeychain {
         var size: NSSize
         let reader: AIReadingTextView?
         let followsReadingWidth: Bool
+        let stretchesToCell: Bool
+        let baselineFromTop: CGFloat?
     }
 
     private struct BodySpan {
@@ -1962,7 +1964,11 @@ enum AIKeychain {
         let size = NSSize(width: width, height: height)
         let range = NSRange(location: practicePlacements[index].offset, length: 1)
         practicePlacements[index].size = size
-        storage.addAttribute(.attachment, value: spacer(size), range: range)
+        let placement = practicePlacements[index]
+        storage.addAttribute(.attachment, value: spacer(size, baselineFromTop: placement.baselineFromTop), range: range)
+        if placement.stretchesToCell {
+            storage.addAttribute(.texeedTableFieldNaturalWidth, value: size.width, range: range)
+        }
     }
 
     private var showingDraftOrigin: Bool {
@@ -2456,19 +2462,24 @@ enum AIKeychain {
 
     private func appendReadingSpacer(_ view: NSView, size: NSSize, to result: NSMutableAttributedString,
                                       attributes: [NSAttributedString.Key: Any], reader: AIReadingTextView? = nil,
-                                      followsReadingWidth: Bool = false) {
+                                      followsReadingWidth: Bool = false, stretchesToCell: Bool = false,
+                                      baselineFromTop: CGFloat? = nil) {
         practicePlacements.append(.init(offset: result.length, view: view, size: size, reader: reader,
-                                        followsReadingWidth: followsReadingWidth))
-        let placeholder = NSMutableAttributedString(attributedString: NSAttributedString(attachment: spacer(size)))
+                                        followsReadingWidth: followsReadingWidth, stretchesToCell: stretchesToCell,
+                                        baselineFromTop: baselineFromTop))
+        let placeholder = NSMutableAttributedString(attributedString: NSAttributedString(attachment: spacer(size, baselineFromTop: baselineFromTop)))
         placeholder.addAttributes(attributes, range: NSRange(location: 0, length: placeholder.length))
         placeholder.addAttribute(.texeedBranchMarker, value: true, range: NSRange(location: 0, length: placeholder.length))
+        if stretchesToCell {
+            placeholder.addAttribute(.texeedTableFieldNaturalWidth, value: size.width, range: NSRange(location: 0, length: 1))
+        }
         result.append(placeholder)
     }
 
-    private func spacer(_ size: NSSize) -> NSTextAttachment {
+    private func spacer(_ size: NSSize, baselineFromTop: CGFloat? = nil) -> NSTextAttachment {
         let attachment = NSTextAttachment()
         attachment.image = NSImage(size: size)
-        attachment.bounds = NSRect(x: 0, y: -4, width: size.width, height: size.height)
+        attachment.bounds = NSRect(x: 0, y: baselineFromTop.map { $0 - size.height } ?? -4, width: size.width, height: size.height)
         return attachment
     }
 
@@ -2592,20 +2603,20 @@ enum AIKeychain {
             guard let field = placement.view as? AIPracticeControl,
                   field.hasMultiline || field.hasSingleLine || placement.followsReadingWidth else { return nil }
             let width = placement.followsReadingWidth ? tableViewportWidth
-                : field.hasSingleLine ? min(tableViewportWidth, field.preferredWidth) : placement.size.width
+                : field.hasSingleLine ? field.preferredWidth : placement.size.width
             let size = NSSize(width: width, height: field.preferredHeight(forWidth: width))
             return size != placement.size ? (index, size) : nil
         }
         guard !changes.isEmpty else { return }
         let anchor = changes.contains { practicePlacements[$0.0].reader == nil } ? practiceReadingAnchor() : nil
+        var dirtyTables = Set<ObjectIdentifier>()
         for (index, size) in changes {
             let reader = practicePlacements[index].reader ?? transcript
             guard let storage = reader.textStorage else { continue }
             updateReadingPlacement(index, width: size.width, height: size.height, storage: storage)
-            if reader !== transcript {
-                tablePlacements.first(where: { $0.view.textView === reader })?.view.refreshMetrics()
-            }
+            if reader !== transcript { dirtyTables.insert(ObjectIdentifier(reader)) }
         }
+        for table in tablePlacements where dirtyTables.contains(ObjectIdentifier(table.view.textView)) { table.view.refreshMetrics() }
         if let anchor { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
     }
 
@@ -2707,7 +2718,11 @@ enum AIKeychain {
                 continue
             }
             guard let glyph = placementRectangle(placement.offset, in: parent) else { continue }
-            let size = placement.size
+            var size = placement.size
+            if placement.stretchesToCell,
+               let width = parent.textStorage?.attribute(.texeedTableFieldLayoutWidth, at: placement.offset, effectiveRange: nil) as? CGFloat {
+                size.width = width
+            }
             let frame = NSRect(x: glyph.minX, y: glyph.midY - size.height / 2, width: size.width, height: size.height)
             if placement.view.superview !== parent { parent.addSubview(placement.view) }
             if let revision = placement.view as? AIRevisionPanel { revision.place(in: frame) }
@@ -2985,29 +3000,34 @@ enum AIKeychain {
                         appendBranch(links[marker].1, style)
                         marker += 1
                     }
-                } else if let candidate, fieldOffset < (formula?.start ?? Int.max),
-                          let control = practice?.inlineControl(segmentId: segment.id, token: candidate.field.token,
-                                                               occurrence: candidate.occurrence) {
-                    appendText(NSRange(location: cursor, length: candidate.range.location - cursor), style)
-                    let span = source.lineRange(for: candidate.range)
-                    let ownLine = source.substring(with: span).trimmingCharacters(in: .whitespacesAndNewlines) == candidate.field.token
-                    let followsReadingWidth = !inTable && (ownLine || candidate.field.type == "textarea")
+                } else if let candidate, fieldOffset < (formula?.start ?? Int.max), let practice {
+                    let textField = candidate.field.type == "text" || candidate.field.type == "textarea"
+                    let span = inTable ? raw : source.lineRange(for: candidate.range)
+                    let standalone = textField &&
+                        source.substring(with: span).trimmingCharacters(in: .whitespacesAndNewlines) == candidate.field.token
+                    if !inTable || !standalone {
+                        appendText(NSRange(location: cursor, length: candidate.range.location - cursor), style)
+                    }
+                    let followsReadingWidth = standalone && !inTable
+                    let control = practice.inlineControl(segmentId: segment.id, field: candidate.field,
+                        occurrence: candidate.occurrence, multiline: followsReadingWidth && candidate.field.type == "textarea")
                     let width: CGFloat
                     if followsReadingWidth { width = tableViewportWidth }
-                    else if candidate.field.type == "text" { width = min(tableViewportWidth, control.preferredWidth) }
-                    else if inTable { width = candidate.field.type == "textarea" ? 140 : 115 }
+                    else if textField { width = control.preferredWidth }
+                    else if inTable { width = 115 }
                     else { width = min(165, tableViewportWidth) }
                     let start = output.length
                     let height = control.preferredHeight(forWidth: width)
                     appendReadingSpacer(control, size: NSSize(width: width, height: height), to: output, attributes: style,
-                                        reader: nested, followsReadingWidth: followsReadingWidth)
+                                        reader: nested, followsReadingWidth: followsReadingWidth, stretchesToCell: inTable && standalone,
+                                        baselineFromTop: control.hasSingleLine ? AIPracticeReadOnlyField.readingBaselineFromTop : nil)
                     if inTable {
                         output.addAttribute(.texeedTableControlSource, value: candidate.field.token,
                                             range: NSRange(location: start, length: 1))
                     }
                     bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: 1),
                                            source: candidate.range, atom: true, reader: nested))
-                    cursor = NSMaxRange(candidate.range)
+                    cursor = inTable && standalone ? NSMaxRange(raw) : NSMaxRange(candidate.range)
                     fieldIndex += 1
                 } else if let formula {
                     appendText(NSRange(location: cursor, length: formula.start - cursor), style)
@@ -3150,6 +3170,15 @@ enum AIKeychain {
                 output = result
                 nested = nil
                 let original = source.substring(with: table.range)
+                if !draftOrigin, buffer.length > 0 {
+                    var hasForm = false
+                    buffer.enumerateAttribute(.texeedTableControlSource, in: NSRange(location: 0, length: buffer.length)) { field, _, stop in
+                        if field != nil { hasForm = true; stop.pointee = true }
+                    }
+                    if hasForm, let headers = cellRanges.first {
+                        for cell in headers { buffer.addAttribute(.font, value: AIReadingTypography.body, range: cell.range) }
+                    }
+                }
                 view.install(content: buffer, rows: cellRanges, originalSource: original, viewportWidth: tableWidth, palette: palette)
 
                 if result.length > 0, ![10, 13].contains((result.string as NSString).character(at: result.length - 1)) {

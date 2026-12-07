@@ -57,6 +57,7 @@
 .exercise .exercise-single-full{display:block;margin-top:5px}
 .exercise input[type=text]{height:36.5px;min-width:90px;padding:6px 9px;border:1px solid #403838;border-radius:0;background:#211c1c;color:#fff1f3;font-size:18px;line-height:22.5px;font-family:"TeXeed Sarasa Light","TeXeed Sarasa Regular","Sarasa Mono SC",var(--mono)}
 .exercise input[type=text]::selection{color:#17243a;background:#a8c7fa}
+.exercise input[type=text]:focus{border-color:#569de5;outline:none}
 .exercise-multiline{position:relative;display:flex;width:100%;box-sizing:border-box;margin-top:5px;align-items:stretch;overflow-anchor:none;border:1px solid var(--guide);background:var(--panel)}
 .exercise-line-numbers{position:relative;flex:0 0 calc(var(--gutter-digits,1) * 1ch + 8px);box-shadow:inset -1px 0 var(--guide);overflow:hidden;text-align:right;color:var(--muted);user-select:none}
 .exercise-line-numbers>span{position:absolute;top:1px;right:4px;left:0}
@@ -75,4 +76,8 @@
 .exercise [aria-disabled=true]{opacity:.7}.exercise-unlock-popover{display:flex;align-items:center;gap:8px;position:fixed;z-index:40;border:1px solid var(--guide);border-radius:4px;background:var(--panel);color:var(--muted);font:18px/23px var(--sans);padding:5px 7px;white-space:nowrap}
 .exercise-unlock-popover button{margin:0 3px;padding:2px 7px;min-height:28.5px;border:1px solid var(--guide);border-radius:4px;color:var(--ink);font:18px/22.5px var(--sans)}
 .form-attachment-menu{display:inline-flex;gap:5px}.form-attachment-menu[hidden]{display:none}
-.exercise-answer{display:flex;align-items:center;gap:5px}.exercise-answer input{flex:1 1 0}.exercise-verdict{flex:none;margin-right:2px;color:#d8c09b;font:600 15px/1 system-ui}
+.exercise-answer{display:flex;align-items:center;gap:5px}.exercise-answer input{flex:1 1 0}.exercise-answer-inline{display:inline-flex;vertical-align:baseline}.exercise-answer-inline input{width:120px;flex:0 0 120px}.exercise-verdict{flex:none;margin-right:2px;color:#d8c09b;font:600 15px/1 system-ui}
+@font-face{font-family:"TeXeed Reading Plex";src:url("../../src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf")}
+.exercise table{font:18px/25px "TeXeed Reading Plex","Hiragino Sans GB",var(--sans);font-feature-settings:"ss04"}
+.exercise th,.exercise td{padding:6px 9px 16px;vertical-align:top;border-color:#5b5353}
+.exercise th{font-weight:400;background:#403838}

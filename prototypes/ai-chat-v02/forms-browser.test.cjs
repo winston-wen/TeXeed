@@ -120,6 +120,23 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       });
       assert.deepEqual(metrics, [36.5, '9px', '6px', '1px', '18px', '22.5px'], '表格和独占单行框共用边框、内缩和文字行框');
     }
+    const cellField = page.getByLabel('A 的 a');
+    const inlineField = page.getByLabel('B 的 c');
+    const cellWidths = () => cellField.evaluate(el => [
+      el.getBoundingClientRect().width, el.closest('td').clientWidth - 18]);
+    const expectFullCell = async () => {
+      const [fieldWidth, contentWidth] = await cellWidths();
+      assert.ok(Math.abs(fieldWidth - contentWidth) < 1, '独占单元格的框随列宽伸缩');
+      assert.equal((await inlineField.boundingBox()).width, 120, '混排文本框在当前单元格内维持 120 点');
+      return fieldWidth;
+    };
+    const wideCell = await expectFullCell();
+    await inlineField.focus();
+    assert.equal(await inlineField.evaluate(el => getComputedStyle(el).borderLeftColor), 'rgb(86, 157, 229)');
+    await page.setViewportSize({ width: 720, height: 800 });
+    assert.ok(await expectFullCell() < wideCell, '缩窄后独占框不保持旧列宽');
+    assert.equal(await inlineField.evaluate(el => document.activeElement === el), true, '缩栏时混排框保留焦点');
+    await page.setViewportSize({ width: 1000, height: 800 });
     await page.locator('.exercise textarea').fill('相邻值跨越了取整边界');
     await page.getByText('进一格', { exact: true }).click();
     await page.getByText('先取模', { exact: true }).click();

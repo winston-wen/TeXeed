@@ -120,8 +120,15 @@ struct AIPracticeState: Decodable, Equatable {
         updateFooter()
     }
 
-    func inlineControl(segmentId: String, token: String, occurrence: Int) -> AIPracticeControl? {
-        rows[Position(segment: segmentId, token: token, occurrence: occurrence)]
+    func inlineControl(segmentId: String, field: AIPracticeField, occurrence: Int, multiline: Bool) -> AIPracticeControl {
+        let position = Position(segment: segmentId, token: field.token, occurrence: occurrence)
+        if let row = rows[position] {
+            if row.hasMultiline == multiline { return row }
+            row.removeFromSuperview()
+        }
+        let row = makeRow(position, field, multiline: multiline)
+        if busy { row.apply(field, enabled: false) }
+        return row
     }
 
     func apply(_ snapshot: AIPracticeState, busy: Bool = false) {
@@ -140,8 +147,8 @@ struct AIPracticeState: Decodable, Equatable {
                 rows.removeValue(forKey: removed)?.removeFromSuperview()
             }
             for (index, (position, field)) in entries.enumerated() {
-                let row = rows[position] ?? makeRow(position, field)
                 if inline { continue }
+                let row = rows[position] ?? makeRow(position, field, multiline: field.type == "textarea")
                 let existing = stack.arrangedSubviews.firstIndex(of: row)
                 if existing != index {
                     if existing != nil { stack.removeArrangedSubview(row) }
@@ -157,8 +164,8 @@ struct AIPracticeState: Decodable, Equatable {
         updateFooter()
     }
 
-    private func makeRow(_ position: Position, _ field: AIPracticeField) -> AIPracticeControl {
-        let row = AIPracticeControl(field: field)
+    private func makeRow(_ position: Position, _ field: AIPracticeField, multiline: Bool) -> AIPracticeControl {
+        let row = AIPracticeControl(field: field, multiline: multiline)
         row.applyTheme(palette)
         let edit = AIPracticeEdit(segmentId: position.segment, type: field.type, id: field.id)
         row.onChange = { [weak self] value in
@@ -305,7 +312,7 @@ struct AIPracticeState: Decodable, Equatable {
         if window == nil { onDetached?() }
     }
 
-    init(field: AIPracticeField) {
+    init(field: AIPracticeField, multiline: Bool = true) {
         self.field = field
         super.init(frame: .zero)
         content.orientation = .horizontal
@@ -314,7 +321,7 @@ struct AIPracticeState: Decodable, Equatable {
         let control: NSView
         let gradeTarget: NSView
         switch field.type {
-        case "textarea":
+        case "textarea" where multiline:
             let area = AIPracticeMultiline(frame: .zero)
             area.editor.delegate = self
             area.editor.onReadOnlyActivation = { [weak self] in self?.showReadOnlyPrompt() }
@@ -330,7 +337,7 @@ struct AIPracticeState: Decodable, Equatable {
             }
             control = area
             gradeTarget = area.editor
-        case "text":
+        case "text", "textarea":
             let text = AIPracticeReadOnlyField(frame: .zero)
             text.onReadOnlyActivation = { [weak self] in self?.showReadOnlyPrompt() }
             text.setAccessibilityLabel(field.id)

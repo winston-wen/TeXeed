@@ -6,7 +6,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
 
 (async () => {
-  const [previous, output, baseline = 'bc841e1c'] = process.argv.slice(2);
+  const [previous, output, baseline = 'bc841e1c', selector = '.exercise-single-full'] = process.argv.slice(2);
   const browser = await chromium.launch({ headless: true, executablePath: process.env.TEXEED_BROWSER_PATH });
   try {
     const variants = { before: previous, candidate: path.join(__dirname, 'branching.html') };
@@ -37,19 +37,19 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
         const cpu = async () => (await cdp.send('Performance.getMetrics')).metrics
           .find(({ name }) => name === 'TaskDuration').value * 1000;
         const before = await cpu();
-        const start = await page.evaluate(() => {
-          const field = document.querySelector('.exercise-single-full');
+        const start = await page.evaluate(selector => {
+          const field = document.querySelector(selector);
           const started = performance.now();
           field.focus();
           field.value = 'answer 27';
           field.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
           const wide = field.getBoundingClientRect().width;
           return { started, width: wide, dispatchMS: performance.now() - started };
-        });
+        }, selector);
         await page.setViewportSize({ width: 720, height: 800 });
-        const finish = await page.evaluate(async () => {
+        const finish = await page.evaluate(async selector => {
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-          const field = document.querySelector('.exercise-single-full');
+          const field = document.querySelector(selector);
           const inputs = [...document.querySelectorAll('.exercise :is(input,textarea,button)')];
           const clip = document.querySelector('#reader').getBoundingClientRect();
           const visibleControls = inputs.filter(input => {
@@ -59,7 +59,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
           }).length;
           return { end: performance.now(), width: field.getBoundingClientRect().width, focused: document.activeElement === field,
             value: field.value, visibleControls };
-        });
+        }, selector);
         const cpuMS = await cpu() - before;
         const { profile } = await cdp.send('HeapProfiler.stopSampling');
         assert(finish.width < start.width && finish.focused && finish.value === 'answer 27');
@@ -68,7 +68,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       }
       if (i >= 2) pairs.push(pair);
     }
-    writeFileSync(output, JSON.stringify({ baseline, chromium: browser.version(),
+    writeFileSync(output, JSON.stringify({ baseline, chromium: browser.version(), selector,
       scenario: 'Focus and edit the same single-line practice field in branching.html; shrink viewport from 1000×800 to 720×800; two animation frames after resize. Two warmups, seven alternating pairs. V8 heap sampling interval 4,096 bytes; CSS/native allocations not included.', pairs }, null, 2) + '\n');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

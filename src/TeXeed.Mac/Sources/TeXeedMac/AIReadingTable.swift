@@ -5,6 +5,8 @@ extension NSAttributedString.Key {
     static let texeedEmbeddedTable = Self("TeXeed.EmbeddedTable")
     static let texeedTableBoundary = Self("TeXeed.TableBoundary")
     static let texeedTableControlSource = Self("TeXeed.TableControlSource")
+    static let texeedTableFieldNaturalWidth = Self("TeXeed.TableFieldNaturalWidth")
+    static let texeedTableFieldLayoutWidth = Self("TeXeed.TableFieldLayoutWidth")
 }
 
 @MainActor final class AIReadingTable: NSScrollView {
@@ -22,6 +24,7 @@ extension NSAttributedString.Key {
     private var viewportWidth: CGFloat = 0
     private var rows: [[Cell]] = []
     private var columnWidths: [CGFloat] = []
+    private var formCellWidths: [Int: CGFloat] = [:]
     private var palette = Palette(dark: true)
     private var wheel = AIReadingWheelRouting()
     private var requestedHorizontalOffset: CGFloat = 0
@@ -88,7 +91,7 @@ extension NSAttributedString.Key {
             return
         }
         let selection = textView.selectedRange()
-        applyTable(to: NSMutableAttributedString(attributedString: storage))
+        applyTable(to: formCellWidths.isEmpty ? NSMutableAttributedString(attributedString: storage) : storage)
         textView.setSelectedRange(selection)
     }
 
@@ -96,7 +99,7 @@ extension NSAttributedString.Key {
         guard let storage = textView.textStorage else { return }
         let selection = textView.selectedRange()
         measureColumns(in: storage)
-        applyTable(to: NSMutableAttributedString(attributedString: storage))
+        applyTable(to: formCellWidths.isEmpty ? NSMutableAttributedString(attributedString: storage) : storage)
         textView.setSelectedRange(selection)
     }
 
@@ -108,9 +111,14 @@ extension NSAttributedString.Key {
 
     private func measureColumns(in content: NSAttributedString) {
         let columns = rows.map(\.count).max() ?? 0
+        formCellWidths.removeAll(keepingCapacity: true)
         if equalColumns {
             columnWidths = [CGFloat](repeating: 20, count: columns)
             return
+        }
+        var hasPracticeFields = false
+        content.enumerateAttribute(.texeedTableControlSource, in: NSRange(location: 0, length: content.length)) { token, _, stop in
+            if token != nil { hasPracticeFields = true; stop.pointee = true }
         }
         columnWidths = [CGFloat](repeating: 80, count: columns)
         for cells in rows {
@@ -125,6 +133,9 @@ extension NSAttributedString.Key {
                         .trimmingCharacters(in: .whitespacesAndNewlines)
                     let line = CTLineCreateWithAttributedString(AIConversationIntroText.label(caption, size: 18, color: .black))
                     measured = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+                } else if hasPracticeFields {
+                    measured = formCellWidth(in: cell.range, content: content)
+                    formCellWidths[cell.range.location] = measured
                 } else {
                     measured = ceil(naturalWidth(in: cell.range, content: content))
                 }
@@ -142,22 +153,40 @@ extension NSAttributedString.Key {
         let table = NSTextTable()
         table.numberOfColumns = columnWidths.count
         table.layoutAlgorithm = .fixedLayoutAlgorithm
-        table.collapsesBorders = true
+        let formTable = !formCellWidths.isEmpty
+        let updatingStorage = content === storage
+        if updatingStorage { storage.beginEditing() }
+        table.collapsesBorders = !formTable
         table.setValue(documentWidth, type: .absoluteValueType, for: .width)
 
         for (row, cells) in rows.enumerated() {
             for (column, cell) in cells.enumerated() where cell.range.length > 0 && NSMaxRange(cell.range) <= content.length {
                 let block = NSTextTableBlock(table: table, startingRow: row, rowSpan: 1, startingColumn: column, columnSpan: 1)
                 block.setWidth(6, type: .absoluteValueType, for: .padding)
+                // TextKit drops paragraphSpacing at cell boundaries. Add
+                // the paragraph's bottom margin inside the cell's border.
+                if formTable { block.setWidth(6 + 10, type: .absoluteValueType, for: .padding, edge: .maxY) }
                 block.setWidth(9, type: .absoluteValueType, for: .padding, edge: .minX)
                 block.setWidth(9, type: .absoluteValueType, for: .padding, edge: .maxX)
                 block.setWidth(1, type: .absoluteValueType, for: .border, edge: .maxY)
-                block.setBorderColor(draftOrigin ? palette.practiceGuide : palette.line)
-                block.setValue(columnWidths[column] * scale - 18, type: .absoluteValueType, for: .width)
-                if row == 0 { block.backgroundColor = draftOrigin ? palette.panel : palette.sidebar }
+                block.setBorderColor(draftOrigin || formTable ? palette.practiceGuide : palette.line)
+                let usableWidth = columnWidths[column] * scale - 18
+                block.setValue(usableWidth, type: .absoluteValueType, for: .width)
+                stretchField(in: cell, to: usableWidth, content: content)
+                if row == 0 { block.backgroundColor = draftOrigin || formTable ? palette.panel : palette.sidebar }
                 let inherited = content.attribute(.paragraphStyle, at: cell.range.location, effectiveRange: nil)
                 let style = (inherited as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
                 style.textBlocks = [block]
+                if formTable {
+                    style.minimumLineHeight = 25
+                    if let natural = formCellWidths[cell.range.location], natural <= usableWidth + 0.01 {
+                        // An exactly fitting WPF line can lose a fraction of
+                        // a point in TextKit's cell width rounding.
+                        style.lineBreakMode = .byClipping
+                    } else {
+                        style.lineBreakMode = .byWordWrapping
+                    }
+                }
                 switch cell.alignment {
                 case "center": style.alignment = .center
                 case "right": style.alignment = .right
@@ -168,7 +197,8 @@ extension NSAttributedString.Key {
         }
 
         container.containerSize = NSSize(width: documentWidth, height: CGFloat.greatestFiniteMagnitude)
-        storage.setAttributedString(content)
+        if updatingStorage { storage.endEditing() }
+        else { storage.setAttributedString(content) }
         manager.ensureLayout(for: container)
         let finalLine = manager.extraLineFragmentRect
         // The final cell terminator creates an empty caret line outside the table.
@@ -204,7 +234,7 @@ extension NSAttributedString.Key {
         var maximum: CGFloat = 0
         content.enumerateAttributes(in: range) { attributes, piece, _ in
             if let attachment = attributes[.attachment] as? NSTextAttachment {
-                width += attachment.bounds.width
+                width += attributes[.texeedTableFieldNaturalWidth] as? CGFloat ?? attachment.bounds.width
                 return
             }
             let source = text.substring(with: piece)
@@ -216,6 +246,52 @@ extension NSAttributedString.Key {
             }
         }
         return max(maximum, width)
+    }
+
+    private func formCellWidth(in range: NSRange, content: NSAttributedString) -> CGFloat {
+        // WPF measures the cell's text with one space per embedded field,
+        // then reserves room for the fields themselves. Do not measure the
+        // stretched width on later grid changes.
+        let caption = NSMutableAttributedString(attributedString: content.attributedSubstring(from: range))
+        var embeddedWidth: CGFloat = 0
+        var objects: [(NSRange, [NSAttributedString.Key: Any])] = []
+        caption.enumerateAttributes(in: NSRange(location: 0, length: caption.length)) { attributes, piece, _ in
+            guard let attachment = attributes[.attachment] as? NSTextAttachment else { return }
+            embeddedWidth += attributes[.texeedTableFieldNaturalWidth] as? CGFloat ?? attachment.bounds.width
+            var textAttributes = attributes
+            textAttributes.removeValue(forKey: .attachment)
+            objects.append((piece, textAttributes))
+        }
+        for (piece, attributes) in objects.reversed() {
+            caption.replaceCharacters(in: piece, with: NSAttributedString(string: " ", attributes: attributes))
+        }
+        let text = caption.string as NSString
+        let first = text.rangeOfCharacter(from: CharacterSet.whitespacesAndNewlines.inverted)
+        guard first.location != NSNotFound else { return embeddedWidth }
+        let last = text.rangeOfCharacter(from: CharacterSet.whitespacesAndNewlines.inverted, options: .backwards)
+        let trimmed = caption.attributedSubstring(from: NSRange(location: first.location, length: NSMaxRange(last) - first.location))
+        let line = CTLineCreateWithAttributedString(trimmed)
+        return embeddedWidth + CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+    }
+
+    private func stretchField(in cell: Cell, to availableWidth: CGFloat, content: NSMutableAttributedString) {
+        // A cell with just one text field has no surrounding inline prose.
+        // Keep its natural measurement separate from the scaled attachment;
+        // otherwise the next resize would use the stretched width as a minimum.
+        let index = cell.range.location
+        guard content.attribute(.texeedTableFieldNaturalWidth, at: index, effectiveRange: nil) != nil,
+              let previous = content.attribute(.attachment, at: index, effectiveRange: nil) as? NSTextAttachment else { return }
+        let resolved = max(90, availableWidth)
+        let range = NSRange(location: index, length: 1)
+        content.addAttribute(.texeedTableFieldLayoutWidth, value: resolved, range: range)
+        // TextKit floors a cell's line width; use that for the reservation,
+        // not for the actual field frame and its editing aperture.
+        let width = floor(resolved)
+        guard previous.bounds.width != width else { return }
+        let replacement = NSTextAttachment()
+        replacement.image = previous.image
+        replacement.bounds = NSRect(x: previous.bounds.minX, y: previous.bounds.minY, width: width, height: previous.bounds.height)
+        content.addAttribute(.attachment, value: replacement, range: range)
     }
 
     func place(in frame: NSRect) {

@@ -463,6 +463,13 @@
           const cell = tr.insertCell(), id = row + column;
           const answer = document.createElement('span');
           answer.className = 'exercise-answer';
+          // This field shares its line with the cell's prose. A lone field
+          // uses the cell's available width instead of the inline width.
+          const inline = id === 'Bc';
+          if (inline) {
+            cell.append(document.createTextNode('约 '));
+            answer.classList.add('exercise-answer-inline');
+          }
           const field = document.createElement('input');
           field.type = 'text'; field.value = values[id] || ''; field.disabled = locked;
           field.setAttribute('aria-label', `${row} 的 ${column}`);
@@ -498,6 +505,7 @@
           });
           answer.append(field, verdict);
           cell.append(answer);
+          if (inline) cell.append(document.createTextNode('（输出）'));
           updateVerdict();
         }
       }

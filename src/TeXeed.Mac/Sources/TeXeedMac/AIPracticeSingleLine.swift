@@ -4,6 +4,7 @@ import CoreText
 @MainActor final class AIPracticeReadOnlyField: NSTextField {
     static let fieldWidth: CGFloat = 120
     static let fieldHeight: CGFloat = 36.5
+    static let readingBaselineFromTop: CGFloat = 25
     private static let pointSize: CGFloat = 18
     private var palette = Palette(dark: true)
     var onReadOnlyActivation: (() -> Void)?
@@ -53,11 +54,13 @@ import CoreText
     override func draw(_ dirtyRect: NSRect) {
         palette.sidebar.setFill()
         bounds.fill()
-        palette.line.setStroke()
+        let activeEditor = currentEditor()
+        let focused = activeEditor != nil && window?.isKeyWindow == true
+        (focused ? palette.practiceFieldFocus : palette.line).setStroke()
         let outline = NSBezierPath(rect: bounds.insetBy(dx: 0.5, dy: 0.5))
         outline.lineWidth = 1
         outline.stroke()
-        guard currentEditor() == nil, !stringValue.isEmpty,
+        guard activeEditor == nil, !stringValue.isEmpty,
               let font, let context = NSGraphicsContext.current?.cgContext else { return }
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: stringValue,
             attributes: [.font: font, .foregroundColor: palette.practiceInk]))
@@ -102,9 +105,17 @@ import CoreText
 
     private func prepare(_ editor: NSText, in view: NSView) {
         guard let editor = editor as? Editor else { return }
+        editor.field = view as? AIPracticeReadOnlyField
         editor.textContainerInset = .zero
         editor.textContainer?.lineFragmentPadding = Self.textInset
         Self.applyEditingColors(editor, palette: Palette(dark: view.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua))
+        view.needsDisplay = true
+    }
+
+    override func endEditing(_ text: NSText) {
+        let field = (text as? Editor)?.field
+        super.endEditing(text)
+        field?.needsDisplay = true
     }
 
     static func applyEditingColors(_ editor: NSTextView, palette: Palette) {
@@ -114,6 +125,18 @@ import CoreText
 
     private final class Editor: NSTextView, @preconcurrency NSLayoutManagerDelegate {
         private var backing: NSTextStorage?
+        weak var field: AIPracticeReadOnlyField?
+
+        override func viewWillMove(toWindow next: NSWindow?) {
+            super.viewWillMove(toWindow: next)
+            let center = NotificationCenter.default
+            for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
+                if let window { center.removeObserver(self, name: name, object: window) }
+                if let next { center.addObserver(self, selector: #selector(updateFocusStroke), name: name, object: next) }
+            }
+        }
+
+        @objc private func updateFocusStroke() { field?.needsDisplay = true }
 
         convenience init() {
             let storage = NSTextStorage()
