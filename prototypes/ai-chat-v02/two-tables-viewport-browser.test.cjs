@@ -36,6 +36,21 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  const wrap=tables.nth(1),box=await wrap.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);const beforeHorizontal=await measure(second);await page.mouse.wheel(500,0);await page.waitForTimeout(120);const afterHorizontal=await measure(second);
  assert.ok(afterHorizontal.horizontal>beforeHorizontal.horizontal,'宽表应能水平滚动');assert.ok(Math.abs(afterHorizontal.top-beforeHorizontal.top)<1.5&&Math.abs(afterHorizontal.scrollTop-beforeHorizontal.scrollTop)<1.5,'水平滚动不应跳转上下文');
  await page.mouse.wheel(-500,0);await page.waitForTimeout(120);await wheelTo(second);
+ for(const [firstButton,lastButton] of [['left','right'],['right','left']]){
+  const before=await measure(second),bounds=await wrap.boundingBox(),x=bounds.x+200,y=bounds.y+24;
+  await page.mouse.move(x,y);await page.mouse.down({button:firstButton});await page.mouse.down({button:lastButton});
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.elementFromPoint(230,350)).cursor),'grabbing');
+  await page.mouse.move(x-70,y-42,{steps:5});
+  const dragged=await measure(second);
+  assert.ok(Math.abs(dragged.horizontal-before.horizontal-70)<2&&Math.abs(dragged.scrollTop-before.scrollTop-42)<2,'双键斜拖应移动两轴');
+  assert.ok(Math.abs(dragged.left-before.left+70)<2&&Math.abs(dragged.top-before.top+42)<2,'宽表文字位置应跟随拖动');
+  await page.mouse.up({button:firstButton});
+  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('reader-grabbing')),false);
+  await page.mouse.move(x-100,y-70);await page.mouse.up({button:lastButton});
+  assert.deepEqual(await measure(second),dragged,'放开任一键后应停住');
+  assert.equal(await page.locator('#answer-menu').isVisible(),false,'双键手势不能触发右键菜单');
+  await wrap.evaluate(el=>{el.scrollLeft=0;});await reader.evaluate((el,top)=>{el.scrollTop=top;},before.scrollTop);
+ }
  const beforePending=await measure(second);
  await page.evaluate(()=>{const version=++readingRestoreVersion;restoring=true;setTimeout(()=>restoreReading({top:0},version),150);});
  const rect=await second.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().toJSON()});await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);await page.waitForTimeout(250);
@@ -46,5 +61,5 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  await page.evaluate(()=>{current().reading={top:700};const id=current().id,other={id:'temporary-other',title:'临时会话',turns:[],entries:[],next:1,draft:'',permission:'完全访问'};state.conversations.push(other);openConversation(other.id);current().reading={top:0};state.conversations.find(c=>c.id===id).reading={top:700};openConversation(id)});await page.waitForTimeout(350);assert.ok(Math.abs(await reader.evaluate(el=>el.scrollTop)-700)<2,'重新打开会话应正常恢复视口');
  assert.equal(await page.locator('#composer').inputValue(),'保留的未发送草稿');assert.equal(await page.evaluate(()=>current().bookmarks.some(item=>item.id==='saved-bookmark')),true);assert.deepEqual(errors,[]);
  if(process.env.TEXEED_TWO_TABLES_SCREENSHOT)await page.screenshot({path:process.env.TEXEED_TWO_TABLES_SCREENSHOT});
- console.log('PASS two tables: real click, drag selection, clipboard, vertical/horizontal wheel, pending restore, bookmarks and draft.');
+ console.log('PASS two tables: real click, drag selection, clipboard, vertical/horizontal wheel, two-button pan, pending restore, bookmarks and draft.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

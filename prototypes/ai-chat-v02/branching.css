@@ -63,3 +63,4 @@
 .exercise [aria-disabled=true]{opacity:.7}.exercise-unlock-popover{position:fixed;z-index:40;border:1px solid var(--guide);background:var(--panel);color:var(--ink);font:13px var(--sans);padding:6px 10px;box-shadow:0 4px 16px #0007;white-space:nowrap}.exercise-unlock-popover span:not([hidden]){margin-right:8px}
 .form-attachment-menu{display:inline-flex;gap:5px}.form-attachment-menu[hidden]{display:none}
 .exercise-verdict{display:block;min-height:0;color:#83cda1;font:12px/1.4 var(--sans)}.exercise-verdict.incorrect{color:#df8b9a}.exercise-verdict:empty{display:none}
+.reader-grabbing, .reader-grabbing * { cursor:grabbing !important; user-select:none !important }

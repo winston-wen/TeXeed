@@ -103,7 +103,7 @@ public sealed partial class MarkdownView
         var block = new BlockUIContainer(scroll) { Margin = new Thickness(0, 6, 0, 16) };
         var viewport = new TableViewport(block, view, scroll, table, widths, widths.Sum(), view.CopySource(document.ContentStart, document.ContentEnd), source.Span.Start, source.Span.End);
         _tableViews.Add(viewport); SizeTable(viewport);
-        scroll.PreviewMouseRightButtonDown += (_, e) =>
+        scroll.PreviewMouseRightButtonUp += (_, e) =>
         {
             if (!view.Selection.IsEmpty || e.OriginalSource is ChatFormula { Tag: InlineUIContainer }) return;
             _selectionView = view;

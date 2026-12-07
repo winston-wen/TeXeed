@@ -185,6 +185,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
             UserScrollRequested?.Invoke(this, EventArgs.Empty);
             UserScrolled?.Invoke(this, EventArgs.Empty);
         });
+        DragScrollController.Attach(_scroll, ArmUserScroll);
         _scroll.ScrollChanged += (_, e) =>
         {
             // Retire an old viewport's queued pages as soon as the reader

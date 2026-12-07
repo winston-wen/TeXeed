@@ -116,7 +116,7 @@ public partial class AiPanel
         if (_project is null || _disposed) { SyncModelChoices(); return; }
         var conversation = _book.Active;
         var previous = (conversation.SelectedModelId, conversation.SelectedReasoningEffort, conversation.ModelPreferenceExplicit);
-        _modelPreferenceSaving = true; _modelPreferenceIdle = new(TaskCreationOptions.RunContinuationsAsynchronously); ModelControls.IsEnabled = false; SubmitButton.IsEnabled = false;
+        _modelPreferenceSaving = true; _modelPreferenceIdle = new(TaskCreationOptions.RunContinuationsAsynchronously); ModelControls.IsEnabled = false; UpdateComposerAction();
         void Apply() { conversation.SelectedModelId = modelId; conversation.SelectedReasoningEffort = effort; conversation.ModelPreferenceExplicit = true; }
         void Restore() { conversation.SelectedModelId = previous.SelectedModelId; conversation.SelectedReasoningEffort = previous.SelectedReasoningEffort; conversation.ModelPreferenceExplicit = previous.ModelPreferenceExplicit; }
         try
@@ -130,7 +130,7 @@ public partial class AiPanel
         finally
         {
             _modelPreferenceSaving = false;
-            if (!_disposed) { ModelControls.IsEnabled = _operation is null; SubmitButton.IsEnabled = _operation is null; }
+            if (!_disposed) { ModelControls.IsEnabled = _operation is null; UpdateComposerAction(); }
             var idle = _modelPreferenceIdle; _modelPreferenceIdle = null; idle?.TrySetResult();
             if (!_followUpsClosing && !_disposed && _operation is null) _ = DispatchNextQueuedAsync();
         }

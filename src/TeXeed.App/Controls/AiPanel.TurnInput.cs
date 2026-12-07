@@ -5,6 +5,7 @@ namespace TeXeed.App.Controls;
 public partial class AiPanel
 {
     private AiTurn? _continuingInputTurn;
+    private bool _endingTurnInput;
     private string? FollowUpTurnId => _foldingLiveTurn?.Id ?? _continuingInputTurn?.Id;
 
     private void RefreshInputReplyStatus(AiTurnView view)
@@ -39,7 +40,7 @@ public partial class AiPanel
 
     private async Task ContinueTurnInputAsync(AiTurn turn, bool confirm)
     {
-        if (_project is null || _operation is not null || _disposed || _queueDispatching || _modelPreferenceSaving || _formUnlockSaving ||
+        if (_project is null || _operation is not null || _disposed || _endingTurnInput || _queueDispatching || _modelPreferenceSaving || _formUnlockSaving ||
             BlockPendingFormAttachmentRead(_book.Active) || !ReferenceEquals(_book.Turns.FirstOrDefault(t => t.Id == turn.Id), turn)) return;
         if (Settings.IsBusy) { StatusText.Text = "请等待连接完成后再继续。"; return; }
         AiEntry[] files = [];
@@ -147,12 +148,14 @@ public partial class AiPanel
 
     internal async Task CancelTurnInputAsync(AiTurn turn)
     {
-        if (!_disposed && _operation is null && turn.IsWaitingForInput && ReferenceEquals(_book.Turns.FirstOrDefault(t => t.Id == turn.Id), turn))
+        if (!_disposed && !_endingTurnInput && _operation is null && turn.IsWaitingForInput && ReferenceEquals(_book.Turns.FirstOrDefault(t => t.Id == turn.Id), turn))
         {
+            _endingTurnInput = true;
             var finished = turn with { EndReason = "user", EndedAt = DateTimeOffset.Now,
                 RevisionRequest = turn.RevisionRequest is { } task ? task with { AwaitingReply = false, Cancelled = true } : null };
             try { await SaveCompletedFormTurnAsync(_book, finished, new HashSet<string>(), turn); RefreshTranscript(); }
             catch (Exception ex) { ShowError(ex); return; }
+            finally { _endingTurnInput = false; if (!_disposed) UpdateComposerAction(); }
             _ = DispatchNextQueuedAsync();
         }
     }

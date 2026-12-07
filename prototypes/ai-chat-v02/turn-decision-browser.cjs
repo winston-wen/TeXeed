@@ -18,13 +18,21 @@ module.exports=async function checkTurnDecision(page){
   assert.equal(await lamp.evaluate(el=>getComputedStyle(el).animationName),'thinking-breathe');
   await form.waitFor();assert(await confirm.isDisabled());
   assert.equal(await turn.locator('.answer-time').innerText(),'等待你确认答案');
-  assert.equal(await lamp.count(),0);
+  await lamp.waitFor();
+  assert.equal(await lamp.evaluate(el=>getComputedStyle(el).animationName),'thinking-breathe');
+  const end=form.getByRole('button',{name:'结束本轮'});
+  assert(await end.evaluate(el=>{const style=getComputedStyle(el);return style.borderTopWidth==='1px'&&style.borderTopColor===style.color;}));
+  assert(await page.getByRole('button',{name:'停止等待并结束本轮'}).isVisible());
+  assert.equal(await page.locator('#send').isVisible(),false);
   const id=await turn.getAttribute('id');
   await form.getByLabel('一步步推导').check();await form.getByLabel('先看例子').check();
   assert.equal(await page.evaluate(()=>current().turns[0].decisions),undefined);
   await page.locator('#composer').fill('这是另一个尚未发送的问题');
+  assert(await page.locator('#send').isVisible());
+  assert.equal(await page.locator('#stop').isVisible(),false);
   await page.reload();
   assert(await form.getByLabel('先看例子').isChecked());assert(await confirm.isEnabled());
+  await lamp.waitFor();
   assert.equal(await page.locator('#composer').inputValue(),'这是另一个尚未发送的问题');
   if(process.env.TEXEED_REVISION_ARTIFACTS){
     fs.mkdirSync(process.env.TEXEED_REVISION_ARTIFACTS,{recursive:true});
@@ -81,6 +89,18 @@ module.exports=async function checkTurnDecision(page){
   assert.match(await turn.locator('.answer-time').innerText(),/用户中止/);
   assert.equal(await turn.locator('.decision-record').count(),2);
   assert.match(await turn.locator('.decision-record').last().innerText(),/你的回答　继续/);
+  await page.evaluate(()=>{
+    const t=current().turns[0];
+    turnDecision.wait(t,{id:'end-from-composer',question:'暂时停在这里？',options:['继续'],draft:''});
+    turnDecision.showWait(t);
+  });
+  await page.locator('#composer').fill(' ');
+  await page.getByRole('button',{name:'停止等待并结束本轮'}).click();
+  assert.equal(await lamp.count(),0);
+  assert(await page.locator('#send').isVisible());
+  await page.reload();
+  assert.equal(await form.count(),0);
+  assert.match(await turn.locator('.decision-record').last().innerText(),/已结束本轮/);
   console.log('PASS: blocking direction question, explicit confirmation, persistent choices, same-turn continuation and independent draft');
 };
 

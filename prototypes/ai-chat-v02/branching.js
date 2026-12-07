@@ -874,6 +874,7 @@
   $('demo-forms').addEventListener('click', () => { const turn = { id: uid(), question: '给我出几道可以填写的题。', answer: [block('heading', '什么时候进一格？'), block('paragraph', '填写下表，再说明两个相邻输入的输出为什么不同。'), { id: uid(), kind: 'exercise', text: '' }], demo: true }; current().turns.push(turn); if (!save()) { current().turns.pop(); return; } renderTranscript(); queueReaderPosition(() => { reader.scrollTop = reader.scrollHeight; }); $('status').textContent = '填写示例已添加；发送下一条消息后锁定。'; });
   reader.addEventListener('pointerup', e => { if (answerMarking && e.button === 0) { const selection = selectionInfo(); if (selection) { currentSelection = {...selection, selected:true}; addReference(currentSelection, true); } return; } showSelection(); }); reader.addEventListener('keyup', showSelection);
   reader.addEventListener('scroll', () => { if (!mapOpen) { current().viewport = reader.scrollTop; try { localStorage.setItem(viewportKey(state.active), String(reader.scrollTop)); } catch { $('status').textContent = '当前浏览器无法保存视口位置。'; } } }, { passive: true });
+  installReaderDragScroll(reader);
   for (const name of ['wheel', 'pointerdown', 'touchstart']) reader.addEventListener(name, cancelReaderPosition, { passive: true });
   document.addEventListener('keydown', event => {
     if (event.key === 'Tab' || (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key) &&

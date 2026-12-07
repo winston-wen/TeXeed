@@ -23,7 +23,9 @@ public sealed class AiReplyStatus : StackPanel
         LineHeight = AiChatTypography.ExpandedLineHeight, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
     private readonly Ellipse _indicator = new() { Width = AiChatTypography.MetadataFontSize, Height = AiChatTypography.MetadataFontSize, Margin = new Thickness(7, 0, 0, 0), IsHitTestVisible = false };
     private readonly InlineUIContainer _indicatorInline;
-    private bool _pulsing;
+    private bool _pulsing, _waitingForInput;
+    internal bool HasIndicator => IsThinking || _waitingForInput;
+    private string DisplayText => IsThinking ? PendingText : Text;
     private readonly Func<bool> _animationsEnabled;
     private DispatcherTimer? _blinkTimer;
     private Button? _retry;
@@ -51,14 +53,16 @@ public sealed class AiReplyStatus : StackPanel
             _stamp.VerticalAlignment = VerticalAlignment.Center;
             ToolTipService.SetShowOnDisabled(_confirm, true);
             _end = ActionButton("结束本轮", () => EndRequested?.Invoke());
-            _end.BorderThickness = new Thickness(0);
-            _end.Background = Brushes.Transparent;
             _end.SetResourceReference(Control.ForegroundProperty, "Muted");
+            _end.SetResourceReference(Control.BorderBrushProperty, "Muted");
         }
         _confirm.Visibility = _end!.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         _confirm.IsEnabled = canConfirm;
         _confirm.ToolTip = canConfirm ? "提交这道题的答案，在本轮继续" : "请先填写或选择答案";
         _end.IsEnabled = canEnd;
+        if (_waitingForInput == show) return;
+        _waitingForInput = show;
+        Refresh();
     }
     internal bool CanRetry
     {
@@ -99,27 +103,28 @@ public sealed class AiReplyStatus : StackPanel
     private void Refresh()
     {
         _stamp.Inlines.Clear();
-        if (IsThinking)
+        var text = DisplayText;
+        if (HasIndicator)
         {
-            _stamp.Inlines.Add(new Run(PendingText));
+            _stamp.Inlines.Add(new Run(text));
             _stamp.Inlines.Add(_indicatorInline);
             AlignIndicator();
         }
-        else _stamp.Text = Text;
-        System.Windows.Automation.AutomationProperties.SetName(this, IsThinking ? PendingText : Text);
+        else _stamp.Text = text;
+        System.Windows.Automation.AutomationProperties.SetName(this, text);
         UpdatePulse();
     }
     private void AlignIndicator()
     {
-        if (!IsThinking) return;
-        var text = new FormattedText(PendingText, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+        if (!HasIndicator) return;
+        var text = new FormattedText(DisplayText, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface(_stamp.FontFamily, _stamp.FontStyle, _stamp.FontWeight, _stamp.FontStretch), _stamp.FontSize, Brushes.Black, VisualTreeHelper.GetDpi(this).PixelsPerDip);
         var axis = text.Height + text.OverhangAfter - text.Extent / 2 - text.Baseline;
         TextBlock.SetBaselineOffset(_indicator, _indicator.Height / 2 - axis);
     }
     private void UpdatePulse()
     {
-        if (!IsThinking || !IsLoaded || !IsVisible) { StopPulse(); return; }
+        if (!HasIndicator || !IsLoaded || !IsVisible) { StopPulse(); return; }
         if (_pulsing) return;
         _pulsing = true;
         if (_animationsEnabled())
@@ -140,6 +145,7 @@ public sealed class AiReplyStatus : StackPanel
     }
     private void StopPulse()
     {
+        if (!_pulsing) return;
         if (_blinkTimer is not null) { _blinkTimer.Stop(); _blinkTimer.Tick -= Blink; _blinkTimer = null; }
         _indicator.BeginAnimation(OpacityProperty, null); _indicator.Opacity = 1;
         _indicator.SetResourceReference(Shape.FillProperty, "ChatThinking"); _indicator.StrokeThickness = 0; _pulsing = false;

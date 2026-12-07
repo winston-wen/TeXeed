@@ -10,6 +10,7 @@ using System.Windows.Threading;
 using TeXeed.App;
 using TeXeed.App.AI;
 using TeXeed.App.Controls;
+using TeXeed.App.Services;
 
 internal static partial class Program
 {
@@ -33,6 +34,8 @@ internal static partial class Program
         {
             AiNotebook Active() => (AiNotebook)Field(panel, "_book")!;
             var composer = (TextBox)panel.FindName("Composer");
+            var stop = (Button)panel.FindName("StopButton");
+            var submit = (Button)panel.FindName("SubmitButton");
             async Task Reload()
             {
                 panel.Bind(await AiWorkspaceStore.LoadAsync(project), book.Active.Id);
@@ -64,13 +67,14 @@ internal static partial class Program
                 Done(); await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             }
             AiTurnView View(string turnId) => Descendants<AiTurnView>(panel).Single(v => v.Turn.Id == turnId);
-            AiReplyStatus[] LitFooters() => Descendants<AiReplyStatus>(panel).Where(s => s.IsVisible && s.IsThinking).ToArray();
+            const string waiting = "等待你确认答案";
             async Task<AiReplyStatus> AssertPhase(string? turnId, string phase)
             {
                 await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
                 host.UpdateLayout();
                 var footer = turnId is null ? (AiReplyStatus)panel.FindName("LiveReplyStatus") : Descendants<AiReplyStatus>(View(turnId)).Single();
-                Check(LitFooters().SequenceEqual([footer]), $"Expected one visible thinking light at {turnId ?? "ordinary send"} during {phase}.");
+                Check(footer.IsVisible && footer.HasIndicator && footer.IsThinking == (phase != waiting),
+                    $"Expected the visible status light at {turnId ?? "ordinary send"} during {phase}.");
                 if (turnId is not null)
                     Check(((TextBlock)panel.FindName("StatusText")).Text != phase, "The continuation phase also appeared outside the turn.");
                 var stamp = Descendants<TextBlock>(footer).Single(t => t.IsVisible && t.Inlines.OfType<InlineUIContainer>().Any());
@@ -79,7 +83,7 @@ internal static partial class Program
                 var lamp = Descendants<Ellipse>(stamp).Single(e => e.IsVisible);
                 var ink = GlyphInk(stamp, footer).Select(g => g.Bounds).Aggregate(Rect.Empty, Rect.Union);
                 var bounds = lamp.TransformToAncestor(footer).TransformBounds(new Rect(lamp.RenderSize));
-                Check(footer.PendingText == phase && stamp.FontSize == 13 && bounds.Width == 13 && bounds.Height == 13 &&
+                Check(stamp.FontSize == 13 && bounds.Width == 13 && bounds.Height == 13 &&
                     Math.Abs(bounds.Top + bounds.Height / 2 - ink.Top - ink.Height / 2) < .6,
                     $"The {phase} light was missing, off-size or misaligned.");
                 Check(SystemParameters.ClientAreaAnimation ? lamp.HasAnimatedProperties : Field(footer, "_blinkTimer") is DispatcherTimer { IsEnabled: true },
@@ -88,7 +92,7 @@ internal static partial class Program
             }
             void CheckDark(AiReplyStatus previous, string transition)
             {
-                Check(LitFooters().Length == 0 && Field(previous, "_blinkTimer") is null &&
+                Check((!previous.IsVisible || !previous.HasIndicator) && Field(previous, "_blinkTimer") is null &&
                     !((Ellipse)Field(previous, "_indicator")!).HasAnimatedProperties, $"{transition} retained an active lamp.");
             }
             async Task HoldResponse(Action trigger, Func<Task> observe)
@@ -117,16 +121,33 @@ internal static partial class Program
             var id = first.Id;
             var shown = await Show(id);
             var confirm = ButtonOn(shown, "确认并继续");
-            CheckDark((AiReplyStatus)panel.FindName("LiveReplyStatus"), "Waiting for the user");
-            Check(!confirm.IsEnabled && Descendants<AiReplyStatus>(shown).Single().Text == "等待你确认答案",
-                "An unanswered choice could resume reasoning or was displayed as answered.");
+            CheckDark((AiReplyStatus)panel.FindName("LiveReplyStatus"), "Moving the light to the waiting turn");
+            await AssertPhase(id, waiting);
+            Check(stop.IsVisible && !submit.IsVisible && Equals(stop.ToolTip, "停止等待并结束本轮"), "Empty waiting composer did not show Stop.");
+            Capture(host, Path.Combine(output, "waiting-empty-composer.png"));
+            var end = ButtonOn(shown, "结束本轮");
+            end.ApplyTemplate();
+            var outline = (Border)end.Template.FindName("Chrome", end);
+            Check(!confirm.IsEnabled && outline.BorderThickness == new Thickness(1) && outline.BorderBrush is not null,
+                "The unanswered question must offer a bordered end button and a disabled confirm button.");
             Descendants<RadioButton>(shown).Single(b => Equals(b.Content, "看例子")).IsChecked = true;
             Check(confirm.IsEnabled && server.Steps.Count == 0 && Active().Turns.Single().IsWaitingForInput, "Selection submitted too soon or failed to enable confirmation.");
             composer.Text = "UNRELATED-COMPOSER-DRAFT";
+            Check(submit.IsVisible && !stop.IsVisible, "A new question did not restore Send while waiting.");
             await panel.SaveAsync(); await Reload();
             shown = await Show(id);
             Check(ButtonOn(shown, "确认并继续").IsEnabled && Descendants<RadioButton>(shown).Single(b => Equals(b.Content, "看例子")).IsChecked == true, "Reload lost the unconfirmed selection.");
+            await AssertPhase(id, waiting);
             Capture(host, Path.Combine(output, "waiting-input.png"));
+            var theme = ThemeManager.Current.Id;
+            try
+            {
+                ThemeManager.Apply("github-light-default");
+                host.Width = 520;
+                await AssertPhase(id, waiting);
+                Capture(host, Path.Combine(output, "waiting-input-light.png"));
+            }
+            finally { host.Width = 900; ThemeManager.Apply(theme); }
             static string RequestText(JsonNode? node) => node switch
             {
                 JsonArray items => string.Join("\n", items.Select(RequestText)),
@@ -162,7 +183,7 @@ internal static partial class Program
                 resumed = await AssertPhase(id, "等待 AI 响应");
             });
             await Idle();
-            CheckDark(resumed!, "Waiting for another answer");
+            await AssertPhase(id, waiting);
             var middle = AiStorage.Load(project);
             Check(middle.Turns.Count == 2 && middle.Turns[0].Id == id && middle.Turns[0].IsWaitingForInput &&
                 middle.Turns[0].InputReplies.Length == 1 && composer.Text == "UNRELATED-COMPOSER-DRAFT", "Confirm lost the origin, draft or batch identity.");
@@ -183,6 +204,7 @@ internal static partial class Program
                 received.Any(r => r.Contains("\"radio:path\":\"full\"")) && Active().Turns[1].Id == extra.Id, "A second confirmation did not complete the original turn.");
             shown = await Show(id);
             Check(!Descendants<Button>(shown).Any(b => Equals(b.Content, "确认并继续") && b.IsVisible), "Completed turn still offers confirmation.");
+            CheckDark(Descendants<AiReplyStatus>(shown).Single(), "Completion");
             Script(Ask, _ => server.Say("请给出你想先理解的符号。"));
             composer.Text = "请等我回答再讲"; await panel.SubmitAsync(); Done();
             var tail = Active().Turns.Last();
@@ -190,7 +212,9 @@ internal static partial class Program
             Check(Descendants<TextBox>(shown).Any(t => !t.IsReadOnly) && !ButtonOn(shown, "确认并继续").IsEnabled, "Question without form markup has no answer field.");
             var count = Active().Turns.Count;
             Descendants<TextBox>(shown).Single(t => !t.IsReadOnly).Text = "USER-ENDED-RESPONSE";
-            Click(ButtonOn(shown, "结束本轮"));
+            Check(stop.IsVisible && !submit.IsVisible && ButtonOn(shown, "结束本轮").IsEnabled,
+                "A draft in the question should leave both ways to end the wait available.");
+            Click(stop);
             await WaitUntilAsync(() => !Active().Turns.Last().IsWaitingForInput, "Could not end the wait.");
             await panel.SaveAsync(); await Reload();
             Check(Active().Turns.Count == count && !Active().Turns.Last().IsWaitingForInput && !Active().Turns.Last().CanRetryInputReply,
@@ -198,6 +222,8 @@ internal static partial class Program
             shown = await Show(tail.Id);
             Check(Descendants<TextBox>(shown).Single(t => t.Text == "USER-ENDED-RESPONSE").IsReadOnly && AiForms.Snapshot(Active().Turns.Last()) is null,
                 "The ended question was still editable or could be silently submitted.");
+            CheckDark(Descendants<AiReplyStatus>(shown).Single(), "Ending the wait");
+            Check(submit.IsVisible && !stop.IsVisible, "The composer remained in Stop mode after the wait ended.");
             Script(Ask, _ => server.Say("先选择比较方法。\n\n{{text:compare}}"));
             composer.Text = "先等我选方法"; await panel.SubmitAsync(); Done();
             var retryId = Active().Turns.Last().Id;

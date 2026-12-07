@@ -28,8 +28,9 @@ window.turnDecision=(()=>{
     const answer=segments.querySelector(':scope > .answer-start-divider');
     if(answer)answer.insertAdjacentHTML('beforebegin',html(turn));
     else segments.insertAdjacentHTML('beforeend',html(turn));
-    if(running?.turn===turn){footer.innerHTML=pendingStatusHtml(running);alignPendingIndicator();}
-    else footer.innerHTML='<span role="status">等待你确认答案</span>';
+    footer.innerHTML=pendingStatusHtml(running?.turn===turn?running.pendingStatus:'等待你确认答案');
+    alignPendingIndicator(footer);
+    updateComposerAction();
   }
   function finish(turn,cancelled=false){
     const question=turn.decision;
@@ -48,6 +49,12 @@ window.turnDecision=(()=>{
     if(persist())return true;
     if(undo)undo();else {turn.decision=old;turn.answeredAt=ending;}
     return false;
+  }
+  function end(turn){
+    const undo=finish(turn,true);
+    if(!undo)return;
+    if(!persist()){undo();return;}
+    renderTurns();
   }
   function decisionFor(element){
     const form=element.closest('.decision-question');
@@ -109,9 +116,7 @@ window.turnDecision=(()=>{
       running=resume(current(),turn);setBusy(true);showWait(turn);
       return;
     }
-    const undo=finish(turn,true);
-    if(!persist()){undo();return;}
-    renderTurns();
+    end(turn);
   });
-  return {html,finish,wait,showWait,restore};
+  return {html,finish,wait,showWait,restore,end};
 })();

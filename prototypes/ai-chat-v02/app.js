@@ -148,8 +148,8 @@ function turnEnd(t){
  const reason=t.endReason||(terminal?.text.startsWith('已停止')?'user':'program');
  return {incomplete,at:(incomplete?t.endedAt||terminal?.time||t.answeredAt:t.answeredAt)||null,action:incomplete?(reason==='user'?'用户中止':'程序中止'):'答复'};
 }
-function pendingStatusHtml(job){
- return '<span class="thinking-label" role="status"><span class="pending-label-text">'+esc(job.pendingStatus||'等待 AI 响应')+'</span><span class="thinking-dot" aria-hidden="true"></span></span>';
+function pendingStatusHtml(text='等待 AI 响应'){
+ return '<span class="thinking-label" role="status"><span class="pending-label-text">'+esc(text)+'</span><span class="thinking-dot" aria-hidden="true"></span></span>';
 }
 function turnHtml(t,index=0,turns=[t]){
  const thinking=running?.turn.id===t.id,canFold=!thinking,end=turnEnd(t);
@@ -159,7 +159,7 @@ function turnHtml(t,index=0,turns=[t]){
  const processAfter=after.length?'<div class="process-log after-answer" aria-label="过程记录">'+after.map(activity).join('')+'</div>':'';
  const process=(t.segments||[]).some(s=>s.kind==='text'&&s.text)?(t.segments||[]).filter(s=>s.kind==='text'||s.kind==='activity'&&!isConnectionStatus(s)&&!/^公式排版检查通过/.test(s.text)).map(s=>s.kind==='text'?'<div class="streaming-answer">'+esc(s.text)+'</div>':'<div class="process-log" aria-label="过程记录">'+activity(s)+'</div>').join(''):(activities.length?'<div class="process-log" aria-label="过程记录">'+activities.map(activity).join('')+'</div>':'');
  const sent='<div class="turn-time sent-time"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" title="双击收起本轮"':'')+'>'+(t.sentAt?'<time datetime="'+esc(t.sentAt)+'">'+esc(time(t.sentAt))+'</time>':'未记录')+' 发送</div>';
- const answerTime=thinking?pendingStatusHtml(running):t.decision?'<span role="status">等待你确认答案</span>':(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' <span'+(end.incomplete?' class="incomplete-label"':'')+'>'+end.action+'</span>';
+ const answerTime=thinking?pendingStatusHtml(running.pendingStatus):t.decision?pendingStatusHtml(end.action):(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' <span'+(end.incomplete?' class="incomplete-label"':'')+'>'+end.action+'</span>';
  const retry=!running&&!t.decisions?.at(-1)?.cancelled&&end.incomplete&&turns.at(-1)?.id===t.id?'<button class="retry-turn" data-retry-turn="'+t.id+'" aria-label="重试本轮">↻  重试</button>':'';
  const revise=!thinking&&!t.decision&&t.answer?'<button type="button" class="revision-open" data-revise="'+esc(t.id)+'">整理本轮</button>':'';
  const answerHtml=globalThis.turnRevision?.html(t)??svgHtml(t);
@@ -205,6 +205,7 @@ function renderTurns(){
  const pos=$('reader').scrollTop,revisionFocus=window.turnRevision?.focusState();
  $('thread').innerHTML=current().turns.length?transcriptHtml(current().turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2>AI 对话</h2><p>从一个问题，或一处圈点开始。</p></div>';
  enhanceAnswers();addSameTurnLinks();window.alignReadingMedia?.($('thread'));alignReadingInk();alignPendingIndicator();$('reader').scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
+ updateComposerAction();
 }
 function sourceTextNodes(root){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.parentElement.closest('.same-turn-link,.heading-marker,.margin-notes,.math,svg'))nodes.push(node);}return nodes;}
 function sourceText(root){return sourceTextNodes(root).map(node=>node.nodeValue).join('');}
@@ -255,9 +256,9 @@ function enhanceAnswers(scope=document){
  });
 }
 function isConnectionStatus(segment){return /^(request-state-|network-retry$)/.test(segment.id||'')||/^(已连接 AI|正在连接 AI|正在准备请求)(?:$| ·)/.test(segment.text||'');}
-function setPendingStatus(job,text){job.pendingStatus=text;if(running===job){const label=$(job.turn.id+'-divider')?.querySelector('.pending-label-text');if(label){label.textContent=text;alignPendingIndicator();}}}
-function alignPendingIndicator(){
- for(const status of document.querySelectorAll('.thinking-label')){
+function setPendingStatus(job,text){job.pendingStatus=text;if(running===job){const footer=$(job.turn.id+'-divider'),label=footer?.querySelector('.pending-label-text');if(label){label.textContent=text;alignPendingIndicator(footer);}}}
+function alignPendingIndicator(scope=document){
+ for(const status of scope.querySelectorAll('.thinking-label')){
   const label=status.querySelector('.pending-label-text'),dot=status.querySelector('.thinking-dot');if(!label?.firstChild||!dot)continue;
   const style=getComputedStyle(label),ctx=document.createElement('canvas').getContext('2d');ctx.font=style.font||[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ');const metrics=ctx.measureText(label.textContent);
   const range=document.createRange();range.selectNodeContents(label);const text=range.getBoundingClientRect(),box=dot.getBoundingClientRect(),transform=getComputedStyle(dot).transform;
@@ -491,7 +492,13 @@ $('annotation-editor').addEventListener('focusout',()=>queueMicrotask(()=>{if(!$
 
 function closePopups(closeEditor=false){for(const id of ['options','answer-menu'])$(id).hidden=true;if(closeEditor)commitAnnotation();}
 function placePopup(id,anchor,above=false){const el=$(id);el.hidden=false;const r=anchor.getBoundingClientRect();el.style.left=Math.max(6,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(6,Math.min(above?r.top-el.offsetHeight:r.bottom+4,innerHeight-el.offsetHeight-8))+'px';}
-function setBusy(value){$('send').hidden=value;$('stop').hidden=!value;for(const id of ['permission','model','effort'])$(id).disabled=value;renderEntries();}
+function composerWaitingTurn(){return !$('composer').value.trim()?current().turns.findLast(turn=>turn.decision&&!turn.decision.confirmed):null;}
+function updateComposerAction(){
+ const waiting=!running&&composerWaitingTurn(),stop=$('stop');
+ $('send').hidden=!!running||!!waiting;stop.hidden=!$('send').hidden;
+ const label=waiting?'停止等待并结束本轮':'停止回答';stop.title=label;stop.setAttribute('aria-label',label);
+}
+function setBusy(value){updateComposerAction();for(const id of ['permission','model','effort'])$(id).disabled=value;renderEntries();}
 const playbackResponseMs=1700;
 function profileForPlayback(turn) {
  const profile = connections.active();
@@ -614,6 +621,7 @@ $('branch-conversation').onclick=()=>{const ctx=context;closePopups();openBranch
 $('copy-selection').onclick=()=>{if(context)copy(context.quote);closePopups();};
 $('copy-answer').onclick=()=>{if(context)copy(context.paragraph);closePopups();};
 const stopReaderAutoScroll=installReaderAutoScroll($('reader'));
+installReaderDragScroll($('reader'));
 $('reader').addEventListener('wheel',cancelReadingRestore,{passive:true});
 $('reader').addEventListener('pointerdown',event=>{if(event.isTrusted)cancelReadingRestore();},{passive:true});
 $('reader').addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable="true"]')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))cancelReadingRestore();});
@@ -624,8 +632,8 @@ $('reader').onscroll=()=>{
  if(!restoring){clearTimeout(scrollTimer);scrollTimer=setTimeout(saveReading,160);}
 };
 window.addEventListener('pagehide',saveReading);
-$('composer').oninput=()=>{current().draft=$('composer').value;persist();};$('composer').onkeydown=e=>{if(e.key==='Enter'&&e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(!e.repeat&&!e.isComposing)send();}};
-$('send').onclick=()=>send();$('stop').onclick=()=>stopConversation();
+$('composer').oninput=()=>{current().draft=$('composer').value;updateComposerAction();persist();};$('composer').onkeydown=e=>{if(e.key==='Enter'&&e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(!e.repeat&&!e.isComposing)send();}};
+$('send').onclick=()=>send();$('stop').onclick=()=>{if(running)stopConversation();else{const waiting=composerWaitingTurn();if(waiting)turnDecision.end(waiting);}};
 $('options-button').onclick=()=>{const was=$('options').hidden;closePopups();if(was)placePopup('options',$('options-button'),true);};
 $('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePopups();if(op==='add'){const c=current();c.entries.push({id:'e'+Date.now(),number:c.next++,title:'问题',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:''});renderEntries();record('add-entry');$('entries-dialog').showModal();refreshEditors();}if(op==='all'){current().entries.forEach(e=>e.selected=true);renderEntries();record('select-all');}if(op==='clear'){current().entries=current().entries.filter(e=>e.state!=='已完成');renderEntries();record('clear-done');}if(op==='settings')showSettings();if(op==='refresh')status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');};
 $('permission').onchange=()=>{current().permission=$('permission').value;record('permission',{value:current().permission});};

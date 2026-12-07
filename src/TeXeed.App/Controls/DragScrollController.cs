@@ -1,0 +1,125 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace TeXeed.App.Controls;
+
+internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScroll)
+{
+    private ScrollViewer? _horizontal;
+    private Point _pointer;
+    private Axis _x, _y;
+    private bool _captured, _dragging;
+
+    internal static void Attach(ScrollViewer viewer, Action beforeScroll)
+    {
+        var controller = new DragScrollController(viewer, beforeScroll);
+        viewer.PreviewMouseDown += controller.MouseDown;
+    }
+
+    private void MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton is not (MouseButton.Left or MouseButton.Right) || !BothPressed(e)) return;
+        var position = e.GetPosition(viewer);
+        var horizontal = FindHorizontalScroller(position);
+        if (horizontal is null && viewer.ScrollableHeight <= 0) return;
+
+        if (!_captured)
+        {
+            if (!viewer.CaptureMouse()) return;
+            _captured = true;
+            viewer.PreviewMouseMove += MouseMove;
+            viewer.PreviewMouseUp += MouseUp;
+            viewer.LostMouseCapture += LostCapture;
+            viewer.Unloaded += Unloaded;
+            viewer.QueryCursor += QueryCursor;
+        }
+
+        _pointer = position;
+        _horizontal = horizontal;
+        _x = new Axis(horizontal?.HorizontalOffset ?? 0);
+        _y = new Axis(viewer.VerticalOffset);
+        _dragging = true;
+        e.Handled = true;
+        Mouse.UpdateCursor();
+    }
+
+    private ScrollViewer? FindHorizontalScroller(Point position)
+    {
+        for (DependencyObject? node = VisualTreeHelper.HitTest(viewer, position)?.VisualHit;
+             node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is ScrollViewer { ScrollableWidth: > 0, HorizontalScrollBarVisibility: not ScrollBarVisibility.Disabled } scroll)
+                return scroll;
+            if (ReferenceEquals(node, viewer)) break;
+        }
+        return viewer.ScrollableWidth > 0 ? viewer : null;
+    }
+
+    private void MouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_dragging || !BothPressed(e)) return;
+        var position = e.GetPosition(viewer);
+        var delta = _pointer - position;
+        _pointer = position;
+        var horizontal = _horizontal;
+        var y = _y.Move(viewer.VerticalOffset, viewer.ScrollableHeight, delta.Y);
+        var x = horizontal is not null && (ReferenceEquals(horizontal, viewer) || viewer.IsAncestorOf(horizontal))
+            ? _x.Move(horizontal.HorizontalOffset, horizontal.ScrollableWidth, delta.X) : null;
+        if (x is not null || y is not null) beforeScroll();
+        if (y is { } top) viewer.ScrollToVerticalOffset(top);
+        if (x is { } left) horizontal!.ScrollToHorizontalOffset(left);
+        e.Handled = true;
+    }
+
+    private void MouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton is not (MouseButton.Left or MouseButton.Right)) return;
+        // Keep the trailing release in this viewport so it cannot open a menu or click a link.
+        e.Handled = true;
+        _dragging = false;
+        if (e.LeftButton == MouseButtonState.Released && e.RightButton == MouseButtonState.Released) Stop();
+        else Mouse.UpdateCursor();
+    }
+
+    private void QueryCursor(object sender, QueryCursorEventArgs e)
+    {
+        if (!_dragging) return;
+        e.Cursor = DragCursors.Grabbing;
+        e.Handled = true;
+    }
+
+    private void LostCapture(object sender, MouseEventArgs e) { if (!viewer.IsMouseCaptured) Stop(); }
+    private void Unloaded(object sender, RoutedEventArgs e) => Stop();
+
+    private void Stop()
+    {
+        _captured = _dragging = false;
+        _horizontal = null;
+        viewer.PreviewMouseMove -= MouseMove;
+        viewer.PreviewMouseUp -= MouseUp;
+        viewer.LostMouseCapture -= LostCapture;
+        viewer.Unloaded -= Unloaded;
+        viewer.QueryCursor -= QueryCursor;
+        if (viewer.IsMouseCaptured) viewer.ReleaseMouseCapture();
+        Mouse.UpdateCursor();
+    }
+
+    private static bool BothPressed(MouseEventArgs e) =>
+        e.LeftButton == MouseButtonState.Pressed && e.RightButton == MouseButtonState.Pressed;
+
+    private struct Axis(double offset)
+    {
+        private double _observed = offset, _requested = offset;
+
+        internal double? Move(double observed, double limit, double delta)
+        {
+            // Several mouse moves may arrive before WPF lays out the queued scroll.
+            if (observed != _observed) _requested = _observed = observed;
+            var next = Math.Clamp(_requested + delta, 0, limit);
+            if (next == _requested) return null;
+            return _requested = next;
+        }
+    }
+}

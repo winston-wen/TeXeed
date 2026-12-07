@@ -42,6 +42,12 @@ internal static partial class Program
             RunOnInputDesktopAsync("annotation focus", "--ai-annotation-focus-native", output).GetAwaiter().GetResult();
             return 0;
         }
+        if (args.Contains("--drag-scroll-only") || args.Contains("--drag-scroll-baseline"))
+        {
+            var option = args.Contains("--drag-scroll-baseline") ? "--drag-scroll-baseline-native" : "--drag-scroll-native";
+            RunOnInputDesktopAsync("two-button drag scroll", option, output).GetAwaiter().GetResult();
+            return 0;
+        }
         if (args.Contains("--markdown-document-only") || args.Contains("--markdown-performance-only"))
         {
             var option = args.Contains("--markdown-performance-only") ? "--markdown-performance-native" : "--markdown-document-native";
@@ -49,7 +55,8 @@ internal static partial class Program
             return 0;
         }
         if (args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native") ||
-            args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native"))
+            args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native") ||
+            args.Contains("--drag-scroll-native") || args.Contains("--drag-scroll-baseline-native"))
         {
             var log = new StreamWriter(Path.Combine(output, "input.log")) { AutoFlush = true };
             Console.SetOut(log);
@@ -80,6 +87,12 @@ internal static partial class Program
         {
             try
             {
+                if (args.Contains("--drag-scroll-native") || args.Contains("--drag-scroll-baseline-native"))
+                {
+                    await CheckDualButtonDragAsync(window, output, args.Contains("--drag-scroll-native"));
+                    await CloseAndObserveAsync(window, "drag-scroll regression");
+                    result = 0; return;
+                }
                 await Task.Delay(200);
                 if (args.Contains("--markdown-document-native"))
                 {

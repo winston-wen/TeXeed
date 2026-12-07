@@ -80,6 +80,13 @@ public partial class AiPanel : UserControl, IDisposable
         MessagesScroll.AddHandler(TextInputEvent, new TextCompositionEventHandler(NavigationTextInput), true);
         MessagesScroll.AddHandler(CommandManager.ExecutedEvent, new ExecutedRoutedEventHandler(NavigationCommand), true);
         _autoScroll = new AutoScrollController(MessagesScroll);
+        DragScrollController.Attach(MessagesScroll, () =>
+        {
+            CancelLayoutAnchor();
+            CancelReadingRestore();
+            MessagesScroll.CancelFocusReveal();
+            MessagesScroll.ResetWheelRemainder();
+        });
         RegisterName(nameof(MessagesScroll), MessagesScroll);
         // The ItemsPresenter must be the direct ScrollViewer content so WPF can
         // use IScrollInfo. A wrapping StackPanel silently disables virtualization.
@@ -186,12 +193,12 @@ public partial class AiPanel : UserControl, IDisposable
     private async Task RunOperationAsync(Func<CancellationToken, Task> work)
     {
         if (_operation is not null) return;
-        var operation = new CancellationTokenSource(); var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); _operationDone = done; _operation = operation; SubmitButton.IsEnabled = false; StopButton.IsEnabled = true; QueueButton.IsEnabled = true; if (_ownsSettings) Settings.IsEnabled = false; ModelControls.IsEnabled = false; PermissionPicker.IsEnabled = false;
+        var operation = new CancellationTokenSource(); var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); _operationDone = done; _operation = operation; UpdateComposerAction(); QueueButton.IsEnabled = true; if (_ownsSettings) Settings.IsEnabled = false; ModelControls.IsEnabled = false; PermissionPicker.IsEnabled = false;
         UpdateRetryActions();
         try { await work(operation.Token); }
         catch (OperationCanceledException) { StatusText.Text = "已停止；本轮已保留，可继续提问。"; }
         catch (Exception ex) { ShowError(ex); }
-        finally { _continuingInputTurn = null; _steering?.Close(); _steering = null; _followUpBuffer = null; _liveQueuedId = null; operation.Dispose(); _operation = null; if (!_disposed) { SubmitButton.IsEnabled = true; StopButton.IsEnabled = false; SteerButton.IsEnabled = false; QueueButton.IsEnabled = false; if (_ownsSettings) Settings.IsEnabled = true; ModelControls.IsEnabled = true; PermissionPicker.IsEnabled = true; Entries.IsEnabled = true; Attachments.IsEnabled = true; UpdateRetryActions(); RefreshFollowUps(); } _operationDone = null; done.TrySetResult(); }
+        finally { _continuingInputTurn = null; _steering?.Close(); _steering = null; _followUpBuffer = null; _liveQueuedId = null; operation.Dispose(); _operation = null; if (!_disposed) { UpdateComposerAction(); SteerButton.IsEnabled = false; QueueButton.IsEnabled = false; if (_ownsSettings) Settings.IsEnabled = true; ModelControls.IsEnabled = true; PermissionPicker.IsEnabled = true; Entries.IsEnabled = true; Attachments.IsEnabled = true; UpdateRetryActions(); RefreshFollowUps(); } _operationDone = null; done.TrySetResult(); }
     }
     private void ShowError(Exception ex) => StatusText.Text = ex is HttpRequestException ? "网络连接失败，请检查网络后重试。问题已保留。" : ex is CryptographicException ? "加密凭据或登录身份验证失败，请重新登录。" : ex.Message;
     private void Add_Click(object sender, RoutedEventArgs e) => AddEntry(new());
@@ -281,7 +288,26 @@ public partial class AiPanel : UserControl, IDisposable
             });
         }
     }
-    private void Stop_Click(object sender, RoutedEventArgs e) => _operation?.Cancel();
+    private AiTurn? ComposerWaitingTurn() => string.IsNullOrWhiteSpace(Composer.Text)
+        ? _book.Turns.LastOrDefault(turn => turn.IsWaitingForInput) : null;
+
+    private void UpdateComposerAction()
+    {
+        if (SubmitButton is null || StopButton is null) return;
+        var waiting = _operation is null && ComposerWaitingTurn() is not null;
+        SubmitButton.IsEnabled = _operation is null && !waiting && !_modelPreferenceSaving;
+        StopButton.IsEnabled = _operation is not null || waiting;
+        var label = waiting ? "停止等待并结束本轮" : "停止回答";
+        if (Equals(StopButton.ToolTip, label)) return;
+        StopButton.ToolTip = label;
+        System.Windows.Automation.AutomationProperties.SetName(StopButton, label);
+    }
+
+    private async void Stop_Click(object sender, RoutedEventArgs e)
+    {
+        if (_operation is { } operation) operation.Cancel();
+        else if (ComposerWaitingTurn() is { } waiting) await CancelTurnInputAsync(waiting);
+    }
     private void Thumbnail_Loaded(object sender, RoutedEventArgs e)
     {
         if (sender is not Image image || image.DataContext is not AiPdfBlock block) return;
@@ -299,6 +325,7 @@ public partial class AiPanel : UserControl, IDisposable
         _liveSegments.Clear();
         RefreshMessageMatches();
         RefreshVisibleBranchLinks();
+        UpdateComposerAction();
     }
     private void UpdateOrdinalGutter(int turnCount)
     {
@@ -317,7 +344,7 @@ public partial class AiPanel : UserControl, IDisposable
         if (margin.Left != left) item.Margin = new Thickness(left, margin.Top, margin.Right, margin.Bottom);
     }
     private void Settings_Click(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke(this, EventArgs.Empty);
-    private void Composer_Changed(object sender, TextChangedEventArgs e) { if (!_updating) _book.Draft = Composer.Text; Dirty(); }
+    private void Composer_Changed(object sender, TextChangedEventArgs e) { if (!_updating) _book.Draft = Composer.Text; UpdateComposerAction(); Dirty(); }
     private async void Composer_KeyDown(object sender, KeyEventArgs e)
     {
         if (!IsSendGesture(e.Key, Keyboard.Modifiers)) return;
@@ -377,7 +404,7 @@ public partial class AiPanel : UserControl, IDisposable
     {
         if (retry?.CanRetryInputReply == true) { await ResumeConfirmedInputAsync(retry); return; }
         if (_formUnlockWait is { } unlockWait) { unlockWait.Cancel(); if (_formUnlockPopup is not null) _formUnlockPopup.IsOpen = false; }
-        if (_project is null || _operation is not null || _queueDispatching && queued is null) return;
+        if (_project is null || _operation is not null || queued is null && (_queueDispatching || _endingTurnInput)) return;
         if (_modelPreferenceSaving || _formUnlockSaving) { StatusText.Text = "正在保存，请稍候。"; return; }
         if (BlockPendingFormAttachmentRead(_book.Active)) return;
         if (retry is not null && (_book.Turns.LastOrDefault()?.Id != retry.Id || !retry.IsIncomplete)) return;
