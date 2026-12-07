@@ -1446,18 +1446,22 @@ enum AIKeychain {
         renderedFormulaNumberTabStop = position
         let tab = NSTextTab(textAlignment: .right, location: position)
         let text = storage.string as NSString
-        var changes: [(NSRange, NSParagraphStyle)] = []
+        var changes: [(NSRange, NSRange, NSParagraphStyle)] = []
         storage.enumerateAttribute(.texeedDisplayFormulaNumber, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
             guard value is AIFormulaGroup,
                   let previous = storage.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle,
                   let paragraph = previous.mutableCopy() as? NSMutableParagraphStyle else { return }
             paragraph.tabStops = [tab]
-            changes.append((text.paragraphRange(for: range), paragraph))
+            changes.append((text.paragraphRange(for: range), range, paragraph))
         }
         guard !changes.isEmpty else { return }
         storage.beginEditing()
-        for (range, paragraph) in changes {
-            storage.addAttribute(.paragraphStyle, value: paragraph, range: range)
+        for (line, tag, paragraph) in changes {
+            storage.addAttribute(.paragraphStyle, value: paragraph, range: line)
+            if let figure = storage.attribute(.attachment, at: line.location, effectiveRange: nil) as? AIReadingDisplayFormulaAttachment {
+                let left = max(paragraph.firstLineHeadIndent, paragraph.headIndent)
+                storage.addAttribute(.baselineOffset, value: figure.captionOffset(leading: left, right: position), range: tag)
+            }
         }
         storage.endEditing()
     }
@@ -3230,7 +3234,7 @@ enum AIKeychain {
                 scroller.isAnswerMarking = { [weak transcript] in transcript?.annotationMarking == true }
                 return scroller
             }()
-            let height = formula.bounds.height + formula.railHeight
+            let height = formula.paddedHeight + formula.railHeight
             let frame = NSRect(x: glyph.minX, y: glyph.midY - height / 2, width: glyph.width, height: height)
             if view.superview == nil { transcript.addSubview(view) }
             view.place(in: frame)
@@ -3260,6 +3264,7 @@ enum AIKeychain {
         let segmentStart = result.length
         var standaloneSingleLines: [Int] = []
         var headingStarts: [Int] = []
+        var formulaStarts: [Int] = []
         var nested: AIReadingTextView?
         let formulas = segment.presentation?.formulas ?? []
         let markdownLinks = segment.presentation?.links ?? []
@@ -3545,6 +3550,7 @@ enum AIKeychain {
                     } else {
                         let displayRow: AIFormulaGroup.DisplayRow?
                         if formula.display, !inTable {
+                            formulaStarts.append(start)
                             let numberWidth = formula.number.map { (("(" + $0 + ")") as NSString).size(withAttributes: [.font: numberFont]).width }
                             let linkWidth = links[marker...].prefix { $0.0 <= NSMaxRange(formula.range) }
                                 .reduce(CGFloat.zero) { $0 + branchText($1.1, renderedStyle).size().width }
@@ -3567,9 +3573,15 @@ enum AIKeychain {
                         if !inTable { renderedFormulaNumberTabStop = formulaNumberTabStop }
                         var tagStyle = renderedStyle
                         tagStyle[.font] = numberFont
+                        tagStyle[.foregroundColor] = palette.chatMuted
                         tagStyle[.texeedBranchMarker] = true
                         output.append(NSAttributedString(string: inTable ? " " : "\t", attributes: tagStyle))
                         tagStyle[.texeedDisplayFormulaNumber] = formulaGroup
+                        if !inTable, let figure = output.attribute(.attachment, at: start, effectiveRange: nil) as? AIReadingDisplayFormulaAttachment,
+                           let paragraph = renderedStyle[.paragraphStyle] as? NSParagraphStyle {
+                            let left = max(paragraph.firstLineHeadIndent, paragraph.headIndent)
+                            tagStyle[.baselineOffset] = figure.captionOffset(leading: left, right: formulaNumberTabStop)
+                        }
                         output.append(NSAttributedString(string: "(" + number + ")", attributes: tagStyle))
                     }
                     if formula.display, !inTable, cursor < NSMaxRange(raw),
@@ -3714,7 +3726,7 @@ enum AIKeychain {
         }
         appendBody(from: cursor, to: source.length)
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
-                                     fields: standaloneSingleLines, headings: headingStarts)
+                                     fields: standaloneSingleLines, headings: headingStarts, formulas: formulaStarts)
     }
 
     private func readingMarkupStyle(_ kind: AIAnswerStyle.Traits, from base: [NSAttributedString.Key: Any])
@@ -3981,12 +3993,34 @@ enum AIKeychain {
             let viewport: (Int, CGFloat)? = origin.flatMap { point in
                 guard manager.numberOfGlyphs > 0 else { return nil }
                 let textOrigin = reader.textContainerOrigin
-                let line = NSPoint(x: max(0, point.x - textOrigin.x), y: max(0, point.y - textOrigin.y))
+                // During cold restore, retain the settled line nearest the
+                // reading viewport's center as pending TeX changes its frame.
+                let viewport = reading.documentVisibleRect
+                let sample = coldViewportReflow && !isSending ? NSPoint(x: viewport.midX, y: viewport.midY) : point
+                let line = NSPoint(x: max(0, sample.x - textOrigin.x), y: max(0, sample.y - textOrigin.y))
                 let glyph = min(manager.glyphIndex(for: line, in: container), manager.numberOfGlyphs - 1)
                 return (manager.characterIndexForGlyph(at: glyph), manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY)
             }
             storage.beginEditing()
-            for (range, replacement) in changed.reversed() { storage.replaceCharacters(in: range, with: replacement) }
+            for (range, replacement) in changed.reversed() {
+                storage.replaceCharacters(in: range, with: replacement)
+                if replacement.length > 0,
+                   let figure = replacement.attribute(.attachment, at: 0, effectiveRange: nil) as? AIReadingDisplayFormulaAttachment,
+                   let paragraph = storage.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle,
+                   let right = paragraph.tabStops.first(where: { $0.alignment == .right })?.location {
+                    let line = storage.mutableString.lineRange(for: NSRange(location: range.location, length: 1))
+                    var tag: NSRange?
+                    storage.enumerateAttribute(.texeedDisplayFormulaNumber, in: line) { value, suffix, stop in
+                        guard value is AIFormulaGroup else { return }
+                        tag = suffix
+                        stop.pointee = true
+                    }
+                    if let tag {
+                        let left = max(paragraph.firstLineHeadIndent, paragraph.headIndent)
+                        storage.addAttribute(.baselineOffset, value: figure.captionOffset(leading: left, right: right), range: tag)
+                    }
+                }
+            }
             storage.endEditing()
             remapReaderOffsets(reader, using: mapper.range)
             if selection.location != NSNotFound { reader.setSelectedRange(mapper.range(selection)) }

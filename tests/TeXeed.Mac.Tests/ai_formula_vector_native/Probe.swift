@@ -186,7 +186,8 @@ enum FormulaVectorProbe {
         let otherInk = NSColor(srgbRed: 0.86, green: 0.94, blue: 0.98, alpha: 1)
         try pdf("inline-alternate-theme", image: try need(math.attachment(spec, color: otherInk).image, "Missing alternate ink"))
         try pdf("inline-theme-restored", image: try need(math.attachment(spec, color: ink).image, "Missing restored theme"))
-        try pdf("display-zoom4", image: display.formulaImage)
+        let displayImage = try need((inner as? NSImageView)?.image ?? display.image, "Missing display artwork")
+        try pdf("display-zoom4", image: displayImage)
         let result: [String: Any] = [
             "inlineSVGWidth": input[0].width, "expectedScale": fullScale,
             "inline": [glyph.size.width, glyph.size.height], "inlineBreakUnits": count,

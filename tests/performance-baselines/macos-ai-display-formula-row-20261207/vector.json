@@ -1,0 +1,115 @@
+{
+  "candidate": {
+    "geometry": {
+      "backingScale": 2,
+      "cacheMode": 3,
+      "display": [
+        1692.7612201999998,
+        20.215968235849996
+      ],
+      "expectedScale": 1.8067499999999999,
+      "inline": [
+        158.65317199999998,
+        29.194039259749996
+      ],
+      "inlineBreakUnits": 5,
+      "inlineSVGWidth": 86.70439850560399,
+      "sameForeground": true,
+      "scroll": [
+        75.25,
+        320
+      ]
+    },
+    "renders": {
+      "display-scrolled": {
+        "pixels": [
+          320,
+          33
+        ],
+        "imageObjects": 0,
+        "inlineImages": 0,
+        "pathOperations": 2151,
+        "flatInkFraction": 0.027746212121212123,
+        "paperFraction": 0.8865530303030303
+      },
+      "inline-zoom8": {
+        "pixels": [
+          1270,
+          234
+        ],
+        "imageObjects": 0,
+        "inlineImages": 0,
+        "pathOperations": 336,
+        "flatInkFraction": 0.0573928258967629,
+        "paperFraction": 0.9224577697018642
+      },
+      "equation-image-view": {
+        "pixels": [
+          300,
+          50
+        ],
+        "imageObjects": 0,
+        "inlineImages": 0,
+        "pathOperations": 367,
+        "flatInkFraction": 0.0064,
+        "paperFraction": 0.9490666666666666
+      },
+      "inline-alternate-theme": {
+        "pixels": [
+          635,
+          117
+        ],
+        "imageObjects": 0,
+        "inlineImages": 0,
+        "pathOperations": 314,
+        "flatInkFraction": 0.05382596406218453,
+        "paperFraction": 0.909913183928932
+      },
+      "inline-zoom4": {
+        "pixels": [
+          635,
+          117
+        ],
+        "imageObjects": 0,
+        "inlineImages": 0,
+        "pathOperations": 314,
+        "flatInkFraction": 0.05382596406218453,
+        "paperFraction": 0.909913183928932
+      },
+      "inline-theme-restored": {
+        "pixels": [
+          635,
+          117
+        ],
+        "imageObjects": 0,
+        "inlineImages": 0,
+        "pathOperations": 314,
+        "flatInkFraction": 0.05382596406218453,
+        "paperFraction": 0.909913183928932
+      },
+      "inline-textkit": {
+        "pixels": [
+          380,
+          60
+        ],
+        "imageObjects": 0,
+        "inlineImages": 0,
+        "pathOperations": 985,
+        "flatInkFraction": 0.0036403508771929824,
+        "paperFraction": 0.9185964912280702
+      },
+      "display-zoom4": {
+        "pixels": [
+          6772,
+          129
+        ],
+        "imageObjects": 0,
+        "inlineImages": 0,
+        "pathOperations": 2194,
+        "flatInkFraction": 0.04550085394945901,
+        "paperFraction": 0.9271075152131211
+      }
+    }
+  },
+  "svgResponseSHA256": "7c3b61a13cadc74daf515222a9b66ee4f8502a0a67504e0e629d046c96392321"
+}

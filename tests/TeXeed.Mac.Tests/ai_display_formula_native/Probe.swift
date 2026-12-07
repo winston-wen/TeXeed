@@ -172,6 +172,8 @@ import Darwin
                 }
                 let inner = scrollers().first
                 let sameLine = abs(line(tag).minY - line(formula.range).minY) < 0.25
+                let captionBaseline = layout.location(forGlyphAt: glyphs(tag).location).y
+                let captionTarget = (line(formula.range).height - 14.95) / 2 + 11.86
                 let artwork = formula.attachment.bounds.size
                 let rightGap = reader.visibleRect.maxX - bounds(tag).maxX
                 let proseRange = (reader.string as NSString).range(of: "末尾。")
@@ -203,6 +205,8 @@ import Darwin
                     try check(sameLine && abs(rightGap - 65) < 1 && x > initialX, "Wide formula lost its independent viewport or right tag")
                     try check(abs(paneLabelRight - (CGFloat(width) - 101)) < 1 && abs(paneFormulaLeft - 128) < 1,
                               "Formula or number missed its pane guide: \(paneFormulaLeft), \(paneLabelRight)")
+                    try check(abs(captionBaseline - captionTarget) < 0.2,
+                              "Wide formula caption missed the row center: \(captionBaseline) versus \(captionTarget)")
                     try check(scroll.contentView.bounds.origin == origin && bounds(tag) == labelBox &&
                               abs(bounds(proseRange).minY - reader.visibleRect.minY - y) < 0.25,
                               "Horizontal formula movement moved the reader, label or nearby prose")
@@ -218,6 +222,7 @@ import Darwin
                              "artworkWidth": artwork.width, "artworkHeight": artwork.height,
                              "viewportWidth": inner?.contentSize.width ?? 0, "beforeX": initialX, "afterX": x,
                              "labelX": labelBox.minX, "paneFormulaLeft": paneFormulaLeft, "paneLabelRight": paneLabelRight,
+                             "captionBaseline": captionBaseline, "captionTarget": captionTarget,
                              "outerY": origin.y,
                              "dispatchMs": Double(dispatch - start) / 1e6, "withWaitMs": elapsed,
                              "netLiveBytes": heapChange, "visibleControls": controls])

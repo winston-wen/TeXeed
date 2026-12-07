@@ -16,6 +16,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 PRODUCT = Path("src/TeXeed.Mac/Sources/TeXeedMac")
 FILES = ("AIReadingMath.swift", "AIReadingDisplayFormula.swift", "AIReadingTypography.swift")
+OPTIONAL_FILES = ("AIFormulaPlaceholder.swift", "AIReadingScrollbar.swift", "AIReadingPointer.swift",
+                  "AIReadingEmoji.swift")
 SPECS = [
     {"source": r"\frac{x_i}{y^2}+\int_0^1 f(t)\,dt=x_3", "display": False},
     {"source": "u=" + "+".join(f"A_{{{i}}}" for i in range(1, 31)), "display": True},
@@ -91,7 +93,8 @@ def verify(directory, previous):
 
 def build(sources, target, cache):
     subprocess.run(["swiftc", "-module-cache-path", cache, "-swift-version", "5", "-parse-as-library",
-                    HERE / "FixtureTransport.swift", *(sources / name for name in FILES), HERE / "Probe.swift",
+                    HERE / "FixtureTransport.swift", *(sources / name for name in FILES),
+                    *(sources / name for name in OPTIONAL_FILES if (sources / name).is_file()), HERE / "Probe.swift",
                     "-o", target], check=True, timeout=90)
 
 
@@ -129,9 +132,11 @@ def main():
     if args.baseline_ref:
         baseline = output / "baseline-source"
         baseline.mkdir()
-        for name in FILES:
+        for name in FILES + OPTIONAL_FILES:
             path = f"{args.baseline_ref}:{PRODUCT / name}"
-            (baseline / name).write_bytes(subprocess.check_output(["git", "show", path], cwd=REPO))
+            result = subprocess.run(["git", "show", path], cwd=REPO, capture_output=True, check=name in FILES)
+            if result.returncode == 0:
+                (baseline / name).write_bytes(result.stdout)
         versions["baseline"] = baseline
     outcomes = {}
     for arm, sources in versions.items():

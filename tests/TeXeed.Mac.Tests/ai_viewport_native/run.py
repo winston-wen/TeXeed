@@ -36,7 +36,7 @@ def fixture(turn_id, inset, offset):
          "ReadingTurnOffset": inset}]}
 
 
-def build(run, sources, label):
+def build(run, sources, label, probe_source=HERE / "Probe.swift"):
     dest = run / label / "sources"
     shutil.copytree(sources, dest)
     delegate = dest / "AppDelegate.swift"
@@ -51,7 +51,7 @@ def build(run, sources, label):
         "CFBundleIdentifier": "org.texeed.AIViewportProbe", "CFBundleExecutable": probe.name,
         "CFBundlePackageType": "APPL",
     }))
-    source = shutil.copy2(HERE / "Probe.swift", run / label / "Probe.swift")
+    source = shutil.copy2(probe_source, run / label / "Probe.swift")
     subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *sorted(dest.glob("*.swift")),
                     source, "-o", probe], check=True)
     return probe

@@ -160,9 +160,10 @@ extension NSAttributedString.Key {
                 // remaining space on the prose line before moving a whole piece.
                 result.append(NSAttributedString(string: "\u{200B}", attributes: boundary))
             }
-            let isDisplayRow = group.displayRow != nil && asset?.svg != nil
+            let isDisplayRow = group.displayRow != nil
             let natural = attachment(spec, color: color, maximumWidth: isDisplayRow ? .greatestFiniteMagnitude : 2_000,
-                                     slice: slices.isEmpty ? nil : index)
+                                     slice: slices.isEmpty ? nil : index,
+                                     verticalDrawingPadding: isDisplayRow ? AIReadingDisplayFormulaAttachment.verticalPadding : 0)
             let piece: NSTextAttachment
             if isDisplayRow, let row = group.displayRow, let image = natural.image {
                 piece = AIReadingDisplayFormulaAttachment(image: image, bounds: natural.bounds, row: row)
@@ -180,7 +181,7 @@ extension NSAttributedString.Key {
     }
 
     func attachment(_ spec: AIMathSpec, color: NSColor, maximumWidth: CGFloat = 2_000,
-                    slice index: Int? = nil, fontSize: CGFloat? = nil) -> NSTextAttachment {
+                    slice index: Int? = nil, fontSize: CGFloat? = nil, verticalDrawingPadding: CGFloat = 0) -> NSTextAttachment {
         let attachment = NSTextAttachment()
         if let asset = cache.object(forKey: key(spec)), let svg = asset.image(ink: color), asset.size.width > 0, asset.size.height > 0 {
             let slice = index.flatMap { asset.slices.indices.contains($0) ? asset.slices[$0] : nil }
@@ -191,10 +192,11 @@ extension NSAttributedString.Key {
             let factor = min(nativeScale, index == nil ? max(1, maximumWidth - leftInset - rightInset) / advance : nativeScale)
             let size = NSSize(width: max(1, advance * factor) + leftInset + rightInset, height: asset.size.height * factor + 2)
             let drawWidth = max(1, advance * factor)
-            let image = NSImage(size: size, flipped: false) { rect in
+            let canvas = NSSize(width: size.width, height: size.height + 2 * verticalDrawingPadding)
+            let image = NSImage(size: canvas, flipped: false) { rect in
                 guard let context = NSGraphicsContext.current?.cgContext else { return false }
                 context.saveGState()
-                let inkRect = NSRect(x: rect.minX + leftInset, y: rect.minY + 1,
+                let inkRect = NSRect(x: rect.minX + leftInset, y: rect.minY + 1 + verticalDrawingPadding,
                                      width: drawWidth, height: size.height - 2)
                 context.clip(to: inkRect)
                 // Keep the full SVG in one coordinate system across fractional seams.
@@ -207,6 +209,10 @@ extension NSAttributedString.Key {
             attachment.image = image
             attachment.bounds = NSRect(x: 0, y: (asset.baseline - asset.size.height) * factor - 1,
                                        width: size.width, height: size.height)
+        } else if cache.object(forKey: key(spec)) == nil, Self.supports(spec) {
+            return AIFormulaPlaceholder.attachment(fontSize: fontSize ?? AIReadingTypography.bodySize,
+                                                    color: color, maximumWidth: maximumWidth,
+                                                    verticalDrawingPadding: verticalDrawingPadding)
         } else {
             let source = String(spec.source.prefix(140))
             let label = NSAttributedString(string: source, attributes: [
@@ -214,8 +220,9 @@ extension NSAttributedString.Key {
                 .foregroundColor: color
             ])
             let size = NSSize(width: max(8, min(maximumWidth, ceil(label.size().width + 3))), height: 19)
-            let image = NSImage(size: size, flipped: false) { rect in
-                label.draw(in: rect.insetBy(dx: 1, dy: 0))
+            let canvas = NSSize(width: size.width, height: size.height + 2 * verticalDrawingPadding)
+            let image = NSImage(size: canvas, flipped: false) { rect in
+                label.draw(in: rect.insetBy(dx: 1, dy: verticalDrawingPadding))
                 return true
             }
             image.cacheMode = .never

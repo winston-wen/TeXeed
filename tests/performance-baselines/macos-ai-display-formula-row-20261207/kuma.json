@@ -1,0 +1,243 @@
+{
+  "caption": [
+    {
+      "effectiveTheme": "ristretto",
+      "muted": "#FFC3B7B8",
+      "states": {
+        "pending": {
+          "Source": "z=a+b",
+          "text": "(1)",
+          "rowWidth": 719,
+          "rowHeight": 35.07666666666667,
+          "formatted": {
+            "Height": 14.950000000000001,
+            "Baseline": 11.860000000000001,
+            "Width": 15.16,
+            "WidthIncludingTrailingWhitespace": 15.16
+          },
+          "rightLayoutX": 719,
+          "metrics": [
+            {
+              "text": "(1)",
+              "family": "Times New Roman",
+              "face": "Normal",
+              "em": 13,
+              "weight": "Normal",
+              "baseline": [
+                703.84,
+                21.923333333333332
+              ],
+              "advance": 15.158000000000001,
+              "rightAdvanceX": 718.998,
+              "ink": [
+                704.3732299804688,
+                12.896966934204102,
+                14.0916748046875,
+                11.806640625
+              ],
+              "rightInkX": 718.4649047851562,
+              "foreground": "#FFC3B7B8"
+            }
+          ]
+        },
+        "ready": {
+          "Source": "z=a+b",
+          "text": "(1)",
+          "rowWidth": 719,
+          "rowHeight": 30.0999839,
+          "formatted": {
+            "Height": 14.950000000000001,
+            "Baseline": 11.860000000000001,
+            "Width": 15.16,
+            "WidthIncludingTrailingWhitespace": 15.16
+          },
+          "rightLayoutX": 719,
+          "metrics": [
+            {
+              "text": "(1)",
+              "family": "Times New Roman",
+              "face": "Normal",
+              "em": 13,
+              "weight": "Normal",
+              "baseline": [
+                703.84,
+                19.43499195
+              ],
+              "advance": 15.158000000000001,
+              "rightAdvanceX": 718.998,
+              "ink": [
+                704.3732299804688,
+                10.408624649047852,
+                14.0916748046875,
+                11.806640625
+              ],
+              "rightInkX": 718.4649047851562,
+              "foreground": "#FFC3B7B8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "effectiveTheme": "github-light-default",
+      "muted": "#FF656D76",
+      "states": {
+        "pending": {
+          "Source": "z=a+b",
+          "text": "(1)",
+          "rowWidth": 719,
+          "rowHeight": 35.07666666666667,
+          "formatted": {
+            "Height": 14.950000000000001,
+            "Baseline": 11.860000000000001,
+            "Width": 15.16,
+            "WidthIncludingTrailingWhitespace": 15.16
+          },
+          "rightLayoutX": 719,
+          "metrics": [
+            {
+              "text": "(1)",
+              "family": "Times New Roman",
+              "face": "Normal",
+              "em": 13,
+              "weight": "Normal",
+              "baseline": [
+                703.84,
+                21.923333333333332
+              ],
+              "advance": 15.158000000000001,
+              "rightAdvanceX": 718.998,
+              "ink": [
+                704.3732299804688,
+                12.896966934204102,
+                14.0916748046875,
+                11.806640625
+              ],
+              "rightInkX": 718.4649047851562,
+              "foreground": "#FF656D76"
+            }
+          ]
+        },
+        "ready": {
+          "Source": "z=a+b",
+          "text": "(1)",
+          "rowWidth": 719,
+          "rowHeight": 30.0999839,
+          "formatted": {
+            "Height": 14.950000000000001,
+            "Baseline": 11.860000000000001,
+            "Width": 15.16,
+            "WidthIncludingTrailingWhitespace": 15.16
+          },
+          "rightLayoutX": 719,
+          "metrics": [
+            {
+              "text": "(1)",
+              "family": "Times New Roman",
+              "face": "Normal",
+              "em": 13,
+              "weight": "Normal",
+              "baseline": [
+                703.84,
+                19.43499195
+              ],
+              "advance": 15.158000000000001,
+              "rightAdvanceX": 718.998,
+              "ink": [
+                704.3732299804688,
+                10.408624649047852,
+                14.0916748046875,
+                11.806640625
+              ],
+              "rightInkX": 718.4649047851562,
+              "foreground": "#FF656D76"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "placeholderGlyph": {
+    "literal": "⋯",
+    "unicode": "U+22EF",
+    "fontFile": "SEGUISYM.TTF",
+    "sha256": "A4A35DCC62CD30E1A6C97B695ECEF83E59D2B149E3AF834F6A49F11851D56B37",
+    "fontUri": "file:///C:/WINDOWS/FONTS/SEGUISYM.TTF",
+    "measured": {
+      "FontUri": "C:\\WINDOWS\\FONTS\\SEGUISYM.TTF",
+      "Family": "Segoe UI Symbol",
+      "Face": "Regular",
+      "Win32Face": "Regular",
+      "FontWeight": "Normal",
+      "Em": 18,
+      "GlyphIndex": 890,
+      "Advance": 17.064,
+      "TypefaceAdvance": 0.94775390625,
+      "Baseline": [
+        1,
+        17.560000000000002
+      ],
+      "InkInControl": [
+        3.021484375,
+        11.310976028442383,
+        13.0166015625,
+        1.96875
+      ],
+      "InkInRun": [
+        3.021484375,
+        11.310976028442383,
+        13.0166015625,
+        1.96875
+      ],
+      "InkRelativeToBaseline": [
+        2.021484375,
+        -6.2490239715576195,
+        13.0166015625,
+        1.96875
+      ],
+      "RawGlyphOffset": [
+        0,
+        0
+      ],
+      "Fill": "#FFFFF1F3"
+    }
+  },
+  "rowAndLateLayout": {
+    "source": "z=a+b",
+    "formula": "numbered display",
+    "observedOwnerOrigin": 593.705,
+    "anchorGlyphBefore": 262.2,
+    "anchorGlyphAfterBeforeCorrection": 257.22333,
+    "viewHeightBefore": 1794.91333,
+    "viewHeightAfter": 1789.93667,
+    "fallbackText": "⋯",
+    "fallbackRequestedFace": "Consolas",
+    "fontSize": 18,
+    "fallbackTextWidthHeightBaseline": [
+      17.06,
+      21.07667,
+      16.56
+    ],
+    "pendingFormulaWidthHeightBaseline": [
+      19.06,
+      23.07667,
+      17.56
+    ],
+    "resolvedFormulaWidthHeightBaseline": [
+      85.262024,
+      18.0999839,
+      15.3749908
+    ],
+    "pendingRowHeight": 35.07667,
+    "resolvedRowHeight": 30.09998,
+    "precedingProseBaselineBeforeAfter": [
+      136.54667,
+      136.54667
+    ],
+    "nextProseBaselineBeforeAfter": [
+      219.75,
+      214.77333
+    ],
+    "inlineFormulaResolutionChangedHeight": false
+  }
+}

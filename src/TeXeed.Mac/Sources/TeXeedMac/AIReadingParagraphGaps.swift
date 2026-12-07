@@ -10,14 +10,23 @@ extension NSAttributedString.Key {
     // Redistribute the two adjacent gaps without changing their total.
     private static let joinCorrection = AIReadingTypography.lineHeight - 22.175 - 2
 
-    static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [Int], headings: [Int]) {
-        guard !fields.isEmpty || !headings.isEmpty else { return }
+    static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [Int], headings: [Int], formulas: [Int]) {
+        let blocks = headings + formulas
+        guard !fields.isEmpty || !blocks.isEmpty else { return }
         let text = content.mutableString
         let standalone: Set<Int> = Set(fields.compactMap { offset in
             let line = text.lineRange(for: NSRange(location: offset, length: 1))
             return text.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines) == "\u{fffc}"
                 ? line.location : nil
         })
+        let centered = standalone.union(formulas.map {
+            text.lineRange(for: NSRange(location: $0, length: 1)).location
+        })
+        func desiredGap(_ preceding: NSRange, _ following: NSRange) -> CGFloat {
+            AIReadingTypography.paragraphGap
+                + (centered.contains(following.location) ? joinCorrection : 0)
+                - (centered.contains(preceding.location) ? joinCorrection : 0)
+        }
         func line(at character: Int) -> NSRange? {
             guard character >= contentStart, character < text.length else { return nil }
             let range = text.lineRange(for: NSRange(location: character, length: 1))
@@ -32,6 +41,8 @@ extension NSAttributedString.Key {
         }
         func isProse(_ line: NSRange) -> Bool {
             guard content.attribute(.texeedAnswerCodeBlock, at: line.location, effectiveRange: nil) == nil else { return false }
+            if let formula = content.attribute(.texeedFormulaGroup, at: line.location, effectiveRange: nil) as? AIFormulaGroup,
+               formula.displayRow != nil { return true }
             return text.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines) != "\u{fffc}"
         }
         var resolved = Set<Int>()
@@ -49,9 +60,7 @@ extension NSAttributedString.Key {
             guard let preceding = line(at: first.location - 1), let following = line(at: end),
                   lineGap(preceding, following) else { return true }
             resolved.insert(first.location)
-            let padding = AIReadingTypography.paragraphGap
-                + (standalone.contains(following.location) ? joinCorrection : 0)
-                - (standalone.contains(preceding.location) ? joinCorrection : 0)
+            let padding = desiredGap(preceding, following)
             for (index, line) in lines.enumerated() {
                 let style = spacingStyle(at: line.location)
                 // Keep all raw separators available to the source mapper
@@ -76,7 +85,7 @@ extension NSAttributedString.Key {
                 if let neighbor = line(at: edge) { _ = sizeSeparator(neighbor) }
             }
         }
-        for start in headings {
+        for start in blocks {
             guard let section = line(at: start) else { continue }
             for (edge, after) in [(section.location - 1, false), (NSMaxRange(section), true)] {
                 guard let neighbor = line(at: edge), !sizeSeparator(neighbor) else { continue }
@@ -84,8 +93,9 @@ extension NSAttributedString.Key {
                 let following = after ? neighbor : section
                 guard isProse(preceding), isProse(following) else { continue }
                 let style = spacingStyle(at: preceding.location)
-                if style.paragraphSpacing < AIReadingTypography.paragraphGap {
-                    style.paragraphSpacing = AIReadingTypography.paragraphGap
+                let padding = desiredGap(preceding, following)
+                if style.paragraphSpacing < padding {
+                    style.paragraphSpacing = padding
                     content.addAttribute(.paragraphStyle, value: style, range: preceding)
                 }
             }

@@ -2,18 +2,20 @@ import AppKit
 
 final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
     static let scrollBarHeight: CGFloat = 12
-    let formulaImage: NSImage
+    static let verticalPadding: CGFloat = 6
+    fileprivate let paddedImage: NSImage
+    var paddedHeight: CGFloat { bounds.height + 2 * Self.verticalPadding }
     var railHeight: CGFloat { row.horizontalRailHeight ?? Self.scrollBarHeight }
     var horizontalOffset: CGFloat = 0
     private let row: AIFormulaGroup.DisplayRow
     private static let blank = NSImage(size: NSSize(width: 1, height: 1))
 
     init(image: NSImage, bounds: NSRect, row: AIFormulaGroup.DisplayRow) {
-        self.formulaImage = image
         self.row = row
+        paddedImage = image
         super.init(data: nil, ofType: nil)
-        image.cacheMode = .never
-        self.image = image
+        paddedImage.cacheMode = .never
+        self.image = paddedImage
         self.bounds = bounds
     }
 
@@ -21,24 +23,38 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
 
     func overflows(_ width: CGFloat) -> Bool { width + 0.5 < bounds.width }
 
+    // WPF's 13-point Times New Roman label sits in a centered 14.95-point
+    // line box. TextKit otherwise aligns it to the TeX box's own baseline.
+    func captionOffset(leading: CGFloat, right: CGFloat) -> CGFloat {
+        let height = paddedHeight + (overflows(availableWidth(leading: leading, right: right)) ? railHeight : 0)
+        let labelBaseline = (height - 14.95) / 2 + 11.86
+        return Self.verticalPadding + bounds.height + bounds.minY - labelBaseline
+    }
+
+    private func availableWidth(leading: CGFloat, right: CGFloat) -> CGFloat {
+        let separator = row.numberWidth.map { $0 + 12 } ?? 0
+        return max(1, floor(right - leading - separator - row.linkWidth))
+    }
+
     override func attachmentBounds(for textContainer: NSTextContainer?, proposedLineFragment line: NSRect,
                                    glyphPosition position: NSPoint, characterIndex: Int) -> NSRect {
+        let padded = NSRect(x: bounds.minX, y: bounds.minY - Self.verticalPadding,
+                            width: bounds.width, height: paddedHeight)
         guard let storage = textContainer?.layoutManager?.textStorage, characterIndex < storage.length,
               let paragraph = storage.attribute(.paragraphStyle, at: characterIndex, effectiveRange: nil) as? NSParagraphStyle
-        else { return bounds }
+        else { return padded }
         let inset = max(paragraph.headIndent, paragraph.firstLineHeadIndent)
         let rightTab = paragraph.tabStops.first { $0.alignment == .right }?.location
         let edge = row.numberWidth == nil ? line.maxX : min(line.maxX, rightTab ?? line.maxX)
-        let separator = row.numberWidth.map { $0 + 12 } ?? 0
-        let width = max(1, floor(edge - inset - separator - row.linkWidth))
-        guard overflows(width) else { return bounds }
-        return NSRect(x: bounds.minX, y: bounds.minY - railHeight,
-                      width: width, height: bounds.height + railHeight)
+        let width = availableWidth(leading: inset, right: edge)
+        guard overflows(width) else { return padded }
+        return NSRect(x: padded.minX, y: padded.minY - railHeight,
+                      width: width, height: padded.height + railHeight)
     }
 
     override func image(forBounds imageBounds: NSRect, textContainer: NSTextContainer?, characterIndex: Int) -> NSImage? {
         // The ordinary TextKit glyph remains the selection and source while its visible ink scrolls independently.
-        overflows(imageBounds.width) ? Self.blank : formulaImage
+        overflows(imageBounds.width) ? Self.blank : paddedImage
     }
 }
 
@@ -61,8 +77,8 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
         horizontalScroller?.controlSize = .small
         horizontalScrollElasticity = .none
         verticalScrollElasticity = .none
-        let ink = NSImageView(frame: NSRect(origin: .zero, size: formula.bounds.size))
-        ink.image = formula.formulaImage
+        let ink = NSImageView(frame: NSRect(x: 0, y: 0, width: formula.bounds.width, height: formula.paddedHeight))
+        ink.image = formula.paddedImage
         ink.imageScaling = .scaleNone
         documentView = ink
         setAccessibilityIdentifier("TeXeed.AIReadingDisplayFormula")
