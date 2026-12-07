@@ -12,6 +12,8 @@ import subprocess
 import sys
 import tempfile
 
+from macos_signing import SigningError, verify_official
+
 
 REPO = Path(__file__).resolve().parent.parent
 IDENTIFIER = "TeXeed.Desktop"
@@ -177,6 +179,8 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise PublishError("另一个 TeXeed 发布正在执行。") from error
+        if not isolated:
+            verify_official(candidate, previous=installed)
         install(candidate, installed, archive, expected, register=not isolated)
         print(f"已核对 macOS {version}（构建 {build}）：{installed}", flush=True)
         if not (args.skip_dock or isolated):
@@ -189,6 +193,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (PublishError, OSError, ValueError, plistlib.InvalidFileException, subprocess.CalledProcessError) as error:
+    except (PublishError, SigningError, OSError, ValueError, plistlib.InvalidFileException, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         sys.exit(1)

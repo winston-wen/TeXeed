@@ -62,11 +62,7 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$iconset" -o "$bundle/Contents/Resources/TeXeed.icns"
 cp "$icon" "$bundle/Contents/Resources/TeXeed.png"
-/usr/bin/codesign --force --sign - "$bundle/Contents/Resources/Runtime/libpdfium.dylib"
-/usr/bin/codesign --force --sign - "$bundle/Contents/Resources/Runtime/TeXeed.Mac.MarkdownEdit.dylib"
-/usr/bin/codesign --force --sign - "$bundle/Contents/Resources/Runtime/TeXeed.Mac.Bridge"
-/usr/bin/codesign --force --sign - "$bundle"
-/usr/bin/codesign --verify --strict "$bundle"
+/usr/bin/python3 scripts/macos_signing.py sign "$bundle"
 
 app="$destination/TeXeed.app"
 if [[ -e "$app" ]]; then
