@@ -24,7 +24,7 @@ internal static partial class Program
     private sealed record MacListJoin(int Start, bool Sibling);
     private sealed record MacReadingStyle(int Start, int Length, int Traits);
     [Flags]
-    private enum MacReadingTrait { Hidden = 1, Emphasis = 2, Italic = 4, Strike = 8, Code = 16, CodeBlock = 32 }
+    private enum MacReadingTrait { Hidden = 1, Emphasis = 2, Italic = 4, Strike = 8, Code = 16, CodeBlock = 32, ThematicBreak = 64 }
     private sealed record MacReadingLink(int Start, int Length, int LabelStart, int LabelLength, string? Destination,
         MacFormulaTarget? Target = null, string? ImageAlternative = null);
     private sealed record MacReadingHeading(string Key, int Level, int Start, int End, int TitleStart, int TitleLength);
@@ -107,10 +107,12 @@ internal static partial class Program
         var linkDocument = includeHeadings && CouldContainLink(source) ? Markdown.Parse(source, ChatMarkdown.ReadingPipeline) : null;
         var formulas = ReadingMath(source, linkDocument);
         var tables = ReadingTables(source, formulas);
-        var (headings, listJoins, quotes, quoteHidden, listItems, listHidden) = includeHeadings
-            ? ReadingBlockStructure(segment) : ([], null, null, null, null, null);
+        var (headings, listJoins, quotes, quoteHidden, listItems, listHidden, rules) = includeHeadings
+            ? ReadingBlockStructure(segment) : ([], null, null, null, null, null, null);
         var links = linkDocument is null ? null : ReadingLinks(source, linkDocument);
         var styles = includeHeadings ? ReadingStyles(source, formulas, segment.IsRevision) : null;
+        if (rules is { Length: > 0 })
+            styles = styles is null ? rules : styles.Concat(rules).OrderBy(style => style.Start).ToArray();
         if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null && styles is null && listJoins is null && quotes is null) return segment;
         return segment with
         {
@@ -264,11 +266,11 @@ internal static partial class Program
         ReadingBlockStructure(segment, includeListJoins: false).Headings;
 
     private static (MacReadingHeading[] Headings, MacListJoin[]? ListJoins, MacReadingQuote[]? Quotes, MacHiddenRange[]? QuoteHidden,
-        MacReadingListItem[]? ListItems, MacHiddenRange[]? ListHidden) ReadingBlockStructure(
+        MacReadingListItem[]? ListItems, MacHiddenRange[]? ListHidden, MacReadingStyle[]? RuleStyles) ReadingBlockStructure(
         MacAnswerSegment segment, bool includeListJoins = true)
     {
         var source = segment.Text;
-        if (!CouldContainBlockStructure(source)) return ([], null, null, null, null, null);
+        if (!CouldContainBlockStructure(source)) return ([], null, null, null, null, null, null);
         var math = source.AsSpan().ContainsAny('$', '\\') ? new ChatMath() : null;
         var prepared = math?.Prepare(source, ChatMarkdown.ReadingPipeline) ?? source;
         var document = ChatMarkdown.Parse(prepared, ChatMarkdown.ReadingPipeline, out _, segment.IsRevision);
@@ -287,10 +289,40 @@ internal static partial class Program
             if (start < end && start <= titleStart && titleStart <= titleEnd && titleEnd <= end)
                 result.Add(new(segment.Id + ":" + heading.Span.Start, heading.Level, start, end, titleStart, titleEnd - titleStart));
         }
-        if (!includeListJoins) return ([.. result], null, null, null, null, null);
+        if (!includeListJoins) return ([.. result], null, null, null, null, null, null);
         var (joins, listItems, listHidden, listIndents) = ReadingLists(document, source, Original);
         var (quotes, quoteHidden) = source.Contains('>') ? ReadingQuotes(document, source, Original, listIndents) : default;
-        return ([.. result], joins, quotes, quoteHidden, listItems, listHidden);
+        List<MacReadingStyle>? rules = null;
+        foreach (var rule in document.Descendants<ThematicBreakBlock>())
+        {
+            var start = Original(rule.Span.Start);
+            var end = Original(rule.Span.End + 1);
+            // The thematic block owns all non-content on its physical line.
+            // Keep the original Markdown in the segment and address it as an atom.
+            while (start > 0 && source[start - 1] is not ('\r' or '\n')) start--;
+            while (end > start && source[end - 1] is '\r' or '\n') end--;
+            while (end < source.Length && source[end] is not ('\r' or '\n')) end++;
+            if (start < end) (rules ??= []).Add(new(start, end - start, (int)MacReadingTrait.ThematicBreak));
+        }
+        if (rules is not null)
+        {
+            // A shallow thematic rule can end the list. Do not carry the
+            // indentation of the following root paragraph over to its glyphs.
+            Block? previous = null;
+            foreach (var block in document)
+            {
+                if (previous is ThematicBreakBlock && block is ParagraphBlock paragraph)
+                {
+                    var start = Original(paragraph.Span.Start);
+                    var row = start;
+                    while (row > 0 && source[row - 1] is ' ' or '\t') row--;
+                    if (row < start && (row == 0 || source[row - 1] is '\r' or '\n'))
+                        rules.Add(new(row, start - row, (int)MacReadingTrait.Hidden));
+                }
+                previous = block;
+            }
+        }
+        return ([.. result], joins, quotes, quoteHidden, listItems, listHidden, rules?.OrderBy(rule => rule.Start).ToArray());
     }
 
     private static (MacListJoin[]?, MacReadingListItem[]?, MacHiddenRange[]?, Dictionary<ListBlock,(int Level,int Leading)>?) ReadingLists(
@@ -480,6 +512,8 @@ internal static partial class Program
             if (!line.IsEmpty)
             {
                 if (line[0] is '#' or '=' or '-' or '>') return true;
+                if (line.Length >= 3 && line[0] is '*' or '_' &&
+                    line.TrimEnd().IndexOfAnyExcept(line[0], ' ', '\t') < 0) return true;
                 if (line.Length > 1 && line[0] is '+' or '*' && line[1] is ' ' or '\t') return true;
                 var digits = 0;
                 while (digits < line.Length && digits < 9 && char.IsAsciiDigit(line[digits])) digits++;

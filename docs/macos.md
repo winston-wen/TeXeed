@@ -329,6 +329,8 @@ Mac 的行内和行间公式、公式引用预览直接按主题色绘制 TeX �
 
 有序、无序列表的标记悬挂在正文列左侧，折行继续从正文列开始；有序列表以末项位数确定整列缩进。复制列表文字不含编号和圆点。[布局与复制实测](../tests/performance-baselines/macos-ai-reading-lists-20261207/) 同一项的手工续行和多段内容沿用所属文字列。列表与引用互相嵌套时，缩进由外至内叠加，引用色线从所属父容器的正文列起。[续行与混合嵌套实测](../tests/performance-baselines/macos-ai-reading-list-edges-20261207/)
 
+Markdown 分隔线沿用所属正文、列表或引用的左右边界。复制分隔线两侧的文字时不带上标记。紧跟文字行的 Setext 下划线仍用于生成标题，不另画横线。[实测](../tests/performance-baselines/macos-ai-reading-thematic-20261207/)
+
 #### 长行内公式折行
 
 两端加载同一份中文会话，由本机 TeX Live 排版环公式、长求和式、下标、分式和带幂括号。缩窗时，公式先使用当前正文行的剩余宽度，再从正文左边继续。各分片在本行与正文对齐，下标、分式以及括号内部保持完整。可用断点沿用 Windows 的 TeX 运算符规则，并核对断点两侧的实际字形边界。 [共用会话](../tests/TeXeed.Mac.Tests/ai_resize_native/conversation.md)

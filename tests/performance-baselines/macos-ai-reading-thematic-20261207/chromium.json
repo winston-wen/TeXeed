@@ -1,0 +1,781 @@
+{
+  "pairs": [
+    {
+      "candidate": {
+        "entry": 3.3000000044703484,
+        "ready": 14.5,
+        "resizeSync": 2.399999998509884,
+        "resizeReady": 16.19999999552965,
+        "controls": 1,
+        "netHeapBytes": 379259
+      },
+      "before": {
+        "entry": 3.2999999970197678,
+        "ready": 23.19999999552965,
+        "resizeSync": 2.8000000044703484,
+        "resizeReady": 14.800000004470348,
+        "controls": 1,
+        "netHeapBytes": -1105384
+      }
+    },
+    {
+      "before": {
+        "entry": 2.7999999970197678,
+        "ready": 13.700000002980232,
+        "resizeSync": 3.1999999955296516,
+        "resizeReady": 16.299999997019768,
+        "controls": 1,
+        "netHeapBytes": 249591
+      },
+      "candidate": {
+        "entry": 7.699999995529652,
+        "ready": 20.599999994039536,
+        "resizeSync": 2.399999998509884,
+        "resizeReady": 16.399999998509884,
+        "controls": 1,
+        "netHeapBytes": 334368
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.8000000044703484,
+        "ready": 14.300000004470348,
+        "resizeSync": 2.2999999970197678,
+        "resizeReady": 16.399999998509884,
+        "controls": 1,
+        "netHeapBytes": 388116
+      },
+      "before": {
+        "entry": 3.7000000029802322,
+        "ready": 23.900000005960464,
+        "resizeSync": 6.399999998509884,
+        "resizeReady": 14.199999995529652,
+        "controls": 1,
+        "netHeapBytes": 286712
+      }
+    },
+    {
+      "before": {
+        "entry": 2.2000000029802322,
+        "ready": 13.399999998509884,
+        "resizeSync": 2.100000001490116,
+        "resizeReady": 17.399999998509884,
+        "controls": 1,
+        "netHeapBytes": 280476
+      },
+      "candidate": {
+        "entry": 3.5,
+        "ready": 23.299999997019768,
+        "resizeSync": 2.5,
+        "resizeReady": 14.899999998509884,
+        "controls": 1,
+        "netHeapBytes": 351592
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.5999999940395355,
+        "ready": 13,
+        "resizeSync": 2.5,
+        "resizeReady": 16.5,
+        "controls": 1,
+        "netHeapBytes": -1212256
+      },
+      "before": {
+        "entry": 2.5999999940395355,
+        "ready": 14.099999994039536,
+        "resizeSync": 2.600000001490116,
+        "resizeReady": 17,
+        "controls": 1,
+        "netHeapBytes": 228624
+      }
+    },
+    {
+      "before": {
+        "entry": 3,
+        "ready": 13.5,
+        "resizeSync": 2.5,
+        "resizeReady": 16.399999998509884,
+        "controls": 1,
+        "netHeapBytes": 287848
+      },
+      "candidate": {
+        "entry": 3.3000000044703484,
+        "ready": 23.5,
+        "resizeSync": 2.7000000029802322,
+        "resizeReady": 14.200000002980232,
+        "controls": 1,
+        "netHeapBytes": 329540
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.899999998509884,
+        "ready": 14,
+        "resizeSync": 2.600000001490116,
+        "resizeReady": 16.399999998509884,
+        "controls": 1,
+        "netHeapBytes": 361248
+      },
+      "before": {
+        "entry": 3.9000000059604645,
+        "ready": 23.5,
+        "resizeSync": 3.1999999955296516,
+        "resizeReady": 14.100000001490116,
+        "controls": 1,
+        "netHeapBytes": 278356
+      }
+    }
+  ],
+  "verification": [
+    {
+      "theme": "dark",
+      "width": 876,
+      "rows": [
+        {
+          "label": "三横线上",
+          "x": 5,
+          "baseline": 22.171875,
+          "node": "三横线上 A。",
+          "scope": "rules-p0"
+        },
+        {
+          "label": "三横线下",
+          "x": 5,
+          "baseline": 107.421875,
+          "node": "三横线下 B，星线上。",
+          "scope": "rules-p2"
+        },
+        {
+          "label": "星线下",
+          "x": 5,
+          "baseline": 192.671875,
+          "node": "星线下 C，下划线上。",
+          "scope": "rules-p4"
+        },
+        {
+          "label": "下划线下",
+          "x": 5,
+          "baseline": 277.921875,
+          "node": "下划线下 D。",
+          "scope": "rules-p6"
+        },
+        {
+          "label": "列内线下",
+          "x": 5,
+          "baseline": 401.296875,
+          "node": "列内线下 L1。",
+          "scope": "rules-p9"
+        },
+        {
+          "label": "四格线下",
+          "x": 32,
+          "baseline": 600.921875,
+          "node": "四格线下 M1。",
+          "scope": "rules-p13"
+        },
+        {
+          "label": "引内线下",
+          "x": 22,
+          "baseline": 754.421875,
+          "node": "引内线下 Q1。",
+          "scope": "rules-p14"
+        },
+        {
+          "label": "引用后",
+          "x": 5,
+          "baseline": 808.546875,
+          "node": "引用后 R。",
+          "scope": "rules-p15"
+        },
+        {
+          "label": "正文",
+          "x": 67.96875,
+          "baseline": 846.671875,
+          "node": "正文",
+          "scope": "rules-p16"
+        },
+        {
+          "label": "标题后",
+          "x": 5,
+          "baseline": 884.796875,
+          "node": "标题后 H。",
+          "scope": "rules-p17"
+        }
+      ],
+      "bars": [
+        {
+          "x": 5,
+          "y": 68.75,
+          "w": 741,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 154,
+          "w": 741,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 239.25,
+          "w": 741,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 362.625,
+          "w": 741,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 32,
+          "y": 562.25,
+          "w": 714,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": false,
+          "listOwner": true
+        },
+        {
+          "x": 22,
+          "y": 715.75,
+          "w": 724,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": true,
+          "listOwner": false
+        }
+      ],
+      "sel": {
+        "正文三条线": {
+          "text": "三横线上 A。\n三横线下 B，星线上。\n星线下 C，下划线上。\n下划线下 D。",
+          "handled": true
+        },
+        "列表两空格": {
+          "text": "列内线上 L0。\n列内线下 L1。",
+          "handled": true
+        },
+        "列表四空格": {
+          "text": "四格线上 M0。\n四格线下 M1。",
+          "handled": true
+        },
+        "引用": {
+          "text": "引内线上 Q0。\n引内线下 Q1。",
+          "handled": true
+        },
+        "Setext 对照": {
+          "text": "引用后 R。\n正文\n标题后 H。\n",
+          "handled": true
+        }
+      },
+      "heading": "[1:0.1]正文",
+      "headings": 1
+    },
+    {
+      "theme": "dark",
+      "width": 450,
+      "rows": [
+        {
+          "label": "三横线上",
+          "x": 5,
+          "baseline": 22.171875,
+          "node": "三横线上 A。",
+          "scope": "rules-p0"
+        },
+        {
+          "label": "三横线下",
+          "x": 5,
+          "baseline": 107.421875,
+          "node": "三横线下 B，星线上。",
+          "scope": "rules-p2"
+        },
+        {
+          "label": "星线下",
+          "x": 5,
+          "baseline": 192.671875,
+          "node": "星线下 C，下划线上。",
+          "scope": "rules-p4"
+        },
+        {
+          "label": "下划线下",
+          "x": 5,
+          "baseline": 277.921875,
+          "node": "下划线下 D。",
+          "scope": "rules-p6"
+        },
+        {
+          "label": "列内线下",
+          "x": 5,
+          "baseline": 401.296875,
+          "node": "列内线下 L1。",
+          "scope": "rules-p9"
+        },
+        {
+          "label": "四格线下",
+          "x": 32,
+          "baseline": 600.921875,
+          "node": "四格线下 M1。",
+          "scope": "rules-p13"
+        },
+        {
+          "label": "引内线下",
+          "x": 22,
+          "baseline": 754.421875,
+          "node": "引内线下 Q1。",
+          "scope": "rules-p14"
+        },
+        {
+          "label": "引用后",
+          "x": 5,
+          "baseline": 808.546875,
+          "node": "引用后 R。",
+          "scope": "rules-p15"
+        },
+        {
+          "label": "正文",
+          "x": 67.96875,
+          "baseline": 846.671875,
+          "node": "正文",
+          "scope": "rules-p16"
+        },
+        {
+          "label": "标题后",
+          "x": 5,
+          "baseline": 884.796875,
+          "node": "标题后 H。",
+          "scope": "rules-p17"
+        }
+      ],
+      "bars": [
+        {
+          "x": 5,
+          "y": 68.75,
+          "w": 315,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 154,
+          "w": 315,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 239.25,
+          "w": 315,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 362.625,
+          "w": 315,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 32,
+          "y": 562.25,
+          "w": 288,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": false,
+          "listOwner": true
+        },
+        {
+          "x": 22,
+          "y": 715.75,
+          "w": 298,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(91, 83, 83)",
+          "quote": true,
+          "listOwner": false
+        }
+      ],
+      "sel": {
+        "正文三条线": {
+          "text": "三横线上 A。\n三横线下 B，星线上。\n星线下 C，下划线上。\n下划线下 D。",
+          "handled": true
+        },
+        "列表两空格": {
+          "text": "列内线上 L0。\n列内线下 L1。",
+          "handled": true
+        },
+        "列表四空格": {
+          "text": "四格线上 M0。\n四格线下 M1。",
+          "handled": true
+        },
+        "引用": {
+          "text": "引内线上 Q0。\n引内线下 Q1。",
+          "handled": true
+        },
+        "Setext 对照": {
+          "text": "引用后 R。\n正文\n标题后 H。\n",
+          "handled": true
+        }
+      },
+      "heading": "[1:0.1]正文",
+      "headings": 1
+    },
+    {
+      "theme": "light",
+      "width": 876,
+      "rows": [
+        {
+          "label": "三横线上",
+          "x": 5,
+          "baseline": 22.171875,
+          "node": "三横线上 A。",
+          "scope": "rules-p0"
+        },
+        {
+          "label": "三横线下",
+          "x": 5,
+          "baseline": 107.421875,
+          "node": "三横线下 B，星线上。",
+          "scope": "rules-p2"
+        },
+        {
+          "label": "星线下",
+          "x": 5,
+          "baseline": 192.671875,
+          "node": "星线下 C，下划线上。",
+          "scope": "rules-p4"
+        },
+        {
+          "label": "下划线下",
+          "x": 5,
+          "baseline": 277.921875,
+          "node": "下划线下 D。",
+          "scope": "rules-p6"
+        },
+        {
+          "label": "列内线下",
+          "x": 5,
+          "baseline": 401.296875,
+          "node": "列内线下 L1。",
+          "scope": "rules-p9"
+        },
+        {
+          "label": "四格线下",
+          "x": 32,
+          "baseline": 600.921875,
+          "node": "四格线下 M1。",
+          "scope": "rules-p13"
+        },
+        {
+          "label": "引内线下",
+          "x": 22,
+          "baseline": 754.421875,
+          "node": "引内线下 Q1。",
+          "scope": "rules-p14"
+        },
+        {
+          "label": "引用后",
+          "x": 5,
+          "baseline": 808.546875,
+          "node": "引用后 R。",
+          "scope": "rules-p15"
+        },
+        {
+          "label": "正文",
+          "x": 67.96875,
+          "baseline": 846.671875,
+          "node": "正文",
+          "scope": "rules-p16"
+        },
+        {
+          "label": "标题后",
+          "x": 5,
+          "baseline": 884.796875,
+          "node": "标题后 H。",
+          "scope": "rules-p17"
+        }
+      ],
+      "bars": [
+        {
+          "x": 5,
+          "y": 68.75,
+          "w": 741,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 154,
+          "w": 741,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 239.25,
+          "w": 741,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 362.625,
+          "w": 741,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 32,
+          "y": 562.25,
+          "w": 714,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": false,
+          "listOwner": true
+        },
+        {
+          "x": 22,
+          "y": 715.75,
+          "w": 724,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": true,
+          "listOwner": false
+        }
+      ],
+      "sel": {
+        "正文三条线": {
+          "text": "三横线上 A。\n三横线下 B，星线上。\n星线下 C，下划线上。\n下划线下 D。",
+          "handled": true
+        },
+        "列表两空格": {
+          "text": "列内线上 L0。\n列内线下 L1。",
+          "handled": true
+        },
+        "列表四空格": {
+          "text": "四格线上 M0。\n四格线下 M1。",
+          "handled": true
+        },
+        "引用": {
+          "text": "引内线上 Q0。\n引内线下 Q1。",
+          "handled": true
+        },
+        "Setext 对照": {
+          "text": "引用后 R。\n正文\n标题后 H。\n",
+          "handled": true
+        }
+      },
+      "heading": "[1:0.1]正文",
+      "headings": 1
+    },
+    {
+      "theme": "light",
+      "width": 450,
+      "rows": [
+        {
+          "label": "三横线上",
+          "x": 5,
+          "baseline": 22.171875,
+          "node": "三横线上 A。",
+          "scope": "rules-p0"
+        },
+        {
+          "label": "三横线下",
+          "x": 5,
+          "baseline": 107.421875,
+          "node": "三横线下 B，星线上。",
+          "scope": "rules-p2"
+        },
+        {
+          "label": "星线下",
+          "x": 5,
+          "baseline": 192.671875,
+          "node": "星线下 C，下划线上。",
+          "scope": "rules-p4"
+        },
+        {
+          "label": "下划线下",
+          "x": 5,
+          "baseline": 277.921875,
+          "node": "下划线下 D。",
+          "scope": "rules-p6"
+        },
+        {
+          "label": "列内线下",
+          "x": 5,
+          "baseline": 401.296875,
+          "node": "列内线下 L1。",
+          "scope": "rules-p9"
+        },
+        {
+          "label": "四格线下",
+          "x": 32,
+          "baseline": 600.921875,
+          "node": "四格线下 M1。",
+          "scope": "rules-p13"
+        },
+        {
+          "label": "引内线下",
+          "x": 22,
+          "baseline": 754.421875,
+          "node": "引内线下 Q1。",
+          "scope": "rules-p14"
+        },
+        {
+          "label": "引用后",
+          "x": 5,
+          "baseline": 808.546875,
+          "node": "引用后 R。",
+          "scope": "rules-p15"
+        },
+        {
+          "label": "正文",
+          "x": 67.96875,
+          "baseline": 846.671875,
+          "node": "正文",
+          "scope": "rules-p16"
+        },
+        {
+          "label": "标题后",
+          "x": 5,
+          "baseline": 884.796875,
+          "node": "标题后 H。",
+          "scope": "rules-p17"
+        }
+      ],
+      "bars": [
+        {
+          "x": 5,
+          "y": 68.75,
+          "w": 315,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 154,
+          "w": 315,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 239.25,
+          "w": 315,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 5,
+          "y": 362.625,
+          "w": 315,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": false,
+          "listOwner": false
+        },
+        {
+          "x": 32,
+          "y": 562.25,
+          "w": 288,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": false,
+          "listOwner": true
+        },
+        {
+          "x": 22,
+          "y": 715.75,
+          "w": 298,
+          "h": 29.125,
+          "stroke": 1,
+          "color": "rgb(216, 222, 228)",
+          "quote": true,
+          "listOwner": false
+        }
+      ],
+      "sel": {
+        "正文三条线": {
+          "text": "三横线上 A。\n三横线下 B，星线上。\n星线下 C，下划线上。\n下划线下 D。",
+          "handled": true
+        },
+        "列表两空格": {
+          "text": "列内线上 L0。\n列内线下 L1。",
+          "handled": true
+        },
+        "列表四空格": {
+          "text": "四格线上 M0。\n四格线下 M1。",
+          "handled": true
+        },
+        "引用": {
+          "text": "引内线上 Q0。\n引内线下 Q1。",
+          "handled": true
+        },
+        "Setext 对照": {
+          "text": "引用后 R。\n正文\n标题后 H。\n",
+          "handled": true
+        }
+      },
+      "heading": "[1:0.1]正文",
+      "headings": 1
+    }
+  ],
+  "baseline": "b206afbb"
+}

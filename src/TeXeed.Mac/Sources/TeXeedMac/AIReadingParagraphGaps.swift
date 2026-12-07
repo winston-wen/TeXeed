@@ -17,7 +17,8 @@ extension NSAttributedString.Key {
     static let codeExitGap: CGFloat = 14
 
     static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [Int], headings: [Int],
-                      formulas: [Int], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int], hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool, alignMixedLines: Bool) {
+                      formulas: [Int], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int], hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool,
+                      hasThematicRules: Bool, alignMixedLines: Bool) {
         let blocks = headings + formulas
         let text = content.mutableString
         guard contentStart < text.length else { return }
@@ -26,6 +27,7 @@ extension NSAttributedString.Key {
             return text.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines) == "\u{fffc}"
                 ? line.location : nil
         })
+        let headingLines = Set(headings.compactMap { line(at: $0)?.location })
         let centered = standalone.union(formulas.map {
             text.lineRange(for: NSRange(location: $0, length: 1)).location
         })
@@ -73,6 +75,8 @@ extension NSAttributedString.Key {
             let left = itemsAt(preceding), right = itemsAt(following)
             let listSibling = sharesSiblingBoundary(left, right)
             if old.count > zip(old,new).prefix(while: { $0.0 === $0.1 }).count { return listSibling ? 0 : codeExitGap }
+            if isRule(preceding) { return listSibling ? 0 : AIReadingThematicRule.lowerMargin }
+            if isRule(following) { return AIReadingThematicRule.upperMargin }
             if isCode(preceding) { return codeExitGap }
             if isCode(following) || old.count < new.count { return AIReadingTypography.paragraphGap }
             let sibling = listSibling || (left.isEmpty && right.isEmpty && listLines[following.location] == true)
@@ -95,15 +99,18 @@ extension NSAttributedString.Key {
         func isCode(_ line: NSRange) -> Bool {
             hasCodeBlocks && content.attribute(.texeedAnswerCodeBlock, at: line.location, effectiveRange: nil) != nil
         }
+        func isRule(_ line: NSRange) -> Bool {
+            hasThematicRules && content.attribute(.texeedReadingThematicRule, at: line.location, effectiveRange: nil) != nil
+        }
         func isProse(_ line: NSRange) -> Bool {
-            guard !isCode(line) else { return false }
+            guard !isCode(line), !isRule(line) else { return false }
             if let formula = content.attribute(.texeedFormulaGroup, at: line.location, effectiveRange: nil) as? AIFormulaGroup,
                formula.displayRow != nil { return true }
             return text.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines) != "\u{fffc}"
         }
         func lineGap(_ left: NSRange, _ right: NSRange) -> Bool {
             standalone.contains(left.location) || standalone.contains(right.location)
-                || isCode(left) || isCode(right) || (isProse(left) && isProse(right))
+                || isCode(left) || isCode(right) || isRule(left) || isRule(right) || (isProse(left) && isProse(right))
         }
         struct SeparatorStyle: Hashable {
             let base: ObjectIdentifier?
@@ -130,21 +137,26 @@ extension NSAttributedString.Key {
         var cursor = contentStart
         while let current = line(at: cursor) {
             cursor = NSMaxRange(current)
-            let code = isCode(current)
-            if code || !blank(current) {
+            let code = isCode(current), rule = isRule(current)
+            if code || rule || !blank(current) {
                 let neighboringCode = previous.map { isCode($0) && NSMaxRange($0) == current.location } ?? false
                 let followingCode = line(at: cursor).map(isCode) ?? false
                 let stack = quotesAt(current)
                 let item = itemsAt(current).last
-                if hasLists && !code && isProse(current) && !centered.contains(current.location) {
+                if (hasLists || hasThematicRules) && isProse(current) && !centered.contains(current.location) {
                     // A TeX attachment keeps the mixed line's higher baseline;
                     // its marker, when present, follows that same baseline.
                     let baseline = formulaLines.contains(current.location)
                         ? 18.45 : AIReadingQuote.proseBaseline
                     content.addAttribute(.texeedAnswerListBaseline, value: baseline, range: current)
                 }
-                if item != nil || !stack.isEmpty || code && (!neighboringCode || !followingCode) {
+                if rule || item != nil || !stack.isEmpty || code && (!neighboringCode || !followingCode) {
                     let style = spacingStyle(at: current.location)
+                    if rule {
+                        style.minimumLineHeight = AIReadingThematicRule.rowHeight
+                        style.maximumLineHeight = AIReadingThematicRule.rowHeight
+                        content.addAttribute(.texeedReadingStructuralSeparator, value: true, range: current)
+                    }
                     if code {
                         if !neighboringCode { style.paragraphSpacingBefore += codePadding }
                         if !followingCode { style.paragraphSpacing += codePadding }
@@ -168,7 +180,7 @@ extension NSAttributedString.Key {
                 }
                 if let previous, NSMaxRange(previous) == current.location,
                    (itemsAt(previous).last !== item || listLines[current.location] == false ||
-                    isCode(previous) != code || changedQuote(previous,current)),
+                    isCode(previous) != code || isRule(previous) != rule || changedQuote(previous,current)),
                    lineGap(previous, current) {
                     addEndGap(after: previous, before: current)
                 }
@@ -177,7 +189,7 @@ extension NSAttributedString.Key {
             }
             var last = cursor
             var count = 1
-            while let next = line(at: last), !isCode(next), blank(next) {
+            while let next = line(at: last), !isCode(next), !isRule(next), blank(next) {
                 last = NSMaxRange(next)
                 count += 1
             }
@@ -187,6 +199,10 @@ extension NSAttributedString.Key {
                 let emptyLine: CGFloat = 0.001
                 setSeparator(current, height: max(emptyLine, desiredGap(previous, following) - emptyLine * CGFloat(count - 1)))
                 if last > cursor { setSeparator(NSRange(location: cursor, length: last - cursor), height: emptyLine) }
+                if isRule(previous) || isRule(following) || headingLines.contains(previous.location) || headingLines.contains(following.location) {
+                    content.addAttribute(.texeedReadingStructuralSeparator, value: true,
+                                         range: NSRange(location: current.location, length: last - current.location))
+                }
                 if let left = itemsAt(previous).first, let right = itemsAt(following).first, left.group == right.group {
                     content.addAttribute(.texeedAnswerListBreak, value: true,
                                          range: NSRange(location: current.location, length: last - current.location))

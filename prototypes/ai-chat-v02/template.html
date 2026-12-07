@@ -313,6 +313,16 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .answer>.passage:has(>.passage-body>blockquote):not(:last-child) { margin-bottom:14px }
 .answer>.passage.before-list-continuation:has(>.passage-body>blockquote):not(:last-child) { margin-bottom:0 }
 .passage hr { height:0; border:0; border-top:1px solid var(--line); margin:18px 0 }
+:root { --answer-thematic-guide:#5b5353 }
+:root[data-theme="light"] { --answer-thematic-guide:#d8dee4 }
+.answer .passage-body hr { box-sizing:border-box; height:calc(var(--reading-line) + 1px);
+  border:0; border-bottom:1px solid var(--answer-thematic-guide); margin:0; pointer-events:none }
+.answer .passage-body hr:not(:first-child) { margin-top:12px }
+.answer .passage-body hr:not(:last-child) { margin-bottom:16px }
+.answer > .passage:has(+ .passage > .passage-body > hr:first-child) { margin-bottom:12px }
+.answer > .passage:has(> .passage-body > hr:last-child):not(:last-child) { margin-bottom:16px }
+.answer.with-thematic-rule :is(.heading-label,.heading-marker) { position:relative; top:2.177px }
+.answer .passage-body > p.leading-list-sibling + :is(ol,ul) { margin-top:0 }
 .rich-text { line-height:var(--reading-line) }
 .rich-text p { margin:0 0 10px }
 .rich-text>:last-child { margin-bottom:0 }

@@ -1596,6 +1596,7 @@ enum AIKeychain {
         transcript.hasAnswerCodeBlocks = false
         transcript.hasAnswerQuotes = false
         transcript.hasAnswerLists = false
+        transcript.hasAnswerThematicRules = false
         transcript.hasAnswerInlineCode = false
         hasReadingJoinBaselines = false
         updateEmptyIntro()
@@ -3398,6 +3399,8 @@ enum AIKeychain {
         var listJoinIndex = 0
         var codeInlines: [Int] = []
         var hasCodeBlocks = false
+        var hasThematicRules = false
+        var lastThematicStart = -1
         var listMath: [Int] = []
         var nested: AIReadingTextView?
         let formulas = segment.presentation?.formulas ?? []
@@ -3480,7 +3483,18 @@ enum AIKeychain {
                 let start = max(cursor, item.start)
                 if start > cursor { appendTextRun(NSRange(location: cursor, length: start - cursor), style) }
                 let upper = min(end, item.end)
-                if !item.kind.contains(.hidden) {
+                if item.kind.contains(.thematicBreak), nested == nil {
+                    if lastThematicStart != item.start {
+                        lastThematicStart = item.start
+                        hasThematicRules = true
+                        var rule = style
+                        rule[.texeedReadingThematicRule] = palette.guide
+                        rule[.foregroundColor] = NSColor.clear
+                        bodySpans.append(.init(turn: turn, segment: segment, range: .init(location: output.length, length: 1),
+                                               source: .init(location: item.start, length: item.length), atom: true, reader: nested))
+                        output.append(NSAttributedString(string: "\u{00a0}", attributes: rule))
+                    }
+                } else if !item.kind.contains(.hidden) {
                     var rendered = readingMarkupStyle(item.kind, from: style)
                     if !hasCodeBlocks, item.kind.contains(.codeBlock), nested == nil { hasCodeBlocks = true }
                     if item.kind.contains(.code), !item.kind.contains(.codeBlock) {
@@ -3927,12 +3941,17 @@ enum AIKeychain {
             if hasLists { transcript.hasAnswerLists = true }
             if hasQuotes || hasLists { hasReadingJoinBaselines = true }
         }
+        if hasThematicRules {
+            transcript.hasAnswerThematicRules = true
+            hasReadingJoinBaselines = true
+        }
         let alignMixedLines = !historyOnly && !draftOrigin
         if alignMixedLines && (!projectedListJoins.isEmpty || !codeInlines.isEmpty) { hasReadingJoinBaselines = true }
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
                                      fields: standaloneSingleLines, headings: headingStarts, formulas: formulaStarts,
                                      listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
-                                     hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists, alignMixedLines: alignMixedLines)
+                                     hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists,
+                                     hasThematicRules: hasThematicRules, alignMixedLines: alignMixedLines)
     }
 
     private func readingMarkupStyle(_ kind: AIAnswerStyle.Traits, from base: [NSAttributedString.Key: Any])
@@ -5709,6 +5728,7 @@ private extension NSAttributedString.Key {
     var hasAnswerCodeBlocks = false
     var hasAnswerQuotes = false
     var hasAnswerLists = false
+    var hasAnswerThematicRules = false
     var hasAnswerInlineCode = false
     var hasTableBranchLinks = false
     private var pendingPointerMenu: (menu: NSMenu?, release: NSEvent.EventType, origin: NSPoint)?
@@ -5849,7 +5869,7 @@ private extension NSAttributedString.Key {
 
     override func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
-        guard hasAnswerInlineCode || hasAnswerCodeBlocks || hasAnswerQuotes || hasAnswerLists,
+        guard hasAnswerInlineCode || hasAnswerCodeBlocks || hasAnswerQuotes || hasAnswerLists || hasAnswerThematicRules,
               let layoutManager, let textContainer, let textStorage else { return }
         let origin = textContainerOrigin
         let local = rect.offsetBy(dx: -origin.x, dy: -origin.y)
@@ -5864,6 +5884,9 @@ private extension NSAttributedString.Key {
         }
         if hasAnswerLists {
             AIReadingListItem.draw(visible: visible, storage: textStorage, layout: layoutManager, origin: origin)
+        }
+        if hasAnswerThematicRules {
+            AIReadingThematicRule.draw(visible: visible, storage: textStorage, layout: layoutManager, container: textContainer, origin: origin)
         }
         guard hasAnswerCodeBlocks else { return }
         let padding = AIReadingParagraphGaps.codePadding
@@ -6333,7 +6356,8 @@ private extension NSAttributedString.Key {
                 output.appendText(control)
             } else if values[.texeedBranchMarker] != nil || values[.texeedFoldSpacer] != nil ||
                         values[.texeedAnswerCodePadding] != nil || values[.texeedQuoteBreak] != nil ||
-                        values[.texeedAnswerListBreak] != nil {
+                        values[.texeedAnswerListBreak] != nil || values[.texeedReadingThematicRule] != nil ||
+                        values[.texeedReadingStructuralSeparator] != nil {
                 customized = true
             } else if let copy = values[.texeedReferenceCopy] as? String, let link = values[.link] as? String,
                       values[.texeedSentCitation] == nil || coversSentCitation(selection, at: selection.location + range.location, in: storage) {

@@ -25,7 +25,8 @@ struct Palette {
     var practiceSelection: NSColor { color(0xa8c7fa, 0x0969da) }
     var practiceSelectionInk: NSColor { color(0x17243a, 0xffffff) }
     var practiceMuted: NSColor { chatMuted }
-    var practiceGuide: NSColor { color(0x5b5353, 0xd8dee4) }
+    var guide: NSColor { color(0x5b5353, 0xd8dee4) }
+    var practiceGuide: NSColor { guide }
     var practiceGrade: NSColor { color(0xd8c09b, 0x8b6428) }
 
     private func color(_ darkValue: UInt32, _ lightValue: UInt32) -> NSColor {

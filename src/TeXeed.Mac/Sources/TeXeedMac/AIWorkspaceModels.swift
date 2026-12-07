@@ -156,6 +156,7 @@ struct AIAnswerStyle: Decodable, Equatable {
         static let strike = Self(rawValue: 8)
         static let code = Self(rawValue: 16)
         static let codeBlock = Self(rawValue: 32)
+        static let thematicBreak = Self(rawValue: 64)
     }
 
     let start: Int

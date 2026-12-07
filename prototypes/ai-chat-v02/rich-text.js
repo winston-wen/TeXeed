@@ -179,11 +179,8 @@
   const prepared=source.trim();
   return {blocks:prepared.split(/\n\s*\n/),prepared,tokens,singleToken,allTokens};
  }
- // A saved passage keeps its ID even when a loose list owns more than
- // one passage. Read the full token tree to recover each passage's layout owner.
- root.answerListProjection=function(source){
-  if(!md||!/^[\t >]*(?:[-+*]|\d{1,9}[.)])[\t ]/mu.test(source))return null;
-  const {prepared}=answerParts(source),starts=[0],offsets=[0];
+ function answerPassageLineStarts(prepared){
+  const starts=[0],offsets=[0];
   for(const line of prepared.matchAll(/\n/g))offsets.push(line.index+1);
   for(const split of prepared.matchAll(/\n\s*\n/g)){
    const at=split.index+split[0].length;
@@ -191,13 +188,35 @@
    while(lo<hi){const mid=(lo+hi)>>1;if(offsets[mid]<at)lo=mid+1;else hi=mid;}
    starts.push(lo);
   }
-  function passage(line){
-   let lo=0,hi=starts.length;
-   while(lo+1<hi){const mid=(lo+hi)>>1;if(starts[mid]<=line)lo=mid;else hi=mid;}
-   return lo;
+  return starts;
+ }
+ function sourcePassage(starts,line){
+  let lo=0,hi=starts.length;
+  while(lo+1<hi){const mid=(lo+hi)>>1;if(starts[mid]<=line)lo=mid;else hi=mid;}
+  return lo;
+ }
+ function answerRuleTree(prepared){
+  const parsed=md.parse(prepared,{});
+  const shallow=parsed.filter(token=>token.type==='hr').map(token=>token.map[0]);
+  if(!shallow.length)return parsed;
+  const lines=prepared.split('\n');let changed=false;
+  for(const index of shallow){
+   // Markdig gives front-of-line thematic rules with up to three spaces
+   // priority over a list continuation. Deeper lines stay with the item.
+   if(/^ {1,3}[-*_]/u.test(lines[index])){
+    lines[index]=lines[index].trimStart();changed=true;
+   }
   }
+  return changed?md.parse(lines.join('\n'),{}):parsed;
+ }
+ // A saved passage keeps its ID even when a loose list owns more than
+ // one passage. Read the full token tree to recover each passage's layout owner.
+ root.answerListProjection=function(source){
+  if(!md||!/^[\t >]*(?:[-+*]|\d{1,9}[.)])[\t ]/mu.test(source))return null;
+  const {prepared}=answerParts(source),starts=answerPassageLineStarts(prepared);
+  const passage=line=>sourcePassage(starts,line);
   const groups=[],open=[],items=[],own=[],leading=[],joins=[];
-  for(const token of md.parse(prepared,{})){
+  for(const token of answerRuleTree(prepared)){
    if(/^(bullet|ordered)_list_open$/.test(token.type)){
     const group={index:groups.length,parent:open.at(-1),start:token.type==='ordered_list_open'?Math.max(1,Number(token.attrGet('start')||1)):null,items:[]};
     groups.push(group);open.push(group);
@@ -205,10 +224,16 @@
    else if(token.type==='list_item_open'){
     const group=open.at(-1),index=passage(token.map[0]),prior=group.items.at(-1);
     const item={group,index,line:token.map[0],number:group.start===null?null:group.start+group.items.length};
-    if(prior&&prior.index!==index&&starts[index]===item.line)joins.push(index-1);
+    if(prior&&prior.index!==index){
+     if(starts[index]===item.line)joins.push(index-1);
+     else {
+      const continued=leading.findLast(rule=>rule.index===index&&rule.kind==='p'&&rule.group===group);
+      if(continued)continued.beforeSibling=true;
+     }
+    }
     group.items.push(item);items.push(item);own.push(item);
    }else if(token.type==='list_item_close')own.pop();
-   else if(own.length&&/^(paragraph|blockquote)_open$/.test(token.type)){
+   else if(own.length&&(/^(paragraph|blockquote)_open$/.test(token.type)||token.type==='hr')){
     const line=token.map[0],index=passage(line),item=own.at(-1);
     if(line!==item.line&&starts[index]===line)leading.push({index,kind:token.tag,group:item.group});
    }
@@ -221,7 +246,7 @@
   }
   return {
    items:items.map(({number,group})=>({number,leading:group.leading,root:group.root})),
-   leading:leading.map(({index,kind,group})=>({index,kind,leading:group.leading,root:group.root})),
+   leading:leading.map(({index,kind,group,beforeSibling})=>({index,kind,leading:group.leading,root:group.root,beforeSibling})),
    joins
   };
  };
@@ -288,7 +313,18 @@
  };
  // Keep saved passage IDs stable when a bundled sample has been replaced.
  root.renderSavedAnswer=function(source,prefix){
-  const {blocks,tokens,singleToken,allTokens}=answerParts(source);
+  const {blocks,prepared,tokens,singleToken,allTokens}=answerParts(source);
+  // A thematic rule recognized inside a full ListItem can otherwise be
+  // misparsed as indented code when a saved passage begins on that line.
+  if(md&&/^(?: {4,}|\t)[-*_]/mu.test(prepared)){
+   const starts=answerPassageLineStarts(prepared);
+   for(const rule of answerRuleTree(prepared).filter(token=>token.type==='hr')){
+    const i=sourcePassage(starts,rule.map[0]),line=rule.map[0]-starts[i];
+    const lines=blocks[i].split('\n');
+    if(!/^(?: {4,}|\t)[-*_]/u.test(lines[line]||''))continue;
+    lines[line]=lines[line].trimStart();blocks[i]=lines.join('\n');
+   }
+  }
   for(const token of tokens)token.html=answerTokenHtml(token);
   let equation=0;
   return blocks.map((chunk,index)=>{

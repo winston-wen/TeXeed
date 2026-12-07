@@ -749,7 +749,7 @@ function wholeReadingFormulaRange(range){
  if(to)expanded.setEndAfter(to);
  return expanded;
 }
-function serializeReadingClipboard(root, rootBreak = true, quoteSelection = false) {
+function serializeReadingClipboard(root, rootBreak = true, quoteSelection = false, compactBlocks = false) {
  let output = '', afterInline = false, afterDisplay = false;
  function appendText(text) {
   text = text.replace(/\r\n?/g, '\n');
@@ -761,8 +761,8 @@ function serializeReadingClipboard(root, rootBreak = true, quoteSelection = fals
  function visit(node, addBreak) {
   if (node.nodeType === Node.TEXT_NODE) {
    if (!node.nodeValue.trim() && (node.parentElement?.matches('table,thead,tbody,tfoot,tr,colgroup,blockquote,ul,ol,li') ||
-        quoteSelection && node.parentElement?.matches('.passage-body,.passage') ||
-        quoteSelection && node.parentNode===root && root.nodeType===Node.DOCUMENT_FRAGMENT_NODE)) return;
+        (quoteSelection||compactBlocks) && node.parentElement?.matches('.passage-body,.passage') ||
+        (quoteSelection||compactBlocks) && node.parentNode===root && root.nodeType===Node.DOCUMENT_FRAGMENT_NODE)) return;
    appendText(node.nodeValue);
    return;
   }
@@ -811,7 +811,9 @@ function readingClipboardRange(range,fragment=range.cloneContents()){
  const firstGroup=group(range.startContainer),lastGroup=group(range.endContainer),answer=firstGroup?.closest('.answer');
  const sameGroup=!!(answer&&lastGroup?.closest('.answer')===answer&&firstGroup.dataset.readingListGroup===lastGroup.dataset.readingListGroup);
  const sameList=sameGroup||!!firstList&&firstList===lastList;
- return serializeReadingClipboard(fragment,true,sameQuote||sameList);
+ const crossesRule=!!fragment.querySelector('hr');
+ const crossesHeading=!!fragment.querySelector('h1,h2,h3,h4,h5,h6');
+ return serializeReadingClipboard(fragment,true,sameQuote||sameList||crossesRule,crossesRule||crossesHeading);
 }
 function showWholeFormulaSelection(target,selectObject=false){
  const selection=window.getSelection();
@@ -2247,17 +2249,20 @@ function resolveEquationReference(key,sourceId,local){
  const found=(same?local:publishedEquationIndex(destination)).find(owner?.equationReferenceAliases?.[key]??qualified[2]);
  return found&&{...found,tag:same?found.tag:(turns.indexOf(destination)+1)+':'+found.tag};
 }
-function applyReadingListProjection(answer,projection){
- const items=[...answer.querySelectorAll('.passage-body li')];
- const passages=[...answer.querySelectorAll(':scope > .passage')];
- if(items.length!==projection.items.length)return; // Historic or edited markup can differ from this source.
- for(const passage of passages){
+function alignStructuredReadingProse(answer){
+ for(const passage of answer.querySelectorAll(':scope > .passage')){
   const p=passage.querySelector(':scope > .passage-body > p');
   if(!p||p.firstElementChild?.classList.contains('reading-list-prose-ink'))continue;
   const ink=document.createElement('span');ink.className='reading-list-prose-ink';
   if(p.querySelector('.math[data-display="false"]'))ink.classList.add('with-inline-formula');
   ink.append(...p.childNodes);p.append(ink);
  }
+}
+function applyReadingListProjection(answer,projection){
+ const items=[...answer.querySelectorAll('.passage-body li')];
+ const passages=[...answer.querySelectorAll(':scope > .passage')];
+ if(items.length!==projection.items.length)return; // Historic or edited markup can differ from this source.
+ alignStructuredReadingProse(answer);
  const insets=new Map();
  for(const [index,item] of items.entries()){
   const {number,leading,root}=projection.items[index];
@@ -2274,6 +2279,7 @@ function applyReadingListProjection(answer,projection){
   if(!block||!passage.id.endsWith('-p'+rule.index))continue;
   block.style.marginInlineStart=rule.leading+'px';
   block.dataset.readingListGroup=String(rule.root);
+  if(rule.beforeSibling)block.classList.add('leading-list-sibling');
  }
  for(const index of projection.joins){
   const passage=passages[index];
@@ -2321,6 +2327,9 @@ function prepareReadingLists(answer){
 }
 function prepareReadingLayout(answer){
  prepareReadingLists(answer);
+ if(answer.querySelector('.passage-body hr')){
+  answer.classList.add('with-thematic-rule');alignStructuredReadingProse(answer);
+ }
  for(const paragraph of answer.querySelectorAll('.passage-body blockquote > p')){
   if(paragraph.firstElementChild?.classList.contains('quote-ink'))continue;
   const ink=document.createElement('span');ink.className='quote-ink';ink.append(...paragraph.childNodes);paragraph.append(ink);
