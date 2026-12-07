@@ -2,7 +2,7 @@
 
 KUMA 的 TeXeed 0.6.20 正式版在隔离桌面以只读会话发送同一合成长题。记录了「需要你的决定」的客户区、容器、选项顺序、字体基线、键盘焦点及模型收到的返回值，见 [KUMA 读数](kuma.json)。Windows 样本为 192 DPI，布局以 DIP 记录。样本含三条长选项，两行右靠齐按钮组。关闭窗只表示未作决定。两行意见在 Windows 以 CRLF、Mac 以 LF 传回；文字和逻辑换行均保留。
 
-Mac 在相同题面核对客户区、20 点内距、说明的八条可见行基线、按钮组与每个按钮、意见编辑边框和提交按钮。内部几何吻合；客户区长意见状态在 WPF 窗口与内部滚动区之间相差半单位，Mac 的客户区与内容一致。Mac 的原生窗框及字体光栅化效果不同。AppKit 探针在屏幕外执行，验证当前控件、键盘事件、父窗口及不抢别的应用的前台，不将其作为实际桌面的激活顺序验收。真实桌面焦点记录来自 KUMA。两端的模型都是本机模拟服务，未核对在线服务的模型质量。
+Mac 在相同题面核对客户区、20 点内距、说明的八条可见行基线、按钮组与每个按钮、意见编辑边框和提交按钮。内部几何吻合；客户区长意见状态在 WPF 窗口与内部滚动区之间相差半单位，Mac 的客户区与内容一致。Mac 的原生窗框及字体光栅化效果不同。常规 AppKit 探针在屏幕外验证当前控件、键盘事件、父窗口及不抢别的应用的前台。另用实际桌面前台探针逐一核对四条路径：项目窗先激活，决策窗成为键盘窗口，选择、提交意见、关闭或中止后由项目窗重新获得键盘焦点。测试期间若别的应用接管前台，不强制抢回。[Mac 前台记录](foreground.json)两端的模型都是本机模拟服务，未核对在线服务的模型质量。
 
 还在 Mac 上验证：中止使窗口消失且不继续调用模型；改稿在原轮和相关轮次均可询问方向；只选择方向不写入正文；提交审批意见后仍保留之前的方向，并重新审批。只有同意的轮次才留下 AI 历史，其他轮次和下游快照不改。
 
@@ -14,6 +14,6 @@ Mac 在相同题面核对客户区、20 点内距、说明的八条可见行基�
 
 ## 复测
 
-- [AppKit 决策窗与回环模型](../../TeXeed.Mac.Tests/ai_project_decision_native/run.py)，传入实际构建 --app 与 --output。双版本对照另传 --pairs 7 --baseline-source 归档源码根 --baseline-bridge 上一版核心。
+- [AppKit 决策窗与回环模型](../../TeXeed.Mac.Tests/ai_project_decision_native/run.py)，传入实际构建 --app 与 --output。双版本对照另传 --pairs 7 --baseline-source 归档源码根 --baseline-bridge 上一版核心。设置 TEXEED_DECISION_FOREGROUND=1 才启用实际前台测试；它会短时激活独立的夹具窗。
 - [原轮及相关轮次](../../TeXeed.Mac.Tests/ai_related_revision_native/run.py)，传入 --bridge、--resources、--phase direction 和 --phase feedback。
 - [浏览器原型](../../../prototypes/ai-chat-v02/project-decision-browser.test.cjs)，验证原轮停等、选项、换行、关窗、中止和重开草稿。

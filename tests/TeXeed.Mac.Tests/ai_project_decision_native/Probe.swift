@@ -37,12 +37,26 @@ import AppKit
         let root = arguments[1], phase = arguments[2]
         let fixturePath = try require(ProcessInfo.processInfo.environment["TEXEED_DECISION_FIXTURE"], "Missing fixture")
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: URL(fileURLWithPath: fixturePath)))
-        let foreground = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let priorApp = NSWorkspace.shared.frontmostApplication
+        let foreground = priorApp?.processIdentifier
+        let checksForeground = ProcessInfo.processInfo.environment["TEXEED_DECISION_FOREGROUND"] == "1"
         let owner = TeXeedWindow(contentRect: NSRect(x: -3400, y: -1800, width: 970, height: 720),
                                  styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         owner.contentView = pane
         let workspace = AIWorkspaceController(view: pane, window: owner)
+        defer {
+            if checksForeground, NSApp.isActive {
+                priorApp?.activate()
+                owner.orderOut(nil)
+            }
+        }
+        if checksForeground {
+            owner.center()
+            owner.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            try await until("project window key on real desktop") { NSApp.isActive && owner.isKeyWindow }
+        }
         workspace.onProjectTool = { request in
             guard request.name == .list else { throw Failure("The decision tried to mutate the project") }
             return .success("隔离项目：只有 main.tex。")
@@ -82,6 +96,9 @@ import AppKit
         }
         try await until("opened live decision") { decisionWindow() != nil }
         let dialog = try require(decisionWindow(), "No decision window")
+        if checksForeground {
+            try await until("decision owns initial key window") { NSApp.isActive && dialog.isKeyWindow && !owner.isKeyWindow }
+        }
         let initialMs = elapsed(begin)
         let client = try require(dialog.contentView, "No decision client")
         func layout() -> [String: Any] {
@@ -170,6 +187,11 @@ import AppKit
             throw Failure("Unknown phase")
         }
         try await until("decision closed") { decisionWindow() == nil }
+        if checksForeground {
+            try await until("project window recovered key after decision") {
+                NSApp.isActive && owner.isKeyWindow && !dialog.isKeyWindow && owner.firstResponder === owner
+            }
+        }
         var saved: AITurn?
         for _ in 0..<150 {
             let book: AINotebook = try await Bridge.required(request)
@@ -180,7 +202,9 @@ import AppKit
         let completed = try require(saved, "No saved turn")
         try check(completed.id == turn.id, "Decision created a second turn")
         try check(phase == "stop" ? completed.endReason != nil && !completed.answer.contains("继续结果") : completed.answer.contains("继续结果"), completed.answer)
-        try check(foreground == NSWorkspace.shared.frontmostApplication?.processIdentifier, "Dialog stole foreground")
+        if !checksForeground {
+            try check(foreground == NSWorkspace.shared.frontmostApplication?.processIdentifier, "Dialog stole foreground")
+        }
         let total = elapsed(begin)
         try await Task.sleep(for: .milliseconds(520))
         let net = heap() - before
@@ -188,7 +212,8 @@ import AppKit
         await workspace.finishCleanup()
         return ["initialMs": initialMs, "elapsedMs": total, "netHeap": net, "visibleControls": initialLayout["interactive"]!,
                 "initial": initialLayout, "feedback": feedbackLayout as Any, "sameTurn": true, "phase": phase,
-                "focus": "window/choices/feedback", "answer": completed.answer]
+                "focus": "window/choices/feedback", "desktopTransitionChecked": checksForeground,
+                "answer": completed.answer]
     }
 
     static func elapsed(_ start: ContinuousClock.Instant) -> Double {
