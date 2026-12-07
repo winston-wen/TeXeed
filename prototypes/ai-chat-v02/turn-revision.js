@@ -42,9 +42,12 @@
      if(!equations.has('eq-'+tag))equations.set('eq-'+tag,tag);
    }
    const chunks=answerSourceBlocks(turn.answer,/<\/(?:h[1-6]|p|pre|ul|ol|blockquote|div)>\r?\n<\/div>/.test(markup));
+   const hasColumns=!!root.querySelector('[data-reading-columns]');
    let sectionIndex=0;
    for(const section of Array.from(root.children).filter(el=>el.matches('.passage'))){
-     const body=section.querySelector('.passage-body'),source=chunks[sectionIndex++];
+     const originalIndex=hasColumns?/-p(\d+)(?:-piece\d+)?$/u.exec(section.id)?.[1]:undefined;
+     const body=section.querySelector('.passage-body'),source=chunks[originalIndex===undefined?sectionIndex:Number(originalIndex)];
+     sectionIndex++;
      if(!body)continue;
      const available=revisionFormulaSpans(source||'').filter(formula=>!formula.display&&formula.closed);
      let tableIndex=0;
@@ -53,7 +56,8 @@
        const parts=[];
        if(!level&&block.tagName!=='P'){
          const ref='block:'+id,wrapper=make('div');wrapper.append(block.cloneNode(true));atoms.set(ref,wrapper);
-         if(block.matches('.table-wrap')&&source){
+         if(block.matches('[data-reading-columns]'))sources.set(ref,block.dataset.readingColumnSource);
+         else if(block.matches('.table-wrap')&&source){
            const table=body.children.length===1?source:answerPipeTables(source)[tableIndex++];
            if(table){tables.set(ref,table);sources.set(ref,table);}
          }

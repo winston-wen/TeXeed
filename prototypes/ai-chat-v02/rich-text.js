@@ -382,6 +382,24 @@
    return token?answerTokenHtml(token):saved;
   });
  };
+ root.answerHasContainers=source=>/^ {0,3}:{3,}[ \t]*[^:\s]/mu.test(source||'');
+ function answerContainerNodes(source){
+  const root={children:[]},stack=[root];
+  let offset=0;
+  for(const line of source.split('\n')){
+   const end=offset+line.length+(offset+line.length<source.length?1:0);
+   const fence=/^ {0,3}(:{3,})(?:[ \t]*([^\s:]+)(?:[ \t]+.*)?)?[ \t]*\r?$/u.exec(line);
+   const parent=stack.at(-1);
+   if(fence?.[2]){
+    const node={kind:fence[2],width:fence[1].length,start:offset,body:end,end:source.length,children:[]};
+    parent.children.push(node);stack.push(node);
+   }else if(fence&&stack.length>1&&fence[1].length>=parent.width){
+    parent.close=offset;parent.end=end;stack.pop();
+   }
+   offset=end;
+  }
+  return root.children;
+ }
  // Keep saved passage IDs stable when a bundled sample has been replaced.
  root.renderSavedAnswer=function(source,prefix){
   const {blocks,prepared,tokens,singleToken,allTokens}=answerParts(source);
@@ -403,14 +421,61 @@
   }
   for(const token of tokens)token.html=answerTokenHtml(token);
   let equation=0;
-  return blocks.map((chunk,index)=>{
+  function renderChunk(chunk){
    const token=singleToken.exec(chunk.trim());let content;
    if(token&&tokens[token[1]].display)content='<div class="equation" data-reading-explicit-display>'+tokens[token[1]].html+'<span class="equation-number">('+(++equation)+')</span></div>';
    else if(token&&tokens[token[1]].block)content=tokens[token[1]].html;
    else content=root.renderRichText(widenTableHeaders(chunk),false,false,true,references).replace(allTokens,(_,index)=>tokens[index].html);
-   const id=escape(prefix)+'-p'+index;
+   return content;
+  }
+  function passage(content,id){
    return '<section class="passage" id="'+id+'" data-block="'+id+'"'+(lexical?' data-reading-lexical':'')+
     (content?'':' data-reading-hidden="true"')+'><div class="passage-body">'+content+'</div><div class="margin-notes"></div></section>';
-  }).join('\n');
+  }
+  const nodes=root.answerHasContainers(prepared)?answerContainerNodes(prepared):[];
+  if(!nodes.length)return blocks.map((chunk,index)=>passage(renderChunk(chunk),escape(prefix)+'-p'+index)).join('\n');
+
+  const passageStarts=[0,...[...prepared.matchAll(/\n\s*\n/gu)].map(match=>match.index+match[0].length)];
+  const used=new Map();
+  function emit(content,offset){
+   const i=sourcePassage(passageStarts,offset),count=used.get(i)||0;
+   used.set(i,count+1);
+   return passage(content,escape(prefix)+'-p'+i+(count?'-piece'+count:''));
+  }
+  function textBetween(from,to,wrap){
+   const raw=prepared.slice(from,to),pieces=raw.split(/\n\s*\n/gu);
+   const starts=[0,...[...raw.matchAll(/\n\s*\n/gu)].map(match=>match.index+match[0].length)];
+   return pieces.map((piece,i)=>{
+    if(!piece.trim())return '';
+    const content=renderChunk(piece.replace(/^\s*\n|\n\s*$/gu,''));
+    return wrap?emit(content,from+starts[i]+(piece.search(/\S/u)||0)):content;
+   }).join('\n');
+  }
+  function walk(from,to,children,wrap){
+   let position=from,result='';
+   for(const node of children){
+    result+=textBetween(position,node.start,wrap);
+    const cells=node.kind==='columns'?node.children.filter(child=>child.kind==='column'):[];
+    if(cells.length<2)result+=walk(node.body,node.close??node.end,node.children,wrap);
+    else{
+     const raw=prepared.slice(node.start,node.end).trimEnd().replace(allTokens,(_,i)=>tokens[i].raw);
+     let html='<div data-reading-columns data-reading-column-source="'+escape(raw)+'" style="--reading-column-count:'+cells.length+'">',at=node.body;
+     function remaining(content){if(content.trim())html+='<div class="reading-column-extra">'+content+'</div>';}
+     for(const column of node.children){
+      remaining(textBetween(at,column.start,false));
+      const inner=walk(column.body,column.close??column.end,column.children,false);
+      if(column.kind==='column')html+='<div class="reading-column">'+inner+'</div>';
+      else remaining(inner);
+      at=column.end;
+     }
+     remaining(textBetween(at,node.close??node.end,false));
+     html+='</div>';
+     result+=wrap?emit(html,node.start):html;
+    }
+    position=node.end;
+   }
+   return result+textBetween(position,to,wrap);
+  }
+  return walk(0,prepared.length,nodes,true);
  };
 })(globalThis);

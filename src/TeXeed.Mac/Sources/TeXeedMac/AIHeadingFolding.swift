@@ -7,6 +7,7 @@ struct AIAnswerHeading: Decodable, Equatable {
     let end: Int
     let titleStart: Int
     let titleLength: Int
+    var wideInline: Bool? = nil
 
     var titleRange: NSRange { NSRange(location: titleStart, length: titleLength) }
 }
@@ -23,12 +24,14 @@ struct AIHeadingFolding {
     struct Section {
         let heading: AIAnswerHeading
         var end: Int
+        var foldable: Bool = true
     }
 
     let sections: [Section]
 
-    init(_ segment: AIAnswerSegment) {
+    init(_ segment: AIAnswerSegment, wideColumns: Bool = false) {
         let length = segment.text.utf16.count
+        let omitted = wideColumns ? (segment.presentation?.columns ?? []).flatMap(\.outsideCells) : []
         var sections: [Section] = []
         var stack: [Int] = []
         for heading in segment.presentation?.headings ?? [] {
@@ -36,6 +39,11 @@ struct AIHeadingFolding {
                   heading.start < heading.end, heading.end <= length,
                   heading.titleStart >= heading.start, heading.titleStart <= heading.end,
                   heading.titleLength >= 0, heading.titleLength <= heading.end - heading.titleStart else { continue }
+            if omitted.contains(where: { NSLocationInRange(heading.start, $0.range) }) { continue }
+            if wideColumns, heading.wideInline == true {
+                sections.append(Section(heading: heading, end: heading.end, foldable: false))
+                continue
+            }
             while let previous = stack.last, sections[previous].heading.level >= heading.level {
                 sections[previous].end = heading.start
                 stack.removeLast()

@@ -1,5 +1,6 @@
 using Markdig;
 using System.Text.Json.Serialization;
+using Markdig.Extensions.CustomContainers;
 using Markdig.Extensions.Tables;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
@@ -18,7 +19,9 @@ internal static partial class Program
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? QuoteHidden = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacReadingListItem[]? ListItems = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? ListHidden = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? TextHidden = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? TextHidden = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacReadingColumns[]? Columns = null);
+    private sealed record MacReadingColumns(int Start, int Length, MacHiddenRange[] Cells);
     private sealed record MacReadingListItem(int Start, int End, int Group, int Level, int Leading, long? Number);
     private sealed record MacReadingQuote(int Start, int End, int Level,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int ListLeading = 0);
@@ -28,7 +31,8 @@ internal static partial class Program
     private enum MacReadingTrait { Hidden = 1, Emphasis = 2, Italic = 4, Strike = 8, Code = 16, CodeBlock = 32, ThematicBreak = 64 }
     private sealed record MacReadingLink(int Start, int Length, int LabelStart, int LabelLength, string? Destination,
         MacFormulaTarget? Target = null, string? ImageAlternative = null);
-    private sealed record MacReadingHeading(string Key, int Level, int Start, int End, int TitleStart, int TitleLength);
+    private sealed record MacReadingHeading(string Key, int Level, int Start, int End, int TitleStart, int TitleLength,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool WideInline = false);
     private sealed record MacReadingFormula(int Start, int Length, string Source, string CopyTex, bool Display,
         string? Number, string? Reference, bool Parenthesize, string? Label, MacFormulaTarget? Target = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AiHistoricalEquation? HistoricalPreview = null);
@@ -112,10 +116,12 @@ internal static partial class Program
         var inlineDocument = linksPossible || lexicalPossible ? Markdown.Parse(source, ChatMarkdown.ReadingPipeline) : null;
         var formulas = ReadingMath(source, inlineDocument);
         var tables = ReadingTables(source, formulas);
-        var (headings, listJoins, quotes, quoteHidden, listItems, listHidden, rules) = includeHeadings
-            ? ReadingBlockStructure(segment) : ([], null, null, null, null, null, null);
+        var (headings, listJoins, quotes, quoteHidden, listItems, listHidden, rules, containerFences, columns) = includeHeadings
+            ? ReadingBlockStructure(segment) : ([], null, null, null, null, null, null, null, null);
         var links = linksPossible && inlineDocument is not null ? ReadingLinks(source, inlineDocument) : null;
         var lexical = includeHeadings ? ReadingTextHidden(source, lexicalPossible ? inlineDocument : null, formulas) : null;
+        if (containerFences is not null)
+            lexical = lexical is null ? containerFences : lexical.Concat(containerFences).OrderBy(range => range.Start).ToArray();
         var styles = includeHeadings ? ReadingStyles(source, formulas, segment.IsRevision) : null;
         if (rules is { Length: > 0 })
             styles = styles is null ? rules : styles.Concat(rules).OrderBy(style => style.Start).ToArray();
@@ -125,7 +131,7 @@ internal static partial class Program
         {
             Presentation = new(formulas.Select(token => new MacReadingFormula(token.OriginalOffset, token.OriginalLength,
                 token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(),
-                tables, headings, links, styles, listJoins, quotes, quoteHidden, listItems, listHidden, lexical)
+                tables, headings, links, styles, listJoins, quotes, quoteHidden, listItems, listHidden, lexical, columns)
         };
     }).ToArray();
 
@@ -330,18 +336,34 @@ internal static partial class Program
         ReadingBlockStructure(segment, includeListJoins: false).Headings;
 
     private static (MacReadingHeading[] Headings, MacListJoin[]? ListJoins, MacReadingQuote[]? Quotes, MacHiddenRange[]? QuoteHidden,
-        MacReadingListItem[]? ListItems, MacHiddenRange[]? ListHidden, MacReadingStyle[]? RuleStyles) ReadingBlockStructure(
+        MacReadingListItem[]? ListItems, MacHiddenRange[]? ListHidden, MacReadingStyle[]? RuleStyles,
+        MacHiddenRange[]? ContainerFences, MacReadingColumns[]? Columns) ReadingBlockStructure(
         MacAnswerSegment segment, bool includeListJoins = true)
     {
         var source = segment.Text;
-        if (!CouldContainBlockStructure(source)) return ([], null, null, null, null, null, null);
+        if (!CouldContainBlockStructure(source)) return ([], null, null, null, null, null, null, null, null);
         var math = source.AsSpan().ContainsAny('$', '\\') ? new ChatMath() : null;
         var prepared = math?.Prepare(source, ChatMarkdown.ReadingPipeline) ?? source;
         var document = ChatMarkdown.Parse(prepared, ChatMarkdown.ReadingPipeline, out _, segment.IsRevision);
         int Original(int offset) => Math.Clamp(math?.OriginalPosition(offset) ?? offset, 0, source.Length);
         var result = new List<MacReadingHeading>();
-        foreach (var heading in document.OfType<HeadingBlock>())
+        var hasContainers = source.Contains(":::", StringComparison.Ordinal);
+        var headings = hasContainers ? document.Descendants<HeadingBlock>() : document.OfType<HeadingBlock>();
+        foreach (var heading in headings)
         {
+            var wideInline = false;
+            if (heading.Parent != document)
+            {
+                var insideContainer = false;
+                for (var parent = heading.Parent; parent is not null && parent != document; parent = parent.Parent)
+                {
+                    if (parent is not CustomContainer container) continue;
+                    insideContainer = true;
+                    wideInline |= container.Info == "columns" &&
+                        container.OfType<CustomContainer>().Count(cell => cell.Info == "column") >= 2;
+                }
+                if (!insideContainer) continue;
+            }
             var start = Original(heading.Span.Start);
             var end = Original(heading.Span.End + 1);
             while (start > 0 && source[start - 1] is not ('\r' or '\n')) start--;
@@ -351,9 +373,9 @@ internal static partial class Program
             var titleStart = heading.Inline?.FirstChild is { } first ? Original(first.Span.Start) : start;
             var titleEnd = heading.Inline?.LastChild is { } last ? Original(last.Span.End + 1) : titleStart;
             if (start < end && start <= titleStart && titleStart <= titleEnd && titleEnd <= end)
-                result.Add(new(segment.Id + ":" + heading.Span.Start, heading.Level, start, end, titleStart, titleEnd - titleStart));
+                result.Add(new(segment.Id + ":" + heading.Span.Start, heading.Level, start, end, titleStart, titleEnd - titleStart, wideInline));
         }
-        if (!includeListJoins) return ([.. result], null, null, null, null, null, null);
+        if (!includeListJoins) return ([.. result], null, null, null, null, null, null, null, null);
         var (joins, listItems, listHidden, listIndents) = ReadingLists(document, source, Original);
         var (quotes, quoteHidden) = source.Contains('>') ? ReadingQuotes(document, source, Original, listIndents) : default;
         List<MacReadingStyle>? rules = null;
@@ -386,7 +408,85 @@ internal static partial class Program
                 previous = block;
             }
         }
-        return ([.. result], joins, quotes, quoteHidden, listItems, listHidden, rules?.OrderBy(rule => rule.Start).ToArray());
+        var (fences, columns, containerJoins) = hasContainers
+            ? ReadingContainers(document, source, Original) : default;
+        if (containerJoins is not null)
+            joins = joins is null ? containerJoins : joins.Concat(containerJoins).OrderBy(join => join.Start).ToArray();
+        return ([.. result], joins, quotes, quoteHidden, listItems, listHidden, rules?.OrderBy(rule => rule.Start).ToArray(),
+            fences, columns);
+    }
+
+    private static (MacHiddenRange[]? Fences, MacReadingColumns[]? Columns, MacListJoin[]? Joins) ReadingContainers(
+        MarkdownDocument document, string source, Func<int, int> original)
+    {
+        List<MacHiddenRange>? fences = null;
+        List<MacReadingColumns>? groups = null;
+        List<MacListJoin>? joins = null;
+        var visitedParents = new HashSet<ContainerBlock>();
+        foreach (var node in document.Descendants<CustomContainer>())
+        {
+            var first = original(node.Span.Start);
+            var last = original(node.Span.End + 1);
+            if (first >= last || source[first] != ':') continue;
+            var start = LineStart(first);
+            var openingEnd = AfterLine(first);
+            AddFence(start, openingEnd);
+            var end = last;
+            if (node.ClosingFencedCharCount > 0)
+            {
+                var closingStart = last;
+                while (closingStart > openingEnd && source[closingStart - 1] is '\n' or '\r') closingStart--;
+                closingStart = LineStart(closingStart);
+                if (closingStart >= openingEnd)
+                {
+                    end = AfterLine(closingStart);
+                    AddFence(closingStart, end);
+                }
+            }
+            if (node.Count > 0) (joins ??= []).Add(new(original(node[0].Span.Start), false));
+            if (node.Parent is { } parent && visitedParents.Add(parent))
+            {
+                Block? previous = null;
+                foreach (var sibling in parent)
+                {
+                    if (previous is CustomContainer) (joins ??= []).Add(new(original(sibling.Span.Start), false));
+                    previous = sibling;
+                }
+            }
+            if (node.Info != "columns") continue;
+            var cells = node.OfType<CustomContainer>().Where(cell => cell.Info == "column").Select(cell =>
+            {
+                var bodyStart = AfterLine(original(cell.Span.Start));
+                var bodyEnd = original(cell.Span.End + 1);
+                if (cell.ClosingFencedCharCount > 0)
+                {
+                    while (bodyEnd > bodyStart && source[bodyEnd - 1] is '\n' or '\r') bodyEnd--;
+                    bodyEnd = LineStart(bodyEnd);
+                }
+                return new MacHiddenRange(bodyStart, Math.Max(0, bodyEnd - bodyStart));
+            }).ToArray();
+            if (cells.Length >= 2)
+                (groups ??= []).Add(new(start, end - start, cells));
+        }
+        return (fences?.OrderBy(fence => fence.Start).ToArray(), groups?.OrderBy(group => group.Start).ToArray(),
+            joins?.Distinct().OrderBy(join => join.Start).ToArray());
+
+        int LineStart(int offset)
+        {
+            while (offset > 0 && source[offset - 1] is not ('\r' or '\n')) offset--;
+            return offset;
+        }
+        int AfterLine(int offset)
+        {
+            while (offset < source.Length && source[offset] is not ('\r' or '\n')) offset++;
+            if (offset < source.Length && source[offset] == '\r') offset++;
+            if (offset < source.Length && source[offset] == '\n') offset++;
+            return offset;
+        }
+        void AddFence(int start, int end)
+        {
+            if (end > start) (fences ??= []).Add(new(start, end - start));
+        }
     }
 
     private static (MacListJoin[]?, MacReadingListItem[]?, MacHiddenRange[]?, Dictionary<ListBlock,(int Level,int Leading)>?) ReadingLists(
@@ -575,7 +675,7 @@ internal static partial class Program
             var line = row[..length].TrimStart();
             if (!line.IsEmpty)
             {
-                if (line[0] is '#' or '=' or '-' or '>') return true;
+                if (line[0] is '#' or '=' or '-' or '>' || line.StartsWith(":::")) return true;
                 if (line.Length >= 3 && line[0] is '*' or '_' &&
                     line.TrimEnd().IndexOfAnyExcept(line[0], ' ', '\t') < 0) return true;
                 if (line.Length > 1 && line[0] is '+' or '*' && line[1] is ' ' or '\t') return true;

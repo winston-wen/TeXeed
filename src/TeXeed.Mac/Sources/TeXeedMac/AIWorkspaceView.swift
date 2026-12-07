@@ -218,6 +218,7 @@ enum AIKeychain {
     private weak var practiceUnlockPanel: AIPracticePanel?
     private var practicePlacements: [PracticePlacement] = []
     private var tablePlacements: [TablePlacement] = []
+    private var columnPlacements: [(table: AIReadingColumns, range: NSRange)] = []
     private var tableViews: [TableIdentity: AIReadingTable] = [:]
     private var hasDisplayFormulaRows = false
     private var formulaScrollers: [ObjectIdentifier: AIReadingFormulaScrollView] = [:]
@@ -404,6 +405,8 @@ enum AIKeychain {
     private var readingResize: Task<Void, Never>?
     private var readingLaneRefresh: Task<Void, Never>?
     private var renderedReadingInsets: AIReadingLanes.Insets?
+    private var renderedColumnMode: Bool?
+    private var renderedColumnWidth: CGFloat = 0
     private var renderedFormulaNumberTabStop: CGFloat?
     private var practiceWidthAnchor: (editor: NSTextView, conversation: String?, range: NSRange, screenY: CGFloat)?
     private var widthReadingOrigin: NSPoint?
@@ -1399,8 +1402,15 @@ enum AIKeychain {
 
     private var readingLayoutNeedsRefresh: Bool {
         renderedReadingInsets.map { $0 != readingLanes.insets } == true ||
-            renderedFormulaNumberTabStop.map { $0 != formulaNumberTabStop } == true
+            renderedFormulaNumberTabStop.map { $0 != formulaNumberTabStop } == true ||
+            renderedColumnMode.map { $0 != usesWideColumns || $0 && renderedColumnWidth != answerColumnWidth } == true
     }
+
+    private var answerColumnWidth: CGFloat {
+        historyOnly ? max(0, reading.contentSize.width - 2 * readingTextInset - (preciseHistoryLayout ? 34 : 0)) : tableViewportWidth
+    }
+
+    private var usesWideColumns: Bool { answerColumnWidth >= AIReadingColumns.minimumLaneWidth }
 
     private func scheduleReadingLaneRefresh() {
         guard readingLayoutNeedsRefresh || widthReadingOrigin != nil, readingLaneRefresh == nil else { return }
@@ -1409,15 +1419,41 @@ enum AIKeychain {
             readingLaneRefresh = nil
             if readingLayoutNeedsRefresh {
                 let anchor = followsLiveReply || widthReadingOrigin != nil ? nil : practiceReadingAnchor()
-                if let renderedReadingInsets, renderedReadingInsets != readingLanes.insets {
-                    renderTranscript(scrollToEnd: followsLiveReply)
+                let switchesColumnMode = renderedColumnMode.map { $0 != usesWideColumns } == true
+                let previousSource = switchesColumnMode ? anchor.flatMap { readingAnchorSource($0.range) } : nil
+                if switchesColumnMode || renderedReadingInsets.map({ $0 != readingLanes.insets }) == true {
+                    if historyOnly, let historyPage { displayHistory(historyPage, preservingViewport: true) }
+                    else { renderTranscript(scrollToEnd: followsLiveReply) }
+                    if switchesColumnMode { transcript.setSelectedRange(NSRange(location: 0, length: 0)) }
                 } else {
                     refreshFormulaNumberTabStops()
+                    resizeAnswerColumns()
                 }
-                if let anchor { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
+                if let anchor {
+                    if let previousSource, let current = visibleAnswerRange(turn: previousSource.0, segment: previousSource.1,
+                                                                           source: previousSource.2, in: transcript) {
+                        restorePracticeReading(current, screenY: anchor.screenY)
+                    } else if previousSource == nil { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
+                }
             }
             restoreWidthReadingOrigin()
             scheduleReadingPositionRestore()
+        }
+    }
+
+    private func readingAnchorSource(_ range: NSRange) -> (String, String, NSRange)? {
+        bodySpans.first { $0.reader == nil && NSLocationInRange(range.location, $0.range) }.map {
+            ($0.turn, $0.segment.id, $0.rawRange(range))
+        }
+    }
+
+    private func resizeAnswerColumns() {
+        let width = answerColumnWidth
+        guard renderedColumnMode == true, renderedColumnWidth != width, let manager = transcript.layoutManager else { return }
+        renderedColumnWidth = width
+        for placement in columnPlacements {
+            placement.table.updateWidth(width)
+            manager.invalidateLayout(forCharacterRange: placement.range, actualCharacterRange: nil)
         }
     }
 
@@ -1500,10 +1536,13 @@ enum AIKeychain {
         reading.autohidesScrollers = true
     }
 
-    func displayHistory(_ page: AIRevisionHistoryPage) {
+    func displayHistory(_ page: AIRevisionHistoryPage, preservingViewport: Bool = false) {
+        let savedOrigin = preservingViewport ? reading.contentView.bounds.origin : .zero
         clearDisplayFormulaScrollers()
         cancelWidthReadingRestore()
         renderedReadingInsets = nil
+        renderedColumnMode = nil
+        columnPlacements.removeAll(keepingCapacity: true)
         renderedFormulaNumberTabStop = nil
         ReadingAutoScroll.stop(in: reading)
         equationPreview.close()
@@ -1530,11 +1569,11 @@ enum AIKeychain {
                      to: content, attributes: attributes)
         transcript.textStorage?.setAttributedString(content)
         transcript.setSelectedRange(NSRange(location: 0, length: 0))
-        reading.contentView.scroll(to: .zero)
+        reading.contentView.scroll(to: reading.contentView.constrainBoundsRect(NSRect(origin: savedOrigin, size: reading.contentView.bounds.size)).origin)
         reading.reflectScrolledClipView(reading.contentView)
         historyRevealTask?.cancel()
         historyRevealTask = nil
-        historyRevealPending = page.row != nil
+        historyRevealPending = page.row != nil && !preservingViewport
         revealHistoryRow()
         if historyRevealPending {
             historyRevealTask = Task { [weak self] in
@@ -1554,6 +1593,8 @@ enum AIKeychain {
         clearDisplayFormulaScrollers()
         cancelWidthReadingRestore()
         renderedReadingInsets = nil
+        renderedColumnMode = nil
+        columnPlacements.removeAll(keepingCapacity: true)
         renderedFormulaNumberTabStop = nil
         hasPictures = false
         let quote = NSMutableAttributedString()
@@ -1616,6 +1657,8 @@ enum AIKeychain {
         let previousPractice = practicePlacements.map(\.view)
         practicePlacements.removeAll(keepingCapacity: true)
         tablePlacements.removeAll(keepingCapacity: true)
+        columnPlacements.removeAll(keepingCapacity: true)
+        renderedColumnMode = nil
         let activePractice = Set((current?.turns ?? []).filter { $0.form != nil }.map(\.id))
         practicePanels = practicePanels.filter { activePractice.contains($0.key) }
         answerSpans.removeAll(keepingCapacity: true)
@@ -3171,6 +3214,9 @@ enum AIKeychain {
             for index in tablePlacements.indices {
                 tablePlacements[index].offset = transform(NSRange(location: tablePlacements[index].offset, length: 1)).location
             }
+            for index in columnPlacements.indices {
+                columnPlacements[index].range = transform(columnPlacements[index].range)
+            }
         } else if let placement = tablePlacements.first(where: { $0.view.textView === reader }) {
             placement.view.remapCells(using: transform)
             placement.view.refreshMetrics()
@@ -3413,7 +3459,17 @@ enum AIKeychain {
         var markdownLinkIndex = 0
         let tables = segment.presentation?.tables ?? []
         let textHidden = segment.presentation?.textHidden ?? []
-        let structureHidden = (segment.presentation?.quoteHidden ?? []) + (segment.presentation?.listHidden ?? []) + textHidden
+        let columns = segment.presentation?.columns ?? []
+        let showsColumns = !columns.isEmpty && !draftOrigin
+        let wideColumns = showsColumns && usesWideColumns
+        let columnSkips = wideColumns ? columns.flatMap(\.outsideCells) : []
+        let emptyCells: [Int] = wideColumns ? Set(columns.flatMap(\.cells).filter { cell in
+            NSMaxRange(cell.range) <= source.length &&
+                source.rangeOfCharacter(from: CharacterSet.whitespacesAndNewlines.inverted, options: [], range: cell.range).location == NSNotFound
+        }.map(\.start)).sorted() : []
+        var emptyCellIndex = 0
+        var emptyCellRanges: [Int: NSRange] = [:]
+        let structureHidden = (segment.presentation?.quoteHidden ?? []) + (segment.presentation?.listHidden ?? []) + textHidden + columnSkips
         let hidden = structureHidden.isEmpty ? segment.hidden ?? []
             : ((segment.hidden ?? []) + structureHidden).sorted { $0.start < $1.start }
         var hiddenIndex = 0
@@ -3593,7 +3649,26 @@ enum AIKeychain {
         func appendUnedited(_ raw: NSRange, _ style: [NSAttributedString.Key: Any], inTable: Bool) {
             var cursor = raw.location
             while marker < links.count, links[marker].0 < cursor { marker += 1 }
+            while emptyCellIndex < emptyCells.count, emptyCells[emptyCellIndex] < cursor { emptyCellIndex += 1 }
             while cursor <= NSMaxRange(raw) {
+                let emptyCell = !inTable && emptyCellIndex < emptyCells.count && emptyCells[emptyCellIndex] <= NSMaxRange(raw)
+                    ? emptyCells[emptyCellIndex] : Int.max
+                if emptyCell == cursor {
+                    var invisible = style
+                    let thin = (style[.paragraphStyle] as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
+                        ?? NSMutableParagraphStyle()
+                    thin.minimumLineHeight = 0.001
+                    thin.maximumLineHeight = thin.minimumLineHeight
+                    invisible[.paragraphStyle] = thin
+                    invisible[.texeedReadingStructuralSeparator] = true
+                    if output.length > 0, ![10, 13].contains((output.string as NSString).character(at: output.length - 1)) {
+                        output.append(NSAttributedString(string: "\n", attributes: style))
+                    }
+                    emptyCellRanges[emptyCell] = NSRange(location: output.length, length: 2)
+                    output.append(NSAttributedString(string: "\u{2063}\n", attributes: invisible))
+                    emptyCellIndex += 1
+                    continue
+                }
                 while formulaIndex < formulas.count, formulas[formulaIndex].start < cursor { formulaIndex += 1 }
                 while fieldIndex < embedded.count, embedded[fieldIndex].range.location < cursor { fieldIndex += 1 }
                 var formula = formulaIndex < formulas.count ? formulas[formulaIndex] : nil
@@ -3609,9 +3684,12 @@ enum AIKeychain {
                 }
                 let link = markdownLinkIndex < markdownLinks.count ? markdownLinks[markdownLinkIndex] : nil
                 let linkOffset = link.flatMap { NSMaxRange($0.range) <= NSMaxRange(raw) ? $0.start : nil } ?? Int.max
-                if hiddenOffset < min(formula?.start ?? Int.max, fieldOffset, markerOffset, linkOffset) {
+                if emptyCell < hiddenOffset && emptyCell < min(formula?.start ?? Int.max, fieldOffset, markerOffset, linkOffset) {
+                    appendText(NSRange(location: cursor, length: emptyCell - cursor), style)
+                    cursor = emptyCell
+                } else if hiddenOffset < min(formula?.start ?? Int.max, fieldOffset, markerOffset, linkOffset) {
                     appendText(NSRange(location: cursor, length: hiddenOffset - cursor), style)
-                    cursor = NSMaxRange(hiddenRange)
+                    cursor = min(NSMaxRange(hiddenRange), emptyCell)
                     while marker < links.count, links[marker].0 < cursor { marker += 1 }
                 } else if markerOffset <= NSMaxRange(raw), markerOffset <= min(formula?.start ?? Int.max, fieldOffset, linkOffset) {
                     appendText(NSRange(location: cursor, length: markerOffset - cursor), style)
@@ -3886,7 +3964,7 @@ enum AIKeychain {
         }
 
         var cursor = 0
-        for section in AIHeadingFolding(segment).sections {
+        for section in AIHeadingFolding(segment, wideColumns: wideColumns).sections {
             let heading = section.heading
             headingNumbers[heading.level - 1] += 1
             for index in heading.level..<headingNumbers.count { headingNumbers[index] = 0 }
@@ -3908,7 +3986,7 @@ enum AIKeychain {
                 before: source.substring(with: heading.titleRange), attributes: attributes)
             result.append(NSAttributedString(string: marker, attributes: markerStyle))
             if heading.titleLength > 0 { appendInline(heading.titleRange, attributes) }
-            let closed = collapsedSections?[heading.key] == true
+            let closed = section.foldable && collapsedSections?[heading.key] == true
             if closed {
                 var hint = markerStyle
                 hint[.foregroundColor] = palette.chatMuted
@@ -3917,8 +3995,10 @@ enum AIKeychain {
                 result.append(NSAttributedString(string: "（已折叠）", attributes: hint))
             }
             headingStarts.append(start)
-            headingControls.append(.init(turnID: turn, key: heading.key,
-                                         range: NSRange(location: start, length: result.length - start)))
+            if section.foldable {
+                headingControls.append(.init(turnID: turn, key: heading.key,
+                                             range: NSRange(location: start, length: result.length - start)))
+            }
             result.append(NSAttributedString(string: "\n", attributes: attributes))
             cursor = closed ? section.end : heading.end
         }
@@ -3971,6 +4051,70 @@ enum AIKeychain {
                                      hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists,
                                      hasThematicRules: hasThematicRules, hasInlineStyling: hasInlineStyling, alignMixedLines: alignMixedLines,
                                      hasLexicalProjection: !textHidden.isEmpty)
+        if showsColumns {
+            let width = answerColumnWidth
+            renderedColumnMode = wideColumns
+            renderedColumnWidth = width
+            if wideColumns {
+                let spans = Array(bodySpans[firstBodySpan...].filter { $0.reader == nil })
+                let leading = (attributes[.paragraphStyle] as? NSParagraphStyle)?.headIndent ?? 0
+                installAnswerColumns(columns, spans: spans, emptyCells: emptyCellRanges, width: width, leading: leading, in: result)
+            }
+        }
+    }
+
+    private func installAnswerColumns(_ groups: [AIAnswerColumns], spans: [BodySpan], emptyCells: [Int: NSRange],
+                                      width: CGFloat, leading: CGFloat, in result: NSMutableAttributedString) {
+        func visible(_ source: NSRange) -> NSRange? {
+            var start = 0, end = spans.count
+            while start < end {
+                let middle = (start + end) / 2
+                if NSMaxRange(spans[middle].source) <= source.location { start = middle + 1 }
+                else { end = middle }
+            }
+            var range: NSRange?
+            for span in spans[start...] {
+                if span.source.location >= NSMaxRange(source) { break }
+                let contact = NSIntersectionRange(span.source, source)
+                guard contact.length > 0 else { continue }
+                let piece = span.atom ? span.range : NSRange(location: span.range.location + contact.location - span.source.location,
+                                                             length: contact.length)
+                range = range.map { NSUnionRange($0, piece) } ?? piece
+            }
+            return range
+        }
+        let content = result.mutableString
+        var ancestors: [(AIAnswerColumns, AIReadingColumns)] = []
+        for group in groups {
+            while let enclosing = ancestors.last, NSMaxRange(enclosing.0.range) <= group.start { ancestors.removeLast() }
+            let cells = group.cells.compactMap { emptyCells[$0.start] ?? visible($0.range) }
+            guard cells.count == group.cells.count, cells.count >= 2 else { continue }
+            let parent: (AIReadingColumns, Int)? = ancestors.last.flatMap { model, table in
+                model.cells.firstIndex(where: { NSLocationInRange(group.start, $0.range) }).map { (table, $0) }
+            }
+            let table = AIReadingColumns(columns: cells.count, width: width, leading: leading, parentCell: parent)
+            ancestors.append((group, table))
+            for (i, cell) in cells.enumerated() {
+                let block = table.cell(i, borderColor: palette.guide)
+                let paragraphs = content.paragraphRange(for: cell)
+                var rowStart = paragraphs.location
+                while rowStart < NSMaxRange(paragraphs) {
+                    let line = content.paragraphRange(for: NSRange(location: rowStart, length: 1))
+                    let inherited = result.attribute(.paragraphStyle, at: rowStart, effectiveRange: nil) as? NSParagraphStyle
+                    let style = inherited?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
+                    style.textBlocks += [block]
+                    if parent == nil {
+                        style.firstLineHeadIndent = max(0, style.firstLineHeadIndent - leading)
+                        style.headIndent = max(0, style.headIndent - leading)
+                    }
+                    style.tailIndent = 0
+                    result.addAttribute(.paragraphStyle, value: style, range: line)
+                    result.addAttribute(.texeedAnswerColumnParagraph, value: table, range: line)
+                    rowStart = NSMaxRange(line)
+                }
+            }
+            if let first = cells.first, let last = cells.last { columnPlacements.append((table, NSUnionRange(first, last))) }
+        }
     }
 
     private func readingMarkupStyle(_ kind: AIAnswerStyle.Traits, from base: [NSAttributedString.Key: Any])
@@ -4414,7 +4558,7 @@ enum AIKeychain {
 
     private func revealHeadingPath(turnID: String, segment: AIAnswerSegment, offset: Int) {
         guard let turn = current?.turns.first(where: { $0.id == turnID }) else { return }
-        let keys = AIHeadingFolding(segment).enclosing(offset, folded: turn.collapsedSections ?? [:])
+        let keys = AIHeadingFolding(segment, wideColumns: usesWideColumns).enclosing(offset, folded: turn.collapsedSections ?? [:])
         let changed = setHeadingFolds(keys, in: turnID, collapsed: false)
         if turn.foldState.collapsed { changeTurnFold(.reveal, id: turnID) }
         else if changed { renderTranscript(scrollToEnd: false) }
@@ -6401,6 +6545,19 @@ private extension NSAttributedString.Key {
             } else {
                 if values[.texeedAnswerCodeBlock] != nil || values[.texeedAnswerQuotes] != nil { customized = true }
                 output.appendText(characters.substring(with: range))
+            }
+        }
+        if let columns = storage.attribute(.texeedAnswerColumnParagraph, at: selection.location, effectiveRange: nil) as? AIReadingColumns,
+           storage.attribute(.texeedAnswerColumnParagraph, at: NSMaxRange(selection) - 1, effectiveRange: nil) as? AIReadingColumns === columns {
+            var extent = NSRange()
+            _ = storage.attribute(.texeedAnswerColumnParagraph, at: selection.location, longestEffectiveRange: &extent,
+                                  in: NSRange(location: 0, length: storage.length))
+            let characters = storage.string as NSString
+            var end = NSMaxRange(extent)
+            while end > extent.location, [10, 13].contains(characters.character(at: end - 1)) { end -= 1 }
+            if selection.location == extent.location, NSMaxRange(selection) >= end {
+                output.endParagraph()
+                customized = true
             }
         }
         return customized ? output.text : nil

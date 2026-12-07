@@ -129,3 +129,18 @@
 .reading-font-notice { flex: none; padding: 3px 0; color: var(--muted); font: 12px/1.5 var(--sans); }
 .reader-view:has(> .reading-font-notice:not([hidden])) { display: flex; flex-direction: column; }
 .reader-view:has(> .reading-font-notice:not([hidden])) > .reader { height: auto; min-height: 0; flex: 1; }
+
+/* MarkdownView reaches 560 DIP at a 651-DIP conversation pane. The shell
+   already excludes its 8 + 14 px side margins. */
+.reading-shell :is([data-reading-columns], .reading-column, .reading-column-extra) { display:contents }
+.reading-shell :is(.reading-column, .reading-column-extra) > :is(p,h1,h2,h3,h4,h5,h6) { margin-block:0 10px }
+.reading-shell [data-reading-columns] > :last-child > :last-child { margin-bottom:0 }
+@container (min-width:629px) {
+  .reading-shell [data-reading-columns] { display:grid; grid-template-columns:repeat(var(--reading-column-count),minmax(0,1fr));
+    gap:12px; padding:6px; min-width:0 }
+  .reading-shell .reading-column { display:block; min-width:0; padding:10px; border:1px solid var(--guide) }
+  .reading-shell [data-reading-columns] > :last-child > :is(p,h1,h2,h3,h4,h5,h6):last-child { margin-bottom:10px }
+  .reading-shell [data-reading-columns] > .reading-column-extra { display:none }
+  .answer > .passage:has(> .passage-body > [data-reading-columns]):not(:last-child) { margin-block:4px 12px }
+}
+.reading-shell [data-reading-columns] [hidden] { display:none !important }

@@ -84,6 +84,10 @@ function scrollEnd(){
  requestAnimationFrame(()=>{align();requestAnimationFrame(()=>{align();if(readingEnd===intent&&!running)readingEnd=null;});});
 }
 function svgHtml(turn){
+ if(answerHasContainers(turn.answer)&&turn.answerColumnVersion!==1){
+  turn.answerHeadingVersion=1;turn.answerColumnVersion=1;
+  return turn.answerHtml=renderSavedAnswer(turn.answer,turn.id+(turn.id.startsWith('sim-')?'-playback':''));
+ }
  if(turn.answerHtml){if(turn.answerHeadingVersion!==1){turn.answerHtml=restoreAnswerHeadings(turn.answerHtml,turn.answer);turn.answerHeadingVersion=1;}return turn.answerHtml;}
  const bundled=BUNDLED_TURNS.find(t=>t.id===turn.id&&t.answer===turn.answer);if(bundled)return bundled.answerHtml;
  const source=[DATA.playback,...BUNDLED_TURNS].find(t=>t.answer===turn.answer);
@@ -453,6 +457,17 @@ function fitInlineBranchTable(table){
  table.classList.add('inline-branch-table');table.style.minWidth='max(100%, '+total+'px)';
 }
 const readingListProjectionCache=new WeakMap();
+function wideReadingColumns(element){
+ return (element.closest('.reading-shell')?.clientWidth??0)>=629;
+}
+function columnBodyBlocks(group){
+ const result=[];
+ for(const cell of group.children)for(const block of cell.children){
+  if(block.matches('[data-reading-columns]'))result.push(...columnBodyBlocks(block));
+  else result.push(block);
+ }
+ return result;
+}
 function enhanceAnswers(scope=document){
  prepareReadingMath(scope);
  scope.querySelectorAll('.math').forEach(m=>m.removeAttribute('tabindex'));
@@ -477,14 +492,46 @@ function enhanceAnswers(scope=document){
    if(projection.structure)applyReadingListProjection(answer,projection.structure);
   }
   for(const p of answer.querySelectorAll(':scope>.passage')){
+   const columns=p.querySelector(':scope > .passage-body > [data-reading-columns]');
+   if(columns){
+    const wide=wideReadingColumns(p);
+    p.hidden=!!hiding.length&&wide;
+    const ids=new Map([...columns.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((heading,i)=>[heading,p.id+'-column-heading-'+i]));
+    if(wide){
+     for(const [heading,id] of ids){
+      if(heading.closest('.reading-column-extra'))continue;
+      heading.id=id;
+      heading.innerHTML=numberLabel(heading);
+     }
+    }else{
+     for(const block of columnBodyBlocks(columns)){
+      const level=/^H[1-6]$/.test(block.tagName)?Number(block.tagName.slice(1)):0;
+      if(!level){block.hidden=!!hiding.length;continue;}
+      hiding=hiding.filter(x=>x<level);
+      block.hidden=!!hiding.length;
+      block.id=ids.get(block);
+      const collapsed=!!t.sections?.[block.id];
+      const toggle=document.createElement('span');toggle.className='heading-toggle';toggle.dataset.section=block.id;
+      toggle.tabIndex=-1;toggle.setAttribute('role','link');toggle.setAttribute('aria-expanded',String(!collapsed));
+      toggle.innerHTML=numberLabel(block)+(collapsed?'<span class="heading-collapsed">（已折叠）</span>':'');
+      block.replaceChildren(toggle);
+      if(collapsed)hiding.push(level);
+     }
+    }
+    continue;
+   }
    const headings=[...p.querySelectorAll('h1,h2,h3,h4,h5,h6')],h=headings[0];
    if(!h){p.hidden=!!hiding.length||p.dataset.readingHidden==='true';continue;}
    const level=Number(h.tagName.slice(1));hiding=hiding.filter(x=>x<level);p.hidden=!!hiding.length||p.dataset.readingHidden==='true';
    let firstLabel;
-   for(const heading of headings){const depth=Number(heading.tagName.slice(1));numbers[depth-1]++;numbers.fill(0,depth);const label='<span class="heading-marker" aria-hidden="true">['+(index+1)+':'+numbers.slice(0,depth).join('.')+']</span><span class="heading-label">'+heading.innerHTML+'</span>';if(heading===h)firstLabel=label;else heading.innerHTML=label;}
+   for(const heading of headings){const label=numberLabel(heading);if(heading===h)firstLabel=label;else heading.innerHTML=label;}
    const collapsed=!!t.sections?.[p.id],b=document.createElement('span');b.className='heading-toggle';b.dataset.section=p.id;
    b.tabIndex=-1;b.setAttribute('role','link');b.setAttribute('aria-expanded',String(!collapsed));
    b.innerHTML=firstLabel+(collapsed?'<span class="heading-collapsed">（已折叠）</span>':'');h.replaceChildren(b);if(collapsed)hiding.push(level);
+  }
+  function numberLabel(heading){
+   const depth=Number(heading.tagName.slice(1));numbers[depth-1]++;numbers.fill(0,depth);
+   return '<span class="heading-marker" aria-hidden="true">['+(index+1)+':'+numbers.slice(0,depth).join('.')+']</span><span class="heading-label">'+heading.innerHTML+'</span>';
   }
  });
 }
@@ -761,7 +808,7 @@ function serializeReadingClipboard(root, rootBreak = true, quoteSelection = fals
  function visit(node, addBreak) {
   if (node.nodeType === Node.TEXT_NODE) {
    if (!node.nodeValue.trim() && (node.parentElement?.matches('table,thead,tbody,tfoot,tr,colgroup,blockquote,ul,ol,li') ||
-        (quoteSelection||compactBlocks) && node.parentElement?.matches('.passage-body,.passage') ||
+        (quoteSelection||compactBlocks) && node.parentElement?.matches('.passage-body,.passage,[data-reading-columns],.reading-column,.reading-column-extra') ||
         (quoteSelection||compactBlocks) && node.parentNode===root && root.nodeType===Node.DOCUMENT_FRAGMENT_NODE)) return;
    appendText(node.nodeValue);
    return;
@@ -799,6 +846,17 @@ function serializeReadingClipboard(root, rootBreak = true, quoteSelection = fals
  return quoteSelection && output.endsWith('\n') ? output.slice(0,-1) : output;
 }
 function readingClipboardRange(range,fragment=range.cloneContents()){
+ const el=node=>node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;
+ const firstColumn=el(range.startContainer)?.closest('[data-reading-columns]');
+ const lastColumn=el(range.endContainer)?.closest('[data-reading-columns]');
+ const shell=el(range.commonAncestorContainer)?.closest('.reading-shell');
+ const wide=!!shell&&shell.clientWidth>=629;
+ const hasColumns=!!firstColumn||!!lastColumn||!!fragment.querySelector('[data-reading-columns]');
+ if(hasColumns&&wide)fragment.querySelectorAll('.reading-column-extra').forEach(node=>node.remove());
+ const wholeColumnGroup=wide&&firstColumn&&firstColumn===lastColumn&&
+  el(range.startContainer).closest('.reading-column')===firstColumn.querySelector(':scope > .reading-column')&&
+  el(range.endContainer).closest('.reading-column')===[...firstColumn.querySelectorAll(':scope > .reading-column')].at(-1)&&
+  range.startOffset===0&&range.endContainer.nodeType===Node.TEXT_NODE&&range.endOffset===range.endContainer.length;
  const quoted=node=>(node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest('blockquote');
  const from=quoted(range.startContainer), to=quoted(range.endContainer);
  const sameQuote=!!(from&&to&&(from.contains(to)||to.contains(from)));
@@ -817,8 +875,8 @@ function readingClipboardRange(range,fragment=range.cloneContents()){
  const crossesInlineStyle=!!fragment.querySelector('em,strong,s');
  const lexical=!!fragment.querySelector('[data-reading-lexical]')||
   !!(range.commonAncestorContainer.parentElement?.closest('[data-reading-lexical]'));
- return serializeReadingClipboard(fragment,true,sameQuote||sameList||crossesRule||(crossesInlineStyle||lexical)&&!crossesHeading,
-                                   crossesRule||crossesHeading||crossesInlineStyle||lexical);
+ return serializeReadingClipboard(fragment,true,!wholeColumnGroup&&(hasColumns||sameQuote||sameList||crossesRule||(crossesInlineStyle||lexical)&&!crossesHeading),
+                                   hasColumns||crossesRule||crossesHeading||crossesInlineStyle||lexical);
 }
 function showWholeFormulaSelection(target,selectObject=false){
  const selection=window.getSelection();
@@ -1013,7 +1071,7 @@ function restoreBranchSelection(){
 function returnBranchOrigin(){
  const child=current(),source=child.branchSource,parent=source&&state.conversations.find(c=>c.id===source.parentId),turn=parent?.turns.find(t=>t.id===source.turn);if(!parent||!turn){status('原会话或来源已不存在。');return;}
  revealFoldedTurn(turn,parent.turns);openConversation(parent.id);cancelReadingRestore();const marker=()=>document.querySelector('[data-revision-ref="'+CSS.escape('branch:'+child.id)+'"]'),owner=()=>marker()?.closest('.passage')||$(source.block);
- if(revealHeadingAncestors(turn,owner()))renderTurns();
+ if(revealHeadingAncestors(turn,marker()||branchQuoteRange(source)?.startContainer||owner()))renderTurns();
  if(!revealRevisedTableEndpoint(turn,source,marker()?.closest('.passage')||$(source.endBlock)||owner())){
   const quote=branchQuoteRange(source);
   if(quote){
@@ -1039,17 +1097,27 @@ function branchQuoteRange(source){
  return null;
 }
 function revealHeadingAncestors(turn,target){
- const passage=target?.closest('.passage'),answer=passage?.closest('.answer');
+ const node=target?.nodeType===Node.TEXT_NODE?target.parentElement:target;
+ const passage=node?.closest('.passage'),answer=passage?.closest('.answer');
  if(!answer||!turn.sections)return false;
  const ancestors=[];
- for(const block of answer.querySelectorAll(':scope>.passage')){
-  const heading=block.querySelector('h1,h2,h3,h4,h5,h6');
+ const blocks=[];
+ for(const item of answer.querySelectorAll(':scope>.passage')){
+  const columns=item.querySelector(':scope > .passage-body > [data-reading-columns]');
+  if(!columns)blocks.push({block:item,heading:item.querySelector('h1,h2,h3,h4,h5,h6')});
+  else if(wideReadingColumns(item)||node===item)blocks.push({block:item});
+  else for(const block of columnBodyBlocks(columns))blocks.push({
+   block,heading:block.matches('h1,h2,h3,h4,h5,h6')?block:null
+  });
+ }
+ for(const {block,heading} of blocks){
+  const reached=block===node||block.contains(node);
   if(heading){
    const level=Number(heading.tagName.slice(1));
    while(ancestors.length&&ancestors.at(-1).level>=level)ancestors.pop();
-   if(block!==passage)ancestors.push({level,id:block.id});
+   if(!reached)ancestors.push({level,id:block.id});
   }
-  if(block===passage){
+  if(reached){
    const closed=ancestors.filter(ancestor=>turn.sections[ancestor.id]);
    closed.forEach(ancestor=>{turn.sections[ancestor.id]=false;});
    return closed.length>0;
@@ -2512,8 +2580,16 @@ window.addEventListener('texeed-reading-layout',refitAnnotationViewport);
 window.addEventListener('texeed-reading-thumb-press',()=>{annotationViewportRefit=null;});
 const readingViewport=$('reader');
 let lastReaderBounds=null,readerRounding=0,chromeScrollOffset=null;
+let lastReadingColumnsWide=null;
 new ResizeObserver(()=>{
  const bounds=readingViewport.getBoundingClientRect(),previous=lastReaderBounds;
+ const columnsWide=wideReadingColumns(readingViewport),previousColumnsWide=lastReadingColumnsWide;
+ lastReadingColumnsWide=columnsWide;
+ if(previousColumnsWide!==null&&columnsWide!==previousColumnsWide&&readingViewport.querySelector('[data-reading-columns]')){
+  const selection=getSelection();
+  if(selection?.rangeCount&&!selection.isCollapsed&&readingViewport.contains(selection.anchorNode))selection.removeAllRanges();
+  if(readingViewport.querySelector('[data-reading-columns] :is(h1,h2,h3,h4,h5,h6)'))renderTurns();
+ }
  lastReaderBounds=bounds.height?bounds:null;
  if(previous&&bounds.width!==previous.width)fitInlineBranchButtons();
  // Opening a toolbar above the transcript changes the screen origin of every visible row.

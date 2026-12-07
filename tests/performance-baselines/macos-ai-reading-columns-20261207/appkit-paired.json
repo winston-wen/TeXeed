@@ -1,0 +1,190 @@
+{
+  "columns": {
+    "pairs": [
+      {
+        "baseline": {
+          "loadedMs": 409.649833,
+          "netHeapBytes": 6350528,
+          "resizeMs": 1098.524958,
+          "visibleControls": 22
+        },
+        "candidate": {
+          "loadedMs": 431.799875,
+          "netHeapBytes": 6352464,
+          "resizeMs": 1093.163123,
+          "visibleControls": 22
+        }
+      },
+      {
+        "candidate": {
+          "loadedMs": 419.613166,
+          "netHeapBytes": 6337488,
+          "resizeMs": 1095.162417,
+          "visibleControls": 22
+        },
+        "baseline": {
+          "loadedMs": 415.688833,
+          "netHeapBytes": 6341136,
+          "resizeMs": 1094.011625,
+          "visibleControls": 22
+        }
+      },
+      {
+        "baseline": {
+          "loadedMs": 420.639833,
+          "netHeapBytes": 6107216,
+          "resizeMs": 1088.842043,
+          "visibleControls": 22
+        },
+        "candidate": {
+          "loadedMs": 450.261291,
+          "netHeapBytes": 6352800,
+          "resizeMs": 1083.6987060000001,
+          "visibleControls": 22
+        }
+      },
+      {
+        "candidate": {
+          "loadedMs": 424.646583,
+          "netHeapBytes": 6583264,
+          "resizeMs": 1094.280875,
+          "visibleControls": 22
+        },
+        "baseline": {
+          "loadedMs": 414.75525,
+          "netHeapBytes": 6101952,
+          "resizeMs": 1100.586041,
+          "visibleControls": 22
+        }
+      },
+      {
+        "baseline": {
+          "loadedMs": 419.57375,
+          "netHeapBytes": 6096864,
+          "resizeMs": 1095.1019580000002,
+          "visibleControls": 22
+        },
+        "candidate": {
+          "loadedMs": 418.219,
+          "netHeapBytes": 6498272,
+          "resizeMs": 1093.17129,
+          "visibleControls": 22
+        }
+      },
+      {
+        "candidate": {
+          "loadedMs": 441.719875,
+          "netHeapBytes": 6348848,
+          "resizeMs": 1066.394999,
+          "visibleControls": 22
+        },
+        "baseline": {
+          "loadedMs": 408.5155,
+          "netHeapBytes": 6097584,
+          "resizeMs": 1091.766209,
+          "visibleControls": 22
+        }
+      },
+      {
+        "baseline": {
+          "loadedMs": 403.423334,
+          "netHeapBytes": 6336320,
+          "resizeMs": 1095.356124,
+          "visibleControls": 22
+        },
+        "candidate": {
+          "loadedMs": 426.969334,
+          "netHeapBytes": 6542496,
+          "resizeMs": 1091.5658329999999,
+          "visibleControls": 22
+        }
+      }
+    ],
+    "pairedMedianDelta": {
+      "loadedMs": 22.150041999999985,
+      "resizeMs": -5.143336999999974,
+      "netHeapBytes": 245584,
+      "visibleControls": 0
+    }
+  },
+  "plain": {
+    "pairs": [
+      {
+        "baseline": {
+          "loadedMs": 414.325083,
+          "netHeapBytes": 6087824,
+          "resizeMs": 1082.8770410000002,
+          "visibleControls": 22
+        },
+        "candidate": {
+          "loadedMs": 416.824916,
+          "netHeapBytes": 6101792,
+          "resizeMs": 1090.5636650000001,
+          "visibleControls": 22
+        }
+      },
+      {
+        "candidate": {
+          "loadedMs": 419.063458,
+          "netHeapBytes": 6090784,
+          "resizeMs": 1091.891165,
+          "visibleControls": 22
+        },
+        "baseline": {
+          "loadedMs": 417.819875,
+          "netHeapBytes": 6099984,
+          "resizeMs": 1107.107333,
+          "visibleControls": 22
+        }
+      },
+      {
+        "baseline": {
+          "loadedMs": 396.196583,
+          "netHeapBytes": 6086384,
+          "resizeMs": 1080.694667,
+          "visibleControls": 22
+        },
+        "candidate": {
+          "loadedMs": 416.301959,
+          "netHeapBytes": 6324960,
+          "resizeMs": 1098.36354,
+          "visibleControls": 22
+        }
+      },
+      {
+        "candidate": {
+          "loadedMs": 407.842583,
+          "netHeapBytes": 6090336,
+          "resizeMs": 1096.025335,
+          "visibleControls": 22
+        },
+        "baseline": {
+          "loadedMs": 421.521708,
+          "netHeapBytes": 6101360,
+          "resizeMs": 1089.7413749999998,
+          "visibleControls": 22
+        }
+      },
+      {
+        "baseline": {
+          "loadedMs": 399.410208,
+          "netHeapBytes": 6088096,
+          "resizeMs": 1082.959125,
+          "visibleControls": 22
+        },
+        "candidate": {
+          "loadedMs": 409.014541,
+          "netHeapBytes": 6084576,
+          "resizeMs": 1104.412959,
+          "visibleControls": 22
+        }
+      }
+    ],
+    "pairedMedianDelta": {
+      "loadedMs": 2.499832999999967,
+      "resizeMs": 7.686623999999938,
+      "netHeapBytes": -3520,
+      "visibleControls": 0
+    }
+  }
+}

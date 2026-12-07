@@ -2640,3 +2640,7 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 使用同一合成会话、相同两次审批和回环服务，交替比较构建 161 的双按钮 sheet 与独立审批窗。首次审批显示的七对中位差为 +3.03 ms，原轮到达阅读区 +18.52 ms，连带轮复核结束 +60.88 ms。主窗可见控件仍为 25，审批窗的可见视图和子控件从 21 降到 14。结束后 520 ms 净在用堆增加 1,408,704 B；该值包含 AppKit / 字体缓存，不能读成单窗控件或某个字体的分配量。折叠时不创建源码预览、行号或意见输入。 [逐对样本](../tests/performance-baselines/macos-ai-revision-approval-20261207/appkit-ask-paired.json) · [KUMA 与 AppKit 客户区、意见往返](../tests/performance-baselines/macos-ai-revision-approval-20261207/)
 
 同一夹具切到「完全访问」、不打开审批窗时，五对对照的净在用堆中位差为 −4,192 B，主窗控件仍同为 25；总耗时配对差 +62.91 ms，与审批场景同量级，不能视为审批窗造成的额外耗时。堆增量只在实际打开两次审批窗的路径出现。旧版 sheet 在离屏探针里用与旧回归一致的挂接替身，新窗走真实 AppKit 子窗；读数用于区分会话主路径与审批路径，不是窗口服务器的独立分配账单。 [完全访问逐对样本](../tests/performance-baselines/macos-ai-revision-approval-20261207/appkit-full-paired.json)
+
+### macOS 自定义分栏改宽
+
+同一合成 Markdown、七档宽度状态及本机 AppKit 探针交替运行构建 162 和 163。新版可在同一 TextKit 文本容器中排等宽列，旧版显示原始围栏。七对样本的首开配对中位差 +22.15 ms，七档改宽合计 −5.14 ms，结束净在用堆 +245,584 B，可见控件两版同为 22。五对只含相同普通段落的对照分别为 +2.50 ms、+7.69 ms、−3,520 B、控件无变化；可稳定区分的是分栏路径新增的排版和样式留存，而非普通正文的常驻控件。跨阈值才重建会话排版，同侧调整表格列宽并让 TextKit 重排。 [配对样本](../tests/performance-baselines/macos-ai-reading-columns-20261207/appkit-paired.json) · [原版与原生逐行坐标](../tests/performance-baselines/macos-ai-reading-columns-20261207/)

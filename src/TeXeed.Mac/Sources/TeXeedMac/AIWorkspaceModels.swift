@@ -125,6 +125,28 @@ struct AIAnswerPresentation: Decodable, Equatable {
     var listItems: [AIAnswerListItem]? = nil
     var listHidden: [AIAnswerHiddenRange]? = nil
     var textHidden: [AIAnswerHiddenRange]? = nil
+    var columns: [AIAnswerColumns]? = nil
+}
+
+struct AIAnswerColumns: Decodable, Equatable {
+    let start: Int
+    let length: Int
+    let cells: [AIAnswerHiddenRange]
+
+    var range: NSRange { NSRange(location: start, length: length) }
+
+    // The wide reference uses only direct column children. The narrow
+    // reference instead renders the container's ordinary blocks in order.
+    var outsideCells: [AIAnswerHiddenRange] {
+        var cursor = start
+        var result: [AIAnswerHiddenRange] = []
+        for cell in cells {
+            if cell.start > cursor { result.append(.init(start: cursor, length: cell.start - cursor)) }
+            cursor = max(cursor, NSMaxRange(cell.range))
+        }
+        if cursor < NSMaxRange(range) { result.append(.init(start: cursor, length: NSMaxRange(range) - cursor)) }
+        return result
+    }
 }
 
 struct AIAnswerQuote: Decodable, Equatable {
