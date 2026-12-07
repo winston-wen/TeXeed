@@ -1286,7 +1286,7 @@ function addSameTurnLinks(){
  }
  for(const [id,links] of positions){const body=$(id)?.querySelector('.passage-body');if(!body)continue;links.sort((a,b)=>(b.offset??-1)-(a.offset??-1)||b.index-a.index);
   for(const item of links){const nodes=sourceTextNodes(body);let n=item.offset,target=null;if(!item.media){for(const node of nodes){if(n<=node.length){target=node;break;}n-=node.length;}if(!target)continue;}
-   const link=document.createElement('button');link.type='button';link.className='same-turn-link';link.dataset.revisionRef=item.key;link.dataset.sourceBlock=id;if(item.media)link.dataset.sourceMedia=[...body.querySelectorAll('.math,img,table')].indexOf(item.media);else link.dataset.sourceOffset=item.offset;if(item.child){link.dataset.openChild=item.child.id;link.title=item.child.title;}else{link.dataset.openTurn=item.turn.id;link.title='跳转到第 '+(item.index+1)+' 轮';}
+   const link=document.createElement('button');link.type='button';link.className='same-turn-link';link.dataset.revisionRef=item.key;link.dataset.sourceBlock=id;if(item.media)link.dataset.sourceMedia=[...body.querySelectorAll('.math,img,table')].indexOf(item.media);else link.dataset.sourceOffset=item.offset;if(item.child){link.dataset.openChild=item.child.id;link.title=item.child.title;}else{link.dataset.openTurn=item.turn.id;link.title='['+(item.index+1)+']';link.setAttribute('aria-label','追问：'+link.title);}
    const icon=document.createElement('span');icon.className='reading-bubble';icon.textContent=window.readingChatBubble||'🗨️';link.append(icon,item.child?' '+item.child.title:' ['+(item.index+1)+']');
    if(item.media)item.media.after(link);else{const tail=target.splitText(n);tail.parentNode.insertBefore(link,tail);}
   }
@@ -2798,7 +2798,8 @@ $('thread').addEventListener('click',event=>{
 $('thread').addEventListener('keydown',event=>{
  if(event.altKey||event.ctrlKey||event.metaKey)return;
  const start=event.target,turn=start.closest('.turn');if(!turn)return;
- const heading=start.matches('.heading-toggle'),answer=start.matches('.answer'),reply=start.matches('.turn-footer'),
+ const heading=start.matches('.heading-toggle'),turnLink=start.matches('.same-turn-link[data-open-turn]'),
+       answer=start.matches('.answer'),reply=start.matches('.turn-footer'),
        question=start.matches('.question'),sent=start.matches('.sent-time');
  if(heading&&(event.key==='Enter'||event.key===' ')&&!event.shiftKey){
   event.preventDefault();if(event.key==='Enter'&&!event.repeat)toggleHeadingLink(start);return;
@@ -2808,12 +2809,15 @@ $('thread').addEventListener('keydown',event=>{
  if(answer&&start.querySelector('input,textarea,select,[contenteditable=true]'))return;
  const back=event.shiftKey,body=()=>turn.querySelector('.answer'),status=()=>turn.querySelector('.turn-footer[tabindex]'),
        sentTime=()=>turn.querySelector('.sent-time[tabindex]');
- const target=heading?(back?body():status()):answer?(back?sentTime():status()):
+ const target=heading||turnLink?(back?body():status()):answer?(back?sentTime():status()):
   reply?(back?body():turn.nextElementSibling?.querySelector('.question,.fold-number')||$('composer')):
   sent?(back?turn.querySelector('.question'):body()):question&&!back?sentTime():null;
  if(!target)return;
  event.preventDefault();cancelReadingRestore();target.focus({preventScroll:true});
- if(!(heading&&back)&&$('reader').contains(target))target.scrollIntoView({block:'nearest'});
+ if(turnLink&&back){
+  const reader=$('reader').getBoundingClientRect(),y=target.getBoundingClientRect().top;
+  if(y<reader.top||y>=reader.bottom)target.scrollIntoView({block:'start'});
+ }else if(!(heading&&back)&&$('reader').contains(target))target.scrollIntoView({block:'nearest'});
 });
 // Persist answer and heading folds independently of activity disclosures.
 $('thread').addEventListener('pointerdown',event=>{
@@ -2850,7 +2854,13 @@ $('thread').addEventListener('keydown',event=>{
  const t=current().turns.find(t=>t.id===id);
  if(t)toggleTurn(t,event.target)?.focus({preventScroll:true});
 });
-$('thread').addEventListener('click',event=>{const link=event.target.closest('[data-open-turn]');if(!link)return;const turn=current().turns.find(t=>t.id===link.dataset.openTurn);if(!turn)return;if(revealFoldedTurn(turn))renderTurns();scrollToReadingTarget($(turn.id),'center');saveReading();});
+$('thread').addEventListener('click',event=>{
+ const link=event.target.closest('[data-open-turn]');if(!link)return;
+ const turn=current().turns.find(t=>t.id===link.dataset.openTurn);if(!turn)return;
+ link.focus({preventScroll:true});
+ if(revealFoldedTurn(turn))renderTurns();
+ scrollToReadingTarget($(turn.id+'-question'),'start');saveReading();
+});
 $('thread').addEventListener('click',event=>{const link=event.target.closest('[data-snapshot-turn]');if(link){event.preventDefault();showSnapshot(link);return;}const close=event.target.closest('[data-close-preview]');if(close){const preview=$(close.dataset.closePreview+'-preview'),number=preview.dataset.number;hideSnapshot(preview);document.querySelector('[data-snapshot-turn="'+close.dataset.closePreview+'"][data-snapshot-number="'+number+'"]').focus({preventScroll:true});}});
 $('thread').addEventListener('keydown',event=>{if(event.key==='Escape'){const preview=event.target.closest('.snapshot-preview');if(preview){event.preventDefault();preview.querySelector('[data-close-preview]').click();}}});
 // Keep formula clicks in the reading surface.

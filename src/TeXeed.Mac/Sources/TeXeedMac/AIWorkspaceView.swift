@@ -303,9 +303,18 @@ enum AIKeychain {
         var range: NSRange
     }
     private var headingControls: [HeadingControl] = []
+    private struct TurnLinkOrigin {
+        let turn: String
+        let destination: String
+        let label: String
+        let reader: AIReadingTextView?
+        var range: NSRange
+    }
+    private var turnLinkOrigins: [String: TurnLinkOrigin] = [:]
     private enum InlineStop {
         case heading(turn: String, key: String)
         case reply(String)
+        case turnLink(String)
     }
     private var inlineStop: (conversation: String, target: InlineStop)?
     private var inlineFocus: AIReadingInlineFocus?
@@ -1500,6 +1509,7 @@ enum AIKeychain {
         hasPictures = false
         bodySpans.removeAll(keepingCapacity: true)
         headingControls.removeAll(keepingCapacity: true)
+        turnLinkOrigins.removeAll(keepingCapacity: true)
         equationDestinations.removeAll(keepingCapacity: true)
         liveEquationLinks.removeAll(keepingCapacity: true)
         historicalEquationLinks.removeAll(keepingCapacity: true)
@@ -1592,6 +1602,7 @@ enum AIKeychain {
         let result = NSMutableAttributedString()
         hasPictures = false
         visibleReferences.removeAll(keepingCapacity: true)
+        turnLinkOrigins.removeAll(keepingCapacity: true)
         bodySpans.removeAll(keepingCapacity: true)
         equationDestinations.removeAll(keepingCapacity: true)
         liveEquationLinks.removeAll(keepingCapacity: true)
@@ -2088,15 +2099,16 @@ enum AIKeychain {
         if let draftOriginHeader, !draftOriginHeader.isHidden { draftOriginHeader.fit(width: width, palette: palette) }
     }
 
-    private func foldTextRect(_ range: NSRange, line: Bool = false) -> NSRect? {
-        guard range.length > 0, let storage = transcript.textStorage, NSMaxRange(range) <= storage.length,
-              let manager = transcript.layoutManager, let container = transcript.textContainer else { return nil }
+    private func foldTextRect(_ range: NSRange, line: Bool = false, in reader: AIReadingTextView? = nil) -> NSRect? {
+        let reader = reader ?? transcript
+        guard range.length > 0, let storage = reader.textStorage, NSMaxRange(range) <= storage.length,
+              let manager = reader.layoutManager, let container = reader.textContainer else { return nil }
         manager.ensureLayout(forCharacterRange: range)
         let glyphs = manager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
         guard glyphs.length > 0 else { return nil }
         let rect = line ? manager.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil) :
             manager.boundingRect(forGlyphRange: glyphs, in: container)
-        return rect.offsetBy(dx: transcript.textContainerOrigin.x, dy: transcript.textContainerOrigin.y)
+        return rect.offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
     }
 
     private func readingInkMidline(_ range: NSRange) -> CGFloat? {
@@ -2698,6 +2710,7 @@ enum AIKeychain {
         case let .reply(turn):
             guard let footer = replyFooters.first(where: { $0.id == turn }) else { return nil }
             return foldControls.first { $0.id == turn && $0.target.location == footer.range.location }?.target
+        case let .turnLink(id): return turnLinkOrigins[id]?.range
         }
     }
 
@@ -2705,6 +2718,15 @@ enum AIKeychain {
         if case .reply = stop, let line = foldTextRect(range, line: true) {
             let lanes = readingLanes
             return NSRect(x: lanes.textLeading, y: line.minY, width: lanes.footerWidth, height: line.height)
+        }
+        if case let .turnLink(id) = stop, let reader = turnLinkOrigins[id]?.reader {
+            // The table can be offscreen after a jump. Keep its focused source
+            // without forcing the table or its controls into the view hierarchy.
+            if reader.window === window, let box = foldTextRect(range, in: reader) {
+                return transcript.convert(box, from: reader)
+            }
+            guard let table = tablePlacements.first(where: { $0.view.textView === reader }) else { return nil }
+            return foldTextRect(NSRange(location: table.offset, length: 1))
         }
         return foldTextRect(range)
     }
@@ -2722,7 +2744,6 @@ enum AIKeychain {
 
     private func setInlineFocus(_ stop: InlineStop, reveal: Bool) -> Bool {
         guard let window, let conversation = current?.id, let range = inlineFocusRange(stop),
-              let storage = transcript.textStorage, NSMaxRange(range) <= storage.length,
               let rect = inlineFocusBox(stop, range: range) else { return false }
         if reveal { revealFocusLine(range) }
         if case .reply = stop,
@@ -2742,16 +2763,24 @@ enum AIKeychain {
         }()
         inlineStop = (conversation, stop)
         target.frame = rect
+        target.setAccessibilityHelp(nil)
         switch stop {
         case .heading:
             target.setAccessibilityIdentifier("TeXeed.AI.HeadingLink")
             target.setAccessibilityRole(.link)
-            target.setAccessibilityLabel(storage.mutableString.substring(with: range))
+            target.setAccessibilityLabel(transcript.textStorage?.mutableString.substring(with: range))
             target.spaceActivates = false
         case let .reply(turn):
             target.setAccessibilityIdentifier("TeXeed.AI.ReplyTimestamp")
             target.setAccessibilityRole(.button)
             target.setAccessibilityLabel(current?.turns.first { $0.id == turn }?.answerTime)
+            target.spaceActivates = true
+        case let .turnLink(id):
+            guard let origin = turnLinkOrigins[id] else { return false }
+            target.setAccessibilityIdentifier("TeXeed.AI.SameConversationLink")
+            target.setAccessibilityRole(.button)
+            target.setAccessibilityLabel("追问：" + origin.label)
+            target.setAccessibilityHelp(origin.label)
             target.spaceActivates = true
         }
         return window.makeFirstResponder(target)
@@ -2767,6 +2796,9 @@ enum AIKeychain {
             guard let range = inlineFocusRange(.reply(turn)),
                   let surface = foldControls.first(where: { $0.id == turn && $0.target == range }) else { return false }
             changeTurnFold(.toggle, id: turn, preserving: surface, nativeFocus: true)
+        case let .turnLink(id):
+            guard let origin = turnLinkOrigins[id] else { return false }
+            navigateSameConversationTurn(origin.destination)
         }
         return true
     }
@@ -2801,6 +2833,20 @@ enum AIKeychain {
             if let nextQuestion { return focusReadingText(at: nextQuestion.range, reveal: true) }
             guard let window else { return false }
             return window.makeFirstResponder(composer)
+        case let .turnLink(id):
+            guard let origin = turnLinkOrigins[id] else { return false }
+            if !backward { return setInlineFocus(.reply(origin.turn), reveal: true) }
+            if let reader = origin.reader,
+               let table = tablePlacements.first(where: { $0.view.textView === reader }) {
+                revealFocusLine(NSRange(location: table.offset, length: 1))
+                placeReadingOverlays()
+                if reader.window === window, let window {
+                    reader.setSelectedRange(NSRange(location: origin.range.location, length: 0))
+                    return window.makeFirstResponder(reader)
+                }
+            }
+            guard let body = answerSpans.first(where: { $0.id == origin.turn })?.range else { return false }
+            return focusReadingText(at: body, reveal: true)
         }
     }
 
@@ -3011,6 +3057,11 @@ enum AIKeychain {
     private func remapReaderOffsets(_ reader: AIReadingTextView, using transform: (NSRange) -> NSRange) {
         for index in bodySpans.indices where (bodySpans[index].reader ?? transcript) === reader {
             bodySpans[index].range = transform(bodySpans[index].range)
+        }
+        for id in turnLinkOrigins.keys {
+            if let origin = turnLinkOrigins[id], (origin.reader ?? transcript) === reader {
+                turnLinkOrigins[id]?.range = transform(origin.range)
+            }
         }
         for index in practicePlacements.indices where (practicePlacements[index].reader ?? transcript) === reader {
             practicePlacements[index].offset = transform(NSRange(location: practicePlacements[index].offset, length: 1)).location
@@ -3359,12 +3410,12 @@ enum AIKeychain {
             if cursor < end { appendTextRun(NSRange(location: cursor, length: end - cursor), style) }
         }
 
-        func branchText(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) -> NSAttributedString {
+        func branchText(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) -> NSMutableAttributedString {
             var linked = style
             linked[.link] = (branch.targetTurnId.map { "texeed-turn:" + $0 }) ?? "texeed-branch:" + branch.id
             linked[.foregroundColor] = composerFocus
             linked[.texeedBranchMarker] = true
-            if branch.targetTurnId == nil { linked[.toolTip] = branch.title }
+            linked[.toolTip] = branch.title
             var outside = style
             outside[.texeedBranchMarker] = true
             let space = "\u{2009}"
@@ -3378,7 +3429,15 @@ enum AIKeychain {
         }
 
         func appendBranch(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) {
-            output.append(branchText(branch, style))
+            let text = branchText(branch, style)
+            if let destination = branch.targetTurnId {
+                // The three-point outer margins do not belong to the button.
+                let local = NSRange(location: 1, length: text.length - 2)
+                text.addAttribute(.texeedTurnLinkOrigin, value: branch.id, range: local)
+                turnLinkOrigins[branch.id] = .init(turn: turn, destination: destination, label: branch.title,
+                                                  reader: nested, range: NSRange(location: output.length + 1, length: local.length))
+            }
+            output.append(text)
         }
 
         func appendEditor() {
@@ -4812,6 +4871,15 @@ enum AIKeychain {
         .init(id: "settings", label: "AI 设置")
     ]
 
+    private func navigateSameConversationTurn(_ id: String) {
+        followsLiveReply = false
+        changeTurnFold(.reveal, id: id)
+        guard let marker = readingMarkers.first(where: { $0.id == id }),
+              let row = foldTextRect(marker.start, line: true) else { return }
+        scrollReading(to: row.minY, clip: reading.contentView)
+        onReadingPositionChange?()
+    }
+
     func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
         guard let reader = textView as? AIReadingTextView, let key = link as? String else { return false }
         if key == "texeed-origin" { onBranchOrigin?(); return true }
@@ -4842,18 +4910,11 @@ enum AIKeychain {
             return activateEquation(key, at: charIndex, in: reader, jump: false)
         }
         if key.hasPrefix("texeed-turn:") {
-            followsLiveReply = false
-            let id = String(key.dropFirst("texeed-turn:".count))
-            changeTurnFold(.reveal, id: id)
-            if let range = questionSpans.first(where: { $0.turn == id })?.range
-                    ?? foldControls.first(where: { $0.id == id })?.target,
-               let row = foldTextRect(range, line: true) {
-                let clip = reading.contentView
-                let target = NSRect(x: clip.bounds.minX, y: row.minY, width: clip.bounds.width, height: clip.bounds.height)
-                clip.scroll(to: clip.constrainBoundsRect(target).origin)
-                reading.reflectScrolledClipView(clip)
-                onReadingPositionChange?()
+            if let storage = reader.textStorage, charIndex >= 0, charIndex < storage.length,
+               let origin = storage.attribute(.texeedTurnLinkOrigin, at: charIndex, effectiveRange: nil) as? String {
+                _ = setInlineFocus(.turnLink(origin), reveal: false)
             }
+            navigateSameConversationTurn(String(key.dropFirst("texeed-turn:".count)))
             return true
         }
         if key.hasPrefix("texeed-branch:") { onSelect?(String(key.dropFirst("texeed-branch:".count))); return true }
@@ -5345,6 +5406,7 @@ enum AIKeychain {
 
 private extension NSAttributedString.Key {
     static let texeedBranchMarker = Self("TeXeed.AIBranchMarker")
+    static let texeedTurnLinkOrigin = Self("TeXeed.AITurnLinkOrigin")
     static let texeedDisplayFormulaNumber = Self("TeXeed.AIDisplayFormulaNumber")
     static let texeedReferenceCopy = Self("TeXeed.ReferenceCopy")
     static let texeedSentCitation = Self("TeXeed.SentCitation")
@@ -5840,6 +5902,7 @@ private extension NSAttributedString.Key {
         }
         if visibleRect.contains(point) { _ = window?.makeFirstResponder(self) }
         super.mouseDown(with: event)
+        if window?.firstResponder is AIReadingInlineFocus { return }
         if !annotationMarking, let picture, event.clickCount == 1, selectedRange().length == 0,
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty {
             setSelectedRange(NSRange(location: picture, length: 0))
