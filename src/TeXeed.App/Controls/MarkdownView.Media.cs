@@ -5,10 +5,12 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using TeXeed.App.AI;
 using Markdig.Syntax.Inlines;
+using Inline = System.Windows.Documents.Inline;
 using MdTable = Markdig.Extensions.Tables.Table;
 
 namespace TeXeed.App.Controls;
@@ -37,7 +39,7 @@ public sealed partial class MarkdownView
         Document = document;
     }
 
-    private sealed record TableViewport(BlockUIContainer Block, MarkdownView View, ScrollViewer Scroll, Table Table, double[] Columns, double MinimumWidth, string Text, int SourceStart, int SourceEnd);
+    private sealed record TableViewport(BlockUIContainer Block, MarkdownView View, ScrollViewer Scroll, Table Table, double[] Columns, string Text, int SourceStart, int SourceEnd);
     private readonly List<TableViewport> _tableViews = [];
     private readonly List<MarkdownPicture> _pictures = [];
     private MarkdownView? _tableOwner;
@@ -60,12 +62,69 @@ public sealed partial class MarkdownView
     private void SizeTable(TableViewport table)
     {
         table.Scroll.Width = MediaWidth;
-        var width = Math.Max(MediaWidth, table.MinimumWidth); table.View.Width = width + 2 * AiChatTypography.RichTextInset;
+        var minimumWidth = table.Columns.Sum();
+        var width = Math.Max(MediaWidth, minimumWidth); table.View.Width = width + 2 * AiChatTypography.RichTextInset;
         for (var i = 0; i < table.Columns.Length; i++)
-            table.Table.Columns[i].Width = new GridLength(table.Columns[i] * width / table.MinimumWidth);
+            table.Table.Columns[i].Width = new GridLength(table.Columns[i] * width / minimumWidth);
         foreach (var (field, column) in table.View._formCellColumns)
             field.StretchToWidth(Math.Max(field.Field.MinWidth, table.Table.Columns[column].Width.Value - 18));
     }
+    // TextRange.Text omits embedded TeX boxes. A column can wrap prose and split formulas,
+    // but it must always fit its widest indivisible formula piece plus the cell padding.
+    private Dictionary<TableCell, List<Inline>>? TableFormulaInlines()
+    {
+        if (_clipboardMath.Count == 0) return null;
+        Dictionary<TableCell, List<Inline>> result = [];
+        foreach (var inline in _clipboardMath.Keys)
+            for (var parent = inline.Parent as TextElement; parent is not null; parent = parent.Parent as TextElement)
+                if (parent is TableCell cell)
+                {
+                    if (!result.TryGetValue(cell, out var formulas)) result[cell] = formulas = [];
+                    formulas.Add(inline);
+                    break;
+                }
+        return result;
+    }
+
+    private static double TableCellWidth(List<Inline>? formulas, double textWidth, List<Task>? pendingMath)
+    {
+        double widestPiece = 0;
+        void Include(Inline inline)
+        {
+            if (inline is not InlineUIContainer { Child: ChatFormula formula }) return;
+            if (!formula.RenderTask.IsCompleted) { pendingMath?.Add(formula.RenderTask); return; }
+            var width = formula.NaturalWidth;
+            textWidth += width;
+            widestPiece = Math.Max(widestPiece, width);
+        }
+        if (formulas is not null)
+            foreach (var inline in formulas)
+            {
+                if (inline is Span group)
+                    foreach (var piece in group.Inlines) Include(piece);
+                else Include(inline);
+            }
+        return Math.Max(Math.Clamp(textWidth + 18, 80, 360), widestPiece + 18);
+    }
+
+    private async Task ResizeTableAfterMathAsync(TableViewport table, List<(List<Inline> Formulas, int Column, double TextWidth)> cells, List<Task> pendingMath)
+    {
+        await Task.WhenAll(pendingMath);
+        if (!_tableViews.Contains(table)) return;
+        var changed = false;
+        foreach (var (formulas, column, textWidth) in cells)
+        {
+            var width = TableCellWidth(formulas, textWidth, null);
+            if (width <= table.Columns[column]) continue;
+            table.Columns[column] = width;
+            changed = true;
+        }
+        if (!changed) return;
+        NotifyAsyncLayoutChanging();
+        SizeTable(table);
+        LayoutVersion++;
+    }
+
     private void AddScrollableTable(BlockCollection target, MdTable source, int depth)
     {
         var view = new MarkdownView { Padding = new Thickness(0), Margin = new Thickness(-AiChatTypography.RichTextInset, 0, -AiChatTypography.RichTextInset, 0), FontFamily = FontFamily, FontSize = FontSize,
@@ -75,15 +134,20 @@ public sealed partial class MarkdownView
         var document = view.NewDocument(); view.AddBlock(document.Blocks, source, depth); view.Document = document;
         var table = (Table)document.Blocks.FirstBlock!; table.Margin = new Thickness(0);
         var widths = new double[table.RowGroups[0].Rows.Max(r => r.Cells.Count)];
+        var formulaCells = view.TableFormulaInlines();
+        List<Task> pendingMath = [];
+        List<(List<Inline> Formulas, int Column, double TextWidth)> pendingCells = [];
         foreach (var row in table.RowGroups[0].Rows)
             for (var i = 0; i < row.Cells.Count; i++)
             {
                 var cell = row.Cells[i];
-                var text = new TextRange(cell.ContentStart, cell.ContentEnd).Text.Trim();
+                var formulas = formulaCells?.GetValueOrDefault(cell);
+                var cellText = new TextRange(cell.ContentStart, cell.ContentEnd).Text;
+                var text = formulas is null ? cellText.Trim() : cellText.TrimEnd('\r', '\n', '\t');
                 var measured = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
                     new Typeface(FontFamily, FontStyles.Normal, cell.FontWeight, FontStretches.Normal), FontSize, Brushes.Black, 1).WidthIncludingTrailingWhitespace;
                 var candidateFields = new List<FormFeedbackHost>();
-                if (_forms is not null)
+                if (_forms is not null && view._formControls.Count > 0)
                 {
                     for (var pointer = cell.ContentStart; pointer is not null && pointer.CompareTo(cell.ContentEnd) < 0; pointer = pointer.GetNextContextPosition(LogicalDirection.Forward))
                     {
@@ -95,14 +159,19 @@ public sealed partial class MarkdownView
                     if (candidateFields.Count == 1 && view.CopySource(cell.ContentStart, cell.ContentEnd).Trim() == view._formCellCandidates[candidateFields[0]])
                         view._formCellColumns[candidateFields[0]] = i;
                 }
-                widths[i] = Math.Max(widths[i], Math.Clamp(measured + 18, 80, 360));
+                var pendingBefore = pendingMath.Count;
+                var width = TableCellWidth(formulas, measured, pendingMath);
+                widths[i] = Math.Max(widths[i], width);
+                if (pendingMath.Count != pendingBefore) pendingCells.Add((formulas!, i, measured));
             }
         foreach (var width in widths) table.Columns.Add(new TableColumn { Width = new GridLength(width) });
         var scroll = new ScrollViewer { Content = view, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, CanContentScroll = false, Width = MediaWidth };
         var block = new BlockUIContainer(scroll) { Margin = new Thickness(0, 6, 0, 16) };
-        var viewport = new TableViewport(block, view, scroll, table, widths, widths.Sum(), view.CopySource(document.ContentStart, document.ContentEnd), source.Span.Start, source.Span.End);
+        var viewport = new TableViewport(block, view, scroll, table, widths, view.CopySource(document.ContentStart, document.ContentEnd), source.Span.Start, source.Span.End);
         _tableViews.Add(viewport); SizeTable(viewport);
+        if (pendingMath.Count != 0) _ = ResizeTableAfterMathAsync(viewport, pendingCells, pendingMath);
+        view.PreviewMouseLeftButtonDown += view.RestartTableSelection;
         scroll.PreviewMouseRightButtonUp += (_, e) =>
         {
             if (!view.Selection.IsEmpty || e.OriginalSource is ChatFormula { Tag: InlineUIContainer }) return;
@@ -115,6 +184,15 @@ public sealed partial class MarkdownView
         scroll.ScrollChanged += (_, e) => { if (e.HorizontalChange != 0) LayoutVersion++; };
         target.Add(block);
     }
+    private void RestartTableSelection(object sender, MouseButtonEventArgs e)
+    {
+        // Restart selection before RichTextBox can turn a sweep of selected cells into an OLE drag.
+        if (Selection.IsEmpty || e.ClickCount != 1 || Keyboard.Modifiers != ModifierKeys.None ||
+            e.OriginalSource is not (TextElement or ChatFormula)) return;
+        var hit = GetPositionFromPoint(e.GetPosition(this), true);
+        if (hit is not null && Selection.Contains(hit)) Selection.Select(hit, hit);
+    }
+
     private TableViewport? EmbeddedTable(TextPointer pointer) =>
         pointer.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.ElementStart
             && pointer.GetAdjacentElement(LogicalDirection.Forward) is BlockUIContainer block

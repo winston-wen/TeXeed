@@ -53,6 +53,9 @@ internal sealed class ChatFormula : FrameworkElement
     private double FontSize => (double)GetValue(TextElement.FontSizeProperty);
     private double Em => FontSize * (_display ? 1.15 : 1);
     private double Scale => Em / (10 * 72d / 72.27);
+    private double SvgWidth(ChatSvg svg) => _slice < 0 ? Math.Max(1, svg.Bounds.Width * Scale) + 2
+        : svg.InlineSlices[_slice].Width * Scale + (_slice == 0 ? 1 : 0) + (_slice == svg.InlineSlices.Count - 1 ? 1 : 0);
+    internal double NaturalWidth => _svg is { } svg ? SvgWidth(svg) : Math.Max(1, Fallback().Width) + 2;
     private FormattedText Fallback() => new(Error is null ? "⋯" : (_display ? "$$\n" + Source + "\n$$" : "$" + Source + "$"), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
         new Typeface("Consolas"), FontSize, (Brush)GetValue(TextElement.ForegroundProperty), VisualTreeHelper.GetDpi(this).PixelsPerDip);
     // WPF's default drawing hit test walks every glyph outline in the SVG. Pointer
@@ -66,9 +69,7 @@ internal sealed class ChatFormula : FrameworkElement
             // Align the TeX box baseline with the text line, including the drawing's one-DIP inset.
             var baseline = svg.Baseline * Scale + 1;
             TextBlock.SetBaselineOffset(this, baseline);
-            var width = _slice < 0 ? Math.Max(1, svg.Bounds.Width * Scale) + 2
-                : svg.InlineSlices[_slice].Width * Scale + (_slice == 0 ? 1 : 0) + (_slice == svg.InlineSlices.Count - 1 ? 1 : 0);
-            return new(width, Math.Max(Math.Max(1, svg.Bounds.Height * Scale) + 2, baseline + 1));
+            return new(SvgWidth(svg), Math.Max(Math.Max(1, svg.Bounds.Height * Scale) + 2, baseline + 1));
         }
         var text = Fallback();
         TextBlock.SetBaselineOffset(this, text.Baseline + 1);

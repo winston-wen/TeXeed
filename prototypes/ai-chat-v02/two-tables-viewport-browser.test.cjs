@@ -61,5 +61,68 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  await page.evaluate(()=>{current().reading={top:700};const id=current().id,other={id:'temporary-other',title:'临时会话',turns:[],entries:[],next:1,draft:'',permission:'完全访问'};state.conversations.push(other);openConversation(other.id);current().reading={top:0};state.conversations.find(c=>c.id===id).reading={top:700};openConversation(id)});await page.waitForTimeout(350);assert.ok(Math.abs(await reader.evaluate(el=>el.scrollTop)-700)<2,'重新打开会话应正常恢复视口');
  assert.equal(await page.locator('#composer').inputValue(),'保留的未发送草稿');assert.equal(await page.evaluate(()=>current().bookmarks.some(item=>item.id==='saved-bookmark')),true);assert.deepEqual(errors,[]);
  if(process.env.TEXEED_TWO_TABLES_SCREENSHOT)await page.screenshot({path:process.env.TEXEED_TWO_TABLES_SCREENSHOT});
+ await checkFormulaColumn(page);
  console.log('PASS two tables: real click, drag selection, clipboard, vertical/horizontal wheel, two-button pan, pending restore, bookmarks and draft.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+
+async function checkFormulaColumn(page) {
+ const answer = [
+  '| 时刻 | 操作 | 系数数组 $(c_0,c_1,c_2,c_3)$ |',
+  '| --- | --- | --- |',
+  '| 第一组记录 | 比较输入 3 和 $i=2$ 的位置，沿着同一行读取下一项，并核对初始值 $-1$ | $(-1,0,0,0)$ |',
+  '| 第二组记录甲 | 对照 $c_0$ 的结果，将 $-1$ 记录在 $c_3$ 一栏 | $(-1,0,0,-1)$ |',
+  '| 第二组记录乙 | 对照上一行的数值，将 $+1$ 记录在 $c_0$ 一栏 | $(1,0,0,-1)$ |'
+ ].join('\n');
+ await page.evaluate(answer => {
+  current().turns = [{id:'formula-table-turn', question:'核对系数数组', answer, segments:[]}];
+  renderConversation();
+ }, answer);
+ const table = page.locator('#formula-table-turn .table-wrap');
+ const formulas = table.locator('tr > :last-child .math');
+ assert.equal(await formulas.count(), 4);
+ for (const width of [880, 480]) {
+  await page.setViewportSize({width, height:720});
+  await table.scrollIntoViewIfNeeded();
+  await table.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+  await page.evaluate(() => document.fonts.ready);
+  for (const formula of await formulas.all()) {
+   const fits = await formula.evaluate(el => {
+    const cell = el.closest('th,td').getBoundingClientRect();
+    const viewport = el.closest('.table-wrap').getBoundingClientRect();
+    const ink = el.querySelector('.katex-html, svg').getBoundingClientRect();
+    return ink.width > 0 && ink.height > 0 &&
+     ink.left >= Math.max(cell.left, viewport.left) - 1 && ink.right <= Math.min(cell.right, viewport.right) + 1 &&
+     ink.top >= cell.top - 1 && ink.bottom <= cell.bottom + 1;
+   });
+   assert.ok(fits, '表格末列的整个公式应在单元格和可滚动范围内');
+  }
+ }
+ const head = table.locator('th').last();
+ const start = await head.evaluate(el => {
+  const r = document.createRange();
+  r.selectNodeContents(el.firstChild);
+  return r.getBoundingClientRect().toJSON();
+ });
+ const end = await formulas.nth(1).boundingBox();
+ await page.mouse.move(start.left + 1, start.top + start.height / 2);
+ await page.mouse.down();
+ await page.mouse.move(end.x + end.width, end.y + end.height / 2, {steps:12});
+ await page.mouse.up();
+ assert.match(await page.evaluate(() => getSelection().toString()), /系数数组/);
+ const part = await head.evaluate(el => {
+  const r = document.createRange();
+  r.setStart(el.firstChild, 1);
+  r.setEnd(el.firstChild, 3);
+  return r.getBoundingClientRect().toJSON();
+ });
+ const mid = part.top + part.height / 2;
+ await page.mouse.move(part.left + 1, mid);
+ await page.mouse.down();
+ await page.mouse.move(part.right - 1, mid, {steps:6});
+ await page.mouse.up();
+ assert.equal(await page.evaluate(() => getSelection().toString()), '数数');
+ await page.locator('#composer').click();
+ await page.keyboard.type('ok');
+ assert.match(await page.locator('#composer').inputValue(), /ok/);
+ console.log('PASS formula column: header and row formulas fit at two widths, cross-row text selection releases the mouse.');
+}

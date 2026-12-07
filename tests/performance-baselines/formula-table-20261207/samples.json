@@ -1,0 +1,338 @@
+[
+  {
+    "run": "20a",
+    "version": "0.6.20.0",
+    "sha256": "0E69ECEACAA4BFA3E95C4546A4EBFE92BA34F3C5E77A18E04569B02CD13C63B1",
+    "hostWidth": 480,
+    "viewportWidth": 423,
+    "rightOfHeader": 445.45844,
+    "scrollLimit": 153,
+    "visibleControls": 8,
+    "uiMilliseconds": [
+      21.8771,
+      24.2498,
+      24.7342,
+      25.5903,
+      30.6578,
+      22.9666,
+      22.7359
+    ],
+    "allocatedBytes": [
+      2381872,
+      2543280,
+      2543448,
+      2542984,
+      2553176,
+      2397296,
+      2382152
+    ]
+  },
+  {
+    "run": "20a",
+    "version": "0.6.20.0",
+    "sha256": "0E69ECEACAA4BFA3E95C4546A4EBFE92BA34F3C5E77A18E04569B02CD13C63B1",
+    "hostWidth": 820,
+    "viewportWidth": 763,
+    "rightOfHeader": 756.23844,
+    "scrollLimit": 0,
+    "visibleControls": 4,
+    "uiMilliseconds": [
+      25.79,
+      34.1396,
+      21.8633,
+      22.3799,
+      23.5545,
+      23.9171,
+      24.5866
+    ],
+    "allocatedBytes": [
+      2506216,
+      2512040,
+      2347128,
+      2346096,
+      2505800,
+      2506360,
+      2506904
+    ]
+  },
+  {
+    "run": "21a",
+    "version": "0.6.21.0",
+    "sha256": "18683AF981ECA3B25BFB5202EA6C7B5774B145C730717B6B9030EF49C249C2D5",
+    "hostWidth": 480,
+    "viewportWidth": 423,
+    "rightOfHeader": 445.45844,
+    "scrollLimit": 153,
+    "visibleControls": 8,
+    "uiMilliseconds": [
+      24.8717,
+      27.7928,
+      27.3437,
+      26.9909,
+      34.8895,
+      26.4218,
+      25.3877
+    ],
+    "allocatedBytes": [
+      2381872,
+      2543280,
+      2543448,
+      2542984,
+      2553464,
+      2397352,
+      2382152
+    ]
+  },
+  {
+    "run": "21a",
+    "version": "0.6.21.0",
+    "sha256": "18683AF981ECA3B25BFB5202EA6C7B5774B145C730717B6B9030EF49C249C2D5",
+    "hostWidth": 820,
+    "viewportWidth": 763,
+    "rightOfHeader": 756.23844,
+    "scrollLimit": 0,
+    "visibleControls": 4,
+    "uiMilliseconds": [
+      27.2976,
+      36.4171,
+      23.6545,
+      23.6612,
+      26.9959,
+      26.5038,
+      27.0741
+    ],
+    "allocatedBytes": [
+      2506216,
+      2512424,
+      2347128,
+      2345960,
+      2505800,
+      2506360,
+      2506904
+    ]
+  },
+  {
+    "run": "22a",
+    "version": "0.6.22.0",
+    "sha256": "4EAD1763D26F9D6D88F4269E1942019EDCBCCB5F8DDFF6784DA9F3F3FB2E7DA2",
+    "hostWidth": 480,
+    "viewportWidth": 423,
+    "rightOfHeader": 409.75333333333333,
+    "scrollLimit": 264.95177333333334,
+    "visibleControls": 8,
+    "uiMilliseconds": [
+      28.0164,
+      29.3786,
+      30.4301,
+      30.5884,
+      40.7253,
+      28.3332,
+      22.9183
+    ],
+    "allocatedBytes": [
+      2386064,
+      2547256,
+      2547424,
+      2546960,
+      2569992,
+      2388408,
+      2386344
+    ]
+  },
+  {
+    "run": "22a",
+    "version": "0.6.22.0",
+    "sha256": "4EAD1763D26F9D6D88F4269E1942019EDCBCCB5F8DDFF6784DA9F3F3FB2E7DA2",
+    "hostWidth": 820,
+    "viewportWidth": 763,
+    "rightOfHeader": 727.7217733333333,
+    "scrollLimit": 0,
+    "visibleControls": 4,
+    "uiMilliseconds": [
+      27.7071,
+      36.0445,
+      28.0372,
+      23.9354,
+      26.2594,
+      26.4347,
+      26.7231
+    ],
+    "allocatedBytes": [
+      2506152,
+      2512032,
+      2347240,
+      2345896,
+      2505736,
+      2506296,
+      2506976
+    ]
+  },
+  {
+    "run": "22b",
+    "version": "0.6.22.0",
+    "sha256": "4EAD1763D26F9D6D88F4269E1942019EDCBCCB5F8DDFF6784DA9F3F3FB2E7DA2",
+    "hostWidth": 480,
+    "viewportWidth": 423,
+    "rightOfHeader": 409.75333333333333,
+    "scrollLimit": 264.95177333333334,
+    "visibleControls": 8,
+    "uiMilliseconds": [
+      23.4917,
+      25.1406,
+      24.6303,
+      24.8051,
+      30.1888,
+      22.6333,
+      21.7965
+    ],
+    "allocatedBytes": [
+      2386064,
+      2547256,
+      2547424,
+      2546960,
+      2569856,
+      2388544,
+      2386344
+    ]
+  },
+  {
+    "run": "22b",
+    "version": "0.6.22.0",
+    "sha256": "4EAD1763D26F9D6D88F4269E1942019EDCBCCB5F8DDFF6784DA9F3F3FB2E7DA2",
+    "hostWidth": 820,
+    "viewportWidth": 763,
+    "rightOfHeader": 727.7217733333333,
+    "scrollLimit": 0,
+    "visibleControls": 4,
+    "uiMilliseconds": [
+      38.8194,
+      31.8074,
+      21.0438,
+      20.9903,
+      22.5914,
+      22.5341,
+      23.589
+    ],
+    "allocatedBytes": [
+      2506328,
+      2512032,
+      2347064,
+      2345896,
+      2505872,
+      2506296,
+      2506840
+    ]
+  },
+  {
+    "run": "21b",
+    "version": "0.6.21.0",
+    "sha256": "18683AF981ECA3B25BFB5202EA6C7B5774B145C730717B6B9030EF49C249C2D5",
+    "hostWidth": 480,
+    "viewportWidth": 423,
+    "rightOfHeader": 445.45844,
+    "scrollLimit": 153,
+    "visibleControls": 8,
+    "uiMilliseconds": [
+      22.5879,
+      24.9654,
+      26.8249,
+      28.4431,
+      27.8032,
+      18.4266,
+      18.122
+    ],
+    "allocatedBytes": [
+      2381872,
+      2543280,
+      2543448,
+      2542984,
+      2553368,
+      2397352,
+      2382152
+    ]
+  },
+  {
+    "run": "21b",
+    "version": "0.6.21.0",
+    "sha256": "18683AF981ECA3B25BFB5202EA6C7B5774B145C730717B6B9030EF49C249C2D5",
+    "hostWidth": 820,
+    "viewportWidth": 763,
+    "rightOfHeader": 756.23844,
+    "scrollLimit": 0,
+    "visibleControls": 4,
+    "uiMilliseconds": [
+      24.6939,
+      34.4544,
+      21.9388,
+      22.5507,
+      22.8645,
+      37.4386,
+      25.3887
+    ],
+    "allocatedBytes": [
+      2506216,
+      2512280,
+      2347128,
+      2345960,
+      2505800,
+      2506536,
+      2506904
+    ]
+  },
+  {
+    "run": "20b",
+    "version": "0.6.20.0",
+    "sha256": "0E69ECEACAA4BFA3E95C4546A4EBFE92BA34F3C5E77A18E04569B02CD13C63B1",
+    "hostWidth": 480,
+    "viewportWidth": 423,
+    "rightOfHeader": 445.45844,
+    "scrollLimit": 153,
+    "visibleControls": 8,
+    "uiMilliseconds": [
+      30.6751,
+      30.9212,
+      32.6884,
+      37.3519,
+      40.8874,
+      24.5458,
+      26.3149
+    ],
+    "allocatedBytes": [
+      2381872,
+      2543144,
+      2543584,
+      2542984,
+      2553176,
+      2397352,
+      2382152
+    ]
+  },
+  {
+    "run": "20b",
+    "version": "0.6.20.0",
+    "sha256": "0E69ECEACAA4BFA3E95C4546A4EBFE92BA34F3C5E77A18E04569B02CD13C63B1",
+    "hostWidth": 820,
+    "viewportWidth": 763,
+    "rightOfHeader": 756.23844,
+    "scrollLimit": 0,
+    "visibleControls": 4,
+    "uiMilliseconds": [
+      26.0447,
+      36.4822,
+      21.817,
+      23.0253,
+      23.2951,
+      23.5093,
+      25.5882
+    ],
+    "allocatedBytes": [
+      2506216,
+      2512288,
+      2347264,
+      2345960,
+      2505800,
+      2506360,
+      2507040
+    ]
+  }
+]

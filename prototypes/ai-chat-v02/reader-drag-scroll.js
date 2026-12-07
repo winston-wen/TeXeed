@@ -34,6 +34,16 @@ function installReaderDragScroll(reader) {
  }
 
  reader.addEventListener('mousedown',event=>{
+  if(event.button===0 && event.buttons===1 && event.detail===1 &&
+     !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey &&
+     event.target.closest('th,td') && !event.target.closest('a,button,input,textarea,select,[contenteditable=true]')){
+   const selection=window.getSelection();
+   if(selection?.rangeCount && !selection.isCollapsed){
+    const hit=document.caretPositionFromPoint?.(event.clientX,event.clientY);
+    const range=selection.getRangeAt(0);
+    if(hit && range.isPointInRange(hit.offsetNode,hit.offset)) selection.collapse(hit.offsetNode,hit.offset);
+   }
+  }
   if((event.button!==0&&event.button!==2)||(event.buttons&3)!==3)return;
   cleanup();
   for(let node=event.target;node&&node!==reader;node=node.parentElement){

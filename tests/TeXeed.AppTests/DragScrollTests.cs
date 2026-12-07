@@ -207,6 +207,8 @@ internal static partial class Program
                 Check(view.ContextMenu is { IsOpen: true } && answer.SelectedReferenceTableMarkdown()?.Contains("宽表字段 12") == true,
                     "A regular right-click must open the table menu with the whole table selected");
                 view.ContextMenu.IsOpen = false;
+                await CheckArrayTableSelectionAsync(panel, host, MouseMessage, Settle, source.Handle);
+                await CheckTableFormulaSizingAsync(host, Settle, output);
             }
             File.WriteAllText(Path.Combine(output, "drag-scroll.json"), JsonSerializer.Serialize(samples, new JsonSerializerOptions { WriteIndented = true }));
             Console.WriteLine(supported ? "PASS: PDF and AI table drag axes, visible motion, both button orders, release and overflowing table scrollbar" : "Measured the earlier build with the same pointer input and viewport fixtures");

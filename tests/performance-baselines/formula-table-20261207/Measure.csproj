@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Exe</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>TeXeed.AppTests</AssemblyName>
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../TeXeed.AppTests/PrivateDesktopFixture.cs" Link="PrivateDesktopFixture.cs" />
+    <Reference Include="$(ReleasedDir)/TeXeed.dll;$(ReleasedDir)/TeXeed.Core.dll;$(ReleasedDir)/Markdig.dll;$(ReleasedDir)/ICSharpCode.AvalonEdit.dll;$(ReleasedDir)/PDFiumCore.dll;$(ReleasedDir)/WpfMath.dll;$(ReleasedDir)/XamlMath.Shared.dll" />
+    <None Include="$(ReleasedDir)/Assets/**/*" Link="Assets/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
