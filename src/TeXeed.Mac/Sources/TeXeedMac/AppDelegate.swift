@@ -83,6 +83,28 @@ import UniformTypeIdentifiers
     private var searchResults: [IndexEntry] = []
     private var searchTask: Task<Void, Never>?
     private var syncTask: Task<Void, Never>?
+    private var reverseCaretTask: Task<Void, Never>?
+    private var reverseViewportTask: Task<Void, Never>?
+    private weak var followSourceEditor: SourceEditor?
+    private var followSourcePath: String?
+    private var sourceFollowIsViewport = false
+    private var sourceFollowStart: (caret: (line: Int, column: Int), viewport: (line: Int, column: Int))?
+    private struct PreviewFollowTarget {
+        let session: Int
+        let generation: Int
+        let point: PDFPoint
+        let centerBounds: Bool
+        let pageStart: Bool
+    }
+    private var pendingFollowPDF: [String: PreviewFollowTarget] = [:]
+    private struct SourceFollowTarget {
+        let entry: String
+        let session: Int
+        let generation: Int
+        let point: SourcePoint
+    }
+    private var pendingFollowCaret: [String: SourceFollowTarget] = [:]
+    private var pendingFollowViewport: [String: SourceFollowTarget] = [:]
     private var isPDFReadingManually = false
     private var waitForSourceGesture = false
     private var aiTabOpen = false
@@ -538,10 +560,21 @@ import UniformTypeIdentifiers
             state.edit(content, for: path)
         }
         editor.onUserInteraction = { [weak self, weak editor] event in
-            guard let self, let path = editor?.documentPath else { return }
+            guard let self, let editor, let path = editor.documentPath else { return }
             if pendingPreviewActivation != nil, event?.type == .keyDown, event?.keyCode == 53 { return }
             cancelPendingPreviewActivation()
             waitForSourceGesture = false
+            if state.followMode == 3 {
+                isPDFReadingManually = false
+                reverseCaretTask?.cancel()
+                reverseViewportTask?.cancel()
+                pendingFollowCaret[path] = nil
+                pendingFollowViewport[path] = nil
+                followSourceEditor = editor
+                followSourcePath = path
+                sourceFollowStart = (editor.location, editor.viewportLocation)
+                sourceFollowIsViewport = event == nil || event?.type == .scrollWheel
+            }
             selectSourceFromEditor(path)
         }
         editor.onFormat = { [weak self, weak editor] in
@@ -555,13 +588,18 @@ import UniformTypeIdentifiers
             if !restoringDocument && !waitForSourceGesture {
                 isPDFReadingManually = false
                 if state.followMode == 1 { scheduleSync(manual: false) }
+                if state.followMode == 3, followSourceEditor === editor, followSourcePath == path {
+                    sourceFollowIsViewport = false
+                    scheduleSync(manual: false, viewport: false)
+                }
             }
         }
         editor.onViewportChange = { [weak self, weak editor] in
-            guard let self, let path = editor?.documentPath, state.activePath == path, state.followMode == 2,
+            guard let self, let path = editor?.documentPath, state.activePath == path,
+                  state.followMode == 2 || (state.followMode == 3 && followSourceEditor === editor && followSourcePath == path && sourceFollowIsViewport),
                   !restoringDocument, !waitForSourceGesture else { return }
             isPDFReadingManually = false
-            scheduleSync(manual: false)
+            scheduleSync(manual: false, viewport: true)
         }
         editor.onSync = { [weak self, weak editor] in
             guard let self, let path = editor?.documentPath else { return }
@@ -696,6 +734,14 @@ import UniformTypeIdentifiers
     }
 
     private func update() {
+        defer {
+            for entry in Array(pendingFollowPDF.keys) {
+                if let preview = previewForEntry(entry), !preview.isHiddenOrHasHiddenAncestor {
+                    applyPendingPDFFollow(entry, to: preview)
+                }
+            }
+            applyPendingSourceFollow()
+        }
         let project = state.entry?.project
         let showWelcomeSettings = project == nil && showingAISettings
         home.isHidden = project != nil || showWelcomeSettings
@@ -1027,6 +1073,7 @@ import UniformTypeIdentifiers
         wirePDFAnnotations(preview, for: entry)
         basePDFEntries[group] = entry
         basePDFFiles[group] = pdf
+        applyPendingPDFFollow(entry, to: preview)
     }
 
     private func showDockPDF(_ entry: String, pdf: String?, force: Bool = false) {
@@ -1038,6 +1085,7 @@ import UniformTypeIdentifiers
             preview.restoreReadingState(reading)
         }
         dockFiles[entry] = pdf
+        applyPendingPDFFollow(entry, to: preview)
     }
 
     private func wirePDFAnnotations(_ preview: PDFPreview, for mainPath: String?) {
@@ -1048,6 +1096,19 @@ import UniformTypeIdentifiers
             syncTask?.cancel()
         }
         preview.onHorizontalKeyboardScroll = { [weak self] in self?.queueViewPersistence() }
+        preview.allowsBidirectionalFollow = { [weak self] in self?.state.followMode == 3 }
+        preview.onFollowCaret = mainPath.map { entry in
+            { [weak self, weak preview] point in
+                guard let preview else { return }
+                self?.followPreviewBack(point, entry: entry, preview: preview, viewport: false)
+            }
+        }
+        preview.onFollowViewport = mainPath.map { entry in
+            { [weak self, weak preview] point in
+                guard let preview else { return }
+                self?.followPreviewBack(point, entry: entry, preview: preview, viewport: true)
+            }
+        }
         preview.onUserInteraction = { [weak self, weak preview] in
             guard let preview else { return }
             self?.cancelPDFMarking(except: preview)
@@ -1898,6 +1959,18 @@ import UniformTypeIdentifiers
             activateVisiblePreview(preview, entry: path, takingReadingFocus: true)
             return
         }
+        // A rapid tab switch can hide the editor before TextKit delivers its queued viewport or selection notification.
+        if state.followMode == 3, !isPDFReadingManually, let editor = followSourceEditor, let source = followSourcePath,
+           let start = sourceFollowStart, editor.documentPath == source, state.activePath == source,
+           correspondingEntry(source) == path {
+            let caretChanged = editor.location != start.caret
+            if caretChanged || editor.viewportLocation != start.viewport {
+                scheduleSync(manual: false, viewport: !caretChanged, immediately: true)
+            }
+            followSourceEditor = nil
+            followSourcePath = nil
+            sourceFollowStart = nil
+        }
         let leavingRevision = focusedAIRevision != nil
         persistView()
         if workspace.additionalDocks.paths.contains(path) {
@@ -1971,22 +2044,36 @@ import UniformTypeIdentifiers
         queueViewPersistence()
     }
 
-    private func scheduleSync(manual: Bool) {
+    private func scheduleSync(manual: Bool, viewport: Bool? = nil, immediately: Bool = false) {
         guard manual || !isPDFReadingManually else { return }
         syncTask?.cancel()
-        guard let path = state.activePath, let main = state.mainPath, state.activeFile?.kind != "markdown", previewForEntry(main) != nil,
-              !hiddenPreviews.contains(main) else { return }
-        let loc = !manual && state.followMode == 2 ? workspace.editor.viewportLocation : workspace.editor.location
+        let twoWay = !manual && state.followMode == 3
+        guard let path = state.activePath, let main = twoWay ? correspondingEntry(path) : state.mainPath,
+              state.activeFile?.kind != "markdown",
+              !hiddenPreviews.contains(main), previewForEntry(main) != nil || (twoWay && workspace.tabLocation(owning: main) != nil) else { return }
+        let followsViewport = !manual && (viewport ?? (state.followMode == 2))
+        let loc = followsViewport ? workspace.editor.viewportLocation : workspace.editor.location
+        let pageStart = followsViewport && workspace.editor.isViewportAtStart
+        let session = state.projectSession
+        let generation = state.entries[main]?.pdfGeneration
         syncTask = Task { [weak self] in
             guard let self else { return }
             do {
-                if !manual { try await Task.sleep(for: .milliseconds(240)) }
+                if !manual && !immediately { try await Task.sleep(for: .milliseconds(240)) }
                 let source = SourcePoint(path: path, line: loc.line, column: loc.column)
-                let point = try await state.forward(source, viewport: !manual && state.followMode == 2)
+                let point = try await state.forward(source, viewport: twoWay || followsViewport, entry: twoWay ? main : nil)
                 try Task.checkCancellation()
-                guard state.mainPath == main, state.activePath == path else { return }
+                guard state.projectSession == session, state.entries[main]?.pdfGeneration == generation,
+                      twoWay ? state.followMode == 3 && workspace.tabLocation(owning: main) != nil :
+                        state.mainPath == main && state.activePath == path else { return }
                 if let point {
-                    previewForEntry(main)?.show(page: point.page, x: point.x, y: point.y, width: point.width ?? 0, height: point.height ?? 0)
+                    if twoWay, let generation {
+                        pendingFollowPDF[main] = .init(session: session, generation: generation, point: point,
+                                                       centerBounds: !followsViewport, pageStart: pageStart)
+                        if let preview = previewForEntry(main) { applyPendingPDFFollow(main, to: preview) }
+                    } else {
+                        previewForEntry(main)?.show(page: point.page, x: point.x, y: point.y, width: point.width ?? 0, height: point.height ?? 0)
+                    }
                 } else if manual {
                     state.updateStatus("当前源码没有可用的 SyncTeX 位置")
                 }
@@ -1996,6 +2083,75 @@ import UniformTypeIdentifiers
                 if manual { present(error) }
             }
         }
+    }
+
+    private func applyPendingPDFFollow(_ entry: String, to preview: PDFPreview) {
+        guard preview.pageCount > 0, !preview.isHiddenOrHasHiddenAncestor,
+              let saved = pendingFollowPDF.removeValue(forKey: entry), state.followMode == 3,
+              saved.session == state.projectSession, let target = state.entries[entry], target.current,
+              saved.generation == target.pdfGeneration else { return }
+        preview.followSource(saved.point, centerBounds: saved.centerBounds, pageStart: saved.pageStart)
+    }
+
+    private func followPreviewBack(_ point: PDFPoint, entry: String, preview: PDFPreview, viewport: Bool) {
+        guard state.followMode == 3, !state.opening, let generation = state.entries[entry]?.pdfGeneration,
+              previewForEntry(entry) === preview, !preview.isHiddenOrHasHiddenAncestor else { return }
+        let session = state.projectSession
+        followSourceEditor = nil
+        followSourcePath = nil
+        sourceFollowStart = nil
+        syncTask?.cancel()
+        pendingFollowPDF[entry] = nil
+        reverseViewportTask?.cancel()
+        if !viewport { reverseCaretTask?.cancel() }
+        let earlierCaret = viewport ? reverseCaretTask : nil
+        let task = Task { [weak self] in
+            guard let self else { return }
+            do {
+                if viewport {
+                    try await Task.sleep(for: .milliseconds(120))
+                    // A slow click lookup may not overwrite a more recent scroll position.
+                    await earlierCaret?.value
+                    try Task.checkCancellation()
+                }
+                guard let hit = try await state.inverse(point, entry: entry) else { return }
+                try Task.checkCancellation()
+                guard state.followMode == 3, state.projectSession == session,
+                      let target = state.entries[entry], target.pdfGeneration == generation,
+                      workspace.tabLocation(owning: entry) != nil else { return }
+                let path = URL(fileURLWithPath: hit.path, relativeTo: URL(fileURLWithPath: target.project.root + "/")).standardizedFileURL.path
+                guard target.project.files.contains(where: { $0.path == path && $0.isEditable && $0.kind != "markdown" }) else { return }
+                let source = SourcePoint(path: path, line: hit.line, column: hit.column)
+                let destination = SourceFollowTarget(entry: entry, session: session, generation: generation, point: source)
+                if viewport { pendingFollowViewport[path] = destination }
+                else {
+                    pendingFollowViewport[path] = nil
+                    pendingFollowCaret[path] = destination
+                }
+                applyPendingSourceFollow()
+            } catch { /* An automatic follow must not interrupt PDF reading. */ }
+        }
+        if viewport { reverseViewportTask = task }
+        else { reverseCaretTask = task }
+    }
+
+    private func applyPendingSourceFollow() {
+        guard state.followMode == 3 else { return }
+        func apply(_ queued: [String: SourceFollowTarget], viewport: Bool) -> [String: SourceFollowTarget] {
+            queued.filter { path, target in
+                guard state.projectSession == target.session,
+                      let entry = state.entries[target.entry], entry.current, entry.pdfGeneration == target.generation,
+                      workspace.tabLocation(owning: target.entry) != nil else { return false }
+                guard let location = workspace.tabLocation(owning: WorkspaceView.sourceTabKey(path)) else { return true }
+                let editor = workspace.sourceEditor(in: location)
+                guard editor.followPreview(target.point, viewport: viewport) else { return true }
+                if state.activePath == path { workspace.updateCursor(language: language) }
+                queueViewPersistence()
+                return false
+            }
+        }
+        pendingFollowCaret = apply(pendingFollowCaret, viewport: false)
+        pendingFollowViewport = apply(pendingFollowViewport, viewport: true)
     }
 
     private func inverse(_ point: PDFPoint, entry requested: String? = nil) {
@@ -2810,6 +2966,17 @@ import UniformTypeIdentifiers
         dialog.begin(for: window) { [weak self] choice in
             guard let self else { return }
             state.settings = choice.settings
+            if state.followMode != choice.follow {
+                syncTask?.cancel()
+                reverseCaretTask?.cancel()
+                reverseViewportTask?.cancel()
+                followSourceEditor = nil
+                followSourcePath = nil
+                sourceFollowStart = nil
+                pendingFollowCaret.removeAll()
+                pendingFollowViewport.removeAll()
+                pendingFollowPDF.removeAll()
+            }
             state.followMode = choice.follow
             state.debounceMs = choice.debounce
             state.livePreview = choice.live

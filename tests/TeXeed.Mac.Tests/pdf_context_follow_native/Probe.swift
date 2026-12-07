@@ -110,6 +110,120 @@ import PDFKit
             }.count
         }
 
+        if CommandLine.arguments.contains("--bidirectional") {
+            let enabled = CommandLine.arguments.contains("--expect-parity")
+            func click(_ type: NSEvent.EventType, in target: PDFPreview, at point: PDFPoint) async throws -> (Int, TimeInterval) {
+                let view = try need(views(target).compactMap { $0 as? PDFView }.first, "No active PDF")
+                let page = try need(view.document?.page(at: point.page - 1), "No SyncTeX page")
+                let media = page.bounds(for: .mediaBox)
+                let value = NSPoint(x: media.minX + point.x + 0.5, y: media.maxY - point.y - 1)
+                view.go(to: NSRect(origin: value, size: NSSize(width: 2, height: 2)), on: page)
+                let clickPoint = view.convert(view.convert(value, from: page), to: nil)
+                let up: NSEvent.EventType = type == .rightMouseDown ? .rightMouseUp : .leftMouseUp
+                let menus = PDFContextProbeCapture.menus
+                let start = DispatchTime.now().uptimeNanoseconds
+                var paper = 0
+                for state in [type, up] {
+                    let event = try need(NSEvent.mouseEvent(with: state, location: clickPoint, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                        eventNumber: 1, clickCount: 1, pressure: 1), "No native pointer event")
+                    _ = target.handlePreviewEvent(event)
+                    paper += 1
+                }
+                if type == .rightMouseDown { try await wait("Right click lost normal menu") { PDFContextProbeCapture.menus == menus + 1 } }
+                return (paper, elapsed(start))
+            }
+            let lines = try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n")
+            let lineA = try need(lines.firstIndex(where: { $0.contains("BRAVO-THREE-PAGES") }), "Missing page-1 marker") + 1
+            let lineB = try need(lines.firstIndex(where: { $0.contains("Bravo third page.") }), "Missing page-3 marker") + 1
+            let a = try need(try await delegate.probePoint(file.path, line: lineA), "No first-page SyncTeX")
+            let b = try need(try await delegate.probePoint(file.path, line: lineB), "No third-page SyncTeX")
+            try expect(a.page == 1 && b.page == 3, "Fixture did not cross pages: line \(lineA) → page \(a.page), line \(lineB) → page \(b.page)")
+            let bHit = try need(try await delegate.probeSource(.init(page: b.page, x: b.x + 0.5, y: b.y + 1)), "No inverse from page 3")
+            let aHit = try need(try await delegate.probeSource(.init(page: a.page, x: a.x + 0.5, y: a.y + 1)), "No inverse from page 1")
+            let editor = workspace.editor
+            editor.go(toLine: 3)
+            delegate.probeFollowMode(3)
+            let heap = liveBytes()
+            let begin = DispatchTime.now().uptimeNanoseconds
+            let (_, dispatch) = try await click(.leftMouseDown, in: preview, at: b)
+            if enabled { try await wait("Left click did not set source caret") { editor.location.line == bHit.line } }
+            else { try await Task.sleep(for: .milliseconds(210)); try expect(editor.location.line == 3, "Historical control unexpectedly followed") }
+            let leftReady = elapsed(begin)
+            let (_, menu) = try await click(.rightMouseDown, in: preview, at: a)
+            let caret = enabled ? aHit.line : 3
+            if enabled { try await wait("Right click did not set source caret") { editor.location.line == caret } }
+            else { try await Task.sleep(for: .milliseconds(210)) }
+            try expect(PDFContextProbeCapture.menu?.items.first?.title == "跳转到源码", "Right click lost its existing action")
+            let before = editor.viewportLocation.line
+            let oldBounds = clip.bounds
+            pdf.go(to: lastPaper)
+            try await Task.sleep(for: .milliseconds(190))
+            try expect(editor.viewportLocation.line == before, "A programmatic PDF change fed back")
+            let down = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                characters: "\u{F700}", charactersIgnoringModifiers: "\u{F700}", isARepeat: false, keyCode: 126), "No scroll key")
+            pdf.keyDown(with: down)
+            if enabled { try await wait("PDF scrolling did not change the source viewport") { editor.viewportLocation.line != before } }
+            else { try await Task.sleep(for: .milliseconds(210)) }
+            let reading = editor.viewportLocation.line
+            try expect(editor.location.line == caret && clip.bounds != oldBounds, "PDF scrolling moved the source caret or did not scroll")
+            let viewportReady = elapsed(begin)
+            let menuBytes = liveBytes() - heap
+            try await Task.sleep(for: .milliseconds(410))
+            try expect(editor.location.line == caret && editor.viewportLocation.line == reading, "Delayed feedback moved the source")
+            let settled = elapsed(begin)
+            let settledBytes = liveBytes() - heap
+            let controls = visibleControls()
+
+            var wheelVerified = false
+            if enabled {
+                let scroll = try need(pdf.documentView?.enclosingScrollView, "Missing PDF scroll view")
+                let wheelPoint = window.convertPoint(toScreen: pdf.convert(NSPoint(x: pdf.bounds.midX, y: pdf.bounds.midY), to: nil))
+                let raw = try need(CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1,
+                    wheel1: 95, wheel2: 0, wheel3: 0), "Cannot make native mouse wheel")
+                raw.location = NSPoint(x: wheelPoint.x, y: (NSScreen.screens.first?.frame.maxY ?? 0) - wheelPoint.y)
+                let wheel = try need(NSEvent(cgEvent: raw), "Cannot decode native mouse wheel")
+                try expect(wheel.phase.isEmpty && !preview.handlePreviewEvent(wheel), "PDF consumed plain mouse-wheel input")
+                let previousViewport = editor.viewportLocation.line
+                let previousOrigin = clip.bounds.origin
+                scroll.scrollWheel(with: wheel)
+                try await wait("Mouse wheel did not scroll source and PDF") {
+                    abs(clip.bounds.origin.y - previousOrigin.y) > 1 && editor.viewportLocation.line != previousViewport
+                }
+                try expect(editor.location.line == caret, "Mouse wheel changed the caret")
+                wheelVerified = true
+                let group = try need(workspace.baseTabLayout.group(owning: WorkspaceView.sourceTabKey(file.path)), "No source grid")
+                try expect(workspace.onPreviewDock?(file.path, .base(group: group, index: nil, split: false)) == true, "Could not put both tabs in one grid")
+                delegate.probeShowPDF(file.path)
+                let together = workspace.pdfPreview(in: group)
+                try await wait("Base PDF not mounted") { together.pageCount == 3 && !together.isHiddenOrHasHiddenAncestor }
+                try expect(workspace.activeBaseTab(in: group) == file.path && editor.isHiddenOrHasHiddenAncestor, "Fixture source was not hidden")
+                _ = try await click(.leftMouseDown, in: together, at: b)
+                try expect(workspace.activeBaseTab(in: group) == file.path, "Follow activated the background source")
+                let tabKey = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.control],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                    characters: "\t", charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48), "No Ctrl+Tab input")
+                window.sendEvent(tabKey)
+                try await wait("Hidden source did not pick up reverse caret") { workspace.editor.location.line == bHit.line }
+                workspace.editor.onUserInteraction?(nil)
+                workspace.editor.go(toLine: lineA)
+                try expect(workspace.activeBaseTab(in: group) == WorkspaceView.sourceTabKey(file.path), "Follow activated the background PDF")
+                window.sendEvent(tabKey)
+                try expect(workspace.activeBaseTab(in: group) == file.path, "Ctrl+Tab did not activate the PDF tab")
+                try await wait("Hidden PDF did not pick up forward caret") { together.readingState()?.page == 1 }
+                delegate.probeFollowMode(0)
+                let last = workspace.editor.location.line
+                _ = try await click(.rightMouseDown, in: together, at: b)
+                try await Task.sleep(for: .milliseconds(210))
+                try expect(workspace.editor.location.line == last, "Off mode followed a right click")
+            }
+            return ["twoWay": ["dispatchMS": dispatch, "followSettledMS": leftReady, "menuReadyMS": menu,
+                    "settledMS": settled, "menuLiveBytes": menuBytes, "settledLiveBytes": settledBytes, "visibleControls": controls,
+                    "caret": caret, "viewport": reading, "viewportReadyMS": viewportReady, "sameGridVerified": enabled,
+                    "mouseWheelVerified": wheelVerified]]
+        }
+
         func trial(control: Bool, whitespace: Bool) async throws -> [String: Any] {
             delegate.probeStopFollowing()
             workspace.editor.go(toLine: 5, column: 1)

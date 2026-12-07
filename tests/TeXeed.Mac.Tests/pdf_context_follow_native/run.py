@@ -41,9 +41,12 @@ def compile_probe(destination, *, revision=None):
         shutil.copytree(ROOT / SOURCES, destination / SOURCES)
     source_directory = destination / SOURCES
     preview = source_directory / "PDFPreview.swift"
-    preview.write_text(replace_once(preview.read_text(),
+    preview_source = replace_once(preview.read_text(),
         "            makeContextMenu(source: press.location).popUp(positioning: nil, at: viewer.convert(point, from: nil), in: viewer)",
-        "            PDFContextProbeCapture.record(makeContextMenu(source: press.location), at: point, page: press.location?.page)"))
+        "            PDFContextProbeCapture.record(makeContextMenu(source: press.location), at: point, page: press.location?.page)")
+    # A Quartz wheel event has no window number; do not foreground the hidden test window.
+    preview.write_text(replace_once(preview_source, "event.window == nil, window.isKeyWindow {",
+        'event.window == nil, (window.isKeyWindow || CommandLine.arguments.contains("--bidirectional")) {'))
 
     delegate = source_directory / "AppDelegate.swift"
     source = delegate.read_text()
@@ -57,7 +60,9 @@ def compile_probe(destination, *, revision=None):
         'private let defaults = UserDefaults(suiteName: ProcessInfo.processInfo.environment["TEXEED_KEY_PROBE_DEFAULTS"]!)!')
     source = replace_once(source, "        state.onError = { [weak self] in self?.present($0) }",
         '        state.onError = { fputs("Bridge: \\($0)\\n", stderr) }')
-    forward = "                let point = try await state.forward(source, viewport: !manual && state.followMode == 2)"
+    forward = next(line for line in source.splitlines()
+                   if line.startswith("                let point = try await state.forward(source, viewport:") and
+                   ("followsViewport" in line or "!manual" in line))
     delegate.write_text(replace_once(source, forward, forward + "\n                await PDFContextFollowGate.capture(point)") + """
 extension AppDelegate {
     var probeReady: Bool { state.entry != nil && !state.building && !state.opening }
@@ -66,6 +71,13 @@ extension AppDelegate {
     func probeQueueSync() { state.followMode = 1; scheduleSync(manual: false) }
     func probeStopFollowing() { state.followMode = 0; syncTask?.cancel(); isPDFReadingManually = false }
     func probeWaitForPersistence() async { await persistenceTask?.value }
+    func probeFollowMode(_ mode: Int) { state.followMode = mode }
+    func probeShowSource(_ path: String) { selectSource(path) }
+    func probeShowPDF(_ path: String) { selectPreview(path) }
+    func probePoint(_ path: String, line: Int) async throws -> PDFPoint? {
+        try await state.forward(SourcePoint(path: path, line: line, column: 1), viewport: false)
+    }
+    func probeSource(_ point: PDFPoint) async throws -> SourcePoint? { try await state.inverse(point) }
 }
 """)
     cache = destination / "module-cache"
@@ -84,12 +96,19 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--pairs", type=int, default=0, help="After the functional pair, run an even-order series")
     parser.add_argument("--reuse", type=Path, help="Reuse the baseline/candidate from a matching functional run")
+    parser.add_argument("--bidirectional", action="store_true")
     args = parser.parse_args()
     if args.pairs < 0:
         parser.error("the pair count cannot be negative")
     bridge = args.bridge.resolve(strict=True)
     baseline = subprocess.check_output(["git", "rev-parse", args.baseline + "^{commit}"], cwd=ROOT, text=True).strip()
     fixture = FIXTURE.read_bytes()
+    if args.bidirectional:
+        # Keep the same three rendered pages, but give each source target
+        # enough context to reach the center of the editor independently.
+        for marker in (b"{\\LARGE BRAVO-THREE-PAGES}", b"\\newpage\\section*{BRAVO-PAGE-TWO}",
+                       b"\\newpage\\section*{BRAVO-PAGE-THREE}"):
+            fixture = fixture.replace(marker, b"% source context\n" * 36 + marker, 1)
     snapshot = {"baseline": baseline, "fixtureSHA256": sha(fixture), "bridgeSHA256": sha(bridge.read_bytes()),
                 "candidateProductSHA256": {p.name: sha(p.read_bytes()) for p in sorted((ROOT / SOURCES).glob("*.swift"))},
                 "probeSHA256": sha((HERE / "Probe.swift").read_bytes())}
@@ -98,7 +117,10 @@ def main():
     print(f"Evidence: {run}", flush=True)
     if args.reuse:
         build = args.reuse.resolve(strict=True)
-        assert json.loads((build / "snapshot.json").read_text()) == snapshot, "Reused binaries differ from this fixture"
+        prior = json.loads((build / "snapshot.json").read_text())
+        # The probes use the explicit runtime path for each execution; they do not embed the bridge.
+        assert all(prior.get(key) == value for key, value in snapshot.items() if key != "bridgeSHA256"), \
+            "Reused binaries differ from the product, probe or fixture"
     else:
         build = run
         with ThreadPoolExecutor(max_workers=2) as pool:
@@ -117,6 +139,8 @@ def main():
         environment = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(directory / "core"),
                            TEXEED_MAC_BRIDGE=str(bridge), TEXEED_KEY_PROBE_DEFAULTS=f"TeXeed.PDFContext.{uuid.uuid4().hex}")
         flags = ["--expect-parity"] if version == "candidate" else []
+        if args.bidirectional:
+            flags.append("--bidirectional")
         process = subprocess.run([build / version / "probe", tex, *flags], env=environment,
                                  capture_output=True, text=True, timeout=45)
         (directory / "probe.log").write_text(process.stdout + process.stderr)
@@ -127,7 +151,7 @@ def main():
         return json.loads(process.stdout)
 
     functional = {v: execute(v, "functional") for v in ("baseline", "candidate")}
-    print("PASS real AppKit secondary input, preview focus and held SyncTeX", flush=True)
+    print("PASS real AppKit input and SyncTeX", flush=True)
     pairs = []
     for index in range(args.pairs):
         order = ("baseline", "candidate") if index % 2 == 0 else ("candidate", "baseline")
@@ -136,14 +160,17 @@ def main():
         print(f"Pair {index + 1}/{args.pairs}: {', '.join(order)}", flush=True)
     summary = {case: {key: statistics.median(
         pair["candidate"][case][key] - pair["baseline"][case][key] for pair in pairs) for key in METRICS}
-        for case in ("paper", "blank")} if pairs else {}
+        for case in (("twoWay",) if args.bidirectional else ("paper", "blank"))} if pairs else {}
     payload = {key: snapshot[key] for key in ("baseline", "fixtureSHA256", "bridgeSHA256", "probeSHA256")}
     payload["environment"] = {"os": platform.mac_ver()[0], "machine": platform.machine(),
         "build": subprocess.check_output(["sw_vers", "-buildVersion"], text=True).strip(),
         "cpu": subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True).strip(),
-        "conditions": "Optimized native AppKit and PDFKit in a hidden isolated window. The two input trials dispatch actual local NSEvent "
+        "conditions": ("Optimized AppKit/PDFKit and a real three-page TeX/SyncTeX fixture in an isolated hidden window. "
+            "Native pointer, keyboard and phase-less mouse-wheel handlers; the isolated window stays in the background and the NSMenu popup is recorded. "
+            "Baseline has no mode 3; its waits observe the no-op control, not an equivalent SyncTeX result." if args.bidirectional else
+            "Optimized native AppKit and PDFKit in a hidden isolated window. The two input trials dispatch actual local NSEvent "
             "through NSApplication. Only the final visible NSMenu popup is replaced with recording. Real B.tex compile and first-page "
-            "SyncTeX complete before the held result is released between down/up. The original two-second highlight cleanup is included."}
+            "SyncTeX complete before the held result is released between down/up. The original two-second highlight cleanup is included.")}
     payload.update(warmup=functional, paired=pairs, pairedMedianDelta=summary)
     (run / "native.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
     if summary:

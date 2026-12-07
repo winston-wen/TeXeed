@@ -87,8 +87,8 @@ import AppKit
         enginePath.placeholderString = "自动检测或填入可执行文件的绝对路径"
         synctexPath.stringValue = settings.synctexPath
         synctexPath.placeholderString = "自动检测或填入可执行文件的绝对路径"
-        self.follow.addItems(withTitles: ["不跟随", "跟随光标", "跟随视图"])
-        self.follow.selectItem(at: min(max(follow, 0), 2))
+        self.follow.addItems(withTitles: ["不跟随", "跟随源码光标", "跟随源码视区", "双向跟随"])
+        self.follow.selectItem(at: min(max(follow, 0), 3))
         self.live.state = live ? .on : .off
         self.invert.state = invert ? .on : .off
         self.crop.state = crop ? .on : .off

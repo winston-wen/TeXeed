@@ -803,8 +803,9 @@ import AppKit
         return result.text
     }
 
-    func forward(_ source: SourcePoint, viewport: Bool) async throws -> PDFPoint? {
-        guard let target = entry, target.current, target.syncAvailable, let pdfPath = target.pdfPath else { return nil }
+    func forward(_ source: SourcePoint, viewport: Bool, entry requested: String? = nil) async throws -> PDFPoint? {
+        guard let key = requested ?? mainPath, let target = entries[key],
+              target.current, target.syncAvailable, let pdfPath = target.pdfPath else { return nil }
         var request = BridgeRequest("forward", project: target.project)
         request.settings = settings
         request.pdfPath = pdfPath
@@ -812,7 +813,8 @@ import AppKit
         request.viewport = viewport
         let revision = syncRevision
         let point: PDFPoint? = try await Bridge.optional(request)
-        return syncRevision == revision && mainPath == target.project.mainPath ? point : nil
+        return syncRevision == revision && entries[key]?.pdfGeneration == target.pdfGeneration &&
+            (requested != nil || mainPath == key) ? point : nil
     }
 
     func inverse(_ point: PDFPoint, entry requested: String? = nil) async throws -> SourcePoint? {

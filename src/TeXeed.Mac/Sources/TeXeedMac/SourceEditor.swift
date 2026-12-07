@@ -66,6 +66,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     }
 
     var viewportLocation: (line: Int, column: Int) { activeDocument.viewportLocation }
+    var isViewportAtStart: Bool { activeDocument.navigationState.verticalOffset <= 0.01 }
     var isPresentingMarkdown: Bool { activeDocument.isPresentingMarkdown }
     var markdownModeActionTitle: String { isPresentingMarkdown ? "切换到 Markdown 源码" : "切换到就地编辑" }
     var isEditingMarkdownCell: Bool { activeDocument.markdownPresentation?.editingCell == true }
@@ -85,6 +86,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     private var activeDocument: EditorDocument { activePath.flatMap { documents[$0] } ?? emptyDocument }
     private var viewportNotificationPending = false
     private var reportedViewport: (line: Int, column: Int)?
+    private var followingPreview = false
     private var searchPanel: SourceSearchPanel?
     private var searchTask: Task<Void, Never>?
     private var searchKeyMonitor: Any?
@@ -190,6 +192,34 @@ final class SourceEditor: NSView, NSTextViewDelegate {
 
     func focus() {
         window?.makeFirstResponder(activeDocument.textView)
+    }
+
+    /// Move the mounted document without activating its tab or taking the keyboard.
+    func followPreview(_ point: SourcePoint, viewport: Bool) -> Bool {
+        guard activePath == point.path, !isHiddenOrHasHiddenAncestor,
+              bounds.width > 0, bounds.height > 0, !activeDocument.textView.isProvisionalComposition else { return false }
+        followingPreview = true
+        defer {
+            reportedViewport = viewportLocation
+            followingPreview = false
+        }
+        let document = activeDocument
+        let source = document.textView.string as NSString
+        let start = document.lineStarts[min(max(point.line, 1), document.lineStarts.count) - 1]
+        var end = start
+        if start < source.length {
+            source.getLineStart(nil, end: nil, contentsEnd: &end, for: NSRange(location: start, length: 0))
+        }
+        var offset = start + min(max(point.column, 1) - 1, end - start)
+        if offset < end, (0xDC00...0xDFFF).contains(source.character(at: offset)) { offset -= 1 }
+        if !viewport {
+            document.textView.clearAdditionalCarets()
+            let range = NSRange(location: offset, length: 0)
+            document.textView.setSelectedRange(range)
+            document.textView.scrollRangeToVisible(range)
+        }
+        document.positionPreviewViewport(at: viewport ? start : offset)
+        return true
     }
 
     func toggleMarkdownPresentation() {
@@ -813,7 +843,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         guard !activeDocument.textView.isProvisionalComposition else { return }
         activeDocument.updateCurrentSourceLine()
         activeDocument.updateMarkdownCaret()
-        onSelectionChange?()
+        if !followingPreview { onSelectionChange?() }
     }
 
     func textView(_ textView: NSTextView, completions words: [String], forPartialWordRange charRange: NSRange,
@@ -1417,6 +1447,24 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         proposed.origin = NSPoint(x: 0, y: offset)
         clip.includeNavigationViewport(proposed)
         clip.scroll(to: clip.constrainBoundsRect(proposed).origin)
+        scrollView.reflectScrolledClipView(clip)
+    }
+
+    func positionPreviewViewport(at offset: Int) {
+        guard let clip = scrollView.contentView as? SourceNavigationClipView else { return }
+        let fragment: NSRect
+        if offset < storage.length {
+            layoutManager.ensureLayout(forCharacterRange: NSRange(location: offset, length: 1))
+            let glyph = layoutManager.glyphIndexForCharacter(at: offset)
+            fragment = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+        } else {
+            if offset > 0 { layoutManager.ensureLayout(forCharacterRange: NSRange(location: offset - 1, length: 1)) }
+            fragment = layoutManager.extraLineFragmentRect
+        }
+        var destination = clip.bounds
+        destination.origin.y = max(0, fragment.midY + textView.textContainerOrigin.y - destination.height / 2)
+        clip.includeNavigationViewport(destination)
+        clip.scroll(to: clip.constrainBoundsRect(destination).origin)
         scrollView.reflectScrolledClipView(clip)
     }
 

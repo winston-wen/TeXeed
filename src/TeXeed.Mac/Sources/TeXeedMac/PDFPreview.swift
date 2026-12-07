@@ -18,6 +18,9 @@ final class PDFPreview: NSView {
     private static let previewPointsPerPDFPoint: CGFloat = 96 / 72
     private static let minimumManualScale = 0.2 * previewPointsPerPDFPoint
     var onInverse: ((Int, Double, Double) -> Void)?
+    var onFollowCaret: ((PDFPoint) -> Void)?
+    var onFollowViewport: ((PDFPoint) -> Void)?
+    var allowsBidirectionalFollow: (() -> Bool)?
     var onUserScroll: (() -> Void)?
     var onUserInteraction: (() -> Void)?
     var onReadingNavigationRequested: (() -> Void)?
@@ -77,15 +80,20 @@ final class PDFPreview: NSView {
         let document: PDFDocument?
         let location: SourceLocation?
         var released = false
+        var isClick = false
+        let follows: Bool
         var activeInput: ActiveInput?
 
-        init(event: NSEvent, document: PDFDocument?, location: SourceLocation?) {
+        init(event: NSEvent, document: PDFDocument?, location: SourceLocation?, follows: Bool) {
             self.event = event
             self.document = document
             self.location = location
+            self.follows = follows
         }
     }
     private var secondaryPress: SecondaryPress?
+    private var followPress: (point: NSPoint, location: SourceLocation)?
+    private var reportedFollowOrigin: NSPoint?
     private var secondaryMenu: Task<Void, Never>?
     private var highlight: (page: PDFPage, annotation: PDFAnnotation)?
     private var highlightTimer: Task<Void, Never>?
@@ -126,6 +134,7 @@ final class PDFPreview: NSView {
     override func viewDidHide() {
         super.viewDidHide()
         secondaryPress = nil
+        followPress = nil
         secondaryMenu?.cancel()
         annotationOverlay.cancelDrag()
         if let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
@@ -141,6 +150,7 @@ final class PDFPreview: NSView {
         pointerMonitor = nil
         secondaryMenu?.cancel()
         secondaryPress = nil
+        followPress = nil
         cancelAnnotation()
         super.viewWillMove(toWindow: newWindow)
     }
@@ -364,6 +374,30 @@ final class PDFPreview: NSView {
         }
     }
 
+    /// Keep zoom and horizontal position. Unlike explicit SyncTeX, following does not mark the paper.
+    func followSource(_ point: PDFPoint, centerBounds: Bool, pageStart: Bool) {
+        guard let document = viewer.document, point.page > 0, point.page <= document.pageCount,
+              let page = document.page(at: point.page - 1),
+              let original = sourceDocument?.page(at: point.page - 1),
+              let clip = viewer.documentView?.enclosingScrollView?.contentView else { return }
+        let media = original.bounds(for: .mediaBox)
+        let source = NSPoint(x: media.minX + point.x + (centerBounds ? max(0, point.width ?? 0) / 2 : 0),
+                             y: media.maxY - point.y - (centerBounds ? max(0, point.height ?? 0) / 2 : 0))
+        guard source.x.isFinite, source.y.isFinite else { return }
+        let bounds = page.bounds(for: viewer.displayBox)
+        let viewport = viewer.convert(clip.bounds, from: clip)
+        let mapped = cropMap(on: point.page - 1)?.displayPoint(for: source) ?? source
+        // The x coordinates already align, so restoring this anchor only moves vertically.
+        let x = viewer.convert(viewport.origin, to: page).x
+        let paperY = pageStart ? bounds.maxY : min(max(mapped.y, bounds.minY), bounds.maxY)
+        let offsetY = pageStart ? viewport.height - (autoCrop ? 13 : 1) : viewport.height / 2
+        pendingReadingState = nil
+        presentingInitialCrop = false
+        clearHighlight()
+        restoreViewportAnchor(.init(document: document, page: page, point: NSPoint(x: x, y: paperY),
+                                    offset: NSPoint(x: 0, y: offsetY), viewportSize: viewport.size))
+    }
+
     private func configure() {
         wantsLayer = true
         viewer.displayMode = .singlePageContinuous
@@ -382,7 +416,7 @@ final class PDFPreview: NSView {
         }
         viewer.didScrollFromKeyboard = { [weak self] claimsReading in
             guard let self else { return }
-            if claimsReading { noteUserNavigation() }
+            if claimsReading { noteUserNavigation(followViewport: true) }
             else {
                 annotationOverlay.refreshAfterScroll()
                 onHorizontalKeyboardScroll?()
@@ -918,14 +952,22 @@ final class PDFPreview: NSView {
     @objc private func didScroll(_ notification: Notification) {
         guard let scroll = notification.object as? NSScrollView,
               scroll === viewer.documentView?.enclosingScrollView, !adjustingViewport else { return }
-        noteUserNavigation()
+        noteUserNavigation(followViewport: true)
     }
 
-    private func noteUserNavigation() {
+    private func noteUserNavigation(followViewport: Bool = false) {
         pendingReadingState = nil
         presentingInitialCrop = false
         annotationOverlay.refreshAfterScroll()
         onUserScroll?()
+        if followViewport, !marking, allowsBidirectionalFollow?() == true, let onFollowViewport,
+           let clip = viewer.documentView?.enclosingScrollView?.contentView {
+            reportedFollowOrigin = clip.bounds.origin
+            if let anchor = captureViewportAnchor(),
+               let point = sourceLocation(in: anchor.document, page: anchor.page, at: anchor.point) {
+                onFollowViewport(point.syncPoint)
+            }
+        }
     }
 
     private struct SourceLocation {
@@ -933,6 +975,7 @@ final class PDFPreview: NSView {
         let page: Int
         let x: Double
         let y: Double
+        var syncPoint: PDFPoint { PDFPoint(page: page, x: x, y: y) }
     }
 
     private var canMark: Bool {
@@ -952,7 +995,7 @@ final class PDFPreview: NSView {
         switch event.type {
         case .otherMouseDown:
             guard eventHitsViewer(at: windowPoint), let scroll = viewer.documentView?.enclosingScrollView else { return false }
-            return ReadingAutoScroll.begin(event, in: scroll, onScrolled: { [weak self] in self?.noteUserNavigation() }) { [weak self] in
+            return ReadingAutoScroll.begin(event, in: scroll, onScrolled: { [weak self] in self?.noteUserNavigation(followViewport: true) }) { [weak self] in
                 self?.onUserInteraction?()
                 self?.noteUserNavigation()
             }
@@ -976,6 +1019,18 @@ final class PDFPreview: NSView {
                 setZoom(viewer.scaleFactor * factor, at: viewer.convert(windowPoint, from: nil))
                 return true
             }
+            if event.phase.isEmpty, event.scrollingDeltaY != 0, !marking, allowsBidirectionalFollow?() == true,
+               let clip = viewer.documentView?.enclosingScrollView?.contentView {
+                // A phase-less mouse wheel need not produce a live-scroll notification.
+                let before = clip.bounds.origin
+                let document = viewer.document
+                reportedFollowOrigin = nil
+                DispatchQueue.main.async { [weak self, weak clip] in
+                    guard let self, let clip, viewer.document === document, !isHiddenOrHasHiddenAncestor,
+                          before != clip.bounds.origin, reportedFollowOrigin != clip.bounds.origin else { return }
+                    noteUserNavigation(followViewport: true)
+                }
+            }
             // AppKit sends the rest of a phased gesture to the view where it began.
             let unphasedWheel = event.phase.isEmpty && (event.scrollingDeltaX != 0 || event.scrollingDeltaY != 0)
             if viewer.document != nil, event.phase.contains(.began) || unphasedWheel { onActivate?(nil) }
@@ -985,10 +1040,14 @@ final class PDFPreview: NSView {
             onUserInteraction?()
             secondaryMenu?.cancel()
             secondaryPress = nil
+            followPress = nil
             if event.type == .rightMouseDown || event.modifierFlags.contains(.control) {
                 onReadingNavigationRequested?()
                 discardAnnotationSelection(outside: windowPoint)
-                let press = SecondaryPress(event: event, document: viewer.document, location: sourceLocation(at: windowPoint))
+                let press = SecondaryPress(event: event, document: viewer.document, location: sourceLocation(at: windowPoint),
+                                           follows: !marking && allowsBidirectionalFollow?() == true &&
+                                           event.modifierFlags.intersection([.command, .option, .shift]).isEmpty &&
+                                           !pendingAnnotationPins.hitPin(atWindowPoint: windowPoint))
                 secondaryPress = press
                 afterActivation { [weak self, weak press] input in
                     guard let self, let press, secondaryPress === press else { return }
@@ -1007,12 +1066,17 @@ final class PDFPreview: NSView {
             let modifiers = event.modifierFlags.intersection([.option, .command, .shift])
             guard modifiers.isEmpty else { return false }
             if pendingAnnotationPins.hitPin(atWindowPoint: event.locationInWindow) { return false }
+            if !marking, allowsBidirectionalFollow?() == true, let point = sourceLocation(at: windowPoint) {
+                onReadingNavigationRequested?()
+                followPress = (windowPoint, point)
+            }
             onActivate?(nil)
             guard canMark else { return false }
             viewer.clearSelection()
             focusReading()
             return annotationOverlay.startSelection(at: event.locationInWindow)
         case .leftMouseDragged:
+            if let press = followPress, hypot(windowPoint.x - press.point.x, windowPoint.y - press.point.y) > 4 { followPress = nil }
             if secondaryPress?.event.type == .leftMouseDown { return true }
             guard annotationOverlay.isDragging else { return false }
             annotationOverlay.dragSelection(to: event.locationInWindow)
@@ -1021,8 +1085,17 @@ final class PDFPreview: NSView {
             let downType: NSEvent.EventType = event.type == .rightMouseUp ? .rightMouseDown : .leftMouseDown
             if let press = secondaryPress, press.event.type == downType {
                 press.released = true
+                let start = press.event.locationInWindow
+                press.isClick = hypot(windowPoint.x - start.x, windowPoint.y - start.y) <= 4
                 presentReleasedContextMenu(press)
                 return true
+            }
+            if event.type == .leftMouseUp, let press = followPress {
+                followPress = nil
+                if !marking, viewer.document === press.location.document,
+                   hypot(windowPoint.x - press.point.x, windowPoint.y - press.point.y) <= 4 {
+                    onFollowCaret?(press.location.syncPoint)
+                }
             }
             guard event.type == .leftMouseUp, annotationOverlay.isDragging else { return false }
             annotationOverlay.finishSelection(at: event.locationInWindow)
@@ -1062,6 +1135,7 @@ final class PDFPreview: NSView {
             guard !Task.isCancelled, input.isCurrent(), let self, viewer.document === press.document,
                   window === press.event.window, !isHiddenOrHasHiddenAncestor, eventHitsViewer(at: point) else { return }
             secondaryMenu = nil
+            if press.follows, press.isClick, !marking, let location = press.location { onFollowCaret?(location.syncPoint) }
             makeContextMenu(source: press.location).popUp(positioning: nil, at: viewer.convert(point, from: nil), in: viewer)
         }
     }
@@ -1126,9 +1200,14 @@ final class PDFPreview: NSView {
         guard let document = viewer.document else { return nil }
         let viewPoint = viewer.convert(windowPoint, from: nil)
         guard let page = viewer.page(for: viewPoint, nearest: false) else { return nil }
-        let index = document.index(for: page)
         let pagePoint = viewer.convert(viewPoint, to: page)
-        guard (0..<document.pageCount).contains(index), page.bounds(for: viewer.displayBox).contains(pagePoint) else { return nil }
+        guard page.bounds(for: viewer.displayBox).contains(pagePoint) else { return nil }
+        return sourceLocation(in: document, page: page, at: pagePoint)
+    }
+
+    private func sourceLocation(in document: PDFDocument, page: PDFPage, at pagePoint: NSPoint) -> SourceLocation? {
+        let index = document.index(for: page)
+        guard (0..<document.pageCount).contains(index) else { return nil }
         let map = cropMap(on: index)
         let source = map?.sourcePoint(for: pagePoint) ?? pagePoint
         let media = map?.sourceMedia ?? page.bounds(for: .mediaBox)
