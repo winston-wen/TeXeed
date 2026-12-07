@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import shutil
 import statistics
 import subprocess
 import sys
@@ -16,6 +17,16 @@ from run import ROOT, SOURCE, STAMP, build
 
 DRAFT = "未发送的草稿不能被跳转改动"
 QUOTE = "可点击的同轮追问"
+
+def build_button_probe(run, sources, label):
+    probe = build(run, sources, label, HERE / "Probe.swift")
+    # Use the release's vector face; AppKit's system fallback has different advances.
+    assets = probe.parents[1] / "Resources/Assets"
+    for name in ("Noto-COLRv1.ttf", "TeXeedTwemojiVector.ttf"):
+        shutil.copy2(ROOT / "prototypes/ai-chat-v02/fonts" / name, assets / "Fonts")
+    (assets / "Emoji").mkdir()
+    shutil.copy2(ROOT / "src/TeXeed.App/Assets/Emoji/index.json", assets / "Emoji")
+    return probe
 
 
 def fixture(notebook, source):
@@ -35,6 +46,7 @@ def fixture(notebook, source):
     turns[2]["SentAnnotations"] = [{"Id": "saved-reference", "Number": 1, "Question": "", "Title": "原文",
         "AnswerAnchor": {"TurnId": "turn-1", "SegmentId": "answer-1", "Quote": QUOTE, "Revision": "original",
                          "Offset": answer_one.index(QUOTE), "Length": len(QUOTE)}}]
+    turns[3]["SentAnnotations"] = [{**turns[2]["SentAnnotations"][0], "Id": "adjacent-reference"}]
     notebook.write_text(json.dumps({"ActiveConversationId": "root", "FutureNotebook": {"keep": True},
         "Conversations": [{"Id": "root", "Title": "跳转夹具", "Permission": 0,
                            "Draft": DRAFT, "Turns": turns}]}, ensure_ascii=False))
@@ -59,7 +71,7 @@ def main():
     home = run / "home"
     home.mkdir()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(args.bridge.resolve()), CFFIXED_USER_HOME=str(home))
-    probe = args.probe or build(run, ROOT / SOURCE, "candidate", HERE / "Probe.swift")
+    probe = args.probe or build_button_probe(run, ROOT / SOURCE, "candidate")
 
     def trial(program, width, source, edition, mode="verify", theme="dark"):
         fixture(notebook, source)
@@ -87,7 +99,7 @@ def main():
             archive.mkdir()
             subprocess.run(["tar", "-xf", "-", "-C", archive], input=subprocess.check_output(
                 ["git", "archive", args.baseline, str(SOURCE)], cwd=ROOT), check=True)
-            prior = build(run, archive / SOURCE, "before", HERE / "Probe.swift")
+            prior = build_button_probe(run, archive / SOURCE, "before")
             pairs = []
             for i in range(args.pairs + 1):
                 keys = [("before", prior), ("candidate", probe)]

@@ -949,6 +949,7 @@ enum AIKeychain {
 
         transcript.isEditable = false
         transcript.isRichText = true
+        transcript.installInlineButtonChrome()
         transcript.linkTextAttributes = [:]
         transcript.delegate = self
         transcript.usesReadingPointer = true
@@ -2738,12 +2739,13 @@ enum AIKeychain {
         if case let .turnLink(id) = stop, let reader = turnLinkOrigins[id]?.reader {
             // The table can be offscreen after a jump. Keep its focused source
             // without forcing the table or its controls into the view hierarchy.
-            if reader.window === window, let box = foldTextRect(range, in: reader) {
+            if reader.window === window, let box = reader.inlineButtonBox(range) {
                 return transcript.convert(box, from: reader)
             }
             guard let table = tablePlacements.first(where: { $0.view.textView === reader }) else { return nil }
             return foldTextRect(NSRange(location: table.offset, length: 1))
         }
+        if case .turnLink = stop { return transcript.inlineButtonBox(range) }
         return foldTextRect(range)
     }
 
@@ -2773,10 +2775,14 @@ enum AIKeychain {
             view.invoke = { [weak self] in self?.activateInlineStop() == true }
             view.move = { [weak self] backward in self?.traverseInlineStop(backward: backward) == true }
             view.openMenu = { [weak self] in self?.openInlineStopMenu() == true }
+            view.markKeyboardFocus = { [weak self] marked in self?.markTurnLinkKeyboardFocus(marked) }
             transcript.addSubview(view)
             inlineFocus = view
             return view
         }()
+        target.cancelSpacePress()
+        markTurnLinkKeyboardFocus(false)
+        target.spacePress = nil
         inlineStop = (conversation, stop)
         target.frame = rect
         target.setAccessibilityHelp(nil)
@@ -2798,8 +2804,29 @@ enum AIKeychain {
             target.setAccessibilityLabel("追问：" + origin.label)
             target.setAccessibilityHelp(origin.label)
             target.spaceActivates = true
+            target.spacePress = { [weak self] pressed in self?.setTurnLinkSpacePressed(pressed) }
         }
         return window.makeFirstResponder(target)
+    }
+
+    fileprivate func pressTurnLink(_ id: String) -> Bool {
+        setInlineFocus(.turnLink(id), reveal: false)
+    }
+
+    fileprivate func releaseTurnLink(_ id: String) {
+        guard window?.firstResponder === inlineFocus,
+              case let .turnLink(focused) = inlineStop?.target, focused == id else { return }
+        _ = activateInlineStop()
+    }
+
+    private func setTurnLinkSpacePressed(_ pressed: Bool) {
+        guard case let .turnLink(id) = inlineStop?.target, let source = turnLinkOrigins[id] else { return }
+        (source.reader ?? transcript).setInlineButtonSpace(pressed ? (id, source.range) : nil)
+    }
+
+    private func markTurnLinkKeyboardFocus(_ marked: Bool) {
+        guard case let .turnLink(id) = inlineStop?.target, let source = turnLinkOrigins[id] else { return }
+        (source.reader ?? transcript).setInlineButtonKeyboardMark(marked ? (id, source.range) : nil)
     }
 
     private func activateInlineStop() -> Bool {
@@ -3028,6 +3055,7 @@ enum AIKeychain {
     private func readingTable(key: TableIdentity, draftOrigin: Bool = false) -> AIReadingTable {
         if let existing = tableViews[key] { return existing }
         let reader = AIReadingTextView()
+        reader.installInlineButtonChrome()
         reader.layoutManager?.usesFontLeading = false
         reader.linkTextAttributes = [:]
         reader.delegate = self
@@ -3451,7 +3479,10 @@ enum AIKeychain {
             let advance = NSAttributedString(string: space, attributes: outside).size().width
             outside[.kern] = 3 - advance
             let result = NSMutableAttributedString(string: space, attributes: outside)
-            result.append(AIReadingTypography.chatText(AIReadingTypography.chatBubble + " " + branch.title,
+            // Treat the short same-conversation chip as an inline button, not a
+            // possible wrapping point between its icon and its ordinal.
+            let divider = branch.targetTurnId == nil ? " " : "\u{2060} \u{2060}"
+            result.append(AIReadingTypography.chatText(AIReadingTypography.chatBubble + divider + branch.title,
                                                        attributes: linked, emojiRole: .link))
             result.append(NSAttributedString(string: space, attributes: outside))
             return result
@@ -5590,6 +5621,100 @@ private extension NSAttributedString.Key {
     var hasAnswerInlineCode = false
     private var pendingPointerMenu: (menu: NSMenu?, release: NSEvent.EventType, origin: NSPoint)?
     private var equationPress: (key: String, index: Int, point: NSPoint)?
+    private struct InlineButton: Equatable {
+        let id: String
+        let range: NSRange
+        init(_ item: (String, NSRange)) { (id, range) = item }
+    }
+    private var inlineHover: InlineButton?
+    private var inlinePointerPress: InlineButton?
+    private var inlineSpacePress: InlineButton?
+    private var inlineKeyboardMark: InlineButton?
+
+    func installInlineButtonChrome() {
+        textContainer?.replaceLayoutManager(AIReadingLinkChrome())
+    }
+
+    fileprivate func inlineButtonBox(_ range: NSRange) -> NSRect? {
+        let pieces = inlineButtonBoxes(range)
+        return pieces.dropFirst().reduce(pieces.first?.rect) { result, item in result?.union(item.rect) }
+    }
+
+    private func inlineButtonBoxes(_ range: NSRange) -> [(glyphs: NSRange, rect: NSRect)] {
+        guard let layout = layoutManager, let textContainer, range.length > 0,
+              NSMaxRange(range) <= (textStorage?.length ?? 0) else { return [] }
+        layout.ensureLayout(forCharacterRange: range)
+        let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+        var pieces: [(NSRange, NSRect)] = []
+        layout.enumerateLineFragments(forGlyphRange: glyphs) { line, _, _, lineGlyphs, _ in
+            let piece = NSIntersectionRange(glyphs, lineGlyphs)
+            guard piece.length > 0 else { return }
+            let ink = layout.boundingRect(forGlyphRange: piece, in: textContainer)
+            let baseline = line.minY + layout.location(forGlyphAt: piece.location).y
+            let rect = NSRect(x: ink.minX, y: baseline - AIReadingLinkChrome.baseline,
+                              width: ink.width, height: AIReadingLinkChrome.height)
+            pieces.append((piece, rect.offsetBy(dx: self.textContainerOrigin.x, dy: self.textContainerOrigin.y)))
+        }
+        return pieces
+    }
+
+    fileprivate func setInlineButtonSpace(_ item: (String, NSRange)?) {
+        inlineSpacePress = item.map(InlineButton.init)
+        refreshInlineButtonSurfaces()
+    }
+
+    fileprivate func setInlineButtonKeyboardMark(_ item: (String, NSRange)?) {
+        inlineKeyboardMark = item.map(InlineButton.init)
+        refreshInlineButtonSurfaces()
+    }
+
+    private func refreshInlineButtonSurfaces() {
+        guard let chrome = layoutManager as? AIReadingLinkChrome else { return }
+        var buttons: [InlineButton] = []
+        for button in [inlineHover, inlineSpacePress, inlineKeyboardMark].compactMap({ $0 }) {
+            if !buttons.contains(where: { $0.id == button.id }) { buttons.append(button) }
+        }
+        guard !buttons.isEmpty || !chrome.linkSurfaces.isEmpty else { return }
+        let origin = textContainerOrigin
+        for old in chrome.linkSurfaces {
+            setNeedsDisplay(old.box.offsetBy(dx: origin.x, dy: origin.y).insetBy(dx: -1, dy: -1))
+        }
+        chrome.linkSurfaces = []
+        guard window != nil, !isHiddenOrHasHiddenAncestor, let storage = textStorage, !annotationMarking else { return }
+        let palette = Palette(dark: (delegate as? AIWorkspaceView)?.darkReadingTheme ?? true)
+        for item in buttons where item.range.location < storage.length {
+            guard storage.attribute(.texeedTurnLinkOrigin, at: item.range.location, effectiveRange: nil) as? String == item.id else { continue }
+            let hovered = inlineHover?.id == item.id
+            let pressed = inlineSpacePress?.id == item.id || (hovered && inlinePointerPress?.id == item.id)
+            for (glyphs, rect) in inlineButtonBoxes(item.range) where rect.intersects(visibleRect) {
+                chrome.linkSurfaces.append(.init(glyphs: glyphs, box: rect.offsetBy(dx: -origin.x, dy: -origin.y),
+                                                  hover: hovered ? palette.composerChoiceHover : nil,
+                                                  pressed: pressed, focus: inlineKeyboardMark?.id == item.id ? palette.ink : nil))
+                setNeedsDisplay(rect.insetBy(dx: -1, dy: -1))
+            }
+        }
+        chrome.linkSurfaces.sort { $0.glyphs.location < $1.glyphs.location }
+    }
+
+    private func inlineButton(at point: NSPoint, character: Int?) -> InlineButton? {
+        guard !annotationMarking, visibleRect.contains(point), let index = character, let storage = textStorage else { return nil }
+        var range = NSRange()
+        let domain = NSRange(location: 0, length: storage.length)
+        guard let id = storage.attribute(.texeedTurnLinkOrigin, at: index, longestEffectiveRange: &range, in: domain) as? String,
+              inlineButtonBoxes(range).contains(where: { $0.rect.contains(point) }) else { return nil }
+        return InlineButton((id, range))
+    }
+
+    private func inlineButton(at windowPoint: NSPoint) -> InlineButton? {
+        let point = convert(windowPoint, from: nil)
+        return inlineButton(at: point, character: characterIndex(at: point))
+    }
+
+    private func setInlineHover(_ item: InlineButton?) {
+        guard item != inlineHover else { return }
+        inlineHover = item
+        refreshInlineButtonSurfaces()
+    }
 
     override func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
@@ -5647,6 +5772,7 @@ private extension NSAttributedString.Key {
     override func layout() {
         super.layout()
         onLayout?()
+        if inlineHover != nil || inlineSpacePress != nil || inlineKeyboardMark != nil { refreshInlineButtonSurfaces() }
     }
     var usesReadingPointer = false
     var answerPointerScope: ((Int) -> Bool)?
@@ -5656,6 +5782,11 @@ private extension NSAttributedString.Key {
     var annotationMarking = false {
         didSet {
             guard annotationMarking != oldValue, let window else { return }
+            if annotationMarking {
+                inlinePointerPress = nil
+                setInlineHover(nil)
+                refreshInlineButtonSurfaces()
+            }
             window.invalidateCursorRects(for: self)
             if NSApp.isActive && window.isKeyWindow { applyReadingPointer(at: window.mouseLocationOutsideOfEventStream) }
         }
@@ -5673,6 +5804,19 @@ private extension NSAttributedString.Key {
     }
 
     override func mouseUp(with event: NSEvent) {
+        if let press = inlinePointerPress {
+            inlinePointerPress = nil
+            let target = inlineButton(at: event.locationInWindow)
+            if target?.id == press.id {
+                inlineHover = nil
+                refreshInlineButtonSurfaces()
+                (delegate as? AIWorkspaceView)?.releaseTurnLink(press.id)
+            } else {
+                inlineHover = target
+                refreshInlineButtonSurfaces()
+            }
+            return
+        }
         if let press = equationPress {
             equationPress = nil
             let point = event.locationInWindow
@@ -5686,7 +5830,15 @@ private extension NSAttributedString.Key {
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
-        if newWindow !== window { pendingPointerMenu = nil; equationPress = nil }
+        if newWindow !== window {
+            pendingPointerMenu = nil
+            equationPress = nil
+            inlinePointerPress = nil
+            inlineHover = nil
+            inlineSpacePress = nil
+            inlineKeyboardMark = nil
+            (layoutManager as? AIReadingLinkChrome)?.linkSurfaces = []
+        }
         super.viewWillMove(toWindow: newWindow)
     }
 
@@ -5723,7 +5875,7 @@ private extension NSAttributedString.Key {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         guard usesReadingPointer, readingPointerArea == nil else { return }
-        let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeInKeyWindow, .cursorUpdate, .mouseMoved],
+        let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeInKeyWindow, .cursorUpdate, .mouseMoved, .mouseEnteredAndExited],
                                   owner: self, userInfo: nil)
         addTrackingArea(area)
         readingPointerArea = area
@@ -5738,19 +5890,46 @@ private extension NSAttributedString.Key {
         if usesReadingPointer { applyReadingPointer(at: event.locationInWindow) }
     }
 
+    override func mouseExited(with event: NSEvent) {
+        if event.trackingArea === readingPointerArea { setInlineHover(nil) }
+        super.mouseExited(with: event)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        if inlinePointerPress != nil {
+            _ = applyReadingPointer(at: event.locationInWindow)
+            return
+        }
+        super.mouseDragged(with: event)
+    }
+
     @discardableResult
     private func applyReadingPointer(at windowPoint: NSPoint) -> Bool {
-        guard let superview, hitTest(superview.convert(windowPoint, from: nil)) === self else { return false }
-        let cursor = readingPointer(at: convert(windowPoint, from: nil)).cursor
+        guard let superview, hitTest(superview.convert(windowPoint, from: nil)) === self else {
+            setInlineHover(nil)
+            return false
+        }
+        let point = convert(windowPoint, from: nil)
+        let hit = characterIndex(at: point)
+        let button = inlineButton(at: point, character: hit)
+        setInlineHover(button)
+        let cursor = readingPointer(at: point, hit: hit, button: button).cursor
         if NSCursor.current !== cursor { cursor.set() }
         return true
     }
 
     func readingPointer(at point: NSPoint) -> AIReadingPointer {
         let hit = characterIndex(at: point)
+        return readingPointer(at: point, hit: hit, button: inlineButton(at: point, character: hit))
+    }
+
+    private func readingPointer(at point: NSPoint, hit: Int?, button: InlineButton?) -> AIReadingPointer {
         if annotationMarking, answerPointerScope?(hit ?? characterIndexForInsertion(at: point)) ?? true { return .pen }
         if !annotationMarking, foldPointerScope?(point) == true { return .link }
         guard let hit, let storage = textStorage else { return .text }
+        if storage.attribute(.texeedTurnLinkOrigin, at: hit, effectiveRange: nil) != nil {
+            return button == nil ? .text : .link
+        }
         if storage.attribute(.link, at: hit, effectiveRange: nil) != nil ||
             headingPointerScope?(hit) == true { return .link }
         if storage.attribute(.texeedFormulaSource, at: hit, effectiveRange: nil) != nil ||
@@ -5927,6 +6106,14 @@ private extension NSAttributedString.Key {
         if !annotationMarking, foldClick?(event) == true { return }
         let point = convert(event.locationInWindow, from: nil)
         equationPress = nil
+        if event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
+           let button = inlineButton(at: point, character: characterIndex(at: point)),
+           (delegate as? AIWorkspaceView)?.pressTurnLink(button.id) == true {
+            inlinePointerPress = button
+            inlineHover = button
+            refreshInlineButtonSurfaces()
+            return
+        }
         if !annotationMarking, event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
            let link = equationReference(at: event.locationInWindow), let workspace = delegate as? AIWorkspaceView {
             if event.clickCount == 2, workspace.previewsEquation(link.key, in: self) {

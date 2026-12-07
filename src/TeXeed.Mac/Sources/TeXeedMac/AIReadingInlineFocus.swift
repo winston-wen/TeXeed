@@ -6,7 +6,10 @@ import AppKit
     var invoke: (() -> Bool)?
     var move: ((Bool) -> Bool)?
     var openMenu: (() -> Bool)?
+    var markKeyboardFocus: ((Bool) -> Void)?
     var spaceActivates = false
+    var spacePress: ((Bool) -> Void)?
+    private var spaceDown = false
 
     override var acceptsFirstResponder: Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -17,6 +20,8 @@ import AppKit
     }
 
     override func resignFirstResponder() -> Bool {
+        cancelSpacePress()
+        markKeyboardFocus?(false)
         setAccessibilityElement(false)
         return true
     }
@@ -27,6 +32,13 @@ import AppKit
            move?(modifiers == .shift) == true { return }
         if event.keyCode == 109, modifiers == .shift, openMenu?() == true { return }
         if modifiers.isEmpty, [36, 49, 76].contains(event.keyCode) {
+            if event.keyCode == 49, let spacePress {
+                if !event.isARepeat && !spaceDown {
+                    spaceDown = true
+                    spacePress(true)
+                }
+                return
+            }
             if !event.isARepeat, event.keyCode != 49 || spaceActivates { _ = invoke?() }
             return
         }
@@ -34,5 +46,23 @@ import AppKit
         else { super.keyDown(with: event) }
     }
 
+    override func keyUp(with event: NSEvent) {
+        guard spaceDown, event.keyCode == 49 else { super.keyUp(with: event); return }
+        cancelSpacePress()
+        _ = invoke?()
+    }
+
+    func cancelSpacePress() {
+        guard spaceDown else { return }
+        spaceDown = false
+        spacePress?(false)
+    }
+
     override func accessibilityPerformPress() -> Bool { invoke?() == true }
+
+    override func setAccessibilityFocused(_ focused: Bool) {
+        guard spacePress != nil else { super.setAccessibilityFocused(focused); return }
+        if focused, window?.makeFirstResponder(self) != true { return }
+        markKeyboardFocus?(focused)
+    }
 }

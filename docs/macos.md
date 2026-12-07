@@ -288,6 +288,8 @@ HTTP 会话最后一个中止轮在时间旁提供原位的「↻ 重试」。�
 
 ### 书签与跳转
 
+正文和表格中的「🗨️ [轮次号]」跳到同一会话的目标轮顶部。按下时焦点留在来源按钮，松开才跳转；拖出按钮再松手不跳。移开指针时去掉悬停背景，但不移走键盘焦点。来源有焦点时可按 Enter，或按下并松开空格重跳；Tab 到来源轮的答复状态，不逐个经过相邻按钮。 [KUMA、原生和原型复测](../tests/performance-baselines/macos-ai-inline-button-state-20261207/)
+
 等待答复时，提问右键提供「为所选内容添加标签」「复制」「全选」。提问可靠保存后，可以立即为纯文字提问添加书签，标记和搜索结果随即出现。带引用的实时提问「全选」同时选中问题和已送引文。提问正在保存或本轮带有引用时，添加标签项显示原因，复制与全选继续可用。答复结束后，带引用的提问恢复添加标签。 [Windows 原版实测](../tests/performance-baselines/macos-ai-live-question-menu-20261206/windows-2235abb.json) · [Mac 原生复测](../tests/TeXeed.Mac.Tests/ai_live_question_native/run.py)
 
 会话侧边的圆形书签按钮可拖动。焦点在会话内时按 ⌘G 或 Ctrl+G，可按名称或引文搜索，方向键选中，Tab 补全，Enter 跳转。搜索面板可切换行文或字典顺序，也可独立删除某条标签。排序和按钮位置随会话保存。跳转只展开目标轮次及必需的标题，在可滚动范围内把引文放在视口顶部下 24 点。同行的多条书签共用一枚左侧旗。折叠时只显示当前正文位置已有的标签。 [书签面板双端复测](../tests/performance-baselines/macos-ai-bookmark-shelf-20261206/) · [阅读区旗标](../tests/performance-baselines/macos-ai-bookmark-flags-20261206/)

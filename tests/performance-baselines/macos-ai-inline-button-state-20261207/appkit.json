@@ -1,0 +1,969 @@
+{
+  "verification": {
+    "876-body-dark": {
+      "chrome": {
+        "actualHeight": 23.4,
+        "actualWidth": 44.460000000000036,
+        "adjacentMargin": 6,
+        "assistedFocusBytesChanged": 878,
+        "hoverBytesChanged": 9730,
+        "pressedBytesChanged": 12620,
+        "spaceBytesChanged": 4162
+      },
+      "dispatchMs": 7.579416,
+      "netHeapBytes": 120480,
+      "settledMs": 168.89125,
+      "steps": [
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 209.375,
+          "step": "click",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 209.375,
+          "step": "enter",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 209.375,
+          "step": "space",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 257.375,
+          "step": "wheel",
+          "targetY": -48
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 209.375,
+          "step": "enter-after-wheel",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.ReplyTimestamp",
+          "scroll": 107.75,
+          "step": "tab",
+          "targetY": 101.625
+        },
+        {
+          "focus": "transcript",
+          "scroll": 62.625,
+          "step": "shift-tab",
+          "targetY": 146.75
+        }
+      ],
+      "visibleControls": 25,
+      "visibleViews": 67
+    },
+    "876-body-light": {
+      "chrome": {
+        "actualHeight": 23.4,
+        "actualWidth": 44.460000000000036,
+        "adjacentMargin": 6,
+        "assistedFocusBytesChanged": 884,
+        "hoverBytesChanged": 9699,
+        "pressedBytesChanged": 8137,
+        "spaceBytesChanged": 2537
+      },
+      "dispatchMs": 7.45375,
+      "netHeapBytes": 116560,
+      "settledMs": 169.231625,
+      "steps": [
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 209.375,
+          "step": "click",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 209.375,
+          "step": "enter",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 209.375,
+          "step": "space",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 257.375,
+          "step": "wheel",
+          "targetY": -48
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 209.375,
+          "step": "enter-after-wheel",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.ReplyTimestamp",
+          "scroll": 107.75,
+          "step": "tab",
+          "targetY": 101.625
+        },
+        {
+          "focus": "transcript",
+          "scroll": 62.625,
+          "step": "shift-tab",
+          "targetY": 146.75
+        }
+      ],
+      "visibleControls": 25,
+      "visibleViews": 67
+    },
+    "876-table-dark": {
+      "chrome": {
+        "actualHeight": 23.400000000000006,
+        "actualWidth": 44.45999999999998,
+        "adjacentMargin": 6,
+        "assistedFocusBytesChanged": 1109,
+        "hoverBytesChanged": 13083,
+        "pressedBytesChanged": 16728,
+        "spaceBytesChanged": 5079
+      },
+      "dispatchMs": 7.2935,
+      "netHeapBytes": 406848,
+      "settledMs": 178.361375,
+      "steps": [
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 313.375,
+          "step": "click",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 313.375,
+          "step": "enter",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 313.375,
+          "step": "space",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 361.375,
+          "step": "wheel",
+          "targetY": -48
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 313.375,
+          "step": "enter-after-wheel",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.ReplyTimestamp",
+          "scroll": 211.75,
+          "step": "tab",
+          "targetY": 101.625
+        }
+      ],
+      "visibleControls": 25,
+      "visibleViews": 69
+    },
+    "876-table-light": {
+      "chrome": {
+        "actualHeight": 23.400000000000006,
+        "actualWidth": 44.45999999999998,
+        "adjacentMargin": 6,
+        "assistedFocusBytesChanged": 1094,
+        "hoverBytesChanged": 13146,
+        "pressedBytesChanged": 16750,
+        "spaceBytesChanged": 5064
+      },
+      "dispatchMs": 7.763375,
+      "netHeapBytes": 404256,
+      "settledMs": 178.825292,
+      "steps": [
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 313.375,
+          "step": "click",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 313.375,
+          "step": "enter",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 313.375,
+          "step": "space",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 361.375,
+          "step": "wheel",
+          "targetY": -48
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 313.375,
+          "step": "enter-after-wheel",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.ReplyTimestamp",
+          "scroll": 211.75,
+          "step": "tab",
+          "targetY": 101.625
+        }
+      ],
+      "visibleControls": 25,
+      "visibleViews": 69
+    },
+    "520-body-dark": {
+      "chrome": {
+        "actualHeight": 23.4,
+        "actualWidth": 44.460000000000036,
+        "adjacentMargin": 6,
+        "assistedFocusBytesChanged": 878,
+        "hoverBytesChanged": 9730,
+        "pressedBytesChanged": 12620,
+        "spaceBytesChanged": 4162
+      },
+      "dispatchMs": 7.187542,
+      "netHeapBytes": 269936,
+      "settledMs": 177.9045,
+      "steps": [
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 237.5,
+          "step": "click",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 237.5,
+          "step": "enter",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 237.5,
+          "step": "space",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 285.5,
+          "step": "wheel",
+          "targetY": -48
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 237.5,
+          "step": "enter-after-wheel",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.ReplyTimestamp",
+          "scroll": 135.875,
+          "step": "tab",
+          "targetY": 101.625
+        },
+        {
+          "focus": "transcript",
+          "scroll": 62.625,
+          "step": "shift-tab",
+          "targetY": 174.875
+        }
+      ],
+      "visibleControls": 25,
+      "visibleViews": 67
+    },
+    "520-body-light": {
+      "chrome": {
+        "actualHeight": 23.4,
+        "actualWidth": 44.460000000000036,
+        "adjacentMargin": 6,
+        "assistedFocusBytesChanged": 884,
+        "hoverBytesChanged": 9699,
+        "pressedBytesChanged": 8137,
+        "spaceBytesChanged": 2537
+      },
+      "dispatchMs": 7.260417,
+      "netHeapBytes": 91616,
+      "settledMs": 175.314417,
+      "steps": [
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 237.5,
+          "step": "click",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 237.5,
+          "step": "enter",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 237.5,
+          "step": "space",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 285.5,
+          "step": "wheel",
+          "targetY": -48
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 237.5,
+          "step": "enter-after-wheel",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.ReplyTimestamp",
+          "scroll": 135.875,
+          "step": "tab",
+          "targetY": 101.625
+        },
+        {
+          "focus": "transcript",
+          "scroll": 62.625,
+          "step": "shift-tab",
+          "targetY": 174.875
+        }
+      ],
+      "visibleControls": 25,
+      "visibleViews": 67
+    },
+    "520-table-dark": {
+      "chrome": {
+        "actualHeight": 23.400000000000006,
+        "actualWidth": 44.45999999999998,
+        "adjacentMargin": 6,
+        "assistedFocusBytesChanged": 1109,
+        "hoverBytesChanged": 13083,
+        "pressedBytesChanged": 16728,
+        "spaceBytesChanged": 5079
+      },
+      "dispatchMs": 7.981667,
+      "netHeapBytes": 391584,
+      "settledMs": 172.540292,
+      "steps": [
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 325.375,
+          "step": "click",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 325.375,
+          "step": "enter",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 325.375,
+          "step": "space",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 373.375,
+          "step": "wheel",
+          "targetY": -48
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 325.375,
+          "step": "enter-after-wheel",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.ReplyTimestamp",
+          "scroll": 223.75,
+          "step": "tab",
+          "targetY": 101.625
+        }
+      ],
+      "visibleControls": 25,
+      "visibleViews": 68
+    },
+    "520-table-light": {
+      "chrome": {
+        "actualHeight": 23.400000000000006,
+        "actualWidth": 44.45999999999998,
+        "adjacentMargin": 6,
+        "assistedFocusBytesChanged": 1094,
+        "hoverBytesChanged": 13146,
+        "pressedBytesChanged": 16750,
+        "spaceBytesChanged": 5064
+      },
+      "dispatchMs": 7.978166,
+      "netHeapBytes": 230032,
+      "settledMs": 177.503833,
+      "steps": [
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 325.375,
+          "step": "click",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 325.375,
+          "step": "enter",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 325.375,
+          "step": "space",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 373.375,
+          "step": "wheel",
+          "targetY": -48
+        },
+        {
+          "focus": "TeXeed.AI.SameConversationLink",
+          "scroll": 325.375,
+          "step": "enter-after-wheel",
+          "targetY": 0
+        },
+        {
+          "focus": "TeXeed.AI.ReplyTimestamp",
+          "scroll": 223.75,
+          "step": "tab",
+          "targetY": 101.625
+        }
+      ],
+      "visibleControls": 25,
+      "visibleViews": 68
+    }
+  },
+  "baseline": "8e443058",
+  "pairs": [
+    {
+      "candidate": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 9.548583,
+          "netHeapBytes": 161328,
+          "settledMs": 175.334958,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 10.653792,
+          "netHeapBytes": 385520,
+          "settledMs": 173.644333,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      },
+      "before": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 9.488333,
+          "netHeapBytes": 141184,
+          "settledMs": 175.092583,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 11.188542,
+          "netHeapBytes": 390176,
+          "settledMs": 181.714667,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      }
+    },
+    {
+      "before": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 9.623958,
+          "netHeapBytes": 178624,
+          "settledMs": 180.692083,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 11.095458,
+          "netHeapBytes": 384672,
+          "settledMs": 172.558667,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      },
+      "candidate": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 9.772584,
+          "netHeapBytes": 157232,
+          "settledMs": 170.518334,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 10.962167,
+          "netHeapBytes": 377376,
+          "settledMs": 173.170958,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      }
+    },
+    {
+      "candidate": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 8.235875,
+          "netHeapBytes": 185408,
+          "settledMs": 169.963083,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 8.882583,
+          "netHeapBytes": 375360,
+          "settledMs": 173.668083,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      },
+      "before": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 8.284084,
+          "netHeapBytes": 142864,
+          "settledMs": 172.199542,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 10.486625,
+          "netHeapBytes": 380128,
+          "settledMs": 181.402125,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      }
+    },
+    {
+      "before": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 9.949333,
+          "netHeapBytes": 142448,
+          "settledMs": 173.054833,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 10.136333,
+          "netHeapBytes": 376656,
+          "settledMs": 181.202042,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      },
+      "candidate": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 9.026167,
+          "netHeapBytes": 189488,
+          "settledMs": 175.114167,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 9.249875,
+          "netHeapBytes": 381952,
+          "settledMs": 180.318708,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      }
+    },
+    {
+      "candidate": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 9.617375,
+          "netHeapBytes": 185248,
+          "settledMs": 175.110083,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 9.585917,
+          "netHeapBytes": 372992,
+          "settledMs": 180.689,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      },
+      "before": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 9.763542,
+          "netHeapBytes": 141248,
+          "settledMs": 179.586375,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 10.713959,
+          "netHeapBytes": 384288,
+          "settledMs": 181.836792,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      }
+    },
+    {
+      "before": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 10.447375,
+          "netHeapBytes": 144432,
+          "settledMs": 181.486041,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 9.932625,
+          "netHeapBytes": 391792,
+          "settledMs": 178.785917,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      },
+      "candidate": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 9.733333,
+          "netHeapBytes": 148416,
+          "settledMs": 180.7825,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 10.585709,
+          "netHeapBytes": 379088,
+          "settledMs": 172.087917,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      }
+    },
+    {
+      "candidate": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 9.852041,
+          "netHeapBytes": 184880,
+          "settledMs": 170.599833,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 10.085042,
+          "netHeapBytes": 383680,
+          "settledMs": 178.899667,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      },
+      "before": {
+        "body": {
+          "chrome": {},
+          "dispatchMs": 9.97675,
+          "netHeapBytes": 147216,
+          "settledMs": 175.393833,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 67
+        },
+        "table": {
+          "chrome": {},
+          "dispatchMs": 11.126958,
+          "netHeapBytes": 379552,
+          "settledMs": 173.513916,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 25,
+          "visibleViews": 69
+        }
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "body": {
+      "dispatchMs": -0.12470899999999929,
+      "settledMs": -2.2364589999999964,
+      "netHeapBytes": 37664,
+      "visibleControls": 0,
+      "visibleViews": 0
+    },
+    "table": {
+      "dispatchMs": -0.8864580000000011,
+      "settledMs": -1.1477920000000097,
+      "netHeapBytes": -4768,
+      "visibleControls": 0,
+      "visibleViews": 0
+    }
+  }
+}

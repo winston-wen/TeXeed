@@ -52,7 +52,26 @@ async function verify(page, kind) {
   assert.equal(await button.locator('xpath=ancestor::td').count(), kind === 'table' ? 1 : 0);
   assert.equal(await button.getAttribute('title'), '[3]');
   assert.equal(await button.getAttribute('aria-label'), '追问：[3]');
-  await button.click();
+  const color = property => button.evaluate((el, property) => getComputedStyle(el)[property], property);
+  assert.equal(await color('backgroundColor'), 'rgba(0, 0, 0, 0)');
+  assert.equal(await color('color'), 'rgb(201, 121, 140)');
+  assert.equal(await color('marginLeft'), '3px');
+  assert(Math.abs(parseFloat(await color('height')) - 23.4) < .03);
+  {
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+    await button.hover();
+    assert.equal(await color('backgroundColor'), 'rgb(221, 244, 255)');
+    assert.equal(await color('color'), 'rgb(9, 105, 218)');
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  }
+  assert.equal(await color('backgroundColor'), 'rgb(75, 66, 66)');
+  assert.equal(await color('borderRadius'), '4px');
+  const originalScroll = (await reading(page)).scroll;
+  await page.mouse.down();
+  assert.equal(await color('opacity'), '0.7');
+  assert.equal((await reading(page)).focus, sourceFocus);
+  assert.equal((await reading(page)).scroll, originalScroll, 'mouse-down must not jump');
+  await page.mouse.up();
   let now = await reading(page);
   close(now.targetY, 0, 'target row at the top after click');
   assert.equal(now.focus, sourceFocus);
@@ -69,6 +88,13 @@ async function verify(page, kind) {
   await page.mouse.wheel(0, 48);
   await page.waitForFunction(was => Math.abs($('reader').scrollTop - was - 48) <= 1, now.scroll);
   assert.equal((await reading(page)).focus, sourceFocus);
+  await page.keyboard.down('Space');
+  close((await reading(page)).scroll, now.scroll + 48, 'space-down only presses the source');
+  assert.equal(await color('opacity'), '0.7');
+  await page.keyboard.up('Space');
+  close((await reading(page)).targetY, 0, 'space-up activates the source');
+  await page.mouse.wheel(0, 48);
+  await page.waitForFunction(was => Math.abs($('reader').scrollTop - was - 48) <= 1, now.scroll);
   await page.keyboard.press('Enter');
   now = await reading(page);
   close(now.targetY, 0, 'Enter returns to target after wheel');
