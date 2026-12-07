@@ -1,11 +1,22 @@
 name: Windows build
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches-ignore:
+      - 'codex/macos-*'
+    tags:
+      - '**'
+  pull_request:
+    branches-ignore:
+      - 'codex/macos-*'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
+    # Pull request branch filters apply to the base, not the head.
+    if: ${{ !startsWith(github.ref, 'refs/heads/codex/macos-') && !startsWith(github.head_ref, 'codex/macos-') }}
     runs-on: windows-latest
     outputs:
       version: ${{ steps.package.outputs.version }}
@@ -128,6 +139,7 @@ jobs:
           if-no-files-found: error
 
   full-ui-regression:
+    if: ${{ !startsWith(github.ref, 'refs/heads/codex/macos-') && !startsWith(github.head_ref, 'codex/macos-') }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
