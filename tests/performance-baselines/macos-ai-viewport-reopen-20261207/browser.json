@@ -1,0 +1,147 @@
+{
+  "baseline": "4b82c15a",
+  "chromium": "159.0.8154.6",
+  "scenario": "12 rounds, native turn 7 at -496px; same-width layout and restore, two warmup pairs and seven alternating measured pairs.",
+  "pairs": [
+    {
+      "before": {
+        "dispatchMs": 3.6999999955296516,
+        "settledMs": 45.399999998509884,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.181000000000001,
+        "sampledBytes": 257444
+      },
+      "candidate": {
+        "dispatchMs": 3.899999998509884,
+        "settledMs": 23.30000000447035,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.119,
+        "sampledBytes": 351548
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 3.6999999955296516,
+        "settledMs": 44.5,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.198999999999998,
+        "sampledBytes": 342560
+      },
+      "before": {
+        "dispatchMs": 3.899999998509884,
+        "settledMs": 30.69999999552965,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.231999999999999,
+        "sampledBytes": 362936
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 3.7999999970197678,
+        "settledMs": 46.099999994039536,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.448999999999998,
+        "sampledBytes": 355960
+      },
+      "candidate": {
+        "dispatchMs": 4,
+        "settledMs": 23.5,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.182000000000002,
+        "sampledBytes": 343032
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 3.600000001490116,
+        "settledMs": 44.5,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.123000000000005,
+        "sampledBytes": 377272
+      },
+      "before": {
+        "dispatchMs": 4.100000001490116,
+        "settledMs": 29.700000002980232,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.2379999999999995,
+        "sampledBytes": 392736
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 3.899999998509884,
+        "settledMs": 45.899999998509884,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.521000000000001,
+        "sampledBytes": 406392
+      },
+      "candidate": {
+        "dispatchMs": 3.8000000044703484,
+        "settledMs": 23.30000000447035,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.396999999999991,
+        "sampledBytes": 322140
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 4,
+        "settledMs": 44.70000000298023,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.373999999999981,
+        "sampledBytes": 422376
+      },
+      "before": {
+        "dispatchMs": 4.399999998509884,
+        "settledMs": 27.5,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.833000000000013,
+        "sampledBytes": 397372
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 3.899999998509884,
+        "settledMs": 46.70000000298023,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.504000000000019,
+        "sampledBytes": 393048
+      },
+      "candidate": {
+        "dispatchMs": 4.200000002980232,
+        "settledMs": 23.700000002980232,
+        "visibleControls": 0,
+        "y": -496.5,
+        "draft": "未发送的草稿",
+        "cpuMs": 5.3219999999999885,
+        "sampledBytes": 315472
+      }
+    }
+  ]
+}

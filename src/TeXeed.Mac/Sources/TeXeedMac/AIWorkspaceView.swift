@@ -115,6 +115,7 @@ enum AIKeychain {
     var onEditAnswerAnnotation: ((String, NSView) -> Void)?
     var onAnnotationModeChanged: (() -> Void)?
     var onReadingViewportMovement: (() -> Void)?
+    var onReadingPositionChange: (() -> Void)?
     var onFollowUp: ((AIAnswerSelection) -> Void)?
     var onAddBookmark: ((AIAnswerSelection, String?) -> Void)?
     var onBookmarkAction: ((AIBookmarkAction) -> Void)?
@@ -225,7 +226,19 @@ enum AIKeychain {
     private var practiceLayout: Task<Void, Never>?
     private var answerSpans: [(id: String, range: NSRange)] = []
     private var replyFooters: [(id: String, range: NSRange)] = []
-    private var viewportByConversation: [String: NSPoint] = [:]
+    private struct ReadingScope: Hashable { let root: String?; let conversation: String }
+    private struct ReadingTurnMarker {
+        let id: String
+        var start: NSRange
+        let collapsed: Bool
+        let compactGroup: ClosedRange<Int>?
+    }
+    private var readingMarkers: [ReadingTurnMarker] = []
+    private var viewportByConversation: [ReadingScope: AIReadingPosition] = [:]
+    private var readingScope: ReadingScope?
+    private var pendingViewport: AIReadingPosition?
+    private var viewportRestoreTask: Task<Void, Never>?
+    private var coldViewportReflow = false
     private var turnMenuAnchor = 0
     private struct AnswerMenuOwner: Hashable { let turn: String; let segment: String }
     private var answerMenusWithReadingLineHeight: Set<AnswerMenuOwner> = []
@@ -575,7 +588,8 @@ enum AIKeychain {
         let selected = selectedID ?? notebook?.activeConversationId
         let conversations = notebook?.conversations ?? []
         let next = selected.flatMap { id in conversations.first { $0.id == id } } ?? conversations.first
-        let replacingConversation = next?.id != current?.id
+        let nextScope = next.map { ReadingScope(root: projectRoot, conversation: $0.id) }
+        let replacingConversation = nextScope != readingScope
         let transcriptChanged = replacingConversation || next?.turns != current?.turns ||
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor ||
             next?.branchTablePreview != current?.branchTablePreview || next?.showsUnsentBranchOrigin != current?.showsUnsentBranchOrigin
@@ -594,10 +608,14 @@ enum AIKeychain {
             mentions.dismiss()
             equationPreview.close()
         }
-        if replacingConversation, let previous = current?.id {
-            viewportByConversation[previous] = reading.contentView.bounds.origin
-            cancelAnnotation()
+        if replacingConversation {
+            if let previous = readingScope, let position = snapshotReadingPosition() {
+                viewportByConversation[previous] = position
+            }
+            cancelViewportRestore()
+            if current != nil { cancelAnnotation() }
         }
+        readingScope = nextScope
         current = next
         if replacingConversation {
             composerChoicesPopup?.close(restoreAnchor: false)
@@ -650,8 +668,9 @@ enum AIKeychain {
             updateFoldOverlay()
         }
         if replacingConversation {
-            reading.contentView.scroll(to: next.flatMap { viewportByConversation[$0.id] } ?? .zero)
-            reading.reflectScrolledClipView(reading.contentView)
+            pendingViewport = nextScope.flatMap { viewportByConversation[$0] } ?? next?.readingPosition
+                ?? .init(turnId: nil, offset: 0, turnOffset: 0)
+            scheduleReadingPositionRestore()
         }
         refreshSend()
     }
@@ -990,6 +1009,7 @@ enum AIKeychain {
         NotificationCenter.default.addObserver(self, selector: #selector(updateVisibleFormulas),
                                                name: NSView.boundsDidChangeNotification, object: reading.contentView)
         transcript.onVerticalNavigation = { [weak self] finished in self?.trackReadingNavigation(finished: finished) }
+        transcript.onReadingPointerPress = { [weak self] in self?.cancelViewportRestore() }
         transcript.onFormulaScroll = { [weak self] event in
             guard let self, !formulaScrollers.isEmpty else { return false }
             let pointer = event.window == nil ? window?.convertPoint(fromScreen: event.locationInWindow) : event.locationInWindow
@@ -1328,12 +1348,16 @@ enum AIKeychain {
     private func trackReadingNavigation(finished: Bool) {
         if !finished {
             historyRevealPending = false
+            cancelViewportRestore()
             practiceWidthAnchor = nil
             cancelWidthReadingRestore()
             navigationStartOffset = reading.contentView.bounds.minY
         } else {
             let y = reading.contentView.bounds.minY
-            if let before = navigationStartOffset, abs(y - before) > 0.01 { onReadingViewportMovement?() }
+            if let before = navigationStartOffset, abs(y - before) > 0.01 {
+                onReadingViewportMovement?()
+                onReadingPositionChange?()
+            }
             navigationStartOffset = y
         }
         if isSending {
@@ -1343,6 +1367,7 @@ enum AIKeychain {
     }
 
     @objc private func readingSizeChanged() {
+        scheduleReadingPositionRestore()
         if historyRevealPending { revealHistoryRow() }
         if let revisionSurface { scheduleRevisionResize(revisionSurface) }
         layoutConversationIntroduction()
@@ -1381,6 +1406,7 @@ enum AIKeychain {
                 if let anchor { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
             }
             restoreWidthReadingOrigin()
+            scheduleReadingPositionRestore()
         }
     }
 
@@ -1440,6 +1466,7 @@ enum AIKeychain {
     @objc private func readingScrollChanged() { trackReadingNavigation(finished: true) }
 
     private func scrollToReadingTail() {
+        cancelViewportRestore()
         practiceWidthAnchor = nil
         cancelWidthReadingRestore()
         guard let storage = transcript.textStorage, storage.length > 0 else { return }
@@ -1574,6 +1601,7 @@ enum AIKeychain {
         questionSpans.removeAll(keepingCapacity: true)
         citationSpans.removeAll(keepingCapacity: true)
         foldControls.removeAll(keepingCapacity: true)
+        readingMarkers.removeAll(keepingCapacity: true)
         foldedRows.removeAll(keepingCapacity: true)
         answerDividers.removeAll(keepingCapacity: true)
         turnOrdinals.removeAll(keepingCapacity: true)
@@ -1704,6 +1732,8 @@ enum AIKeychain {
         for (visibleIndex, row) in rows.enumerated() {
             let number = row.index
             let turn = turns[number]
+            readingMarkers.append(.init(id: turn.id, start: NSRange(location: result.length, length: 1),
+                                        collapsed: turn.foldState.collapsed, compactGroup: row.compacted ? row.group : nil))
             if turn.foldState.collapsed {
                 let start = result.length
                 let paragraph = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight, track: .footer)
@@ -2560,6 +2590,70 @@ enum AIKeychain {
             scrollReading(to: row.minY - offset, clip: clip)
         }
         _ = setInlineFocus(.heading(turn: heading.turnID, key: heading.key), reveal: false)
+        onReadingPositionChange?()
+    }
+
+    /// The current viewport only, not a progress or bookmark marker. Map the
+    /// first visible line back to the enclosing projected turn in source order.
+    func snapshotReadingPosition() -> AIReadingPosition? {
+        guard !historyOnly, pendingViewport == nil, !readingMarkers.isEmpty,
+              let layout = transcript.layoutManager, let container = transcript.textContainer,
+              reading.contentSize.height > 0, layout.numberOfGlyphs > 0 else { return nil }
+        let y = max(0, reading.contentView.bounds.minY)
+        let origin = transcript.textContainerOrigin
+        let glyph = min(layout.glyphIndex(for: NSPoint(x: 0, y: max(0, y - origin.y)), in: container),
+                        layout.numberOfGlyphs - 1)
+        let character = layout.characterIndexForGlyph(at: glyph)
+        var low = 0, high = readingMarkers.count
+        while low < high {
+            let middle = (low + high) / 2
+            if readingMarkers[middle].start.location <= character { low = middle + 1 }
+            else { high = middle }
+        }
+        let marker = readingMarkers[max(0, low - 1)]
+        let turnTop = foldTextRect(marker.start, line: true)?.minY ?? y
+        return .init(turnId: marker.id, offset: Double(y), turnOffset: Double(max(0, y - turnTop)))
+    }
+
+    private func cancelViewportRestore() {
+        pendingViewport = nil
+        coldViewportReflow = false
+        viewportRestoreTask?.cancel()
+        viewportRestoreTask = nil
+    }
+
+    private func scheduleReadingPositionRestore() {
+        guard pendingViewport != nil, viewportRestoreTask == nil else { return }
+        let scope = readingScope
+        viewportRestoreTask = Task { [weak self] in
+            guard let self, !Task.isCancelled, readingScope == scope else { return }
+            layoutSubtreeIfNeeded()
+            viewportRestoreTask = nil
+            guard pendingViewport != nil, reading.contentSize.height > 0 else { return }
+            if readingLayoutNeedsRefresh { scheduleReadingLaneRefresh() }
+            else { restoreReadingPosition() }
+        }
+    }
+
+    private func restoreReadingPosition() {
+        guard let position = pendingViewport else { return }
+        pendingViewport = nil
+        defer {
+            if position.turnId != nil || position.offset > 0 { onReadingPositionChange?() }
+        }
+        if let turn = position.turnId {
+            let ordinal = current?.turns.firstIndex { $0.id == turn }
+            let marker = readingMarkers.first { marker in
+                marker.id == turn || (ordinal.map { marker.compactGroup?.contains($0) == true } ?? false)
+            }
+            if let marker, let row = foldTextRect(marker.start, line: true) {
+                let inset = marker.collapsed ? 0 : max(0, position.turnOffset)
+                coldViewportReflow = !marker.collapsed
+                scrollReading(to: row.minY + CGFloat(inset), clip: reading.contentView)
+                return
+            }
+        }
+        scrollReading(to: CGFloat(max(0, position.offset)), clip: reading.contentView)
     }
 
     private func scrollReading(to y: CGFloat, clip: NSClipView) {
@@ -2569,6 +2663,7 @@ enum AIKeychain {
     }
 
     private func revealFocusLine(_ range: NSRange) {
+        cancelViewportRestore()
         cancelWidthReadingRestore()
         guard let row = foldTextRect(range, line: true) else { return }
         let viewport = reading.documentVisibleRect
@@ -2744,6 +2839,7 @@ enum AIKeychain {
 
     private func changeTurnFold(_ action: AITurnFoldLayout.Action, id: String, preserving control: FoldControl? = nil,
                                 hintFocus: Bool = false, nativeFocus: Bool? = nil) {
+        cancelViewportRestore()
         cancelWidthReadingRestore()
         guard var conversation = current, let index = conversation.turns.firstIndex(where: { $0.id == id }) else { return }
         let previous = conversation.turns.map(\.foldState)
@@ -2776,6 +2872,7 @@ enum AIKeychain {
             }
         }
         onTurnFold?(edits)
+        onReadingPositionChange?()
     }
 
     private func practicePanel(turn: String, state: AIPracticeState) -> AIPracticePanel {
@@ -2931,6 +3028,7 @@ enum AIKeychain {
                             unfoldedScrollAnchor: control.unfoldedScrollAnchor.map(transform))
             }
             foldedRows = foldControls.filter { $0.label != nil }
+            for index in readingMarkers.indices { readingMarkers[index].start = transform(readingMarkers[index].start) }
             for index in headingControls.indices { headingControls[index].range = transform(headingControls[index].range) }
             for key in activityRows.keys {
                 if let range = activityRows[key]?.range { activityRows[key]?.range = transform(range) }
@@ -3903,6 +4001,7 @@ enum AIKeychain {
                 if newOffset != offset {
                     reading.contentView.scroll(to: NSPoint(x: origin.x, y: max(0, origin.y + newOffset - offset)))
                     reading.reflectScrolledClipView(reading.contentView)
+                    if coldViewportReflow { onReadingPositionChange?() }
                 }
             }
         }
@@ -4062,6 +4161,7 @@ enum AIKeychain {
     private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil, select: Bool = true,
                                     topInset: CGFloat? = nil, moveFocus: Bool = true) {
         practiceWidthAnchor = nil
+        cancelViewportRestore()
         cancelWidthReadingRestore()
         let reader = target ?? transcript
         guard NSMaxRange(range) <= (reader.string as NSString).length else { return }
@@ -4083,6 +4183,7 @@ enum AIKeychain {
             reading.reflectScrolledClipView(reading.contentView)
         }
         if moveFocus && (select || topInset != nil) { window?.makeFirstResponder(reader) }
+        onReadingPositionChange?()
     }
 
     private func readSelection(in reader: AIReadingTextView) -> AIAnswerSelection? {
@@ -4717,6 +4818,7 @@ enum AIKeychain {
                 let target = NSRect(x: clip.bounds.minX, y: row.minY, width: clip.bounds.width, height: clip.bounds.height)
                 clip.scroll(to: clip.constrainBoundsRect(target).origin)
                 reading.reflectScrolledClipView(clip)
+                onReadingPositionChange?()
             }
             return true
         }
@@ -5325,6 +5427,7 @@ private extension NSAttributedString.Key {
 
 @MainActor final class AIReadingTextView: NSTextView, TeXeedPointerContextMenu {
     var onVerticalNavigation: ((Bool) -> Void)?
+    var onReadingPointerPress: (() -> Void)?
     var onFormulaScroll: ((NSEvent) -> Bool)?
     var contextMenu: ((NSEvent) -> NSMenu?)?
     var contextMenuKey: (() -> Bool)?
@@ -5671,6 +5774,7 @@ private extension NSAttributedString.Key {
     }
 
     override func mouseDown(with event: NSEvent) {
+        onReadingPointerPress?()
         pendingPointerMenu = nil
         if contextMenu != nil, event.modifierFlags.intersection([.control, .shift, .command, .option]) == .control {
             preparePointerContextMenu(event)

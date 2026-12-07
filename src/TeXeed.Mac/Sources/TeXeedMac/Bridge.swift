@@ -157,6 +157,7 @@ struct BridgeRequest: Encodable {
     var conversationId: String?
     var turnFolds: [AITurnFoldEdit]?
     var headingFolds: [AIHeadingFoldEdit]?
+    var readingPosition: AIReadingPosition?
     var historyRecentOnly: Bool?
     var historyIds: [String]?
     var historyOpenIds: [String]?

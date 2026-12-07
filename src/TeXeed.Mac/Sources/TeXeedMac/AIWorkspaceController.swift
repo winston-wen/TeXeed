@@ -41,6 +41,14 @@ enum ProjectFileRenameConflict: Error {
     private var cleanupTasks: [Task<Void, Never>] = []
     private var foldEdits: [String: AITurnFoldState] = [:]
     private var headingEdits: [String: (revision: String, folds: [String: Bool])] = [:]
+    private struct ViewportWrite: Equatable {
+        let root: String
+        let conversation: String
+        let position: AIReadingPosition
+    }
+    private var viewportWriteDelay: Task<Void, Never>?
+    private var viewportWriteTail: Task<Void, Never>?
+    private var lastViewportWrite: ViewportWrite?
     private var foldWrite: (token: UUID, task: Task<Void, Never>)?
     private var bookmarkWrite: Task<Void, Never>?
     private var foldFailure: String?
@@ -248,6 +256,7 @@ enum ProjectFileRenameConflict: Error {
             guard let self, answerAnnotationPopup.isOpen else { return }
             closeAnnotationPresentation()
         }
+        view.onReadingPositionChange = { [weak self] in self?.stageReadingPosition() }
         answerAnnotationPopup.onOutsidePress = { [weak view] event in
             guard let view, let owner = view.window,
                   event.window !== owner || !view.containsReadingPoint(event.locationInWindow) else { return }
@@ -322,6 +331,8 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func retireActiveWork() {
+        finishReadingPosition()
+        if let viewportWriteTail { cleanupTasks.append(viewportWriteTail) }
         if let foldWrite { cleanupTasks.append(foldWrite.task) }
         if let bookmarkWrite { cleanupTasks.append(bookmarkWrite) }
         bookmarkWrite = nil
@@ -463,6 +474,45 @@ enum ProjectFileRenameConflict: Error {
             view.reveal(queuedReveal.anchor, owner: queuedReveal.owner, moveFocus: !queuedReveal.focusWorkspace)
         }
         onNotebookChange?(value)
+    }
+
+    private func stageReadingPosition() {
+        guard let root, let conversation = selectedID else { return }
+        viewportWriteDelay?.cancel()
+        viewportWriteDelay = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(700)) } catch { return }
+            guard let self, self.root == root, selectedID == conversation else { return }
+            viewportWriteDelay = nil
+            guard let position = view.snapshotReadingPosition() else { return }
+            writeReadingPosition(.init(root: root, conversation: conversation, position: position))
+        }
+    }
+
+    private func finishReadingPosition() {
+        viewportWriteDelay?.cancel()
+        viewportWriteDelay = nil
+        guard let root, let conversation = selectedID, let position = view.snapshotReadingPosition() else { return }
+        writeReadingPosition(.init(root: root, conversation: conversation, position: position))
+    }
+
+    private func writeReadingPosition(_ update: ViewportWrite) {
+        guard update != lastViewportWrite else { return }
+        lastViewportWrite = update
+        let preceding = viewportWriteTail
+        viewportWriteTail = Task { [weak self] in
+            await preceding?.value
+            var request = BridgeRequest("aiReadViewport")
+            request.root = update.root
+            request.conversationId = update.conversation
+            request.readingPosition = update.position
+            do {
+                let _: Bool = try await Bridge.required(request)
+            } catch {
+                guard let self, lastViewportWrite == update else { return }
+                lastViewportWrite = nil
+                if root == update.root, selectedID == update.conversation { view.showNotice(error.localizedDescription) }
+            }
+        }
     }
 
     private func saveTurnFolds(_ edits: [AITurnFoldEdit]) {
@@ -909,6 +959,7 @@ enum ProjectFileRenameConflict: Error {
                 try await flushAnnotation()
                 try await closeRevisionPanel()
                 closeAnnotationPresentation()
+                finishReadingPosition()
                 guard let root else { return }
                 var request = BridgeRequest("aiNotebook")
                 request.root = root

@@ -81,7 +81,7 @@ internal static partial class Program
         if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate or BridgeCommand.AiDeleteProfile
             or BridgeCommand.AiModels or BridgeCommand.AiCheckAgy or BridgeCommand.AiNotebook or BridgeCommand.AiPendingDocumentAnnotations or BridgeCommand.AiFocusConversation or BridgeCommand.AiDraft or BridgeCommand.AiNew
             or BridgeCommand.AiPreference or BridgeCommand.AiSend or BridgeCommand.AiQueue or BridgeCommand.AiDispatchQueued
-            or BridgeCommand.AiTurnFold or BridgeCommand.AiHeadingFold or BridgeCommand.AiActivityRead or BridgeCommand.AiBranch or BridgeCommand.AiPermission
+            or BridgeCommand.AiTurnFold or BridgeCommand.AiHeadingFold or BridgeCommand.AiReadViewport or BridgeCommand.AiActivityRead or BridgeCommand.AiBranch or BridgeCommand.AiPermission
             or BridgeCommand.AiBookmarkAdd or BridgeCommand.AiBookmarkUpdate or BridgeCommand.AiEntriesSelectAll or BridgeCommand.AiEntriesClearDone
             or BridgeCommand.AiAnnotationAdd or BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail
             or BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove or BridgeCommand.AiAttachmentThumbnails
@@ -218,7 +218,7 @@ internal static partial class Program
     {
         Open, Read, ReadProjectFileSelection, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, ValidateProjectFileRename, RenameProjectFile, ProjectDocumentTitle, SetProjectName,
         AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiCheckAgy, AiOAuthLogin, AiOAuthRefresh, AiOAuthRevoke,
-        AiNotebook, AiPendingDocumentAnnotations, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold, AiActivityRead,
+        AiNotebook, AiPendingDocumentAnnotations, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold, AiReadViewport, AiActivityRead,
         AiBranch, AiPermission, AiBookmarkAdd, AiBookmarkUpdate, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
         AiEntriesSelectAll, AiEntriesClearDone,
         AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove, AiAttachmentThumbnails,
@@ -228,6 +228,7 @@ internal static partial class Program
         AiHistory, AiHistoryRename, AiHistoryDelete, AiRelations
     }
     private sealed record DraftChange(string Original, string Content);
+    private sealed record ReadingViewport(string? TurnId, double Offset, double TurnOffset);
     private sealed record BridgeResponse(bool Ok, object? Result, string? Error);
 
     private sealed record BridgeRequest
@@ -261,6 +262,7 @@ internal static partial class Program
         public string? ConversationId { get; init; }
         public TurnFoldEdit[]? TurnFolds { get; init; }
         public HeadingFoldEdit[]? HeadingFolds { get; init; }
+        public ReadingViewport? ReadingPosition { get; init; }
         public bool HistoryRecentOnly { get; init; }
         public string[]? HistoryIds { get; init; }
         public string[]? HistoryOpenIds { get; init; }

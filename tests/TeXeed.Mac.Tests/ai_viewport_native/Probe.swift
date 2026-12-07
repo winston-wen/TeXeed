@@ -1,0 +1,163 @@
+import AppKit
+
+@main @MainActor
+private struct Probe {
+    struct Failure: LocalizedError {
+        let errorDescription: String?
+        init(_ text: String) { errorDescription = text }
+    }
+
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        Task {
+            do { try await run(); exit(0) }
+            catch { fputs("FAIL: \(error.localizedDescription)\n", stderr); exit(1) }
+        }
+        app.run()
+    }
+
+    static func run() async throws {
+        let env = ProcessInfo.processInfo.environment
+        let args = CommandLine.arguments
+        let width = CGFloat(Int(args[2]) ?? 876)
+        let argument = CGFloat(Double(args[3]) ?? 0)
+        let mode = args[4]
+        let candidate = env["TEXEED_VIEWPORT_NATIVE"] == "1"
+        let window = NSWindow(contentRect: NSRect(x: -1700, y: -1400, width: width, height: 727),
+                              styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: .zero)
+        window.contentView = pane
+        window.orderFront(nil)
+        let controller = AIWorkspaceController(view: pane, window: window)
+        let reader = try need(views(pane).compactMap { $0 as? AIReadingTextView }.first, "reading text")
+        let composer = try need(views(pane).compactMap { $0 as? NSTextView }.first {
+            $0.accessibilityLabel() == "AI 对话输入"
+        }, "composer")
+        let scroll = try need(reader.enclosingScrollView, "reading viewport")
+        let layout = try need(reader.layoutManager, "reading layout")
+        let container = try need(reader.textContainer, "reading text container")
+        let clip = scroll.contentView
+        let before = heap()
+        let start = ContinuousClock.now
+        controller.show(root: args[1], selecting: "root")
+        try await until("actual text and existing draft") {
+            reader.string.contains("问题第07轮") && composer.string == "保留未发送的文字"
+        }
+        pane.layoutSubtreeIfNeeded()
+        let load = ms(start)
+
+        func lineY(_ text: String) throws -> CGFloat {
+            let range = (reader.string as NSString).range(of: text)
+            try check(range.location != NSNotFound, "reading marker missing: " + text)
+            layout.ensureLayout(forCharacterRange: range)
+            let glyph = layout.glyphIndexForCharacter(at: range.location)
+            return layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY + reader.textContainerOrigin.y
+        }
+        func observedTop() -> String {
+            let origin = reader.textContainerOrigin
+            let position = NSPoint(x: 56 - origin.x, y: max(0, clip.bounds.minY - origin.y))
+            let glyph = min(layout.glyphIndex(for: position, in: container), layout.numberOfGlyphs - 1)
+            var line = NSRange()
+            _ = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
+            return (reader.string as NSString).substring(with: layout.characterRange(forGlyphRange: line, actualGlyphRange: nil))
+        }
+        func wheel(_ y: Int32) throws {
+            let cg = try need(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: y,
+                                      wheel2: 0, wheel3: 0), "trackpad event")
+            cg.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+            scroll.scrollWheel(with: try need(NSEvent(cgEvent: cg), "native wheel event"))
+        }
+        func dismiss() async {
+            controller.close()
+            await controller.finishCleanup()
+        }
+        let target = mode == "group" ? "[2 ~ 4]" : "问题第07轮"
+        let initial = try lineY(target) - clip.bounds.minY
+        let pressOrigin = clip.bounds.minY
+        if mode == "race" { try wheel(-40) }
+        try await Task.sleep(for: .milliseconds(220))
+        let settled = try lineY(target) - clip.bounds.minY
+        let top = observedTop()
+        let stable = ms(start)
+        let visible = views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+        try check(reader.string.contains("[2 ~ 4]") && !reader.string.contains("问题第03轮"), "compacted group was altered")
+        try check(composer.string == "保留未发送的文字", "draft moved")
+        if candidate {
+            switch mode {
+            case "group":
+                try check(abs(settled) <= 0.55 && top.contains("[2 ~ 4]"), "group representative not at viewport edge: \(settled) / \(top)")
+            case "expanded", "reopen":
+                try check(abs(settled + argument) <= 0.55, "expanded turn did not restore relative inset: \(settled) / \(argument)")
+            case "legacy":
+                try check(abs(clip.bounds.minY - argument) <= 0.55, "legacy absolute position not restored")
+            case "race":
+                try check(abs(clip.bounds.minY - pressOrigin - 40) <= 0.55, "pending restoration overwrote newer wheel input")
+            default: break
+            }
+        }
+        let interaction = ContinuousClock.now
+        if mode == "save" {
+            let y = try lineY("问题第07轮")
+            clip.scroll(to: NSPoint(x: 0, y: y + 480))
+            scroll.reflectScrolledClipView(clip)
+            for delta: Int32 in [-22, -17, 9, -28, 14] { try wheel(delta) }
+            try check(abs(clip.bounds.minY - y - 524) < 0.55, "wheel did not reach the expected native viewport")
+        }
+        let active = ms(interaction)
+        var durableMs: Double?
+        if mode == "save", candidate {
+            let url = URL(fileURLWithPath: try need(env["TEXEED_VIEWPORT_STORE"], "isolated notebook path"))
+            try await until("wheel viewport was not durable before closing") {
+                guard let data = try? Data(contentsOf: url),
+                      let book = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+                      let conversation = (book["Conversations"] as? [[String: Any]])?.first else { return false }
+                return conversation["ReadingTurnId"] as? String == "turn-07"
+                    && abs((conversation["ReadingTurnOffset"] as? Double ?? 0) - 524) < 0.55
+            }
+            durableMs = ms(interaction)
+        } else {
+            try await Task.sleep(for: .milliseconds(420))
+        }
+        let after = try lineY(target) - clip.bounds.minY
+        if candidate && mode != "save" {
+            try check(abs(settled - after) <= 0.55, "late callback overwrote a settled restoration")
+        }
+        var measurements: [String: Any] = [
+            "mode": mode, "width": Double(width), "initialRelativeY": Double(initial), "settledRelativeY": Double(settled),
+            "lastRelativeY": Double(after), "lastOffset": Double(clip.bounds.minY), "topLine": top,
+            "dispatchMs": active, "settledMs": stable, "loadedMs": load, "netHeapBytes": heap() - before,
+            "visibleControls": visible.filter { $0 is NSControl }.count,
+            "visibleViews": visible.count
+        ]
+        if let durableMs { measurements["durableMs"] = durableMs }
+        let data = try JSONSerialization.data(withJSONObject: measurements, options: [.sortedKeys])
+        print(String(decoding: data, as: UTF8.self))
+        await dismiss()
+    }
+
+    private static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
+    private static func heap() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil, &stats)
+        return Int(stats.size_in_use)
+    }
+    private static func ms(_ start: ContinuousClock.Instant) -> Double {
+        let time = start.duration(to: .now).components
+        return Double(time.seconds) * 1000 + Double(time.attoseconds) / 1e15
+    }
+    private static func need<T>(_ value: T?, _ name: String) throws -> T {
+        guard let value else { throw Failure(name) }
+        return value
+    }
+    private static func check(_ on: @autoclosure () throws -> Bool, _ message: String) throws {
+        if try !on() { throw Failure(message) }
+    }
+    private static func until(_ what: String, _ condition: () -> Bool) async throws {
+        for _ in 0..<400 {
+            if condition() { return }
+            try await Task.sleep(for: .milliseconds(12))
+        }
+        throw Failure(what)
+    }
+}

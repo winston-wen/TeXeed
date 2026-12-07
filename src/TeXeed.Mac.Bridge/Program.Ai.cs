@@ -132,6 +132,24 @@ internal static partial class Program
                 if (ApplyHeadingFolds(conversation, Required(request.HeadingFolds, "headingFolds"))) AiStorage.Save(root, book);
                 return true;
             }
+            case BridgeCommand.AiReadViewport:
+            {
+                var conversation = FindConversation(book, Required(request.ConversationId, "conversationId"));
+                var position = Required(request.ReadingPosition, "readingPosition");
+                if (!double.IsFinite(position.Offset) || !double.IsFinite(position.TurnOffset) ||
+                    position.Offset < 0 || position.TurnOffset < 0 ||
+                    position.TurnId is { } turnId && conversation.Turns.All(turn => turn.Id != turnId))
+                    throw new InvalidOperationException("阅读视口位置已失效。");
+                if (conversation.ReadingTurnId != position.TurnId || conversation.ReadingOffset != position.Offset ||
+                    conversation.ReadingTurnOffset != position.TurnOffset)
+                {
+                    conversation.ReadingTurnId = position.TurnId;
+                    conversation.ReadingOffset = position.Offset;
+                    conversation.ReadingTurnOffset = position.TurnOffset;
+                    AiStorage.Save(root, book);
+                }
+                return true;
+            }
             case BridgeCommand.AiRevisionTarget:
             {
                 var active = FindConversation(book, Required(request.ConversationId, "conversationId"));
@@ -485,6 +503,7 @@ internal static partial class Program
             BranchTablePreview = conversation.Id == (renderedConversationId ?? book.ActiveConversationId) ||
                 conversation.Id == branchConversationId ? DraftBranchTablePreview(conversation) : null,
             conversation.Bookmarks, conversation.BookmarkSort, conversation.BookmarkBallX, conversation.BookmarkBallY,
+            ReadingPosition = new ReadingViewport(conversation.ReadingTurnId, conversation.ReadingOffset, conversation.ReadingTurnOffset),
             ContextUsage = conversation.ContextUsage is { } usage ? ContextUsageSnapshot(usage) : null,
             PendingRevision = PendingRevisionClarification(conversation),
             Children = BranchLinks(book, conversation),

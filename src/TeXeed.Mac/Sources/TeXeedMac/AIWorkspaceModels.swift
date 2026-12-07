@@ -421,6 +421,12 @@ struct AIContextUsage: Decodable {
     let description: String
 }
 
+struct AIReadingPosition: Codable, Equatable {
+    let turnId: String?
+    let offset: Double
+    let turnOffset: Double
+}
+
 struct AIConversation: Decodable {
     let id: String
     let title: String
@@ -442,6 +448,7 @@ struct AIConversation: Decodable {
     var bookmarkSort: String?
     var bookmarkBallX: Double?
     var bookmarkBallY: Double?
+    var readingPosition: AIReadingPosition?
     let pendingRevision: AIRevisionClarification?
     let followUps: AIFollowUpState?
 
