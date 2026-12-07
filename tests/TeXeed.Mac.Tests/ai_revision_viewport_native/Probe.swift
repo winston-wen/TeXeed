@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 @MainActor private final class RevisionProbeWindow: NSWindow {
     // Cached offscreen drawing still exercises the focused editor's caret path.
@@ -375,7 +376,27 @@ import AppKit
         try await until("same Windows protected-link fixture") { reader.string.contains("命题甲") && reader.string.contains("承接段。") }
         pane.layoutSubtreeIfNeeded()
         let reading = try require("lettering in the answer", reader.textStorage)
-        try checkBubbleTypeface(in: reading, bubble: "🗨️")
+        if (reading.string as NSString).range(of: "🗨️").location != NSNotFound {
+            try checkBubbleTypeface(in: reading, bubble: "🗨️")
+        } else {
+            // Cross-chat chips now draw the complete label from one TextKit
+            // attachment, while the editable source still keeps literal atoms.
+            var chips: [String] = []
+            reading.enumerateAttribute(.link, in: NSRange(location: 0, length: reading.length)) { item, range, _ in
+                guard let target = item as? String, target.hasPrefix("texeed-branch:"),
+                      let attachment = reading.attribute(.attachment, at: range.location, effectiveRange: nil) as? NSTextAttachment,
+                      let cell = attachment.attachmentCell else { return }
+                let lines = Mirror(reflecting: cell).descendant("layout", "lines") as? [CTLine] ?? []
+                guard let first = lines.first, let glyph = (CTLineGetGlyphRuns(first) as? [CTRun])?.first,
+                      let font = (CTRunGetAttributes(glyph) as NSDictionary)[kCTFontAttributeName] as? NSFont,
+                      font.fontName == "NotoColorEmoji",
+                      CTFontCopyTable(font as CTFont, 0x73626978, []) == nil,
+                      CTFontCopyTable(font as CTFont, 0x43424454, []) == nil else { return }
+                chips.append(target)
+            }
+            try check(chips == ["texeed-branch:left-branch", "texeed-branch:right-branch"],
+                      "missing ordered vector chat chips: \(chips)")
+        }
         let literal = AIReadingTypography.chatText("字💬🗨️", attributes: [.font: AIReadingTypography.body])
         try checkBubbleTypeface(in: literal, bubble: "💬")
         try checkBubbleTypeface(in: literal, bubble: "🗨️")

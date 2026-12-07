@@ -54,6 +54,13 @@ def check_practice(folder, bridge, attachment_evidence=None):
     def message(text):
         return {'type':'message','role':'assistant','content':[{'type':'output_text','text':text}]}
 
+    def replace_prose(row, old, new):
+        assert not row['locked'] and old in row['text'], row
+        parts = [{'kind': part['kind'], 'value': part['value'].replace(old, new, 1)
+                  if part['kind'] == 'text' else part['value']} for part in row['parts']]
+        assert parts != [{'kind': part['kind'], 'value': part['value']} for part in row['parts']], row
+        return dict(row=row['id'], position='replace', paragraphs=[dict(level=row['level'], parts=parts)])
+
     class Responses(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
             pass
@@ -64,7 +71,8 @@ def check_practice(folder, bridge, attachment_evidence=None):
             mode, count = state['mode'], state['calls']
             try:
                 names=[x['name'] for x in payload.get('tools', [])]
-                assert 'await_user_input' in names and set(names) <= {'await_user_input','attachments'}, names
+                if mode != 'polish':
+                    assert 'await_user_input' in names and set(names) <= {'await_user_input','attachments'}, names
                 wire = json.dumps(payload, ensure_ascii=False)
                 def contains(value):
                     escaped = json.dumps(value)[1:-1].replace(chr(92), chr(92) * 2)
@@ -92,7 +100,17 @@ def check_practice(folder, bridge, attachment_evidence=None):
                     return
                 elif mode == 'end':
                     assert all(contains(value) for value in ['后续答案', '确认文本']), wire
+                    assert any(isinstance(item.get('content'), str) and '"radio:choice":"yes"' in item['content']
+                               for item in payload['input']), payload['input']
                     value=[message('任务已经完成。')]
+                elif mode == 'polish':
+                    request = json.loads(payload['input'][0]['content'])
+                    assert request['target'] == 'practice' and '润色题目说明' in request['instruction'], request
+                    row = next(row for row in request['rows'] if row['text'].startswith('手动整理：'))
+                    assert any(part['kind'] == 'keep' and part['source'] == '{{text:answer}}' for part in row['parts']), row
+                    changes = [replace_prose(row, '手动整理：填练习', '润色后：请填写练习')]
+                    value = [message(json.dumps(dict(target=request['target'], version=request['version'], changes=changes),
+                                                ensure_ascii=False))]
                 else: raise AssertionError(mode)
             except Exception as error:
                 self.server.errors.append(str(error))
@@ -194,6 +212,42 @@ def check_practice(folder, bridge, attachment_evidence=None):
         assert len(stored)==original_len and stored[-1]['Id']==active_id and len(stored[-1]['InputReplies'])==2
         assert stored[0]['unknownFormData']=='keep'
         assert c['turns'][-1]['answer'].endswith('任务已经完成。') and c['draft']=='保留尚未发送的编辑框草稿'
+
+        # Edit the earlier, already graded exercise after the same-turn decision.
+        # Its feedback, draft, field identities and other turns must survive both edits.
+        prior = stored
+        practice = c['turns'][0]
+        earlier_fields = [(sid, field['type'], field['id'], field['token'], field['value'],
+                           field['locked'], field.get('grade'), field.get('feedback')) for sid, field in fields(practice)]
+        assert choose(practice, 'answer')[1]['value'] == '再次作答'
+        assert any('需要核对' in turn.get('Answer', '') for turn in prior[1:])
+        success('aiPermission', permission='fullAccess')
+        revision = call('aiRevision', turnId='practice')['result']
+        row = next(row for row in revision['rows'] if row['text'].startswith('填练习'))
+        manual = call('aiRevisionCommit', turnId='practice', revisionVersion=revision['version'],
+                      revisionChanges=[replace_prose(row, '填练习', '手动整理：填练习')])
+        assert manual['ok'], manual
+        assert [entry['author'] for entry in manual['result']['history']] == ['ai', 'user']
+        mode('polish')
+        proposal = call('aiRevisionPropose', turnId='practice', revisionVersion=manual['result']['version'],
+                        text='请改写第 1 轮：润色题目说明，原样保留作答控件')
+        assert proposal['ok'] and not server.errors, (proposal, server.errors)
+        planned = proposal['result']
+        polished = call('aiRevisionApply', turnId='practice', revisionVersion=planned['version'],
+                        revisionChanges=planned['changes'], revisionOperationId=planned['operationId'])
+        assert polished['ok'], polished
+        versions = polished['result']['history']
+        assert [entry['author'] for entry in versions] == ['ai', 'user', 'ai']
+        assert [entry['source'].split(' {{text:answer}}', 1)[0] for entry in versions] == [
+            '填练习', '手动整理：填练习', '润色后：请填写练习']
+        c = success('aiNotebook')
+        assert c['turns'][0]['answer'].startswith('润色后：请填写练习')
+        assert [(sid, field['type'], field['id'], field['token'], field['value'], field['locked'],
+                 field.get('grade'), field.get('feedback')) for sid, field in fields(c['turns'][0])] == earlier_fields
+        after = json.loads(notebook.read_text())['Conversations'][0]
+        assert after['Turns'][1:] == prior[1:] and after['Draft'] == '保留尚未发送的编辑框草稿'
+        assert after['Turns'][0]['unknownFormData'] == 'keep'
+        print('PASS graded earlier exercise survives user and AI revisions; later confirmed choices and draft unchanged')
 
         mode('waiting')
         c=success('aiSend',text='进入随后结束的确认流程')

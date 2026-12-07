@@ -39,7 +39,7 @@ import AppKit
         let model = NSApplication.shared
         model.setActivationPolicy(.prohibited)
         let foreground = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        let window = HiddenRevisionWindow(contentRect: NSRect(x: -4500, y: 50, width: 970, height: 710),
+        let window = HiddenRevisionWindow(contentRect: NSRect(x: -4500, y: 50, width: 970, height: reopen ? 350 : 710),
             styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: window.contentView!.bounds)
         window.contentView = pane
@@ -76,6 +76,9 @@ import AppKit
         if reopen {
             try await until("persisted parent rendered") { reader.string.contains("独立结论保持原样") }
             try await checkBook()
+            // The standalone controller swaps conversations in one reader. The
+            // separate-pane regression covers preserving a pre-existing selection.
+            reader.setSelectedRange(NSRange(location: 0, length: 0))
             try followLink("texeed-branch:")
             func returnButton() -> NSButton? {
                 views(pane).compactMap { $0 as? NSButton }.first {
@@ -84,11 +87,33 @@ import AppKit
             }
             try await until("original formula preview and branch draft reopened") { returnButton() != nil && composer.string == "保留子会话草稿" }
             try require(returnButton(), "No real return-to-source button").performClick(nil)
-            try await until("branch returns to current primary with actual selection") {
-                guard controller.currentConversationID == "root", reader.string.contains("独立结论保持原样"), reader.selectedRange().length > 0,
-                      let storage = reader.textStorage, reader.selectedRange().location < storage.length else { return false }
-                let selection = reader.selectedRange()
-                return selection.length <= 8 && storage.attribute(.attachment, at: selection.location, effectiveRange: nil) != nil
+            var readingState = ""
+            do {
+                try await until("branch reveals the latest source formula") {
+                    guard controller.currentConversationID == "root", reader.string.contains("独立结论保持原样"),
+                          let storage = reader.textStorage, let port = reader.enclosingScrollView else { return false }
+                    var source: NSRange?
+                    var formulas: [String] = []
+                    storage.enumerateAttribute(.texeedFormulaGroup, in: NSRange(location: 0, length: storage.length)) { value, range, stop in
+                        guard let group = value as? AIFormulaGroup else { return }
+                        formulas.append(group.specification.source)
+                        if group.specification.display && group.specification.source == "x=2" {
+                            source = range
+                            stop.pointee = true
+                        }
+                    }
+                    readingState = "formulae \(formulas)"
+                    guard let source else { return false }
+                    let local = reader.convert(window.convertFromScreen(reader.firstRect(forCharacterRange: source, actualRange: nil)), from: nil)
+                    let height = port.contentSize.height
+                    let expected = max(0, min(local.midY - height / 2, reader.bounds.height - height))
+                    let selection = reader.selectedRange()
+                    readingState += ", rect \(local), clip \(port.contentView.bounds), expected Y \(expected), selection \(selection)"
+                    return reader.visibleRect.intersects(local) && abs(port.contentView.bounds.minY - expected) < 1 &&
+                        (before ? NSIntersectionRange(selection, source).length > 0 : selection.length == 0)
+                }
+            } catch {
+                throw Failure("\(error.localizedDescription); \(readingState)")
             }
             return ["reopenedLatestPrimaryFromOriginalBranch": true, "foregroundUnchanged": foreground == NSWorkspace.shared.frontmostApplication?.processIdentifier]
         }
