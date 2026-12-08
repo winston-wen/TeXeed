@@ -23,17 +23,30 @@ internal static partial class Program
         }
     }
 
-    private sealed class FollowUpHandoffHandler : HttpMessageHandler
+    private sealed class FollowUpHandoffHandler(bool holdLaterRequests = false) : HttpMessageHandler
     {
         internal readonly TaskCompletionSource FirstEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly TaskCompletionSource ReleaseFirst = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly TaskCompletionSource SecondEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal readonly TaskCompletionSource LaterEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal readonly TaskCompletionSource ReleaseLater = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal readonly TaskCompletionSource Continued = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal readonly TaskCompletionSource ReleaseContinuation = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal int Requests;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             var number = Interlocked.Increment(ref Requests);
             if (number == 1) { FirstEntered.TrySetResult(); await ReleaseFirst.Task.WaitAsync(token); }
             else if (number == 2) { SecondEntered.TrySetResult(); await Task.Delay(Timeout.Infinite, token); }
+            else if (holdLaterRequests && number == 3)
+            {
+                LaterEntered.TrySetResult();
+                await ReleaseLater.Task.WaitAsync(token);
+                return new(HttpStatusCode.OK) { Content = new StringContent(
+                    "data: {\"type\":\"response.completed\",\"response\":{\"output\":[{\"type\":\"function_call\",\"name\":\"list_files\",\"call_id\":\"handoff-files\",\"arguments\":\"{}\"}]}}\n\n",
+                    Encoding.UTF8, "text/event-stream") };
+            }
+            else if (holdLaterRequests && number == 4) { Continued.TrySetResult(); await ReleaseContinuation.Task.WaitAsync(token); }
             return new(HttpStatusCode.OK) { Content = new StringContent("data: {\"type\":\"response.output_text.delta\",\"delta\":\"done\"}\n\ndata: {\"type\":\"response.completed\",\"response\":{\"output\":[]}}\n\n", Encoding.UTF8, "text/event-stream") };
         }
     }
@@ -191,32 +204,71 @@ internal static partial class Program
         }
         finally { pausedHost.Close(); }
 
-        using var steeringHandler = new FollowUpHandler();
-        using var steerPanel = new AiPanel(new AiConnection(steeringHandler));
-        await steerPanel.SetProjectAsync(Path.Combine(output, "followup-convert.tex"));
-        models = (ComboBox)steerPanel.Settings.FindName("Models");
-        models.ItemsSource = new[] { new AiModel("fixture", "测试模型") }; models.SelectedIndex = 0;
-        var steerHost = Host(steerPanel); steerHost.Show();
-        try
+        await CheckSteeringHandoffAsync(stop: false);
+        await CheckSteeringHandoffAsync(stop: true);
+
+        async Task CheckSteeringHandoffAsync(bool stop)
         {
-            var composer = (TextBox)steerPanel.FindName("Composer");
-            composer.Text = "initial";
-            var run = steerPanel.SubmitAsync();
-            await steeringHandler.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
-            composer.Text = "convert me";
-            steerPanel.AddEntry(new AiEntry { Question = "attached reference", Sources = [new("fixture.tex", 1, 1, 0, "source", "revision")] });
-            await CallAsync(steerPanel, "AddFollowUpAsync", "queue");
-            var book = (AiNotebook)Field(steerPanel, "_book")!;
-            var id = AiFollowUpQueue.Load(book.Active).Items.Single().Id;
-            Check(Descendants<Button>(steerPanel).Any(b => Equals(b.Content, "转为引导")), "Queued message has no conversion action");
-            await CallAsync(steerPanel, "ConvertQueuedToSteerAsync", id);
-            await run.WaitAsync(TimeSpan.FromSeconds(10));
-            var queue = AiFollowUpQueue.Load(book.Active);
-            Check(book.Turns.Count == 1 && queue.Items.Count == 0 && queue.History.Single().Id == id && queue.History[0].Entries.Count == 1, "Conversion lost the accepted steering payload");
-            Check(steeringHandler.Requests == 2, "Conversion should hand over to the same turn exactly once");
-            await steerPanel.StopAndSaveAsync();
-            Console.WriteLine("PASS: queued message converted to current-turn steering.");
+            using var steeringHandler = new FollowUpHandoffHandler(holdLaterRequests: true);
+            using var steerPanel = new AiPanel(new AiConnection(steeringHandler));
+            var path = Path.Combine(output, stop ? "followup-steer-stop.tex" : "followup-convert.tex");
+            await steerPanel.SetProjectAsync(path);
+            var steeringModels = (ComboBox)steerPanel.Settings.FindName("Models");
+            steeringModels.ItemsSource = new[] { new AiModel("fixture", "测试模型") }; steeringModels.SelectedIndex = 0;
+            var steerHost = Host(steerPanel); steerHost.Show();
+            try
+            {
+                var composer = (TextBox)steerPanel.FindName("Composer");
+                var status = (TextBlock)steerPanel.FindName("StatusText");
+                composer.Text = "initial";
+                var run = steerPanel.SubmitAsync();
+                await steeringHandler.FirstEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                composer.Text = "convert me";
+                steerPanel.AddEntry(new AiEntry { Question = "attached reference", Sources = [new("fixture.tex", 1, 1, 0, "source", "revision")] });
+                ((Button)steerPanel.FindName("QueueButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                var book = (AiNotebook)Field(steerPanel, "_book")!;
+                await WaitUntilAsync(() => status.Text == "消息已排队。" && Descendants<Button>(steerPanel).Any(b => Equals(b.Content, "转为引导")),
+                    "Queued message has no conversion action");
+                var id = AiFollowUpQueue.Load(book.Active).Items.Single().Id;
+                Descendants<Button>(steerPanel).Single(b => Equals(b.Content, "转为引导")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await steeringHandler.SecondEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                Check(status.Text == "排队消息已转为引导，等待当前任务交接。", "Converted steering lost its in-flight status");
+                if (stop)
+                    ((Button)steerPanel.FindName("StopButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                else
+                {
+                    composer.Text = "direct steer";
+                    ((Button)steerPanel.FindName("SteerButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    await steeringHandler.LaterEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                    Check(status.Text == "引导已保存，等待当前任务交接。" && AiFollowUpQueue.Load(book.Active).Items.Count == 2, "The next steering did not keep the in-flight status");
+                    steerHost.UpdateLayout();
+                    Capture(steerHost, Path.Combine(output, "followup-steer-waiting.png"));
+                    steeringHandler.ReleaseLater.TrySetResult();
+                    await steeringHandler.Continued.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                    Check(steerPanel.HasActiveOperation && status.Visibility == Visibility.Collapsed,
+                        "Accepted steering kept the handoff status visible while the turn continued");
+                    steeringHandler.ReleaseContinuation.TrySetResult();
+                }
+                await run.WaitAsync(TimeSpan.FromSeconds(10));
+                var queue = AiFollowUpQueue.Load(book.Active);
+                Check(!status.Text.Contains("等待当前任务交接", StringComparison.Ordinal), "The handoff status survived the end of the turn");
+                if (stop)
+                    Check(queue.Items.Single() is { State: "unknown" } item && item.Id == id && item.Entries.Count == 1
+                        && queue.IsPaused && steeringHandler.Requests == 2, "Stopping discarded or resent the unconfirmed steering");
+                else
+                {
+                    steerHost.UpdateLayout();
+                    Check(status.Visibility == Visibility.Collapsed, "The cleared steering status still occupies space");
+                    Capture(steerHost, Path.Combine(output, "followup-steer-complete.png"));
+                    Check(book.Turns.Count == 1 && queue.Items.Count == 0 && queue.History.Count == 2 && queue.History[0].Id == id
+                        && queue.History[0].Entries.Count == 1 && queue.History[1].Prompt == "direct steer"
+                        && steeringHandler.Requests == 4, "Handoff duplicated the turn or lost a steering payload");
+                }
+                await steerPanel.StopAndSaveAsync();
+                Console.WriteLine(stop ? "PASS: stopped steering clears the handoff status and preserves the unconfirmed payload."
+                    : "PASS: converted and direct steering clear the handoff status after both are accepted.");
+            }
+            finally { steeringHandler.ReleaseContinuation.TrySetResult(); steerHost.Close(); }
         }
-        finally { steerHost.Close(); }
     }
 }

@@ -8,6 +8,8 @@ namespace TeXeed.App.Controls;
 
 public partial class AiPanel
 {
+    private const string SteeringHandoffStatus = "引导已保存，等待当前任务交接。";
+    private const string ConvertedSteeringHandoffStatus = "排队消息已转为引导，等待当前任务交接。";
     private bool _followUpSaving, _queueDispatching;
     private string? _liveQueuedId;
     private AiConversation? _queueDispatchConversation;
@@ -114,7 +116,7 @@ public partial class AiPanel
                 if (controller?.TryEnqueue(new AiSteeringMessage(item!.Id, item.Prompt, item.Entries)) == true)
                 {
                     _followUpBuffer?.Add(new("steer-" + item.Id, "activity", "引导：" + (prompt.Length > 0 ? prompt : "引用与附件")));
-                    StatusText.Text = "引导已保存，等待当前任务交接。";
+                    StatusText.Text = SteeringHandoffStatus;
                 }
                 else { await MutateFollowUpsAsync(book, queue => queue.MarkUnsubmittedSteers(targetTurnId!)); StatusText.Text = "原轮次已结束；引导已保留，请检查后处理。"; }
             }
@@ -142,6 +144,10 @@ public partial class AiPanel
         if (_project is null) return;
         var queue = AiFollowUpQueue.Load(_book.Active);
         var queuedItems = queue.Items;
+        if (StatusText.Text is SteeringHandoffStatus or ConvertedSteeringHandoffStatus &&
+            (_operation is null || FollowUpTurnId is not { } turnId ||
+                !queuedItems.Any(item => item.Kind == "steer" && item.TargetTurnId == turnId && item.State is "pending" or "dispatching")))
+            StatusText.Text = "";
         var savedTurnIds = queuedItems.Any(item => item.Kind == "queue" && item.DispatchTurnId is not null && (item.State is "dispatching" or "unknown" or "failed")
             && !(item.State == "dispatching" && item.Id == _liveQueuedId))
             ? _book.Turns.Where(turn => !string.IsNullOrWhiteSpace(turn.Id)).GroupBy(turn => turn.Id, StringComparer.Ordinal)
@@ -205,7 +211,7 @@ public partial class AiPanel
         if (controller.TryEnqueue(new AiSteeringMessage(item!.Id, item.Prompt, item.Entries)))
         {
             _followUpBuffer?.Add(new("steer-" + item.Id, "activity", "引导：" + (item.Prompt.Length > 0 ? item.Prompt : "引用与附件")));
-            StatusText.Text = "排队消息已转为引导，等待当前任务交接。";
+            StatusText.Text = ConvertedSteeringHandoffStatus;
         }
         else
         {

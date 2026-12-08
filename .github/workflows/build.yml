@@ -86,6 +86,7 @@ jobs:
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-revision-agent-only --offscreen --output artifacts/ci-revision-agent
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-revision-table-only --offscreen --output artifacts/ci-ai-revision-table
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-turn-input-only --offscreen --output artifacts/ci-ai-turn-input
+      - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-follow-up-panel-offscreen --output artifacts/ci-ai-follow-up-panel
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --revision-editor-only --offscreen --output artifacts/ci-revision-editor
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-relations-surface-only --offscreen --output artifacts/ci-ai-relations-check
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --workspace-restore-only --offscreen --output artifacts/ci-workspace-restore-check

@@ -44,12 +44,14 @@ catch { console.log('SKIP followups browser: Playwright unavailable'); process.e
     await page.locator('#steer').click();
     assert.equal(await page.locator('.turn').count(), turns);
     assert(await page.locator('.example-steer').filter({ hasText: '引导：请解释这个符号' }).isVisible());
+    assert.equal(await page.locator('#status').textContent(), '', '示例引导进入当前轮次后应收起临时提示');
     await page.locator('#composer').fill('转为引导的消息'); await page.locator('#enqueue').click();
     if (process.env.TEXEED_FOLLOWUP_SCREENSHOT) await page.screenshot({ path: process.env.TEXEED_FOLLOWUP_SCREENSHOT.replace('.png', '-queue.png') });
     await page.getByRole('button', { name: '上移排队消息' }).nth(1).click();
     assert.equal(await page.locator('#followup-queue input').first().inputValue(), '转为引导的消息');
     await page.getByRole('button', { name: '转为引导' }).first().click();
     assert(await page.locator('.example-steer').filter({ hasText: '转为引导的消息' }).isVisible());
+    assert.equal(await page.locator('#status').textContent(), '', '排队消息转为引导后应收起临时提示');
     assert.equal(await page.locator('#followup-queue input').count(), 1, '转为引导后不应继续留在待处理列表');
     assert.equal(await page.locator('#followup-queue input').inputValue(), '稍后再问具体条件');
     if (process.env.TEXEED_FOLLOWUP_SCREENSHOT) await page.screenshot({ path: process.env.TEXEED_FOLLOWUP_SCREENSHOT.replace('.png', '-converted.png') });

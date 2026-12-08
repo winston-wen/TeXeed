@@ -541,7 +541,7 @@
       const move = (offset) => { const index = items.indexOf(item), next = index + offset; if (next < 0 || next >= items.length) return; [items[index], items[next]] = [items[next], items[index]]; if (!save()) { [items[index], items[next]] = [items[next], items[index]]; return; } renderFollowups(); };
       const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.setAttribute('aria-label', '上移排队消息'); up.disabled = items.indexOf(item) === 0; up.addEventListener('click', () => move(-1));
       const down = document.createElement('button'); down.type = 'button'; down.textContent = '↓'; down.setAttribute('aria-label', '下移排队消息'); down.disabled = items.indexOf(item) === items.length - 1; down.addEventListener('click', () => move(1));
-      const convert = document.createElement('button'); convert.type = 'button'; convert.textContent = '转为引导'; convert.disabled = !active; convert.addEventListener('click', () => { const index = items.indexOf(item), turn = current().turns.at(-1); if (!turn) return; turn.steers ||= []; turn.steers.push(item); items.splice(index, 1); if (!save()) { items.splice(index, 0, item); turn.steers.pop(); return; } renderTranscript(); renderFollowups(); $('status').textContent = '示例消息已转为引导，未连接 AI。'; });
+      const convert = document.createElement('button'); convert.type = 'button'; convert.textContent = '转为引导'; convert.disabled = !active; convert.addEventListener('click', () => { const index = items.indexOf(item), turn = current().turns.at(-1); if (!turn) return; turn.steers ||= []; turn.steers.push(item); items.splice(index, 1); if (!save()) { items.splice(index, 0, item); turn.steers.pop(); return; } renderTranscript(); renderFollowups(); $('status').textContent = ''; });
       row.append(text, convert, up, down, remove); box.appendChild(row);
     }
   }
@@ -556,7 +556,7 @@
     else { const turn = current().turns.at(-1); if (!turn) { $('status').textContent = '没有可引导的模拟轮次。'; return; } (turn.steers ||= []).push(item); }
     if (!save()) { state = JSON.parse(before); $('status').textContent = '无法保存，输入内容已保留。'; return; }
     composer.value = ''; if (!queued) renderTranscript(); setComposer();
-    $('status').textContent = queued ? '已加入示例队列；可修改或移除。' : '已发送示例引导；未连接 AI。';
+    $('status').textContent = queued ? '已加入示例队列；可修改或移除。' : '';
   }
   $('steer').addEventListener('click', () => submitFollowup(false));
   $('enqueue').addEventListener('click', () => submitFollowup(true));
