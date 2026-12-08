@@ -65,12 +65,25 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     }
     await dismissUnlock();
     assert(await sourceField.evaluate(element => element === document.activeElement));
+    await page.keyboard.press('Tab');
+    assert(await unlock.evaluate(element => element === document.activeElement), '取消后再次 Tab 重开解锁入口');
+    await page.keyboard.down('Space');
+    assert.equal(await sourceField.isEditable(), false, '按住 Space 时保持锁定');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Tab');
+    await page.keyboard.up('Space');
+    assert.equal(await sourceField.isEditable(), false, '已取消的 Space 不解锁随后打开的提示');
+    await page.keyboard.press('Escape');
     await middle.focus();
     await page.keyboard.press('Shift+Tab');
     assert(await sourceField.evaluate(element => element === document.activeElement), '锁定时反向仍遍历只读文本框');
     await page.locator('.exercise textarea').evaluate(el => el.focus());
     await page.keyboard.press('Enter');
     assert.equal(await unlock.isVisible(), true, '键盘可从多行框呼出解锁入口');
+    const multilineRect = await page.locator('.exercise-multiline').boundingBox();
+    const multilinePrompt = await unlockedPopup.boundingBox(), multilineButton = await unlock.boundingBox();
+    near(multilinePrompt.x, multilineRect.x); near(multilinePrompt.y, multilineRect.y + multilineRect.height);
+    near(multilinePrompt.width, 208); near(multilinePrompt.height, 43); near(multilineButton.height, 31);
     await dismissUnlock();
     const radio = page.locator('.exercise input[type=radio]').first();
     assert.equal(await radio.evaluate(el => getComputedStyle(el).opacity), '0', '锁定时也不露出系统默认图块');
@@ -85,6 +98,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await unlock.evaluate(el => document.activeElement === el), true, '锁定单选的空格移到解锁命令，不选中');
     await page.keyboard.press('Escape');
     assert.equal(await unlock.count(), 0);
+    assert(await page.locator('#conversation-view').evaluate(el => el === document.activeElement), '锁定单选取消后聚焦会话根');
     const checkbox = page.locator('.exercise input[type=checkbox]').first();
     await clickLocked(checkbox);
     assert.equal(await unlock.count(), 0, '点击禁用复选不打开解锁入口');
@@ -104,8 +118,9 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await unlock.click();
     assert.equal(await page.getByLabel('A 的 a').isEditable(), false, '解锁保存失败不假装成功');
     await page.evaluate(() => { Storage.prototype.setItem = window.originalFormStorage; });
-    await page.keyboard.press('Enter');
+    await page.keyboard.down('Enter');
     assert.equal(await page.getByLabel('A 的 a').isEditable(), true);
+    await page.keyboard.up('Enter');
     assert.equal(await page.locator('#composer').inputValue(), '保留尚未发送的草稿');
     await page.reload();
     assert.equal(await page.getByLabel('A 的 a').isEditable(), true, '主动解锁状态可恢复');

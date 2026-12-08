@@ -324,8 +324,10 @@
     let waiting = null;
     document.body.appendChild(popover);
     const position = () => {
-      const rect = target.getBoundingClientRect(), size = popover.getBoundingClientRect();
       if (!target.isConnected) { dismiss(); return; }
+      const multiline = target.closest('.exercise-multiline');
+      popover.classList.toggle('exercise-unlock-multiline', multiline !== null);
+      const rect = (multiline || target).getBoundingClientRect(), size = popover.getBoundingClientRect();
       popover.style.left = Math.max(0, Math.min(rect.left, innerWidth - size.width)) + 'px';
       popover.style.top = Math.max(0, Math.min(innerHeight - size.height, rect.bottom + size.height <= innerHeight ? rect.bottom : rect.top - size.height)) + 'px';
     };
@@ -337,7 +339,9 @@
     };
     const keys = event => {
       if (event.key === 'Escape' && document.activeElement === button) {
-        dismiss(); focusWithoutUnlockPrompt(target); event.preventDefault(); event.stopImmediatePropagation();
+        dismiss();
+        focusWithoutUnlockPrompt(target.matches('input[type=radio],input[type=checkbox]') ? $('conversation-view') : target);
+        event.preventDefault(); event.stopImmediatePropagation();
       }
       else if (event.key === 'Tab' && !event.shiftKey && document.activeElement === target) {
         if (!waiting) position();

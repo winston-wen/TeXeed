@@ -14,6 +14,9 @@ import CoreText
     var onDismiss: (() -> Void)?
     var dispatchAction: (() -> Void)?
     var isWaiting = false
+    var isSaving = false {
+        didSet { body.command.isEnabled = !isSaving }
+    }
     var contentView: NSView { body }
     var isCommandFocused: Bool { body.command.logicalFocus }
     var frame: NSRect { panel.convertToScreen(body.convert(body.bounds, to: nil)) }
@@ -33,6 +36,7 @@ import CoreText
         if anchor !== target {
             anchor = target
             setCommandFocus(false)
+            body.usesMultilineAnchor = target is AIPracticeMultiline
         }
         body.apply(palette)
         place()
@@ -40,7 +44,7 @@ import CoreText
             panel.order(.above, relativeTo: window.windowNumber)
             observe(window)
         }
-        if focusCommand { setCommandFocus(true) }
+        if focusCommand && !isSaving { setCommandFocus(true) }
     }
 
     func display(_ text: String, action: String, palette: Palette) {
@@ -98,9 +102,9 @@ import CoreText
                 MainActor.assumeIsolated { self?.onDismiss?() }
             })
         }
-        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] event in
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] event in
             guard let self else { return event }
-            if event.type == .keyDown { return routeKey(event) ? nil : event }
+            if event.type == .keyDown || event.type == .keyUp { return routeKey(event) ? nil : event }
             if event.window === owner { setCommandFocus(false) }
             return event
         }
@@ -108,19 +112,28 @@ import CoreText
 
     @discardableResult
     func routeKey(_ event: NSEvent) -> Bool {
-        guard let owner, let anchor, event.window === owner || event.window === panel,
-              event.modifierFlags.intersection([.command, .control, .option]).isEmpty else { return false }
+        guard let owner, let anchor, event.window === owner || event.window === panel else { return false }
+        if event.type == .keyUp {
+            guard isCommandFocused, event.keyCode == 49 else { return false }
+            body.command.keyUp(with: event)
+            return true
+        }
+        guard event.type == .keyDown,
+              event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty else { return false }
         let withShift = event.modifierFlags.contains(.shift)
         if event.keyCode == 53 && !withShift && isCommandFocused {
             onDismiss?()
+            if anchor is AIPracticeChoice { _ = owner.makeFirstResponder(owner) }
             return true
         }
-        if event.keyCode == 48 {
+        let focusesChoiceCommand = event.keyCode == 49 && !isCommandFocused && anchor is AIPracticeChoice
+        if event.keyCode == 48 || focusesChoiceCommand {
             if isCommandFocused {
                 setCommandFocus(false)
                 return withShift
             }
             guard !withShift, Self.containsFocus(owner.firstResponder, target: anchor) else { return false }
+            if isSaving { return true }
             if panel.isVisible && !isWaiting {
                 panel.orderOut(nil)
                 place()
@@ -130,7 +143,7 @@ import CoreText
             return true
         }
         if isCommandFocused, !withShift, [36, 49, 76].contains(event.keyCode) {
-            if !event.isARepeat { body.command.performClick(nil) }
+            if !isSaving && !event.isARepeat { body.command.keyDown(with: event) }
             return true
         }
         return false
@@ -179,9 +192,11 @@ import CoreText
         private var paintedText: String?
         private var paintedTitle: String?
         private var paintedTheme: Bool?
+        var usesMultilineAnchor = false { didSet { if oldValue != usesMultilineAnchor { needsLayout = true } } }
+        private var commandHeight: CGFloat { usesMultilineAnchor ? 31 : 28.5 }
         override var isFlipped: Bool { true }
         var fittedSize: NSSize {
-            NSSize(width: 30 + captionWidth + commandWidth, height: 40.5)
+            NSSize(width: 30 + captionWidth + commandWidth, height: 12 + commandHeight)
         }
 
         init() {
@@ -223,8 +238,8 @@ import CoreText
 
         override func layout() {
             super.layout()
-            label.frame = NSRect(x: 8, y: 8.75, width: captionWidth, height: 23)
-            command.frame = NSRect(x: 19 + captionWidth, y: 6, width: commandWidth, height: 28.5)
+            label.frame = NSRect(x: 8, y: 9, width: captionWidth, height: commandHeight - 6)
+            command.frame = NSRect(x: 19 + captionWidth, y: 6, width: commandWidth, height: commandHeight)
         }
 
         override func draw(_ dirtyRect: NSRect) {
@@ -240,6 +255,7 @@ import CoreText
     private final class Command: AIBranchNavigationButton {
         var logicalFocus = false { didSet { if logicalFocus != oldValue { needsDisplay = true } } }
         override var acceptsFirstResponder: Bool { isEnabled }
+        override var handlesKeyboardActivation: Bool { true }
 
         override func draw(_ dirtyRect: NSRect) {
             super.draw(dirtyRect)

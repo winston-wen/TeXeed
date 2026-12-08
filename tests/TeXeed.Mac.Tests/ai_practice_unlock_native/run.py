@@ -24,7 +24,7 @@ def digest(text):
     return sha256(text.encode()).hexdigest().upper()
 
 
-def seed(folder, cached_formula=None):
+def seed(folder, cached_formula=None, keyboard_fields=False):
     project = folder / "Project"
     project.mkdir(parents=True)
     core = folder / "Core"
@@ -34,6 +34,8 @@ def seed(folder, cached_formula=None):
     before = "\n\n".join(f"前文 {i}：继续阅读。" for i in range(25))
     after = "\n\n".join(f"后文 {i}：还有内容。" for i in range(60))
     block = "$z^2$\n\n| 项 | 答案 |\n|---|---|\n| 一 | {{text:first}} |\n| 二 | {{text:second}} |"
+    if keyboard_fields:
+        block += "\n\n{{textarea:work}}\n\n{{radio:plan:a:方案甲}} {{radio:plan:b:方案乙}}"
     source = "\n\n".join([before, block, after])
 
     def turn(id, question, answer):
@@ -42,6 +44,8 @@ def seed(folder, cached_formula=None):
 
     exercise = turn("source", "练习", source)
     draft = {"text:first": "保留答案", "text:second": ""}
+    if keyboard_fields:
+        draft["radio:plan"] = "a"
     submission = dict(TurnId="source", Values=draft)
     exercise.update(texeedFormProtocolVersion=1, **{DRAFT_KEY: draft, LOCK_KEY: submission})
     sent = turn("submitted", "先问一个问题", "继续解释。")
@@ -76,7 +80,7 @@ def compile_probe(source, executable, modern=False):
 
 
 def trial(executable, bridge, folder, mode, wrapper, cached_formula=None):
-    project, core, store, gate = seed(folder, cached_formula)
+    project, core, store, gate = seed(folder, cached_formula, mode.startswith("keyboard-"))
     environment = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(wrapper),
                        TEXEED_UNLOCK_REAL_BRIDGE=str(bridge), TEXEED_UNLOCK_GATE=str(gate))
     run = subprocess.run([executable, project, gate, mode], env=environment, capture_output=True, text=True, timeout=25)
@@ -90,12 +94,13 @@ def trial(executable, bridge, folder, mode, wrapper, cached_formula=None):
     turns = conversation["Turns"]
     assert len(turns) == 14 and turns[1][SUBMISSION_KEY][0]["Values"]["text:first"] == "保留答案", turns[:2]
     assert turns[0][DRAFT_KEY]["text:first"] == "保留答案"
-    expected = mode in {"success", "baseline", "measure"}
+    expected = mode in {"success", "baseline", "measure", "keyboard-space", "keyboard-enter"}
     assert (turns[0].get(REOPEN_KEY) == "submitted") == expected, turns[0]
     confirmed = gate / "unlocks"
     assert confirmed.exists() == expected
     if expected:
-        assert confirmed.read_text().splitlines() == ["unlock"]
+        attempts = 2 if mode == "keyboard-enter" else 1
+        assert confirmed.read_text().splitlines() == ["unlock"] * attempts
     return result
 
 
@@ -107,7 +112,7 @@ def main():
     parser.add_argument("--candidate-probe", type=Path)
     parser.add_argument("--baseline-probe", type=Path)
     parser.add_argument("--cached-formula", type=Path, help="Reuse the actual z^2 SVG from a prior success trial")
-    parser.add_argument("--cases", nargs="*", choices=["baseline", "cancel", "fail", "success"],
+    parser.add_argument("--cases", nargs="*", choices=["baseline", "cancel", "fail", "success", "keyboard-space", "keyboard-enter"],
                         default=["baseline", "cancel", "fail", "success"], help="Pass with no values to run timing only")
     parser.add_argument("--pairs", type=int, default=0)
     args = parser.parse_args()
@@ -126,7 +131,8 @@ def main():
         archive = subprocess.check_output(["git", "archive", args.baseline, SOURCE], cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", previous], input=archive, check=True)
         baseline = run / "baseline"
-        compile_probe(previous / SOURCE, baseline)
+        source = previous / SOURCE
+        compile_probe(source, baseline, modern=(source / "AIPracticeUnlockPopup.swift").is_file())
     candidate = args.candidate_probe
     if candidate is None and (any(mode != "baseline" for mode in args.cases) or args.pairs > 0):
         candidate = run / "candidate"

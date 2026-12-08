@@ -44,6 +44,7 @@ struct AIPracticeState: Decodable, Equatable {
     var onEdit: ((AIPracticeEdit) -> Void)?
     var onAttachment: ((AIPracticeEdit, String) -> Void)?
     var onAction: ((Action) -> Void)?
+    var onUnlock: ((@escaping (Bool) -> Void) -> Void)?
     var onUnlockPresented: (() -> Void)?
     var onTraverse: ((AIPracticeControl, [AIPracticeControl], Int, Bool) -> Bool)?
     var waitForUnlockLayout: ((@escaping (Bool) -> Void) -> Bool)?
@@ -71,6 +72,7 @@ struct AIPracticeState: Decodable, Equatable {
     private var unlockPopup: AIPracticeUnlockPopup?
     private weak var unlockAnchor: NSView?
     private var unlockAttempt: UUID?
+    private var unlockSaveAttempt: UUID?
 
     init(inline: Bool = false) {
         self.inline = inline
@@ -250,11 +252,13 @@ struct AIPracticeState: Decodable, Equatable {
             unlockPopup = popup
         }
         unlockAnchor = anchor
+        popup.isSaving = unlockSaveAttempt != nil
         popup.open(from: anchor, palette: palette, focusCommand: focusCommand)
         return true
     }
 
     private func beginUnlock() {
+        guard unlockSaveAttempt == nil else { return }
         if unlockAttempt != nil { dismissUnlock(); return }
         guard state?.canUnlock == true, !busy, unlockAnchor?.window != nil else { dismissUnlock(); return }
         let attempt = UUID()
@@ -279,13 +283,28 @@ struct AIPracticeState: Decodable, Equatable {
     }
 
     private func finishUnlock(_ attempt: UUID) {
-        guard unlockAttempt == attempt else { return }
-        let window = unlockAnchor?.window
-        let available = state?.canUnlock == true && !busy && window != nil
-        dismissUnlock()
-        if available, let window {
-            _ = window.makeFirstResponder(window)
-            onAction?(.unlock)
+        guard unlockAttempt == attempt, let popup = unlockPopup else { return }
+        guard state?.canUnlock == true, !busy, unlockAnchor?.window != nil, let onUnlock else {
+            dismissUnlock()
+            return
+        }
+        unlockAttempt = nil
+        unlockSaveAttempt = attempt
+        popup.isSaving = true
+        if popup.isWaiting {
+            popup.isWaiting = false
+            popup.display("已锁定", action: "解锁本轮题目", palette: palette)
+        }
+        onUnlock { [weak self] saved in
+            guard let self, unlockSaveAttempt == attempt else { return }
+            unlockSaveAttempt = nil
+            if saved {
+                let window = unlockAnchor?.window
+                dismissUnlock()
+                if let window { _ = window.makeFirstResponder(window) }
+            } else {
+                unlockPopup?.isSaving = false
+            }
         }
     }
 

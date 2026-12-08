@@ -233,6 +233,10 @@ enum ProjectFileRenameConflict: Error {
         view.onPracticeEdit = { [weak self] turn, edit in self?.stagePractice(turn: turn, edit: edit) }
         view.onPracticeAttachment = { [weak self] turn, edit, kind in self?.attachPractice(turn: turn, edit: edit, kind: kind) }
         view.onPracticeAction = { [weak self] turn, action in self?.performPractice(turn: turn, action: action) }
+        view.onPracticeUnlock = { [weak self] turn, complete in
+            guard let self else { complete(false); return }
+            performPractice(turn: turn, action: .unlock, unlockCompleted: complete)
+        }
         view.onModel = { [weak self] kind, anchor in self?.chooseModel(kind, anchor: anchor) }
         view.onAdjacentModel = { [weak self] kind, anchor, step in self?.chooseModel(kind, anchor: anchor, step: step) }
         view.onModelCatalogReady = { [weak self] catalog in self?.initializeConversationModel(using: catalog) }
@@ -862,8 +866,11 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func performPractice(turn: String, action: AIPracticePanel.Action) {
-        guard !renamingProjectFile, let root, let id = selectedID, sendTask == nil else { return }
+    private func performPractice(turn: String, action: AIPracticePanel.Action, unlockCompleted: ((Bool) -> Void)? = nil) {
+        guard !renamingProjectFile, let root, let id = selectedID, sendTask == nil else {
+            unlockCompleted?(false)
+            return
+        }
         let command: String
         switch action {
         case .confirm: command = "aiFormConfirm"
@@ -877,7 +884,9 @@ enum ProjectFileRenameConflict: Error {
         let generation = queueGeneration
         sendTask = Task { [weak self] in
             guard let self else { return }
+            var unlockSaved = false
             defer {
+                if !unlockSaved { unlockCompleted?(false) }
                 if self.root == root, selectedID == id, queueGeneration == generation {
                     endSteering()
                     sendTask = nil
@@ -910,6 +919,10 @@ enum ProjectFileRenameConflict: Error {
                     value = try await Bridge.required(request)
                 }
                 guard self.root == root, selectedID == id, queueGeneration == generation else { return }
+                if let unlockCompleted {
+                    unlockSaved = true
+                    unlockCompleted(true)
+                }
                 apply(value, selection: id, replaceDraft: false)
                 if action != .unlock { mayContinueQueue = conversation?.followUps?.canDispatch == true }
                 view.setActivity("", sending: false)

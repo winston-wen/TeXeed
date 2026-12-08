@@ -1,0 +1,49 @@
+{
+  "release": "0.6.29",
+  "commit": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "host": "KUMA",
+  "dpi": 192,
+  "paneDIP": [876, 727],
+  "externalRequests": 0,
+  "singleLine": {
+    "popupRelativeToAnchorTopLeftDIP": [0, 36.5, 208, 40.5],
+    "commandRelativeToPopupDIP": [73, 6, 124, 28.5],
+    "captionHeightDIP": 22.5,
+    "escapeReturnsTo": "read-only source field"
+  },
+  "multiline": {
+    "popupRelativeToAnchorTopLeftDIP": [0, 81, 208, 43],
+    "commandHeightDIP": 31,
+    "captionHeightDIP": 25,
+    "escapeReturnsTo": "read-only source field"
+  },
+  "radio": {
+    "spaceFromHost": "focus unlock command",
+    "escapeReturnsTo": "MainWindow",
+    "selectionPreserved": true
+  },
+  "confirmation": {
+    "spaceDown": { "isPressed": true, "clicks": 0 },
+    "spaceUp": { "clicks": 1 },
+    "enterDown": { "isPressed": false, "clicks": 1 },
+    "enterUp": { "totalClicks": 1 },
+    "spaceDownEscapeSpaceUp": { "clicks": 0, "stillLocked": true },
+    "savedReturnsTo": "MainWindow",
+    "priorSubmissionPreserved": true,
+    "nativeKeyWindow": "MainWindow in all samples"
+  },
+  "scrollSamples": {
+    "readerOffsetDIP": [4264.82, 4312.82, 4728.57],
+    "sourceScreenYpx": [617, 521, -311],
+    "paragraphPaneYDIP": [349.14, 301.14, -114.61],
+    "constantPopupScreenRectPx": [934, 690, 416, 81]
+  },
+  "rawArtifactDirectory": "artifacts/ai-form-unlock-0629-kuma-20261209",
+  "logs": [
+    "mouse-main-window/unlock-dismiss.json",
+    "holdspace-edge-main-window/unlock-dismiss.json",
+    "holdenter-edge-main-window/unlock-dismiss.json",
+    "cancelspace-edge-main-window/unlock-dismiss.json",
+    "variants-edge-main-window/unlock-dismiss.json"
+  ]
+}

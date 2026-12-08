@@ -105,6 +105,7 @@ private extension NSAttributedString.Key {
     var onPracticeEdit: ((String, AIPracticeEdit) -> Void)?
     var onPracticeAttachment: ((String, AIPracticeEdit, String) -> Void)?
     var onPracticeAction: ((String, AIPracticePanel.Action) -> Void)?
+    var onPracticeUnlock: ((String, @escaping (Bool) -> Void) -> Void)?
     var onStop: (() -> Void)?
     var onModel: ((AIComposerChoiceKind, NSView) -> Void)?
     var onAdjacentModel: ((AIComposerChoiceKind, NSView, Int) -> Void)?
@@ -3483,6 +3484,10 @@ private extension NSAttributedString.Key {
         panel.onEdit = { [weak self] in self?.onPracticeEdit?(turn, $0) }
         panel.onAttachment = { [weak self] in self?.onPracticeAttachment?(turn, $0, $1) }
         panel.onAction = { [weak self] in self?.onPracticeAction?(turn, $0) }
+        panel.onUnlock = { [weak self] complete in
+            guard let onPracticeUnlock = self?.onPracticeUnlock else { complete(false); return }
+            onPracticeUnlock(turn, complete)
+        }
         panel.onTraverse = { [weak self] in
             self?.traversePractice(from: $0, candidates: $1, turn: turn, direction: $2, sameLine: $3) == true
         }

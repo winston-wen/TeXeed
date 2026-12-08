@@ -2,7 +2,10 @@ import AppKit
 import Darwin
 
 @MainActor private final class UnlockProbeWindow: TeXeedWindow {
-    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {}
+    var ordersForKeyboardEvents = false
+    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {
+        if ordersForKeyboardEvents { super.order(place, relativeTo: otherWin) }
+    }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
     #if PRACTICE_UNLOCK_POPUP
     var routesFocusInProbe = false
@@ -33,6 +36,7 @@ import Darwin
         let root = CommandLine.arguments[1]
         let gate = URL(fileURLWithPath: CommandLine.arguments[2])
         let mode = CommandLine.arguments[3]
+        let keyboardCase = mode == "keyboard-space" || mode == "keyboard-enter"
         let window = UnlockProbeWindow(contentRect: NSRect(x: -30_000, y: -30_000, width: 900, height: 700),
                                        styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
@@ -54,7 +58,8 @@ import Darwin
             clip.scroll(to: clip.constrainBoundsRect(target).origin)
             scrolling.reflectScrolledClipView(clip)
         }
-        scroll(to: box.minY + reader.textContainerOrigin.y - 100)
+        let tableApproach = box.minY + reader.textContainerOrigin.y - 100
+        scroll(to: tableApproach)
 
         func textField(_ id: String) -> NSTextField? {
             views(in: reader).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == id }
@@ -64,6 +69,10 @@ import Darwin
         }
         func requested(_ file: String) -> Bool {
             FileManager.default.fileExists(atPath: gate.appendingPathComponent(file).path)
+        }
+        func practicePanel() throws -> AIPracticePanel {
+            let panels: [String: AIPracticePanel] = try require(stored("practicePanels", in: pane), "live practice panels")
+            return try require(panels["source"], "source practice panel")
         }
         typealias Popup = (object: AnyObject, contents: NSView)
         func showUnlock(_ field: String, byFocus: Bool = false) throws -> Popup {
@@ -77,8 +86,7 @@ import Darwin
                     timestamp: 1, windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1),
                     "local mouse event"))
             }
-            let panels: [String: AIPracticePanel] = try require(stored("practicePanels", in: pane), "live practice panels")
-            let panel = try require(panels["source"], "source practice panel")
+            let panel = try practicePanel()
             #if PRACTICE_UNLOCK_POPUP
             let popup: AIPracticeUnlockPopup = try require(stored("unlockPopup", in: panel), "field-local notice")
             return (popup, popup.contentView)
@@ -104,7 +112,9 @@ import Darwin
         }
 
         try await until("practice table visible and delayed formula requested") {
-            textField("first") != nil && textField("second") != nil && requested("formula-requested")
+            if textField("first") != nil && textField("second") != nil && requested("formula-requested") { return true }
+            if abs(clip.bounds.minY - tableApproach) > 2 { scroll(to: tableApproach) }
+            return false
         }
         let initialY = try require(fieldY(), "field position before matching the WPF viewport")
         scroll(to: clip.bounds.minY + initialY - 180)
@@ -117,7 +127,14 @@ import Darwin
             try await until("warm-up formula attached") { hasResolvedFormula(in: reader) }
         }
         #if PRACTICE_UNLOCK_POPUP
-        if mode != "measure" {
+        if keyboardCase {
+            window.ordersForKeyboardEvents = true
+            window.routesFocusInProbe = true
+            window.alphaValue = 0
+            window.order(.below, relativeTo: 0)
+            try check(window.isVisible && !NSApp.isActive, "offscreen owner must accept events without activation")
+        }
+        if mode != "measure" && !keyboardCase {
             window.routesFocusInProbe = true
             defer { window.routesFocusInProbe = false }
             let field = try require(textField("first"), "first read-only field")
@@ -126,10 +143,12 @@ import Darwin
             let popup = try require(shown.object as? AIPracticeUnlockPopup, "new notice")
             let target = window.convertToScreen(field.convert(field.bounds, to: nil))
             let button = try require(controls(shown).compactMap { $0 as? NSButton }.first, "unlock button")
+            let caption = try require(controls(shown).compactMap { $0 as? NSTextField }.first, "lock caption")
             let sourceFocus = window.firstResponder
             try check(abs(popup.frame.minX - target.minX) < 0.35 && abs(popup.frame.maxY - target.minY) < 0.35 &&
                       popup.frame.size == NSSize(width: 208, height: 40.5) &&
-                      button.frame == NSRect(x: 73, y: 6, width: 124, height: 28.5) && hasLabel("已锁定", in: shown),
+                      button.frame == NSRect(x: 73, y: 6, width: 124, height: 28.5) &&
+                      caption.frame == NSRect(x: 8, y: 9, width: 54, height: 22.5) && caption.stringValue == "已锁定",
                       "Incorrect KUMA unlock panel: \(popup.frame), \(target), \(button.frame)")
             func key(_ code: UInt16, text: String) throws -> NSEvent {
                 try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
@@ -159,6 +178,109 @@ import Darwin
                       window.firstResponder === sourceFocus && !requested("unlocks"), "Esc changed the answer or focus")
         }
         #endif
+        var observations: [String: Any] = ["mode": mode]
+        #if PRACTICE_UNLOCK_POPUP
+        if keyboardCase {
+            func key(_ code: UInt16, _ text: String, _ type: NSEvent.EventType = .keyDown, throughOwner: Bool = false) async throws {
+                let event = try require(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: 0,
+                    windowNumber: window.windowNumber, context: nil, characters: text, charactersIgnoringModifiers: text,
+                    isARepeat: false, keyCode: code), "native keyboard event")
+                if throughOwner { window.sendEvent(event) }
+                else { NSApp.postEvent(event, atStart: false) }
+                try await Task.sleep(for: .milliseconds(24))
+            }
+            func currentPopup(_ stage: String) throws -> AIPracticeUnlockPopup {
+                try require(stored("unlockPopup", in: try practicePanel()), "keyboard notice for " + stage)
+            }
+            let multiline = try require(views(in: reader).compactMap { $0 as? AIPracticeMultiline }.first, "multiline answer")
+            try check(window.makeFirstResponder(multiline.editor), "locked multiline refused focus")
+            let multilinePopup = try currentPopup("multiline")
+            let multilineButton = try require(views(in: multilinePopup.contentView).compactMap { $0 as? NSButton }.first,
+                                              "multiline command")
+            let multilineCaption = try require(views(in: multilinePopup.contentView).compactMap { $0 as? NSTextField }.first,
+                                               "multiline caption")
+            let multilineTarget = window.convertToScreen(multiline.convert(multiline.bounds, to: nil))
+            try check(abs(multilinePopup.frame.minX - multilineTarget.minX) < 0.35 &&
+                      abs(multilinePopup.frame.maxY - multilineTarget.minY) < 0.35 &&
+                      multilinePopup.frame.size == NSSize(width: 208, height: 43) &&
+                      multilineButton.frame == NSRect(x: 73, y: 6, width: 124, height: 31) &&
+                      multilineCaption.frame == NSRect(x: 8, y: 9, width: 54, height: 25), "incorrect multiline geometry")
+            try await key(48, "\t")
+            try check(multilinePopup.isCommandFocused, "multiline Tab missed the command")
+            try await key(53, "\u{1b}")
+            try check(window.firstResponder === multiline.editor && multilinePopup.contentView.window?.isVisible == false,
+                      "multiline Esc did not restore the source")
+            let choice = try require(views(in: reader).compactMap { $0 as? AIPracticeChoice }.first { $0.title == "方案甲" },
+                                     "selected radio option")
+            let choiceHost = try require(choice.superview as? AIPracticeControl, "locked radio focus host")
+            try check(window.makeFirstResponder(choiceHost) && choice.state == .on, "locked radio lost selection or host focus")
+            try await key(49, " ")
+            let choicePopup = try currentPopup("locked radio")
+            try check(choicePopup.isCommandFocused, "radio Space missed the command")
+            try await key(49, " ", .keyUp)
+            try await key(53, "\u{1b}")
+            try check(window.firstResponder === window && choice.state == .on && choicePopup.contentView.window?.isVisible == false,
+                      "radio Esc changed the selection or missed the owner root")
+            let field = try require(textField("first"), "locked keyboard source")
+            let shown = try showUnlock("first", byFocus: true)
+            let sourceFocus = window.firstResponder
+            let button = try require(controls(shown).compactMap { $0 as? NSButton }.first, "unlock command")
+            let popup = try currentPopup("single-line")
+            let auxiliary = try require(popup.contentView.window, "auxiliary window")
+            try check(auxiliary.isVisible && !auxiliary.isKeyWindow && !auxiliary.isMainWindow, "unlock notice activated")
+            try await key(48, "\t")
+            try check(popup.isCommandFocused && window.firstResponder === sourceFocus, "Tab missed the command")
+            try await key(49, " ")
+            try check(button.isHighlighted && !hasLabel("正在排版，稍后解锁", in: shown), "Space down started unlock")
+            try await key(53, "\u{1b}")
+            try check(!button.isHighlighted && !auxiliary.isVisible && window.firstResponder === sourceFocus,
+                      "Esc did not clear the pressed button and restore the source")
+            try await key(48, "\t", throughOwner: true)
+            let reopened = try currentPopup("reopened single-line")
+            try check(reopened.isCommandFocused && reopened.contentView.window?.isVisible == true,
+                      "Tab did not reopen the dismissed notice")
+            try await key(49, " ", .keyUp)
+            let active = (object: reopened as AnyObject, contents: reopened.contentView)
+            try check(hasLabel("已锁定", in: active) && !requested("unlocks"), "stale Space up started another notice")
+            let space = mode == "keyboard-space"
+            let code: UInt16 = space ? 49 : 36
+            let text = space ? " " : "\r"
+            try await key(code, text)
+            try check(hasLabel("正在排版，稍后解锁", in: active) == !space, "keyboard activation used the wrong event phase")
+            try await key(code, text, .keyUp)
+            try check(hasLabel("正在排版，稍后解锁", in: active) && locked("first"), "keyboard did not enter layout wait")
+            let activeButton = try require(controls(active).compactMap { $0 as? NSButton }.first, "active unlock button")
+            let file = gate.appendingPathComponent("hold-unlock")
+            try Data().write(to: file)
+            try release("success")
+            try await until("unlock bridge is held") { requested("unlocks") }
+            try check(reopened.contentView.window?.isVisible == true && !activeButton.isEnabled && !field.isEditable &&
+                      window.firstResponder === sourceFocus, "the owner focus or prompt changed before the write completed")
+            try await key(36, "\r")
+            try check(locked("first"), "repeat Return unlocked during the write")
+            let result = gate.appendingPathComponent("release-unlock")
+            if !space {
+                try Data("fail".utf8).write(to: result, options: .atomic)
+                try await until("failed write restores the same command") { activeButton.isEnabled }
+                try check(reopened.contentView.window?.isVisible == true && locked("first") &&
+                          window.firstResponder === sourceFocus, "failed write changed focus or removed the locked prompt")
+                try FileManager.default.removeItem(at: file)
+                try await key(36, "\r")
+            } else {
+                try Data("success".utf8).write(to: result, options: .atomic)
+            }
+            try await until("saved keyboard unlock is applied") { !locked("first") }
+            try check(reopened.contentView.window?.isVisible == false && window.firstResponder === window && !NSApp.isActive,
+                      "successful unlock did not return to the owner")
+            window.orderOut(nil)
+            window.routesFocusInProbe = false
+            observations["keyboardWriteGate"] = true
+            observations["unlockRequests"] = true
+            await controller.finishCleanup()
+            FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: observations, options: [.sortedKeys]))
+            return
+        }
+        #endif
         let positionBeforeUnlock = fieldY()
         let started = ContinuousClock.now
         let heapBefore = heap()
@@ -169,7 +291,6 @@ import Darwin
         try activate("解锁后重新填写", in: popup)
         #endif
         let commandMilliseconds = milliseconds(since: started)
-        var observations: [String: Any] = ["mode": mode]
         if mode == "baseline" {
             try await until("B47 writes unlock while its formula request is held") { requested("unlocks") }
             try await until("B47 reopened the field") { !locked("first") }
