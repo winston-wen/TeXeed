@@ -145,7 +145,8 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .search span { flex:none; margin-inline-end:3px; font-variant-numeric:tabular-nums }
 .search button { flex:0 0 18.1367px; padding:3px 0; border-color:var(--line); border-radius:4px }
 .reading-shell { grid-row:3; position:relative; min-height:0; margin-inline-start:8px; display:flex; flex-direction:column; overflow:hidden; container-type:inline-size }
-.reader { min-height:0; flex:1; margin-top:4px; overflow-y:scroll; overflow-x:hidden; position:relative; outline:0; scrollbar-gutter:stable }
+/* The reader manages its own position on reflow and explicit jumps. */
+.reader { min-height:0; flex:1; margin-top:4px; overflow-y:scroll; overflow-x:hidden; overflow-anchor:none; position:relative; outline:0; scrollbar-gutter:stable }
 .reading-shell { background:#2c2525 }
 :root[data-theme="light"] .reading-shell { background:#fff }
 .reader::-webkit-scrollbar { width:14px }
@@ -446,19 +447,23 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .composer-shell:focus-within { border-top-color:var(--composer-focus) }
 .composer-input::placeholder { color:var(--quiet); opacity:1 }
 .composer-shell > .review-pinned-summary { width:100% }
-.composer-toolbar { padding:4px 11px 11px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:2px 8px }
+.composer-toolbar { padding:4px 11px 11px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center }
 .composer-primary,.composer-secondary,.models { display:flex; align-items:center; min-width:0 }
-.composer-primary { gap:2px 6px; flex-wrap:wrap; width:max-content; max-width:100% }
-.composer-badges { display:flex; gap:6px; flex:none }
+.composer-primary { gap:2px 6px }
+.composer-badges { display:flex; gap:6px; min-width:0; overflow:hidden }
 .composer-primary #options-button { margin-right:2px }
-.composer-secondary { gap:8px; margin-left:auto; max-width:100% }
+.composer-secondary { gap:8px; justify-self:end; max-width:100% }
+.composer-toolbar[data-compact] { grid-template-columns:minmax(0,1fr); row-gap:2px }
+.composer-toolbar[data-wrap-badges] .composer-primary { flex-wrap:wrap }
+.composer-toolbar[data-wrap-badges] .composer-badges { flex-basis:100% }
 .models { gap:7px }
 .composer-toolbar button,.composer-toolbar select { height:var(--control-size); min-height:var(--control-size); margin:0; padding-block:0; border-radius:5px; font:13px/18px var(--sans) }
 .composer-toolbar button { display:inline-flex; align-items:center; justify-content:center }
-.composer-toolbar select { appearance:none; field-sizing:content; background:transparent; border-color:transparent; padding-inline:8px; color:var(--muted); text-overflow:ellipsis }
+.composer-toolbar select { appearance:none; field-sizing:content; flex:none; background:transparent; border-color:transparent; padding-inline:8px; color:var(--muted); text-overflow:ellipsis }
 .composer-toolbar select:hover { background:var(--hover); color:var(--ink) }
 .composer-toolbar .permission { min-width:65px; max-width:122px }
 .composer-toolbar #model { min-width:94px; max-width:190px }
+.composer-toolbar[data-narrow-model] #model { max-width:134px }
 .composer-toolbar .effort { min-width:48px; max-width:112px; margin-left:-2px }
 .composer-choices { position:fixed; inset:auto; width:max-content; margin:0; padding:0;
   border:1px solid var(--line); border-radius:5px; background:var(--bg); color:var(--ink);
@@ -745,10 +750,6 @@ dialog textarea { width:100%; height:220px }
  .app-tab { padding-left:10px; gap:6px }
  .margin-notes { right:-28px }
  .bubble { min-width:23px }
-}
-@media(max-width:380px) {
- .composer-toolbar #model { max-width:134px }
- .composer-toolbar .effort { max-width:82px }
 }
 @media(prefers-reduced-motion:reduce) {
  .thinking-dot { animation:thinking-blink 1s steps(1,end) infinite }

@@ -118,7 +118,7 @@ import AppKit
         return true
     }
 
-    private final class Caption: NSTextField {
+    private final class Caption: AIComposerFooterLabel {
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
     }
 }

@@ -100,9 +100,13 @@ def main():
     parser.add_argument("--ref")
     parser.add_argument("--debug", action="store_true")
     parser.add_argument("--verify", action="store_true", help="assert Windows reading behavior instead of only recording")
+    parser.add_argument("--matching-footer", action="store_true", help="Use the Windows 0.6.29 KUMA profile and model captions")
+    parser.add_argument("--verify-footer", action="store_true", help="Assert the measured Windows narrow footer and attachment clip")
     parser.add_argument("--variant", choices=("plain", "mixed", "kuma"), action="append")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.verify_footer and not args.matching_footer:
+        parser.error("--verify-footer requires --matching-footer")
     args.output.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="reader-resize-"))
     print("Evidence:", out, flush=True)
@@ -128,6 +132,13 @@ def main():
         draft = json.loads(store.read_bytes())["Conversations"][0]["Draft"]
         environment = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(core),
                            TEXEED_MAC_BRIDGE=str(args.bridge.resolve()), TEXEED_RESIZE_FIXTURE=variant)
+        if args.matching_footer and variant == "kuma":
+            environment["TEXEED_MATCHING_FOOTER"] = "1"
+            font_directory = Path.home() / "Library/Application Support/TeXeed/Fonts/WindowsUI"
+            if font_directory.is_dir():
+                font_link = home / "Library/Application Support/TeXeed/Fonts/WindowsUI"
+                font_link.parent.mkdir(parents=True)
+                font_link.symlink_to(font_directory, target_is_directory=True)
         result = subprocess.run([executable.resolve(), project], env=environment,
                                 capture_output=True, text=True, timeout=28)
         (home / "run.log").write_text(result.stderr+result.stdout)
@@ -139,6 +150,25 @@ def main():
         (out / (variant + ".json")).write_text(json.dumps(captures, indent=2, ensure_ascii=False)+"\n")
         if args.verify:
             verify(captures, variant)
+        if args.verify_footer and variant == "kuma":
+            states = {state["phase"]: state for state in captures["captures"]}
+            before, narrow, restored = (states[phase] for phase in ("grid-before", "grid-narrow-settled", "grid-restore-settled"))
+            for state in (before, narrow, restored):
+                assert abs(state["footerHeight"] - 39) <= 0.5, state["footerControls"]
+                assert abs(state["viewportSize"][1] - 445.71) <= 0.5, state["viewportSize"]
+            found = {control["label"]: control for control in narrow["footerControls"]}
+            assert found["当前工作区"]["value"] == "GPT", found
+            attachments = next(control for control in found.values() if control["value"] == "附件 · 0")
+            assert 0 < attachments["visibleWidth"] < attachments["frame"][2], found
+            reference = ROOT / "tests/performance-baselines/macos-ai-reader-width-20261209/kuma.json"
+            windows = json.loads(reference.read_text())["panelFooterAt520DIP"]
+            labels = ("添加圈点与对话操作", "会话权限", "引用 · 0", "附件 · 0", "上下文使用百分比",
+                      "当前工作区", "AI 对话模型", "AI 推理强度", "发送")
+            for label, target in zip(labels, windows, strict=True):
+                actual = found[label]["frame"]
+                assert max(abs(a - b) for a, b in zip(actual, target["frame"], strict=True)) <= 0.5, (label, actual, target)
+            clipped = next(control["clippedFrame"][2] for control in windows if "clippedFrame" in control)
+            assert abs(attachments["visibleWidth"] - clipped) <= 0.5, found
         print(f"PASS captures: {variant}", flush=True)
 
 

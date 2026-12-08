@@ -1,0 +1,34 @@
+{
+  "host": "KUMA",
+  "release": "0.6.29",
+  "revision": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "fixture": "tests/performance-fixtures/ai-reader-width/kuma.json",
+  "viewportPanelDIP": {"970": [8, 39.29, 948, 445.71], "520": [8, 39.29, 498, 445.71]},
+  "composerHeightDIP": {"editor": 81, "toolbar": 39, "divider": 1, "total": 121},
+  "panelFooterAt520DIP": [
+    {"id": "AddButton", "frame": [32, 571, 24, 24]},
+    {"id": "PermissionPicker", "text": "完全访问", "frame": [64, 571, 68, 24]},
+    {"id": "EntriesButton", "text": "引用 · 0", "frame": [138, 571, 52.9467, 24]},
+    {"id": "AttachmentsButton", "text": "附件 · 0", "frame": [196.9467, 571, 52.9467, 24], "clippedFrame": [196.9467, 571, 26.0433, 24]},
+    {"id": "ContextUsageText", "text": "—", "frame": [230.99, 575.685, 11, 14.63]},
+    {"id": "WorkspaceText", "text": "GPT", "frame": [248.99, 574.355, 23.01, 17.29]},
+    {"id": "ModelPicker", "text": "Offline Fixture", "frame": [279, 571, 97, 24]},
+    {"id": "EffortPicker", "text": "服务端默认", "frame": [381, 571, 81, 24]},
+    {"id": "SubmitButton", "frame": [470, 571, 24, 24]}
+  ],
+  "readingColumns": ["phase", "paneWidthDIP", "target", "targetViewportYDIP", "offsetDIP", "firstVisiblePassage"],
+  "reading": [
+    ["mid-start", 970, "鹤", 191.66, 2217.84, "合成首轮准备段 32"],
+    ["mid-narrow", 520, "鹤", 2104.27, 2217.84, "合成首轮准备段 18"],
+    ["mid-restored", 970, "鹤", 191.66, 2217.84, "合成首轮准备段 32"],
+    ["tail-start", 970, "燕", 111.43, 2962.30, "收尾准备段 02"],
+    ["tail-held-wheel", 720, "燕", 1264.62, 2962.30, "合成首轮准备段 31"],
+    ["tail-narrow", 520, "燕", 2417.81, 2962.30, "合成首轮准备段 24"],
+    ["tail-wheel-after-release", 520, "燕", 2369.81, 3010.30, "合成首轮准备段 24"],
+    ["tail-restored", 970, "燕", 63.43, 3010.30, "收尾准备段 03"]
+  ],
+  "artifacts": {
+    "current": "C:/Users/winst/Desktop/texeed/artifacts/ai-reading-width-0629-kuma-20261209/main-window-0629-raster/reading-width.json",
+    "older": "C:/Users/winst/Desktop/texeed/artifacts/ai-reading-width-0629-kuma-20261209/main-window-0620-raster/reading-width.json"
+  }
+}

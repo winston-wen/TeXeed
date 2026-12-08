@@ -1,0 +1,743 @@
+{
+  "pairs": [
+    {
+      "before": {
+        "controls": 21,
+        "milliseconds": 844.889792,
+        "netHeap": 2177968
+      },
+      "after": {
+        "controls": 21,
+        "milliseconds": 847.069958,
+        "netHeap": 2059712
+      }
+    },
+    {
+      "after": {
+        "controls": 21,
+        "milliseconds": 844.564041,
+        "netHeap": 2106272
+      },
+      "before": {
+        "controls": 21,
+        "milliseconds": 842.077292,
+        "netHeap": 2072960
+      }
+    },
+    {
+      "before": {
+        "controls": 21,
+        "milliseconds": 845.0265,
+        "netHeap": 2098624
+      },
+      "after": {
+        "controls": 21,
+        "milliseconds": 846.605083,
+        "netHeap": 2247264
+      }
+    },
+    {
+      "after": {
+        "controls": 21,
+        "milliseconds": 830.183625,
+        "netHeap": 2092256
+      },
+      "before": {
+        "controls": 21,
+        "milliseconds": 842.6075,
+        "netHeap": 2153568
+      }
+    },
+    {
+      "before": {
+        "controls": 21,
+        "milliseconds": 843.946333,
+        "netHeap": 2157104
+      },
+      "after": {
+        "controls": 21,
+        "milliseconds": 838.390708,
+        "netHeap": 2179184
+      }
+    },
+    {
+      "after": {
+        "controls": 21,
+        "milliseconds": 839.949208,
+        "netHeap": 2183024
+      },
+      "before": {
+        "controls": 21,
+        "milliseconds": 831.390208,
+        "netHeap": 2108352
+      }
+    },
+    {
+      "before": {
+        "controls": 21,
+        "milliseconds": 842.2615,
+        "netHeap": 2163808
+      },
+      "after": {
+        "controls": 21,
+        "milliseconds": 856.031292,
+        "netHeap": 2094672
+      }
+    }
+  ],
+  "medians": {
+    "milliseconds": {
+      "before": 842.6075,
+      "after": 844.564041,
+      "pairedDelta": 2.1801659999999856
+    },
+    "netHeap": {
+      "before": 2153568,
+      "after": 2106272,
+      "pairedDelta": 22080
+    },
+    "controls": {
+      "before": 21,
+      "after": 21,
+      "pairedDelta": 0
+    }
+  },
+  "reference": "69c84eea",
+  "candidateBuild": 206,
+  "panelHeight": 606,
+  "windowsUIFontFiles": true,
+  "warmupPairs": 1,
+  "method": "Alternating AppKit Release builds on Apple M6. Both programs use the same fixture, bridge, real workspace divider, event paths and delayed settles.",
+  "fixtureSHA256": "a5183561f1ff37420363537e65a20c7d982f6cfb581425b7b1a8cf29534a91aa",
+  "before": {
+    "heldWheelDeltas": [0, 0],
+    "releaseWheelDelta": 48,
+    "captures": [
+      {
+        "phase": "grid-before",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 2213.7197,
+        "firstLine": "当前小节。后面的文字提供与前文一致的上下文。\n",
+        "targetY": 191.6552999999999,
+        "footerHeight": 39,
+        "footerControls": [
+          {
+            "frame": [32, 571, 24, 24],
+            "label": "添加圈点与对话操作",
+            "value": "添加附件",
+            "visibleWidth": 24
+          },
+          {
+            "frame": [64, 571, 68, 24],
+            "label": "会话权限",
+            "value": "完全访问",
+            "visibleWidth": 68
+          },
+          {
+            "frame": [138, 571, 58, 24],
+            "label": "引用 · 0",
+            "value": "引用 · 0",
+            "visibleWidth": 58
+          },
+          {
+            "frame": [202, 571, 58, 24],
+            "label": "附件 · 0",
+            "value": "附件 · 0",
+            "visibleWidth": 58
+          },
+          {
+            "frame": [672, 576, 14, 14],
+            "label": "上下文使用百分比",
+            "value": "—",
+            "visibleWidth": 14
+          },
+          {
+            "frame": [689, 575, 30, 16],
+            "label": "当前工作区",
+            "value": "GPT",
+            "visibleWidth": 30
+          },
+          {
+            "frame": [724, 571, 102, 24],
+            "label": "AI 对话模型",
+            "value": "Offline Fixture",
+            "visibleWidth": 102
+          },
+          {
+            "frame": [831, 571, 81, 24],
+            "label": "AI 推理强度",
+            "value": "服务端默认",
+            "visibleWidth": 81
+          },
+          {
+            "frame": [920, 571, 24, 24],
+            "label": "发送",
+            "value": "发送",
+            "visibleWidth": 24
+          }
+        ]
+      },
+      {
+        "phase": "grid-narrow-settled",
+        "paneWidth": 520,
+        "viewportSize": [498, 419.5],
+        "offset": 2213.5,
+        "firstLine": "合成首轮准备段 18。请核对这一段的已知条件，逐",
+        "targetY": 2104.375,
+        "footerHeight": 65,
+        "footerControls": [
+          {
+            "frame": [32, 545, 24, 24],
+            "label": "添加圈点与对话操作",
+            "value": "添加附件",
+            "visibleWidth": 24
+          },
+          {
+            "frame": [64, 545, 68, 24],
+            "label": "会话权限",
+            "value": "完全访问",
+            "visibleWidth": 68
+          },
+          {
+            "frame": [138, 545, 58, 24],
+            "label": "引用 · 0",
+            "value": "引用 · 0",
+            "visibleWidth": 58
+          },
+          {
+            "frame": [202, 545, 58, 24],
+            "label": "附件 · 0",
+            "value": "附件 · 0",
+            "visibleWidth": 58
+          },
+          {
+            "frame": [222, 576, 14, 14],
+            "label": "上下文使用百分比",
+            "value": "—",
+            "visibleWidth": 14
+          },
+          {
+            "frame": [239, 575, 30, 16],
+            "label": "当前工作区",
+            "value": "GPT",
+            "visibleWidth": 30
+          },
+          {
+            "frame": [274, 571, 102, 24],
+            "label": "AI 对话模型",
+            "value": "Offline Fixture",
+            "visibleWidth": 102
+          },
+          {
+            "frame": [381, 571, 81, 24],
+            "label": "AI 推理强度",
+            "value": "服务端默认",
+            "visibleWidth": 81
+          },
+          {
+            "frame": [470, 571, 24, 24],
+            "label": "发送",
+            "value": "发送",
+            "visibleWidth": 24
+          }
+        ]
+      },
+      {
+        "phase": "grid-restore-settled",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 2213.5,
+        "firstLine": "当前小节。后面的文字提供与前文一致的上下文。\n",
+        "targetY": 191.875,
+        "footerHeight": 39,
+        "footerControls": [
+          {
+            "frame": [32, 571, 24, 24],
+            "label": "添加圈点与对话操作",
+            "value": "添加附件",
+            "visibleWidth": 24
+          },
+          {
+            "frame": [64, 571, 68, 24],
+            "label": "会话权限",
+            "value": "完全访问",
+            "visibleWidth": 68
+          },
+          {
+            "frame": [138, 571, 58, 24],
+            "label": "引用 · 0",
+            "value": "引用 · 0",
+            "visibleWidth": 58
+          },
+          {
+            "frame": [202, 571, 58, 24],
+            "label": "附件 · 0",
+            "value": "附件 · 0",
+            "visibleWidth": 58
+          },
+          {
+            "frame": [672, 576, 14, 14],
+            "label": "上下文使用百分比",
+            "value": "—",
+            "visibleWidth": 14
+          },
+          {
+            "frame": [689, 575, 30, 16],
+            "label": "当前工作区",
+            "value": "GPT",
+            "visibleWidth": 30
+          },
+          {
+            "frame": [724, 571, 102, 24],
+            "label": "AI 对话模型",
+            "value": "Offline Fixture",
+            "visibleWidth": 102
+          },
+          {
+            "frame": [831, 571, 81, 24],
+            "label": "AI 推理强度",
+            "value": "服务端默认",
+            "visibleWidth": 81
+          },
+          {
+            "frame": [920, 571, 24, 24],
+            "label": "发送",
+            "value": "发送",
+            "visibleWidth": 24
+          }
+        ]
+      },
+      {
+        "phase": "grid-wheel-before",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 2958.164758373163,
+        "firstLine": "收尾准备段 02。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看当前",
+        "targetY": 111.42999999999984
+      },
+      {
+        "phase": "grid-wheel-move-4",
+        "paneWidth": 745,
+        "viewportSize": [723, 445.5],
+        "offset": 2958.164758373163,
+        "firstLine": "推导，读到容易混淆的符号时再回看当前小节。后面的文字提供与前文一致的上",
+        "targetY": 252.05499999999984
+      },
+      {
+        "phase": "grid-wheel-settled",
+        "paneWidth": 520,
+        "viewportSize": [498, 419.5],
+        "offset": 2958,
+        "firstLine": "合成首轮准备段 24。请核对这一段的已知条件，逐",
+        "targetY": 2417.844758373162
+      },
+      {
+        "phase": "after-release-wheel",
+        "paneWidth": 520,
+        "viewportSize": [498, 419.5],
+        "offset": 3006,
+        "firstLine": "再回看当前小节。后面的文字提供与前文一致的上",
+        "targetY": 2369.844758373162
+      },
+      {
+        "phase": "grid-wheel-restore-settled",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 3006,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看当前",
+        "targetY": 63.594758373162676
+      },
+      {
+        "phase": "search-before",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 3006,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看当前",
+        "targetY": 63.594758373162676
+      },
+      {
+        "phase": "search-open-settled",
+        "paneWidth": 970,
+        "viewportSize": [948, 407.5],
+        "offset": 3044,
+        "firstLine": "小节。后面的文字提供与前文一致的上下文。\n",
+        "targetY": 25.594758373162676
+      },
+      {
+        "phase": "search-close-settled",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 3006,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看当前",
+        "targetY": 63.594758373162676
+      }
+    ]
+  },
+  "after": {
+    "heldWheelDeltas": [0, 0],
+    "releaseWheelDelta": 48,
+    "captures": [
+      {
+        "phase": "grid-before",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 2213.7197,
+        "firstLine": "当前小节。后面的文字提供与前文一致的上下文。\n",
+        "targetY": 191.6552999999999,
+        "footerHeight": 39,
+        "footerControls": [
+          {
+            "frame": [32, 571, 24, 24],
+            "label": "添加圈点与对话操作",
+            "value": "添加附件",
+            "visibleWidth": 24
+          },
+          {
+            "frame": [64, 571, 68, 24],
+            "label": "会话权限",
+            "value": "完全访问",
+            "visibleWidth": 68
+          },
+          {
+            "frame": [681, 575.5, 11, 15],
+            "label": "上下文使用百分比",
+            "value": "—",
+            "visibleWidth": 11
+          },
+          {
+            "frame": [699, 574.5, 23, 17],
+            "label": "当前工作区",
+            "value": "GPT",
+            "visibleWidth": 23
+          },
+          {
+            "frame": [729, 571, 97, 24],
+            "label": "AI 对话模型",
+            "value": "Offline Fixture",
+            "visibleWidth": 97
+          },
+          {
+            "frame": [831, 571, 81, 24],
+            "label": "AI 推理强度",
+            "value": "服务端默认",
+            "visibleWidth": 81
+          },
+          {
+            "frame": [920, 571, 24, 24],
+            "label": "发送",
+            "value": "发送",
+            "visibleWidth": 24
+          },
+          {
+            "frame": [138, 571, 53, 24],
+            "label": "引用 · 0",
+            "value": "引用 · 0",
+            "visibleWidth": 53
+          },
+          {
+            "frame": [197, 571, 53, 24],
+            "label": "附件 · 0",
+            "value": "附件 · 0",
+            "visibleWidth": 53
+          }
+        ]
+      },
+      {
+        "phase": "grid-narrow-settled",
+        "paneWidth": 520,
+        "viewportSize": [498, 445.5],
+        "offset": 2213.5,
+        "firstLine": "合成首轮准备段 18。请核对这一段的已知条件，逐",
+        "targetY": 2104.375,
+        "footerHeight": 39,
+        "footerControls": [
+          {
+            "frame": [32, 571, 24, 24],
+            "label": "添加圈点与对话操作",
+            "value": "添加附件",
+            "visibleWidth": 24
+          },
+          {
+            "frame": [64, 571, 68, 24],
+            "label": "会话权限",
+            "value": "完全访问",
+            "visibleWidth": 68
+          },
+          {
+            "frame": [231, 575.5, 11, 15],
+            "label": "上下文使用百分比",
+            "value": "—",
+            "visibleWidth": 11
+          },
+          {
+            "frame": [249, 574.5, 23, 17],
+            "label": "当前工作区",
+            "value": "GPT",
+            "visibleWidth": 23
+          },
+          {
+            "frame": [279, 571, 97, 24],
+            "label": "AI 对话模型",
+            "value": "Offline Fixture",
+            "visibleWidth": 97
+          },
+          {
+            "frame": [381, 571, 81, 24],
+            "label": "AI 推理强度",
+            "value": "服务端默认",
+            "visibleWidth": 81
+          },
+          {
+            "frame": [470, 571, 24, 24],
+            "label": "发送",
+            "value": "发送",
+            "visibleWidth": 24
+          },
+          {
+            "frame": [138, 571, 53, 24],
+            "label": "引用 · 0",
+            "value": "引用 · 0",
+            "visibleWidth": 53
+          },
+          {
+            "frame": [197, 571, 53, 24],
+            "label": "附件 · 0",
+            "value": "附件 · 0",
+            "visibleWidth": 26
+          }
+        ]
+      },
+      {
+        "phase": "grid-restore-settled",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 2213.5,
+        "firstLine": "当前小节。后面的文字提供与前文一致的上下文。\n",
+        "targetY": 191.875,
+        "footerHeight": 39,
+        "footerControls": [
+          {
+            "frame": [32, 571, 24, 24],
+            "label": "添加圈点与对话操作",
+            "value": "添加附件",
+            "visibleWidth": 24
+          },
+          {
+            "frame": [64, 571, 68, 24],
+            "label": "会话权限",
+            "value": "完全访问",
+            "visibleWidth": 68
+          },
+          {
+            "frame": [681, 575.5, 11, 15],
+            "label": "上下文使用百分比",
+            "value": "—",
+            "visibleWidth": 11
+          },
+          {
+            "frame": [699, 574.5, 23, 17],
+            "label": "当前工作区",
+            "value": "GPT",
+            "visibleWidth": 23
+          },
+          {
+            "frame": [729, 571, 97, 24],
+            "label": "AI 对话模型",
+            "value": "Offline Fixture",
+            "visibleWidth": 97
+          },
+          {
+            "frame": [831, 571, 81, 24],
+            "label": "AI 推理强度",
+            "value": "服务端默认",
+            "visibleWidth": 81
+          },
+          {
+            "frame": [920, 571, 24, 24],
+            "label": "发送",
+            "value": "发送",
+            "visibleWidth": 24
+          },
+          {
+            "frame": [138, 571, 53, 24],
+            "label": "引用 · 0",
+            "value": "引用 · 0",
+            "visibleWidth": 53
+          },
+          {
+            "frame": [197, 571, 53, 24],
+            "label": "附件 · 0",
+            "value": "附件 · 0",
+            "visibleWidth": 53
+          }
+        ]
+      },
+      {
+        "phase": "grid-wheel-before",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 2958.164758373163,
+        "firstLine": "收尾准备段 02。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看当前",
+        "targetY": 111.42999999999984
+      },
+      {
+        "phase": "grid-wheel-move-4",
+        "paneWidth": 745,
+        "viewportSize": [723, 445.5],
+        "offset": 2958.164758373163,
+        "firstLine": "推导，读到容易混淆的符号时再回看当前小节。后面的文字提供与前文一致的上",
+        "targetY": 252.05499999999984
+      },
+      {
+        "phase": "grid-wheel-settled",
+        "paneWidth": 520,
+        "viewportSize": [498, 445.5],
+        "offset": 2958.164758373163,
+        "firstLine": "合成首轮准备段 24。请核对这一段的已知条件，逐",
+        "targetY": 2417.6799999999994
+      },
+      {
+        "phase": "after-release-wheel",
+        "paneWidth": 520,
+        "viewportSize": [498, 445.5],
+        "offset": 3006.164758373163,
+        "firstLine": "再回看当前小节。后面的文字提供与前文一致的上",
+        "targetY": 2369.6799999999994
+      },
+      {
+        "phase": "grid-wheel-restore-settled",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 3006.164758373163,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看当前",
+        "targetY": 63.429999999999836
+      },
+      {
+        "phase": "search-before",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 3006.164758373163,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看当前",
+        "targetY": 63.429999999999836
+      },
+      {
+        "phase": "search-open-settled",
+        "paneWidth": 970,
+        "viewportSize": [948, 407.5],
+        "offset": 3044.164758373163,
+        "firstLine": "小节。后面的文字提供与前文一致的上下文。\n",
+        "targetY": 25.429999999999836
+      },
+      {
+        "phase": "search-close-settled",
+        "paneWidth": 970,
+        "viewportSize": [948, 445.5],
+        "offset": 3006.164758373163,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看当前",
+        "targetY": 63.429999999999836
+      }
+    ]
+  },
+  "maxDifferenceFromWindowsFrameDIP": 0.3699999999999992,
+  "raster": {
+    "samplingScale": 4,
+    "foregroundUnchanged": true,
+    "captions": [
+      {
+        "controls": [
+          {
+            "fullInkWidth": 50.5,
+            "inkWidth": 50.5,
+            "textWidth": 51.59533073929961,
+            "title": "完全访问",
+            "visibleWidth": 68,
+            "width": 68
+          },
+          {
+            "fullInkWidth": 46,
+            "inkWidth": 46,
+            "textWidth": 47.29867151137193,
+            "title": "引用 · 0",
+            "visibleWidth": 53,
+            "width": 53
+          },
+          {
+            "fullInkWidth": 46,
+            "inkWidth": 46,
+            "textWidth": 47.29867151137193,
+            "title": "附件 · 0",
+            "visibleWidth": 53,
+            "width": 53
+          },
+          {
+            "fullInkWidth": 78.5,
+            "inkWidth": 78.5,
+            "textWidth": 87.8388671875,
+            "title": "GPT-6.2-Astra",
+            "visibleWidth": 96,
+            "width": 96
+          },
+          {
+            "fullInkWidth": 12,
+            "inkWidth": 12,
+            "textWidth": 12.898832684824903,
+            "title": "高",
+            "visibleWidth": 48,
+            "width": 48
+          }
+        ],
+        "rowOffset": 0,
+        "stage": "cold-572",
+        "width": 572
+      },
+      {
+        "controls": [
+          {
+            "fullInkWidth": 50.5,
+            "inkWidth": 50.5,
+            "textWidth": 51.59533073929961,
+            "title": "完全访问",
+            "visibleWidth": 68,
+            "width": 68
+          },
+          {
+            "fullInkWidth": 60,
+            "inkWidth": 60,
+            "textWidth": 61.13656213637193,
+            "title": "引用 · 128",
+            "visibleWidth": 67,
+            "width": 67
+          },
+          {
+            "fullInkWidth": 60,
+            "inkWidth": 61.25,
+            "textWidth": 61.13656213637193,
+            "title": "附件 · 128",
+            "visibleWidth": 28,
+            "width": 67
+          },
+          {
+            "fullInkWidth": 78.5,
+            "inkWidth": 78.5,
+            "textWidth": 87.8388671875,
+            "title": "GPT-6.2-Astra",
+            "visibleWidth": 96,
+            "width": 96
+          },
+          {
+            "fullInkWidth": 12,
+            "inkWidth": 12,
+            "textWidth": 12.898832684824903,
+            "title": "高",
+            "visibleWidth": 48,
+            "width": 48
+          }
+        ],
+        "rowOffset": 0,
+        "stage": "one-row-pressure-520",
+        "width": 520
+      }
+    ]
+  }
+}

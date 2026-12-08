@@ -2131,6 +2131,27 @@ function syncPrototypeModelCatalog(profile) {
  prototypeComposerModels.setOptions($('settings-model'),prototypeModels(catalogProvider),defaultModel());
 }
 const connections = setupConnectionSettings(KEY, $('composer-workspace'), syncPrototypeModelCatalog, {model:defaultModel(),effort:defaultEffort()});
+
+const composerShell=$('composer').closest('.composer-shell');
+const composerToolbar=composerShell.querySelector('.composer-toolbar');
+const composerBadges=composerToolbar.querySelector('.composer-badges');
+function sizeComposerToolbar(){
+ const width=composerShell.getBoundingClientRect().width;
+ if(!width)return;
+ composerToolbar.toggleAttribute('data-narrow-model',width<420);
+ const permission=$('permission').getBoundingClientRect().width;
+ const model=$('model').getBoundingClientRect().width,effort=$('effort').getBoundingClientRect().width;
+ const connection=$('composer-workspace'),limit=Math.min(118,Math.max(0,width-model-effort-114));
+ const labelWidth=Math.min(limit,connection.scrollWidth),newLimit=limit+'px';
+ if(connection.style.maxWidth!==newLimit)connection.style.maxWidth=newLimit;
+ const wrapBadges=width<32+permission+6+composerBadges.scrollWidth+58;
+ composerToolbar.toggleAttribute('data-wrap-badges',wrapBadges);
+ composerToolbar.toggleAttribute('data-compact',wrapBadges||width<permission+model+effort+labelWidth+175);
+}
+const composerToolbarSize=new ResizeObserver(sizeComposerToolbar);
+for(const element of [composerShell,$('permission'),$('model'),$('effort'),$('composer-workspace')])composerToolbarSize.observe(element);
+const composerToolbarContent=new MutationObserver(sizeComposerToolbar);
+for(const element of [composerBadges,$('composer-workspace')])composerToolbarContent.observe(element,{childList:true,subtree:true,characterData:true});
 $('search-input').oninput=search;
 $('search-prev').onclick=()=>{if(matches.length){matchIndex--;showMatch();}};
 $('search-next').onclick=()=>{if(matches.length){matchIndex++;showMatch();}};

@@ -305,6 +305,8 @@ F4、Option+↑ 或 Option+↓ 可从已聚焦的控件打开列表。列表独�
 
 AI 阅读区的纵向滚动条宽 14 点，贴齐分栏右边缘。视口左缘距栏边 8 点，首次溢出前后预留相同的滚动条宽度。正文左缘不动，正文、问题和分隔线随阅读视口向右延伸。 [KUMA 和 AppKit 贴边实测](../tests/performance-baselines/macos-ai-reader-edge-20261208/)
 
+拖动 AI 分栏改宽时，正文按现有滚动坐标重新排版。按住分隔器时不会滚动阅读区，松手后恢复滚轮输入。底栏按模型、权限和连接名所需宽度决定何时分行，引用与附件按所在栏的可用宽度裁切。在 520 点宽的复测夹具中，底栏保持 39 点高。 [两端改宽、裁切和阅读位置](../tests/performance-baselines/macos-ai-reader-width-20261209/README.md)
+
 HTTP 会话最后一个中止轮在时间旁提供原位的「↻ 重试」。新轮定位到阅读区后，键盘焦点仍在旧轮的页脚；独立草稿和暂停队列不变。其发送和保存行为见[共同说明](ai-workspace.md)。[KUMA 页脚与落盘对照](../tests/performance-baselines/windows-ai-composer-2235abb6/manual-retry.md) · [原生回环复测](../tests/TeXeed.Mac.Tests/ai_manual_retry_native/run.py)
 
 追问的图片预览是当前窗口拥有的独立模态对话框；关闭后焦点回到读取区的图片。完整表格的横向滚动位置随当前追问保留，调整分栏不改变列的固有宽度。来源的发送和保存见[共同说明](ai-workspace.md)。[KUMA 对照、原生坐标和配对复测](../tests/performance-baselines/macos-ai-branch-origin-media-20261207/)

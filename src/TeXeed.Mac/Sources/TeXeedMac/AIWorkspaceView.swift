@@ -178,8 +178,8 @@ private extension NSAttributedString.Key {
     private var mentionScan: Task<[AIMentionCandidate], Never>?
     private var mentionLookup: Task<Void, Never>?
     private let status = AIComposerNotice(frame: .zero)
-    private let contextUsage = NSTextField(labelWithString: "—")
-    private let connectionName = NSTextField(labelWithString: "未激活连接")
+    private let contextUsage = AIComposerFooterLabel(labelWithString: "—")
+    private let connectionName = AIComposerFooterLabel(labelWithString: "未激活连接")
     private var liveContextUsage: AIContextUsage?
     private var composerFooter: AIComposerFooter?
     private var composerChoicesPopup: AIComposerChoicesPopup?

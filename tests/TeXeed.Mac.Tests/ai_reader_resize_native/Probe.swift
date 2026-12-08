@@ -29,7 +29,8 @@ import Darwin
             }
         }
         let kuma = ProcessInfo.processInfo.environment["TEXEED_RESIZE_FIXTURE"] == "kuma"
-        let size = NSSize(width: 1410, height: kuma ? 647 : 790)
+        let matchingFooter = ProcessInfo.processInfo.environment["TEXEED_MATCHING_FOOTER"] == "1"
+        let size = NSSize(width: 1410, height: matchingFooter ? 648 : kuma ? 647 : 790)
         let window = ResizeProbeWindow(contentRect: NSRect(x: -3200, y: 88, width: size.width, height: size.height),
                                        styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.alphaValue = 0
@@ -53,7 +54,8 @@ import Darwin
         workspace.restoreBaseSplitLeftFraction(1 - 970 / (split.bounds.width - 2))
         workspace.layoutSubtreeIfNeeded()
 
-        let controller = AIWorkspaceController(view: pane, window: window)
+        let directory = AIComposerModelDirectory()
+        let controller = AIWorkspaceController(view: pane, window: window, composerModels: directory)
         controller.show(root: CommandLine.arguments[1], selecting: "root")
         let reader = try need(views(pane).compactMap { $0 as? AIReadingTextView }.first, "missing native reader")
         let scroll = try need(reader.enclosingScrollView, "missing reader viewport")
@@ -66,8 +68,22 @@ import Darwin
             guard ContinuousClock.now < limit else { throw Failure(errorDescription: "fixture did not load") }
             try await Task.sleep(for: .milliseconds(10))
         }
+        if matchingFooter {
+            _ = try await directory.load().value
+            let profile = AIProfile(id: "fixture", name: "GPT", baseUrl: "", model: "fixture",
+                                    reasoningEffort: "", kind: "responses")
+            let models = try JSONDecoder().decode([AIModelChoice].self, from: Data("""
+                [{"id":"fixture","name":"Offline Fixture","reasoningEfforts":[],"effortChoices":[{"value":"","name":"服务端默认"}]}]
+                """.utf8))
+            pane.showComposerCatalog(.init(profile: profile, models: models))
+            pane.showComposerConnection("GPT")
+        }
         workspace.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(160))
+        let footer = try need(views(pane).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerFooter" },
+                              "missing composer footer")
+        let badgeViewport = views(footer).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerBadgesViewport" }
+        let footerControls = views(footer).compactMap { $0 as? NSControl }.filter { $0.accessibilityLabel() != nil }
         var captures: [[String: Any]] = []
         var capturedWheelDeltas: [CGFloat] = []
         let labels = kuma ? ["鹭字", "鹤字", "雁字", "雀字", "鲸字", "燕字", "凤字", "柏字", "柳字", "松字", "竹字"] :
@@ -96,9 +112,22 @@ import Darwin
             _ = manager.lineFragmentRect(forGlyphAt: at, effectiveRange: &glyphRange)
             let line = manager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
             let preview = NSMaxRange(line) <= text.length ? (text.string as NSString).substring(with: line) : ""
-            captures.append(["phase": phase, "points": points, "firstLine": String(preview.prefix(50)), "firstCharacter": line.location,
-                             "paneWidth": pane.bounds.width, "viewportScreen": [viewport.minX, viewport.maxY],
-                             "viewportSize": [visible.width, visible.height], "offset": visible.minY])
+            var sample: [String: Any] = ["phase": phase, "points": points, "firstLine": String(preview.prefix(50)),
+                                         "firstCharacter": line.location, "paneWidth": pane.bounds.width,
+                                         "viewportScreen": [viewport.minX, viewport.maxY],
+                                         "viewportSize": [visible.width, visible.height], "offset": visible.minY]
+            if phase == "grid-before" || phase == "grid-narrow-settled" || phase == "grid-restore-settled" {
+                sample["footerHeight"] = footer.bounds.height
+                sample["footerControls"] = footerControls.filter { !$0.isHiddenOrHasHiddenAncestor }.map { control -> [String: Any] in
+                    let box = control.convert(control.bounds, to: pane)
+                    let top = pane.isFlipped ? box.minY : pane.bounds.height - box.maxY
+                    let value = (control as? NSButton)?.title ?? control.stringValue
+                    let visible = badgeViewport.flatMap { control.isDescendant(of: $0) ? box.intersection($0.convert($0.bounds, to: pane)) : nil } ?? box
+                    return ["label": control.accessibilityLabel() ?? "", "value": value,
+                            "frame": [box.minX, top, box.width, box.height], "visibleWidth": visible.width]
+                }
+            }
+            captures.append(sample)
         }
         func reveal(_ label: String, at y: CGFloat) throws {
             let anchor = try need(rect(label), "missing marker " + label)

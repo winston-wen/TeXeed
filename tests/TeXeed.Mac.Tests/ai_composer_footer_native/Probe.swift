@@ -557,8 +557,9 @@ import Darwin
             reasoningEffort: "high", kind: "responses"), models: models))
         view.show(try JSONDecoder().decode(AINotebook.self, from: fixture))
         let footer = try require(descendants(view).compactMap { $0 as? AIComposerFooter }.first, "Missing cold footer")
+        let badges = descendants(footer).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerBadgesViewport" }
         var samples: [[String: Any]] = []
-        func inspect(_ stage: String, count: Int, compact: Bool) throws {
+        func inspect(_ stage: String, count: Int, compact: Bool, allowsBadgeClip: Bool = false) throws {
             host.layoutSubtreeIfNeeded()
             let image = try snapshot(footer)
             let scale = CGFloat(image.pixelsWide) / footer.bounds.width
@@ -571,21 +572,43 @@ import Darwin
             var info: [[String: Any]] = []
             for control in controls {
                 let frame = rasterFrame(control, in: footer)
+                let visible = badges.flatMap {
+                    control.isDescendant(of: $0) ? frame.intersection(rasterFrame($0, in: footer)) : nil
+                } ?? frame
                 let textWidth = (control.title as NSString).size(withAttributes: [.font: control.font!]).width
                 let painted = ink(in: frame, image: image, scale: scale)
                 // Render the same cell with ample room to compare the actual label ink, not just the AX value.
-                let reference = NSButton(frame: NSRect(x: 0, y: 0, width: 220, height: control.bounds.height))
-                reference.cell = control.cell?.copy() as? NSCell
+                let reference: NSButton
+                let extended = NSRect(x: 0, y: 0, width: 220, height: control.bounds.height)
+                if control is AIComposerKeyboardButton {
+                    reference = AIComposerKeyboardButton(control.title, fire: {})
+                    reference.frame = extended
+                    reference.contentTintColor = control.contentTintColor
+                    reference.layoutSubtreeIfNeeded()
+                } else {
+                    reference = NSButton(frame: extended)
+                    reference.cell = control.cell?.copy() as? NSCell
+                }
                 let referenceImage = try snapshot(reference)
                 let full = ink(in: reference.bounds, image: referenceImage, scale: 4)
-                if !baseline && (stage != "minimum-grid-260" || control === controls[0] || control === controls[1] || control === controls[2]) {
+                if !baseline && allowsBadgeClip && visible.width < frame.width - 0.25 {
+                    try check(badges?.clipsToBounds == true, "\(stage) has no clipping viewport for the counts")
+                    if !visible.isEmpty {
+                        let crop = CGRect(x: (reference.bounds.width - frame.width) / 2 + visible.minX - frame.minX, y: 0,
+                                          width: visible.width, height: visible.height)
+                        let expectedWidth = ink(in: crop, image: referenceImage, scale: 4)?.width ?? 0
+                        let actualWidth = ink(in: visible, image: image, scale: scale)?.width ?? 0
+                        try check(abs(expectedWidth - actualWidth) <= 1,
+                                  "\(stage) expected \(expectedWidth) points of badge ink, measured \(actualWidth)")
+                    }
+                } else if !baseline && (stage != "minimum-grid-260" || control === controls[0] || control === controls[1] || control === controls[2]) {
                     try check(frame.minX >= 0 && frame.maxX <= footer.bounds.width + 0.25 &&
                               frame.width >= textWidth && control.visibleRect.width >= frame.width - 0.25 &&
                               painted != nil && full != nil && abs(painted!.width - full!.width) <= 0.5,
                               "\(stage) clipped \(control.title): frame \(frame), text \(textWidth), ink \(String(describing: painted)), full \(String(describing: full))")
                 }
                 info.append(["title": control.title, "width": frame.width, "textWidth": textWidth,
-                             "inkWidth": painted?.width ?? 0, "fullInkWidth": full?.width ?? 0])
+                             "inkWidth": painted?.width ?? 0, "fullInkWidth": full?.width ?? 0, "visibleWidth": visible.width])
             }
             let offset = rasterFrame(controls[3], in: footer).midY - rasterFrame(controls[2], in: footer).midY
             if !baseline { try check(offset == (compact ? 26 : 0), "Wrong row at \(stage): \(offset)") }
@@ -600,7 +623,7 @@ import Darwin
         }
         try inspect("cold-572", count: 0, compact: false)
         paneWidth.constant = 490
-        try inspect("one-row-pressure-490", count: 0, compact: true)
+        try inspect("one-row-pressure-490", count: 0, compact: false, allowsBadgeClip: true)
         paneWidth.constant = 380
         try inspect("shrink-380", count: 0, compact: true)
         paneWidth.constant = 572
@@ -618,7 +641,7 @@ import Darwin
         view.show(try JSONDecoder().decode(AINotebook.self, from: JSONSerialization.data(withJSONObject: record)), replaceDraft: false)
         try inspect("same-width-128", count: 128, compact: false)
         paneWidth.constant = 520
-        try inspect("one-row-pressure-520", count: 128, compact: true)
+        try inspect("one-row-pressure-520", count: 128, compact: false, allowsBadgeClip: true)
         paneWidth.constant = 380
         try inspect("shrink-128", count: 128, compact: true)
         paneWidth.constant = 260

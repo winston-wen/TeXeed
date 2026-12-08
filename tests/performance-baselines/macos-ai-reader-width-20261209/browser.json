@@ -1,0 +1,448 @@
+{
+  "chromium": "151.0.7922.34",
+  "pairs": [
+    {
+      "before": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4613,
+          "y": 4136.71875,
+          "viewportHeight": 466.9375,
+          "footerHeight": 65,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4565,
+          "y": 302.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 174.54991599999994,
+        "restoreMS": 171.9748340000001,
+        "netHeap": -888880
+      },
+      "after": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4589,
+          "y": 4160.71875,
+          "viewportHeight": 492.9375,
+          "footerHeight": 39,
+          "attachmentVisible": 6.515625,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 171.1166659999999,
+        "restoreMS": 176.36687500000016,
+        "netHeap": -904700
+      }
+    },
+    {
+      "after": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4589,
+          "y": 4160.71875,
+          "viewportHeight": 492.9375,
+          "footerHeight": 39,
+          "attachmentVisible": 6.515625,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 174.58054200000015,
+        "restoreMS": 177.52733399999988,
+        "netHeap": -932668
+      },
+      "before": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4613,
+          "y": 4136.71875,
+          "viewportHeight": 466.9375,
+          "footerHeight": 65,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4565,
+          "y": 302.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 170.55637500000012,
+        "restoreMS": 170.1432079999995,
+        "netHeap": -905176
+      }
+    },
+    {
+      "before": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4613,
+          "y": 4136.71875,
+          "viewportHeight": 466.9375,
+          "footerHeight": 65,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4565,
+          "y": 302.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 170.0803339999993,
+        "restoreMS": 170.07716700000037,
+        "netHeap": -913292
+      },
+      "after": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4589,
+          "y": 4160.71875,
+          "viewportHeight": 492.9375,
+          "footerHeight": 39,
+          "attachmentVisible": 6.515625,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 177.09158399999978,
+        "restoreMS": 173.64358300000004,
+        "netHeap": -875076
+      }
+    },
+    {
+      "after": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4589,
+          "y": 4160.71875,
+          "viewportHeight": 492.9375,
+          "footerHeight": 39,
+          "attachmentVisible": 6.515625,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 176.570917,
+        "restoreMS": 170.6285000000007,
+        "netHeap": -819308
+      },
+      "before": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4613,
+          "y": 4136.71875,
+          "viewportHeight": 466.9375,
+          "footerHeight": 65,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4565,
+          "y": 302.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 170.8028750000003,
+        "restoreMS": 177.01945800000067,
+        "netHeap": -905396
+      }
+    },
+    {
+      "before": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4613,
+          "y": 4136.71875,
+          "viewportHeight": 466.9375,
+          "footerHeight": 65,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4565,
+          "y": 302.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 171.1957080000002,
+        "restoreMS": 169.0224159999998,
+        "netHeap": -935336
+      },
+      "after": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4589,
+          "y": 4160.71875,
+          "viewportHeight": 492.9375,
+          "footerHeight": 39,
+          "attachmentVisible": 6.515625,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 170.75824999999895,
+        "restoreMS": 176.31487500000003,
+        "netHeap": -946948
+      }
+    },
+    {
+      "after": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4589,
+          "y": 4160.71875,
+          "viewportHeight": 492.9375,
+          "footerHeight": 39,
+          "attachmentVisible": 6.515625,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 174.32095800000025,
+        "restoreMS": 176.33700000000135,
+        "netHeap": -949164
+      },
+      "before": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4613,
+          "y": 4136.71875,
+          "viewportHeight": 466.9375,
+          "footerHeight": 65,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4565,
+          "y": 302.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 176.8695000000007,
+        "restoreMS": 172.56108399999903,
+        "netHeap": -914764
+      }
+    },
+    {
+      "before": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4613,
+          "y": 4136.71875,
+          "viewportHeight": 466.9375,
+          "footerHeight": 65,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4565,
+          "y": 302.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 171.04995899999994,
+        "restoreMS": 168.52941600000122,
+        "netHeap": -789832
+      },
+      "after": {
+        "before": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrow": {
+          "offset": 4589,
+          "y": 4160.71875,
+          "viewportHeight": 492.9375,
+          "footerHeight": 39,
+          "attachmentVisible": 6.515625,
+          "visibleControls": 7
+        },
+        "restored": {
+          "offset": 4589,
+          "y": 278.34375,
+          "viewportHeight": 518.328125,
+          "footerHeight": 39,
+          "attachmentVisible": 58.96875,
+          "visibleControls": 7
+        },
+        "narrowMS": 170.70924999999988,
+        "restoreMS": 170.83158299999923,
+        "netHeap": -887392
+      }
+    }
+  ],
+  "medians": {
+    "narrowMS": {
+      "before": 171.04995899999994,
+      "after": 174.32095800000025,
+      "pairedDelta": -0.34070900000006077
+    },
+    "restoreMS": {
+      "before": 170.1432079999995,
+      "after": 176.31487500000003,
+      "pairedDelta": 3.7759160000023257
+    },
+    "netHeap": {
+      "before": -905396,
+      "after": -904700,
+      "pairedDelta": -15820
+    }
+  },
+  "baseline": "69c84eea",
+  "candidateBuild": 206,
+  "widths": [970, 520, 970],
+  "windowHeight": 790,
+  "warmupPairs": 1,
+  "settleMilliseconds": 150
+}

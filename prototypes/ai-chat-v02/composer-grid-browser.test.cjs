@@ -178,6 +178,7 @@ async function checkTextButtons(browser) {
     await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href + '?preview=visual&test=1');
     await page.evaluate(() => document.fonts.ready);
     const check = async (minimumDigits, compact) => {
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const controls = await page.evaluate(() => {
         const footer = document.querySelector('.composer-toolbar').getBoundingClientRect();
         const primary = document.querySelector('.composer-primary').getBoundingClientRect();
@@ -224,6 +225,42 @@ async function checkTextButtons(browser) {
     await page.setViewportSize({ width: 572, height: 850 });
     await check(3, null);
     assert.equal(await page.locator('#composer').inputValue(), '保留未发送草稿');
+  } finally { await page.close(); }
+}
+
+async function checkReferenceClipping(browser) {
+  const page = await browser.newPage({viewport:{width:970,height:790}});
+  try {
+    await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?preview=visual&test=1');
+    await page.locator('#composer').fill('先不发送');
+    await page.evaluate(()=>{
+      $('model').replaceChildren(new Option('Offline Fixture','fixture'));
+      $('effort').replaceChildren(new Option('服务端默认',''));
+      $('composer-workspace').textContent='GPT';
+      $('context-usage').textContent='—';
+    });
+    const sample=async()=>{
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      return page.evaluate(()=>{
+        const box = selector => document.querySelector(selector).getBoundingClientRect();
+        const attachments=box('#attachments-button'),clip=box('.composer-badges');
+        return {height:box('.composer-toolbar').height,full:attachments.width,
+          visible:Math.max(0,Math.min(attachments.right,clip.right)-attachments.left),
+          referenceRight:box('#entries-button').right, clipRight:clip.right,
+          modelTop:box('#model').top, attachmentTop:attachments.top};
+      });
+    };
+    const wide=await sample();
+    assert.equal(wide.visible,wide.full);
+    await page.setViewportSize({width:520,height:790});
+    const narrow=await sample();
+    assert.equal(narrow.height,39);
+    assert.equal(narrow.modelTop,narrow.attachmentTop);
+    assert(narrow.visible>0&&narrow.visible<narrow.full&&narrow.referenceRight<=narrow.clipRight,JSON.stringify(narrow));
+    await page.setViewportSize({width:970,height:790});
+    const restored=await sample();
+    assert.equal(restored.visible,restored.full);
+    assert.equal(await page.locator('#composer').inputValue(),'先不发送');
   } finally { await page.close(); }
 }
 
@@ -298,6 +335,7 @@ async function checkBusyControls(page) {
       await page.close();
     }
     await checkTextButtons(browser);
+    await checkReferenceClipping(browser);
     console.log('PASS composer grid, painted line numbers, full text buttons, resize and persistent drafts');
   } finally {
     await browser.close();

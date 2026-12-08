@@ -23,19 +23,27 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
   const anchor=page.locator('#resize .passage p').filter({hasText:'凤，缩放观测点'});
   await anchor.evaluate(el=>el.scrollIntoView({block:'center'}));
   await page.waitForTimeout(150);
-  const sample=()=>anchor.evaluate(el=>({offset:$('reader').scrollTop, y:el.getBoundingClientRect().top,
-                                        viewportY:$('reader').getBoundingClientRect().top,
-                                        viewportHeight:$('reader').getBoundingClientRect().height,
-                                        firstVisible:readingPosition().anchor}));
+  const sample=()=>anchor.evaluate(el=>{
+   const reader=$('reader'),viewport=reader.getBoundingClientRect();
+   const first=Array.from($('thread').querySelectorAll('.passage p')).find(p=>{
+    const box=p.getBoundingClientRect();
+    return box.bottom>viewport.top&&box.top<viewport.bottom;
+   });
+   return {offset:reader.scrollTop,y:el.getBoundingClientRect().top,viewportY:viewport.top,viewportHeight:viewport.height,
+           firstVisible:first?.textContent.slice(0,18)};
+  });
   const before=await sample();
   await page.setViewportSize({width:520,height:790});
   await page.waitForTimeout(200);
   const narrow=await sample();
   assert.ok(Math.abs(narrow.offset-before.offset)<=1, JSON.stringify({before,narrow}));
+  assert.ok(narrow.y>=narrow.viewportY+narrow.viewportHeight && narrow.firstVisible!==before.firstVisible,
+            JSON.stringify({before,narrow}));
   await page.setViewportSize({width:970,height:790});
   await page.waitForTimeout(200);
   const restored=await sample();
-  assert.ok(Math.abs(restored.offset-before.offset)<=1 && Math.abs(restored.y-before.y)<=1, JSON.stringify({before,restored}));
+  assert.ok(Math.abs(restored.offset-before.offset)<=1 && Math.abs(restored.y-before.y)<=1 &&
+            restored.firstVisible===before.firstVisible, JSON.stringify({before,restored}));
   const viewport=await page.locator('#reader').boundingBox();
   await page.mouse.move(viewport.x+4,viewport.y+viewport.height/2);
   await page.mouse.wheel(0,48);
