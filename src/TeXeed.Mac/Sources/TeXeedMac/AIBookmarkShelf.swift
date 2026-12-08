@@ -12,6 +12,7 @@ import AppKit
     private var palette = Palette(dark: true)
     var onOpen: ((AIBookmark) -> Void)?
     var onEdit: ((AIBookmarkAction) -> Void)?
+    var keyboardButton: NSButton { ball }
 
     override var isFlipped: Bool { true }
 
@@ -226,6 +227,7 @@ import AppKit
 
     required init?(coder: NSCoder) { nil }
 
+    override var acceptsFirstResponder: Bool { isEnabled }
     override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
 
     func applyTheme(_ palette: Palette) {

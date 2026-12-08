@@ -43,6 +43,8 @@ struct Palette {
 
 @MainActor class ActionButton: NSButton {
     var fire: (() -> Void)?
+    var handlesKeyboardActivation: Bool { false }
+    private var spacePressed = false
 
     convenience init(_ title: String, symbol: String? = nil, fire: @escaping () -> Void) {
         self.init(frame: .zero)
@@ -63,6 +65,31 @@ struct Palette {
     }
 
     @objc private func invoke() { fire?() }
+
+    override func keyDown(with event: NSEvent) {
+        let flags = event.modifierFlags.intersection([.command, .control, .option, .shift, .function])
+        guard handlesKeyboardActivation, isEnabled, flags.isEmpty else { super.keyDown(with: event); return }
+        switch event.keyCode {
+        case 36, 76:
+            if !event.isARepeat { invoke() }
+        case 49:
+            if !spacePressed { spacePressed = true; highlight(true) }
+        default:
+            super.keyDown(with: event)
+        }
+    }
+
+    override func keyUp(with event: NSEvent) {
+        guard event.keyCode == 49, spacePressed else { super.keyUp(with: event); return }
+        spacePressed = false
+        highlight(false)
+        if isEnabled { invoke() }
+    }
+
+    override func resignFirstResponder() -> Bool {
+        if spacePressed { spacePressed = false; highlight(false) }
+        return super.resignFirstResponder()
+    }
 
     func setAnnotationNumber(_ number: Int, palette: Palette) {
         let label = String(number)

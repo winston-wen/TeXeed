@@ -203,7 +203,10 @@ import AppKit
         _ = try menu(rightEffort, ["服务端默认", "中（当前不可用）"], checked: "中（当前不可用）")
         try require("send on missing model", button("发送", right.view)).performClick(nil)
         try await until("unavailable rejected without consuming draft") {
-            walk(right.view).compactMap { $0 as? NSTextField }.contains { $0.stringValue.hasPrefix("当前会话选择的模型暂不可用") }
+            walk(right.view).contains { view in
+                let message = (view.accessibilityValue() as? String) ?? (view as? NSTextField)?.stringValue
+                return message?.hasPrefix("当前会话选择的模型暂不可用") == true
+            }
         }
         try check(right.input?.string == rightDraft && !exists("request-1", output), "missing Beta consumed the draft or sent a request")
         right.controller.close()

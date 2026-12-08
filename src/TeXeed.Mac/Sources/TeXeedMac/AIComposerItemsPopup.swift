@@ -3,6 +3,7 @@ import AppKit
 /// Pointer and accessibility activation must be able to leave focus on the anchor.
 @MainActor class AIComposerItemButton: ActionButton {
     override var acceptsFirstResponder: Bool { isEnabled }
+    override var handlesKeyboardActivation: Bool { true }
 }
 
 @MainActor final class AIComposerOptionsButton: AIComposerItemButton {
@@ -22,10 +23,6 @@ import AppKit
     private func openFromKey(_ event: NSEvent) -> Bool {
         guard isEnabled else { return false }
         let flags = event.modifierFlags.intersection([.shift, .control, .command, .option])
-        if flags.isEmpty && [36, 49, 76].contains(event.keyCode) {
-            if !event.isARepeat { fire?() }
-            return true
-        }
         if flags == .shift && event.keyCode == 109 { // F10
             if !event.isARepeat { openContext?(nil) }
             return true
@@ -253,9 +250,8 @@ import AppKit
                responder is AIComposerItemButton || responder is AIComposerKeyboardButton { return true }
         }
         if event.keyCode == 48, event.window === owner, let workspace,
-           event.modifierFlags.intersection([.command, .control, .option]).isEmpty,
-           let target = workspace.itemsTabTarget(from: owner.firstResponder, reverse: event.modifierFlags.contains(.shift)) {
-            return owner.makeFirstResponder(target)
+           event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty {
+            return workspace.moveConversationFocus(reverse: event.modifierFlags.contains(.shift))
         }
         return false
     }

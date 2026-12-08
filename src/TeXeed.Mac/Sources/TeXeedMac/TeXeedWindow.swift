@@ -382,6 +382,8 @@ class TeXeedWindow: NSWindow {
                 if flags.isEmpty || flags == .shift,
                    let practice = focusBoundary(for: firstResponder) as? AIPracticeControl,
                    practice.traverseTab(backward: flags == .shift) { return }
+                if flags.isEmpty || flags == .shift,
+                   AIWorkspaceView.focused(in: self)?.moveConversationFocus(reverse: flags == .shift) == true { return }
             }
             if event.keyCode == 123 || event.keyCode == 124,
                event.modifierFlags.intersection([.control, .shift, .option, .command]).isEmpty,

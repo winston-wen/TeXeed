@@ -289,6 +289,37 @@ async function checkBusyControls(page) {
   assert.equal(await page.locator('#composer-enqueue').isDisabled(), true);
 }
 
+async function checkKeyboardOrder(browser) {
+  const page = await browser.newPage({viewport:{width:970,height:650}});
+  try {
+    await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?preview=visual&test=1');
+    const order = ['options-button','permission','entries-button','attachments-button','model','effort','send','branch-relations','bookmark-ball'];
+    const composer = page.locator('#composer');
+    const focus = () => page.evaluate(() => document.activeElement.id);
+    for (const width of [970,520]) {
+      await page.setViewportSize({width,height:650});
+      await composer.fill('先不发送');
+      await page.locator('#options-button').focus();
+      for (const target of order.slice(1)) {
+        await page.keyboard.press('Tab');
+        assert.equal(await focus(),target,`${width} Tab`);
+      }
+      for (const target of ['composer',...order.slice(0,-1)].reverse()) {
+        await page.keyboard.press('Shift+Tab');
+        assert.equal(await focus(),target,`${width} Shift+Tab`);
+      }
+      for (const key of ['Tab','Shift+Tab']) {
+        await composer.fill('先不发送');
+        await composer.evaluate(node=>node.setSelectionRange(1,1));
+        await page.keyboard.press(key);
+        assert.equal(await focus(),'composer');
+        assert.equal(await composer.inputValue(),'先\t不发送');
+        assert.equal(await composer.evaluate(node=>node.selectionStart),2);
+      }
+    }
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({
     headless: true, ignoreDefaultArgs: ['--hide-scrollbars'],
@@ -336,6 +367,7 @@ async function checkBusyControls(page) {
     }
     await checkTextButtons(browser);
     await checkReferenceClipping(browser);
+    await checkKeyboardOrder(browser);
     console.log('PASS composer grid, painted line numbers, full text buttons, resize and persistent drafts');
   } finally {
     await browser.close();

@@ -1,0 +1,30 @@
+{
+  "host": "KUMA",
+  "release": "0.6.29",
+  "revision": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "paneWidthsDIP": [970, 520],
+  "editor": {"insertion": "\t", "keys": ["Tab", "Shift+Tab"], "keepsKeyboardFocus": true, "caretDelta": 1, "workspaceTabKeysEditDraft": false},
+  "keyboardOrder": ["添加圈点与对话操作", "会话权限", "引用", "附件", "AI 对话模型", "AI 推理强度", "发送", "会话关系", "书签与跳转"],
+  "reverseBeforeAdd": "AI 对话编辑栏",
+  "attachmentAt520DIP": {"frame": [196.95, 571, 52.95, 24], "visibleWidth": 26.04, "tabMovesGeometryOrPage": false},
+  "attachmentsPopup": {
+    "openKeys": ["Space", "Enter"], "initialFocus": "附件", "tabKeepsPopupOpen": true,
+    "escape": {"focus": "附件", "open": true, "nextTab": "AI 对话模型"},
+    "completeAfterExplicitRowFocus": {"focus": "MainWindow", "open": false}
+  },
+  "modelPopup": {
+    "openKey": "F4", "initialFocus": "Selected model row",
+    "escape": {"focus": "AI 对话模型", "open": false, "nextTab": "AI 推理强度"},
+    "changedSelection": {"focus": "MainWindow", "nextTab": "AI 对话模型"}
+  },
+  "search": {
+    "openKey": "Ctrl+F", "forwardOrder": ["下一个匹配", "上一个匹配", "查找当前 AI 对话", "历史阅读区"],
+    "queryEnter": "1/2", "nextSpace": "2/2", "previousEnter": "1/2",
+    "escape": {"focus": "AI 对话编辑栏", "open": false}
+  },
+  "method": "Keyboard input was posted to the real WPF main window on the isolated Windows desktop. Pair starts and one attachment checkbox diagnostic used explicit focus assignment. The model configuration was offline and no requests were sent.",
+  "artifacts": [
+    "C:/Users/winst/Desktop/texeed/artifacts/ai-composer-keyboard-0629-kuma-20261209/verified-970/keyboard-focus.json",
+    "C:/Users/winst/Desktop/texeed/artifacts/ai-composer-keyboard-0629-kuma-20261209/verified-520/keyboard-focus.json"
+  ]
+}

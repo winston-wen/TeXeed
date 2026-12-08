@@ -21,6 +21,8 @@ import Darwin
             do {
                 if CommandLine.arguments.contains("--viewport-layout") {
                     try await runViewportLayout()
+                } else if CommandLine.arguments.contains("--keyboard-order") {
+                    try runKeyboardOrder()
                 } else {
                     try await run()
                 }
@@ -31,6 +33,151 @@ import Darwin
             }
         }
         app.run()
+    }
+
+    static func runKeyboardOrder() throws {
+        let priorForeground = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let window = FooterFocusWindow(contentRect: CGRect(x: -2700, y: 40, width: 970, height: 650),
+                                       styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        let pane = AIWorkspaceView(frame: window.contentView!.bounds)
+        window.contentView = pane
+        window.orderBack(nil)
+        window.simulatedKey = true
+        defer { window.orderOut(nil) }
+
+        let draft = "先不发送"
+        let turns: [[String: Any]] = (1...2).map { index in
+            ["id": "turn-\(index)", "question": "定位第 \(index) 轮", "answer": "回环词", "incomplete": false,
+             "sentTime": "2026-12-09 00:00 发送", "answerTime": "2026-12-09 00:00 答复",
+             "segments": [["id":"answer", "kind":"final", "revision":"original", "text":"回环词"]],
+             "hasRevisions": false, "hasRevisionDraft": false, "references": [], "attachmentNames": []]
+        }
+        let conversation: [String: Any] = ["id":"root", "title":"键盘焦点", "draft":draft, "permission":"fullAccess",
+                                           "selectedModelId":"fixture", "selectedReasoningEffort":"", "turns":turns,
+                                           "references":[], "attachments":[], "children":[]]
+        let fixture = try JSONSerialization.data(withJSONObject: ["activeConversationId":"root", "conversations":[conversation]])
+        let profile = AIProfile(id: "fixture", name: "GPT", baseUrl: "", model: "fixture", reasoningEffort: "", kind: "responses")
+        let models = try JSONDecoder().decode([AIModelChoice].self, from: Data("""
+            [{"id":"fixture","name":"Offline Fixture","reasoningEfforts":[],"effortChoices":[{"value":"","name":"服务端默认"}]}]
+            """.utf8))
+        pane.showComposerConnection("GPT")
+        pane.showComposerCatalog(.init(profile: profile, models: models))
+        pane.show(try JSONDecoder().decode(AINotebook.self, from: fixture))
+        pane.layoutSubtreeIfNeeded()
+        let composer = try require(descendants(pane).compactMap { $0 as? AIComposer }.first, "Missing main editor")
+        let reader = try require(descendants(pane).compactMap { $0 as? AIReadingTextView }.first, "Missing transcript")
+        let labels = ["添加圈点与对话操作", "会话权限", "引用 · 0", "附件 · 0", "AI 对话模型", "AI 推理强度", "发送", "会话关系", "书签与跳转"]
+        let anchors = try labels.map { label in
+            try require(descendants(pane).compactMap { $0 as? NSButton }.first { ($0.accessibilityLabel() ?? $0.title) == label }, label)
+        }
+        try check(anchors.allSatisfy { $0.isEnabled && !$0.isHiddenOrHasHiddenAncestor }, "A footer stop did not load")
+
+        func focusName() -> String {
+            var target = window.firstResponder as? NSView
+            if let fieldEditor = target as? NSTextView, fieldEditor.isFieldEditor { target = fieldEditor.delegate as? NSView }
+            return target?.accessibilityLabel() ?? (target as? NSButton)?.title ?? target?.accessibilityIdentifier() ??
+                window.firstResponder.map { String(describing: type(of: $0)) } ?? "nil"
+        }
+        func press(_ code: UInt16, _ text: String, _ flags: NSEvent.ModifierFlags = [], ignoring: String? = nil) throws {
+            func event(_ type: NSEvent.EventType) throws -> NSEvent {
+                try require(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags,
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                    characters: text, charactersIgnoringModifiers: ignoring ?? text, isARepeat: false, keyCode: code), "Missing key event")
+            }
+            window.sendEvent(try event(.keyDown))
+            if code == 49 { window.sendEvent(try event(.keyUp)) }
+        }
+        func tab(_ reverse: Bool) throws {
+            try press(48, reverse ? "\u{19}" : "\t", reverse ? .shift : [], ignoring: "\t")
+        }
+
+        var states: [String: Any] = [:]
+        let verify = CommandLine.arguments.contains("--verify-order")
+        let started = ProcessInfo.processInfo.systemUptime
+        let heapStart = heap()
+        for width in [970, 520] {
+            window.setContentSize(NSSize(width: CGFloat(width), height: 650))
+            pane.layoutSubtreeIfNeeded()
+            window.recalculateKeyViewLoop()
+            var focus: [String: [String]] = [:]
+            for anchor in anchors {
+                try check(window.makeFirstResponder(anchor), "Cannot focus \(anchor.title)")
+                try tab(false)
+                let next = focusName()
+                try check(window.makeFirstResponder(anchor), "Cannot refocus \(anchor.title)")
+                try tab(true)
+                focus[anchor.accessibilityLabel() ?? anchor.title] = [next, focusName()]
+            }
+            if verify {
+                let order = ["AI 对话输入"] + labels
+                for (index, label) in labels.enumerated() {
+                    let pair = try require(focus[label], "Missing \(label) focus readings")
+                    try check(pair[1] == order[index], "Shift+Tab from \(label) went to \(pair[1])")
+                    if index + 1 < labels.count {
+                        try check(pair[0] == labels[index + 1], "Tab from \(label) went to \(pair[0])")
+                    }
+                }
+            }
+            var editorKeys: [[String: Any]] = []
+            for reverse in [false, true] {
+                composer.string = draft
+                composer.setSelectedRange(NSRange(location: 1, length: 0))
+                try check(window.makeFirstResponder(composer), "Cannot focus main editor")
+                try tab(reverse)
+                editorKeys.append(["shift": reverse, "focus": focusName(), "draft": composer.string, "caret": composer.selectedRange().location])
+                if verify {
+                    try check(composer.string == "先\t不发送" && composer.selectedRange().location == 2 &&
+                              window.firstResponder === composer, "A Tab key did not insert one tab in the composer")
+                }
+            }
+            composer.string = draft
+            states[String(width)] = ["footer": focus, "editorKeys": editorKeys,
+                                     "readerOffset": reader.enclosingScrollView?.documentVisibleRect.minY ?? 0]
+        }
+        pane.showSearch()
+        let bar = try require(descendants(pane).compactMap { $0 as? AIMessageSearchBar }.first, "Missing message search")
+        let field = try require(descendants(bar).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "查找当前 AI 对话" }, "Missing query")
+        let editor = try require(field.currentEditor() as? NSTextView, "Missing field editor")
+        editor.insertText("回环词", replacementRange: NSRange(location: 0, length: 0))
+        let counter = try require(descendants(bar).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "查找结果" }, "Missing count")
+        try press(36, "\r")
+        let queryEnter = counter.stringValue
+        let arrows = try ["上一个匹配", "下一个匹配"].map { label in
+            try require(descendants(bar).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == label }, label)
+        }
+        var findFocus: [String: [String]] = [:]
+        window.recalculateKeyViewLoop()
+        for source in [field as NSView] + arrows {
+            try check(window.makeFirstResponder(source), "Cannot focus search control")
+            try tab(false)
+            let next = focusName()
+            try check(window.makeFirstResponder(source), "Cannot refocus search control")
+            try tab(true)
+            findFocus[source.accessibilityLabel() ?? ""] = [next, focusName()]
+        }
+        var findKeys: [String] = []
+        for (key, text) in [(UInt16(36), "\r"), (49, " ")] {
+            try check(window.makeFirstResponder(arrows[0]), "Cannot focus previous match")
+            try press(key, text)
+            findKeys.append(counter.stringValue)
+        }
+        try press(53, "\u{1b}")
+        if verify {
+            try check(findFocus["查找当前 AI 对话"] == ["AI 回答阅读区", "上一个匹配"] &&
+                      findFocus["上一个匹配"] == ["查找当前 AI 对话", "下一个匹配"] &&
+                      findFocus["下一个匹配"]?.first == "上一个匹配", "The search Tab order diverged: \(findFocus)")
+            try check(queryEnter == "1/2" && findKeys == ["2/2", "1/2"] &&
+                      bar.isHidden && window.firstResponder === composer, "Search command sequence diverged: \(queryEnter), \(findKeys), \(focusName())")
+        }
+        states["search"] = ["focus": findFocus, "queryEnter": queryEnter, "previousEnterAndSpace": findKeys,
+                            "escape": focusName(), "hidden": bar.isHidden]
+        states["metrics"] = ["dispatchMs": (ProcessInfo.processInfo.systemUptime - started) * 1000,
+                             "netLiveBytes": heap() - heapStart,
+                             "visibleControls": descendants(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count]
+        try check(priorForeground == NSWorkspace.shared.frontmostApplication?.processIdentifier, "The probe changed the foreground app")
+        let json = try JSONSerialization.data(withJSONObject: states, options: [.prettyPrinted, .sortedKeys])
+        print(String(decoding: json, as: UTF8.self))
     }
 
     static func runViewportLayout() async throws {
@@ -180,7 +327,7 @@ import Darwin
         view.showNotice("")
         try await settle()
         if let bar = descendants(view).compactMap({ $0 as? AIMessageSearchBar }).first,
-           let query = descendants(bar).compactMap({ $0 as? NSTextField }).first,
+           let query = descendants(bar).compactMap({ $0 as? NSTextField }).first(where: { $0.accessibilityLabel() == "查找当前 AI 对话" }),
            let fieldEditor = query.currentEditor() as? NSTextView {
             let closingSearch = ProcessInfo.processInfo.systemUptime
             _ = bar.control(query, textView: fieldEditor, doCommandBy: #selector(NSResponder.cancelOperation(_:)))

@@ -202,12 +202,20 @@ private extension NSAttributedString.Key {
     private let permissionButton = AIComposerKeyboardButton("只读", fire: {})
     private var visibleReferences: [String: AIReference] = [:]
 
-    func itemsTabTarget(from responder: NSResponder?, reverse: Bool) -> NSButton? {
-        if responder === referencesButton { return reverse ? permissionButton : attachmentsButton }
-        if responder === attachmentsButton { return reverse ? referencesButton : modelButton }
-        if responder === permissionButton, !reverse { return referencesButton }
-        if responder === modelButton, reverse { return attachmentsButton }
-        return nil
+    func moveConversationFocus(reverse: Bool) -> Bool {
+        guard let window, let responder = window.firstResponder, responder !== composer else { return false }
+        if let target = searchBar?.tabTarget(from: responder, reverse: reverse, reader: transcript) {
+            return window.makeFirstResponder(target)
+        }
+        // Windows visits the composer controls before the navigation dock and bookmark button.
+        var controls: [NSView] = [composer, steerButton, queueButton, addAttachment, permissionButton,
+                                 referencesButton, attachmentsButton, modelButton, effortButton, sendButton,
+                                 stopButton, relationButton, sourceButton, downstreamButton]
+        if let button = bookmarkShelf?.keyboardButton { controls.append(button) }
+        let available = controls.filter { !$0.isHiddenOrHasHiddenAncestor && ($0 as? NSControl)?.isEnabled != false }
+        guard let index = available.firstIndex(where: { $0 === responder }) else { return false }
+        let destination = index + (reverse ? -1 : 1)
+        return available.indices.contains(destination) && window.makeFirstResponder(available[destination])
     }
     private var bodySpans: [BodySpan] = []
     private var answerAnnotationTargets: [AnswerAnnotationTarget] = []
@@ -5901,7 +5909,7 @@ private extension NSAttributedString.Key {
         let pointer: NSPoint
         if let event, event.window === window, [.leftMouseDown, .leftMouseUp, .rightMouseDown].contains(event.type) {
             pointer = window.convertPoint(toScreen: event.locationInWindow)
-        } else if fromContext || event?.type != .keyDown {
+        } else if fromContext || (event?.type != .keyDown && event?.type != .keyUp) {
             pointer = center
         } else {
             pointer = NSEvent.mouseLocation

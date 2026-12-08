@@ -50,7 +50,9 @@ def main():
     parser.add_argument("--samples", type=int, default=7)
     parser.add_argument("--before-binary", type=Path)
     parser.add_argument("--candidate-binary", type=Path)
-    parser.add_argument("--viewport-layout", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--viewport-layout", action="store_true")
+    mode.add_argument("--keyboard-order", action="store_true")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-composer-footer")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -85,7 +87,11 @@ def main():
         pair = {}
         for variant in order:
             flags = ["--record-baseline"] if variant == "before" else []
-            if args.viewport_layout:
+            if args.keyboard_order:
+                flags.append("--keyboard-order")
+                if variant == "candidate":
+                    flags.append("--verify-order")
+            elif args.viewport_layout:
                 flags.append("--viewport-layout")
                 if index == 0:
                     flags.append("--capture")
@@ -97,21 +103,28 @@ def main():
         if index:
             pairs.append(pair)
     output = {"baseline": args.baseline, "pixelScale": 4, "warmupPairs": 1, "settleMs": 36, "pairs": pairs}
-    if args.viewport_layout:
+    if args.keyboard_order:
+        output["widths"] = [970, 520]
+        output["settleMs"] = 0
+    elif args.viewport_layout:
         output["panelSize"] = [780, 700]
         output["widths"] = [780, 650, 850, 440, 380]
     else:
         output["widths"] = [850, 540, 380, 260]
         output["captionWidths"] = [572, 490, 380, 520, 260]
     (run / "paired.json").write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n")
-    for phase in (("open", "widen", "narrow") if pairs and not args.viewport_layout else ()):
+    for phase in (("open", "widen", "narrow") if pairs and not (args.viewport_layout or args.keyboard_order) else ()):
         for quantity in ("layoutMs", "settledMs", "liveBytes", "controls", "paneControls"):
             before = [pair["before"]["measurements"][phase][quantity] for pair in pairs]
             after = [pair["candidate"]["measurements"][phase][quantity] for pair in pairs]
             diffs = [new - old for old, new in zip(before, after)]
             print(f"{phase} {quantity}: {median(before)} → {median(after)}. Paired delta {median(diffs)}")
-    print("PASS native viewport, status rows, search, and draft" if args.viewport_layout else
-          "PASS native footer ink, icon targets, order, focus, draft and controls")
+    if args.keyboard_order:
+        print("PASS native composer and search keyboard order")
+    elif args.viewport_layout:
+        print("PASS native viewport, status rows, search, and draft")
+    else:
+        print("PASS native footer ink, icon targets, order, focus, draft and controls")
 
 
 if __name__ == "__main__":

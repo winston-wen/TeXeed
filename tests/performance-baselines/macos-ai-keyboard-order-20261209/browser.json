@@ -1,0 +1,230 @@
+{
+  "chromium": "151.0.7922.34",
+  "reference": "b3527064",
+  "candidateBuild": 207,
+  "warmupPairs": 1,
+  "sample": {
+    "before": {
+      "dispatchMS": 83.93287499999997,
+      "settledMS": 100.30395899999996,
+      "netHeapBytes": 990460,
+      "visibleControls": 17,
+      "focus": {
+        "520": [
+          "permission",
+          "entries-button",
+          "attachments-button",
+          "model",
+          "effort",
+          "send",
+          "bookmark-ball",
+          "",
+          "bookmark-ball",
+          "send",
+          "effort",
+          "model",
+          "attachments-button",
+          "entries-button",
+          "permission",
+          "options-button",
+          "",
+          "先    不发送",
+          "先    不发送"
+        ],
+        "970": [
+          "permission",
+          "entries-button",
+          "attachments-button",
+          "model",
+          "effort",
+          "send",
+          "bookmark-ball",
+          "",
+          "bookmark-ball",
+          "send",
+          "effort",
+          "model",
+          "attachments-button",
+          "entries-button",
+          "permission",
+          "options-button",
+          "",
+          "先    不发送",
+          "先    不发送"
+        ]
+      }
+    },
+    "after": {
+      "dispatchMS": 76.80000000000018,
+      "settledMS": 91.52575000000002,
+      "netHeapBytes": 954428,
+      "visibleControls": 17,
+      "focus": {
+        "520": [
+          "permission",
+          "entries-button",
+          "attachments-button",
+          "model",
+          "effort",
+          "send",
+          "branch-relations",
+          "bookmark-ball",
+          "branch-relations",
+          "send",
+          "effort",
+          "model",
+          "attachments-button",
+          "entries-button",
+          "permission",
+          "options-button",
+          "composer",
+          "先\t不发送",
+          "先\t不发送"
+        ],
+        "970": [
+          "permission",
+          "entries-button",
+          "attachments-button",
+          "model",
+          "effort",
+          "send",
+          "branch-relations",
+          "bookmark-ball",
+          "branch-relations",
+          "send",
+          "effort",
+          "model",
+          "attachments-button",
+          "entries-button",
+          "permission",
+          "options-button",
+          "composer",
+          "先\t不发送",
+          "先\t不发送"
+        ]
+      }
+    }
+  },
+  "pairs": [
+    {
+      "before": {
+        "dispatchMS": 83.93287499999997,
+        "settledMS": 100.30395899999996,
+        "netHeapBytes": 990460,
+        "visibleControls": 17
+      },
+      "after": {
+        "dispatchMS": 76.80000000000018,
+        "settledMS": 91.52575000000002,
+        "netHeapBytes": 954428,
+        "visibleControls": 17
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 69.79595900000004,
+        "settledMS": 82.40474999999992,
+        "netHeapBytes": 992960,
+        "visibleControls": 17
+      },
+      "after": {
+        "dispatchMS": 71.57383400000003,
+        "settledMS": 83.24620900000014,
+        "netHeapBytes": 1002872,
+        "visibleControls": 17
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 69.55995800000005,
+        "settledMS": 85.707042,
+        "netHeapBytes": 957832,
+        "visibleControls": 17
+      },
+      "after": {
+        "dispatchMS": 68.35149999999999,
+        "settledMS": 84.7663329999998,
+        "netHeapBytes": 1076964,
+        "visibleControls": 17
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 67.48374999999987,
+        "settledMS": 78.09120799999982,
+        "netHeapBytes": 1038984,
+        "visibleControls": 17
+      },
+      "after": {
+        "dispatchMS": 66.58758399999988,
+        "settledMS": 79.91979199999969,
+        "netHeapBytes": 1058400,
+        "visibleControls": 17
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 68.11879100000033,
+        "settledMS": 79.27304100000038,
+        "netHeapBytes": 1039200,
+        "visibleControls": 17
+      },
+      "after": {
+        "dispatchMS": 68.99004200000036,
+        "settledMS": 81.10270800000035,
+        "netHeapBytes": 932960,
+        "visibleControls": 17
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 68.884458,
+        "settledMS": 79.85533299999997,
+        "netHeapBytes": 998408,
+        "visibleControls": 17
+      },
+      "after": {
+        "dispatchMS": 69.64574999999968,
+        "settledMS": 80.47691699999996,
+        "netHeapBytes": 969012,
+        "visibleControls": 17
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 69.51708300000018,
+        "settledMS": 89.39033299999983,
+        "netHeapBytes": 869248,
+        "visibleControls": 17
+      },
+      "after": {
+        "dispatchMS": 70.51295900000014,
+        "settledMS": 85.43724999999995,
+        "netHeapBytes": 964384,
+        "visibleControls": 17
+      }
+    }
+  ],
+  "medians": {
+    "dispatchMS": {
+      "before": 69.51708300000018,
+      "after": 69.64574999999968,
+      "pairedDelta": 0.7612919999996848
+    },
+    "settledMS": {
+      "before": 82.40474999999992,
+      "after": 83.24620900000014,
+      "pairedDelta": 0.6215839999999844
+    },
+    "netHeapBytes": {
+      "before": 992960,
+      "after": 969012,
+      "pairedDelta": 9912
+    },
+    "visibleControls": {
+      "before": 17,
+      "after": 17,
+      "pairedDelta": 0
+    }
+  }
+}

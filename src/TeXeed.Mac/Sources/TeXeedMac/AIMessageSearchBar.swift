@@ -25,7 +25,7 @@ import CoreText
         next.toolTip = nil
         previous.fire = { [weak self] in self?.onStep?(-1) }
         next.fire = { [weak self] in self?.onStep?(1) }
-        let items: [NSControl] = [query, matches, previous, next]
+        let items: [NSControl] = [next, previous, matches, query]
         for item in items {
             item.translatesAutoresizingMaskIntoConstraints = false
             addSubview(item)
@@ -64,6 +64,15 @@ import CoreText
     }
 
     func clear() { query.stringValue = "" }
+
+    func tabTarget(from responder: NSResponder, reverse: Bool, reader: NSView) -> NSView? {
+        guard !isHidden else { return nil }
+        let focused = responder === query.currentEditor() ? query : responder
+        let order: [NSView] = [next, previous, query, reader]
+        guard let index = order.firstIndex(where: { $0 === focused }) else { return nil }
+        let destination = index + (reverse ? -1 : 1)
+        return order.indices.contains(destination) ? order[destination] : nil
+    }
 
     func update(position: Int, count: Int) {
         let value = count == 0 ? "0" : "\(position + 1)/\(count)"
@@ -115,6 +124,7 @@ import CoreText
 @MainActor private final class MatchButton: AIBranchNavigationButton {
     override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsets() }
     override var acceptsFirstResponder: Bool { isEnabled }
+    override var handlesKeyboardActivation: Bool { true }
 
     override func mouseDown(with event: NSEvent) {
         if isEnabled { window?.makeFirstResponder(self) }

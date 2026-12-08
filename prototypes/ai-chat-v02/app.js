@@ -2155,6 +2155,19 @@ for(const element of [composerBadges,$('composer-workspace')])composerToolbarCon
 $('search-input').oninput=search;
 $('search-prev').onclick=()=>{if(matches.length){matchIndex--;showMatch();}};
 $('search-next').onclick=()=>{if(matches.length){matchIndex++;showMatch();}};
+const composerTabOrder=['composer','composer-steer','composer-enqueue','options-button','permission','entries-button',
+ 'attachments-button','model','effort','send','stop','branch-relations','branch-upstream','branch-downstream','bookmark-ball'];
+function advanceComposerFocus(event){
+ if(event.defaultPrevented||event.key!=='Tab'||event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
+ const source=event.target.id;
+ if(source==='composer')return;
+ const stops=composerTabOrder.map($).filter(control=>control.getClientRects().length&&!control.disabled);
+ const index=stops.indexOf(event.target);
+ if(index<0)return;
+ const target=stops[index+(event.shiftKey?-1:1)];
+ if(!target)return;
+ event.preventDefault();target.focus({preventScroll:true});
+}
 const historyDialog=createHistoryManager({getConversations:()=>state.conversations,getActive:()=>state.active,isOpen:id=>openTabs.includes(id),
  rename:(id,title)=>{const c=state.conversations.find(c=>c.id===id);if(c)c.title=title;renderTabs();record('rename-conversation',{id,title});},
  remove:ids=>{if(ids.some(id=>openTabs.includes(id)))throw new Error('会话窗口已打开，关闭后才能删除。');state.conversations=state.conversations.filter(c=>!ids.includes(c.id));if(!state.conversations.length){const c={id:crypto.randomUUID(),title:'新对话',turns:[],entries:[],next:1,draft:''};state.conversations.push(c);}if(ids.includes(state.active))state.active=state.conversations[0].id;record('delete-conversations',{ids});},
@@ -2231,6 +2244,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.altKey&&key==='a'){e.preventDefault();showAiMenu();return;}
  if(handleAiMenuKeys(e)){e.preventDefault();e.stopPropagation();return;}
+ advanceComposerFocus(e);
  if(e.key==='Escape'){
   if(composerItems)return;
   setAnswerMarking(false);hideAiMenu();closePopups();
@@ -2248,7 +2262,15 @@ $('export').onclick=()=>{const blob=new Blob([JSON.stringify({basis:DATA.basis,p
 function mountEditors(root){for(const field of root.querySelectorAll('textarea')){if(field.closest('.code-editor')||field.hasAttribute?.('data-inline-reference'))continue;const box=document.createElement('div');box.className='code-editor';field.before(box);const gutter=document.createElement('div');gutter.className='line-numbers';gutter.setAttribute('aria-hidden','true');gutter.innerHTML='<div></div>';box.append(gutter,field);if(field.id==='composer')box.append($('composer-actions'));field.wrap='soft';field.spellcheck=false;
  if(field.dataset.question){const b=document.createElement('button');b.type='button';b.className='editor-action';b.title='保存并关闭浮窗\nCtrl+Enter';b.setAttribute('aria-label','确认圈点 '+current().entries.find(e=>e.id===field.dataset.question)?.number);b.innerHTML=ICON_SEND;b.onclick=()=>confirmAnnotation(field.dataset.question);box.append(b);}
  field.addEventListener('input',()=>updateEditor(field));field.addEventListener('scroll',()=>{gutter.firstElementChild.style.transform='translateY(-'+field.scrollTop+'px)';});
- field.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||(composerOnMac&&event.metaKey))&&!event.shiftKey&&!event.altKey&&(field.dataset.question||field.id==='annotation-input')){event.preventDefault();event.stopPropagation();const id=field.dataset.question||editing;if(!event.repeat&&!event.isComposing&&id)confirmAnnotation(id);}else if(event.key==='Tab'){event.preventDefault();field.setRangeText('    ',field.selectionStart,field.selectionEnd,'end');field.dispatchEvent(new Event('input',{bubbles:true}));}});updateEditor(field);
+ field.addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&(event.ctrlKey||(composerOnMac&&event.metaKey))&&!event.shiftKey&&!event.altKey&&(field.dataset.question||field.id==='annotation-input')){
+   event.preventDefault();event.stopPropagation();const id=field.dataset.question||editing;
+   if(!event.repeat&&!event.isComposing&&id)confirmAnnotation(id);
+  }else if(event.key==='Tab'&&!event.isComposing&&!(event.ctrlKey||event.metaKey||event.altKey)){
+   event.preventDefault();field.setRangeText(field.id==='composer'?'\t':'    ',field.selectionStart,field.selectionEnd,'end');
+   field.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+ });updateEditor(field);
  }}
 function updateEditor(field){const box=field.closest('.code-editor');if(!box||!field.clientWidth)return;const style=getComputedStyle(field),measure=document.createElement('div');measure.className='editor-measure';measure.style.font=style.font;measure.style.lineHeight=style.lineHeight;measure.style.width=(field.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))+'px';measure.style.tabSize=style.tabSize;box.append(measure);const lineHeight=parseFloat(style.lineHeight)||24,lines=field.value.split('\n');if(field.id==='composer')while(lines.length<3)lines.push('');const heights=lines.map(line=>{measure.textContent=line||' ';return Math.max(lineHeight,measure.getBoundingClientRect().height);});measure.remove();if(field.id==='annotation-input')box.querySelector('.line-numbers').style.width='calc('+String(heights.length).length+'ch + 8px)';box.querySelector('.line-numbers>div').innerHTML=heights.map((height,i)=>'<span style="height:'+height+'px">'+(i+1)+'</span>').join('');box.querySelector('.line-numbers>div').style.transform='translateY(-'+field.scrollTop+'px)';}
 function restoreComposerHeight(){const editor=$('composer').closest('.code-editor');editor.style.height=Math.max(41,Math.min(composerHeights.get(current().id)||81,Math.max(41,$('chat').clientHeight*.65)))+'px';}

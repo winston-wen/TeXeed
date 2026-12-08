@@ -83,12 +83,13 @@ import AppKit
             events.append(state)
             return state
         }
-        func escape() throws {
-            guard let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
-                windowNumber: window.windowNumber, context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
-                isARepeat: false, keyCode: 53) else { throw Failure(errorDescription:"Missing key event") }
+        func key(_ code: UInt16, _ text: String, type: NSEvent.EventType = .keyDown, flags: NSEvent.ModifierFlags = []) throws {
+            guard let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: text, charactersIgnoringModifiers: text,
+                isARepeat: false, keyCode: code) else { throw Failure(errorDescription:"Missing key event") }
             NSApp.sendEvent(event)
         }
+        func escape() throws { try key(53, "\u{1b}") }
         func mouseClick(_ target: NSView) throws {
             guard let host = target.window else { throw Failure(errorDescription:"No mouse event host") }
             let visible = target is NSTextView ? target.visibleRect : target.bounds
@@ -172,6 +173,35 @@ import AppKit
             pane.isHidden = true
             try check(surface() == nil, "Hidden pane kept its child window")
             pane.isHidden = false
+
+            window.setContentSize(NSSize(width: 520, height: 650))
+            pane.layoutSubtreeIfNeeded()
+            let buttons = descendants(pane).compactMap { $0 as? NSButton }
+            guard let model = buttons.first(where: { $0.accessibilityLabel() == "AI 对话模型" }),
+                  let options = buttons.first(where: { $0.accessibilityLabel() == "添加圈点与对话操作" }) else {
+                throw Failure(errorDescription: "Missing keyboard targets")
+            }
+            try check(window.makeFirstResponder(attachments), "Could not focus attachments")
+            try key(49, " ")
+            try check(surface() == nil, "Space opened attachments before key release")
+            try key(49, " ", type: .keyUp)
+            try check(surface() != nil && window.firstResponder === attachments, "Space did not open attachments at its anchor")
+            _ = report("attachments-space", anchor: attachments)
+            try key(48, "\t")
+            try check(surface() != nil && window.firstResponder === model, "Tab did not go to the model with attachments open")
+            try key(48, "\u{19}", flags: .shift)
+            try check(window.firstResponder === attachments, "Shift+Tab did not return to attachments")
+            try escape()
+            try check(surface() != nil && window.firstResponder === attachments, "Escape changed keyboard-opened attachments")
+            try key(36, "\r")
+            try check(surface() == nil && window.firstResponder === attachments, "Enter did not close attachments at its anchor")
+            _ = report("attachments-enter", anchor: attachments)
+            try check(window.makeFirstResponder(options), "Could not focus add button")
+            try key(36, "\r")
+            try check(window.childWindows?.contains(where: { $0.accessibilityIdentifier() == "TeXeed.AI.OptionsPopup" }) == true,
+                      "Enter did not open the add menu")
+            try escape()
+            try check(window.firstResponder === options, "Escape did not return focus to the add button")
         }
         try check(edit.string == "保留草稿 Ag0" && !NSApp.isActive, "Draft or application activation changed")
         let data = try JSONSerialization.data(withJSONObject: ["sequence":events,
