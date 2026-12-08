@@ -94,6 +94,31 @@ import CoreText
         let before = outer.bounds.origin.y
         let waiting = reader.string.components(separatedBy: "等待你确认答案").count - 1 + labels("等待你确认答案", in: reader).count
         let oldConfirm = button("确认并继续", in: resumed)!
+        func activate(_ profile: String) async throws {
+            var request = BridgeRequest("aiActivate")
+            request.profileId = profile
+            let profiles: AIProfiles = try await Bridge.required(request)
+            precondition(profiles.activeProfileId == profile)
+        }
+        func checkWrongConnection(_ control: NSButton) async throws {
+            try await activate("other")
+            let before = await snapshot(path)?.conversations.first
+            _ = window.makeFirstResponder(control)
+            click(control)
+            try await until("the original connection notice") {
+                views(resumed).compactMap { $0 as? AIComposerNotice }.contains {
+                    !$0.isHiddenOrHasHiddenAncestor && $0.text == "请在 AI 设置中重新激活本轮原先的连接后继续。"
+                }
+            }
+            let after = await snapshot(path)?.conversations.first
+            guard before?.turns == after?.turns, before?.draft == after?.draft, control.isEnabled,
+                  labels("等待 AI 响应", in: reader).isEmpty else {
+                throw BridgeError(message: "A failed connection check changed the form, draft or progress.")
+            }
+            try await activate("practice")
+            resumed.showNotice("")
+            resumed.layoutSubtreeIfNeeded()
+        }
         let measuring = flags.contains("--measure")
         let recording = flags.contains("--record-retry")
         let modern = views(reader).contains { $0.accessibilityIdentifier() == "TeXeed.AI.PracticeReplyFooter" }
@@ -160,6 +185,7 @@ import CoreText
             let data = try JSONSerialization.data(withJSONObject: geometry, options: .sortedKeys)
             print("WAITING " + String(decoding: data, as: UTF8.self))
         }
+        if flags.contains("--connection-binding") { try await checkWrongConnection(oldConfirm) }
         _ = window.makeFirstResponder(oldConfirm)
         let initialBytes = heapBytes()
         let start = ProcessInfo.processInfo.systemUptime
@@ -314,6 +340,7 @@ import CoreText
             let encoded = try JSONSerialization.data(withJSONObject: sample, options: .sortedKeys)
             print(String(decoding: encoded, as: UTF8.self))
         }
+        if flags.contains("--connection-binding") { try await checkWrongConnection(retry) }
         _ = window.makeFirstResponder(retry)
         click(retry)
         if !oldFooter, window.firstResponder !== footer {

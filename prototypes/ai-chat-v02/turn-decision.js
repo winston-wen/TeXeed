@@ -110,7 +110,13 @@ window.turnDecision=(()=>{
     const turn=conversation.turns.find(t=>t.decision?.confirmed&&!t.decision.interrupted);
     if(turn){
       if(profileForPlayback(turn))return resume(conversation,turn);
-      delete turn.decision.confirmed;persist();
+      const {incomplete,endReason,endedAt}=turn;
+      turn.decision.interrupted=true;
+      turn.incomplete=true;turn.endReason='program';turn.endedAt=new Date().toISOString();
+      if(!persist()){
+        delete turn.decision.interrupted;
+        Object.assign(turn,{incomplete,endReason,endedAt});
+      }
     }
   }
   function interrupt(turn){

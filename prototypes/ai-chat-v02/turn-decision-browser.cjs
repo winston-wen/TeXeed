@@ -127,6 +127,42 @@ module.exports=async function checkTurnDecision(page){
   assert.equal(await turn.locator('.decision-record').count(),2);
   assert.match(await turn.locator('.decision-record').last().innerText(),/你的回答　继续/);
   assert.equal(await page.locator('#composer').inputValue(),'保留第二份主草稿');
+
+  await page.evaluate(()=>{
+    const t=current().turns[0];
+    turnDecision.wait(t,{id:'continue-after-connection-switch',question:'用哪个角度继续？',options:['沿原方向'],draft:''});
+    turnDecision.showWait(t);
+  });
+  await form.getByLabel('沿原方向').check();
+  await confirm.click();
+  await lamp.waitFor();
+  const alternate=await page.evaluate(()=>{
+    const key=KEY+'-workspaces',active=connections.active().id;
+    const saved=JSON.parse(localStorage.getItem(key)||'{}');
+    const other=saved.connections?.find(connection=>connection.id!==active)?.id||'team';
+    localStorage.setItem(key,JSON.stringify({...saved,active:other,activeId:other}));
+    return active;
+  });
+  await page.reload();
+  assert.equal(await lamp.count(),0);
+  assert.match(await turn.locator('.answer-time').innerText(),/程序中止/);
+  assert(await form.getByLabel('沿原方向').isChecked());
+  assert(await form.getByLabel('沿原方向').isDisabled());
+  await retry.click();
+  assert.equal(await lamp.count(),0);
+  assert.equal(await retry.count(),1);
+  assert.match(await page.locator('body').innerText(),/重新激活本轮原先的连接后继续/);
+  await page.evaluate(active=>{
+    const key=KEY+'-workspaces',saved=JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key,JSON.stringify({...saved,active,activeId:active}));
+  },alternate);
+  await page.reload();
+  await retry.click();
+  await lamp.waitFor();
+  await lamp.waitFor({state:'detached'});
+  assert.deepEqual(await page.evaluate(()=>current().turns.map(t=>t.id)),ids);
+  assert.match(await turn.locator('.decision-record').last().innerText(),/你的回答　沿原方向/);
+  assert.equal(await page.locator('#composer').inputValue(),'保留第二份主草稿');
   console.log('PASS: blocking direction question, explicit confirmation, persistent choices, same-turn continuation and independent draft');
 };
 

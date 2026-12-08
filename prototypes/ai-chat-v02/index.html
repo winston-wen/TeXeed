@@ -1955,7 +1955,8 @@ if(PDF_PIN_PREVIEW){
 }
 let composerDraftConversation;
 function renderConversation(){
- branchNavigation.refresh();window.refreshBookmarkShelf?.();setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();status('');
+ branchNavigation.refresh();window.refreshBookmarkShelf?.();setAnswerMarking(false);closePopups();status('');
+ running=requests.get(state.active)||turnDecision.restore(current())||null;
  const composer=$('composer'), conversation=current();
  if(composerDraftConversation!==undefined&&composerDraftConversation!==conversation.id) loadComposerDraft(composer,conversation.draft);
  else composer.value=conversation.draft;
@@ -2577,7 +2578,7 @@ function profileForPlayback(turn) {
  const profile = connections.active();
  if (!profile) {status('请先在 AI 设置中激活一个连接。');return null;}
  if (turn?.request?.connectionProfileId && turn.request.connectionProfileId !== profile.id) {
-  status('请先激活本轮原先的连接再继续。');return null;
+  status('请在 AI 设置中重新激活本轮原先的连接后继续。');return null;
  }
  return profile;
 }

@@ -102,7 +102,7 @@ def seed_notebook(project, home):
     segment = dict(Id="first-question", Kind="final", Text=question, CreatedAt=timestamp)
     turn = dict(Id="original-turn", Question="原题", Answer=question, Prompt="原题", CreatedAt=timestamp,
                 SentAt=timestamp, Incomplete=False, EndReason="input", PendingInputSegmentIds=[segment["Id"]],
-                Segments=[segment], texeedFormProtocolVersion=1)
+                Segments=[segment], ConnectionProfileId="practice", texeedFormProtocolVersion=1)
     after = "\n\n".join(f"后来问题的第 {i} 段。" for i in range(32))
     later = dict(Id="unrelated-turn", Question="另一个后来问题", Answer=after, CreatedAt=timestamp,
                  SentAt=timestamp, AnsweredAt=timestamp, Segments=[dict(Id="unrelated-answer", Kind="final", Text=after, CreatedAt=timestamp)])
@@ -111,10 +111,11 @@ def seed_notebook(project, home):
     return notebook
 
 
-def configure(bridge, env, port):
-    profile = dict(id="practice", name="Practice mock", baseUrl=f"http://127.0.0.1:{port}/v1",
+def configure(bridge, env, port, *, alternate=False):
+    name, endpoint = ("other", "other") if alternate else ("practice", "v1")
+    profile = dict(id=name, name=name, baseUrl=f"http://127.0.0.1:{port}/{endpoint}",
                    model="fixture", reasoningEffort="", kind="responses")
-    request = dict(command="aiConfigure", aiProfile=profile, activateProfile=True)
+    request = dict(command="aiConfigure", aiProfile=profile, activateProfile=not alternate)
     result = subprocess.run([str(bridge)], input=json.dumps(request), env=env, capture_output=True,
                             text=True, timeout=15, check=True)
     assert json.loads(result.stdout)["ok"], result.stdout
@@ -135,6 +136,8 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
         try:
             env = dict(os.environ, TZ="Asia/Shanghai", TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
             configure(bridge, env, server.server_port)
+            if "--connection-binding" in retry_flags:
+                configure(bridge, env, server.server_port, alternate=True)
             arguments = [binary, project, server.entered, server.release, server.finish, *retry_flags]
             if measure:
                 arguments.append("--measure")
@@ -188,6 +191,7 @@ def main():
     parser.add_argument("--narrow", action="store_true")
     parser.add_argument("--wrapped", action="store_true")
     parser.add_argument("--layout-evidence", action="store_true")
+    parser.add_argument("--connection-binding", action="store_true")
     args = parser.parse_args()
     bridge = args.bridge.resolve()
     if not os.access(bridge, os.X_OK):
@@ -197,7 +201,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="texeed-native-practice-") as temporary:
         sandbox = Path(temporary).resolve()
         current = args.probe or build_probe(args.keep_probe or sandbox / "current", args.sources.resolve())
-        retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow", "wrapped", "layout_evidence")
+        retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow", "wrapped", "layout_evidence", "connection_binding")
                        if getattr(args, name)]
         check(bridge, sandbox / "fixture", current.resolve(), retry_flags=retry_flags)
         if args.measure_output:

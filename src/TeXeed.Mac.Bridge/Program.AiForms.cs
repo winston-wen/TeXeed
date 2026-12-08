@@ -247,8 +247,9 @@ internal static partial class Program
         {
             var book = AiStorage.Load(root);
             var conversation = FindConversation(book, conversationId);
-            projectTools = MacProjectToolSession.Open(root, conversation.Id, conversation.Permission, request.ProjectToolMailbox, output);
             var turn = FindFormTurn(conversation, turnId);
+            if (turn.ConnectionProfileId is { } original && original != profile.Id)
+                throw new InvalidOperationException("请在 AI 设置中重新激活本轮原先的连接后继续。");
             if (turn.RevisionRequest is not null)
                 throw new InvalidOperationException("请在当前会话的改稿任务中回复。");
             AiEntry[] files = [];
@@ -272,6 +273,7 @@ internal static partial class Program
             var model = NormalizeModel(request.Model) ?? NormalizeModel(conversation.SelectedModelId) ?? NormalizeModel(turn.Model) ?? profile.Model;
             if (string.IsNullOrWhiteSpace(model) || bearer.Length > 0 && model.Contains(bearer, StringComparison.Ordinal))
                 throw new ArgumentException("请先选择 AI 模型。");
+            projectTools = MacProjectToolSession.Open(root, conversation.Id, conversation.Permission, request.ProjectToolMailbox, output);
             var data = turn.AdditionalData is null ? null : new Dictionary<string, JsonElement>(turn.AdditionalData);
             data?.Remove(AiForms.DraftKey);
             // The accepted reply is retryable if this process stops before the provider answers.

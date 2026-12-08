@@ -127,9 +127,22 @@ def check_practice(folder, bridge, attachment_evidence=None):
     server.errors=[]
     thread=Thread(target=server.serve_forever,daemon=True)
     thread.start()
-    (home/'ai'/'mac-profiles.json').write_text(json.dumps(dict(ActiveProfileId='forms',Profiles=[dict(Id='forms', Name='Local forms', BaseUrl=f'http://127.0.0.1:{server.server_port}/v1', Model='fixture', ReasoningEffort='', Kind='responses')])))
+    profile = dict(Id='forms', Name='Local forms', BaseUrl=f'http://127.0.0.1:{server.server_port}/v1',
+                   Model='fixture', ReasoningEffort='', Kind='responses')
+    alternate = profile | dict(Id='other', Name='Other connection', BaseUrl=f'http://127.0.0.1:{server.server_port}/other')
+    (home/'ai'/'mac-profiles.json').write_text(json.dumps(dict(ActiveProfileId='forms', Profiles=[profile, alternate])))
     def mode(name):
         state.update(mode=name, calls=0)
+
+    def check_original_connection(command, turn_id):
+        before = notebook.read_bytes()
+        requests = len(seen)
+        assert call('aiActivate', profileId='other')['ok']
+        blocked = call(command, turnId=turn_id, stream=True)
+        assert not blocked['ok'] and '重新激活本轮原先的连接' in json.dumps(blocked, ensure_ascii=False), blocked
+        assert notebook.read_bytes() == before and len(seen) == requests, (command, len(seen) - requests)
+        assert call('aiActivate', profileId='forms')['ok']
+
     try:
         c=success('aiNotebook')
         t=c['turns'][0]
@@ -190,11 +203,13 @@ def check_practice(folder, bridge, attachment_evidence=None):
         c=edited(active_id,first_segment,'radio','choice','yes')
         assert c['turns'][-1]['form']['canConfirm']
         assert success('aiNotebook')['turns'][-1]['form']['canConfirm'] and state['calls']==2
+        check_original_connection('aiFormConfirm', active_id)
 
         mode('retryfail')
         c=success('aiFormConfirm',turnId=active_id,stream=True)
         assert c['turns'][-1]['form']['state']=='retry', c['turns'][-1]
         assert not call('aiFormConfirm',turnId=active_id)['ok']
+        check_original_connection('aiFormRetry', active_id)
         mode('second')
         c=success('aiFormRetry',turnId=active_id,stream=True)
         assert not server.errors, server.errors

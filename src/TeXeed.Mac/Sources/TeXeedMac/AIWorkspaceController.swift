@@ -903,6 +903,9 @@ enum ProjectFileRenameConflict: Error {
                 if continuation {
                     let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
                     guard let profile = profiles.active else { throw BridgeError(message: "请先在 AI 设置中启用一个连接。") }
+                    if let original = conversation?.turns.first(where: { $0.id == turn })?.connectionProfileId, original != profile.id {
+                        throw BridgeError(message: "请在 AI 设置中重新激活本轮原先的连接后继续。")
+                    }
                     request.profileId = profile.id
                     request.modelContextWindows = composerModels.contextWindows(for: profile)
                     request.bearer = try await AIOAuth.bearer(for: profile)
