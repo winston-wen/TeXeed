@@ -313,6 +313,7 @@ internal static partial class Program
         public bool RevisionRequireApproval { get; init; }
         public string? RevisionOperationId { get; init; }
         public string? RevisionTaskId { get; init; }
+        public string[]? RevisionAnnotationIds { get; init; }
         public MacRevisionApprovalNote[]? RevisionApprovalFeedback { get; init; }
         public MacRevisionDecisionNote[]? RevisionDecisionNotes { get; init; }
         public string? RevisionJoinRowId { get; init; }

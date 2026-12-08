@@ -1116,10 +1116,9 @@ enum ProjectFileRenameConflict: Error {
                 }
                 let revisionTarget = retryID == nil && queued == nil ? try await detectRevision(root: root, conversation: conversation, text: text) : nil
                 if let target = revisionTarget?.turnId, self.conversation?.permission != .readOnly {
-                    let referenceText = self.conversation?.references.filter { $0.selected && $0.answerAnchor?.turnId == target }
-                        .map(\.text).filter { !$0.isEmpty }.joined(separator: "\n") ?? ""
-                    let instructions = [text, referenceText].filter { !$0.isEmpty }.joined(separator: "\n")
-                    try await performAIRevision(root: root, conversation: conversation, turn: target, instruction: instructions, profile: profile, submittedDraft: text)
+                    try await performAIRevision(root: root, conversation: conversation, turn: target, instruction: text,
+                                                profile: profile, annotationIds: revisionTarget?.annotationIds,
+                                                annotationInstructions: revisionTarget?.annotationInstructions ?? [], submittedDraft: text)
                     return
                 }
                 if let notice = revisionTarget?.notice { view.showNotice(notice) }
@@ -2079,7 +2078,8 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func performAIRevision(root: String, conversation id: String, turn: String, instruction: String,
-                                   profile: AIProfile, taskId: String? = nil, submittedDraft: String? = nil) async throws {
+                                   profile: AIProfile, taskId: String? = nil, annotationIds: [String]? = nil,
+                                   annotationInstructions: [String] = [], submittedDraft: String? = nil) async throws {
         let discussionOnly = profile.kind == "agy"
         if discussionOnly && taskId == nil {
             throw BridgeError(message: "Antigravity CLI (agy) 暂不支持 AI 写回改稿。请切换连接后继续。")
@@ -2109,7 +2109,9 @@ enum ProjectFileRenameConflict: Error {
         preview.bearer = try await AIOAuth.bearer(for: profile)
         preview.revisionVersion = target.version
         preview.revisionTaskId = taskId
-        view.setActivity(discussionOnly ? "正在检查改稿指令…" : "AI 正在整理指定轮次…", sending: true, pending: instruction)
+        preview.revisionAnnotationIds = annotationIds
+        let pending = ([instruction] + annotationInstructions).filter { !$0.isEmpty }.joined(separator: "\n")
+        view.setActivity(discussionOnly ? "正在检查改稿指令…" : "AI 正在整理指定轮次…", sending: true, pending: pending)
         let number = (conversation?.turns.firstIndex(where: { $0.id == turn }) ?? 0) + 1
         var proposal: AIRevisionProposal
         var mustApprove = target.requiresApproval
@@ -2175,7 +2177,7 @@ enum ProjectFileRenameConflict: Error {
             review.root = root
             review.conversationId = id
             review.turnId = turn
-            review.text = instruction
+            review.text = proposal.reviewInstruction ?? instruction
             review.profileId = profile.id
             review.bearer = preview.bearer
             review.revisionOperationId = proposal.operationId

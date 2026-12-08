@@ -153,9 +153,11 @@ internal static partial class Program
             case BridgeCommand.AiRevisionTarget:
             {
                 var active = FindConversation(book, Required(request.ConversationId, "conversationId"));
-                var references = active.Entries.Where(entry => entry.HasReference && entry.ReferenceSelected).ToArray();
-                var (revision, notice) = AiAnswerRevision.ResolveSubmission(request.Text ?? "", active.Turns, [], references, book);
-                return new { TurnId = revision is { Cancelled: false } ? revision.TargetTurnId : null, Notice = notice };
+                var (revision, notice, references) = ResolveMacRevisionSubmission(book, active, request.Text ?? "");
+                return new { TurnId = revision is { Cancelled: false } ? revision.TargetTurnId : null,
+                    AnnotationIds = revision?.AnnotationIds,
+                    AnnotationInstructions = revision?.AnnotationIds is { } ids ? references.Where(entry => ids.Contains(entry.Id))
+                        .Select(entry => entry.Question).ToArray() : null, Notice = notice };
             }
             case BridgeCommand.AiNew:
                 if (!existed)

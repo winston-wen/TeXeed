@@ -7,6 +7,7 @@ internal static partial class Program
 {
     private const string RevisionTaskVersionKey = "TeXeedMacRevisionVersion";
     private const string RevisionQuestionKey = "TeXeedMacRevisionQuestion";
+    private const string RevisionAnnotationsKey = "TeXeedMacRevisionAnnotations";
     private const string PreparedRevisionReplyKey = "TeXeedMacPreparedRevisionReply";
     private const string CompletedRevisionOperationKey = "TeXeedMacCompletedRevisionOperation";
     private sealed record PreparedRevisionReply(string OperationId, string Reply, string ChangesFingerprint);
@@ -29,6 +30,13 @@ internal static partial class Program
         turn.AdditionalData?.TryGetValue(RevisionQuestionKey, out var question) == true ? question.GetString() ?? turn.Answer :
             string.Join("\n\n", turn.DisplaySegments.Where(segment => segment.Kind == "final" && segment.Text != "{{textarea:clarification}}")
                 .Select(segment => segment.Text));
+
+    private static RevisionAnnotation[] ReadRevisionAnnotations(AiTurn? waiting) =>
+        waiting?.AdditionalData?.TryGetValue(RevisionAnnotationsKey, out var snapshot) == true
+            ? snapshot.Deserialize<RevisionAnnotation[]>(Json) ?? [] : [];
+
+    private static void StoreRevisionAnnotations(AiTurn turn, RevisionAnnotation[] annotations) =>
+        turn.AdditionalData![RevisionAnnotationsKey] = JsonSerializer.SerializeToElement(annotations, Json);
 
     private static AiTurn RequirePendingRevision(RevisionTarget target, string taskId)
     {

@@ -127,12 +127,14 @@ module.exports=async function checkAnnotationRevision(page){
  await attach(source,'请把「d=b-a」改为「d=b+a」');
  await attach(page.locator('#ann-9 .equation .math').first(),'把「a_0=0」改为「a_0=1」');
  await attach(page.locator('#ann-10 .equation .math'),'');
+ await attach(page.locator('#ann-9 .answer p').filter({hasText:'继续计算。'}),'只解释这句话，不要修改。');
  await page.locator('#composer').fill('请按已填写的批注逐项处理，空白批注仅供参考。');
  await page.locator('#send').click();
  assert.equal((await histories())[8],2);
  assert.equal((await histories())[9],0);
  assert.equal(await receipt.locator('.equation-ref').count(),2);
  assert.equal(await receipt.locator('.source-updated').count(),2);
+ assert.match((await snapshot())[8],/继续计算。/);
  await setup();await attach(source,'解释这一步，别修改。');await page.locator('#send').click();
  await page.locator('#stop').click();assert.deepEqual((await histories()).filter(Boolean),[]);
  await setup();await attach(source,'请修改第10轮的公式。');await page.locator('#send').click();

@@ -52,7 +52,8 @@ import AppKit
         if ProcessInfo.processInfo.environment["TEXEED_APPROVAL_LIGHT"] == "1" { pane.applyTheme(dark: false) }
         window.contentView = pane
         let controller = AIWorkspaceController(view: pane, window: window)
-        controller.show(root: root)
+        if phase == "annotation" { controller.onOpenConversation = { _, _, _, _ in } }
+        controller.show(root: root, selecting: phase == "annotation" ? "root" : nil)
         let reader = try require(views(pane).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 回答阅读区" }, "Reader missing")
         let composer = try require(views(pane).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }, "Composer missing")
         func texts(_ view: NSView) -> [String] {
@@ -69,7 +70,7 @@ import AppKit
             try check(parent.turns.count == 3 && parent.turns[0].answer.contains(latest) &&
                       (phase == "viewport" ? parent.turns[2].answer.contains("无关答复的第 32 段。") : parent.turns[2].answer == "独立结论保持原样。"),
                       "Unexpected primary, unrelated answer or extra turns")
-            let expected = !before && ["full", "ask", "draft", "feedback", "direction", "viewport"].contains(phase) ? latest : original
+            let expected = !before && ["full", "ask", "draft", "feedback", "direction", "viewport", "annotation"].contains(phase) ? latest : original
             try check(parent.turns[1].answer.contains(expected) && parent.turns[1].answer.contains(#"\eqref{1:a}"#), "Dependent conclusion or cross-turn reference changed unexpectedly")
             try check(child.branchAnchor?.previewSource == "x=1" && child.draft == "保留子会话草稿",
                       "Child source snapshot or draft changed")
@@ -151,7 +152,7 @@ import AppKit
 
         try await until("initial reading and writer ready") { reader.string.contains("独立结论保持原样") && composer.isEditable }
         _ = window.makeFirstResponder(composer)
-        composer.insertText(instruction, replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
+        composer.insertText(phase == "annotation" ? "" : instruction, replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
         try await until("native send ready") { button("发送", in: pane)?.isEnabled == true }
         let startHeap = heap()
         let start = DispatchTime.now().uptimeNanoseconds

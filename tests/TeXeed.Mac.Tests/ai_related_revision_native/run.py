@@ -18,6 +18,8 @@ ROOT = HERE.parents[2]
 SOURCE = Path("src/TeXeed.Mac/Sources/TeXeedMac")
 INSTRUCTION = "请改写第 1 轮：把约定改为 x=2，并同步确实沿用了这个定义的结论。"
 BEFORE = "因此约定 $x=1$。"
+BOUND_NOTE = "把这个式子改为 x=2。"
+DISCUSSION_NOTE = "只解释这句话，不要修改。"
 AFTER = "因此约定 $x=2$。"
 FORMULA = r"$$x=1\label{a}\tag{1}$$"
 RELATED = r"沿用公式 \eqref{1:a}。" + BEFORE
@@ -122,6 +124,16 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False, 
                   revision=segment["revision"], offset=start, length=len(FORMULA), quote=FORMULA))
     child = branch["branchConversationId"]
     call("aiDraft", conversationId=child, text="保留子会话草稿", preserveActiveConversation=True)
+    if phase == "annotation":
+        for quote, text in [(FORMULA, BOUND_NOTE), (BEFORE, DISCUSSION_NOTE)]:
+            call("aiAnnotationAdd", text=text, annotation=dict(kind="answer", answer=dict(
+                turnId="a1", segmentId=segment["id"], revision=segment["revision"],
+                offset=segment["text"].index(quote), length=len(quote), quote=quote)))
+        call("aiFocusConversation", conversationId=child)
+        target = call("aiRevisionTarget", text="")
+        assert target["turnId"] == "a1" and len(target["annotationIds"]) == 1, target
+        assert target["annotationInstructions"] == [BOUND_NOTE], target
+        assert json.loads(path.read_text())["ActiveConversationId"] == child
     if phase == "draft":
         draft = call("aiRevision", turnId="a2")
         row = draft["rows"][0]
@@ -148,7 +160,15 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False, 
                 setup = json.loads(inputs[0]["content"])
                 results = {item["call_id"].rsplit("-", 1)[-1]: item["output"] for item in inputs if item.get("type") == "function_call_output"}
                 if "target" in setup:
-                    assert setup["target"] == "a1" and INSTRUCTION in setup["instruction"], setup
+                    assert setup["target"] == "a1", setup
+                    if phase == "annotation":
+                        annotation, = setup["annotations"]
+                        assert setup["instruction"] == "" and annotation["instruction"] == BOUND_NOTE, setup
+                        assert "x=1" in annotation["snapshotQuote"] and "x=1" in annotation["formulaSource"], annotation
+                        assert annotation["segment"] == "a1-answer" and annotation["originalNumber"] == annotation["currentNumber"], annotation
+                        assert DISCUSSION_NOTE not in inputs[0]["content"], setup
+                    else:
+                        assert INSTRUCTION in setup["instruction"], setup
                     if phase == "direction" and "directionprimary" not in results and not setup.get("decisionNotes"):
                         assert any(tool["name"] == "project" and [t["name"] for t in tool["tools"]] == ["ask_user"] for tool in payload["tools"])
                         reply = function("ask_user", "directionprimary", question="应当怎样改变约定？",
@@ -176,6 +196,8 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False, 
                 else:
                     assert setup["potentiallyAffected"][0]["target"] == "a2" and len(setup["potentiallyAffected"]) == 1, setup
                     assert AFTER in setup["savedAnswer"] and BEFORE in setup["before"] and setup["downstreamSnapshots"], setup
+                    if phase == "annotation":
+                        assert BOUND_NOTE in setup["instruction"] and DISCUSSION_NOTE not in setup["instruction"], setup
                     related_calls.append(payload)
                     if phase == "direction" and "directionrelated" not in results:
                         reply = function("ask_user", "directionrelated", question="怎么处理相关结论？",
@@ -255,7 +277,7 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False, 
             source_history = turns[0]["RevisionHistory"]
             assert len(source_history) == 2 and source_history[1]["Author"] == "ai" and AFTER in turns[0]["Answer"]
             related_history = turns[1].get("RevisionHistory") or []
-            wrote_related = not before and phase in ("full", "ask", "draft", "feedback", "direction", "viewport")
+            wrote_related = not before and phase in ("full", "ask", "draft", "feedback", "direction", "viewport", "annotation")
             assert len(related_history) == (3 if phase == "draft" else 2 if wrote_related or phase == "version" else 0), turns[1]
             latest = RELATED.replace(BEFORE, AFTER) if wrote_related else RELATED
             if phase in ("feedback", "direction"):
@@ -274,6 +296,9 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False, 
             assert turns[1]["Answer"] == latest and turns[2]["Answer"] == later and not turns[2].get("RevisionHistory")
             assert not branch_state.get("Turns") and branch_state["BranchAnchor"]["PreviewSource"] == "x=1"
             assert branch_state["InheritedTurns"][0]["Answer"] == primary["Answer"]
+            if phase == "annotation":
+                assert stored["ActiveConversationId"] == child
+                assert [item["Question"] for item in parent["Entries"]] == [BOUND_NOTE, DISCUSSION_NOTE]
             if wrote_related:
                 assert related_history[0]["Sources"]["a2-answer"] == RELATED and related_history[-1]["Author"] == "ai"
                 if not formal:
@@ -304,7 +329,7 @@ def main():
     parser.add_argument("--build-only", action="store_true")
     parser.add_argument("--activation", action="store_true", help="measure native window activation in foreground")
     phases = ("full", "ask", "deny", "close", "permission", "version", "skip", "draft", "feedback", "direction")
-    parser.add_argument("--phase", choices=(*phases, "viewport"), action="append")
+    parser.add_argument("--phase", choices=(*phases, "viewport", "annotation"), action="append")
     parser.add_argument("--record-viewport", action="store_true", help="record baseline motion without asserting a stable view")
     parser.add_argument("--samples", type=int, default=7)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-ai-related-revision")

@@ -1,0 +1,425 @@
+{
+  "baseline": "0.6.29 (225), 11e6b1dc",
+  "candidate": "0.6.29 (226)",
+  "previousProbeDiagnostic": "AppKit from 224, published Core from 225",
+  "activation": "offscreen AppKit native window, local loopback Responses fixture",
+  "annotationRequest": {
+    "instruction": "",
+    "target": "a1",
+    "turn": 1,
+    "annotations": [
+      {
+        "instruction": "把这个式子改为 x=2。",
+        "snapshotQuote": "$$x=1\\label{a}\\tag{1}$$",
+        "segment": "a1-answer",
+        "tableSource": null,
+        "before": "因此约定 $x=1$。\n\n",
+        "after": "",
+        "formulaSource": "x=1",
+        "originalNumber": "1",
+        "currentNumber": "1"
+      }
+    ]
+  },
+  "annotationFunctional": {
+    "phase": "annotation",
+    "foregroundUnchanged": true,
+    "primaryHistory": 2,
+    "relatedHistory": 2,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "persistedReplayNoNewWrite": true
+  },
+  "historicalAnnotationClarification": {
+    "boundAfterUnrelatedEdit": true,
+    "rejectsUnexpectedAnnotationIds": true,
+    "retainedAcrossClarification": true,
+    "verifiedAnnotations": [
+      {
+        "instruction": "把这个式子改为 x=2。",
+        "snapshotQuote": "$$x=1\\label{a}\\tag{1}$$",
+        "segment": "a1-answer",
+        "tableSource": null,
+        "before": "因此约定 $x=1$。\n\n",
+        "after": "",
+        "formulaSource": "x=1",
+        "originalNumber": "1",
+        "currentNumber": "1"
+      }
+    ]
+  },
+  "comparisons": {
+    "sameFixture": {
+      "medians": {
+        "elapsedMilliseconds": {
+          "baseline": 2714.653875,
+          "candidate": 2719.888834,
+          "pairedDelta": -8.90512600000011
+        },
+        "visiblePrimaryMilliseconds": {
+          "baseline": 1994.616709,
+          "candidate": 1998.379584,
+          "pairedDelta": 9.890625
+        },
+        "netLiveHeapAt520ms": {
+          "baseline": 14314448,
+          "candidate": 14310416,
+          "pairedDelta": 9744
+        },
+        "visibleControls": {
+          "baseline": 23,
+          "candidate": 23,
+          "pairedDelta": 0
+        }
+      },
+      "pairs": [
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2707.164208,
+            "visiblePrimaryMilliseconds": 1985.389167,
+            "netLiveHeapAt520ms": 14314448,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 2689.520708,
+            "visiblePrimaryMilliseconds": 1963.791042,
+            "netLiveHeapAt520ms": 14324192,
+            "visibleControls": 23
+          }
+        },
+        {
+          "candidate": {
+            "elapsedMilliseconds": 2702.501666,
+            "visiblePrimaryMilliseconds": 2001.06375,
+            "netLiveHeapAt520ms": 14296320,
+            "visibleControls": 23
+          },
+          "baseline": {
+            "elapsedMilliseconds": 2711.406792,
+            "visiblePrimaryMilliseconds": 1991.173125,
+            "netLiveHeapAt520ms": 14328384,
+            "visibleControls": 23
+          }
+        },
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2735.200416,
+            "visiblePrimaryMilliseconds": 2014.467041,
+            "netLiveHeapAt520ms": 14268224,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 2726.093375,
+            "visiblePrimaryMilliseconds": 1998.379584,
+            "netLiveHeapAt520ms": 14321776,
+            "visibleControls": 23
+          }
+        },
+        {
+          "candidate": {
+            "elapsedMilliseconds": 2719.888834,
+            "visiblePrimaryMilliseconds": 1997.307584,
+            "netLiveHeapAt520ms": 14284176,
+            "visibleControls": 23
+          },
+          "baseline": {
+            "elapsedMilliseconds": 2739.709333,
+            "visiblePrimaryMilliseconds": 1986.078416,
+            "netLiveHeapAt520ms": 14321968,
+            "visibleControls": 23
+          }
+        },
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2714.653875,
+            "visiblePrimaryMilliseconds": 1994.616709,
+            "netLiveHeapAt520ms": 14285040,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 2734.898125,
+            "visiblePrimaryMilliseconds": 2019.9715,
+            "netLiveHeapAt520ms": 14310416,
+            "visibleControls": 23
+          }
+        },
+        {
+          "candidate": {
+            "elapsedMilliseconds": 2759.84625,
+            "visiblePrimaryMilliseconds": 2035.47525,
+            "netLiveHeapAt520ms": 14318416,
+            "visibleControls": 23
+          },
+          "baseline": {
+            "elapsedMilliseconds": 2745.351791,
+            "visiblePrimaryMilliseconds": 2019.100708,
+            "netLiveHeapAt520ms": 14277632,
+            "visibleControls": 23
+          }
+        },
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2678.001334,
+            "visiblePrimaryMilliseconds": 2002.9115,
+            "netLiveHeapAt520ms": 14325712,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 2689.074625,
+            "visiblePrimaryMilliseconds": 1997.525125,
+            "netLiveHeapAt520ms": 14258656,
+            "visibleControls": 23
+          }
+        }
+      ]
+    },
+    "coreOnly": {
+      "medians": {
+        "elapsedMilliseconds": {
+          "baseline": 2704.39425,
+          "candidate": 2719.889084,
+          "pairedDelta": -6.069625000000087
+        },
+        "visiblePrimaryMilliseconds": {
+          "baseline": 2007.932291,
+          "candidate": 2013.716417,
+          "pairedDelta": -4.392582999999831
+        },
+        "netLiveHeapAt520ms": {
+          "baseline": 14287360,
+          "candidate": 14319664,
+          "pairedDelta": 32304
+        },
+        "visibleControls": {
+          "baseline": 23,
+          "candidate": 23,
+          "pairedDelta": 0
+        }
+      },
+      "pairs": [
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2725.958709,
+            "visiblePrimaryMilliseconds": 2001.489,
+            "netLiveHeapAt520ms": 14272624,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 2719.889084,
+            "visiblePrimaryMilliseconds": 2016.277375,
+            "netLiveHeapAt520ms": 14324080,
+            "visibleControls": 23
+          }
+        },
+        {
+          "candidate": {
+            "elapsedMilliseconds": 2664.251458,
+            "visiblePrimaryMilliseconds": 2007.882667,
+            "netLiveHeapAt520ms": 14325728,
+            "visibleControls": 23
+          },
+          "baseline": {
+            "elapsedMilliseconds": 2684.95525,
+            "visiblePrimaryMilliseconds": 2012.27525,
+            "netLiveHeapAt520ms": 14328432,
+            "visibleControls": 23
+          }
+        },
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2675.680958,
+            "visiblePrimaryMilliseconds": 2020.5585,
+            "netLiveHeapAt520ms": 14321136,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 2744.709417,
+            "visiblePrimaryMilliseconds": 2013.716417,
+            "netLiveHeapAt520ms": 14282112,
+            "visibleControls": 23
+          }
+        },
+        {
+          "candidate": {
+            "elapsedMilliseconds": 2738.87975,
+            "visiblePrimaryMilliseconds": 2018.567667,
+            "netLiveHeapAt520ms": 14311216,
+            "visibleControls": 23
+          },
+          "baseline": {
+            "elapsedMilliseconds": 2653.171625,
+            "visiblePrimaryMilliseconds": 1996.586417,
+            "netLiveHeapAt520ms": 14270640,
+            "visibleControls": 23
+          }
+        },
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2745.40925,
+            "visiblePrimaryMilliseconds": 2017.098959,
+            "netLiveHeapAt520ms": 14287360,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 2664.305083,
+            "visiblePrimaryMilliseconds": 2006.884125,
+            "netLiveHeapAt520ms": 14319664,
+            "visibleControls": 23
+          }
+        },
+        {
+          "candidate": {
+            "elapsedMilliseconds": 2654.35575,
+            "visiblePrimaryMilliseconds": 2001.844333,
+            "netLiveHeapAt520ms": 14326704,
+            "visibleControls": 23
+          },
+          "baseline": {
+            "elapsedMilliseconds": 2728.67875,
+            "visiblePrimaryMilliseconds": 2007.932291,
+            "netLiveHeapAt520ms": 14265488,
+            "visibleControls": 23
+          }
+        },
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2704.39425,
+            "visiblePrimaryMilliseconds": 1980.395666,
+            "netLiveHeapAt520ms": 14319344,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 3610.307375,
+            "visiblePrimaryMilliseconds": 2619.542917,
+            "netLiveHeapAt520ms": 14295328,
+            "visibleControls": 23
+          }
+        }
+      ]
+    },
+    "olderProbe": {
+      "medians": {
+        "elapsedMilliseconds": {
+          "baseline": 2740.435042,
+          "candidate": 2727.68875,
+          "pairedDelta": -10.063376000000062
+        },
+        "visiblePrimaryMilliseconds": {
+          "baseline": 2017.208375,
+          "candidate": 2003.037583,
+          "pairedDelta": -16.64962400000013
+        },
+        "netLiveHeapAt520ms": {
+          "baseline": 13140752,
+          "candidate": 14299168,
+          "pairedDelta": 1157456
+        },
+        "visibleControls": {
+          "baseline": 23,
+          "candidate": 23,
+          "pairedDelta": 0
+        }
+      },
+      "pairs": [
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2740.435042,
+            "visiblePrimaryMilliseconds": 2081.890667,
+            "netLiveHeapAt520ms": 13132064,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 2727.931334,
+            "visiblePrimaryMilliseconds": 1993.585209,
+            "netLiveHeapAt520ms": 14317424,
+            "visibleControls": 23
+          }
+        },
+        {
+          "candidate": {
+            "elapsedMilliseconds": 2743.830334,
+            "visiblePrimaryMilliseconds": 2018.577167,
+            "netLiveHeapAt520ms": 14313248,
+            "visibleControls": 23
+          },
+          "baseline": {
+            "elapsedMilliseconds": 2742.83075,
+            "visiblePrimaryMilliseconds": 2020.646584,
+            "netLiveHeapAt520ms": 13146944,
+            "visibleControls": 23
+          }
+        },
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2730.930917,
+            "visiblePrimaryMilliseconds": 2014.332959,
+            "netLiveHeapAt520ms": 13399568,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 2664.698333,
+            "visiblePrimaryMilliseconds": 1992.516708,
+            "netLiveHeapAt520ms": 14291088,
+            "visibleControls": 23
+          }
+        },
+        {
+          "candidate": {
+            "elapsedMilliseconds": 2660.016,
+            "visiblePrimaryMilliseconds": 2003.037583,
+            "netLiveHeapAt520ms": 14299168,
+            "visibleControls": 23
+          },
+          "baseline": {
+            "elapsedMilliseconds": 2780.6435,
+            "visiblePrimaryMilliseconds": 2055.763417,
+            "netLiveHeapAt520ms": 13433408,
+            "visibleControls": 23
+          }
+        },
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2669.540125,
+            "visiblePrimaryMilliseconds": 2013.622166,
+            "netLiveHeapAt520ms": 13120928,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 2715.42425,
+            "visiblePrimaryMilliseconds": 1996.972542,
+            "netLiveHeapAt520ms": 14276752,
+            "visibleControls": 23
+          }
+        },
+        {
+          "candidate": {
+            "elapsedMilliseconds": 2731.764458,
+            "visiblePrimaryMilliseconds": 2014.904583,
+            "netLiveHeapAt520ms": 14318640,
+            "visibleControls": 23
+          },
+          "baseline": {
+            "elapsedMilliseconds": 2741.827834,
+            "visiblePrimaryMilliseconds": 2017.208375,
+            "netLiveHeapAt520ms": 13140752,
+            "visibleControls": 23
+          }
+        },
+        {
+          "baseline": {
+            "elapsedMilliseconds": 2652.7075,
+            "visiblePrimaryMilliseconds": 1996.193125,
+            "netLiveHeapAt520ms": 13124736,
+            "visibleControls": 23
+          },
+          "candidate": {
+            "elapsedMilliseconds": 2727.68875,
+            "visiblePrimaryMilliseconds": 2004.883666,
+            "netLiveHeapAt520ms": 14282192,
+            "visibleControls": 23
+          }
+        }
+      ]
+    }
+  }
+}

@@ -643,6 +643,7 @@ struct AIRevisionProposal: Decodable {
     let revisionTaskId: String?
     let notice: String?
     let decisionNotes: [AIRevisionDecisionNote]?
+    let reviewInstruction: String?
 }
 
 struct AIRevisionClarification: Decodable {
@@ -654,6 +655,8 @@ struct AIRevisionClarification: Decodable {
 struct AIRevisionTarget: Decodable {
     let turnId: String?
     let notice: String?
+    let annotationIds: [String]?
+    let annotationInstructions: [String]?
 }
 
 struct AIRevisionDraftState: Decodable {
