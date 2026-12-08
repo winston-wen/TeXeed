@@ -1,0 +1,296 @@
+{
+  "release": "0.6.23+f00d9546c5fcb457465fe5be1a6e51ae18d02080",
+  "paneSizeDip": [
+    780,
+    700
+  ],
+  "paneInWindowDip": [
+    700,
+    82,
+    780,
+    700
+  ],
+  "paneOriginScreenPx": [
+    1442,
+    224
+  ],
+  "dpi": 192,
+  "rectOrder": [
+    "x",
+    "y",
+    "width",
+    "height"
+  ],
+  "defaultStatusText": "请在 AI 设置中激活已配置的连接。",
+  "normalNoStatus": {
+    "viewport": [
+      8,
+      39.29,
+      736,
+      539.71
+    ],
+    "focusRects": {
+      "pre": [
+        56,
+        99.29,
+        645,
+        36.5
+      ],
+      "table-text": [
+        209,
+        199.787,
+        120,
+        36.5
+      ],
+      "attachment": [
+        350,
+        199.787,
+        140.36,
+        29.4
+      ],
+      "far": [
+        581,
+        199.787,
+        120,
+        36.5
+      ],
+      "radio-甲": [
+        68,
+        200.287,
+        37,
+        22.4
+      ],
+      "radio-乙": [
+        122.247,
+        200.287,
+        37,
+        22.4
+      ],
+      "post": [
+        74,
+        282.287,
+        626,
+        81
+      ],
+      "replyTime": [
+        56,
+        402.413,
+        684,
+        43.5
+      ]
+    },
+    "replyTimeFocusLabel": "AiReplyStatus:未记录 答复",
+    "radioFirstLeft": {
+      "before": {
+        "focus": "radio-甲",
+        "rect": [
+          68,
+          179.29,
+          37,
+          22.4
+        ],
+        "tableX": 0,
+        "documentY": 37.897
+      },
+      "stable": {
+        "focus": "radio-甲",
+        "rect": [
+          68,
+          179.29,
+          37,
+          22.4
+        ],
+        "tableX": 0,
+        "documentY": 37.897
+      }
+    },
+    "naturalPreTop": 116.19,
+    "initialDocumentY": 16.9,
+    "afterReply": [
+      {
+        "focus": "question",
+        "text": "下一轮测试",
+        "rect": [
+          51,
+          483.913,
+          681,
+          28.4
+        ]
+      },
+      {
+        "focus": "sent",
+        "rect": [
+          56,
+          507.313,
+          684,
+          26.5
+        ]
+      },
+      {
+        "focus": "answer",
+        "text": "独立下一轮正文。",
+        "rect": [
+          51,
+          551.873,
+          689,
+          145.623
+        ]
+      },
+      {
+        "focus": "reply",
+        "rect": [
+          56,
+          535.5,
+          684,
+          43.5
+        ]
+      },
+      {
+        "focus": "composer",
+        "rect": [
+          54,
+          580,
+          676,
+          81
+        ]
+      }
+    ],
+    "embeddedNextTurnFieldReachedByTab": false
+  },
+  "distant": {
+    "noStatus": {
+      "viewport": [
+        8,
+        39.29,
+        736,
+        539.71
+      ],
+      "tabIntoTable": {
+        "focus": "table-text",
+        "rect": [
+          209,
+          542.5,
+          120,
+          36.5
+        ],
+        "documentYBeforeAfter": [
+          0,
+          970.493
+        ],
+        "topBody": "表前远距离段落 23。仅用于隔离键盘测试。",
+        "topBodyVisibleRect": [
+          56,
+          39.29,
+          349.847,
+          18.82
+        ]
+      },
+      "shiftTabBack": {
+        "focus": "pre",
+        "rect": [
+          56,
+          39.29,
+          645,
+          36.5
+        ],
+        "documentYBeforeAfter": [
+          970.493,
+          76.9
+        ],
+        "topBody": "表前远距离段落 1。仅用于隔离键盘测试。",
+        "topBodyVisibleRect": [
+          56,
+          89.517,
+          339.047,
+          23.4
+        ]
+      }
+    },
+    "defaultStatus": {
+      "viewport": [
+        8,
+        39.29,
+        736,
+        521.08
+      ],
+      "tabIntoTable": {
+        "focus": "table-text",
+        "rect": [
+          209,
+          523.87,
+          120,
+          36.5
+        ],
+        "documentYBeforeAfter": [
+          0,
+          989.123
+        ],
+        "topBody": "表前远距离段落 24。仅用于隔离键盘测试。",
+        "topBodyVisibleRect": [
+          56,
+          54.207,
+          349.847,
+          23.4
+        ]
+      },
+      "shiftTabBack": {
+        "focus": "pre",
+        "rect": [
+          56,
+          39.29,
+          645,
+          36.5
+        ],
+        "documentYBeforeAfter": [
+          989.123,
+          76.9
+        ],
+        "topBody": "表前远距离段落 1。仅用于隔离键盘测试。",
+        "topBodyVisibleRect": [
+          56,
+          89.517,
+          339.047,
+          23.4
+        ]
+      }
+    }
+  },
+  "locked": {
+    "variants": [
+      "noStatus",
+      "defaultStatus"
+    ],
+    "field": [
+      209,
+      159.29,
+      120,
+      36.5
+    ],
+    "popup": [
+      209,
+      196,
+      208,
+      40.5
+    ],
+    "unlockButton": [
+      282,
+      202,
+      124,
+      28.5
+    ],
+    "popupScreenPx": [
+      1860,
+      616,
+      416,
+      81
+    ],
+    "unlockButtonScreenPx": [
+      2006,
+      628,
+      248,
+      57
+    ],
+    "focusAfterTab": "unlock-popup-button",
+    "focusAfterEscape": "table-text"
+  }
+}

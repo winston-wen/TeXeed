@@ -360,6 +360,27 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const exerciseTurn = oldSession.turns.find(t => t.answer?.some(item => item.kind === 'exercise'));
     assert.equal(exerciseTurn.formUnlockedSubmissionId, await page.evaluate(() => window.originalUnlockMarker), '切换会话后排版完成不得解锁原题');
     await page.evaluate(() => { delete document.fonts.status; delete document.fonts.ready; });
+    await page.evaluate(() => branchDemo.reset());
+    await page.locator('#demo-forms').click();
+    await page.locator('#demo-forms').click();
+    const rounds = page.locator('#transcript .turn:has(.exercise)');
+    const firstRound = rounds.nth(0), secondRound = rounds.nth(1);
+    const textBlocks = secondRound.locator('[data-block-id]:not([hidden])');
+    const reply = firstRound.locator('.reply-time');
+    await reply.evaluate(node => { node.tabIndex = -1; node.focus({ preventScroll: true }); });
+    const sent = secondRound.locator('.sent-time'), question = secondRound.locator('.turn-question');
+    const nextReply = secondRound.locator('.reply-time'), nextBody = textBlocks.first();
+    const isFocused = node => node.evaluate(element => document.activeElement === element);
+    for (const step of [question, sent, nextBody, nextReply]) {
+      await page.keyboard.press('Tab');
+      assert(await isFocused(step), '键盘沿下一轮的问题、发送时间、正文和答复时间前进');
+    }
+    for (const step of [nextBody, sent, question, reply]) {
+      await page.keyboard.press('Shift+Tab');
+      assert(await isFocused(step), '反向遍历回到原轮答复时间');
+    }
+    for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
+    assert(await isFocused(page.locator('#composer')), '末轮答复时间之后进入主输入框');
     assert.deepEqual(errors, []);
     console.log('PASS forms: four controls, persistence, next-message snapshot and lock.');
   } finally { await browser.close(); }

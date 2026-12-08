@@ -2358,13 +2358,14 @@ $('thread').addEventListener('keydown',event=>{
   event.preventDefault();if(event.key==='Enter'&&!event.repeat)toggleHeadingLink(start);return;
  }
  if(event.key!=='Tab')return;
- // Preserve ordinary traversal of embedded forms and revision editors.
- if(answer&&start.querySelector('input,textarea,select,[contenteditable=true]'))return;
+ // A focused editor handles its own traversal. The outer answer is a separate stop.
+ if(answer&&start.querySelector('[contenteditable=true]'))return;
  const back=event.shiftKey,body=()=>turn.querySelector('.answer'),status=()=>turn.querySelector('.turn-footer[tabindex]'),
        sentTime=()=>turn.querySelector('.sent-time[tabindex]');
  const target=heading||turnLink?(back?body():status()):answer?(back?sentTime():status()):
   reply?(back?body():turn.nextElementSibling?.querySelector('.question,.fold-number')||$('composer')):
-  sent?(back?turn.querySelector('.question'):body()):question&&!back?sentTime():null;
+  sent?(back?turn.querySelector('.question'):body()):
+  question?(back?turn.previousElementSibling?.querySelector('.turn-footer[tabindex],.fold-number'):sentTime()):null;
  if(!target)return;
  event.preventDefault();cancelReadingRestore();target.focus({preventScroll:true});
  if(turnLink&&back){

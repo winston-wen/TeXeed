@@ -57,8 +57,16 @@ private struct ReaderProbe {
         let loadTime = milliseconds(since: loadStart)
 
         if practiceFocus {
-            let report = try await practiceNavigation(in: reader, outer: outer, window: window,
-                                                      scenario: CommandLine.arguments.last ?? "normal")
+            let fullPanel = CommandLine.arguments.contains("--full-practice-panel")
+            if fullPanel {
+                let notice = CommandLine.arguments.contains("--practice-status") ? "请在 AI 设置中激活已配置的连接。" : ""
+                // Let the catalog lookup settle before controlling the shared status row.
+                try await Task.sleep(for: .milliseconds(180))
+                pane.showNotice(notice)
+                pane.layoutSubtreeIfNeeded()
+            }
+            let report = try await practiceNavigation(in: reader, outer: outer, window: window, pane: pane,
+                                                      fullPanel: fullPanel, scenario: CommandLine.arguments.last ?? "normal")
             let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .prettyPrinted])
             print(String(decoding: data, as: UTF8.self))
             await controller.finishCleanup()
@@ -784,7 +792,7 @@ private struct ReaderProbe {
     }
 
     static func practiceNavigation(in reader: AIReadingTextView, outer: NSScrollView, window: NSWindow,
-                                   scenario: String) async throws -> [String: Any] {
+                                   pane: AIWorkspaceView, fullPanel: Bool, scenario: String) async throws -> [String: Any] {
         func name(_ view: NSView) -> String? {
             if view === reader { return "reader" }
             if view.accessibilityIdentifier() == "TeXeed.AI.ReplyTimestamp" { return "reply" }
@@ -797,6 +805,33 @@ private struct ReaderProbe {
         func fieldFocus(_ label: String) {
             if let field = target(label) { _ = window.makeFirstResponder(field) }
         }
+        func panelFrame(_ view: NSView) -> [CGFloat] {
+            let rect: NSRect
+            if let other = view.window, other !== window {
+                let screen = other.convertToScreen(view.convert(view.bounds, to: nil))
+                rect = pane.convert(window.convertFromScreen(screen), from: nil)
+            } else {
+                rect = pane.convert(view.bounds, from: view)
+            }
+            let top = pane.isFlipped ? rect.minY : pane.bounds.maxY - rect.maxY
+            return [rect.minX, top, rect.width, rect.height]
+        }
+        func visibleText() -> String {
+            guard let layout = reader.layoutManager, let container = reader.textContainer, layout.numberOfGlyphs > 0 else {
+                return ""
+            }
+            let origin = reader.textContainerOrigin
+            let y = outer.documentVisibleRect.minY - origin.y
+            let glyph = layout.glyphIndex(for: NSPoint(x: 0, y: max(0, y)), in: container)
+            guard glyph < layout.numberOfGlyphs else { return "" }
+            var line = NSRange()
+            let frame = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
+            if frame.maxY <= y, NSMaxRange(line) < layout.numberOfGlyphs {
+                _ = layout.lineFragmentRect(forGlyphAt: NSMaxRange(line), effectiveRange: &line)
+            }
+            let characters = layout.characterRange(forGlyphRange: line, actualGlyphRange: nil)
+            return (reader.string as NSString).substring(with: characters).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
         func focusSample() -> [String: Any] {
             var responder = window.firstResponder as? NSView
             if let editor = responder as? NSTextView, editor.isFieldEditor { responder = editor.delegate as? NSView }
@@ -808,6 +843,31 @@ private struct ReaderProbe {
                 "tableMounted": table != nil, "popup": popup != nil,
                 "commandFocused": (popup?.firstResponder as? NSButton)?.title == "解锁本轮题目",
             ]
+            if fullPanel {
+                result["viewport"] = panelFrame(outer.contentView)
+                result["topText"] = visibleText()
+                if let responder {
+                    result["focusRect"] = panelFrame(responder)
+                    if responder === reader {
+                        let selected = reader.selectedRange().location
+                        let contents = reader.string as NSString
+                        if selected < contents.length {
+                            result["focusedText"] = contents.substring(with: contents.lineRange(for: NSRange(location: selected, length: 0)))
+                                .trimmingCharacters(in: .whitespacesAndNewlines)
+                        }
+                    }
+                }
+                if let popup {
+                    if let canvas = popup.contentView, let body = views(canvas).first(where: {
+                        $0.accessibilityIdentifier() == "TeXeed.AI.PracticeUnlockSurface"
+                    }) {
+                        result["popupRect"] = panelFrame(body)
+                    }
+                    if let command = popup.firstResponder as? NSButton {
+                        result["commandRect"] = panelFrame(command)
+                    }
+                }
+            }
             if let responder, responder.isDescendant(of: reader) {
                 let vertical = outer.documentVisibleRect
                 let rect = reader.convert(responder.bounds, from: responder)
@@ -840,8 +900,20 @@ private struct ReaderProbe {
             return focusSample()
         }
 
-        try await until("first field is mounted") { target("pre") != nil }
-        fieldFocus("pre")
+        let initialField = fullPanel && scenario == "locked" ? "table-text" : "pre"
+        try await until("first field is mounted") { target(initialField) != nil }
+        if fullPanel, scenario != "distant" {
+            let clip = outer.contentView
+            var bounds = clip.bounds
+            let control = try require(target(initialField), "first practice field")
+            let panelY = panelFrame(control)[1]
+            let inset: CGFloat = scenario == "normal" ? 60 : 120
+            bounds.origin.y += panelY - panelFrame(clip)[1] - inset
+            NotificationCenter.default.post(name: NSScrollView.willStartLiveScrollNotification, object: outer)
+            clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+            outer.reflectScrolledClipView(clip)
+        }
+        fieldFocus(initialField)
         let measuredHeap = heap()
         let measuredStart = ContinuousClock.now
         var result: [String: Any] = ["initial": focusSample()]
@@ -856,6 +928,11 @@ private struct ReaderProbe {
             var forward: [[String: Any]] = []
             var backward: [[String: Any]] = []
             for _ in 0..<7 { forward.append(try await key()) }
+            if fullPanel && scenario == "normal" {
+                var following: [[String: Any]] = []
+                for _ in 0..<5 { following.append(try await key()) }
+                result["afterReply"] = following
+            }
             fieldFocus("post")
             for _ in 0..<6 { backward.append(try await key(backward: true)) }
             result["forward"] = forward
@@ -880,6 +957,11 @@ private struct ReaderProbe {
             }
             if scenario == "normal" {
                 fieldFocus("甲")
+                if fullPanel {
+                    result["beforeFirstLeft"] = focusSample()
+                    result["firstLeft"] = try await key(123)
+                    fieldFocus("甲")
+                }
                 let first = try await key(124)
                 let second = try await key(123)
                 fieldFocus("乙")

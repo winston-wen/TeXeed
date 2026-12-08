@@ -2513,8 +2513,13 @@ enum AIKeychain {
             changeTurnFold(surface.part == .hint ? .group : .toggle, id: control.id,
                            preserving: control, hintFocus: surface.part == .hint, nativeFocus: focused)
         }
-        surface.tabToReading = { [weak self] in
-            guard let self, let window else { return false }
+        surface.tabToReading = { [weak self, weak surface] backward in
+            guard let self, let surface, let window else { return false }
+            if surface.part == .timestamp {
+                let range = backward ? questionSpans.first(where: { $0.turn == surface.turnID })?.range
+                    : answerFocusRange(turn: surface.turnID)
+                if let range { return focusReadingText(at: range, reveal: true) }
+            }
             return window.makeFirstResponder(transcript)
         }
         return surface
@@ -2894,9 +2899,13 @@ enum AIKeychain {
     }
 
     private func revealFocusLine(_ range: NSRange) {
+        revealFocusRect(foldTextRect(range, line: true))
+    }
+
+    private func revealFocusRect(_ row: NSRect?) {
         cancelViewportRestore()
         cancelWidthReadingRestore()
-        guard let row = foldTextRect(range, line: true) else { return }
+        guard let row else { return }
         let viewport = reading.documentVisibleRect
         if row.minY < viewport.minY || row.maxY > viewport.maxY {
             followsLiveReply = false
@@ -2910,6 +2919,14 @@ enum AIKeychain {
         transcript.setSelectedRange(NSRange(location: range.location, length: 0))
         if reveal { revealFocusLine(range) }
         return window.makeFirstResponder(transcript)
+    }
+
+    private func answerFocusRange(turn: String) -> NSRange? {
+        guard let answer = answerSpans.first(where: { $0.id == turn })?.range, answer.length > 0 else { return nil }
+        guard let divider = answerDividers.first(where: { $0.range.location == answer.location }) else { return answer }
+        // Leave the divider and its newline outside the answer's keyboard stop.
+        let start = NSMaxRange(divider.range) + 1
+        return start < NSMaxRange(answer) ? NSRange(location: start, length: NSMaxRange(answer) - start) : answer
     }
 
     private func focusFoldSurface(_ control: FoldControl) -> Bool {
@@ -2930,9 +2947,12 @@ enum AIKeychain {
     }
 
     private func inlineFocusBox(_ stop: InlineStop, range: NSRange) -> NSRect? {
-        if case .reply = stop, let line = foldTextRect(range, line: true) {
+        if case let .reply(turn) = stop, let line = foldTextRect(range, line: true) {
             let lanes = readingLanes
-            return NSRect(x: lanes.textLeading, y: line.minY, width: lanes.footerWidth, height: line.height)
+            let footer = replyFooters.first { $0.id == turn }
+            let end = footer.flatMap { foldTextRect(NSRange(location: NSMaxRange($0.range) - 1, length: 1), line: true) }
+            let bottom = max(line.maxY, end?.maxY ?? line.maxY)
+            return NSRect(x: lanes.textLeading, y: line.minY, width: lanes.footerWidth, height: bottom - line.minY)
         }
         if case let .turnLink(id) = stop, let reader = turnLinkOrigins[id]?.reader {
             // The table can be offscreen after a jump. Keep its focused source
@@ -2961,7 +2981,10 @@ enum AIKeychain {
     private func setInlineFocus(_ stop: InlineStop, reveal: Bool) -> Bool {
         guard let window, let conversation = current?.id, let range = inlineFocusRange(stop),
               let rect = inlineFocusBox(stop, range: range) else { return false }
-        if reveal { revealFocusLine(range) }
+        if reveal {
+            if case .reply = stop { revealFocusRect(rect) }
+            else { revealFocusLine(range) }
+        }
         if case .reply = stop,
            let actual = practicePlacements.first(where: { $0.offset == range.location })?.view as? AIRetryReplyFooter {
             placeReadingOverlays()
@@ -3063,7 +3086,7 @@ enum AIKeychain {
             }
             return setInlineFocus(.reply(turn), reveal: true)
         case let .reply(turn):
-            if backward, let answer = answerSpans.first(where: { $0.id == turn })?.range {
+            if backward, let answer = answerFocusRange(turn: turn) {
                 return focusReadingText(at: answer, reveal: true)
             }
             guard let range = inlineFocusRange(.reply(turn)) else { return false }
@@ -3096,16 +3119,23 @@ enum AIKeychain {
         guard !historyOnly, !transcript.annotationMarking else { return false }
         let offset = explicitOffset ?? transcript.selectedRange().location
         if let answer = answerSpans.first(where: { NSLocationInRange(offset, $0.range) }) {
-            // Embedded practice and revision editors already own their tab
-            // routes. Do not bypass them from their containing answer.
-            if practicePanels[answer.id] != nil || revisionSurface?.revision.turnId == answer.id { return false }
+            // The revision surface handles its own traversal.
+            if revisionSurface?.revision.turnId == answer.id { return false }
             if !backward { return setInlineFocus(.reply(answer.id), reveal: true) }
             if let sent = foldControls.first(where: { $0.id == answer.id && $0.isTimestamp }) {
                 return focusFoldSurface(sent)
             }
-        } else if !backward, let question = questionSpans.first(where: { NSLocationInRange(offset, $0.range) }),
-                  let sent = foldControls.first(where: { $0.id == question.turn && $0.isTimestamp }) {
-            return focusFoldSurface(sent)
+        } else if let question = questionSpans.first(where: { NSLocationInRange(offset, $0.range) }) {
+            if backward {
+                let reply = replyFooters.last { $0.range.location < question.range.location }
+                let folded = foldedRows.last { $0.target.location < question.range.location }
+                if let folded, reply.map({ $0.range.location < folded.target.location }) ?? true {
+                    return focusFoldSurface(folded)
+                }
+                if let reply { return setInlineFocus(.reply(reply.id), reveal: true) }
+            } else if let sent = foldControls.first(where: { $0.id == question.turn && $0.isTimestamp }) {
+                return focusFoldSurface(sent)
+            }
         }
         return false
     }

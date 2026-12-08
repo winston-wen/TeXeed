@@ -140,13 +140,14 @@ def compare(actual, expected):
     assert len(actual) == len(expected) and all(abs(a - b) <= 0.02 for a, b in zip(actual, expected)), (actual, expected)
 
 
-def verify_practice_focus(report, scenario):
+def verify_practice_focus(report, scenario, full_panel=False):
     reference = json.loads((ROOT / "tests/performance-baselines/macos-ai-practice-focus-20261208/kuma.json").read_text())
-    assert report["initial"]["focus"] == "pre", report["initial"]
+    initial_field = "table-text" if full_panel and scenario == "locked" else "pre"
+    assert report["initial"]["focus"] == initial_field, report["initial"]
     if scenario == "locked":
         assert report["initial"]["popup"] and not report["initial"]["commandFocused"]
-        assert report["open"]["focus"] == "pre" and report["open"]["commandFocused"]
-        assert report["escape"]["focus"] == "pre" and not report["escape"]["popup"]
+        assert report["open"]["focus"] == initial_field and report["open"]["commandFocused"]
+        assert report["escape"]["focus"] == initial_field and not report["escape"]["popup"]
         assert report["reverse"]["focus"] == "pre" and report["reverse"]["popup"]
         return
 
@@ -163,6 +164,16 @@ def verify_practice_focus(report, scenario):
         assert report["rightClippedBefore"]["focus"] == "attachment" and report["rightClippedAfter"]["focus"] == "far"
         compare([report["rightClippedAfter"]["x"] - report["rightClippedBefore"]["x"]], [reference["rightReveal"]])
         compare([step["y"] for step in report["forward"][:6]], [report["initial"]["y"]] * 6)
+        if full_panel:
+            before, after = report["beforeFirstLeft"], report["firstLeft"]
+            assert before["focus"] == after["focus"] == "甲"
+            assert (before["x"], before["y"], before["focusRect"]) == (after["x"], after["y"], after["focusRect"])
+            compare([forward["reply"]["focusRect"][3]], [43.5])
+            question, sent, answer, reply, composer = report["afterReply"]
+            assert question["focus"] == "reader" and "下一轮测试" in question["focusedText"], question
+            assert sent["focus"].endswith("发送"), sent
+            assert answer["focus"] == "reader" and answer["focusedText"] == "独立下一轮正文。", answer
+            assert reply["focus"] == "reply" and composer["focus"] == "AI 对话输入", report["afterReply"]
     else:
         assert not report["initial"]["tableMounted"] and forward["table-text"]["tableMounted"]
         compare([forward["table-text"]["verticalEdges"][1], report["backward"][-1]["verticalEdges"][0]], [0, 0])
@@ -258,6 +269,8 @@ def main():
     parser.add_argument("--mixed-grading", action="store_true")
     parser.add_argument("--practice-focus", choices=["normal", "distant", "locked"])
     parser.add_argument("--record-practice-focus", action="store_true")
+    parser.add_argument("--full-practice-panel", action="store_true")
+    parser.add_argument("--practice-status", action="store_true")
     parser.add_argument("--record-grading", action="store_true", help="Record grading evidence without applying the KUMA geometry assertions")
     args = parser.parse_args()
     if args.measure and not (args.baseline_sources and args.baseline_bridge):
@@ -278,12 +291,15 @@ def main():
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
     if args.practice_focus:
-        result = subprocess.run([probe, project, notebook, "--practice-focus", args.practice_focus], env=env,
+        flags = ["--full-practice-panel"] if args.full_practice_panel else []
+        if args.practice_status:
+            flags.append("--practice-status")
+        result = subprocess.run([probe, project, notebook, *flags, "--practice-focus", args.practice_focus], env=env,
                                 timeout=35, text=True, stdout=subprocess.PIPE, check=True)
         report = json.loads(result.stdout)
         (run / "practice-focus.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         if not args.record_practice_focus:
-            verify_practice_focus(report, args.practice_focus)
+            verify_practice_focus(report, args.practice_focus, args.full_practice_panel)
             print(f"PASS: practice keyboard focus ({args.practice_focus})")
         return
     warm_math(bridge, env, wide=args.pointers or args.rail_paint)

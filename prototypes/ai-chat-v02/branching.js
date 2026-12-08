@@ -429,7 +429,7 @@
       controls.sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
       next = controls[controls.indexOf(origin) + (event.shiftKey ? -1 : 1)]?.item;
       if (!next) {
-        next = event.shiftKey ? reader : container.querySelector('.time:last-child');
+        next = event.shiftKey ? reader : container.querySelector('.reply-time');
         if (next && next !== reader) next.tabIndex = -1;
       }
     } else {
@@ -444,6 +444,26 @@
     event.preventDefault();
     next.focus({ preventScroll: true });
     if (next !== reader) revealPracticeFocus(next);
+  }
+  function turnNavigation(event) {
+    if (event.defaultPrevented || event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+    const source = event.target;
+    const turn = source.closest('.turn');
+    if (!turn) return;
+    const question = row => row?.querySelector('.turn-question');
+    const sent = turn.querySelector('.sent-time');
+    const body = turn.querySelector('[data-block-id]:not([hidden])');
+    const reply = row => row?.querySelector('.reply-time');
+    let next;
+    if (source === question(turn)) next = event.shiftKey ? reply(turn.previousElementSibling) : sent;
+    else if (source === sent) next = event.shiftKey ? question(turn) : body || reply(turn);
+    else if (source === body) next = event.shiftKey ? sent : reply(turn);
+    else if (source === reply(turn)) next = event.shiftKey ? body || sent : question(turn.nextElementSibling) || composer;
+    if (!next) return;
+    event.preventDefault();
+    if (!next.hasAttribute('tabindex') && next !== composer) next.tabIndex = -1;
+    next.focus({ preventScroll: true });
+    if (next !== composer) next.scrollIntoView({ block: 'nearest' });
   }
   function mountMultilineAnswer(note, numbers, mirror) {
     const numberTrack = document.createElement('span');
@@ -769,7 +789,7 @@
         const sourceText = (current().source.quote || '提问出处').replace(/\s+/g, ' ').trim();
         origin.innerHTML = '引用：' + renderReferenceSummary(current().source.kind === 'math' && current().source.math ? '\\(' + current().source.math + '\\)' : sourceText); origin.title = sourceText; wrap.appendChild(origin);
       }
-      appendText('div', 'time', '示例时间　发送', wrap);
+      appendText('div', 'time sent-time', '示例时间　发送', wrap);
       if (turn.quote && !(i === 0 && current().parent && turn.quote === current().source?.quote)) quoteElement(wrap, '引用', turn.quote);
       for (const ref of turn.references || []) { const matches = state.sessions.filter(s => s.turns.some(t => t.answer.some(b => b.id === ref.blockId))); const origin = ref.sessionId ? session(ref.sessionId) : matches.length === 1 ? matches[0] : null; const target = origin && matches.some(s => s.id === origin.id) ? document.createElement('button') : document.createElement('div'); if (origin && target.tagName === 'BUTTON') { target.type = 'button'; target.className = 'sent-reference'; target.dataset.referenceSession = origin.id; target.dataset.referenceBlock = ref.blockId; if (Number.isInteger(ref.textOffset)) target.dataset.referenceOffset = ref.textOffset; } renderReferencePreview(target, ref, true); wrap.appendChild(target); if (ref.comment) appendText('p', 'passage', ref.comment, wrap); if (ref.attachments?.length) { const media = document.createElement('div'); media.className = 'attachment-list'; renderAttachments(media, ref.attachments); wrap.appendChild(media); } }
       if (turn.attachments?.length) { const media = document.createElement('div'); media.className = 'attachment-list'; renderAttachments(media, turn.attachments); wrap.appendChild(media); }
@@ -793,7 +813,7 @@
         wrap.appendChild(activity);
       }
       const end = document.createElement('hr'); end.className = 'answer-rule'; wrap.appendChild(end);
-      appendText('div', 'time', '示例时间　答复', wrap); return wrap;
+      appendText('div', 'time reply-time', '示例时间　答复', wrap); return wrap;
   }
   function renderTranscript() {
     dismissPracticeFileMenu?.();
@@ -1537,6 +1557,7 @@
   function toggleHeading(target) { const heading = target.closest('[data-heading-id]'); if (!heading || window.getSelection()?.toString().trim()) return; const section = heading.closest('.turn'), turnIndex = Array.from(transcript.children).indexOf(section); const turn = current().turns[turnIndex]; if (!turn) return; const collapsed = heading.getAttribute('aria-expanded') === 'true'; turn.collapsedSections ||= {}; turn.collapsedSections[heading.dataset.headingId] = collapsed; syncFoldVisibility(section, turn); save(); }
   transcript.addEventListener('click', e => { const turnId = e.target.closest('[data-open-turn]')?.dataset.openTurn; if (turnId) { cancelReaderPosition(); const turn = transcript.querySelector('[data-turn-id="' + CSS.escape(turnId) + '"]'); if (turn) turn.scrollIntoView({block:'center'}); else $('status').textContent = '无法定位目标轮次。'; return; } const id = e.target.closest('[data-open-session]')?.dataset.openSession; if (id) { navigate(id); return; } const source = e.target.closest('[data-source-session]')?.dataset.sourceSession; if (source) { parentSource(session(source)); return; } const reference = e.target.closest('[data-reference-session]'); if (reference) { const target = session(reference.dataset.referenceSession); if (!target) { $('status').textContent = '无法定位引用出处。'; return; } const blockId = reference.dataset.referenceBlock; unfoldFor(target, blockId); const offset = reference.dataset.referenceOffset; navigate(target.id, { blockId, textOffset: offset === undefined ? undefined : Number(offset), center: true }); return; } const el = e.target.closest('[data-block-id]'); if (el && !window.getSelection()?.toString().trim()) { transcript.querySelector('.focused-passage')?.classList.remove('focused-passage'); el.classList.add('focused-passage'); focusedBlock = blockContext(el); $('bookmark-paragraph').disabled = false; } toggleHeading(e.target); });
   transcript.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-heading-id]')) { e.preventDefault(); toggleHeading(e.target); } });
+  transcript.addEventListener('keydown', turnNavigation);
   $('composer-context').addEventListener('click', e => { if (e.target.id !== 'cancel-context') return; if (state.pending?.kind === 'branch') state.pending = null; else state.pending = null; setComposer(); save(); });
   composer.addEventListener('beforeinput', e => { mentionHistoryInput = e.inputType === 'historyUndo' || e.inputType === 'historyRedo'; });
   composer.addEventListener('input', () => { if (state.pending?.kind === 'branch' && state.pending.parentId === state.active) state.pending.draft = composer.value; else current().draft = composer.value; const attachments = mainAttachments(), key = state.active + (state.pending?.kind === 'branch' ? ':branch' : ''), stash = mentionUndo.get(key) || []; const changed = reconcileMentions(attachments, stash); mentionUndo.set(key, stash); mentionHistoryInput = false; if (changed) renderMainAttachments(); saveDraft(); showMentions(); });

@@ -9,7 +9,7 @@ import CoreText
     let part: Part
     var actionForFold: ((_ focused: Bool) -> Void)?
     var focusScroll: (() -> Void)?
-    var tabToReading: (() -> Bool)?
+    var tabToReading: ((_ backward: Bool) -> Bool)?
     var forwardWheel: ((NSEvent) -> Void)?
     var isAvailable: (() -> Bool)?
     var turnID = ""
@@ -106,7 +106,11 @@ import CoreText
     }
 
     override func keyDown(with event: NSEvent) {
-        guard pointerEnabled, event.modifierFlags.intersection([.control, .option, .command, .shift]).isEmpty else {
+        let modifiers = event.modifierFlags.intersection([.control, .option, .command, .shift])
+        if pointerEnabled, event.keyCode == 48,
+           modifiers.isEmpty || (part == .timestamp && modifiers == .shift),
+           tabToReading?(modifiers == .shift) == true { return }
+        guard pointerEnabled, modifiers.isEmpty else {
             super.keyDown(with: event)
             return
         }
@@ -114,7 +118,6 @@ import CoreText
             if !event.isARepeat { actionForFold?(true) }
             return
         }
-        if event.keyCode == 48, tabToReading?() == true { return }
         super.keyDown(with: event)
     }
 
