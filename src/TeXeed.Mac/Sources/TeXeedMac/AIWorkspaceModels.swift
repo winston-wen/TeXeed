@@ -451,7 +451,7 @@ struct AITurn: Decodable, Equatable {
     let revisionReceiptTarget: String?
     let revisionReceiptPrompt: String?
     var connectionProfileId: String? = nil
-    let form: AIPracticeState?
+    var form: AIPracticeState?
     let error: String?
     let endReason: String?
     let sentTime: String
@@ -496,7 +496,7 @@ struct AIConversation: Decodable {
     var branchTablePreview: AIAnswerSegment? = nil
     let lastSentAt: String?
     let references: [AIReference]
-    let attachments: [AIAttachment]
+    var attachments: [AIAttachment]
     let children: [AIBranchLink]
     var bookmarks: [AIBookmark]?
     var bookmarkSort: String?

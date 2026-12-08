@@ -42,6 +42,7 @@ struct AIPracticeState: Decodable, Equatable {
 @MainActor final class AIPracticePanel: NSView {
     enum Action { case confirm, retry, cancel, unlock }
     var onEdit: ((AIPracticeEdit) -> Void)?
+    var draftValue: ((String, AIPracticeField) -> String?)?
     var onAttachment: ((AIPracticeEdit, String) -> Void)?
     var onAction: ((Action) -> Void)?
     var onUnlock: ((@escaping (Bool) -> Void) -> Void)?
@@ -67,6 +68,7 @@ struct AIPracticeState: Decodable, Equatable {
     private var order: [Position] = []
     private var state: AIPracticeState?
     private var busy = false
+    private var canEditFields = true
     private var phase: String?
     private var palette = Palette(dark: true)
     private var unlockPopup: AIPracticeUnlockPopup?
@@ -120,11 +122,14 @@ struct AIPracticeState: Decodable, Equatable {
             row.removeFromSuperview()
         }
         let row = makeRow(position, field, multiline: multiline)
-        if busy { row.apply(field, enabled: false) }
+        apply(field, to: row, at: position)
         return row
     }
 
-    func apply(_ snapshot: AIPracticeState, busy: Bool = false) {
+    func apply(_ snapshot: AIPracticeState, busy: Bool = false, editWaitingFields: Bool = false) {
+        self.state = snapshot
+        self.busy = busy
+        canEditFields = !busy || editWaitingFields && snapshot.state == .waiting
         let entries = snapshot.blocks.flatMap { block in
             var tokens: [String: Int] = [:]
             return block.fields.map { field in
@@ -150,11 +155,16 @@ struct AIPracticeState: Decodable, Equatable {
             }
             order = visible
         }
-        self.state = snapshot
-        self.busy = busy
         if busy || !snapshot.canUnlock { dismissUnlock() }
-        for (position, field) in entries { rows[position]?.apply(field, enabled: !busy) }
+        for (position, field) in entries {
+            if let row = rows[position] { apply(field, to: row, at: position) }
+        }
         updateFooter()
+    }
+
+    private func apply(_ field: AIPracticeField, to row: AIPracticeControl, at position: Position) {
+        let pending = field.locked ? nil : draftValue?(position.segment, field)
+        row.apply(field, enabled: canEditFields, draftValue: pending)
     }
 
     private func makeRow(_ position: Position, _ field: AIPracticeField, multiline: Bool) -> AIPracticeControl {
@@ -162,7 +172,7 @@ struct AIPracticeState: Decodable, Equatable {
         row.applyTheme(palette)
         let edit = AIPracticeEdit(segmentId: position.segment, type: field.type, id: field.id)
         row.onChange = { [weak self] value in
-            guard let self, !busy else { return }
+            guard let self, canEditFields else { return }
             var change = edit
             change.value = value
             if field.type == "radio" {
@@ -561,18 +571,19 @@ struct AIPracticeState: Decodable, Equatable {
         return field.locked && singleLine == nil && multiline == nil ? self : hit
     }
 
-    func apply(_ field: AIPracticeField, enabled: Bool) {
+    func apply(_ field: AIPracticeField, enabled: Bool, draftValue: String? = nil) {
         self.field = field
         self.enabled = enabled
         updating = true
         defer { updating = false }
-        if let singleLine, singleLine.currentEditor() == nil { singleLine.stringValue = field.value }
-        if let multiline, multiline.window?.firstResponder !== multiline, multiline.string != field.value {
-            multiline.string = field.value
+        let value = draftValue ?? field.value
+        if let singleLine, singleLine.currentEditor() == nil { singleLine.stringValue = value }
+        if let multiline, multiline.window?.firstResponder !== multiline, multiline.string != value {
+            multiline.string = value
             multilineArea?.textChanged()
         }
         if let toggle {
-            toggle.state = (field.type == "radio" ? field.value == field.option : field.value == "true") ? .on : .off
+            toggle.state = (field.type == "radio" ? value == field.option : value == "true") ? .on : .off
         }
         let editable = enabled && !field.locked
         singleLine?.isEnabled = true

@@ -1,0 +1,187 @@
+{
+  "browser": "151.0.7922.34",
+  "pairs": [
+    {
+      "before": {
+        "synchronousMs": 6.800000011920929,
+        "settledMs": 10.800000011920929,
+        "focus": false,
+        "reused": false,
+        "selection": [
+          0,
+          0
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 464796
+      },
+      "after": {
+        "synchronousMs": 10.5,
+        "settledMs": 13.200000017881393,
+        "focus": true,
+        "reused": true,
+        "selection": [
+          2,
+          5
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 502672
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 10.400000005960464,
+        "settledMs": 13.099999994039536,
+        "focus": true,
+        "reused": true,
+        "selection": [
+          2,
+          5
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 503204
+      },
+      "before": {
+        "synchronousMs": 6.5999999940395355,
+        "settledMs": 13.099999994039536,
+        "focus": false,
+        "reused": false,
+        "selection": [
+          0,
+          0
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 461124
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 6.399999976158142,
+        "settledMs": 10.699999988079071,
+        "focus": false,
+        "reused": false,
+        "selection": [
+          0,
+          0
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 463856
+      },
+      "after": {
+        "synchronousMs": 11,
+        "settledMs": 13.599999994039536,
+        "focus": true,
+        "reused": true,
+        "selection": [
+          2,
+          5
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 475512
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 10.300000011920929,
+        "settledMs": 13,
+        "focus": true,
+        "reused": true,
+        "selection": [
+          2,
+          5
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 451616
+      },
+      "before": {
+        "synchronousMs": 6.4000000059604645,
+        "settledMs": 12,
+        "focus": false,
+        "reused": false,
+        "selection": [
+          0,
+          0
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 457092
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 6.600000023841858,
+        "settledMs": 11,
+        "focus": false,
+        "reused": false,
+        "selection": [
+          0,
+          0
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 467100
+      },
+      "after": {
+        "synchronousMs": 10.299999982118607,
+        "settledMs": 13.099999994039536,
+        "focus": true,
+        "reused": true,
+        "selection": [
+          2,
+          5
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 442460
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 10.199999988079071,
+        "settledMs": 12.900000005960464,
+        "focus": true,
+        "reused": true,
+        "selection": [
+          2,
+          5
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 452088
+      },
+      "before": {
+        "synchronousMs": 6.5,
+        "settledMs": 9.100000023841858,
+        "focus": false,
+        "reused": false,
+        "selection": [
+          0,
+          0
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 508576
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 6.699999988079071,
+        "settledMs": 9.199999988079071,
+        "focus": false,
+        "reused": false,
+        "selection": [
+          0,
+          0
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 480536
+      },
+      "after": {
+        "synchronousMs": 10.300000011920929,
+        "settledMs": 13,
+        "focus": true,
+        "reused": true,
+        "selection": [
+          2,
+          5
+        ],
+        "visibleControls": 3,
+        "sampledBytes": 488940
+      }
+    }
+  ]
+}

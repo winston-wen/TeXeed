@@ -15,6 +15,8 @@ enum ProjectFileRenameConflict: Error {
     private var practiceWrites: Task<AINotebook?, Error>?
     private var practiceWriteGeneration = 0
     private var pendingPractice: [PracticeKey: AIPracticeEdit] = [:]
+    private var livePracticeDrafts: [PracticeKey: String] = [:]
+    private var addedPracticeFilesDuringDiscussion = false
 
     private struct PracticeKey: Hashable {
         let root: String
@@ -231,6 +233,11 @@ enum ProjectFileRenameConflict: Error {
         }
         view.onStop = { [weak self] in self?.sendTask?.cancel() }
         view.onPracticeEdit = { [weak self] turn, edit in self?.stagePractice(turn: turn, edit: edit) }
+        view.practiceDraftValue = { [weak self] turn, segment, field in
+            guard let self, let root, let selectedID else { return nil }
+            return livePracticeDrafts[.init(root: root, conversation: selectedID, turn: turn, segment: segment,
+                                             kind: field.type, field: field.id)]
+        }
         view.onPracticeAttachment = { [weak self] turn, edit, kind in self?.attachPractice(turn: turn, edit: edit, kind: kind) }
         view.onPracticeAction = { [weak self] turn, action in self?.performPractice(turn: turn, action: action) }
         view.onPracticeUnlock = { [weak self] turn, complete in
@@ -364,6 +371,8 @@ enum ProjectFileRenameConflict: Error {
             }
             cleanupTasks.append(save)
         }
+        livePracticeDrafts.removeAll(keepingCapacity: true)
+        addedPracticeFilesDuringDiscussion = false
         annotationTask?.cancel()
         revisionTask?.cancel()
         if let panel = revisionPanel, let root, let id = selectedID {
@@ -780,10 +789,16 @@ enum ProjectFileRenameConflict: Error {
         return try await Bridge.required(request)
     }
 
+    private func canEditPractice(_ turn: String) -> Bool {
+        sendTask == nil || (view.editsWaitingPracticeDuringSend &&
+            conversation?.turns.first(where: { $0.id == turn })?.form?.state == .waiting)
+    }
+
     private func stagePractice(turn: String, edit: AIPracticeEdit) {
-        guard let root, let selectedID, sendTask == nil else { return }
+        guard let root, let selectedID, canEditPractice(turn) else { return }
         let key = PracticeKey(root: root, conversation: selectedID, turn: turn, segment: edit.segmentId,
                               kind: edit.type, field: edit.id)
+        if view.editsWaitingPracticeDuringSend { livePracticeDrafts[key] = edit.value }
         pendingPractice[key] = edit
         practiceDelay?.cancel()
         practiceDelay = Task { [weak self] in
@@ -828,23 +843,57 @@ enum ProjectFileRenameConflict: Error {
         return write
     }
 
-    private func flushPractice() async throws {
+    @discardableResult private func flushPractice() async throws -> AINotebook? {
         practiceDelay?.cancel()
+        let duringDiscussion = view.editsWaitingPracticeDuringSend
         let expectedRoot = root
         let expectedConversation = selectedID
         let write = schedulePracticeWrite()
         let generation = practiceWriteGeneration
         defer { if generation == practiceWriteGeneration { practiceWrites = nil } }
         let result = try await write?.value
+        // A form write can return a snapshot from before the active reply was saved.
         guard let result, let expectedConversation, generation == practiceWriteGeneration,
               root == expectedRoot, selectedID == expectedConversation, pendingPractice.isEmpty,
-              result.conversations.contains(where: { $0.id == expectedConversation }) else { return }
-        apply(result, selection: expectedConversation, replaceDraft: false)
+              result.conversations.contains(where: { $0.id == expectedConversation }) else { return nil }
+        if !duringDiscussion {
+            livePracticeDrafts.removeAll(keepingCapacity: true)
+            apply(result, selection: expectedConversation, replaceDraft: false)
+        }
+        return result
+    }
+
+    private func reconcileDiscussionPractice(_ reply: AINotebook, root: String, conversation: String) async throws -> AINotebook {
+        guard !livePracticeDrafts.isEmpty || addedPracticeFilesDuringDiscussion else { return reply }
+        let draftSave = try await flushPractice()
+        let generation = practiceWriteGeneration
+        let asSent = reply.conversations.first { $0.id == conversation }
+        let afterDraft = draftSave?.conversations.first { $0.id == conversation }
+        let result: AINotebook
+        if !addedPracticeFilesDuringDiscussion, let draftSave, afterDraft?.turns.last == asSent?.turns.last {
+            result = draftSave
+        } else if !addedPracticeFilesDuringDiscussion, livePracticeDrafts.allSatisfy({ key, value in
+            asSent?.turns.first(where: { $0.id == key.turn })?.form?.blocks.first(where: { $0.segmentId == key.segment })?
+                .fields.contains(where: { $0.type == key.kind && $0.id == key.field && $0.value == value }) == true
+        }) {
+            result = reply
+        } else {
+            var request = BridgeRequest("aiNotebook")
+            request.root = root
+            request.conversationId = conversation
+            request.preserveActiveConversation = onOpenConversation != nil
+            result = try await Bridge.required(request)
+        }
+        if self.root == root, selectedID == conversation, generation == practiceWriteGeneration, pendingPractice.isEmpty {
+            livePracticeDrafts.removeAll(keepingCapacity: true)
+        }
+        return result
     }
 
     private func attachPractice(turn: String, edit: AIPracticeEdit, kind: String) {
-        guard let root, let id = selectedID, let window, sendTask == nil,
+        guard let root, let id = selectedID, let window, canEditPractice(turn),
               let selection = AIPracticeFileButton.Selection(rawValue: kind) else { return }
+        let duringDiscussion = view.editsWaitingPracticeDuringSend
         let panel = selection.makePanel(projectRoot: root)
         AIPracticeFileButton.presentPicker(panel, on: window, stillCurrent: { [weak self] in
             self?.root == root && self?.selectedID == id
@@ -854,6 +903,8 @@ enum ProjectFileRenameConflict: Error {
                 guard let self, self.root == root, selectedID == id else { return }
                 do {
                     try await flushPractice()
+                    let existing = conversation?.attachments ?? []
+                    if duringDiscussion && view.editsWaitingPracticeDuringSend { addedPracticeFilesDuringDiscussion = true }
                     var request = BridgeRequest("aiAttachmentAdd")
                     request.root = root
                     request.conversationId = id
@@ -862,10 +913,30 @@ enum ProjectFileRenameConflict: Error {
                     request.attachments = panel.urls.map { .init(kind: kind == "upload" ? "upload" : "reference", path: $0.path) }
                     request.combineFileAttachments = true
                     let value: AINotebook = try await Bridge.required(request)
-                    if self.root == root, selectedID == id { apply(value, selection: id, replaceDraft: false) }
+                    if self.root == root, selectedID == id {
+                        if duringDiscussion { applyDiscussionAttachment(value, turn: turn, conversation: id, existing: existing) }
+                        else { apply(value, selection: id, replaceDraft: false) }
+                    }
                 } catch { alert(error) }
             }
         }
+    }
+
+    private func applyDiscussionAttachment(_ update: AINotebook, turn: String, conversation id: String, existing: [AIAttachment]) {
+        guard var current = notebook, let page = current.conversations.firstIndex(where: { $0.id == id }),
+              let row = current.conversations[page].turns.firstIndex(where: { $0.id == turn && $0.form?.state == .waiting }),
+              let saved = update.conversations.first(where: { $0.id == id }),
+              let form = saved.turns.first(where: { $0.id == turn })?.form, form.state == .waiting else { return }
+        current.conversations[page].turns[row].form = form
+        let changed = saved.attachments.filter { $0.formOrigin != nil && !existing.contains($0) }
+        for attachment in changed {
+            if let index = current.conversations[page].attachments.firstIndex(where: { $0.id == attachment.id }) {
+                current.conversations[page].attachments[index] = attachment
+            } else {
+                current.conversations[page].attachments.append(attachment)
+            }
+        }
+        apply(current, selection: id, replaceDraft: false, preservingReadingTurn: true)
     }
 
     private func performPractice(turn: String, action: AIPracticePanel.Action, unlockCompleted: ((Bool) -> Void)? = nil) {
@@ -1106,9 +1177,11 @@ enum ProjectFileRenameConflict: Error {
         } == true
         let initial = queued == nil && (retryID == nil || showsRetryNow) ? text : nil
         let initialPhase = retryID == nil ? "正在连接…" : showsRetryNow ? "正在等待答复…" : ""
+        let editWaitingPractice = retryID == nil && queued == nil && activeProfile?.kind != "agy" && self.conversation?.pendingRevision == nil
+        addedPracticeFilesDuringDiscussion = false
         mayContinueQueue = false
         view.setActivity(initialPhase, sending: true, pending: initial,
-                         retrying: activeProfile?.kind == "agy" ? retryID : nil)
+                         retrying: activeProfile?.kind == "agy" ? retryID : nil, editWaitingPractice: editWaitingPractice)
         sendTask = Task { [weak self] in
             guard let self else { return }
             var revisionReceipt: String?
@@ -1169,7 +1242,7 @@ enum ProjectFileRenameConflict: Error {
                 if replaying && !showsRetryNow { view.prepareToRevealNewReply() }
                 view.setActivity("正在等待答复…", sending: true,
                                  pending: replaying || retryID == nil ? (queued == nil ? text : nil) : nil,
-                                 retrying: retryInPlace)
+                                 retrying: retryInPlace, editWaitingPractice: editWaitingPractice && profile.kind != "agy")
                 var accepted = false
                 let value: AINotebook = try await Bridge.streaming(request) { [weak self] event in
                     guard let self, self.root == root, queueGeneration == generation else { return }
@@ -1193,10 +1266,15 @@ enum ProjectFileRenameConflict: Error {
                     } else { view.receive(event) }
                 }
                 guard self.root == root, queueGeneration == generation else { return }
-                apply(value, selection: conversation, replaceDraft: false)
-                let last = value.conversations.first(where: { $0.id == conversation })?.turns.last
+                var saved = value
+                var practiceNotice: String?
+                do { saved = try await reconcileDiscussionPractice(value, root: root, conversation: conversation) }
+                catch { practiceNotice = error.localizedDescription }
+                guard self.root == root, queueGeneration == generation else { return }
+                apply(saved, selection: conversation, replaceDraft: false)
+                let last = saved.conversations.first(where: { $0.id == conversation })?.turns.last
                 mayContinueQueue = accepted && last?.endReason == nil
-                view.setActivity(last?.error ?? "", sending: false)
+                view.setActivity(practiceNotice ?? last?.error ?? "", sending: false)
                 showGradeQueuePause(wasPaused: wasPaused)
             } catch is CancellationError {
                 if let revisionReceipt {
@@ -1205,7 +1283,18 @@ enum ProjectFileRenameConflict: Error {
                 }
                 if self.root == root, queueGeneration == generation {
                     // Reload after the signalled bridge has persisted the interrupted turn.
-                    Task { [weak self] in await self?.load(root: root) }
+                    Task { [weak self] in
+                        guard let self, self.root == root, queueGeneration == generation else { return }
+                        var practiceNotice: String?
+                        do { try await flushPractice() }
+                        catch { practiceNotice = error.localizedDescription }
+                        guard self.root == root, queueGeneration == generation else { return }
+                        if practiceNotice == nil && pendingPractice.isEmpty && practiceWrites == nil {
+                            livePracticeDrafts.removeAll(keepingCapacity: true)
+                        }
+                        await load(root: root)
+                        if let practiceNotice, self.root == root, queueGeneration == generation { view.showNotice(practiceNotice) }
+                    }
                 }
             } catch {
                 if let revisionReceipt {

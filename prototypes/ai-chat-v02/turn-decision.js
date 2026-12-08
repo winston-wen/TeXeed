@@ -79,6 +79,26 @@ window.turnDecision=(()=>{
     const turn=form&&current().turns.find(t=>t.id===form.closest('.turn')?.id);
     return turn?.decision?.id===form?.dataset.decision&&turn?.decision?turn:null;
   }
+  function draftFocus(input){
+    if(!input?.matches('[data-decision-input]'))return null;
+    const turn=decisionFor(input);
+    if(!turn)return null;
+    return {input,turnId:turn.id,questionId:turn.decision.id,
+      selection:input.matches('textarea')?[input.selectionStart,input.selectionEnd,input.selectionDirection]:null};
+  }
+  function restoreDraftFocus(focus){
+    if(!focus)return;
+    const {input,turnId,questionId,selection}=focus;
+    const article=document.getElementById(turnId);
+    const form=article?.querySelector('.decision-question');
+    if(form?.dataset.decision!==questionId)return;
+    const replacement=[...form.querySelectorAll('[data-decision-input]')].find(candidate=>
+      !candidate.disabled && candidate.tagName===input.tagName && candidate.value===input.value);
+    if(!replacement)return;
+    replacement.replaceWith(input);
+    input.focus({preventScroll:true});
+    if(selection)input.setSelectionRange(...selection);
+  }
   function requestHistory(conversation,through=conversation.turns.length){
     return structuredClone([...(conversation.inheritedContext||[]),...conversation.turns.slice(0,through).map(item=>({
       id:item.id,question:item.question,answer:turnRevision.snapshot(item),incomplete:!!item.incomplete,
@@ -185,5 +205,5 @@ window.turnDecision=(()=>{
     document.querySelector('.app')?.focus({preventScroll:true});
     renderTurns();
   });
-  return {html,footerHtml,finish,wait,showWait,restore,interrupt,retry,requestHistory};
+  return {html,footerHtml,finish,wait,showWait,restore,interrupt,retry,requestHistory,draftFocus,restoreDraftFocus};
 })();

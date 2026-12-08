@@ -103,6 +103,7 @@ private extension NSAttributedString.Key {
     var onHeadingFold: (([AIHeadingFoldEdit]) -> Void)?
     var onActivityDetails: ((String, String) async throws -> String?)?
     var onPracticeEdit: ((String, AIPracticeEdit) -> Void)?
+    var practiceDraftValue: ((String, String, AIPracticeField) -> String?)?
     var onPracticeAttachment: ((String, AIPracticeEdit, String) -> Void)?
     var onPracticeAction: ((String, AIPracticePanel.Action) -> Void)?
     var onPracticeUnlock: ((String, @escaping (Bool) -> Void) -> Void)?
@@ -450,6 +451,7 @@ private extension NSAttributedString.Key {
     private var retryReplyFooters: [String: AIRetryReplyFooter] = [:]
     private var continuingPractice = false
     private var isSending = false
+    private(set) var editsWaitingPracticeDuringSend = false
     private var followsLiveReply = false
     private var readingResize: Task<Void, Never>?
     private var readingLaneRefresh: Task<Void, Never>?
@@ -813,7 +815,7 @@ private extension NSAttributedString.Key {
     }
 
     func setActivity(_ text: String, sending: Bool, pending: String? = nil, retrying: String? = nil,
-                     continuingPractice: Bool = false, redrawTranscript: Bool = true) {
+                     continuingPractice: Bool = false, redrawTranscript: Bool = true, editWaitingPractice: Bool = false) {
         let hadLiveStatus = liveReplyText != nil
         let previousPracticeProgress = practiceProgress
         practiceProgress = sending && continuingPractice && !text.isEmpty ? text : nil
@@ -843,9 +845,11 @@ private extension NSAttributedString.Key {
             acceptedTurnID = nil
             acceptedQuestion = nil
         }
-        if previousSending != sending {
+        let editWaitingFields = sending && editWaitingPractice
+        if previousSending != sending || editsWaitingPracticeDuringSend != editWaitingFields {
+            editsWaitingPracticeDuringSend = editWaitingFields
             for turn in current?.turns ?? [] {
-                if let form = turn.form { practicePanels[turn.id]?.apply(form, busy: sending) }
+                if let form = turn.form { practicePanels[turn.id]?.apply(form, busy: sending, editWaitingFields: editWaitingFields) }
             }
         }
         if pendingQuestion != pending || retryingTurn != retrying || self.continuingPractice != continuingPractice {
@@ -3641,11 +3645,12 @@ private extension NSAttributedString.Key {
         let phase = turn == retryingTurn ? practiceProgress : nil
         if let panel = practicePanels[turn] {
             panel.setReplyProgress(phase, palette: palette)
-            panel.apply(state, busy: isSending)
+            panel.apply(state, busy: isSending, editWaitingFields: editsWaitingPracticeDuringSend)
             return panel
         }
         let panel = AIPracticePanel(inline: true)
         panel.onEdit = { [weak self] in self?.onPracticeEdit?(turn, $0) }
+        panel.draftValue = { [weak self] segment, field in self?.practiceDraftValue?(turn, segment, field) }
         panel.onAttachment = { [weak self] in self?.onPracticeAttachment?(turn, $0, $1) }
         panel.onAction = { [weak self] in self?.onPracticeAction?(turn, $0) }
         panel.onUnlock = { [weak self] complete in
@@ -3676,7 +3681,7 @@ private extension NSAttributedString.Key {
         }
         panel.onResize = { [weak self] in self?.schedulePracticeLayout() }
         panel.setReplyProgress(phase, palette: palette)
-        panel.apply(state, busy: isSending)
+        panel.apply(state, busy: isSending, editWaitingFields: editsWaitingPracticeDuringSend)
         practicePanels[turn] = panel
         return panel
     }

@@ -1470,6 +1470,7 @@ function renderTurns(preserveReadingTurn=false){
  const readingTurn=preserveReadingTurn===true?readingPosition().turnId:null;
  const readingTurnY=readingTurn?$(readingTurn).getBoundingClientRect().top:null;
  const focused=document.activeElement;
+ const practiceFocus=window.turnDecision?.draftFocus(focused);
  const focusedAnswer=preserveReadingTurn===true&&focused?.matches('#thread .answer')?focused.dataset.turn:null;
  const selection=preserveReadingTurn===true&&!getSelection()?.isCollapsed?captureTranscriptSelection():null;
  const stoppedFooter=focused?.matches('.turn-footer') ? focused.id : null;
@@ -1484,6 +1485,7 @@ function renderTurns(preserveReadingTurn=false){
  else if(heading)$(heading)?.querySelector('.heading-toggle')?.focus({preventScroll:true});
  else if(reference)$('thread').querySelector('[data-revision-ref="'+CSS.escape(reference)+'"]')?.focus({preventScroll:true});
  else if(focusedAnswer)$(focusedAnswer)?.querySelector('.answer')?.focus({preventScroll:true});
+ else window.turnDecision?.restoreDraftFocus(practiceFocus);
  if(selection)restoreTranscriptSelection(selection);
  if(searchQuery)refreshSearchMatches();
 }

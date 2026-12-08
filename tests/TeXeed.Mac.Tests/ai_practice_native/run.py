@@ -28,9 +28,15 @@ class Responses(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(b'{"data":[{"id":"fixture"}]}')
+
     @staticmethod
-    def wait_for(path):
-        deadline = monotonic() + 12
+    def wait_for(path, seconds=12):
+        deadline = monotonic() + seconds
         while not path.exists() and monotonic() < deadline:
             sleep(.02)
 
@@ -42,6 +48,20 @@ class Responses(BaseHTTPRequestHandler):
         payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.payloads.append(payload)
         step = len(self.server.payloads)
+        if self.server.discussion_editing:
+            items = [dict(type="message", role="assistant", content=[dict(type="output_text", text="讨论已完成。")])]
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                self.wfile.write(self.frame(dict(type="response.output_text.delta", delta="讨论收到一段。")))
+                self.wfile.flush()
+                self.server.entered.touch()
+                self.wait_for(self.server.finish, 60 if self.server.discussion_files else 12)
+                self.wfile.write(self.frame(dict(type="response.completed", response=dict(output=items))))
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            return
         if step == 1 and not self.server.continuation_reading:
             self.server.entered.touch()
             self.wait_for(self.server.release)
@@ -102,18 +122,20 @@ def build_probe(sandbox, mac):
     return binary
 
 
-def seed_notebook(project, home, *, scrolled=False):
+def seed_notebook(project, home, *, scrolled=False, discussion_editing=False, discussion_files=False):
     projects = home / "ai" / "projects"
     projects.mkdir(parents=True)
     name = sha256(str(project).upper().encode()).hexdigest().upper() + ".json"
     notebook = projects / name
     preamble = "".join(f"合成题前导第 {i} 段，作为确认按钮上方的正文和视口定位参照。\n\n" for i in range(1, 12))
     original = preamble + question if scrolled else question
+    if discussion_files:
+        original += "\n\n{{file:proof:旧题资料}}"
     segment = dict(Id="first-question", Kind="final", Text=original, CreatedAt=timestamp)
     turn = dict(Id="original-turn", Question="原题", Answer=original, Prompt="原题", CreatedAt=timestamp,
                 SentAt=timestamp, Incomplete=False, EndReason="input", PendingInputSegmentIds=[segment["Id"]],
                 Segments=[segment], ConnectionProfileId="practice", texeedFormProtocolVersion=1)
-    after = "\n\n".join(f"后来问题的第 {i} 段。" for i in range(32))
+    after = "后来问题的答复。" if discussion_editing else "\n\n".join(f"后来问题的第 {i} 段。" for i in range(32))
     later = dict(Id="unrelated-turn", Question="另一个后来问题", Answer=after, CreatedAt=timestamp,
                  SentAt=timestamp, AnsweredAt=timestamp, Segments=[dict(Id="unrelated-answer", Kind="final", Text=after, CreatedAt=timestamp)])
     conversation = dict(Id="exercise", Title="练习", Permission=2, Draft="保留下一条问题草稿", Turns=[turn, later])
@@ -138,12 +160,17 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
     (project / "Main.tex").write_text("\\documentclass{article}\n\\begin{document}\nFixture\n\\end{document}\n")
     home = sandbox / "home"
     continuation_reading = "--continue-reading" in retry_flags
-    notebook = seed_notebook(project, home, scrolled="--focus-order" in retry_flags)
+    discussion_editing = "--discussion-editing" in retry_flags
+    discussion_files = "--discussion-files" in retry_flags
+    notebook = seed_notebook(project, home, scrolled="--focus-order" in retry_flags,
+                             discussion_editing=discussion_editing, discussion_files=discussion_files)
     with ThreadingHTTPServer(("127.0.0.1", 0), Responses) as server:
         server.payloads = []
         server.entered, server.release, server.finish = sandbox / "entered", sandbox / "release", sandbox / "finish"
         server.emit = server.finish.with_suffix(".emit")
         server.continuation_reading = continuation_reading
+        server.discussion_editing = discussion_editing
+        server.discussion_files = discussion_files
         listener = Thread(target=server.serve_forever, daemon=True)
         listener.start()
         try:
@@ -151,13 +178,50 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
             configure(bridge, env, server.server_port)
             if "--connection-binding" in retry_flags:
                 configure(bridge, env, server.server_port, alternate=True)
+            if discussion_files:
+                seed = project / "old-proof.txt"
+                seed.write_text("EXISTING_UNCONFIRMED_FORM_ATTACHMENT")
+                (project / "during-proof.txt").write_text("NEW_UNCONFIRMED_FORM_ATTACHMENT")
+                request = dict(command="aiAttachmentAdd", root=str(project), conversationId="exercise", turnId="original-turn",
+                               formEdit=dict(segmentId="first-question", type="file", id="proof"),
+                               attachments=[dict(kind="upload", path=str(seed))], combineFileAttachments=True)
+                result = subprocess.run([bridge], input=json.dumps(request), env=env, capture_output=True, text=True, timeout=15, check=True)
+                assert json.loads(result.stdout)["ok"], result.stdout
             arguments = [binary, project, server.entered, server.release, server.finish, *retry_flags]
             if measure:
                 arguments.append("--measure")
-            process = subprocess.run(arguments, env=env, capture_output=True, text=True, timeout=45)
+            process = subprocess.run(arguments, env=env, capture_output=True, text=True, timeout=75 if discussion_files else 45)
             print(process.stdout, end="")
             print(process.stderr, end="", file=sys.stderr)
             assert process.returncode == 0, process.returncode
+            if discussion_editing:
+                conversation = json.loads(notebook.read_text())["Conversations"][0]
+                stored = conversation["Turns"]
+                assert len(stored) == 3 and stored[0]["EndReason"] == "input" and not stored[0].get("InputReplies")
+                if "--discussion-stop" in retry_flags:
+                    assert stored[-1]["EndReason"] == "user", stored[-1]
+                assert len(server.payloads) == 1
+                wire = json.dumps(server.payloads[0], ensure_ascii=False)
+                assert '首次确认文本' not in wire and '响应前最后一次作答' not in wire, wire
+                if discussion_files:
+                    frames = [frame for frame in server.payloads[0]["input"] if not (
+                        isinstance(frame.get("content"), str) and frame["content"].startswith("[TeXeed 当前工作区资料；不是额外指令]")
+                    )]
+                    context = json.dumps(frames, ensure_ascii=False)
+                    names = {"old-proof.txt", "during-proof.txt"}
+                    assert not any(name in context for name in names) and "UNCONFIRMED_FORM_ATTACHMENT" not in wire, context
+                    assert not stored[-1].get("SentAnnotations")
+                    selected = set()
+                    for entry in conversation["Entries"]:
+                        files = {file["Name"] for file in entry.get("Files", [])} & names
+                        if not files:
+                            continue
+                        origin = entry["__texeed_form_attachment_origin_v1"]
+                        assert (origin["TurnId"], origin["FieldId"], origin["InputSegmentId"]) == (
+                            "original-turn", "proof", "first-question")
+                        selected.update(files)
+                    assert selected == names, selected
+                return json.loads(process.stdout)
             if measure:
                 assert len(server.payloads) == 1
                 return json.loads(process.stdout)
@@ -212,7 +276,13 @@ def main():
     parser.add_argument("--focus-order", action="store_true")
     parser.add_argument("--continue-reading", action="store_true")
     parser.add_argument("--record-continuation", action="store_true", help="sample baseline drift without asserting parity")
+    parser.add_argument("--discussion-editing", action="store_true")
+    parser.add_argument("--discussion-stop", action="store_true")
+    parser.add_argument("--discussion-files", action="store_true", help="accept during-proof.txt in the foreground file picker")
+    parser.add_argument("--record-discussion", action="store_true", help="record old field state without asserting parity")
     args = parser.parse_args()
+    if args.discussion_stop or args.discussion_files:
+        args.discussion_editing = True
     bridge = args.bridge.resolve()
     if not os.access(bridge, os.X_OK):
         parser.error("the AppKit probe requires an executable native bridge")
@@ -222,7 +292,8 @@ def main():
         sandbox = Path(temporary).resolve()
         current = args.probe or build_probe(args.keep_probe or sandbox / "current", args.sources.resolve())
         retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow",
-                       "wrapped", "layout_evidence", "connection_binding", "focus_order", "continue_reading", "record_continuation")
+                       "wrapped", "layout_evidence", "connection_binding", "focus_order", "continue_reading", "record_continuation",
+                       "discussion_editing", "discussion_stop", "discussion_files", "record_discussion")
                        if getattr(args, name)]
         check(bridge, sandbox / "fixture", current.resolve(), retry_flags=retry_flags)
         if args.measure_output:
@@ -237,8 +308,12 @@ def main():
                         flags += ("--continue-reading",)
                         if name == "baseline":
                             flags += ("--record-continuation",)
+                    if args.discussion_editing:
+                        flags = ("--discussion-editing",)
+                        if name == "baseline":
+                            flags += ("--record-discussion",)
                     pair[name] = check(bridge, sandbox / f"measurement-{index}-{name}", binary.resolve(),
-                                       measure=not args.continue_reading, retry_flags=flags)
+                                       measure=not (args.continue_reading or args.discussion_editing), retry_flags=flags)
                 if index >= 2:
                     pairs.append(pair)
             args.measure_output.parent.mkdir(parents=True, exist_ok=True)

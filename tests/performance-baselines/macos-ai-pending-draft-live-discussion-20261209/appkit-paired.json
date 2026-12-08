@@ -1,0 +1,184 @@
+[
+  {
+    "before": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 1336480,
+      "heldMs": 607.266625011107,
+      "keptFocus": false,
+      "newestDraftSaved": true,
+      "replySettledMs": 323.7455416528974,
+      "settledHeapBytes": 750352,
+      "textEditable": false,
+      "visibleControls": 28
+    },
+    "after": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 1302112,
+      "heldMs": 606.1899999913294,
+      "keptFocus": true,
+      "newestDraftSaved": true,
+      "replySettledMs": 931.9851666514296,
+      "settledHeapBytes": 910672,
+      "textEditable": true,
+      "visibleControls": 28
+    }
+  },
+  {
+    "after": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 1100288,
+      "heldMs": 603.7678333232179,
+      "keptFocus": true,
+      "newestDraftSaved": true,
+      "replySettledMs": 621.4383750048,
+      "settledHeapBytes": 941152,
+      "textEditable": true,
+      "visibleControls": 28
+    },
+    "before": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 1369856,
+      "heldMs": 602.6327916770242,
+      "keptFocus": false,
+      "newestDraftSaved": true,
+      "replySettledMs": 322.26691668620333,
+      "settledHeapBytes": 756544,
+      "textEditable": false,
+      "visibleControls": 28
+    }
+  },
+  {
+    "before": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 1323344,
+      "heldMs": 601.8095833424013,
+      "keptFocus": false,
+      "newestDraftSaved": true,
+      "replySettledMs": 228.3255833608564,
+      "settledHeapBytes": 733424,
+      "textEditable": false,
+      "visibleControls": 28
+    },
+    "after": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 598176,
+      "heldMs": 607.366208336316,
+      "keptFocus": true,
+      "newestDraftSaved": true,
+      "replySettledMs": 620.7927916839253,
+      "settledHeapBytes": 937648,
+      "textEditable": true,
+      "visibleControls": 28
+    }
+  },
+  {
+    "after": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 628688,
+      "heldMs": 605.2518750075251,
+      "keptFocus": true,
+      "newestDraftSaved": true,
+      "replySettledMs": 529.1207083500922,
+      "settledHeapBytes": 1100688,
+      "textEditable": true,
+      "visibleControls": 28
+    },
+    "before": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 562704,
+      "heldMs": 603.8063750020228,
+      "keptFocus": false,
+      "newestDraftSaved": true,
+      "replySettledMs": 323.17437502206303,
+      "settledHeapBytes": 756448,
+      "textEditable": false,
+      "visibleControls": 28
+    }
+  },
+  {
+    "before": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 1278528,
+      "heldMs": 609.0521666628774,
+      "keptFocus": false,
+      "newestDraftSaved": true,
+      "replySettledMs": 330.0684583373368,
+      "settledHeapBytes": 904944,
+      "textEditable": false,
+      "visibleControls": 28
+    },
+    "after": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 579744,
+      "heldMs": 600.6428333348595,
+      "keptFocus": true,
+      "newestDraftSaved": true,
+      "replySettledMs": 628.7743333086837,
+      "settledHeapBytes": 925424,
+      "textEditable": true,
+      "visibleControls": 28
+    }
+  },
+  {
+    "after": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 1350880,
+      "heldMs": 595.9511666442268,
+      "keptFocus": true,
+      "newestDraftSaved": true,
+      "replySettledMs": 919.6401249791961,
+      "settledHeapBytes": 935712,
+      "textEditable": true,
+      "visibleControls": 28
+    },
+    "before": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 1345424,
+      "heldMs": 610.8654166746419,
+      "keptFocus": false,
+      "newestDraftSaved": true,
+      "replySettledMs": 325.11274999706075,
+      "settledHeapBytes": 751760,
+      "textEditable": false,
+      "visibleControls": 28
+    }
+  },
+  {
+    "before": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 575712,
+      "heldMs": 609.1713749920018,
+      "keptFocus": false,
+      "newestDraftSaved": true,
+      "replySettledMs": 329.82462501968257,
+      "settledHeapBytes": 743856,
+      "textEditable": false,
+      "visibleControls": 28
+    },
+    "after": {
+      "confirmEnabled": false,
+      "endEnabled": false,
+      "heldHeapBytes": 1336608,
+      "heldMs": 610.2786250121426,
+      "keptFocus": true,
+      "newestDraftSaved": true,
+      "replySettledMs": 512.4483333202079,
+      "settledHeapBytes": 965840,
+      "textEditable": true,
+      "visibleControls": 28
+    }
+  }
+]

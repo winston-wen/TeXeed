@@ -113,6 +113,26 @@ import CoreText
                 button("勾选确认", in: resumed)?.state == .on &&
                 button("确认并继续", in: resumed)?.isEnabled == true
         }
+        if flags.contains("--discussion-editing") {
+            let expected = try await verifyDiscussionEditing(path, view: resumed, window: window,
+                baseline: flags.contains("--record-discussion"), stopping: flags.contains("--discussion-stop"),
+                attaching: flags.contains("--discussion-files"))
+            resumedController.close()
+            await resumedController.finishCleanup()
+            let reopened = AIWorkspaceView(frame: view.frame)
+            mount(reopened)
+            let reopenedController = makeController(reopened)
+            reopenedController.show(root: path)
+            try await until("old question and latest draft restore after discussion") {
+                textField("answer", in: reopened)?.stringValue == expected &&
+                    button(expected == "首次确认文本" ? "看例子" : "看推导", in: reopened)?.state == .on &&
+                    button("确认并继续", in: reopened)?.isEnabled == true
+            }
+            if flags.contains("--discussion-files") {
+                precondition(button("旧题资料 · 添加附件 · 已选择 2 项", in: reopened) != nil)
+            }
+            return
+        }
         let reader = views(resumed).compactMap { $0 as? AIReadingTextView }.first!
         let scroll = reader.enclosingScrollView!
         let outer = scroll.contentView
@@ -482,6 +502,96 @@ import CoreText
         window.close()
     }
 
+    @MainActor private static func verifyDiscussionEditing(_ path: String, view: AIWorkspaceView,
+                                                          window: NSWindow, baseline: Bool, stopping: Bool,
+                                                          attaching: Bool) async throws -> String {
+        let entered = CommandLine.arguments[2]
+        let finish = URL(fileURLWithPath: CommandLine.arguments[4])
+        let composer = views(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }!
+        let send = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "发送" }!
+        let stop = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "停止" }!
+        try await until("ready to start another discussion") { send.isEnabled }
+        _ = window.makeFirstResponder(composer)
+        composer.insertText("这是一轮独立的讨论。", replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
+        let beforeHeap = heapBytes()
+        let start = ProcessInfo.processInfo.systemUptime
+        send.performClick(nil)
+        try await until("discussion enters the held loopback response") { FileManager.default.fileExists(atPath: entered) }
+        let heldMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
+        view.layoutSubtreeIfNeeded()
+        let field = textField("answer", in: view)!
+        field.scrollToVisible(field.bounds)
+        let option = button("看推导", in: view)!
+        let confirm = button("确认并继续", in: view)!
+        let editable = field.isEditable && option.isEnabled
+        let canConfirm = confirm.isEnabled
+        let canEnd = button("结束本轮", in: view)?.isEnabled == true
+        let count = views(view).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let heldHeap = heapBytes() - beforeHeap
+        precondition(!canConfirm && !canEnd)
+        if !baseline && !editable { throw BridgeError(message: "The earlier draft is locked during another discussion.") }
+
+        func type(_ value: String) -> NSTextView {
+            let field = textField("answer", in: view)!
+            precondition(window.makeFirstResponder(field))
+            let editor = field.currentEditor() as! NSTextView
+            editor.insertText(value, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+            return editor
+        }
+        func answer(_ value: String) async -> Bool {
+            let state = await snapshot(path)?.conversations.first?.turns.first?.form
+            return state?.state == .waiting && state?.blocks.flatMap(\.fields).contains { $0.id == "answer" && $0.value == value } == true
+        }
+        let expected = editable ? "响应前最后一次作答" : "首次确认文本"
+        var replyFocus: NSTextView?
+        if editable {
+            _ = type("响应等待中的作答")
+            option.performClick(nil)
+            try await until("earlier edits are saved while the reply stays held") {
+                await answer("响应等待中的作答") && button("确认并继续", in: view)?.isEnabled == false
+            }
+            if attaching {
+                let file = views(view).compactMap { $0 as? AIPracticeFileButton }.first!
+                precondition(file.isEnabled && window.makeFirstResponder(file))
+                file.performPickerSelection(.upload)
+                try await until("the older question opens the project window's picker") { window.attachedSheet is NSOpenPanel }
+                let picker = window.attachedSheet as! NSOpenPanel
+                precondition(picker.sheetParent === window && picker.title == "选择要上传的文件")
+                try await until("the chooser saves during-proof.txt in the older question", timeout: .seconds(55)) {
+                    window.attachedSheet == nil && file.title.contains("已选择 2 项")
+                }
+                precondition(window.firstResponder === file)
+            }
+            replyFocus = type(expected)
+        }
+        let released = ProcessInfo.processInfo.systemUptime
+        if stopping { stop.performClick(nil) }
+        else { try Data().write(to: finish) }
+        try await until("final reply and latest old draft are visible together") {
+            let received = views(view).compactMap { $0 as? AIReadingTextView }.contains { $0.string.contains("讨论已完成。") }
+            let text = textField("answer", in: view)
+            let shown = text?.currentEditor()?.string ?? text?.stringValue
+            return (stopping ? stop.isHidden : received) && shown == expected &&
+                button("确认并继续", in: view)?.isEnabled == true
+        }
+        try await Task.sleep(for: .milliseconds(120))
+        let settled = (ProcessInfo.processInfo.systemUptime - released) * 1000
+        let displayed = textField("answer", in: view)
+        precondition((displayed?.currentEditor()?.string ?? displayed?.stringValue) == expected)
+        let keptFocus = replyFocus != nil && window.firstResponder === replyFocus && displayed?.currentEditor() === replyFocus
+        if editable && !stopping && !keptFocus {
+            throw BridgeError(message: "The completed reply moved focus away from the earlier answer.")
+        }
+        precondition(button(editable ? "看推导" : "看例子", in: view)?.state == .on)
+        let saved = await answer(expected)
+        precondition(saved)
+        let result: [String: Any] = ["textEditable": editable, "confirmEnabled": canConfirm, "endEnabled": canEnd,
+            "heldMs": heldMs, "visibleControls": count, "heldHeapBytes": heldHeap, "replySettledMs": settled,
+            "settledHeapBytes": heapBytes() - beforeHeap, "newestDraftSaved": saved, "keptFocus": keptFocus]
+        print(String(decoding: try JSONSerialization.data(withJSONObject: result, options: .sortedKeys), as: UTF8.self))
+        return expected
+    }
+
     @MainActor private static func verifyContinuationReading(path: String, reader: AIReadingTextView,
                                                               scroll: NSScrollView, window: NSWindow) async throws {
         let outer = scroll.contentView
@@ -605,9 +715,9 @@ import CoreText
         return Int(stats.size_in_use)
     }
 
-    @MainActor static func until(_ label: String, interval: Duration = .milliseconds(95),
+    @MainActor static func until(_ label: String, interval: Duration = .milliseconds(95), timeout: Duration = .seconds(8),
                                  _ condition: @MainActor () async -> Bool) async throws {
-        let clock = ContinuousClock(), deadline = clock.now + .seconds(8)
+        let clock = ContinuousClock(), deadline = clock.now + timeout
         while clock.now < deadline {
             if await condition() { return }
             try await Task.sleep(for: interval)
