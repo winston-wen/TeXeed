@@ -1,8 +1,12 @@
 import AppKit
+import ApplicationServices
 import Darwin
 
 @MainActor private final class ProbeWindow: TeXeedWindow {
-    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {}
+    var permitOrdering = false
+    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {
+        if permitOrdering { super.order(place, relativeTo: otherWin) }
+    }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
@@ -52,10 +56,12 @@ import Darwin
 
     static func main() {
         let app = NSApplication.shared
-        guard app.setActivationPolicy(.prohibited), app.activationPolicy() == .prohibited else {
-            fputs("FAIL: could not prohibit the test application's activation\n", stderr)
-            exit(1)
+        let foreground = CommandLine.arguments.contains("--preview-lifecycle")
+        let policy: NSApplication.ActivationPolicy = foreground ? .regular : .prohibited
+        if app.activationPolicy() != policy {
+            _ = app.setActivationPolicy(policy)
         }
+        if !foreground && app.activationPolicy() != .prohibited { exit(1) }
         Task {
             do {
                 let args = CommandLine.arguments
@@ -66,6 +72,12 @@ import Darwin
                     throw Failure("This fixture requires the projected answer image")
 #else
                     try await measurePreview(root: args[1], sample: fixture.cases[0])
+#endif
+                } else if foreground {
+#if AI_IMAGE_BASELINE || AI_ANSWER_PICTURE_FLOW_BASELINE
+                    throw Failure("This fixture requires the projected answer image")
+#else
+                    try await measureForegroundLifecycle(root: args[1], sample: fixture.cases[0])
 #endif
                 } else if args.count > 3 {
                     let width = try require(Int(args[3]), "Missing performance window width")
@@ -84,9 +96,17 @@ import Darwin
         app.run()
     }
 
-    private static func makeHost(root: String, width: Int) throws -> ReaderHost {
-        let window = ProbeWindow(contentRect: NSRect(x: -30_000, y: -30_000, width: width, height: 810),
+    private static func makeHost(root: String, width: Int, foreground: Bool = false) throws -> ReaderHost {
+        let frame = foreground ? NSRect(x: 0, y: 0, width: width, height: 690)
+            : NSRect(x: -30_000, y: -30_000, width: width, height: 810)
+        let window = ProbeWindow(contentRect: frame,
                                  styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        if foreground {
+            window.title = "TeXeed 图片预览测试"
+            window.permitOrdering = true
+            window.center()
+            window.makeKeyAndOrderFront(nil)
+        }
         let host = try require(window.contentView, "Missing offscreen window content")
         let pane = AIWorkspaceView(frame: host.bounds)
         pane.autoresizingMask = [.width, .height]
@@ -149,6 +169,191 @@ import Darwin
     }
 
 #if !AI_IMAGE_BASELINE && !AI_ANSWER_PICTURE_FLOW_BASELINE
+    private static func measureForegroundLifecycle(root: String, sample: Fixture.Picture) async throws {
+        try check(CGPreflightPostEventAccess() && AXIsProcessTrusted(), "Foreground input and Dock access are required")
+        let previousApplication = NSWorkspace.shared.frontmostApplication
+        let pointer = CGEvent(source: nil)?.location
+        let host = try makeHost(root: root, width: 730, foreground: true)
+        defer {
+            host.window.orderOut(nil)
+            if let pointer { CGWarpMouseCursorPosition(pointer) }
+            if previousApplication?.processIdentifier != getpid() { previousApplication?.activate() }
+            withExtendedLifetime(host.controller) {}
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        try await until("foreground fixture") { host.window.isKeyWindow && NSApp.isActive }
+        try await until("picture token in answer") { atom(sample, in: host.reader, pending: true) != nil }
+        let pending = try require(atom(sample, in: host.reader, pending: true), "Missing picture token")
+        try center(pending.range, reader: host.reader, scroll: host.scroll)
+        let trigger = try await awaitValue("visible picture control") { pictureControl(pending.range, in: host.reader) }
+        try check(host.window.makeFirstResponder(trigger), "Could not focus the answer picture")
+        try await Task.sleep(for: .milliseconds(300))
+        let selectedText = (host.reader.string as NSString).range(of: "图后")
+        try check(selectedText.location != NSNotFound, "Missing prose to select beside the picture")
+        host.reader.setSelectedRange(selectedText)
+        let draft = host.composer.string
+        let selection = host.reader.selectedRange()
+        let clipOffset = host.scroll.contentView.bounds.origin
+
+        func windowIsDrawn(_ window: NSWindow) -> Bool {
+            let onscreen = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []
+            return onscreen.contains { $0[kCGWindowNumber as String] as? Int == window.windowNumber }
+        }
+
+        func dockWindow(titled title: String) -> AXUIElement? {
+            guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else { return nil }
+            func attribute(_ key: String, of element: AXUIElement) -> CFTypeRef? {
+                var result: CFTypeRef?
+                return AXUIElementCopyAttributeValue(element, key as CFString, &result) == .success ? result : nil
+            }
+            func find(_ element: AXUIElement, depth: Int) -> AXUIElement? {
+                guard depth < 6 else { return nil }
+                if attribute(kAXTitleAttribute, of: element) as? String == title,
+                   attribute(kAXRoleAttribute, of: element) as? String == "AXDockItem" { return element }
+                let children = attribute(kAXChildrenAttribute, of: element) as? [AXUIElement] ?? []
+                return children.lazy.compactMap { find($0, depth: depth + 1) }.first
+            }
+            return find(AXUIElementCreateApplication(dock.processIdentifier), depth: 0)
+        }
+
+        func click(_ button: NSButton, in window: NSWindow) throws {
+            let screen = window.convertPoint(toScreen: button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil))
+            let point = CGPoint(x: screen.x, y: (NSScreen.screens.first?.frame.maxY ?? 0) - screen.y)
+            CGWarpMouseCursorPosition(point)
+            for kind in [CGEventType.leftMouseDown, .leftMouseUp] {
+                let event = try require(CGEvent(mouseEventSource: nil, mouseType: kind, mouseCursorPosition: point,
+                                               mouseButton: .left), "Could not create a Quartz mouse event")
+                event.setIntegerValueField(.mouseEventClickState, value: 1)
+                event.post(tap: .cghidEventTap)
+            }
+        }
+
+        var stage = "open"
+        var stageStart = ContinuousClock.now
+        var preview: NSWindow?
+        var zoomFocus: NSButton?
+        var previewClip: NSClipView?
+        var pan: NSPoint?
+        var readingOffset: [CGFloat] = []
+        var previewScale: NSTextField?
+        var records: [[String: Any]] = []
+        var events: [String] = []
+        var ownerKeyEvents = 0
+        var failure: Error?
+        host.window.onKeyDown = { event in
+            guard event.keyCode == 126 else { return false }
+            ownerKeyEvents += 1
+            return true
+        }
+        let monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp]) { event in
+            if let modal = preview, event.window === modal, let content = modal.contentView {
+                let point = content.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
+                let hit = content.hitTest(point)?.accessibilityIdentifier() ?? "unknown"
+                events.append("\(event.type.rawValue):\(hit)")
+            }
+            return event
+        }
+        defer { if let monitor { NSEvent.removeMonitor(monitor) } }
+        func record(_ name: String, _ modal: NSWindow) {
+            let key = NSApp.keyWindow === modal ? "preview" : NSApp.keyWindow === host.window ? "owner" : "none"
+            records.append(["stage": name, "key": key, "modal": NSApp.modalWindow === modal,
+                            "drawn": windowIsDrawn(modal), "miniaturized": modal.isMiniaturized,
+                            "previewFocus": (modal.firstResponder as? NSButton)?.title ?? "",
+                            "previewScale": previewScale?.stringValue ?? "",
+                            "sourceSelection": [host.reader.selectedRange().location, host.reader.selectedRange().length],
+                            "previewOffset": readingOffset,
+                            "frontmost": NSWorkspace.shared.frontmostApplication?.processIdentifier == getpid()])
+        }
+
+        let timer = Timer(timeInterval: 0.05, repeats: true) { timer in
+            MainActor.assumeIsolated {
+                do {
+                    if stageStart.duration(to: .now) > .seconds(6) {
+                        if let modal = preview { record("timeout", modal) }
+                        throw Failure("Preview lifecycle timed out at \(stage): \(records); mouse events \(events)")
+                    }
+                    switch stage {
+                    case "open":
+                        guard stageStart.duration(to: .now) > .milliseconds(250),
+                              let modal = NSApp.modalWindow, modal.isKeyWindow, windowIsDrawn(modal) else { return }
+                        preview = modal
+                        let content = try require(modal.contentView, "No preview client")
+                        let buttons = views(content).compactMap { $0 as? NSButton }
+                        let toolbar = try previewToolbar(modal)
+                        previewScale = toolbarItems(toolbar).compactMap { $0 as? NSTextField }.first
+                        try check((modal.firstResponder as? NSButton)?.title == "关闭", "Wrong opening focus")
+                        record("open", modal)
+                        let actual = try require(buttons.first { $0.title == "100%" }, "Missing actual size command")
+                        actual.performClick(nil)
+                        let scroller = try require(views(content).compactMap { $0 as? NSScrollView }.first, "Missing preview scroll view")
+                        previewClip = scroller.contentView
+                        scroller.contentView.scroll(to: NSPoint(x: 40, y: 50))
+                        scroller.reflectScrolledClipView(scroller.contentView)
+                        pan = scroller.contentView.bounds.origin
+                        readingOffset = [pan?.x ?? 0, pan?.y ?? 0]
+                        zoomFocus = try require(buttons.first { $0.title == "+" }, "Missing zoom command")
+                        try check(modal.makeFirstResponder(zoomFocus), "Could not focus the zoom command")
+                        let minimize = try require(buttons.first { $0.accessibilityIdentifier() == "TeXeed.AI.ToolCaption.minimize" },
+                                                   "Missing actual minimize control")
+                        try click(minimize, in: modal)
+                        stage = "minimize"
+                    case "minimize":
+                        guard let modal = preview, modal.isMiniaturized, !windowIsDrawn(modal) else { return }
+                        record("minimized", modal)
+                        for down in [true, false] {
+                            try require(CGEvent(keyboardEventSource: nil, virtualKey: 126, keyDown: down),
+                                        "Could not create the minimized-state keyboard probe").post(tap: .cghidEventTap)
+                        }
+                        stage = "dock tile"
+                    case "dock tile":
+                        guard stageStart.duration(to: .now) > .milliseconds(100),
+                              let modal = preview, let tile = dockWindow(titled: modal.title) else { return }
+                        try check(modal.isMiniaturized && NSApp.modalWindow === modal && ownerKeyEvents == 0,
+                                  "Minimized preview: iconic=\(modal.isMiniaturized), modal=\(NSApp.modalWindow === modal), " +
+                                  "project received \(ownerKeyEvents) key events")
+                        try check(AXUIElementPerformAction(tile, kAXPressAction as CFString) == .success, "Dock refused the minimized window")
+                        stage = "restore"
+                    case "restore":
+                        guard let modal = preview, !modal.isMiniaturized, modal.isKeyWindow, windowIsDrawn(modal), NSApp.isActive else { return }
+                        try check(modal.firstResponder === zoomFocus && previewScale?.stringValue == "100%" &&
+                                  previewClip?.bounds.origin == pan && pan == NSPoint(x: 40, y: 50),
+                                  "Dock restore changed preview focus or the image offset")
+                        record("restored", modal)
+                        for down in [true, false] {
+                            try require(CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: down),
+                                        "Could not create the Escape key").post(tap: .cghidEventTap)
+                        }
+                        stage = "close"
+                    default: return
+                    }
+                    stageStart = .now
+                } catch {
+                    failure = error
+                    timer.invalidate()
+                    NSApp.stopModal()
+                }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .modalPanel)
+        trigger.performClick(nil)
+        timer.invalidate()
+        if let failure { throw failure }
+        let modal = try require(preview, "Preview never opened in the foreground")
+        try await until("owner focus after Escape") {
+            host.window.isKeyWindow && host.window.firstResponder === trigger && !windowIsDrawn(modal)
+        }
+        try check(stage == "close" && NSApp.modalWindow == nil && !modal.isVisible,
+                  "Escape left the preview window visible or modal: \(records)")
+        try check(records.allSatisfy { ($0["sourceSelection"] as? [Int]) == [selection.location, selection.length] } &&
+                  host.reader.selectedRange() == selection && host.composer.string == draft &&
+                  host.scroll.contentView.bounds.origin == clipOffset,
+                  "Closing changed the answer. Viewport \(clipOffset) → \(host.scroll.contentView.bounds.origin), " +
+                  "selection \(selection) → \(host.reader.selectedRange()), draft preserved \(host.composer.string == draft); \(records)")
+        record("closed", modal)
+        try emit(["stages": records, "mouseEvents": events, "ownerKeyEventsWhileMinimized": ownerKeyEvents,
+                  "sourceFocusRestored": true, "sourceStateRetained": true])
+    }
+
     private static func measurePreview(root: String, sample: Fixture.Picture) async throws {
         let host = try makeHost(root: root, width: 620)
         try await until("picture token in answer") {
@@ -158,6 +363,9 @@ import Darwin
         let pending = try require(atom(sample, in: host.reader, pending: true), "Missing picture token")
         try center(pending.range, reader: host.reader, scroll: host.scroll)
         let trigger = try await awaitValue("visible picture control") { pictureControl(pending.range, in: host.reader) }
+        let selectedText = (host.reader.string as NSString).range(of: "图后")
+        try check(selectedText.location != NSNotFound, "Missing prose to select beside the picture")
+        host.reader.setSelectedRange(selectedText)
         _ = host.window.makeFirstResponder(trigger)
         let prior = heap()
         let start = ContinuousClock.now
@@ -323,7 +531,9 @@ import Darwin
 
         let picture = try require(locate(localWithAlt), "Missing image for single-click preview")
         let previewControl = try await locateControl(picture)
-        reader.setSelectedRange(NSRange(location: 0, length: 0))
+        let prose = (reader.string as NSString).range(of: "图后")
+        try check(prose.location != NSNotFound, "Missing prose selection for the image preview")
+        reader.setSelectedRange(prose)
         _ = window.makeFirstResponder(previewControl)
         var result: Result<[Double], Error>?
         let timer = Timer(timeInterval: 0.08, repeats: false) { _ in
@@ -346,7 +556,7 @@ import Darwin
         let previewScales = try require(result, "Missing preview dialog").get()
         try await until("preview closure and restored reading focus") {
             NSApp.modalWindow == nil && window.firstResponder === previewControl &&
-                reader.selectedRange() == NSRange(location: picture.range.location, length: 0)
+                reader.selectedRange() == prose
         }
 
         func invoke(_ name: String, for sample: Fixture.Picture) async throws {

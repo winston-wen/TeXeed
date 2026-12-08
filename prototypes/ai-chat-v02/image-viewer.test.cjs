@@ -2,19 +2,21 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const app=fs.readFileSync(__dirname+'/app.js','utf8'),nodes=new Map(),listeners={document:{},window:{}};
 const attributes=new Map();
+const document={activeElement:null,addEventListener(type,listener){(listeners.document[type]||=[]).push(listener);}};
 function node(id){
  if(!nodes.has(id))nodes.set(id,{id,style:{},listeners:{},textContent:'',disabled:false,
-  focus(){this.focused=(this.focused||0)+1;},addEventListener(type,listener){this.listeners[type]=listener;},
+  focus(){this.focused=(this.focused||0)+1;document.activeElement=this;},addEventListener(type,listener){this.listeners[type]=listener;},
   hasAttribute(name){return attributes.has(id+name);},setAttribute(name,value){attributes.set(id+name,value);},
   removeAttribute(name){attributes.delete(id+name);},
   toggleAttribute(name){const active=!this.hasAttribute(name);if(active)this.setAttribute(name,'');else this.removeAttribute(name);return active;}
  });return nodes.get(id);
 }
 const dialog=node('image-viewer'),preview=node('image-preview'),viewport=node('image-viewport');
+dialog.contains=element=>!!element?.id?.startsWith('image-');
 dialog.showModal=()=>{dialog.open=true;};dialog.close=()=>{dialog.open=false;dialog.listeners.close();};
 Object.assign(preview,{naturalWidth:1600,naturalHeight:900,complete:true,removeAttribute(name){delete this[name];}});
 Object.assign(viewport,{clientWidth:800,clientHeight:450});
-const context=vm.createContext({$:node,document:{addEventListener(type,listener){(listeners.document[type]||=[]).push(listener);}},window:{addEventListener(type,listener){(listeners.window[type]||=[]).push(listener);}}});
+const context=vm.createContext({$:node,document,window:{addEventListener(type,listener){(listeners.window[type]||=[]).push(listener);}}});
 vm.runInContext(app.slice(app.indexOf('function installImageViewer(){'),app.indexOf('function turnEnd(')),context);context.installImageViewer();
 function image(){return {alt:'合成宽图',src:'assets/flight-comparison.svg',isConnected:true,focused:0,focus(){this.focused++;},closest:selector=>selector==='.zoomable-image'?source:null,matches:selector=>selector==='.zoomable-image'};}
 let source=image();
@@ -34,8 +36,14 @@ viewport.clientWidth=800;viewport.clientHeight=450;listeners.window.resize[0]();
 const focuses=source.focused;dialog.close();assert.equal(source.focused,focuses+1);assert.equal(preview.src,undefined);
 listeners.document.click[0](event(source));
 clickButton('image-caption-maximize');assert.equal(dialog.hasAttribute('data-maximized'),true);
+clickButton('image-actual');
+node('image-actual').focus();
+Object.assign(viewport,{scrollLeft:40,scrollTop:50});
 clickButton('image-caption-minimize');assert.equal(dialog.hasAttribute('data-minimized'),true);
+Object.assign(viewport,{scrollLeft:0,scrollTop:0});
 clickButton('image-caption-minimize');assert.equal(dialog.hasAttribute('data-minimized'),false);
+assert.equal(document.activeElement,node('image-actual'));
+assert.equal(viewport.scrollLeft,40);assert.equal(viewport.scrollTop,50);
 clickButton('image-caption-close');assert.equal(dialog.open,false);assert.equal(dialog.hasAttribute('data-maximized'),false);
 source.parentElement={tagName:'A',href:'https://example.test/full.svg'};
 const linkedImageClick=event(source);listeners.document.click[0](linkedImageClick);assert.equal(linkedImageClick.prevented,true,'Previewing a linked image must cancel anchor navigation');dialog.close();

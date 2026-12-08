@@ -7155,7 +7155,6 @@ private extension NSAttributedString.Key {
               let picture = storage.attribute(.texeedReadingPicture, at: index, effectiveRange: nil) as? AIReadingPicture,
               let attachment = storage.attribute(.attachment, at: index, effectiveRange: nil) as? AIReadingPictureAttachment,
               let image = attachment.image else { return false }
-        setSelectedRange(NSRange(location: index, length: 0))
         AIImagePreview.present(image: image, alternative: picture.alternative, from: source ?? self,
                                dark: (delegate as? AIWorkspaceView)?.darkReadingTheme ?? true)
         return true

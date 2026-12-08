@@ -169,6 +169,7 @@ def main():
     parser.add_argument("--probe", type=Path, help="Reuse the native fixture executable")
     parser.add_argument("--measure-pairs", type=int, default=0)
     parser.add_argument("--preview-only", action="store_true", help="Measure the owned image preview window")
+    parser.add_argument("--preview-lifecycle", action="store_true", help="Exercise image preview minimize, Dock restore and focus in the foreground")
     parser.add_argument("--matching-font-directory", type=Path,
                         default=Path.home() / "Library/Application Support/TeXeed/Fonts/WindowsUI")
     parser.add_argument("--baseline-commit")
@@ -185,7 +186,7 @@ def main():
     project.mkdir()
     home.mkdir()
     fonts = args.matching_font_directory
-    matching_font = args.preview_only and (fonts / "msyh.ttc").is_file()
+    matching_font = (args.preview_only or args.preview_lifecycle) and (fonts / "msyh.ttc").is_file()
     if matching_font:
         private = home / "Library/Application Support/TeXeed/Fonts/WindowsUI"
         private.parent.mkdir(parents=True)
@@ -214,6 +215,9 @@ def main():
                 result.check_returncode()
                 return result.stdout
 
+            if args.preview_lifecycle:
+                replay(executable, args.bridge, "preview-lifecycle", "--preview-lifecycle")
+                return
             if args.preview_only:
                 if not args.measure_pairs:
                     preview = replay(executable, args.bridge, "preview", "--preview")

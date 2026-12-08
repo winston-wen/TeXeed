@@ -1,0 +1,21 @@
+{
+  "host": "KUMA",
+  "version": "0.6.29",
+  "commit": "07173444",
+  "desktop": "isolated native Windows desktop",
+  "minimizeInput": "SC_MINIMIZE",
+  "iconic": true,
+  "projectEnabledWhileMinimized": false,
+  "keyboardFocusWhileMinimized": null,
+  "projectActivateWhileMinimized": false,
+  "setForegroundProjectWhileMinimized": false,
+  "setThreadActiveWindowWhileMinimized": "disabled project",
+  "restoreInput": "SC_RESTORE",
+  "restoreFocus": "100%",
+  "restoreScalePercent": 100,
+  "restoreOffsetsDip": [428.350, 420.555],
+  "sourceTextSelection": "图后标记。",
+  "escapeReturnsFocusToImage": true,
+  "physicalTaskbarRestoreVerified": false,
+  "artifactOnKuma": "artifacts/image-preview-activation-0629-kuma/window-command-main-window/preview-activation.json"
+}

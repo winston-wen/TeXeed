@@ -1,0 +1,80 @@
+{
+  "mouseEvents": [
+    "1:TeXeed.AI.ToolCaption.minimize",
+    "2:TeXeed.AI.ToolCaption.minimize"
+  ],
+  "ownerKeyEventsWhileMinimized": 0,
+  "sourceFocusRestored": true,
+  "sourceStateRetained": true,
+  "stages": [
+    {
+      "drawn": true,
+      "frontmost": true,
+      "key": "preview",
+      "miniaturized": false,
+      "modal": true,
+      "previewFocus": "关闭",
+      "previewOffset": [],
+      "previewScale": "52%",
+      "sourceSelection": [
+        51,
+        2
+      ],
+      "stage": "open"
+    },
+    {
+      "drawn": false,
+      "frontmost": true,
+      "key": "owner",
+      "miniaturized": true,
+      "modal": true,
+      "previewFocus": "+",
+      "previewOffset": [
+        40,
+        50
+      ],
+      "previewScale": "100%",
+      "sourceSelection": [
+        51,
+        2
+      ],
+      "stage": "minimized"
+    },
+    {
+      "drawn": true,
+      "frontmost": true,
+      "key": "preview",
+      "miniaturized": false,
+      "modal": true,
+      "previewFocus": "+",
+      "previewOffset": [
+        40,
+        50
+      ],
+      "previewScale": "100%",
+      "sourceSelection": [
+        51,
+        2
+      ],
+      "stage": "restored"
+    },
+    {
+      "drawn": false,
+      "frontmost": true,
+      "key": "owner",
+      "miniaturized": false,
+      "modal": false,
+      "previewFocus": "+",
+      "previewOffset": [
+        40,
+        50
+      ],
+      "previewScale": "100%",
+      "sourceSelection": [
+        51,
+        2
+      ],
+      "stage": "closed"
+    }
+  ]
+}

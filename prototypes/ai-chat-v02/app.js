@@ -236,7 +236,9 @@ function showSnapshot(link){
  queueReadingNavigation(()=>{scrollToReadingTarget(preview,'nearest');preview.querySelector('.snapshot-scroll').focus({preventScroll:true});});
 }
 function installImageViewer(){
- const dialog=$('image-viewer'),viewport=$('image-viewport'),preview=$('image-preview');let source=null,zoom=1,fitMode=true;
+ const dialog=$('image-viewer'),viewport=$('image-viewport'),preview=$('image-preview'),minimize=$('image-caption-minimize');
+ let source=null,zoom=1,fitMode=true,minimizedReading=null;
+ minimize.addEventListener('mousedown',event=>{if(event.button===0)event.preventDefault();});
  function scale(value,fitting=false){
   zoom=value;
   if(!preview.naturalWidth||!preview.naturalHeight)return;
@@ -244,6 +246,15 @@ function installImageViewer(){
   $('image-scale').textContent=Math.round(zoom*100)+'%';
  }
  function fit(){if(!viewport.clientWidth||!viewport.clientHeight)return;scale(Math.min(1,Math.max(1,viewport.clientWidth-2)/preview.naturalWidth,Math.max(1,viewport.clientHeight-2)/preview.naturalHeight),true);}
+ function restoreMinimizedReading(){
+  dialog.removeAttribute('data-minimized');minimize.setAttribute('aria-label','最小化');
+  if(fitMode)fit();
+  if(minimizedReading){
+   viewport.scrollLeft=minimizedReading.left;viewport.scrollTop=minimizedReading.top;
+   (minimizedReading.focus||$('image-close')).focus({preventScroll:true});
+   minimizedReading=null;
+  }else $('image-close').focus({preventScroll:true});
+ }
  function open(image){
   source=image;zoom=1;fitMode=true;preview.alt=image.alt;$('image-title').textContent=image.alt||'图片预览';$('image-scale').textContent='加载中';
   preview.style.width=preview.style.height='';preview.src=image.currentSrc||image.src;source.focus({preventScroll:true});dialog.showModal();$('image-close').focus();
@@ -259,16 +270,17 @@ function installImageViewer(){
   const id=event.target.closest('button')?.id;
   if(id==='image-close'||id==='image-caption-close')dialog.close();
   else if(id==='image-caption-maximize'){
-   dialog.removeAttribute('data-minimized');$('image-caption-minimize').setAttribute('aria-label','最小化');
    const maximized=dialog.toggleAttribute('data-maximized');
    $('image-caption-maximize').setAttribute('aria-label',maximized?'还原':'最大化');
-   if(fitMode)fit();$('image-close').focus();
+   restoreMinimizedReading();
   }
   else if(id==='image-caption-minimize'){
-   const minimized=dialog.toggleAttribute('data-minimized');
-   $('image-caption-minimize').setAttribute('aria-label',minimized?'还原最小化窗口':'最小化');
-   if(minimized)$('image-caption-minimize').focus();
-   else{if(fitMode)fit();$('image-close').focus();}
+   if(dialog.hasAttribute('data-minimized')){restoreMinimizedReading();return;}
+   const focused=document.activeElement;
+   minimizedReading={left:viewport.scrollLeft,top:viewport.scrollTop,
+    focus:focused!==minimize&&dialog.contains(focused)?focused:null};
+   dialog.setAttribute('data-minimized','');
+   minimize.setAttribute('aria-label','还原最小化窗口');minimize.focus({preventScroll:true});
   }
   else if(id==='image-fit'){fitMode=true;fit();}
   else if(id==='image-actual'){fitMode=false;scale(1);}
@@ -284,6 +296,7 @@ function installImageViewer(){
   event.preventDefault();fitMode=false;scale(zoom*(['+','='].includes(event.key)?1.25:.8));
  });
  dialog.addEventListener('close',()=>{
+  minimizedReading=null;
   dialog.removeAttribute('data-minimized');dialog.removeAttribute('data-maximized');
   $('image-caption-minimize').setAttribute('aria-label','最小化');$('image-caption-maximize').setAttribute('aria-label','最大化');
   preview.removeAttribute('src');if(source?.isConnected)source.focus({preventScroll:true});source=null;

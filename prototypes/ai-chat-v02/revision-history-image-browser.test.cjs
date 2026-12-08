@@ -62,10 +62,26 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     }
     await preview.getByRole('button', { name: '最大化' }).click();
     assert.equal((await preview.boundingBox()).height, 800);
+    await preview.locator('#image-actual').click();
+    for (let i = 0; i < 6; i++) await page.keyboard.press('+');
+    await preview.locator('#image-viewport').hover();
+    await page.mouse.wheel(40, 50);
+    const previewState = () => page.evaluate(() => {
+      const viewport = document.getElementById('image-viewport');
+      return {left: viewport.scrollLeft, top: viewport.scrollTop, focus: document.activeElement.id,
+        scale: document.getElementById('image-scale').textContent};
+    });
+    await page.waitForFunction(() => {
+      const viewport = document.getElementById('image-viewport');
+      return viewport.scrollLeft > 0 && viewport.scrollTop > 0;
+    });
+    const beforeMinimize = await previewState();
+    assert.equal(beforeMinimize.focus, 'image-actual');
     await preview.getByRole('button', { name: '最小化' }).click();
     assert.equal((await preview.boundingBox()).height, 29);
     await preview.getByRole('button', { name: '还原最小化窗口' }).click();
     assert.equal((await preview.boundingBox()).height, 800);
+    assert.deepEqual(await previewState(), beforeMinimize);
     await preview.getByRole('button', { name: '关闭图片窗口' }).click();
     await preview.waitFor({ state: 'hidden' });
     assert.equal(await ordinaryImage.evaluate(img => document.activeElement === img), true);

@@ -12,6 +12,11 @@ import CoreText
     private var fitting = true
     private var scale: CGFloat = 1
     private var updatingLayout = false
+    private static let ownerInput: NSEvent.EventTypeMask = [
+        .keyDown, .keyUp, .flagsChanged, .leftMouseDown, .leftMouseUp, .leftMouseDragged,
+        .rightMouseDown, .rightMouseUp, .rightMouseDragged, .otherMouseDown, .otherMouseUp, .otherMouseDragged,
+        .scrollWheel, .gesture, .magnify, .rotate, .swipe, .smartMagnify, .pressure,
+    ]
 
     static func present(image: NSImage, alternative: String, from source: NSView, dark: Bool) {
         guard let owner = source.window, owner.attachedSheet == nil, NSApp.modalWindow == nil,
@@ -33,7 +38,15 @@ import CoreText
         if let close = preview.window.initialFirstResponder {
             _ = preview.window.makeFirstResponder(close)
         }
+        // AppKit can give the owner the key window while its dialog is in the
+        // Dock. The picture preview continues to block input to that project.
+        let ownerInputMonitor = NSEvent.addLocalMonitorForEvents(matching: ownerInput) { event in
+            guard preview.window.isMiniaturized,
+                  event.window === owner || (event.window == nil && NSApp.keyWindow === owner) else { return event }
+            return nil
+        }
         NSApp.runModal(for: preview.window)
+        if let ownerInputMonitor { NSEvent.removeMonitor(ownerInputMonitor) }
         owner.removeChildWindow(preview.window)
         preview.window.orderOut(nil)
         preview.picture.image = nil
