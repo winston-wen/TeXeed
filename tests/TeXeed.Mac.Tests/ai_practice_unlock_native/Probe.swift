@@ -231,8 +231,10 @@ import Darwin
                 let expectedHeading = paused ? "待处理消息 · 已暂停" : "待处理消息"
                 try check(heading.stringValue == expectedHeading && resume.isHidden != paused,
                           "the rendered queue did not match the saved pause state")
-                let notice = views(in: pane).compactMap { $0 as? NSTextField }
-                    .contains { $0.stringValue == "题目已解锁，排队已暂停；填写后可继续。" }
+                let notice = views(in: pane).contains { view in
+                    let text = (view as? NSTextField)?.stringValue ?? view.accessibilityValue() as? String
+                    return text == "题目已解锁，排队已暂停；填写后可继续。" && !view.isHiddenOrHasHiddenAncestor
+                }
                 try check(notice == (queueExpectation == "paused"), "the status text did not match the manual unlock result")
                 let before = try require(positionBeforeUnlock, "field position before opening")
                 let after = try require(fieldY(), "field position after opening")

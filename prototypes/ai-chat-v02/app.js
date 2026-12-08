@@ -69,7 +69,13 @@ function renderComposerModelChoices(){
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state,function(key,value){return key==='processCollapsed'?undefined:key==='answerHtml'&&[...BUNDLED_TURNS,DATA.playback].some(t=>t.answer===this.answer)?undefined:value;}));return true;}catch{status('浏览器不允许持久保存；本次页面内仍可试用。');return false;}}
 function record(action,detail={}){state.events.push({at:new Date().toISOString(),action,...detail});state.events=state.events.slice(-250);persist();}
 let answerMarkingStatusTimer=null;
-function status(text){if(answerMarkingStatusTimer!==null){clearTimeout(answerMarkingStatusTimer);answerMarkingStatusTimer=null;}$('status').textContent=text;$('status').hidden=!text;}
+function status(text){
+ if(answerMarkingStatusTimer!==null){clearTimeout(answerMarkingStatusTimer);answerMarkingStatusTimer=null;}
+ const notice=$('status');
+ notice.textContent=text;
+ notice.title=text;
+ notice.hidden=!text;
+}
 function time(value,short=false){if(!value)return '';const d=new Date(value);const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d);return short?parts.slice(-8):parts.replace(' ',' (+8) ');}
 function readingEndPinned(){
  return readingEnd?.version===readingRestoreVersion&&readingEnd.conversation===state.active;

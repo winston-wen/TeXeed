@@ -91,7 +91,6 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .app-tab button:hover { color:var(--ink); background:#cf8fa021 }
 .app-tab button svg { width:14px; height:14px }
 .chat { --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; display:grid; grid-template-rows:35.29px auto minmax(0,1fr) auto auto }
-.chat > .status { width:min(1100px,calc(100% - 40px)); margin-left:auto; margin-right:auto }
 .branch-toolbar { grid-row:1; display:flex; align-items:center; margin:7px 14px 3px 20px; height:25.29px }
 .branch-toolbar button { flex:none; height:25.29px; box-sizing:border-box; padding:0 8px; border:1px solid var(--line);
   border-radius:4px; color:var(--ink); font:13px var(--sans); line-height:1; white-space:nowrap; cursor:pointer }
@@ -245,7 +244,9 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .empty h2 strong { font-family:'TeXeed Hiragino W6',var(--reading-face); font-weight:400 }
 .empty p { margin:12px 0; color:var(--muted); line-height:16.9px }
 .empty p:last-child { width:min(360px,100%); margin:0 auto; text-align:left }
-.status { grid-row:4; font-size:12px; color:var(--muted); max-height:44px; overflow:auto; margin:6px 0 0; padding:0 var(--text-inset) }
+.status { grid-row:4; font:11px/14.63px var(--sans); color:#c3b7b8; max-height:44px; overflow:hidden;
+  margin:4px 22px 0 26px; white-space:pre-wrap; overflow-wrap:anywhere }
+:root[data-theme="light"] .status { color:#656d76 }
 
 /* Answer typography, formulas and source references. */
 h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
@@ -728,7 +729,6 @@ dialog textarea { width:100%; height:220px }
 @media(max-width:640px) {
  .tabs { padding:7px 10px; gap:4px }
  .app-tab { padding-left:10px; gap:6px }
- .chat > .status { width:calc(100% - 24px) }
  .margin-notes { right:-28px }
  .bubble { min-width:23px }
 }
@@ -1085,7 +1085,13 @@ function renderComposerModelChoices(){
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state,function(key,value){return key==='processCollapsed'?undefined:key==='answerHtml'&&[...BUNDLED_TURNS,DATA.playback].some(t=>t.answer===this.answer)?undefined:value;}));return true;}catch{status('浏览器不允许持久保存；本次页面内仍可试用。');return false;}}
 function record(action,detail={}){state.events.push({at:new Date().toISOString(),action,...detail});state.events=state.events.slice(-250);persist();}
 let answerMarkingStatusTimer=null;
-function status(text){if(answerMarkingStatusTimer!==null){clearTimeout(answerMarkingStatusTimer);answerMarkingStatusTimer=null;}$('status').textContent=text;$('status').hidden=!text;}
+function status(text){
+ if(answerMarkingStatusTimer!==null){clearTimeout(answerMarkingStatusTimer);answerMarkingStatusTimer=null;}
+ const notice=$('status');
+ notice.textContent=text;
+ notice.title=text;
+ notice.hidden=!text;
+}
 function time(value,short=false){if(!value)return '';const d=new Date(value);const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d);return short?parts.slice(-8):parts.replace(' ',' (+8) ');}
 function readingEndPinned(){
  return readingEnd?.version===readingRestoreVersion&&readingEnd.conversation===state.active;

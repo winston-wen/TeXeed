@@ -168,7 +168,7 @@ enum AIKeychain {
     private var mentionContents: [AIMentionCandidate]?
     private var mentionScan: Task<[AIMentionCandidate], Never>?
     private var mentionLookup: Task<Void, Never>?
-    private let status = NSTextField(labelWithString: "")
+    private let status = AIComposerNotice(frame: .zero)
     private let contextUsage = NSTextField(labelWithString: "—")
     private let connectionName = NSTextField(labelWithString: "未激活连接")
     private var liveContextUsage: AIContextUsage?
@@ -573,6 +573,7 @@ enum AIKeychain {
     override func setFrameSize(_ newSize: NSSize) {
         if newSize.width != bounds.width {
             composerFooter?.refreshSize(panelWidth: newSize.width)
+            status.resize(panelWidth: newSize.width)
             if practiceWidthAnchor == nil, let editor = window?.firstResponder as? NSTextView,
                let field = editor.enclosingScrollView?.superview as? AIPracticeMultiline,
                field.isDescendant(of: self), let anchor = practiceReadingAnchor() {
@@ -630,7 +631,8 @@ enum AIKeychain {
         composerLines.ink = palette.muted
         composerLines.paper = paper
         composerLines.needsDisplay = true
-        for label in [status, contextUsage, connectionName] { label.textColor = palette.muted }
+        status.ink = palette.chatMuted
+        for label in [contextUsage, connectionName] { label.textColor = palette.muted }
         for button in [relationButton, sourceButton, downstreamButton] { button.apply(palette) }
         for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, permissionButton] {
             button.contentTintColor = button === sendButton || button === stopButton ? composerFocus : palette.muted
@@ -1127,14 +1129,18 @@ enum AIKeychain {
         readerSurface.addSubview(foldOverlay)
         if historyOnly { return }
 
-        let notice = NSStackView(views: [status])
-        notice.orientation = .horizontal
-        notice.edgeInsets = NSEdgeInsets(top: 4, left: 26, bottom: 0, right: 22)
+        let notice = NSView()
         notice.setAccessibilityIdentifier("TeXeed.AI.ComposerNotice")
         notice.isHidden = true
         attach(notice, to: root)
-        status.lineBreakMode = .byWordWrapping
-        status.maximumNumberOfLines = 2
+        status.translatesAutoresizingMaskIntoConstraints = false
+        notice.addSubview(status)
+        NSLayoutConstraint.activate([
+            status.leadingAnchor.constraint(equalTo: notice.leadingAnchor, constant: AIComposerNotice.leftInset),
+            status.trailingAnchor.constraint(equalTo: notice.trailingAnchor, constant: -AIComposerNotice.rightInset),
+            status.topAnchor.constraint(equalTo: notice.topAnchor, constant: 4),
+            status.bottomAnchor.constraint(equalTo: notice.bottomAnchor)
+        ])
 
         let panel = AIComposerFocusPanel()
         panel.setAccessibilityIdentifier("TeXeed.AI.ComposerPanel")
@@ -1242,11 +1248,9 @@ enum AIKeychain {
             requestedComposerHeight = composerHeight.constant
         }
 
-        status.font = .systemFont(ofSize: 11)
         contextUsage.font = .systemFont(ofSize: 11)
         connectionName.lineBreakMode = .byTruncatingTail
         connectionName.font = .systemFont(ofSize: 13)
-        status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         connectionName.setContentCompressionResistancePriority(.init(249), for: .horizontal)
         contextUsage.setAccessibilityLabel("上下文使用百分比")
         connectionName.setAccessibilityLabel("当前工作区")
@@ -5369,7 +5373,7 @@ enum AIKeychain {
     func cancelAnnotation() {
         guard transcript.annotationMarking else { return }
         setReadingAnnotationPointer(false)
-        if status.stringValue == "拖动选择回答中的文字，按 Esc 退出批注模式。" {
+        if status.text == "拖动选择回答中的文字，按 Esc 退出批注模式。" {
             showNotice("")
         }
     }
@@ -5795,10 +5799,13 @@ enum AIKeychain {
         if let catalog { onModelCatalogReady?(catalog) }
     }
 
-    func showComposerConnection(_ name: String?) {
+    func showComposerConnection(_ name: String?, resolved: Bool = false) {
         connectionName.stringValue = name ?? "未激活连接"
         connectionName.toolTip = connectionName.stringValue
         composerFooter?.refreshSize()
+        let connectionHint = "请在 AI 设置中激活已配置的连接。"
+        if name == nil, resolved, status.text.isEmpty { showNotice(connectionHint) }
+        if name != nil, status.text == connectionHint { showNotice("") }
     }
 
     private func updateComposerContext() {
@@ -5973,9 +5980,8 @@ enum AIKeychain {
     }
 
     func showNotice(_ message: String) {
-        guard status.stringValue != message else { return }
-        status.stringValue = message
-        status.toolTip = message.isEmpty ? nil : message
+        guard status.text != message else { return }
+        status.display(message, panelWidth: bounds.width)
         status.superview?.isHidden = message.isEmpty
     }
 

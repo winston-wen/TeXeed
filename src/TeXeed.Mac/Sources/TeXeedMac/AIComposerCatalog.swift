@@ -132,6 +132,7 @@ struct AIComposerCatalog {
 @MainActor final class AIComposerModelDirectory {
     private let panes = NSHashTable<AIWorkspaceView>.weakObjects()
     private var pending: Task<AIComposerCatalog?, Error>?
+    private var profileResolved = false
     private(set) var catalog: AIComposerCatalog?
     private(set) var profile: AIProfile?
     private(set) var revision = 0
@@ -139,7 +140,7 @@ struct AIComposerCatalog {
     func attach(_ pane: AIWorkspaceView) {
         panes.add(pane)
         pane.showComposerCatalog(catalog)
-        pane.showComposerConnection(profile?.name)
+        pane.showComposerConnection(profile?.name, resolved: profileResolved)
     }
 
     func contextWindows(for profile: AIProfile) -> [String: Int64]? {
@@ -193,9 +194,10 @@ struct AIComposerCatalog {
     }
 
     private func publishProfile(_ profile: AIProfile?) {
-        guard self.profile != profile else { return }
+        guard !profileResolved || self.profile != profile else { return }
+        profileResolved = true
         self.profile = profile
-        for pane in panes.allObjects { pane.showComposerConnection(profile?.name) }
+        for pane in panes.allObjects { pane.showComposerConnection(profile?.name, resolved: true) }
     }
 
     private func publish(_ catalog: AIComposerCatalog?) {

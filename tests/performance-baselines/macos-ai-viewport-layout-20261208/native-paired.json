@@ -1,0 +1,178 @@
+{
+  "baseline": "f6a745f9",
+  "pixelScale": 4,
+  "warmupPairs": 1,
+  "settleMs": 36,
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMilliseconds": 27.839458314701915,
+        "netHeapBytes": 1027664,
+        "settledMilliseconds": 465.89091667556204,
+        "visibleControls": 22,
+        "visibleViews": 64
+      },
+      "before": {
+        "dispatchMilliseconds": 24.189500021748245,
+        "netHeapBytes": 953920,
+        "settledMilliseconds": 438.97350000042934,
+        "visibleControls": 22,
+        "visibleViews": 64
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 25.018749976879917,
+        "netHeapBytes": 959872,
+        "settledMilliseconds": 464.8165416729171,
+        "visibleControls": 22,
+        "visibleViews": 64
+      },
+      "candidate": {
+        "dispatchMilliseconds": 27.315999992424622,
+        "netHeapBytes": 1031792,
+        "settledMilliseconds": 465.36645834567025,
+        "visibleControls": 22,
+        "visibleViews": 64
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 27.84158334543463,
+        "netHeapBytes": 1035120,
+        "settledMilliseconds": 464.4330833252752,
+        "visibleControls": 22,
+        "visibleViews": 64
+      },
+      "before": {
+        "dispatchMilliseconds": 23.569333337945864,
+        "netHeapBytes": 959632,
+        "settledMilliseconds": 462.5319583428791,
+        "visibleControls": 22,
+        "visibleViews": 64
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 27.07404165994376,
+        "netHeapBytes": 959232,
+        "settledMilliseconds": 465.3319583303528,
+        "visibleControls": 22,
+        "visibleViews": 64
+      },
+      "candidate": {
+        "dispatchMilliseconds": 28.172833350254223,
+        "netHeapBytes": 1027312,
+        "settledMilliseconds": 472.1693333412986,
+        "visibleControls": 22,
+        "visibleViews": 64
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 28.12429163896013,
+        "netHeapBytes": 1023520,
+        "settledMilliseconds": 455.76387499750126,
+        "visibleControls": 22,
+        "visibleViews": 64
+      },
+      "before": {
+        "dispatchMilliseconds": 25.42525000171736,
+        "netHeapBytes": 929888,
+        "settledMilliseconds": 455.66850001341663,
+        "visibleControls": 22,
+        "visibleViews": 64
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 24.636124988319352,
+        "netHeapBytes": 959264,
+        "settledMilliseconds": 462.0028333301889,
+        "visibleControls": 22,
+        "visibleViews": 64
+      },
+      "candidate": {
+        "dispatchMilliseconds": 28.02508331660647,
+        "netHeapBytes": 1034528,
+        "settledMilliseconds": 466.36550000403076,
+        "visibleControls": 22,
+        "visibleViews": 64
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 30.749916651984677,
+        "netHeapBytes": 1023968,
+        "settledMilliseconds": 485.3995833400404,
+        "visibleControls": 22,
+        "visibleViews": 64
+      },
+      "before": {
+        "dispatchMilliseconds": 24.25583332660608,
+        "netHeapBytes": 942656,
+        "settledMilliseconds": 452.86908332491294,
+        "visibleControls": 22,
+        "visibleViews": 64
+      }
+    }
+  ],
+  "panelSize": [
+    780,
+    700
+  ],
+  "widths": [
+    780,
+    650,
+    850,
+    440,
+    380
+  ],
+  "metrics": {
+    "dispatchMilliseconds": {
+      "beforeMedian": 24.636124988319352,
+      "candidateMedian": 28.02508331660647,
+      "pairedMedian": 3.388958328287117,
+      "pairedRange": [
+        1.0987916903104633,
+        6.494083325378597
+      ]
+    },
+    "netHeapBytes": {
+      "beforeMedian": 959232,
+      "candidateMedian": 1027664,
+      "pairedMedian": 75264,
+      "pairedRange": [
+        68080,
+        93632
+      ]
+    },
+    "settledMilliseconds": {
+      "beforeMedian": 462.0028333301889,
+      "candidateMedian": 465.89091667556204,
+      "pairedMedian": 4.362666673841886,
+      "pairedRange": [
+        0.09537498408462852,
+        32.53050001512747
+      ]
+    },
+    "visibleControls": {
+      "beforeMedian": 22,
+      "candidateMedian": 22,
+      "pairedMedian": 0,
+      "pairedRange": [
+        0,
+        0
+      ]
+    },
+    "visibleViews": {
+      "beforeMedian": 64,
+      "candidateMedian": 64,
+      "pairedMedian": 0,
+      "pairedRange": [
+        0,
+        0
+      ]
+    }
+  }
+}

@@ -87,7 +87,9 @@ Mac 单次实测从发出打开请求到首次两页预览用时 1.75 秒，编�
 
 ## AI 会话跨平台实测
 
-两端使用隔离项目与本地模拟 Responses 服务，并重开进程检查会话保存。以下操作一一对照，Mac 使用 AppKit 控件，Windows 使用 Hyper-V 中的 WPF 原版。附件的 Mac 打开面板验证了原生菜单和文件选择限制，测试夹具通过文件选择回调输入。
+完整会话面板的阅读区与搜索栏尺寸在 KUMA 上用正式版主窗口复测。Mac 的临时状态提示沿用 [AI 工作区的共用行为](ai-workspace.md#连接与会话)，以 11 点字绘制。安装匹配的 Windows UI 字体时，提示使用 Segoe UI 和微软雅黑 UI，字体缺失时使用系统后备。 [两端坐标与性能样本](../tests/performance-baselines/macos-ai-viewport-layout-20261208/)
+
+下表记录早期的 Mac AppKit 与 Windows WPF 测试，Windows 当时运行于 Hyper-V。两端使用隔离项目与本地模拟 Responses 服务，重开进程检查会话保存。Mac 的附件打开面板验证了原生菜单和文件选择限制，夹具通过文件选择回调输入。
 
 | 功能 | 同场景实测 |
 | --- | --- |

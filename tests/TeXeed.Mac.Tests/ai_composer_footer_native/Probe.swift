@@ -19,7 +19,11 @@ import Darwin
         app.setActivationPolicy(.prohibited)
         Task {
             do {
-                try await run()
+                if CommandLine.arguments.contains("--viewport-layout") {
+                    try await runViewportLayout()
+                } else {
+                    try await run()
+                }
                 exit(0)
             } catch {
                 fputs("\(error.localizedDescription)\n", stderr)
@@ -27,6 +31,225 @@ import Darwin
             }
         }
         app.run()
+    }
+
+    static func runViewportLayout() async throws {
+        let window = FooterTestWindow(contentRect: CGRect(x: -3000, y: 50, width: 850, height: 700),
+                                      styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let host = window.contentView!
+        let view = AIWorkspaceView(frame: host.bounds)
+        view.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(view)
+        let width = view.widthAnchor.constraint(equalToConstant: 780)
+        NSLayoutConstraint.activate([width, view.heightAnchor.constraint(equalToConstant: 700),
+                                     view.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+                                     view.topAnchor.constraint(equalTo: host.topAnchor)])
+        window.alphaValue = 0
+        window.orderBack(nil)
+        let reading = try require(descendants(view).compactMap { $0 as? NSScrollView }.first {
+            $0.accessibilityIdentifier() == "TeXeed.AI.ReadingHistoryScroll"
+        }, "Missing reading viewport")
+        let composer = try require(descendants(view).compactMap { $0 as? NSTextView }.first {
+            $0.accessibilityLabel() == "AI 对话输入"
+        }, "Missing composer")
+        let reader = try require(reading.documentView as? NSTextView, "Missing rendered transcript")
+        let capture = CommandLine.arguments.contains("--capture")
+        let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+        let profile = AIProfile(id: "fixture", name: "回环测试连接", baseUrl: "", model: "fixture",
+                                reasoningEffort: "low", kind: "responses")
+        let models = try JSONDecoder().decode([AIModelChoice].self, from: Data("""
+          [{"id":"fixture","name":"测试模型","reasoningEfforts":["low"],"effortChoices":[{"value":"low","name":"低"}],"contextWindow":8192}]
+          """.utf8))
+        let segments: [[String: String]] = (1...32).map { index in
+            ["id": "segment-\(index)", "kind": "text", "revision": "original",
+             "text": "这是用于核对阅读位置的第 \(index) 段。"]
+        }
+        let turn: [String: Any] = ["id": "one", "question": "检查视口",
+                                   "answer": segments.compactMap { $0["text"] }.joined(separator: "\n\n"),
+                                   "segments": segments, "incomplete": false, "sentTime": "2026-12-08 18:00 发送",
+                                   "answerTime": "2026-12-08 18:01 答复", "hasRevisions": false,
+                                   "hasRevisionDraft": false, "references": [], "attachmentNames": []]
+
+        func display(_ draft: String, connected: Bool) throws {
+            var row: [String: Any] = ["id": "fixture", "title": "会话几何", "draft": draft, "turns": [turn],
+                                      "permission": "askBeforeShell", "references": [], "attachments": [], "children": []]
+            if connected { row["selectedModelId"] = "fixture"; row["selectedReasoningEffort"] = "low" }
+            let payload = try JSONSerialization.data(withJSONObject: ["activeConversationId": "fixture", "conversations": [row]])
+            view.showComposerConnection(connected ? profile.name : nil)
+            view.showComposerCatalog(connected ? .init(profile: profile, models: models) : nil)
+            view.show(try JSONDecoder().decode(AINotebook.self, from: payload))
+        }
+
+        let ids = ["TeXeed.AIBranchToolbar", "TeXeed.AI.BranchNavigationDock", "TeXeed.AI.ReadingRegion",
+                   "TeXeed.AI.ReadingHistoryScroll", "TeXeed.AI.ComposerNotice", "TeXeed.AI.ComposerPanel",
+                   "TeXeed.AI.ComposerEditor", "TeXeed.AIComposerLineNumbers", "TeXeed.AI.ComposerFooter",
+                   "TeXeed.AIComposerResizeHandle", "TeXeed.AI.Steer", "TeXeed.AI.Enqueue"]
+        let labels = ["添加圈点与对话操作", "会话权限", "引用", "附件", "上下文使用百分比", "当前工作区",
+                      "AI 对话模型", "AI 推理强度", "发送", "停止", "查找当前 AI 对话", "查找结果", "上一个匹配", "下一个匹配"]
+        func snapshot() -> [String: Any] {
+            let children = descendants(view).filter { !$0.isHiddenOrHasHiddenAncestor }
+            var frames: [String: [CGFloat]] = [:]
+            for node in children {
+                let id = node.accessibilityIdentifier()
+                if ids.contains(id) { frames[id] = dimensions(rasterFrame(node, in: view)) }
+                if let label = node.accessibilityLabel(), labels.contains(label) { frames[label] = dimensions(rasterFrame(node, in: view)) }
+            }
+            frames["viewport"] = dimensions(rasterFrame(reading.contentView, in: view))
+            frames["composerClip"] = composer.enclosingScrollView.map { dimensions(rasterFrame($0.contentView, in: view)) }
+            if let search = children.first(where: { $0 is AIMessageSearchBar }) { frames["searchBar"] = dimensions(rasterFrame(search, in: view)) }
+            if let notice = children.first(where: { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerNotice" }),
+               let label = notice.subviews.first(where: {
+                   $0.accessibilityIdentifier() == "TeXeed.AI.ComposerNoticeText" || $0 is NSTextField
+               }) {
+                frames["noticeText"] = dimensions(rasterFrame(label, in: view))
+            }
+            return ["frames": frames, "origin": [reading.documentVisibleRect.minX, reading.documentVisibleRect.minY],
+                    "documentHeight": reader.frame.height,
+                    "focused": (window.firstResponder as? NSView)?.accessibilityLabel() ?? "",
+                    "draft": composer.string]
+        }
+        func take(_ stage: String) throws -> [String: Any] {
+            var data = snapshot()
+            if capture, let frames = data["frames"] as? [String: [CGFloat]], let frame = frames["noticeText"] {
+                let image = try Self.snapshot(view)
+                let box = CGRect(x: frame[0], y: frame[1], width: frame[2], height: frame[3])
+                data["noticeInk"] = ink(in: box, image: image, scale: 4).map(dimensions)
+                try image.representation(using: .png, properties: [:])?.write(to: directory.appendingPathComponent(stage + ".png"))
+            }
+            return data
+        }
+        func arrange() {
+            host.layoutSubtreeIfNeeded()
+            view.layoutSubtreeIfNeeded()
+        }
+        func settle() async throws {
+            arrange()
+            try await Task.sleep(for: .milliseconds(36))
+            arrange()
+        }
+        try display("", connected: false)
+        try await settle()
+        var samples: [String: [String: Any]] = [:]
+        for w: CGFloat in [780, 650, 850, 440, 380] {
+            width.constant = w
+            try display("", connected: false)
+            try await settle()
+            samples["empty-\(Int(w))"] = snapshot()
+            try display("保留草稿", connected: true)
+            try await settle()
+            samples["connected-\(Int(w))"] = snapshot()
+        }
+        width.constant = 780
+        let multilineDraft = "第一行\n第二行\n第三行\n第四行\n第五行\n第六行"
+        try display(multilineDraft, connected: true)
+        try await settle()
+        samples["multiline-780"] = snapshot()
+        let wheel = try require(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1,
+                                        wheel1: -400, wheel2: 0, wheel3: 0), "Missing scroll input")
+        wheel.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+        reading.scrollWheel(with: try require(NSEvent(cgEvent: wheel), "Could not convert scroll input"))
+        try await settle()
+        samples["reading-middle"] = snapshot()
+        let phrase = "这里是用于核对折行的临时状态提示。"
+        let notices = [("notice-one", "这里是临时状态提示。"),
+                       ("notice-wrap", String(repeating: phrase, count: 7)),
+                       ("notice-three", String(repeating: phrase, count: 8)),
+                       ("notice-long", String(repeating: phrase, count: 18)),
+                       ("notice-mixed", "AI connection timed out；请重试。"),
+                       ("notice-cleared", "")]
+        let oldHeap = heap()
+        let start = ProcessInfo.processInfo.systemUptime
+        var dispatch: Double = 0
+        for (stage, message) in notices {
+            let begin = ProcessInfo.processInfo.systemUptime
+            view.showNotice(message)
+            arrange()
+            dispatch += (ProcessInfo.processInfo.systemUptime - begin) * 1000
+            try await settle()
+            samples[stage] = try take(stage)
+        }
+        let openingSearch = ProcessInfo.processInfo.systemUptime
+        view.showSearch()
+        arrange()
+        dispatch += (ProcessInfo.processInfo.systemUptime - openingSearch) * 1000
+        try await settle()
+        samples["search-open"] = snapshot()
+        view.showNotice(notices[1].1)
+        try await settle()
+        samples["search-and-notice"] = try take("search-and-notice")
+        view.showNotice("")
+        try await settle()
+        if let bar = descendants(view).compactMap({ $0 as? AIMessageSearchBar }).first,
+           let query = descendants(bar).compactMap({ $0 as? NSTextField }).first,
+           let fieldEditor = query.currentEditor() as? NSTextView {
+            let closingSearch = ProcessInfo.processInfo.systemUptime
+            _ = bar.control(query, textView: fieldEditor, doCommandBy: #selector(NSResponder.cancelOperation(_:)))
+            arrange()
+            dispatch += (ProcessInfo.processInfo.systemUptime - closingSearch) * 1000
+            try await settle()
+            samples["search-closed"] = snapshot()
+        }
+        let visible = descendants(view).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+        let metrics: [String: Any] = ["dispatchMilliseconds": dispatch,
+            "settledMilliseconds": (ProcessInfo.processInfo.systemUptime - start) * 1000,
+            "netHeapBytes": heap() - oldHeap, "visibleViews": visible.count,
+            "visibleControls": visible.filter { $0 is NSControl }.count]
+        if !CommandLine.arguments.contains("--record-baseline") {
+            let before = try require(samples["reading-middle"]?["origin"] as? [CGFloat], "Missing initial reading position")
+            try check(before[1] >= 350, "Mouse wheel did not enter the transcript")
+            for width in [650, 780, 850, 440] {
+                for stage in ["empty", "connected"] {
+                    let frames = try require(samples["\(stage)-\(width)"]?["frames"] as? [String: [CGFloat]],
+                                             "Missing \(stage) panel at \(width)")
+                    let clip = try require(frames["viewport"], "Missing \(stage) viewport at \(width)")
+                    let expected: CGFloat = width == 440 ? 513.71 : 539.71
+                    try check(abs(clip[3] - expected) <= 0.5, "Unexpected full-panel viewport height at \(width)")
+                }
+            }
+            for (stage, expected) in [("notice-one", 14.63), ("notice-wrap", 29.26), ("notice-three", 43.89),
+                                      ("notice-long", 44), ("notice-mixed", 14.63), ("search-and-notice", 29.26)] {
+                let sample = try require(samples[stage], "Missing \(stage)")
+                let frames = try require(sample["frames"] as? [String: [CGFloat]], "Missing \(stage) frames")
+                let text = try require(frames["noticeText"], "Missing \(stage) label")
+                let viewport = try require(frames["viewport"], "Missing \(stage) viewport")
+                try check(text[0] == 26 && abs(text[2] - 732) < 0.1 && abs(text[3] - expected) <= 0.5 &&
+                          abs(viewport[1] + viewport[3] + 4 - text[1]) <= 0.5,
+                          "\(stage) uses incorrect margins, height or docking: \(text)")
+                let offset = try require(sample["origin"] as? [CGFloat], "Missing \(stage) reading position")
+                let searchOffset: CGFloat = stage == "search-and-notice" ? 38 : 0
+                try check(abs(offset[1] - before[1] - searchOffset) <= 0.5, "\(stage) disturbed reading")
+                try check(sample["draft"] as? String == multilineDraft, "\(stage) changed the saved draft")
+            }
+            for stage in ["notice-cleared", "search-closed"] {
+                let sample = try require(samples[stage], "Missing \(stage)")
+                let frames = try require(sample["frames"] as? [String: [CGFloat]], "Missing \(stage) frames")
+                let offset = try require(sample["origin"] as? [CGFloat], "Missing \(stage) reading position")
+                try check(frames["noticeText"] == nil && frames["searchBar"] == nil &&
+                          abs(offset[1] - before[1]) <= 0.5, "\(stage) left space or shifted the text")
+            }
+
+            let directory = AIComposerModelDirectory()
+            directory.attach(view)
+            try check(snapshot()["frames"].flatMap { ($0 as? [String: [CGFloat]])?["noticeText"] } == nil,
+                      "An unresolved profile displayed a missing-connection hint")
+            directory.profileChanged(nil, credentialsChanged: true)
+            try await settle()
+            let notice = try require(descendants(view).first {
+                $0.accessibilityIdentifier() == "TeXeed.AI.ComposerNoticeText" && !$0.isHiddenOrHasHiddenAncestor
+            }, "Confirmed missing profile did not display a hint")
+            try check(notice.accessibilityValue() as? String == "请在 AI 设置中激活已配置的连接。",
+                      "The missing-connection hint differs from Windows")
+            samples["missing-connection"] = try take("missing-connection")
+            directory.profileChanged(profile, credentialsChanged: true)
+            try await settle()
+            try check(notice.isHiddenOrHasHiddenAncestor, "Activating a connection did not remove its hint")
+            view.showNotice("保存失败")
+            directory.profileChanged(nil, credentialsChanged: true)
+            try check(notice.accessibilityValue() as? String == "保存失败", "An existing status was replaced")
+        }
+        let data = try JSONSerialization.data(withJSONObject: ["samples": samples, "metrics": metrics],
+                                               options: [.sortedKeys, .prettyPrinted])
+        FileHandle.standardOutput.write(data + Data([10]))
     }
 
     static func run() async throws {

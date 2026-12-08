@@ -181,7 +181,10 @@ import CoreText
         try check(shortcutTarget.performKeyEquivalent(with: try key(window, code: 1, characters: "s",
              modifiers: baseline ? .command : .control)), "save shortcut not consumed")
         try await until("the exact revised paragraph returned to native reading") {
-            let saved = walk(pane).compactMap { $0 as? NSTextField }.contains { $0.stringValue == "已保存用户修订。" }
+            let saved = walk(pane).contains { view in
+                let text = (view as? NSTextField)?.stringValue ?? view.accessibilityValue() as? String
+                return text == "已保存用户修订。" && !view.isHiddenOrHasHiddenAncestor
+            }
             return (baseline || saved) && active() == nil && !reader.isHiddenOrHasHiddenAncestor && reader.string.contains("已校对。")
         }
         let after = try textTop(target, in: reader)

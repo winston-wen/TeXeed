@@ -44,6 +44,12 @@ import AppKit
             views(pane).compactMap { $0 as? NSTextField }
                 .first { $0.stringValue == title && !$0.isHiddenOrHasHiddenAncestor }
         }
+        func statusNotice(in pane: AIWorkspaceView) -> NSView? {
+            views(pane).first { view in
+                let text = (view as? NSTextField)?.stringValue ?? view.accessibilityValue() as? String
+                return text == notice && !view.isHiddenOrHasHiddenAncestor
+            }
+        }
         func report(_ pane: AIWorkspaceView) -> NSTextField? {
             let text = "AI 判定：错误\n请重新计算"
             guard let item = label("✕", in: pane), item.toolTip == text, item.accessibilityLabel() == text,
@@ -88,7 +94,7 @@ import AppKit
         try Data().write(to: folder.appendingPathComponent("release-grade"))
         try await until("the actual grade is visible, the field reopens, and the queue pauses") {
             report(pane) != nil && answer(pane)?.isEnabled == true && answer(pane)?.stringValue == "9" &&
-                queueIsPaused(pane) && label(notice, in: pane) != nil
+                queueIsPaused(pane) && statusNotice(in: pane) != nil
         }
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first,
                                  "Missing native transcript")
@@ -106,7 +112,7 @@ import AppKit
         pane.showNotice(notice)
         pane.layoutSubtreeIfNeeded()
         try check(viewport.bounds.origin == origin, "Restoring the notice moved the reader")
-        try check((label(notice, in: pane)?.bounds.width ?? 0) > 0, "The status label is collapsed")
+        try check((statusNotice(in: pane)?.bounds.width ?? 0) > 0, "The status label is collapsed")
         try await Task.sleep(for: .milliseconds(450))
         try check(!requested(1) && draft.string == independentDraft, "The queued message advanced or consumed the independent draft")
 
@@ -120,7 +126,7 @@ import AppKit
                 preservedDraft.string == independentDraft && queueIsPaused(reopened)
         }
         try check(!requested(1), "Reopening the AI view auto-dispatched the queued message")
-        try check(label(notice, in: reopened) == nil && answer(reopened)?.stringValue == "9",
+        try check(statusNotice(in: reopened) == nil && answer(reopened)?.stringValue == "9",
                   "Reopening replayed the one-time notice or changed the answer")
         try activate("继续排队", in: reopened)
         try await until("explicit continuation sends only the pending message") {

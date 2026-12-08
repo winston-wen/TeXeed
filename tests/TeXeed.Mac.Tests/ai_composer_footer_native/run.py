@@ -18,9 +18,10 @@ ROOT = HERE.parents[2]
 SOURCES = Path("src/TeXeed.Mac/Sources/TeXeedMac")
 
 
-def compile_probe(source, binary):
+def compile_probe(source, binary, whole_module=False):
     files = sorted(file for file in source.glob("*.swift") if file.name != "AppDelegate.swift")
-    subprocess.run(["swiftc", "-swift-version", "5", "-O", "-parse-as-library", *files,
+    flags = ["-whole-module-optimization"] if whole_module else []
+    subprocess.run(["swiftc", "-swift-version", "5", "-O", *flags, "-parse-as-library", *files,
                     HERE / "Probe.swift", "-o", binary], check=True, timeout=180)
 
 
@@ -28,6 +29,12 @@ def trial(binary, folder, flags):
     folder.mkdir()
     home = folder / "home"
     home.mkdir()
+    if "--viewport-layout" in flags:
+        local_fonts = Path.home() / "Library/Application Support/TeXeed/Fonts/WindowsUI"
+        if local_fonts.is_dir():
+            fonts = home / "Library/Application Support/TeXeed/Fonts/WindowsUI"
+            fonts.parent.mkdir(parents=True)
+            fonts.symlink_to(local_fonts, target_is_directory=True)
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(home / "state"))
     result = subprocess.run([binary, folder, *flags], text=True, capture_output=True, timeout=45, env=env)
     (folder / "run.log").write_text(result.stderr)
@@ -43,11 +50,18 @@ def main():
     parser.add_argument("--samples", type=int, default=7)
     parser.add_argument("--before-binary", type=Path)
     parser.add_argument("--candidate-binary", type=Path)
+    parser.add_argument("--viewport-layout", action="store_true")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-composer-footer")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="native-"))
     print("Evidence:", run, flush=True)
+    if args.viewport_layout and args.samples == 0:
+        binary = args.candidate_binary or run / "candidate"
+        if args.candidate_binary is None:
+            compile_probe(ROOT / SOURCES, binary, whole_module=True)
+        trial(binary, run / "viewport", ["--viewport-layout", "--capture"])
+        return
     binaries = {"before": args.before_binary, "candidate": args.candidate_binary}
     if args.before_binary is None:
         reference = run / "reference"
@@ -61,7 +75,7 @@ def main():
         for variant in binaries:
             if binaries[variant] is None:
                 binaries[variant] = run / variant
-                tasks.append(pool.submit(compile_probe, sources[variant], binaries[variant]))
+                tasks.append(pool.submit(compile_probe, sources[variant], binaries[variant], args.viewport_layout))
         for task in tasks:
             task.result()
 
@@ -71,24 +85,33 @@ def main():
         pair = {}
         for variant in order:
             flags = ["--record-baseline"] if variant == "before" else []
-            if index == 0:
+            if args.viewport_layout:
+                flags.append("--viewport-layout")
+                if index == 0:
+                    flags.append("--capture")
+            elif index == 0:
                 flags.append("--capture")
             else:
                 flags.append("--timing-only")
             pair[variant] = trial(binaries[variant], run / f"{index}-{variant}", flags)
         if index:
             pairs.append(pair)
-    output = {"baseline": args.baseline, "widths": [850, 540, 380, 260], "pixelScale": 4,
-              "captionWidths": [572, 490, 380, 520, 260],
-              "warmupPairs": 1, "settleMs": 36, "pairs": pairs}
+    output = {"baseline": args.baseline, "pixelScale": 4, "warmupPairs": 1, "settleMs": 36, "pairs": pairs}
+    if args.viewport_layout:
+        output["panelSize"] = [780, 700]
+        output["widths"] = [780, 650, 850, 440, 380]
+    else:
+        output["widths"] = [850, 540, 380, 260]
+        output["captionWidths"] = [572, 490, 380, 520, 260]
     (run / "paired.json").write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n")
-    for phase in (("open", "widen", "narrow") if pairs else ()):
+    for phase in (("open", "widen", "narrow") if pairs and not args.viewport_layout else ()):
         for quantity in ("layoutMs", "settledMs", "liveBytes", "controls", "paneControls"):
             before = [pair["before"]["measurements"][phase][quantity] for pair in pairs]
             after = [pair["candidate"]["measurements"][phase][quantity] for pair in pairs]
             diffs = [new - old for old, new in zip(before, after)]
             print(f"{phase} {quantity}: {median(before)} → {median(after)}. Paired delta {median(diffs)}")
-    print("PASS native footer ink, icon targets, order, focus, draft and controls")
+    print("PASS native viewport, status rows, search, and draft" if args.viewport_layout else
+          "PASS native footer ink, icon targets, order, focus, draft and controls")
 
 
 if __name__ == "__main__":

@@ -528,8 +528,12 @@ import AppKit
         let root = try require("composer window content", window.contentView)
         try check(root.hitTest(root.superview?.convert(center, from: nil) ?? center) === send, "idle Send is not hittable")
         send.performClick(nil)
-        try check(walk(pane.view).compactMap { $0 as? NSTextField }.contains {
-            $0.stringValue == "请输入问题，或填写并勾选条目。" && !$0.isHiddenOrHasHiddenAncestor
+        let notice = try require("composer notice", walk(pane.view).first {
+            $0.accessibilityIdentifier() == "TeXeed.AI.ComposerNotice"
+        })
+        try check(walk(notice).contains { view in
+            let text = (view as? NSTextField)?.stringValue ?? view.accessibilityValue() as? String
+            return text == "请输入问题，或填写并勾选条目。" && !view.isHiddenOrHasHiddenAncestor
         } && window.attachedSheet == nil, "empty Send did not validate locally")
     }
 

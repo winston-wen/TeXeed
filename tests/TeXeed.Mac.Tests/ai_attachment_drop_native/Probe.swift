@@ -358,7 +358,9 @@ private enum Probe {
         let title = count == 0 ? "附件" : "附件 · \(count)"
         let emptyNotice = "已跳过空文件 " + fixture.emptyName
         func notice() -> String? {
-            views(view).compactMap { ($0 as? NSTextField)?.stringValue }.first { $0.contains(emptyNotice) }
+            views(view).filter { !$0.isHiddenOrHasHiddenAncestor }.compactMap { view in
+                (view as? NSTextField)?.stringValue ?? view.accessibilityValue() as? String
+            }.first { $0.contains(emptyNotice) }
         }
         func countIsReady() -> Bool {
             views(view).compactMap { $0 as? NSButton }.contains { $0.title == title }
