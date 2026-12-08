@@ -624,6 +624,8 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 #answer-menu.reading-command-menu.reading-line-box { --menu-line:28.125px }
 #reply-footer-menu.reading-command-menu { width:149.07px }
 #question-citation-menu.reading-command-menu { width:178px }
+#table-secondary-menu.reading-command-menu { width:143px }
+#table-secondary-menu.reading-command-menu.table-rail-menu { width:118px; --menu-line:28.125px }
 :is(.reading-command-menu,.revision-menu) button:not([hidden]) { display:flex; align-items:center; justify-content:space-between;
   height:calc(var(--menu-line) + 10px); padding:5px 8px 5px 28px; gap:24px; white-space:nowrap;
   color:inherit; font:12px/var(--menu-line) var(--sans); border:0; border-radius:0; background:transparent; outline:none }
@@ -828,6 +830,7 @@ dialog textarea { width:100%; height:220px }
 <div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem" tabindex="-1">AI 对话</button><button id="ai-settings" role="menuitem" tabindex="-1">AI 设置</button><button id="ai-recent" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false">AI 历史</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div><div id="ai-history-tooltip" role="tooltip" hidden><div></div><div></div></div>
 <div class="menu" id="options" role="menu" aria-label="添加圈点与对话操作" popover="manual" tabindex="-1" hidden><button data-option="upload" title="保存文本、图片或 PDF 的内容快照。">上传文件</button><button data-option="reference" title="引用文件路径，按需读取当前内容。">引用文件</button><button data-option="directory" title="引用文件夹路径，按需查看目录和读取当前文件。">引用文件夹</button><hr><button data-option="add">添加圈点说明</button><button data-option="all">全选圈点</button><button data-option="clear">清理已完成圈点</button><hr><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
 <div class="menu reading-command-menu" role="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="bookmark-selection">添加标签</button><button id="copy-selection" data-gesture="Ctrl+C">复制所选</button><button id="copy-answer">复制所在段落</button><hr id="revision-menu-divider"><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button></div>
+<div class="menu reading-command-menu" role="menu" id="table-secondary-menu" hidden></div>
 <div class="menu reading-command-menu" role="menu" id="reply-footer-menu" hidden><button id="reply-footer-edit">整理这一轮</button><button id="reply-footer-ai">请 AI 改这一轮</button><button id="reply-footer-history">编辑历史</button></div>
 <div class="menu reading-command-menu" role="menu" id="question-citation-menu" hidden><button id="bookmark-citation">为所选内容添加标签</button><button id="copy-citation" data-gesture="Ctrl+C">复制</button><button id="select-citations" data-gesture="Ctrl+A">全选</button></div>
 <dialog id="bookmark-dialog" class="fixed-prompt" aria-label="添加标签"><form id="bookmark-form"><label for="bookmark-name">标签名称</label><input id="bookmark-name" maxlength="120" autocomplete="off"><div class="fixed-prompt-actions"><button type="button" id="bookmark-cancel">取消</button><button type="submit" id="bookmark-save">添加</button></div></form></dialog>

@@ -1,0 +1,1229 @@
+{
+  "cases": {
+    "blank": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "up",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "hover",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": true,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "escape",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      }
+    ],
+    "formula": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          11,
+          1
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "up",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          11,
+          1
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "hover",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          11,
+          1
+        ],
+        "takesFocus": true,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "escape",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          11,
+          1
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          11,
+          1
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      }
+    ],
+    "inside": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          19,
+          5
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          19,
+          5
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "up",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          19,
+          5
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "hover",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          19,
+          5
+        ],
+        "takesFocus": true,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "escape",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          19,
+          5
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          19,
+          5
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      }
+    ],
+    "outside": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          19,
+          5
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          19,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "up",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "hover",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": true,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "escape",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      }
+    ],
+    "plain": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "up",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "hover",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": true,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "escape",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 355.95444,
+        "y": 0
+      }
+    ],
+    "rail-thumb": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "answer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "up",
+        "focus": "answer",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "hover",
+        "focus": "answer",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": true,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "escape",
+        "focus": "answer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "answer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      }
+    ],
+    "rail-track": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "answer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "up",
+        "focus": "answer",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "hover",
+        "focus": "answer",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": true,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "escape",
+        "focus": "answer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "answer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          118
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      }
+    ],
+    "right-first": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "chord",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 136,
+        "y": 21
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 136,
+        "y": 21
+      }
+    ],
+    "right-first-formula": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 305.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          11,
+          1
+        ],
+        "takesFocus": false,
+        "x": 305.95444,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "chord",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          11,
+          1
+        ],
+        "takesFocus": false,
+        "x": 351.95444,
+        "y": 21
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          11,
+          1
+        ],
+        "takesFocus": false,
+        "x": 351.95444,
+        "y": 21
+      }
+    ],
+    "right-first-release-right": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "chord",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 136,
+        "y": 21
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 136,
+        "y": 21
+      }
+    ],
+    "to-composer": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "up",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "hover",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": true,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "escape",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      }
+    ],
+    "to-prose": [
+      {
+        "children": [],
+        "event": "initial",
+        "focus": "composer",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "down",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "up",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [
+          "TeXeed.AI.ReadingMenuPopup"
+        ],
+        "event": "hover",
+        "focus": "table",
+        "menu": true,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": true,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "escape",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      },
+      {
+        "children": [],
+        "event": "end",
+        "focus": "table",
+        "menu": false,
+        "ownerVisible": true,
+        "selection": [
+          0,
+          0
+        ],
+        "takesFocus": false,
+        "x": 90,
+        "y": 0
+      }
+    ]
+  },
+  "commonEventsMs": 37.166250000000005,
+  "commonHeapBytes": 997888,
+  "controls": 23,
+  "eventsMs": 57.94283400000001,
+  "heapBytes": 1701968,
+  "maxX": 355.95444,
+  "railCommands": [
+    {
+      "end": 341.6772222891566,
+      "label": "滚动至此",
+      "row": [
+        5,
+        5,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 0,
+      "label": "左边缘",
+      "row": [
+        5,
+        48.125,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 355.95444,
+      "label": "右边缘",
+      "row": [
+        5,
+        86.25,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 0,
+      "label": "向左翻页",
+      "row": [
+        5,
+        129.375,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 332,
+      "label": "向右翻页",
+      "row": [
+        5,
+        167.5,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 0,
+      "label": "向左滚动",
+      "row": [
+        5,
+        210.625,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 16,
+      "label": "向右滚动",
+      "row": [
+        5,
+        248.75,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 355.95444,
+      "label": "滚动至此",
+      "row": [
+        5,
+        5,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 0,
+      "label": "左边缘",
+      "row": [
+        5,
+        48.125,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 355.95444,
+      "label": "右边缘",
+      "row": [
+        5,
+        86.25,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 0,
+      "label": "向左翻页",
+      "row": [
+        5,
+        129.375,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 355.95444,
+      "label": "向右翻页",
+      "row": [
+        5,
+        167.5,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 161.97722,
+      "label": "向左滚动",
+      "row": [
+        5,
+        210.625,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 193.97722,
+      "label": "向右滚动",
+      "row": [
+        5,
+        248.75,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 0,
+      "label": "滚动至此",
+      "row": [
+        5,
+        5,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 0,
+      "label": "左边缘",
+      "row": [
+        5,
+        48.125,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 355.95444,
+      "label": "右边缘",
+      "row": [
+        5,
+        86.25,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 23.954439999999977,
+      "label": "向左翻页",
+      "row": [
+        5,
+        129.375,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 355.95444,
+      "label": "向右翻页",
+      "row": [
+        5,
+        167.5,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 339.95444,
+      "label": "向左滚动",
+      "row": [
+        5,
+        210.625,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 355.95444,
+      "label": "向右滚动",
+      "row": [
+        5,
+        248.75,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    }
+  ],
+  "settledMs": 623.336542,
+  "views": 68
+}

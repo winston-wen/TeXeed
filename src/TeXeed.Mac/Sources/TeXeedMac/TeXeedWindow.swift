@@ -36,9 +36,9 @@ extension TeXeedWindowContextMenu {
 
 @MainActor
 enum TeXeedTextContextMenu {
-    static func editing(_ editor: NSTextView) -> NSMenu {
+    static func editing(_ editor: NSTextView, menu supplied: NSMenu? = nil) -> NSMenu {
         let secure = editor.delegate is NSSecureTextField
-        let menu = NSMenu()
+        let menu = supplied ?? NSMenu()
         menu.autoenablesItems = false
         for (title, action, key) in [("剪切", #selector(NSText.cut(_:)), "x"),
                                     ("复制", #selector(NSText.copy(_:)), "c"),
@@ -422,6 +422,7 @@ private final class TeXeedTextContextRouter {
     @MainActor private enum TextContext {
         case feature(NSView & TeXeedWindowContextMenu)
         case pointer(NSView & TeXeedPointerContextMenu)
+        case tableRail(AIReadingTable)
         case workspaceTab(NSView & TeXeedWorkspaceTabContext)
         case editor(NSTextView)
         case field(NSTextField)
@@ -443,8 +444,16 @@ private final class TeXeedTextContextRouter {
                 if field.currentEditor() == nil { window.makeFirstResponder(field) }
                 guard let editor = field.currentEditor() as? NSTextView else { return nil }
                 return TeXeedTextContextMenu.atPointer(point, in: editor)
-            case .passive, .pointer:
+            case .passive, .pointer, .tableRail:
                 return nil
+            }
+        }
+
+        var readingTable: Bool {
+            switch self {
+            case .tableRail: true
+            case .pointer(let view): (view as? AIReadingTextView)?.isAnswerTableReader == true
+            default: false
             }
         }
     }
@@ -467,6 +476,8 @@ private final class TeXeedTextContextRouter {
                 if event.type == .leftMouseDown,
                    event.modifierFlags.intersection([.control, .shift, .command, .option]) != .control { return false }
                 view.preparePointerContextMenu(event)
+            case let .tableRail(table):
+                table.prepareRailContextMenu(event)
             case let .workspaceTab(tab):
                 if let key = tab.workspaceTabKey { (window as? TeXeedWindow)?.onTabGridPress?(key) }
             default:
@@ -480,6 +491,10 @@ private final class TeXeedTextContextRouter {
             let downType: NSEvent.EventType = event.type == .rightMouseUp ? .rightMouseDown : .leftMouseDown
             guard let press = textContextPress, press.type == downType else { return false }
             textContextPress = nil
+            if press.target.readingTable {
+                presentTableContextMenu(from: press.target, pressedAt: press.location, event: event, in: window)
+                return true
+            }
             if case let .pointer(view) = press.target {
                 if view.window === window, !view.isHiddenOrHasHiddenAncestor { view.presentPointerContextMenu(event) }
                 return true
@@ -499,6 +514,34 @@ private final class TeXeedTextContextRouter {
         }
     }
 
+    private func presentTableContextMenu(from source: TextContext, pressedAt: NSPoint, event: NSEvent, in window: NSWindow) {
+        let point = event.locationInWindow
+        let origin: AIReadingTextView?
+        if case let .pointer(view) = source { origin = view as? AIReadingTextView }
+        else { origin = nil }
+        let destination = textContext(at: point, in: window)
+        if case let .pointer(view) = destination, view === origin {
+            view.presentPointerContextMenu(event)
+            return
+        }
+        origin?.interruptReadingPointerGesture()
+        if case let .tableRail(table) = destination {
+            if case let .tableRail(original) = source, original === table {
+                table.presentRailContextMenu(event, pressedAt: pressedAt)
+            } else {
+                table.presentRailContextMenu(event)
+            }
+        } else if case let .pointer(view) = destination, let reader = view as? AIReadingTextView {
+            reader.presentReleasedTableContextMenu(event)
+        } else if let composer = hitView(at: point, in: window) as? AIComposer,
+                  let workspace = composer.delegate as? AIWorkspaceView {
+            let menu = TeXeedTextContextMenu.editing(composer, menu: AIReadingCommandMenu(.editor))
+            _ = workspace.showReadingMenu(menu, at: composer.convert(point, from: nil), in: composer, defersFocus: true)
+        } else if let content = window.contentView, let menu = destination?.menu(at: point, in: window) {
+            menu.popUp(positioning: nil, at: content.convert(point, from: nil), in: content)
+        }
+    }
+
     private func hitView(at location: NSPoint, in window: NSWindow) -> NSView? {
         guard let contentView = window.contentView else { return nil }
         let point = contentView.superview?.convert(location, from: nil) ?? location
@@ -509,6 +552,8 @@ private final class TeXeedTextContextRouter {
         guard let hit = hitView(at: location, in: window) else { return nil }
         var ancestor: NSView? = hit
         while let view = ancestor {
+            if let rail = view as? AIReadingScrollbar, let table = rail.superview as? AIReadingTable,
+               table.horizontalScroller === rail { return .tableRail(table) }
             if let pointer = view as? (NSView & TeXeedPointerContextMenu), pointer.ownsPointerContextMenu { return .pointer(pointer) }
             if let feature = view as? (NSView & TeXeedWindowContextMenu) { return .feature(feature) }
             if let tab = (view as? (NSView & TeXeedWorkspaceTabContext))

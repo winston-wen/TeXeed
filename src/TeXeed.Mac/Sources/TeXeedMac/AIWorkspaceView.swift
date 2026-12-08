@@ -4921,29 +4921,51 @@ enum AIKeychain {
             }
             if let menu = questionMenu(at: localPoint) { return menu }
         }
-        let formula = reader.contextFormula(at: localPoint)
         if reader === transcript {
             let lanes = readingLanes
-            let visibleNumber = formula?.isNumber == true && reader.visibleRect.contains(localPoint)
-            guard localPoint.x >= lanes.textLeading - 5, localPoint.x < lanes.footerTrailing || visibleNumber else { return nil }
+            guard localPoint.x >= lanes.textLeading - 5 else { return nil }
+            if localPoint.x >= lanes.footerTrailing {
+                guard reader.visibleRect.contains(localPoint), reader.contextFormula(at: localPoint)?.isNumber == true else { return nil }
+            }
         }
-        let picture = reader.pictureIndex(at: localPoint)
-        let offset = picture ?? formula?.range.location ?? reader.characterIndexForInsertion(at: localPoint)
+        let offset = prepareAnswerPointerSelection(in: reader, at: localPoint, selectTable: true)
+        return answerBodyMenu(in: reader, at: offset)
+    }
+
+    @discardableResult fileprivate func prepareAnswerPointerSelection(in reader: AIReadingTextView, at point: NSPoint,
+                                                                     selectTable: Bool) -> Int {
+        let formula = reader.contextFormula(at: point)
+        let picture = reader.pictureIndex(at: point)
+        let offset = picture ?? formula?.range.location ?? reader.characterIndexForInsertion(at: point)
         let selected = reader.selectedRange()
         if let picture {
             reader.setSelectedRange(NSRange(location: picture, length: 1))
-        } else if let formula, formula.display {
-            reader.setSelectedRange(formula.range)
-        } else if selected.length > 0, !(selected.location...NSMaxRange(selected)).contains(offset),
-                  formula.map({ NSIntersectionRange($0.range, selected).length > 0 }) != true {
+        } else if let formula {
+            let preserve = selectTable && formula.display == false
+                ? selected.location <= formula.range.location && NSMaxRange(selected) >= NSMaxRange(formula.range)
+                : !selectTable && NSIntersectionRange(formula.range, selected).length > 0
+            if !preserve { reader.setSelectedRange(formula.range) }
+        } else if selected.length > 0, !(selected.location...NSMaxRange(selected)).contains(offset) {
             reader.setSelectedRange(NSRange(location: selected.location, length: 0))
         }
-        if let formula {
-            let atom = formula.range
-            let selection = reader.selectedRange()
-            if selection.location > atom.location || NSMaxRange(selection) < NSMaxRange(atom) { reader.setSelectedRange(atom) }
-        } else if picture == nil, reader !== transcript, reader.selectedRange().length == 0 {
+        if selectTable, formula == nil, picture == nil, reader !== transcript, reader.selectedRange().length == 0 {
             reader.setSelectedRange(NSRange(location: 0, length: (reader.string as NSString).length))
+        }
+        return offset
+    }
+
+    func prepareTableRailContext(in reader: AIReadingTextView, event: NSEvent) {
+        cancelViewportRestore()
+        reader.window?.makeFirstResponder(transcript)
+        prepareAnswerPointerSelection(in: reader, at: reader.convert(event.locationInWindow, from: nil), selectTable: false)
+    }
+
+    fileprivate func tablePointerMenu(in reader: AIReadingTextView, release: NSPoint, context: NSPoint) -> NSMenu? {
+        let formula = reader.contextFormula(at: context)
+        let offset = formula?.range.location ?? reader.characterIndexForInsertion(at: context)
+        if reader.contextFormula(at: release) == nil, reader.selectWholeAnswerTable(),
+           let table = reader.enclosingScrollView as? AIReadingTable {
+            table.scrollHorizontally(to: table.documentWidth)
         }
         return answerBodyMenu(in: reader, at: offset)
     }
@@ -5192,8 +5214,8 @@ enum AIKeychain {
         return showReadingMenu(makeReplyFooterMenu(footer.id), at: NSPoint(x: readingLanes.textLeading, y: rect.maxY), in: transcript)
     }
 
-    fileprivate func showReadingMenu(_ menu: NSMenu, at point: NSPoint, in anchor: NSView,
-                                     centered: Bool = false) -> Bool {
+    func showReadingMenu(_ menu: NSMenu, at point: NSPoint, in anchor: NSView,
+                         centered: Bool = false, defersFocus: Bool = false) -> Bool {
         guard let menu = menu as? AIReadingCommandMenu, let window = anchor.window,
               !anchor.isHiddenOrHasHiddenAncestor else { return false }
         var actions: [String: NSMenuItem] = [:]
@@ -5221,14 +5243,15 @@ enum AIKeychain {
         composerChoicesPopup = list
         let screenPoint = window.convertPoint(toScreen: anchor.convert(point, to: nil))
         let lineHeight: CGFloat = menu.kind == .lockedFormula ? 22
-            : menu.kind == .lockedTable || menu.inheritsReadingLineHeight?() == true ? 28.125 : 15.24
+            : menu.kind == .lockedTable || menu.kind == .tableRail || menu.inheritsReadingLineHeight?() == true ? 28.125 : 15.24
         let selectionWidth: CGFloat = menu.kind == .revisionSelection
             ? CGFloat(max(0, (commands.first(where: { $0.label.hasPrefix("删除所选") })?.label.count ?? 8) - "删除所选 0 段".count)) * 7
             : 0
         list.show(commands, selectedID: nil, anchor: anchor, workspace: self, openedFromMouse: false,
                   commandPoint: screenPoint, readingLayout: .init(width: menu.kind.width + selectionWidth, captionHeight: lineHeight,
                                                                   centered: centered, locked: menu.kind.isLocked,
-                                                                  keepsOwnerWindow: menu.kind == .replyTime)) { id in
+                                                                  keepsOwnerWindow: menu.kind == .replyTime || defersFocus,
+                                                                  takesFocusOnRow: defersFocus)) { id in
             guard let item = actions[id] else { return }
             if let action = item.action, item.isEnabled { NSApp.sendAction(action, to: item.target, from: item) }
         }
@@ -6059,7 +6082,7 @@ private extension NSAttributedString.Key {
 // the largest measured title plus gesture on a single row.
 @MainActor final class AIReadingCommandMenu: NSMenu {
     enum Kind {
-        case answer, question, replyTime, revision, revisionSelection, lockedTable, lockedFormula
+        case answer, question, replyTime, revision, revisionSelection, lockedTable, lockedFormula, tableRail, editor
         var isLocked: Bool { self == .lockedTable || self == .lockedFormula }
         var isRevision: Bool { self == .revision || self == .revisionSelection || isLocked }
         var width: CGFloat {
@@ -6070,6 +6093,8 @@ private extension NSAttributedString.Key {
             case .revision: 137.06
             case .revisionSelection: 144.14
             case .lockedTable, .lockedFormula: 175.33
+            case .tableRail: 118
+            case .editor: 143
             }
         }
     }
@@ -6213,7 +6238,11 @@ private extension NSAttributedString.Key {
     var hasAnswerStrike = false
     var hasAnswerInlineCode = false
     var hasTableBranchLinks = false
-    private var pendingPointerMenu: (menu: NSMenu?, release: NSEvent.EventType, origin: NSPoint)?
+    private enum PointerMenu {
+        case prepared(NSMenu?)
+        case table
+    }
+    private var pendingPointerMenu: (menu: PointerMenu, release: NSEvent.EventType, origin: NSPoint)?
     private var equationPress: (key: String, index: Int, point: NSPoint)?
     private struct InlineButton: Equatable {
         let id: String
@@ -6506,12 +6535,35 @@ private extension NSAttributedString.Key {
     }
 
     var ownsPointerContextMenu: Bool { contextMenu != nil }
+    var isAnswerTableReader: Bool { enclosingScrollView is AIReadingTable && delegate is AIWorkspaceView }
+
+    @discardableResult func selectWholeAnswerTable() -> Bool {
+        guard selectedRange().length == 0, let length = textStorage?.length, length > 0 else { return false }
+        setSelectedRange(NSRange(location: 0, length: length))
+        return true
+    }
 
     func preparePointerContextMenu(_ event: NSEvent) {
-        stagePointerMenu(event, release: event.type == .leftMouseDown ? .leftMouseUp : .rightMouseUp)
+        let release: NSEvent.EventType = event.type == .leftMouseDown ? .leftMouseUp : .rightMouseUp
+        let point = convert(event.locationInWindow, from: nil)
+        if isAnswerTableReader, let workspace = delegate as? AIWorkspaceView {
+            window?.makeFirstResponder(self)
+            workspace.prepareAnswerPointerSelection(in: self, at: point, selectTable: false)
+            pendingPointerMenu = (.table, release, point)
+        } else {
+            pendingPointerMenu = (.prepared(contextMenu?(event)), release, point)
+        }
     }
 
     func presentPointerContextMenu(_ event: NSEvent) { _ = presentPointerMenu(event) }
+
+    func presentReleasedTableContextMenu(_ event: NSEvent, context: NSPoint? = nil) {
+        let point = convert(event.locationInWindow, from: nil)
+        let menu = isAnswerTableReader
+            ? (delegate as? AIWorkspaceView)?.tablePointerMenu(in: self, release: point, context: context ?? point)
+            : contextMenu?(event)
+        if let menu { showPointerMenu(menu, at: convert(event.locationInWindow, from: nil), defersFocus: true) }
+    }
 
     func interruptReadingPointerGesture() {
         pendingPointerMenu = nil
@@ -6519,22 +6571,24 @@ private extension NSAttributedString.Key {
         if inlinePointerPress != nil { inlinePointerPress = nil; setInlineHover(nil); refreshInlineButtonSurfaces() }
     }
 
-    private func stagePointerMenu(_ event: NSEvent, release: NSEvent.EventType) {
-        // The press decides what was hit and prepares the text selection.
-        // Tracking starts on release, after the selection is already visible.
-        pendingPointerMenu = (contextMenu?(event), release, convert(event.locationInWindow, from: nil))
-    }
-
     private func presentPointerMenu(_ event: NSEvent) -> Bool {
         guard let pending = pendingPointerMenu, pending.release == event.type else { return false }
         pendingPointerMenu = nil
         let point = convert(event.locationInWindow, from: nil)
-        guard event.window === window, visibleRect.contains(point), visibleRect.contains(pending.origin),
-              let menu = pending.menu else { return true }
-        if (delegate as? AIWorkspaceView)?.showReadingMenu(menu, at: point, in: self) != true {
-            menu.popUp(positioning: nil, at: point, in: self)
+        guard event.window === window, visibleRect.contains(point), visibleRect.contains(pending.origin) else { return true }
+        switch pending.menu {
+        case .prepared(let menu):
+            if let menu { showPointerMenu(menu, at: point) }
+        case .table:
+            presentReleasedTableContextMenu(event, context: pending.origin)
         }
         return true
+    }
+
+    private func showPointerMenu(_ menu: NSMenu, at point: NSPoint, defersFocus: Bool = false) {
+        if (delegate as? AIWorkspaceView)?.showReadingMenu(menu, at: point, in: self, defersFocus: defersFocus) != true {
+            menu.popUp(positioning: nil, at: point, in: self)
+        }
     }
 
     override func scrollWheel(with event: NSEvent) {

@@ -337,50 +337,56 @@ private struct ReaderProbe {
         try await until("saved and locked exercise appears in the reader") {
             reader.string.contains("练习已可靠提交。") && storedTurns(store).count == 14
         }
-        _ = try await center(2)
-        table.reveal(fieldLabel)
-        let locked = try await waitForField("field2", in: table)
-        try check(!locked.isEnabled && locked.stringValue == "持续保存的练习答案", "practice field was not locked with saved answer")
-        let lockedGeometry = try geometry(table, section: 2)
-        let control = try require(views(table).compactMap { $0 as? AIPracticeControl }.first {
+        let lockedTable = try await center(2)
+        lockedTable.reveal(try find("输入", in: lockedTable.textView))
+        let locked = try await waitForField("field2", in: lockedTable)
+        try check(locked.isEnabled && locked.isSelectable && !locked.isEditable &&
+                  locked.stringValue == "持续保存的练习答案", "practice field was not read-only with its saved answer")
+        let lockedGeometry = try geometry(lockedTable, section: 2)
+        let control = try require(views(lockedTable).compactMap { $0 as? AIPracticeControl }.first {
             locked.isDescendant(of: $0)
         }, "locked practice input host")
         control.mouseDown(with: try mouse(.leftMouseDown, at: control.convert(NSPoint(x: control.bounds.midX, y: control.bounds.midY), to: nil),
                                           in: window))
-        try await until("field-local unlock popup") {
-            NSApp.windows.filter { $0 !== window }.flatMap { $0.contentView.map(views) ?? [] }
-                .compactMap { $0 as? NSButton }.contains { $0.title == "解锁后重新填写" && !$0.isHiddenOrHasHiddenAncestor }
+        func unlockButton() -> NSButton? {
+            NSApp.windows.filter { $0 !== window && $0.isVisible }.flatMap { $0.contentView.map(views) ?? [] }
+                .compactMap { $0 as? NSButton }.first { $0.title == "解锁本轮题目" && !$0.isHiddenOrHasHiddenAncestor }
         }
-        let popup = NSApp.windows.filter { $0 !== window }.flatMap { $0.contentView.map(views) ?? [] }
-        try click(try require(popup.compactMap { $0 as? NSButton }.first { $0.title == "解锁后重新填写" }, "field-local unlock button"))
+        try await until("field-local unlock popup") { unlockButton() != nil }
+        try click(try require(unlockButton(), "field-local unlock button"))
         var maximumDrift: CGFloat = 0
         for _ in 0..<22 {
             try await Task.sleep(for: .milliseconds(16))
-            maximumDrift = max(maximumDrift, try geometry(table, section: 2).drift(from: lockedGeometry))
+            let currentTable = tables(in: reader).first { $0.originalSource.contains("第2表文字") }
+            if let currentTable { maximumDrift = max(maximumDrift, try geometry(currentTable, section: 2).drift(from: lockedGeometry)) }
         }
-        try await until("reopened practice control") { locked.isEnabled }
-        try check(maximumDrift <= 2 && (try geometry(table, section: 2).drift(from: lockedGeometry)) <= 2,
+        let reopenedTable = try await center(2)
+        reopenedTable.reveal(try find("输入", in: reopenedTable.textView))
+        let reopened = try await waitForField("field2", in: reopenedTable)
+        try check(reopened.isEditable, "the field did not become editable after unlock")
+        try check(maximumDrift <= 2 && (try geometry(reopenedTable, section: 2).drift(from: lockedGeometry)) <= 2,
                   "reopening the saved exercise moved the viewport by \(maximumDrift) pt")
-        try check(locked.stringValue == "持续保存的练习答案" && storedTurns(store).count == 14,
+        try check(reopened.stringValue == "持续保存的练习答案" && storedTurns(store).count == 14,
                   "unlock discarded a saved practice value or its submitted turn")
         trace("PASS native editor → persisted draft → mock submission → field-local unlock, max frame displacement \(maximumDrift) pt")
         await controller.finishCleanup()
 
         // TextKit pumps a nested input loop during a real drag; leave it after async operations.
-        _ = try await center(2)
-        let selection = try find("第2表文字", in: cell)
-        table.reveal(selection)
-        let prior = try geometry(table, section: 2)
-        let bounds = try box(selection, in: cell)
+        let dragTable = try await center(2)
+        let dragCell = try require(dragTable.textView as? AIReadingTextView, "unlocked table reader")
+        let selection = try find("第2表文字", in: dragCell)
+        dragTable.reveal(selection)
+        let prior = try geometry(dragTable, section: 2)
+        let bounds = try box(selection, in: dragCell)
         let localLeft = NSPoint(x: bounds.minX + 1, y: bounds.midY)
         let localRight = NSPoint(x: bounds.maxX - 1, y: bounds.midY)
-        let left = cell.convert(localLeft, to: nil)
-        let right = cell.convert(localRight, to: nil)
+        let left = dragCell.convert(localLeft, to: nil)
+        let right = dragCell.convert(localRight, to: nil)
         NSApp.postEvent(try mouse(.leftMouseDragged, at: right, in: window), atStart: false)
         NSApp.postEvent(try mouse(.leftMouseUp, at: right, in: window), atStart: false)
-        cell.mouseDown(with: try mouse(.leftMouseDown, at: left, in: window))
-        try check(cell.selectedRange() == selection && (try geometry(table, section: 2).drift(from: prior)) <= 2,
-                  "native drag selected \(cell.selectedRange()) instead of \(selection) or displaced prose")
+        dragCell.mouseDown(with: try mouse(.leftMouseDown, at: left, in: window))
+        try check(dragCell.selectedRange() == selection && (try geometry(dragTable, section: 2).drift(from: prior)) <= 2,
+                  "native drag selected \(dragCell.selectedRange()) instead of \(selection) or displaced prose")
         trace("PASS native pointer drag selects the normal cell phrase")
     }
 

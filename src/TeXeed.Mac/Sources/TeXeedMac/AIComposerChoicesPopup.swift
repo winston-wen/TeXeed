@@ -11,6 +11,7 @@ import CoreText
         var locked = false
         var branchNavigation = false
         var keepsOwnerWindow = false
+        var takesFocusOnRow = false
     }
     static let rowHeight: CGFloat = 27.29
     private static let maxHeight: CGFloat = 320
@@ -122,8 +123,8 @@ import CoreText
         isCommandMenu = commandPoint != nil
         self.readingLayout = readingLayout
         self.historyVersionPicker = historyVersionPicker
-        // A reply-time menu can focus a row without replacing the owner's
-        // key window. The local monitor routes menu keys from either window.
+        // Reading menus can open before taking keyboard focus from their owner.
+        // The local monitor routes menu keys from either window.
         panel.takesKeyboardFocus = !historyVersionPicker && !isBranchMenu && readingLayout?.keepsOwnerWindow != true
         readingReturnFocus = isReadingMenu ? owner.firstResponder : nil
         panel.setAccessibilityIdentifier(isBranchMenu ? "TeXeed.AI.BranchChildrenPopup" :
@@ -554,7 +555,13 @@ import CoreText
             else if target.maxY > view.maxY { scrollTo(target.maxY - view.height) }
         }
         layoutRows()
-        if let view = rows[row] { panel?.makeFirstResponder(view) }
+        if let panel, let view = rows[row] {
+            if readingLayout?.takesFocusOnRow == true, !panel.takesKeyboardFocus {
+                panel.takesKeyboardFocus = true
+                if NSApp.isActive, panel.parent?.isKeyWindow == true { panel.makeKey() }
+            }
+            panel.makeFirstResponder(view)
+        }
     }
 
     private func accept(_ index: Int) {

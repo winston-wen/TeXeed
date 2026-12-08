@@ -455,6 +455,49 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
         applyHorizontalOffset()
     }
 
+    func prepareRailContextMenu(_ event: NSEvent) {
+        guard let reader = textView as? AIReadingTextView,
+              let workspace = reader.delegate as? AIWorkspaceView else { return }
+        workspace.prepareTableRailContext(in: reader, event: event)
+    }
+
+    func presentRailContextMenu(_ event: NSEvent, pressedAt: NSPoint? = nil) {
+        guard let rail = horizontalScroller, let reader = textView as? AIReadingTextView,
+              let workspace = reader.delegate as? AIWorkspaceView else { return }
+        let point = rail.convert(event.locationInWindow, from: nil)
+        let thumb = rail.rect(for: .knob)
+        let extent = rail.bounds.width - thumb.width
+        guard rail.visibleRect.contains(point), extent > 0 else { return }
+        reader.selectWholeAnswerTable()
+        let offset = contentView.bounds.minX
+        let page = contentView.bounds.width
+        let click = pressedAt.map { rail.convert($0, from: nil).x } ?? point.x
+        let here = (click - rail.bounds.minX - thumb.width / 2) * horizontalLimit / extent
+        let menu = AIReadingCommandMenu(.tableRail)
+        menu.autoenablesItems = false
+        func add(_ title: String, offset: CGFloat) {
+            let item = NSMenuItem(title: title, action: #selector(scrollFromMenu(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = offset
+            menu.addItem(item)
+        }
+        add("滚动至此", offset: here)
+        menu.addItem(.separator())
+        add("左边缘", offset: 0)
+        add("右边缘", offset: horizontalLimit)
+        menu.addItem(.separator())
+        add("向左翻页", offset: offset - page)
+        add("向右翻页", offset: offset + page)
+        menu.addItem(.separator())
+        add("向左滚动", offset: offset - 16)
+        add("向右滚动", offset: offset + 16)
+        _ = workspace.showReadingMenu(menu, at: point, in: rail, defersFocus: true)
+    }
+
+    @objc private func scrollFromMenu(_ sender: NSMenuItem) {
+        if let offset = sender.representedObject as? CGFloat { scrollHorizontally(to: offset) }
+    }
+
     private var horizontalLimit: CGFloat { max(0, documentWidth - viewportWidth) }
 
     @objc private func recordHorizontalScroll(_ notification: Notification) {

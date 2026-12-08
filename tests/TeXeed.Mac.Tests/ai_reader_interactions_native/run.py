@@ -15,6 +15,8 @@ from threading import Thread
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
+SHORT_SUM = "x_1 + x_2 + x_3"
+LONG_SUM = " + ".join(f"x_{{{index}}}" for index in range(1, 37))
 
 
 class Responses(BaseHTTPRequestHandler):
@@ -37,12 +39,11 @@ class Responses(BaseHTTPRequestHandler):
 
 def seed(project, core, *, pointers=False):
     sections = []
-    long_formula = " + ".join(f"x_{{{index}}}" for index in range(1, 37))
     for i in range(1, 4):
         paragraphs = "\n\n".join(f"第 {i} 组说明 {n}：这里是用于定位的普通正文。" for n in range(35))
         heading = f"## 第 {i} 组"
         reference = fr"\eqref{{wide-{i}}}"
-        equation = long_formula if pointers and i == 2 else "x_1 + x_2 + x_3"
+        equation = LONG_SUM if pointers and i == 2 else SHORT_SUM
         formula = fr"$${equation}\label{{wide-{i}}}$$"
         extra_columns = 7 if i == 2 else 0
         headers = ["项目", "公式", "链接", "输入", "空白", "引用"] + ["宽表格额外列"] * extra_columns
@@ -75,16 +76,19 @@ def seed(project, core, *, pointers=False):
     notebook = core / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
     notebook.parent.mkdir(parents=True)
     notebook.write_text(json.dumps({"ActiveConversationId": "root", "Conversations": [conversation]}, ensure_ascii=False))
-    cache = core / "ai/math-svg"
-    cache.mkdir()
-    for source, display in [(f"x+{i}", False) for i in range(1, 4)] + [("x_1 + x_2 + x_3", True)]:
-        key = sha256(f"latex-svg-v1\n{display}\n{source}".encode()).hexdigest().upper()
-        shutil.copy2(ROOT / "tests/TeXeed.AppTests/Fixtures/eqref/single.svg", cache / (key + ".svg"))
-    if pointers:
-        key = sha256(f"latex-svg-v1\nTrue\n{long_formula}".encode()).hexdigest().upper()
-        svg = (ROOT / "tests/TeXeed.AppTests/Fixtures/eqref/single.svg").read_text()
-        (cache / (key + ".svg")).write_text(svg.replace("69.835802", "1120").replace("71.52657", "1120"))
     return notebook
+
+
+def warm_math(bridge, env, wide):
+    specs = [dict(source=f"x+{i}", display=False) for i in range(1, 4)]
+    specs.append(dict(source=SHORT_SUM, display=True))
+    if wide:
+        specs.append(dict(source=LONG_SUM, display=True))
+    call = subprocess.run([bridge], env=env, input=json.dumps(dict(command="aiMathAssets", mathSpecs=specs)),
+                          text=True, capture_output=True, timeout=60, check=True)
+    payload = json.loads(call.stdout)
+    assert payload["ok"] and len(payload["result"]) == len(specs), payload
+    assert all(asset["asset"] and not asset["error"] for asset in payload["result"]), "Fixture formulas must compile"
 
 
 def build(sources, run, baseline=False):
@@ -134,6 +138,7 @@ def main():
     probe = args.binary or build(args.sources, run / "candidate")
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
+    warm_math(bridge, env, wide=args.pointers or args.rail_paint)
     if args.pointers or args.rail_paint:
         options = ["--pointers", "--rail-paint"] if args.rail_paint else ["--pointers"]
         subprocess.run([probe, project, notebook, *options], env=env, timeout=55, check=True)
