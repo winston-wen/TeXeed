@@ -73,7 +73,8 @@ import CoreText
 
     private func place() {
         guard let anchor, let owner else { return }
-        let target = owner.convertToScreen(anchor.convert(anchor.bounds, to: nil))
+        let bounds = (anchor as? AIPracticeMultiline)?.unlockAnchorBounds ?? anchor.bounds
+        let target = owner.convertToScreen(anchor.convert(bounds, to: nil))
         let size = body.fittedSize
         var rect = NSRect(x: target.minX, y: target.minY - size.height, width: size.width, height: size.height)
         if let available = owner.screen?.visibleFrame, available.intersects(target) {

@@ -80,7 +80,8 @@ def compile_probe(source, executable, modern=False):
 
 
 def trial(executable, bridge, folder, mode, wrapper, cached_formula=None):
-    project, core, store, gate = seed(folder, cached_formula, mode.startswith("keyboard-"))
+    project, core, store, gate = seed(folder, cached_formula,
+                                      mode.startswith("keyboard-") or mode == "measure-multiline")
     environment = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(wrapper),
                        TEXEED_UNLOCK_REAL_BRIDGE=str(bridge), TEXEED_UNLOCK_GATE=str(gate))
     run = subprocess.run([executable, project, gate, mode], env=environment, capture_output=True, text=True, timeout=25)
@@ -94,7 +95,7 @@ def trial(executable, bridge, folder, mode, wrapper, cached_formula=None):
     turns = conversation["Turns"]
     assert len(turns) == 14 and turns[1][SUBMISSION_KEY][0]["Values"]["text:first"] == "保留答案", turns[:2]
     assert turns[0][DRAFT_KEY]["text:first"] == "保留答案"
-    expected = mode in {"success", "baseline", "measure", "keyboard-space", "keyboard-enter"}
+    expected = mode in {"success", "baseline", "measure", "measure-multiline", "keyboard-space", "keyboard-enter"}
     assert (turns[0].get(REOPEN_KEY) == "submitted") == expected, turns[0]
     confirmed = gate / "unlocks"
     assert confirmed.exists() == expected
@@ -115,6 +116,7 @@ def main():
     parser.add_argument("--cases", nargs="*", choices=["baseline", "cancel", "fail", "success", "keyboard-space", "keyboard-enter"],
                         default=["baseline", "cancel", "fail", "success"], help="Pass with no values to run timing only")
     parser.add_argument("--pairs", type=int, default=0)
+    parser.add_argument("--measure-multiline", action="store_true", help="Measure the ready multiline source and its prompt")
     args = parser.parse_args()
     if args.pairs < 0 or (not args.cases and not args.pairs):
         parser.error("select functional cases or a positive number of timing pairs")
@@ -144,6 +146,7 @@ def main():
         (run / "functional.json").write_text(json.dumps(evidence, indent=2, ensure_ascii=False) + "\n")
         print(evidence, flush=True)
     if args.pairs:
+        mode = "measure-multiline" if args.measure_multiline else "measure"
         cached_formula = args.cached_formula or run / "case-success/Core/ai/math-svg" / (digest("latex-svg-v1\nFalse\nz^2") + ".svg")
         if not cached_formula.is_file():
             parser.error("include the success case or supply its real formula with --cached-formula")
@@ -152,7 +155,7 @@ def main():
         for pair in range(args.pairs + 1):
             order = variants if pair % 2 == 0 else variants[::-1]
             for name, executable in order:
-                sample = trial(executable, args.bridge.resolve(), run / f"measure-{pair}-{name}", "measure", wrapper, cached_formula)
+                sample = trial(executable, args.bridge.resolve(), run / f"measure-{pair}-{name}", mode, wrapper, cached_formula)
                 if pair:
                     rows.append(dict(pair=pair, variant=name, **sample))
         deltas = {metric: median(next(row[metric] for row in rows if row["pair"] == i and row["variant"] == "candidate") -

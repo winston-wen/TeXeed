@@ -80,9 +80,11 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.locator('.exercise textarea').evaluate(el => el.focus());
     await page.keyboard.press('Enter');
     assert.equal(await unlock.isVisible(), true, '键盘可从多行框呼出解锁入口');
-    const multilineRect = await page.locator('.exercise-multiline').boundingBox();
+    const multilineRect = await page.locator('.exercise textarea').boundingBox();
+    const multilineBorder = await page.locator('.exercise-multiline').boundingBox();
     const multilinePrompt = await unlockedPopup.boundingBox(), multilineButton = await unlock.boundingBox();
     near(multilinePrompt.x, multilineRect.x); near(multilinePrompt.y, multilineRect.y + multilineRect.height);
+    near(multilinePrompt.x - multilineBorder.x, 18); near(multilineBorder.y + multilineBorder.height - multilinePrompt.y, 1);
     near(multilinePrompt.width, 208); near(multilinePrompt.height, 43); near(multilineButton.height, 31);
     await dismissUnlock();
     const radio = page.locator('.exercise input[type=radio]').first();

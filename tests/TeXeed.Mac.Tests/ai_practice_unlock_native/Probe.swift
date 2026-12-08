@@ -37,6 +37,7 @@ import Darwin
         let gate = URL(fileURLWithPath: CommandLine.arguments[2])
         let mode = CommandLine.arguments[3]
         let keyboardCase = mode == "keyboard-space" || mode == "keyboard-enter"
+        let measuring = mode == "measure" || mode == "measure-multiline"
         let window = UnlockProbeWindow(contentRect: NSRect(x: -30_000, y: -30_000, width: 900, height: 700),
                                        styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
@@ -123,7 +124,7 @@ import Darwin
         }
         try check(locked("first") && textField("first")?.stringValue == "保留答案",
                   "submitted value lost or field initially unlocked")
-        if mode == "measure" {
+        if measuring {
             try await until("warm-up formula attached") { hasResolvedFormula(in: reader) }
         }
         #if PRACTICE_UNLOCK_POPUP
@@ -134,7 +135,7 @@ import Darwin
             window.order(.below, relativeTo: 0)
             try check(window.isVisible && !NSApp.isActive, "offscreen owner must accept events without activation")
         }
-        if mode != "measure" && !keyboardCase {
+        if !measuring && !keyboardCase {
             window.routesFocusInProbe = true
             defer { window.routesFocusInProbe = false }
             let field = try require(textField("first"), "first read-only field")
@@ -199,9 +200,14 @@ import Darwin
                                               "multiline command")
             let multilineCaption = try require(views(in: multilinePopup.contentView).compactMap { $0 as? NSTextField }.first,
                                                "multiline caption")
-            let multilineTarget = window.convertToScreen(multiline.convert(multiline.bounds, to: nil))
-            try check(abs(multilinePopup.frame.minX - multilineTarget.minX) < 0.35 &&
+            let multilineBorder = window.convertToScreen(multiline.convert(multiline.bounds, to: nil))
+            let textViewport = try require(multiline.editor.enclosingScrollView, "multiline text viewport")
+            let multilineTarget = window.convertToScreen(textViewport.convert(textViewport.bounds, to: nil))
+            try check(abs(multilineTarget.minX - multilineBorder.minX - 18) < 0.35 &&
+                      abs(multilineTarget.height - 81) < 0.35 &&
+                      abs(multilinePopup.frame.minX - multilineTarget.minX) < 0.35 &&
                       abs(multilinePopup.frame.maxY - multilineTarget.minY) < 0.35 &&
+                      abs(multilinePopup.frame.maxY - multilineBorder.minY - 1) < 0.35 &&
                       multilinePopup.frame.size == NSSize(width: 208, height: 43) &&
                       multilineButton.frame == NSRect(x: 73, y: 6, width: 124, height: 31) &&
                       multilineCaption.frame == NSRect(x: 8, y: 9, width: 54, height: 25), "incorrect multiline geometry")
@@ -284,10 +290,20 @@ import Darwin
         let positionBeforeUnlock = fieldY()
         let started = ContinuousClock.now
         let heapBefore = heap()
-        let popup = try showUnlock("first")
+        let popup: Popup
         #if PRACTICE_UNLOCK_POPUP
+        if mode == "measure-multiline" {
+            window.routesFocusInProbe = true
+            let field = try require(views(in: reader).compactMap { $0 as? AIPracticeMultiline }.first, "multiline answer")
+            try check(window.makeFirstResponder(field.editor), "multiline field refused timing focus")
+            let notice: AIPracticeUnlockPopup = try require(stored("unlockPopup", in: try practicePanel()), "multiline notice")
+            popup = (notice, notice.contentView)
+        } else {
+            popup = try showUnlock("first")
+        }
         try activate("解锁本轮题目", in: popup)
         #else
+        popup = try showUnlock("first")
         try activate("解锁后重新填写", in: popup)
         #endif
         let commandMilliseconds = milliseconds(since: started)
@@ -297,7 +313,7 @@ import Darwin
             try check(!hasResolvedFormula(in: reader), "baseline formula had already resolved before the write")
             observations["wroteWhileFormulaPending"] = true
             try release("success")
-        } else if mode != "measure" {
+        } else if !measuring {
             try check(hasLabel("正在排版，稍后解锁", in: popup), "missing cancellable formula wait")
             try check(!requested("unlocks") && locked("first"), "form unlocked before layout")
             observations["lockedDuringWait"] = true
@@ -372,7 +388,8 @@ import Darwin
             observations["heapDeltaBytes"] = heap() - heapBefore
             let visibleDocument = scrolling.documentVisibleRect
             observations["visibleControls"] = views(in: reader).filter {
-                $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor &&
+                let observedField = $0 is NSControl || (mode == "measure-multiline" && $0.accessibilityLabel() == "work")
+                return observedField && !$0.isHiddenOrHasHiddenAncestor &&
                     visibleDocument.intersects($0.convert($0.bounds, to: reader))
             }.count
         }

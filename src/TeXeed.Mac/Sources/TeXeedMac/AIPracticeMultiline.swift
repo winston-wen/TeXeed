@@ -20,6 +20,7 @@ import CoreText
 
     let editor = AIPracticeReadOnlyTextView(frame: .zero)
     var onResize: ((CGFloat) -> Void)?
+    var unlockAnchorBounds: NSRect { scroll.convert(scroll.bounds, to: self) }
 
     private let scroll = AIPracticeFieldScrollView(horizontalInset: horizontalInset, verticalInset: 1)
     private let ruler = AIPracticeMultilineRuler(frame: .zero)

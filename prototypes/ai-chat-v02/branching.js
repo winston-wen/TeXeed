@@ -325,9 +325,8 @@
     document.body.appendChild(popover);
     const position = () => {
       if (!target.isConnected) { dismiss(); return; }
-      const multiline = target.closest('.exercise-multiline');
-      popover.classList.toggle('exercise-unlock-multiline', multiline !== null);
-      const rect = (multiline || target).getBoundingClientRect(), size = popover.getBoundingClientRect();
+      popover.classList.toggle('exercise-unlock-multiline', target.closest('.exercise-multiline') !== null);
+      const rect = target.getBoundingClientRect(), size = popover.getBoundingClientRect();
       popover.style.left = Math.max(0, Math.min(rect.left, innerWidth - size.width)) + 'px';
       popover.style.top = Math.max(0, Math.min(innerHeight - size.height, rect.bottom + size.height <= innerHeight ? rect.bottom : rect.top - size.height)) + 'px';
     };

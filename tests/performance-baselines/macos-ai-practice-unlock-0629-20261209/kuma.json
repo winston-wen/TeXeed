@@ -13,6 +13,12 @@
   },
   "multiline": {
     "popupRelativeToAnchorTopLeftDIP": [0, 81, 208, 43],
+    "popupRelativeToOuterBorderTopLeftDIP": [18, 82, 208, 43],
+    "anchorControl": "TextBox",
+    "textBoxRelativeToPaneDIP": [74, 215.29, 744, 81],
+    "parentGridRelativeToPaneDIP": [57, 215.29, 761, 81],
+    "outerBorderRelativeToPaneDIP": [56, 214.29, 763, 83],
+    "anchorAndContainersUnchangedAfterUnlock": true,
     "commandHeightDIP": 31,
     "captionHeightDIP": 25,
     "escapeReturnsTo": "read-only source field"
@@ -44,6 +50,7 @@
     "holdspace-edge-main-window/unlock-dismiss.json",
     "holdenter-edge-main-window/unlock-dismiss.json",
     "cancelspace-edge-main-window/unlock-dismiss.json",
-    "variants-edge-main-window/unlock-dismiss.json"
+    "variants-edge-main-window/unlock-dismiss.json",
+    "geometry-main-window/multiline-geometry.json"
   ]
 }
