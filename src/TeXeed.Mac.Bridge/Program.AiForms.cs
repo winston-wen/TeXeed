@@ -317,13 +317,18 @@ internal static partial class Program
         var index = current.Turns.FindIndex(turn => turn.Id == turnId && turn.InputAttemptId == running.InputAttemptId);
         if (index < 0) throw new IOException("题目在 AI 返回前已经改变。确认的作答仍保存在历史中。");
         var fresh = result.Segments.ToArray();
-        foreach (var segment in fresh) segment.Id = running.InputAttemptId + "-" + segment.Id;
-        var combined = running.Segments.Where(segment => !segment.Id.EndsWith("-failure", StringComparison.Ordinal)).Concat(fresh).ToList();
+        foreach (var segment in fresh)
+        {
+            if (segment.Id == "failure") segment.Text = result.Reason == "user" ? "已停止继续本轮。" : "本轮未完成：" + segment.Text;
+            segment.Id = running.InputAttemptId + "-" + segment.Id;
+        }
+        var combined = running.Segments.Concat(fresh).ToList();
         var authoritative = current.Turns[index];
+        var finishedAt = result.Finished.ToLocalTime();
         var next = authoritative with
         {
             InputAttemptId = null, Segments = combined, Answer = FormAnswer(combined),
-            EndReason = result.Reason, EndedAt = result.Finished, AnsweredAt = result.Reason is null ? result.Finished : null,
+            EndReason = result.Reason, EndedAt = finishedAt, AnsweredAt = result.Reason is null ? finishedAt : null,
             Incomplete = result.Reason is not null
         };
         next = FinishSteering(current, next, result.Reason is null);

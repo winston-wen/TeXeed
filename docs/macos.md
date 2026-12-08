@@ -463,6 +463,8 @@ AI 阅读区的鼠标拖动沿用[共同说明](ai-workspace.md)。双键捕获�
 
 「等待你确认答案」在当前轮页脚，同一行依次显示确认和结束按钮。确认后焦点回工作区，同一页脚切换为等待或生成状态，题目和其他草稿不换位置。[KUMA 坐标及原生回环复测](../tests/performance-baselines/macos-ai-practice-footer-20261207/)
 
+同轮续答中止后，原轮页脚显示中止时间与「↻ 重试」。重试沿用本轮已确认的答案，既往过程记录和下一条草稿随会话保存。较早轮次的题目也可在其原处重试。 [KUMA 和 AppKit 中止及重试复测](../tests/performance-baselines/macos-ai-continuation-retry-20261208/)
+
 练习的「添加附件」按钮显示当前选择、提交或上次提交的项数。悬停可查看用途、待发送和未勾选的具体文件。发送只携带仍勾选的项，解锁和重开保留上一份提交记录。从该控件点按或右键均可上传文件、引用文件或引用文件夹。 [练习附件复测](../tests/performance-baselines/macos-ai-practice-attachment-state-20261206/)
 
 判题后在对应字段右侧显示 ✓、✕ 或 ?。悬停可读「AI 判定：正确／错误／待核实」及有内容的评语，辅助功能也可从字段读取。评语的长短不增加该行的高度。 [两端判题标记复测](../tests/performance-baselines/macos-ai-grade-mark-20261206/)

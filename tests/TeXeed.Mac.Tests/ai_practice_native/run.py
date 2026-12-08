@@ -45,7 +45,15 @@ class Responses(BaseHTTPRequestHandler):
         if step == 1:
             self.server.entered.touch()
             self.wait_for(self.server.release)
-            self.send_error(400, "retry fixture")
+            fault = b'{"error":{"code":"fixture_fault","message":"synthetic service fault"}}'
+            self.send_response(400)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(fault)))
+            self.end_headers()
+            try:
+                self.wfile.write(fault)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
             return
         if step == 2:
             items = [dict(type="function_call", id="wait", call_id="wait", name="await_user_input", arguments="{}")]
@@ -112,10 +120,11 @@ def configure(bridge, env, port):
     assert json.loads(result.stdout)["ok"], result.stdout
 
 
-def check(bridge, sandbox, binary, measure=False):
+def check(bridge, sandbox, binary, measure=False, retry_flags=()):
     sandbox.mkdir()
     project = sandbox / "project"
     project.mkdir()
+    (project / "Main.tex").write_text("\\documentclass{article}\n\\begin{document}\nFixture\n\\end{document}\n")
     home = sandbox / "home"
     notebook = seed_notebook(project, home)
     with ThreadingHTTPServer(("127.0.0.1", 0), Responses) as server:
@@ -124,9 +133,11 @@ def check(bridge, sandbox, binary, measure=False):
         listener = Thread(target=server.serve_forever, daemon=True)
         listener.start()
         try:
-            env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
+            env = dict(os.environ, TZ="Asia/Shanghai", TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
             configure(bridge, env, server.server_port)
-            arguments = [binary, project, server.entered, server.release, server.finish] + (["--measure"] if measure else [])
+            arguments = [binary, project, server.entered, server.release, server.finish, *retry_flags]
+            if measure:
+                arguments.append("--measure")
             process = subprocess.run(arguments, env=env, capture_output=True, text=True, timeout=45)
             print(process.stdout, end="")
             print(process.stderr, end="", file=sys.stderr)
@@ -141,8 +152,20 @@ def check(bridge, sandbox, binary, measure=False):
             assert replies[0]["Values"] == {"text:answer": "首次确认文本", "radio:path": "example", "checkbox:accept": "true"}
             assert replies[1]["Values"] == {"textarea:explain": "后续确认文本\n第二行"}
             assert len(server.payloads) == 4 and server.payloads[2].get("tool_choice") == "none"
+            def contains(request, value):
+                wire = json.dumps(request, ensure_ascii=False).casefold()
+                escaped = json.dumps(value)[1:-1].replace("\\", "\\\\").casefold()
+                return value.casefold() in wire or escaped in wire
+
             for request in server.payloads:
-                assert "保留下一条问题草稿" not in json.dumps(request, ensure_ascii=False)
+                assert not contains(request, "保留下一条问题草稿")
+                assert not contains(request, "另一个后来问题")
+            for request in server.payloads[:2]:
+                for token, value in replies[0]["Values"].items():
+                    assert contains(request, token) and contains(request, value), token
+            assert "已查看项目目录" in [item["Text"] for item in stored[0]["Segments"]]
+            if "--legacy-retry" not in retry_flags:
+                assert any(item["Id"].endswith("-failure") for item in stored[0]["Segments"])
         finally:
             server.release.touch()
             server.finish.touch()
@@ -157,6 +180,13 @@ def main():
     parser.add_argument("--sources", type=Path, default=repository / "src/TeXeed.Mac/Sources/TeXeedMac")
     parser.add_argument("--baseline-sources", type=Path)
     parser.add_argument("--measure-output", type=Path)
+    parser.add_argument("--probe", type=Path, help="reuse a compiled AppKit probe")
+    parser.add_argument("--keep-probe", type=Path, help="build the AppKit probe here for repeat runs")
+    parser.add_argument("--record-retry", action="store_true")
+    parser.add_argument("--legacy-retry", action="store_true")
+    parser.add_argument("--user-stop", action="store_true")
+    parser.add_argument("--narrow", action="store_true")
+    parser.add_argument("--wrapped", action="store_true")
     args = parser.parse_args()
     bridge = args.bridge.resolve()
     if not os.access(bridge, os.X_OK):
@@ -165,8 +195,10 @@ def main():
         parser.error("--measure-output requires --baseline-sources")
     with tempfile.TemporaryDirectory(prefix="texeed-native-practice-") as temporary:
         sandbox = Path(temporary).resolve()
-        current = build_probe(sandbox / "current", args.sources.resolve())
-        check(bridge, sandbox / "fixture", current)
+        current = args.probe or build_probe(args.keep_probe or sandbox / "current", args.sources.resolve())
+        retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow", "wrapped")
+                       if getattr(args, name)]
+        check(bridge, sandbox / "fixture", current.resolve(), retry_flags=retry_flags)
         if args.measure_output:
             baseline = build_probe(sandbox / "baseline", args.baseline_sources.resolve())
             variants = [("baseline", baseline), ("current", current)]

@@ -16,14 +16,34 @@ import CoreText
 
     @MainActor static func run() async throws {
         trace("start native form host")
-        let window = NSWindow(contentRect: NSRect(x: -2200, y: -1000, width: 876, height: 727),
+        let flags = Set(CommandLine.arguments.dropFirst(5))
+        let width: CGFloat = flags.contains("--wrapped") ? 300 : flags.contains("--narrow") ? 479 : 876
+        let window = NSWindow(contentRect: NSRect(x: -2200, y: -1000, width: width, height: 727),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         let path = CommandLine.arguments[1]
-        let view = AIWorkspaceView(frame: window.contentView!.bounds)
-        window.contentView = view
+        func mount(_ view: AIWorkspaceView) {
+            if width != 300 {
+                window.contentView = view
+                return
+            }
+            // A split pane can stay narrower than the minimum fitting width of a content view.
+            let surface = NSView(frame: NSRect(x: 0, y: 0, width: width, height: 727))
+            window.contentView = surface
+            surface.addSubview(view)
+        }
+        func makeController(_ view: AIWorkspaceView) -> AIWorkspaceController {
+            let controller = AIWorkspaceController(view: view, window: window)
+            controller.onProjectTool = { request in
+                guard request.name == .list, request.root == path else { return .failure("unexpected project tool") }
+                return .inventory(.init(mainFile: "Main.tex", engine: "pdflatex", warnings: [], knownFiles: ["Main.tex"]))
+            }
+            return controller
+        }
+        let view = AIWorkspaceView(frame: NSRect(x: 0, y: 0, width: width, height: 727))
+        mount(view)
         window.orderFront(nil)
-        let controller = AIWorkspaceController(view: view, window: window)
+        let controller = makeController(view)
         controller.show(root: path)
         trace("shown controller " + path)
         try await until("native practice and footer visible") {
@@ -60,8 +80,8 @@ import CoreText
         controller.close()
         await controller.finishCleanup()
         let resumed = AIWorkspaceView(frame: view.frame)
-        window.contentView = resumed
-        let resumedController = AIWorkspaceController(view: resumed, window: window)
+        mount(resumed)
+        let resumedController = makeController(resumed)
         resumedController.show(root: path)
         try await until("unconfirmed choices restore before any request") {
             textField("answer", in: resumed)?.stringValue == "首次确认文本" &&
@@ -74,7 +94,8 @@ import CoreText
         let before = outer.bounds.origin.y
         let waiting = reader.string.components(separatedBy: "等待你确认答案").count - 1 + labels("等待你确认答案", in: reader).count
         let oldConfirm = button("确认并继续", in: resumed)!
-        let measuring = CommandLine.arguments.contains("--measure")
+        let measuring = flags.contains("--measure")
+        let recording = flags.contains("--record-retry")
         let modern = views(reader).contains { $0.accessibilityIdentifier() == "TeXeed.AI.PracticeReplyFooter" }
         func frame(_ name: String) -> [Double]? {
             views(reader).first { $0.accessibilityIdentifier() == name && !$0.isHiddenOrHasHiddenAncestor }.map { target in
@@ -82,13 +103,13 @@ import CoreText
                 return [rect.minX, resumed.bounds.height - rect.maxY, rect.width, rect.height]
             }
         }
-        if !measuring {
+        if !measuring && width == 876 {
             resumed.layoutSubtreeIfNeeded()
             let rect = oldConfirm.convert(oldConfirm.bounds, to: resumed)
             let end = button("结束本轮", in: resumed).map { $0.convert($0.bounds, to: resumed) }
             let row = frame("TeXeed.AI.PracticeReplyRow"), rule = frame("TeXeed.AI.PracticeReplyRule")
             guard modern, let row, let rule, let end,
-                  abs(row[0] - 56) < 0.35 && abs(row[2] - 780) < 0.35 && row[3] == 28,
+                  abs(row[0] - 56) < 0.35 && abs(row[2] - 802) < 0.35 && row[3] == 28,
                   abs(rect.minX - 155) < 0.35 && abs(rect.width - 95) < 0.35 && rect.height == 28,
                   abs(end.minX - 258) < 0.35 && abs(end.width - 78) < 0.35 && end.height == 28,
                   abs(rule[1] - row[1] - 44) < 0.35 && rule[3] == 1,
@@ -150,27 +171,111 @@ import CoreText
         guard abs(visibleInkAxis - lightAxis) < 0.6 else {
             throw BridgeError(message: "Continuation light axis \(lightAxis) misses visible ink axis \(visibleInkAxis).")
         }
-        let statusView = stamp
-        doubleClick(statusView, at: NSPoint(x: statusView.bounds.midX, y: statusView.bounds.midY))
-        try await until("folding the owner detaches and stops its status light") {
-            labels("等待 AI 响应", in: reader).isEmpty && dots[0].layer?.animationKeys() == nil
+        if !recording {
+            doubleClick(stamp, at: NSPoint(x: stamp.bounds.midX, y: stamp.bounds.midY))
+            try await until("folding the owner detaches and stops its status light") {
+                labels("等待 AI 响应", in: reader).isEmpty && dots[0].layer?.animationKeys() == nil
+            }
+            let folded = (reader.string as NSString).range(of: "[1]")
+            let foldedRect = reader.firstRect(forCharacterRange: folded, actualRange: nil)
+            let row = window.convertFromScreen(foldedRect)
+            doubleClick(reader, at: reader.convert(NSPoint(x: row.midX, y: row.midY), from: nil))
+            try await until("unfolding restores only the original turn's live light") {
+                labels("等待 AI 响应", in: reader).count == 1 && dots[0].layer?.animationKeys()?.isEmpty == false
+            }
+            trace("13pt footer ink-axis drift \(abs(visibleInkAxis - lightAxis)); outer drift 0; active fold and unfold stop and restore exactly one light")
         }
-        let folded = (reader.string as NSString).range(of: "[1]")
-        let foldedRect = reader.firstRect(forCharacterRange: folded, actualRange: nil)
-        let row = window.convertFromScreen(foldedRect)
-        doubleClick(reader, at: reader.convert(NSPoint(x: row.midX, y: row.midY), from: nil))
-        try await until("unfolding restores only the original turn's live light") {
-            labels("等待 AI 响应", in: reader).count == 1 && dots[0].layer?.animationKeys()?.isEmpty == false
+        let stoppedByUser = flags.contains("--user-stop")
+        let oldFooter = flags.contains("--legacy-retry")
+        func retryButton() -> NSButton? {
+            button(oldFooter ? "重试继续" : "↻  重试", in: resumed)
         }
-        trace("13pt footer ink-axis drift \(abs(visibleInkAxis - lightAxis)); outer drift 0; active fold and unfold stop and restore exactly one light")
-        FileManager.default.createFile(atPath: release, contents: Data())
-        try await until("C# accepts confirmed reply and AppKit shows retry") {
-            let book = await snapshot(path)
-            return book?.conversations.first?.turns.first?.form?.state == .retry && button("重试继续", in: resumed) != nil
+        let checkpoint = heapBytes(), interruptedAt = ProcessInfo.processInfo.systemUptime
+        if stoppedByUser {
+            let stop = button("停止", in: resumed)!
+            _ = window.makeFirstResponder(stop)
+            click(stop)
+        } else {
+            FileManager.default.createFile(atPath: release, contents: Data())
         }
-        trace("retry reachable")
-        let retry = button("重试继续", in: resumed)!
+        try await until("AppKit shows retry for the original turn", interval: .milliseconds(8)) { retryButton() != nil }
+        let visibleMs = (ProcessInfo.processInfo.systemUptime - interruptedAt) * 1_000
+        let visibleHeap = heapBytes() - checkpoint
+        if stoppedByUser { FileManager.default.createFile(atPath: release, contents: Data()) }
+        try await Task.sleep(for: .milliseconds(180))
+        let settledHeap = heapBytes() - checkpoint
+        let settledMs = (ProcessInfo.processInfo.systemUptime - interruptedAt) * 1_000
+        let expectedReason = stoppedByUser ? "user" : "program"
+        let settled = await snapshot(path)?.conversations.first
+        guard let stopped = settled?.turns.first, stopped.form?.state == .retry,
+              stopped.endReason == expectedReason, settled?.draft == "保留下一条问题草稿",
+              let retry = retryButton(), let footer = retry.superview?.superview else {
+            throw BridgeError(message: "Confirmed answers or the interruption record were lost.")
+        }
+        resumed.layoutSubtreeIfNeeded()
+        func region(_ item: NSView) -> [Double] {
+            let rect = item.convert(item.bounds, to: resumed)
+            return [rect.minX, resumed.bounds.height - rect.maxY, rect.width, rect.height]
+        }
+        let prefix = oldFooter ? "TeXeed.AI.PracticeReply" : "TeXeed.AI.StoppedReply"
+        let retryBox = region(retry)
+        let rowBox = frame(prefix + "Row"), stampBox = frame(prefix + "Stamp"), ruleBox = frame(prefix + "Rule")
+        let stoppedWindowFocus = window.firstResponder === window
+        if !oldFooter {
+            let target = retry.convert(NSPoint(x: retry.bounds.midX, y: retry.bounds.midY), to: footer.superview)
+            func near(_ actual: Double, _ expected: Double) -> Bool { abs(actual - expected) < 0.1 }
+            guard footer.accessibilityLabel() == stopped.answerTime, retry.accessibilityLabel() == "重试本轮",
+                  footer.hitTest(target) === retry, labels("本轮已中止", in: reader).isEmpty,
+                  !recording || stoppedWindowFocus,
+                  let rowBox, let stampBox, let ruleBox,
+                  near(rowBox[0], 56), near(rowBox[2], width - 74), near(retryBox[2], 50.793), near(retryBox[3], 16.9),
+                  near(ruleBox[1] - rowBox[1] - rowBox[3], 16), ruleBox[3] == 1 else {
+                throw BridgeError(message: "Stopped footer: size \(resumed.bounds), row \(String(describing: rowBox)), stamp \(String(describing: stampBox)), rule \(String(describing: ruleBox)), retry \(retryBox), hit \(footer.hitTest(target) === retry), focus \(window.firstResponder === window).")
+            }
+            let aligned = width == 300
+                ? near(retryBox[0], rowBox[0] + 12) && near(retryBox[1], rowBox[1] + stampBox[3]) && near(rowBox[3], 43.4)
+                : near(retryBox[0], stampBox[0] + stampBox[2] + 12) && near(retryBox[1], rowBox[1] + 4.8) && near(rowBox[3], 26.5)
+            guard aligned else { throw BridgeError(message: "Retry geometry differs from KUMA: \(rowBox), \(stampBox), \(retryBox)") }
+        }
+        let controls = views(reader).filter {
+            ($0 is NSControl || $0 is NSTextView) && $0 !== reader && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+        }.count
+        var keyboard: [String] = []
+        if !oldFooter {
+            func tab(backward: Bool = false) {
+                let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: backward ? [.shift] : [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                    characters: "\t", charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48)!
+                window.firstResponder?.keyDown(with: event)
+                if window.firstResponder === footer { keyboard.append("页脚") }
+                else if window.firstResponder === retry { keyboard.append("重试本轮") }
+                else if window.firstResponder === reader,
+                        reader.selectedRange().location == (reader.string as NSString).range(of: "另一个后来问题").location {
+                    keyboard.append("下一轮题面")
+                } else { keyboard.append(String(describing: window.firstResponder)) }
+            }
+            _ = window.makeFirstResponder(footer)
+            tab(); tab(); tab(backward: true); tab(backward: true)
+            guard keyboard == ["重试本轮", "下一轮题面", "重试本轮", "页脚"] else {
+                throw BridgeError(message: "Stopped footer keyboard order: \(keyboard)")
+            }
+        }
+        if recording {
+            let sample: [String: Any] = ["width": width, "reason": expectedReason, "text": stopped.answerTime,
+                "label": retry.title, "accessibleLabel": retry.accessibilityLabel() ?? "",
+                "syntheticStamp": !labels("本轮已中止", in: reader).isEmpty,
+                "windowFocus": stoppedWindowFocus, "button": retryBox, "footer": region(footer),
+                "row": rowBox ?? [], "stamp": stampBox ?? [], "rule": ruleBox ?? [],
+                "visibleMs": visibleMs, "settledMs": settledMs, "visibleHeap": visibleHeap, "settledHeap": settledHeap,
+                "visibleControls": controls, "keyboard": keyboard]
+            let encoded = try JSONSerialization.data(withJSONObject: sample, options: .sortedKeys)
+            print(String(decoding: encoded, as: UTF8.self))
+        }
+        _ = window.makeFirstResponder(retry)
         click(retry)
+        if !oldFooter, window.firstResponder !== footer {
+            throw BridgeError(message: "Retry did not hand keyboard focus to its footer before sending.")
+        }
         try await until("second native textarea appears in same turn") {
             let book = await snapshot(path)
             return book?.conversations.first?.turns.count == 2 &&
@@ -199,8 +304,8 @@ import CoreText
         resumedController.close()
         await resumedController.finishCleanup()
         let reopened = AIWorkspaceView(frame: view.frame)
-        window.contentView = reopened
-        let reopenedController = AIWorkspaceController(view: reopened, window: window)
+        mount(reopened)
+        let reopenedController = makeController(reopened)
         reopenedController.show(root: path)
         try await until("both confirmed answers restored as locked native controls") {
             let field = textField("answer", in: reopened)

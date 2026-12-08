@@ -1,0 +1,173 @@
+{
+  "chromium": "159.0.8154.6",
+  "pairs": [
+    {
+      "before": {
+        "dispatchMs": 2.1000000089406967,
+        "settledMs": 23.5,
+        "footerHeight": 26.5,
+        "controls": 0,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 5.687999999999995,
+        "sampledBytes": 95664
+      },
+      "after": {
+        "dispatchMs": 2.1000000089406967,
+        "settledMs": 31.200000002980232,
+        "footerHeight": 26.5,
+        "controls": 1,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 5.665999999999997,
+        "sampledBytes": 95476
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 1.9000000059604645,
+        "settledMs": 20.900000005960464,
+        "footerHeight": 26.5,
+        "controls": 1,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 5.814999999999998,
+        "sampledBytes": 109976
+      },
+      "before": {
+        "dispatchMs": 2.2000000029802322,
+        "settledMs": 19.399999991059303,
+        "footerHeight": 26.5,
+        "controls": 0,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 5.518999999999991,
+        "sampledBytes": 99764
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 2.0999999940395355,
+        "settledMs": 30.299999997019768,
+        "footerHeight": 26.5,
+        "controls": 0,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 6.757999999999996,
+        "sampledBytes": 91908
+      },
+      "after": {
+        "dispatchMs": 3.0999999940395355,
+        "settledMs": 18.799999997019768,
+        "footerHeight": 26.5,
+        "controls": 1,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 6.472000000000008,
+        "sampledBytes": 70112
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 2,
+        "settledMs": 28.100000008940697,
+        "footerHeight": 26.5,
+        "controls": 1,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 5.567999999999998,
+        "sampledBytes": 89368
+      },
+      "before": {
+        "dispatchMs": 2,
+        "settledMs": 15,
+        "footerHeight": 26.5,
+        "controls": 0,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 5.245999999999981,
+        "sampledBytes": 58172
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 3.4000000059604645,
+        "settledMs": 19.200000002980232,
+        "footerHeight": 26.5,
+        "controls": 0,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 6.975999999999999,
+        "sampledBytes": 76440
+      },
+      "after": {
+        "dispatchMs": 2,
+        "settledMs": 23.900000005960464,
+        "footerHeight": 26.5,
+        "controls": 1,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 5.661000000000001,
+        "sampledBytes": 83644
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 2.0999999940395355,
+        "settledMs": 16.899999991059303,
+        "footerHeight": 26.5,
+        "controls": 1,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 5.402000000000015,
+        "sampledBytes": 78012
+      },
+      "before": {
+        "dispatchMs": 2.0999999940395355,
+        "settledMs": 6.299999997019768,
+        "footerHeight": 26.5,
+        "controls": 0,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 5.088999999999999,
+        "sampledBytes": 92764
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 2,
+        "settledMs": 25.599999994039536,
+        "footerHeight": 26.5,
+        "controls": 0,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 5.4480000000000075,
+        "sampledBytes": 97740
+      },
+      "after": {
+        "dispatchMs": 2.1000000089406967,
+        "settledMs": 19.900000005960464,
+        "footerHeight": 26.5,
+        "controls": 1,
+        "stopped": true,
+        "draft": "保留下一条问题草稿",
+        "selection": "看例子",
+        "cpuMs": 5.472999999999956,
+        "sampledBytes": 119228
+      }
+    }
+  ]
+}

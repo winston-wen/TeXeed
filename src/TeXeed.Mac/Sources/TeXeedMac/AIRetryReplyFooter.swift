@@ -1,8 +1,8 @@
 import AppKit
 import CoreText
 
-/// The last stopped turn has a real inline command. Its owner can retain focus
-/// after the command collapses and the next turn enters the reading viewport.
+/// The stopped reply and its retry command share a single footer. The owner
+/// can retain focus when the command collapses.
 @MainActor final class AIRetryReplyFooter: NSView {
     static let identifier = "TeXeed.AI.StoppedReplyFooter"
     let turn: String
@@ -16,6 +16,7 @@ import CoreText
     private var rowHeight = AILiveReplyStatus.lineHeight
     private var palette = Palette(dark: true)
     var toggleFold: (() -> Void)?
+    var traverse: ((Bool) -> Bool)?
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
 
@@ -30,6 +31,11 @@ import CoreText
         retry.setAccessibilityLabel("重试本轮")
         retry.toolTip = nil
         retry.fire = { [weak self] in if let self { activate(self) } }
+        retry.traverse = { [weak self] backward in
+            guard let self else { return false }
+            if backward { return window?.makeFirstResponder(self) == true }
+            return traverse?(false) == true
+        }
         stampView.setAccessibilityElement(true)
         stampView.setAccessibilityRole(.staticText)
         stampView.setAccessibilityIdentifier("TeXeed.AI.StoppedReplyStamp")
@@ -87,8 +93,17 @@ import CoreText
         fit(stamp: stamp, showRetry: !retry.isHidden, width: width, palette: palette)
     }
 
+    func focusRetry() -> Bool {
+        !retry.isHidden && window?.makeFirstResponder(retry) == true
+    }
+
     override func keyDown(with event: NSEvent) {
-        if event.modifierFlags.intersection([.command, .option, .shift, .control]).isEmpty,
+        let modifiers = event.modifierFlags
+        if event.keyCode == 48, modifiers.intersection([.command, .option, .control]).isEmpty {
+            let backward = modifiers.contains(.shift)
+            if (!backward && focusRetry()) || traverse?(backward) == true { return }
+        }
+        if modifiers.intersection([.command, .option, .shift, .control]).isEmpty,
            [36, 49, 76].contains(event.keyCode) {
             if !event.isARepeat { toggleFold?() }
         } else {
@@ -133,6 +148,7 @@ import CoreText
     private var hover = false
     private var line: CTLine?
     private var tracking: NSTrackingArea?
+    var traverse: ((Bool) -> Bool)?
     var commandWidth: CGFloat { (line.map { CGFloat(CTLineGetTypographicBounds($0, nil, nil, nil)) } ?? 41) + 8 }
 
     func apply(_ palette: Palette) {
@@ -155,7 +171,10 @@ import CoreText
     override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
 
     override func keyDown(with event: NSEvent) {
-        if event.modifierFlags.intersection([.command, .option, .shift, .control]).isEmpty,
+        let modifiers = event.modifierFlags
+        if event.keyCode == 48, modifiers.intersection([.command, .option, .control]).isEmpty,
+           traverse?(modifiers.contains(.shift)) == true { return }
+        if modifiers.intersection([.command, .option, .shift, .control]).isEmpty,
            [36, 49, 76].contains(event.keyCode) {
             if !event.isARepeat { fire?() }
         } else {

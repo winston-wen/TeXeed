@@ -920,7 +920,14 @@ enum ProjectFileRenameConflict: Error {
                     showGradeQueuePause(wasPaused: wasPaused)
                 }
             } catch is CancellationError {
-                if self.root == root { await load(root: root) }
+                // The stopped bridge has saved the original turn. Reload in a fresh task so the
+                // cancelled request cannot also cancel the read that exposes its retry command.
+                guard self.root == root, selectedID == id, queueGeneration == generation else { return }
+                mayContinueQueue = false
+                await Task { [weak self] in
+                    guard let self, self.root == root, selectedID == id, queueGeneration == generation else { return }
+                    await load(root: root, selecting: id)
+                }.value
             } catch {
                 if self.root == root { view.setActivity(error.localizedDescription, sending: false) }
             }

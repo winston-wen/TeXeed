@@ -84,9 +84,8 @@ struct AIPracticeState: Decodable, Equatable {
         stack.addArrangedSubview(footer)
         footer.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: inline ? 0 : -8).isActive = true
         confirmButton.fire = { [weak self] in
-            guard let self, let state, !busy else { return }
-            if state.state == .retry { activateReplyAction(.retry) }
-            else if state.state == .waiting && state.canConfirm { activateReplyAction(.confirm) }
+            guard let self, let state, !busy, state.state == .waiting, state.canConfirm else { return }
+            activateReplyAction(.confirm)
         }
         secondaryButton.fire = { [weak self] in
             guard let self, let state, !busy else { return }
@@ -96,7 +95,6 @@ struct AIPracticeState: Decodable, Equatable {
 
     required init?(coder: NSCoder) { nil }
 
-    var needsFooter: Bool { !footer.isHidden }
     var replacesAnswerTime: Bool { phase != nil || state?.state == .waiting }
 
     private func activateReplyAction(_ action: Action) {
@@ -105,12 +103,7 @@ struct AIPracticeState: Decodable, Equatable {
     }
 
     func fitFooter(width: CGFloat) -> CGFloat {
-        let extra: CGFloat = replacesAnswerTime ? 0 : 6
-        if inline {
-            let insets = NSEdgeInsets(top: extra / 2, left: 0, bottom: extra / 2, right: 0)
-            if stack.edgeInsets.top != insets.top { stack.edgeInsets = insets }
-        }
-        return footer.fit(width: width) + extra
+        footer.fit(width: width)
     }
 
     func setReplyProgress(_ phase: String?, palette: Palette) {
@@ -230,18 +223,14 @@ struct AIPracticeState: Decodable, Equatable {
     private func updateFooter() {
         guard let state else { return }
         let waiting = state.state == .waiting
-        let retry = state.state == .retry
         let continuing = phase != nil
-        footer.isHidden = !continuing && !waiting && !retry
-        let stamp = phase ?? (waiting ? "等待你确认答案" : retry ? "本轮已中止" : "")
+        footer.isHidden = !continuing && !waiting
+        let stamp = phase ?? (waiting ? "等待你确认答案" : "")
         notice.display(stamp, progress: continuing, palette: palette)
         notice.isHidden = stamp.isEmpty
-        confirmButton.title = retry ? "重试继续" : "确认并继续"
-        confirmButton.isHidden = continuing || (!waiting && !retry)
-        confirmButton.isEnabled = !busy && (retry || state.canConfirm)
-        confirmButton.toolTip = waiting ? (state.canConfirm ? "提交这道题的答案，在本轮继续" : "请先填写或选择答案") : "重试继续"
-        secondaryButton.title = "结束本轮"
-        secondaryButton.toolTip = nil
+        confirmButton.isHidden = continuing || !waiting
+        confirmButton.isEnabled = !busy && state.canConfirm
+        confirmButton.toolTip = state.canConfirm ? "提交这道题的答案，在本轮继续" : "请先填写或选择答案"
         secondaryButton.isHidden = continuing || !waiting
         secondaryButton.isEnabled = !busy
         footer.style(palette, showsRule: replacesAnswerTime)

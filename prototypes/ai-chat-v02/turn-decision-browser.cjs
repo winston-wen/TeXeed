@@ -103,8 +103,27 @@ module.exports=async function checkTurnDecision(page){
   await page.locator('#stop').click();await page.reload();
   assert.equal(await lamp.count(),0);
   assert.match(await turn.locator('.answer-time').innerText(),/用户中止/);
+  assert.equal(await turn.locator('.decision-record').count(),1);
+  assert(await form.getByLabel('继续').isChecked());
+  assert(await form.getByLabel('继续').isDisabled());
+  const retry=turn.locator('.answer-time').getByRole('button',{name:'重试本轮',exact:true});
+  assert.equal(await turn.locator('.answer-time .reply-stamp time').count(),1);
+  assert.equal(await retry.count(),1);
+  assert.equal(await page.locator('#thread article.turn').nth(1).getByRole('button',{name:'重试本轮',exact:true}).count(),0);
+  const footer=turn.locator('.turn-footer'),laterQuestion=page.locator('#thread article.turn').nth(1).locator('.question');
+  await footer.focus();
+  await page.keyboard.press('Tab');assert(await retry.evaluate(el=>el===document.activeElement));
+  await page.keyboard.press('Tab');assert(await laterQuestion.evaluate(el=>el===document.activeElement));
+  await page.keyboard.press('Shift+Tab');assert(await retry.evaluate(el=>el===document.activeElement));
+  await page.keyboard.press('Shift+Tab');assert(await footer.evaluate(el=>el===document.activeElement));
+  await retry.dblclick();await lamp.waitFor();
+  assert.equal(await retry.count(),0);
+  assert(await page.locator('.app').evaluate(element=>element===document.activeElement));
+  await lamp.waitFor({state:'detached'});
+  assert.deepEqual(await page.evaluate(()=>current().turns.map(t=>t.id)),ids);
   assert.equal(await turn.locator('.decision-record').count(),2);
   assert.match(await turn.locator('.decision-record').last().innerText(),/你的回答　继续/);
+  assert.equal(await page.locator('#composer').inputValue(),'保留第二份主草稿');
   console.log('PASS: blocking direction question, explicit confirmation, persistent choices, same-turn continuation and independent draft');
 };
 
@@ -115,6 +134,14 @@ if(require.main===module)(async()=>{
   const {pathToFileURL}=require('node:url');
   const [oldIndex,output]=process.argv.slice(2);
   const browser=await chromium.launch({headless:true,executablePath:process.env.TEXEED_BROWSER_PATH});
+  if(!oldIndex){
+    try{
+      const page=await browser.newPage({viewport:{width:1250,height:900}});
+      await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?test=1');
+      await module.exports(page);
+    }finally{await browser.close();}
+    return;
+  }
   async function measure(index){
     const page=await browser.newPage({viewport:{width:1250,height:900}});
     const session=await page.context().newCDPSession(page),samples=[];

@@ -1,0 +1,46 @@
+{
+  "host": "KUMA",
+  "version": "Windows 0.6.29",
+  "commit": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "scaleDpi": 192,
+  "unit": "DIP from AI panel top left",
+  "panelHeight": 727,
+  "buttonLabel": "↻  重试",
+  "accessibleName": "重试本轮",
+  "retryBaselineAboveTimestamp": 2.767,
+  "positions": {
+    "user-876": {"footer":[56,354.213,802,43.5],"row":[56,354.213,802,26.5],"stamp":[56,354.213,212.680,26.5],"button":[280.680,359.013,50.793,16.9],"rule":[56,396.713,802,1]},
+    "user-479": {"footer":[56,354.213,405,43.5],"row":[56,354.213,405,26.5],"stamp":[56,354.213,212.680,26.5],"button":[280.680,359.013,50.793,16.9],"rule":[56,396.713,405,1]},
+    "program-876": {"footer":[56,433.713,802,43.5],"row":[56,433.713,802,26.5],"stamp":[56,433.713,212.680,26.5],"button":[280.680,438.513,50.793,16.9],"rule":[56,476.213,802,1]},
+    "program-479": {"footer":[56,433.713,405,43.5],"row":[56,433.713,405,26.5],"stamp":[56,433.713,212.680,26.5],"button":[280.680,438.513,50.793,16.9],"rule":[56,476.213,405,1]},
+    "wrapped-300": {"buttonInset":12,"buttonPaddingLeft":4,"rowHeight":43.4}
+  },
+  "details": {
+    "user": "已停止继续本轮。",
+    "program": "本轮未完成：AI 请求未完成 · HTTP 400\nfixture_fault\nsynthetic service fault\n本次问题已保留，可在排除原因后重试。"
+  },
+  "timestampSource": "EndedAt",
+  "waitingFooterTop": 301.213,
+  "viewportOriginBeforeAndAfterFocus": [8, 39.290],
+  "scrollOffsetBeforeAndAfterFocus": 0,
+  "activityLineTops": {
+    "projectInventory": 301.213,
+    "userStop": 327.713,
+    "programFailure": [327.713, 354.213, 380.713, 407.213]
+  },
+  "activityBaselines": {
+    "projectInventory": 322.107,
+    "userStop": 348.607,
+    "programFailure": [348.607, 375.107, 401.607, 428.107]
+  },
+  "focus": {
+    "confirm": ["勾选确认", "确认并继续", "原轮页脚", "MainWindow"],
+    "stop": ["停止回答", "MainWindow"],
+    "programFailure": ["MainWindow"],
+    "retry": ["重试本轮", "原轮页脚", "MainWindow"]
+  },
+  "resubmittedValues": {"text:answer":"首次确认文本","radio:path":"example","checkbox:accept":"true"},
+  "retainedDraft": "保留下一条问题草稿",
+  "keyboard": ["页脚", "重试本轮", "下一轮题面", "重试本轮", "页脚"],
+  "sources": ["artifacts/ai-practice-stop-footer-0629/practice-stop-footer-summary.json", "artifacts/ai-practice-footer-tab-0629/program-876-with-events-main-window/practice-stop-footer.json"]
+}

@@ -1320,7 +1320,7 @@ function installImageViewer(){
  window.addEventListener('resize',()=>{if(dialog.open&&fitMode)fit();});
 }
 function turnEnd(t){
- if(t.decision)return {incomplete:false,action:'等待你确认答案',at:null};
+ if(t.decision&&!t.decision.interrupted)return {incomplete:false,action:'等待你确认答案',at:null};
  const terminal=(t.segments||[]).findLast(s=>s.kind==='activity'&&/^(已停止[。.]|本轮未完成[:：]|公式排版检查通过\s*·\s*回放完成)/.test(s.text));
  const incomplete=typeof t.incomplete==='boolean'?t.incomplete:terminal?!terminal.text.startsWith('公式排版检查通过'):!t.answeredAt&&!t.answer;
  const reason=t.endReason||(terminal?.text.startsWith('已停止')?'user':'program');
@@ -1344,7 +1344,8 @@ function turnHtml(t,index=0,turns=[t]){
  const sent='<div class="turn-time sent-time"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" title="双击收起本轮"':'')+'>'+(t.sentAt?'<time datetime="'+esc(t.sentAt)+'">'+esc(time(t.sentAt))+'</time>':'未记录')+' 发送</div>';
  const waiting=!thinking&&t.decision&&!t.decision.confirmed;
  const answerTime=thinking?pendingStatusHtml(running):waiting?turnDecision.footerHtml(t):'<span class="reply-stamp">'+(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' '+end.action+'</span>';
- const retry=!running&&!t.decisions?.at(-1)?.cancelled&&end.incomplete&&turns.at(-1)?.id===t.id?'<button class="retry-turn" data-retry-turn="'+t.id+'" aria-label="重试本轮">↻  重试</button>':'';
+ const canRetry=t.decision?.interrupted||(!t.decisions?.at(-1)?.cancelled&&end.incomplete&&turns.at(-1)?.id===t.id);
+ const retry=!running&&canRetry?'<button class="retry-turn" data-retry-turn="'+t.id+'" aria-label="重试本轮">↻  重试</button>':'';
  const answerHtml=globalThis.turnRevision?.html(t)??svgHtml(t);
  const footer='<div class="turn-footer" id="'+t.id+'-divider"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" aria-expanded="true" aria-controls="'+t.id+'-segments" title="双击收起本轮，右键整理或查看编辑历史"':'')+'><div class="turn-time answer-time'+(waiting?' awaiting-decision':'')+'">'+answerTime+retry+'</div><div class="answer-divider" aria-hidden="true"></div></div>';
  return '<article class="turn'+(thinking?' turn-live':'')+'" id="'+t.id+'"><div class="question" tabindex="-1" id="'+t.id+'-question"><span class="turn-number" aria-label="第 '+(index+1)+' 轮">['+(index+1)+']</span>'+questionHtml(t,index)+'</div>'+sent+'<div class="segments" id="'+t.id+'-segments">'+process+(globalThis.turnDecision?.html(t)||'')+(answerHtml?'<div class="answer-start-divider" aria-hidden="true"></div><div class="answer" tabindex="-1" data-turn="'+t.id+'">'+answerHtml+'</div>':'')+processAfter+'</div>'+footer+'</article>';
@@ -2597,7 +2598,18 @@ function send(retryTurn=null,queued=null){
  if(mode==='repair')job.timers.push(setTimeout(()=>{if(requests.get(c.id)===job){t.segments.push({kind:'activity',text:'正在校对公式 · 第 1 次自动修正',details:'现编回放：公式定界符未闭合，已请求修正。',time:new Date().toISOString()});if(state.active===c.id)renderTurns();}},900));
  job.timers.push(setTimeout(finish,mode==='repair'?3200:playbackResponseMs));
 }
-function stopConversation(id=state.active){const job=requests.get(id);if(!job)return;const owner=state.conversations.find(item=>item.id===id);finishComposerSteers(owner,job.turn,false);job.timers.forEach(clearTimeout);job.dismissDecision?.();if(job.turn.decision?.confirmed){turnDecision.finish(job.turn);delete job.turn.answeredAt;}job.turn.incomplete=true;job.turn.endReason='user';job.turn.endedAt=new Date().toISOString();job.turn.segments.push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:job.turn.endedAt});requests.delete(id);if(id===state.active){cancelReadingRestore();running=null;setBusy(false);renderTurns();status('已停止；本轮已保留，可继续提问。');}record('stop',{id});}
+function stopConversation(id=state.active){
+ const job=requests.get(id);if(!job)return;
+ const owner=state.conversations.find(item=>item.id===id),turn=job.turn;
+ finishComposerSteers(owner,turn,false);
+ job.timers.forEach(clearTimeout);job.dismissDecision?.();
+ const continuation=turn.decision?.confirmed&&turnDecision.interrupt(turn);
+ turn.incomplete=true;turn.endReason='user';turn.endedAt=new Date().toISOString();
+ (turn.segments??=[]).push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:turn.endedAt});
+ requests.delete(id);
+ if(id===state.active){cancelReadingRestore();running=null;setBusy(false);renderTurns();status(continuation?'':'已停止；本轮已保留，可继续提问。');}
+ record('stop',{id});
+}
 function newConversation(){
  saveReading();
  let c=state.conversations.find(item=>item.title==='新对话'&&item.draft===''&&!item.turns.length&&!item.entries.length&&
@@ -3456,7 +3468,7 @@ $('entries').addEventListener('paste',event=>{
  };
  reader.readAsDataURL(blob);
 });
-$('thread').addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.dataset.openChild){if(event.detail===0)rememberBranchSelection();openConversation(b.dataset.openChild);document.querySelector('.app').focus({preventScroll:true});return;}if(b.id==='branch-origin-return'||b.hasAttribute('data-back-origin')){returnBranchOrigin();return;}if(b.dataset.retryTurn){const t=current().turns.at(-1);if(!running&&t?.id===b.dataset.retryTurn&&turnEnd(t).incomplete){b.closest('.turn-footer')?.focus({preventScroll:true});send(t);}return;}if(b.dataset.file){openSource(b.dataset.file);return;}});
+$('thread').addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.dataset.openChild){if(event.detail===0)rememberBranchSelection();openConversation(b.dataset.openChild);document.querySelector('.app').focus({preventScroll:true});return;}if(b.id==='branch-origin-return'||b.hasAttribute('data-back-origin')){returnBranchOrigin();return;}if(b.dataset.retryTurn){const conversation=current(),t=conversation.turns.find(turn=>turn.id===b.dataset.retryTurn);if(t?.decision?.interrupted)turnDecision.retry(conversation,t,event);else if(!running&&t&&t===conversation.turns.at(-1)&&turnEnd(t).incomplete){b.closest('.turn-footer')?.focus({preventScroll:true});send(t);}return;}if(b.dataset.file){openSource(b.dataset.file);return;}});
 function toggleHeadingLink(link){
  const answer=link.closest('.answer'),turn=current().turns.find(t=>t.id===answer?.dataset.turn),p=$(link.dataset.section);
  if(!turn||!p)return;
@@ -3474,7 +3486,7 @@ $('thread').addEventListener('keydown',event=>{
  const start=event.target,turn=start.closest('.turn');if(!turn)return;
  const heading=start.matches('.heading-toggle'),turnLink=start.matches('.same-turn-link:is([data-open-turn],[data-open-child])'),
        answer=start.matches('.answer')||start.matches('.answer .table-wrap:has(> .ordinary-answer-table)'),reply=start.matches('.turn-footer'),
-       question=start.matches('.question'),sent=start.matches('.sent-time');
+       question=start.matches('.question'),sent=start.matches('.sent-time'),retry=start.matches('.retry-turn');
  if(heading&&(event.key==='Enter'||event.key===' ')&&!event.shiftKey){
   event.preventDefault();if(event.key==='Enter'&&!event.repeat)toggleHeadingLink(start);return;
  }
@@ -3482,11 +3494,13 @@ $('thread').addEventListener('keydown',event=>{
  // A focused editor handles its own traversal. The outer answer is a separate stop.
  if(answer&&start.querySelector('[contenteditable=true]'))return;
  const back=event.shiftKey,body=()=>turn.querySelector('.answer'),status=()=>turn.querySelector('.turn-footer[tabindex]'),
-       sentTime=()=>turn.querySelector('.sent-time[tabindex]');
+       sentTime=()=>turn.querySelector('.sent-time[tabindex]'),
+       next=()=>turn.nextElementSibling?.querySelector('.question,.fold-number')||$('composer');
+ const previous=turn.previousElementSibling;
  const target=heading||turnLink?(back?body():status()):answer?(back?sentTime():status()):
-  reply?(back?body():turn.nextElementSibling?.querySelector('.question,.fold-number')||$('composer')):
+  retry?(back?status():next()):reply?(back?body():start.querySelector('.retry-turn')||next()):
   sent?(back?turn.querySelector('.question'):body()):
-  question?(back?turn.previousElementSibling?.querySelector('.turn-footer[tabindex],.fold-number'):sentTime()):null;
+  question?(back?previous?.querySelector('.retry-turn')||previous?.querySelector('.turn-footer[tabindex],.fold-number'):sentTime()):null;
  if(!target)return;
  event.preventDefault();cancelReadingRestore();target.focus({preventScroll:true});
  if(turnLink&&back){

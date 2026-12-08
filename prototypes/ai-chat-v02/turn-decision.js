@@ -107,11 +107,27 @@ window.turnDecision=(()=>{
     return job;
   }
   function restore(conversation){
-    const turn=conversation.turns.find(t=>t.decision?.confirmed);
+    const turn=conversation.turns.find(t=>t.decision?.confirmed&&!t.decision.interrupted);
     if(turn){
       if(profileForPlayback(turn))return resume(conversation,turn);
       delete turn.decision.confirmed;persist();
     }
+  }
+  function interrupt(turn){
+    if(!turn.decision?.confirmed)return false;
+    turn.decision.interrupted=true;
+    return true;
+  }
+  function retry(conversation,turn,event){
+    const question=turn.decision;
+    if(!question?.interrupted||running||!profileForPlayback(turn))return;
+    delete question.interrupted;
+    if(!persist()){question.interrupted=true;return;}
+    consumeActionClick(event,turn);
+    event.target.closest('.turn-footer')?.focus({preventScroll:true});
+    document.querySelector('.app')?.focus({preventScroll:true});
+    status('');
+    running=resume(conversation,turn);setBusy(true);showWait(turn);
   }
   document.addEventListener('input',event=>{
     if(!event.target.matches('[data-decision-input]'))return;
@@ -147,5 +163,5 @@ window.turnDecision=(()=>{
     document.querySelector('.app')?.focus({preventScroll:true});
     renderTurns();
   });
-  return {html,footerHtml,finish,wait,showWait,restore};
+  return {html,footerHtml,finish,wait,showWait,restore,interrupt,retry};
 })();

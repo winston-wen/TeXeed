@@ -408,7 +408,7 @@ private extension NSAttributedString.Key {
     private var liveReplyText: String?
     private var liveReplyStatus: AILiveReplyStatus?
     private var liveSentStamp: AILiveSentStamp?
-    private var retryReplyFooter: AIRetryReplyFooter?
+    private var retryReplyFooters: [String: AIRetryReplyFooter] = [:]
     private var continuingPractice = false
     private var isSending = false
     private var followsLiveReply = false
@@ -671,7 +671,7 @@ private extension NSAttributedString.Key {
             cancelPracticeUnlock()
             acceptedTurnID = nil
             acceptedQuestion = nil
-            retryReplyFooter = nil
+            retryReplyFooters.removeAll()
             followsLiveReply = false
             openActivities.removeAll()
             activityDetails.removeAll()
@@ -758,6 +758,10 @@ private extension NSAttributedString.Key {
         updateLiveReplyStatus(phase)
         showNotice(practiceProgress == nil && !inline ? text : "")
         let previousSending = isSending
+        if sending, continuingPractice, let retrying, let footer = retryReplyFooters[retrying],
+           let window, window.firstResponder === footer {
+            _ = window.makeFirstResponder(window)
+        }
         if sending && !previousSending {
             cancelPracticeUnlock()
             if continuingPractice {
@@ -1314,7 +1318,11 @@ private extension NSAttributedString.Key {
         effortButton.fire = { [weak self] in if let self { onModel?(.effort, effortButton) } }
         modelButton.moveChoice = { [weak self] step in if let self { onAdjacentModel?(.model, modelButton, step) } }
         effortButton.moveChoice = { [weak self] step in if let self { onAdjacentModel?(.effort, effortButton, step) } }
-        stopButton.fire = { [weak self] in self?.onStop?() }
+        stopButton.fire = { [weak self] in
+            guard let self else { return }
+            if continuingPractice, let window, window.firstResponder === stopButton { _ = window.makeFirstResponder(window) }
+            onStop?()
+        }
         sendButton.fire = { [weak self] in self?.send() }
         steerButton.fire = { [weak self] in self?.onSteer?() }
         steerButton.toolTip = "引导当前任务"
@@ -2138,28 +2146,34 @@ private extension NSAttributedString.Key {
             answerSpans.append((turn.id, NSRange(location: turnStart, length: result.length - turnStart)))
             let replyFooterStart = result.length
             var footerOwnsRule = false
-            if let practice, practice.needsFooter {
+            if let practice, practice.replacesAnswerTime {
                 let size = NSSize(width: lanes.footerWidth, height: practice.fitFooter(width: lanes.footerWidth))
-                if practice.replacesAnswerTime {
-                    footerOwnsRule = true
-                    foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: 1), label: nil, hint: nil))
-                }
+                footerOwnsRule = true
+                foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: 1), label: nil, hint: nil))
                 appendReadingSpacer(practice, size: size, to: result, attributes: footerMetadata)
                 append("\n", footerMetadata)
-            }
-            if practice?.replacesAnswerTime != true {
+            } else {
                 let answerStamp = turn.answerTime
-                let offersRetry = !historyOnly && !isSending && turn.id == current?.turns.last?.id && turn.canRetry == true
-                let retained = retryReplyFooter.flatMap { $0.turn == turn.id ? $0 : nil }
+                let offersRetry = !historyOnly && !isSending && canRetry(turn)
+                let retained = retryReplyFooters[turn.id]
                 let drawsFooter = offersRetry || (retained != nil && window?.firstResponder === retained)
                 foldControls.append(.init(id: turn.id, target: NSRange(location: result.length,
                     length: drawsFooter ? 1 : answerStamp.utf16.count), label: nil, hint: nil))
                 if drawsFooter {
                     footerOwnsRule = true
                     let footer = retained ?? AIRetryReplyFooter(turn: turn.id) { [weak self] view in
-                        guard let self, !isSending, current?.turns.last?.id == view.turn else { return }
+                        guard let self, !isSending, !historyOnly,
+                              let turn = current?.turns.first(where: { $0.id == view.turn }), canRetry(turn) else { return }
                         window?.makeFirstResponder(view)
-                        onRetry?(view.turn)
+                        if turn.form?.state == .retry {
+                            onPracticeAction?(view.turn, .retry)
+                        } else {
+                            onRetry?(view.turn)
+                        }
+                    }
+                    footer.traverse = { [weak self, weak footer] backward in
+                        guard let footer else { return false }
+                        return self?.traverseReply(footer.turn, backward: backward) == true
                     }
                     footer.toggleFold = { [weak self, weak footer] in
                         guard let self, let footer,
@@ -2168,7 +2182,7 @@ private extension NSAttributedString.Key {
                         else { return }
                         changeTurnFold(.toggle, id: footer.turn, preserving: control, hintFocus: false)
                     }
-                    retryReplyFooter = footer
+                    retryReplyFooters[turn.id] = footer
                     let height = footer.fit(stamp: answerStamp, showRetry: offersRetry, width: lanes.footerWidth, palette: palette)
                     appendReadingSpacer(footer, size: NSSize(width: lanes.footerWidth, height: height), to: result, attributes: footerMetadata)
                     append("\n", footerMetadata)
@@ -2216,7 +2230,12 @@ private extension NSAttributedString.Key {
         }
         transcript.textStorage?.setAttributedString(result)
         let mounted = Set(practicePlacements.map { ObjectIdentifier($0.view) })
-        for view in previousPractice where !mounted.contains(ObjectIdentifier(view)) { view.removeFromSuperview() }
+        for view in previousPractice where !mounted.contains(ObjectIdentifier(view)) {
+            if let retry = view as? AIRetryReplyFooter, retryReplyFooters[retry.turn] === retry {
+                retryReplyFooters.removeValue(forKey: retry.turn)
+            }
+            view.removeFromSuperview()
+        }
         let visibleTables = Set(tablePlacements.map(\.key))
         tableViews = tableViews.filter { key, view in
             if visibleTables.contains(key) { return true }
@@ -3100,7 +3119,7 @@ private extension NSAttributedString.Key {
         if case .activity = inlineStop.target, inlineFocus.dottedOutline != palette.ink { inlineFocus.dottedOutline = palette.ink }
     }
 
-    private func setInlineFocus(_ stop: InlineStop, reveal: Bool) -> Bool {
+    private func setInlineFocus(_ stop: InlineStop, reveal: Bool, preferRetry: Bool = false) -> Bool {
         guard let window, let conversation = current?.id, let range = inlineFocusRange(stop),
               let rect = inlineFocusBox(stop, range: range) else { return false }
         if reveal {
@@ -3110,7 +3129,9 @@ private extension NSAttributedString.Key {
         if case .reply = stop,
            let actual = practicePlacements.first(where: { $0.offset == range.location })?.view as? AIRetryReplyFooter {
             placeReadingOverlays()
-            if actual.window === window { return window.makeFirstResponder(actual) }
+            if actual.window === window {
+                return (preferRetry && actual.focusRetry()) || window.makeFirstResponder(actual)
+            }
         }
         let target = inlineFocus ?? {
             let view = AIReadingInlineFocus(frame: .zero)
@@ -3221,19 +3242,7 @@ private extension NSAttributedString.Key {
             }
             return setInlineFocus(.reply(turn), reveal: true)
         case let .reply(turn):
-            if backward, let moved = traverseActivityStops(turn: turn, from: nil, backward: true) { return moved }
-            if backward, let answer = answerFocusRange(turn: turn) {
-                return focusReadingText(at: answer, reveal: true)
-            }
-            guard let range = inlineFocusRange(.reply(turn)) else { return false }
-            let nextQuestion = questionSpans.first { $0.range.location > range.location }
-            let nextFold = foldedRows.first { $0.target.location > range.location }
-            if let nextFold, nextQuestion.map({ nextFold.target.location < $0.range.location }) ?? true {
-                return focusFoldSurface(nextFold)
-            }
-            if let nextQuestion { return focusReadingText(at: nextQuestion.range, reveal: true) }
-            guard let window else { return false }
-            return window.makeFirstResponder(composer)
+            return traverseReply(turn, backward: backward)
         case let .turnLink(id):
             guard let origin = turnLinkOrigins[id] else { return false }
             if !backward { return setInlineFocus(.reply(origin.turn), reveal: true) }
@@ -3257,6 +3266,21 @@ private extension NSAttributedString.Key {
             }
             return traverseActivityStops(turn: row.turn, from: row.range, backward: backward) == true
         }
+    }
+
+    private func traverseReply(_ turn: String, backward: Bool) -> Bool {
+        if backward, let moved = traverseActivityStops(turn: turn, from: nil, backward: true) { return moved }
+        if backward, let answer = answerFocusRange(turn: turn) {
+            return focusReadingText(at: answer, reveal: true)
+        }
+        guard let range = inlineFocusRange(.reply(turn)) else { return false }
+        let nextQuestion = questionSpans.first { $0.range.location > range.location }
+        let nextFold = foldedRows.first { $0.target.location > range.location }
+        if let nextFold, nextQuestion.map({ nextFold.target.location < $0.range.location }) ?? true {
+            return focusFoldSurface(nextFold)
+        }
+        if let nextQuestion { return focusReadingText(at: nextQuestion.range, reveal: true) }
+        return window?.makeFirstResponder(composer) == true
     }
 
     private func traverseActivityStops(turn: String, from source: NSRange?, backward: Bool) -> Bool? {
@@ -3298,7 +3322,7 @@ private extension NSAttributedString.Key {
                 if let folded, reply.map({ $0.range.location < folded.target.location }) ?? true {
                     return focusFoldSurface(folded)
                 }
-                if let reply { return setInlineFocus(.reply(reply.id), reveal: true) }
+                if let reply { return setInlineFocus(.reply(reply.id), reveal: true, preferRetry: true) }
             } else if let sent = foldControls.first(where: { $0.id == question.turn && $0.isTimestamp }) {
                 return focusFoldSurface(sent)
             }
@@ -3476,6 +3500,10 @@ private extension NSAttributedString.Key {
     func cancelPracticeUnlock() {
         practiceUnlockPanel?.dismissUnlock()
         practiceUnlockPanel = nil
+    }
+
+    private func canRetry(_ turn: AITurn) -> Bool {
+        turn.form?.state == .retry || (turn.id == current?.turns.last?.id && turn.canRetry == true)
     }
 
     private func appendReadingSpacer(_ view: NSView, size: NSSize, to result: NSMutableAttributedString,

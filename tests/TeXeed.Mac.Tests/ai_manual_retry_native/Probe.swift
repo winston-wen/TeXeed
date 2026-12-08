@@ -106,7 +106,7 @@ import AppKit
                     throw Failure(errorDescription: "Missing ready footer geometry")
                 }
                 func near(_ a: Double, _ b: Double) -> Bool { abs(a-b) < 0.06 }
-                try check(near(box[0],56) && near(box[2],780) && near(box[3],43.5) &&
+                try check(near(box[0],56) && near(box[2],802) && near(box[3],43.5) &&
                           near(row[3],26.5) && near(stamp[2],212.68) &&
                           near(button[0]-stamp[0]-stamp[2],12) && near(button[1]-row[1],4.8) &&
                           near(button[2],50.793) && near(button[3],16.9) &&
