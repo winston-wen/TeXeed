@@ -13,6 +13,9 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.evaluate(() => branchDemo.reset());
     await page.locator('#demo-forms').click();
     const early = page.getByLabel('A 的 a'), middle = page.getByLabel('A 的 b'), late = page.getByLabel('A 的 c');
+    const multilineGap = await page.locator('.exercise-multiline').evaluate(box =>
+      box.closest('label').nextElementSibling.getBoundingClientRect().top - box.getBoundingClientRect().bottom);
+    assert.equal(multilineGap, 10, '多行练习之后沿用正文段间距');
     await early.evaluate(node => { node.style.transform = 'translateY(2px)'; });
     await middle.focus();
     await page.keyboard.press('Tab');

@@ -220,6 +220,7 @@ import AppKit
     static func runSteering() async throws {
         let project = CommandLine.arguments[1]
         let output = URL(fileURLWithPath: CommandLine.arguments[2])
+        let recording = CommandLine.arguments.contains("--record-handoff")
         let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 876, height: 727), styleMask: [.titled, .resizable],
                               backing: .buffered, defer: false)
         if ProcessInfo.processInfo.environment["TEXEED_QUEUE_OFFSCREEN"] == "1" { window.alphaValue = 0 }
@@ -272,7 +273,9 @@ import AppKit
             }
             let name = index == 0 ? "steer" : "convert"
             let dispatchY = try readingOffset(view)
-            try check(abs(dispatchY)<0.6, "Same-round \(name) moved to the bottom during handoff: \(dispatchY)")
+            if !recording {
+                try check(abs(dispatchY)<0.6, "Same-round \(name) moved to the bottom during handoff: \(dispatchY)")
+            }
             measures[name + "DispatchY"] = dispatchY
             if let pending = queuePanel(view) {
                 let delete = try require("visible dispatching delete control", button("×", in: pending))
@@ -286,13 +289,38 @@ import AppKit
             try check(transcript(view).contains("partial \(index)") && transcript(view).components(separatedBy: prompt).count == 2,
                       "Steering created a second turn or discarded the partial answer")
             try capture(view, to: output.appendingPathComponent("dispatching-\(index).png"))
+            let notice = try require("composer notice", walk(view).compactMap { $0 as? AIComposerNotice }.first)
+            let pending = try require("dispatching steering row", walk(view).first {
+                $0.accessibilityIdentifier().hasPrefix("TeXeed.AI.FollowUp.") &&
+                    visibleLabels($0).contains("引导 · 发送中  " + instruction)
+            })
+            let receipt = String(pending.accessibilityIdentifier().dropFirst("TeXeed.AI.FollowUp.".count))
+            measures[name + "NoticeBeforeReceipt"] = notice.isHiddenOrHasHiddenAncestor ? 0 : 1
+            if index == 1 { view.showNotice("独立提示") }
+            let receiptStart = clock(), receiptHeap = heap()
+            // Hold the loopback response while delivering the same receipt the bridge will send.
+            view.acceptSteer(receipt)
+            await Task.yield()
+            view.layoutSubtreeIfNeeded()
+            measures[name + "ReceiptMs"] = clock() - receiptStart
+            measures[name + "ReceiptLiveBytes"] = Double(heap() - receiptHeap)
+            measures[name + "ReceiptControls"] = Double(controls(view))
+            measures[name + "NoticeAfterReceipt"] = notice.isHiddenOrHasHiddenAncestor ? 0 : 1
+            try check(steer.isEnabled, "The held response ended before the steering receipt was measured")
+            if CommandLine.arguments.contains("--expect-handoff-notice") {
+                try check(measures[name + "NoticeBeforeReceipt"] == 1, "Waiting steering notice was not visible")
+                try check(index == 0 ? notice.text.isEmpty && notice.isHiddenOrHasHiddenAncestor : notice.text == "独立提示",
+                          "The receipt left the steering notice or removed an unrelated notice: \(notice.text)")
+            }
             try Data().write(to: output.appendingPathComponent("release-\(2 * index + 1)"))
             try await until("native bridge received the real receipt and ended that same turn") {
                 !steer.isEnabled && visibleLabels(view).allSatisfy { !$0.hasPrefix("引导 · ") } &&
                     transcript(view).contains("done \(index)")
             }
             let finishedY = try readingOffset(view)
-            try check(abs(finishedY)<0.6, "Same-round \(name) jumped on reliable completion: \(finishedY)")
+            if !recording {
+                try check(abs(finishedY)<0.6, "Same-round \(name) jumped on reliable completion: \(finishedY)")
+            }
             measures[name + "FinishedY"] = finishedY
             try check(transcript(view).contains("partial \(index)") && transcript(view).components(separatedBy: prompt).count == 2,
                       "Saved steering duplicated the question or discarded the earlier visible partial")

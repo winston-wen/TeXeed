@@ -65,8 +65,14 @@ private struct ReaderProbe {
                 pane.showNotice(notice)
                 pane.layoutSubtreeIfNeeded()
             }
-            let report = try await practiceNavigation(in: reader, outer: outer, window: window, pane: pane,
-                                                      fullPanel: fullPanel, scenario: CommandLine.arguments.last ?? "normal")
+            let report: [String: Any]
+            if CommandLine.arguments.contains("--practice-layout") {
+                report = try await practiceTurnLayout(in: reader, outer: outer, pane: pane,
+                                                     directory: store.deletingLastPathComponent())
+            } else {
+                report = try await practiceNavigation(in: reader, outer: outer, window: window, pane: pane,
+                                                       fullPanel: fullPanel, scenario: CommandLine.arguments.last ?? "normal")
+            }
             let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .prettyPrinted])
             print(String(decoding: data, as: UTF8.self))
             await controller.finishCleanup()
@@ -789,6 +795,70 @@ private struct ReaderProbe {
         let field = { views(table).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == label } }
         try await until(label) { field() != nil }
         return try require(field(), label)
+    }
+
+    static func practiceTurnLayout(in reader: AIReadingTextView, outer: NSScrollView, pane: AIWorkspaceView,
+                                   directory: URL) async throws -> [String: Any] {
+        try await until("first turn's practice table and multiline control are visible") {
+            !tables(in: reader).isEmpty && views(reader).contains { $0 is AIPracticeMultiline }
+        }
+        let layout = try require(reader.layoutManager, "practice turn layout")
+        let storage = try require(reader.textStorage, "practice turn storage")
+        let text = storage.string as NSString
+        let footer = text.range(of: "未记录 答复")
+        try check(footer.location != NSNotFound, "practice turn footer is missing")
+        let firstTurn = NSRange(location: 0, length: text.lineRange(for: footer).upperBound + 1)
+        layout.ensureLayout(forCharacterRange: firstTurn)
+
+        func panelRect(_ local: NSRect, in view: NSView) -> [CGFloat] {
+            let rect = pane.convert(local, from: view)
+            let y = pane.isFlipped ? rect.minY : pane.bounds.maxY - rect.maxY
+            return [rect.minX, y, rect.width, rect.height]
+        }
+        func frame(_ view: NSView) -> [CGFloat] { panelRect(view.bounds, in: view) }
+        let origin = reader.textContainerOrigin
+        var lines: [[String: Any]] = []
+        let glyphs = layout.glyphRange(forCharacterRange: firstTurn, actualCharacterRange: nil)
+        layout.enumerateLineFragments(forGlyphRange: glyphs) { line, used, _, range, _ in
+            let characters = layout.characterRange(forGlyphRange: range, actualGlyphRange: nil)
+            let style = storage.attribute(.paragraphStyle, at: characters.location, effectiveRange: nil) as? NSParagraphStyle
+            let baseline = layout.location(forGlyphAt: range.location).y
+            let anchor = line.offsetBy(dx: origin.x, dy: origin.y)
+            let content = used.offsetBy(dx: origin.x, dy: origin.y)
+            lines.append([
+                "text": text.substring(with: characters).trimmingCharacters(in: .newlines),
+                "line": panelRect(anchor, in: reader),
+                "used": panelRect(content, in: reader),
+                "baselineY": panelRect(NSRect(x: anchor.minX, y: anchor.minY + baseline, width: 1, height: 0), in: reader)[1],
+                "paragraphSpacing": [style?.paragraphSpacingBefore ?? 0, style?.paragraphSpacing ?? 0],
+                "lineHeight": [style?.minimumLineHeight ?? 0, style?.maximumLineHeight ?? 0],
+            ])
+        }
+        let table = try require(tables(in: reader).first, "native practice table")
+        let multiple = try require(views(reader).compactMap { $0 as? AIPracticeMultiline }.first, "practice multiline host")
+        let multipleScroll = try require(multiple.editor.enclosingScrollView, "practice multiline scroll")
+        let ruler = try require(views(multiple).first {
+            $0.accessibilityIdentifier() == "TeXeed.AIPracticeMultilineRuler"
+        }, "practice multiline ruler")
+        var frames = [
+            "pane": frame(pane), "viewport": frame(outer.contentView),
+            "table": frame(table), "tableClip": frame(table.contentView), "tableDocument": frame(table.textView),
+            "multiline": frame(multiple), "multilineScroll": frame(multipleScroll),
+            "multilineClip": frame(multipleScroll.contentView), "multilineRuler": frame(ruler),
+        ]
+        for node in views(reader) where !node.isHiddenOrHasHiddenAncestor {
+            if let name = node.accessibilityLabel(), ["pre", "post", "table-text", "甲", "乙"].contains(name) {
+                frames[name] = frame(node)
+            } else if node.accessibilityLabel()?.hasPrefix("添加附件：") == true {
+                frames["attachment"] = frame(node)
+            }
+        }
+        if CommandLine.arguments.contains("--capture-practice-layout"),
+           let image = pane.bitmapImageRepForCachingDisplay(in: pane.bounds) {
+            pane.cacheDisplay(in: pane.bounds, to: image)
+            try image.representation(using: .png, properties: [:])?.write(to: directory.appendingPathComponent("practice-layout.png"))
+        }
+        return ["lines": lines, "frames": frames, "documentY": outer.documentVisibleRect.minY]
     }
 
     static func practiceNavigation(in reader: AIReadingTextView, outer: NSScrollView, window: NSWindow,

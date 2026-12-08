@@ -656,7 +656,7 @@ enum ProjectFileRenameConflict: Error {
     private func endSteering() {
         guard steering != nil else { return }
         steering = nil
-        view.setSteeringAvailable(false)
+        view.setSteeringTurn(nil)
     }
 
     private func receiveSteering(_ progress: BridgeProgress) -> Bool {
@@ -664,7 +664,7 @@ enum ProjectFileRenameConflict: Error {
         case "steeringReady":
             if let channel = progress.text, !channel.isEmpty, let turn = progress.id {
                 steering = .init(channel: channel, turn: turn)
-                view.setSteeringAvailable(true)
+                view.setSteeringTurn(turn)
             }
         case "steerDispatching":
             if let id = progress.id { view.dispatchingSteer(id) }
@@ -743,10 +743,8 @@ enum ProjectFileRenameConflict: Error {
                     draftEdit = nil
                     if operation == "enqueue" { view.showNotice("消息已排队。") }
                 }
-                if let scope, steering == scope {
-                    view.showNotice(operation == "steer" ? "引导已保存，等待当前任务交接。" : "排队消息已转为引导，等待当前任务交接。")
-                }
                 apply(latest, selection: id, replaceDraft: false)
+                if let scope, steering == scope { view.showSteeringHandoff(converted: operation == "convert") }
                 if operation == "edit", let item { view.finishEditingQueuedMessage(item) }
                 if operation == "resume" { mayContinueQueue = true }
             } catch {

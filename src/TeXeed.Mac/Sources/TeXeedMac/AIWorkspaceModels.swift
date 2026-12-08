@@ -520,6 +520,7 @@ struct AIFollowUpItem: Decodable, Equatable {
     let state: String
     let entryCount: Int
     let error: String?
+    let targetTurnId: String?
 }
 
 enum AIFollowUpAction {

@@ -1,0 +1,193 @@
+{
+  "chromium": "159.0.8154.6",
+  "viewport": [
+    780,
+    750
+  ],
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "after": {
+        "settledMs": 132.82941700000003,
+        "cpuMs": 13.058000000000007,
+        "gap": 10,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 448964
+      },
+      "before": {
+        "settledMs": 131.46387500000003,
+        "cpuMs": 14.698999999999998,
+        "gap": 18,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 484960
+      }
+    },
+    {
+      "before": {
+        "settledMs": 126.46187499999996,
+        "cpuMs": 15.623999999999988,
+        "gap": 18,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 430004
+      },
+      "after": {
+        "settledMs": 129.15916700000002,
+        "cpuMs": 18.058,
+        "gap": 10,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 509268
+      }
+    },
+    {
+      "after": {
+        "settledMs": 127.81345800000008,
+        "cpuMs": 15.286000000000001,
+        "gap": 10,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 468292
+      },
+      "before": {
+        "settledMs": 132.45229100000006,
+        "cpuMs": 18.707000000000008,
+        "gap": 18,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 410964
+      }
+    },
+    {
+      "before": {
+        "settledMs": 133.56174999999985,
+        "cpuMs": 16.866,
+        "gap": 18,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 495388
+      },
+      "after": {
+        "settledMs": 131.6215420000001,
+        "cpuMs": 18.692000000000007,
+        "gap": 10,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 504028
+      }
+    },
+    {
+      "after": {
+        "settledMs": 130.57958400000007,
+        "cpuMs": 18.855000000000018,
+        "gap": 10,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 493184
+      },
+      "before": {
+        "settledMs": 132.1734590000001,
+        "cpuMs": 17.114000000000033,
+        "gap": 18,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 475480
+      }
+    },
+    {
+      "before": {
+        "settledMs": 131.08279200000015,
+        "cpuMs": 15.22599999999997,
+        "gap": 18,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 457532
+      },
+      "after": {
+        "settledMs": 130.781833,
+        "cpuMs": 18.066000000000003,
+        "gap": 10,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 391780
+      }
+    },
+    {
+      "after": {
+        "settledMs": 132.8715830000001,
+        "cpuMs": 19.578000000000003,
+        "gap": 10,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 441988
+      },
+      "before": {
+        "settledMs": 131.453708,
+        "cpuMs": 14.066000000000003,
+        "gap": 18,
+        "controls": 13,
+        "height": 83,
+        "sampledBytes": 460272
+      }
+    }
+  ],
+  "baseline": "f10d5859",
+  "metrics": {
+    "settledMs": {
+      "beforeMedian": 131.46387500000003,
+      "afterMedian": 130.781833,
+      "pairedMedian": -0.3009590000001481,
+      "pairedRange": [
+        -4.638832999999977,
+        2.6972920000000613
+      ]
+    },
+    "cpuMs": {
+      "beforeMedian": 15.623999999999988,
+      "afterMedian": 18.066000000000003,
+      "pairedMedian": 1.8260000000000076,
+      "pairedRange": [
+        -3.4210000000000065,
+        5.5120000000000005
+      ]
+    },
+    "gap": {
+      "beforeMedian": 18,
+      "afterMedian": 10,
+      "pairedMedian": -8,
+      "pairedRange": [
+        -8,
+        -8
+      ]
+    },
+    "controls": {
+      "beforeMedian": 13,
+      "afterMedian": 13,
+      "pairedMedian": 0,
+      "pairedRange": [
+        0,
+        0
+      ]
+    },
+    "height": {
+      "beforeMedian": 83,
+      "afterMedian": 83,
+      "pairedMedian": 0,
+      "pairedRange": [
+        0,
+        0
+      ]
+    },
+    "sampledBytes": {
+      "beforeMedian": 460272,
+      "afterMedian": 468292,
+      "pairedMedian": 8640,
+      "pairedRange": [
+        -65752,
+        79264
+      ]
+    }
+  }
+}

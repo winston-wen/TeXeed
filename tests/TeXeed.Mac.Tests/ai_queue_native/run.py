@@ -37,7 +37,8 @@ def build(source_root, directory, optimize=False):
     return executable
 
 
-def run(bridge, output, executable=None, measuring=False, expected_requests=3, steering=False):
+def run(bridge, output, executable=None, measuring=False, expected_requests=3, steering=False, verify_steering_notice=True,
+        record_handoff=False):
     output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix='run-', dir=output.resolve()))
     project = run / 'project'
@@ -124,6 +125,10 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3, s
     try:
         env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge.resolve()), CFFIXED_USER_HOME=str(home))
         args = [executable, project, run] + (['--measurement'] if measuring else ['--steering'] if steering else [])
+        if steering and verify_steering_notice:
+            args.append('--expect-handoff-notice')
+        if record_handoff:
+            args.append('--record-handoff')
         subprocess.run(args, check=True, env=env, timeout=55)
         assert len(sent) == expected_requests, f'Expected {expected_requests} actual loopback requests, saw {len(sent)}'
         conversation = json.loads(notebook.read_text())['Conversations'][0]
@@ -157,7 +162,7 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3, s
         server.server_close()
 
 
-def compare(bridge, output, baseline, dotnet, rounds, shared_bridge=False):
+def compare(bridge, output, baseline, dotnet, rounds, shared_bridge=False, steering=False):
     output.mkdir(parents=True, exist_ok=True)
     builds = Path(tempfile.mkdtemp(prefix='benchmark-', dir=output.resolve()))
     old = builds / 'previous'
@@ -178,15 +183,18 @@ def compare(bridge, output, baseline, dotnet, rounds, shared_bridge=False):
     old_view = old / 'src/TeXeed.Mac/Sources/TeXeedMac/AIWorkspaceView.swift'
     previous_requests = 3 if 'onEnqueue' in old_view.read_text() else 1
     compare_apps(bridge, builds, baseline, dotnet, rounds, baseline_app, candidate_app,
-                 bridge if shared_bridge else old_runtime / 'TeXeed.Mac.Bridge', previous_requests)
+                 bridge if shared_bridge else old_runtime / 'TeXeed.Mac.Bridge', previous_requests, steering)
 
 
-def compare_apps(bridge, builds, baseline, dotnet, rounds, baseline_app, candidate_app, old_bridge, previous_requests=3):
+def compare_apps(bridge, builds, baseline, dotnet, rounds, baseline_app, candidate_app, old_bridge, previous_requests=3,
+                 steering=False):
     versions = [('previous', baseline_app, old_bridge, previous_requests), ('candidate', candidate_app, bridge, 3)]
     rows = []
     for count in range(rounds + 2):
         for name, executable, backend, requests in (versions if count % 2 == 0 else reversed(versions)):
-            metrics = run(backend, builds / name, executable, measuring=True, expected_requests=requests)
+            metrics = run(backend, builds / name, executable, measuring=not steering,
+                          expected_requests=4 if steering else requests, steering=steering,
+                          verify_steering_notice=name == 'candidate', record_handoff=steering)
             rows.append(dict(version=name, round=count + 1, warmup=count < 2, **metrics))
     medians = {}
     for name, _, _, _ in versions:
@@ -215,6 +223,6 @@ if __name__ == '__main__':
     if args.rounds < 1:
         parser.error('--rounds must be at least one')
     if args.benchmark:
-        compare(args.bridge, args.output, args.benchmark, args.dotnet, args.rounds, args.shared_bridge)
+        compare(args.bridge, args.output, args.benchmark, args.dotnet, args.rounds, args.shared_bridge, args.steering)
     else:
         run(args.bridge, args.output, steering=args.steering, expected_requests=4 if args.steering else 3)

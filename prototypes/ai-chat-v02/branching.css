@@ -67,6 +67,7 @@
 .exercise input[type=text]::selection{color:#17243a;background:#a8c7fa}
 .exercise input[type=text]:focus{border-color:#569de5;outline:none}
 .exercise-multiline{position:relative;display:flex;width:100%;box-sizing:border-box;margin-top:5px;align-items:stretch;overflow-anchor:none;border:1px solid var(--guide);background:var(--panel)}
+.exercise-label:has(> .exercise-multiline){margin-bottom:10px}
 .exercise-line-numbers{position:relative;flex:0 0 calc(var(--gutter-digits,1) * 1ch + 8px);box-shadow:inset -1px 0 var(--guide);overflow:hidden;text-align:right;color:var(--muted);user-select:none}
 .exercise-line-numbers>span{position:absolute;top:1px;right:4px;left:0}
 .exercise-line-numbers>span>span,.exercise-line-mirror>span{display:block}

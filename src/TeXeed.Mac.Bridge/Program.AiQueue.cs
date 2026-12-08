@@ -8,7 +8,8 @@ internal static partial class Program
     private const string QueueDispatchKey = "__texeed_queued_message_v1";
     private const string QueuePausedAfterFailure = "上一轮未完成，排队已暂停。";
 
-    private sealed record FollowUpRow(string Id, string Kind, string Prompt, string State, int EntryCount, string? Error);
+    private sealed record FollowUpRow(string Id, string Kind, string Prompt, string State, int EntryCount, string? Error,
+        string? TargetTurnId);
     private sealed record FollowUpState(bool Paused, string? PauseReason, bool CanDispatch, FollowUpRow[] Items, string? Error = null);
     private static readonly FollowUpState EmptyFollowUps = new(false, null, false, []);
 
@@ -97,7 +98,8 @@ internal static partial class Program
                 item.DispatchTurnId is not { } id || matched?.Contains(id) != true);
             return new(queue.IsPaused, queue.PauseReason,
                 !conversation.Turns.Any(turn => turn.IsWaitingForInput) && queue.NextQueued() is not null,
-                visible.Select(item => new FollowUpRow(item.Id, item.Kind, item.Prompt, item.State, item.Entries.Count, item.Error)).ToArray());
+                visible.Select(item => new FollowUpRow(item.Id, item.Kind, item.Prompt, item.State, item.Entries.Count,
+                    item.Error, item.TargetTurnId)).ToArray());
         }
         catch (InvalidDataException error) { return new(false, null, false, [], error.Message); }
     }

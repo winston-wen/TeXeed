@@ -271,6 +271,7 @@ def main():
     parser.add_argument("--record-practice-focus", action="store_true")
     parser.add_argument("--full-practice-panel", action="store_true")
     parser.add_argument("--practice-status", action="store_true")
+    parser.add_argument("--practice-layout", action="store_true", help="Measure first-turn paragraph and practice container geometry")
     parser.add_argument("--record-grading", action="store_true", help="Record grading evidence without applying the KUMA geometry assertions")
     args = parser.parse_args()
     if args.measure and not (args.baseline_sources and args.baseline_bridge):
@@ -294,11 +295,25 @@ def main():
         flags = ["--full-practice-panel"] if args.full_practice_panel else []
         if args.practice_status:
             flags.append("--practice-status")
+        if args.practice_layout:
+            flags.extend(["--practice-layout", "--capture-practice-layout"])
         result = subprocess.run([probe, project, notebook, *flags, "--practice-focus", args.practice_focus], env=env,
                                 timeout=35, text=True, stdout=subprocess.PIPE, check=True)
         report = json.loads(result.stdout)
-        (run / "practice-focus.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
-        if not args.record_practice_focus:
+        if args.practice_layout:
+            (run / "practice-layout.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+            (run / "practice-layout.png").write_bytes(notebook.with_name("practice-layout.png").read_bytes())
+            if not args.record_practice_focus:
+                assert report["lines"][0]["text"].endswith("用键盘检查练习顺序"), report["lines"][0]
+                saved = json.loads(notebook.read_text())["Conversations"][0]["Turns"][0]
+                assert (saved["Question"], saved["Prompt"]) == ("用键盘检查练习顺序", "测试")
+                following = next(row for row in report["lines"] if row["text"] == "这是表后另一段独立正文。")
+                box = report["frames"]["multiline"]
+                compare([following["line"][1] - box[1] - box[3]], [10])
+                print("PASS practice question display and multiline-to-prose paragraph gap")
+        else:
+            (run / "practice-focus.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        if not args.practice_layout and not args.record_practice_focus:
             verify_practice_focus(report, args.practice_focus, args.full_practice_panel)
             print(f"PASS: practice keyboard focus ({args.practice_focus})")
         return

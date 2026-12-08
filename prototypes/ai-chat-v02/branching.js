@@ -878,6 +878,8 @@
     renderModelChoices();
     renderComposerContext(); renderReferencesButton(); renderMainAttachments(); renderFollowups();
   }
+  const steeringHandoff = '引导已保存，等待当前任务交接。';
+  const convertedSteeringHandoff = '排队消息已转为引导，等待当前任务交接。';
   function renderFollowups() {
     const active = running.has(current().id), blocked = state.pending?.kind === 'branch';
     $('enqueue').disabled = !active || blocked;
@@ -888,6 +890,10 @@
     $('demo-running').textContent = active ? '结束当前模拟轮' : '模拟运行';
     $('demo-running').setAttribute('aria-pressed', String(active));
     const box = $('followup-queue'), items = state.followups?.[current().id] || [];
+    const status = $('status'), turnId = current().turns.at(-1)?.id;
+    if ((status.textContent === steeringHandoff || status.textContent === convertedSteeringHandoff) &&
+        (!active || !items.some(item => item.kind === 'steer' && item.turnId === turnId &&
+          (item.state === 'pending' || item.state === 'dispatching')))) status.textContent = '';
     box.replaceChildren(); box.hidden = !items.length;
     if (items.length) {
       const header = document.createElement('div'); header.className = 'followup-header';
@@ -935,7 +941,7 @@
           items.push({ ...item, kind: 'steer', state: 'pending', turnId: turn.id });
           if (!save()) { state = JSON.parse(before); return; }
           startMockSteer(current().id, item.id);
-          $('status').textContent = '排队消息已转为引导，等待当前任务交接。';
+          $('status').textContent = convertedSteeringHandoff;
         });
         row.append(convert);
       }
@@ -967,7 +973,7 @@
       items.splice(items.indexOf(item), 1);
     }
     if (!save()) { state = JSON.parse(before); return; }
-    if (state.active === sessionId) { renderTranscript(); renderFollowups(); $('status').textContent = '当前示例轮已收到引导。'; }
+    if (state.active === sessionId) { renderTranscript(); renderFollowups(); }
   }
   function submitFollowup(queued) {
     if (!running.has(current().id) || state.pending?.kind === 'branch' || pendingFileReads) return;
@@ -982,7 +988,7 @@
     if (!save()) { state = JSON.parse(before); $('status').textContent = '无法保存，输入内容已保留。'; return; }
     composer.value = ''; setComposer();
     if (!queued) startMockSteer(current().id, item.id);
-    $('status').textContent = queued ? '已加入示例队列；可修改或移除。' : '引导已保存，等待当前任务交接。';
+    $('status').textContent = queued ? '已加入示例队列；可修改或移除。' : steeringHandoff;
   }
   $('steer').addEventListener('click', () => submitFollowup(false));
   $('enqueue').addEventListener('click', () => submitFollowup(true));

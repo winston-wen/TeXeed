@@ -16,20 +16,23 @@ extension NSAttributedString.Key {
     static let codePadding: CGFloat = 14
     static let codeExitGap: CGFloat = 14
 
-    static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [Int], headings: [Int],
+    static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [(offset: Int, singleLine: Bool)], headings: [Int],
                       formulas: [Int], inlineDisplayStarts: [Int] = [], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int],
                       hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool,
                       hasThematicRules: Bool, hasInlineStyling: Bool, alignMixedLines: Bool, hasLexicalProjection: Bool = false) {
         let blocks = headings + formulas
         let text = content.mutableString
         guard contentStart < text.length else { return }
-        let standalone: Set<Int> = Set(fields.compactMap { offset in
-            let line = text.lineRange(for: NSRange(location: offset, length: 1))
-            return text.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines) == "\u{fffc}"
-                ? line.location : nil
-        })
+        var standalone = Set<Int>()
+        var centered = Set<Int>()
+        for field in fields {
+            let line = text.lineRange(for: NSRange(location: field.offset, length: 1))
+            guard text.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines) == "\u{fffc}" else { continue }
+            standalone.insert(line.location)
+            if field.singleLine { centered.insert(line.location) }
+        }
         let headingLines = Set(headings.compactMap { line(at: $0)?.location })
-        let centered = standalone.union(formulas.map {
+        centered.formUnion(formulas.map {
             text.lineRange(for: NSRange(location: $0, length: 1)).location
         })
         // An inline-source display formula gets two ordinary paragraph joins in WPF.

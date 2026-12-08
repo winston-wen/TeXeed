@@ -160,7 +160,10 @@ enum AIKeychain {
     private weak var composerStack: NSStackView?
     private weak var composerRow: NSStackView?
     private var savingFollowUps = false
-    private var canSteer = false
+    private var steeringTurn: String?
+    private var canSteer: Bool { steeringTurn != nil }
+    private static let steeringHandoff = "引导已保存，等待当前任务交接。"
+    private static let convertedSteeringHandoff = "排队消息已转为引导，等待当前任务交接。"
     private var steerDispatches: Set<String> = []
     private var steerReceipts: Set<String> = []
     private let mentions = AIMentionPicker()
@@ -703,6 +706,7 @@ enum AIKeychain {
             liveContextUsage = nil
         }
         showFollowUps(next?.followUps, reset: replacingConversation)
+        updateSteeringHandoff()
         referencesButton.title = "引用 · \(next?.references.count ?? 0)"
         let attachmentCount = next?.attachments.reduce(0) { $0 + $1.badgeCount } ?? 0
         attachmentsButton.title = "附件 · \(attachmentCount)"
@@ -866,10 +870,10 @@ enum AIKeychain {
         refreshSend()
     }
 
-    func setSteeringAvailable(_ available: Bool) {
-        guard canSteer != available else { return }
-        canSteer = available
-        if available { steerDispatches.removeAll(); steerReceipts.removeAll() }
+    func setSteeringTurn(_ turn: String?) {
+        guard steeringTurn != turn else { return }
+        steeringTurn = turn
+        if turn != nil { steerDispatches.removeAll(); steerReceipts.removeAll() }
         updateSteeringRows()
         refreshSend()
     }
@@ -887,6 +891,25 @@ enum AIKeychain {
 
     private func updateSteeringRows() {
         followUps?.setSteering(available: canSteer, dispatching: steerDispatches, accepted: steerReceipts)
+        updateSteeringHandoff()
+    }
+
+    private var steeringHandoffPending: Bool {
+        guard let steeringTurn else { return false }
+        return current?.followUps?.items.contains {
+            $0.kind == "steer" && $0.targetTurnId == steeringTurn &&
+                ($0.state == "pending" || $0.state == "dispatching") && !steerReceipts.contains($0.id)
+        } == true
+    }
+
+    func showSteeringHandoff(converted: Bool) {
+        guard steeringHandoffPending else { return }
+        showNotice(converted ? Self.convertedSteeringHandoff : Self.steeringHandoff)
+    }
+
+    private func updateSteeringHandoff() {
+        if (status.text == Self.steeringHandoff || status.text == Self.convertedSteeringHandoff),
+           !steeringHandoffPending { showNotice("") }
     }
 
     func prepareToRevealNewReply() {
@@ -1963,7 +1986,7 @@ enum AIKeychain {
             }
             let ordinal = "[\(number + 1)]"
             let sample = appendOrdinal(ordinal)
-            let userText = turn.questionText ?? turn.prompt ?? turn.question
+            let userText = turn.questionText ?? turn.question
             let live = isSending && turn.id == acceptedTurnID && retryingTurn == nil
             let liveCitations = live && turn.sentQuestion != nil
             if !userText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -3678,7 +3701,7 @@ enum AIKeychain {
         let segmentStart = result.length
         var pictureViewport: AIAnswerPictureViewport?
         let firstBodySpan = bodySpans.count
-        var standaloneSingleLines: [Int] = []
+        var standaloneFields: [(offset: Int, singleLine: Bool)] = []
         var headingStarts: [Int] = []
         var formulaStarts: [Int] = []
         var inlineDisplayStarts: [Int] = []
@@ -3994,7 +4017,7 @@ enum AIKeychain {
                         occurrence: candidate.occurrence, multiline: followsReadingWidth && candidate.field.type == "textarea")
                     let width = followsReadingWidth ? tableViewportWidth : control.preferredWidth
                     let start = output.length
-                    if followsReadingWidth && control.hasSingleLine { standaloneSingleLines.append(start) }
+                    if followsReadingWidth { standaloneFields.append((start, control.hasSingleLine)) }
                     let height = control.preferredHeight(forWidth: width)
                     appendReadingSpacer(control, size: NSSize(width: width, height: height), to: output, attributes: style,
                                         reader: nested, followsReadingWidth: followsReadingWidth, stretchesToCell: inTable && standalone,
@@ -4295,7 +4318,7 @@ enum AIKeychain {
         let alignMixedLines = !historyOnly && !draftOrigin
         if alignMixedLines && (!projectedListJoins.isEmpty || !codeInlines.isEmpty) { hasReadingJoinBaselines = true }
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
-                                     fields: standaloneSingleLines, headings: headingStarts, formulas: formulaStarts,
+                                     fields: standaloneFields, headings: headingStarts, formulas: formulaStarts,
                                      inlineDisplayStarts: inlineDisplayStarts,
                                      listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
                                      hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists,

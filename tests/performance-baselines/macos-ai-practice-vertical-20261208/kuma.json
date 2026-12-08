@@ -1,0 +1,998 @@
+{
+  "platform": "KUMA Windows",
+  "release": "0.6.23+f00d9546c5fcb457465fe5be1a6e51ae18d02080",
+  "dpi": 192,
+  "pane": [
+    780,
+    700
+  ],
+  "originScreenPx": [
+    1442,
+    224
+  ],
+  "readerY": 0,
+  "tableX": 0,
+  "frames": {
+    "viewport": {
+      "rect": [
+        8,
+        39.29,
+        736,
+        539.71
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": []
+    },
+    "turn": {
+      "rect": [
+        20,
+        39.29,
+        724,
+        423.523
+      ],
+      "margin": [
+        12,
+        0,
+        0,
+        30
+      ],
+      "padding": []
+    },
+    "questionRow": {
+      "rect": [
+        20,
+        39.29,
+        724,
+        31.4
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": []
+    },
+    "ordinal": {
+      "rect": [
+        23.787,
+        45.94,
+        22.213,
+        23.4
+      ],
+      "margin": [
+        -40,
+        8,
+        10,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "question": {
+      "rect": [
+        51,
+        47.29,
+        681,
+        28.4
+      ],
+      "margin": [
+        -5,
+        8,
+        12,
+        -5
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "sentTime": {
+      "rect": [
+        56,
+        70.69,
+        684,
+        26.5
+      ],
+      "margin": [
+        36,
+        0,
+        4,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lineHeight": 26.5
+    },
+    "answerStack": {
+      "rect": [
+        56,
+        97.19,
+        684,
+        322.123
+      ],
+      "margin": [
+        36,
+        0,
+        4,
+        0
+      ],
+      "padding": []
+    },
+    "answerDivider": {
+      "rect": [
+        56,
+        105.19,
+        684,
+        1
+      ],
+      "margin": [
+        0,
+        8,
+        0,
+        8
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "answer": {
+      "rect": [
+        51,
+        116.19,
+        689,
+        303.123
+      ],
+      "margin": [
+        -5,
+        2,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        34,
+        0
+      ]
+    },
+    "answerContent": {
+      "rect": [
+        51,
+        116.19,
+        655,
+        303.123
+      ],
+      "margin": [
+        0,
+        0,
+        34,
+        0
+      ],
+      "padding": []
+    },
+    "preOuter": {
+      "rect": [
+        56,
+        116.19,
+        645,
+        36.5
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": []
+    },
+    "preTextBox": {
+      "rect": [
+        56,
+        116.19,
+        645,
+        36.5
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        8,
+        6,
+        8,
+        6
+      ]
+    },
+    "preTextViewport": {
+      "rect": [
+        65,
+        123.19,
+        627,
+        22.5
+      ],
+      "margin": [
+        8,
+        6,
+        8,
+        6
+      ],
+      "padding": []
+    },
+    "tableOuter": {
+      "rect": [
+        56,
+        162.69,
+        645,
+        119.497
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lineHeight": 28.125
+    },
+    "tableViewport": {
+      "rect": [
+        56,
+        162.69,
+        645,
+        107.497
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [],
+      "lineHeight": 28.125
+    },
+    "tableInner": {
+      "rect": [
+        51,
+        162.69,
+        1141.56,
+        107.497
+      ],
+      "margin": [
+        -5,
+        0,
+        -5,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lineHeight": 28.125
+    },
+    "tableHorizontalBar": {
+      "rect": [
+        56,
+        270.187,
+        645,
+        12
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lineHeight": 28.125
+    },
+    "radioAHost": {
+      "rect": [
+        65,
+        217.187,
+        50,
+        22.4
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": []
+    },
+    "radioA": {
+      "rect": [
+        68,
+        217.187,
+        37,
+        22.4
+      ],
+      "margin": [
+        3,
+        0,
+        10,
+        0
+      ],
+      "padding": [
+        4,
+        -1,
+        0,
+        0
+      ]
+    },
+    "radioBHost": {
+      "rect": [
+        119.247,
+        217.187,
+        50,
+        22.4
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": []
+    },
+    "radioB": {
+      "rect": [
+        122.247,
+        217.187,
+        37,
+        22.4
+      ],
+      "margin": [
+        3,
+        0,
+        10,
+        0
+      ],
+      "padding": [
+        4,
+        -1,
+        0,
+        0
+      ]
+    },
+    "tableTextHost": {
+      "rect": [
+        209,
+        216.687,
+        120,
+        36.5
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": []
+    },
+    "tableTextBox": {
+      "rect": [
+        209,
+        216.687,
+        120,
+        36.5
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        8,
+        6,
+        8,
+        6
+      ]
+    },
+    "attachmentHost": {
+      "rect": [
+        347,
+        216.687,
+        146.36,
+        29.4
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": []
+    },
+    "attachment": {
+      "rect": [
+        350,
+        216.687,
+        140.36,
+        29.4
+      ],
+      "margin": [
+        3,
+        0,
+        3,
+        0
+      ],
+      "padding": [
+        8,
+        2,
+        8,
+        2
+      ]
+    },
+    "farTextBox": {
+      "rect": [
+        1058.56,
+        216.687,
+        120,
+        36.5
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        8,
+        6,
+        8,
+        6
+      ]
+    },
+    "postOuter": {
+      "rect": [
+        56,
+        298.187,
+        645,
+        83
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": []
+    },
+    "postBorder": {
+      "rect": [
+        56,
+        298.187,
+        645,
+        83
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "postGutter": {
+      "rect": [
+        57,
+        299.187,
+        17,
+        81
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        4,
+        0,
+        4,
+        0
+      ]
+    },
+    "postTextBox": {
+      "rect": [
+        74,
+        299.187,
+        626,
+        81
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        4,
+        1,
+        4,
+        1
+      ],
+      "lineHeight": 25
+    },
+    "postTextScroll": {
+      "rect": [
+        74,
+        299.187,
+        626,
+        81
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        4,
+        1,
+        4,
+        1
+      ],
+      "lineHeight": 25
+    },
+    "postTextViewport": {
+      "rect": [
+        78,
+        300.187,
+        618,
+        79
+      ],
+      "margin": [
+        4,
+        1,
+        4,
+        1
+      ],
+      "padding": [],
+      "lineHeight": 25
+    },
+    "replyFooter": {
+      "rect": [
+        56,
+        419.313,
+        684,
+        43.5
+      ],
+      "margin": [
+        36,
+        0,
+        4,
+        0
+      ],
+      "padding": []
+    },
+    "replyTimeRow": {
+      "rect": [
+        56,
+        419.313,
+        684,
+        26.5
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": []
+    },
+    "replyTime": {
+      "rect": [
+        56,
+        419.313,
+        68.067,
+        26.5
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lineHeight": 26.5
+    },
+    "replyDivider": {
+      "rect": [
+        56,
+        461.813,
+        684,
+        1
+      ],
+      "margin": [
+        0,
+        16,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "joins": {
+    "sentBottomToDividerTop": 8,
+    "dividerBottomToAnswerTop": 10,
+    "preBottomToTableTop": 10,
+    "tableBottomToPostBorderTop": 16,
+    "postBorderBottomToBodyLineTop": 13.727,
+    "bodyLineBottomToReplyTimeTop": 1,
+    "answerBottomToReplyTimeTop": 0,
+    "replyTimeBottomToDividerTop": 16
+  },
+  "text": {
+    "question": {
+      "Text": "用键盘检查练习顺序",
+      "layout": [
+        56,
+        47.290000000000006,
+        162,
+        23.400000000000002
+      ],
+      "ink": [
+        56.5,
+        50,
+        160.5,
+        17
+      ]
+    },
+    "sentTime": {
+      "text": "2026-12-08 (+8) 14:58:56 发送",
+      "layout": [
+        56,
+        78.25666666666667,
+        186.68,
+        16.900000000000002
+      ],
+      "ink": [
+        57,
+        80.5,
+        185.5,
+        13
+      ],
+      "baselineY": 91.583
+    },
+    "tableHeaderFirst": {
+      "Text": "本行练习单选项",
+      "layout": [
+        65,
+        168.69,
+        126,
+        23.400000000000002
+      ]
+    },
+    "pre": [
+      {
+        "text": "前置",
+        "layout": [
+          67,
+          123.19000000000001,
+          36,
+          22.5
+        ],
+        "ink": [
+          68,
+          125,
+          34,
+          17
+        ]
+      }
+    ],
+    "post": [
+      {
+        "text": "第一行",
+        "layout": [
+          80,
+          302.1166666666667,
+          54,
+          22.500000000000004
+        ],
+        "ink": [
+          81,
+          304,
+          52,
+          17
+        ]
+      },
+      {
+        "text": "第二行",
+        "layout": [
+          80,
+          327.1166666666667,
+          54,
+          22.500000000000004
+        ],
+        "ink": [
+          81,
+          329,
+          52,
+          17
+        ]
+      }
+    ],
+    "postGutterPainted": [
+      1,
+      2,
+      3
+    ],
+    "postGutterInk": [
+      [
+        306.5,
+        319.5
+      ],
+      [
+        331.5,
+        344.5
+      ],
+      [
+        356,
+        369
+      ]
+    ],
+    "postFollowingBody": {
+      "Text": "这是表后另一段独立正文。",
+      "layout": [
+        56,
+        394.91333333333336,
+        216,
+        23.400000000000002
+      ],
+      "ink": [
+        57,
+        398.5,
+        204,
+        16.5
+      ]
+    },
+    "reply": {
+      "text": "未记录 答复",
+      "layout": [
+        56,
+        426.88,
+        68.06666666666668,
+        16.900000000000002
+      ],
+      "ink": [
+        56.5,
+        429,
+        67,
+        12
+      ],
+      "baselineY": 440.207
+    }
+  },
+  "dividerInk": {
+    "front": [
+      56,
+      105.5,
+      684,
+      0.5
+    ],
+    "back": [
+      56,
+      462,
+      683.5,
+      0.5
+    ],
+    "color": "#FF443A36"
+  },
+  "answerBlocks": {
+    "answerPagePadding": [
+      5,
+      0,
+      5,
+      0
+    ],
+    "answerPageLineHeight": 28.125,
+    "blocks": [
+      {
+        "type": "Paragraph",
+        "margin": [
+          0,
+          0,
+          0,
+          10
+        ],
+        "padding": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "lineHeight": null,
+        "lineStacking": "MaxHeight"
+      },
+      {
+        "type": "BlockUIContainer",
+        "margin": [
+          0,
+          6,
+          0,
+          16
+        ],
+        "padding": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "lineHeight": 28.125,
+        "lineStacking": "MaxHeight"
+      },
+      {
+        "type": "Paragraph",
+        "margin": [
+          0,
+          0,
+          0,
+          10
+        ],
+        "padding": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "lineHeight": null,
+        "lineStacking": "MaxHeight"
+      },
+      {
+        "type": "Paragraph",
+        "margin": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "padding": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "lineHeight": 28.125,
+        "lineStacking": "BlockLineHeight"
+      }
+    ],
+    "tableBlock": {
+      "margin": [
+        0,
+        6,
+        0,
+        16
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "table": {
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "CellSpacing": 0
+    },
+    "firstFourTableCells": [
+      {
+        "padding": [
+          9,
+          6,
+          9,
+          6
+        ],
+        "border": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "padding": [
+          9,
+          6,
+          9,
+          6
+        ],
+        "border": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "padding": [
+          9,
+          6,
+          9,
+          6
+        ],
+        "border": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "padding": [
+          9,
+          6,
+          9,
+          6
+        ],
+        "border": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  }
+}
