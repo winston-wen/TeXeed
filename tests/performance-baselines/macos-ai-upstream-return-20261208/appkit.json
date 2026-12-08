@@ -1,0 +1,2427 @@
+{
+  "baseline": "f542974c",
+  "pairs": [
+    {
+      "before": [
+        {
+          "arrivalMs": 614.064166,
+          "dispatchMs": 100.266166,
+          "netHeapAtArrival": 2013344,
+          "netHeapAtSettling": 2006176,
+          "samples": [
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 614.740208,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1369.217291,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 2157.915666,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 9.217333,
+          "dispatchMs": 8.865208,
+          "netHeapAtArrival": 558336,
+          "netHeapAtSettling": -119232,
+          "samples": [
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 9.815958,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 762.210791,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1527.202541,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ],
+      "after": [
+        {
+          "arrivalMs": 329.81825,
+          "dispatchMs": 102.108208,
+          "netHeapAtArrival": 1948288,
+          "netHeapAtSettling": 1922000,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 330.528667,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1104.807333,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1862.8415420000001,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 10.165209,
+          "dispatchMs": 9.805167,
+          "netHeapAtArrival": 536880,
+          "netHeapAtSettling": -148992,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 10.747709,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 765.564834,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1548.915792,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "arrivalMs": 371.649333,
+          "dispatchMs": 101.409333,
+          "netHeapAtArrival": 2038320,
+          "netHeapAtSettling": 1971312,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 372.355166,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1169.551791,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1893.526833,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 10.8575,
+          "dispatchMs": 10.468333,
+          "netHeapAtArrival": 549040,
+          "netHeapAtSettling": -135344,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 11.479875,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 764.028333,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1511.680416,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ],
+      "before": [
+        {
+          "arrivalMs": 636.232834,
+          "dispatchMs": 100.55625,
+          "netHeapAtArrival": 2005984,
+          "netHeapAtSettling": 1964720,
+          "samples": [
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 637.000834,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1404.888875,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 2183.154959,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 9.983208,
+          "dispatchMs": 9.622417,
+          "netHeapAtArrival": 566960,
+          "netHeapAtSettling": -113968,
+          "samples": [
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 10.579833,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 765.333625,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1512.616208,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "arrivalMs": 345.814625,
+          "dispatchMs": 101.0325,
+          "netHeapAtArrival": 2064976,
+          "netHeapAtSettling": 1988704,
+          "samples": [
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 346.48025,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1117.617083,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1848.8020000000001,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 7.830875,
+          "dispatchMs": 7.47225,
+          "netHeapAtArrival": 557056,
+          "netHeapAtSettling": -129536,
+          "samples": [
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 8.421916,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 795.607375,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1531.174666,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ],
+      "after": [
+        {
+          "arrivalMs": 375.981,
+          "dispatchMs": 101.870583,
+          "netHeapAtArrival": 2053680,
+          "netHeapAtSettling": 1970048,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 376.664416,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1128.404,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1919.864541,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 13.193125,
+          "dispatchMs": 12.800917,
+          "netHeapAtArrival": 529520,
+          "netHeapAtSettling": -141152,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 13.828958,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 813.918917,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1557.3937919999998,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "arrivalMs": 625.158875,
+          "dispatchMs": 102.110166,
+          "netHeapAtArrival": 2023344,
+          "netHeapAtSettling": 1993856,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 625.881125,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1403.489916,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 2140.645166,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 14.446166,
+          "dispatchMs": 14.090125,
+          "netHeapAtArrival": 519024,
+          "netHeapAtSettling": -151776,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 15.033416,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 815.098958,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1547.020041,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ],
+      "before": [
+        {
+          "arrivalMs": 374.026625,
+          "dispatchMs": 101.529667,
+          "netHeapAtArrival": 2085328,
+          "netHeapAtSettling": 1999120,
+          "samples": [
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 374.744459,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1132.034459,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1881.316167,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 9.61325,
+          "dispatchMs": 9.252833,
+          "netHeapAtArrival": 554736,
+          "netHeapAtSettling": -154352,
+          "samples": [
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 10.213583,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 810.303416,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1529.549291,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "arrivalMs": 453.06025,
+          "dispatchMs": 102.093333,
+          "netHeapAtArrival": 2031568,
+          "netHeapAtSettling": 1965184,
+          "samples": [
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 453.795458,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1250.101958,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 2000.689583,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 11.508833,
+          "dispatchMs": 11.149583,
+          "netHeapAtArrival": 557056,
+          "netHeapAtSettling": -157520,
+          "samples": [
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 12.114417,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 764.229333,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1558.128667,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ],
+      "after": [
+        {
+          "arrivalMs": 370.740458,
+          "dispatchMs": 100.132375,
+          "netHeapAtArrival": 2127536,
+          "netHeapAtSettling": 2060848,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 371.458625,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1136.312167,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1915.66625,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 11.882,
+          "dispatchMs": 11.525,
+          "netHeapAtArrival": 533680,
+          "netHeapAtSettling": -189840,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 12.469625,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 799.483125,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1513.67425,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "arrivalMs": 504.025125,
+          "dispatchMs": 102.107584,
+          "netHeapAtArrival": 2047552,
+          "netHeapAtSettling": 1966880,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 504.696709,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1257.874167,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 2015.196625,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 7.247917,
+          "dispatchMs": 6.89925,
+          "netHeapAtArrival": 533616,
+          "netHeapAtSettling": -144032,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 7.839542,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 759.033583,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1546.618167,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ],
+      "before": [
+        {
+          "arrivalMs": 478.3665,
+          "dispatchMs": 102.140917,
+          "netHeapAtArrival": 1994896,
+          "netHeapAtSettling": 1929248,
+          "samples": [
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 479.17375,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1249.03925,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1979.38725,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 9.238917,
+          "dispatchMs": 8.883334,
+          "netHeapAtArrival": 556720,
+          "netHeapAtSettling": -140160,
+          "samples": [
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 9.831167,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 789.221792,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1529.001542,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "arrivalMs": 534.795584,
+          "dispatchMs": 102.083834,
+          "netHeapAtArrival": 2023136,
+          "netHeapAtSettling": 1956992,
+          "samples": [
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 535.458125,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1286.094542,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 13.051999999999907,
+              "centerDelta": -5.398000000000138,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 2036.204167,
+              "viewport": [
+                -0.08974358974364804,
+                891.5,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 7.9965,
+          "dispatchMs": 7.628041,
+          "netHeapAtArrival": 562112,
+          "netHeapAtSettling": -125568,
+          "samples": [
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 8.5905,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 769.32725,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 22.176999999999907,
+              "centerDelta": 3.7269999999998618,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1555.648375,
+              "viewport": [
+                0,
+                882.375,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ],
+      "after": [
+        {
+          "arrivalMs": 448.572042,
+          "dispatchMs": 100.450583,
+          "netHeapAtArrival": 2049904,
+          "netHeapAtSettling": 1985520,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 449.334917,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1209.200708,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                0,
+                0
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1973.2654579999999,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "cold",
+          "visibleControls": 21
+        },
+        {
+          "arrivalMs": 10.682375,
+          "dispatchMs": 10.316416,
+          "netHeapAtArrival": 549312,
+          "netHeapAtSettling": -122560,
+          "samples": [
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 0,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 11.296125,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 750,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 762.193083,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            },
+            {
+              "baselineFromCenter": 18.450000000000045,
+              "centerDelta": 0,
+              "delayMs": 1500,
+              "loadingNoticeVisible": false,
+              "panelWidth": 478.5,
+              "selection": [
+                1221,
+                23
+              ],
+              "sourceBox": [
+                48,
+                1136.625,
+                278.24400000000014,
+                28.125
+              ],
+              "timeFromClickMs": 1517.870541,
+              "viewport": [
+                0,
+                886.1019999999999,
+                456.5,
+                508.5
+              ],
+              "windowFocus": true
+            }
+          ],
+          "stage": "warm",
+          "visibleControls": 21
+        }
+      ]
+    }
+  ]
+}

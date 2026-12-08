@@ -5182,8 +5182,10 @@ private extension NSAttributedString.Key {
         let rectangle = reader.firstRect(forCharacterRange: range, actualRange: nil)
         if let window, !rectangle.isEmpty {
             let local = transcript.convert(window.convertFromScreen(rectangle), from: nil)
-            // Branch returns center the source's forward character edge, as in MarkdownView.BookmarkPoint.
-            let sourceY = hidePreservedSelection ? local.minY : local.midY
+            // WPF's forward character rectangle in prose starts above its baseline.
+            // TextKit's firstRect includes the whole line fragment instead.
+            let sourceY = hidePreservedSelection
+                ? forwardProseEdge(at: range.location, in: reader) ?? local.minY : local.midY
             let top = topInset.map { local.minY - $0 } ?? (sourceY - reading.contentSize.height / 2)
             let y = max(0, min(top, transcript.bounds.height - reading.contentSize.height))
             reading.contentView.scroll(to: NSPoint(x: 0, y: y))
@@ -5192,6 +5194,21 @@ private extension NSAttributedString.Key {
         if moveFocus && (select || topInset != nil) { window?.makeFirstResponder(reader) }
         if hidePreservedSelection { reader.setInactiveSelectionHidden(true) }
         onReadingPositionChange?()
+    }
+
+    private func forwardProseEdge(at index: Int, in reader: AIReadingTextView) -> CGFloat? {
+        guard let storage = reader.textStorage, index < storage.length,
+              let font = storage.attribute(.font, at: index, effectiveRange: nil) as? NSFont,
+              abs(font.pointSize - AIReadingTypography.bodySize) < 0.01,
+              storage.attribute(.attachment, at: index, effectiveRange: nil) == nil,
+              storage.attribute(.texeedFormulaGroup, at: index, effectiveRange: nil) == nil,
+              let layout = reader.layoutManager else { return nil }
+        let glyph = layout.glyphIndexForCharacter(at: index)
+        guard glyph < layout.numberOfGlyphs else { return nil }
+        let row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+        let baseline = reader.textContainerOrigin.y + row.minY + layout.location(forGlyphAt: glyph).y
+        let edge = NSPoint(x: 0, y: baseline - AIReadingTypography.bodyCharacterBaseline)
+        return transcript.convert(edge, from: reader).y
     }
 
     private func readSelection(in reader: AIReadingTextView) -> AIAnswerSelection? {

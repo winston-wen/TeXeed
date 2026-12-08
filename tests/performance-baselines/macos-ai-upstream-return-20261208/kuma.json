@@ -1,0 +1,28 @@
+{
+  "host": "KUMA",
+  "version": "0.6.29",
+  "unit": "DIP",
+  "panelWidth": 479,
+  "viewport": [8, 39.29, 457, 540.71],
+  "viewportCenterY": 309.645,
+  "sampleDelaysMs": [0, 750, 1500],
+  "warm": {
+    "forwardCharacterEdgeFromCenter": [0, 0, 0],
+    "glyphBaselineFromCenter": [18.45, 18.45, 18.45],
+    "loadingNoticeHeight": [0, 0, 0],
+    "selection": "Reference paragraph 18.",
+    "focus": ["upstreamButton", "mainWindow", "mainWindow"]
+  },
+  "coldWithOrWithoutSavedPosition": {
+    "firstRequestedOffset": 870.325,
+    "offsetAfterLayout": 580.217,
+    "scrollExtentBeforeAndAfterLayout": [3490.14, 2326.76],
+    "forwardCharacterEdgeFromCenter": [290.108, 290.108, 290.108],
+    "glyphBaselineFromCenter": [308.558, 308.558, 308.558],
+    "forwardCharacterEdgeBelowViewport": 19.753,
+    "loadingNoticeHeight": [0, 0, 0],
+    "focus": ["mainWindow", "mainWindow", "mainWindow"]
+  },
+  "bothDraftsPreserved": true,
+  "evidence": "artifacts/ai-upstream-origin-0629/upstream-comparison-main-window/"
+}

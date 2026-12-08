@@ -293,38 +293,77 @@ private struct Probe {
         let child = try await component("visible child conversation") { conversation("child", in: workspace) }
         let childButtons = try toolbarButtons(child)
         try check(childButtons.up.isEnabled && !childButtons.down.isEnabled, "leaf must enable upstream and disable downstream")
-        childButtons.up.performClick(nil)
-        let root = try await component("upstream toolbar opens its source") { conversation("root", in: workspace) }
-        let rootButtons = try toolbarButtons(root)
-        try await until("root disables upstream and enables downstream") { !rootButtons.up.isEnabled && rootButtons.down.isEnabled }
-        func sourceGeometry() -> (AIReadingTextView, NSRect, NSRect)? {
-            for reader in views(root).compactMap({ $0 as? AIReadingTextView }) {
-                let quote = (reader.string as NSString).range(of: "Parent answer source marker 483.")
-                guard quote.location != NSNotFound, let scroll = reader.enclosingScrollView,
-                      let window = reader.window else { continue }
+        func heap() -> Int {
+            var sample = malloc_statistics_t()
+            malloc_zone_statistics(nil, &sample)
+            return Int(sample.size_in_use)
+        }
+        func elapsed(_ start: ContinuousClock.Instant) -> Double {
+            let delta = start.duration(to: .now).components
+            return Double(delta.seconds) * 1000 + Double(delta.attoseconds) / 1e15
+        }
+        func navigate(expectedSelection: NSRange?, stage: String) async throws -> (AIWorkspaceView, AIReadingTextView, [String: Any]) {
+            let memory = heap(), start = ContinuousClock.now
+            childButtons.up.performClick(nil)
+            let dispatch = elapsed(start)
+            let root = try await component("upstream toolbar opens its source") { conversation("root", in: workspace) }
+            let quoteText = "Parent answer source marker 483."
+            let reader = try await component("upstream reader contains the source") {
+                views(root).compactMap { $0 as? AIReadingTextView }.first { reader in
+                    reader.string.contains(quoteText) && (reader.enclosingScrollView?.documentVisibleRect.minY ?? 0) > 0
+                }
+            }
+            let arrival = elapsed(start), arrivedHeap = heap() - memory
+            let reached = ContinuousClock.now
+            let window = try require(reader.window, "upstream reader did not mount in a window")
+            let scroll = try require(reader.enclosingScrollView, "upstream reader has no viewport")
+            let notice = try require(views(root).compactMap { $0 as? AIComposerNotice }.first, "missing notice region")
+            let quote = (reader.string as NSString).range(of: quoteText)
+            let showBaseline = CommandLine.arguments.contains("--record-upstream")
+            var samples: [[String: Any]] = []
+            for delay in [0, 750, 1500] {
+                if delay > 0 { try await Task.sleep(until: reached.advanced(by: .milliseconds(delay)), clock: .continuous) }
                 let screen = reader.firstRect(forCharacterRange: quote, actualRange: nil)
                 let box = reader.convert(window.convertFromScreen(screen), from: nil)
-                if !box.isEmpty { return (reader, box, scroll.documentVisibleRect) }
+                let clip = scroll.documentVisibleRect
+                let selection = reader.selectedRange()
+                let active = window.firstResponder === window && conversation("root", in: workspace) === root
+                try check(active && (expectedSelection.map { selection == $0 } ?? (selection.length == 0)),
+                          "upstream navigation changed the reader selection or project focus")
+                try check(!box.isEmpty && clip.contains(box.origin), "source is outside the reading viewport")
+                let manager = try require(reader.layoutManager, "missing source layout")
+                let glyph = manager.glyphIndexForCharacter(at: quote.location)
+                let fragment = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                let baseline = fragment.minY + reader.textContainerOrigin.y + manager.location(forGlyphAt: glyph).y
+                let delta = baseline - 18.45 - clip.midY
+                if !showBaseline {
+                    try check(abs(delta) < 0.5 && notice.isHiddenOrHasHiddenAncestor,
+                              "\(stage) source at \(delay) ms was \(delta) pt from center with notice \(notice.text)")
+                }
+                samples.append(["delayMs": delay, "timeFromClickMs": elapsed(start), "panelWidth": root.bounds.width,
+                                "viewport": [clip.minX, clip.minY, clip.width, clip.height],
+                                "sourceBox": [box.minX, box.minY, box.width, box.height], "centerDelta": delta,
+                                "baselineFromCenter": baseline - clip.midY,
+                                "loadingNoticeVisible": !notice.isHiddenOrHasHiddenAncestor,
+                                "windowFocus": active, "selection": [selection.location, selection.length]])
             }
-            return nil
+            let metrics: [String: Any] = ["stage": stage, "dispatchMs": dispatch, "arrivalMs": arrival,
+                                          "netHeapAtArrival": arrivedHeap, "netHeapAtSettling": heap() - memory,
+                                          "samples": samples,
+                                          "visibleControls": views(root).filter {
+                                              $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+                                          }.count]
+            return (root, reader, metrics)
         }
-        let source: AIReadingTextView, paragraph: NSRect, viewport: NSRect
-        do {
-            (source, paragraph, viewport) = try await component("upstream centers the actual answer source") {
-                guard let geometry = sourceGeometry(), geometry.2.minY > 0,
-                      abs(geometry.1.minY - geometry.2.midY) < 2 else { return nil }
-                return geometry
-            }
-        } catch {
-            if let (_, box, clip) = sourceGeometry() { fputs("Upstream quote \(box), viewport \(clip)\n", stderr) }
-            throw error
-        }
+        let (root, source, cold) = try await navigate(expectedSelection: nil, stage: "cold")
+        let rootButtons = try toolbarButtons(root)
+        try check(!rootButtons.up.isEnabled && rootButtons.down.isEnabled, "incorrect upstream controls after returning")
         let window = try require(source.window, "upstream reader did not mount in a window")
-        try check(window.firstResponder === window && source.selectedRange().length == 0,
-                  "upstream navigation changed the reader selection or project focus")
-        print("Source quote relative Y: \(paragraph.minY - viewport.minY) of \(viewport.height) pt")
         try check(views(root).compactMap { $0 as? NSTextView }.contains { $0.isEditable && $0.string == "父会话草稿 R-17" },
                   "upstream navigation lost the parent draft")
+        let selection = (source.string as NSString).range(of: "Reference paragraph 18.")
+        try check(selection.location != NSNotFound, "missing independent selection")
+        source.setSelectedRange(selection)
         let menu = try require(rootButtons.down.menu, "downstream has no popup menu")
         try check(menu.items.map(\.title) == ["子会话 已改名"], "one child must still be an explicit renamed menu option")
         rootButtons.down.performClick(nil)
@@ -338,6 +377,10 @@ private struct Probe {
         }
         try check(choice.accessibilityPerformPress(), "child menu did not dispatch")
         try await until("selecting the sole menu choice opens its own conversation") { conversation("child", in: workspace) === child }
+        let (_, _, warm) = try await navigate(expectedSelection: selection, stage: "warm")
+        let folder = URL(fileURLWithPath: try require(ProcessInfo.processInfo.environment["TEXEED_GRAPH_CAPTURE"], "no output path"))
+        let report = try JSONSerialization.data(withJSONObject: [cold, warm], options: [.sortedKeys, .prettyPrinted])
+        try report.write(to: folder.appendingPathComponent("upstream.json"))
         print("PASS actual toolbar upstream source position and explicit single downstream menu choice")
     }
 

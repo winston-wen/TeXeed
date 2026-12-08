@@ -97,6 +97,7 @@ def main():
     parser.add_argument("--geometry", action="store_true")
     parser.add_argument("--verify-geometry", action="store_true")
     parser.add_argument("--workspace-only", action="store_true", help="Reopen the graph and PDF tabs without entering the adjacent toolbar workflow")
+    parser.add_argument("--record-upstream", action="store_true", help="Record source geometry on the baseline without applying the center assertion")
     parser.add_argument("--probe", type=Path)
     args = parser.parse_args()
     args.geometry |= args.verify_geometry
@@ -115,17 +116,19 @@ def main():
     store = core / "ai/projects"
     store.mkdir(parents=True)
     book = store / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
-    quote = "Parent answer source marker 483."
-    lead = "".join(f"Reference paragraph {index}. Paragraph text before the selected source.\n\n" for index in range(1, 17))
-    tail = "".join(f"Reference paragraph {index}. Paragraph text after the selected source.\n\n" for index in range(17, 33))
-    answer = lead + quote + "\n\n" + tail.rstrip()
+    fixture = json.loads((ROOT / "tests/performance-fixtures/ai-upstream-return.json").read_bytes())
+    quote = fixture["quote"]
+    count = fixture["paragraphsPerSide"]
+    lead = "".join(fixture["before"].format(index=index) + "\n\n" for index in range(1, count + 1))
+    tail = "\n\n".join(fixture["after"].format(index=index) for index in range(count + 1, count * 2 + 1))
+    answer = lead + quote + "\n\n" + tail
     time = "2026-12-05T02:00:00Z"
     conversations = [
-        {"Id": "root", "Title": "父会话 ROOT", "Permission": 0, "Draft": "父会话草稿 R-17", "Turns": [
+        {"Id": "root", "Title": "父会话 ROOT", "Permission": 0, "Draft": fixture["rootDraft"], "Turns": [
             {"Id": "origin", "Question": "来源问题", "Answer": answer, "CreatedAt": time, "SentAt": time,
              "AnsweredAt": time, "Segments": [{"Id": "origin-answer", "Kind": "final", "Text": answer, "CreatedAt": time}]}
         ]},
-        {"Id": "child", "Title": "子会话 CHILD", "Permission": 0, "Draft": "子会话草稿 C-29", "Turns": [], "ParentConversationId": "root",
+        {"Id": "child", "Title": "子会话 CHILD", "Permission": 0, "Draft": fixture["childDraft"], "Turns": [], "ParentConversationId": "root",
          "BranchAnchor": {"TurnId": "origin", "SegmentId": "origin-answer", "Offset": len(lead),
                           "Length": len(quote), "Quote": quote, "Revision": "original"}},
         {"Id": "other", "Title": "无关会话", "Permission": 0, "Draft": "", "Turns": []},
@@ -149,6 +152,9 @@ def main():
         delegate.write_text(delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1))
         probe = run / "TeXeedRelationsProbe.app/Contents/MacOS/TeXeedRelationsProbe"
         probe.parent.mkdir(parents=True)
+        bundled_fonts = probe.parent.parent / "Resources/Assets/Fonts"
+        bundled_fonts.mkdir(parents=True)
+        shutil.copy2(ROOT / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", bundled_fonts)
         (probe.parent.parent / "Info.plist").write_bytes(plistlib.dumps({
             "CFBundleIdentifier": "org.texeed.AIRelationsProbe",
             "CFBundleExecutable": probe.name,
@@ -177,6 +183,8 @@ def main():
         command = [probe, phase, document]
         if args.workspace_only:
             command.append("--workspace-only")
+        if args.record_upstream:
+            command.append("--record-upstream")
         response = subprocess.run(command, env=environment, check=True, timeout=45, text=True, stdout=subprocess.PIPE)
         (run / (phase[2:] + ".txt")).write_text(response.stdout)
         print(response.stdout, end="")

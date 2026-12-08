@@ -4,6 +4,7 @@ import CoreText
 @MainActor
 enum AIReadingTypography {
     static let bodySize: CGFloat = 18
+    static let bodyCharacterBaseline: CGFloat = 18.45
     static let chatBubble = "🗨️"
     nonisolated static let lineHeight: CGFloat = 28.125
     static let paragraphGap: CGFloat = 10

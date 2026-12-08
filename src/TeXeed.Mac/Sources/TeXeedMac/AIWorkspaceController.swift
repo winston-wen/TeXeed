@@ -427,8 +427,10 @@ enum ProjectFileRenameConflict: Error {
                 value = try await recoverQueue(root: root, conversation: conversationID)
             }
             guard self.root == root, queueGeneration == generation, !Task.isCancelled else { return }
-            apply(value, selection: selectedID, replaceDraft: draftEdit == nil)
             view.setActivity("", sending: false)
+            // A queued return uses the viewport after the loading notice releases its space.
+            if queuedReveal != nil { view.layoutSubtreeIfNeeded() }
+            apply(value, selection: selectedID, replaceDraft: draftEdit == nil)
             preloadComposerCatalog()
         } catch is CancellationError {
             return
