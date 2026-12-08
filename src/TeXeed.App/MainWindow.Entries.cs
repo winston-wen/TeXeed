@@ -19,7 +19,7 @@ public partial class MainWindow
         internal PdfReadingPosition? Position;
         internal bool PositionPending;
         internal string Log = "", Header = "编译输出", Status = "等待首次编译";
-        internal bool LogExpanded;
+        internal bool LogExpanded, HasCompileErrors;
         internal IEnumerable? Diagnostics;
         internal PdfPreview? View;
         internal Grid? Container;
@@ -243,6 +243,7 @@ public partial class MainWindow
         { state.LoadedPdf = _pdfPath; state.LoadedStamp = PdfStamp(_pdfPath); }
         state.Log = LogText.Text; state.Header = LogExpander.Header?.ToString() ?? "编译输出";
         state.Status = PdfStatus.Text; state.Diagnostics = DiagnosticsList.ItemsSource; state.LogExpanded = LogExpander.IsExpanded;
+        state.HasCompileErrors = HasCompileErrors;
     }
     private static (long Length, DateTime WriteTime)? PdfStamp(string? path)
     {
@@ -321,6 +322,7 @@ public partial class MainWindow
             _pdfRevision = state.Revision; _previewWarning = state.Warning;
             _pendingPreviewPosition = state.PositionPending ? state.Position : null; _followAwaitingSourceInteraction = _pendingPreviewPosition is not null;
             LogText.Text = state.Log; LogExpander.Header = state.Header; DiagnosticsList.ItemsSource = state.Diagnostics; LogExpander.IsExpanded = state.LogExpanded;
+            HasCompileErrors = state.HasCompileErrors;
             PdfStatus.Text = state.Status;
             if (state.Pdf is not null && File.Exists(state.Pdf))
             {
@@ -350,6 +352,7 @@ public partial class MainWindow
                 _pdfPath = previous.Pdf; _previewProject = previous.Project; _previewInputs = previous.Inputs;
                 _pdfRevision = previous.Revision; _previewWarning = previous.Warning; _pendingPreviewPosition = previous.PositionPending ? previous.Position : null;
                 LogText.Text = previous.Log; LogExpander.Header = previous.Header; DiagnosticsList.ItemsSource = previous.Diagnostics; LogExpander.IsExpanded = previous.LogExpanded;
+                HasCompileErrors = previous.HasCompileErrors;
                 try { if (_pdfPath is not null && File.Exists(_pdfPath)) { if (_pdfRevision == _revision && !_previewWarning) PrepareSync(_pdfPath); RestorePendingPreviewPosition(); } }
                 catch (Exception restoreError) when (restoreError is IOException or InvalidOperationException or ArgumentException) { _pdfPath = null; _pdfRevision = -1; }
             }

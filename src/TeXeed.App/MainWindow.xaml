@@ -23,18 +23,29 @@
    <Setter Property="VerticalAlignment" Value="Center"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
     <Border x:Name="Chrome" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="3">
-     <ContentPresenter VerticalAlignment="Center"/>
+     <StackPanel Orientation="Horizontal">
+      <ContentPresenter VerticalAlignment="Center"/>
+      <Image x:Name="CompileErrorBadge" Width="12" Height="12" Margin="4,0,0,0" VerticalAlignment="Center"
+             Source="/TeXeed;component/Assets/Emoji/noto-warning.png" Visibility="Hidden" IsHitTestVisible="False"/>
+     </StackPanel>
     </Border>
     <ControlTemplate.Triggers>
      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Line}"/></Trigger>
+     <DataTrigger Binding="{Binding HasCompileErrors, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+      <Setter TargetName="CompileErrorBadge" Property="Visibility" Value="Visible"/>
+     </DataTrigger>
     </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
    <Style.Triggers><Trigger Property="IsChecked" Value="True">
     <Setter Property="Content" Value="⌄ 收起输出"/>
     <Setter Property="AutomationProperties.Name" Value="收起输出"/>
     <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-   </Trigger></Style.Triggers>
+   </Trigger>
+    <DataTrigger Binding="{Binding HasCompileErrors, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+     <Setter Property="AutomationProperties.HelpText" Value="编译有错误"/>
+    </DataTrigger>
+   </Style.Triggers>
   </Style>
   <Style x:Key="CompileStatusLabel" TargetType="TextBlock">
    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>

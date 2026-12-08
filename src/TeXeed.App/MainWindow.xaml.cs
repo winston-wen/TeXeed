@@ -42,6 +42,14 @@ public partial class MainWindow : Window
     private bool _buildAgainExplicit, _scheduledBuildExplicit;
     private bool _refreshing, _transitioning, _externalChangePending, _assetChangePending, _previewUserOwnsView;
 
+    public static readonly DependencyProperty HasCompileErrorsProperty =
+        DependencyProperty.Register(nameof(HasCompileErrors), typeof(bool), typeof(MainWindow));
+    public bool HasCompileErrors
+    {
+        get => (bool)GetValue(HasCompileErrorsProperty);
+        private set => SetValue(HasCompileErrorsProperty, value);
+    }
+
     public MainWindow(string? initialPath = null)
     {
         try { ThemeManager.Apply(_settings.ThemeId); }
@@ -180,7 +188,7 @@ public partial class MainWindow : Window
             foreach (var sourceEditor in Editors) sourceEditor.ClearSession(); Preview.Clear();
             CloseWelcomeSettings(); Workspace.Visibility = Visibility.Visible; Welcome.Visibility = Visibility.Collapsed;
             Title = project.Name + " — TeXeed";
-            LogText.Text = ""; DiagnosticsList.ItemsSource = null; LogExpander.IsExpanded = false;
+            LogText.Text = ""; DiagnosticsList.ItemsSource = null; LogExpander.IsExpanded = false; HasCompileErrors = false;
             LogExpander.Visibility = LogToggle.Visibility = RightLogToggle.Visibility = project.IsMarkdown ? Visibility.Collapsed : Visibility.Visible;
             PdfStatus.Text = "等待首次编译";
             var main = project.Files.First(f => string.Equals(f.Path, project.MainPath, StringComparison.OrdinalIgnoreCase));
@@ -436,6 +444,11 @@ public partial class MainWindow : Window
                     if (session != _session || epoch != _buildEpoch || _transitioning || _closing) return;
                     var cacheCurrent = dependencyVersion == inputs.ChangeVersion && revision == _revision && !HasCompileEdits;
                     _pdfPath = cached.PdfPath; _pdfRevision = cacheCurrent ? revision : -1; _previewProject = project; _previewInputs = inputs;
+                    if (cacheCurrent && HasCompileErrors)
+                    {
+                        LogText.Clear(); DiagnosticsList.ItemsSource = null; HasCompileErrors = false;
+                        LogExpander.Header = "编译输出";
+                    }
                     _previewWarning = !cacheCurrent; RefreshTabs();
                     Status(cacheCurrent ? "已复用本地编译缓存" : "预览载入期间依赖已修改 · 请重新编译");
                     if (cacheCurrent) QueueFollowSync();
@@ -452,6 +465,7 @@ public partial class MainWindow : Window
             _lastCompileDependenciesCurrent = result.InputsCurrent != false && await inputs.IsCurrentAsync(_projects, cancellationToken);
             if (session != _session || epoch != _buildEpoch || _transitioning || _closing) return;
             LogText.Text = result.Log; DiagnosticsList.ItemsSource = result.Diagnostics;
+            HasCompileErrors = !result.Success || result.Diagnostics.Any(diagnostic => !diagnostic.IsWarning);
             var entryLabel = Path.GetRelativePath(project.Root, project.MainPath);
             LogExpander.Header = result.Success ? $"编译输出 · {entryLabel} · {result.Duration.TotalSeconds:F1}s · {result.Engine}" : $"编译输出 · {entryLabel} · 需要处理的问题";
             if (result.Success && result.PdfPath != null && revision == _revision && !HasCompileEdits && _lastCompileDependenciesCurrent)
@@ -470,7 +484,6 @@ public partial class MainWindow : Window
             }
             else
             {
-                LogExpander.IsExpanded = true;
                 Status(result.Success ? "编译期间源码已修改 · 结果已过期，已保留上次预览" : "编译未完成 · 已保留上次预览，请查看编译输出");
             }
             _previewWarning = _pdfPath is not null && !_lastCompilePreviewPublished;

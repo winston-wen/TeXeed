@@ -2,6 +2,7 @@ using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using TeXeed.App;
 using TeXeed.App.Controls;
@@ -190,15 +191,41 @@ internal static partial class Program
                 throw new Exception("Concurrent save did not finish cleanly after canceling the running compile");
             Console.WriteLine("PASS: cancel clears queued work and concurrent saves retain compiler cancellation/file-write ordering");
 
+            var outputPanel = (Expander)window.FindName("LogExpander");
+            var outputButton = (ToggleButton)window.FindName("LogToggle");
+            var problems = (ListBox)window.FindName("DiagnosticsList");
+            window.UpdateLayout();
+            var buttonWidth = outputButton.ActualWidth;
+            var errorBadge = (Image)outputButton.Template.FindName("CompileErrorBadge", outputButton);
+            if (outputPanel.IsExpanded || errorBadge.IsVisible)
+                throw new Exception("A successful build should leave the output collapsed and the error badge empty");
+
+            Configure(true);
             editor.Text = "\\documentclass{article}\n\\begin{document}\n\\MissingSchedulerProbeCommand\n\\end{document}\n";
-            var failed = CallAsync(window, "BuildAsync"); await Started(); var failedTask = Field(window, "_compileTask"); await failed;
+            await Started(); var failedTask = Field(window, "_compileTask");
+            await Until(() => !(bool)Field(window, "_building")!, "Automatic failed build did not finish");
+            Configure(false);
+            window.UpdateLayout();
+            if (outputPanel.IsExpanded || !errorBadge.IsVisible || errorBadge.Source is null || Math.Abs(outputButton.ActualWidth - buttonWidth) > .01)
+                throw new Exception("A failed build must show the error badge without expanding or resizing the output button");
+            Invoke(outputButton, "OnClick");
+            window.UpdateLayout();
+            if (!outputPanel.IsExpanded || problems.Items.Count == 0 || !problems.IsVisible)
+                throw new Exception("Clicking the output button must reveal the existing compiler diagnostics");
             var failedRevision = (int)Field(window, "_revision")!;
             var retry = CallAsync(window, "BuildAsync"); await Started();
             if (ReferenceEquals(failedTask, Field(window, "_compileTask")) || (int)Field(window, "_revision")! != failedRevision)
                 throw new Exception("An explicit retry of an unchanged failed revision did not launch a new compile");
             await retry;
             editor.Text = content; await CallAsync(window, "BuildAsync"); await LatestPdf();
+            window.UpdateLayout();
+            if (!outputPanel.IsExpanded || errorBadge.IsVisible)
+                throw new Exception("A successful retry must clear the badge and keep the manually opened output visible");
+            Invoke(outputButton, "OnClick");
+            if (outputPanel.IsExpanded)
+                throw new Exception("Clicking the output button again must collapse it");
             Console.WriteLine("PASS: unchanged failed revisions remain explicitly retryable and successful repair publishes the latest PDF");
+            Console.WriteLine("PASS: compilation failures show a fixed-width error badge and preserve the user's log expansion state");
 
             first = await StartHeld();
             var otherDirectory = Path.Combine(output, "build-scheduling-other");
