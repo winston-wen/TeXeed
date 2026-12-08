@@ -912,11 +912,15 @@ enum ProjectFileRenameConflict: Error {
                     let mailbox = try projectMailbox(for: root, connection: profile)
                     defer { mailbox?.finish() }
                     request.projectToolMailbox = mailbox?.directoryPath
-                    view.setActivity("等待 AI 响应", sending: true, retrying: turn, continuingPractice: true)
+                    view.setActivity("", sending: true, retrying: turn, continuingPractice: true)
                     value = try await Bridge.streaming(request) { [weak self] update in
                         guard let self, self.root == root, queueGeneration == generation,
                               !relayProjectTool(update, via: mailbox), !receiveSteering(update) else { return }
-                        if update.event != "accepted" { view.receive(update) }
+                        if update.event == "accepted" {
+                            view.setActivity("等待 AI 响应", sending: true, retrying: turn, continuingPractice: true)
+                        } else {
+                            view.receive(update)
+                        }
                     }
                 } else {
                     value = try await Bridge.required(request)

@@ -1,6 +1,17 @@
 import AppKit
 import CoreText
 
+@MainActor private final class PracticeProbeWindow: TeXeedWindow {
+    var onFocusChange: ((NSResponder?) -> Void)?
+
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let previous = firstResponder
+        let accepted = super.makeFirstResponder(responder)
+        if firstResponder !== previous { onFocusChange?(firstResponder) }
+        return accepted
+    }
+}
+
 @main struct IntegratedPractice {
     @MainActor static func main() {
         let app = NSApplication.shared
@@ -18,9 +29,15 @@ import CoreText
         trace("start native form host")
         let flags = Set(CommandLine.arguments.dropFirst(5))
         let width: CGFloat = flags.contains("--wrapped") ? 300 : flags.contains("--narrow") ? 479 : 876
-        let window = NSWindow(contentRect: NSRect(x: -2200, y: -1000, width: width, height: 727),
-                              styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let window = PracticeProbeWindow(contentRect: NSRect(x: -2200, y: -1000, width: width, height: 727),
+                                         styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
+        let foreground = ProcessInfo.processInfo.environment["TEXEED_PRACTICE_FOREGROUND"] == "1" &&
+            !flags.contains("--measure")
+        let previousApp = NSWorkspace.shared.frontmostApplication
+        defer {
+            if foreground, previousApp?.processIdentifier != ProcessInfo.processInfo.processIdentifier { previousApp?.activate() }
+        }
         let path = CommandLine.arguments[1]
         func mount(_ view: AIWorkspaceView) {
             if width != 300 {
@@ -42,7 +59,14 @@ import CoreText
         }
         let view = AIWorkspaceView(frame: NSRect(x: 0, y: 0, width: width, height: 727))
         mount(view)
-        window.orderFront(nil)
+        if foreground {
+            window.center()
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            try await until("native fixture becomes key") { window.isKeyWindow && NSApp.isActive }
+        } else {
+            window.orderFront(nil)
+        }
         let controller = makeController(view)
         controller.show(root: path)
         trace("shown controller " + path)
@@ -90,8 +114,8 @@ import CoreText
                 button("确认并继续", in: resumed)?.isEnabled == true
         }
         let reader = views(resumed).compactMap { $0 as? AIReadingTextView }.first!
-        let outer = reader.enclosingScrollView!.contentView
-        let before = outer.bounds.origin.y
+        let scroll = reader.enclosingScrollView!
+        let outer = scroll.contentView
         let waiting = reader.string.components(separatedBy: "等待你确认答案").count - 1 + labels("等待你确认答案", in: reader).count
         let oldConfirm = button("确认并继续", in: resumed)!
         func activate(_ profile: String) async throws {
@@ -186,11 +210,41 @@ import CoreText
             print("WAITING " + String(decoding: data, as: UTF8.self))
         }
         if flags.contains("--connection-binding") { try await checkWrongConnection(oldConfirm) }
+        let recordsFocus = flags.contains("--focus-order")
+        if recordsFocus {
+            resumed.layoutSubtreeIfNeeded()
+            let buttonTop = oldConfirm.convert(oldConfirm.bounds, to: reader).minY
+            let target = outer.constrainBoundsRect(NSRect(x: 0, y: buttonTop - 210,
+                                                         width: outer.bounds.width, height: outer.bounds.height))
+            outer.scroll(to: target.origin)
+            scroll.reflectScrolledClipView(outer)
+            guard outer.bounds.minY > 100 else { throw BridgeError(message: "The confirmation fixture never scrolled.") }
+        }
+        let before = outer.bounds.origin.y
+        func focusLabel(_ responder: NSResponder?) -> String {
+            switch responder {
+            case let button as NSButton: return button.accessibilityLabel() ?? button.title
+            case let bar as AIPracticeDecisionBar: return "原轮页脚：" + bar.notice.text
+            case is AIRetryReplyFooter: return "原轮页脚"
+            case window: return "主窗口"
+            default: return String(describing: responder)
+            }
+        }
         _ = window.makeFirstResponder(oldConfirm)
+        var confirmationFocus: [String] = []
+        if recordsFocus {
+            confirmationFocus.append(focusLabel(window.firstResponder))
+            window.onFocusChange = { confirmationFocus.append(focusLabel($0)) }
+        }
         let initialBytes = heapBytes()
         let start = ProcessInfo.processInfo.systemUptime
         click(oldConfirm)
         click(oldConfirm)
+        if recordsFocus && !measuring {
+            guard window.firstResponder === oldConfirm, labels("等待 AI 响应", in: reader).isEmpty else {
+                throw BridgeError(message: "The source controls changed before continuation was accepted.")
+            }
+        }
         let inputMs = (ProcessInfo.processInfo.systemUptime - start) * 1_000
         let entered = CommandLine.arguments[2], release = CommandLine.arguments[3]
         defer { _ = FileManager.default.createFile(atPath: release, contents: Data()) }
@@ -198,6 +252,7 @@ import CoreText
             FileManager.default.fileExists(atPath: entered)
         }
         try await Task.sleep(for: .milliseconds(40))
+        window.onFocusChange = nil
         let pending = labels("等待 AI 响应", in: reader)
         let outside = labels("等待 AI 响应", in: resumed).filter { !$0.isDescendant(of: reader) }
         let dots = views(reader).filter { $0.identifier?.rawValue == "AIPracticeContinuationIndicator" && !$0.isHiddenOrHasHiddenAncestor }
@@ -210,8 +265,9 @@ import CoreText
             }.count
             let settledMs = (ProcessInfo.processInfo.systemUptime - start) * 1_000
             let bytes = heapBytes() - initialBytes
-            let sample = ["inputMs": inputMs, "settledMs": settledMs, "liveHeapDeltaBytes": Double(bytes),
+            var sample: [String: Any] = ["inputMs": inputMs, "settledMs": settledMs, "liveHeapDeltaBytes": Double(bytes),
                           "visibleReaderControls": Double(visibleControls), "activeLights": Double(dots.count), "outerDelta": drift]
+            if recordsFocus { sample["confirmationFocus"] = confirmationFocus; sample["scrollBefore"] = before }
             let formatted = try JSONSerialization.data(withJSONObject: sample, options: .sortedKeys)
             print(String(decoding: formatted, as: UTF8.self))
             FileManager.default.createFile(atPath: release, contents: Data())
@@ -222,6 +278,13 @@ import CoreText
             await resumedController.finishCleanup()
             window.close()
             return
+        }
+        if recordsFocus {
+            let expected = ["确认并继续", "原轮页脚：等待 AI 响应", "主窗口"]
+            guard confirmationFocus == expected, !foreground || window.isKeyWindow else {
+                throw BridgeError(message: "Confirmation focus: \(confirmationFocus), expected \(expected).")
+            }
+            trace("Confirmation focus: \(confirmationFocus); scroll \(before) → \(outer.bounds.minY)")
         }
         guard waiting == 1, pending.count == 1, outside.isEmpty, dots.count == 1, abs(drift) < 0.5,
               button("确认并继续", in: resumed) == nil, button("结束本轮", in: resumed) == nil,
@@ -342,6 +405,11 @@ import CoreText
         }
         if flags.contains("--connection-binding") { try await checkWrongConnection(retry) }
         _ = window.makeFirstResponder(retry)
+        var retryFocus: [String] = []
+        if recordsFocus && !oldFooter {
+            retryFocus.append(focusLabel(window.firstResponder))
+            window.onFocusChange = { retryFocus.append(focusLabel($0)) }
+        }
         click(retry)
         if !oldFooter, window.firstResponder !== footer {
             throw BridgeError(message: "Retry did not hand keyboard focus to its footer before sending.")
@@ -351,6 +419,12 @@ import CoreText
             return book?.conversations.first?.turns.count == 2 &&
                 book?.conversations.first?.turns.first?.form?.state == .waiting &&
                 views(resumed).compactMap { $0 as? NSTextView }.contains { $0.accessibilityLabel() == "explain" }
+        }
+        window.onFocusChange = nil
+        if recordsFocus && !oldFooter {
+            let expected = ["重试本轮", "原轮页脚", "主窗口"]
+            guard retryFocus == expected else { throw BridgeError(message: "Retry focus: \(retryFocus), expected \(expected).") }
+            trace("Retry focus: \(retryFocus)")
         }
         trace("second same-round question visible")
         let second = views(resumed).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "explain" }!

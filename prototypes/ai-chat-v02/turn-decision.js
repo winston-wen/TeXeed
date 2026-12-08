@@ -124,16 +124,20 @@ window.turnDecision=(()=>{
     turn.decision.interrupted=true;
     return true;
   }
+  function startContinuation(conversation,turn,button){
+    const footer=button.closest('.turn-footer');
+    footer?.focus({preventScroll:true});
+    running=resume(conversation,turn);setBusy(true);showWait(turn);
+    if(document.activeElement===footer)document.querySelector('.app')?.focus({preventScroll:true});
+  }
   function retry(conversation,turn,event){
     const question=turn.decision;
     if(!question?.interrupted||running||!profileForPlayback(turn))return;
     delete question.interrupted;
     if(!persist()){question.interrupted=true;return;}
     consumeActionClick(event,turn);
-    event.target.closest('.turn-footer')?.focus({preventScroll:true});
-    document.querySelector('.app')?.focus({preventScroll:true});
     status('');
-    running=resume(conversation,turn);setBusy(true);showWait(turn);
+    startContinuation(conversation,turn,event.target);
   }
   document.addEventListener('input',event=>{
     if(!event.target.matches('[data-decision-input]'))return;
@@ -159,8 +163,7 @@ window.turnDecision=(()=>{
       question.confirmed=true;
       if(!persist()){delete question.confirmed;return;}
       consumeActionClick(event,turn);
-      document.querySelector('.app')?.focus({preventScroll:true});
-      running=resume(current(),turn);setBusy(true);showWait(turn);
+      startContinuation(current(),turn,button);
       return;
     }
     const undo=finish(turn,true);

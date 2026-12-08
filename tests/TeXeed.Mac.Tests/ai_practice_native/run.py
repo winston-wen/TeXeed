@@ -94,13 +94,15 @@ def build_probe(sandbox, mac):
     return binary
 
 
-def seed_notebook(project, home):
+def seed_notebook(project, home, *, scrolled=False):
     projects = home / "ai" / "projects"
     projects.mkdir(parents=True)
     name = sha256(str(project).upper().encode()).hexdigest().upper() + ".json"
     notebook = projects / name
-    segment = dict(Id="first-question", Kind="final", Text=question, CreatedAt=timestamp)
-    turn = dict(Id="original-turn", Question="原题", Answer=question, Prompt="原题", CreatedAt=timestamp,
+    preamble = "".join(f"合成题前导第 {i} 段，作为确认按钮上方的正文和视口定位参照。\n\n" for i in range(1, 12))
+    original = preamble + question if scrolled else question
+    segment = dict(Id="first-question", Kind="final", Text=original, CreatedAt=timestamp)
+    turn = dict(Id="original-turn", Question="原题", Answer=original, Prompt="原题", CreatedAt=timestamp,
                 SentAt=timestamp, Incomplete=False, EndReason="input", PendingInputSegmentIds=[segment["Id"]],
                 Segments=[segment], ConnectionProfileId="practice", texeedFormProtocolVersion=1)
     after = "\n\n".join(f"后来问题的第 {i} 段。" for i in range(32))
@@ -127,7 +129,7 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
     project.mkdir()
     (project / "Main.tex").write_text("\\documentclass{article}\n\\begin{document}\nFixture\n\\end{document}\n")
     home = sandbox / "home"
-    notebook = seed_notebook(project, home)
+    notebook = seed_notebook(project, home, scrolled="--focus-order" in retry_flags)
     with ThreadingHTTPServer(("127.0.0.1", 0), Responses) as server:
         server.payloads = []
         server.entered, server.release, server.finish = sandbox / "entered", sandbox / "release", sandbox / "finish"
@@ -192,6 +194,7 @@ def main():
     parser.add_argument("--wrapped", action="store_true")
     parser.add_argument("--layout-evidence", action="store_true")
     parser.add_argument("--connection-binding", action="store_true")
+    parser.add_argument("--focus-order", action="store_true")
     args = parser.parse_args()
     bridge = args.bridge.resolve()
     if not os.access(bridge, os.X_OK):
@@ -201,7 +204,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="texeed-native-practice-") as temporary:
         sandbox = Path(temporary).resolve()
         current = args.probe or build_probe(args.keep_probe or sandbox / "current", args.sources.resolve())
-        retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow", "wrapped", "layout_evidence", "connection_binding")
+        retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow",
+                       "wrapped", "layout_evidence", "connection_binding", "focus_order")
                        if getattr(args, name)]
         check(bridge, sandbox / "fixture", current.resolve(), retry_flags=retry_flags)
         if args.measure_output:
@@ -211,7 +215,8 @@ def main():
             for index in range(9):
                 pair = {}
                 for name, binary in variants[::(-1 if index % 2 else 1)]:
-                    pair[name] = check(bridge, sandbox / f"measurement-{index}-{name}", binary, measure=True)
+                    pair[name] = check(bridge, sandbox / f"measurement-{index}-{name}", binary, measure=True,
+                                       retry_flags=("--focus-order",) if args.focus_order else ())
                 if index >= 2:
                     pairs.append(pair)
             args.measure_output.parent.mkdir(parents=True, exist_ok=True)

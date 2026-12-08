@@ -87,22 +87,18 @@ struct AIPracticeState: Decodable, Equatable {
         footer.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: inline ? 0 : -8).isActive = true
         confirmButton.fire = { [weak self] in
             guard let self, let state, !busy, state.state == .waiting, state.canConfirm else { return }
-            activateReplyAction(.confirm)
+            onAction?(.confirm)
         }
         secondaryButton.fire = { [weak self] in
-            guard let self, let state, !busy else { return }
-            if state.state == .waiting { activateReplyAction(.cancel) }
+            guard let self, let state, !busy, state.state == .waiting else { return }
+            if let window { _ = window.makeFirstResponder(window) }
+            onAction?(.cancel)
         }
     }
 
     required init?(coder: NSCoder) { nil }
 
     var replacesAnswerTime: Bool { phase != nil || state?.state == .waiting }
-
-    private func activateReplyAction(_ action: Action) {
-        if let window { _ = window.makeFirstResponder(window) }
-        onAction?(action)
-    }
 
     func fitFooter(width: CGFloat) -> CGFloat {
         footer.fit(width: width)
@@ -230,8 +226,11 @@ struct AIPracticeState: Decodable, Equatable {
         let stamp = phase ?? (waiting ? "等待你确认答案" : "")
         notice.display(stamp, progress: continuing, palette: palette)
         notice.isHidden = stamp.isEmpty
+        if continuing, window?.firstResponder === confirmButton { footer.focusProgress() }
+        let retainsFocus = busy && waiting && !continuing && window?.firstResponder === confirmButton
+        confirmButton.keepsDisabledFocus = retainsFocus
         confirmButton.isHidden = continuing || !waiting
-        confirmButton.isEnabled = !busy && state.canConfirm
+        confirmButton.isEnabled = state.canConfirm && (!busy || retainsFocus)
         confirmButton.toolTip = state.canConfirm ? "提交这道题的答案，在本轮继续" : "请先填写或选择答案"
         secondaryButton.isHidden = continuing || !waiting
         secondaryButton.isEnabled = !busy

@@ -2136,6 +2136,8 @@ Windows 原版 `--ai-revision-source-only --offscreen` 和 AppKit 用同样的 1
 
 构建 219 将正文练习的确认和重试绑定到原轮连接。切换到另一连接时显示原连接提示，回复请求数和存档均保持。使用原连接确认时，构建 218 与 219 的七对含延迟布局中位差为 −1.495 ms，可见阅读控件和进度灯数相同。 [回环验证、KUMA 练习链与 AppKit 测量](../tests/performance-baselines/macos-ai-practice-connection-20261209/)
 
+构建 220 在已确认作答保存后显示原轮进度，焦点从确认按钮经过原轮页脚回到主窗口。非末轮续答仍使用当时的阅读偏移。准备确认时保留已有页脚，复用已布局的阅读内容。 [KUMA 原版事件和 AppKit 复测](../tests/performance-baselines/macos-ai-practice-confirmation-focus-20261209/)
+
 ### macOS 回答正文及表格的键盘菜单
 
 回答与表格的 Shift+F10 在 AppKit 复用原菜单命令和当前选区。与构建 94 对照的七对样本中，键盘弹出中位数介于 0.167 和 0.233 ms，菜单关闭后控件数与基准一致。基准未打开键盘菜单。新增菜单的净在用堆配对中位差为 +0.79 至 +0.88 MB，包含原生菜单和系统转接内存。鼠标入口首次弹出为 14.204 → 14.142 ms，净在用堆配对中位差为 +3,504 B。 [同夹具步骤及原始样本](../tests/performance-baselines/macos-ai-answer-keyboard-context-20261206/)

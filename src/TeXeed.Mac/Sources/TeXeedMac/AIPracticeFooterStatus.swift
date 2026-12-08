@@ -116,6 +116,7 @@ import QuartzCore
     private var showsRule = false
     private var width: CGFloat = 0
     private var previous: Geometry?
+    private var movingFocusToProgress = false
     private struct Geometry: Equatable {
         let width: CGFloat
         let stamp: NSSize
@@ -124,6 +125,7 @@ import QuartzCore
         let rule: Bool
     }
     override var isFlipped: Bool { true }
+    override var acceptsFirstResponder: Bool { movingFocusToProgress }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -140,6 +142,19 @@ import QuartzCore
     }
 
     required init?(coder: NSCoder) { nil }
+
+    func focusProgress() {
+        guard let window else { return }
+        // Accept the handoff from the disappearing button without adding a Tab stop.
+        movingFocusToProgress = true
+        let moved = window.makeFirstResponder(self)
+        movingFocusToProgress = false
+        guard moved else { return }
+        DispatchQueue.main.async { [weak self, weak window] in
+            guard let self, let window, window.firstResponder === self else { return }
+            _ = window.makeFirstResponder(window)
+        }
+    }
 
     func style(_ palette: Palette, showsRule: Bool) {
         self.showsRule = showsRule
@@ -223,8 +238,11 @@ import QuartzCore
     private var hover = false
     private var tracking: NSTrackingArea?
     private var styledTitle: String?
+    // Native disabling would make AppKit drop the responder before the footer is ready.
+    var keepsDisabledFocus = false { didSet { if oldValue != keepsDisabledFocus { needsDisplay = true } } }
     override var isFlipped: Bool { true }
     override var isEnabled: Bool { didSet { if oldValue != isEnabled { needsDisplay = true } } }
+    override func isAccessibilityEnabled() -> Bool { !keepsDisabledFocus && super.isAccessibilityEnabled() }
 
     var advance: CGFloat { (ink.map { CGFloat(CTLineGetTypographicBounds($0, nil, nil, nil)) } ?? 0) + (accent ? 20 : 18) }
 
@@ -258,9 +276,10 @@ import QuartzCore
 
     override func draw(_ dirtyRect: NSRect) {
         guard let ink, let context = NSGraphicsContext.current?.cgContext else { return }
-        let opacity: CGFloat = !isEnabled ? 0.45 : isHighlighted ? 0.72 : 1
+        let available = isEnabled && !keepsDisabledFocus
+        let opacity: CGFloat = !available ? 0.45 : isHighlighted ? 0.72 : 1
         let outline = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 4, yRadius: 4)
-        if isEnabled && hover {
+        if available && hover {
             palette.composerChoiceHover.setFill()
             outline.fill()
         }

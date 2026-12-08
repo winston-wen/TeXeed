@@ -55,7 +55,20 @@ module.exports=async function checkTurnDecision(page){
   const ids=await page.evaluate(()=>current().turns.map(t=>t.id));
   await confirm.scrollIntoViewIfNeeded();
   const reader=page.locator('#reader'),origin=await reader.evaluate(el=>el.scrollTop);
+  await page.evaluate(()=>{
+    window.confirmationFocus=[];
+    const record=event=>{
+      if(event.target.matches('[data-decision-action="confirm"]'))confirmationFocus.push('确认并继续');
+      if(event.target.matches('.turn-footer'))confirmationFocus.push('原轮页脚');
+      if(event.target.matches('.app')){
+        confirmationFocus.push('主窗口');
+        document.removeEventListener('focusin',record);
+      }
+    };
+    document.addEventListener('focusin',record);
+  });
   await confirm.dblclick();await lamp.waitFor();
+  assert.deepEqual(await page.evaluate(()=>confirmationFocus),['确认并继续','原轮页脚','主窗口']);
   assert.equal(await turn.locator('[role=status]').innerText(),'等待 AI 响应');
   assert(await page.locator('.app').evaluate(element=>element===document.activeElement));
   near((await turn.locator('.answer-time').boundingBox()).height,26.5);

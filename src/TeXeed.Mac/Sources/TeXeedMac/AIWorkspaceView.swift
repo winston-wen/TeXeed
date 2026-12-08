@@ -799,15 +799,19 @@ private extension NSAttributedString.Key {
     func setActivity(_ text: String, sending: Bool, pending: String? = nil, retrying: String? = nil,
                      continuingPractice: Bool = false) {
         let hadLiveStatus = liveReplyText != nil
-        practiceProgress = sending && continuingPractice ? text : nil
+        let previousPracticeProgress = practiceProgress
+        practiceProgress = sending && continuingPractice && !text.isEmpty ? text : nil
+        let acceptedPractice = previousPracticeProgress == nil && practiceProgress != nil
         let inline = sending && !continuingPractice && (pending != nil || retrying != nil || acceptedTurnID != nil)
         let phase = inline ? (text.isEmpty ? "等待 AI 响应" : text) : nil
         updateLiveReplyStatus(phase)
         showNotice(practiceProgress == nil && !inline ? text : "")
         let previousSending = isSending
-        if sending, continuingPractice, let retrying, let footer = retryReplyFooters[retrying],
-           let window, window.firstResponder === footer {
-            _ = window.makeFirstResponder(window)
+        if acceptedPractice, let retrying {
+            practicePanels[retrying]?.setReplyProgress(practiceProgress, palette: palette)
+            if let footer = retryReplyFooters[retrying], let window, window.firstResponder === footer {
+                _ = window.makeFirstResponder(window)
+            }
         }
         if sending && !previousSending {
             cancelPracticeUnlock()
@@ -836,8 +840,11 @@ private extension NSAttributedString.Key {
             pendingOrder.removeAll()
             pendingRedraw?.cancel()
             pendingRedraw = nil
-            renderTranscript(scrollToEnd: followsLiveReply)
-        } else if hadLiveStatus != inline || previousSending != sending && current?.turns.last?.canRetry == true {
+            // The waiting footer is still in place while the bridge saves the answer.
+            let waitingForConfirmation = sending && continuingPractice && practiceProgress == nil &&
+                retrying.flatMap { practicePanels[$0]?.replacesAnswerTime } == true
+            if !waitingForConfirmation { renderTranscript(scrollToEnd: followsLiveReply) }
+        } else if acceptedPractice || hadLiveStatus != inline || previousSending != sending && current?.turns.last?.canRetry == true {
             renderTranscript(scrollToEnd: followsLiveReply)
         }
         bookmarkShelf?.update(current, liveTurn: bookmarkableLiveTurn)
