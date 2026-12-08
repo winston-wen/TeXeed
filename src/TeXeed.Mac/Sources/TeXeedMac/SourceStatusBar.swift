@@ -105,16 +105,27 @@ import CoreText
 @MainActor final class SourceOutputButton: ActionButton {
     private static let height: CGFloat = 22
     private static let padding: CGFloat = 7
+    private static let badgeGap: CGFloat = 4
+    private static let badgeSize: CGFloat = 12
+    private static let warningGlyph: (line: CTLine, ink: CGRect) = {
+        let line = CTLineCreateWithAttributedString(AIReadingEmoji.style("⚠️", attributes: [
+            .font: NSFont.systemFont(ofSize: badgeSize)
+        ]))
+        return (line, CTLineGetBoundsWithOptions(line, .useGlyphPathBounds))
+    }()
     private var palette = Palette(dark: true)
     private var label: CTLine?
     private var labelWidth: CGFloat = 54.5333333333
+    private var hasCompileErrors = false
     private var tracking: NSTrackingArea?
     private var hovering = false
     private var focusedByMouse = false
 
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { isEnabled }
-    override var intrinsicContentSize: NSSize { NSSize(width: labelWidth + 2 * Self.padding, height: Self.height) }
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: labelWidth + 2 * Self.padding + Self.badgeGap + Self.badgeSize, height: Self.height)
+    }
 
     func configure(identifier: String) {
         toolTip = nil
@@ -151,6 +162,13 @@ import CoreText
         needsDisplay = true
     }
 
+    func displayCompileErrors(_ hasErrors: Bool) {
+        guard hasCompileErrors != hasErrors else { return }
+        hasCompileErrors = hasErrors
+        setAccessibilityHelp(hasErrors ? "编译有错误" : nil)
+        needsDisplay = true
+    }
+
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         guard tracking == nil else { return }
@@ -184,6 +202,17 @@ import CoreText
             NSBezierPath(roundedRect: bounds, xRadius: 3, yRadius: 3).fill()
         }
         if let label { drawSourceStatusText(label, in: self, left: Self.padding) }
+        if hasCompileErrors, let context = NSGraphicsContext.current?.cgContext {
+            let glyph = Self.warningGlyph
+            let center = bounds.minX + Self.padding + labelWidth + Self.badgeGap + Self.badgeSize / 2
+            context.saveGState()
+            context.translateBy(x: center - glyph.ink.midX, y: bounds.midY + glyph.ink.midY)
+            context.scaleBy(x: 1, y: -1)
+            context.textMatrix = .identity
+            context.textPosition = .zero
+            CTLineDraw(glyph.line, context)
+            context.restoreGState()
+        }
         if !focusedByMouse, window?.isKeyWindow == true, window?.firstResponder === self {
             let outline = NSBezierPath(rect: bounds.insetBy(dx: 0.5, dy: 0.5))
             outline.setLineDash([1, 1], count: 2, phase: 0)

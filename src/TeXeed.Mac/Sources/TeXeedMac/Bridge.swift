@@ -64,6 +64,8 @@ struct Compilation: Decodable {
     let engine: String
     let synctexAvailable: Bool
     let inputsCurrent: Bool?
+
+    var hasErrors: Bool { !success || diagnostics.contains { !$0.isWarning } }
 }
 
 struct Diagnostic: Decodable {

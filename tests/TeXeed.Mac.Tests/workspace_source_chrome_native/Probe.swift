@@ -21,6 +21,11 @@ import PDFKit
 
     private static func run(_ front: pid_t?) async throws {
         let directory = URL(fileURLWithPath: CommandLine.arguments[2]).standardizedFileURL.resolvingSymlinksInPath()
+        if CommandLine.arguments.contains("--compile-errors") {
+            let result = try await compileErrorOutput(project: directory, front: front)
+            print(String(decoding: try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys]), as: UTF8.self))
+            return
+        }
         if CommandLine.arguments.contains("--cold-ai") {
             let routes = try await coldConversationFocus(project: directory)
             let frontUnchanged = !NSApp.isActive && NSWorkspace.shared.frontmostApplication?.processIdentifier == front
@@ -180,7 +185,7 @@ import PDFKit
                           abs(rightBox[1] - (size.height - 28 + 3.5)) <= 0.25,
                           "Compiler button geometry did not follow the status text: \(statusBefore), \(rightBox)")
                 if ProcessInfo.processInfo.environment["TEXEED_MATCHED_STATUS_FONTS"] == "1" {
-                    try check(abs(rightBox[2] - 68.5333) <= 0.5 && abs(leftBox[2] - 68.5333) <= 0.5,
+                    try check(abs(rightBox[2] - 84.5333) <= 0.5 && abs(leftBox[2] - 84.5333) <= 0.5,
                               "Compiler button width differed from KUMA: \(leftBox), \(rightBox)")
                     if size.width > 1000 {
                         try check(abs(statusBefore[2] - 162.6067) <= 0.5,
@@ -274,6 +279,130 @@ import PDFKit
         try check(unchanged, "Test would affect foreground")
         print(String(decoding: try JSONSerialization.data(withJSONObject: ["frontUnchanged": unchanged, "rows": results, "actualFocusRoutes": pointerEvidence as Any? ?? NSNull()],
                                                            options: [.sortedKeys]), as: UTF8.self))
+    }
+
+    private static func compileErrorOutput(project: URL, front: pid_t?) async throws -> [String: Any] {
+        let main = project.appendingPathComponent("main.tex")
+        let other = project.appendingPathComponent("other.tex")
+        let baseline = CommandLine.arguments.contains("--baseline")
+        let input = "\\documentclass{article}\n\\begin{document}\n"
+        let ending = "\n\\end{document}\n"
+        try (input + "Initially valid." + ending).write(to: main, atomically: true, encoding: .utf8)
+        try (input + "Other tab." + ending).write(to: other, atomically: true, encoding: .utf8)
+        let frame = NSRect(x: -4200, y: 50, width: 1440, height: 740)
+        let window = GeometryWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        let view = WorkspaceView(frame: NSRect(origin: .zero, size: frame.size))
+        window.contentView = view
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        view.applyTheme(dark: true)
+        view.setTabs([.init(path: main.path, title: "main.tex", selected: true),
+                      .init(path: other.path, title: "other.tex")], selection: { _ in }, close: { _ in }, show: { _ in })
+        view.placeBaseTab(WorkspaceView.sourceTabKey(main.path), in: .left, at: nil)
+        view.placeBaseTab(WorkspaceView.sourceTabKey(other.path), in: .right, at: nil)
+        view.updateBaseVisibility()
+        view.showSourceTab(in: .left, path: main.path, text: input + ending, wrap: true, editable: true)
+        view.showSourceTab(in: .right, path: other.path, text: input + ending, wrap: true, editable: true)
+        view.setStatus("就绪", building: false, available: true)
+        view.layoutSubtreeIfNeeded()
+        let buttons = walk(view).compactMap { $0 as? ActionButton }.filter {
+            ["TeXeed.LeftCompileOutput", "TeXeed.RightCompileOutput"].contains($0.accessibilityIdentifier())
+        }
+        try check(buttons.count == 2 && buttons.allSatisfy { !$0.isHiddenOrHasHiddenAncestor }, "Missing dual source output controls")
+        let output = try unwrap(walk(view).first { $0.accessibilityIdentifier() == "TeXeed.CompileOutput" }, "Compiler output host")
+        let engine = try unwrap(ProcessInfo.processInfo.environment["TEXEED_TEST_XELATEX"], "XeLaTeX fixture path")
+        let state = Workspace()
+        state.livePreview = false
+        state.settings.engine = "xelatex"
+        state.settings.enginePath = engine
+        var samples: [[String: Any]] = []
+        var handledLog: String?
+        var workError: String?
+        state.onError = { workError = $0.localizedDescription }
+        state.onState = {
+            let compilation = state.previewCompilation
+            let changed = compilation?.log != handledLog
+            let start = DispatchTime.now().uptimeNanoseconds
+            let memory = changed ? heap() : 0
+            view.setStatus(state.status, building: state.building, available: true)
+            view.setLogs(compilation)
+            let dispatch = elapsed(start)
+            view.layoutSubtreeIfNeeded()
+            if let compilation, changed {
+                handledLog = compilation.log
+                samples.append(["success": compilation.success, "dispatchMs": dispatch, "layoutMs": elapsed(start),
+                                "netLiveBytes": heap() - memory, "visibleControls": visibleControls(view)])
+            }
+        }
+        state.open(main.path)
+        try await waitFor("opening compiler fixture") { !state.opening && state.mainPath == main.path }
+        func compile(_ contents: String) async throws -> Compilation {
+            let previous = samples.count
+            state.edit(input + contents + ending)
+            state.build()
+            try await waitFor("XeLaTeX result") { !state.building && (samples.count > previous || workError != nil) }
+            try check(workError == nil, "Compiler bridge error: \(workError ?? "")")
+            return try unwrap(state.previewCompilation, "Compiler result")
+        }
+        let initialWidth = buttons.map { $0.frame.width }
+        let left = try unwrap(buttons.first { $0.accessibilityIdentifier() == "TeXeed.LeftCompileOutput" }, "Left output toggle")
+        func yellowPixels(_ button: NSView) throws -> Int {
+            let box = NSRect(x: button.bounds.maxX - 19, y: button.bounds.midY - 6, width: 12, height: 12)
+            let pixels = try unwrap(button.bitmapImageRepForCachingDisplay(in: box), "Warning color sample")
+            button.cacheDisplay(in: box, to: pixels)
+            var count = 0
+            for y in 0..<pixels.pixelsHigh {
+                for x in 0..<pixels.pixelsWide {
+                    guard let color = pixels.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
+                    if color.redComponent > 0.8, color.greenComponent > 0.45, color.blueComponent < 0.35 { count += 1 }
+                }
+            }
+            return count
+        }
+        func buttonReadings() throws -> [[String: Any]] {
+            try buttons.map { button in
+                ["width": button.frame.width, "help": button.accessibilityHelp() as Any? ?? NSNull(),
+                 "yellowPixels": try yellowPixels(button)]
+            }
+        }
+        let first = try await compile("\\fixtureUnknownCommand")
+        try check(!first.success && output.isHiddenOrHasHiddenAncestor, "A failed build opened the output panel")
+        let dark = try buttonReadings()
+        try check(buttons.map { $0.frame.width } == initialWidth, "Error badge displaced a collapsed button")
+        if !baseline {
+            try check(dark.allSatisfy { $0["help"] as? String == "编译有错误" && ($0["yellowPixels"] as? Int ?? 0) > 6 },
+                      "Missing dark compile failure badge or accessibility help: \(dark)")
+        }
+        left.performClick(nil)
+        view.applyTheme(dark: false)
+        view.layoutSubtreeIfNeeded()
+        let expandedWidth = buttons.map { $0.frame.width }
+        let second = try await compile("\\fixtureAnotherUnknownCommand")
+        try check(!second.success && !output.isHiddenOrHasHiddenAncestor, "A failed build closed the output panel")
+        let light = try buttonReadings()
+        try check(buttons.map { $0.frame.width } == expandedWidth, "Error badge displaced an expanded button")
+        if !baseline {
+            try check(light.allSatisfy { $0["help"] as? String == "编译有错误" && ($0["yellowPixels"] as? Int ?? 0) > 6 },
+                      "Missing light compile failure badge or accessibility help: \(light)")
+        }
+        let success = try await compile("\\PackageWarning{fixture}{a warning only}\nRecovered.")
+        try check(success.success && !output.isHiddenOrHasHiddenAncestor, "A successful build changed the output panel")
+        let recovered = try buttonReadings()
+        try check(buttons.map { $0.frame.width } == expandedWidth &&
+                  buttons.allSatisfy { $0.accessibilityHelp() != "编译有错误" }, "Recovery retained an error badge or displaced a button")
+        if !baseline { try check(recovered.allSatisfy { $0["yellowPixels"] as? Int == 0 }, "Recovery left warning pixels") }
+        let unchanged = !NSApp.isActive && NSWorkspace.shared.frontmostApplication?.processIdentifier == front
+        return ["frontUnchanged": unchanged, "darkFailure": dark, "lightFailure": light,
+                "recovered": recovered, "samples": samples]
+    }
+
+    private static func waitFor(_ label: String, _ condition: () -> Bool) async throws {
+        for _ in 0..<400 {
+            if condition() { return }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        throw NSError(domain: "TeXeedChromeProbe", code: 1, userInfo: [NSLocalizedDescriptionKey: "Timed out at " + label])
     }
 
     private static func coldConversationFocus(project: URL) async throws -> [String: Any] {

@@ -1464,6 +1464,9 @@ enum WorkspaceTabLocation: Hashable {
     }
 
     func setLogs(_ compilation: Compilation?) {
+        let hasErrors = compilation?.hasErrors ?? false
+        outputButton.displayCompileErrors(hasErrors)
+        rightOutputButton.displayCompileErrors(hasErrors)
         let newLog = compilation?.log ?? ""
         if logText.string != newLog {
             logText.string = newLog

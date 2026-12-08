@@ -28,21 +28,26 @@ def run():
     p.add_argument("--bridge", type=Path, help="Also assert actual source clicks using this TeXeed bridge")
     p.add_argument("--focus-pairs", action="store_true", help="Measure live project keyboard focus in every pair")
     p.add_argument("--cold-ai", action="store_true", help="Restore a project with AI selected before the first source shortcut")
+    p.add_argument("--compile-errors", action="store_true", help="Use real XeLaTeX failures and recovery to measure both output badges")
     args = p.parse_args()
-    if (args.focus_pairs or args.cold_ai) and args.bridge is None:
-        p.error("--focus-pairs and --cold-ai require --bridge")
+    if (args.focus_pairs or args.cold_ai or args.compile_errors) and args.bridge is None:
+        p.error("--focus-pairs, --cold-ai and --compile-errors require --bridge")
+    xelatex = shutil.which("xelatex") if args.compile_errors else None
+    if args.compile_errors and xelatex is None:
+        p.error("--compile-errors requires xelatex on PATH")
     args.output.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", out, flush=True)
     project = out / "ResearchNote"
-    shutil.copytree(args.project, project)
-    if args.reference_pdf:
-        shutil.copy2(args.reference_pdf.resolve(), project / "fixture.pdf")
-    else:
-        with (out / "latexmk.log").open("w") as log:
-            subprocess.run(["latexmk", "-pdf", "-halt-on-error", "-interaction=nonstopmode", "main.tex"],
-                           cwd=project, stdout=log, stderr=subprocess.STDOUT, check=True)
-        shutil.copy2(project / "main.pdf", project / "fixture.pdf")
+    if not args.compile_errors:
+        shutil.copytree(args.project, project)
+        if args.reference_pdf:
+            shutil.copy2(args.reference_pdf.resolve(), project / "fixture.pdf")
+        else:
+            with (out / "latexmk.log").open("w") as log:
+                subprocess.run(["latexmk", "-pdf", "-halt-on-error", "-interaction=nonstopmode", "main.tex"],
+                               cwd=project, stdout=log, stderr=subprocess.STDOUT, check=True)
+            shutil.copy2(project / "main.pdf", project / "fixture.pdf")
     build = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
     build.__globals__["HERE"] = HERE
     flags = ("-O", "-j", "4", "-module-cache-path", str(out / "swiftcache"))
@@ -61,7 +66,15 @@ def run():
             binaries[variant] = task.result()
     main = project / "main.tex"
     pdf = project / "fixture.pdf"
-    digest = {item.name: hashlib.sha256(item.read_bytes()).hexdigest() for item in (main, pdf)}
+    fixtures = (HERE / "Probe.swift",) if args.compile_errors else (main, pdf)
+    digest = {item.name: hashlib.sha256(item.read_bytes()).hexdigest() for item in fixtures}
+    if args.compile_errors:
+        for executable in binaries.values():
+            resources = executable.resolve().parents[1] / "Resources/Assets"
+            fonts = resources / "Fonts"
+            fonts.mkdir(parents=True, exist_ok=True)
+            for name in ("Noto-COLRv1.ttf", "TeXeedTwemojiVector.ttf"):
+                shutil.copy2(ROOT / "prototypes/ai-chat-v02/fonts" / name, fonts)
     private_fonts = Path.home() / "Library/Application Support/TeXeed/Fonts/WindowsUI"
     status_fonts = [private_fonts / name for name in ("segoeui.ttf", "seguisym.ttf", "msyh.ttc")]
     pairs = []
@@ -80,7 +93,13 @@ def run():
                 env["TEXEED_MATCHED_STATUS_FONTS"] = "1"
             flags = ["--baseline"] if name == "baseline" else []
             fixture = project
-            if args.bridge and (i == 0 or args.focus_pairs or args.cold_ai):
+            if args.compile_errors:
+                fixture = home / "CompileOutput"
+                fixture.mkdir()
+                env["TEXEED_MAC_BRIDGE"] = str(args.bridge.resolve(strict=True))
+                env["TEXEED_TEST_XELATEX"] = xelatex
+                flags.append("--compile-errors")
+            elif args.bridge and (i == 0 or args.focus_pairs or args.cold_ai):
                 fixture = home / "ResearchNote"
                 shutil.copytree(project, fixture)
                 env["TEXEED_MAC_BRIDGE"] = str(args.bridge.resolve(strict=True))
@@ -92,11 +111,13 @@ def run():
                     book.write_text(json.dumps({"ActiveConversationId": "cold-focus", "Conversations": [
                         {"Id": "cold-focus", "Title": "冷开焦点", "Draft": "冷开时保留的会话草稿", "Turns": []}]}))
             result = subprocess.run([binaries[name].resolve(), "--probe", fixture, *flags], text=True, env=env,
-                                    timeout=15, capture_output=True)
+                                    timeout=40 if args.compile_errors else 15, capture_output=True)
             if result.returncode:
                 raise RuntimeError(f"{name}: {result.stderr}")
             data[name] = json.loads(result.stdout)
-            assert data[name]["frontUnchanged"] and digest[main.name] == hashlib.sha256((fixture / main.name).read_bytes()).hexdigest()
+            assert data[name]["frontUnchanged"]
+            if not args.compile_errors:
+                assert digest[main.name] == hashlib.sha256((fixture / main.name).read_bytes()).hexdigest()
         if i == 0:
             (out / "functional.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
         else:
