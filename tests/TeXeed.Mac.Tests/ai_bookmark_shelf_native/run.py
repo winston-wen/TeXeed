@@ -71,10 +71,12 @@ def fixture(directory):
     return project, user, home, records / (key + ".json")
 
 
-def exercise(directory, binary, bridge, baseline):
+def exercise(directory, binary, bridge, baseline, keyboard_parity=False):
     project, user, home, path = fixture(directory)
     environment = dict(os.environ, TEXEED_MAC_BRIDGE=str(bridge), TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(user))
     flags = ["--baseline"] if baseline else []
+    if keyboard_parity:
+        flags.append("--keyboard-parity")
     proc = subprocess.run([binary, project, *flags], capture_output=True, text=True, timeout=60, env=environment)
     (directory / "appkit.log").write_text(proc.stdout + proc.stderr)
     if proc.returncode:
@@ -114,9 +116,11 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/ai-bookmark-shelf")
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--keyboard-parity", action="store_true")
     parser.add_argument("--compare", metavar="REVISION")
     parser.add_argument("--baseline-bridge", type=Path)
     parser.add_argument("--baseline-binary", type=Path)
+    parser.add_argument("--baseline-has-shelf", action="store_true")
     parser.add_argument("--pairs", type=int, default=7)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -137,20 +141,21 @@ def main():
             with tarfile.open(archive) as files:
                 files.extractall(baseline_sources, filter="data")
             before = build(run / "compiled-before", baseline_sources / relative)
-        variants = [("baseline", before.resolve(), args.baseline_bridge.resolve(), True),
-                    ("candidate", binary.resolve(), args.bridge.resolve(), False)]
+        variants = [("baseline", before.resolve(), args.baseline_bridge.resolve(), not args.baseline_has_shelf, False),
+                    ("candidate", binary.resolve(), args.bridge.resolve(), False, args.keyboard_parity)]
         samples = []
         for index in range(args.pairs + 1):
             pair = {}
-            for label, probe, bridge, baseline in variants if index % 2 == 0 else reversed(variants):
-                pair[label] = exercise(run / f"{label}-{index}", probe, bridge, baseline)
+            for label, probe, bridge, baseline, keyboard_parity in variants if index % 2 == 0 else reversed(variants):
+                pair[label] = exercise(run / f"{label}-{index}", probe, bridge, baseline, keyboard_parity)
             if index:
                 samples.append(pair)
         (run / "paired.json").write_text(json.dumps(dict(baseline=args.compare, warmupPairs=1, pairs=samples),
                                                    ensure_ascii=False, indent=2) + "\n")
         print("PASS bookmark list workflow and paired native measurements", flush=True)
         return
-    print(json.dumps(exercise(run / "sample", binary.resolve(), args.bridge.resolve(), args.baseline), ensure_ascii=False))
+    print(json.dumps(exercise(run / "sample", binary.resolve(), args.bridge.resolve(), args.baseline, args.keyboard_parity),
+                     ensure_ascii=False))
 
 
 if __name__ == "__main__":

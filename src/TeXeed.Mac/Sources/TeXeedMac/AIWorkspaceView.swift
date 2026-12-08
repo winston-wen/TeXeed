@@ -195,7 +195,12 @@ private extension NSAttributedString.Key {
     private let addAttachment = AIComposerOptionsButton("添加附件", fire: {})
     private let attachmentsButton = AIComposerItemButton("附件", fire: {})
     private let referencesButton = AIComposerItemButton("引用", fire: {})
-    private lazy var bookmarkShelf = historyOnly ? nil : AIBookmarkShelf()
+    private lazy var bookmarkShelf: AIBookmarkShelf? = {
+        guard !historyOnly else { return nil }
+        let shelf = AIBookmarkShelf()
+        shelf.workspace = self
+        return shelf
+    }()
     private let relationButton = AIBranchNavigationButton("会话关系", fire: {})
     private let sourceButton = AIBranchNavigationButton("↑ 上游会话", fire: {})
     private let downstreamButton = AIBranchNavigationButton("↓ 下游会话", fire: {})
@@ -205,6 +210,7 @@ private extension NSAttributedString.Key {
 
     func moveConversationFocus(reverse: Bool) -> Bool {
         guard let window, let responder = window.firstResponder, responder !== composer else { return false }
+        if bookmarkShelf?.moveFocusFromOrder(reverse: reverse) == true { return true }
         if let target = searchBar?.tabTarget(from: responder, reverse: reverse, reader: transcript) {
             return window.makeFirstResponder(target)
         }
@@ -5783,7 +5789,9 @@ private extension NSAttributedString.Key {
                         return
                     }
                 }
-                if let range = citation.map(match, toSource: false) { revealReadingRange(range, select: false, topInset: 24) }
+                if let range = citation.map(match, toSource: false) {
+                    revealReadingRange(range, select: false, topInset: 24, moveFocus: false)
+                }
                 return
             }
             guard anchor.segmentId == "@question:0" else { return }
@@ -5800,10 +5808,12 @@ private extension NSAttributedString.Key {
                 }
             }
             if local.location != NSNotFound {
-                revealReadingRange(NSRange(location: question.range.location + local.location, length: local.length), select: false, topInset: 24)
+                revealReadingRange(NSRange(location: question.range.location + local.location, length: local.length),
+                                   select: false, topInset: 24, moveFocus: false)
             } else { showNotice("无法定位标签，原内容可能已改变。") }
         } else {
-            reveal(anchor, owner: "bookmark:" + bookmark.id, context: (bookmark.contextBefore, bookmark.contextAfter), bookmark: true)
+            reveal(anchor, owner: "bookmark:" + bookmark.id, context: (bookmark.contextBefore, bookmark.contextAfter),
+                   bookmark: true, moveFocus: false)
         }
     }
 

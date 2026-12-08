@@ -10,6 +10,7 @@ import AppKit
     private var ballOrigin: NSPoint?
     private var sort = "document"
     private var palette = Palette(dark: true)
+    weak var workspace: AIWorkspaceView?
     var onOpen: ((AIBookmark) -> Void)?
     var onEdit: ((AIBookmarkAction) -> Void)?
     var keyboardButton: NSButton { ball }
@@ -20,8 +21,9 @@ import AppKit
         super.init(frame: frameRect)
         isHidden = true
         ball.target = self
-        ball.action = #selector(toggleFromKeyboard)
-        ball.onClick = { [weak self] in self?.toggle(focus: false) }
+        ball.action = #selector(toggle)
+        ball.fire = { [weak self] in self?.toggle() }
+        ball.onClick = { [weak self] in self?.toggle() }
         ball.onDrag = { [weak self] delta, ended in self?.dragBall(delta, ended: ended) }
         addSubview(ball)
     }
@@ -73,22 +75,23 @@ import AppKit
     func open(focus: Bool) {
         guard !isHidden else { return }
         let panel = panel ?? makePanel()
+        panel.closeOrder()
+        panel.clearSearch()
+        refresh()
         if panel.isHidden {
-            panel.clearSearch()
-            refresh()
             panel.isHidden = false
             position()
             monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] event in
                 guard let self, let window, event.window === window else { return event }
                 if isHiddenOrHasHiddenAncestor { dismiss(); return event }
                 if event.type == .keyDown {
-                    if event.keyCode == 53 {
+                    if event.keyCode == 53, AIWorkspaceView.focused(in: window) === workspace {
                         dismiss(focusBall: true)
                         return nil
                     }
                 } else {
                     let point = convert(event.locationInWindow, from: nil)
-                    if !ball.frame.contains(point), !panel.frame.contains(point) { dismiss() }
+                    if bounds.contains(point), !ball.frame.contains(point), !panel.frame.contains(point) { dismiss() }
                 }
                 return event
             }
@@ -98,15 +101,16 @@ import AppKit
 
     func dismiss(focusBall: Bool = false) {
         if let monitor { NSEvent.removeMonitor(monitor); self.monitor = nil }
+        panel?.closeOrder()
         panel?.isHidden = true
         if focusBall { window?.makeFirstResponder(ball) }
     }
 
-    @objc private func toggleFromKeyboard() { toggle(focus: true) }
+    func moveFocusFromOrder(reverse: Bool) -> Bool { panel?.moveFocusFromOrder(reverse: reverse) == true }
 
-    private func toggle(focus: Bool) {
+    @objc private func toggle() {
         if panel?.isHidden == false { dismiss() }
-        else { open(focus: focus) }
+        else { open(focus: false) }
     }
 
     private func makePanel() -> AIBookmarkPanel {
@@ -116,8 +120,16 @@ import AppKit
         view.onOpen = { [weak self] bookmark in
             guard let self else { return }
             dismiss()
+            let owner = window
+            let responder = owner?.firstResponder
             onOpen?(bookmark)
+            Task { @MainActor [weak self, weak owner] in
+                guard let self, let owner, self.window === owner, let panel, panel.isHidden,
+                      owner.firstResponder === responder || panel.containsFocus(owner.firstResponder) else { return }
+                owner.makeFirstResponder(nil)
+            }
         }
+        view.onEscape = { [weak self] in self?.dismiss(focusBall: true) }
         view.onRemove = { [weak self] id in self?.onEdit?(.remove(id)) }
         view.onSort = { [weak self] order in
             guard let self, sort != order else { return }
@@ -206,15 +218,14 @@ import AppKit
     }
 }
 
-@MainActor private final class AIBookmarkBall: NSButton {
+@MainActor private final class AIBookmarkBall: ActionButton {
     var onClick: (() -> Void)?
     var onDrag: ((NSPoint, Bool) -> Void)?
+    override var handlesKeyboardActivation: Bool { true }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        image = NSImage(systemSymbolName: "bookmark", accessibilityDescription: "书签与跳转")?
-            .withSymbolConfiguration(.init(pointSize: 16, weight: .regular))
-        imagePosition = .imageOnly
+        title = ""
         isBordered = false
         bezelStyle = .inline
         toolTip = "书签与跳转 · ⌘G"
@@ -231,9 +242,32 @@ import AppKit
     override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
 
     func applyTheme(_ palette: Palette) {
-        layer?.backgroundColor = palette.sidebar.cgColor
-        layer?.borderColor = palette.line.cgColor
-        contentTintColor = palette.muted
+        layer?.backgroundColor = palette.panel.cgColor
+        layer?.borderColor = palette.guide.cgColor
+        contentTintColor = palette.chatMuted
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        let stroke: CGFloat = 1.4
+        let scale = (16 - stroke) / 13
+        let vertical = isFlipped ? scale : -scale
+        let top = bounds.midY - 6.5 * vertical
+        let bottom = bounds.midY + 6.5 * vertical
+        let left = bounds.midX - 5 * scale
+        let right = bounds.midX + 5 * scale
+        let mark = NSBezierPath()
+        mark.move(to: NSPoint(x: left, y: top))
+        mark.line(to: NSPoint(x: right, y: top))
+        mark.line(to: NSPoint(x: right, y: bottom))
+        mark.line(to: NSPoint(x: bounds.midX, y: bottom - 3 * vertical))
+        mark.line(to: NSPoint(x: left, y: bottom))
+        mark.close()
+        mark.lineWidth = stroke
+        mark.lineJoinStyle = .round
+        (contentTintColor ?? NSColor.labelColor).setStroke()
+        mark.stroke()
     }
 
     override func mouseDown(with event: NSEvent) {

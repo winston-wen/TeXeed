@@ -4,7 +4,7 @@ import AppKit
     static let excerptWindowID = "TeXeed.AI.CapturedExcerptWindow"
     private let window: TeXeedWindow
     private let reader = AIWorkspaceView(frame: .zero, historyOnly: true)
-    private let chooser = AIRevisionVersionPicker(frame: .zero, pullsDown: false)
+    private let chooser = AIChoicePicker(frame: .zero, pullsDown: false)
     private lazy var choicesPopup = AIComposerChoicesPopup()
     private var choices: [AIComposerChoice] = []
     private weak var projectWindow: NSWindow?
@@ -138,6 +138,7 @@ import AppKit
         }
         chooser.menu = menu
         chooser.palette = Palette(dark: dark)
+        chooser.escapeSelectsFirst = true
         chooser.focusRingType = .none
         chooser.target = self
         chooser.action = #selector(changeVersion)
@@ -163,7 +164,7 @@ import AppKit
 
     private func openChoices(mouse: Bool) {
         choicesPopup.show(choices, selectedID: versions.indices.contains(chooser.indexOfSelectedItem) ? versions[chooser.indexOfSelectedItem].id : nil,
-                          anchor: chooser, workspace: reader, openedFromMouse: mouse, historyVersionPicker: true) { [weak self] id in
+                          anchor: chooser, workspace: reader, openedFromMouse: mouse, pickerStyle: .historyVersion) { [weak self] id in
             guard let self, let index = versions.firstIndex(where: { $0.id == id }) else { return }
             selectVersion(index)
         }
@@ -208,7 +209,7 @@ import AppKit
             let leading: CGFloat = 6.5 + 16
             let top: CGFloat = 29 - nativeCaption + 16
             let width = max(0, bounds.width - 2 * leading)
-            picker.frame = NSRect(x: leading, y: top, width: width, height: AIRevisionVersionPicker.height)
+            picker.frame = NSRect(x: leading, y: top, width: width, height: 23.29)
             let readY = picker.frame.maxY + 10
             reader.frame = NSRect(x: leading, y: readY, width: width, height: max(0, bounds.height - leading - readY))
         }

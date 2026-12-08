@@ -13,7 +13,13 @@ import CoreText
         var keepsOwnerWindow = false
         var takesFocusOnRow = false
     }
-    static let rowHeight: CGFloat = 27.29
+    enum PickerStyle {
+        case historyVersion, bookmarkOrder
+
+        var fontSize: CGFloat { self == .bookmarkOrder ? 12 : 13 }
+        var rowHeight: CGFloat { self == .bookmarkOrder ? 26 : AIComposerChoicesPopup.rowHeight }
+    }
+    nonisolated static let rowHeight: CGFloat = 27.29
     private static let maxHeight: CGFloat = 320
     private let font = NSFont.systemFont(ofSize: 13)
     private let list = ChoiceList()
@@ -33,6 +39,7 @@ import CoreText
     private var focused: Int?
     private var pressed: Int?
     private var commit: ((String) -> Void)?
+    private var cancel: (() -> Void)?
     private var eventMonitor: Any?
     private var notifications: [NSObjectProtocol] = []
     private var swallowsRelease: NSEvent.EventType?
@@ -43,7 +50,8 @@ import CoreText
     private var lastScroll: CGFloat?
     private var openedFromMouse = false
     private var isCommandMenu = false
-    private var historyVersionPicker = false
+    private var pickerStyle: PickerStyle?
+    private var historyVersionPicker: Bool { pickerStyle == .historyVersion }
     private var readingLayout: ReadingLayout?
     private var isReadingMenu: Bool { readingLayout != nil }
     private var isBranchMenu: Bool { readingLayout?.branchNavigation == true }
@@ -56,7 +64,8 @@ import CoreText
     private var rowOffsets: [CGFloat] = []
     private var documentHeight: CGFloat = 0
     private var rowHeight: CGFloat {
-        readingLayout.map { $0.captionHeight + ($0.locked ? 0 : 10) } ?? (isCommandMenu ? 25.24 : Self.rowHeight)
+        readingLayout.map { $0.captionHeight + ($0.locked ? 0 : 10) } ??
+            (isCommandMenu ? 25.24 : pickerStyle?.rowHeight ?? Self.rowHeight)
     }
     private var margin: CGFloat { isLockedMenu ? 2 : isChildMenu ? 3 : isCommandMenu ? 4 : 0 }
 
@@ -108,7 +117,7 @@ import CoreText
 
     func show(_ choices: [AIComposerChoice], selectedID: String?, anchor: NSView,
               workspace: AIWorkspaceView, openedFromMouse: Bool, commandPoint: NSPoint? = nil,
-              readingLayout: ReadingLayout? = nil, historyVersionPicker: Bool = false,
+              readingLayout: ReadingLayout? = nil, pickerStyle: PickerStyle? = nil, onCancel: (() -> Void)? = nil,
               select: @escaping (String) -> Void) {
         guard !choices.isEmpty, let owner = anchor.window, owner.isVisible, !anchor.isHiddenOrHasHiddenAncestor else { return }
         if readingLayout == nil && isOpen && self.anchor === anchor { close(); return }
@@ -122,14 +131,15 @@ import CoreText
         menuPoint = commandPoint
         isCommandMenu = commandPoint != nil
         self.readingLayout = readingLayout
-        self.historyVersionPicker = historyVersionPicker
+        self.pickerStyle = pickerStyle
         // Reading menus can open before taking keyboard focus from their owner.
         // The local monitor routes menu keys from either window.
-        panel.takesKeyboardFocus = !historyVersionPicker && !isBranchMenu && readingLayout?.keepsOwnerWindow != true
+        panel.takesKeyboardFocus = pickerStyle == nil && !isBranchMenu && readingLayout?.keepsOwnerWindow != true
         readingReturnFocus = isReadingMenu ? owner.firstResponder : nil
         panel.setAccessibilityIdentifier(isBranchMenu ? "TeXeed.AI.BranchChildrenPopup" :
             isChildMenu ? "TeXeed.AI.ReadingSubmenuPopup" : isReadingMenu ? "TeXeed.AI.ReadingMenuPopup" :
-            isCommandMenu ? "TeXeed.AI.OptionsPopup" : historyVersionPicker ? "TeXeed.AI.HistoryVersions" : "TeXeed.AI.ChoicesPopup")
+            isCommandMenu ? "TeXeed.AI.OptionsPopup" : historyVersionPicker ? "TeXeed.AI.HistoryVersions" :
+            pickerStyle == .bookmarkOrder ? "TeXeed.AI.BookmarkSortChoices" : "TeXeed.AI.ChoicesPopup")
         list.setAccessibilityRole(isCommandMenu ? .menu : .list)
         var offset = margin
         rowOffsets = choices.enumerated().map { index, option in
@@ -142,6 +152,7 @@ import CoreText
             isCommandMenu && index > 0 && choices[index].startsGroup ? rowOffsets[index] - 3 : nil
         }
         commit = select
+        cancel = onCancel
         selected = choices.firstIndex { $0.id == selectedID }
         highlighted = isCommandMenu ? nil : selected ?? 0
         generation = UUID()
@@ -169,7 +180,7 @@ import CoreText
     func updateTheme(dark: Bool) {
         palette = Palette(dark: dark)
         surface.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        surface.layer?.cornerRadius = isLockedMenu || historyVersionPicker || isBranchMenu ? 0 : 5
+        surface.layer?.cornerRadius = isLockedMenu || pickerStyle != nil || isBranchMenu ? 0 : 5
         surface.layer?.backgroundColor = isLockedMenu ? NSColor(srgbRed: 0.96, green: 0.96, blue: 0.96, alpha: 1).cgColor : palette.editor.cgColor
         surface.layer?.borderColor = isLockedMenu ? NSColor(srgbRed: 0.584, green: 0.584, blue: 0.584, alpha: 1).cgColor
             : (isCommandMenu ? palette.practiceGuide : palette.line).cgColor
@@ -218,6 +229,7 @@ import CoreText
         entries.removeAll(keepingCapacity: true)
         rowOffsets.removeAll(keepingCapacity: true)
         commit = nil
+        cancel = nil
         rail.isEnabled = false
         lastScroll = nil
     }
@@ -258,6 +270,10 @@ import CoreText
         if let available {
             x = max(available.minX, min(x, available.maxX - width))
             if isReadingMenu { bottom = max(available.minY, min(bottom, available.maxY - height)) }
+        }
+        if pickerStyle == .bookmarkOrder {
+            x = x.rounded()
+            bottom = bottom.rounded()
         }
         let frame = NSRect(x: x, y: bottom, width: width, height: height)
         scroll.hasVerticalScroller = overflows
@@ -341,7 +357,7 @@ import CoreText
         let point = list.convert(event.locationInWindow, from: nil)
         guard scroll.contentView.bounds.contains(point), list.bounds.contains(point) else { return nil }
         if isCommandMenu { return entries.indices.first { rowFrame($0).contains(point) } }
-        let item = Int(point.y / Self.rowHeight)
+        let item = Int(point.y / rowHeight)
         return entries.indices.contains(item) ? item : nil
     }
 
@@ -377,7 +393,7 @@ import CoreText
             let hitsAnchor = event.window === owner && anchor.map {
                 $0.bounds.contains($0.convert(event.locationInWindow, from: nil))
             } == true
-            if historyVersionPicker, !hitsAnchor, [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) {
+            if pickerStyle != nil, !hitsAnchor, [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) {
                 close(restoreAnchor: false)
                 return false
             }
@@ -504,7 +520,9 @@ import CoreText
         let item = highlighted ?? 0
         let current = focused ?? item
         switch event.keyCode {
-        case 53: close()
+        case 53:
+            if let cancel { cancel() }
+            else { close() }
         case 36, 76:
             if !event.isARepeat { accept(item) }
         case 49: return true
@@ -555,7 +573,7 @@ import CoreText
         let oldFocus = focused
         focused = row
         if updateHighlight { highlight(row) }
-        if historyVersionPicker, oldFocus != row {
+        if pickerStyle != nil, oldFocus != row {
             if let oldFocus { updateRow(oldFocus) }
             updateRow(row)
         }
@@ -639,9 +657,9 @@ import CoreText
         guard !entries.isEmpty else { return }
         let view = scroll.contentView.bounds
         let first = isCommandMenu ? entries.indices.first { rowFrame($0).maxY > view.minY } ?? entries.count
-            : min(entries.count, max(0, Int(floor(view.minY / Self.rowHeight))))
+            : min(entries.count, max(0, Int(floor(view.minY / rowHeight))))
         let end = isCommandMenu ? entries.indices.first { rowFrame($0).minY >= view.maxY } ?? entries.count
-            : min(entries.count, max(first, Int(ceil(view.maxY / Self.rowHeight))))
+            : min(entries.count, max(first, Int(ceil(view.maxY / rowHeight))))
         let range = first..<end
         // An offscreen focus row stays mounted while the pointer scrolls the list.
         for index in Array(rows.keys) where !range.contains(index) && index != focused {
@@ -652,7 +670,7 @@ import CoreText
                 let row = recycled.popLast() ?? ChoiceRow()
                 rows[index] = row
                 let prefix = isBranchMenu ? "TeXeed.AI.BranchChild." : isReadingMenu ? "TeXeed.AI.ReadingCommand." :
-                    isCommandMenu ? "TeXeed.AI.Option." : "TeXeed.AI.Choice."
+                    isCommandMenu ? "TeXeed.AI.Option." : pickerStyle == .bookmarkOrder ? "TeXeed.AI.BookmarkOrder." : "TeXeed.AI.Choice."
                 row.setAccessibilityIdentifier(prefix + entries[index].id)
                 row.activate = { [weak self] in self?.accept(index) }
                 updateRow(index)
@@ -679,7 +697,7 @@ import CoreText
         guard entries.indices.contains(row), let view = rows[row] else { return }
         view.apply(entries[row], selected: selected == row, highlighted: highlighted == row, palette: palette,
                    isCommand: isCommandMenu, readingCaptionHeight: readingLayout?.captionHeight, isLocked: isLockedMenu,
-                   historyVersion: historyVersionPicker, historyFocus: historyVersionPicker && focused == row,
+                   pickerStyle: pickerStyle, pickerFocus: pickerStyle != nil && focused == row,
                    branchNavigation: isBranchMenu)
     }
 
@@ -755,21 +773,21 @@ import CoreText
         override var acceptsFirstResponder: Bool { true }
 
         func apply(_ item: AIComposerChoice, selected: Bool, highlighted: Bool, palette: Palette,
-                   isCommand: Bool, readingCaptionHeight: CGFloat?, isLocked: Bool, historyVersion: Bool, historyFocus: Bool,
+                   isCommand: Bool, readingCaptionHeight: CGFloat?, isLocked: Bool, pickerStyle: PickerStyle?, pickerFocus: Bool,
                    branchNavigation: Bool) {
             let label = item.label
             if caption.stringValue != label {
                 caption.stringValue = label
                 setAccessibilityLabel(label)
             }
-            if command != isCommand || historyVersion {
+            if command != isCommand || pickerStyle != nil {
                 command = isCommand
-                caption.font = historyVersion ? NSFont(name: "Segoe UI", size: 13) ?? .systemFont(ofSize: 13)
-                    : .systemFont(ofSize: isCommand ? 12 : 13)
+                caption.font = pickerStyle.map { NSFont(name: "Segoe UI", size: $0.fontSize) ?? .systemFont(ofSize: $0.fontSize) }
+                    ?? .systemFont(ofSize: isCommand ? 12 : 13)
                 setAccessibilityRole(isCommand ? .menuItem : .row)
             }
             leading.constant = isLocked ? 35 : isCommand ? 28 : 8
-            height.constant = readingCaptionHeight ?? (isCommand ? 15.24 : 17.29)
+            height.constant = readingCaptionHeight ?? pickerStyle.map { $0.rowHeight - 10 } ?? (isCommand ? 15.24 : 17.29)
             toolTip = isCommand ? item.help : label
             if isCommand {
                 let key = item.shortcut ?? ""
@@ -808,12 +826,12 @@ import CoreText
             }
             setAccessibilitySelected(selected || item.checked)
             caption.textColor = isLocked ? lockedInk(item.isAvailable, palette: palette)
-                : selected ? palette.accent : readingCaptionHeight == nil && !historyVersion ? palette.ink : palette.practiceInk
+                : selected ? palette.accent : readingCaptionHeight == nil && pickerStyle == nil ? palette.ink : palette.practiceInk
             caption.isHidden = branchNavigation
             branchCaption = branchNavigation ? AIBranchNavigationTypography.label(label, size: 12, ink: palette.ink) : nil
             let hover = isLocked ? NSColor(srgbRed: 0.85, green: 0.92, blue: 0.98, alpha: 1) : palette.composerChoiceHover
             layer?.backgroundColor = highlighted ? hover.cgColor : NSColor.clear.cgColor
-            let nextFocusInk = historyFocus ? palette.practiceInk : nil
+            let nextFocusInk = pickerFocus ? palette.practiceInk : nil
             if historyFocusInk != nextFocusInk { historyFocusInk = nextFocusInk }
         }
 

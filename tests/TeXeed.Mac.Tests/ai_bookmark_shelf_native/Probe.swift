@@ -67,7 +67,10 @@ import AppKit
         try check(abs(originalFrame.minX / (pane.bounds.width - 36) - 0.98) < 0.01 &&
                   abs(originalFrame.minY / (pane.bounds.height - 36) - 0.45) < 0.01, "wrong default ball position")
         let settledScroll = reader.enclosingScrollView?.documentVisibleRect.origin
-        window.makeFirstResponder(reader)
+        let composer = try need(views(pane).compactMap { $0 as? NSTextView }.first { $0.string == "保留主输入草稿" },
+                                "missing composer")
+        window.makeFirstResponder(composer)
+        let prePanelHeap = heapInUse()
         let openStarted = clock.now
         let g = try key(5, "g", modifiers: .command, in: window)
         window.sendEvent(g)
@@ -86,7 +89,142 @@ import AppKit
         let expected = ["Zulu", "B 书签", "第2问", "Gamma", "Alpha", "公式", "表格", "末节"]
         try check(documentOrder == expected, "wrong document order: \(documentOrder)")
         evidence["openPanelMs"] = ms(openStarted.duration(to: clock.now))
+        evidence["panelNetHeap"] = heapInUse() - prePanelHeap
         evidence["panelControls"] = controls(pane)
+        evidence["sorter"] = rect(frame(order, in: panel))
+        let heading = find("TeXeed.AIBookmarkHeading", in: panel, as: NSView.self)
+        let clip = try need(table.enclosingScrollView?.contentView, "missing list clip")
+        let geometry = [
+            "heading": heading.map { rect(frame($0, in: panel)) } ?? [],
+            "query": rect(frame(search, in: panel)),
+            "order": rect(frame(order, in: panel)),
+            "clip": rect(frame(clip, in: panel)),
+            "row0": rect(frame(try need(table.view(atColumn: 0, row: 0, makeIfNecessary: true), "missing first row"), in: panel)),
+            "row1": rect(frame(try need(table.view(atColumn: 0, row: 1, makeIfNecessary: true), "missing second row"), in: panel))
+        ]
+        evidence["geometry"] = geometry
+
+        field.insertText("Gamma", replacementRange: field.selectedRange())
+        let preReopenHeap = heapInUse()
+        let reopenStarted = clock.now
+        window.sendEvent(g)
+        let resetQuery = field.string.isEmpty && table.numberOfRows == expected.count && window.firstResponder === field
+        evidence["reopenFilteredMs"] = ms(reopenStarted.duration(to: clock.now))
+        evidence["reopenFilteredNetHeap"] = heapInUse() - preReopenHeap
+        field.setSelectedRange(NSRange(location: 0, length: field.string.utf16.count))
+        field.insertText("回答标记乙", replacementRange: field.selectedRange())
+        field.keyDown(with: try key(48, "\u{19}", modifiers: .shift, in: window))
+        let backtabCompletes = field.string == "Alpha" && window.firstResponder === field
+
+        let point = ball.convert(NSPoint(x: ball.bounds.midX, y: ball.bounds.midY), to: nil)
+        let escape = try key(53, "\u{1b}", in: window)
+        window.sendEvent(g)
+        NSApp.postEvent(escape, atStart: true)
+        try await Task.sleep(for: .milliseconds(35))
+        let escapeFocusBall = panel.isHidden && window.firstResponder === ball
+        let escapeKeepsScroll = settledScroll == reader.enclosingScrollView?.documentVisibleRect.origin
+        if !panel.isHidden { ball.performClick(nil) }
+        window.makeFirstResponder(composer)
+        NSApp.postEvent(try mouse(.leftMouseUp, at: point, in: window), atStart: true)
+        window.sendEvent(try mouse(.leftMouseDown, at: point, in: window))
+        let clickKeepsComposer = !panel.isHidden && window.firstResponder === composer
+        NSApp.postEvent(escape, atStart: true)
+        try await Task.sleep(for: .milliseconds(35))
+        let composerEscapeFocusBall = panel.isHidden && window.firstResponder === ball
+        window.makeFirstResponder(ball)
+        if !panel.isHidden { ball.performClick(nil) }
+        ball.performClick(nil)
+        let toggleKeepsBall = !panel.isHidden && window.firstResponder === ball
+        window.sendEvent(g)
+        field.setSelectedRange(NSRange(location: 0, length: field.string.utf16.count))
+        field.insertText("Alpha", replacementRange: field.selectedRange())
+        let tableFocused = window.makeFirstResponder(table)
+        table.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false)
+        let preCommitHeap = heapInUse()
+        let tableCommitStarted = clock.now
+        table.keyDown(with: try key(36, "\r", in: window))
+        let tableReturnJumps = tableFocused && panel.isHidden
+        evidence["tableCommitMs"] = ms(tableCommitStarted.duration(to: clock.now))
+        try await Task.sleep(for: .milliseconds(35))
+        let tableJumpFocusWindow = window.firstResponder === window
+        evidence["tableCommitSettledMs"] = ms(tableCommitStarted.duration(to: clock.now))
+        evidence["tableCommitNetHeap"] = heapInUse() - preCommitHeap
+        let keyboard = ["resetQuery": resetQuery, "backtabCompletes": backtabCompletes, "escapeFocusBall": escapeFocusBall,
+                        "escapeKeepsScroll": escapeKeepsScroll, "clickKeepsComposer": clickKeepsComposer,
+                        "composerEscapeFocusBall": composerEscapeFocusBall, "toggleKeepsBall": toggleKeepsBall,
+                        "tableReturnJumps": tableReturnJumps, "tableJumpFocusWindow": tableJumpFocusWindow]
+        evidence["keyboard"] = keyboard
+        let parity = CommandLine.arguments.contains("--keyboard-parity")
+        if parity {
+            try check(keyboard.values.allSatisfy { $0 }, "bookmark keyboard route: \(keyboard)")
+            let expectedRects = [
+                "heading": [13.0, 13, 334, 19.95], "query": [13, 40.95, 334, 30.25],
+                "order": [227, 87.2, 120, 21.96], "clip": [14, 114.16, 318, 116],
+                "row0": [14, 114.16, 318, 39.29], "row1": [14, 153.45, 318, 39.29]
+            ]
+            for (name, expectedRect) in expectedRects {
+                let actual = geometry[name] ?? []
+                try check(actual.count == 4 && zip(actual, expectedRect).allSatisfy { abs($0 - $1) < 0.8 },
+                          "wrong \(name) bounds: \(actual), expected \(expectedRect)")
+            }
+        }
+
+        window.makeFirstResponder(composer)
+        if !panel.isHidden { ball.performClick(nil) }
+        window.sendEvent(g)
+        window.makeFirstResponder(table)
+        table.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false)
+        table.keyDown(with: try key(115, "\u{f729}", modifiers: .function, in: window))
+        var pages = [[CGFloat(table.selectedRow), clip.bounds.minY]]
+        for code in [UInt16(121), 121, 121, 116] {
+            let character = code == 121 ? "\u{f72d}" : "\u{f72c}"
+            table.keyDown(with: try key(code, character, modifiers: .function, in: window))
+            pages.append([CGFloat(table.selectedRow), clip.bounds.minY])
+        }
+        evidence["pages"] = pages
+        if parity {
+            try check(pages.map { $0[0] } == [0, 1, 3, 5, 4] &&
+                      zip(pages.map { $0[1] }, [0.0, 0.0, 78.58, 157.16, 157.16]).allSatisfy { abs($0 - $1) < 0.6 },
+                      "list paging diverged: \(pages)")
+        }
+
+        if parity {
+            window.makeFirstResponder(search)
+            let input = try need(search.currentEditor() as? NSTextView, "missing sorter query editor")
+            input.insertText("回答标记", replacementRange: input.selectedRange())
+            window.makeFirstResponder(order)
+            order.keyDown(with: try key(118, "\u{f707}", modifiers: .function, in: window))
+            let popup = try need(window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.BookmarkSortChoices" },
+                                 "F4 did not open the bookmark sorter")
+            let anchor = window.convertToScreen(order.convert(order.bounds, to: nil))
+            evidence["popup"] = [popup.frame.minX - anchor.minX, anchor.maxY - popup.frame.maxY,
+                                 popup.frame.width, popup.frame.height]
+            try check(abs(popup.frame.minX - anchor.minX) < 0.6 && abs(popup.frame.maxY - anchor.minY) < 0.6 &&
+                      abs(popup.frame.width - 120) < 0.6 && abs(popup.frame.height - 54) < 0.6,
+                      "sort popup \(popup.frame), anchor \(anchor), geometry \(evidence["geometry"] ?? "")")
+            NSApp.postEvent(try key(119, "\u{f72b}", modifiers: .function, in: window), atStart: true)
+            try await Task.sleep(for: .milliseconds(25))
+            try check((popup.firstResponder as? NSView)?.accessibilityIdentifier() == "TeXeed.AI.BookmarkOrder.alphabetical" &&
+                      order.indexOfSelectedItem == 0 && labels(table) == ["Gamma", "Alpha"],
+                      "End did not move only the sort highlight")
+            NSApp.postEvent(escape, atStart: true)
+            try await Task.sleep(for: .milliseconds(25))
+            try check(panel.isHidden && popup.parent == nil && window.firstResponder === ball && order.indexOfSelectedItem == 0,
+                      "Escape from the sort list missed the ball or changed sort")
+            window.makeFirstResponder(composer)
+            window.sendEvent(g)
+            let refocused = try need(search.currentEditor() as? NSTextView, "missing reopened query")
+            refocused.insertText("回答标记", replacementRange: refocused.selectedRange())
+            window.makeFirstResponder(order)
+            order.keyDown(with: try key(119, "\u{f72b}", modifiers: .function, in: window))
+            try check(order.indexOfSelectedItem == 1 && window.firstResponder === order &&
+                      search.stringValue == "回答标记" && labels(table) == ["Alpha", "Gamma"],
+                      "closed End did not commit sorting with the same filter and focus")
+        }
+
+        window.makeFirstResponder(composer)
+        if !panel.isHidden { ball.performClick(nil) }
+        window.sendEvent(g)
         order.selectItem(at: 1)
         _ = order.sendAction(order.action, to: order.target)
         let alphabetical = labels(table)
@@ -109,6 +247,31 @@ import AppKit
         let box = reader.convert(window.convertFromScreen(reader.firstRect(forCharacterRange: hit, actualRange: nil)), from: nil)
         let top = box.minY - (reader.enclosingScrollView?.documentVisibleRect.minY ?? 0)
         try check(abs(top - 24) < 1.0, "bookmark at \(top), expected 24 points from the viewport top")
+        try await Task.sleep(for: .milliseconds(35))
+        let queryJumpFocusWindow = window.firstResponder === window
+        evidence["queryJumpFocusWindow"] = queryJumpFocusWindow
+        if parity {
+            try check(queryJumpFocusWindow, "a search jump must clear focus to the window")
+            window.sendEvent(g)
+            try check(panel.isHidden, "the shortcut reopened from bare window focus")
+            reader.scrollRangeToVisible(tail)
+            window.makeFirstResponder(composer)
+            window.sendEvent(g)
+            let mouseQuery = try need(search.currentEditor() as? NSTextView, "missing query before mouse jump")
+            mouseQuery.insertText("Alpha", replacementRange: mouseQuery.selectedRange())
+            pane.layoutSubtreeIfNeeded()
+            let row = try need(table.view(atColumn: 0, row: 0, makeIfNecessary: true), "missing mouse jump target")
+            let hitPoint = row.convert(NSPoint(x: row.bounds.minX + 20, y: row.bounds.midY), to: nil)
+            let hitView = pane.hitTest(pane.convert(hitPoint, from: nil))
+            NSApp.postEvent(try mouse(.leftMouseUp, at: hitPoint, in: window), atStart: true)
+            window.sendEvent(try mouse(.leftMouseDown, at: hitPoint, in: window))
+            try await Task.sleep(for: .milliseconds(35))
+            let clickedBox = reader.convert(window.convertFromScreen(reader.firstRect(forCharacterRange: hit, actualRange: nil)), from: nil)
+            let clickedTop = clickedBox.minY - (reader.enclosingScrollView?.documentVisibleRect.minY ?? 0)
+            try check(panel.isHidden && window.firstResponder === window && abs(clickedTop - 24) < 1,
+                      "click \(String(describing: hitView.map { type(of: $0) })) at \(hitPoint), hidden=\(panel.isHidden), focus=\(String(describing: window.firstResponder.map { type(of: $0) })), targetTop=\(clickedTop)")
+            evidence["mouseJumpTopInset"] = clickedTop
+        }
 
         window.makeFirstResponder(reader)
         window.sendEvent(try key(5, "g", modifiers: .control, in: window))
@@ -124,7 +287,6 @@ import AppKit
         try check(persistedAfterDelete.bookmarks?.contains { $0.label == "Gamma" } == true &&
                   persistedAfterDelete.bookmarks?.count == 7, "deletion changed another bookmark")
 
-        let point = ball.convert(NSPoint(x: ball.bounds.midX, y: ball.bounds.midY), to: nil)
         let moved = NSPoint(x: point.x - 100, y: point.y - 45)
         try check(pane.hitTest(pane.convert(point, from: nil)) === ball, "AppKit did not hit the bookmark button at its center")
         NSApp.postEvent(try mouse(.leftMouseUp, at: moved, in: window), atStart: true)
@@ -153,6 +315,20 @@ import AppKit
         evidence["draggedBall"] = rect(movedFrame)
         evidence["coldBall"] = rect(coldFrame)
         evidence["draftPreserved"] = saved.draft == "保留主输入草稿"
+        if parity {
+            window.setContentSize(NSSize(width: 430, height: 700))
+            let narrowComposer = try need(views(pane).compactMap { $0 as? NSTextView }.first { $0.string == saved.draft },
+                                          "missing narrow pane composer")
+            window.makeFirstResponder(narrowComposer)
+            window.sendEvent(g)
+            pane.layoutSubtreeIfNeeded()
+            let narrowPanel = try need(find("TeXeed.AIBookmarkPanel", in: pane, as: NSView.self), "missing narrow bookmark panel")
+            let narrowOrder = try need(find("TeXeed.AIBookmarkOrder", in: narrowPanel, as: NSView.self), "missing narrow sorter")
+            let narrow = rect(frame(narrowOrder, in: narrowPanel))
+            try check(zip(narrow, geometry["order"] ?? []).allSatisfy { abs($0 - $1) < 0.6 },
+                      "narrow pane changed sorter geometry: \(narrow)")
+            evidence["narrowSorter"] = narrow
+        }
         controller.close()
         await controller.finishCleanup()
         return evidence
@@ -223,6 +399,12 @@ import AppKit
 
     private static func ms(_ duration: Duration) -> Double {
         Double(duration.components.seconds) * 1000 + Double(duration.components.attoseconds) / 1e15
+    }
+
+    private static func heapInUse() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil, &stats)
+        return stats.size_in_use
     }
 
     private static func eventually(_ reason: String, _ ready: () -> Bool) async throws {

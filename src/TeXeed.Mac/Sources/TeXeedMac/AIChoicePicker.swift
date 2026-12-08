@@ -1,9 +1,10 @@
 import AppKit
 import CoreText
 
-@MainActor final class AIRevisionVersionPicker: NSPopUpButton {
-    static let height: CGFloat = 23.29
+@MainActor final class AIChoicePicker: NSPopUpButton {
     var palette = Palette(dark: true) { didSet { needsDisplay = true } }
+    var labelSize: CGFloat = 13
+    var escapeSelectsFirst = false
     var onOpen: ((Bool) -> Void)?
     var onStep: ((Int) -> Void)?
     private var mousePress = false
@@ -34,7 +35,7 @@ import CoreText
             onStep?(event.keyCode == 125 ? 1 : -1)
             return
         }
-        if [53, 115, 119].contains(event.keyCode), flags.isEmpty {
+        if ([115, 119].contains(event.keyCode) || event.keyCode == 53 && escapeSelectsFirst), flags.isEmpty {
             let boundary = event.keyCode == 119 ? numberOfItems - 1 : 0
             if boundary != indexOfSelectedItem { onStep?(boundary - indexOfSelectedItem) }
             return
@@ -61,12 +62,12 @@ import CoreText
 
         guard let title = selectedItem?.title, let context = NSGraphicsContext.current?.cgContext else { return }
         let label = NSAttributedString(string: title, attributes: [
-            .font: NSFont(name: "Segoe UI", size: 13) ?? NSFont.systemFont(ofSize: 13),
+            .font: NSFont(name: "Segoe UI", size: labelSize) ?? NSFont.systemFont(ofSize: labelSize),
             .foregroundColor: palette.practiceInk
         ])
         context.saveGState()
         context.clip(to: NSRect(x: 6, y: 1, width: max(0, bounds.width - 31), height: bounds.height - 2))
-        context.translateBy(x: 6, y: bounds.midY + 5.381667)
+        context.translateBy(x: 6, y: bounds.midY + labelSize * (5.381667 / 13))
         context.scaleBy(x: 1, y: -1)
         context.textMatrix = .identity
         context.textPosition = .zero
