@@ -53,7 +53,9 @@ import AppKit
         controller.show(root: root)
         let reader = try require(views(pane).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 回答阅读区" }, "Reader missing")
         let composer = try require(views(pane).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }, "Composer missing")
-        func texts(_ view: NSView) -> [String] { views(view).compactMap { ($0 as? NSTextField)?.stringValue } }
+        func texts(_ view: NSView) -> [String] {
+            views(view).compactMap { ($0 as? NSTextField)?.stringValue ?? $0.accessibilityValue() as? String }
+        }
         func button(_ label: String, in view: NSView) -> NSButton? {
             views(view).compactMap { $0 as? NSButton }.first { !$0.isHiddenOrHasHiddenAncestor &&
                 ($0.title == label || $0.accessibilityLabel() == label || $0.toolTip == label) }
