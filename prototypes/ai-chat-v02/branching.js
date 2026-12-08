@@ -783,17 +783,18 @@
   }
   function renderTurn(turn, i) {
       const wrap = document.createElement('section'); wrap.className = 'turn'; wrap.dataset.turnId = turn.id;
-      const q = appendText('div', 'turn-question', turn.question, wrap); const num = document.createElement('span'); num.className = 'turn-number'; num.textContent = `[${i + 1}]`; q.prepend(num);
+      const prompt = document.createElement('div'); prompt.className = 'turn-prompt'; wrap.appendChild(prompt);
+      const q = appendText('div', 'turn-question', turn.question, prompt); const num = document.createElement('span'); num.className = 'turn-number'; num.textContent = `[${i + 1}]`; q.prepend(num);
       if (i === 0 && current().parent && current().source?.blockId && session(current().parent) && !(turn.references || []).some(ref => ref.sourceLocked)) {
         const origin = document.createElement('button'); origin.type = 'button'; origin.className = 'sent-origin'; origin.dataset.sourceSession = current().id;
         const sourceText = (current().source.quote || '提问出处').replace(/\s+/g, ' ').trim();
-        origin.innerHTML = '引用：' + renderReferenceSummary(current().source.kind === 'math' && current().source.math ? '\\(' + current().source.math + '\\)' : sourceText); origin.title = sourceText; wrap.appendChild(origin);
+        origin.innerHTML = '引用：' + renderReferenceSummary(current().source.kind === 'math' && current().source.math ? '\\(' + current().source.math + '\\)' : sourceText); origin.title = sourceText; prompt.appendChild(origin);
       }
+      if (turn.quote && !(i === 0 && current().parent && turn.quote === current().source?.quote)) quoteElement(prompt, '引用', turn.quote);
+      for (const ref of turn.references || []) { const matches = state.sessions.filter(s => s.turns.some(t => t.answer.some(b => b.id === ref.blockId))); const origin = ref.sessionId ? session(ref.sessionId) : matches.length === 1 ? matches[0] : null; const target = origin && matches.some(s => s.id === origin.id) ? document.createElement('button') : document.createElement('div'); if (origin && target.tagName === 'BUTTON') { target.type = 'button'; target.className = 'sent-reference'; target.dataset.referenceSession = origin.id; target.dataset.referenceBlock = ref.blockId; if (Number.isInteger(ref.textOffset)) target.dataset.referenceOffset = ref.textOffset; } renderReferencePreview(target, ref, true); prompt.appendChild(target); if (ref.comment) appendText('p', 'passage', ref.comment, prompt); if (ref.attachments?.length) { const media = document.createElement('div'); media.className = 'attachment-list'; renderAttachments(media, ref.attachments); prompt.appendChild(media); } }
+      if (turn.attachments?.length) { const media = document.createElement('div'); media.className = 'attachment-list'; renderAttachments(media, turn.attachments); prompt.appendChild(media); }
       appendText('div', 'time sent-time', '示例时间　发送', wrap);
-      if (turn.quote && !(i === 0 && current().parent && turn.quote === current().source?.quote)) quoteElement(wrap, '引用', turn.quote);
-      for (const ref of turn.references || []) { const matches = state.sessions.filter(s => s.turns.some(t => t.answer.some(b => b.id === ref.blockId))); const origin = ref.sessionId ? session(ref.sessionId) : matches.length === 1 ? matches[0] : null; const target = origin && matches.some(s => s.id === origin.id) ? document.createElement('button') : document.createElement('div'); if (origin && target.tagName === 'BUTTON') { target.type = 'button'; target.className = 'sent-reference'; target.dataset.referenceSession = origin.id; target.dataset.referenceBlock = ref.blockId; if (Number.isInteger(ref.textOffset)) target.dataset.referenceOffset = ref.textOffset; } renderReferencePreview(target, ref, true); wrap.appendChild(target); if (ref.comment) appendText('p', 'passage', ref.comment, wrap); if (ref.attachments?.length) { const media = document.createElement('div'); media.className = 'attachment-list'; renderAttachments(media, ref.attachments); wrap.appendChild(media); } }
-      if (turn.attachments?.length) { const media = document.createElement('div'); media.className = 'attachment-list'; renderAttachments(media, turn.attachments); wrap.appendChild(media); }
-      const rule = document.createElement('hr'); rule.className = 'answer-rule'; wrap.appendChild(rule);
+      const rule = document.createElement('hr'); rule.className = 'answer-rule answer-rule-start'; wrap.appendChild(rule);
       if (turn.demo) appendText('div', 'example-label', '示例答复 · 未连接 AI', wrap);
       let heading = 0; const ancestors = [];
       for (const item of turn.answer) {
@@ -812,8 +813,9 @@
         if (steer.attachments?.length) { const files = document.createElement('div'); files.className = 'attachment-list'; renderAttachments(files, steer.attachments); activity.appendChild(files); }
         wrap.appendChild(activity);
       }
-      const end = document.createElement('hr'); end.className = 'answer-rule'; wrap.appendChild(end);
-      appendText('div', 'time reply-time', '示例时间　答复', wrap); return wrap;
+      appendText('div', 'time reply-time', '示例时间　答复', wrap);
+      const end = document.createElement('hr'); end.className = 'answer-rule answer-rule-end'; wrap.appendChild(end);
+      return wrap;
   }
   function renderTranscript() {
     dismissPracticeFileMenu?.();

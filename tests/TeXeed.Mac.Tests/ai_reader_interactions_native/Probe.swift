@@ -807,8 +807,16 @@ private struct ReaderProbe {
         let text = storage.string as NSString
         let footer = text.range(of: "未记录 答复")
         try check(footer.location != NSNotFound, "practice turn footer is missing")
-        let firstTurn = NSRange(location: 0, length: text.lineRange(for: footer).upperBound + 1)
-        layout.ensureLayout(forCharacterRange: firstTurn)
+        let followingQuestion = text.range(of: "下一轮测试")
+        try check(followingQuestion.location != NSNotFound, "the second practice question is missing")
+        let rest = NSRange(location: followingQuestion.upperBound, length: text.length - followingQuestion.upperBound)
+        var nextTable = NSRange(location: NSNotFound, length: 0)
+        storage.enumerateAttribute(.texeedEmbeddedTable, in: rest) { table, range, stop in
+            if table != nil { nextTable = range; stop.pointee = true }
+        }
+        try check(nextTable.location != NSNotFound, "the second practice table is missing")
+        let firstTwoTurns = NSRange(location: 0, length: text.lineRange(for: nextTable).upperBound)
+        layout.ensureLayout(forCharacterRange: firstTwoTurns)
 
         func panelRect(_ local: NSRect, in view: NSView) -> [CGFloat] {
             let rect = pane.convert(local, from: view)
@@ -818,7 +826,7 @@ private struct ReaderProbe {
         func frame(_ view: NSView) -> [CGFloat] { panelRect(view.bounds, in: view) }
         let origin = reader.textContainerOrigin
         var lines: [[String: Any]] = []
-        let glyphs = layout.glyphRange(forCharacterRange: firstTurn, actualCharacterRange: nil)
+        let glyphs = layout.glyphRange(forCharacterRange: firstTwoTurns, actualCharacterRange: nil)
         layout.enumerateLineFragments(forGlyphRange: glyphs) { line, used, _, range, _ in
             let characters = layout.characterRange(forGlyphRange: range, actualGlyphRange: nil)
             let style = storage.attribute(.paragraphStyle, at: characters.location, effectiveRange: nil) as? NSParagraphStyle

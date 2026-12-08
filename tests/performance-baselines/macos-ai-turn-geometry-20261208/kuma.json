@@ -1,0 +1,431 @@
+{
+  "computer": "KUMA",
+  "release": "0.6.24+05ad9ca95cb52d418668c942ac0b8d97ed983215",
+  "dpi": 192,
+  "panelInWindowDip": [
+    700,
+    82,
+    780,
+    700
+  ],
+  "paneScreenOriginPx": [
+    1442,
+    224
+  ],
+  "viewportDip": [
+    8,
+    39.290000000000006,
+    736,
+    539.71
+  ],
+  "readerY": 0,
+  "tableX": 0,
+  "assemblySha256": "EF5B386907F608E4BBABBC5444012AC352939F670043FC23D211A86BB8B1DFD7",
+  "method": "Normal synthetic exercise in the released WPF MainWindow, with the missing-connection status cleared. Measured after render and dispatcher idle, at vertical offset zero. Layout rectangles are from TransformToVisual(panel) and RenderSize. Margins are LTRB, layout slots are parent-local.",
+  "rectOrder": [
+    "x",
+    "y",
+    "width",
+    "height"
+  ],
+  "firstTurn": {
+    "row": {
+      "type": "AiTurnView",
+      "rect": [
+        20,
+        39.29,
+        724,
+        423.523
+      ],
+      "slot": [
+        0,
+        0,
+        736,
+        453.523
+      ],
+      "margin": [
+        12,
+        0,
+        0,
+        30
+      ],
+      "padding": null,
+      "border": null,
+      "clip": null,
+      "visible": true,
+      "sizeDip": [
+        724,
+        423.523
+      ],
+      "fontSize": null,
+      "lineHeight": null
+    },
+    "replyDivider": {
+      "type": "Border",
+      "rect": [
+        56,
+        461.813,
+        684,
+        1
+      ],
+      "slot": [
+        0,
+        26.5,
+        684,
+        17
+      ],
+      "margin": [
+        0,
+        16,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clip": null,
+      "visible": true,
+      "sizeDip": [
+        684,
+        1
+      ],
+      "fontSize": null,
+      "lineHeight": null
+    },
+    "replyDividerBottomY": 462.813,
+    "replyDividerSolidPixelsDip": [
+      56,
+      462,
+      683.5,
+      0.5
+    ]
+  },
+  "secondTurn": {
+    "row": {
+      "type": "AiTurnView",
+      "rect": [
+        20,
+        492.813,
+        724,
+        266.023
+      ],
+      "slot": [
+        0,
+        0,
+        736,
+        296.023
+      ],
+      "margin": [
+        12,
+        0,
+        0,
+        30
+      ],
+      "padding": null,
+      "border": null,
+      "clip": null,
+      "visible": true,
+      "sizeDip": [
+        724,
+        266.023
+      ],
+      "fontSize": null,
+      "lineHeight": null
+    },
+    "questionRow": {
+      "type": "Grid",
+      "rect": [
+        20,
+        492.813,
+        724,
+        31.4
+      ],
+      "slot": [
+        0,
+        0,
+        724,
+        31.4
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": null,
+      "border": null,
+      "clip": null,
+      "visible": true,
+      "sizeDip": [
+        724,
+        31.4
+      ],
+      "fontSize": null,
+      "lineHeight": null
+    },
+    "questionRichTextBox": {
+      "type": "MarkdownView",
+      "rect": [
+        51,
+        500.813,
+        681,
+        28.4
+      ],
+      "slot": [
+        36,
+        0,
+        688,
+        31.4
+      ],
+      "margin": [
+        -5,
+        8,
+        12,
+        -5
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clip": null,
+      "visible": true,
+      "sizeDip": [
+        681,
+        28.4
+      ],
+      "fontSize": 18,
+      "lineHeight": null
+    },
+    "questionFirstLine": {
+      "Turn": "nav-next",
+      "TurnNumber": 2,
+      "Kind": "question",
+      "Text": "下一轮测试",
+      "PanelDip": [
+        56,
+        500.81333333333333,
+        90,
+        23.400000000000002
+      ],
+      "VisiblePanelDip": [
+        56,
+        500.81333333333333,
+        90,
+        23.400000000000034
+      ],
+      "ScreenPx": [
+        1554,
+        1226,
+        180,
+        46
+      ],
+      "VisibleScreenPx": [
+        1554,
+        1226,
+        180,
+        46
+      ]
+    },
+    "sentTime": {
+      "type": "TextBlock",
+      "rect": [
+        56,
+        524.213,
+        684,
+        26.5
+      ],
+      "slot": [
+        0,
+        31.4,
+        724,
+        26.5
+      ],
+      "margin": [
+        36,
+        0,
+        4,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "border": null,
+      "clip": null,
+      "visible": true,
+      "sizeDip": [
+        684,
+        26.5
+      ],
+      "fontSize": 13,
+      "lineHeight": 26.5
+    },
+    "sentTimeLine": {
+      "text": "2026-12-08 (+8) 15:30:59 发送",
+      "layout": [
+        56,
+        531.78,
+        186.68,
+        16.900000000000002
+      ],
+      "ink": [
+        57,
+        534,
+        185.5,
+        13
+      ],
+      "baselineY": 545.107
+    },
+    "answerFrontDivider": {
+      "type": "Border",
+      "rect": [
+        56,
+        558.713,
+        684,
+        1
+      ],
+      "slot": [
+        0,
+        0,
+        684,
+        17
+      ],
+      "margin": [
+        0,
+        8,
+        0,
+        8
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clip": null,
+      "visible": true,
+      "sizeDip": [
+        684,
+        1
+      ],
+      "fontSize": null,
+      "lineHeight": null
+    },
+    "answerFrontDividerSolidPixelsDip": [
+      56,
+      559,
+      684,
+      0.5
+    ],
+    "answerRichTextBox": {
+      "type": "MarkdownView",
+      "rect": [
+        51,
+        569.713,
+        689,
+        145.623
+      ],
+      "slot": [
+        0,
+        17,
+        684,
+        147.623
+      ],
+      "margin": [
+        -5,
+        2,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        34,
+        0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clip": null,
+      "visible": true,
+      "sizeDip": [
+        689,
+        145.623
+      ],
+      "fontSize": 18,
+      "lineHeight": null
+    },
+    "independentTable": {
+      "type": "ScrollViewer",
+      "rect": [
+        56,
+        607.84,
+        645,
+        107.497
+      ],
+      "slot": [
+        0,
+        0,
+        645,
+        107.497
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clip": null,
+      "visible": true,
+      "sizeDip": [
+        645,
+        107.497
+      ],
+      "fontSize": 18,
+      "lineHeight": 28.125
+    }
+  },
+  "distanceDip": 38,
+  "distanceToSecondQuestionRowDip": 30,
+  "secondQuestionTopInRowDip": 8
+}

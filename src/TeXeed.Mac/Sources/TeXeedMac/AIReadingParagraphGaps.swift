@@ -4,6 +4,9 @@ extension NSAttributedString.Key {
     static let texeedAnswerCodeBlock = Self("TeXeed.AIAnswerCodeBlock")
     static let texeedReadingCodeBaseline = Self("TeXeed.AIReadingCodeBaseline")
     static let texeedReadingJoinBaseline = Self("TeXeed.AIReadingJoinBaseline")
+    static let texeedTurnTimestamp = Self("TeXeed.AITurnTimestamp")
+    static let texeedTurnQuestion = Self("TeXeed.AITurnQuestion")
+    static let texeedCompactQuestionEnd = Self("TeXeed.AICompactQuestionEnd")
 }
 
 @MainActor enum AIReadingParagraphGaps {
@@ -151,7 +154,10 @@ extension NSAttributedString.Key {
                 let followingCode = line(at: cursor).map(isCode) ?? false
                 let stack = quotesAt(current)
                 let item = itemsAt(current).last
-                if (hasLists || hasThematicRules || hasInlineStyling || hasLexicalProjection) && isProse(current) && !centered.contains(current.location) {
+                let usesStructuredBaseline = hasLists || hasThematicRules || hasInlineStyling || hasLexicalProjection
+                let usesPlainBaseline = alignMixedLines && !formulaLines.contains(current.location) &&
+                    content.attribute(.texeedReadingJoinBaseline, at: current.location, effectiveRange: nil) == nil
+                if (usesStructuredBaseline || usesPlainBaseline) && isProse(current) && !centered.contains(current.location) {
                     // A TeX attachment keeps the mixed line's higher baseline;
                     // its marker, when present, follows that same baseline.
                     let baseline = formulaLines.contains(current.location)
@@ -191,6 +197,17 @@ extension NSAttributedString.Key {
                     isCode(previous) != code || isRule(previous) != rule || changedQuote(previous,current)),
                    lineGap(previous, current) {
                     addEndGap(after: previous, before: current)
+                }
+                if let previous, NSMaxRange(previous) == current.location,
+                   content.attribute(.texeedEmbeddedTable, at: current.location, effectiveRange: nil) != nil {
+                    let sharesFlow = standalone.contains(previous.location) ||
+                        isProse(previous) && !centered.contains(previous.location) &&
+                        itemsAt(previous).isEmpty && quotesAt(previous).isEmpty
+                    if sharesFlow {
+                        let style = spacingStyle(at: current.location)
+                        style.paragraphSpacingBefore = max(style.paragraphSpacingBefore, AIReadingTypography.paragraphGap)
+                        content.addAttribute(.paragraphStyle, value: style, range: current)
+                    }
                 }
                 previous = current
                 continue

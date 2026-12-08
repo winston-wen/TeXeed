@@ -4,7 +4,7 @@ import CoreText
 /// The in-turn phase changes without replacing the answer or its scroll document.
 @MainActor final class AILiveReplyStatus: NSView {
     static let lineHeight: CGFloat = 26.5
-    static let baseline: CGFloat = 20.893
+    nonisolated static let baseline: CGFloat = 20.893
     private static let lampGap: CGFloat = 7
     private static let ruleGap: CGFloat = 16
 

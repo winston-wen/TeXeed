@@ -143,7 +143,8 @@ private struct Probe {
         }
         let pitch = try viewportY("[6]") - viewportY("[5]")
         try check(abs(pitch - 28.125) < 2, "ordinary fold line pitch: \(pitch) pt")
-        let gap = try rectangle("[8]", line: true).minY - rectangle("[7]", line: true).maxY
+        // The 30-point margin is outside the next turn's 8-point question inset.
+        let gap = try rectangle("[8]", line: true).minY - 8 - rectangle("[7]", line: true).maxY
         try check(abs(gap - 30) < 2, "gap after collapsed run: \(gap) pt")
         let tailY = try viewportY("[7]")
         try compactTail(count: 1)

@@ -1,0 +1,206 @@
+{
+  "chromium": "159.0.8154.6",
+  "warmupPairs": 1,
+  "viewport": [
+    780,
+    750
+  ],
+  "paired": [
+    {
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 30.87104199999999,
+        "cpuMs": 1.7260000000000133,
+        "heap": 8232,
+        "visible": 11
+      },
+      "before": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 30.72483299999999,
+        "cpuMs": 2.022999999999996,
+        "heap": 61588,
+        "visible": 11
+      }
+    },
+    {
+      "before": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 31.2193749999999,
+        "cpuMs": 1.891999999999996,
+        "heap": 45972,
+        "visible": 11
+      },
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 33.99462500000004,
+        "cpuMs": 2.972999999999999,
+        "heap": 42296,
+        "visible": 11
+      }
+    },
+    {
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 33.730749999999944,
+        "cpuMs": 3.1019999999999897,
+        "heap": 49600,
+        "visible": 11
+      },
+      "before": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 33.119500000000016,
+        "cpuMs": 3.0870000000000033,
+        "heap": 67036,
+        "visible": 11
+      }
+    },
+    {
+      "before": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 33.891999999999825,
+        "cpuMs": 2.980000000000004,
+        "heap": 59880,
+        "visible": 11
+      },
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 33.07749999999987,
+        "cpuMs": 3.2349999999999994,
+        "heap": 55188,
+        "visible": 11
+      }
+    },
+    {
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 33.44762499999979,
+        "cpuMs": 2.940000000000012,
+        "heap": 76824,
+        "visible": 11
+      },
+      "before": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 35.01670800000011,
+        "cpuMs": 3.0259999999999962,
+        "heap": 55304,
+        "visible": 11
+      }
+    },
+    {
+      "before": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 35.92150000000038,
+        "cpuMs": 3.1890000000000214,
+        "heap": 52492,
+        "visible": 11
+      },
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 32.52916700000014,
+        "cpuMs": 3.167999999999992,
+        "heap": 34816,
+        "visible": 11
+      }
+    },
+    {
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 31.52954200000022,
+        "cpuMs": 1.7590000000000003,
+        "heap": 34280,
+        "visible": 11
+      },
+      "before": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 31.827541999999994,
+        "cpuMs": 2.878,
+        "heap": 42008,
+        "visible": 11
+      }
+    }
+  ]
+}

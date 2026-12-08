@@ -304,13 +304,34 @@ def main():
             (run / "practice-layout.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
             (run / "practice-layout.png").write_bytes(notebook.with_name("practice-layout.png").read_bytes())
             if not args.record_practice_focus:
-                assert report["lines"][0]["text"].endswith("用键盘检查练习顺序"), report["lines"][0]
+                lines = report["lines"]
+                question = next(row for row in lines if row["text"].startswith("[1]"))
+                assert question["text"].endswith("用键盘检查练习顺序"), question
                 saved = json.loads(notebook.read_text())["Conversations"][0]["Turns"][0]
                 assert (saved["Question"], saved["Prompt"]) == ("用键盘检查练习顺序", "测试")
                 following = next(row for row in report["lines"] if row["text"] == "这是表后另一段独立正文。")
                 box = report["frames"]["multiline"]
                 compare([following["line"][1] - box[1] - box[3]], [10])
-                print("PASS practice question display and multiline-to-prose paragraph gap")
+                if args.practice_focus == "normal" and args.full_practice_panel and not args.practice_status:
+                    guide = json.loads((ROOT / "tests/performance-baselines/macos-ai-practice-vertical-20261208/kuma.json").read_text())
+                    sent = next(row for row in lines if row["text"].endswith(" 发送"))
+                    footer = next(row for row in lines if row["text"] == "未记录 答复")
+                    footer_rule = lines[lines.index(footer) + 1]
+                    next_question = next(row for row in lines if row["text"].endswith("下一轮测试"))
+                    for frame, reference in (("pre", "preOuter"), ("table", "tableOuter"), ("multiline", "postOuter")):
+                        actual = report["frames"][frame]
+                        expected = guide["frames"][reference]["rect"]
+                        assert all(abs(a - b) < 0.125 for a, b in zip(actual, expected)), (frame, actual, expected)
+                    for row, reference in ((sent, "sentTime"), (footer, "reply")):
+                        assert abs(row["baselineY"] - guide["text"][reference]["baselineY"]) < 0.125, row
+                    windows = json.loads((ROOT / "tests/performance-baselines/macos-ai-turn-geometry-20261208/kuma.json").read_text())
+                    compare([next_question["line"][1] - footer_rule["line"][1] - footer_rule["line"][3]], [windows["distanceDip"]])
+                    next_sent, next_rule = lines[lines.index(next_question) + 1:lines.index(next_question) + 3]
+                    second = windows["secondTurn"]
+                    actual = [next_question["line"][1], next_sent["line"][1], next_rule["line"][1] + 8, lines[-1]["used"][1]]
+                    expected = [second[key]["rect"][1] for key in ("questionRichTextBox", "sentTime", "answerFrontDivider", "independentTable")]
+                    assert all(abs(a - b) < 0.5 for a, b in zip(actual, expected)), (actual, expected)
+                print("PASS practice question display, paragraph gap, and two-turn geometry")
         else:
             (run / "practice-focus.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         if not args.practice_layout and not args.record_practice_focus:
