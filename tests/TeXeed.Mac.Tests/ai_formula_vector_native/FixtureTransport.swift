@@ -1,4 +1,9 @@
-import Foundation
+import AppKit
+
+// The isolated math probe has no branch toolbar or source-code runs.
+@MainActor enum AIBranchNavigationTypography {
+    static func withChineseFallback(_ font: NSFont) -> NSFont { font }
+}
 
 // Replay the exact two payloads emitted by the published TeX bridge.
 struct AIMathSpec: Codable, Hashable {

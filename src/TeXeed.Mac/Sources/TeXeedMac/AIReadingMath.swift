@@ -17,14 +17,17 @@ extension NSAttributedString.Key {
     let source: String
     let clipboardTeX: String?
     let wraps: Bool
+    let inTable: Bool
     let displayRow: DisplayRow?
     fileprivate(set) var isResolved = false
 
-    init(_ specification: AIMathSpec, source: String, clipboardTeX: String? = nil, wraps: Bool, displayRow: DisplayRow? = nil) {
+    init(_ specification: AIMathSpec, source: String, clipboardTeX: String? = nil, wraps: Bool,
+         inTable: Bool = false, displayRow: DisplayRow? = nil) {
         self.specification = specification
         self.source = source
         self.clipboardTeX = clipboardTeX
         self.wraps = wraps && !specification.display
+        self.inTable = inTable
         self.displayRow = displayRow
     }
 }
@@ -162,7 +165,7 @@ extension NSAttributedString.Key {
                 result.append(NSAttributedString(string: "\u{200B}", attributes: boundary))
             }
             let isDisplayRow = group.displayRow != nil
-            let natural = attachment(spec, color: color, maximumWidth: isDisplayRow ? .greatestFiniteMagnitude : 2_000,
+            let natural = attachment(spec, color: color, maximumWidth: isDisplayRow || group.inTable ? .greatestFiniteMagnitude : 2_000,
                                      slice: slices.isEmpty ? nil : index,
                                      verticalDrawingPadding: isDisplayRow ? AIReadingDisplayFormulaAttachment.verticalPadding : 0)
             let piece: NSTextAttachment

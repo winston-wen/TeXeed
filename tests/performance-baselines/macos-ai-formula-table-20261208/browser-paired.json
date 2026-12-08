@@ -1,0 +1,216 @@
+{
+  "baseline": "e8572eb8",
+  "browser": "159.0.8154.6",
+  "pairs": [
+    {
+      "candidate": {
+        "render": {
+          "width": 745,
+          "synchronous": 10.199999988079071,
+          "settled": 25.5
+        },
+        "narrow": {
+          "settled": 31.30000001192093,
+          "clip": 338,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 479408
+      },
+      "before": {
+        "render": {
+          "width": 917,
+          "synchronous": 9.600000008940697,
+          "settled": 20.5
+        },
+        "narrow": {
+          "settled": 30.400000005960464,
+          "clip": 572,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 501504
+      }
+    },
+    {
+      "before": {
+        "render": {
+          "width": 917,
+          "synchronous": 9.099999994039536,
+          "settled": 27.299999997019768
+        },
+        "narrow": {
+          "settled": 30.299999997019768,
+          "clip": 572,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 475900
+      },
+      "candidate": {
+        "render": {
+          "width": 745,
+          "synchronous": 10.5,
+          "settled": 23
+        },
+        "narrow": {
+          "settled": 31.5,
+          "clip": 338,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 466128
+      }
+    },
+    {
+      "candidate": {
+        "render": {
+          "width": 745,
+          "synchronous": 10.400000005960464,
+          "settled": 27.400000005960464
+        },
+        "narrow": {
+          "settled": 29.099999994039536,
+          "clip": 338,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 496304
+      },
+      "before": {
+        "render": {
+          "width": 917,
+          "synchronous": 9.399999991059303,
+          "settled": 21.599999994039536
+        },
+        "narrow": {
+          "settled": 28.400000005960464,
+          "clip": 572,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 469268
+      }
+    },
+    {
+      "before": {
+        "render": {
+          "width": 917,
+          "synchronous": 9.299999997019768,
+          "settled": 28.5
+        },
+        "narrow": {
+          "settled": 29.899999991059303,
+          "clip": 572,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 509356
+      },
+      "candidate": {
+        "render": {
+          "width": 745,
+          "synchronous": 10.700000002980232,
+          "settled": 27.80000001192093
+        },
+        "narrow": {
+          "settled": 31.799999997019768,
+          "clip": 338,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 500852
+      }
+    },
+    {
+      "candidate": {
+        "render": {
+          "width": 745,
+          "synchronous": 10.400000005960464,
+          "settled": 26.900000005960464
+        },
+        "narrow": {
+          "settled": 29.5,
+          "clip": 338,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 479532
+      },
+      "before": {
+        "render": {
+          "width": 917,
+          "synchronous": 9.400000005960464,
+          "settled": 20.700000002980232
+        },
+        "narrow": {
+          "settled": 30.5,
+          "clip": 572,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 442800
+      }
+    },
+    {
+      "before": {
+        "render": {
+          "width": 917,
+          "synchronous": 9.399999991059303,
+          "settled": 27.299999997019768
+        },
+        "narrow": {
+          "settled": 30.200000002980232,
+          "clip": 572,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 481652
+      },
+      "candidate": {
+        "render": {
+          "width": 745,
+          "synchronous": 10.200000002980232,
+          "settled": 23.599999994039536
+        },
+        "narrow": {
+          "settled": 31.900000005960464,
+          "clip": 338,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 522316
+      }
+    },
+    {
+      "candidate": {
+        "render": {
+          "width": 745,
+          "synchronous": 10.599999994039536,
+          "settled": 26.799999997019768
+        },
+        "narrow": {
+          "settled": 30.299999997019768,
+          "clip": 338,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 509716
+      },
+      "before": {
+        "render": {
+          "width": 917,
+          "synchronous": 9.100000008940697,
+          "settled": 20.799999997019768
+        },
+        "narrow": {
+          "settled": 30,
+          "clip": 572,
+          "right": 401,
+          "controls": 22
+        },
+        "sampledBytes": 504220
+      }
+    }
+  ]
+}

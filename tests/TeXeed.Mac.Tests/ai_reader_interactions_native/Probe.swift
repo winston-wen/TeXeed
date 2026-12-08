@@ -53,6 +53,7 @@ private struct ReaderProbe {
             var bounds = clip.bounds
             let marker = try box("表后观察点\(section)。", in: reader)
             bounds.origin.y = marker.midY - bounds.height * 0.7
+            NotificationCenter.default.post(name: NSScrollView.willStartLiveScrollNotification, object: outer)
             clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
             outer.reflectScrolledClipView(clip)
             let visible = {

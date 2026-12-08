@@ -1472,7 +1472,7 @@ function tableColumnMeasure(table){
 }
 function fitOrdinaryAnswerTables(root){
  for(const table of root.querySelectorAll('.answer .table-wrap > table')){
-  if(table.querySelector('.math,img,input,textarea,select,[contenteditable]'))continue;
+  if(table.querySelector('img,input,textarea,select,[contenteditable]'))continue;
   table.classList.add('ordinary-answer-table');
   fitInlineBranchTable(table);
  }
@@ -1481,9 +1481,20 @@ function fitInlineBranchTable(table){
  // In the original, branches are added only after its source columns have been measured.
  const rows=[...table.rows],count=Math.max(0,...rows.map(r=>r.cells.length));
  if(!count)return;
- const measure=tableColumnMeasure(table),widths=Array(count).fill(80);
- for(const row of rows)for(const [i,cell] of [...row.cells].entries())
-  widths[i]=Math.max(widths[i],Math.min(360,measure.measureText(sourceText(cell).trim()).width+18));
+ const measure=tableColumnMeasure(table),widths=Array(count).fill(80),hasFormulas=!!table.querySelector('.math');
+ const embedSpace=hasFormulas?measure.measureText(' ').width:0;
+ for(const row of rows)for(const [i,cell] of [...row.cells].entries()){
+  const formulas=hasFormulas?cell.querySelectorAll('.math'):null,text=sourceText(cell);
+  let advance=measure.measureText(formulas?.length?text:text.trim()).width,widest=0;
+  if(formulas)for(const formula of formulas){
+   const chunks=[...formula.querySelectorAll('.math-chunk')];
+   for(const piece of chunks.length?chunks:[formula]){
+    const width=piece.getBoundingClientRect().width;
+    advance+=width+embedSpace;widest=Math.max(widest,width);
+   }
+  }
+  widths[i]=Math.max(widths[i],Math.min(360,advance+18),widest+18);
+ }
  const total=widths.reduce((a,b)=>a+b,0);
  let columns=table.querySelector(':scope > colgroup.inline-branch-columns');
  if(!columns){columns=document.createElement('colgroup');columns.className='inline-branch-columns';table.prepend(columns);}

@@ -3963,7 +3963,7 @@ enum AIKeychain {
                         } else { displayRow = nil }
                         formulaGroup = appendFormula(formula.specification, copy: source.substring(with: formula.range),
                                                      clipboardTeX: formula.copyTex, to: output, attributes: renderedStyle,
-                                                     wraps: !inTable, displayRow: displayRow)
+                                                     inTable: inTable, displayRow: displayRow)
                     }
                     bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: output.length - start),
                                            source: formula.range, atom: true, reader: nested))
@@ -4285,9 +4285,9 @@ enum AIKeychain {
 
     @discardableResult
     private func appendFormula(_ spec: AIMathSpec, copy: String, clipboardTeX: String? = nil, to result: NSMutableAttributedString,
-                               attributes: [NSAttributedString.Key: Any], wraps: Bool = true,
+                               attributes: [NSAttributedString.Key: Any], wraps: Bool = true, inTable: Bool = false,
                                displayRow: AIFormulaGroup.DisplayRow? = nil) -> AIFormulaGroup {
-        let group = AIFormulaGroup(spec, source: copy, clipboardTeX: clipboardTeX, wraps: wraps, displayRow: displayRow)
+        let group = AIFormulaGroup(spec, source: copy, clipboardTeX: clipboardTeX, wraps: wraps, inTable: inTable, displayRow: displayRow)
         result.append(formulaAssets.attributedFormula(group, color: palette.chatInk, attributes: attributes))
         return group
     }
@@ -6817,6 +6817,14 @@ private extension NSAttributedString.Key {
             return
         }
         if visibleRect.contains(point) { _ = window?.makeFirstResponder(self) }
+        if enclosingScrollView is AIReadingTable, event.clickCount == 1,
+           event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
+           let hit = characterIndex(at: point), NSLocationInRange(hit, selectedRange()),
+           textStorage?.attribute(.texeedTableBoundary, at: hit, effectiveRange: nil) == nil {
+            // Begin a fresh sweep before NSTextView can start a text drag.
+            let insertion = characterIndexForInsertion(at: point)
+            setSelectedRange(NSRange(location: insertion, length: 0))
+        }
         super.mouseDown(with: event)
         if let window = window as? TeXeedWindow, window.readingDragOwnsRelease {
             window.finishReadingDragTracking()

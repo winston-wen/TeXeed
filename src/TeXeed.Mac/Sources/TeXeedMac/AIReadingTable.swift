@@ -168,7 +168,8 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
         var hasOtherAttachment = false
         content.enumerateAttributes(in: NSRange(location: 0, length: content.length)) { attributes, _, _ in
             if attributes[.texeedTableControlSource] != nil { hasPracticeFields = true }
-            if let attachment = attributes[.attachment] as? NSTextAttachment, !(attachment.attachmentCell is AIReadingBranchLabel) {
+            if let attachment = attributes[.attachment] as? NSTextAttachment,
+               !(attachment.attachmentCell is AIReadingBranchLabel), attributes[.texeedFormulaGroup] == nil {
                 hasOtherAttachment = true
             }
         }
@@ -178,6 +179,7 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
             for (column, cell) in cells.enumerated() where NSMaxRange(cell.range) <= content.length {
                 // TextKit rounds cell widths down to points before laying out the text.
                 let measured: CGFloat
+                var widestFormula: CGFloat = 0
                 if draftOrigin {
                     // TextRange writes one space per embedded object. Its ink
                     // is laid out separately, but the space counts between runs.
@@ -187,13 +189,17 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
                     let line = CTLineCreateWithAttributedString(AIConversationIntroText.label(caption, size: 18, color: .black))
                     measured = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
                 } else if hasPracticeFields {
-                    measured = formCellWidth(in: cell.range, content: content)
+                    let metrics = formCellWidth(in: cell.range, content: content)
+                    measured = metrics.advance
+                    widestFormula = metrics.widestFormula
                     formCellWidths[cell.range.location] = measured
                 } else {
-                    let width = naturalWidth(in: cell.range, content: content)
-                    measured = ordinaryRows ? width : ceil(width)
+                    let metrics = naturalWidth(in: cell.range, content: content)
+                    measured = ordinaryRows ? metrics.advance : ceil(metrics.advance)
+                    widestFormula = metrics.widestFormula
                 }
-                columnWidths[column] = max(columnWidths[column], min(360, measured + 18))
+                // Prose and breakable formulas can wrap. A single TeX box still needs its full advance.
+                columnWidths[column] = max(columnWidths[column], min(360, measured + 18), widestFormula + 18)
             }
         }
     }
@@ -290,6 +296,20 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
             return false
         }
         baselineOffset.pointee = 18.45
+        // A continuation containing only TeX boxes keeps the boxes' own baseline.
+        // The lines at either end of the span also carry the paragraph's text metrics.
+        var groupRange = NSRange()
+        if storage.attribute(.texeedFormulaGroup, at: start, longestEffectiveRange: &groupRange,
+                             in: NSRange(location: 0, length: storage.length)) != nil, groupRange.location < start {
+            let characters = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+            if NSMaxRange(characters) < NSMaxRange(groupRange) {
+                var ascent: CGFloat = 0
+                storage.enumerateAttribute(.attachment, in: characters) { value, _, _ in
+                    if let box = value as? NSTextAttachment { ascent = max(ascent, box.bounds.maxY) }
+                }
+                if ascent > 0 { baselineOffset.pointee = ascent }
+            }
+        }
         return true
     }
 
@@ -313,29 +333,41 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
         if let scroll = horizontalScroller as? AIReadingScrollbar { scroll.refreshPointer() }
     }
 
-    private func naturalWidth(in range: NSRange, content: NSAttributedString) -> CGFloat {
+    private func naturalWidth(in range: NSRange, content: NSAttributedString) -> (advance: CGFloat, widestFormula: CGFloat) {
         let text = content.string as NSString
         var width: CGFloat = 0
         var maximum: CGFloat = 0
+        var widestFormula: CGFloat = 0
         content.enumerateAttributes(in: range) { attributes, piece, _ in
             // WPF sizes source columns before inserting any inline branch buttons.
             if attributes[.texeedInlineBranchDecoration] != nil { return }
+            let styles: [NSAttributedString.Key: Any] = [.font: attributes[.font] ?? NSFont.systemFont(ofSize: 18)]
+            if let formula = attributes[.texeedFormulaGroup] as? AIFormulaGroup {
+                if let attachment = attributes[.attachment] as? NSTextAttachment {
+                    // WPF's cell text range measures one space for each embedded formula box.
+                    width += (" " as NSString).size(withAttributes: styles).width
+                    if formula.isResolved {
+                        width += attachment.bounds.width
+                        widestFormula = max(widestFormula, attachment.bounds.width)
+                    }
+                }
+                return
+            }
             if let attachment = attributes[.attachment] as? NSTextAttachment {
                 width += attributes[.texeedTableFieldNaturalWidth] as? CGFloat ?? attachment.bounds.width
                 return
             }
             let source = text.substring(with: piece)
-            let styles: [NSAttributedString.Key: Any] = [.font: attributes[.font] ?? NSFont.systemFont(ofSize: 18)]
             let lines = source.split(separator: "\n", omittingEmptySubsequences: false)
             for (index, line) in lines.enumerated() {
                 if index > 0 { maximum = max(maximum, width); width = 0 }
                 width += (line as NSString).size(withAttributes: styles).width
             }
         }
-        return max(maximum, width)
+        return (max(maximum, width), widestFormula)
     }
 
-    private func formCellWidth(in range: NSRange, content: NSAttributedString) -> CGFloat {
+    private func formCellWidth(in range: NSRange, content: NSAttributedString) -> (advance: CGFloat, widestFormula: CGFloat) {
         // WPF measures the cell's text with one space per embedded field,
         // then reserves room for the fields themselves. Do not measure the
         // stretched width on later grid changes.
@@ -346,24 +378,49 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
         }
         for range in decorations.reversed() { caption.deleteCharacters(in: range) }
         var embeddedWidth: CGFloat = 0
-        var objects: [(NSRange, [NSAttributedString.Key: Any])] = []
+        var widestFormula: CGFloat = 0
+        var hasFormula = false
+        var replacements: [(NSRange, [NSAttributedString.Key: Any]?)] = []
         caption.enumerateAttributes(in: NSRange(location: 0, length: caption.length)) { attributes, piece, _ in
-            guard let attachment = attributes[.attachment] as? NSTextAttachment else { return }
-            embeddedWidth += attributes[.texeedTableFieldNaturalWidth] as? CGFloat ?? attachment.bounds.width
+            guard let attachment = attributes[.attachment] as? NSTextAttachment else {
+                if attributes[.texeedFormulaGroup] != nil { replacements.append((piece, nil)) }
+                return
+            }
+            if let formula = attributes[.texeedFormulaGroup] as? AIFormulaGroup {
+                hasFormula = true
+                if formula.isResolved {
+                    embeddedWidth += attachment.bounds.width
+                    widestFormula = max(widestFormula, attachment.bounds.width)
+                }
+            } else {
+                embeddedWidth += attributes[.texeedTableFieldNaturalWidth] as? CGFloat ?? attachment.bounds.width
+            }
             var textAttributes = attributes
             textAttributes.removeValue(forKey: .attachment)
-            objects.append((piece, textAttributes))
+            replacements.append((piece, textAttributes))
         }
-        for (piece, attributes) in objects.reversed() {
-            caption.replaceCharacters(in: piece, with: NSAttributedString(string: " ", attributes: attributes))
+        for (piece, attributes) in replacements.reversed() {
+            if let attributes {
+                caption.replaceCharacters(in: piece, with: NSAttributedString(string: " ", attributes: attributes))
+            } else {
+                caption.deleteCharacters(in: piece)
+            }
         }
         let text = caption.string as NSString
-        let first = text.rangeOfCharacter(from: CharacterSet.whitespacesAndNewlines.inverted)
-        guard first.location != NSNotFound else { return embeddedWidth }
-        let last = text.rangeOfCharacter(from: CharacterSet.whitespacesAndNewlines.inverted, options: .backwards)
-        let trimmed = caption.attributedSubstring(from: NSRange(location: first.location, length: NSMaxRange(last) - first.location))
+        let first: Int
+        let last: NSRange
+        if hasFormula {
+            first = 0
+            last = text.rangeOfCharacter(from: CharacterSet(charactersIn: "\r\n\t").inverted, options: .backwards)
+        } else {
+            let nonspace = CharacterSet.whitespacesAndNewlines.inverted
+            first = text.rangeOfCharacter(from: nonspace).location
+            last = text.rangeOfCharacter(from: nonspace, options: .backwards)
+        }
+        guard first != NSNotFound, last.location != NSNotFound else { return (embeddedWidth, widestFormula) }
+        let trimmed = caption.attributedSubstring(from: NSRange(location: first, length: NSMaxRange(last) - first))
         let line = CTLineCreateWithAttributedString(trimmed)
-        return embeddedWidth + CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        return (embeddedWidth + CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)), widestFormula)
     }
 
     private func stretchField(in cell: Cell, to availableWidth: CGFloat, content: NSMutableAttributedString) {
