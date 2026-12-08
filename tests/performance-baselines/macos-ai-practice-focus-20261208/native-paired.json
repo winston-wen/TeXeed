@@ -1,0 +1,119 @@
+{
+  "baseline": "d6ebdd86",
+  "environment": "Apple M6, macOS 27.2.1",
+  "scenario": "Same normal-view keyboard sequence, including boundaries, clipped-field and caret probes. Equal 60 ms delays.",
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMilliseconds": 36.215540999999995,
+        "netHeapBytes": 1262400,
+        "settledMilliseconds": 1744.643167,
+        "visibleControls": 8,
+        "visibleViews": 33
+      },
+      "baseline": {
+        "dispatchMilliseconds": 28.747581,
+        "netHeapBytes": 1578320,
+        "settledMilliseconds": 1721.769,
+        "visibleControls": 8,
+        "visibleViews": 32
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMilliseconds": 27.254541999999997,
+        "netHeapBytes": 1101072,
+        "settledMilliseconds": 1709.4496669999999,
+        "visibleControls": 8,
+        "visibleViews": 32
+      },
+      "candidate": {
+        "dispatchMilliseconds": 37.794458,
+        "netHeapBytes": 1229168,
+        "settledMilliseconds": 1730.034541,
+        "visibleControls": 8,
+        "visibleViews": 33
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 34.757747,
+        "netHeapBytes": 1263456,
+        "settledMilliseconds": 1721.341375,
+        "visibleControls": 8,
+        "visibleViews": 33
+      },
+      "baseline": {
+        "dispatchMilliseconds": 28.238413,
+        "netHeapBytes": 1119296,
+        "settledMilliseconds": 1719.7264169999999,
+        "visibleControls": 8,
+        "visibleViews": 32
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMilliseconds": 26.780960999999998,
+        "netHeapBytes": 1155664,
+        "settledMilliseconds": 1719.532208,
+        "visibleControls": 8,
+        "visibleViews": 32
+      },
+      "candidate": {
+        "dispatchMilliseconds": 36.552542,
+        "netHeapBytes": 1248000,
+        "settledMilliseconds": 1734.068166,
+        "visibleControls": 8,
+        "visibleViews": 33
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 36.039168999999994,
+        "netHeapBytes": 1574912,
+        "settledMilliseconds": 1729.672708,
+        "visibleControls": 8,
+        "visibleViews": 33
+      },
+      "baseline": {
+        "dispatchMilliseconds": 28.769040000000004,
+        "netHeapBytes": 1140496,
+        "settledMilliseconds": 1711.460292,
+        "visibleControls": 8,
+        "visibleViews": 32
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMilliseconds": 25.774124,
+        "netHeapBytes": 1104192,
+        "settledMilliseconds": 1712.635458,
+        "visibleControls": 8,
+        "visibleViews": 32
+      },
+      "candidate": {
+        "dispatchMilliseconds": 37.673126,
+        "netHeapBytes": 1249600,
+        "settledMilliseconds": 1736.056167,
+        "visibleControls": 8,
+        "visibleViews": 33
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 35.24491799999999,
+        "netHeapBytes": 1251248,
+        "settledMilliseconds": 1735.344708,
+        "visibleControls": 8,
+        "visibleViews": 33
+      },
+      "baseline": {
+        "dispatchMilliseconds": 24.317166000000004,
+        "netHeapBytes": 1169328,
+        "settledMilliseconds": 1713.300208,
+        "visibleControls": 8,
+        "visibleViews": 32
+      }
+    }
+  ]
+}

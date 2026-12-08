@@ -375,7 +375,14 @@ class TeXeedWindow: NSWindow {
                 let flags = event.modifierFlags.intersection([.control, .shift, .option, .command, .function])
                 if flags == .control || flags == [.control, .shift],
                    onSwitchWorkspaceTab?(flags.contains(.shift) ? -1 : 1, true) == true { return }
+                if flags.isEmpty || flags == .shift,
+                   let practice = focusBoundary(for: firstResponder) as? AIPracticeControl,
+                   practice.traverseTab(backward: flags == .shift) { return }
             }
+            if event.keyCode == 123 || event.keyCode == 124,
+               event.modifierFlags.intersection([.control, .shift, .option, .command]).isEmpty,
+               let practice = focusBoundary(for: firstResponder) as? AIPracticeControl,
+               practice.traverseHorizontally(event.keyCode == 123 ? -1 : 1) { return }
             if event.keyCode == 48 {
                 var target = firstResponder as? NSView
                 if let editor = target as? NSTextView, editor.isFieldEditor { target = editor.delegate as? NSView }

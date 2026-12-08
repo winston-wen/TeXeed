@@ -1,5 +1,9 @@
 import AppKit
 
+@MainActor private final class ReaderFocusWindow: TeXeedWindow {
+    override var isKeyWindow: Bool { true }
+}
+
 @main @MainActor
 private struct ReaderProbe {
     struct Failure: LocalizedError {
@@ -31,8 +35,11 @@ private struct ReaderProbe {
     static func run() async throws {
         let root = CommandLine.arguments[1]
         let store = URL(fileURLWithPath: CommandLine.arguments[2])
-        let window = NSWindow(contentRect: NSRect(x: -2200, y: -1000, width: 780, height: 700),
-                              styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let frame = NSRect(x: -2200, y: -1000, width: 780, height: 700)
+        let practiceFocus = CommandLine.arguments.contains("--practice-focus")
+        let window: NSWindow = practiceFocus
+            ? ReaderFocusWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+            : NSWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
         window.orderFront(nil)
@@ -45,8 +52,18 @@ private struct ReaderProbe {
         let composer = try require(views(pane).compactMap { $0 as? NSTextView }.first {
             $0.accessibilityLabel() == "AI 对话输入"
         }, "composer")
-        try await until("original conversation loaded") { reader.string.contains("表后观察点3。") }
+        let initialNeedle = practiceFocus ? "这是表后另一段独立正文。" : "表后观察点3。"
+        try await until("original conversation loaded") { reader.string.contains(initialNeedle) }
         let loadTime = milliseconds(since: loadStart)
+
+        if practiceFocus {
+            let report = try await practiceNavigation(in: reader, outer: outer, window: window,
+                                                      scenario: CommandLine.arguments.last ?? "normal")
+            let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .prettyPrinted])
+            print(String(decoding: data, as: UTF8.self))
+            await controller.finishCleanup()
+            return
+        }
 
         func center(_ section: Int) async throws -> AIReadingTable {
             let clip = outer.contentView
@@ -764,6 +781,141 @@ private struct ReaderProbe {
         let field = { views(table).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == label } }
         try await until(label) { field() != nil }
         return try require(field(), label)
+    }
+
+    static func practiceNavigation(in reader: AIReadingTextView, outer: NSScrollView, window: NSWindow,
+                                   scenario: String) async throws -> [String: Any] {
+        func name(_ view: NSView) -> String? {
+            if view === reader { return "reader" }
+            if view.accessibilityIdentifier() == "TeXeed.AI.ReplyTimestamp" { return "reply" }
+            if view.accessibilityLabel()?.hasPrefix("添加附件：") == true { return "attachment" }
+            return view.accessibilityLabel() ?? (view as? NSButton)?.title
+        }
+        func target(_ label: String) -> NSView? {
+            views(reader).first { name($0) == label && !$0.isHiddenOrHasHiddenAncestor }
+        }
+        func fieldFocus(_ label: String) {
+            if let field = target(label) { _ = window.makeFirstResponder(field) }
+        }
+        func focusSample() -> [String: Any] {
+            var responder = window.firstResponder as? NSView
+            if let editor = responder as? NSTextView, editor.isFieldEditor { responder = editor.delegate as? NSView }
+            let table = tables(in: reader).first
+            let popup = NSApp.windows.first { $0.isVisible && $0.accessibilityIdentifier() == "TeXeed.AI.PracticeUnlock" }
+            var result: [String: Any] = [
+                "focus": responder.flatMap(name) ?? "",
+                "y": outer.documentVisibleRect.minY, "x": table?.documentVisibleRect.minX ?? 0,
+                "tableMounted": table != nil, "popup": popup != nil,
+                "commandFocused": (popup?.firstResponder as? NSButton)?.title == "解锁本轮题目",
+            ]
+            if let responder, responder.isDescendant(of: reader) {
+                let vertical = outer.documentVisibleRect
+                let rect = reader.convert(responder.bounds, from: responder)
+                result["verticalEdges"] = [rect.minY - vertical.minY, vertical.maxY - rect.maxY]
+                if let table, responder.isDescendant(of: table) {
+                    let horizontal = table.documentVisibleRect
+                    let inner = table.textView.convert(responder.bounds, from: responder)
+                    result["horizontalEdges"] = [inner.minX - horizontal.minX, horizontal.maxX - inner.maxX]
+                }
+            }
+            return result
+        }
+        var dispatchMS: Double = 0
+        func key(_ code: UInt16 = 48, backward: Bool = false, appDispatch: Bool = false) async throws -> [String: Any] {
+            let flags: NSEvent.ModifierFlags = backward ? .shift : []
+            let codepoint: UInt8 = code == 53 ? 27 : backward ? 25 : 9
+            let character = switch code {
+            case 123: String(UnicodeScalar(0xf702)!)
+            case 124: String(UnicodeScalar(0xf703)!)
+            default: String(UnicodeScalar(codepoint))
+            }
+            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                characters: character, charactersIgnoringModifiers: code == 48 ? String(UnicodeScalar(9 as UInt8)) : character,
+                isARepeat: false, keyCode: code), "practice navigation key event")
+            let start = ContinuousClock.now
+            if appDispatch { NSApp.sendEvent(event) } else { window.sendEvent(event) }
+            dispatchMS += milliseconds(since: start)
+            try await Task.sleep(for: .milliseconds(60))
+            return focusSample()
+        }
+
+        try await until("first field is mounted") { target("pre") != nil }
+        fieldFocus("pre")
+        let measuredHeap = heap()
+        let measuredStart = ContinuousClock.now
+        var result: [String: Any] = ["initial": focusSample()]
+        if scenario == "locked" {
+            result["open"] = try await key()
+            result["escape"] = try await key(53, appDispatch: true)
+            fieldFocus("table-text")
+            result["reverse"] = try await key(backward: true)
+        } else {
+            result["leading"] = try await key(backward: true)
+            fieldFocus("pre")
+            var forward: [[String: Any]] = []
+            var backward: [[String: Any]] = []
+            for _ in 0..<7 { forward.append(try await key()) }
+            fieldFocus("post")
+            for _ in 0..<6 { backward.append(try await key(backward: true)) }
+            result["forward"] = forward
+            result["backward"] = backward
+            if scenario == "distant", let bottom = forward.first?["y"] as? CGFloat,
+               let top = (backward.last?["verticalEdges"] as? [CGFloat])?.first,
+               let offset = backward.last?["y"] as? CGFloat {
+                func moveViewport(to y: CGFloat) async throws {
+                    let clip = outer.contentView
+                    NotificationCenter.default.post(name: NSScrollView.willStartLiveScrollNotification, object: outer)
+                    clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: NSPoint(x: clip.bounds.minX, y: y),
+                                                                    size: clip.bounds.size)).origin)
+                    outer.reflectScrolledClipView(clip)
+                    try await Task.sleep(for: .milliseconds(60))
+                }
+                try await moveViewport(to: bottom - 15.5)
+                result["bottomClippedBefore"] = focusSample()
+                result["bottomClippedAfter"] = try await key()
+                try await moveViewport(to: top + offset + 16.5)
+                result["topClippedBefore"] = focusSample()
+                result["topClippedAfter"] = try await key(backward: true)
+            }
+            if scenario == "normal" {
+                fieldFocus("甲")
+                let first = try await key(124)
+                let second = try await key(123)
+                fieldFocus("乙")
+                let third = try await key(124)
+                fieldFocus("attachment")
+                let fourth = try await key(123)
+                fieldFocus("attachment")
+                let fifth = try await key(124)
+                result["arrows"] = [first, second, third, fourth, fifth]
+                if let table = tables(in: reader).first {
+                    let revealX = table.documentVisibleRect.minX
+                    table.scrollHorizontally(to: 350)
+                    try await Task.sleep(for: .milliseconds(70))
+                    result["leftClipped"] = try await key(backward: true)
+                    fieldFocus("attachment")
+                    table.scrollHorizontally(to: revealX - 26)
+                    try await Task.sleep(for: .milliseconds(70))
+                    result["rightClippedBefore"] = focusSample()
+                    result["rightClippedAfter"] = try await key()
+                    table.scrollHorizontally(to: 0)
+                    try await Task.sleep(for: .milliseconds(70))
+                }
+                fieldFocus("table-text")
+                (window.firstResponder as? NSTextView)?.setSelectedRange(NSRange(location: 2, length: 0))
+                _ = try await key(123)
+                let leftCaret = (window.firstResponder as? NSTextView)?.selectedRange().location ?? -1
+                _ = try await key(124)
+                result["caret"] = [2, leftCaret, (window.firstResponder as? NSTextView)?.selectedRange().location ?? -1]
+                result["checked"] = views(reader).compactMap { $0 as? AIPracticeChoice }.filter { $0.state == .on }.map { $0.title }
+            }
+        }
+        let visible = views(outer).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+        result["metrics"] = ["dispatchMilliseconds": dispatchMS, "settledMilliseconds": milliseconds(since: measuredStart),
+                              "netHeapBytes": heap() - measuredHeap, "visibleViews": visible.count,
+                              "visibleControls": visible.filter { $0 is NSControl }.count]
+        return result
     }
 
     static func gradeGeometry(in table: AIReadingTable, field: NSTextField) throws -> [String: Any] {

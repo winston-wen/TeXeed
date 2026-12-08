@@ -395,6 +395,56 @@
     for (const [id, answer] of Object.entries(expected)) { const value = latest.values[id] || ''; if (value.trim()) fields[id] = { value, correct: value.trim() === answer }; }
     return Object.keys(fields).length ? { id: uid(), turnId: latest.turnId, fields } : null;
   }
+  function revealPracticeFocus(target) {
+    const table = target.closest('.exercise-table');
+    if (table) {
+      const viewport = table.getBoundingClientRect(), rect = target.getBoundingClientRect();
+      if (rect.left < viewport.left && target.matches('button,input[type=radio],input[type=checkbox]')) table.scrollLeft = 0;
+      const current = target.getBoundingClientRect();
+      if (current.left < viewport.left) table.scrollLeft += current.left - viewport.left;
+      else if (current.right > viewport.right) table.scrollLeft += current.right - viewport.right;
+    }
+    const viewport = reader.getBoundingClientRect(), rect = target.getBoundingClientRect();
+    if (rect.top < viewport.top) reader.scrollTop += rect.top - viewport.top;
+    else if (rect.bottom > viewport.bottom) reader.scrollTop += rect.bottom - viewport.bottom;
+  }
+  function practiceNavigation(event, exercise, turn) {
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+    const source = event.target;
+    const tab = event.key === 'Tab';
+    const directional = ['ArrowLeft', 'ArrowRight'].includes(event.key) &&
+      source.matches('.exercise-choice input,.exercise-file-button[aria-expanded=false]:not([aria-disabled=true])');
+    if (!tab && !directional) return;
+    if (tab && !event.shiftKey && source.readOnly && formState(turn).locked) {
+      event.preventDefault(); offerFormUnlock(turn, source, true); return;
+    }
+    const container = exercise.closest('.turn') || exercise;
+    const controls = [...container.querySelectorAll('.exercise input,.exercise textarea,.exercise .exercise-file-button')]
+      .filter(item => !item.disabled && item.getAttribute('aria-disabled') !== 'true' && item.getClientRects().length)
+      .map(item => ({ item, rect: item.getBoundingClientRect() }));
+    const origin = controls.find(entry => entry.item === source);
+    if (!origin) return;
+    let next;
+    if (tab) {
+      controls.sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
+      next = controls[controls.indexOf(origin) + (event.shiftKey ? -1 : 1)]?.item;
+      if (!next) {
+        next = event.shiftKey ? reader : container.querySelector('.time:last-child');
+        if (next && next !== reader) next.tabIndex = -1;
+      }
+    } else {
+      const direction = event.key === 'ArrowLeft' ? -1 : 1;
+      const x = rect => (rect.left + rect.right) / 2;
+      const distance = rect => (x(rect) - x(origin.rect)) * direction;
+      next = controls.filter(({ rect }) => distance(rect) > 0 && rect.top < origin.rect.bottom && rect.bottom > origin.rect.top)
+        .sort((a, b) => distance(a.rect) - distance(b.rect))[0]?.item;
+      if (source.closest('.exercise-choice')) event.preventDefault();
+    }
+    if (!next) return;
+    event.preventDefault();
+    next.focus({ preventScroll: true });
+    if (next !== reader) revealPracticeFocus(next);
+  }
   function mountMultilineAnswer(note, numbers, mirror) {
     const numberTrack = document.createElement('span');
     numbers.append(numberTrack);
@@ -658,25 +708,8 @@
         el.addEventListener('keydown', event => {
           if (event.target.closest('.exercise-choice') || event.key === 'Enter' || event.key === ' ') prompt(event);
         }, true);
-      } else {
-        el.addEventListener('keydown', event => {
-          if (event.ctrlKey || event.altKey || event.metaKey) return;
-          const control = event.target;
-          let candidates, direction;
-          if (event.key === 'Tab') {
-            candidates = [...el.querySelectorAll('input,textarea,button')].filter(item => !item.disabled && item.getClientRects().length);
-            direction = event.shiftKey ? -1 : 1;
-          } else if (control.closest('.exercise-choice') && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
-            candidates = [...control.closest('.exercise-choice-line').querySelectorAll('input:not(:disabled)')];
-            direction = event.key === 'ArrowLeft' ? -1 : 1;
-            event.preventDefault(); // Moving focus is not checking the option.
-          } else return;
-          const index = candidates.indexOf(control), next = candidates[index + direction];
-          if (index < 0 || !next) return;
-          event.preventDefault();
-          next.focus();
-        });
       }
+      el.addEventListener('keydown', event => practiceNavigation(event, el, turn));
       if (locked) appendText('small', 'exercise-locked', '已随下一条消息提交', el);
       else if (form.assessment) appendText('small', 'exercise-locked', '已根据 AI 判题重新开放，可修改后再次提交。', el);
       for (const target of sameSessionLinks.get(item.id) || []) el.appendChild(turnLink(target));

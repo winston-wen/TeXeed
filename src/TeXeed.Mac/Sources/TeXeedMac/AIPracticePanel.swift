@@ -45,6 +45,7 @@ struct AIPracticeState: Decodable, Equatable {
     var onAttachment: ((AIPracticeEdit, String) -> Void)?
     var onAction: ((Action) -> Void)?
     var onUnlockPresented: (() -> Void)?
+    var onTraverse: ((AIPracticeControl, [AIPracticeControl], Int, Bool) -> Bool)?
     var waitForUnlockLayout: ((@escaping (Bool) -> Void) -> Bool)?
     var onResize: (() -> Void)?
     var onStampClick: ((NSEvent) -> Void)?
@@ -187,7 +188,8 @@ struct AIPracticeState: Decodable, Equatable {
             if let row { self?.requestUnlock(from: row.unlockTarget) }
         }
         row.onFocusUnlock = { [weak self, weak row] in
-            if let row { self?.requestUnlock(from: row.unlockTarget, focusCommand: true) }
+            guard let row else { return false }
+            return self?.requestUnlock(from: row.unlockTarget, focusCommand: true) == true
         }
         row.onDetached = { [weak self, weak row] in
             if let self, let row, let anchor = unlockAnchor, anchor === row || anchor.isDescendant(of: row) { dismissUnlock() }
@@ -203,6 +205,10 @@ struct AIPracticeState: Decodable, Equatable {
 
     private func traverseChoice(from position: Position, direction: Int, sameLine: Bool) -> Bool {
         guard let index = order.firstIndex(of: position), let current = rows[position], let window = current.window else { return false }
+        if let onTraverse {
+            let candidates = order.lazy.filter { $0.segment == position.segment }.compactMap { self.rows[$0] }
+            return onTraverse(current, Array(candidates), direction, sameLine)
+        }
         let origin = current.convert(current.bounds, to: nil)
         var next = index + direction
         while order.indices.contains(next) {
@@ -241,8 +247,9 @@ struct AIPracticeState: Decodable, Equatable {
         footer.style(palette, showsRule: replacesAnswerTime)
     }
 
-    private func requestUnlock(from anchor: NSView, focusCommand: Bool = false) {
-        guard state?.canUnlock == true, !busy, anchor.window != nil else { return }
+    @discardableResult
+    private func requestUnlock(from anchor: NSView, focusCommand: Bool = false) -> Bool {
+        guard state?.canUnlock == true, !busy, anchor.window != nil else { return false }
         onUnlockPresented?()
         let popup: AIPracticeUnlockPopup
         if let unlockPopup {
@@ -255,6 +262,7 @@ struct AIPracticeState: Decodable, Equatable {
         }
         unlockAnchor = anchor
         popup.open(from: anchor, palette: palette, focusCommand: focusCommand)
+        return true
     }
 
     private func beginUnlock() {
@@ -317,7 +325,7 @@ struct AIPracticeState: Decodable, Equatable {
     var onAttachment: ((String) -> Void)?
     var onTraverseChoice: ((_ direction: Int, _ sameLine: Bool) -> Bool)?
     var onLocked: (() -> Void)?
-    var onFocusUnlock: (() -> Void)?
+    var onFocusUnlock: (() -> Bool)?
     var onDetached: (() -> Void)?
     var onResize: (() -> Void)?
 
@@ -412,22 +420,31 @@ struct AIPracticeState: Decodable, Equatable {
 
     override func layout() {
         super.layout()
+        let fieldFrame = focusFrame(in: bounds)
         let markX: CGFloat
         if let singleLine {
-            let height = AIPracticeReadOnlyField.fieldHeight
-            singleLine.frame = NSRect(x: 0, y: bounds.midY - height / 2,
-                                      width: max(0, bounds.width - feedbackWidth), height: height)
+            singleLine.frame = fieldFrame
             markX = singleLine.frame.maxX + content.spacing
         } else if let button = fixedButton {
-            let size = button.intrinsicContentSize
-            button.frame = NSRect(x: leadingButtonMargin, y: bounds.midY - size.height / 2,
-                                  width: size.width, height: size.height)
+            button.frame = fieldFrame
             markX = button.frame.maxX + trailingButtonMargin + content.spacing
         } else { return }
         if let mark = gradeMark, !mark.isHidden {
             let size = mark.intrinsicContentSize
             mark.frame = NSRect(x: markX, y: bounds.midY - size.height / 2, width: size.width, height: size.height)
         }
+    }
+
+    func focusFrame(in row: NSRect) -> NSRect {
+        if singleLine != nil {
+            let height = AIPracticeReadOnlyField.fieldHeight
+            return NSRect(x: row.minX, y: row.midY - height / 2, width: max(0, row.width - feedbackWidth), height: height)
+        }
+        if let button = fixedButton {
+            let size = button.intrinsicContentSize
+            return NSRect(x: row.minX + leadingButtonMargin, y: row.midY - size.height / 2, width: size.width, height: size.height)
+        }
+        return row
     }
 
     var preferredHeight: CGFloat {
@@ -448,6 +465,7 @@ struct AIPracticeState: Decodable, Equatable {
     private var leadingButtonMargin: CGFloat { toggle == nil ? AIPracticeFileButton.margin : AIPracticeChoice.leadingMargin }
     private var trailingButtonMargin: CGFloat { toggle == nil ? AIPracticeFileButton.margin : AIPracticeChoice.trailingMargin }
     var choiceType: AIPracticeChoice.Kind? { toggle?.kind }
+    var isPracticeButton: Bool { fixedButton?.isEnabled == true }
     var readingBaselineFromTop: CGFloat? {
         if hasSingleLine { return AIPracticeReadOnlyField.readingBaselineFromTop }
         if let toggle { return toggle.readingBaselineFromTop }
@@ -495,7 +513,21 @@ struct AIPracticeState: Decodable, Equatable {
 
     func keyboardFocusWithinChanged(_ focused: Bool) {
         toggle?.needsDisplay = true
-        if focused, NSEvent.pressedMouseButtons & 1 == 0 { showReadOnlyPrompt() }
+        guard focused, NSEvent.pressedMouseButtons & 1 == 0 else { return }
+        if let button = fixedButton, button.isEnabled, let table = button.enclosingScrollView as? AIReadingTable,
+           table.textView.convert(button.bounds, from: button).minX < table.documentVisibleRect.minX {
+            table.scrollHorizontally(to: 0)
+        }
+        showReadOnlyPrompt()
+    }
+
+    func traverseTab(backward: Bool) -> Bool {
+        if !backward, field.locked, onFocusUnlock?() == true { return true }
+        return onTraverseChoice?(backward ? -1 : 1, false) == true
+    }
+
+    func traverseHorizontally(_ direction: Int) -> Bool {
+        isPracticeButton && onTraverseChoice?(direction, true) == true
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -510,10 +542,7 @@ struct AIPracticeState: Decodable, Equatable {
     override func keyDown(with event: NSEvent) {
         if field.locked, toggle != nil,
            event.modifierFlags.intersection([.control, .option, .command, .shift]).isEmpty {
-            if event.keyCode == 48 || event.keyCode == 49 {
-                onFocusUnlock?()
-                return
-            }
+            if (event.keyCode == 48 || event.keyCode == 49), onFocusUnlock?() == true { return }
             if event.keyCode == 123 || event.keyCode == 124 { return }
         }
         super.keyDown(with: event)

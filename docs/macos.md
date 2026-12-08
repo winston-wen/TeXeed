@@ -451,6 +451,8 @@ AI 阅读区的鼠标拖动沿用[共同说明](ai-workspace.md)。双键捕获�
 
 练习表首次排版时将已有判题标记计入列宽。就地收到反馈时，单独占满一格的输入框在原有容器内缩窄，给标记让出空间。修改该格答案时收起旧标记，输入恢复原宽，焦点留在原格。标记左侧间隔 5 点，右侧留 2 点，图形以 15 点字形轮廓绘制。✓ 和 ? 使用 IBM Plex Sans。✕ 优先使用用户专属应用资料目录中的 Segoe UI Symbol，其单色轮廓与 Windows 此处采用的同一字形一致。 [KUMA 与 AppKit 的判题、改答和重开坐标](../tests/performance-baselines/macos-ai-mixed-table-grading-20261208/)
 
+同一答复中的练习控件按实际排版位置接受 Tab 和 Shift+Tab；首项向前回到答复正文，末项向后到该轮答复状态。表格可从阅读视口外按需进入遍历。单选和附件按钮接收方向键时可移到同一行的文本框，文本框内的方向键留给光标。 [两端焦点顺序及滚动位置](../tests/performance-baselines/macos-ai-practice-focus-20261208/)
+
 已提交的文本框仍可聚焦和选字。获焦时辅助窗在其下方显示「解锁本轮题目」；Tab 进入按钮，从按钮按 Esc 关闭并回原字段。辅助窗不跟随主阅读区滚动。解锁会等待该轮正在进行的公式排版，期间仍可阅读和移动到本轮别的字段，也可取消。排版失败保留锁定，成功后保留提交记录和当前阅读位置。[KUMA 及原生复测](../tests/performance-baselines/macos-ai-practice-unlock-focus-20261207/)
 
 有待发送消息时，手动解锁会同时保存队列暂停状态。继续排队前可以先修改作答。原消息的顺序、引用、附件和草稿随会话保留，重开后仍可按「继续排队」恢复发送。 [解锁与队列复测](../tests/TeXeed.Mac.Tests/ai_practice_unlock_queue_native/bridge.py)

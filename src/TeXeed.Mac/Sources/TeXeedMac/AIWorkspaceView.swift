@@ -3106,6 +3106,76 @@ enum AIKeychain {
         return false
     }
 
+    private func traversePractice(from current: AIPracticeControl, candidates: [AIPracticeControl], turn: String,
+                                  direction: Int, sameLine: Bool) -> Bool {
+        guard let window else { return false }
+        let scoped = Set(candidates.map(ObjectIdentifier.init))
+        let stops = practicePlacements.compactMap { placement -> (control: AIPracticeControl, target: NSView,
+                                                                    frame: NSRect, table: AIReadingTable?, inner: NSRect)? in
+            guard scoped.contains(ObjectIdentifier(placement.view)), let control = placement.view as? AIPracticeControl,
+                  let target = control.practiceFocusTarget else { return nil }
+            let reader = placement.reader ?? transcript
+            guard let glyph = placementRectangle(placement.offset, in: reader) else { return nil }
+            let local = control.focusFrame(in: practiceFrame(placement, glyph: glyph, reader: reader))
+            guard reader !== transcript else { return (control, target, local, nil, local) }
+            guard let parent = tablePlacements.first(where: { $0.view.textView === reader }),
+                  let table = placementRectangle(parent.offset, in: transcript) else { return nil }
+            let frame = local.offsetBy(dx: table.minX - parent.view.documentVisibleRect.minX,
+                                       dy: table.midY - parent.view.preferredHeight / 2)
+            return (control, target, frame, parent.view, local)
+        }.sorted {
+            ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX)
+        }
+        guard let index = stops.firstIndex(where: { $0.control === current }) else { return false }
+        let source = stops[index]
+        let nextIndex: Int
+        if sameLine {
+            let onThisLine = stops.indices.filter { candidate in
+                let frame = stops[candidate].frame
+                let distance = (frame.midX - source.frame.midX) * CGFloat(direction)
+                return frame.minY < source.frame.maxY && frame.maxY > source.frame.minY && distance > 0
+            }
+            guard let closest = onThisLine.min(by: {
+                abs(stops[$0].frame.midX - source.frame.midX) < abs(stops[$1].frame.midX - source.frame.midX)
+            }) else { return current.choiceType != nil }
+            nextIndex = closest
+        } else {
+            nextIndex = index + direction
+            if !stops.indices.contains(nextIndex) {
+                if direction > 0 { return setInlineFocus(.reply(turn), reveal: true) }
+                guard let answer = answerSpans.first(where: { $0.id == turn })?.range else { return false }
+                return focusReadingText(at: answer, reveal: false)
+            }
+        }
+        let next = stops[nextIndex]
+        cancelViewportRestore()
+        cancelWidthReadingRestore()
+        followsLiveReply = false
+        let viewport = reading.documentVisibleRect
+        let dy = Self.practiceRevealDelta(from: next.frame.minY - viewport.minY, to: next.frame.maxY - viewport.minY,
+                                         length: viewport.height)
+        if abs(dy) > 0.5 { scrollReading(to: viewport.minY + dy, clip: reading.contentView) }
+        if abs(dy) > 0.5 || next.table?.window == nil && next.target.window == nil { placeReadingOverlays() }
+        if let table = next.table {
+            if next.control.isPracticeButton, next.inner.minX < table.documentVisibleRect.minX {
+                table.scrollHorizontally(to: 0)
+            }
+            let clip = table.documentVisibleRect
+            let dx = Self.practiceRevealDelta(from: next.inner.minX - clip.minX, to: next.inner.maxX - clip.minX,
+                                             length: clip.width)
+            if abs(dx) > 0.5 { table.scrollHorizontally(to: clip.minX + dx) }
+        }
+        if next.target.window !== window { placeReadingOverlays() }
+        guard next.target.window === window else { return false }
+        return window.makeFirstResponder(next.target)
+    }
+
+    private static func practiceRevealDelta(from start: CGFloat, to end: CGFloat, length: CGFloat) -> CGFloat {
+        if start <= 0 && end >= length { return 0 }
+        if start < 0 { return max(start, end - length) }
+        return end > length ? min(start, end - length) : 0
+    }
+
     @discardableResult
     private func setHeadingFolds(_ keys: [String], in turnID: String, collapsed: Bool) -> Bool {
         guard !keys.isEmpty, var conversation = current,
@@ -3174,6 +3244,9 @@ enum AIKeychain {
         panel.onEdit = { [weak self] in self?.onPracticeEdit?(turn, $0) }
         panel.onAttachment = { [weak self] in self?.onPracticeAttachment?(turn, $0, $1) }
         panel.onAction = { [weak self] in self?.onPracticeAction?(turn, $0) }
+        panel.onTraverse = { [weak self] in
+            self?.traversePractice(from: $0, candidates: $1, turn: turn, direction: $2, sameLine: $3) == true
+        }
         panel.onUnlockPresented = { [weak self, weak panel] in
             guard let self, let panel, practiceUnlockPanel !== panel else { return }
             cancelPracticeUnlock()
@@ -3485,12 +3558,7 @@ enum AIKeychain {
                 continue
             }
             guard let glyph = placementRectangle(placement.offset, in: parent) else { continue }
-            var size = placement.size
-            if placement.stretchesToCell,
-               let width = parent.textStorage?.attribute(.texeedTableFieldLayoutWidth, at: placement.offset, effectiveRange: nil) as? CGFloat {
-                size.width = width
-            }
-            let frame = NSRect(x: glyph.minX, y: glyph.midY - size.height / 2, width: size.width, height: size.height)
+            let frame = practiceFrame(placement, glyph: glyph, reader: parent)
             if placement.view.superview !== parent { parent.addSubview(placement.view) }
             if let revision = placement.view as? AIRevisionPanel { revision.place(in: frame) }
             else if placement.view.frame != frame { placement.view.frame = frame }
@@ -3504,6 +3572,15 @@ enum AIKeychain {
             }
         }
         restoreWidthReadingOrigin()
+    }
+
+    private func practiceFrame(_ placement: PracticePlacement, glyph: NSRect, reader: AIReadingTextView) -> NSRect {
+        var size = placement.size
+        if placement.stretchesToCell,
+           let width = reader.textStorage?.attribute(.texeedTableFieldLayoutWidth, at: placement.offset, effectiveRange: nil) as? CGFloat {
+            size.width = width
+        }
+        return NSRect(x: glyph.minX, y: glyph.midY - size.height / 2, width: size.width, height: size.height)
     }
 
     private func visibleCharacters(of reader: AIReadingTextView) -> NSRange {

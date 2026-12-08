@@ -1,0 +1,57 @@
+{
+  "escape": {
+    "commandFocused": false,
+    "focus": "pre",
+    "popup": false,
+    "tableMounted": true,
+    "verticalEdges": [
+      79.625,
+      423.375
+    ],
+    "x": 0,
+    "y": 0
+  },
+  "initial": {
+    "commandFocused": false,
+    "focus": "pre",
+    "popup": true,
+    "tableMounted": true,
+    "verticalEdges": [
+      79.625,
+      423.375
+    ],
+    "x": 0,
+    "y": 0
+  },
+  "metrics": {
+    "dispatchMilliseconds": 0.660458,
+    "netHeapBytes": 622784,
+    "settledMilliseconds": 191.316833,
+    "visibleControls": 8,
+    "visibleViews": 30
+  },
+  "open": {
+    "commandFocused": true,
+    "focus": "pre",
+    "popup": true,
+    "tableMounted": true,
+    "verticalEdges": [
+      79.625,
+      423.375
+    ],
+    "x": 0,
+    "y": 0
+  },
+  "reverse": {
+    "commandFocused": false,
+    "focus": "pre",
+    "popup": true,
+    "tableMounted": true,
+    "verticalEdges": [
+      79.625,
+      423.375
+    ],
+    "x": 0,
+    "y": 0
+  }
+}

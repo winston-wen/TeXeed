@@ -12,6 +12,19 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.goto(pathToFileURL(path.join(__dirname, 'branching.html')).href);
     await page.evaluate(() => branchDemo.reset());
     await page.locator('#demo-forms').click();
+    const early = page.getByLabel('A 的 a'), middle = page.getByLabel('A 的 b'), late = page.getByLabel('A 的 c');
+    await early.evaluate(node => { node.style.transform = 'translateY(2px)'; });
+    await middle.focus();
+    await page.keyboard.press('Tab');
+    assert(await late.evaluate(node => node === document.activeElement));
+    await page.keyboard.press('Tab');
+    assert(await early.evaluate(node => node === document.activeElement), '同一表行按控件实际顶边排序');
+    await page.keyboard.press('Shift+Tab');
+    assert(await late.evaluate(node => node === document.activeElement), '反向遍历使用相反的几何次序');
+    await early.evaluate(node => { node.style.transform = ''; });
+    await early.focus();
+    await page.keyboard.press('Shift+Tab');
+    assert(await page.locator('#reader').evaluate(node => node === document.activeElement));
     await page.locator('#composer').fill('先问一个其他问题');
     await page.locator('#send').click();
     assert.equal(await page.getByLabel('A 的 a').isEditable(), false, '未填写的题也按原规则随下一轮锁定');
@@ -49,6 +62,9 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     }
     await dismissUnlock();
     assert(await sourceField.evaluate(element => element === document.activeElement));
+    await middle.focus();
+    await page.keyboard.press('Shift+Tab');
+    assert(await sourceField.evaluate(element => element === document.activeElement), '锁定时反向仍遍历只读文本框');
     await page.locator('.exercise textarea').evaluate(el => el.focus());
     await page.keyboard.press('Enter');
     assert.equal(await unlock.isVisible(), true, '键盘可从多行框呼出解锁入口');

@@ -55,7 +55,7 @@ class Responses(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-def seed(project, core, *, pointers=False):
+def seed(project, core, *, pointers=False, practice_focus=None):
     sections = []
     for i in range(1, 4):
         paragraphs = "\n\n".join(f"第 {i} 组说明 {n}：这里是用于定位的普通正文。" for n in range(35))
@@ -73,6 +73,13 @@ def seed(project, core, *, pointers=False):
         table = "\n".join("| " + " | ".join(row) + " |" for row in (headers, ["---"] * len(headers), cells))
         sections.append(f"{paragraphs}\n\n{heading}\n\n{formula}\n\n{table}\n\n表后观察点{i}。")
     response = "\n\n".join(sections) + "\n\n" + "后" * 2000
+    if practice_focus:
+        prose = "\n\n".join(f"表前远距离段落 {i}。仅用于隔离键盘测试。" for i in range(1, 35)) + "\n\n" if practice_focus == "distant" else ""
+        header = ["本行练习单选项", "填写", "附件"] + ["宽表格额外列"] * 4 + ["远端"]
+        body = ["{{radio:choice:a:甲}} {{radio:choice:b:乙}}", "{{text:table-text}}", "{{file:attachment:材料}}"]
+        body += [f"第{i}列额外文本" for i in range(4)] + ["{{text:far}}"]
+        table = "\n".join("| " + " | ".join(row) + " |" for row in (header, ["---"] * len(header), body))
+        response = f"{{{{text:pre}}}}\n\n{prose}{table}\n\n{{{{textarea:post}}}}\n\n这是表后另一段独立正文。"
 
     def turn(identity, question, answer):
         return {"Id": identity, "Question": question, "Prompt": question, "Answer": answer, "CreatedAt": STAMP,
@@ -89,6 +96,26 @@ def seed(project, core, *, pointers=False):
         later[2]["SentAnnotations"] = [{"Id": "pointer-reference", "Number": 1, "Question": "", "Title": "原文",
                                         "AnswerAnchor": {"TurnId": "table-long", "SegmentId": "answer", "Quote": quote,
                                                          "Offset": response.index(quote), "Length": len(quote), "Revision": "original"}}]
+    if practice_focus:
+        long_turn["Question"] = "用键盘检查练习顺序"
+        for key in ("SentAt", "AnsweredAt", "Segments"):
+            del long_turn[key]
+        values = {"text:pre": "前置", "text:table-text": "甲乙丙丁", "radio:choice": "a",
+                  "text:far": "远端", "textarea:post": "第一行\n第二行"}
+        long_turn["texeedFormDraftV1"] = values
+        later = []
+        if practice_focus == "distant":
+            after = "\n\n".join(f"下一轮独立正文 {i}。仅用于隔离键盘测试。" for i in range(1, 9))
+            later = [turn(f"separator-{i}", f"分隔轮次 {i}", after) for i in range(1, 13)]
+        next_turn = turn("nav-next", "下一轮测试", "独立下一轮正文。\n\n| 项目 | 输入 |\n|---|---|\n| 下一轮表格 | {{text:next-turn}} |")
+        next_turn["texeedFormProtocolVersion"] = 1
+        later.append(next_turn)
+        if practice_focus == "locked":
+            submission = {"TurnId": long_turn["Id"], "Values": values, "Attachments": {}}
+            long_turn["texeedFormLockedV1"] = submission
+            submitted = turn("submitted", "合成的提交历史", "已接收。")
+            submitted["texeedFormSubmissionsV1"] = [submission]
+            later.append(submitted)
     conversation = {"Id": "root", "Title": "本地表格阅读夹具", "Draft": "", "Permission": 2,
                     "Turns": [long_turn] + later}
     notebook = core / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
@@ -111,6 +138,39 @@ def warm_math(bridge, env, wide):
 
 def compare(actual, expected):
     assert len(actual) == len(expected) and all(abs(a - b) <= 0.02 for a, b in zip(actual, expected)), (actual, expected)
+
+
+def verify_practice_focus(report, scenario):
+    reference = json.loads((ROOT / "tests/performance-baselines/macos-ai-practice-focus-20261208/kuma.json").read_text())
+    assert report["initial"]["focus"] == "pre", report["initial"]
+    if scenario == "locked":
+        assert report["initial"]["popup"] and not report["initial"]["commandFocused"]
+        assert report["open"]["focus"] == "pre" and report["open"]["commandFocused"]
+        assert report["escape"]["focus"] == "pre" and not report["escape"]["popup"]
+        assert report["reverse"]["focus"] == "pre" and report["reverse"]["popup"]
+        return
+
+    assert report["leading"]["focus"] == "reader"
+    assert [step["focus"] for step in report["forward"]] == reference["forward"]
+    assert [step["focus"] for step in report["backward"]] == reference["backward"]
+    assert not any(step["popup"] for step in report["forward"] + report["backward"])
+    forward = {step["focus"]: step for step in report["forward"]}
+    compare([forward["far"]["x"], forward["far"]["horizontalEdges"][1]], [reference["farOffset"], 0])
+    if scenario == "normal":
+        assert [step["focus"] for step in report["arrows"]] == reference["arrows"]
+        assert report["checked"] == ["甲"] and report["caret"] == reference["caret"]
+        assert report["leftClipped"]["focus"] == "attachment" and report["leftClipped"]["x"] == 0
+        assert report["rightClippedBefore"]["focus"] == "attachment" and report["rightClippedAfter"]["focus"] == "far"
+        compare([report["rightClippedAfter"]["x"] - report["rightClippedBefore"]["x"]], [reference["rightReveal"]])
+        compare([step["y"] for step in report["forward"][:6]], [report["initial"]["y"]] * 6)
+    else:
+        assert not report["initial"]["tableMounted"] and forward["table-text"]["tableMounted"]
+        compare([forward["table-text"]["verticalEdges"][1], report["backward"][-1]["verticalEdges"][0]], [0, 0])
+        for side, focus in (("bottom", "table-text"), ("top", "pre")):
+            before = report[f"{side}ClippedBefore"]
+            after = report[f"{side}ClippedAfter"]
+            assert after["focus"] == focus
+            compare([after["y"] - before["y"], after["verticalEdges"][side == "bottom"]], [reference[f"{side}Reveal"], 0])
 
 
 def verify_mixed_geometry(report):
@@ -196,6 +256,8 @@ def main():
     parser.add_argument("--rail-paint", action="store_true")
     parser.add_argument("--mixed-geometry", action="store_true")
     parser.add_argument("--mixed-grading", action="store_true")
+    parser.add_argument("--practice-focus", choices=["normal", "distant", "locked"])
+    parser.add_argument("--record-practice-focus", action="store_true")
     parser.add_argument("--record-grading", action="store_true", help="Record grading evidence without applying the KUMA geometry assertions")
     args = parser.parse_args()
     if args.measure and not (args.baseline_sources and args.baseline_bridge):
@@ -211,10 +273,19 @@ def main():
         font = home / "Library/Application Support/TeXeed/Fonts/WindowsUI" / matching_symbol.name
         font.parent.mkdir(parents=True)
         font.symlink_to(matching_symbol)
-    notebook = seed(project, core, pointers=args.pointers or args.rail_paint)
+    notebook = seed(project, core, pointers=args.pointers or args.rail_paint, practice_focus=args.practice_focus)
     probe = args.binary or build(args.sources, run / "candidate")
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
+    if args.practice_focus:
+        result = subprocess.run([probe, project, notebook, "--practice-focus", args.practice_focus], env=env,
+                                timeout=35, text=True, stdout=subprocess.PIPE, check=True)
+        report = json.loads(result.stdout)
+        (run / "practice-focus.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        if not args.record_practice_focus:
+            verify_practice_focus(report, args.practice_focus)
+            print(f"PASS: practice keyboard focus ({args.practice_focus})")
+        return
     warm_math(bridge, env, wide=args.pointers or args.rail_paint)
     if args.mixed_geometry:
         result = subprocess.run([probe, project, notebook, "--mixed-geometry"], env=env, timeout=35,
