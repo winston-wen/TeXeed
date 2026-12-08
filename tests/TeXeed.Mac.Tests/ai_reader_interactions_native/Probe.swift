@@ -2,7 +2,9 @@ import AppKit
 import CoreText
 
 @MainActor private final class ReaderFocusWindow: TeXeedWindow {
-    override var isKeyWindow: Bool { true }
+    override var isKeyWindow: Bool {
+        CommandLine.arguments.contains("--practice-table-display") ? super.isKeyWindow : true
+    }
     var didChangeResponder: (() -> Void)?
 
     override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
@@ -31,7 +33,7 @@ private struct ReaderProbe {
 
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        app.setActivationPolicy(CommandLine.arguments.contains("--practice-table-display") ? .regular : .accessory)
         Task {
             do { try await run(); exit(0) }
             catch { fputs("FAIL: \(error.localizedDescription)\n", stderr); exit(1) }
@@ -49,14 +51,30 @@ private struct ReaderProbe {
         let archivedTable = CommandLine.arguments.contains("--mixed-geometry") ||
             CommandLine.arguments.contains("--mixed-grading") || CommandLine.arguments.contains("--mixed-grading-cold")
         let width: CGFloat = mixedInline ? 876 : (archivedTable ? 758 : 780)
-        let frame = NSRect(x: -2200, y: -1000, width: width, height: mixedInline ? 727 : 700)
+        let displayProbe = CommandLine.arguments.contains("--practice-table-display")
+        var frame = NSRect(x: -2200, y: -1000, width: width, height: mixedInline ? 727 : 700)
+        if displayProbe, let screen = NSScreen.main {
+            frame.origin = NSPoint(x: screen.visibleFrame.midX - frame.width / 2, y: screen.visibleFrame.midY - (frame.height + 28) / 2)
+        }
         let practiceFocus = CommandLine.arguments.contains("--practice-focus")
         let window: NSWindow = practiceFocus || mixedInline
             ? ReaderFocusWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
             : NSWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
-        window.orderFront(nil)
+        let previouslyActive = displayProbe ? NSWorkspace.shared.frontmostApplication : nil
+        defer {
+            window.orderOut(nil)
+            if NSApp.isActive, let previouslyActive, previouslyActive.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+                previouslyActive.activate()
+            }
+        }
+        if displayProbe {
+            window.title = "TeXeed 宽表逐帧测试"
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            try await until("the capture fixture owns the keyboard") { NSApp.isActive && window.isKeyWindow }
+        } else { window.orderFront(nil) }
         let controller = AIWorkspaceController(view: pane, window: window)
         let baselineHeap = heap()
         let loadStart = ContinuousClock.now
@@ -1283,6 +1301,51 @@ private struct ReaderProbe {
                 let interrupted = try await key { table.scrollHorizontally(to: 160) }
                 result["tabTransitions"] = transitions
                 result["tabInterruptedByScroll"] = interrupted
+                if CommandLine.arguments.contains("--practice-table-display") {
+                    let rail = try require(table.horizontalScroller, "captured table rail")
+                    let capture = try await TableDisplayCapture.start(window: window, table: table, rail: rail)
+                    let offsets = [CGFloat(0), 100, 200, 350, end - 26, end]
+                    var fingerprints: [CGFloat: UInt64] = [:]
+                    var calibration: [[String: Any]] = []
+                    for offset in offsets {
+                        let start = TableDisplayCapture.hostTime
+                        table.scrollHorizontally(to: offset)
+                        window.displayIfNeeded()
+                        try await Task.sleep(for: .milliseconds(180))
+                        let visible = capture.frames(from: start, until: TableDisplayCapture.hostTime)
+                        let frame = try require(visible.last, "display calibration at X=\(offset)")
+                        calibration.append(["offset": table.documentVisibleRect.minX, "frames": visible.count,
+                                            "fingerprint": String(frame.fingerprint, radix: 16)])
+                        fingerprints[offset] = frame.fingerprint
+                    }
+                    let atOrigin = try require(fingerprints[0], "fingerprint for the left edge")
+                    let atTarget = try require(fingerprints[end], "fingerprint for the target")
+                    let unambiguous = atOrigin != atTarget &&
+                        offsets.dropFirst().dropLast().allSatisfy { fingerprints[$0] != atOrigin && fingerprints[$0] != atTarget }
+                    try check(unambiguous, "Displayed rail endpoints were not distinguishable: \(calibration)")
+                    var displayTransitions: [[String: Any]] = []
+                    for offset in offsets.dropFirst() {
+                        table.scrollHorizontally(to: 0)
+                        try await Task.sleep(for: .milliseconds(70))
+                        fieldFocus("attachment")
+                        table.scrollHorizontally(to: offset)
+                        window.displayIfNeeded()
+                        try await Task.sleep(for: .milliseconds(120))
+                        let start = TableDisplayCapture.hostTime
+                        var origin: [String: Any] = [:]
+                        let settled = try await key { origin = focusSample() }
+                        try await Task.sleep(for: .milliseconds(130))
+                        let frames = capture.frames(from: start, until: TableDisplayCapture.hostTime)
+                        displayTransitions.append(["start": offset, "origin": origin, "settled": settled, "frames": frames.map { frame in
+                            let offset = frame.fingerprint == atOrigin ? 0 : frame.fingerprint == atTarget ? end : nil
+                            return ["afterKeyMs": (frame.displayTime - start) * 1_000,
+                                    "offset": offset as Any? ?? NSNull(), "fingerprint": String(frame.fingerprint, radix: 16)]
+                        }])
+                    }
+                    try await capture.stop()
+                    result["displayCalibration"] = calibration
+                    result["displayTransitions"] = displayTransitions
+                }
             }
         }
         return result

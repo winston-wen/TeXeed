@@ -5165,12 +5165,17 @@ private extension NSAttributedString.Key {
                 revealHeadingPath(turnID: anchor.turnId, segment: segment, offset: resolved.location)
                 let target = readerForSource(turn: anchor.turnId, segment: segment.id, source: resolved)
                 if let displayed = visibleAnswerRange(turn: anchor.turnId, segment: segment.id, source: resolved, in: target) {
+                    // WPF centers the source link's line below a display formula.
+                    let link = owner.flatMap { turnLinkOrigins[$0] }
+                    let centerAtLink = preserveSelection && target.isDisplayFormula(at: displayed.location) &&
+                        link?.turn == anchor.turnId && (link?.reader ?? transcript) === target ? link?.range.location : nil
                     let isPicture = anchor.previewKind == "image" ||
                         (anchor.quote.hasPrefix("[图片]") && displayed.length == 1 &&
                          target.textStorage?.attribute(.texeedReadingPicture, at: displayed.location, effectiveRange: nil) != nil)
                     if isPicture, !preserveSelection { target.setSelectedRange(NSRange(location: displayed.location, length: 0)) }
                     revealReadingRange(displayed, in: target, select: !bookmark && !isPicture && !preserveSelection,
-                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus, hidePreservedSelection: preserveSelection)
+                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus,
+                                       hidePreservedSelection: preserveSelection, centerAtLink: centerAtLink)
                     return
                 }
             }
@@ -5236,7 +5241,8 @@ private extension NSAttributedString.Key {
     }
 
     private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil, select: Bool = true,
-                                    topInset: CGFloat? = nil, moveFocus: Bool = true, hidePreservedSelection: Bool = false) {
+                                    topInset: CGFloat? = nil, moveFocus: Bool = true, hidePreservedSelection: Bool = false,
+                                    centerAtLink: Int? = nil) {
         practiceWidthAnchor = nil
         cancelViewportRestore()
         cancelWidthReadingRestore()
@@ -5256,8 +5262,15 @@ private extension NSAttributedString.Key {
             let local = transcript.convert(window.convertFromScreen(rectangle), from: nil)
             // WPF's forward character rectangle in prose starts above its baseline.
             // TextKit's firstRect includes the whole line fragment instead.
-            let sourceY = hidePreservedSelection
+            var sourceY = hidePreservedSelection
                 ? forwardProseEdge(at: range.location, in: reader) ?? local.minY : local.midY
+            if let centerAtLink, let layout = reader.layoutManager {
+                let glyph = layout.glyphIndexForCharacter(at: centerAtLink)
+                if glyph < layout.numberOfGlyphs {
+                    let row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                    sourceY = transcript.convert(NSPoint(x: 0, y: reader.textContainerOrigin.y + row.minY), from: reader).y
+                }
+            }
             let top = topInset.map { local.minY - $0 } ?? (sourceY - reading.contentSize.height / 2)
             let y = max(0, min(top, transcript.bounds.height - reading.contentSize.height))
             reading.contentView.scroll(to: NSPoint(x: 0, y: y))

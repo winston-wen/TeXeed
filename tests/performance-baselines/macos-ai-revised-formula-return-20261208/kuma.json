@@ -1,0 +1,26 @@
+{
+  "host": "KUMA",
+  "version": "0.6.29",
+  "window": "MainWindow",
+  "shortFixture": {
+    "maximumScrollDip": 0,
+    "originalFormula": "x=1",
+    "revisedFormula": "x=2"
+  },
+  "longFixture": {
+    "additionalParagraphsOnEachSide": 14,
+    "settledSamplesMs": [300, 750, 1500],
+    "sameWarmAndColdPosition": true,
+    "viewportMidlineYDip": 322.645,
+    "formulaTopYDip": 294.632,
+    "formulaBottomYDip": 322.646,
+    "sourceLinkRowTopYDip": 322.645,
+    "sourceLinkRowBottomYDip": 346.045,
+    "verticalScrollDip": 393.455,
+    "maximumScrollDip": 740.773
+  },
+  "artifactsOnKuma": [
+    "artifacts/ai-cold-revised-origin-0629-kuma/revised-origin-complete-main-window/revised-origin-navigation.json",
+    "artifacts/ai-long-revised-origin-0629-kuma/long-revised-origin-main-window/long-revised-origin-navigation.json"
+  ]
+}

@@ -1174,17 +1174,29 @@ function returnBranchOrigin(){
  const child=current(),source=child.branchSource,parent=source&&state.conversations.find(c=>c.id===source.parentId),turn=parent?.turns.find(t=>t.id===source.turn);if(!parent||!turn){status('原会话或来源已不存在。');return;}
  revealFoldedTurn(turn,parent.turns);openConversation(parent.id);cancelReadingRestore();const marker=()=>document.querySelector('[data-revision-ref="'+CSS.escape('branch:'+child.id)+'"]'),owner=()=>marker()?.closest('.passage')||$(source.block);
  if(revealHeadingAncestors(turn,marker()||branchQuoteRange(source)?.startContainer||owner()))renderTurns();
+ let pendingCenter=false;
  if(!revealRevisedTableEndpoint(turn,source,marker()?.closest('.passage')||$(source.endBlock)||owner())){
   const media=branchSourceMedia(source,owner()?.querySelector('.passage-body'));
-  const row=media?.matches('.equation > .math')?media.parentElement:media;
-  const quoteRect=source.preview?.kind==='formula'&&row?null:branchQuoteRange(source)?.getClientRects()[0];
-  const box=quoteRect||(row||marker()||owner())?.getBoundingClientRect();
-  if(box){
+  const center=box=>{
+   if(!box)return;
    const viewport=$('reader'),clip=viewport.getBoundingClientRect();
+   lastReaderBounds=clip;readerRounding=0;chromeScrollOffset=null;
    viewport.scrollTop+=box.top-clip.top-clip.height/2;
+  };
+  if(media?.matches('.equation > .math')){
+   // The scrollbar observer lays out the horizontal rail before the first frame.
+   pendingCenter=true;
+   queueReadingNavigation(()=>{
+    center((marker()||media.parentElement)?.getBoundingClientRect());
+    saveReading();
+   });
+  }else{
+   const quoteRect=source.preview?.kind==='formula'&&media?null:branchQuoteRange(source)?.getClientRects()[0];
+   center(quoteRect||(media||marker()||owner())?.getBoundingClientRect());
   }
  }
- saveReading();document.querySelector('.app').focus({preventScroll:true});restoreBranchSelection();
+ if(!pendingCenter)saveReading();
+ document.querySelector('.app').focus({preventScroll:true});restoreBranchSelection();
 }
 function branchQuoteRange(source){
  const body=$(source.block)?.querySelector('.passage-body'),quote=String(source.quote||'').trim();

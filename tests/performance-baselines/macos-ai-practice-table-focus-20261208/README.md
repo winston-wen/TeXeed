@@ -12,6 +12,8 @@ Windows 0.6.29 在 KUMA 原生主窗口使用 780 × 700 DIP 的同一份宽表�
 
 AppKit 探针分别采样回调中的新焦点、按键分发完成的左端位置及延迟布局后的字段位置。它覆盖这五个起点和一次反向切换。在回到左端后手动移动横轨时，旧的延迟定位取消。原生视图使用屏幕刷新回调推进定位。探针在屏幕外运行时由同一个定位任务按时收尾。原型同步测了窄栏中的 Tab、左端位置和字段稳定在右缘，混排的单行框仍宽 120 px。
 
+原生前台探针通过 ScreenCaptureKit 从 120 Hz 实体屏采集测试窗口。五个起点均先显示左端，再显示偏移 455.563 点的远端字段。左端各出现一至两个采集帧。 [实体屏采集数据](appkit-display.json)
+
 ## 性能
 
 构建 199 与 200 在同一台 Mac 的完整 780 × 700 点面板交错测七对。相同的原生键序包含横向裁切、跨轮焦点和每键 60 ms 的延迟布局采样。同步派发的配对中位差为 −1.364 ms，含等待的整段为 +2.325 ms，净在用堆为 +15,344 B，三项分布都跨零。两版末次均有 9 个可见控件和 37 个可见视图。 [AppKit 逐对读数](appkit-paired.json)
@@ -22,6 +24,7 @@ Chromium 151 在 560 × 800 px 面板，从同一表格横向偏移 25 px 按 Ta
 bridge=artifacts/macos/TeXeed.app/Contents/Resources/Runtime/TeXeed.Mac.Bridge
 driver=tests/TeXeed.Mac.Tests/ai_reader_interactions_native/run.py
 python3 "$driver" --bridge "$bridge" --full-practice-panel --practice-focus normal --practice-table-tabs
+python3 "$driver" --bridge "$bridge" --full-practice-panel --practice-focus normal --practice-table-tabs --practice-table-display
 python3 "$driver" --bridge "$bridge" --mixed-geometry
 python3 "$driver" --bridge "$bridge" --mixed-grading
 node --test prototypes/ai-chat-v02/{forms,forms-grading,form-viewport,form-unlock-queue,form-grading-queue}-browser.test.cjs

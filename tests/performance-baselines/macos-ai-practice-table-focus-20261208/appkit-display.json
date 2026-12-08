@@ -1,0 +1,153 @@
+{
+  "screen": {
+    "backend": "ScreenCaptureKit on the active physical display, window-filtered",
+    "points": [
+      1352,
+      878
+    ],
+    "scale": 2,
+    "refreshHz": 120
+  },
+  "probeWindowPt": [
+    780,
+    700
+  ],
+  "samples": [
+    {
+      "initialPt": 100,
+      "focusAtOrigin": "far",
+      "focusAtRest": "far",
+      "outerScrollPt": [
+        76.625,
+        76.625
+      ],
+      "terminalPt": 455.5633333333333,
+      "frames": [
+        {
+          "offsetPt": 0,
+          "afterKeyMs": 24.893
+        },
+        {
+          "offsetPt": 0,
+          "afterKeyMs": 33.226
+        },
+        {
+          "offsetPt": 455.5633333333333,
+          "afterKeyMs": 49.893
+        },
+        {
+          "offsetPt": 455.5633333333333,
+          "afterKeyMs": 58.226
+        }
+      ]
+    },
+    {
+      "initialPt": 200,
+      "focusAtOrigin": "far",
+      "focusAtRest": "far",
+      "outerScrollPt": [
+        76.625,
+        76.625
+      ],
+      "terminalPt": 455.5633333333333,
+      "frames": [
+        {
+          "offsetPt": 0,
+          "afterKeyMs": 20.892
+        },
+        {
+          "offsetPt": 0,
+          "afterKeyMs": 29.225
+        },
+        {
+          "offsetPt": 455.5633333333333,
+          "afterKeyMs": 37.558
+        },
+        {
+          "offsetPt": 455.5633333333333,
+          "afterKeyMs": 45.891
+        }
+      ]
+    },
+    {
+      "initialPt": 350,
+      "focusAtOrigin": "far",
+      "focusAtRest": "far",
+      "outerScrollPt": [
+        76.625,
+        76.625
+      ],
+      "terminalPt": 455.5633333333333,
+      "frames": [
+        {
+          "offsetPt": 0,
+          "afterKeyMs": 24.813
+        },
+        {
+          "offsetPt": 0,
+          "afterKeyMs": 33.146
+        },
+        {
+          "offsetPt": 455.5633333333333,
+          "afterKeyMs": 49.814
+        },
+        {
+          "offsetPt": 455.5633333333333,
+          "afterKeyMs": 58.147
+        }
+      ]
+    },
+    {
+      "initialPt": 429.5633333333333,
+      "focusAtOrigin": "far",
+      "focusAtRest": "far",
+      "outerScrollPt": [
+        76.625,
+        76.625
+      ],
+      "terminalPt": 455.5633333333333,
+      "frames": [
+        {
+          "offsetPt": 0,
+          "afterKeyMs": 29.582
+        },
+        {
+          "offsetPt": 0,
+          "afterKeyMs": 37.916
+        },
+        {
+          "offsetPt": 455.5633333333333,
+          "afterKeyMs": 46.25
+        },
+        {
+          "offsetPt": 455.5633333333333,
+          "afterKeyMs": 54.584
+        }
+      ]
+    },
+    {
+      "initialPt": 455.5633333333333,
+      "focusAtOrigin": "far",
+      "focusAtRest": "far",
+      "outerScrollPt": [
+        76.625,
+        76.625
+      ],
+      "terminalPt": 455.5633333333333,
+      "frames": [
+        {
+          "offsetPt": 0,
+          "afterKeyMs": 33.699
+        },
+        {
+          "offsetPt": 455.5633333333333,
+          "afterKeyMs": 50.366
+        },
+        {
+          "offsetPt": 455.5633333333333,
+          "afterKeyMs": 58.699
+        }
+      ]
+    }
+  ]
+}

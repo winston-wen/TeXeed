@@ -75,6 +75,12 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
     assert.equal(await page.locator('#composer').inputValue(), fixture.draft);
     const link = page.locator(`#formula-origin .passage [data-open-child="${child.id}"]`);
     if (!baseline) {
+      const waitForCenteredSource = id => page.waitForFunction(id => {
+        const link = document.querySelector(`#formula-origin .passage [data-open-child="${id}"]`);
+        const clip = document.getElementById('reader').getBoundingClientRect();
+        return link && Math.abs(link.getBoundingClientRect().top - (clip.top + clip.bottom) / 2) < 1;
+      }, id);
+      await waitForCenteredSource(child.id);
       const row = await link.evaluate(button => {
         const equation = button.parentElement.previousElementSibling;
         const math = equation?.querySelector(':scope > .math');
@@ -90,7 +96,7 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
         return { overflow: math.scrollWidth - math.clientWidth, belowRow: button.getBoundingClientRect().top >= equation.getBoundingClientRect().bottom,
           numberCentered: Math.abs(captionCenter - (viewport.top + viewport.bottom) / 2) < 1,
           number: label.textContent, focus: document.activeElement.matches('.app'),
-          selected, offsetFromCenter: equation.getBoundingClientRect().top - (reader.top + reader.bottom) / 2 };
+          selected, offsetFromCenter: button.getBoundingClientRect().top - (reader.top + reader.bottom) / 2 };
       });
       assert.ok(row.overflow > 1000, JSON.stringify(row));
       assert.ok(row.belowRow && row.numberCentered && row.focus, JSON.stringify(row));
@@ -124,17 +130,19 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
       const second = await page.evaluate(() => current().id);
       assert.notEqual(second, child.id);
       await preview.locator('#branch-origin-return').click();
-      const returned = await page.evaluate(() => {
+      await waitForCenteredSource(second);
+      const returned = await page.evaluate(second => {
         const equation = document.querySelector('#formula-origin .equation');
+        const sourceLink = equation.nextElementSibling.querySelector(`[data-open-child="${second}"]`);
         const clip = document.getElementById('reader').getBoundingClientRect();
         const selection = getSelection();
         return {
           links: Array.from(equation.parentNode.querySelectorAll('[data-open-child]'), button => button.dataset.openChild),
           selected: selection.rangeCount ? selection.getRangeAt(0).cloneContents().querySelector('.math')?.dataset.tex : null,
-          centered: Math.abs(equation.getBoundingClientRect().top - (clip.top + clip.bottom) / 2) < 1,
+          centered: Math.abs(sourceLink.getBoundingClientRect().top - (clip.top + clip.bottom) / 2) < 1,
           windowFocus: document.activeElement.matches('.app')
         };
-      });
+      }, second);
       assert.deepEqual(returned, { links: [child.id, second], selected: fixture.longTeX, centered: true, windowFocus: true });
       linkRows.push(await linkRow());
       paragraphGaps.push(await followingGap());

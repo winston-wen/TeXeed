@@ -94,8 +94,12 @@ import AppKit
                 }
             }
             try await until("original formula preview and branch draft reopened") { returnButton() != nil && composer.string == "保留子会话草稿" }
+            let originStart = ContinuousClock.now
+            let originHeap = heap()
+            let recordOrigin = ProcessInfo.processInfo.environment["TEXEED_RECORD_REVISED_BRANCH_RETURN"] == "1"
             try require(returnButton(), "No real return-to-source button").performClick(nil)
             var readingState = ""
+            var originGeometry: [String: Any] = [:]
             do {
                 try await until("branch reveals the latest source formula") {
                     guard controller.currentConversationID == "root", reader.string.contains("独立结论保持原样"),
@@ -105,25 +109,41 @@ import AppKit
                     storage.enumerateAttribute(.texeedFormulaGroup, in: NSRange(location: 0, length: storage.length)) { value, range, stop in
                         guard let group = value as? AIFormulaGroup else { return }
                         formulas.append(group.specification.source)
-                        if group.specification.display && group.specification.source == "x=2" {
+                        if group.specification.display && group.specification.source == "x=2" && group.isResolved {
                             source = range
                             stop.pointee = true
                         }
                     }
                     readingState = "formulae \(formulas)"
                     guard let source else { return false }
+                    var savedLink: NSRange?
+                    storage.enumerateAttribute(.link, in: NSRange(location: 0, length: storage.length)) { value, range, stop in
+                        if value as? String == "texeed-branch:" + childID { savedLink = range; stop.pointee = true }
+                    }
+                    guard let savedLink else { return false }
                     let local = reader.convert(window.convertFromScreen(reader.firstRect(forCharacterRange: source, actualRange: nil)), from: nil)
+                    let link = reader.convert(window.convertFromScreen(reader.firstRect(forCharacterRange: savedLink, actualRange: nil)), from: nil)
                     let height = port.contentSize.height
-                    let expected = max(0, min(local.midY - height / 2, reader.bounds.height - height))
+                    let expected = max(0, min((before ? local.midY : link.minY) - height / 2, reader.bounds.height - height))
                     let selection = reader.selectedRange()
-                    readingState += ", rect \(local), clip \(port.contentView.bounds), expected Y \(expected), selection \(selection)"
-                    return reader.visibleRect.intersects(local) && abs(port.contentView.bounds.minY - expected) < 1 &&
+                    let delta = port.contentView.bounds.minY - expected
+                    readingState += ", formula \(local), link \(link), clip \(port.contentView.bounds), expected Y \(expected), selection \(selection)"
+                    originGeometry = ["formulaFromMidline": local.minY - port.documentVisibleRect.midY,
+                                      "linkFromMidline": link.minY - port.documentVisibleRect.midY,
+                                      "clampedScrollDelta": delta, "selectionLength": selection.length]
+                    return reader.visibleRect.intersects(local) && (recordOrigin || abs(delta) < 1) &&
                         (before ? NSIntersectionRange(selection, source).length > 0 : selection.length == 0)
                 }
             } catch {
                 throw Failure("\(error.localizedDescription); \(readingState)")
             }
-            return ["reopenedLatestPrimaryFromOriginalBranch": true, "foregroundUnchanged": foreground == NSWorkspace.shared.frontmostApplication?.processIdentifier]
+            let originElapsed = originStart.duration(to: .now).components
+            return ["reopenedLatestPrimaryFromOriginalBranch": true, "foregroundUnchanged": foreground == NSWorkspace.shared.frontmostApplication?.processIdentifier,
+                    "originGeometry": originGeometry,
+                    "originElapsedMs": Double(originElapsed.seconds) * 1_000 + Double(originElapsed.attoseconds) / 1e15,
+                    "originNetHeap": heap() - originHeap, "originVisibleControls": views(pane).filter {
+                        $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+                    }.count]
         }
 
         try await until("initial reading and writer ready") { reader.string.contains("独立结论保持原样") && composer.isEditable }

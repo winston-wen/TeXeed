@@ -208,6 +208,16 @@ def verify_practice_focus(report, scenario, full_panel=False):
                 interrupted = report["tabInterruptedByScroll"]
                 assert interrupted["focus"] == "far", interrupted
                 compare([interrupted["x"]], [160])
+            if "displayTransitions" in report:
+                for transition, start in zip(report["displayTransitions"], current_table["tabMatrix"]["starts"], strict=True):
+                    compare([transition["start"], transition["origin"]["x"], transition["settled"]["x"]],
+                            [start, 0, current_table["farOffset"]])
+                    assert transition["origin"]["focus"] == transition["settled"]["focus"] == "far", transition
+                    painted = [frame["offset"] for frame in transition["frames"] if frame["offset"] is not None]
+                    assert 0 in painted and painted[-1] > 0, transition
+                    after_origin = painted[painted.index(0):]
+                    first_target = next(index for index, offset in enumerate(after_origin) if offset > 0)
+                    assert all(offset > 0 for offset in after_origin[first_target:]), transition
             before, after = report["beforeFirstLeft"], report["firstLeft"]
             assert before["focus"] == after["focus"] == "甲"
             assert (before["x"], before["y"], before["focusRect"]) == (after["x"], after["y"], after["focusRect"])
@@ -295,7 +305,8 @@ def build(sources, run, baseline=False, extra_fonts=()):
     shutil.copy2(HERE / "Probe.swift", probe_source)
     flags = ["-D", "READER_BASELINE"] if baseline else []
     subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *flags,
-                    *map(str, sorted(snapshot.glob("*.swift"))), str(probe_source), "-o", str(probe)], check=True)
+                    *map(str, sorted(snapshot.glob("*.swift"))), str(probe_source),
+                    str(HERE / "TableDisplayCapture.swift"), "-o", str(probe)], check=True)
     return probe
 
 
@@ -347,6 +358,7 @@ def main():
     parser.add_argument("--practice-focus", choices=["normal", "distant", "locked"])
     parser.add_argument("--record-practice-focus", action="store_true")
     parser.add_argument("--practice-table-tabs", action="store_true", help="Capture focus, first offset, and settled offset inside a wide table")
+    parser.add_argument("--practice-table-display", action="store_true", help="Capture actual composited table frames in the fixture window")
     parser.add_argument("--full-practice-panel", action="store_true")
     parser.add_argument("--practice-status", action="store_true")
     parser.add_argument("--practice-layout", action="store_true", help="Measure first-turn paragraph and practice container geometry")
@@ -362,6 +374,8 @@ def main():
         parser.error("--inline-practice-source-breaks needs --inline-practice")
     if args.practice_table_tabs and (not args.full_practice_panel or args.practice_focus != "normal"):
         parser.error("--practice-table-tabs needs --full-practice-panel --practice-focus normal")
+    if args.practice_table_display and not args.practice_table_tabs:
+        parser.error("--practice-table-display needs --practice-table-tabs")
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", run, flush=True)
@@ -399,6 +413,8 @@ def main():
             flags.append("--practice-status")
         if args.practice_table_tabs:
             flags.append("--practice-table-tabs")
+        if args.practice_table_display:
+            flags.append("--practice-table-display")
         if args.practice_layout:
             flags.extend(["--practice-layout", "--capture-practice-layout"])
         result = subprocess.run([probe, project, notebook, *flags, "--practice-focus", args.practice_focus], env=env,

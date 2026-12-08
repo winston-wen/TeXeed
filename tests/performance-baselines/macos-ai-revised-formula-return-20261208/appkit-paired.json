@@ -1,0 +1,208 @@
+{
+  "baseline": "82193138 macOS build 200",
+  "candidate": "macOS build 201",
+  "probes": "Same optimized probe, bridge and previously revised conversation restored before each run",
+  "medianPairedDifference": {
+    "originElapsedMs": 1.282000000000039,
+    "originNetHeap": -155760,
+    "originVisibleControls": 0
+  },
+  "pairs": [
+    {
+      "201": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 428.771125,
+        "originGeometry": {
+          "clampedScrollDelta": 2.842170943040401e-14,
+          "formulaFromMidline": -28.125,
+          "linkFromMidline": -2.842170943040401e-14,
+          "selectionLength": 0
+        },
+        "originNetHeap": 925968,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      },
+      "200": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 470.026292,
+        "originGeometry": {
+          "clampedScrollDelta": -28.12499999999997,
+          "formulaFromMidline": 0,
+          "linkFromMidline": 28.12499999999997,
+          "selectionLength": 0
+        },
+        "originNetHeap": 1234608,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      }
+    },
+    {
+      "200": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 434.2065,
+        "originGeometry": {
+          "clampedScrollDelta": -28.12499999999997,
+          "formulaFromMidline": 0,
+          "linkFromMidline": 28.12499999999997,
+          "selectionLength": 0
+        },
+        "originNetHeap": 1089232,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      },
+      "201": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 433.716875,
+        "originGeometry": {
+          "clampedScrollDelta": 2.842170943040401e-14,
+          "formulaFromMidline": -28.125,
+          "linkFromMidline": -2.842170943040401e-14,
+          "selectionLength": 0
+        },
+        "originNetHeap": 923344,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      }
+    },
+    {
+      "201": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 433.024833,
+        "originGeometry": {
+          "clampedScrollDelta": 2.842170943040401e-14,
+          "formulaFromMidline": -28.125,
+          "linkFromMidline": -2.842170943040401e-14,
+          "selectionLength": 0
+        },
+        "originNetHeap": 932896,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      },
+      "200": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 432.51525,
+        "originGeometry": {
+          "clampedScrollDelta": -28.12499999999997,
+          "formulaFromMidline": 0,
+          "linkFromMidline": 28.12499999999997,
+          "selectionLength": 0
+        },
+        "originNetHeap": 1092656,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      }
+    },
+    {
+      "200": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 282.710833,
+        "originGeometry": {
+          "clampedScrollDelta": -28.12499999999997,
+          "formulaFromMidline": 0,
+          "linkFromMidline": 28.12499999999997,
+          "selectionLength": 0
+        },
+        "originNetHeap": 1113504,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      },
+      "201": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 367.910791,
+        "originGeometry": {
+          "clampedScrollDelta": 2.842170943040401e-14,
+          "formulaFromMidline": -28.125,
+          "linkFromMidline": -2.842170943040401e-14,
+          "selectionLength": 0
+        },
+        "originNetHeap": 957744,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      }
+    },
+    {
+      "201": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 280.29725,
+        "originGeometry": {
+          "clampedScrollDelta": 2.842170943040401e-14,
+          "formulaFromMidline": -28.125,
+          "linkFromMidline": -2.842170943040401e-14,
+          "selectionLength": 0
+        },
+        "originNetHeap": 941520,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      },
+      "200": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 279.01525,
+        "originGeometry": {
+          "clampedScrollDelta": -28.12499999999997,
+          "formulaFromMidline": 0,
+          "linkFromMidline": 28.12499999999997,
+          "selectionLength": 0
+        },
+        "originNetHeap": 1081280,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      }
+    },
+    {
+      "200": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 279.160458,
+        "originGeometry": {
+          "clampedScrollDelta": -28.12499999999997,
+          "formulaFromMidline": 0,
+          "linkFromMidline": 28.12499999999997,
+          "selectionLength": 0
+        },
+        "originNetHeap": 1085648,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      },
+      "201": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 281.908667,
+        "originGeometry": {
+          "clampedScrollDelta": 2.842170943040401e-14,
+          "formulaFromMidline": -28.125,
+          "linkFromMidline": -2.842170943040401e-14,
+          "selectionLength": 0
+        },
+        "originNetHeap": 949472,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      }
+    },
+    {
+      "201": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 283.251625,
+        "originGeometry": {
+          "clampedScrollDelta": 2.842170943040401e-14,
+          "formulaFromMidline": -28.125,
+          "linkFromMidline": -2.842170943040401e-14,
+          "selectionLength": 0
+        },
+        "originNetHeap": 938752,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      },
+      "200": {
+        "foregroundUnchanged": true,
+        "originElapsedMs": 279.230083,
+        "originGeometry": {
+          "clampedScrollDelta": -28.12499999999997,
+          "formulaFromMidline": 0,
+          "linkFromMidline": 28.12499999999997,
+          "selectionLength": 0
+        },
+        "originNetHeap": 1094144,
+        "originVisibleControls": 22,
+        "reopenedLatestPrimaryFromOriginalBranch": true
+      }
+    }
+  ]
+}

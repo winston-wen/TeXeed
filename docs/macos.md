@@ -313,6 +313,8 @@ HTTP 会话最后一个中止轮在时间旁提供原位的「↻ 重试」。�
 
 双击回答标题可折叠或展开该节。追问回源和公式引用跳转只展开目标正文必需的上级标题，保留相邻章节和独立轮次的折叠。重开后恢复标题状态。Mac 原生复测检查回源居中、重开及改稿前后的定位，Windows 原版专项检查标题折叠、回源和书签。 [标题及回源复测](../tests/TeXeed.Mac.Tests/ai_heading_fold_native/run.py)
 
+从追问返回改过的行间公式时，源链接所在行的顶边对齐阅读视口中线。追问仍保留发起时的公式快照。 [KUMA 与 AppKit 坐标及复测](../tests/performance-baselines/macos-ai-revised-formula-return-20261208/)
+
 在同一份 11 轮会话中，两端从底部向上经过长首轮和折叠区，再显式跳到第 10 轮。Mac 在公式延迟排版、停手和反向滚动时保留同一行的屏幕位置。回答进行中滚回前文，后续增量和整轮的保存更新都保持当前阅读位置。原来在底部时，新答复跟随底部，手势可随时取消跟随。 [原生冷开和长会话复测](../tests/TeXeed.Mac.Tests/ai_cold_reader_native/run.py)
 
 Markdown 自定义分栏沿用[共用的宽窄布局和复制规则](ai-workspace.md#连接与会话)。宽版各列属于同一 TextKit 文本容器，同一侧改宽不重建会话，空列保留列边界。窄版列内标题可折叠，宽版列内标题显示编号，不显示折叠入口。收窄时恢复已保存的折叠状态。 [KUMA 布局与 AppKit 复测](../tests/performance-baselines/macos-ai-reading-columns-20261207/)
