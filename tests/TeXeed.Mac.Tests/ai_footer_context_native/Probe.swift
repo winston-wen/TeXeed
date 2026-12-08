@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 import Darwin
 
 @MainActor private final class ProbeWindow: TeXeedWindow {
@@ -40,13 +41,14 @@ import Darwin
     }
 
     static func run() async throws {
-        let baseline = CommandLine.arguments.contains("--baseline")
+        let baseline = CommandLine.arguments.contains("--baseline") && !CommandLine.arguments.contains("--before-owned")
         let compareComposer = CommandLine.arguments.contains("--compare-composer")
         let previousComposer = compareComposer && baseline
         let window = ProbeWindow(contentRect: NSRect(x: -2400, y: 40, width: 620, height: 850),
                                  styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let content = try require(window.contentView, "Missing window content")
         let pane = AIWorkspaceView(frame: content.bounds)
+        if CommandLine.arguments.contains("--light") { pane.applyTheme(dark: false) }
         pane.autoresizingMask = [.width, .height]
         content.addSubview(pane)
         window.orderBack(nil)
@@ -111,6 +113,38 @@ import Darwin
             NSApp.sendEvent(event)
         }
         var captures: [String: Any] = [:]
+        var menuTypography: [String: Any] = [:]
+        func recordTypography(_ name: String, panel: NSWindow) throws {
+            guard CommandLine.arguments.contains("--menu-typography"), let surface = panel.contentView else { return }
+            surface.layoutSubtreeIfNeeded()
+            var fields: [[String: Any]] = []
+            for row in menuRows(panel) {
+                for label in views(row).compactMap({ $0 as? NSTextField }) where !label.isHidden {
+                    let string = label.attributedStringValue
+                    let line = CTLineCreateWithAttributedString(string)
+                    let runs = (CTLineGetGlyphRuns(line) as? [CTRun] ?? []).map { run -> [String: Any] in
+                        let attributes = CTRunGetAttributes(run) as NSDictionary
+                        let font = attributes[kCTFontAttributeName] as? NSFont
+                        return ["font": font?.fontName ?? "", "points": font?.pointSize ?? 0, "glyphs": CTRunGetGlyphCount(run)]
+                    }
+                    let rect = panel.convertToScreen(label.convert(label.bounds, to: nil))
+                    let top = panel.frame.maxY - rect.maxY
+                    let leading = rect.minX - panel.frame.minX
+                    let baseline = top + label.firstBaselineOffsetFromTop
+                    let textOrigin = leading + label.alignmentRectInsets.left
+                    let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+                    fields.append(["title": label.stringValue, "fontRuns": runs,
+                                   "frame": [leading, top, rect.width, rect.height], "textOrigin": textOrigin, "baseline": baseline,
+                                   "ink": [textOrigin + ink.minX, baseline - ink.maxY, ink.width, ink.height]])
+                }
+            }
+            menuTypography[name] = fields
+            if let image = surface.bitmapImageRepForCachingDisplay(in: surface.bounds) {
+                surface.cacheDisplay(in: surface.bounds, to: image)
+                let root = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+                try image.representation(using: .png, properties: [:])?.write(to: root.appendingPathComponent(name + ".png"))
+            }
+        }
         if !baseline || compareComposer {
             let expectedDraft = composer.string
             var samples: [String: Any] = [:]
@@ -159,6 +193,7 @@ import Darwin
                     let rect = menu.convertToScreen(local.convert(local.bounds, to: nil))
                     try check(abs(rect.minX - menu.frame.minX - 4) < 0.6 && abs(menu.frame.maxY - rect.maxY - 3) < 0.6,
                               "Standard menu row starts at the wrong inset: \(rect), menu \(menu.frame)")
+                    if name == "inside-selection" { try recordTypography("composer-edit", panel: menu) }
                     try key(53, "\u{1b}", in: menu)
                     try check(ownedMenu() == nil && window.firstResponder === composer, "Composer lost focus after Escape")
                 }
@@ -253,6 +288,7 @@ import Darwin
                                   "Footer menu or answer selection changed at \(name)")
                         try check(abs(panel.frame.width - 149.07) < 1 && abs(panel.frame.height - 85.72) < 1,
                                   "Footer menu frame \(panel.frame) differs from WPF")
+                        if name == "glyph", width == 620 { try recordTypography("reply-footer", panel: panel) }
                         try key(53, "\u{1b}", in: panel)
                         try check(ownedMenu() == nil && window.firstResponder === reader, "Escape did not return focus to reader")
                     }
@@ -323,6 +359,7 @@ import Darwin
             try check(answerRows.map { $0.isAccessibilityEnabled() } == [true, false, false, false, true, true, true, true],
                       "Wrong body menu enabled states")
             try check(abs(answerPanel.frame.width - 155.20) < 1 && abs(answerPanel.frame.height - 216.92) < 1, "Wrong cold body frame")
+            try recordTypography("answer", panel: answerPanel)
             try key(125, "\u{F701}", in: answerPanel)
             try key(125, "\u{F701}", in: answerPanel)
             try check(answerPanel.firstResponder === answerRows[4], "Down did not skip disabled rows")
@@ -339,6 +376,7 @@ import Darwin
                       "Wrong question commands")
             try check(questionRows.map { $0.isAccessibilityEnabled() } == [false, false, true], "Wrong question menu enabled states")
             try check(abs(questionPanel.frame.width - 178) < 1 && abs(questionPanel.frame.height - 85.72) < 1, "Wrong question frame")
+            try recordTypography("question", panel: questionPanel)
             try key(125, "\u{F701}", in: questionPanel)
             try key(36, "\r", in: questionPanel)
             try check(ownedMenu() == nil && text.substring(with: reader.selectedRange()) == "请复核这段引文。", "Enter did not select only the question")
@@ -363,6 +401,7 @@ import Darwin
             try check(openedEditor(), "Whole-turn editing did not mount its native editor")
         }
         try check(composer.string == "保留原稿", "Footer menu changed draft")
+        if !menuTypography.isEmpty { captures["menuTypography"] = menuTypography }
         let result = try JSONSerialization.data(withJSONObject: captures, options: [.sortedKeys])
         print(String(decoding: result, as: UTF8.self))
         withExtendedLifetime(controller) {}

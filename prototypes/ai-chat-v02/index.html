@@ -665,10 +665,15 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
   height:calc(var(--menu-line) + 10px); padding:5px 8px 5px 28px; gap:24px; white-space:nowrap;
   color:inherit; font:12px/var(--menu-line) var(--sans); border:0; border-radius:0; background:transparent; outline:none }
 :is(.reading-command-menu,.revision-menu) button[data-gesture]::after { content:attr(data-gesture); flex:none }
+:is(#answer-menu,#question-citation-menu,#reply-footer-menu,#composer-edit-menu) button:not([hidden]) {
+  font-family:"Microsoft YaHei UI",var(--sans)
+}
+:is(#answer-menu,#question-citation-menu) button[data-gesture]::after { width:37.2px }
+#question-citation-menu button[data-gesture="Ctrl+A"]::after { width:37.6167px }
 :is(.reading-command-menu,.revision-menu) button:disabled { opacity:.4 }
 :is(.reading-command-menu,.revision-menu) button:enabled:is(:hover,:focus) { background:var(--menu-hot) }
 #composer-edit-menu button:not([hidden]) { height:22px; padding:0 20px 0 35px }
-#composer-edit-menu button::after { width:37.2px; color:var(--menu-shortcut) }
+#composer-edit-menu button::after { width:37.29px; color:var(--menu-shortcut) }
 #composer-edit-menu button:disabled { opacity:1; color:#707070 }
 #composer-edit-menu button:disabled::after { color:#989898 }
 .reading-command-menu hr { height:1px; margin:2px 0 2px 30px; border:0; background:#d7d7d7 }

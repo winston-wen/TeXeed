@@ -3,6 +3,17 @@ import CoreText
 
 /// AI popups share the owned window and row pool, but not focus or layout policy.
 @MainActor final class AIComposerChoicesPopup {
+    enum MenuTypography {
+        case applicationMenu, textBox
+
+        func baselineFromRowTop(captionHeight: CGFloat) -> CGFloat {
+            switch self {
+            case .applicationMenu: 17.1867 + (captionHeight - 15.24) / 2
+            case .textBox: 16.9933
+            }
+        }
+    }
+
     struct ReadingLayout {
         let width: CGFloat
         let captionHeight: CGFloat
@@ -10,6 +21,7 @@ import CoreText
         var childAnchor: NSRect?
         var locked = false
         var standardEdit = false
+        var typography: MenuTypography?
         var branchNavigation = false
         var keepsOwnerWindow = false
         var takesFocusOnRow = false
@@ -321,7 +333,8 @@ import CoreText
         scroll.hasVerticalScroller = overflows
         if panel.frame != frame { panel.setFrame(frame, display: true) }
         scrollBottom?.constant = -1 - shadowInset - (isStandardEditMenu ? panel.frame.height - height : 0)
-        scrollTrailing?.constant = -1 - shadowInset - (isStandardEditMenu ? panel.frame.width - width : 0)
+        let windowRounding = readingLayout?.typography == nil ? 0 : panel.frame.width - width
+        scrollTrailing?.constant = -1 - shadowInset - windowRounding
         if isStandardEditMenu {
             let chromeHeight = max(0, height - shadowInset)
             standardChrome?.frame = NSRect(x: 0, y: panel.frame.height - chromeHeight,
@@ -753,7 +766,7 @@ import CoreText
         guard entries.indices.contains(row), let view = rows[row] else { return }
         view.apply(entries[row], selected: selected == row, highlighted: highlighted == row, palette: palette,
                    isCommand: isCommandMenu, readingCaptionHeight: readingLayout?.captionHeight, isLocked: isLockedMenu,
-                   standardEdit: isStandardEditMenu,
+                   standardEdit: isStandardEditMenu, typography: readingLayout?.typography,
                    pickerStyle: pickerStyle, pickerFocus: pickerStyle != nil && focused == row,
                    branchNavigation: isBranchMenu)
     }
@@ -791,16 +804,17 @@ import CoreText
     }
 
     private final class ChoiceRow: NSView {
-        private let caption = NSTextField(labelWithString: "")
+        private let caption = MenuLabel(labelWithString: "")
         private var leading: NSLayoutConstraint!
         private var height: NSLayoutConstraint!
         private var trailing: NSLayoutConstraint!
-        private var gesture: NSTextField?
+        private var gesture: MenuLabel?
         private var gestureWidth: NSLayoutConstraint?
         private var gestureHeight: NSLayoutConstraint?
         private var gestureTrailing: NSLayoutConstraint?
         private var mark: MenuMark?
         private var command = false
+        private var typography: MenuTypography?
         private var historyFocusInk: NSColor? { didSet { needsDisplay = true } }
         private var branchCaption: NSAttributedString? { didSet { needsDisplay = true } }
         var activate: (() -> Void)?
@@ -831,19 +845,25 @@ import CoreText
 
         func apply(_ item: AIComposerChoice, selected: Bool, highlighted: Bool, palette: Palette,
                    isCommand: Bool, readingCaptionHeight: CGFloat?, isLocked: Bool, standardEdit: Bool,
-                   pickerStyle: PickerStyle?, pickerFocus: Bool,
+                   typography: MenuTypography?, pickerStyle: PickerStyle?, pickerFocus: Bool,
                    branchNavigation: Bool) {
             let label = item.label
             if caption.stringValue != label {
                 caption.stringValue = label
                 setAccessibilityLabel(label)
             }
-            if command != isCommand || pickerStyle != nil {
+            if command != isCommand || self.typography != typography || pickerStyle != nil {
                 command = isCommand
-                caption.font = pickerStyle.map { NSFont(name: "Segoe UI", size: $0.fontSize) ?? .systemFont(ofSize: $0.fontSize) }
-                    ?? .systemFont(ofSize: isCommand ? 12 : 13)
+                self.typography = typography
+                if typography != nil { caption.font = MenuLabel.commandFont }
+                else {
+                    caption.font = pickerStyle.map { NSFont(name: "Segoe UI", size: $0.fontSize) ?? .systemFont(ofSize: $0.fontSize) }
+                        ?? .systemFont(ofSize: isCommand ? 12 : 13)
+                }
                 setAccessibilityRole(isCommand ? .menuItem : .row)
             }
+            let baseline = typography?.baselineFromRowTop(captionHeight: readingCaptionHeight ?? 15.24)
+            caption.menuBaselineFromRowTop = baseline
             leading.constant = isLocked || standardEdit ? 35 : isCommand ? 28 : 8
             height.constant = readingCaptionHeight ?? pickerStyle.map { $0.rowHeight - 10 } ?? (isCommand ? 15.24 : 17.29)
             toolTip = isCommand ? item.help : label
@@ -853,6 +873,9 @@ import CoreText
                 if !key.isEmpty {
                     let hint = gesture ?? makeGesture()
                     if hint.stringValue != key { hint.stringValue = key }
+                    let hintFont = typography == nil ? NSFont.systemFont(ofSize: 12) : MenuLabel.commandFont
+                    if hint.font != hintFont { hint.font = hintFont }
+                    hint.menuBaselineFromRowTop = baseline
                     if standardEdit {
                         hint.textColor = item.isAvailable
                             ? (palette.dark ? NSColor(srgbRed: 252 / 255, green: 243 / 255, blue: 244 / 255, alpha: 1) : palette.practiceMuted)
@@ -862,7 +885,7 @@ import CoreText
                             : readingCaptionHeight == nil ? palette.muted : palette.practiceMuted
                     }
                     hint.isHidden = false
-                    let width: CGFloat = isLocked ? 37.29 : key == "Ctrl+A" ? 37.6167 : 37.2
+                    let width: CGFloat = systemColors ? 37.29 : key == "Ctrl+A" ? 37.6167 : 37.2
                     let right: CGFloat = systemColors ? 20 : 8
                     gestureWidth?.constant = width
                     gestureHeight?.constant = readingCaptionHeight ?? 15.24
@@ -943,8 +966,8 @@ import CoreText
             return view
         }
 
-        private func makeGesture() -> NSTextField {
-            let label = NSTextField(labelWithString: "")
+        private func makeGesture() -> MenuLabel {
+            let label = MenuLabel(labelWithString: "")
             label.font = .systemFont(ofSize: 12)
             label.maximumNumberOfLines = 1
             label.setAccessibilityElement(false)
@@ -967,6 +990,38 @@ import CoreText
         }
 
         override func accessibilityPerformPress() -> Bool { activate?(); return true }
+    }
+
+    private final class MenuLabel: NSTextField {
+        static let commandFont = AIBranchNavigationTypography.microsoftYaHei(size: 12, ui: true)
+        var menuBaselineFromRowTop: CGFloat? {
+            didSet { if oldValue != menuBaselineFromRowTop { needsDisplay = true } }
+        }
+
+        override var firstBaselineOffsetFromTop: CGFloat {
+            guard let baseline = menuBaselineFromRowTop, let row = superview else { return super.firstBaselineOffsetFromTop }
+            let rect = convert(bounds, to: row)
+            let top = row.isFlipped ? rect.minY - row.bounds.minY : row.bounds.maxY - rect.maxY
+            return baseline - top
+        }
+
+        override func draw(_ dirtyRect: NSRect) {
+            guard menuBaselineFromRowTop != nil, let context = NSGraphicsContext.current?.cgContext else {
+                super.draw(dirtyRect)
+                return
+            }
+            let line = CTLineCreateWithAttributedString(attributedStringValue)
+            let left = bounds.minX + alignmentRectInsets.left
+            let baseline = isFlipped ? bounds.minY + firstBaselineOffsetFromTop : bounds.maxY - firstBaselineOffsetFromTop
+            context.saveGState()
+            context.clip(to: bounds)
+            context.translateBy(x: left, y: baseline)
+            if isFlipped { context.scaleBy(x: 1, y: -1) }
+            context.textMatrix = .identity
+            context.textPosition = .zero
+            CTLineDraw(line, context)
+            context.restoreGState()
+        }
     }
 
     private final class MenuMark: NSView {

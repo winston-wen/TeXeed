@@ -57,11 +57,10 @@ def seed(work, *, citation=False):
     return project, home
 
 
-def trial(binary, work, bridge, baseline, citation, compare_composer):
+def trial(binary, work, bridge, baseline, citation, flags):
     project, home = seed(work, citation=citation)
     environment = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
-    args = [binary, project, *(["--baseline"] if baseline else []),
-            *(["--compare-composer"] if compare_composer else [])]
+    args = [binary, project, *(["--baseline"] if baseline else []), *flags]
     result = subprocess.run(args, env=environment, capture_output=True, text=True, timeout=30)
     (work / "probe.log").write_text(result.stdout + result.stderr)
     if result.returncode:
@@ -106,6 +105,23 @@ def build_citation(root, destination):
     return executable
 
 
+def verify_menu_typography(samples):
+    reference_path = ROOT / "tests/performance-baselines/macos-ai-menu-typography-20261209/windows.json"
+    reference = json.loads(reference_path.read_text())
+    face = reference["glyphRun"]
+    for menu, titles in reference["menus"].items():
+        measured = {label["title"]: label for label in samples[menu]}
+        for title, geometry in titles.items():
+            current = measured[title]
+            assert current["fontRuns"] and all(
+                run["font"] == face["font"] and run["points"] == face["points"] for run in current["fontRuns"]
+            ), (menu, title, current["fontRuns"])
+            assert abs(current["baseline"] - geometry["baseline"]) < 0.05, (menu, title, current)
+            assert abs(current["textOrigin"] - geometry["textOrigin"]) <= 0.5, (menu, title, current)
+            for actual, expected, tolerance in zip(current["ink"], geometry["ink"], [0.5, 0.05, 0.12, 0.05]):
+                assert abs(actual - expected) <= tolerance, (menu, title, current, geometry)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", required=True, type=Path)
@@ -116,6 +132,9 @@ def main():
     parser.add_argument("--citation", action="store_true")
     parser.add_argument("--compare-composer", action="store_true",
                         help="compare the previous native composer menu and keep asserting the existing owned footer menu")
+    parser.add_argument("--before-owned", action="store_true", help="run current owned-menu assertions on the reference build")
+    parser.add_argument("--menu-typography", action="store_true", help="record and check menu glyph runs with the matching Windows font")
+    parser.add_argument("--light", action="store_true", help="use the light reading theme")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="footer-"))
@@ -137,13 +156,19 @@ def main():
                      for name, path in versions.items()}
             binaries = {name: result.result() for name, result in tasks.items()}
     results = []
+    flags = [flag for enabled, flag in [(args.compare_composer, "--compare-composer"), (args.before_owned, "--before-owned"),
+                                        (args.menu_typography, "--menu-typography"), (args.light, "--light")] if enabled]
     for pair in range(args.pairs + (1 if args.before else 0)):
         order = list(versions) if pair % 2 else list(reversed(versions))
         results.append({name: trial(binaries[name], work / f"{pair:02}-{name}", args.bridge.resolve(),
-                                    name == "baseline", args.citation, args.compare_composer)
+                                    name == "baseline", args.citation, flags)
                         for name in order})
         print(f"PASS AppKit reply footer pair {pair + 1}", flush=True)
     (work / "native.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
+    if args.menu_typography:
+        for pair in results:
+            verify_menu_typography(pair["candidate"]["menuTypography"])
+        print("PASS AppKit menu glyph outlines, origins and baselines", flush=True)
 
 
 if __name__ == "__main__":

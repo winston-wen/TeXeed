@@ -417,6 +417,8 @@ AI 回答中的普通单元格没有选区时，右键会选中整表。「复�
 
 在主输入框按下右键时，焦点进入输入框。松开时根据落点保留原选区或移动光标，再显示剪切、复制、粘贴。Shift+F10 从当前光标打开同一菜单。 [原生与原型复测](../tests/performance-baselines/macos-ai-composer-menu-20261209/)
 
+答复、提问、轮尾与主输入框菜单的标题和快捷键共用 Microsoft YaHei UI Regular 12 点及各自行基线。应用优先读取私有字库中的匹配字面。正文与主输入框使用各自的菜单文字起点和行间距。 [KUMA 与 Mac 字形对照](../tests/performance-baselines/macos-ai-menu-typography-20261209/)
+
 焦点在回答正文、表格或已发送引文时，按 Shift+F10 从光标或选区的活动端打开相应菜单。保留当前选区和阅读位置。光标在正文中而没有选区时，可复制或整理所在段落，批注命令进入选区模式。答复时间仍打开整轮菜单。 [原生键盘菜单复测](../tests/performance-baselines/macos-ai-answer-keyboard-context-20261206/)
 
 编辑历史默认显示本轮最新保存稿，可以切换到历次用户稿、AI 稿和原答。历史版本中的相对图片从打开的项目目录读取，切换版本后展示该版引用的图片。正文图片沿用固定的阅读行高，从所在行的基线向上绘制，可能覆盖前文；阅读区边界裁切溢出的部分。点图仍打开完整原图。 [KUMA 对照与原生复测](../tests/performance-baselines/macos-ai-history-picture-flow-20261207/)

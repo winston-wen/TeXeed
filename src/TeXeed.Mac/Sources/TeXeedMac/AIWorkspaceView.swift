@@ -5688,6 +5688,7 @@ private extension NSAttributedString.Key {
                   commandPoint: screenPoint, readingLayout: .init(width: menu.kind.width + selectionWidth, captionHeight: lineHeight,
                                                                   centered: centered, locked: menu.kind.isLocked,
                                                                   standardEdit: menu.kind == .composer,
+                                                                  typography: menu.kind.typography,
                                                                   keepsOwnerWindow: menu.kind == .replyTime || menu.kind == .composer || defersFocus,
                                                                   takesFocusOnRow: defersFocus)) { id in
             guard let item = actions[id] else { return }
@@ -6529,6 +6530,13 @@ private extension NSAttributedString.Key {
         case answer, question, replyTime, revision, revisionSelection, lockedTable, lockedFormula, tableRail, editor, composer
         var isLocked: Bool { self == .lockedTable || self == .lockedFormula }
         var isRevision: Bool { self == .revision || self == .revisionSelection || isLocked }
+        var typography: AIComposerChoicesPopup.MenuTypography? {
+            switch self {
+            case .answer, .question, .replyTime: .applicationMenu
+            case .composer: .textBox
+            default: nil
+            }
+        }
         var width: CGFloat {
             switch self {
             case .answer: 70 + 85.2
