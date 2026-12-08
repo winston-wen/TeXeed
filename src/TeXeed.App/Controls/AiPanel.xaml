@@ -32,9 +32,9 @@
  <local:ChatWorkspaceGrid x:Name="ChatRoot" Background="{DynamicResource EditorBackground}">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <DockPanel x:Name="MessageSearchPanel" Grid.Row="0" Visibility="Collapsed" Margin="20,0,14,8"><Button DockPanel.Dock="Right" Content="↓" Click="NextMatch_Click" Padding="5,3"/><Button DockPanel.Dock="Right" Content="↑" Click="PreviousMatch_Click" Padding="5,3"/><TextBlock x:Name="MessageMatchStatus" DockPanel.Dock="Right" Text="0" VerticalAlignment="Center" Margin="6,0"/><TextBox x:Name="MessageSearchBox" TextChanged="MessageSearch_Changed" ToolTip="查找问题和回答" AutomationProperties.Name="查找当前 AI 对话"/></DockPanel>
-  <Grid x:Name="ReadingArea" Grid.Row="1" ClipToBounds="True" Margin="8,0,14,0">
+  <Grid x:Name="ReadingArea" Grid.Row="1" ClipToBounds="True" Margin="8,0,0,0">
   <!-- Reserve a stable gutter: first overflow must not reflow every rich document. -->
-   <ItemsControl x:Name="History" Margin="0,8,8,0" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.CacheLength="0.5" VirtualizingPanel.CacheLengthUnit="Page" VirtualizingPanel.VirtualizationMode="Standard">
+   <ItemsControl x:Name="History" Margin="0,8,0,0" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.CacheLength="0.5" VirtualizingPanel.CacheLengthUnit="Page" VirtualizingPanel.VirtualizationMode="Standard">
      <ItemsControl.Template><ControlTemplate TargetType="ItemsControl"><local:ChatScrollViewer x:Name="MessagesScroll" CanContentScroll="True" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" PreviewMouseWheel="MessagesScroll_Wheel"><ItemsPresenter/></local:ChatScrollViewer></ControlTemplate></ItemsControl.Template>
     <ItemsControl.ItemsPanel><ItemsPanelTemplate><local:ChatVirtualizingPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
     <ItemsControl.Resources><DataTemplate DataType="{x:Type ai:AiTurn}"><local:AiTurnView Turn="{Binding}" Loaded="Turn_Loaded" Margin="12,0,0,30"/></DataTemplate></ItemsControl.Resources>

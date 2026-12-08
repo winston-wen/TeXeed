@@ -62,6 +62,10 @@ internal static partial class Program
         Check(border.CornerRadius == new CornerRadius(0) && border.BorderThickness == new Thickness(0, 1, 0, 0) && toolbar.BorderThickness.Top == 0 && send.ActualWidth == 24 && add.ActualHeight == 24, "Composer region or toolbar geometry diverged");
         var borderOrigin = border.TranslatePoint(new Point(), panel);
         var reader = (Grid)panel.FindName("ReadingArea");
+        var readerScroll = Descendants<ChatScrollViewer>(reader).Single();
+        var scrollBar = (ScrollBar)readerScroll.Template.FindName("PART_VerticalScrollBar", readerScroll);
+        Check(Math.Abs(scrollBar.TranslatePoint(new Point(scrollBar.ActualWidth, 0), panel).X - panel.ActualWidth) < .5,
+            "Reader scrollbar must meet the right edge of the panel");
         var readerBottom = reader.TranslatePoint(new Point(0, reader.ActualHeight), panel).Y;
         Check(Math.Abs(borderOrigin.X) < .5 && Math.Abs(border.ActualWidth - panel.ActualWidth) < .5 && Math.Abs(borderOrigin.Y + border.ActualHeight - panel.ActualHeight) < .5, "Composer region does not span the panel's lower edge");
         Check(readerBottom <= borderOrigin.Y + .5, "Reading area overlaps the independent composer region");

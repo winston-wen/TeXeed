@@ -26,7 +26,7 @@ public partial class AiPanel
     {
         foreach (UIElement element in ChatRoot.Children) Grid.SetRow(element, Grid.GetRow(element) + 1);
         ChatRoot.RowDefinitions.Insert(0, new RowDefinition { Height = GridLength.Auto });
-        History.Margin = new Thickness(0, 4, 8, 0);
+        History.Margin = new Thickness(0, 4, 0, 0);
         var bar = new DockPanel { Margin = new Thickness(20, 7, 14, 3), VerticalAlignment = VerticalAlignment.Center, LastChildFill = false };
         var map = new Button { Content = "会话关系", Padding = new Thickness(8, 3, 8, 3), VerticalAlignment = VerticalAlignment.Center };
         var parent = new Button { Content = "↑ 上游会话", Padding = new Thickness(8, 3, 8, 3), VerticalAlignment = VerticalAlignment.Center };
