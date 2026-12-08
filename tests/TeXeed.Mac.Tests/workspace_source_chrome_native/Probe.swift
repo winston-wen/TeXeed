@@ -21,6 +21,13 @@ import PDFKit
 
     private static func run(_ front: pid_t?) async throws {
         let directory = URL(fileURLWithPath: CommandLine.arguments[2]).standardizedFileURL.resolvingSymlinksInPath()
+        if CommandLine.arguments.contains("--cold-ai") {
+            let routes = try await coldConversationFocus(project: directory)
+            let frontUnchanged = !NSApp.isActive && NSWorkspace.shared.frontmostApplication?.processIdentifier == front
+            let result: [String: Any] = ["frontUnchanged": frontUnchanged, "coldConversationFocus": routes]
+            print(String(decoding: try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys]), as: UTF8.self))
+            return
+        }
         let main = directory.appendingPathComponent("main.tex")
         let method = directory.appendingPathComponent("sections/method.tex")
         let mainText = try String(contentsOf: main, encoding: .utf8)
@@ -267,6 +274,81 @@ import PDFKit
         try check(unchanged, "Test would affect foreground")
         print(String(decoding: try JSONSerialization.data(withJSONObject: ["frontUnchanged": unchanged, "rows": results, "actualFocusRoutes": pointerEvidence as Any? ?? NSNull()],
                                                            options: [.sortedKeys]), as: UTF8.self))
+    }
+
+    private static func coldConversationFocus(project: URL) async throws -> [String: Any] {
+        let main = project.appendingPathComponent("main.tex")
+        let method = project.appendingPathComponent("sections/method.tex")
+        let other = project.appendingPathComponent("sections/introduction.tex")
+        let ai = "texeed://ai/cold-focus", draft = "冷开时保留的会话草稿"
+        let mainKey = WorkspaceView.sourceTabKey(main.path), methodKey = WorkspaceView.sourceTabKey(method.path)
+        let otherKey = WorkspaceView.sourceTabKey(other.path)
+        let saved = WorkspaceTabLayout(left: .init(tabs: [mainKey, methodKey, ai], active: ai),
+                                       right: .init(tabs: [otherKey, main.path], active: otherKey), focused: .left)
+        let defaults = UserDefaults.standard
+        defaults.set(false, forKey: "live")
+        defaults.set([main.path: ["baseTabs": try JSONEncoder().encode(saved), "tabs": [main.path, method.path, other.path],
+                                  "active": main.path]], forKey: "projectViews")
+        let window = GeometryWindow(contentRect: NSRect(x: -5300, y: 50, width: 1280, height: 720),
+                                    styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        let delegate = AppDelegate(window: window, displayPrefersCurrentGrid: { _ in false })
+        delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: NSApp))
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        delegate.application(NSApp, open: [main])
+        let workspace = try unwrap(window.contentView.flatMap { walk($0).compactMap { $0 as? WorkspaceView }.first },
+                                   "missing cold project workspace")
+        func composer() -> NSTextView? {
+            walk(workspace).compactMap { $0 as? NSTextView }.first {
+                !$0.isHiddenOrHasHiddenAncestor && $0.accessibilityLabel() == "AI 对话输入" && $0.string == draft
+            }
+        }
+        let right = workspace.sourceEditor(in: .right)
+        for _ in 0..<180 {
+            if workspace.activeBaseTab(in: .left) == ai, workspace.activeBaseTab(in: .right) == otherKey,
+               right.isEditable, composer() != nil { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let input = try unwrap(composer(), "cold launch did not restore the original conversation draft")
+        try check(workspace.baseTabLayout == saved && right.isEditable, "cold launch did not restore the saved grids")
+        try check(window.makeFirstResponder(input), "could not establish initial AI composer focus")
+        let left = workspace.sourceEditor(in: .left)
+        func tab() throws {
+            let event = try unwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control,
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\t",
+                charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48), "missing native Ctrl+Tab")
+            window.sendEvent(event)
+            workspace.layoutSubtreeIfNeeded()
+        }
+        let memoryBefore = heap()
+        let start = DispatchTime.now().uptimeNanoseconds
+        try tab()
+        let dispatchMs = elapsed(start)
+        let immediateFocus = left.hasDocumentKeyboardFocus
+        try await Task.sleep(for: .milliseconds(100))
+        workspace.layoutSubtreeIfNeeded()
+        let settledMs = elapsed(start)
+        let netLiveBytes = heap() - memoryBefore
+        let controls = visibleControls(workspace)
+        let focus = left.hasDocumentKeyboardFocus && left.documentPath == main.path && workspace.activeBaseTab(in: .left) == mainKey
+        let rightPreserved = workspace.activeBaseTab(in: .right) == otherKey && right.documentPath == other.path
+        if focus {
+            let editor = try unwrap(window.firstResponder as? NSTextView, "source editor did not accept text")
+            editor.insertText("% cold focus\n", replacementRange: NSRange(location: 0, length: 0))
+            try tab()
+            try check(left.hasDocumentKeyboardFocus && left.documentPath == method.path, "second tab did not focus its source")
+            try tab()
+            try check((window.firstResponder as? PDFDockTab)?.tabKey == ai && composer() === input,
+                      "return to the AI tab lost its title focus or existing draft")
+            try tab()
+            try check(left.text.hasPrefix("% cold focus\n") && left.hasDocumentKeyboardFocus, "source draft or caret lost on return")
+        }
+        try check(rightPreserved, "cold shortcut switched the other grid")
+        if !CommandLine.arguments.contains("--baseline") { try check(focus, "first source tab did not get the keyboard after cold launch") }
+        return ["immediateFocus": immediateFocus, "settledFocus": focus, "otherGridPreserved": rightPreserved,
+                "draftsPreserved": focus, "dispatchMs": dispatchMs, "settledMs": settledMs, "netLiveBytes": netLiveBytes,
+                "visibleControls": controls]
     }
 
     private static func actualFocusRoutes(project: URL, pdfURL: URL, baseline: Bool) async throws -> [String: Any] {

@@ -166,7 +166,7 @@ import Darwin
                 let tag = try number(formula.group)
                 if !before {
                     try await until("fitted formula viewport", interval: .milliseconds(4)) {
-                        reader.visibleRect.width == CGFloat(width) - 44 && scrollers().count == 1 &&
+                        reader.visibleRect.width == CGFloat(width) - 22 && scrollers().count == 1 &&
                         abs(reader.visibleRect.maxX - bounds(tag).maxX - 65) < 1
                     }
                 }
@@ -203,7 +203,7 @@ import Darwin
                 }.count
                 if !before {
                     try check(sameLine && abs(rightGap - 65) < 1 && x > initialX, "Wide formula lost its independent viewport or right tag")
-                    try check(abs(paneLabelRight - (CGFloat(width) - 101)) < 1 && abs(paneFormulaLeft - 128) < 1,
+                    try check(abs(paneLabelRight - (CGFloat(width) - 79)) < 1 && abs(paneFormulaLeft - 128) < 1,
                               "Formula or number missed its pane guide: \(paneFormulaLeft), \(paneLabelRight)")
                     try check(abs(captionBaseline - captionTarget) < 0.2,
                               "Wide formula caption missed the row center: \(captionBaseline) versus \(captionTarget)")

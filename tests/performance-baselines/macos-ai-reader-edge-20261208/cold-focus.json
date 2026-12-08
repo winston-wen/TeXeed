@@ -1,0 +1,208 @@
+{
+  "baseline": "e4ba00de",
+  "fixtureSHA256": {
+    "main.tex": "22634410c517a628fd1acb6f4c22520ae32a8ce181d79a366a40ae14c0869dd3",
+    "fixture.pdf": "4cbd074b7fcae160756f751256895f86de416662880b93c29c6b566a275f0fb6"
+  },
+  "warmupPairs": 1,
+  "hardware": "Apple M6",
+  "os": "27.2.1",
+  "pairs": [
+    {
+      "candidate": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.13625,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 104736,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 113.751584,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      },
+      "baseline": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.080625,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 125200,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 105.566292,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      }
+    },
+    {
+      "baseline": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.098125,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 142272,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 104.603875,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      },
+      "candidate": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.388291,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 132752,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 105.696125,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      }
+    },
+    {
+      "candidate": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.186,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 126992,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 111.582375,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      },
+      "baseline": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.673416,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 119552,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 114.74925,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      }
+    },
+    {
+      "baseline": {
+        "coldConversationFocus": {
+          "dispatchMs": 5.081125,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 107536,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 112.529333,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      },
+      "candidate": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.062333,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 122512,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 114.199042,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      }
+    },
+    {
+      "candidate": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.21225,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 146448,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 112.008125,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      },
+      "baseline": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.047708,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 127024,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 110.089666,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      }
+    },
+    {
+      "baseline": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.059959,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 134544,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 104.648084,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      },
+      "candidate": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.118209,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 178528,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 110.15525,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      }
+    },
+    {
+      "candidate": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.046083,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 141792,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 110.213708,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      },
+      "baseline": {
+        "coldConversationFocus": {
+          "dispatchMs": 4.169375,
+          "draftsPreserved": true,
+          "immediateFocus": true,
+          "netLiveBytes": 128032,
+          "otherGridPreserved": true,
+          "settledFocus": true,
+          "settledMs": 104.863209,
+          "visibleControls": 44
+        },
+        "frontUnchanged": true
+      }
+    }
+  ]
+}

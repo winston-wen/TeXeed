@@ -135,8 +135,8 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .chat > .search :is(input,button) { height:30.25px; box-sizing:border-box }
 .search input { min-width:0; flex:1 }
 .search span { font-size:12px; color:var(--muted) }
-.reading-shell { grid-row:3; position:relative; min-height:0; margin-inline:8px 14px; display:flex; flex-direction:column; overflow:hidden; container-type:inline-size }
-.reader { min-height:0; flex:1; margin:4px 8px 0 0; overflow-y:scroll; overflow-x:hidden; position:relative; outline:0; scrollbar-gutter:stable }
+.reading-shell { grid-row:3; position:relative; min-height:0; margin-inline-start:8px; display:flex; flex-direction:column; overflow:hidden; container-type:inline-size }
+.reader { min-height:0; flex:1; margin-top:4px; overflow-y:scroll; overflow-x:hidden; position:relative; outline:0; scrollbar-gutter:stable }
 .reading-shell { background:#2c2525 }
 :root[data-theme="light"] .reading-shell { background:#fff }
 .reader::-webkit-scrollbar { width:14px }
@@ -144,7 +144,7 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .autoscroll-indicator { position:fixed; z-index:1000; left:0; top:0; box-sizing:border-box; width:49px; height:49px; transform:translate(-50%,-50%); border:1px solid #3338; border-radius:50%; background:#dbdbdbeb; pointer-events:none; }
 .autoscroll-indicator svg { display:block; width:100%; height:100%; fill:#333; stroke:#333; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round }
 .autoscroll-indicator path { fill:none }
-.thread { --extra-ordinals:0px; margin:0; padding:8px max(0px,calc(26px + 100% - 100cqw)) 22px min(calc(48px + var(--extra-ordinals)),max(0px,calc(100% - 80px))) }
+.thread { --extra-ordinals:0px; margin:0; padding:8px max(0px,calc(18px + 100% - 100cqw)) 22px min(calc(48px + var(--extra-ordinals)),max(0px,calc(100% - 80px))) }
 .thread:has(>.branch-origin-view) { padding:12px 12px 30px 24px }
 .thread:has(>.empty) { padding:45px 12px 35px 24px }
 .turn { margin:0 0 24px }
@@ -190,7 +190,7 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 #equation-preview .equation-preview-body.scroll-active::-webkit-scrollbar-thumb { background:var(--reader-grip-active) }
 #reader[data-custom-vertical]::-webkit-scrollbar-track,
 #reader[data-custom-vertical]::-webkit-scrollbar-thumb { visibility:hidden }
-.reading-vertical-rail { position:absolute; right:8px; width:14px; cursor:default; user-select:none;
+.reading-vertical-rail { position:absolute; right:0; width:14px; cursor:default; user-select:none;
   background:var(--reader-rail); touch-action:none; z-index:1 }
 .reading-vertical-rail i { display:block; width:100%; border-radius:2px; background:var(--reader-grip) }
 .reading-vertical-rail i:hover { background:var(--reader-grip-hover) }

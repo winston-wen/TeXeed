@@ -141,8 +141,8 @@ import Darwin
             let full = values["initialFull"] as! [CGFloat]
             let narrow = values["narrowFull"] as! [CGFloat]
             try check(near(inline[2], 120) && near(inline[3], 36.5) &&
-                      near(full[0], 56) && near(full[2], 741) && near(full[3], 36.5) &&
-                      near(narrow[2], 485) && near(narrow[3], 36.5),
+                      near(full[0], 56) && near(full[2], 763) && near(full[3], 36.5) &&
+                      near(narrow[2], 507) && near(narrow[3], 36.5),
                       "single-line container frames differ: \(inline), \(full), \(narrow)")
             try check(near(fieldBox.width, 120) && near(gradeBox.minX - fieldBox.maxX, 5) &&
                       abs(gradeBox.midY - fieldBox.midY) <= 0.25,
@@ -153,7 +153,7 @@ import Darwin
                       "native editor first glyph origin differs: \(axis), \(lightAxis), \(afterGrowthAxis)")
             try check(window.firstResponder === light && light.string == original &&
                       near(narrowAperture[0], 9) && near(grownAperture[0], 9) &&
-                      near(narrowAperture[2], 467) && near(grownAperture[2], 723),
+                      near(narrowAperture[2], narrow[2] - 18) && near(grownAperture[2], full[2] - 18),
                       "resizing the current grid left a stale editing aperture: \(narrowAperture) → \(grownAperture)")
             if let first = painted["darkDisplay"], let focused = painted["darkFocus"] {
                 for geometry in [first, focused] {

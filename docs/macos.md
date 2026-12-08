@@ -38,7 +38,7 @@ PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 tests/TeXeed.Mac.Tests/macos_stable_s
 
 ## 对照验证
 
-用 **Ctrl+Tab** 切到当前分栏的下一个标签，**Ctrl+Shift+Tab** 切到上一个，首尾循环。这两项也在「视图」菜单中。切到源码时焦点进入编辑区，切到 PDF 或 AI 时焦点停在标签标题。长按一次只切换一次。
+用 **Ctrl+Tab** 切到当前分栏的下一个标签，**Ctrl+Shift+Tab** 切到上一个，首尾循环。这两项也在「视图」菜单中。切到源码时焦点进入编辑区，切到 PDF 或 AI 时焦点停在标签标题。长按一次只切换一次。从保存的 AI 标签冷开项目后，第一次切回源码也可以直接输入。 [冷开焦点实测](../tests/performance-baselines/macos-ai-reader-edge-20261208/#冷开后的同栏焦点)
 
 TeXeed 窗口在前台时，三指向左／右横滑，在抬指后切换当前分栏的下一／上一标签，不用把指针移到标题上。每次只切一项，手势到首尾不循环。标签条上的双指横滑仍可切换；正文的双指横滚不变。如果系统已把三指横滑分配给切换桌面，TeXeed 不覆盖该系统手势。
 
@@ -298,6 +298,8 @@ F4、Option+↑ 或 Option+↓ 可从已聚焦的控件打开列表。列表独�
 「待处理消息」停靠在主输入框上方，增减条目不移动编辑框和底栏。标题在左，「继续排队」停靠右侧。每条消息的命令从右向左停靠；编辑在原行换成输入框并立即聚焦，保存后回到列表。发送中的引导不可删除。引导沿原轮继续并保留阅读位置；自动派发或点击「继续排队」产生的新一轮会在响应到达前进入视口。待处理消息不会替换独立的未发送草稿；交接和中断行为见[共同说明](ai-workspace.md)。 [KUMA 布局与操作](../tests/performance-baselines/windows-ai-composer-2235abb6/queue-operations.md) · [原生和原型复测](../tests/performance-baselines/macos-ai-queue-dock-20261207/)
 
 双击已保存轮次的时间或分隔线可折叠或展开该轮。连续折叠的首尾显示「收纳」。双击后合为一行，双击「展开」恢复逐条折叠。重开保留两种状态，回源只打开目标轮次。Windows 和 Mac 均实测了折叠行距、组后间距和操作时的位置。 [原生轮次复测](../tests/TeXeed.Mac.Tests/ai_turn_fold_native/run.py)
+
+AI 阅读区的纵向滚动条宽 14 点，贴齐分栏右边缘。视口左缘距栏边 8 点，首次溢出前后预留相同的滚动条宽度。正文左缘不动，正文、问题和分隔线随阅读视口向右延伸。 [KUMA 和 AppKit 贴边实测](../tests/performance-baselines/macos-ai-reader-edge-20261208/)
 
 HTTP 会话最后一个中止轮在时间旁提供原位的「↻ 重试」。新轮定位到阅读区后，键盘焦点仍在旧轮的页脚；独立草稿和暂停队列不变。其发送和保存行为见[共同说明](ai-workspace.md)。[KUMA 页脚与落盘对照](../tests/performance-baselines/windows-ai-composer-2235abb6/manual-retry.md) · [原生回环复测](../tests/TeXeed.Mac.Tests/ai_manual_retry_native/run.py)
 

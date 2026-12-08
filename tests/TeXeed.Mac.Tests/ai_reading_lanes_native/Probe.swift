@@ -150,13 +150,18 @@ import Darwin
 
     private static func checkGeometry() async throws {
         let notebook = try fixture()
-        let (window, pane, reader) = try makeHost(width: 620)
-        pane.show(notebook)
+        let (window, pane, reader) = try makeHost(width: 780)
         var samples: [[String: Any]] = []
-        for width: CGFloat in [620, 430, 620] {
+        for width: CGFloat in [780, 620, 430, 780] {
             // A grid can be narrower than an entire AppKit window with the same controls.
             pane.setFrameSize(NSSize(width: width, height: pane.bounds.height))
+            let scrolling = try require(reader.enclosingScrollView, "Missing reading scroll")
+            pane.show(nil)
             try await settle(pane, reader: reader)
+            let emptyClipWidth = scrolling.contentSize.width
+            pane.show(notebook)
+            try await settle(pane, reader: reader)
+            try check(scrolling.contentSize.width == emptyClipWidth, "First overflow changed the reserved reading width")
             let layout = try require(reader.layoutManager, "Missing layout manager")
             let container = try require(reader.textContainer, "Missing text container")
             let text = reader.string as NSString
@@ -192,7 +197,6 @@ import Darwin
             let footer = text.range(of: "01:01 答复")
             let positions = [firstCharacterX(source), firstCharacterX(first), firstCharacterX(second), tableRect.minX,
                              firstCharacterX(question), firstCharacterX(footer)]
-            let scrolling = try require(reader.enclosingScrollView, "Missing reading scroll")
             let clip = scrolling.contentView
             let outer = try require(scrolling.superview, "Missing reading region")
             let rail = try require(scrolling.verticalScroller, "Missing reading rail")
@@ -200,21 +204,22 @@ import Darwin
             let historyBox = scrolling.convert(scrolling.bounds, to: pane)
             let clipBox = clip.convert(clip.bounds, to: pane)
             let railBox = rail.convert(rail.bounds, to: pane)
-            try check(abs(outerBox.minX - 8) < 0.5 && abs(outerBox.maxX - (width - 14)) < 0.5 &&
-                      abs(historyBox.minX - 8) < 0.5 && abs(historyBox.maxX - (width - 22)) < 0.5 &&
-                      abs(clipBox.minX - 8) < 0.5 && abs(clipBox.maxX - (width - 36)) < 0.5 &&
-                      abs(railBox.minX - clipBox.maxX) < 0.5 && abs(railBox.width - 14) < 0.5,
+            try check(abs(outerBox.minX - 8) < 0.5 && abs(outerBox.maxX - width) < 0.5 &&
+                      abs(historyBox.minX - 8) < 0.5 && abs(historyBox.maxX - width) < 0.5 &&
+                      abs(clipBox.minX - 8) < 0.5 && abs(clipBox.maxX - (width - 14)) < 0.5 &&
+                      abs(railBox.minX - clipBox.maxX) < 0.5 && abs(railBox.width - 14) < 0.5 && abs(railBox.maxX - width) < 0.5,
                       "Reading guides at \(width), pane \(pane.bounds): region \(outerBox), history \(historyBox), clip \(clipBox), rail \(railBox)")
             try check(positions.allSatisfy { abs($0 - 56) < 0.5 }, "Wrong left edges at \(width): \(positions)")
-            try check(abs(answerLaneWidth - (width - 135)) < 0.5 && abs(tableRect.width - answerLaneWidth) < 0.5,
+            try check(abs(answerLaneWidth - (width - 113)) < 0.5 && abs(tableRect.width - answerLaneWidth) < 0.5,
                       "Wrong shared answer and table widths at \(width): \(answerLaneWidth), \(tableRect.width)")
-            try check(abs(citationLaneWidth - (width - 109)) < 0.5 && abs(citationOnlyLaneWidth - citationLaneWidth) < 0.5,
+            try check(abs(citationLaneWidth - (width - 87)) < 0.5 && abs(citationOnlyLaneWidth - citationLaneWidth) < 0.5,
                       "Wrong citation width at \(width): \(citationLaneWidth), \(citationOnlyLaneWidth)")
             let citationLines = [lineCount(first), lineCount(second)]
-            let expected = width == 620 ? 3 : 4
+            let expected = width >= 780 ? 2 : width == 620 ? 3 : 4
             try check(citationLines == [expected, expected], "Citation wrap changed at \(width): \(citationLines)")
             let documentWidth = try require(table.documentView, "Missing table document").frame.width
-            try check(table.hasHorizontalScroller && documentWidth > tableRect.width,
+            let tableOverflows = documentWidth - tableRect.width > 0.5
+            try check(table.hasHorizontalScroller == tableOverflows && (width != 430 || tableOverflows),
                       "Wide table did not keep its own horizontal scrolling")
             var citationMenus: [[String]] = []
             for (range, turnID) in [(first, "cite"), (second, "cite-only")] {
@@ -253,16 +258,32 @@ import Darwin
                 return lineRect(range).minY + layout.location(forGlyphAt: glyph).y -
                     ink.midY
             }
+            clip.scroll(to: .zero)
+            scrolling.reflectScrolledClipView(clip)
             let (overlay, bitmap) = try paintReadingOverlay(pane)
             let overlayLeft = overlay.convert(.zero, to: pane).x
             func ordinalInk(for range: NSRange) throws -> NSRect {
-                let point = overlay.convert(NSPoint(x: 0, y: try inkAxis(range)), from: reader)
+                let inkY = try inkAxis(range)
+                let origin = clip.bounds.origin
+                let needsScroll = inkY - 12 < clip.documentVisibleRect.minY || inkY + 13 > clip.documentVisibleRect.maxY
+                if needsScroll {
+                    clip.scroll(to: clip.constrainBoundsRect(NSRect(x: origin.x, y: inkY - 32,
+                                                                   width: clip.bounds.width, height: clip.bounds.height)).origin)
+                    scrolling.reflectScrolledClipView(clip)
+                }
+                defer {
+                    if needsScroll { clip.scroll(to: origin); scrolling.reflectScrolledClipView(clip) }
+                }
+                let sample = needsScroll ? try paintReadingOverlay(pane).1 : bitmap
+                let point = overlay.convert(NSPoint(x: 0, y: inkY), from: reader)
                 let expected = Int(point.y.rounded())
-                let yRange = max(0, expected - 12)..<min(bitmap.pixelsHigh, expected + 13)
+                let lower = max(0, expected - 12), upper = min(sample.pixelsHigh, expected + 13)
+                try check(lower < upper, "Ordinal is outside the painted viewport at \(width): \(point)")
+                let yRange = lower..<upper
                 var rows: [Int] = []
                 var columns: [Int] = []
                 for y in yRange {
-                    for x in 0..<48 where (bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.2 {
+                    for x in 0..<48 where (sample.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.2 {
                         rows.append(y)
                         columns.append(x)
                     }
@@ -283,19 +304,19 @@ import Darwin
             let headingDelta = try inkAxis(headingNumber) - inkAxis(headingRange)
             try check(abs(headingDelta) < 1.5, "Visible heading number axis differs by \(headingDelta)")
             let footerWidth = try laneWidth(footer)
-            try check(abs(footerWidth - (width - 96)) < 0.5, "Footer has the wrong width: \(footerWidth)")
+            try check(abs(footerWidth - (width - 74)) < 0.5, "Footer has the wrong width: \(footerWidth)")
             let footerRow = lineRect(footer)
             let footerOrigin = overlay.convert(footerRow.origin, from: reader)
-            let dividerY = Int((footerOrigin.y + 42.5).rounded(.down))
-            let divider = (0..<bitmap.pixelsWide).filter {
-                (bitmap.colorAt(x: $0, y: dividerY)?.alphaComponent ?? 0) > 0.2
-            }
-            try check(abs(footerRow.height - 26.5) < 0.5 &&
-                      divider.first.map { CGFloat($0) + overlayLeft } == 56 &&
-                      divider.last.map { CGFloat($0) + overlayLeft } == width - 41,
-                      "Footer stamp or divider differs: \(footerRow), y=\(dividerY), x=\(String(describing: divider.first))…\(String(describing: divider.last))")
+            let lower = max(0, Int(footerOrigin.y)), upper = min(bitmap.pixelsHigh, Int(footerOrigin.y + 60))
+            try check(lower < upper, "Footer is outside the painted viewport: \(footerOrigin)")
+            let dividerY = try require((lower..<upper).first { y in
+                let left = Int(56 - overlayLeft), right = Int(width - 19 - overlayLeft)
+                return (bitmap.colorAt(x: left - 1, y: y)?.alphaComponent ?? 0) < 0.2 &&
+                    (bitmap.colorAt(x: right + 1, y: y)?.alphaComponent ?? 0) < 0.2 &&
+                    (left...right).allSatisfy { (bitmap.colorAt(x: $0, y: y)?.alphaComponent ?? 0) > 0.2 }
+            }, "Footer divider did not end at the reading guide: \(footerRow)")
             func paneX(_ x: CGFloat) -> CGFloat { reader.convert(NSPoint(x: x, y: 0), from: pane).x }
-            let footerPoint = NSPoint(x: paneX(width - 41), y: footerRow.midY)
+            let footerPoint = NSPoint(x: paneX(width - 19), y: footerRow.midY)
             let footerMenu = try require(reader.menu(for: pointer(footerPoint, in: reader, window: window)),
                                          "Missing footer menu at right edge")
             try check(footerMenu.items.map(\.title) == ["整理这一轮", "请 AI 改这一轮", "编辑历史"],
@@ -323,6 +344,7 @@ import Darwin
                             "footerWidth": footerWidth, "footerRowHeight": footerRow.height,
                             "footerDividerOffset": CGFloat(dividerY) - footerOrigin.y, "headingInkDelta": headingDelta,
                             "readerRegions": [outerBox, historyBox, clipBox, railBox].map { [$0.minX, $0.width] },
+                            "emptyClipWidth": emptyClipWidth,
                             "questionOrdinalInk": [firstOrdinal.minX, firstOrdinal.minY, firstOrdinal.width, firstOrdinal.height],
                             "citationOrdinalInk": [citationOrdinal.minX, citationOrdinal.minY, citationOrdinal.width, citationOrdinal.height],
                             "footerMenu": footerMenu.items.map(\.title), "foldedLeftHit": 9])

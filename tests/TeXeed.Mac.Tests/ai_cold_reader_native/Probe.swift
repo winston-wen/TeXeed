@@ -105,9 +105,9 @@ private struct ColdReaderProbe {
                 }
                 let clipBox = clip.convert(clip.bounds, to: pane)
                 let lineWidth = container.containerSize.width - style.headIndent + style.tailIndent
-                let expectedFirstLine: [CGFloat: Int] = [520: 21, 860: 40, 876: 41, 970: 46]
+                let expectedFirstLine: [CGFloat: Int] = [520: 22, 860: 41, 876: 42, 970: 47]
                 try check(abs(pane.bounds.width - width) < 0.5 && abs(clipBox.minX - 8) < 0.5 &&
-                          abs(clipBox.width - (width - 44)) < 0.5 && abs(lineWidth - (width - 135)) < 0.5 &&
+                          abs(clipBox.width - (width - 22)) < 0.5 && abs(lineWidth - (width - 113)) < 0.5 &&
                           lines.first?["count"] as? Int == expectedFirstLine[width],
                           "common WPF paragraph or reading frame differs at \(width): \(clipBox), \(lineWidth), \(lines)")
                 runs.append(["paneWidth": pane.bounds.width, "clip": [clipBox.minX, clipBox.width],

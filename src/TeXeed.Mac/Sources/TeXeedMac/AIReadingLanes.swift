@@ -17,22 +17,25 @@ struct AIReadingLanes {
     let foldedTrailing: CGFloat
     let insets: Insets
 
-    init(panelWidth: CGFloat, viewportWidth: CGFloat, viewportLeft: CGFloat = 0, textInset: CGFloat, turnCount: Int) {
+    init(panelWidth: CGFloat, viewportWidth: CGFloat, viewportLeft: CGFloat, textInset: CGFloat, turnCount: Int, historyOnly: Bool) {
         let ordinalGutter = CGFloat(max(0, String(turnCount).count - 2)) * 11
         self.textInset = textInset
+        // The transcript tracks share the viewport's right edge. History dialogs keep their own window insets.
+        let outside = max(0, panelWidth - viewportWidth - viewportLeft)
+        let right = historyOnly ? (answer: 79 - outside, question: 53 - outside, footer: 40 - outside)
+                                : (answer: CGFloat(43), question: 17, footer: 4)
         foldedLeading = min(max(0, 8 + ordinalGutter - viewportLeft), viewportWidth)
-        foldedTrailing = min(viewportWidth, max(foldedLeading, panelWidth - 40 + ordinalGutter - viewportLeft))
+        foldedTrailing = min(viewportWidth, max(foldedLeading, viewportWidth - right.footer + ordinalGutter))
         let left = max(0, 56 + ordinalGutter - textInset - viewportLeft)
-        let rightOutsideViewport = max(0, panelWidth - viewportWidth - viewportLeft)
         lineWidth = max(1, viewportWidth - 2 * textInset)
 
         // Preserve a shared first character and usable line widths in narrow splits.
         let leading = min(left, max(0, lineWidth - 80))
         let availableTrailing = max(0, lineWidth - leading - 80)
         insets = .init(leading: leading,
-                       answerTrailing: min(availableTrailing, max(0, 79 - textInset - rightOutsideViewport)),
-                       questionTrailing: min(availableTrailing, max(0, 53 - textInset - rightOutsideViewport)),
-                       footerTrailing: min(availableTrailing, max(0, 40 - textInset - rightOutsideViewport)))
+                       answerTrailing: min(availableTrailing, max(0, right.answer - textInset)),
+                       questionTrailing: min(availableTrailing, max(0, right.question - textInset)),
+                       footerTrailing: min(availableTrailing, max(0, right.footer - textInset)))
     }
 
     var answerWidth: CGFloat { lineWidth - insets.leading - insets.answerTrailing }
@@ -41,7 +44,7 @@ struct AIReadingLanes {
     var footerWidth: CGFloat { lineWidth - insets.leading - insets.footerTrailing }
     var footerTrailing: CGFloat { textLeading + footerWidth }
 
-    // The WPF preview caps its width to MarkdownView, inside History's 8-point trailing margin.
+    // Match the equation preview's cap at the Markdown text surface.
     var equationPreviewWidth: CGFloat { max(1, footerWidth - 8) }
 
     func paragraph(lineHeight: CGFloat, track: Track = .answer) -> NSMutableParagraphStyle {

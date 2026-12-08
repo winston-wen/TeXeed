@@ -166,7 +166,7 @@ import Darwin
     #if FOLD_NATIVE_SURFACES
     static func verifyGeometry(_ row: [String: Any], fixture: String, number: String, panelWidth: CGFloat, overlayX: CGFloat) throws {
         let control = row["paintedControl"] as! [CGFloat]
-        try check(near(control[0], 8) && near(control[2], panelWidth - 48) && near(control[3], 28.125),
+        try check(near(control[0], 8) && near(control[2], panelWidth - 26) && near(control[3], 28.125),
                   "WPF folded row bounds differ: \(control)")
         let expectedNumberX: CGFloat = fixture == "pair" || fixture == "triple" ? 8 : 23.78667
         let numberAxis = row["paintedNumber"] as! [CGFloat]
@@ -183,10 +183,10 @@ import Darwin
                       near(hintAxis[0], expectedHintX + 8) && near(hintAxis[1], 18.8625),
                       "hint hit area or actual painting does not match WPF: \(hint), \(hintAxis)")
             let rightRule = expectedHintX + 41.6 + 3
-            expected = [[ruleX, 13.5625, 72], [rightRule, 13.5625, panelWidth - 40 - rightRule]]
+            expected = [[ruleX, 13.5625, 72], [rightRule, 13.5625, panelWidth - 18 - rightRule]]
         } else {
             try check(row["paintedHint"] == nil, "the middle or lone row emitted an extra group command")
-            expected = [[ruleX, 13.5625, panelWidth - 40 - ruleX]]
+            expected = [[ruleX, 13.5625, panelWidth - 18 - ruleX]]
         }
         try check(rules.count == expected.count && zip(rules, expected).allSatisfy { actual, wpf in
             abs(actual[0] + overlayX - wpf[0]) <= 0.6 && abs(actual[1] - wpf[1]) <= 0.6 && abs(actual[2] - wpf[2]) <= 0.75

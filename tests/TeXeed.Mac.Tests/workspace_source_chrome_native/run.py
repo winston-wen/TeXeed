@@ -27,9 +27,10 @@ def run():
     p.add_argument("--reference-pdf", type=Path, help="Provide a compiled ResearchNote PDF instead of running latexmk")
     p.add_argument("--bridge", type=Path, help="Also assert actual source clicks using this TeXeed bridge")
     p.add_argument("--focus-pairs", action="store_true", help="Measure live project keyboard focus in every pair")
+    p.add_argument("--cold-ai", action="store_true", help="Restore a project with AI selected before the first source shortcut")
     args = p.parse_args()
-    if args.focus_pairs and args.bridge is None:
-        p.error("--focus-pairs requires --bridge")
+    if (args.focus_pairs or args.cold_ai) and args.bridge is None:
+        p.error("--focus-pairs and --cold-ai require --bridge")
     args.output.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", out, flush=True)
@@ -79,11 +80,17 @@ def run():
                 env["TEXEED_MATCHED_STATUS_FONTS"] = "1"
             flags = ["--baseline"] if name == "baseline" else []
             fixture = project
-            if args.bridge and (i == 0 or args.focus_pairs):
+            if args.bridge and (i == 0 or args.focus_pairs or args.cold_ai):
                 fixture = home / "ResearchNote"
                 shutil.copytree(project, fixture)
                 env["TEXEED_MAC_BRIDGE"] = str(args.bridge.resolve(strict=True))
                 flags.append("--native-chrome-focus")
+                if args.cold_ai:
+                    flags.append("--cold-ai")
+                    book = home / "state/ai/projects" / (hashlib.sha256(str(fixture).upper().encode()).hexdigest().upper() + ".json")
+                    book.parent.mkdir(parents=True)
+                    book.write_text(json.dumps({"ActiveConversationId": "cold-focus", "Conversations": [
+                        {"Id": "cold-focus", "Title": "冷开焦点", "Draft": "冷开时保留的会话草稿", "Turns": []}]}))
             result = subprocess.run([binaries[name].resolve(), "--probe", fixture, *flags], text=True, env=env,
                                     timeout=15, capture_output=True)
             if result.returncode:

@@ -265,7 +265,7 @@ import Darwin
                 let box = reader.convert(projection, to: nil)
                 positions[sample.kind] = horizontal(box)
                 if width == 620 || width == 430 {
-                    let expected = min(CGFloat(sample.width), CGFloat(width - 135))
+                    let expected = min(CGFloat(sample.width), CGFloat(width - 113))
                     try check(abs(box.minX - pane.convert(pane.bounds, to: nil).minX - 56) < 0.5 &&
                               abs(size.width - expected) < 0.5 && abs(box.width - expected) < 0.5,
                               "Picture did not stay in the Windows-aligned answer lane at \(width): \(box); expected \(expected), viewport \(positions), window \(window.frame), text container \(String(describing: reader.textContainer?.size))")

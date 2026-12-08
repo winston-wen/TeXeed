@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify hidden AppKit reading geometry and compare the same fixture across builds."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 from statistics import median
@@ -29,6 +30,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--baseline", default="a393dcc")
+    parser.add_argument("--baseline-binary", type=Path, help="Reuse a compiled baseline with this measurement probe")
     parser.add_argument("--pairs", type=int, default=5)
     parser.add_argument("--diagnose-paint", action="store_true", help="Also measure identical layouts without drawing")
     args = parser.parse_args()
@@ -38,19 +40,27 @@ def main():
     output = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="reading-lanes-"))
     print("Evidence:", output, flush=True)
     candidate = output / "candidate"
-    compile_probe(REPO / SOURCE, candidate)
+    if args.pairs and args.baseline_binary:
+        baseline = args.baseline_binary.resolve(strict=True)
+        compile_probe(REPO / SOURCE, candidate)
+    elif args.pairs:
+        previous = output / "previous"
+        previous.mkdir()
+        archive = subprocess.check_output(["git", "archive", args.baseline, SOURCE], cwd=REPO)
+        subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
+        baseline = output / "baseline"
+        with ThreadPoolExecutor(2) as pool:
+            builds = [pool.submit(compile_probe, source, target) for source, target in
+                      ((previous / SOURCE, baseline), (REPO / SOURCE, candidate))]
+            for build in builds:
+                build.result()
+    else:
+        compile_probe(REPO / SOURCE, candidate)
     geometry = run(candidate)
     (output / "native.json").write_text(json.dumps(geometry, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(geometry), flush=True)
     if not args.pairs:
         return
-
-    previous = output / "previous"
-    previous.mkdir()
-    archive = subprocess.check_output(["git", "archive", args.baseline, SOURCE], cwd=REPO)
-    subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
-    baseline = output / "baseline"
-    compile_probe(previous / SOURCE, baseline)
 
     variants = [("baseline", baseline), ("candidate", candidate)]
     modes = [("performance", [])]

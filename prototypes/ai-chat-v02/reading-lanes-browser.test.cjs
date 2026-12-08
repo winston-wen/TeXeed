@@ -26,7 +26,7 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
       renderConversation();
     }, fixture);
 
-    for (const width of [620, 430, 620]) {
+    for (const width of [780, 620, 430, 780]) {
       await page.setViewportSize({ width, height: 850 });
       await page.locator('#folded .fold-line').scrollIntoViewIfNeeded();
       const actual = await page.evaluate(() => {
@@ -44,7 +44,7 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
           ?.closest('.fold-line') === folded;
         const ordinal = box('#context-origin .turn-number');
         const citationOrdinal = box('#citation-only .turn-number');
-        return { region: box('#reading-shell'), scroll: box('#reader'),
+        return { region: box('#reading-shell'), scroll: box('#reader'), rail: box('.reading-vertical-rail'),
           body: box('.answer'), table: box('.answer .table-wrap'),
           question: box('#context-origin .question-text'), citation: box('.sent-summaries'),
           citationOnly: box('#citation-only .sent-summaries'), footer: box('.turn-footer'),
@@ -55,18 +55,20 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
       for (const section of ['body', 'table', 'question', 'citation', 'citationOnly', 'footer', 'startDivider']) {
         assert.equal(actual[section].left, 56, JSON.stringify(actual));
       }
-      assert.equal(actual.body.width, width - 135);
+      assert.equal(actual.body.width, width - 113);
       assert.equal(actual.region.left, 8);
-      assert.equal(actual.region.width, width - 22);
+      assert.equal(actual.region.width, width - 8);
       assert.equal(actual.scroll.left, 8);
-      assert.equal(actual.scroll.width, width - 30);
-      assert.equal(actual.scroll.client, width - 44);
-      assert.equal(actual.table.width, width - 135);
-      assert.equal(actual.question.width, width - 109);
-      assert.equal(actual.citation.width, width - 109);
-      assert.equal(actual.citationOnly.width, width - 109);
-      assert.equal(actual.footer.width, width - 96);
-      assert.equal(actual.startDivider.width, width - 96);
+      assert.equal(actual.scroll.width, width - 8);
+      assert.equal(actual.scroll.client, width - 22);
+      assert.equal(actual.rail.left, width - 14);
+      assert.equal(actual.rail.width, 14);
+      assert.equal(actual.table.width, width - 113);
+      assert.equal(actual.question.width, width - 87);
+      assert.equal(actual.citation.width, width - 87);
+      assert.equal(actual.citationOnly.width, width - 87);
+      assert.equal(actual.footer.width, width - 74);
+      assert.equal(actual.startDivider.width, width - 74);
       assert.equal(actual.ordinalRight, 46);
       assert.equal(actual.citationOrdinalRight, 46);
       assert.equal(actual.foldedLeft, 8);

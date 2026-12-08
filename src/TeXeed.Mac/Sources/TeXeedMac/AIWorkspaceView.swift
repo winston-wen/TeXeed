@@ -144,8 +144,6 @@ private extension NSAttributedString.Key {
     private let readerSurface = NSView()
     private enum ReadingRegion {
         static let left: CGFloat = 8
-        static let right: CGFloat = 14
-        static let historyRight: CGFloat = 8
         static let rail: CGFloat = 14
     }
     private weak var readingStack: NSStackView?
@@ -1146,16 +1144,16 @@ private extension NSAttributedString.Key {
             reading.fixedVerticalRailWidth = ReadingRegion.rail
             reading.reservesVerticalRail = true
             for (child, parent, insets) in [
-                (region, readerSurface, (ReadingRegion.left, ReadingRegion.right, CGFloat.zero)),
-                (reading as NSView, region, (0, ReadingRegion.historyRight, 4))
+                (region, readerSurface, (leading: ReadingRegion.left, top: CGFloat.zero)),
+                (reading as NSView, region, (leading: 0, top: 4))
             ] {
                 child.translatesAutoresizingMaskIntoConstraints = false
                 parent.addSubview(child)
                 NSLayoutConstraint.activate([
-                    child.topAnchor.constraint(equalTo: parent.topAnchor, constant: insets.2),
+                    child.topAnchor.constraint(equalTo: parent.topAnchor, constant: insets.top),
                     child.bottomAnchor.constraint(equalTo: parent.bottomAnchor),
-                    child.leadingAnchor.constraint(equalTo: parent.leadingAnchor, constant: insets.0),
-                    child.trailingAnchor.constraint(equalTo: parent.trailingAnchor, constant: -insets.1)
+                    child.leadingAnchor.constraint(equalTo: parent.leadingAnchor, constant: insets.leading),
+                    child.trailingAnchor.constraint(equalTo: parent.trailingAnchor)
                 ])
             }
         }
@@ -3511,7 +3509,8 @@ private extension NSAttributedString.Key {
         let hasUncommittedTurn = pendingQuestion != nil && !turns.contains { $0.id == acceptedTurnID }
         return AIReadingLanes(panelWidth: readerSurface.bounds.width, viewportWidth: reading.contentSize.width,
                               viewportLeft: historyOnly ? 0 : ReadingRegion.left,
-                              textInset: readingTextInset, turnCount: turns.count + (hasUncommittedTurn ? 1 : 0))
+                              textInset: readingTextInset, turnCount: turns.count + (hasUncommittedTurn ? 1 : 0),
+                              historyOnly: historyOnly)
     }
 
     private var tableViewportWidth: CGFloat { readingLanes.answerWidth }
