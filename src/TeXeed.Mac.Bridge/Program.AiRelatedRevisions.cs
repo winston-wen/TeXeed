@@ -37,7 +37,9 @@ internal static partial class Program
         void Discover(AiConversation conversation, AiTurn before, AiTurn after, CancellationToken cancellation)
         {
             foreach (var related in AiRevisionImpact.Scan(conversation.Turns, before, after, cancellation))
-                if (related.Target != primaryId && !completed.Contains(related.Target)) candidates[related.Target] = related;
+                if (related.Target != primaryId && !completed.Contains(related.Target) &&
+                    !conversation.Turns.Any(turn => turn.Id == related.Target && IsReceiptForRevision(turn, primaryOperation)))
+                    candidates[related.Target] = related;
         }
 
         AiTurn CurrentPrimary(AiConversation conversation)

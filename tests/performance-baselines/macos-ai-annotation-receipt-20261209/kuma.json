@@ -1,0 +1,16 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.29+071734447796fb5ddc3f5a233f7c6531f8758687",
+  "turn": "01a257aa-8f54-7f01-8422-8cff13061d6c",
+  "source": "artifacts/ai-mixed-annotation-revision-0629-kuma-20261209",
+  "externalModelRequests": 0,
+  "composerBeforeSend": "",
+  "pendingReferences": {"beforeSend": 2, "beforeFirstModelResponse": 0, "afterReopen": 0},
+  "annotations": [
+    {"instruction": "把这个式子改为 x=2。", "formulaSnapshot": "x=1", "revisionBinding": true, "updatedMarker": true, "reopenedDestination": "x=2"},
+    {"instruction": "只解释这句话，不要修改。", "revisionBinding": false, "updatedMarker": false, "reopenedDestination": "原正文选区"}
+  ],
+  "sourceTurn": {"number": 1, "historyCount": 2, "newAiRevisions": 1, "bodyOutsideFormulaPreserved": true},
+  "receiptTurn": {"number": 2, "sentAnnotations": 2, "revisionHistoryCount": 0, "formulaReference": "(1:1)", "includesDiscussionResponse": true},
+  "reopenedDraftPreserved": true
+}

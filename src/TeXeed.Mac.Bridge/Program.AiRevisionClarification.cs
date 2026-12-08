@@ -61,15 +61,17 @@ internal static partial class Program
             .Select(turn => (object)new { Instruction = turn.Prompt ?? turn.Question, Question = RevisionQuestion(turn) }).ToArray();
     }
 
-    private static AiTurn RevisionTaskTurn(RevisionTarget target, string taskId, string prompt, string answer, bool waiting)
+    private static AiTurn RevisionTaskTurn(RevisionTarget target, string taskId, string prompt, string answer, bool waiting, AiTurn? receipt = null)
     {
         var now = DateTimeOffset.UtcNow;
-        var turn = new AiTurn(prompt, answer)
+        var turn = (receipt ?? new AiTurn(prompt, answer)) with
         {
-            Prompt = prompt, CreatedAt = now, SentAt = now, AnsweredAt = now, Incomplete = false,
-            RevisionRequest = new(target.Turn.Id, taskId, AwaitingReply: waiting),
-            AdditionalData = new() { [RevisionTaskVersionKey] = JsonSerializer.SerializeToElement(target.Baseline.Version) }
+            Prompt = prompt, Answer = answer, CreatedAt = receipt?.CreatedAt ?? now, SentAt = receipt?.SentAt ?? now,
+            AnsweredAt = now, Incomplete = false,
+            RevisionRequest = (receipt?.RevisionRequest ?? new(target.Turn.Id, taskId)) with { AwaitingReply = waiting },
+            AdditionalData = receipt?.AdditionalData is { } extra ? new(extra) : new()
         };
+        turn.AdditionalData[RevisionTaskVersionKey] = JsonSerializer.SerializeToElement(target.Baseline.Version);
         if (!waiting) return turn;
         turn.AdditionalData![RevisionQuestionKey] = JsonSerializer.SerializeToElement(answer);
         return AiTurnInput.WithQuestion(turn, turn.DisplaySegments);

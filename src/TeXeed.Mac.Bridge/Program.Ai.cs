@@ -81,6 +81,8 @@ internal static partial class Program
             return await ExecuteAiFormAsync(root, request, output, ct);
         if (request.Command == BridgeCommand.AiRevisionHistory) return ReadRevisionHistory(root, request);
         if (request.Command == BridgeCommand.AiRevisionReviewRelated) return await ReviewRelatedRevisionAsync(root, request, output, ct);
+        if (request.Command is BridgeCommand.AiRevisionSend or BridgeCommand.AiRevisionFinish)
+            return await ExecuteRevisionReceiptAsync(root, request, ct);
         if (request.Command is BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
             or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionJoin
             or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel or BridgeCommand.AiRevisionUndo)
@@ -530,6 +532,8 @@ internal static partial class Program
             turn.Collapsed, turn.FoldGroup, turn.CollapsedSections, turn.EndReason, turn.SentTime, turn.AnswerTime,
             turn.ConnectionProfileId,
             CanRetry = turn.IsIncomplete && !turn.IsWaitingForInput && !turn.CanRetryInputReply,
+            RevisionReceiptTarget = IsRevisionReceipt(turn) ? turn.RevisionRequest?.TargetTurnId : null,
+            RevisionReceiptPrompt = IsRevisionReceipt(turn) ? turn.Prompt : null,
             HasStoppedAnswer = HasStoppedAnswer(turn),
             Segments = segments,
             Activities = ActivitySummaries(turn, segments),

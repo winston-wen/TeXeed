@@ -1093,6 +1093,7 @@ enum ProjectFileRenameConflict: Error {
                          retrying: activeProfile?.kind == "agy" ? retryID : nil)
         sendTask = Task { [weak self] in
             guard let self else { return }
+            var revisionReceipt: String?
             defer {
                 if self.root == root, queueGeneration == generation {
                     endSteering()
@@ -1108,6 +1109,16 @@ enum ProjectFileRenameConflict: Error {
                     settings()
                     throw BridgeError(message: "请先在 AI 设置中启用一个连接。")
                 }
+                if let retryID, let retry = self.conversation?.turns.last, retry.id == retryID,
+                   let target = retry.revisionReceiptTarget {
+                    if let original = retry.connectionProfileId, original != profile.id {
+                        throw BridgeError(message: "请在 AI 设置中重新激活本轮原先的连接后继续。")
+                    }
+                    revisionReceipt = retryID
+                    try await performAIRevision(root: root, conversation: conversation, turn: target,
+                                                instruction: retry.revisionReceiptPrompt ?? "", profile: profile, receiptID: retryID)
+                    return
+                }
                 let clarification = retryID == nil && queued == nil ? self.conversation?.pendingRevision : nil
                 if let clarification {
                     try await performAIRevision(root: root, conversation: conversation, turn: clarification.turnId,
@@ -1116,9 +1127,11 @@ enum ProjectFileRenameConflict: Error {
                 }
                 let revisionTarget = retryID == nil && queued == nil ? try await detectRevision(root: root, conversation: conversation, text: text) : nil
                 if let target = revisionTarget?.turnId, self.conversation?.permission != .readOnly {
+                    if revisionTarget?.annotationIds?.isEmpty == false { revisionReceipt = UUID().uuidString.lowercased() }
                     try await performAIRevision(root: root, conversation: conversation, turn: target, instruction: text,
                                                 profile: profile, annotationIds: revisionTarget?.annotationIds,
-                                                annotationInstructions: revisionTarget?.annotationInstructions ?? [], submittedDraft: text)
+                                                annotationInstructions: revisionTarget?.annotationInstructions ?? [],
+                                                receiptID: revisionReceipt, submittedDraft: text)
                     return
                 }
                 if let notice = revisionTarget?.notice { view.showNotice(notice) }
@@ -1174,11 +1187,19 @@ enum ProjectFileRenameConflict: Error {
                 view.setActivity(last?.error ?? "", sending: false)
                 showGradeQueuePause(wasPaused: wasPaused)
             } catch is CancellationError {
+                if let revisionReceipt {
+                    _ = await Task { try? await Self.finishRevisionReceipt(root: root, conversation: conversation,
+                                                                          receipt: revisionReceipt, text: "", endReason: "user") }.value
+                }
                 if self.root == root, queueGeneration == generation {
                     // Reload after the signalled bridge has persisted the interrupted turn.
                     Task { [weak self] in await self?.load(root: root) }
                 }
             } catch {
+                if let revisionReceipt {
+                    _ = try? await Self.finishRevisionReceipt(root: root, conversation: conversation, receipt: revisionReceipt,
+                                                             text: error.localizedDescription, endReason: "program")
+                }
                 if self.root == root, queueGeneration == generation {
                     if let recovered = try? await recoverQueue(root: root, conversation: conversation), queueGeneration == generation {
                         apply(recovered, selection: conversation, replaceDraft: false)
@@ -2079,7 +2100,8 @@ enum ProjectFileRenameConflict: Error {
 
     private func performAIRevision(root: String, conversation id: String, turn: String, instruction: String,
                                    profile: AIProfile, taskId: String? = nil, annotationIds: [String]? = nil,
-                                   annotationInstructions: [String] = [], submittedDraft: String? = nil) async throws {
+                                   annotationInstructions: [String] = [], receiptID: String? = nil,
+                                   submittedDraft: String? = nil) async throws {
         let discussionOnly = profile.kind == "agy"
         if discussionOnly && taskId == nil {
             throw BridgeError(message: "Antigravity CLI (agy) 暂不支持 AI 写回改稿。请切换连接后继续。")
@@ -2110,8 +2132,27 @@ enum ProjectFileRenameConflict: Error {
         preview.revisionVersion = target.version
         preview.revisionTaskId = taskId
         preview.revisionAnnotationIds = annotationIds
+        preview.revisionReceiptId = receiptID
         let pending = ([instruction] + annotationInstructions).filter { !$0.isEmpty }.joined(separator: "\n")
-        view.setActivity(discussionOnly ? "正在检查改稿指令…" : "AI 正在整理指定轮次…", sending: true, pending: pending)
+        if let receiptID {
+            var submit = BridgeRequest("aiRevisionSend")
+            submit.root = root
+            submit.conversationId = id
+            submit.turnId = turn
+            submit.text = instruction
+            submit.profileId = profile.id
+            submit.revisionReceiptId = receiptID
+            submit.revisionVersion = target.version
+            submit.revisionAnnotationIds = annotationIds
+            let accepted: AIRevisionSubmission = try await Bridge.required(submit)
+            try checkScope()
+            if let submittedDraft, view.clearDraft(ifMatching: submittedDraft) { draftTask?.cancel(); draftEdit = nil }
+            preview.revisionVersion = accepted.version
+            view.setActivity("等待 AI 响应", sending: true, retrying: receiptID, redrawTranscript: false)
+            apply(accepted.notebook, selection: id, replaceDraft: false)
+        } else {
+            view.setActivity(discussionOnly ? "正在检查改稿指令…" : "AI 正在整理指定轮次…", sending: true, pending: pending)
+        }
         let number = (conversation?.turns.firstIndex(where: { $0.id == turn }) ?? 0) + 1
         var proposal: AIRevisionProposal
         var mustApprove = target.requiresApproval
@@ -2126,13 +2167,17 @@ enum ProjectFileRenameConflict: Error {
             }
             try checkScope()
             if proposal.awaitingReply == true {
-                if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
+                if receiptID == nil, let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
                 await load(root: root, completingReply: true)
                 view.setActivity(proposal.question ?? "等待你确认。", sending: false)
                 return
             }
             if proposal.changes.isEmpty {
-                if proposal.revisionTaskId != nil {
+                if let receiptID {
+                    let message = proposal.discussion ?? "第 \(number) 轮不需要修改。"
+                    _ = try await Self.finishRevisionReceipt(root: root, conversation: id, receipt: receiptID, text: message)
+                    await load(root: root, completingReply: true)
+                } else if proposal.revisionTaskId != nil {
                     if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
                     await load(root: root, completingReply: true)
                 }
@@ -2147,13 +2192,19 @@ enum ProjectFileRenameConflict: Error {
             case .approve:
                 break propose
             case .deny, .option:
+                if let receiptID {
+                    _ = try await Self.finishRevisionReceipt(root: root, conversation: id, receipt: receiptID,
+                                                             text: "改稿预览已关闭，保留原回答。")
+                    await load(root: root, completingReply: true)
+                }
                 view.setActivity("改稿预览已关闭，保留原回答。", sending: false)
                 return
             case let .feedback(text):
                 opinions.append(.init(preview: proposal.preview, text: text))
                 preview.revisionApprovalFeedback = opinions
                 preview.revisionDecisionNotes = proposal.decisionNotes
-                view.setActivity("AI 正在根据意见调整拟稿…", sending: true, pending: instruction)
+                view.setActivity("AI 正在根据意见调整拟稿…", sending: true, pending: receiptID == nil ? instruction : nil,
+                                 retrying: receiptID)
             }
         }
         try checkScope()
@@ -2164,10 +2215,12 @@ enum ProjectFileRenameConflict: Error {
         save.revisionVersion = proposal.version
         save.revisionChanges = proposal.changes
         save.revisionOperationId = proposal.operationId
+        save.revisionReceiptId = receiptID
+        save.text = receiptID == nil ? nil : proposal.discussion
         save.revisionApproved = mustApprove
         let applied: AIRevision = try await Bridge.required(save)
         try checkScope()
-        if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
+        if receiptID == nil, let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
         await load(root: root, completingReply: true)
         try checkScope()
         if applied.related?.isEmpty == false {
@@ -2183,7 +2236,7 @@ enum ProjectFileRenameConflict: Error {
             review.revisionOperationId = proposal.operationId
             review.revisionRequireApproval = mustApprove
             review.projectToolMailbox = mailbox.directoryPath
-            view.setActivity("原轮已保存，正在复核相关轮次…", sending: true)
+            view.setActivity("原轮已保存，正在复核相关轮次…", sending: true, retrying: receiptID)
             do {
                 let result: AIRelatedRevisionResult = try await Bridge.streaming(review) { event in
                     if self.relayProjectDecision(event, via: mailbox) { return }
@@ -2197,10 +2250,14 @@ enum ProjectFileRenameConflict: Error {
                     }
                 }
                 try checkScope()
-                await load(root: root, completingReply: true)
-                try checkScope()
                 let changed = result.turns.map(String.init).joined(separator: "、")
                 let status = changed.isEmpty ? "AI 修订已写回原轮。" : "AI 修订已写回原轮及第 \(changed) 轮。"
+                if let receiptID, !changed.isEmpty {
+                    _ = try await Self.finishRevisionReceipt(root: root, conversation: id, receipt: receiptID,
+                                                             text: "已同步修改第 \(changed) 轮。")
+                }
+                await load(root: root, completingReply: true)
+                try checkScope()
                 view.setActivity(status + (result.denied ? "已停止后续连带改稿。" : ""), sending: false)
             } catch {
                 if self.root == root, selectedID == id, queueGeneration == generation {
@@ -2211,6 +2268,17 @@ enum ProjectFileRenameConflict: Error {
         } else {
             view.setActivity("AI 修订已写回原轮。", sending: false)
         }
+    }
+
+    private static func finishRevisionReceipt(root: String, conversation: String, receipt: String,
+                                              text: String, endReason: String? = nil) async throws -> AINotebook {
+        var request = BridgeRequest("aiRevisionFinish")
+        request.root = root
+        request.conversationId = conversation
+        request.revisionReceiptId = receipt
+        request.revisionReceiptEndReason = endReason
+        request.text = text
+        return try await Bridge.required(request)
     }
 
     private func clearSubmittedRevisionDraft(_ root: String, id: String, instruction: String) async throws {

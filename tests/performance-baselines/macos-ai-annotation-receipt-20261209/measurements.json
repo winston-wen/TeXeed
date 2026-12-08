@@ -1,0 +1,282 @@
+{
+  "baseline": {
+    "build": 226,
+    "commit": "ec966a1c19bf38d5c7f2ea2c092a0bb5147d1cba"
+  },
+  "candidate": {
+    "build": 227,
+    "release": "0.6.29"
+  },
+  "environment": {
+    "macOS": "27.2.1",
+    "machine": "Apple M6",
+    "windowPoints": [
+      970,
+      710
+    ],
+    "warmupPairs": 2,
+    "measuredPairs": 7,
+    "externalModelRequests": 0
+  },
+  "annotationComparison": {
+    "medians": {
+      "elapsedMilliseconds": {
+        "baseline": 2694.258041,
+        "candidate": 3189.084584,
+        "pairedDelta": 502.36966699999994
+      },
+      "visiblePrimaryMilliseconds": {
+        "baseline": 1985.248167,
+        "candidate": 2244.305458,
+        "pairedDelta": 258.621541
+      },
+      "netLiveHeapAt520ms": {
+        "baseline": 34430704,
+        "candidate": 12218400,
+        "pairedDelta": -22195408
+      },
+      "visibleControls": {
+        "baseline": 23,
+        "candidate": 23,
+        "pairedDelta": 0
+      },
+      "waitingMilliseconds": {
+        "baseline": 1019.059916,
+        "candidate": 1280.481167,
+        "pairedDelta": 260.26254199999994
+      },
+      "waitingNetHeap": {
+        "baseline": 13500944,
+        "candidate": 1814560,
+        "pairedDelta": -11683792
+      },
+      "waitingVisibleControls": {
+        "baseline": 23,
+        "candidate": 24,
+        "pairedDelta": 1
+      }
+    },
+    "pairs": [
+      {
+        "baseline": {
+          "elapsedMilliseconds": 2624.103584,
+          "visiblePrimaryMilliseconds": 1963.565209,
+          "netLiveHeapAt520ms": 33839136,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1015.269875,
+          "waitingNetHeap": 13779696,
+          "waitingVisibleControls": 23,
+          "receiptVisible": false
+        },
+        "candidate": {
+          "elapsedMilliseconds": 3238.680375,
+          "visiblePrimaryMilliseconds": 2256.702125,
+          "netLiveHeapAt520ms": 12212208,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1276.431708,
+          "waitingNetHeap": 1801888,
+          "waitingVisibleControls": 24,
+          "receiptVisible": true
+        }
+      },
+      {
+        "candidate": {
+          "elapsedMilliseconds": 3225.10775,
+          "visiblePrimaryMilliseconds": 2244.305458,
+          "netLiveHeapAt520ms": 12196064,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1300.489416,
+          "waitingNetHeap": 1793728,
+          "waitingVisibleControls": 24,
+          "receiptVisible": true
+        },
+        "baseline": {
+          "elapsedMilliseconds": 2614.738834,
+          "visiblePrimaryMilliseconds": 1956.91475,
+          "netLiveHeapAt520ms": 34430704,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1011.539334,
+          "waitingNetHeap": 13513360,
+          "waitingVisibleControls": 23,
+          "receiptVisible": false
+        }
+      },
+      {
+        "baseline": {
+          "elapsedMilliseconds": 2716.965625,
+          "visiblePrimaryMilliseconds": 2002.120666,
+          "netLiveHeapAt520ms": 34433568,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1018.582333,
+          "waitingNetHeap": 13500944,
+          "waitingVisibleControls": 23,
+          "receiptVisible": false
+        },
+        "candidate": {
+          "elapsedMilliseconds": 3152.8615,
+          "visiblePrimaryMilliseconds": 2232.482833,
+          "netLiveHeapAt520ms": 12218400,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1272.515458,
+          "waitingNetHeap": 1801456,
+          "waitingVisibleControls": 24,
+          "receiptVisible": true
+        }
+      },
+      {
+        "candidate": {
+          "elapsedMilliseconds": 3189.084584,
+          "visiblePrimaryMilliseconds": 2243.783625,
+          "netLiveHeapAt520ms": 12238048,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1277.751875,
+          "waitingNetHeap": 1833616,
+          "waitingVisibleControls": 24,
+          "receiptVisible": true
+        },
+        "baseline": {
+          "elapsedMilliseconds": 2708.911542,
+          "visiblePrimaryMilliseconds": 1985.248167,
+          "netLiveHeapAt520ms": 34440368,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1022.444083,
+          "waitingNetHeap": 13517408,
+          "waitingVisibleControls": 23,
+          "receiptVisible": false
+        }
+      },
+      {
+        "baseline": {
+          "elapsedMilliseconds": 2694.258041,
+          "visiblePrimaryMilliseconds": 1966.713333,
+          "netLiveHeapAt520ms": 34404688,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1019.059916,
+          "waitingNetHeap": 13479888,
+          "waitingVisibleControls": 23,
+          "receiptVisible": false
+        },
+        "candidate": {
+          "elapsedMilliseconds": 3178.182666,
+          "visiblePrimaryMilliseconds": 2244.441458,
+          "netLiveHeapAt520ms": 12214160,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1281.171291,
+          "waitingNetHeap": 1814560,
+          "waitingVisibleControls": 24,
+          "receiptVisible": true
+        }
+      },
+      {
+        "candidate": {
+          "elapsedMilliseconds": 3222.221167,
+          "visiblePrimaryMilliseconds": 2236.980333,
+          "netLiveHeapAt520ms": 12243280,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1280.481167,
+          "waitingNetHeap": 1836192,
+          "waitingVisibleControls": 24,
+          "receiptVisible": true
+        },
+        "baseline": {
+          "elapsedMilliseconds": 2719.8515,
+          "visiblePrimaryMilliseconds": 2003.626125,
+          "netLiveHeapAt520ms": 34438688,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1020.218625,
+          "waitingNetHeap": 13499280,
+          "waitingVisibleControls": 23,
+          "receiptVisible": false
+        }
+      },
+      {
+        "baseline": {
+          "elapsedMilliseconds": 2645.362959,
+          "visiblePrimaryMilliseconds": 1989.155917,
+          "netLiveHeapAt520ms": 34402608,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1061.662292,
+          "waitingNetHeap": 13483520,
+          "waitingVisibleControls": 23,
+          "receiptVisible": false
+        },
+        "candidate": {
+          "elapsedMilliseconds": 3167.096375,
+          "visiblePrimaryMilliseconds": 2247.777458,
+          "netLiveHeapAt520ms": 12240928,
+          "visibleControls": 23,
+          "waitingMilliseconds": 1285.773167,
+          "waitingNetHeap": 1818608,
+          "waitingVisibleControls": 24,
+          "receiptVisible": true
+        }
+      }
+    ]
+  },
+  "functional": {
+    "annotation": {
+      "approvalLayout": [],
+      "approvalReadyMilliseconds": 0,
+      "approvals": [],
+      "approvalVisibleControls": 0,
+      "elapsedMilliseconds": 3157.679667,
+      "foregroundUnchanged": true,
+      "netLiveHeapAt520ms": 12211328,
+      "primaryHistory": 2,
+      "receiptVisible": true,
+      "relatedHistory": 2,
+      "viewport": [],
+      "visibleControls": 23,
+      "visiblePrimaryMilliseconds": 2236.663833,
+      "waitingMilliseconds": 1262.529792,
+      "waitingNetHeap": 1792544,
+      "waitingVisibleControls": 24,
+      "reopenedReceiptAndBothReferences": true,
+      "updatedCitationMarkers": [
+        true,
+        false
+      ],
+      "persistedReplayNoNewWrite": true,
+      "phase": "annotation",
+      "noUnrelatedWrites": true,
+      "originalChildSnapshot": true,
+      "relatedRequests": 6
+    },
+    "full": {
+      "approvalLayout": [],
+      "approvalReadyMilliseconds": 0,
+      "approvals": [],
+      "approvalVisibleControls": 0,
+      "elapsedMilliseconds": 2654.816792,
+      "foregroundUnchanged": true,
+      "netLiveHeapAt520ms": 13165232,
+      "primaryHistory": 2,
+      "relatedHistory": 2,
+      "viewport": [],
+      "visibleControls": 23,
+      "visiblePrimaryMilliseconds": 2012.636792,
+      "originElapsedMs": 432.840459,
+      "originGeometry": {
+        "clampedScrollDelta": 2.842170943040401e-14,
+        "formulaFromMidline": -28.125,
+        "linkFromMidline": -2.842170943040401e-14,
+        "selectionLength": 0
+      },
+      "originNetHeap": 2489712,
+      "originVisibleControls": 22,
+      "reopenedLatestPrimaryFromOriginalBranch": true,
+      "persistedReplayNoNewWrite": true,
+      "phase": "full",
+      "noUnrelatedWrites": true,
+      "originalChildSnapshot": true,
+      "relatedRequests": 6
+    }
+  },
+  "interruptionAndRetry": {
+    "sameReceiptOnRetry": true,
+    "sentReferences": 2,
+    "newerDraftPreserved": true,
+    "endReason": "user",
+    "externalModelRequests": 0
+  }
+}

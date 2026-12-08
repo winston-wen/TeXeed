@@ -90,7 +90,8 @@ internal static partial class Program
             or BridgeCommand.AiFormUpdate or BridgeCommand.AiFormUnlock or BridgeCommand.AiFormConfirm or BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel
             or BridgeCommand.AiRevision or BridgeCommand.AiRevisionHistory or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
             or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionReviewRelated or BridgeCommand.AiRevisionTarget or BridgeCommand.AiRevisionJoin
-            or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel or BridgeCommand.AiRevisionUndo)
+            or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel or BridgeCommand.AiRevisionUndo
+            or BridgeCommand.AiRevisionSend or BridgeCommand.AiRevisionFinish)
             return await ExecuteAiAsync(request, output, ct);
 
         var projectService = new ProjectService();
@@ -226,7 +227,7 @@ internal static partial class Program
         AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove, AiAttachmentThumbnails,
         AiFormUpdate, AiFormUnlock, AiFormConfirm, AiFormRetry, AiFormCancel,
         AiRevision, AiRevisionHistory, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionReviewRelated, AiRevisionTarget, AiRevisionJoin,
-        AiRevisionDelete, AiRevisionCancel, AiRevisionUndo,
+        AiRevisionDelete, AiRevisionCancel, AiRevisionUndo, AiRevisionSend, AiRevisionFinish,
         AiHistory, AiHistoryRename, AiHistoryDelete, AiRelations
     }
     private sealed record DraftChange(string Original, string Content);
@@ -314,6 +315,8 @@ internal static partial class Program
         public string? RevisionOperationId { get; init; }
         public string? RevisionTaskId { get; init; }
         public string[]? RevisionAnnotationIds { get; init; }
+        public string? RevisionReceiptId { get; init; }
+        public string? RevisionReceiptEndReason { get; init; }
         public MacRevisionApprovalNote[]? RevisionApprovalFeedback { get; init; }
         public MacRevisionDecisionNote[]? RevisionDecisionNotes { get; init; }
         public string? RevisionJoinRowId { get; init; }

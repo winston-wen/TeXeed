@@ -135,6 +135,9 @@ module.exports=async function checkAnnotationRevision(page){
  assert.equal(await receipt.locator('.equation-ref').count(),2);
  assert.equal(await receipt.locator('.source-updated').count(),2);
  assert.match((await snapshot())[8],/继续计算。/);
+ assert.equal(await receipt.locator('.sent-summary').count(),4);
+ assert.match(await receipt.locator('.citation-comment').last().innerText(),/只解释这句话/);
+ assert.equal(await page.evaluate(()=>current().entries.length),0);
  await setup();await attach(source,'解释这一步，别修改。');await page.locator('#send').click();
  await page.locator('#stop').click();assert.deepEqual((await histories()).filter(Boolean),[]);
  await setup();await attach(source,'请修改第10轮的公式。');await page.locator('#send').click();

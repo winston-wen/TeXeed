@@ -20,6 +20,8 @@ INSTRUCTION = "请改写第 1 轮：把约定改为 x=2，并同步确实沿用�
 BEFORE = "因此约定 $x=1$。"
 BOUND_NOTE = "把这个式子改为 x=2。"
 DISCUSSION_NOTE = "只解释这句话，不要修改。"
+DISCUSSION_REPLY = "这句正文限定了约定的适用范围。"
+RECEIPT_DRAFT = "等待改稿时接着写的草稿。"
 AFTER = "因此约定 $x=2$。"
 FORMULA = r"$$x=1\label{a}\tag{1}$$"
 RELATED = r"沿用公式 \eqref{1:a}。" + BEFORE
@@ -70,7 +72,7 @@ def function(name, suffix, **arguments):
             "arguments": json.dumps(arguments, ensure_ascii=False)}
 
 
-def run_trial(executable, bridge, directory, phase, before=False, formal=False, record_viewport=False):
+def run_trial(executable, bridge, directory, phase, before=False, formal=False, record_viewport=False, legacy_receipt=False):
     project = directory / "project"
     project.mkdir(parents=True)
     (project / "main.tex").write_text("\\documentclass{article}\n\\begin{document}Probe\\end{document}\n")
@@ -166,7 +168,17 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False, 
                         assert setup["instruction"] == "" and annotation["instruction"] == BOUND_NOTE, setup
                         assert "x=1" in annotation["snapshotQuote"] and "x=1" in annotation["formulaSource"], annotation
                         assert annotation["segment"] == "a1-answer" and annotation["originalNumber"] == annotation["currentNumber"], annotation
-                        assert DISCUSSION_NOTE not in inputs[0]["content"], setup
+                        book = json.loads(path.read_text())
+                        parent = book["Conversations"][0]
+                        if legacy_receipt:
+                            assert len(parent["Turns"]) == 3 and len(parent["Entries"]) == 2, parent
+                        else:
+                            discussion, = setup["discussionReferences"]
+                            assert discussion["instruction"] == DISCUSSION_NOTE and discussion["snapshotQuote"] == BEFORE, discussion
+                            receipt = parent["Turns"][-1]
+                            assert receipt["Incomplete"] and receipt["Prompt"] == "" and not parent["Entries"], parent
+                            assert [item["Question"] for item in receipt["SentAnnotations"]] == [BOUND_NOTE, DISCUSSION_NOTE]
+                        hold_reply("receipt")
                     else:
                         assert INSTRUCTION in setup["instruction"], setup
                     if phase == "direction" and "directionprimary" not in results and not setup.get("decisionNotes"):
@@ -187,15 +199,19 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False, 
                             assert primary_proposals == 2
                             extra = ADJUSTED_PRIMARY
                         changes = [edit(row, row["text"].replace("x=1", "x=2") + (extra if row["text"] == BEFORE else ""))
-                                   for row in setup["rows"] if "x=1" in row["text"]]
-                        assert len(changes) == 2
+                                   for row in setup["rows"] if "x=1" in row["text"] and (phase != "annotation" or row["text"] == FORMULA)]
+                        assert len(changes) == (1 if phase == "annotation" else 2), setup
                         if phase == "viewport":
                             extend(changes[0], "原轮", 22)
                             hold_reply("primary")
-                        reply = outcome(json.dumps(dict(target="a1", version=setup["version"], changes=changes, clarification=None), ensure_ascii=False))
+                        proposal = dict(target="a1", version=setup["version"], changes=changes, clarification=None)
+                        if phase == "annotation" and not legacy_receipt:
+                            proposal["discussion"] = DISCUSSION_REPLY
+                        reply = outcome(json.dumps(proposal, ensure_ascii=False))
                 else:
                     assert setup["potentiallyAffected"][0]["target"] == "a2" and len(setup["potentiallyAffected"]) == 1, setup
-                    assert AFTER in setup["savedAnswer"] and BEFORE in setup["before"] and setup["downstreamSnapshots"], setup
+                    changed_text = FORMULA.replace("x=1", "x=2") if phase == "annotation" else AFTER
+                    assert changed_text in setup["savedAnswer"] and BEFORE in setup["before"] and setup["downstreamSnapshots"], setup
                     if phase == "annotation":
                         assert BOUND_NOTE in setup["instruction"] and DISCUSSION_NOTE not in setup["instruction"], setup
                     related_calls.append(payload)
@@ -259,13 +275,15 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False, 
             args = [executable, project, phase, child]
             if before:
                 args.append("--before")
+            if legacy_receipt:
+                args.append("--legacy-receipt")
             def run(arguments, log):
                 res = subprocess.run(arguments, env=environment, text=True, capture_output=True, timeout=45)
                 (directory / log).write_text(res.stdout + res.stderr)
                 assert res.returncode == 0 and not model_errors, (phase, res.stdout, res.stderr, model_errors)
                 return json.loads(res.stdout)
             result = run(args, "probe.log")
-            if not formal and phase in ("full", "ask", "draft", "feedback", "direction"):
+            if not formal and phase in ("full", "ask", "draft", "feedback", "direction", "annotation"):
                 result.update(run([*args, "--reopen"], "reopen.log"))
             if before:
                 assert not related_calls
@@ -275,7 +293,8 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False, 
             parent, branch_state = stored["Conversations"]
             turns = parent["Turns"]
             source_history = turns[0]["RevisionHistory"]
-            assert len(source_history) == 2 and source_history[1]["Author"] == "ai" and AFTER in turns[0]["Answer"]
+            assert len(source_history) == 2 and source_history[1]["Author"] == "ai"
+            assert (FORMULA.replace("x=1", "x=2") if phase == "annotation" else AFTER) in turns[0]["Answer"]
             related_history = turns[1].get("RevisionHistory") or []
             wrote_related = not before and phase in ("full", "ask", "draft", "feedback", "direction", "viewport", "annotation")
             assert len(related_history) == (3 if phase == "draft" else 2 if wrote_related or phase == "version" else 0), turns[1]
@@ -298,7 +317,21 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False, 
             assert branch_state["InheritedTurns"][0]["Answer"] == primary["Answer"]
             if phase == "annotation":
                 assert stored["ActiveConversationId"] == child
-                assert [item["Question"] for item in parent["Entries"]] == [BOUND_NOTE, DISCUSSION_NOTE]
+                assert parent["Draft"] == RECEIPT_DRAFT
+                assert BEFORE in turns[0]["Answer"]
+                if legacy_receipt:
+                    assert len(parent["Entries"]) == 2 and len(turns) == 3
+                else:
+                    assert not parent["Entries"] and len(turns) == 4
+                    receipt = turns[-1]
+                    assert not receipt["Incomplete"] and not receipt.get("RevisionHistory"), receipt
+                    assert [item["Question"] for item in receipt["SentAnnotations"]] == [BOUND_NOTE, DISCUSSION_NOTE]
+                    assert "x=1" in receipt["SentAnnotations"][0]["AnswerAnchor"]["Quote"]
+                    assert r"\eqref{1:a}" in receipt["Answer"] and DISCUSSION_REPLY in receipt["Answer"], receipt
+                    if not formal:
+                        rendered = call("aiNotebook", preserveActiveConversation=True)["conversations"][0]["turns"][-1]
+                        assert [item.get("citationHistory") is not None for item in rendered["references"]] == [True, False]
+                        result["updatedCitationMarkers"] = [True, False]
             if wrote_related:
                 assert related_history[0]["Sources"]["a2-answer"] == RELATED and related_history[-1]["Author"] == "ai"
                 if not formal:
@@ -323,7 +356,7 @@ def main():
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--baseline-binary", type=Path)
     parser.add_argument("--baseline-bridge", type=Path)
-    parser.add_argument("--paired-phase", choices=("full", "ask", "viewport"),
+    parser.add_argument("--paired-phase", choices=("full", "ask", "viewport", "annotation"),
                         help="Compare the same phase in both versions, with related review enabled on both")
     parser.add_argument("--before", action="store_true")
     parser.add_argument("--build-only", action="store_true")
@@ -396,14 +429,15 @@ def main():
     if args.baseline_binary:
         pairs = []
         phase = args.paired_phase or "full"
-        warmups = 2 if phase == "viewport" else 0
+        warmups = 2 if phase in ("viewport", "annotation") else 0
         for index in range(args.samples + warmups):
             configs = [("baseline", args.baseline_binary.resolve(), args.baseline_bridge.resolve(), not args.paired_phase),
                        ("candidate", binary, bridge, False)]
             if index % 2:
                 configs.reverse()
             pair = {label: run_trial(exe, core, directory / f"{index+1}-{label}", phase, before, formal=True,
-                                     record_viewport=phase == "viewport" and label == "baseline")
+                                     record_viewport=phase == "viewport" and label == "baseline",
+                                     legacy_receipt=phase == "annotation" and label == "baseline")
                     for label, exe, core, before in configs}
             if index >= warmups:
                 pairs.append(pair)
@@ -411,6 +445,8 @@ def main():
         keys = ("elapsedMilliseconds", "visiblePrimaryMilliseconds", "netLiveHeapAt520ms", "visibleControls")
         if phase == "ask":
             keys += ("approvalReadyMilliseconds", "approvalVisibleControls")
+        if phase == "annotation":
+            keys += ("waitingMilliseconds", "waitingNetHeap", "waitingVisibleControls")
         readings = {key: dict(baseline=median(p["baseline"][key] for p in pairs),
                               candidate=median(p["candidate"][key] for p in pairs),
                               pairedDelta=median(p["candidate"][key] - p["baseline"][key] for p in pairs)) for key in keys}

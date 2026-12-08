@@ -43,6 +43,7 @@ import AppKit
         let root = args[1], phase = args[2], childID = args[3]
         let before = args.contains("--before")
         let reopen = args.contains("--reopen")
+        let legacyReceipt = args.contains("--legacy-receipt")
         let foreground = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let kumaPane = phase == "viewport" && ProcessInfo.processInfo.environment["TEXEED_REVISION_KUMA_PANE"] == "1"
         let size = kumaPane ? NSSize(width: 876, height: 727) : NSSize(width: 970, height: reopen ? 350 : 710)
@@ -67,13 +68,19 @@ import AppKit
             let snapshot: AINotebook = try await Bridge.required({ var r = BridgeRequest("aiNotebook"); r.root = root; return r }())
             let parent = try require(snapshot.conversations.first { $0.id == "root" }, "Parent missing")
             let child = try require(snapshot.conversations.first { $0.id == childID }, "Child missing")
-            try check(parent.turns.count == 3 && parent.turns[0].answer.contains(latest) &&
+            let revised = phase == "annotation" ? #"$$x=2\label{a}\tag{1}$$"# : latest
+            try check(parent.turns.count == (phase == "annotation" && !legacyReceipt ? 4 : 3) && parent.turns[0].answer.contains(revised) &&
                       (phase == "viewport" ? parent.turns[2].answer.contains("无关答复的第 32 段。") : parent.turns[2].answer == "独立结论保持原样。"),
                       "Unexpected primary, unrelated answer or extra turns")
             let expected = !before && ["full", "ask", "draft", "feedback", "direction", "viewport", "annotation"].contains(phase) ? latest : original
             try check(parent.turns[1].answer.contains(expected) && parent.turns[1].answer.contains(#"\eqref{1:a}"#), "Dependent conclusion or cross-turn reference changed unexpectedly")
             try check(child.branchAnchor?.previewSource == "x=1" && child.draft == "保留子会话草稿",
                       "Child source snapshot or draft changed")
+            if phase == "annotation" && !legacyReceipt {
+                let receipt = try require(parent.turns.last, "Sent receipt missing")
+                try check(receipt.references.count == 2 && receipt.answer.contains("这句正文限定了约定的适用范围。") &&
+                          receipt.answer.contains(#"\eqref{1:a}"#), "Sent receipt lost its references or outcome")
+            }
         }
         func followLink(_ prefix: String) throws {
             let storage = try require(reader.textStorage, "Reader storage missing")
@@ -88,6 +95,35 @@ import AppKit
         if reopen {
             try await until("persisted parent rendered") { reader.string.contains("独立结论保持原样") }
             try await checkBook()
+            if phase == "annotation" {
+                var request = BridgeRequest("aiNotebook")
+                request.root = root
+                let notebook: AINotebook = try await Bridge.required(request)
+                let id = try require(notebook.conversations.first { $0.id == "root" }?.turns.last?.id, "Reopened receipt missing")
+                try check(composer.string == "等待改稿时接着写的草稿。" && reader.string.contains("原文已更新"),
+                          "Reopened receipt lost its marker or the new draft")
+                try followLink("texeed-reference:\(id):0")
+                try await until("the first reference returns to the latest display formula") {
+                    guard let storage = reader.textStorage else { return false }
+                    var visible = false
+                    storage.enumerateAttribute(.texeedFormulaGroup, in: NSRange(location: 0, length: storage.length)) { item, range, stop in
+                        guard let formula = item as? AIFormulaGroup, formula.specification.source == "x=2", formula.specification.display else { return }
+                        let screen = reader.firstRect(forCharacterRange: range, actualRange: nil)
+                        let local = reader.convert(window.convertFromScreen(screen), from: nil)
+                        if reader.visibleRect.intersects(local) { visible = true; stop.pointee = true }
+                    }
+                    return visible
+                }
+                try followLink("texeed-reference:\(id):1")
+                try await until("the second reference returns to the original prose") {
+                    let position = (reader.string as NSString).range(of: "因此约定")
+                    guard position.location != NSNotFound else { return false }
+                    let screen = reader.firstRect(forCharacterRange: position, actualRange: nil)
+                    let local = reader.convert(window.convertFromScreen(screen), from: nil)
+                    return reader.visibleRect.intersects(local)
+                }
+                return ["reopenedReceiptAndBothReferences": true]
+            }
             // The standalone controller swaps conversations in one reader. The
             // separate-pane regression covers preserving a pre-existing selection.
             reader.setSelectedRange(NSRange(location: 0, length: 0))
@@ -157,6 +193,25 @@ import AppKit
         let startHeap = heap()
         let start = DispatchTime.now().uptimeNanoseconds
         try require(button("发送", in: pane), "Native send missing").performClick(nil)
+        var waiting: [String: Any] = [:]
+        if phase == "annotation" {
+            let entered = URL(fileURLWithPath: root).appendingPathComponent("receipt.entered")
+            let release = URL(fileURLWithPath: root).appendingPathComponent("receipt.release")
+            func bothCommentsVisible() -> Bool {
+                reader.string.contains("把这个式子改为 x=2。") && reader.string.contains("只解释这句话，不要修改。")
+            }
+            try await until("the model receives the request and the live receipt is rendered") {
+                FileManager.default.fileExists(atPath: entered.path) && (legacyReceipt || bothCommentsVisible())
+            }
+            try check(bothCommentsVisible() != legacyReceipt, "Unexpected receipt while waiting")
+            waiting = ["receiptVisible": bothCommentsVisible(), "waitingMilliseconds": Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000,
+                       "waitingNetHeap": heap() - startHeap, "waitingVisibleControls": views(pane).filter {
+                           $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+                       }.count]
+            _ = window.makeFirstResponder(composer)
+            composer.insertText("等待改稿时接着写的草稿。", replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
+            FileManager.default.createFile(atPath: release.path, contents: Data())
+        }
         var approvals: [String] = []
         var approvalLayout: [[String: Any]] = []
         var primaryPublished: Double?
@@ -430,6 +485,7 @@ import AppKit
                 "approvalReadyMilliseconds": approvalReady ?? 0, "approvalVisibleControls": approvalControls,
                 "netLiveHeapAt520ms": settledHeap, "visibleControls": controls, "primaryHistory": primary.history?.count ?? 0,
                 "relatedHistory": related.history?.count ?? 0, "foregroundUnchanged": true]
+            .merging(waiting) { _, latest in latest }
     }
 
     private static func revision(_ root: String, _ turn: String) async throws -> AIRevision {

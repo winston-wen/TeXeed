@@ -447,6 +447,8 @@ struct AITurn: Decodable, Equatable {
     let incomplete: Bool
     let hasStoppedAnswer: Bool?
     let canRetry: Bool?
+    let revisionReceiptTarget: String?
+    let revisionReceiptPrompt: String?
     var connectionProfileId: String? = nil
     let form: AIPracticeState?
     let error: String?
@@ -644,6 +646,12 @@ struct AIRevisionProposal: Decodable {
     let notice: String?
     let decisionNotes: [AIRevisionDecisionNote]?
     let reviewInstruction: String?
+    let discussion: String?
+}
+
+struct AIRevisionSubmission: Decodable {
+    let version: String
+    let notebook: AINotebook
 }
 
 struct AIRevisionClarification: Decodable {
