@@ -653,6 +653,11 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 #answer-menu.reading-command-menu { width:155.2px }
 #answer-menu.reading-command-menu.reading-line-box { --menu-line:28.125px }
 #reply-footer-menu.reading-command-menu { width:149.07px }
+#composer-edit-menu.reading-command-menu { width:170.33px; padding:2px 3px; border-radius:0; --menu-bg:#f5f5f5;
+  --menu-ink:#fff1f3; --menu-shortcut:#fcf3f4; --menu-edge:#959595; --menu-hot:#d9ebfa;
+  background:linear-gradient(to right,#f1f1f1 0 30px,#e2e3e3 30px 31px,#fff 31px 32px,#f5f5f5 32px);
+  box-shadow:2px 2px 3px #0004 }
+:root[data-theme="light"] #composer-edit-menu { --menu-ink:#1f2328; --menu-shortcut:#656d76 }
 #question-citation-menu.reading-command-menu { width:178px }
 #table-secondary-menu.reading-command-menu { width:143px }
 #table-secondary-menu.reading-command-menu.table-rail-menu { width:118px; --menu-line:28.125px }
@@ -662,6 +667,10 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 :is(.reading-command-menu,.revision-menu) button[data-gesture]::after { content:attr(data-gesture); flex:none }
 :is(.reading-command-menu,.revision-menu) button:disabled { opacity:.4 }
 :is(.reading-command-menu,.revision-menu) button:enabled:is(:hover,:focus) { background:var(--menu-hot) }
+#composer-edit-menu button:not([hidden]) { height:22px; padding:0 20px 0 35px }
+#composer-edit-menu button::after { width:37.2px; color:var(--menu-shortcut) }
+#composer-edit-menu button:disabled { opacity:1; color:#707070 }
+#composer-edit-menu button:disabled::after { color:#989898 }
 .reading-command-menu hr { height:1px; margin:2px 0 2px 30px; border:0; background:#d7d7d7 }
 #options { inset:auto; margin:0; width:154px; min-width:0; max-width:100vw; padding:4px; border-radius:5px;
   background:#2c2525; border-color:#5b5353; box-shadow:none; overflow:auto; max-height:100vh }
@@ -885,6 +894,7 @@ dialog textarea { width:100%; height:220px }
 <div class="menu reading-command-menu" role="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="bookmark-selection">添加标签</button><button id="copy-selection" data-gesture="Ctrl+C">复制所选</button><button id="copy-answer">复制所在段落</button><hr id="revision-menu-divider"><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button></div>
 <div class="menu reading-command-menu" role="menu" id="table-secondary-menu" hidden></div>
 <div class="menu reading-command-menu" role="menu" id="reply-footer-menu" hidden><button id="reply-footer-edit">整理这一轮</button><button id="reply-footer-ai">请 AI 改这一轮</button><button id="reply-footer-history">编辑历史</button></div>
+<div class="menu reading-command-menu" role="menu" id="composer-edit-menu" hidden><button id="composer-cut" data-gesture="Ctrl+X" data-access-key="T">剪切(T)</button><button id="composer-copy" data-gesture="Ctrl+C" data-access-key="C">复制(C)</button><button id="composer-paste" data-gesture="Ctrl+V" data-access-key="P">粘贴(P)</button></div>
 <div class="menu reading-command-menu" role="menu" id="question-citation-menu" hidden><button id="bookmark-citation">为所选内容添加标签</button><button id="copy-citation" data-gesture="Ctrl+C">复制</button><button id="select-citations" data-gesture="Ctrl+A">全选</button></div>
 <dialog id="bookmark-dialog" class="fixed-prompt" aria-label="添加标签"><form id="bookmark-form"><label for="bookmark-name">标签名称</label><input id="bookmark-name" maxlength="120" autocomplete="off"><div class="fixed-prompt-actions"><button type="button" id="bookmark-cancel">取消</button><button type="submit" id="bookmark-save">添加</button></div></form></dialog>
 <section class="popup" id="annotation-editor" role="dialog" aria-label="原位批注" hidden><div class="annotation-header"><div class="popup-title" id="annotation-title"></div><button id="delete-annotation" class="icon-button" aria-label="双击删除此条批注" title="双击删除此条批注"><svg class="icon" viewBox="0 0 20 20"><path d="M3 5H17M7 5V2H13V5M5 5L6 18H14L15 5M8 8V15M12 8V15"/></svg></button><span id="annotation-delete-hint" class="annotation-delete-hint" role="status" hidden>再点一下删除</span><button id="send-annotation" class="icon-button" aria-label="保存并关闭浮窗" title="保存并关闭浮窗&#10;Ctrl+Enter"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10L8 15L17 5"/></svg><span>完成</span></button></div><textarea id="annotation-input" aria-label="原位批注内容"></textarea><div id="annotation-image-status" aria-live="polite" hidden></div></section>

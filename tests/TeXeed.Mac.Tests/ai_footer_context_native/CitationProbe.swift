@@ -165,19 +165,22 @@ import Darwin
         if reopened {
             window.setContentSize(NSSize(width: 430, height: 850))
             content.layoutSubtreeIfNeeded()
-            let bookmark = try require(views(pane).compactMap { $0 as? NSButton }.first {
-                $0.accessibilityIdentifier() == "TeXeed.AIBookmarkBall"
-            },
-                                       "Missing bookmarks button")
+            window.onKeyDown = { [weak window] event in
+                guard let window else { return false }
+                return AIWorkspaceView.handleBookmarkShortcut(event, in: window)
+            }
             func openBookmark(_ label: String) throws {
-                bookmark.performClick(nil)
+                _ = window.makeFirstResponder(reader)
+                let shortcut = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                    characters: "g", charactersIgnoringModifiers: "g", isARepeat: false, keyCode: 5), "Missing bookmark shortcut")
+                window.sendEvent(shortcut)
                 let panel = try require(views(pane).compactMap { $0 as? AIBookmarkPanel }.first, "Missing bookmark shelf")
                 let search = try require(views(panel).compactMap { $0 as? NSTextField }.first {
                     $0.accessibilityIdentifier() == "TeXeed.AIBookmarkSearch"
                 }, "Missing bookmark search")
                 let editor = try require(search.currentEditor() as? NSTextView, "Missing bookmark search focus")
-                search.stringValue = label
-                panel.controlTextDidChange(.init(name: NSControl.textDidChangeNotification, object: search))
+                editor.insertText(label, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
                 try check(panel.control(search, textView: editor, doCommandBy: #selector(NSResponder.insertNewline(_:))),
                           "Unable to open bookmark \(label)")
             }
@@ -245,11 +248,21 @@ import Darwin
                     let selected = try select(cited, in: cited)
                     let popup = try require(try click(turn, at: point(selected), expected: [true, true, true]), "Missing bookmark popup")
                     try invoke("为所选内容添加标签", in: popup)
-                    let sheet = try await awaitValue("Missing bookmark name sheet") { window.attachedSheet?.contentView }
-                    let input = try require(views(sheet).compactMap { $0 as? NSTextField }
+                    let dialog = try await awaitValue("Missing bookmark name window") {
+                        guard let modal = NSApp.modalWindow,
+                              modal.accessibilityIdentifier() == "TeXeed.AI.AddBookmark", modal.parent === window
+                        else { return nil as NSWindow? }
+                        return modal
+                    }
+                    let surface = try require(dialog.contentView, "Missing bookmark name content")
+                    let input = try require(views(surface).compactMap { $0 as? NSTextField }
                         .first { $0.accessibilityLabel() == "标签名称" }, "Missing bookmark field")
-                    input.stringValue = label
-                    try require(views(sheet).compactMap { $0 as? NSButton }.first { $0.title == "添加" }, "Missing bookmark save").performClick(nil)
+                    let editor = try require(input.currentEditor() as? NSTextView, "Bookmark field was not focused")
+                    editor.insertText(label, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+                    let enter = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: dialog.windowNumber, context: nil,
+                        characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36), "Missing Enter")
+                    NSApp.sendEvent(enter)
                     var request = BridgeRequest("aiNotebook")
                     request.root = project
                     var saved = false

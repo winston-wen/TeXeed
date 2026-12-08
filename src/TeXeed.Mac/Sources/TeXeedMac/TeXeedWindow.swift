@@ -36,14 +36,15 @@ extension TeXeedWindowContextMenu {
 
 @MainActor
 enum TeXeedTextContextMenu {
-    static func editing(_ editor: NSTextView, menu supplied: NSMenu? = nil) -> NSMenu {
+    static func editing(_ editor: NSTextView, menu supplied: NSMenu? = nil, showsAccessKeys: Bool = false) -> NSMenu {
         let secure = editor.delegate is NSSecureTextField
         let menu = supplied ?? NSMenu()
         menu.autoenablesItems = false
-        for (title, action, key) in [("剪切", #selector(NSText.cut(_:)), "x"),
-                                    ("复制", #selector(NSText.copy(_:)), "c"),
-                                    ("粘贴", #selector(NSText.paste(_:)), "v")] {
-            let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        for (title, action, key, accessKey) in [("剪切", #selector(NSText.cut(_:)), "x", "T"),
+                                               ("复制", #selector(NSText.copy(_:)), "c", "C"),
+                                               ("粘贴", #selector(NSText.paste(_:)), "v", "P")] {
+            let item = NSMenuItem(title: showsAccessKeys ? title + "(" + accessKey + ")" : title,
+                                  action: action, keyEquivalent: key)
             item.target = editor
             item.isEnabled = (!secure || key == "v") && editor.validateUserInterfaceItem(item)
             menu.addItem(item)
@@ -52,7 +53,12 @@ enum TeXeedTextContextMenu {
     }
 
     static func atPointer(_ windowPoint: NSPoint, in editor: NSTextView) -> NSMenu? {
-        guard let window = editor.window else { return nil }
+        guard prepareSelection(at: windowPoint, in: editor) else { return nil }
+        return editing(editor)
+    }
+
+    static func prepareSelection(at windowPoint: NSPoint, in editor: NSTextView) -> Bool {
+        guard let window = editor.window else { return false }
         if editor.hasMarkedText() { editor.unmarkText() }
         let point = editor.convert(windowPoint, from: nil)
         let index = editor.characterIndexForInsertion(at: point)
@@ -64,11 +70,11 @@ enum TeXeedTextContextMenu {
                     .contains(screenPoint)
             }
         }
-        guard editor.isEditable || insideSelection else { return nil }
+        guard editor.isEditable || insideSelection else { return false }
         if !insideSelection, index >= 0, index <= (editor.string as NSString).length {
             editor.setSelectedRange(NSRange(location: index, length: 0))
         }
-        return editing(editor)
+        return true
     }
 }
 

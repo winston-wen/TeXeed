@@ -9,6 +9,7 @@ import CoreText
         var centered = false
         var childAnchor: NSRect?
         var locked = false
+        var standardEdit = false
         var branchNavigation = false
         var keepsOwnerWindow = false
         var takesFocusOnRow = false
@@ -25,6 +26,10 @@ import CoreText
     private let list = ChoiceList()
     private let scroll = NSScrollView()
     private let surface = NSView()
+    private var standardChrome: CALayer?
+    private var standardRail: CAGradientLayer?
+    private var scrollBottom: NSLayoutConstraint?
+    private var scrollTrailing: NSLayoutConstraint?
     private let rail = AIStableScrollRail()
     private var panel: ChoicesPanel?
     private weak var anchor: NSView?
@@ -57,6 +62,8 @@ import CoreText
     private var isBranchMenu: Bool { readingLayout?.branchNavigation == true }
     private var isChildMenu: Bool { readingLayout?.childAnchor != nil }
     private var isLockedMenu: Bool { readingLayout?.locked == true }
+    private var isStandardEditMenu: Bool { readingLayout?.standardEdit == true }
+    private var shadowInset: CGFloat { isStandardEditMenu ? 5 : 0 }
     private var submenu: AIComposerChoicesPopup?
     private var submenuIndex: Int?
     private var submenuRequest: Task<Void, Never>?
@@ -64,10 +71,11 @@ import CoreText
     private var rowOffsets: [CGFloat] = []
     private var documentHeight: CGFloat = 0
     private var rowHeight: CGFloat {
-        readingLayout.map { $0.captionHeight + ($0.locked ? 0 : 10) } ??
+        if isStandardEditMenu { return 22 }
+        return readingLayout.map { $0.captionHeight + ($0.locked ? 0 : 10) } ??
             (isCommandMenu ? 25.24 : pickerStyle?.rowHeight ?? Self.rowHeight)
     }
-    private var margin: CGFloat { isLockedMenu ? 2 : isChildMenu ? 3 : isCommandMenu ? 4 : 0 }
+    private var margin: CGFloat { isLockedMenu || isStandardEditMenu ? 2 : isChildMenu ? 3 : isCommandMenu ? 4 : 0 }
 
     var isOpen: Bool { panel?.parent != nil }
     var isShowingOptions: Bool { isOpen && isCommandMenu && !isReadingMenu }
@@ -86,11 +94,15 @@ import CoreText
         panel.contentView = surface
         surface.addSubview(scroll)
         scroll.translatesAutoresizingMaskIntoConstraints = false
+        let bottom = scroll.bottomAnchor.constraint(equalTo: surface.bottomAnchor, constant: -1)
+        let trailing = scroll.trailingAnchor.constraint(equalTo: surface.trailingAnchor, constant: -1)
+        scrollBottom = bottom
+        scrollTrailing = trailing
         NSLayoutConstraint.activate([
             scroll.topAnchor.constraint(equalTo: surface.topAnchor, constant: 1),
-            scroll.bottomAnchor.constraint(equalTo: surface.bottomAnchor, constant: -1),
+            bottom,
             scroll.leadingAnchor.constraint(equalTo: surface.leadingAnchor, constant: 1),
-            scroll.trailingAnchor.constraint(equalTo: surface.trailingAnchor, constant: -1)
+            trailing
         ])
         scroll.drawsBackground = false
         scroll.automaticallyAdjustsContentInsets = false
@@ -180,10 +192,39 @@ import CoreText
     func updateTheme(dark: Bool) {
         palette = Palette(dark: dark)
         surface.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        surface.layer?.cornerRadius = isLockedMenu || pickerStyle != nil || isBranchMenu ? 0 : 5
-        surface.layer?.backgroundColor = isLockedMenu ? NSColor(srgbRed: 0.96, green: 0.96, blue: 0.96, alpha: 1).cgColor : palette.editor.cgColor
-        surface.layer?.borderColor = isLockedMenu ? NSColor(srgbRed: 0.584, green: 0.584, blue: 0.584, alpha: 1).cgColor
-            : (isCommandMenu ? palette.practiceGuide : palette.line).cgColor
+        let systemColors = isLockedMenu || isStandardEditMenu
+        let fill = systemColors ? NSColor(srgbRed: 0.96, green: 0.96, blue: 0.96, alpha: 1) : palette.editor
+        let border = systemColors ? NSColor(srgbRed: 0.584, green: 0.584, blue: 0.584, alpha: 1)
+            : (isCommandMenu ? palette.practiceGuide : palette.line)
+        surface.layer?.cornerRadius = systemColors || pickerStyle != nil || isBranchMenu ? 0 : 5
+        surface.layer?.backgroundColor = (isStandardEditMenu ? NSColor.clear : fill).cgColor
+        surface.layer?.borderColor = (isStandardEditMenu ? NSColor.clear : border).cgColor
+        if isStandardEditMenu {
+            let chrome = standardChrome ?? CALayer()
+            if standardChrome == nil {
+                chrome.actions = ["bounds": NSNull(), "position": NSNull(), "backgroundColor": NSNull(),
+                                  "borderColor": NSNull(), "hidden": NSNull()]
+                chrome.borderWidth = 1
+                chrome.shadowOpacity = 0.22
+                chrome.shadowRadius = 2
+                chrome.shadowOffset = CGSize(width: 2, height: -2)
+                let rail = CAGradientLayer()
+                rail.actions = ["bounds": NSNull(), "position": NSNull()]
+                let fill = NSColor(srgbRed: 241 / 255, green: 241 / 255, blue: 241 / 255, alpha: 1).cgColor
+                let divider = NSColor(srgbRed: 226 / 255, green: 227 / 255, blue: 227 / 255, alpha: 1).cgColor
+                rail.colors = [fill, fill, divider, divider, NSColor.white.cgColor, NSColor.white.cgColor]
+                rail.locations = [0, 0.9375, 0.9375, 0.96875, 0.96875, 1]
+                rail.startPoint = CGPoint(x: 0, y: 0.5)
+                rail.endPoint = CGPoint(x: 1, y: 0.5)
+                chrome.addSublayer(rail)
+                standardRail = rail
+                surface.layer?.insertSublayer(chrome, at: 0)
+                standardChrome = chrome
+            }
+            chrome.backgroundColor = fill.cgColor
+            chrome.borderColor = border.cgColor
+        }
+        standardChrome?.isHidden = !isStandardEditMenu
         rail.applyTheme(dark: dark)
         if submenu?.isOpen == true { submenu?.updateTheme(dark: dark) }
         for row in rows.keys {
@@ -240,7 +281,8 @@ import CoreText
         let hostScreen = menuPoint.flatMap { pointer in NSScreen.screens.first { $0.frame.contains(pointer) } }
             ?? owner.screen ?? NSScreen.screens.first { $0.frame.intersects(button) }
         let available = hostScreen.flatMap { menuPoint != nil || $0.visibleFrame.intersects(button) ? $0.visibleFrame : nil }
-        let idealHeight = min(isCommandMenu ? 570 : Self.maxHeight, 2 + documentHeight)
+        let fullHeight = 2 + documentHeight + shadowInset
+        let idealHeight = min(isCommandMenu ? 570 : Self.maxHeight, fullHeight)
         let lowerEdge = menuPoint?.y ?? button.minY, upperEdge = menuPoint?.y ?? button.maxY
         let leading = menuPoint?.x ?? button.minX
         let below = available.map { max(0, lowerEdge - $0.minY) } ?? idealHeight
@@ -248,7 +290,7 @@ import CoreText
         let opensBelow = below >= idealHeight || below >= above
         let height = isReadingMenu ? min(idealHeight, available?.height ?? idealHeight)
             : min(idealHeight, max(rowHeight + 2, opensBelow ? below : above))
-        let overflows = 2 + documentHeight > height
+        let overflows = fullHeight > height
         let desiredWidth = max(isCommandMenu ? 0 : button.width, idealWidth + (overflows ? AIStableScrollRail.width : 0))
         let width = min(desiredWidth, available?.width ?? desiredWidth)
         var x = leading
@@ -278,6 +320,14 @@ import CoreText
         let frame = NSRect(x: x, y: bottom, width: width, height: height)
         scroll.hasVerticalScroller = overflows
         if panel.frame != frame { panel.setFrame(frame, display: true) }
+        scrollBottom?.constant = -1 - shadowInset - (isStandardEditMenu ? panel.frame.height - height : 0)
+        scrollTrailing?.constant = -1 - shadowInset - (isStandardEditMenu ? panel.frame.width - width : 0)
+        if isStandardEditMenu {
+            let chromeHeight = max(0, height - shadowInset)
+            standardChrome?.frame = NSRect(x: 0, y: panel.frame.height - chromeHeight,
+                                          width: max(0, width - shadowInset), height: chromeHeight)
+            standardRail?.frame = NSRect(x: 1, y: 1, width: 32, height: max(0, chromeHeight - 2))
+        }
         surface.layoutSubtreeIfNeeded()
         let viewport = scroll.contentView.bounds
         let partialRowHeight = historyVersionPicker && overflows ? max(0, viewport.height - CGFloat(historyRowsPerPage) * rowHeight) : 0
@@ -513,6 +563,11 @@ import CoreText
                 } else { return false }
             case 8 where isLockedMenu && flags.isEmpty:
                 if let index = entries.firstIndex(where: { $0.shortcut == "Ctrl+C" && $0.isAvailable }) { accept(index) }
+            case 0...127 where isStandardEditMenu && flags.isEmpty:
+                guard let key = event.charactersIgnoringModifiers?.uppercased(),
+                      let index = entries.firstIndex(where: { $0.isAvailable && $0.label.hasSuffix("(" + key + ")") })
+                else { return false }
+                if !event.isARepeat { accept(index) }
             default: return false
             }
             return true
@@ -648,9 +703,10 @@ import CoreText
     }
 
     private func rowFrame(_ index: Int) -> NSRect {
-        let left: CGFloat = isLockedMenu ? 3 : margin
+        let left: CGFloat = isLockedMenu || isStandardEditMenu ? 3 : margin
         let reserved: CGFloat = isLockedMenu ? 6 : isChildMenu ? 14 : 0
-        return NSRect(x: left, y: rowOffsets[index], width: max(0, list.bounds.width - left - margin - reserved), height: rowHeight)
+        let right = isStandardEditMenu ? 3 : margin
+        return NSRect(x: left, y: rowOffsets[index], width: max(0, list.bounds.width - left - right - reserved), height: rowHeight)
     }
 
     private func layoutRows() {
@@ -697,6 +753,7 @@ import CoreText
         guard entries.indices.contains(row), let view = rows[row] else { return }
         view.apply(entries[row], selected: selected == row, highlighted: highlighted == row, palette: palette,
                    isCommand: isCommandMenu, readingCaptionHeight: readingLayout?.captionHeight, isLocked: isLockedMenu,
+                   standardEdit: isStandardEditMenu,
                    pickerStyle: pickerStyle, pickerFocus: pickerStyle != nil && focused == row,
                    branchNavigation: isBranchMenu)
     }
@@ -773,7 +830,8 @@ import CoreText
         override var acceptsFirstResponder: Bool { true }
 
         func apply(_ item: AIComposerChoice, selected: Bool, highlighted: Bool, palette: Palette,
-                   isCommand: Bool, readingCaptionHeight: CGFloat?, isLocked: Bool, pickerStyle: PickerStyle?, pickerFocus: Bool,
+                   isCommand: Bool, readingCaptionHeight: CGFloat?, isLocked: Bool, standardEdit: Bool,
+                   pickerStyle: PickerStyle?, pickerFocus: Bool,
                    branchNavigation: Bool) {
             let label = item.label
             if caption.stringValue != label {
@@ -786,19 +844,26 @@ import CoreText
                     ?? .systemFont(ofSize: isCommand ? 12 : 13)
                 setAccessibilityRole(isCommand ? .menuItem : .row)
             }
-            leading.constant = isLocked ? 35 : isCommand ? 28 : 8
+            leading.constant = isLocked || standardEdit ? 35 : isCommand ? 28 : 8
             height.constant = readingCaptionHeight ?? pickerStyle.map { $0.rowHeight - 10 } ?? (isCommand ? 15.24 : 17.29)
             toolTip = isCommand ? item.help : label
+            let systemColors = isLocked || standardEdit
             if isCommand {
                 let key = item.shortcut ?? ""
                 if !key.isEmpty {
                     let hint = gesture ?? makeGesture()
                     if hint.stringValue != key { hint.stringValue = key }
-                    hint.textColor = isLocked ? lockedInk(item.isAvailable, palette: palette)
-                        : readingCaptionHeight == nil ? palette.muted : palette.practiceMuted
+                    if standardEdit {
+                        hint.textColor = item.isAvailable
+                            ? (palette.dark ? NSColor(srgbRed: 252 / 255, green: 243 / 255, blue: 244 / 255, alpha: 1) : palette.practiceMuted)
+                            : NSColor(srgbRed: 152 / 255, green: 152 / 255, blue: 152 / 255, alpha: 1)
+                    } else {
+                        hint.textColor = isLocked ? lockedInk(item.isAvailable, palette: palette)
+                            : readingCaptionHeight == nil ? palette.muted : palette.practiceMuted
+                    }
                     hint.isHidden = false
                     let width: CGFloat = isLocked ? 37.29 : key == "Ctrl+A" ? 37.6167 : 37.2
-                    let right: CGFloat = isLocked ? 20 : 8
+                    let right: CGFloat = systemColors ? 20 : 8
                     gestureWidth?.constant = width
                     gestureHeight?.constant = readingCaptionHeight ?? 15.24
                     gestureTrailing?.constant = -right
@@ -808,7 +873,7 @@ import CoreText
                     if trailing.constant != -32 { trailing.constant = -32 }
                 }
                 setAccessibilityEnabled(item.isAvailable)
-                alphaValue = item.isAvailable || isLocked ? 1 : 0.4
+                alphaValue = item.isAvailable || systemColors ? 1 : 0.4
             } else {
                 gesture?.isHidden = true
                 if trailing.constant != -8 { trailing.constant = -8 }
@@ -825,11 +890,11 @@ import CoreText
                 symbol.needsDisplay = true
             }
             setAccessibilitySelected(selected || item.checked)
-            caption.textColor = isLocked ? lockedInk(item.isAvailable, palette: palette)
+            caption.textColor = systemColors ? lockedInk(item.isAvailable, palette: palette)
                 : selected ? palette.accent : readingCaptionHeight == nil && pickerStyle == nil ? palette.ink : palette.practiceInk
             caption.isHidden = branchNavigation
             branchCaption = branchNavigation ? AIBranchNavigationTypography.label(label, size: 12, ink: palette.ink) : nil
-            let hover = isLocked ? NSColor(srgbRed: 0.85, green: 0.92, blue: 0.98, alpha: 1) : palette.composerChoiceHover
+            let hover = systemColors ? NSColor(srgbRed: 0.85, green: 0.92, blue: 0.98, alpha: 1) : palette.composerChoiceHover
             layer?.backgroundColor = highlighted ? hover.cgColor : NSColor.clear.cgColor
             let nextFocusInk = pickerFocus ? palette.practiceInk : nil
             if historyFocusInk != nextFocusInk { historyFocusInk = nextFocusInk }

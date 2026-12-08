@@ -41,6 +41,8 @@ import Darwin
 
     static func run() async throws {
         let baseline = CommandLine.arguments.contains("--baseline")
+        let compareComposer = CommandLine.arguments.contains("--compare-composer")
+        let previousComposer = compareComposer && baseline
         let window = ProbeWindow(contentRect: NSRect(x: -2400, y: 40, width: 620, height: 850),
                                  styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let content = try require(window.contentView, "Missing window content")
@@ -109,10 +111,83 @@ import Darwin
             NSApp.sendEvent(event)
         }
         var captures: [String: Any] = [:]
+        if !baseline || compareComposer {
+            let expectedDraft = composer.string
+            var samples: [String: Any] = [:]
+            func composerPoint(_ location: Int) -> NSPoint {
+                let glyph = composer.firstRect(forCharacterRange: NSRange(location: location, length: 1), actualRange: nil)
+                return reader.convert(window.convertPoint(fromScreen: NSPoint(x: glyph.minX + glyph.width * 0.25, y: glyph.midY)),
+                                      from: nil)
+            }
+            let cutCopyPaste = ["剪切(T)", "复制(C)", "粘贴(P)"]
+            for (name, startInReader, original, click, expected) in [
+                ("inside-selection", false, NSRange(location: 0, length: 2), 1, NSRange(location: 0, length: 2)),
+                ("outside-selection", false, NSRange(location: 0, length: 2), 3, NSRange(location: 3, length: 0)),
+                ("from-caret", false, NSRange(location: 3, length: 0), 1, NSRange(location: 1, length: 0)),
+                ("from-answer", true, NSRange(location: 3, length: 0), 1, NSRange(location: 1, length: 0))
+            ] {
+                let previous = startInReader ? reader as NSTextView : composer
+                _ = window.makeFirstResponder(previous)
+                reader.setSelectedRange(selection)
+                composer.setSelectedRange(original)
+                let point = composerPoint(click)
+                let inWindow = reader.convert(point, to: nil)
+                try check(content.hitTest(content.superview?.convert(inWindow, from: nil) ?? inWindow) === composer,
+                          "Composer sample missed its text view at \(name)")
+                let memory = heap(), started = DispatchTime.now().uptimeNanoseconds, before = popups.count
+                try pointer(.rightMouseDown, point)
+                let openedOnPress = popups.count > before || ownedMenu() != nil
+                let focusedOnPress = window.firstResponder === composer
+                let selectionOnPress = composer.selectedRange()
+                try pointer(.rightMouseUp, point)
+                let panel = ownedMenu()
+                let rows = panel.map(menuRows) ?? []
+                let displayed = panel == nil ? popups.dropFirst(before).first?.labels ?? [] : rows.compactMap { $0.accessibilityLabel() }
+                let opened = panel.map { _ in DispatchTime.now().uptimeNanoseconds } ?? popups.dropFirst(before).first?.time
+                if !previousComposer {
+                    try check(!openedOnPress && focusedOnPress && selectionOnPress == original,
+                              "Composer press changed selection or missed focus at \(name): \(selectionOnPress), popup=\(openedOnPress)")
+                    let menu = try require(panel, "Composer popup missing on release at \(name)")
+                    try check(displayed == cutCopyPaste && composer.selectedRange() == expected && reader.selectedRange() == selection,
+                              "Composer release changed the wrong selection at \(name): \(composer.selectedRange()), \(reader.selectedRange())")
+                    try check(rows.prefix(2).allSatisfy { $0.isAccessibilityEnabled() == (expected.length > 0) },
+                              "Wrong Cut and Copy state at \(name)")
+                    try check(abs(menu.frame.width - 175.33) < 1 && abs(menu.frame.height - 77) < 1 &&
+                              rows.allSatisfy { abs($0.frame.width - 162.33) < 0.6 && abs($0.frame.height - 22) < 0.6 },
+                              "Wrong standard menu layout at \(name): \(menu.frame), \(rows.map(\.frame))")
+                    let local = try require(rows.first, "Missing first command")
+                    let rect = menu.convertToScreen(local.convert(local.bounds, to: nil))
+                    try check(abs(rect.minX - menu.frame.minX - 4) < 0.6 && abs(menu.frame.maxY - rect.maxY - 3) < 0.6,
+                              "Standard menu row starts at the wrong inset: \(rect), menu \(menu.frame)")
+                    try key(53, "\u{1b}", in: menu)
+                    try check(ownedMenu() == nil && window.firstResponder === composer, "Composer lost focus after Escape")
+                }
+                try await Task.sleep(for: .milliseconds(50))
+                samples[name] = ["labels": displayed, "openedOnPress": openedOnPress, "focusedOnPress": focusedOnPress,
+                                 "selectionOnPress": [selectionOnPress.location, selectionOnPress.length],
+                                 "selectionOnRelease": [composer.selectedRange().location, composer.selectedRange().length],
+                                 "openMs": opened.map { Double($0 - started) / 1e6 as Any } ?? NSNull(),
+                                 "netHeapBytes": heap() - memory, "rowWidths": rows.map { $0.frame.width },
+                                 "rowHeights": rows.map { $0.frame.height },
+                                 "popupViews": panel?.contentView.map { views($0).count } ?? 0,
+                                 "visibleViews": views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+            }
+            if !previousComposer {
+                let chosen = NSRange(location: 0, length: 2)
+                composer.setSelectedRange(chosen)
+                try key(109, "\u{F70D}", flags: .shift, in: window)
+                let panel = try require(ownedMenu(), "Composer Shift+F10 did not show the menu")
+                try check(menuRows(panel).compactMap { $0.accessibilityLabel() } == cutCopyPaste &&
+                          composer.selectedRange() == chosen && window.firstResponder === composer,
+                          "Composer keyboard menu moved its selection or focus")
+                try key(53, "\u{1b}", in: panel)
+            }
+            try check(composer.string == expectedDraft, "Opening the composer menu changed the draft")
+            captures["composer"] = samples
+        }
         for width in [620, 430] {
             window.setContentSize(NSSize(width: width, height: 850))
             content.layoutSubtreeIfNeeded()
-            reader.scrollRangeToVisible(stamp)
             try await Task.sleep(for: .milliseconds(300))
             let line = text.paragraphRange(for: stamp)
             func rect(_ range: NSRange, entireLine: Bool) -> NSRect {
@@ -124,6 +199,15 @@ import Darwin
             let row = rect(line, entireLine: true)
             let ink = rect(stamp, entireLine: false)
             let separator = rect(NSRange(location: NSMaxRange(line), length: 1), entireLine: true)
+            let clip = viewport.contentView
+            let area = row.union(separator)
+            let center = NSPoint(x: clip.bounds.minX, y: area.midY - clip.bounds.height / 2)
+            clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: center, size: clip.bounds.size)).origin)
+            viewport.reflectScrolledClipView(clip)
+            content.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(90))
+            try check(reader.visibleRect.minY <= area.minY && reader.visibleRect.maxY >= area.maxY + 9,
+                      "Footer not fully visible after settling at \(width): \(area), reader \(reader.visibleRect)")
             let paragraph = reader.textStorage?.attribute(.paragraphStyle, at: stamp.location, effectiveRange: nil) as? NSParagraphStyle
             let leading = reader.textContainerOrigin.x + (paragraph?.firstLineHeadIndent ?? 0)
             let local: [(String, NSPoint, Bool)] = [
@@ -143,17 +227,26 @@ import Darwin
                 let memory = heap()
                 let start = DispatchTime.now().uptimeNanoseconds
                 var openedOnPress = false
+                var hitOnPress = ""
+                var pressMenus: [[String]] = []
                 for kind in [NSEvent.EventType.rightMouseDown, .rightMouseUp] {
                     try pointer(kind, point)
-                    if kind == .rightMouseDown { openedOnPress = popups.count > before || ownedMenu() != nil }
+                    if kind == .rightMouseDown {
+                        openedOnPress = popups.count > before || ownedMenu() != nil
+                        let windowPoint = reader.convert(point, to: nil)
+                        let hit = content.hitTest(content.superview?.convert(windowPoint, from: nil) ?? windowPoint)
+                        hitOnPress = hit.map { String(describing: type(of: $0)) + " " + $0.accessibilityIdentifier() } ?? "nil"
+                        pressMenus = popups.dropFirst(before).map(\.labels)
+                        if let panel = ownedMenu() { pressMenus.append(menuRows(panel).compactMap { $0.accessibilityLabel() }) }
+                    }
                 }
                 let menu = popups.count > before ? popups[before] : nil
                 let panel = ownedMenu()
                 let rows = panel.map(menuRows) ?? []
                 let displayed = panel != nil ? rows.compactMap { $0.accessibilityLabel() } : menu?.labels ?? []
                 let opened = panel.map { _ in DispatchTime.now().uptimeNanoseconds } ?? menu?.time
-                if !baseline {
-                    try check(!openedOnPress, "Menu opened on press at \(name)")
+                if !baseline || compareComposer {
+                    try check(!openedOnPress, "Menu opened on press at \(width) \(name), hit \(hitOnPress), reader \(reader.visibleRect), menus \(pressMenus)")
                     try check((panel != nil) == shouldOpen, "Wrong \(width) \(name) popup: \(displayed), at \(point), reader \(reader.visibleRect)")
                     if let panel {
                         try check(displayed == labels && rows.allSatisfy { $0.isAccessibilityEnabled() } && reader.selectedRange() == selection,
@@ -172,6 +265,30 @@ import Darwin
                                  "popupViews": panel?.contentView.map { views($0).count } ?? 0,
                                  "visibleViews": views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
                 reader.setSelectedRange(selection)
+            }
+            if !baseline || compareComposer {
+                _ = window.makeFirstResponder(composer)
+                let chosen = NSRange(location: 0, length: 2)
+                composer.setSelectedRange(chosen)
+                var focusSamples: [String: Any] = [:]
+                for (name, point, shouldOpen) in local {
+                    reader.setSelectedRange(selection)
+                    try pointer(.rightMouseDown, point)
+                    try check(ownedMenu() == nil && window.firstResponder === composer, "Footer press stole composer focus at \(width) \(name)")
+                    let answerOnPress = reader.selectedRange()
+                    try pointer(.rightMouseUp, point)
+                    try check((ownedMenu() != nil) == shouldOpen && window.firstResponder === composer &&
+                              composer.selectedRange() == chosen,
+                              "Footer release altered composer or answer selection at \(width) \(name)")
+                    if !previousComposer || shouldOpen {
+                        try check(answerOnPress == selection && reader.selectedRange() == selection,
+                                  "Footer \(name) at \(width) changed answer selection: \(answerOnPress), \(reader.selectedRange())")
+                    }
+                    focusSamples[name] = ["selectionOnPress": answerOnPress.length, "selectionOnRelease": reader.selectedRange().length]
+                    if let panel = ownedMenu() { try key(53, "\u{1b}", in: panel) }
+                    try check(window.firstResponder === composer, "Footer dismissal moved composer focus at \(width) \(name)")
+                }
+                samples["composerFocus"] = focusSamples
             }
             if !baseline {
                 _ = window.makeFirstResponder(reader)

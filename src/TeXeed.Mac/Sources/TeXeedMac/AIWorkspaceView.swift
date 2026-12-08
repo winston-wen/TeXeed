@@ -5361,15 +5361,18 @@ private extension NSAttributedString.Key {
                 guard reader.visibleRect.contains(localPoint), reader.contextFormula(at: localPoint)?.isNumber == true else { return nil }
             }
         }
-        let offset = prepareAnswerPointerSelection(in: reader, at: localPoint, selectTable: true)
+        guard let offset = prepareAnswerPointerSelection(in: reader, at: localPoint, selectTable: true) else { return nil }
         return answerBodyMenu(in: reader, at: offset)
     }
 
     @discardableResult fileprivate func prepareAnswerPointerSelection(in reader: AIReadingTextView, at point: NSPoint,
-                                                                     selectTable: Bool) -> Int {
+                                                                     selectTable: Bool) -> Int? {
         let formula = reader.contextFormula(at: point)
         let picture = reader.pictureIndex(at: point)
         let offset = picture ?? formula?.range.location ?? reader.characterIndexForInsertion(at: point)
+        // The reading viewport also receives clicks on the space between turns.
+        guard reader !== transcript || containsReadingOffset(offset, in: answerSpans, range: { $0.range })
+        else { return nil }
         let selected = reader.selectedRange()
         if let picture {
             reader.setSelectedRange(NSRange(location: picture, length: 1))
@@ -5684,7 +5687,8 @@ private extension NSAttributedString.Key {
         list.show(commands, selectedID: nil, anchor: anchor, workspace: self, openedFromMouse: false,
                   commandPoint: screenPoint, readingLayout: .init(width: menu.kind.width + selectionWidth, captionHeight: lineHeight,
                                                                   centered: centered, locked: menu.kind.isLocked,
-                                                                  keepsOwnerWindow: menu.kind == .replyTime || defersFocus,
+                                                                  standardEdit: menu.kind == .composer,
+                                                                  keepsOwnerWindow: menu.kind == .replyTime || menu.kind == .composer || defersFocus,
                                                                   takesFocusOnRow: defersFocus)) { id in
             guard let item = actions[id] else { return }
             if let action = item.action, item.isEnabled { NSApp.sendAction(action, to: item.target, from: item) }
@@ -6522,7 +6526,7 @@ private extension NSAttributedString.Key {
 // the largest measured title plus gesture on a single row.
 @MainActor final class AIReadingCommandMenu: NSMenu {
     enum Kind {
-        case answer, question, replyTime, revision, revisionSelection, lockedTable, lockedFormula, tableRail, editor
+        case answer, question, replyTime, revision, revisionSelection, lockedTable, lockedFormula, tableRail, editor, composer
         var isLocked: Bool { self == .lockedTable || self == .lockedFormula }
         var isRevision: Bool { self == .revision || self == .revisionSelection || isLocked }
         var width: CGFloat {
@@ -6532,7 +6536,7 @@ private extension NSAttributedString.Key {
             case .replyTime: 70 + 79.07
             case .revision: 137.06
             case .revisionSelection: 144.14
-            case .lockedTable, .lockedFormula: 175.33
+            case .lockedTable, .lockedFormula, .composer: 175.33
             case .tableRail: 118
             case .editor: 143
             }
@@ -7483,7 +7487,7 @@ private extension NSAttributedString.Key {
     func keyboardFocusWithinChanged(_ focused: Bool) { onFocus?(focused) }
 }
 
-@MainActor final class AIComposer: NSTextView {
+@MainActor final class AIComposer: NSTextView, TeXeedPointerContextMenu {
     static let attachmentDropTypes: [NSPasteboard.PasteboardType] = [.texeedProjectFile, .fileURL, .png, .tiff]
     var submit: (() -> Void)?
     var addAttachments: (([AIAttachmentInput]) -> Void)?
@@ -7525,6 +7529,26 @@ private extension NSAttributedString.Key {
 
     override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.atPointer(event.locationInWindow, in: self) }
 
+    var ownsPointerContextMenu: Bool { delegate is AIWorkspaceView }
+
+    func preparePointerContextMenu(_ event: NSEvent) {
+        window?.makeFirstResponder(self)
+    }
+
+    func presentPointerContextMenu(_ event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        guard visibleRect.contains(point),
+              TeXeedTextContextMenu.prepareSelection(at: event.locationInWindow, in: self)
+        else { return }
+        _ = showEditMenu(at: point)
+    }
+
+    private func showEditMenu(at point: NSPoint) -> Bool {
+        guard let workspace = delegate as? AIWorkspaceView else { return false }
+        let menu = TeXeedTextContextMenu.editing(self, menu: AIReadingCommandMenu(.composer), showsAccessKeys: true)
+        return workspace.showReadingMenu(menu, at: point, in: self)
+    }
+
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
         if item.action == #selector(undo(_:)) { return isEditable && draftUndo.canUndo }
         if item.action == #selector(redo(_:)) { return isEditable && draftUndo.canRedo }
@@ -7534,6 +7558,12 @@ private extension NSAttributedString.Key {
     }
 
     override func keyDown(with event: NSEvent) {
+        if event.keyCode == 109, event.modifierFlags.intersection([.shift, .control, .command, .option]) == .shift,
+           !hasMarkedText(), let window {
+            let caret = firstRect(forCharacterRange: NSRange(location: selectedRange().location, length: 0), actualRange: nil)
+            let point = convert(window.convertPoint(fromScreen: NSPoint(x: caret.minX, y: caret.minY)), from: nil)
+            if showEditMenu(at: point) { return }
+        }
         if !hasMarkedText(), mentionKey?(event) == true { return }
         super.keyDown(with: event)
     }

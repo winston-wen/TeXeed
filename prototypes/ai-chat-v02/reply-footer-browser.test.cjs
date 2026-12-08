@@ -27,6 +27,7 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
 
     const footer = page.locator('#context-citing .turn-footer');
     const popup = page.locator('#reply-footer-menu');
+    const composer = page.locator('#composer');
     const labels = ['整理这一轮', '请 AI 改这一轮', '编辑历史'];
     for (const [width, height] of fixture.windowTargetsDIP) {
       await page.setViewportSize({width, height});
@@ -53,10 +54,25 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
       for (const [x, y] of locations) {
         assert.equal(await footer.evaluate((element, point) =>
           document.elementFromPoint(...point)?.closest('.turn-footer') === element, [x, y]), true);
-        await page.mouse.click(x, y, {button: 'right'});
+        await page.mouse.move(x, y);
+        await page.mouse.down({button: 'right'});
+        assert.equal(await popup.isHidden(), true);
+        await page.mouse.up({button: 'right'});
         assert.deepEqual(await popup.locator('button:visible').allTextContents(), labels);
         assert.equal(await page.evaluate(() => getSelection().toString()), '收到引用');
         await page.keyboard.press('Escape');
+      }
+      await composer.focus();
+      await composer.evaluate(el => el.setSelectionRange(0, 2));
+      for (const [x,y] of locations) {
+        await page.mouse.move(x,y);
+        await page.mouse.down({button:'right'});
+        assert.equal(await popup.isHidden(),true);
+        assert.deepEqual(await composer.evaluate(el=>[document.activeElement===el,el.selectionStart,el.selectionEnd]),[true,0,2]);
+        await page.mouse.up({button:'right'});
+        assert.deepEqual(await popup.locator('button:visible').allTextContents(),labels);
+        await page.keyboard.press('Escape');
+        assert.deepEqual(await composer.evaluate(el=>[document.activeElement===el,el.selectionStart,el.selectionEnd]),[true,0,2]);
       }
       await footer.focus();
       await page.keyboard.press('Shift+F10');
@@ -65,6 +81,45 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
       await page.locator('#context-citing .answer p').click({button: 'right'});
       assert.equal(await popup.isHidden(), true);
       assert.equal(await page.locator('#revise-here').textContent(), '整理这一段');
+      await page.keyboard.press('Escape');
+    }
+    const editMenu = page.locator('#composer-edit-menu');
+    const points = await composer.evaluate(el => {
+      const box = el.getBoundingClientRect(), css = getComputedStyle(el);
+      const y = box.top + parseFloat(css.paddingTop) + parseFloat(css.lineHeight) / 2;
+      return [1,3].map(offset => {
+        for (let x = Math.ceil(box.left + parseFloat(css.paddingLeft)); x < box.right; x++) {
+          const cursor = document.caretPositionFromPoint(x,y);
+          if (cursor?.offsetNode === el && cursor.offset === offset && x >= cursor.getClientRect().x) return [x,y];
+        }
+      });
+    });
+    async function composerState() {
+      return composer.evaluate(el => [document.activeElement === el, el.selectionStart, el.selectionEnd, el.value]);
+    }
+    for (const [fromReader,start,end,point,targetStart,targetEnd] of [
+      [false,0,2,points[0],0,2],[false,0,2,points[1],3,3],[false,3,3,points[0],1,1],[true,3,3,points[0],1,1]
+    ]) {
+      await (fromReader?page.locator('#reader'):composer).focus();
+      await composer.evaluate((el,[a,b])=>el.setSelectionRange(a,b),[start,end]);
+      await page.mouse.move(...point);
+      await page.mouse.down({button:'right'});
+      assert.equal(await editMenu.isHidden(),true);
+      assert.deepEqual(await composerState(),[true,start,end,'保留原稿']);
+      await page.mouse.up({button:'right'});
+      assert.deepEqual(await editMenu.getByRole('menuitem').allTextContents(),['剪切(T)','复制(C)','粘贴(P)']);
+      assert.deepEqual(await editMenu.locator('button').evaluateAll(rows=>rows.slice(0,2).map(row=>row.disabled)),
+        Array(2).fill(targetStart===targetEnd));
+      assert.deepEqual(await composerState(),[true,targetStart,targetEnd,'保留原稿']);
+      assert.deepEqual(await editMenu.evaluate(el=>{
+        const outer=el.getBoundingClientRect(),row=el.firstElementChild.getBoundingClientRect();
+        return [outer.width,outer.height,row.x-outer.x,row.y-outer.y,row.width,row.height].map(value=>Math.round(value*100)/100);
+      }),[170.33,72,4,3,162.33,22]);
+      await page.keyboard.press('Escape');
+    }
+    for (const key of ['Shift+F10','ContextMenu']) {
+      await page.keyboard.press(key);
+      assert.equal(await editMenu.isVisible(),true);
       await page.keyboard.press('Escape');
     }
     await footer.locator('time').click({button: 'right'});

@@ -1858,6 +1858,63 @@ function showReplyFooterMenu(footer,x,y){
  const menu=$('reply-footer-menu'),focus=document.activeElement;
  showContextAt(menu,x,y);menu.returnFocus=focus;
 }
+const composerContextField=$('composer');
+const composerContextMenu=$('composer-edit-menu');
+function showComposerEditMenu(x,y){
+ closePopups();
+ const selected=composerContextField.selectionStart!==composerContextField.selectionEnd;
+ $('composer-cut').disabled=$('composer-copy').disabled=!selected;
+ $('composer-paste').disabled=!navigator.clipboard?.readText;
+ showContextAt(composerContextMenu,x,y);
+ composerContextMenu.returnFocus=composerContextField;
+ composerContextMenu.tablePointer=true;
+}
+let composerContextButton=null;
+composerContextField.addEventListener('mousedown',event=>{
+ const controlClick=event.button===0&&event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.shiftKey;
+ if(event.button!==2&&!controlClick)return;
+ event.preventDefault();
+ composerContextField.focus({preventScroll:true});
+ composerContextButton=event.button;
+});
+composerContextField.addEventListener('contextmenu',event=>event.preventDefault());
+document.addEventListener('mouseup',event=>{
+ if(event.button!==composerContextButton)return;
+ composerContextButton=null;
+ if(event.target!==composerContextField)return;
+ const cursor=document.caretPositionFromPoint?.(event.clientX,event.clientY);
+ if(cursor?.offsetNode===composerContextField){
+  const {selectionStart:start,selectionEnd:end}=composerContextField;
+  const caret=cursor.getClientRect();
+  const onLine=caret&&event.clientY>=caret.top&&event.clientY<caret.bottom;
+  const inside=start!==end&&onLine&&(cursor.offset>start&&cursor.offset<end||
+   cursor.offset===start&&event.clientX>=caret.x||cursor.offset===end&&event.clientX<caret.x);
+  if(!inside)composerContextField.setSelectionRange(cursor.offset,cursor.offset);
+ }
+ showComposerEditMenu(event.clientX,event.clientY);
+});
+composerContextField.addEventListener('keydown',event=>{
+ if(event.isComposing||event.altKey||event.ctrlKey||event.metaKey||
+    !(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey))return;
+ event.preventDefault();
+ const box=composerContextField.getBoundingClientRect();
+ showComposerEditMenu(box.left,box.bottom);
+});
+for(const command of ['cut','copy'])$('composer-'+command).onclick=()=>{
+ hideReadingMenus();
+ composerContextField.focus({preventScroll:true});
+ document.execCommand(command);
+};
+$('composer-paste').onclick=async()=>{
+ hideReadingMenus();
+ const conversation=current(),{value,selectionStart,selectionEnd}=composerContextField;
+ try{
+  const text=await navigator.clipboard.readText();
+  if(current()===conversation&&document.activeElement===composerContextField&&composerContextField.value===value&&
+     composerContextField.selectionStart===selectionStart&&composerContextField.selectionEnd===selectionEnd)
+   document.execCommand('insertText',false,text);
+ }catch{status('无法读取剪贴板。');}
+};
 class ReadingKeyboardContextEvent extends MouseEvent {}
 function prepareAnswerContext(e,preserveSelection=false){
  const keyboard=e instanceof ReadingKeyboardContextEvent;
@@ -2249,6 +2306,8 @@ document.addEventListener('keydown',e=>{
   return;
  }
  if(e.altKey||e.ctrlKey||e.metaKey)return;
+ const access=rows.find(row=>row.dataset.accessKey===e.key.toUpperCase());
+ if(access){handled();if(!e.repeat)access.click();return;}
  if(e.key==='Enter'){handled();if(!e.repeat&&index>=0)rows[index].click();return;}
  if([' ','ArrowLeft','ArrowRight'].includes(e.key)){handled();return;}
  if(rows.length&&['Tab','ArrowUp','ArrowDown'].includes(e.key)){

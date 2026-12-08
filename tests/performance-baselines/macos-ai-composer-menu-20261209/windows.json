@@ -1,0 +1,45 @@
+{
+  "source": "KUMA Windows TeXeed 0.6.29 / 0717344",
+  "scale": 2,
+  "composer": {
+    "mousePress": "Focus composer, preserve composer and answer selections",
+    "mouseRelease": {
+      "insideSelection": "Preserve selection",
+      "outsideSelection": "Move caret to clicked text position",
+      "withoutSelection": "Move caret to clicked text position",
+      "popup": "Open at pointer"
+    },
+    "keyboard": {
+      "Shift+F10": "Open on key down",
+      "Apps": "Open on key up",
+      "sameAnchorInFixture": true
+    },
+    "popupDIP": [175.33, 77],
+    "chromeDIP": [0, 0, 170.33, 72],
+    "rowsDIP": [[4, 3, 162.33, 22], [4, 25, 162.33, 22], [4, 47, 162.33, 22]],
+    "titleInkLeadingDIP": 39,
+    "shortcutInkLeadingDIP": 109.5,
+    "titles": ["剪切(T)", "复制(C)", "粘贴(P)"],
+    "shortcuts": ["Ctrl+X", "Ctrl+C", "Ctrl+V"],
+    "enabledWithSelectionAndEmptyClipboard": [true, true, false],
+    "enabledWithCaretAndEmptyClipboard": [false, false, false],
+    "sampledDarkThemeColors": {
+      "background": "#F5F5F5",
+      "border": "#959595",
+      "iconColumn": "#F1F1F1",
+      "enabledTitle": "#FFF1F3",
+      "enabledShortcut": "#FCF3F4",
+      "disabledTitle": "#707070",
+      "disabledShortcut": "#989898"
+    }
+  },
+  "replyFooter": {
+    "outside": ["left gutter", "space below the divider"],
+    "inside": ["timestamp", "same row right blank", "space above the divider", "divider"],
+    "mousePress": "Preserve focus and selections",
+    "mouseRelease": "Open at pointer only from inside and preserve focus and selections",
+    "popupDIP": [149.07, 85.72],
+    "titles": ["整理这一轮", "请 AI 改这一轮", "编辑历史"],
+    "enabled": [true, true, true]
+  }
+}

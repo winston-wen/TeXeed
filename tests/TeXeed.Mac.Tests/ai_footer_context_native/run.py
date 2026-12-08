@@ -57,10 +57,11 @@ def seed(work, *, citation=False):
     return project, home
 
 
-def trial(binary, work, bridge, baseline, citation):
+def trial(binary, work, bridge, baseline, citation, compare_composer):
     project, home = seed(work, citation=citation)
     environment = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
-    args = [binary, project, *(["--baseline"] if baseline else [])]
+    args = [binary, project, *(["--baseline"] if baseline else []),
+            *(["--compare-composer"] if compare_composer else [])]
     result = subprocess.run(args, env=environment, capture_output=True, text=True, timeout=30)
     (work / "probe.log").write_text(result.stdout + result.stderr)
     if result.returncode:
@@ -113,6 +114,8 @@ def main():
     parser.add_argument("--existing", type=Path)
     parser.add_argument("--pairs", default=1, type=int)
     parser.add_argument("--citation", action="store_true")
+    parser.add_argument("--compare-composer", action="store_true",
+                        help="compare the previous native composer menu and keep asserting the existing owned footer menu")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="footer-"))
@@ -137,7 +140,7 @@ def main():
     for pair in range(args.pairs + (1 if args.before else 0)):
         order = list(versions) if pair % 2 else list(reversed(versions))
         results.append({name: trial(binaries[name], work / f"{pair:02}-{name}", args.bridge.resolve(),
-                                    name == "baseline", args.citation)
+                                    name == "baseline", args.citation, args.compare_composer)
                         for name in order})
         print(f"PASS AppKit reply footer pair {pair + 1}", flush=True)
     (work / "native.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
