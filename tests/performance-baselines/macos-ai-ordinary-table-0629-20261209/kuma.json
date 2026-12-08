@@ -1,0 +1,177 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.29+071734447796fb5ddc3f5a233f7c6531f8758687",
+  "chat": "01a24bd9-7046-7b60-977d-62418be123e3",
+  "turn": "01a25786-1901-7070-b6ea-ee862aa5eef9",
+  "dpi": 192,
+  "fixtureBlob": "46d697fe795d5ff5f3eef9c78fb392aecd40479a",
+  "fixtureSha256": "a48289be23462ba6cb42557f4e40c0a89c0129d72ccc674f2877aa83e8527317",
+  "themes": [
+    "ristretto",
+    "github-light-default"
+  ],
+  "frames": {
+    "A/876": {
+      "viewport": 763,
+      "columns": [
+        101.417,
+        103.8,
+        101.417,
+        456.37
+      ],
+      "rows": [
+        47.997,
+        72.993,
+        47.997
+      ],
+      "precedingGap": 11,
+      "followingGap": 19.727,
+      "scrollEnd": 0,
+      "nativeEnd": 0,
+      "horizontalRailHeight": 0,
+      "lastCell": "短行",
+      "lastCellComplete": [
+        true,
+        true
+      ],
+      "lastCellTextComplete": [
+        true,
+        true
+      ],
+      "lastCellTextPartlyVisible": [
+        false,
+        false
+      ]
+    },
+    "B/876": {
+      "viewport": 763,
+      "columns": [
+        80,
+        360,
+        80,
+        360,
+        80
+      ],
+      "rows": [
+        47.997,
+        97.99,
+        47.997
+      ],
+      "precedingGap": 11,
+      "followingGap": 19.727,
+      "scrollEnd": 197,
+      "nativeEnd": 197,
+      "horizontalRailHeight": 12,
+      "lastCell": "末格",
+      "lastCellComplete": [
+        false,
+        true
+      ],
+      "lastCellTextComplete": [
+        false,
+        true
+      ],
+      "lastCellTextPartlyVisible": [
+        false,
+        false
+      ]
+    },
+    "A/450": {
+      "viewport": 337,
+      "columns": [
+        80,
+        81.88,
+        80,
+        360
+      ],
+      "rows": [
+        47.997,
+        72.993,
+        47.997
+      ],
+      "precedingGap": 11,
+      "followingGap": 19.727,
+      "scrollEnd": 264.88,
+      "nativeEnd": 264.88,
+      "horizontalRailHeight": 12,
+      "lastCell": "短行",
+      "lastCellComplete": [
+        false,
+        false
+      ],
+      "lastCellTextComplete": [
+        true,
+        false
+      ],
+      "lastCellTextPartlyVisible": [
+        false,
+        true
+      ]
+    },
+    "B/450": {
+      "viewport": 337,
+      "columns": [
+        80,
+        360,
+        80,
+        360,
+        80
+      ],
+      "rows": [
+        47.997,
+        97.99,
+        47.997
+      ],
+      "precedingGap": 11,
+      "followingGap": 19.727,
+      "scrollEnd": 623,
+      "nativeEnd": 623,
+      "horizontalRailHeight": 12,
+      "lastCell": "末格",
+      "lastCellComplete": [
+        false,
+        true
+      ],
+      "lastCellTextComplete": [
+        false,
+        true
+      ],
+      "lastCellTextPartlyVisible": [
+        false,
+        false
+      ]
+    }
+  },
+  "panes": {
+    "450": {
+      "readingClip": {
+        "left": 8,
+        "width": 428
+      },
+      "verticalRail": {
+        "left": 436,
+        "width": 14
+      }
+    },
+    "876": {
+      "readingClip": {
+        "left": 8,
+        "width": 854
+      },
+      "verticalRail": {
+        "left": 862,
+        "width": 14
+      }
+    }
+  },
+  "tableLeft": 56,
+  "readingRailThumb": {
+    "withOverflow": true,
+    "withoutOverflow": false
+  },
+  "ordinaryCellFocus": "MarkdownView",
+  "emptyCellFocus": "MarkdownView",
+  "cellClickSelection": "",
+  "tabFocus": "AiReplyStatus",
+  "modelRequests": 0
+}

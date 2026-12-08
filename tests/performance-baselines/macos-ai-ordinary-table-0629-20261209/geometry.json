@@ -1,0 +1,1207 @@
+{
+  "appkit": {
+    "dark": [
+      {
+        "pane": 876,
+        "readingClip": {
+          "left": 8,
+          "width": 854
+        },
+        "tables": [
+          {
+            "clickFocus": "table reader",
+            "clickSelection": "",
+            "columns": [
+              101.41522756952358,
+              103.80102079809662,
+              101.41522756952358,
+              456.3685240628561
+            ],
+            "documentWidth": 763,
+            "followingGap": 19.727000000000032,
+            "id": "A",
+            "lastCellTextComplete": [
+              true,
+              true
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              false
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 483.5,
+            "precedingGap": 10.998000000000008,
+            "railHeight": 0,
+            "rowHeights": [
+              48,
+              73,
+              48
+            ],
+            "scrollEnd": 0,
+            "scrollStart": 0,
+            "tabFocus": "TeXeed.AI.ReplyTimestamp",
+            "viewport": 763
+          },
+          {
+            "clickFocus": "",
+            "clickSelection": "",
+            "columns": [
+              80,
+              360,
+              80,
+              360,
+              80
+            ],
+            "documentWidth": 960,
+            "followingGap": 19.726999999999975,
+            "id": "B",
+            "lastCellTextComplete": [
+              false,
+              true
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              false
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 446.5,
+            "precedingGap": 10.99799999999998,
+            "railHeight": 12,
+            "rowHeights": [
+              48,
+              98,
+              48
+            ],
+            "scrollEnd": 197,
+            "scrollStart": 0,
+            "tabFocus": "",
+            "viewport": 763
+          }
+        ],
+        "verticalRail": {
+          "left": 862,
+          "width": 14
+        }
+      },
+      {
+        "pane": 450,
+        "readingClip": {
+          "left": 8,
+          "width": 428
+        },
+        "tables": [
+          {
+            "clickFocus": "table reader",
+            "clickSelection": "",
+            "columns": [
+              80,
+              81.88199999999999,
+              80,
+              360
+            ],
+            "documentWidth": 601.8820000000001,
+            "followingGap": 19.727000000000032,
+            "id": "A",
+            "lastCellTextComplete": [
+              true,
+              false
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              true
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 471.5,
+            "precedingGap": 10.998000000000008,
+            "railHeight": 12,
+            "rowHeights": [
+              48,
+              73,
+              48
+            ],
+            "scrollEnd": 264.88200000000006,
+            "scrollStart": 0,
+            "tabFocus": "TeXeed.AI.ReplyTimestamp",
+            "viewport": 337
+          },
+          {
+            "clickFocus": "",
+            "clickSelection": "",
+            "columns": [
+              80,
+              360,
+              80,
+              360,
+              80
+            ],
+            "documentWidth": 960,
+            "followingGap": 19.726999999999975,
+            "id": "B",
+            "lastCellTextComplete": [
+              false,
+              true
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              false
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 446.5,
+            "precedingGap": 10.99799999999998,
+            "railHeight": 12,
+            "rowHeights": [
+              48,
+              98,
+              48
+            ],
+            "scrollEnd": 623,
+            "scrollStart": 0,
+            "tabFocus": "",
+            "viewport": 337
+          }
+        ],
+        "verticalRail": {
+          "left": 436,
+          "width": 14
+        }
+      },
+      {
+        "pane": 876,
+        "readingClip": {
+          "left": 8,
+          "width": 854
+        },
+        "tables": [
+          {
+            "clickFocus": "table reader",
+            "clickSelection": "",
+            "columns": [
+              101.41522756952358,
+              103.80102079809662,
+              101.41522756952358,
+              456.3685240628561
+            ],
+            "documentWidth": 763,
+            "followingGap": 19.727000000000032,
+            "id": "A",
+            "lastCellTextComplete": [
+              true,
+              true
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              false
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 483.5,
+            "precedingGap": 10.998000000000008,
+            "railHeight": 0,
+            "rowHeights": [
+              48,
+              73,
+              48
+            ],
+            "scrollEnd": 0,
+            "scrollStart": 0,
+            "tabFocus": "TeXeed.AI.ReplyTimestamp",
+            "viewport": 763
+          },
+          {
+            "clickFocus": "",
+            "clickSelection": "",
+            "columns": [
+              80,
+              360,
+              80,
+              360,
+              80
+            ],
+            "documentWidth": 960,
+            "followingGap": 19.726999999999975,
+            "id": "B",
+            "lastCellTextComplete": [
+              false,
+              true
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              false
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 446.5,
+            "precedingGap": 10.99799999999998,
+            "railHeight": 12,
+            "rowHeights": [
+              48,
+              98,
+              48
+            ],
+            "scrollEnd": 197,
+            "scrollStart": 0,
+            "tabFocus": "",
+            "viewport": 763
+          }
+        ],
+        "verticalRail": {
+          "left": 862,
+          "width": 14
+        }
+      }
+    ],
+    "light": [
+      {
+        "pane": 876,
+        "readingClip": {
+          "left": 8,
+          "width": 854
+        },
+        "tables": [
+          {
+            "clickFocus": "table reader",
+            "clickSelection": "",
+            "columns": [
+              101.41522756952358,
+              103.80102079809662,
+              101.41522756952358,
+              456.3685240628561
+            ],
+            "documentWidth": 763,
+            "followingGap": 19.727000000000032,
+            "id": "A",
+            "lastCellTextComplete": [
+              true,
+              true
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              false
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 483.5,
+            "precedingGap": 10.998000000000008,
+            "railHeight": 0,
+            "rowHeights": [
+              48,
+              73,
+              48
+            ],
+            "scrollEnd": 0,
+            "scrollStart": 0,
+            "tabFocus": "TeXeed.AI.ReplyTimestamp",
+            "viewport": 763
+          },
+          {
+            "clickFocus": "",
+            "clickSelection": "",
+            "columns": [
+              80,
+              360,
+              80,
+              360,
+              80
+            ],
+            "documentWidth": 960,
+            "followingGap": 19.726999999999975,
+            "id": "B",
+            "lastCellTextComplete": [
+              false,
+              true
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              false
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 446.5,
+            "precedingGap": 10.99799999999998,
+            "railHeight": 12,
+            "rowHeights": [
+              48,
+              98,
+              48
+            ],
+            "scrollEnd": 197,
+            "scrollStart": 0,
+            "tabFocus": "",
+            "viewport": 763
+          }
+        ],
+        "verticalRail": {
+          "left": 862,
+          "width": 14
+        }
+      },
+      {
+        "pane": 450,
+        "readingClip": {
+          "left": 8,
+          "width": 428
+        },
+        "tables": [
+          {
+            "clickFocus": "table reader",
+            "clickSelection": "",
+            "columns": [
+              80,
+              81.88199999999999,
+              80,
+              360
+            ],
+            "documentWidth": 601.8820000000001,
+            "followingGap": 19.727000000000032,
+            "id": "A",
+            "lastCellTextComplete": [
+              true,
+              false
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              true
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 471.5,
+            "precedingGap": 10.998000000000008,
+            "railHeight": 12,
+            "rowHeights": [
+              48,
+              73,
+              48
+            ],
+            "scrollEnd": 264.88200000000006,
+            "scrollStart": 0,
+            "tabFocus": "TeXeed.AI.ReplyTimestamp",
+            "viewport": 337
+          },
+          {
+            "clickFocus": "",
+            "clickSelection": "",
+            "columns": [
+              80,
+              360,
+              80,
+              360,
+              80
+            ],
+            "documentWidth": 960,
+            "followingGap": 19.726999999999975,
+            "id": "B",
+            "lastCellTextComplete": [
+              false,
+              true
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              false
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 446.5,
+            "precedingGap": 10.99799999999998,
+            "railHeight": 12,
+            "rowHeights": [
+              48,
+              98,
+              48
+            ],
+            "scrollEnd": 623,
+            "scrollStart": 0,
+            "tabFocus": "",
+            "viewport": 337
+          }
+        ],
+        "verticalRail": {
+          "left": 436,
+          "width": 14
+        }
+      },
+      {
+        "pane": 876,
+        "readingClip": {
+          "left": 8,
+          "width": 854
+        },
+        "tables": [
+          {
+            "clickFocus": "table reader",
+            "clickSelection": "",
+            "columns": [
+              101.41522756952358,
+              103.80102079809662,
+              101.41522756952358,
+              456.3685240628561
+            ],
+            "documentWidth": 763,
+            "followingGap": 19.727000000000032,
+            "id": "A",
+            "lastCellTextComplete": [
+              true,
+              true
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              false
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 483.5,
+            "precedingGap": 10.998000000000008,
+            "railHeight": 0,
+            "rowHeights": [
+              48,
+              73,
+              48
+            ],
+            "scrollEnd": 0,
+            "scrollStart": 0,
+            "tabFocus": "TeXeed.AI.ReplyTimestamp",
+            "viewport": 763
+          },
+          {
+            "clickFocus": "",
+            "clickSelection": "",
+            "columns": [
+              80,
+              360,
+              80,
+              360,
+              80
+            ],
+            "documentWidth": 960,
+            "followingGap": 19.726999999999975,
+            "id": "B",
+            "lastCellTextComplete": [
+              false,
+              true
+            ],
+            "lastCellTextPartlyVisible": [
+              false,
+              false
+            ],
+            "leadingFromBody": 0,
+            "paneX": 56,
+            "paneY": 446.5,
+            "precedingGap": 10.99799999999998,
+            "railHeight": 12,
+            "rowHeights": [
+              48,
+              98,
+              48
+            ],
+            "scrollEnd": 197,
+            "scrollStart": 0,
+            "tabFocus": "",
+            "viewport": 763
+          }
+        ],
+        "verticalRail": {
+          "left": 862,
+          "width": 14
+        }
+      }
+    ]
+  },
+  "chromium": {
+    "dark/A/876": {
+      "viewport": 763,
+      "tableLeft": 56,
+      "readingClip": {
+        "left": 8,
+        "width": 854
+      },
+      "verticalRail": {
+        "left": 862,
+        "width": 14
+      },
+      "columns": [
+        101.40625,
+        103.796875,
+        101.40625,
+        456.390625
+      ],
+      "rows": [
+        48,
+        73,
+        48
+      ],
+      "textAlign": [
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left"
+      ],
+      "header": "rgb(64, 56, 56)",
+      "line": "rgb(91, 83, 83)",
+      "fontWeight": "400",
+      "before": 10.9875,
+      "after": 19.72187500000001,
+      "scrollEnd": 0,
+      "clickFocus": "table-wrap",
+      "clickSelection": "",
+      "tabFocus": "turn-footer",
+      "startVisibility": {
+        "cell": true,
+        "text": true,
+        "partial": false
+      },
+      "scrolled": 0,
+      "endVisibility": {
+        "cell": true,
+        "text": true,
+        "partial": false
+      }
+    },
+    "dark/B/876": {
+      "viewport": 763,
+      "tableLeft": 56,
+      "readingClip": {
+        "left": 8,
+        "width": 854
+      },
+      "verticalRail": {
+        "left": 862,
+        "width": 14
+      },
+      "columns": [
+        79.984375,
+        360.015625,
+        79.984375,
+        360.015625,
+        80
+      ],
+      "rows": [
+        48,
+        98,
+        48
+      ],
+      "textAlign": [
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left"
+      ],
+      "header": "rgb(64, 56, 56)",
+      "line": "rgb(91, 83, 83)",
+      "fontWeight": "400",
+      "before": 10.9875,
+      "after": 19.72187500000001,
+      "scrollEnd": 197,
+      "startVisibility": {
+        "cell": false,
+        "text": false,
+        "partial": false
+      },
+      "scrolled": 197,
+      "endVisibility": {
+        "cell": true,
+        "text": true,
+        "partial": false
+      }
+    },
+    "dark/A/450": {
+      "viewport": 337,
+      "tableLeft": 56,
+      "readingClip": {
+        "left": 8,
+        "width": 428
+      },
+      "verticalRail": {
+        "left": 436,
+        "width": 14
+      },
+      "columns": [
+        79.984375,
+        81.875,
+        79.984375,
+        360.03125
+      ],
+      "rows": [
+        48,
+        73,
+        48
+      ],
+      "textAlign": [
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left"
+      ],
+      "header": "rgb(64, 56, 56)",
+      "line": "rgb(91, 83, 83)",
+      "fontWeight": "400",
+      "before": 10.9875,
+      "after": 19.72187500000001,
+      "scrollEnd": 265,
+      "clickFocus": "table-wrap has-reading-horizontal-rail",
+      "clickSelection": "",
+      "tabFocus": "turn-footer",
+      "startVisibility": {
+        "cell": false,
+        "text": true,
+        "partial": false
+      },
+      "scrolled": 265,
+      "endVisibility": {
+        "cell": false,
+        "text": false,
+        "partial": true
+      }
+    },
+    "dark/B/450": {
+      "viewport": 337,
+      "tableLeft": 56,
+      "readingClip": {
+        "left": 8,
+        "width": 428
+      },
+      "verticalRail": {
+        "left": 436,
+        "width": 14
+      },
+      "columns": [
+        79.984375,
+        360.015625,
+        79.984375,
+        360.015625,
+        80
+      ],
+      "rows": [
+        48,
+        98,
+        48
+      ],
+      "textAlign": [
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left"
+      ],
+      "header": "rgb(64, 56, 56)",
+      "line": "rgb(91, 83, 83)",
+      "fontWeight": "400",
+      "before": 10.9875,
+      "after": 19.721874999999955,
+      "scrollEnd": 623,
+      "startVisibility": {
+        "cell": false,
+        "text": false,
+        "partial": false
+      },
+      "scrolled": 623,
+      "endVisibility": {
+        "cell": true,
+        "text": true,
+        "partial": false
+      }
+    },
+    "light/A/876": {
+      "viewport": 763,
+      "tableLeft": 56,
+      "readingClip": {
+        "left": 8,
+        "width": 854
+      },
+      "verticalRail": {
+        "left": 862,
+        "width": 14
+      },
+      "columns": [
+        101.40625,
+        103.796875,
+        101.40625,
+        456.390625
+      ],
+      "rows": [
+        48,
+        73,
+        48
+      ],
+      "textAlign": [
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left"
+      ],
+      "header": "rgb(234, 238, 242)",
+      "line": "rgb(216, 222, 228)",
+      "fontWeight": "400",
+      "before": 10.9875,
+      "after": 19.72187500000001,
+      "scrollEnd": 0,
+      "clickFocus": "table-wrap",
+      "clickSelection": "",
+      "tabFocus": "turn-footer",
+      "startVisibility": {
+        "cell": true,
+        "text": true,
+        "partial": false
+      },
+      "scrolled": 0,
+      "endVisibility": {
+        "cell": true,
+        "text": true,
+        "partial": false
+      }
+    },
+    "light/B/876": {
+      "viewport": 763,
+      "tableLeft": 56,
+      "readingClip": {
+        "left": 8,
+        "width": 854
+      },
+      "verticalRail": {
+        "left": 862,
+        "width": 14
+      },
+      "columns": [
+        79.984375,
+        360.015625,
+        79.984375,
+        360.015625,
+        80
+      ],
+      "rows": [
+        48,
+        98,
+        48
+      ],
+      "textAlign": [
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left"
+      ],
+      "header": "rgb(234, 238, 242)",
+      "line": "rgb(216, 222, 228)",
+      "fontWeight": "400",
+      "before": 10.9875,
+      "after": 19.72187500000001,
+      "scrollEnd": 197,
+      "startVisibility": {
+        "cell": false,
+        "text": false,
+        "partial": false
+      },
+      "scrolled": 197,
+      "endVisibility": {
+        "cell": true,
+        "text": true,
+        "partial": false
+      }
+    },
+    "light/A/450": {
+      "viewport": 337,
+      "tableLeft": 56,
+      "readingClip": {
+        "left": 8,
+        "width": 428
+      },
+      "verticalRail": {
+        "left": 436,
+        "width": 14
+      },
+      "columns": [
+        79.984375,
+        81.875,
+        79.984375,
+        360.03125
+      ],
+      "rows": [
+        48,
+        73,
+        48
+      ],
+      "textAlign": [
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left"
+      ],
+      "header": "rgb(234, 238, 242)",
+      "line": "rgb(216, 222, 228)",
+      "fontWeight": "400",
+      "before": 10.9875,
+      "after": 19.72187500000001,
+      "scrollEnd": 265,
+      "clickFocus": "table-wrap has-reading-horizontal-rail",
+      "clickSelection": "",
+      "tabFocus": "turn-footer",
+      "startVisibility": {
+        "cell": false,
+        "text": true,
+        "partial": false
+      },
+      "scrolled": 265,
+      "endVisibility": {
+        "cell": false,
+        "text": false,
+        "partial": true
+      }
+    },
+    "light/B/450": {
+      "viewport": 337,
+      "tableLeft": 56,
+      "readingClip": {
+        "left": 8,
+        "width": 428
+      },
+      "verticalRail": {
+        "left": 436,
+        "width": 14
+      },
+      "columns": [
+        79.984375,
+        360.015625,
+        79.984375,
+        360.015625,
+        80
+      ],
+      "rows": [
+        48,
+        98,
+        48
+      ],
+      "textAlign": [
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left",
+        "left"
+      ],
+      "header": "rgb(234, 238, 242)",
+      "line": "rgb(216, 222, 228)",
+      "fontWeight": "400",
+      "before": 10.9875,
+      "after": 19.721874999999955,
+      "scrollEnd": 623,
+      "startVisibility": {
+        "cell": false,
+        "text": false,
+        "partial": false
+      },
+      "scrolled": 623,
+      "endVisibility": {
+        "cell": true,
+        "text": true,
+        "partial": false
+      }
+    }
+  },
+  "appkitRailMenu": [
+    {
+      "end": 341.6772222891566,
+      "label": "滚动至此",
+      "row": [
+        5,
+        5,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 0,
+      "label": "左边缘",
+      "row": [
+        5,
+        48.125,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 355.95444,
+      "label": "右边缘",
+      "row": [
+        5,
+        86.25,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 0,
+      "label": "向左翻页",
+      "row": [
+        5,
+        129.375,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 332,
+      "label": "向右翻页",
+      "row": [
+        5,
+        167.5,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 0,
+      "label": "向左滚动",
+      "row": [
+        5,
+        210.625,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 16,
+      "label": "向右滚动",
+      "row": [
+        5,
+        248.75,
+        108,
+        38.125
+      ],
+      "start": 0
+    },
+    {
+      "end": 355.95444,
+      "label": "滚动至此",
+      "row": [
+        5,
+        5,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 0,
+      "label": "左边缘",
+      "row": [
+        5,
+        48.125,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 355.95444,
+      "label": "右边缘",
+      "row": [
+        5,
+        86.25,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 0,
+      "label": "向左翻页",
+      "row": [
+        5,
+        129.375,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 355.95444,
+      "label": "向右翻页",
+      "row": [
+        5,
+        167.5,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 161.97722,
+      "label": "向左滚动",
+      "row": [
+        5,
+        210.625,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 193.97722,
+      "label": "向右滚动",
+      "row": [
+        5,
+        248.75,
+        108,
+        38.125
+      ],
+      "start": 177.97722
+    },
+    {
+      "end": 0,
+      "label": "滚动至此",
+      "row": [
+        5,
+        5,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 0,
+      "label": "左边缘",
+      "row": [
+        5,
+        48.125,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 355.95444,
+      "label": "右边缘",
+      "row": [
+        5,
+        86.25,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 23.954439999999977,
+      "label": "向左翻页",
+      "row": [
+        5,
+        129.375,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 355.95444,
+      "label": "向右翻页",
+      "row": [
+        5,
+        167.5,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 339.95444,
+      "label": "向左滚动",
+      "row": [
+        5,
+        210.625,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    },
+    {
+      "end": 355.95444,
+      "label": "向右滚动",
+      "row": [
+        5,
+        248.75,
+        108,
+        38.125
+      ],
+      "start": 355.95444
+    }
+  ]
+}

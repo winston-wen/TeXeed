@@ -29,7 +29,9 @@ import Darwin
     static func run() async throws -> [String: Any] {
         let baseline = CommandLine.arguments.contains("--baseline")
         let measure = CommandLine.arguments.contains("--measure")
-        let window = ProbeWindow(contentRect: NSRect(x: -2600, y: -2400, width: 467, height: 720),
+        // 保持 KUMA 0.6.23 对照所用的 332 点表内裁剪口。
+        let paneWidth: CGFloat = baseline ? 467 : 445
+        let window = ProbeWindow(contentRect: NSRect(x: -2600, y: -2400, width: paneWidth, height: 720),
                                  styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let host = try need(window.contentView, "workspace host")
         let pane = AIWorkspaceView(frame: host.bounds)
@@ -91,7 +93,9 @@ import Darwin
         let old = (cell.string as NSString).range(of: "比较输入 ")
         let priorProse = (reader.string as NSString).range(of: "表前正文。")
         let composerDraft = composer.string
+        let initiallyActive = NSApp.isActive
         let maxX = table.documentWidth - table.contentView.bounds.width
+        try check(abs(table.contentView.bounds.width - 332) < 0.05, "reference table viewport changed")
         let total = storage.length
 
         func point(_ range: NSRange, in view: NSTextView) throws -> NSPoint {
@@ -297,7 +301,8 @@ import Darwin
                       "full-table references lost their Markdown")
         }
         try await Task.sleep(for: .milliseconds(520))
-        try check(composer.string == composerDraft && !NSApp.isActive, "test changed the draft or activated AppKit")
+        try check(composer.string == composerDraft, "test changed the draft")
+        try check(NSApp.isActive == initiallyActive, "AppKit activation changed from \(initiallyActive) to \(NSApp.isActive)")
         let visible = views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
         return ["cases": cases, "railCommands": railCommands, "eventsMs": synchronous, "settledMs": ms(beginning), "heapBytes": heap() - startHeap,
                 "commonEventsMs": commonEvents, "commonHeapBytes": commonHeap,

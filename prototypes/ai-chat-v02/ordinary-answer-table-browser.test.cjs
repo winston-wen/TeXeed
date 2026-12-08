@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
-const kuma = require('../../tests/performance-baselines/macos-ai-ordinary-table-20261207/kuma.json');
+const kuma = require('../../tests/performance-baselines/macos-ai-ordinary-table-0629-20261209/kuma.json');
+const cellStyle = require('../../tests/performance-baselines/macos-ai-ordinary-table-20261207/kuma.json');
 const fixture = fs.readFileSync(path.join(__dirname, '../../tests/TeXeed.Mac.Tests/ai_ordinary_table_native/fixture.md'), 'utf8').trimEnd();
 
 async function seed(page, theme) {
@@ -22,11 +23,15 @@ async function seed(page, theme) {
 async function gather(page, source, width, tab = false) {
   const index = Number(source === 'B'), refs = kuma.frames[source+'/'+width];
   const table = page.locator('#ordinary-reference .answer .table-wrap > table').nth(index);
+  const wrapper=table.locator('xpath=parent::*');
   await table.scrollIntoViewIfNeeded();
+  await wrapper.evaluate(el=>{el.scrollLeft=0;});
   const snapshot = await table.evaluate((grid, source) => {
     const wrap=grid.closest('.table-wrap'), answer=grid.closest('.answer');
     const body=grid.getBoundingClientRect(), viewport=wrap.getBoundingClientRect();
     const rows=[...grid.rows], header=rows[0].cells[0], ink=getComputedStyle(header);
+    const reader=document.querySelector('#reader'), clip=reader.getBoundingClientRect();
+    const paneX=document.querySelector('#chat').getBoundingClientRect().left;
     function baseline(which) {
       const p=[...answer.querySelectorAll('.passage-body > p')].find(el=>el.textContent.includes(
         which==='before'?'表前正文 '+source+'0':'表后正文 '+source+'1'));
@@ -34,20 +39,36 @@ async function gather(page, source, width, tab = false) {
       p.append(mark);const value=mark.getBoundingClientRect().top;mark.remove();return value;
     }
     const before=body.top-baseline('before')-4.95, after=baseline('after')-18.45-viewport.bottom;
-    return {viewport:wrap.clientWidth,columns:[...rows[0].cells].map(c=>c.getBoundingClientRect().width),
+    return {viewport:wrap.clientWidth, tableLeft:viewport.left-paneX,
+      readingClip:{left:clip.left-paneX,width:reader.clientWidth},
+      verticalRail:{left:clip.left-paneX+reader.clientWidth,width:reader.offsetWidth-reader.clientWidth},
+      columns:[...rows[0].cells].map(c=>c.getBoundingClientRect().width),
       rows:rows.map(r=>r.getBoundingClientRect().height), textAlign:rows.flatMap(row=>[...row.cells].map(c=>getComputedStyle(c).textAlign)),
       header:ink.backgroundColor,line:ink.borderBottomColor,fontWeight:ink.fontWeight,
       before,after,scrollEnd:wrap.scrollWidth-wrap.clientWidth};
   },source);
   if (tab) {
     const cell=table.locator('tbody td').first();
-    await cell.click();
+    const bounds=await cell.boundingBox();
+    await cell.click({position:{x:bounds.width-5,y:bounds.height/2}});
     snapshot.clickFocus=await page.evaluate(()=>document.activeElement.className);
+    snapshot.clickSelection=await page.evaluate(()=>getSelection().toString());
     await page.keyboard.press('Tab');
     snapshot.tabFocus=await page.evaluate(()=>document.activeElement.className);
   }
-  if (source==='B') {
-    const wrapper=table.locator('xpath=parent::*'), bounds=await wrapper.boundingBox();
+  const last=table.locator('tbody tr').last().locator('td').last();
+  const visibility=()=>last.evaluate(td=>{
+    const range=document.createRange();
+    range.selectNodeContents(td);
+    const cell=td.getBoundingClientRect(), text=range.getBoundingClientRect();
+    const clip=td.closest('.table-wrap').getBoundingClientRect();
+    const full=box=>box.left>=clip.left-.5&&box.right<=clip.right+.5;
+    return {cell:full(cell), text:full(text), partial:!full(text)&&text.left<clip.right&&text.right>clip.left};
+  });
+  snapshot.startVisibility=await visibility();
+  if (snapshot.scrollEnd) {
+    await wrapper.scrollIntoViewIfNeeded();
+    const bounds=await wrapper.boundingBox();
     await page.mouse.move(bounds.x + Math.min(bounds.width / 2, 100), bounds.y + 16);
     await page.mouse.wheel(2400,0);
     await wrapper.evaluate(el=>new Promise(done=>{
@@ -58,34 +79,38 @@ async function gather(page, source, width, tab = false) {
       };
       requestAnimationFrame(check);
     }));
-    snapshot.scrolled=await wrapper.evaluate(el=>el.scrollLeft);
-    const last=table.locator('tbody tr').last().locator('td').last();
-    snapshot.lastVisible=await last.evaluate(td=>{
-      const r=td.getBoundingClientRect(), clip=td.closest('.table-wrap').getBoundingClientRect();
-      return r.left>=clip.left-.5&&r.right<=clip.right+.5;
-    });
   }
+  snapshot.scrolled=await wrapper.evaluate(el=>el.scrollLeft);
+  snapshot.endVisibility=await visibility();
   if (!process.env.TEXEED_TABLE_RAW) {
     const close=(a,b,d=.08)=>assert(Math.abs(a-b)<d,`${source}/${width}: ${a} != ${b}`);
     close(snapshot.viewport,refs.viewport,1.01);
+    close(snapshot.tableLeft,kuma.tableLeft);
+    for (const [part, rect] of Object.entries(kuma.panes[width])) {
+      for (const [edge, expected] of Object.entries(rect)) close(snapshot[part][edge],expected);
+    }
     assert.equal(snapshot.columns.length,refs.columns.length);
+    assert.equal(snapshot.rows.length,refs.rows.length);
     snapshot.columns.forEach((w,i)=>close(w,refs.columns[i]));
     snapshot.rows.forEach((h,i)=>close(h,refs.rows[i]));
     snapshot.textAlign.forEach(value=>assert.equal(value,'left'));
     const theme = await page.evaluate(() => document.documentElement.dataset.theme);
     const rgb=h=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')';
-    assert.equal(snapshot.header,rgb(kuma.colors[theme].header));
-    assert.equal(snapshot.line,rgb(kuma.colors[theme].line));
+    assert.equal(snapshot.header,rgb(cellStyle.colors[theme].header));
+    assert.equal(snapshot.line,rgb(cellStyle.colors[theme].line));
     assert.equal(snapshot.fontWeight,'400');
-    close(snapshot.before,kuma.precedingTextBoxToTable,.25);
-    close(snapshot.after,kuma.scrollContainerToFollowingTextBox,.25);
+    close(snapshot.before,refs.precedingGap,.25);
+    close(snapshot.after,refs.followingGap,.25);
     close(snapshot.scrollEnd,refs.scrollEnd,.51);
+    close(snapshot.scrolled,refs.nativeEnd,1.01);
+    const visibility=[snapshot.startVisibility,snapshot.endVisibility];
+    assert.deepEqual(visibility.map(value=>value.cell),refs.lastCellComplete);
+    assert.deepEqual(visibility.map(value=>value.text),refs.lastCellTextComplete);
+    assert.deepEqual(visibility.map(value=>value.partial),refs.lastCellTextPartlyVisible);
     if (tab) {
       assert.match(snapshot.clickFocus,/\btable-wrap\b/);
+      assert.equal(snapshot.clickSelection,kuma.cellClickSelection);
       assert.match(snapshot.tabFocus,/\bturn-footer\b/);
-    } else {
-      close(snapshot.scrolled,refs.scrollEnd,1.01);
-      assert.equal(snapshot.lastVisible,true);
     }
   }
   return snapshot;

@@ -2144,6 +2144,8 @@ Windows 原版 `--ai-revision-source-only --offscreen` 和 AppKit 用同样的 1
 
 构建 223 让 AI 阅读区的复制所选和复制所在段落沿用 Windows 的 Unicode 纯文本格式。表格复制保留逐格换行、公式源码和练习标记。分支原型的混排单元格也按同一规则复制，输入框内仍可选择并复制自己的答案。 [剪贴板读数和配对实测](../tests/performance-baselines/macos-ai-copy-unicode-20261209/)
 
+构建 224 用 KUMA 0.6.29 复测 AI 普通表格。AppKit 在 876、450 点的分栏中分别使用 763、337 点的表格裁剪口。修正表格前后各 1 点的段距，并按实际末格文字检查横向裁切。更新的参照同时覆盖阅读区的 14 点竖轨和表内焦点。 [Windows、AppKit 与 Chromium 的同夹具读数](../tests/performance-baselines/macos-ai-ordinary-table-0629-20261209/)
+
 ### macOS 回答正文及表格的键盘菜单
 
 回答与表格的 Shift+F10 在 AppKit 复用原菜单命令和当前选区。与构建 94 对照的七对样本中，键盘弹出中位数介于 0.167 和 0.233 ms，菜单关闭后控件数与基准一致。基准未打开键盘菜单。新增菜单的净在用堆配对中位差为 +0.79 至 +0.88 MB，包含原生菜单和系统转接内存。鼠标入口首次弹出为 14.204 → 14.142 ms，净在用堆配对中位差为 +3,504 B。 [同夹具步骤及原始样本](../tests/performance-baselines/macos-ai-answer-keyboard-context-20261206/)

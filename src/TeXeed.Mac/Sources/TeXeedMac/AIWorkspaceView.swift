@@ -4576,8 +4576,8 @@ private extension NSAttributedString.Key {
                 var tableAttributes = attributes
                 let paragraph = (attributes[.paragraphStyle] as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
                     ?? NSMutableParagraphStyle()
-                paragraph.paragraphSpacingBefore = view.ordinaryRows ? 11 : 6
-                paragraph.paragraphSpacing = view.ordinaryRows ? 15 : 16
+                paragraph.paragraphSpacingBefore = view.ordinaryRows ? 10 : 6
+                paragraph.paragraphSpacing = 16
                 tableAttributes[.paragraphStyle] = paragraph
                 placeholder.addAttributes(tableAttributes, range: NSRange(location: 0, length: placeholder.length))
                 placeholder.addAttribute(.texeedEmbeddedTable, value: view.textView, range: NSRange(location: 0, length: placeholder.length))

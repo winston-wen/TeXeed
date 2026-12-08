@@ -14,7 +14,9 @@ HERE = Path(__file__).resolve().parent
 src = runpy.run_path(str(HERE.parent / "ai_viewport_native/run.py"))
 ROOT, SOURCE, STAMP, build = (src[k] for k in ("ROOT", "SOURCE", "STAMP", "build"))
 ANSWER = (HERE / "fixture.md").read_text().rstrip("\n")
-REFERENCE = json.loads((ROOT / "tests/performance-baselines/macos-ai-ordinary-table-20261207/kuma.json").read_bytes())
+BASELINES = ROOT / "tests/performance-baselines"
+REFERENCE = json.loads((BASELINES / "macos-ai-ordinary-table-0629-20261209/kuma.json").read_bytes())
+CELL_STYLE = json.loads((BASELINES / "macos-ai-ordinary-table-20261207/kuma.json").read_bytes())
 
 
 def seed(folder):
@@ -64,32 +66,39 @@ def main():
         for theme, sample in report["verification"].items():
             for capture in sample["captures"]:
                 assert len(capture["tables"]) == 2
+                pane = REFERENCE["panes"][str(capture["pane"])]
+                for part, rect in pane.items():
+                    for edge, expected in rect.items():
+                        assert abs(capture[part][edge] - expected) < .05, (part, capture[part], rect)
                 for actual in capture["tables"]:
                     ref = REFERENCE["frames"][f"{actual['id']}/{capture['pane']}"]
                     assert abs(ref["viewport"] - actual["viewport"]) < 0.05, (ref, actual)
                     assert len(ref["columns"]) == len(actual["columns"])
+                    assert len(ref["rows"]) == len(actual["rowHeights"])
                     assert all(abs(a-b) < 0.08 for a,b in zip(ref["columns"], actual["columns"])), (ref, actual)
                     assert all(abs(a-b) < 0.08 for a,b in zip(ref["rows"], actual["rowHeights"])), (ref, actual)
                     assert abs(actual["scrollEnd"] - ref["scrollEnd"]) < 0.08, (ref, actual)
                     assert abs(actual["leadingFromBody"]) < .03
-                    assert abs(actual["precedingGap"] - REFERENCE["precedingTextBoxToTable"]) < .08
-                    assert abs(actual["followingGap"] - REFERENCE["scrollContainerToFollowingTextBox"]) < .08
-                    assert actual["railHeight"] == (12 if ref["scrollEnd"] else 0)
-                    if actual["id"] == "B":
-                        assert actual["lastCellVisible"]
-                    else:
+                    assert abs(actual["paneX"] - REFERENCE["tableLeft"]) < .05
+                    assert abs(actual["precedingGap"] - ref["precedingGap"]) < .08
+                    assert abs(actual["followingGap"] - ref["followingGap"]) < .08
+                    assert actual["railHeight"] == ref["horizontalRailHeight"]
+                    assert actual["lastCellTextComplete"] == ref["lastCellTextComplete"], (ref, actual["lastCellTextComplete"])
+                    assert actual["lastCellTextPartlyVisible"] == ref["lastCellTextPartlyVisible"], (ref, actual["lastCellTextPartlyVisible"])
+                    if actual["id"] == "A":
                         assert actual["clickFocus"] == "table reader" and "Reply" in actual["tabFocus"]
+                        assert actual["clickSelection"] == REFERENCE["cellClickSelection"]
                     for row in actual["rows"]:
                         leading = 9
                         for column, cell in enumerate(row):
                             lines = cell["lines"]
                             assert abs(lines[0]["firstX"] - leading) < .04
-                            assert abs(lines[0]["baseline"] - cell["rowTop"] - REFERENCE["firstBaselineFromRow"]) < .02
-                            assert all(abs(line["height"] - REFERENCE["linePitch"]) < .02 for line in lines)
+                            assert abs(lines[0]["baseline"] - cell["rowTop"] - CELL_STYLE["firstBaselineFromRow"]) < .02
+                            assert all(abs(line["height"] - CELL_STYLE["linePitch"]) < .02 for line in lines)
                             assert all(line["pointSize"] == 18 for line in lines) and cell["align"] == 0
-                            assert cell["lineColor"] == REFERENCE["colors"][theme]["line"]
+                            assert cell["lineColor"] == CELL_STYLE["colors"][theme]["line"]
                             leading += ref["columns"][column]
-                    assert all(cell["header"] == REFERENCE["colors"][theme]["header"] for cell in actual["rows"][0])
+                    assert all(cell["header"] == CELL_STYLE["colors"][theme]["header"] for cell in actual["rows"][0])
                     line = actual["rows"][1][1]["lines"][0]
                     assert any("PlexSans" in face for face in line["inkFaces"]) if actual["id"] == "A" else line["pointSize"] == 18
                     assert any("HiraginoSansGB-W3" in face for face in actual["rows"][1][0]["lines"][0]["inkFaces"])

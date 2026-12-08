@@ -91,9 +91,8 @@ import CoreText
                     let faces = (CTLineGetGlyphRuns(shape) as? [CTRun] ?? []).compactMap {
                         (CTRunGetAttributes($0) as NSDictionary)[kCTFontAttributeName] as? NSFont
                     }.map(\.fontName)
-                    let actual = layout.boundingRect(forGlyphRange: portion, in: cellContainer)
                     if firstSelectable == nil, block.startingRow == 1 && block.startingColumn == 0 {
-                        firstSelectable = NSPoint(x: actual.minX + 2, y: actual.midY)
+                        firstSelectable = NSPoint(x: frame.maxX - 3, y: frame.midY)
                     }
                     lines.append(["text": text.substring(with: contents).trimmingCharacters(in: .newlines),
                                   "firstX": frame.minX + whereGlyph.x,
@@ -126,7 +125,7 @@ import CoreText
                 let name = v.accessibilityIdentifier()
                 return name.isEmpty ? String(describing: type(of: v)) : name
             }
-            var click = "", tab = "", tabMs: Double = 0
+            var click = "", selection = "", tab = "", tabMs: Double = 0
             if focus, let firstSelectable, let t = tv as? AIReadingTextView {
                 let p = t.convert(firstSelectable, to: nil)
                 func event(_ kind: NSEvent.EventType) throws -> NSEvent {
@@ -137,6 +136,7 @@ import CoreText
                 NSApp.postEvent(try event(.leftMouseUp), atStart: true)
                 t.mouseDown(with: try event(.leftMouseDown))
                 click = responder()
+                selection = text.substring(with: t.selectedRange())
                 let key = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
                     timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\t",
                     charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48), "physical Tab")
@@ -146,28 +146,32 @@ import CoreText
                 tab = responder()
             }
             let start = table.contentView.bounds.minX
+            let marker = text.range(of: id == "A" ? "短行" : "末格", options: .backwards)
+            try check(marker.location != NSNotFound, "missing final cell marker")
+            let ink = layout.boundingRect(forGlyphRange: layout.glyphRange(forCharacterRange: marker, actualCharacterRange: nil), in: cellContainer)
+            func textVisibility() -> (complete: Bool, partiallyVisible: Bool) {
+                let clip = table.contentView.bounds
+                let complete = clip.minX <= ink.minX && clip.maxX >= ink.maxX
+                return (complete, !complete && clip.minX < ink.maxX && clip.maxX > ink.minX)
+            }
+            let beforeScroll = textVisibility()
             let scrollStart = ContinuousClock.now
             if table.hasHorizontalScroller {
                 let input = try require(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2,
                                                 wheel1: 0, wheel2: -4000, wheel3: 0), "horizontal physical wheel")
                 table.scrollWheel(with: try require(NSEvent(cgEvent: input), "wrapped horizontal wheel"))
             }
-            var lastCellVisible = false
-            if id == "B" {
-                let tail = text.range(of: "末格")
-                if tail.location != NSNotFound {
-                    let ink = layout.boundingRect(forGlyphRange: layout.glyphRange(forCharacterRange: tail, actualCharacterRange: nil),
-                                                  in: cellContainer)
-                    lastCellVisible = table.contentView.bounds.minX <= ink.minX && table.contentView.bounds.maxX >= ink.maxX
-                }
-            }
+            let afterScroll = textVisibility()
             return ["id": id, "documentWidth": table.documentWidth, "viewport": table.bounds.width,
                     "paneX": rect.minX, "paneY": rect.minY, "rows": ordered.map(\.1), "rowHeights": rowHeights,
-                    "leadingFromBody": at.minX - before.x, "lastCellVisible": lastCellVisible,
+                    "leadingFromBody": at.minX - before.x,
+                    "lastCellTextComplete": [beforeScroll.complete, afterScroll.complete],
+                    "lastCellTextPartlyVisible": [beforeScroll.partiallyVisible, afterScroll.partiallyVisible],
                     "columns": columns, "precedingGap": headGap, "followingGap": tailGap,
                     "scrollStart": start, "scrollEnd": table.contentView.bounds.minX,
                     "railHeight": table.hasHorizontalScroller ? table.horizontalScroller?.frame.height ?? 0 : 0,
-                    "clickFocus": click, "tabFocus": tab, "tabDispatchMs": tabMs, "scrollDispatchMs": ms(scrollStart)]
+                    "clickFocus": click, "clickSelection": selection, "tabFocus": tab,
+                    "tabDispatchMs": tabMs, "scrollDispatchMs": ms(scrollStart)]
         }
         var captures: [[String: Any]] = []
         var resizeTotal: Double = 0
@@ -192,7 +196,11 @@ import CoreText
                 table.reflectScrolledClipView(clip)
                 data.append(try await values(table: table, id: index == 0 ? "A" : "B", focus: index == 0))
             }
-            captures.append(["pane": width, "tables": data])
+            let readingClip = port.contentView.convert(port.contentView.bounds, to: pane)
+            let rail = port.verticalScroller.map { $0.convert($0.bounds, to: pane) } ?? .zero
+            captures.append(["pane": width, "tables": data,
+                             "readingClip": ["left": readingClip.minX, "width": readingClip.width],
+                             "verticalRail": ["left": rail.minX, "width": rail.width]])
         }
         let controls = walk(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
         let net = heap() - memoryStart
