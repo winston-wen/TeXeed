@@ -39,7 +39,7 @@ public partial class MainWindow
         var border = new Border { BorderThickness = new Thickness(0, 0, 0, 1), Child = strip };
         border.SetResourceReference(Border.BorderBrushProperty, "Line"); border.SetResourceReference(BackgroundProperty, "SidebarBackground");
         var body = new Grid(); Grid.SetRow(body, 1); pane.Children.Add(border); pane.Children.Add(body);
-        pane.PreviewMouseDown += (_, _) => { if (!_updatingWorkspace) _workspaceTabs.Focus(side); };
+        TrackGroupFocus(pane, side);
         var dock = new PreviewDock { Side = side, Edge = edge, Pane = pane, Body = body, Strip = strip, Share = Math.Clamp(share, .1, .9) };
         _previewDocks.Add(dock); return dock;
     }

@@ -137,6 +137,11 @@ internal static partial class Program
                     await ExerciseWorkspaceChromeAsync(window, output);
                     await CloseAndObserveAsync(window, "workspace chrome"); result = 0; return;
                 }
+                if (args.Contains("--tab-cycle-only"))
+                {
+                    await CheckWorkspaceTabCycleAsync(window, output);
+                    await CloseAndObserveAsync(window, "workspace tab cycling"); result = 0; return;
+                }
                 if (args.Contains("--answer-annotation-offscreen"))
                 {
                     await CheckAnswerAnnotationModesAsync(window, output);

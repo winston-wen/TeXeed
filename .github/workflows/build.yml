@@ -90,6 +90,7 @@ jobs:
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --revision-editor-only --offscreen --output artifacts/ci-revision-editor
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-relations-surface-only --offscreen --output artifacts/ci-ai-relations-check
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --workspace-restore-only --offscreen --output artifacts/ci-workspace-restore-check
+      - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --tab-cycle-only --output artifacts/ci-tab-cycle-check
       - name: Upload workspace tab diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@v6

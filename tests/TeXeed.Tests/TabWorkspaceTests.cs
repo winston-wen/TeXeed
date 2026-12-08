@@ -8,6 +8,8 @@ public static class TabWorkspaceTests
     {
         var tabs = new TabWorkspace(); tabs.Reset("main.tex"); tabs.Open("one.tex");
         Check.Equal(TabSide.Left, tabs.Owner("one.tex")!.Value);
+        Check.Equal("main.tex", tabs.Adjacent(TabSide.Left, backwards: false)!);
+        Check.True(tabs.Adjacent(TabSide.Right, backwards: false) is null);
         tabs.Move(TabWorkspace.PreviewKey, TabSide.Left);
         Check.True(!tabs.Has(TabSide.Right), "Moving the final tab closes its empty pane");
         tabs.Split(TabWorkspace.PreviewKey, TabSide.Left);
@@ -59,6 +61,10 @@ public static class TabWorkspaceTests
         Check.True(groups.Owner(extra) == firstDock && groups.Owner(TabWorkspace.PreviewKey) == secondDock && groups.Has(TabSide.Left));
         groups.Move(extra, secondDock, 0);
         Check.True(!groups.Has(firstDock) && groups.Tabs(secondDock).SequenceEqual(new[] { extra, TabWorkspace.PreviewKey }));
+        Check.True(groups.Adjacent(firstDock, backwards: true) is null);
+        Check.Equal(TabWorkspace.PreviewKey, groups.Adjacent(secondDock, backwards: true)!);
+        Check.Equal(TabWorkspace.PreviewKey, groups.Adjacent(secondDock, backwards: false)!);
+        Check.Equal(extra, groups.Active(secondDock)!);
         groups.RemoveGroup(firstDock);
         Check.True(!groups.ExtraGroups.Contains(firstDock));
         groups.RenamePreviewEntry("other.tex", "renamed.tex");

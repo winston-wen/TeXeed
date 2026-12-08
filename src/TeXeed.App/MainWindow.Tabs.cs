@@ -28,7 +28,7 @@ public partial class MainWindow
         {
             var strip = GroupStrip(side); var editor = SourceEditor(side);
             InitializeTabStrip(strip, side);
-            GroupPane(side).PreviewMouseDown += (_, _) => { if (!_updatingWorkspace) _workspaceTabs.Focus(side); };
+            TrackGroupFocus(GroupPane(side), side);
             editor.GotKeyboardFocus += (_, _) => SetActiveSource(editor);
             editor.MarkdownModeChanged += (_, _) => UpdateMarkdownChrome();
             editor.PreviewMouseDown += (_, _) => ResumeFollowFromSource(editor);
@@ -36,6 +36,12 @@ public partial class MainWindow
             editor.PreviewMouseWheel += (_, _) => ResumeFollowFromSource(editor, viewportGesture: true);
         }
         LogToggle.Click += (_, _) => MoveLogTo(TabSide.Left);
+    }
+    private void TrackGroupFocus(FrameworkElement pane, TabSide side)
+    {
+        void FocusGroup() { if (!_updatingWorkspace) _workspaceTabs.Focus(side); }
+        pane.PreviewMouseDown += (_, _) => FocusGroup();
+        pane.GotKeyboardFocus += (_, _) => FocusGroup();
     }
     private void InitializeTabStrip(EditorTabStrip strip, TabSide side)
     {
@@ -88,7 +94,14 @@ public partial class MainWindow
         if (LogExpander.Parent is Panel parent && parent != source) { parent.Children.Remove(LogExpander); source.Children.Add(LogExpander); Grid.SetRow(LogExpander, 1); }
     }
     private void RightLog_Click(object sender, RoutedEventArgs e) => MoveLogTo(TabSide.Right);
-    private async void SelectWorkspaceTab(TabSide side, string key)
+    private async Task CycleWorkspaceTabAsync(bool backwards)
+    {
+        var side = _workspaceTabs.FocusedSide;
+        if (_workspaceTabs.Adjacent(side, backwards) is { } key)
+            await SelectWorkspaceTabAsync(side, key, focusTitle: true);
+    }
+    private async void SelectWorkspaceTab(TabSide side, string key) => await SelectWorkspaceTabAsync(side, key);
+    private async Task SelectWorkspaceTabAsync(TabSide side, string key, bool focusTitle = false)
     {
         if (_transitioning || _closing) return;
         if (BidirectionalFollow) PrepareFollowForTab(key);
@@ -104,6 +117,7 @@ public partial class MainWindow
             if (!BidirectionalFollow) ResumeFollowFromSource(SourceEditor(side));
             SourceEditor(side).TextArea.Focus();
         }
+        else if (focusTitle && IsActive) GroupStrip(side).FocusTitle(key);
     }
     private async void CloseTabs(string path, TabCloseScope scope)
     {

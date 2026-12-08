@@ -42,6 +42,16 @@ public sealed class TabWorkspace
     public IReadOnlyList<string> Tabs(TabSide side) => List(side);
     public string? Active(TabSide side) => side == TabSide.Left ? _leftActive : side == TabSide.Right ? _rightActive : _extraActive.GetValueOrDefault(side);
     public string? FocusedTab => Active(FocusedSide);
+    public string? Adjacent(TabSide side, bool backwards)
+    {
+        var tabs = List(side);
+        if (tabs.Count < 2) return null;
+        var active = Active(side);
+        var current = tabs.FindIndex(tab => string.Equals(tab, active, StringComparison.OrdinalIgnoreCase));
+        if (current < 0) return null;
+        var step = backwards ? -1 : 1;
+        return tabs[(current + step + tabs.Count) % tabs.Count];
+    }
     public bool Has(TabSide side) => Tabs(side).Count != 0;
     public IEnumerable<string> Sources => _left.Concat(_right).Concat(_extra.Values.SelectMany(items => items)).Where(IsSource);
     private List<string> List(TabSide side) => side == TabSide.Left ? _left : side == TabSide.Right ? _right : _extra[side];

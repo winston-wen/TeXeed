@@ -20,3 +20,23 @@ e=event(1,'one');tabs.onauxclick(e);assert(e.prevented);assert.equal(c.openTabs.
 assert.equal(c.state.conversations[0].draft,'未发送的输入');assert.equal(c.state.conversations[0].entries[0].question,'可继续修改');
 assert(node('closed').hidden===false);assert.equal(c.persisted,2);assert.deepEqual(Array.from(c.stopped),['two','one']);
 console.log('Middle-click tabs: native close path, inactive/active tabs, non-middle/blank protection and retained conversation/input passed.');
+
+let focus=null, modal=false;
+c.document={querySelector:()=>modal};
+c.openTabs=['one','settings','two'];c.activeView='one';c.state.active='one';
+tabs.children=c.openTabs.map(id=>({dataset:{tab:id},click:()=>id==='settings'?c.showView(id):c.openConversation(id),focus:()=>{focus=id;}}));
+const cycleStart=app.indexOf('function cycleWorkspaceTab(');
+vm.runInContext(app.slice(cycleStart,app.indexOf("document.addEventListener('keydown'",cycleStart)),c);
+function cycle(shiftKey=false,options={}){
+ const input={key:'Tab',ctrlKey:true,shiftKey,prevented:false,preventDefault(){this.prevented=true;},...options};
+ c.cycleWorkspaceTab(input);return input.prevented;
+}
+assert(cycle());assert.equal(c.activeView,'settings');assert.equal(focus,'settings');
+assert(cycle());assert.equal(c.activeView,'two');assert.equal(focus,'two');
+assert(cycle());assert.equal(c.activeView,'one');
+assert(cycle(true));assert.equal(c.activeView,'two');
+assert(cycle(false,{repeat:true}));assert.equal(c.activeView,'two');
+modal=true;assert(!cycle());assert.equal(c.activeView,'two');modal=false;
+assert(!cycle(false,{ctrlKey:false}));
+assert.deepEqual(c.state.conversations.map(item=>item.draft),['未发送的输入','另一份输入']);
+console.log('Workspace cycle: forward and backward wrapping, selection focus, modal protection and retained drafts passed.');

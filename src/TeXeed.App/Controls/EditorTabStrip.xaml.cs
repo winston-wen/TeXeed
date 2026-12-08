@@ -42,6 +42,11 @@ public partial class EditorTabStrip : UserControl
     }
     public double HorizontalOffset => Scroller.HorizontalOffset;
     public double ScrollableWidth => Scroller.ScrollableWidth;
+    internal void FocusTitle(string key)
+    {
+        if (_views.TryGetValue(key, out var view) && view.Child is Grid row && row.Children[0] is Button title)
+            title.Focus();
+    }
 
     public EditorTabStrip()
     {
