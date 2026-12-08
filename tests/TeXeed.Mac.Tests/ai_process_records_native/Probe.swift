@@ -21,6 +21,10 @@ private struct ProcessProbe {
 
     static func run() async throws {
         let project = CommandLine.arguments[1]
+        if CommandLine.arguments.contains("--activity-layout"), let scenario = CommandLine.arguments.last {
+            try await activityLayout(project: project, scenario: scenario)
+            return
+        }
         let window = NSWindow(contentRect: NSRect(x: -2200, y: -1000, width: 840, height: 740),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
@@ -103,7 +107,9 @@ private struct ProcessProbe {
         }
         func panels() -> [AIActivityDetailView] { views(reader).compactMap { $0 as? AIActivityDetailView } }
         func stamp(_ value: String) -> Bool {
-            panels().flatMap(views).compactMap { $0 as? NSTextField }.contains { $0.stringValue == value }
+            panels().flatMap(views).contains {
+                $0.accessibilityLabel() == "过程记录时间" && $0.accessibilityValue() as? String == value
+            }
         }
         func codeEditor(_ matcher: (String) -> Bool) -> NSTextView? {
             panels().flatMap(views).compactMap { $0 as? NSTextView }.first { matcher($0.string) }
@@ -158,7 +164,7 @@ private struct ProcessProbe {
             var match: NSRange?
             if last > first {
                 storage.enumerateAttribute(.attachment, in: NSRange(location: first, length: last - first)) { candidate, range, stop in
-                    guard let attachment = candidate as? NSTextAttachment, abs(attachment.bounds.height - 17) < 0.5,
+                    guard let attachment = candidate as? NSTextAttachment, [17.0, 19.0].contains(attachment.bounds.height),
                           storage.attribute(ruleMarkerKey, at: range.location, effectiveRange: nil) != nil else { return }
                     match = range
                     stop.pointee = true
@@ -187,12 +193,16 @@ private struct ProcessProbe {
             return bitmap
         }
         func visibleRule(_ range: NSRange, footer: Bool) async throws -> CGFloat {
-            try await center(rect: anchor(range))
+            for _ in 0..<3 {
+                pane.layoutSubtreeIfNeeded()
+                try await center(rect: anchor(range))
+                if scroll.documentVisibleRect.contains(anchor(range).origin) { break }
+            }
             let row = anchor(range)
             let bitmap = try raster(overlay.bounds) { overlay.draw(overlay.bounds) }
             let width = bitmap.pixelsWide, height = bitmap.pixelsHigh, scale = rasterScale
             let bytes = try require(bitmap.bitmapData, "divider pixels")
-            let expected = Int((((footer ? row.maxY - 1 : row.midY) - scroll.documentVisibleRect.minY).rounded(.down)) * CGFloat(scale))
+            let expected = Int(((footer ? row.maxY - 1 : row.minY + 8) - scroll.documentVisibleRect.minY) * CGFloat(scale))
             for y in [expected, height - expected - 1].flatMap({ middle in (-2...2).map { middle + $0 } }) where y >= 0 && y < height {
                 var start: Int?
                 for x in 0..<width {
@@ -413,6 +423,179 @@ private struct ProcessProbe {
         }
         print("PASS actual live and saved bridge process records, bearer redaction, and retained final text")
         await controller.finishCleanup()
+    }
+
+    static func activityLayout(project: String, scenario: String) async throws {
+        let width: CGFloat = scenario.hasPrefix("430") ? 430 : 780
+        let window = NSWindow(contentRect: NSRect(x: -2100, y: -1000, width: width, height: 700),
+                              styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: .zero)
+        pane.applyTheme(dark: scenario.hasSuffix("dark"))
+        window.contentView = pane
+        window.alphaValue = 0
+        window.orderBack(nil)
+        let controller = AIWorkspaceController(view: pane, window: window)
+        let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "native transcript")
+        let outer = try require(reader.enclosingScrollView, "conversation viewport")
+        let layout = try require(reader.layoutManager, "activity text layout")
+        let storage = try require(reader.textStorage, "conversation text")
+        let titles = ["正在检查项目", "正在读取文件", "正在核对输出"]
+        let started = ContinuousClock.now
+        controller.show(root: project, selecting: "root")
+        try await until("saved activity captions") { titles.allSatisfy(reader.string.contains) }
+        let openedMilliseconds = milliseconds(since: started)
+        try await Task.sleep(for: .milliseconds(150))
+        pane.showNotice("")
+        pane.layoutSubtreeIfNeeded()
+
+        func rect(_ box: NSRect, in view: NSView) -> [CGFloat] {
+            let frame = pane.convert(box, from: view)
+            return [frame.minX, pane.isFlipped ? frame.minY : pane.bounds.maxY - frame.maxY, frame.width, frame.height]
+        }
+        func frame(_ view: NSView) -> [CGFloat] { rect(view.bounds, in: view) }
+        func range(_ title: String) -> NSRange { (reader.string as NSString).range(of: title) }
+        func toggle(_ index: Int) throws {
+            let start = range(titles[index]).location
+            let url = try require(storage.attribute(.link, at: start, effectiveRange: nil), "activity hyperlink")
+            try check(pane.textView(reader, clickedOnLink: url, at: start), "summary did not toggle")
+        }
+        func panels() -> [AIActivityDetailView] {
+            views(reader).compactMap { $0 as? AIActivityDetailView }.filter { !$0.isHiddenOrHasHiddenAncestor }
+        }
+        func editor(_ marker: String) -> NSTextView? {
+            panels().flatMap(views).compactMap { $0 as? NSTextView }.first { $0.string.contains(marker) }
+        }
+        func resetReader(to y: CGFloat = 0) {
+            let clip = outer.contentView
+            clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: NSPoint(x: 0, y: y), size: clip.bounds.size)).origin)
+            outer.reflectScrolledClipView(clip)
+        }
+        func panelMetrics(_ panel: AIActivityDetailView) throws -> [String: Any] {
+            panel.layoutSubtreeIfNeeded()
+            let children = views(panel)
+            let surface = try require(children.first { $0.layer?.cornerRadius == 8 }, "activity surface")
+            let time = try require(children.first { $0.accessibilityLabel() == "过程记录时间" }, "activity time")
+            let tint = surface.layer?.backgroundColor.flatMap(NSColor.init(cgColor:))?.usingColorSpace(.sRGB)
+            var info: [String: Any] = ["surface": frame(surface), "corner": surface.layer!.cornerRadius, "time": frame(time),
+                                       "background": tint.map { [$0.redComponent, $0.greenComponent, $0.blueComponent] } ?? []]
+            if let code = children.compactMap({ $0 as? NSScrollView }).first, let text = code.documentView as? NSTextView,
+               let manager = text.layoutManager, let container = text.textContainer, let codeStorage = text.textStorage {
+                manager.ensureLayout(for: container)
+                let line = manager.lineFragmentRect(forGlyphAt: 0, effectiveRange: nil)
+                let offset = manager.location(forGlyphAt: 0)
+                let glyphStart = NSPoint(x: line.minX + offset.x + text.textContainerOrigin.x,
+                                         y: line.minY + offset.y + text.textContainerOrigin.y)
+                let marker = CTLineCreateWithAttributedString(codeStorage.attributedSubstring(from: NSRange(location: 0, length: 1)))
+                let runs = CTLineGetGlyphRuns(marker) as? [CTRun] ?? []
+                let face = runs.first.flatMap { (CTRunGetAttributes($0) as NSDictionary)[kCTFontAttributeName] as? NSFont }
+                info["code"] = frame(code)
+                info["viewport"] = frame(code.contentView)
+                info["clipBounds"] = [code.contentView.bounds.minX, code.contentView.bounds.minY,
+                                      code.contentView.bounds.width, code.contentView.bounds.height]
+                info["extent"] = [text.frame.width, text.frame.height]
+                info["glyphStart"] = rect(NSRect(origin: glyphStart, size: .zero), in: text)
+                info["glyphFont"] = face?.fontName
+                info["gutter"] = code.verticalRulerView.map(frame)
+                if let ruler = code.verticalRulerView as? AIComposerLineNumbers {
+                    info["numbers"] = ruler.visibleLabels().prefix(2).map {
+                        rect(NSRect(origin: $0.baseline, size: .zero), in: ruler)
+                    }
+                }
+                info["horizontal"] = code.hasHorizontalScroller ? code.horizontalScroller.map(frame) : nil
+                info["vertical"] = code.hasVerticalScroller ? code.verticalScroller.map(frame) : nil
+            }
+            return info
+        }
+        let summaries: [[String: Any]] = titles.map { title in
+            let span = range(title)
+            layout.ensureLayout(forCharacterRange: span)
+            let glyph = layout.glyphIndexForCharacter(at: span.location)
+            let row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                .offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+            let position = layout.location(forGlyphAt: glyph)
+            return ["line": rect(row, in: reader), "baseline": position.y, "x": row.minX + position.x + frame(reader)[0]]
+        }
+        var measurements: [[String: Double]] = []
+        var states: [[String: Any]] = []
+        for (index, content) in [nil, "第一行 detail 01", "记录 24"].enumerated() {
+            let beforeHeap = liveHeap(), began = ContinuousClock.now
+            try toggle(index)
+            try await until("expanded activity \(index)") {
+                pane.layoutSubtreeIfNeeded()
+                return panels().count == 1 && (content.map {
+                    (editor($0)?.enclosingScrollView?.bounds.height ?? 0) > 0
+                } ?? true)
+            }
+            pane.layoutSubtreeIfNeeded()
+            let panel = try require(panels().first, "expanded activity \(index)")
+            states.append(try panelMetrics(panel))
+            measurements.append(["settledMs": milliseconds(since: began), "liveBytes": Double(liveHeap() - beforeHeap),
+                                 "visibleViews": Double(views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count)])
+            if index != 2 { try toggle(index) }
+        }
+        let nested = try require(editor("记录 24")?.enclosingScrollView, "long detail viewport")
+        func wheel(_ direction: Int32, x: Int32 = 0, in code: NSScrollView) throws {
+            let event = try require(CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 2,
+                                            wheel1: direction, wheel2: x, wheel3: 0), "wheel event")
+            code.scrollWheel(with: try require(NSEvent(cgEvent: event), "native wheel event"))
+        }
+        try wheel(0, x: -1, in: nested)
+        let horizontalOffset = nested.contentView.bounds.minX
+        var wheels: [[String: Any]] = []
+        for direction: Int32 in [-1, -1, -1, -1, -1, 1] {
+            try wheel(direction, in: nested)
+            pane.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(20))
+            wheels.append(["inner": nested.contentView.bounds.minY, "outer": outer.contentView.bounds.minY,
+                           "horizontal": nested.hasHorizontalScroller, "horizontalOffset": nested.contentView.bounds.minX,
+                           "height": nested.contentView.bounds.height, "extentHeight": nested.documentView!.frame.height])
+        }
+        resetReader()
+        try toggle(1)
+        try await until("adjacent disclosures coexist") { panels().count == 2 && editor("第一行 detail 01") != nil }
+        let short = try require(editor("第一行 detail 01")?.enclosingScrollView, "short detail viewport")
+        try wheel(-1, in: short)
+        let shortWheel = ["outer": outer.contentView.bounds.minY, "inner": short.contentView.bounds.minY]
+        try await Task.sleep(for: .milliseconds(40))
+        resetReader(to: 21)
+        let innerClip = nested.contentView
+        innerClip.scroll(to: innerClip.constrainBoundsRect(NSRect(origin: NSPoint(x: 0, y: 64),
+                                                                  size: innerClip.bounds.size)).origin)
+        nested.reflectScrolledClipView(innerClip)
+        pane.layoutSubtreeIfNeeded()
+        let originalPanels = Set(panels().map(ObjectIdentifier.init))
+        let beforeSwitch = nested.contentView.bounds.origin
+        let outerBeforeSwitch = outer.contentView.bounds.origin
+        window.contentView = NSView(frame: pane.bounds)
+        window.contentView = pane
+        try await Task.sleep(for: .milliseconds(30))
+        let afterSwitch = nested.contentView.bounds.origin
+        let currentPanels = Set(panels().map(ObjectIdentifier.init))
+        let outerAfterSwitch = outer.contentView.bounds.origin
+        let retained = originalPanels == currentPanels
+            && abs(beforeSwitch.x - afterSwitch.x) <= 0.25 && abs(beforeSwitch.y - afterSwitch.y) <= 0.25
+            && abs(outerBeforeSwitch.y - outerAfterSwitch.y) <= 0.25
+        try toggle(1)
+        try await until("collapse affects only the selected disclosure") { panels().count == 1 }
+        let report: [String: Any] = ["scenario": scenario, "summaries": summaries, "disclosures": states, "wheels": wheels,
+                                     "horizontalOffset": horizontalOffset, "shortWheel": shortWheel,
+                                     "returnPositions": [[outerBeforeSwitch.y, beforeSwitch.x, beforeSwitch.y],
+                                                         [outerAfterSwitch.y, afterSwitch.x, afterSwitch.y]],
+                                     "retainedOnReturn": retained, "initialLoadMs": openedMilliseconds, "measurements": measurements]
+        let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys])
+        print(String(decoding: data, as: UTF8.self))
+        await controller.finishCleanup()
+    }
+
+    static func liveHeap() -> Int {
+        var values = malloc_statistics_t()
+        malloc_zone_statistics(nil, &values)
+        return Int(values.size_in_use)
+    }
+
+    static func milliseconds(since start: ContinuousClock.Instant) -> Double {
+        let delta = start.duration(to: .now).components
+        return Double(delta.seconds) * 1_000 + Double(delta.attoseconds) / 1e15
     }
 
     static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap { views($0) } }

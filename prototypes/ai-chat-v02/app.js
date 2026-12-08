@@ -116,19 +116,31 @@ function activity(s,t,key){
  const label=processTime(s.time,t.sentAt),stamp=label?'<time datetime="'+esc(s.time)+'">'+esc(label)+'</time>':'';
  if(!hasDetails&&!stamp)return '<div class="activity no-details"><div class="activity-summary">'+summary+'</div></div>';
  return '<details class="activity" data-activity-record="'+esc(key)+'"'+(openActivityDetails.has(key)?' open':'')+
-  '><summary>'+summary+'</summary>'+(stamp?'<div class="activity-time">'+stamp+'</div>':'')+
-  (hasDetails?'<template class="activity-source">'+esc(details)+'</template>':'')+'</details>';
+  '><summary>'+summary+'</summary><div class="activity-body">'+(stamp?'<div class="activity-time">'+stamp+'</div>':'')+
+  (hasDetails?'<template class="activity-source">'+esc(details)+'</template>':'')+'</div></details>';
 }
 function mountActivityCode(details){
- if(details.querySelector('.activity-code'))return;
+ const mounted=details.querySelector('.activity-code textarea');
+ if(mounted){mounted.onscroll();return;}
  const source=details.querySelector('.activity-source');if(!source)return;
- const text=source.content.textContent,lines=text.split(/\r\n|\r|\n/).length;
+ const text=source.content.textContent,rows=text.split(/\r\n|\r|\n/),lines=rows.length;
  const box=document.createElement('div');box.className='activity-code';
  const numbers=document.createElement('div');numbers.className='activity-numbers';numbers.setAttribute('aria-hidden','true');
  const labels=document.createElement('pre');labels.textContent=Array.from({length:lines},(_,i)=>i+1).join('\n');numbers.append(labels);
  const code=document.createElement('textarea');code.readOnly=true;code.wrap='off';code.spellcheck=false;code.value=text;code.setAttribute('aria-label','只读工具详情');
- code.onscroll=()=>{labels.style.transform='translateY(-'+code.scrollTop+'px)';};box.append(numbers,code);details.append(box);
- const style=getComputedStyle(code);box.style.height=Math.min(320,lines*parseFloat(style.lineHeight)+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom))+'px';
+ const metrics=document.createElement('canvas').getContext('2d');
+ code.onscroll=()=>{
+  labels.style.transform='translateY(-'+code.scrollTop+'px)';
+  const first=Math.floor(code.scrollTop/20),last=Math.ceil((code.scrollTop+304)/20);
+  const style=getComputedStyle(code);metrics.font=style.font;
+  const visible=rows.slice(first,last);
+  const needed=Math.max(0,...visible.map(line=>metrics.measureText(line).width))+3;
+  const wide=needed>code.clientWidth+0.5;
+  code.style.overflowX=wide?'scroll':'hidden';
+  box.style.height=Math.min(320,lines*20+16+(wide?12:0))+'px';
+ };
+ box.append(numbers,code);details.querySelector('.activity-body').append(box);
+ code.onscroll();document.fonts?.ready.then(()=>{if(code.isConnected&&details.open)code.onscroll();});
 }
 const ICON_CLOSE='<svg class="icon" viewBox="0 0 20 20"><path d="M5 5L15 15M15 5L5 15"/></svg>';
 const ICON_SEND='<svg class="icon" viewBox="0 0 20 20"><path d="M10 17V3M4 9L10 3L16 9"/></svg>';
@@ -2734,6 +2746,7 @@ new ResizeObserver(()=>{
  lastReaderBounds=bounds.height?bounds:null;
  if(previous&&bounds.width!==previous.width){
   fitInlineBranchButtons();
+  readingViewport.querySelectorAll('.activity[open] .activity-code textarea').forEach(code=>code.onscroll());
   if(current().bookmarks?.length&&readingViewport.querySelector('[data-reading-columns]'))window.refreshUserBookmarkMarkers?.();
  }
  // Opening a toolbar above the transcript changes the screen origin of every visible row.

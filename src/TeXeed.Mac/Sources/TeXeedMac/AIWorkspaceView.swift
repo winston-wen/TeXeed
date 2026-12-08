@@ -1843,7 +1843,6 @@ private extension NSAttributedString.Key {
             .foregroundColor: palette.muted, .paragraphStyle: metadataLine]
         var footerMetadata = metadata
         footerMetadata[.paragraphStyle] = lanes.paragraph(lineHeight: AILiveReplyStatus.lineHeight, track: .footer)
-        let activityMetadata = footerMetadata
         var turnTimestamp = footerMetadata
         turnTimestamp[.font] = AIReadingTypography.timestamp
         turnTimestamp[.texeedTurnTextLine] = AITurnTextLine.timestamp.rawValue
@@ -1875,22 +1874,23 @@ private extension NSAttributedString.Key {
         }
         func appendActivity(_ record: AIActivityRecord, turn: String, live: Bool = false, details: String? = nil) {
             let key = turn + "/" + record.id
-            var summary = activityMetadata
+            var summary = turnTimestamp
             summary[.foregroundColor] = palette.practiceMuted
             summary[.link] = "texeed-activity:" + key
             summary[.underlineStyle] = 0
             let start = result.length
             append(record.text, summary)
+            hasReadingJoinBaselines = true
             activityRows[key] = ActivityRow(turn: turn, record: record, live: live,
                                             range: NSRange(location: start, length: result.length - start))
-            append("\n", activityMetadata)
+            append("\n", turnTimestamp)
             if let panel = openActivities[key] {
                 let width = metadataViewportWidth
                 if live { activityDetails[key] = details }
                 let content = activityDetails[key]
                 let height = panel.display(time: record.displayTime, details: content, palette: palette, width: width)
-                appendReadingSpacer(panel, size: NSSize(width: width, height: height), to: result, attributes: activityMetadata)
-                append("\n", activityMetadata)
+                appendReadingSpacer(panel, size: NSSize(width: width, height: height), to: result, attributes: footerMetadata)
+                append("\n", footerMetadata)
             }
         }
         func appendPending(turn: String) {
@@ -3444,7 +3444,7 @@ private extension NSAttributedString.Key {
     private var draftTableViewportWidth: CGFloat { max(80, reading.contentSize.width - 46) }
 
     private var metadataViewportWidth: CGFloat {
-        max(10, readingLanes.footerWidth - 1)
+        readingLanes.footerWidth
     }
 
     private func readingTable(key: TableIdentity, draftOrigin: Bool = false) -> AIReadingTable {

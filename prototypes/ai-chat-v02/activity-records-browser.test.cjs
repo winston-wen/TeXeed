@@ -21,6 +21,9 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
           { id: 'read', kind: 'activity', text: '已读取源码 · main.tex', details: 'main.tex:1\n\\documentclass{article}', time: '2026-12-05T23:59:55+08:00' },
           { id: 'request-state-2', kind: 'activity', text: '已连接 AI' },
           { id: 'compile', kind: 'activity', text: '编译成功', details: '编译成功', time: '2026-12-06T00:00:01+08:00' },
+          { id: 'long', kind: 'activity', text: '正在核对输出',
+            details: ['x'.repeat(180), ...Array.from({length: 23}, (_, i) => '记录 ' + (i + 2))].join('\n'),
+            time: '2026-12-06T00:00:02+08:00' },
           { id: 'final', kind: 'final', text: answer },
           { id: 'check', kind: 'activity', text: '公式排版检查通过', time: '2026-12-06T01:00:16+09:00' },
         ] }];
@@ -30,7 +33,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const turn = page.locator('#process-fixture');
     const records = turn.locator('details.activity');
     assert.deepEqual(await records.locator('summary').allTextContents(),
-      ['已读取源码 · main.tex', '编译成功', '公式排版检查通过']);
+      ['已读取源码 · main.tex', '编译成功', '正在核对输出', '公式排版检查通过']);
     assert.equal(await turn.locator('.after-answer summary').textContent(), '公式排版检查通过');
     assert.equal(await records.locator('textarea').count(), 0, 'collapsed details should be lazy');
     const first = records.first().locator('summary');
@@ -61,7 +64,22 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await records.nth(1).locator('time').textContent(), '+1d 00:00:01');
     assert.equal(await records.nth(1).locator('textarea').count(), 0);
     await records.nth(2).locator('summary').click();
-    assert.equal(await records.nth(2).locator('time').textContent(), '2026-12-06 (+9) 01:00:16');
+    const long = records.nth(2).locator('textarea');
+    await long.waitFor();
+    const initial = await long.evaluate(code => {
+      const surface = code.closest('.activity-body');
+      const caption = surface.parentElement.querySelector('summary');
+      return {gap: surface.getBoundingClientRect().top - caption.getBoundingClientRect().bottom,
+        radius: getComputedStyle(surface).borderRadius, height: code.parentElement.offsetHeight,
+        rail: code.style.overflowX};
+    });
+    assert.deepEqual(initial, {gap: 6, radius: '8px', height: 320, rail: 'scroll'});
+    await long.evaluate(code => { code.scrollTop = 48; });
+    await page.waitForFunction(() => document.querySelectorAll('details.activity')[2].querySelector('textarea').style.overflowX === 'hidden');
+    assert.equal(await long.evaluate(code => code.clientHeight), 304);
+    assert.equal(await records.nth(1).getAttribute('open'), '');
+    await records.nth(3).locator('summary').click();
+    assert.equal(await records.nth(3).locator('time').textContent(), '2026-12-06 (+9) 01:00:16');
     assert.equal(await page.locator('#composer').inputValue(), '尚未发送的问题');
     assert.deepEqual(errors, []);
     console.log('PASS ordered process records, lazy detail, unchanged caption, live detail update, and precise timestamps.');

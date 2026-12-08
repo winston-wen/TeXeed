@@ -13,6 +13,7 @@ import CoreText
     var labelFont: NSFont?
     var labelEndInset: CGFloat = 6
     var trailingRule: NSColor?
+    var dottedTrailingRule = false
     private var starts = [0]
 
     struct Label {
@@ -106,8 +107,10 @@ import CoreText
             let path = NSBezierPath()
             path.move(to: NSPoint(x: ruleThickness - 2.5, y: 0))
             path.line(to: NSPoint(x: ruleThickness - 2.5, y: bounds.height))
-            path.setLineDash([0.5, 1.5], count: 2, phase: 0)
-            path.lineWidth = 0.5
+            let pattern: [CGFloat] = dottedTrailingRule ? [0, 2] : [0.5, 1.5]
+            path.setLineDash(pattern, count: pattern.count, phase: 0)
+            path.lineWidth = dottedTrailingRule ? 1 : 0.5
+            if dottedTrailingRule { path.lineCapStyle = .round }
             trailingRule.setStroke()
             path.stroke()
         }

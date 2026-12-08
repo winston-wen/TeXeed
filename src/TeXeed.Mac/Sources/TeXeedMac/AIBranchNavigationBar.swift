@@ -22,9 +22,13 @@ import CoreText
         (descriptor.object(forKey: .name) as? String) == "MicrosoftYaHeiUI"
     }
 
-    static func withChineseFallback(_ font: NSFont) -> NSFont {
-        guard let yaHei else { return font }
-        return NSFont(descriptor: font.fontDescriptor.addingAttributes([.cascadeList: [yaHei]]), size: font.pointSize) ?? font
+    private static let yaHeiLight = descriptors(localDirectory?.appendingPathComponent("msyhl.ttc")).first {
+        ($0.object(forKey: .name) as? String) == "MicrosoftYaHeiUILight"
+    }
+
+    static func withChineseFallback(_ font: NSFont, light: Bool = false) -> NSFont {
+        guard let descriptor = light ? yaHeiLight ?? yaHei : yaHei else { return font }
+        return NSFont(descriptor: font.fontDescriptor.addingAttributes([.cascadeList: [descriptor]]), size: font.pointSize) ?? font
     }
 
     static func label(_ text: String, size: CGFloat, ink: NSColor) -> NSAttributedString {

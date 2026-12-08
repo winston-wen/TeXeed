@@ -1,0 +1,306 @@
+{
+  "baseline": "980365b4",
+  "candidate": "0.6.24 build 186",
+  "scenario": "780-dark, same 700-point native window, same bridge, new process and fresh store",
+  "method": "one warmup per revision then seven pairs with alternating order",
+  "liveBytes": "change in malloc_zone_statistics.size_in_use from before disclosure toggle to laid out detail",
+  "settledMs": "from toggle through visible native details and layout readback",
+  "visibleViews": "NSView descendants with a nonempty visibleRect and no hidden ancestor",
+  "condition": "27.2.1",
+  "pairs": [
+    {
+      "before": {
+        "initialLoadMs": 252.108584,
+        "measurements": [
+          {
+            "liveBytes": 105312,
+            "settledMs": 30.567792,
+            "visibleViews": 70
+          },
+          {
+            "liveBytes": 1329984,
+            "settledMs": 224.590167,
+            "visibleViews": 78
+          },
+          {
+            "liveBytes": 170960,
+            "settledMs": 191.250833,
+            "visibleViews": 79
+          }
+        ]
+      },
+      "after": {
+        "initialLoadMs": 255.250833,
+        "measurements": [
+          {
+            "liveBytes": 85632,
+            "settledMs": 24.522375,
+            "visibleViews": 69
+          },
+          {
+            "liveBytes": 848112,
+            "settledMs": 206.930667,
+            "visibleViews": 77
+          },
+          {
+            "liveBytes": 176224,
+            "settledMs": 207.637791,
+            "visibleViews": 78
+          }
+        ]
+      }
+    },
+    {
+      "after": {
+        "initialLoadMs": 251.964208,
+        "measurements": [
+          {
+            "liveBytes": 85696,
+            "settledMs": 30.333584,
+            "visibleViews": 69
+          },
+          {
+            "liveBytes": 839696,
+            "settledMs": 205.500833,
+            "visibleViews": 77
+          },
+          {
+            "liveBytes": 189120,
+            "settledMs": 204.865417,
+            "visibleViews": 78
+          }
+        ]
+      },
+      "before": {
+        "initialLoadMs": 254.256875,
+        "measurements": [
+          {
+            "liveBytes": 109344,
+            "settledMs": 27.922958,
+            "visibleViews": 70
+          },
+          {
+            "liveBytes": 1270224,
+            "settledMs": 207.476917,
+            "visibleViews": 78
+          },
+          {
+            "liveBytes": 190208,
+            "settledMs": 206.8455,
+            "visibleViews": 79
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "initialLoadMs": 251.051666,
+        "measurements": [
+          {
+            "liveBytes": 109504,
+            "settledMs": 23.462542,
+            "visibleViews": 70
+          },
+          {
+            "liveBytes": 1253440,
+            "settledMs": 200.623333,
+            "visibleViews": 78
+          },
+          {
+            "liveBytes": 199040,
+            "settledMs": 202.150208,
+            "visibleViews": 79
+          }
+        ]
+      },
+      "after": {
+        "initialLoadMs": 254.217,
+        "measurements": [
+          {
+            "liveBytes": 85504,
+            "settledMs": 30.179834,
+            "visibleViews": 69
+          },
+          {
+            "liveBytes": 859776,
+            "settledMs": 200.495,
+            "visibleViews": 77
+          },
+          {
+            "liveBytes": 148816,
+            "settledMs": 198.862042,
+            "visibleViews": 78
+          }
+        ]
+      }
+    },
+    {
+      "after": {
+        "initialLoadMs": 251.086041,
+        "measurements": [
+          {
+            "liveBytes": 85504,
+            "settledMs": 23.231791,
+            "visibleViews": 69
+          },
+          {
+            "liveBytes": 787472,
+            "settledMs": 199.675334,
+            "visibleViews": 77
+          },
+          {
+            "liveBytes": 179712,
+            "settledMs": 212.995375,
+            "visibleViews": 78
+          }
+        ]
+      },
+      "before": {
+        "initialLoadMs": 250.789792,
+        "measurements": [
+          {
+            "liveBytes": 109408,
+            "settledMs": 27.816375,
+            "visibleViews": 70
+          },
+          {
+            "liveBytes": 1275120,
+            "settledMs": 205.841083,
+            "visibleViews": 78
+          },
+          {
+            "liveBytes": 198752,
+            "settledMs": 198.3785,
+            "visibleViews": 79
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "initialLoadMs": 253.527834,
+        "measurements": [
+          {
+            "liveBytes": 105312,
+            "settledMs": 27.749709,
+            "visibleViews": 70
+          },
+          {
+            "liveBytes": 1278416,
+            "settledMs": 206.549542,
+            "visibleViews": 78
+          },
+          {
+            "liveBytes": 197344,
+            "settledMs": 201.390333,
+            "visibleViews": 79
+          }
+        ]
+      },
+      "after": {
+        "initialLoadMs": 263.970834,
+        "measurements": [
+          {
+            "liveBytes": 85760,
+            "settledMs": 26.977208,
+            "visibleViews": 69
+          },
+          {
+            "liveBytes": 861008,
+            "settledMs": 202.676792,
+            "visibleViews": 77
+          },
+          {
+            "liveBytes": 153008,
+            "settledMs": 199.709459,
+            "visibleViews": 78
+          }
+        ]
+      }
+    },
+    {
+      "after": {
+        "initialLoadMs": 255.092583,
+        "measurements": [
+          {
+            "liveBytes": 89696,
+            "settledMs": 26.229083,
+            "visibleViews": 69
+          },
+          {
+            "liveBytes": 833520,
+            "settledMs": 201.290209,
+            "visibleViews": 77
+          },
+          {
+            "liveBytes": 191856,
+            "settledMs": 204.367708,
+            "visibleViews": 78
+          }
+        ]
+      },
+      "before": {
+        "initialLoadMs": 248.637,
+        "measurements": [
+          {
+            "liveBytes": 101056,
+            "settledMs": 30.337208,
+            "visibleViews": 70
+          },
+          {
+            "liveBytes": 1279632,
+            "settledMs": 207.013166,
+            "visibleViews": 78
+          },
+          {
+            "liveBytes": 181888,
+            "settledMs": 203.839375,
+            "visibleViews": 79
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "initialLoadMs": 251.235875,
+        "measurements": [
+          {
+            "liveBytes": 105312,
+            "settledMs": 24.490875,
+            "visibleViews": 70
+          },
+          {
+            "liveBytes": 1330432,
+            "settledMs": 227.491708,
+            "visibleViews": 78
+          },
+          {
+            "liveBytes": 205760,
+            "settledMs": 206.039667,
+            "visibleViews": 79
+          }
+        ]
+      },
+      "after": {
+        "initialLoadMs": 258.76525,
+        "measurements": [
+          {
+            "liveBytes": 89472,
+            "settledMs": 30.44525,
+            "visibleViews": 69
+          },
+          {
+            "liveBytes": 878128,
+            "settledMs": 197.36325,
+            "visibleViews": 77
+          },
+          {
+            "liveBytes": 154288,
+            "settledMs": 202.779458,
+            "visibleViews": 78
+          }
+        ]
+      }
+    }
+  ]
+}

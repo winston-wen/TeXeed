@@ -8,7 +8,7 @@ enum AIReadingTypography {
     nonisolated static let lineHeight: CGFloat = 28.125
     static let paragraphGap: CGFloat = 10
     static let code = codeFont(size: 14)
-    static let activityCode = codeFont(size: 13, light: true)
+    static let activityCode = AIBranchNavigationTypography.withChineseFallback(codeFont(size: 13, light: true), light: true)
     static let approvalCode: NSFont = {
         let path = Bundle.main.url(forResource: "CascadiaCode", withExtension: "ttf", subdirectory: "Assets/Fonts")
         let descriptors = path.flatMap { CTFontManagerCreateFontDescriptorsFromURL($0 as CFURL) as? [NSFontDescriptor] }

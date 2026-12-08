@@ -1,0 +1,1026 @@
+{
+  "host": "KUMA",
+  "version": "0.6.24+05ad9ca95cb52d418668c942ac0b8d97ed983215",
+  "executableSHA256": "EF5B386907F608E4BBABBC5444012AC352939F670043FC23D211A86BB8B1DFD7",
+  "wheelInput": "WPF routed PreviewMouseWheel",
+  "numberRule": {
+    "short": [
+      89.233,
+      189.09,
+      1,
+      40
+    ],
+    "long": [
+      89.233,
+      215.59,
+      1,
+      292
+    ],
+    "dash": [
+      0,
+      2
+    ]
+  },
+  "samples": {
+    "430-dark": {
+      "dpi": 192,
+      "rows": [
+        {
+          "summary": [
+            56,
+            97.19,
+            334,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            129.69,
+            334,
+            24.9
+          ],
+          "corner": 8,
+          "background": "#FF403838",
+          "time": [
+            64,
+            133.69,
+            318,
+            16.9
+          ],
+          "timeBaseline": 13.3267
+        },
+        {
+          "summary": [
+            56,
+            123.69,
+            334,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            156.19,
+            334,
+            80.9
+          ],
+          "corner": 8,
+          "background": "#FF403838",
+          "time": [
+            64,
+            160.19,
+            318,
+            16.9
+          ],
+          "timeBaseline": 13.3267,
+          "code": [
+            56,
+            181.09,
+            334,
+            56
+          ],
+          "viewport": [
+            92.233,
+            189.09,
+            289.767,
+            40
+          ],
+          "gutter": [
+            64,
+            189.09,
+            15.233,
+            40
+          ],
+          "glyphBaseline": [
+            92.2333,
+            201.15
+          ],
+          "numbers": [
+            [
+              71.6167,
+              201.15
+            ],
+            [
+              71.6167,
+              221.15
+            ]
+          ],
+          "horizontal": null,
+          "vertical": null,
+          "extent": [
+            118.1667,
+            40
+          ]
+        },
+        {
+          "summary": [
+            56,
+            150.19,
+            334,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            182.69,
+            334,
+            344.9
+          ],
+          "corner": 8,
+          "background": "#FF403838",
+          "time": [
+            64,
+            186.69,
+            318,
+            16.9
+          ],
+          "timeBaseline": 13.3267,
+          "code": [
+            56,
+            207.59,
+            334,
+            320
+          ],
+          "viewport": [
+            92.233,
+            215.59,
+            275.767,
+            292
+          ],
+          "gutter": [
+            64,
+            215.59,
+            15.233,
+            292
+          ],
+          "glyphBaseline": [
+            92.2333,
+            227.65
+          ],
+          "numbers": [
+            [
+              71.6167,
+              227.65
+            ],
+            [
+              71.6167,
+              247.65
+            ]
+          ],
+          "horizontal": [
+            56,
+            515.59,
+            320,
+            12
+          ],
+          "vertical": [
+            376,
+            207.59,
+            14,
+            308
+          ],
+          "extent": [
+            1374,
+            480
+          ]
+        }
+      ],
+      "wheels": [
+        {
+          "inner": 48,
+          "outer": 0,
+          "visibleHeight": 292
+        },
+        {
+          "inner": 96,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 144,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 176,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 176,
+          "outer": 48,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 128,
+          "outer": 48,
+          "visibleHeight": 304
+        }
+      ],
+      "shortWheel": {
+        "inner": 0,
+        "outer": 48
+      },
+      "transitions": [
+        {
+          "action": "switch tabs and return",
+          "hiddenOnOther": true,
+          "sameViews": true,
+          "expanded": [
+            false,
+            true,
+            true
+          ],
+          "positionsBefore": [
+            21,
+            0,
+            64
+          ],
+          "positionsAfter": [
+            21,
+            0,
+            64
+          ]
+        },
+        {
+          "action": "switch tabs with leftmost long line visible",
+          "sameViews": true,
+          "expanded": [
+            false,
+            true,
+            true
+          ],
+          "positionsBefore": [
+            21,
+            48,
+            0
+          ],
+          "positionsAfter": [
+            21,
+            48,
+            0
+          ]
+        },
+        {
+          "action": "close tab and reopen",
+          "samePanel": false,
+          "expanded": [
+            false,
+            false,
+            false
+          ],
+          "readerY": 21
+        }
+      ]
+    },
+    "430-light": {
+      "dpi": 192,
+      "rows": [
+        {
+          "summary": [
+            56,
+            97.19,
+            334,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            129.69,
+            334,
+            24.9
+          ],
+          "corner": 8,
+          "background": "#FFEAEEF2",
+          "time": [
+            64,
+            133.69,
+            318,
+            16.9
+          ],
+          "timeBaseline": 13.3267
+        },
+        {
+          "summary": [
+            56,
+            123.69,
+            334,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            156.19,
+            334,
+            80.9
+          ],
+          "corner": 8,
+          "background": "#FFEAEEF2",
+          "time": [
+            64,
+            160.19,
+            318,
+            16.9
+          ],
+          "timeBaseline": 13.3267,
+          "code": [
+            56,
+            181.09,
+            334,
+            56
+          ],
+          "viewport": [
+            92.233,
+            189.09,
+            289.767,
+            40
+          ],
+          "gutter": [
+            64,
+            189.09,
+            15.233,
+            40
+          ],
+          "glyphBaseline": [
+            92.2333,
+            201.15
+          ],
+          "numbers": [
+            [
+              71.6167,
+              201.15
+            ],
+            [
+              71.6167,
+              221.15
+            ]
+          ],
+          "horizontal": null,
+          "vertical": null,
+          "extent": [
+            118.1667,
+            40
+          ]
+        },
+        {
+          "summary": [
+            56,
+            150.19,
+            334,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            182.69,
+            334,
+            344.9
+          ],
+          "corner": 8,
+          "background": "#FFEAEEF2",
+          "time": [
+            64,
+            186.69,
+            318,
+            16.9
+          ],
+          "timeBaseline": 13.3267,
+          "code": [
+            56,
+            207.59,
+            334,
+            320
+          ],
+          "viewport": [
+            92.233,
+            215.59,
+            275.767,
+            292
+          ],
+          "gutter": [
+            64,
+            215.59,
+            15.233,
+            292
+          ],
+          "glyphBaseline": [
+            92.2333,
+            227.65
+          ],
+          "numbers": [
+            [
+              71.6167,
+              227.65
+            ],
+            [
+              71.6167,
+              247.65
+            ]
+          ],
+          "horizontal": [
+            56,
+            515.59,
+            320,
+            12
+          ],
+          "vertical": [
+            376,
+            207.59,
+            14,
+            308
+          ],
+          "extent": [
+            1374,
+            480
+          ]
+        }
+      ],
+      "wheels": [
+        {
+          "inner": 48,
+          "outer": 0,
+          "visibleHeight": 292
+        },
+        {
+          "inner": 96,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 144,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 176,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 176,
+          "outer": 48,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 128,
+          "outer": 48,
+          "visibleHeight": 304
+        }
+      ],
+      "shortWheel": {
+        "inner": 0,
+        "outer": 48
+      },
+      "transitions": [
+        {
+          "action": "switch tabs and return",
+          "hiddenOnOther": true,
+          "sameViews": true,
+          "expanded": [
+            false,
+            true,
+            true
+          ],
+          "positionsBefore": [
+            21,
+            0,
+            64
+          ],
+          "positionsAfter": [
+            21,
+            0,
+            64
+          ]
+        },
+        {
+          "action": "switch tabs with leftmost long line visible",
+          "sameViews": true,
+          "expanded": [
+            false,
+            true,
+            true
+          ],
+          "positionsBefore": [
+            21,
+            48,
+            0
+          ],
+          "positionsAfter": [
+            21,
+            48,
+            0
+          ]
+        },
+        {
+          "action": "close tab and reopen",
+          "samePanel": false,
+          "expanded": [
+            false,
+            false,
+            false
+          ],
+          "readerY": 21
+        }
+      ]
+    },
+    "780-dark": {
+      "dpi": 192,
+      "rows": [
+        {
+          "summary": [
+            56,
+            97.19,
+            684,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            129.69,
+            684,
+            24.9
+          ],
+          "corner": 8,
+          "background": "#FF403838",
+          "time": [
+            64,
+            133.69,
+            668,
+            16.9
+          ],
+          "timeBaseline": 13.3267
+        },
+        {
+          "summary": [
+            56,
+            123.69,
+            684,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            156.19,
+            684,
+            80.9
+          ],
+          "corner": 8,
+          "background": "#FF403838",
+          "time": [
+            64,
+            160.19,
+            668,
+            16.9
+          ],
+          "timeBaseline": 13.3267,
+          "code": [
+            56,
+            181.09,
+            684,
+            56
+          ],
+          "viewport": [
+            92.233,
+            189.09,
+            639.767,
+            40
+          ],
+          "gutter": [
+            64,
+            189.09,
+            15.233,
+            40
+          ],
+          "glyphBaseline": [
+            92.2333,
+            201.15
+          ],
+          "numbers": [
+            [
+              71.6167,
+              201.15
+            ],
+            [
+              71.6167,
+              221.15
+            ]
+          ],
+          "horizontal": null,
+          "vertical": null,
+          "extent": [
+            118.1667,
+            40
+          ]
+        },
+        {
+          "summary": [
+            56,
+            150.19,
+            684,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            182.69,
+            684,
+            344.9
+          ],
+          "corner": 8,
+          "background": "#FF403838",
+          "time": [
+            64,
+            186.69,
+            668,
+            16.9
+          ],
+          "timeBaseline": 13.3267,
+          "code": [
+            56,
+            207.59,
+            684,
+            320
+          ],
+          "viewport": [
+            92.233,
+            215.59,
+            625.767,
+            292
+          ],
+          "gutter": [
+            64,
+            215.59,
+            15.233,
+            292
+          ],
+          "glyphBaseline": [
+            92.2333,
+            227.65
+          ],
+          "numbers": [
+            [
+              71.6167,
+              227.65
+            ],
+            [
+              71.6167,
+              247.65
+            ]
+          ],
+          "horizontal": [
+            56,
+            515.59,
+            670,
+            12
+          ],
+          "vertical": [
+            726,
+            207.59,
+            14,
+            308
+          ],
+          "extent": [
+            1374,
+            480
+          ]
+        }
+      ],
+      "wheels": [
+        {
+          "inner": 48,
+          "outer": 0,
+          "visibleHeight": 292
+        },
+        {
+          "inner": 96,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 144,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 176,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 176,
+          "outer": 48,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 128,
+          "outer": 48,
+          "visibleHeight": 304
+        }
+      ],
+      "shortWheel": {
+        "inner": 0,
+        "outer": 48
+      },
+      "transitions": [
+        {
+          "action": "switch tabs and return",
+          "hiddenOnOther": true,
+          "sameViews": true,
+          "expanded": [
+            false,
+            true,
+            true
+          ],
+          "positionsBefore": [
+            21,
+            0,
+            64
+          ],
+          "positionsAfter": [
+            21,
+            0,
+            64
+          ]
+        },
+        {
+          "action": "switch tabs with leftmost long line visible",
+          "sameViews": true,
+          "expanded": [
+            false,
+            true,
+            true
+          ],
+          "positionsBefore": [
+            21,
+            48,
+            0
+          ],
+          "positionsAfter": [
+            21,
+            48,
+            0
+          ]
+        },
+        {
+          "action": "close tab and reopen",
+          "samePanel": false,
+          "expanded": [
+            false,
+            false,
+            false
+          ],
+          "readerY": 21
+        }
+      ]
+    },
+    "780-light": {
+      "dpi": 192,
+      "rows": [
+        {
+          "summary": [
+            56,
+            97.19,
+            684,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            129.69,
+            684,
+            24.9
+          ],
+          "corner": 8,
+          "background": "#FFEAEEF2",
+          "time": [
+            64,
+            133.69,
+            668,
+            16.9
+          ],
+          "timeBaseline": 13.3267
+        },
+        {
+          "summary": [
+            56,
+            123.69,
+            684,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            156.19,
+            684,
+            80.9
+          ],
+          "corner": 8,
+          "background": "#FFEAEEF2",
+          "time": [
+            64,
+            160.19,
+            668,
+            16.9
+          ],
+          "timeBaseline": 13.3267,
+          "code": [
+            56,
+            181.09,
+            684,
+            56
+          ],
+          "viewport": [
+            92.233,
+            189.09,
+            639.767,
+            40
+          ],
+          "gutter": [
+            64,
+            189.09,
+            15.233,
+            40
+          ],
+          "glyphBaseline": [
+            92.2333,
+            201.15
+          ],
+          "numbers": [
+            [
+              71.6167,
+              201.15
+            ],
+            [
+              71.6167,
+              221.15
+            ]
+          ],
+          "horizontal": null,
+          "vertical": null,
+          "extent": [
+            118.1667,
+            40
+          ]
+        },
+        {
+          "summary": [
+            56,
+            150.19,
+            684,
+            26.5
+          ],
+          "summaryBaseline": 20.8933,
+          "surface": [
+            56,
+            182.69,
+            684,
+            344.9
+          ],
+          "corner": 8,
+          "background": "#FFEAEEF2",
+          "time": [
+            64,
+            186.69,
+            668,
+            16.9
+          ],
+          "timeBaseline": 13.3267,
+          "code": [
+            56,
+            207.59,
+            684,
+            320
+          ],
+          "viewport": [
+            92.233,
+            215.59,
+            625.767,
+            292
+          ],
+          "gutter": [
+            64,
+            215.59,
+            15.233,
+            292
+          ],
+          "glyphBaseline": [
+            92.2333,
+            227.65
+          ],
+          "numbers": [
+            [
+              71.6167,
+              227.65
+            ],
+            [
+              71.6167,
+              247.65
+            ]
+          ],
+          "horizontal": [
+            56,
+            515.59,
+            670,
+            12
+          ],
+          "vertical": [
+            726,
+            207.59,
+            14,
+            308
+          ],
+          "extent": [
+            1374,
+            480
+          ]
+        }
+      ],
+      "wheels": [
+        {
+          "inner": 48,
+          "outer": 0,
+          "visibleHeight": 292
+        },
+        {
+          "inner": 96,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 144,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 176,
+          "outer": 0,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 176,
+          "outer": 48,
+          "visibleHeight": 304
+        },
+        {
+          "inner": 128,
+          "outer": 48,
+          "visibleHeight": 304
+        }
+      ],
+      "shortWheel": {
+        "inner": 0,
+        "outer": 48
+      },
+      "transitions": [
+        {
+          "action": "switch tabs and return",
+          "hiddenOnOther": true,
+          "sameViews": true,
+          "expanded": [
+            false,
+            true,
+            true
+          ],
+          "positionsBefore": [
+            21,
+            0,
+            64
+          ],
+          "positionsAfter": [
+            21,
+            0,
+            64
+          ]
+        },
+        {
+          "action": "switch tabs with leftmost long line visible",
+          "sameViews": true,
+          "expanded": [
+            false,
+            true,
+            true
+          ],
+          "positionsBefore": [
+            21,
+            48,
+            0
+          ],
+          "positionsAfter": [
+            21,
+            48,
+            0
+          ]
+        },
+        {
+          "action": "close tab and reopen",
+          "samePanel": false,
+          "expanded": [
+            false,
+            false,
+            false
+          ],
+          "readerY": 21
+        }
+      ]
+    }
+  }
+}

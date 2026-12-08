@@ -233,7 +233,7 @@ def verify_mixed_grading(live, cold, symbol_font):
     assert [live["resubmitted"][i]["symbol"] for i in (0, 2)] == ["✓", "?"]
 
 
-def build(sources, run, baseline=False):
+def build(sources, run, baseline=False, extra_fonts=()):
     snapshot = run / "sources"
     shutil.copytree(sources, snapshot)
     delegate = snapshot / "AppDelegate.swift"
@@ -243,6 +243,8 @@ def build(sources, run, baseline=False):
     fonts = probe.parent.parent / "Resources/Assets/Fonts"
     fonts.mkdir(parents=True)
     shutil.copy2(ROOT / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", fonts)
+    for font in extra_fonts:
+        shutil.copy2(font, fonts)
     shutil.copytree(ROOT / "prototypes/ai-chat-v02/assets/ui-cursors", fonts.parent / "Cursors")
     (probe.parent.parent / "Info.plist").write_bytes(plistlib.dumps({
         "CFBundleIdentifier": "org.texeed.AIReaderProbe", "CFBundleExecutable": probe.name,
