@@ -41,8 +41,8 @@ window.turnDecision=(()=>{
     if(!question||question.confirmed)return '';
     const ready=!!question.draft?.trim(),tip=ready?'提交这道题的答案，在本轮继续':'请先填写或选择答案';
     return '<span role="status">等待你确认答案</span><div class="decision-actions" data-decision="'+esc(question.id)+'">'+
-      '<button type="button" data-decision-action="confirm" title="'+tip+'"'+(ready?'':' disabled')+'>确认并继续</button>'+
-      '<button type="button" data-decision-action="cancel">结束本轮</button></div>';
+      '<button type="button" data-decision-action="confirm" title="'+tip+'"'+(ready&&!running?'':' disabled')+'>确认并继续</button>'+
+      '<button type="button" data-decision-action="cancel"'+(running?' disabled':'')+'>结束本轮</button></div>';
   }
   function showWait(turn){
     const article=document.getElementById(turn.id);
@@ -79,8 +79,8 @@ window.turnDecision=(()=>{
     const turn=form&&current().turns.find(t=>t.id===form.closest('.turn')?.id);
     return turn?.decision?.id===form?.dataset.decision&&turn?.decision?turn:null;
   }
-  function continuationRequest(conversation,turn){
-    const history=[...(conversation.inheritedContext||[]),...conversation.turns.slice(0,conversation.turns.indexOf(turn)+1).map(item=>({
+  function requestHistory(conversation,through=conversation.turns.length){
+    return structuredClone([...(conversation.inheritedContext||[]),...conversation.turns.slice(0,through).map(item=>({
       id:item.id,question:item.question,answer:turnRevision.snapshot(item),incomplete:!!item.incomplete,
       annotations:item.annotations||[],
       decisions:item.decisions||[],
@@ -88,12 +88,11 @@ window.turnDecision=(()=>{
         ...(item.decision.confirmed?{confirmedAnswer:item.decision.draft}:{})}:{}),
       observations:(item.segments||[]).filter(segment=>segment.kind==='activity'&&segment.details)
         .map(segment=>({text:segment.text,details:segment.details}))
-    }))];
-    return structuredClone({history,question:turn.decision.question,answer:turn.decision.draft});
+    }))]);
   }
   function resume(conversation,turn){
     const question=turn.decision,viewVersion=readingRestoreVersion;
-    const continuation=continuationRequest(conversation,turn);
+    const continuation={history:requestHistory(conversation,conversation.turns.indexOf(turn)+1),question:question.question,answer:question.draft};
     const job={turn,timers:[],continuation};
     requests.set(conversation.id,job);
     job.timers.push(setTimeout(()=>{
@@ -160,7 +159,7 @@ window.turnDecision=(()=>{
     turn.decision.draft=event.target.value;persist();
     const confirm=event.target.closest('.turn').querySelector('[data-decision-action=confirm]');
     if(confirm){
-      confirm.disabled=!event.target.value.trim();
+      confirm.disabled=!!running||!event.target.value.trim();
       confirm.title=confirm.disabled?'请先填写或选择答案':'提交这道题的答案，在本轮继续';
     }
   });
@@ -186,5 +185,5 @@ window.turnDecision=(()=>{
     document.querySelector('.app')?.focus({preventScroll:true});
     renderTurns();
   });
-  return {html,footerHtml,finish,wait,showWait,restore,interrupt,retry};
+  return {html,footerHtml,finish,wait,showWait,restore,interrupt,retry,requestHistory};
 })();

@@ -117,13 +117,14 @@ def check_practice(folder, bridge, attachment_evidence=None, context_evidence=No
                 elif mode == 'retryfail':
                     self.send_error(400, 'fixture refusal')
                     return
-                elif mode in ('context-failure', 'context-retry'):
+                elif mode in ('context-failure', 'context-retry', 'context-ordinary'):
                     actual = {key: contains(value) for key, value in CONTEXT_MARKERS.items()}
                     evidence = {'stage': mode, **actual, 'frames': len(payload['input']),
                                 'inputBytes': len(json.dumps(payload['input'], ensure_ascii=False).encode('utf-8'))}
                     context_observations.append(evidence)
                     if not record_context:
-                        assert actual == EXPECTED_CONTEXT, actual
+                        expected = EXPECTED_CONTEXT | {'laterPrompt': True, 'laterAnswer': True} if mode == 'context-ordinary' else EXPECTED_CONTEXT
+                        assert actual == expected, actual
                         lines = [json.dumps(frame.get('content'), ensure_ascii=False) for frame in payload['input']]
                         previous = ['stoppedPrompt', 'stoppedAnswer', 'stoppedObservation', 'waitingPrompt', 'waitingQuestion']
                         positions = [next(i for i, line in enumerate(lines) if CONTEXT_MARKERS[key] in line) for key in previous]
@@ -134,7 +135,7 @@ def check_practice(folder, bridge, attachment_evidence=None, context_evidence=No
                     if mode == 'context-failure':
                         self.send_error(400, 'continuation failure with a queued message')
                         return
-                    value = [message('按已确认的方向完成原轮。')]
+                    value = [message('新的讨论完成。' if mode == 'context-ordinary' else '按已确认的方向完成原轮。')]
                 elif mode == 'end':
                     assert all(contains(value) for value in ['后续答案', '确认文本']), wire
                     assert any(isinstance(item.get('content'), str) and '"radio:choice":"yes"' in item['content']
@@ -369,10 +370,23 @@ def check_practice(folder, bridge, attachment_evidence=None, context_evidence=No
         assert reopened[-4]['Answer'] == stopped['Answer']
         replies = reopened[-2]['InputReplies']
         assert len(replies) == 1 and replies[0]['Values']['radio:choice'] == 'no', replies
+
+        mode('context-ordinary')
+        began = monotonic_ns()
+        discussion = success('aiSend', text='另开一轮继续讨论', stream=True)
+        assert not server.errors, server.errors
+        assert len(context_observations) == 3, context_observations
+        context_observations[-1]['elapsedMs'] = (monotonic_ns() - began) / 1e6
+        assert discussion['turns'][-1]['answer'] == '新的讨论完成。'
+        waiting = next(turn for turn in discussion['turns'] if turn['id'] == other['Id'])
+        assert waiting['form']['state'] == 'waiting' and choose(waiting, 'pending')[1]['value'] == markers['unconfirmedDraft']
+        assert discussion['draft'] == markers['composerDraft'] and discussion['followUps'] == queue
+        reopened = success('aiNotebook')
+        assert reopened['turns'][-4]['form'] == waiting['form']
         if context_evidence:
             context_evidence.write_text(json.dumps(dict(context=context_observations, targetsRetained=True,
                 queue=queue['pauseReason'], confirmedValues=replies[0]['Values']), ensure_ascii=False, indent=2) + '\n')
-        print('PASS nonfinal same-turn retry preserves the confirmed choice, independent draft and paused queue')
+        print('PASS same-turn retry and ordinary discussion retain prior turns, draft answers and a paused queue')
     finally:
         server.shutdown()
         thread.join()

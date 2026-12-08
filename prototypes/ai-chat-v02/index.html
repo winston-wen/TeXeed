@@ -2652,7 +2652,9 @@ function send(retryTurn=null,queued=null){
  else if(!retryTurn){c.entries=c.entries.filter(e=>branchOriginEntry(e)||!selected.includes(e));c.draft='';c.prototypeAttachments=(c.prototypeAttachments||[]).filter(file=>file.selected===false);}
  if(c.title==='新对话')c.title=shortTitle(question);
  if(!persist()){c.turns.pop();Object.assign(c,beforeSend);return;}
- if(!retryTurn&&!queued){loadComposerDraft($('composer'),'');refreshEditors();}selected.forEach(e=>e.state='提交中');const job={turn:t,selected,timers:[]};requests.set(c.id,job);running=job;renderTabs();status('');setBusy(true);renderTurns();scrollEnd();record('send',{question,entries:selected.map(e=>e.number)});
+ if(!retryTurn&&!queued){loadComposerDraft($('composer'),'');refreshEditors();}selected.forEach(e=>e.state='提交中');
+ const job={turn:t,selected,timers:[],history:profile.type==='agy'?undefined:turnDecision.requestHistory(c,c.turns.length-1)};
+ requests.set(c.id,job);running=job;renderTabs();status('');setBusy(true);renderTurns();scrollEnd();record('send',{question,entries:selected.map(e=>e.number)});
  const mode=$('playback-mode').value;
  const finish=decision=>{
   if(requests.get(c.id)!==job)return;

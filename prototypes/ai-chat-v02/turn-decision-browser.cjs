@@ -204,6 +204,7 @@ module.exports=async function checkTurnDecision(page){
 
   await page.evaluate(()=>{
     const c=current();
+    state.reviewPinnedTurns=[];state.reviewTemporaryTurns=[];state.reviewAutoSeen={};
     c.turns=[
       {id:'context-stopped',question:'先前中止的指令',answer:'先前中止的残答',incomplete:true,endReason:'user',
         segments:[{kind:'activity',text:'读取材料',details:'先前中止的操作记录'}]},
@@ -229,6 +230,25 @@ module.exports=async function checkTurnDecision(page){
   await target.getByText('按明确选择完成。',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>current().turns[1].decision.draft),'不能发出的文字草稿');
   assert.equal(await page.evaluate(()=>current().turns[3].answer),'后续轮次的答复');
+
+  await page.evaluate(()=>$('playback-mode').value='normal');
+  await page.locator('#composer').fill('另开一轮继续讨论');
+  await page.locator('#send').click();
+  const waiting=page.locator('#context-waiting');
+  const waitingConfirm=waiting.getByRole('button',{name:'确认并继续',exact:true});
+  const ordinary=await page.evaluate(()=>({history:running?.history,status:$('status').textContent}));
+  assert.deepEqual(ordinary.history?.map(item=>item.id),['context-stopped','context-waiting','context-target','context-later'],ordinary.status);
+  assert.equal(ordinary.history[0].observations[0].details,'先前中止的操作记录');
+  assert.equal(ordinary.history[1].pendingQuestion,'另一轮尚未确认的题面');
+  assert.doesNotMatch(JSON.stringify(ordinary.history),/不能发出的文字草稿/);
+  assert(await waitingConfirm.isDisabled());
+  await waiting.getByRole('textbox').fill('等待新讨论时更新的草稿');
+  assert(await waitingConfirm.isDisabled());
+  await page.waitForFunction(()=>!running);
+  assert(await waitingConfirm.isEnabled());
+  await page.reload();
+  assert.equal(await waiting.getByRole('textbox').inputValue(),'等待新讨论时更新的草稿');
+  assert(await waitingConfirm.isEnabled());
   console.log('PASS: blocking direction question, explicit confirmation, persistent choices, same-turn continuation and independent draft');
 };
 

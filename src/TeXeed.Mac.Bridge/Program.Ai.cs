@@ -328,14 +328,16 @@ internal static partial class Program
                 profiles.Profiles.FirstOrDefault(candidate => candidate.Id == original)?.IsAgy != true)
                 throw new InvalidOperationException("请在 AI 设置中重新激活本轮原先的连接后继续。");
             var steeringHistory = SteeringHistory(conversation);
-            history = conversation.InheritedTurns.Concat(conversation.Turns)
-                .Where(turn => replaying || turn.Id != retry?.Id &&
-                    (!turn.IsIncomplete && !turn.IsWaitingForInput || turn.ContextEntries.Any(entry => entry.HasAttachments)))
-                .Select(turn => AiSteeringHistory.WithContext(turn with
-                {
-                    Answer = replaying && turn.IsIncomplete ? IncompleteHistoryAnswer(turn)
-                        : !replaying && (turn.IsIncomplete || turn.IsWaitingForInput) ? "" : CurrentAnswer(turn)
-                }, steeringHistory)).ToArray();
+            var priorTurns = conversation.InheritedTurns.Concat(conversation.Turns);
+            if (profile.IsAgy)
+                priorTurns = priorTurns.Where(turn => turn.Id != retry?.Id &&
+                    (!turn.IsIncomplete && !turn.IsWaitingForInput || turn.ContextEntries.Any(entry => entry.HasAttachments)));
+            history = priorTurns.Select(turn =>
+            {
+                var answer = profile.IsAgy && (turn.IsIncomplete || turn.IsWaitingForInput) ? ""
+                    : turn.IsIncomplete ? IncompleteHistoryAnswer(turn) : CurrentAnswer(turn);
+                return AiSteeringHistory.WithContext(turn with { Answer = answer }, steeringHistory);
+            }).ToArray();
             var submitted = queued?.Entries ?? (retry is null ? SnapshotSelectedEntries(root, conversation, ct)
                 : retry.SentAnnotations.Select(item => item.Snapshot()).ToList());
             var forms = retry is null ? PendingPracticeSubmissions(conversation, submitted) : AiForms.AllFromTurn(retry);

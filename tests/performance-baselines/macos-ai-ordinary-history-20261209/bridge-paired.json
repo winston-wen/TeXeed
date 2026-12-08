@@ -1,0 +1,212 @@
+[
+  {
+    "before": {
+      "found": {
+        "普通发送前的中止指令": false,
+        "普通发送前的残答": false,
+        "普通发送前的工具观察": false,
+        "普通发送前的待答指令": false,
+        "普通发送前的等待题面": false,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 1,
+      "inputBytes": 155,
+      "elapsedMs": 286.031584
+    },
+    "after": {
+      "found": {
+        "普通发送前的中止指令": true,
+        "普通发送前的残答": true,
+        "普通发送前的工具观察": true,
+        "普通发送前的待答指令": true,
+        "普通发送前的等待题面": true,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 6,
+      "inputBytes": 619,
+      "elapsedMs": 285.896375
+    }
+  },
+  {
+    "after": {
+      "found": {
+        "普通发送前的中止指令": true,
+        "普通发送前的残答": true,
+        "普通发送前的工具观察": true,
+        "普通发送前的待答指令": true,
+        "普通发送前的等待题面": true,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 6,
+      "inputBytes": 619,
+      "elapsedMs": 309.209792
+    },
+    "before": {
+      "found": {
+        "普通发送前的中止指令": false,
+        "普通发送前的残答": false,
+        "普通发送前的工具观察": false,
+        "普通发送前的待答指令": false,
+        "普通发送前的等待题面": false,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 1,
+      "inputBytes": 155,
+      "elapsedMs": 292.511833
+    }
+  },
+  {
+    "before": {
+      "found": {
+        "普通发送前的中止指令": false,
+        "普通发送前的残答": false,
+        "普通发送前的工具观察": false,
+        "普通发送前的待答指令": false,
+        "普通发送前的等待题面": false,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 1,
+      "inputBytes": 155,
+      "elapsedMs": 284.633416
+    },
+    "after": {
+      "found": {
+        "普通发送前的中止指令": true,
+        "普通发送前的残答": true,
+        "普通发送前的工具观察": true,
+        "普通发送前的待答指令": true,
+        "普通发送前的等待题面": true,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 6,
+      "inputBytes": 619,
+      "elapsedMs": 286.256541
+    }
+  },
+  {
+    "after": {
+      "found": {
+        "普通发送前的中止指令": true,
+        "普通发送前的残答": true,
+        "普通发送前的工具观察": true,
+        "普通发送前的待答指令": true,
+        "普通发送前的等待题面": true,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 6,
+      "inputBytes": 619,
+      "elapsedMs": 284.331209
+    },
+    "before": {
+      "found": {
+        "普通发送前的中止指令": false,
+        "普通发送前的残答": false,
+        "普通发送前的工具观察": false,
+        "普通发送前的待答指令": false,
+        "普通发送前的等待题面": false,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 1,
+      "inputBytes": 155,
+      "elapsedMs": 296.3945
+    }
+  },
+  {
+    "before": {
+      "found": {
+        "普通发送前的中止指令": false,
+        "普通发送前的残答": false,
+        "普通发送前的工具观察": false,
+        "普通发送前的待答指令": false,
+        "普通发送前的等待题面": false,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 1,
+      "inputBytes": 155,
+      "elapsedMs": 285.031708
+    },
+    "after": {
+      "found": {
+        "普通发送前的中止指令": true,
+        "普通发送前的残答": true,
+        "普通发送前的工具观察": true,
+        "普通发送前的待答指令": true,
+        "普通发送前的等待题面": true,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 6,
+      "inputBytes": 619,
+      "elapsedMs": 304.9555
+    }
+  },
+  {
+    "after": {
+      "found": {
+        "普通发送前的中止指令": true,
+        "普通发送前的残答": true,
+        "普通发送前的工具观察": true,
+        "普通发送前的待答指令": true,
+        "普通发送前的等待题面": true,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 6,
+      "inputBytes": 619,
+      "elapsedMs": 293.383584
+    },
+    "before": {
+      "found": {
+        "普通发送前的中止指令": false,
+        "普通发送前的残答": false,
+        "普通发送前的工具观察": false,
+        "普通发送前的待答指令": false,
+        "普通发送前的等待题面": false,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 1,
+      "inputBytes": 155,
+      "elapsedMs": 280.974583
+    }
+  },
+  {
+    "before": {
+      "found": {
+        "普通发送前的中止指令": false,
+        "普通发送前的残答": false,
+        "普通发送前的工具观察": false,
+        "普通发送前的待答指令": false,
+        "普通发送前的等待题面": false,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 1,
+      "inputBytes": 155,
+      "elapsedMs": 284.326583
+    },
+    "after": {
+      "found": {
+        "普通发送前的中止指令": true,
+        "普通发送前的残答": true,
+        "普通发送前的工具观察": true,
+        "普通发送前的待答指令": true,
+        "普通发送前的等待题面": true,
+        "未确认私有答案": false,
+        "另存的草稿": false
+      },
+      "frames": 6,
+      "inputBytes": 619,
+      "elapsedMs": 279.928209
+    }
+  }
+]
