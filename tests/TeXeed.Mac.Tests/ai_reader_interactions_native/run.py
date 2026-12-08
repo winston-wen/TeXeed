@@ -91,6 +91,26 @@ def warm_math(bridge, env, wide):
     assert all(asset["asset"] and not asset["error"] for asset in payload["result"]), "Fixture formulas must compile"
 
 
+def verify_mixed_geometry(report):
+    reference = json.loads((ROOT / "tests/performance-baselines/macos-ai-mixed-table-layout-20261208/kuma.json").read_text())
+
+    def compare(actual, expected):
+        assert len(actual) == len(expected) and all(abs(a - b) <= 0.02 for a, b in zip(actual, expected)), (actual, expected)
+
+    for table, target in zip(report["tables"], reference["tables"], strict=True):
+        compare([table["viewport"], table["document"], table["height"], table["totalHeight"]], target["dimensions"])
+        for component in ("widths", "field", "formula"):
+            compare(table[component], target[component])
+        compare(table["header"], reference["header"])
+        assert [part["text"] for part in table["link"]] == [part["text"] for part in target["link"]], table
+        for part, original in zip(table["link"], target["link"], strict=True):
+            compare(part["position"], original["position"])
+    compare([report["widened"]["height"]], [reference["tables"][0]["dimensions"][2]])
+    assert [line["text"] for line in report["widened"]["link"]] == ["第2表链接 同轮公式链接"], report["widened"]
+    compare([report["restored"]["height"]], [reference["tables"][1]["dimensions"][2]])
+    assert report["restored"]["link"] == report["tables"][1]["link"], report["restored"]
+
+
 def build(sources, run, baseline=False):
     snapshot = run / "sources"
     shutil.copytree(sources, snapshot)
@@ -125,6 +145,7 @@ def main():
     parser.add_argument("--baseline-bridge", type=Path)
     parser.add_argument("--pointers", action="store_true")
     parser.add_argument("--rail-paint", action="store_true")
+    parser.add_argument("--mixed-geometry", action="store_true")
     args = parser.parse_args()
     if args.measure and not (args.baseline_sources and args.baseline_bridge):
         parser.error("--measure needs both baseline Swift sources and baseline bridge")
@@ -139,6 +160,14 @@ def main():
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
     warm_math(bridge, env, wide=args.pointers or args.rail_paint)
+    if args.mixed_geometry:
+        result = subprocess.run([probe, project, notebook, "--mixed-geometry"], env=env, timeout=35,
+                                check=True, text=True, stdout=subprocess.PIPE)
+        geometry = json.loads(result.stdout)
+        (run / "mixed-geometry.json").write_text(json.dumps(geometry, ensure_ascii=False, indent=2) + "\n")
+        verify_mixed_geometry(geometry)
+        print("PASS: mixed table columns, field and formula placement, and WPF wrap threshold")
+        return
     if args.pointers or args.rail_paint:
         options = ["--pointers", "--rail-paint"] if args.rail_paint else ["--pointers"]
         subprocess.run([probe, project, notebook, *options], env=env, timeout=55, check=True)

@@ -85,6 +85,26 @@ private struct ReaderProbe {
             trace("PASS \(description), max frame displacement \(shift) pt")
         }
 
+        if CommandLine.arguments.contains("--mixed-geometry") {
+            var tables: [[String: Any]] = []
+            for section in 1...3 {
+                let table = try await center(section)
+                tables.append(try mixedGeometry(in: table))
+            }
+            let wide = try await center(2)
+            let originalWidth = wide.contentView.bounds.width
+            let originalDocument = wide.documentWidth
+            let columns = try require(tables[1]["widths"] as? [CGFloat], "wide table column widths")
+            wide.resize(to: originalDocument + originalDocument * 0.002 / columns[2])
+            let widened = try mixedGeometry(in: wide)
+            wide.resize(to: originalWidth)
+            let restored = try mixedGeometry(in: wide)
+            let json = try JSONSerialization.data(withJSONObject: ["tables": tables, "widened": widened, "restored": restored],
+                                                  options: [.sortedKeys])
+            print(String(decoding: json, as: UTF8.self))
+            return
+        }
+
         #if !READER_BASELINE
         if CommandLine.arguments.contains("--pointers") {
             let table = try await center(2)
@@ -567,6 +587,54 @@ private struct ReaderProbe {
     }
 
     static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap { views($0) } }
+
+    static func mixedGeometry(in table: AIReadingTable) throws -> [String: Any] {
+        let text = table.textView
+        let storage = try require(text.textStorage, "practice table storage")
+        let layout = try require(text.layoutManager, "practice table layout")
+        let container = try require(text.textContainer, "practice text container")
+        layout.ensureLayout(for: container)
+        var widths: [CGFloat] = []
+        var header: [CGFloat] = []
+        var link: [[String: Any]] = []
+        var formula: [CGFloat] = []
+        storage.enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
+            guard let style = value as? NSParagraphStyle, let block = style.textBlocks.first as? NSTextTableBlock else { return }
+            if block.startingRow == 0 {
+                widths.append(block.value(for: .width) + block.width(for: .padding, edge: .minX)
+                              + block.width(for: .padding, edge: .maxX))
+            }
+            let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            guard glyphs.length > 0 else { return }
+            let first = layout.location(forGlyphAt: glyphs.location)
+            let frame = layout.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil)
+            if block.startingRow == 0, block.startingColumn == 0 {
+                header = [frame.minX + first.x, frame.minY, frame.minY + first.y]
+            } else if block.startingRow == 1, block.startingColumn == 1,
+                      let attachment = storage.attribute(.attachment, at: range.location, effectiveRange: nil) as? NSTextAttachment {
+                let bottom = frame.minY + first.y
+                formula = [frame.minX + first.x, bottom - attachment.bounds.height, attachment.bounds.width,
+                           attachment.bounds.height, bottom + attachment.bounds.minY]
+            } else if block.startingRow == 1, block.startingColumn == 2 {
+                layout.enumerateLineFragments(forGlyphRange: glyphs) { frame, _, _, line, _ in
+                    let portion = NSIntersectionRange(line, glyphs)
+                    let characters = layout.characterRange(forGlyphRange: portion, actualGlyphRange: nil)
+                    let lineText = (storage.string as NSString).substring(with: characters).trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !lineText.isEmpty {
+                        let p = layout.location(forGlyphAt: portion.location)
+                        link.append(["text": lineText, "position": [frame.minX + p.x, frame.minY, frame.minY + p.y]])
+                    }
+                }
+            }
+        }
+        let control = try require(views(text).compactMap { $0 as? AIPracticeControl }.first, "practice field host")
+        // At the resize threshold the overlay has not yet been placed again.
+        // Capture its current frame as well as the bounds of the text layout.
+        let field = text.convert(control.bounds, from: control)
+        return ["viewport": table.contentView.bounds.width, "document": table.documentWidth, "height": text.bounds.height,
+                "totalHeight": table.preferredHeight, "widths": widths, "header": header, "link": link, "formula": formula,
+                "field": [field.minX, field.minY, field.width, field.height]]
+    }
 
     static func waitForField(_ label: String, in table: AIReadingTable) async throws -> NSTextField {
         let field = { views(table).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == label } }

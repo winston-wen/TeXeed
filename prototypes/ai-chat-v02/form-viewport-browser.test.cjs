@@ -4,6 +4,77 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
 
+async function checkMixedTableRows(page) {
+  const geometry = await page.evaluate(() => {
+    const exercise = document.querySelector('.exercise');
+    const field = exercise.querySelector('input[type=text]').cloneNode();
+    const viewport = document.createElement('div');
+    viewport.className = 'exercise-table';
+    viewport.style.width = '332px';
+    const table = document.createElement('table');
+    table.style.minWidth = '0';
+    table.style.tableLayout = 'fixed';
+    const columns = document.createElement('colgroup');
+    [80, 80, 214, 138].forEach(width => {
+      const column = document.createElement('col');
+      column.style.width = width + 'px';
+      columns.append(column);
+    });
+    table.append(columns);
+    const header = table.createTHead().insertRow();
+    ['项目', '公式', '链接', '输入'].forEach(label => {
+      const heading = document.createElement('th');
+      heading.textContent = label;
+      header.append(heading);
+    });
+    const row = table.createTBody().insertRow();
+    row.insertCell().textContent = '第2表文字';
+    row.insertCell().textContent = 'x+2';
+    const links = row.insertCell();
+    const first = document.createElement('a'), last = document.createElement('a');
+    first.textContent = '第2表链接'; first.href = '#missing';
+    last.textContent = '同轮公式链接'; last.href = '#wide-2';
+    links.append(first, ' ', last);
+    row.insertCell().append(field);
+    viewport.append(table);
+    exercise.append(viewport);
+    try {
+      // Use the browser's shaped advance as the boundary. Chromium uses a
+      // coarser layout grid than the WPF text formatter.
+      links.style.whiteSpace = 'nowrap';
+      const run = document.createRange();
+      run.selectNodeContents(links);
+      const width = run.getBoundingClientRect().width;
+      links.style.whiteSpace = '';
+      const characterY = offset => {
+        run.setStart(last.firstChild, offset);
+        run.setEnd(last.firstChild, offset + 1);
+        return run.getBoundingClientRect().top;
+      };
+      const measure = extra => {
+        columns.children[2].style.width = width + 18 + extra + 'px';
+        table.style.width = width + 316 + extra + 'px';
+        const body = row.getBoundingClientRect(), input = field.getBoundingClientRect();
+        const bounds = table.getBoundingClientRect();
+        return { width: bounds.width, height: bounds.height, inputX: input.left - bounds.left,
+          inputY: input.top - bounds.top, bodyY: body.top - bounds.top, fieldHeight: input.height,
+          lastCharacterDrop: characterY(5) - characterY(4) };
+      };
+      const wrapped = measure(-0.25), unwrapped = measure(0.25);
+      return { wrapped, unwrapped, horizontalOverflow: viewport.scrollWidth > viewport.clientWidth };
+    } finally { viewport.remove(); }
+  });
+  assert.ok(geometry.horizontalOverflow, '宽表应在自己的横向视区滚动');
+  assert.equal(geometry.wrapped.bodyY, 48);
+  assert.equal(geometry.wrapped.inputY, 54);
+  assert.equal(geometry.wrapped.fieldHeight, 36.5);
+  assert.equal(geometry.wrapped.lastCharacterDrop, 25);
+  assert.equal(geometry.unwrapped.lastCharacterDrop, 0);
+  assert.equal(geometry.wrapped.height - geometry.unwrapped.height, 13.5);
+  assert.equal(geometry.wrapped.inputY, geometry.unwrapped.inputY);
+  assert.ok(Math.abs(geometry.unwrapped.inputX - geometry.wrapped.inputX - 0.5) < 0.05);
+}
+
 async function checkFirstTurnEditing(page) {
   await page.setViewportSize({ width: 900, height: 840 });
   await page.evaluate(async () => {
@@ -204,6 +275,7 @@ async function checkFirstTurnEditing(page) {
     });
     assert.equal(await note.inputValue(), wrappedText, '窗口改变只影响折行，保留完整草稿');
     if (process.env.TEXEED_FORM_VIEWPORT_SCREENSHOT) await page.screenshot({ path: process.env.TEXEED_FORM_VIEWPORT_SCREENSHOT });
+    await checkMixedTableRows(page);
     await checkFirstTurnEditing(page);
     assert.deepEqual(errors, []);
     console.log('PASS: interactive form focus, long-answer editing, frame-by-frame multi-turn layout, local scrolling and draft persistence.');

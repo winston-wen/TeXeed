@@ -515,7 +515,10 @@
           updateVerdict();
         }
       }
-      el.appendChild(table);
+      const tableViewport = document.createElement('div');
+      tableViewport.className = 'exercise-table';
+      tableViewport.appendChild(table);
+      el.appendChild(tableViewport);
       const singleLabel = document.createElement('label'); singleLabel.className = 'exercise-label exercise-single-label';
       appendText('span', 'exercise-single-caption', '用一句话写出结论：', singleLabel);
       el.appendChild(singleLabel);

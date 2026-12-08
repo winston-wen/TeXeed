@@ -8,12 +8,12 @@ extension NSAttributedString.Key {
     static let texeedTableFieldNaturalWidth = Self("TeXeed.TableFieldNaturalWidth")
     static let texeedTableFieldLayoutWidth = Self("TeXeed.TableFieldLayoutWidth")
     static let texeedInlineBranchDecoration = Self("TeXeed.InlineBranchDecoration")
-    static let texeedOrdinaryTableCell = Self("TeXeed.OrdinaryTableCell")
+    static let texeedAnswerTableCell = Self("TeXeed.AnswerTableCell")
 }
 
 /// The answer reader owns the column sizes. Keep their fractional boundaries
 /// when asking TextKit to lay out the contents of each cell.
-private final class AIOrdinaryAnswerTextTable: NSTextTable {
+private final class AIAnswerTextTable: NSTextTable {
     private let edges: [CGFloat]
 
     init(widths: [CGFloat]) {
@@ -211,14 +211,19 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
         documentWidth = max(viewportWidth, minimumWidth)
         let scale = documentWidth / minimumWidth
         let ordinary = ordinaryRows
-        let table = ordinary ? AIOrdinaryAnswerTextTable(widths: columnWidths.map { $0 * scale }) : NSTextTable()
+        let formTable = !formCellWidths.isEmpty
+        let keepsCellGeometry = ordinary || formTable
+        let widths = columnWidths.map { $0 * scale }
+        // WPF rounds each column to its 1/300 DIP text layout grid before
+        // positioning the cells and deciding whether their text will fit.
+        let layoutWidths = formTable ? widths.map { ($0 * 300).rounded(.toNearestOrEven) / 300 } : widths
+        let table = keepsCellGeometry ? AIAnswerTextTable(widths: layoutWidths) : NSTextTable()
         table.numberOfColumns = columnWidths.count
         table.layoutAlgorithm = .fixedLayoutAlgorithm
-        let formTable = !formCellWidths.isEmpty
-        if ordinary, manager.delegate == nil { manager.delegate = self }
+        if keepsCellGeometry, manager.delegate == nil { manager.delegate = self }
         let updatingStorage = content === storage
         if updatingStorage { storage.beginEditing() }
-        table.collapsesBorders = !formTable && !ordinary
+        table.collapsesBorders = !keepsCellGeometry
         table.setValue(documentWidth, type: .absoluteValueType, for: .width)
 
         for (row, cells) in rows.enumerated() {
@@ -227,23 +232,23 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
                 block.setWidth(6, type: .absoluteValueType, for: .padding)
                 // TextKit drops paragraphSpacing at cell boundaries. Add
                 // the paragraph's bottom margin inside the cell's border.
-                if formTable || ordinary {
+                if keepsCellGeometry {
                     block.setWidth(6 + AIReadingTypography.paragraphGap, type: .absoluteValueType, for: .padding, edge: .maxY)
                 }
                 block.setWidth(9, type: .absoluteValueType, for: .padding, edge: .minX)
                 block.setWidth(9, type: .absoluteValueType, for: .padding, edge: .maxX)
                 block.setWidth(1, type: .absoluteValueType, for: .border, edge: .maxY)
                 block.setBorderColor(draftOrigin || formTable || ordinary ? palette.practiceGuide : palette.line)
-                let usableWidth = columnWidths[column] * scale - 18
+                let usableWidth = layoutWidths[column] - 18
                 block.setValue(usableWidth, type: .absoluteValueType, for: .width)
-                stretchField(in: cell, to: usableWidth, content: content)
+                stretchField(in: cell, to: widths[column] - 18, content: content)
                 if row == 0 { block.backgroundColor = draftOrigin || formTable || ordinary ? palette.panel : palette.sidebar }
                 let inherited = content.attribute(.paragraphStyle, at: cell.range.location, effectiveRange: nil)
                 let style = (inherited as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
                 style.textBlocks = [block]
-                if ordinary {
+                if keepsCellGeometry {
                     style.minimumLineHeight = 25
-                    content.addAttribute(.texeedOrdinaryTableCell, value: true, range: cell.range)
+                    content.addAttribute(.texeedAnswerTableCell, value: true, range: cell.range)
                 } else if (textView as? AIReadingTextView)?.hasTableBranchLinks == true {
                     content.enumerateAttribute(.attachment, in: cell.range) { value, _, stop in
                         if (value as? NSTextAttachment)?.attachmentCell is AIReadingBranchLabel {
@@ -254,8 +259,7 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
                     }
                 }
                 if formTable {
-                    style.minimumLineHeight = 25
-                    if let natural = formCellWidths[cell.range.location], natural <= usableWidth + 0.01 {
+                    if let natural = formCellWidths[cell.range.location], natural <= usableWidth + 0.000_001 {
                         // An exactly fitting WPF line can lose a fraction of
                         // a point in TextKit's cell width rounding.
                         style.lineBreakMode = .byClipping
@@ -282,7 +286,7 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
         let finalLine = manager.extraLineFragmentRect
         // The final cell terminator creates an empty caret line outside the table.
         let bottom = finalLine.isEmpty ? manager.usedRect(for: container).maxY : finalLine.minY
-        let height = max(1, ceil(bottom))
+        let height = max(1, formTable ? bottom : ceil(bottom))
         textView.setFrameSize(NSSize(width: documentWidth, height: height))
         updateScrollGeometry()
     }
@@ -292,7 +296,7 @@ private final class AIOrdinaryAnswerTextTable: NSTextTable {
                                    in textContainer: NSTextContainer, forGlyphRange glyphs: NSRange) -> Bool {
         guard glyphs.length > 0, abs(fragment.pointee.height - 25) < 0.01, let storage = layout.textStorage else { return false }
         let start = layout.characterIndexForGlyph(at: glyphs.location)
-        guard start < storage.length, storage.attribute(.texeedOrdinaryTableCell, at: start, effectiveRange: nil) != nil else {
+        guard start < storage.length, storage.attribute(.texeedAnswerTableCell, at: start, effectiveRange: nil) != nil else {
             return false
         }
         baselineOffset.pointee = 18.45
