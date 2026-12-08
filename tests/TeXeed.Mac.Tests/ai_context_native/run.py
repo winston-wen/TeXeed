@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay native AI context menus in disposable, offscreen AppKit windows."""
+"""Replay native AI context menus in disposable AppKit windows."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -52,7 +52,7 @@ def seed(directory, actions, keyboard_context=False, table_copy=False, rich_tabl
     if table_copy or rich_table_copy:
         fields = {}
         if rich_table_copy:
-            markdown = ("| A | B | C | D |\n|---|---|---|---|\n| 甲 | $x+2$ | | {{text:fieldCopy}} |\n"
+            markdown = ("| A | B | C | D |\n|---|---|---|---|\n| 甲 | $x+2$ | | 约 {{text:fieldCopy}}（输出） |\n"
                         "| 乙 | | | {{checkbox:fieldCheck:勾选确认}} |\n| 丙 | | | |")
             fields = dict(texeedFormProtocolVersion=1, texeedFormDraftV1={
                 "text:fieldCopy": "留在练习里的答案", "checkbox:fieldCheck": "true"})

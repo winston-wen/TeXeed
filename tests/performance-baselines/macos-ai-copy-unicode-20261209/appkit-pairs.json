@@ -1,0 +1,188 @@
+{
+  "before": [
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.2486119875,
+      "netNativeMallocBytes": 16,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "CorePasteboardFlavorType 0x75743136",
+        "NSStringPboardType",
+        "NeXT Rich Text Format v1.0 pasteboard type",
+        "public.rtf",
+        "public.utf16-external-plain-text",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.24779270000000003,
+      "netNativeMallocBytes": -288,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "CorePasteboardFlavorType 0x75743136",
+        "NSStringPboardType",
+        "NeXT Rich Text Format v1.0 pasteboard type",
+        "public.rtf",
+        "public.utf16-external-plain-text",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.2448510375,
+      "netNativeMallocBytes": -288,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "CorePasteboardFlavorType 0x75743136",
+        "NSStringPboardType",
+        "NeXT Rich Text Format v1.0 pasteboard type",
+        "public.rtf",
+        "public.utf16-external-plain-text",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.2467708375,
+      "netNativeMallocBytes": -288,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "CorePasteboardFlavorType 0x75743136",
+        "NSStringPboardType",
+        "NeXT Rich Text Format v1.0 pasteboard type",
+        "public.rtf",
+        "public.utf16-external-plain-text",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.24483385000000002,
+      "netNativeMallocBytes": -288,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "CorePasteboardFlavorType 0x75743136",
+        "NSStringPboardType",
+        "NeXT Rich Text Format v1.0 pasteboard type",
+        "public.rtf",
+        "public.utf16-external-plain-text",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.2516286375,
+      "netNativeMallocBytes": -288,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "CorePasteboardFlavorType 0x75743136",
+        "NSStringPboardType",
+        "NeXT Rich Text Format v1.0 pasteboard type",
+        "public.rtf",
+        "public.utf16-external-plain-text",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.2456010375,
+      "netNativeMallocBytes": -240,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "CorePasteboardFlavorType 0x75743136",
+        "NSStringPboardType",
+        "NeXT Rich Text Format v1.0 pasteboard type",
+        "public.rtf",
+        "public.utf16-external-plain-text",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    }
+  ],
+  "candidate": [
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.067253125,
+      "netNativeMallocBytes": 112,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "NSStringPboardType",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.0638822875,
+      "netNativeMallocBytes": 112,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "NSStringPboardType",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.061641662500000007,
+      "netNativeMallocBytes": 432,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "NSStringPboardType",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.0678224,
+      "netNativeMallocBytes": 432,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "NSStringPboardType",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.0636421875,
+      "netNativeMallocBytes": 112,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "NSStringPboardType",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.06256302500000001,
+      "netNativeMallocBytes": 112,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "NSStringPboardType",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    },
+    {
+      "iterations": 80,
+      "millisecondsPerCopy": 0.066356775,
+      "netNativeMallocBytes": 432,
+      "text": "甲字\n重点\t乙句",
+      "types": [
+        "NSStringPboardType",
+        "public.utf8-plain-text"
+      ],
+      "visibleControls": 0
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "chromium": "151.0.7922.34",
+  "viewport": {
+    "width": 1000,
+    "height": 800
+  },
+  "pairs": [
+    {
+      "before": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 13.400000005960464,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\nB\n84\n约 （输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0.09999999403953552,
+          "settledMs": 16.80000001192093,
+          "menuControls": 5,
+          "text": "夹具里的临时答案"
+        },
+        "sampledBytes": 74092
+      },
+      "candidate": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 8.400000005960464,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\n{{text:Aa}}\n{{text:Ab}}\n{{text:Ac}}\nB\n84\n{{text:Ba}}\n{{text:Bb}}\n约 {{text:Bc}}（输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0.09999999403953552,
+          "settledMs": 16.599999994039536,
+          "menuControls": 5,
+          "text": "约 {{text:Bc}}（输出）"
+        },
+        "sampledBytes": 84760
+      }
+    },
+    {
+      "candidate": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.29999998211860657,
+          "settledMs": 12.299999982118607,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\n{{text:Aa}}\n{{text:Ab}}\n{{text:Ac}}\nB\n84\n{{text:Ba}}\n{{text:Bb}}\n约 {{text:Bc}}（输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0,
+          "settledMs": 16.700000017881393,
+          "menuControls": 5,
+          "text": "约 {{text:Bc}}（输出）"
+        },
+        "sampledBytes": 73640
+      },
+      "before": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 12.900000005960464,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\nB\n84\n约 （输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0,
+          "settledMs": 16.69999998807907,
+          "menuControls": 5,
+          "text": "夹具里的临时答案"
+        },
+        "sampledBytes": 71556
+      }
+    },
+    {
+      "before": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.29999998211860657,
+          "settledMs": 12.799999982118607,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\nB\n84\n约 （输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0,
+          "settledMs": 18.700000017881393,
+          "menuControls": 5,
+          "text": "夹具里的临时答案"
+        },
+        "sampledBytes": 78608
+      },
+      "candidate": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 12.199999988079071,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\n{{text:Aa}}\n{{text:Ab}}\n{{text:Ac}}\nB\n84\n{{text:Ba}}\n{{text:Bb}}\n约 {{text:Bc}}（输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0.09999999403953552,
+          "settledMs": 16.599999994039536,
+          "menuControls": 5,
+          "text": "约 {{text:Bc}}（输出）"
+        },
+        "sampledBytes": 71004
+      }
+    },
+    {
+      "candidate": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 12.700000017881393,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\n{{text:Aa}}\n{{text:Ab}}\n{{text:Ac}}\nB\n84\n{{text:Ba}}\n{{text:Bb}}\n约 {{text:Bc}}（输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0.09999999403953552,
+          "settledMs": 16.799999982118607,
+          "menuControls": 5,
+          "text": "约 {{text:Bc}}（输出）"
+        },
+        "sampledBytes": 76276
+      },
+      "before": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.29999998211860657,
+          "settledMs": 14.299999982118607,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\nB\n84\n约 （输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0,
+          "settledMs": 18.30000001192093,
+          "menuControls": 5,
+          "text": "夹具里的临时答案"
+        },
+        "sampledBytes": 70292
+      }
+    },
+    {
+      "before": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 13.700000017881393,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\nB\n84\n约 （输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0,
+          "settledMs": 16.69999998807907,
+          "menuControls": 5,
+          "text": "夹具里的临时答案"
+        },
+        "sampledBytes": 91448
+      },
+      "candidate": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 13.900000005960464,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\n{{text:Aa}}\n{{text:Ab}}\n{{text:Ac}}\nB\n84\n{{text:Ba}}\n{{text:Bb}}\n约 {{text:Bc}}（输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0,
+          "settledMs": 16.599999994039536,
+          "menuControls": 5,
+          "text": "约 {{text:Bc}}（输出）"
+        },
+        "sampledBytes": 86340
+      }
+    },
+    {
+      "candidate": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 13.400000005960464,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\n{{text:Aa}}\n{{text:Ab}}\n{{text:Ac}}\nB\n84\n{{text:Ba}}\n{{text:Bb}}\n约 {{text:Bc}}（输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0.09999999403953552,
+          "settledMs": 17,
+          "menuControls": 5,
+          "text": "约 {{text:Bc}}（输出）"
+        },
+        "sampledBytes": 82612
+      },
+      "before": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 14.300000011920929,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\nB\n84\n约 （输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0.19999998807907104,
+          "settledMs": 18.799999982118607,
+          "menuControls": 5,
+          "text": "夹具里的临时答案"
+        },
+        "sampledBytes": 76120
+      }
+    },
+    {
+      "before": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.29999998211860657,
+          "settledMs": 12.099999994039536,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\nB\n84\n约 （输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0,
+          "settledMs": 18.69999998807907,
+          "menuControls": 5,
+          "text": "夹具里的临时答案"
+        },
+        "sampledBytes": 100640
+      },
+      "candidate": {
+        "visibleControls": 10,
+        "table": {
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 13.299999982118607,
+          "menuControls": 5,
+          "text": "题号\n输入 y\na\nb\n输出 c\nA\n83\n{{text:Aa}}\n{{text:Ab}}\n{{text:Ac}}\nB\n84\n{{text:Ba}}\n{{text:Bb}}\n约 {{text:Bc}}（输出）\n"
+        },
+        "cell": {
+          "synchronousMs": 0.10000002384185791,
+          "settledMs": 16.700000017881393,
+          "menuControls": 5,
+          "text": "约 {{text:Bc}}（输出）"
+        },
+        "sampledBytes": 66684
+      }
+    }
+  ]
+}

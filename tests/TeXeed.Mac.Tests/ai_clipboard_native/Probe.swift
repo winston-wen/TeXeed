@@ -7,6 +7,10 @@ private enum Probe {
         _ = NSApplication.shared
         let reader = AIReadingTextView(frame: .zero)
         let storage = try need(reader.textStorage, "Missing native text storage")
+        if CommandLine.arguments.contains("--clipboard-types") {
+            try clipboardTypes(reader, storage: storage, recordBaseline: CommandLine.arguments.contains("--record-types"))
+            return
+        }
         let output = NSMutableAttributedString()
         var readings: [String: String] = [:]
         #if TEXEED_CLIPBOARD_BASELINE
@@ -94,6 +98,49 @@ private enum Probe {
         guard size > 0 else { throw Failure("No clipboard text serialized") }
         let result: [String: Any] = ["examples": readings, "iterations": repeats, "millisecondsPerCopy": Double(ns) / 1_000_000 / Double(repeats),
                                      "netNativeMallocBytes": endStats.size_in_use - startStats.size_in_use, "visibleControls": 0]
+        print(String(decoding: try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys]), as: UTF8.self))
+    }
+
+    private static func clipboardTypes(_ reader: AIReadingTextView, storage: NSTextStorage, recordBaseline: Bool) throws {
+        reader.isRichText = true
+        reader.isEditable = false
+        let value = "甲字\n重点\t乙句"
+        storage.setAttributedString(NSAttributedString(string: value, attributes: [.font: NSFont.boldSystemFont(ofSize: 18)]))
+        let range = NSRange(location: 0, length: storage.length)
+        reader.setSelectedRange(range)
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let types = reader.writablePasteboardTypes
+        func write() -> Bool { reader.writeSelection(to: board, types: types) }
+        guard write(), board.string(forType: .string) == value else { throw Failure("Selection changed while exporting") }
+        let published = (board.types ?? []).map(\.rawValue).sorted()
+        if !recordBaseline {
+            let plainTextAliases = Set([NSPasteboard.PasteboardType.string.rawValue, "NSStringPboardType"])
+            guard types == [.string], Set(published).isSubset(of: plainTextAliases) else {
+                throw Failure("Ordinary AI reading exported \(published).")
+            }
+        }
+        for _ in 0..<4 { guard write() else { throw Failure("Could not re-copy the selection") } }
+        var before = malloc_statistics_t(), after = malloc_statistics_t()
+        malloc_zone_statistics(nil, &before)
+        let start = DispatchTime.now().uptimeNanoseconds
+        let iterations = 80
+        for _ in 0..<iterations {
+            guard autoreleasepool(invoking: write) else { throw Failure("Could not copy") }
+        }
+        let end = DispatchTime.now().uptimeNanoseconds
+        malloc_zone_statistics(nil, &after)
+        guard reader.selectedRange() == range, board.string(forType: .string) == value else {
+            throw Failure("Copy moved the selection or changed its text")
+        }
+        if !recordBaseline {
+            reader.setSelectedRange(NSRange(location: 0, length: 0))
+            let count = board.changeCount
+            guard !write(), board.changeCount == count else { throw Failure("Empty copy wrote to the pasteboard") }
+        }
+        let result: [String: Any] = ["types": published, "text": value, "iterations": iterations,
+                                     "millisecondsPerCopy": Double(end - start) / 1e6 / Double(iterations),
+                                     "netNativeMallocBytes": after.size_in_use - before.size_in_use, "visibleControls": 0]
         print(String(decoding: try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys]), as: UTF8.self))
     }
 

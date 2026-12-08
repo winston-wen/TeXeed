@@ -7616,7 +7616,7 @@ private extension NSAttributedString.Key {
         formattedTextForClipboard(in: selectedRange())
     }
 
-    private func formattedTextForClipboard(in range: NSRange) -> String? {
+    private func formattedTextForClipboard(in range: NSRange, includingLiteral: Bool = false) -> String? {
         guard let storage = textStorage, range.length > 0, NSMaxRange(range) <= storage.length else { return nil }
         let selection = atomicSelection(range)
         let source = storage.attributedSubstring(from: selection)
@@ -7675,7 +7675,7 @@ private extension NSAttributedString.Key {
                 customized = true
             }
         }
-        return customized ? output.text : nil
+        return customized || includingLiteral ? output.text : nil
     }
 
     private func coversSentCitation(_ selection: NSRange, at offset: Int, in storage: NSTextStorage) -> Bool {
@@ -7710,8 +7710,7 @@ private extension NSAttributedString.Key {
 
     @objc func copyContextRange(_ item: NSMenuItem) {
         guard let range = (item.representedObject as? NSValue)?.rangeValue,
-              NSMaxRange(range) <= (string as NSString).length else { return }
-        let text = formattedTextForClipboard(in: range) ?? (string as NSString).substring(with: range)
+              let text = formattedTextForClipboard(in: range, includingLiteral: true) else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
     }
@@ -7728,10 +7727,17 @@ private extension NSAttributedString.Key {
         else { super.selectAll(sender) }
     }
 
+    override var writablePasteboardTypes: [NSPasteboard.PasteboardType] { [.string] }
+
+    override func writeSelection(to pasteboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool {
+        guard types.contains(.string),
+              let output = formattedTextForClipboard(in: selectedRange(), includingLiteral: true) else { return false }
+        pasteboard.clearContents()
+        return pasteboard.setString(output, forType: .string)
+    }
+
     override func copy(_ sender: Any?) {
-        guard let output = formattedSelectionForClipboard() else { super.copy(sender); return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(output, forType: .string)
+        _ = writeSelection(to: .general, types: writablePasteboardTypes)
     }
 
 }

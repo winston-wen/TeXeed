@@ -58,6 +58,13 @@ import Darwin
         let tableCopy = richTableCopy || CommandLine.arguments.contains("--table-copy")
         let workspace = NSWorkspace.shared
         let process = ProcessInfo.processInfo.processIdentifier
+        let foregroundTable = richTableCopy && !baseline
+        let previous = workspace.frontmostApplication
+        defer {
+            if foregroundTable, NSApp.isActive, previous?.processIdentifier != process {
+                previous?.activate(from: .current, options: [])
+            }
+        }
         let probeStartedFrontmost = workspace.frontmostApplication?.processIdentifier == process
         var activatedProbe = false
         let activation = workspace.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification,
@@ -80,7 +87,16 @@ import Darwin
         let host = try require(window.contentView, "Missing content view")
         let pane = AIWorkspaceView(frame: host.bounds)
         host.addSubview(pane)
-        window.orderBack(nil)
+        if foregroundTable {
+            window.center()
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate()
+            _ = try await awaitValue("the table fixture is active") {
+                NSApp.keyWindow === window && workspace.frontmostApplication?.processIdentifier == process ? true : nil
+            }
+        } else {
+            window.orderBack(nil)
+        }
         let controller = AIWorkspaceController(view: pane, window: window)
         controller.show(root: CommandLine.arguments[1], selecting: "context-fixture")
         func bookmarkContents() -> NSView? {
@@ -179,10 +195,10 @@ import Darwin
 
         if tableCopy {
             let expectedSource = richTableCopy
-                ? "| A | B | C | D |\n|---|---|---|---|\n| 甲 | $x+2$ | | {{text:fieldCopy}} |\n| 乙 | | | {{checkbox:fieldCheck:勾选确认}} |\n| 丙 | | | |"
+                ? "| A | B | C | D |\n|---|---|---|---|\n| 甲 | $x+2$ | | 约 {{text:fieldCopy}}（输出） |\n| 乙 | | | {{checkbox:fieldCheck:勾选确认}} |\n| 丙 | | | |"
                 : "| A | B |\n|---|---|\n| 甲 | 乙 |"
             let expectedText = richTableCopy
-                ? "A\nB\nC\nD\n甲\n $x+2$ \n{{text:fieldCopy}}\n乙\n{{checkbox:fieldCheck:勾选确认}}\n丙\n" : "A\nB\n甲\n乙\n"
+                ? "A\nB\nC\nD\n甲\n $x+2$ \n约 {{text:fieldCopy}}（输出）\n乙\n{{checkbox:fieldCheck:勾选确认}}\n丙\n" : "A\nB\n甲\n乙\n"
             let earlier = source.range(of: "表前句。")
             let later = source.range(of: "表后句。")
             try check(earlier.location != NSNotFound && later.location != NSNotFound, "Missing adjacent table prose")
@@ -215,11 +231,25 @@ import Darwin
                 table.setSelectedRange(NSRange(location: cell.location, length: 0))
                 let location = point(cell, in: table)
                 let menu: NSMenu
-                if control {
-                    let event = try require(NSEvent.mouseEvent(with: .leftMouseDown, location: location, modifierFlags: .control,
+                let popup: NSWindow?
+                if richTableCopy && !baseline && !control {
+                    try sendPointer(name, at: location, secondary: true)
+                    popup = try require(window.childWindows?.first {
+                        $0.accessibilityIdentifier() == "TeXeed.AI.ReadingMenuPopup" && $0.isVisible
+                    }, "Missing owned table menu")
+                    let rows = popup?.contentView.map(views) ?? []
+                    try check(rows.contains { $0.accessibilityLabel() == "复制所选" && $0.isAccessibilityEnabled() } &&
+                              rows.contains { $0.accessibilityLabel() == "复制所在段落" && $0.isAccessibilityEnabled() },
+                              "The open table popup disabled a copy command")
+                } else {
+                    popup = nil
+                }
+                if control || popup != nil {
+                    let event = try require(NSEvent.mouseEvent(with: control ? .leftMouseDown : .rightMouseDown,
+                        location: location, modifierFlags: control ? .control : [],
                         timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-                        eventNumber: 0, clickCount: 1, pressure: 1), "Missing Control-click event")
-                    menu = try require(table.menu(for: event), "Missing Control-click view menu")
+                        eventNumber: 0, clickCount: 1, pressure: 1), "Missing table context event")
+                    menu = try require(table.menu(for: event), "Missing table view menu")
                 } else {
                     menu = try click(name, location).menu
                 }
@@ -230,21 +260,34 @@ import Darwin
                           paragraph.isEnabled && paragraph.target === table && visible.substring(with: cellRange) == "甲",
                           "The table menu did not target actual whole-table and cell commands")
                 try check(table.selectedRange() == NSRange(location: 0, length: visible.length), "Right click did not select the full table")
-                // Read the exact native command's projection without touching the desktop pasteboard.
+                // The named pasteboard exercises the copy path without replacing the user's clipboard.
                 let heapBefore = heap()
                 let started = DispatchTime.now().uptimeNanoseconds
                 let unicode = try require(table.formattedSelectionForClipboard(), "No table clipboard text")
                 let copyMs = Double(DispatchTime.now().uptimeNanoseconds - started) / 1e6
                 let copyHeapBytes = heap() - heapBefore
                 try check(unicode == (baseline ? expectedSource : expectedText), "Unexpected Unicode clipboard: \(unicode.debugDescription)")
-                let branch = try require(menu.item(withTitle: "开辟新会话"), "Missing full-table follow-up")
-                menu.performActionForItem(at: menu.index(of: branch))
+                if richTableCopy && !baseline {
+                    let board = NSPasteboard.withUniqueName()
+                    defer { board.releaseGlobally() }
+                    try check(table.writeSelection(to: board, types: table.writablePasteboardTypes) &&
+                              board.string(forType: .string) == expectedText && board.availableType(from: [.rtf, .rtfd, .html]) == nil,
+                              "The native table selection did not write only the expected Unicode text")
+                    results[name + "PasteboardTypes"] = board.types?.map(\.rawValue)
+                }
+                if let popup, let root = popup.contentView {
+                    let row = try require(views(root).first { $0.accessibilityLabel() == "开辟新会话" }, "Missing popup follow-up")
+                    try check(row.accessibilityPerformPress(), "Popup follow-up did not dispatch")
+                } else {
+                    let branch = try require(menu.item(withTitle: "开辟新会话"), "Missing full-table follow-up")
+                    menu.performActionForItem(at: menu.index(of: branch))
+                }
                 try check(followUp?.quote == expectedSource && followUp?.turnId == "keyboard-table",
                           "The ordinary clipboard result affected the raw follow-up source")
                 results[name + "Output"] = ["unicode": unicode, "utf16": Array(unicode.utf16), "copyMs": copyMs,
                                             "copyHeapBytes": copyHeapBytes, "cell": visible.substring(with: cellRange),
                                             "selected": [0, visible.length], "followUp": followUp?.quote ?? "",
-                                            "delivery": control ? "view menu callback" : "native menu tracking"]
+                                            "delivery": control ? "view menu callback" : popup == nil ? "native menu tracking" : "owned popup"]
             }
             reader.setSelectedRange(NSUnionRange(earlier, later))
             let across = try require(reader.formattedSelectionForClipboard(), "No prose and table clipboard text")
@@ -261,7 +304,12 @@ import Darwin
             }
             results["outerCopy"] = across
             results["focus"] = focusObservation()
-            try check(!focusObservation().values.contains(true), "The offscreen test activated")
+            if foregroundTable {
+                try check(NSApp.keyWindow === window && workspace.frontmostApplication?.processIdentifier == process,
+                          "Copy or follow-up changed the active table window")
+            } else {
+                try check(!focusObservation().values.contains(true), "The offscreen test activated")
+            }
             print(String(decoding: try JSONSerialization.data(withJSONObject: results, options: [.sortedKeys]), as: UTF8.self))
             return
         }
@@ -389,7 +437,7 @@ import Darwin
                 let data = try JSONSerialization.data(withJSONObject: [
                     "turnId": "completed-plain", "segmentId": "completed-plain-answer", "offset": 0,
                     "length": 6, "quote": "历史只读文字", "revision": "history"])
-                historical.displayHistoricalQuote(try JSONDecoder().decode(AIAnswerAnchor.self, from: data))
+                historical.displayHistoricalQuote(try JSONDecoder().decode(AIAnswerAnchor.self, from: data), excerpt: nil)
                 host.layoutSubtreeIfNeeded()
                 let archived = try require(views(historical).compactMap { $0 as? AIReadingTextView }.first, "Missing history reader")
                 let quote = (archived.string as NSString).range(of: "历史只读")

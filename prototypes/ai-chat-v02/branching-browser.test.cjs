@@ -293,15 +293,41 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
     const tableCell = tablePage.locator('.exercise tbody td').first();
     const practiceAnswer = tablePage.getByRole('textbox', { name: 'A 的 a', exact: true });
     await practiceAnswer.fill('留在练习里的答案');
+    const mixedAnswer = tablePage.getByRole('textbox', { name: 'B 的 c', exact: true });
+    await mixedAnswer.fill('不复制的混排答案');
     await tableCell.click({ button: 'right' });
     await tablePage.locator('#context-copy').click();
-    assert.equal(await tablePage.evaluate(() => window.copied), '题号\n输入 y\na\nb\n输出 c\nA\n83\nB\n84\n');
+    assert.equal(await tablePage.evaluate(() => window.copied), [
+      '题号', '输入 y', 'a', 'b', '输出 c',
+      'A', '83', '{{text:Aa}}', '{{text:Ab}}', '{{text:Ac}}',
+      'B', '84', '{{text:Ba}}', '{{text:Bb}}', '约 {{text:Bc}}（输出）', ''
+    ].join('\n'));
     await tableCell.click({ button: 'right' });
     await tablePage.locator('#context-copy-paragraph').click();
     assert.equal(await tablePage.evaluate(() => window.copied), 'A');
+    const mixed = tablePage.locator('.exercise-inline-cell');
+    await mixed.scrollIntoViewIfNeeded();
+    const position = await mixed.evaluate(cell => {
+      const prefix = document.createRange();
+      prefix.setStart(cell.firstChild,0);
+      prefix.setEnd(cell.firstChild,1);
+      const box = prefix.getBoundingClientRect();
+      return [box.x + box.width / 2, box.y + box.height / 2];
+    });
+    await tablePage.mouse.click(...position, {button:'right'});
+    await tablePage.locator('#context-copy-paragraph').click();
+    assert.equal(await tablePage.evaluate(() => window.copied), '约 {{text:Bc}}（输出）');
+    await mixedAnswer.evaluate(el => {
+      el.focus();
+      el.setSelectionRange(0, 3);
+      el.dispatchEvent(new MouseEvent('contextmenu', {bubbles:true, cancelable:true, button:2}));
+    });
+    assert.equal(await tablePage.locator('#context-menu').isVisible(), false);
+    assert.deepEqual(await mixedAnswer.evaluate(el => [el.selectionStart, el.selectionEnd]), [0, 3]);
     assert.equal(await practiceAnswer.inputValue(), '留在练习里的答案');
     await tablePage.reload();
     assert.equal(await practiceAnswer.inputValue(), '留在练习里的答案');
+    assert.equal(await mixedAnswer.inputValue(), '不复制的混排答案');
     await tablePage.close();
     console.log('PASS branching, continuation, nesting, map, bookmarks, source positions, reload, quotes, formula and narrow layout');
   } finally { await browser.close(); }
