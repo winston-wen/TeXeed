@@ -5,6 +5,8 @@
   const $ = id => document.getElementById(id);
   const reader = $('reader'), transcript = $('transcript'), composer = $('composer');
   const nativeFieldSizing = CSS.supports('field-sizing', 'content');
+  const exerciseVerdictWidths = { '✓': 13.98, '✕': 12.5533, '?': 7.4533 };
+  const initialExerciseFeedback = new WeakMap();
   const formResizeObserver = new ResizeObserver(entries => {
     for (const { target } of entries) target.updateFormLines();
   });
@@ -497,6 +499,7 @@
             const comment = typeof result.comment === 'string' ? result.comment : '';
             const detail = 'AI 判定：' + label + (comment.trim() ? '\n' + comment : '');
             verdict.textContent = symbol;
+            verdict.style.width = exerciseVerdictWidths[symbol] + 'px';
             verdict.title = detail;
             verdict.setAttribute('aria-label', detail);
             field.setAttribute('aria-description', detail);
@@ -515,6 +518,18 @@
           updateVerdict();
         }
       }
+      if (!initialExerciseFeedback.has(item)) {
+        const widths = [2, 3, 4].map(column => Math.max(...Array.from(body.rows, row => {
+          const mark = row.cells[column].querySelector('.exercise-verdict');
+          return mark.hidden ? 0 : exerciseVerdictWidths[mark.textContent] + 7;
+        })));
+        initialExerciseFeedback.set(item, widths);
+      }
+      const feedbackWidths = initialExerciseFeedback.get(item);
+      const widths = [88, 88, ...feedbackWidths.map(width => 344 / 3 + width)];
+      const total = widths.reduce((sum, width) => sum + width);
+      table.style.minWidth = total + 'px';
+      widths.forEach((width, index) => { header.cells[index].style.width = 100 * width / total + '%'; });
       const tableViewport = document.createElement('div');
       tableViewport.className = 'exercise-table';
       tableViewport.appendChild(table);

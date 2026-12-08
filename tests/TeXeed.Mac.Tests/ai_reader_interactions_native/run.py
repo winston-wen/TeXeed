@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import tempfile
 from threading import Thread
+from time import monotonic, sleep
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -25,9 +26,26 @@ class Responses(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.server.requests.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+        answer = "练习已可靠提交。"
+        if self.server.notebook is not None and len(self.server.requests) == 3:
+            answer = "修改后的练习已提交。"
+        if self.server.notebook is not None and len(self.server.requests) == 2:
+            notebook = self.server.notebook
+            turns = json.loads(notebook.read_text())["Conversations"][0]["Turns"]
+            fields = {
+                f"text:field{i}": {"result": result, "comment": "这是一条合成的长评语，用于核对提示内容是否会参与表格排版。" * 5}
+                for i, result in enumerate(("correct", "incorrect", "uncertain"), 1)
+            }
+            grading = {"forms": [{"turn": "table-long", "submission": turns[-2]["Id"], "fields": fields}]}
+            notebook.with_name("grade-requested").touch()
+            release = notebook.with_name("release-grade")
+            deadline = monotonic() + 10
+            while not release.exists() and monotonic() < deadline:
+                sleep(0.01)
+            answer = "请查看原题旁的反馈。\n\n```texeed-grade\n" + json.dumps(grading, ensure_ascii=False) + "\n```"
         final = {"type": "response.completed", "response": {"output": [
             {"type": "message", "role": "assistant",
-             "content": [{"type": "output_text", "text": "练习已可靠提交。"}]}
+             "content": [{"type": "output_text", "text": answer}]}
         ]}}
         body = ("data: " + json.dumps(final, ensure_ascii=False) + "\n\n").encode()
         self.send_response(200)
@@ -91,12 +109,12 @@ def warm_math(bridge, env, wide):
     assert all(asset["asset"] and not asset["error"] for asset in payload["result"]), "Fixture formulas must compile"
 
 
+def compare(actual, expected):
+    assert len(actual) == len(expected) and all(abs(a - b) <= 0.02 for a, b in zip(actual, expected)), (actual, expected)
+
+
 def verify_mixed_geometry(report):
     reference = json.loads((ROOT / "tests/performance-baselines/macos-ai-mixed-table-layout-20261208/kuma.json").read_text())
-
-    def compare(actual, expected):
-        assert len(actual) == len(expected) and all(abs(a - b) <= 0.02 for a, b in zip(actual, expected)), (actual, expected)
-
     for table, target in zip(report["tables"], reference["tables"], strict=True):
         compare([table["viewport"], table["document"], table["height"], table["totalHeight"]], target["dimensions"])
         for component in ("widths", "field", "formula"):
@@ -109,6 +127,37 @@ def verify_mixed_geometry(report):
     assert [line["text"] for line in report["widened"]["link"]] == ["第2表链接 同轮公式链接"], report["widened"]
     compare([report["restored"]["height"]], [reference["tables"][1]["dimensions"][2]])
     assert report["restored"]["link"] == report["tables"][1]["link"], report["restored"]
+
+
+def verify_mixed_grading(live, cold, symbol_font):
+    layout = json.loads((ROOT / "tests/performance-baselines/macos-ai-mixed-table-layout-20261208/kuma.json").read_text())
+    reference = json.loads((ROOT / "tests/performance-baselines/macos-ai-mixed-table-grading-20261208/kuma.json").read_text())
+    for locked, graded, expected, base in zip(live["locked"], live["graded"], reference["live"], layout["tables"], strict=True):
+        for table in (locked, graded):
+            compare([table[key] for key in ("viewport", "document", "height", "totalHeight")], base["dimensions"])
+            compare(table["widths"], base["widths"])
+            compare(table["field"], base["field"])
+        compare(locked["input"], base["field"])
+        compare(graded["input"], expected["input"])
+        compare(graded["mark"], expected["mark"])
+        assert graded["link"] == locked["link"]
+    for table, expected, base in zip(cold, reference["cold"], layout["tables"], strict=True):
+        compare([table["document"], table["height"], table["totalHeight"]], [expected["document"], *base["dimensions"][2:]])
+        for key in ("widths", "field", "input", "mark"):
+            compare(table[key], expected[key])
+        assert [line["text"] for line in table["link"]] == [line["text"] for line in base["link"]]
+    for stage in (live["graded"], cold):
+        for i, (table, symbol) in enumerate(zip(stage, ("✓", "✕", "?"), strict=True)):
+            assert table["symbol"] == symbol and table["help"] == table["tooltip"]
+            compare([table["markBaseline"]], [reference["markBaseline"]])
+            if i != 1 or symbol_font:
+                assert table["font"] == ("SegoeUISymbol" if i == 1 else "IBMPlexSans"), table
+    edited = live["edited"]
+    compare(edited["input"], layout["tables"][1]["field"])
+    compare(live["resubmitted"][1]["input"], layout["tables"][1]["field"])
+    assert edited["fieldRetainedFocus"] and edited["caret"] == len("再次作答") and edited["displacement"] <= 0.02, edited
+    assert live["gradeDisplacement"] <= 0.02, live["gradeDisplacement"]
+    assert [live["resubmitted"][i]["symbol"] for i in (0, 2)] == ["✓", "?"]
 
 
 def build(sources, run, baseline=False):
@@ -146,6 +195,8 @@ def main():
     parser.add_argument("--pointers", action="store_true")
     parser.add_argument("--rail-paint", action="store_true")
     parser.add_argument("--mixed-geometry", action="store_true")
+    parser.add_argument("--mixed-grading", action="store_true")
+    parser.add_argument("--record-grading", action="store_true", help="Record grading evidence without applying the KUMA geometry assertions")
     args = parser.parse_args()
     if args.measure and not (args.baseline_sources and args.baseline_bridge):
         parser.error("--measure needs both baseline Swift sources and baseline bridge")
@@ -155,6 +206,11 @@ def main():
     project, core, home = (run / name for name in ("Project", "core", "home"))
     project.mkdir()
     home.mkdir()
+    matching_symbol = Path.home() / "Library/Application Support/TeXeed/Fonts/WindowsUI/seguisym.ttf"
+    if args.mixed_grading and matching_symbol.is_file():
+        font = home / "Library/Application Support/TeXeed/Fonts/WindowsUI" / matching_symbol.name
+        font.parent.mkdir(parents=True)
+        font.symlink_to(matching_symbol)
     notebook = seed(project, core, pointers=args.pointers or args.rail_paint)
     probe = args.binary or build(args.sources, run / "candidate")
     bridge = args.bridge.resolve()
@@ -189,6 +245,7 @@ def main():
         return
     with ThreadingHTTPServer(("127.0.0.1", 0), Responses) as server:
         server.requests = []
+        server.notebook = notebook if args.mixed_grading else None
         listener = Thread(target=server.serve_forever, daemon=True)
         listener.start()
         try:
@@ -197,10 +254,31 @@ def main():
             result = subprocess.run([bridge], env=env, input=json.dumps({"command": "aiConfigure", "aiProfile": profile,
                                     "activateProfile": True}), check=True, capture_output=True, text=True, timeout=15)
             assert json.loads(result.stdout)["ok"], result.stdout
-            result = subprocess.run([probe, project, notebook], env=env, timeout=55)
+            command = [probe, project, notebook]
+            if args.mixed_grading:
+                result = subprocess.run([*command, "--mixed-grading"], env=env, timeout=55, text=True, stdout=subprocess.PIPE)
+                if result.stdout:
+                    (run / "mixed-grading.json").write_text(result.stdout)
+            else:
+                result = subprocess.run(command, env=env, timeout=55)
             (run / "payloads.json").write_text(json.dumps(server.requests, ensure_ascii=False, indent=2))
             result.check_returncode()
-            assert len(server.requests) == 1 and "持续保存的练习答案" in json.dumps(server.requests, ensure_ascii=False)
+            if args.mixed_grading:
+                assert len(server.requests) == 3 and "再次作答" in json.dumps(server.requests[-1], ensure_ascii=False)
+                graded = notebook.with_name("graded-fixture.json")
+                resubmitted = notebook.read_bytes()
+                try:
+                    notebook.write_bytes(graded.read_bytes())
+                    cold = subprocess.run([*command, "--mixed-grading-cold"], env=env, timeout=35, text=True,
+                                          stdout=subprocess.PIPE, check=True)
+                    (run / "cold-grading.json").write_text(cold.stdout)
+                finally:
+                    notebook.write_bytes(resubmitted)
+                if not args.record_grading:
+                    verify_mixed_grading(json.loads(result.stdout), json.loads(cold.stdout), matching_symbol.is_file())
+                print("PASS: real submission, grading, answer edit and resubmission in mixed practice tables")
+            else:
+                assert len(server.requests) == 1 and "持续保存的练习答案" in json.dumps(server.requests, ensure_ascii=False)
         finally:
             server.shutdown()
             listener.join()

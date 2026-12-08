@@ -5,6 +5,7 @@ extension NSAttributedString.Key {
     static let texeedEmbeddedTable = Self("TeXeed.EmbeddedTable")
     static let texeedTableBoundary = Self("TeXeed.TableBoundary")
     static let texeedTableControlSource = Self("TeXeed.TableControlSource")
+    static let texeedTableFieldFeedback = Self("TeXeed.TableFieldFeedback")
     static let texeedTableFieldNaturalWidth = Self("TeXeed.TableFieldNaturalWidth")
     static let texeedTableFieldLayoutWidth = Self("TeXeed.TableFieldLayoutWidth")
     static let texeedInlineBranchDecoration = Self("TeXeed.InlineBranchDecoration")
@@ -57,6 +58,11 @@ private final class AIAnswerTextTable: NSTextTable {
 }
 
 @MainActor final class AIReadingTable: NSScrollView, NSLayoutManagerDelegate {
+    struct FieldFeedback {
+        let sourceOffset: Int
+        var width: CGFloat
+    }
+
     struct Cell {
         var range: NSRange
         let alignment: String?
@@ -72,6 +78,7 @@ private final class AIAnswerTextTable: NSTextTable {
     private var rows: [[Cell]] = []
     private var columnWidths: [CGFloat] = []
     private var formCellWidths: [Int: CGFloat] = [:]
+    private var initialFeedbackWidths: [Int: CGFloat] = [:]
     private(set) var ordinaryRows = false
     private var palette = Palette(dark: true)
     private var wheel = AIReadingWheelRouting()
@@ -120,6 +127,7 @@ private final class AIAnswerTextTable: NSTextTable {
                  viewportWidth: CGFloat, palette: Palette) {
         let selection = textView.selectedRange()
         self.rows = rows
+        if self.originalSource != originalSource { initialFeedbackWidths.removeAll(keepingCapacity: true) }
         self.originalSource = originalSource
         self.viewportWidth = viewportWidth
         self.palette = palette
@@ -190,7 +198,7 @@ private final class AIAnswerTextTable: NSTextTable {
                     measured = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
                 } else if hasPracticeFields {
                     let metrics = formCellWidth(in: cell.range, content: content)
-                    measured = metrics.advance
+                    measured = metrics.initialAdvance
                     widestFormula = metrics.widestFormula
                     formCellWidths[cell.range.location] = measured
                 } else {
@@ -371,7 +379,8 @@ private final class AIAnswerTextTable: NSTextTable {
         return (max(maximum, width), widestFormula)
     }
 
-    private func formCellWidth(in range: NSRange, content: NSAttributedString) -> (advance: CGFloat, widestFormula: CGFloat) {
+    private func formCellWidth(in range: NSRange, content: NSAttributedString)
+        -> (advance: CGFloat, initialAdvance: CGFloat, widestFormula: CGFloat) {
         // WPF measures the cell's text with one space per embedded field,
         // then reserves room for the fields themselves. Do not measure the
         // stretched width on later grid changes.
@@ -382,6 +391,7 @@ private final class AIAnswerTextTable: NSTextTable {
         }
         for range in decorations.reversed() { caption.deleteCharacters(in: range) }
         var embeddedWidth: CGFloat = 0
+        var initialWidthAdjustment: CGFloat = 0
         var widestFormula: CGFloat = 0
         var hasFormula = false
         var replacements: [(NSRange, [NSAttributedString.Key: Any]?)] = []
@@ -398,6 +408,13 @@ private final class AIAnswerTextTable: NSTextTable {
                 }
             } else {
                 embeddedWidth += attributes[.texeedTableFieldNaturalWidth] as? CGFloat ?? attachment.bounds.width
+                if let feedback = attributes[.texeedTableFieldFeedback] as? FieldFeedback {
+                    // WPF establishes column widths when it creates the table. Later
+                    // feedback shares the cell width without changing the columns.
+                    let initial = initialFeedbackWidths[feedback.sourceOffset, default: feedback.width]
+                    initialFeedbackWidths[feedback.sourceOffset] = initial
+                    initialWidthAdjustment += initial - feedback.width
+                }
             }
             var textAttributes = attributes
             textAttributes.removeValue(forKey: .attachment)
@@ -421,10 +438,13 @@ private final class AIAnswerTextTable: NSTextTable {
             first = text.rangeOfCharacter(from: nonspace).location
             last = text.rangeOfCharacter(from: nonspace, options: .backwards)
         }
-        guard first != NSNotFound, last.location != NSNotFound else { return (embeddedWidth, widestFormula) }
+        guard first != NSNotFound, last.location != NSNotFound else {
+            return (embeddedWidth, embeddedWidth + initialWidthAdjustment, widestFormula)
+        }
         let trimmed = caption.attributedSubstring(from: NSRange(location: first, length: NSMaxRange(last) - first))
         let line = CTLineCreateWithAttributedString(trimmed)
-        return (embeddedWidth + CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)), widestFormula)
+        let advance = embeddedWidth + CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        return (advance, advance + initialWidthAdjustment, widestFormula)
     }
 
     private func stretchField(in cell: Cell, to availableWidth: CGFloat, content: NSMutableAttributedString) {

@@ -105,6 +105,130 @@ private struct ReaderProbe {
             return
         }
 
+        let coldGrading = CommandLine.arguments.contains("--mixed-grading-cold")
+        if coldGrading || CommandLine.arguments.contains("--mixed-grading") {
+            func send(_ question: String) throws {
+                window.makeFirstResponder(composer)
+                composer.insertText(question, replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
+                let sendButton = views(pane).compactMap { $0 as? NSButton }.first {
+                    ($0.accessibilityLabel() == "发送" || $0.toolTip?.contains("发送") == true) &&
+                        !$0.isHiddenOrHasHiddenAncestor && $0.isEnabled
+                }
+                try click(try require(sendButton, "send button"))
+            }
+
+            func seek(_ section: Int) async throws -> (AIReadingTable, NSTextField) {
+                let table = try await center(section)
+                table.reveal(try find("输入", in: table.textView))
+                let field = try await waitForField("field\(section)", in: table)
+                table.reveal(try fieldSource(in: table.textView, field: field))
+                return (table, field)
+            }
+
+            func capture() async throws -> [[String: Any]] {
+                var records: [[String: Any]] = []
+                for section in 1...3 {
+                    let (table, field) = try await seek(section)
+                    table.layoutSubtreeIfNeeded()
+                    var current = try mixedGeometry(in: table)
+                    current.merge(try gradeGeometry(in: table, field: field)) { _, new in new }
+                    records.append(current)
+                }
+                return records
+            }
+
+            if coldGrading {
+                let report = try await capture()
+                let json = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .prettyPrinted])
+                print(String(decoding: json, as: UTF8.self))
+                return
+            }
+
+            for section in 1...3 {
+                let (_, field) = try await seek(section)
+                window.makeFirstResponder(field)
+                let editor = try require(field.currentEditor() as? NSTextView, "practice field editor")
+                editor.insertText("测", replacementRange: editor.selectedRange())
+            }
+            try await until("three answers saved") {
+                (storedTurns(store).first?["texeedFormDraftV1"] as? [String: String])?.count == 3
+            }
+            try send("保存练习。")
+            try await until("first submission is complete") { reader.string.contains("练习已可靠提交。") }
+            let locked = try await capture()
+            try check(locked.allSatisfy { $0["editable"] as? Bool == false && $0["value"] as? String == "测" && $0["mark"] == nil },
+                      "ordinary submission did not lock the entered values")
+
+            try send("请判题。")
+            let fixtureDirectory = store.deletingLastPathComponent()
+            try await until("grading request reached the loopback service") {
+                FileManager.default.fileExists(atPath: fixtureDirectory.appendingPathComponent("grade-requested").path)
+            }
+            let wide = try await seek(2).0
+            let beforeGrade = try geometry(wide, section: 2)
+            let gradingHeap = heap()
+            let gradingStart = ContinuousClock.now
+            try Data().write(to: fixtureDirectory.appendingPathComponent("release-grade"))
+            try await until("graded answer is displayed") { reader.string.contains("请查看原题旁的反馈。") }
+            let firstReply = milliseconds(since: gradingStart)
+            var gradeDisplacement: CGFloat = 0
+            for _ in 0..<12 {
+                try await Task.sleep(for: .milliseconds(16))
+                let current = try require(tables(in: reader).first { $0.originalSource.contains("第2表文字") },
+                                          "wide table remains visible during feedback")
+                gradeDisplacement = max(gradeDisplacement, try geometry(current, section: 2).drift(from: beforeGrade))
+            }
+            let graded = try await capture()
+            let visible = views(outer).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let gradingMetrics: [String: Any] = [
+                "replyMilliseconds": firstReply, "settledMilliseconds": milliseconds(since: gradingStart),
+                "netHeapBytes": heap() - gradingHeap, "visibleViews": visible.count,
+                "visibleControls": visible.filter { $0 is NSControl }.count,
+            ]
+            try check(graded.map { $0["symbol"] as? String } == ["✓", "✕", "?"] &&
+                      graded.allSatisfy { $0["editable"] as? Bool == true && $0["value"] as? String == "测" },
+                      "feedback did not reopen all three original fields")
+            try Data(contentsOf: store).write(to: store.deletingLastPathComponent().appendingPathComponent("graded-fixture.json"))
+
+            let (table, field) = try await seek(2)
+            window.makeFirstResponder(composer)
+            composer.insertText("保留主草稿", replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
+            window.makeFirstResponder(field)
+            let editor = try require(field.currentEditor() as? NSTextView, "reopened practice field editor")
+            let before = try geometry(table, section: 2)
+            editor.insertText("再次作答", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+            try await until("edited answer saved") {
+                (storedTurns(store).first?["texeedFormDraftV1"] as? [String: String])?["text:field2"] == "再次作答"
+            }
+            try await until("edited field lost its obsolete feedback") {
+                tables(in: reader).flatMap { views($0) }.compactMap { $0 as? NSTextField }.contains {
+                    $0.accessibilityLabel() == "field2" && ($0.accessibilityHelp() ?? "").isEmpty
+                }
+            }
+            let mounted = try require(tables(in: reader).first { $0.originalSource.contains("第2表文字") }, "edited table still in view")
+            let activeField = try await waitForField("field2", in: mounted)
+            mounted.layoutSubtreeIfNeeded()
+            let after = try geometry(mounted, section: 2)
+            var edited = try mixedGeometry(in: mounted)
+            edited.merge(try gradeGeometry(in: mounted, field: activeField)) { _, new in new }
+            edited["displacement"] = before.drift(from: after)
+            edited["fieldRetainedFocus"] = activeField.currentEditor() != nil
+            edited["caret"] = (activeField.currentEditor() as? NSTextView)?.selectedRange().location
+            try check(edited["mark"] == nil && composer.string == "保留主草稿",
+                      "editing an answer did not clear only its obsolete feedback")
+            try send("再次提交。")
+            try await until("second submission is complete") { reader.string.contains("修改后的练习已提交。") }
+            let resubmitted = try await capture()
+            try check(resubmitted[1]["editable"] as? Bool == false && resubmitted[1]["value"] as? String == "再次作答" &&
+                      resubmitted[1]["mark"] == nil, "resubmission did not lock the revised answer")
+            let report: [String: Any] = ["locked": locked, "graded": graded, "gradeDisplacement": gradeDisplacement, "edited": edited,
+                                         "resubmitted": resubmitted, "metrics": gradingMetrics]
+            let json = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .prettyPrinted])
+            print(String(decoding: json, as: UTF8.self))
+            await controller.finishCleanup()
+            return
+        }
+
         #if !READER_BASELINE
         if CommandLine.arguments.contains("--pointers") {
             let table = try await center(2)
@@ -640,6 +764,27 @@ private struct ReaderProbe {
         let field = { views(table).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == label } }
         try await until(label) { field() != nil }
         return try require(field(), label)
+    }
+
+    static func gradeGeometry(in table: AIReadingTable, field: NSTextField) throws -> [String: Any] {
+        let host = try require(views(table).compactMap { $0 as? AIPracticeControl }.first { field.isDescendant(of: $0) },
+                               "answer field container")
+        func frame(_ view: NSView) -> [CGFloat] {
+            let rect = table.textView.convert(view.bounds, from: view)
+            return [rect.minX, rect.minY, rect.width, rect.height]
+        }
+        var record: [String: Any] = ["input": frame(field), "editable": field.isEditable, "value": field.stringValue,
+                                     "help": field.accessibilityHelp() ?? ""]
+        if let mark = views(host).compactMap({ $0 as? NSTextField }).first(where: {
+            $0 !== field && !$0.isHiddenOrHasHiddenAncestor
+        }) {
+            record["symbol"] = mark.stringValue
+            record["mark"] = frame(mark)
+            record["markBaseline"] = frame(mark)[1] + mark.firstBaselineOffsetFromTop
+            record["font"] = mark.font?.fontName
+            record["tooltip"] = mark.toolTip
+        }
+        return record
     }
 
     static func click(_ button: NSButton) throws {

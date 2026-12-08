@@ -13,6 +13,9 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.locator('#demo-forms').click();
     await page.getByLabel('A 的 a').fill('83');
     await page.getByLabel('A 的 b').fill('99');
+    const gradeField = page.getByLabel('A 的 b');
+    const ungradedInput = await gradeField.boundingBox();
+    const ungradedColumn = await gradeField.locator('xpath=ancestor::td').boundingBox();
     const originalRow = await page.getByLabel('A 的 b').locator('xpath=ancestor::tr').boundingBox();
     await page.locator('#composer').fill('请批改我的答案');
     await page.locator('#send').click();
@@ -33,6 +36,14 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.ok(markBox.x >= inputBox.x + inputBox.width && Math.abs(markBox.y + markBox.height / 2 - inputBox.y - inputBox.height / 2) < 1,
       '判定在输入框旁居中 ' + JSON.stringify({ inputBox, markBox }));
     assert.ok(Math.abs(originalRow.height - gradedRow.height) < 1, '判定不增加行高');
+    const liveColumn = await gradeField.locator('xpath=ancestor::td').boundingBox();
+    assert.ok(Math.abs(liveColumn.width - ungradedColumn.width) < .05, '就地判题保持列宽');
+    assert.ok(Math.abs(ungradedInput.width - inputBox.width - markBox.width - 7) < .05 &&
+      Math.abs(markBox.height - 19.5) < .05, '输入框让出标记和两侧边距');
+    await page.reload();
+    const coldColumn = await gradeField.locator('xpath=ancestor::td').boundingBox();
+    assert.ok(coldColumn.width > liveColumn.width, '重新打开已判题会话时将标记计入列宽');
+    assert.equal(await incorrect.textContent(), '✕');
     if (process.env.TEXEED_SCREENSHOT_PATH) { await page.getByLabel('A 的 a').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.TEXEED_SCREENSHOT_PATH }); }
     await page.getByLabel('A 的 b').fill('10');
     assert.equal(await incorrect.count(), 0, '修改后旧判断不再标在新答案上');

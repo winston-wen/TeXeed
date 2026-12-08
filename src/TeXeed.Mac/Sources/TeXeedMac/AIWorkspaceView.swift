@@ -2211,6 +2211,13 @@ enum AIKeychain {
         practicePlacements[index].size = size
         let placement = practicePlacements[index]
         storage.addAttribute(.attachment, value: spacer(size, baselineFromTop: placement.baselineFromTop), range: range)
+        if let control = placement.view as? AIPracticeControl,
+           var feedback = storage.attribute(.texeedTableFieldFeedback, at: range.location,
+                                            effectiveRange: nil) as? AIReadingTable.FieldFeedback,
+           feedback.width != control.feedbackWidth {
+            feedback.width = control.feedbackWidth
+            storage.addAttribute(.texeedTableFieldFeedback, value: feedback, range: range)
+        }
         if placement.stretchesToCell {
             storage.addAttribute(.texeedTableFieldNaturalWidth, value: size.width, range: range)
         }
@@ -3883,6 +3890,10 @@ enum AIKeychain {
                                         baselineFromTop: control.readingBaselineFromTop)
                     if inTable {
                         output.addAttribute(.texeedTableControlSource, value: candidate.field.token,
+                                            range: NSRange(location: start, length: 1))
+                        output.addAttribute(.texeedTableFieldFeedback,
+                                            value: AIReadingTable.FieldFeedback(sourceOffset: candidate.range.location,
+                                                                                width: control.feedbackWidth),
                                             range: NSRange(location: start, length: 1))
                     }
                     bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: 1),

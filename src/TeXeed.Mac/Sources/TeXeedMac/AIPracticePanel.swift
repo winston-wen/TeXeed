@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 struct AIPracticeEdit: Encodable {
     let segmentId: String
@@ -328,7 +329,7 @@ struct AIPracticeState: Decodable, Equatable {
     private var multiline: NSTextView? { multilineArea?.editor }
     private var toggle: AIPracticeChoice?
     private var picker: AIPracticeFileButton?
-    private var gradeMark: NSTextField?
+    private var gradeMark: AIPracticeGradeMark?
     private weak var gradeTarget: NSView?
     private var originalGradeHelp: String?
     private var palette = Palette(dark: true)
@@ -397,7 +398,7 @@ struct AIPracticeState: Decodable, Equatable {
         }
         self.gradeTarget = gradeTarget
         originalGradeHelp = gradeTarget.accessibilityHelp()
-        if hasFixedChrome {
+        if hasFixedChrome || singleLine != nil {
             addSubview(control)
         } else {
             content.addArrangedSubview(control)
@@ -411,14 +412,21 @@ struct AIPracticeState: Decodable, Equatable {
 
     override func layout() {
         super.layout()
-        guard let button = fixedButton else { return }
-        let size = button.intrinsicContentSize
-        button.frame = NSRect(x: leadingButtonMargin, y: bounds.midY - size.height / 2,
-                              width: size.width, height: size.height)
+        let markX: CGFloat
+        if let singleLine {
+            let height = AIPracticeReadOnlyField.fieldHeight
+            singleLine.frame = NSRect(x: 0, y: bounds.midY - height / 2,
+                                      width: max(0, bounds.width - feedbackWidth), height: height)
+            markX = singleLine.frame.maxX + content.spacing
+        } else if let button = fixedButton {
+            let size = button.intrinsicContentSize
+            button.frame = NSRect(x: leadingButtonMargin, y: bounds.midY - size.height / 2,
+                                  width: size.width, height: size.height)
+            markX = button.frame.maxX + trailingButtonMargin + content.spacing
+        } else { return }
         if let mark = gradeMark, !mark.isHidden {
-            let markSize = mark.fittingSize
-            mark.frame = NSRect(x: button.frame.maxX + trailingButtonMargin + content.spacing,
-                                y: bounds.midY - markSize.height / 2, width: markSize.width, height: markSize.height)
+            let size = mark.intrinsicContentSize
+            mark.frame = NSRect(x: markX, y: bounds.midY - size.height / 2, width: size.width, height: size.height)
         }
     }
 
@@ -427,9 +435,9 @@ struct AIPracticeState: Decodable, Equatable {
         return singleLine == nil ? ceil(max(24, fittingSize.height)) : AIPracticeReadOnlyField.fieldHeight
     }
     var preferredWidth: CGFloat {
-        if singleLine != nil { return AIPracticeReadOnlyField.fieldWidth + gradeColumnWidth }
+        if singleLine != nil { return AIPracticeReadOnlyField.fieldWidth + feedbackWidth }
         if let fixedButton {
-            return leadingButtonMargin + fixedButton.intrinsicContentSize.width + trailingButtonMargin + gradeColumnWidth
+            return leadingButtonMargin + fixedButton.intrinsicContentSize.width + trailingButtonMargin + feedbackWidth
         }
         return ceil(max(85, fittingSize.width))
     }
@@ -453,15 +461,14 @@ struct AIPracticeState: Decodable, Equatable {
         return nil
     }
 
-    private var gradeColumnWidth: CGFloat {
+    var feedbackWidth: CGFloat {
         guard let mark = gradeMark, !mark.isHidden else { return 0 }
-        if hasFixedChrome { return mark.fittingSize.width + content.spacing + 2 }
-        return mark.fittingSize.width + content.spacing + content.edgeInsets.right - mark.alignmentRectInsets.right
+        return mark.intrinsicContentSize.width + content.spacing + 2
     }
 
     func preferredHeight(forWidth width: CGFloat) -> CGFloat {
         guard let multilineArea else { return preferredHeight }
-        return multilineArea.height(forWidth: max(1, width - gradeColumnWidth))
+        return multilineArea.height(forWidth: max(1, width - feedbackWidth))
     }
 
     func applyTheme(_ palette: Palette) {
@@ -562,7 +569,7 @@ struct AIPracticeState: Decodable, Equatable {
                 gradeMark.setAccessibilityLabel(nil)
                 content.edgeInsets = NSEdgeInsets()
                 gradeTarget?.setAccessibilityHelp(originalGradeHelp)
-                if hasFixedChrome { needsLayout = true }
+                if hasFixedChrome || singleLine != nil { needsLayout = true }
             }
             return
         }
@@ -573,16 +580,16 @@ struct AIPracticeState: Decodable, Equatable {
         }
         let comment = field.feedback ?? ""
         let detail = "AI 判定：" + label + (comment.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : "\n" + comment)
-        let mark: NSTextField
+        let laysOutDirectly = hasFixedChrome || singleLine != nil
+        let mark: AIPracticeGradeMark
         if let gradeMark { mark = gradeMark }
         else {
-            mark = NSTextField(labelWithString: "")
-            mark.font = .systemFont(ofSize: 15, weight: .semibold)
+            mark = AIPracticeGradeMark()
             mark.textColor = palette.practiceGrade
             mark.setContentHuggingPriority(.required, for: .horizontal)
             mark.setContentCompressionResistancePriority(.required, for: .horizontal)
             mark.isHidden = true
-            if hasFixedChrome { addSubview(mark) }
+            if laysOutDirectly { addSubview(mark) }
             else { content.addArrangedSubview(mark) }
             if let input = content.arrangedSubviews.first {
                 // The AppKit stack spaces alignment rectangles. Use the visible edges of the field and mark.
@@ -591,14 +598,14 @@ struct AIPracticeState: Decodable, Equatable {
             }
             gradeMark = mark
         }
-        mark.stringValue = symbol
+        mark.display(symbol)
         if mark.isHidden {
-            if !hasFixedChrome {
+            if !laysOutDirectly {
                 content.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 2 + mark.alignmentRectInsets.right)
             }
             mark.isHidden = false
         }
-        if hasFixedChrome { needsLayout = true }
+        if laysOutDirectly { needsLayout = true }
         mark.toolTip = detail
         mark.setAccessibilityLabel(detail)
         let previous = originalGradeHelp ?? ""
@@ -629,4 +636,67 @@ struct AIPracticeState: Decodable, Equatable {
         onChange?(field.type == "radio" ? field.option ?? "" : toggle.state == .on ? "true" : "false")
     }
 
+}
+
+@MainActor private final class AIPracticeGradeMark: NSTextField {
+    private static let pointSize: CGFloat = 15
+    private static let baseline: CGFloat = 15.373333333333333
+    private static let symbolFont: NSFont = {
+        let path = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("TeXeed/Fonts/WindowsUI/seguisym.ttf")
+        let descriptor = path.flatMap { CTFontManagerCreateFontDescriptorsFromURL($0 as CFURL) as? [CTFontDescriptor] }?.first
+        return descriptor.map { CTFontCreateWithFontDescriptor($0, pointSize, nil) as NSFont }
+            ?? NSFont(name: "SegoeUISymbol", size: pointSize)
+            ?? NSFont(name: "ZapfDingbatsITC", size: pointSize) ?? .systemFont(ofSize: pointSize)
+    }()
+    private var outline: CGPath?
+    private var advance: CGFloat = 0
+
+    init() {
+        super.init(frame: .zero)
+        isEditable = false
+        isSelectable = false
+        isBordered = false
+        drawsBackground = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override var isFlipped: Bool { true }
+    override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsets() }
+    override var firstBaselineOffsetFromTop: CGFloat { Self.baseline }
+    override var intrinsicContentSize: NSSize { NSSize(width: advance, height: 19.5) }
+
+    func display(_ symbol: String) {
+        guard stringValue != symbol, var character = symbol.utf16.first else { return }
+        stringValue = symbol
+        let face = symbol == "✕" ? Self.symbolFont
+            : CTFontCreateCopyWithAttributes(AIReadingTypography.body as CTFont, Self.pointSize, nil, nil) as NSFont
+        font = face
+        var glyph = CGGlyph()
+        outline = CTFontGetGlyphsForCharacters(face as CTFont, &character, &glyph, 1)
+            ? CTFontCreatePathForGlyph(face as CTFont, glyph, nil) : nil
+        // WPF uses the reading face with synthetic bold, then quantizes the
+        // glyph advances and text block to its text layout grid.
+        advance = switch symbol {
+        case "✓": 13.98
+        case "✕": 12.553333333333333
+        default: 7.453333333333333
+        }
+        invalidateIntrinsicContentSize()
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let context = NSGraphicsContext.current?.cgContext, let outline, let textColor else { return }
+        context.saveGState()
+        context.translateBy(x: bounds.minX + 0.15, y: bounds.minY + firstBaselineOffsetFromTop - 0.15)
+        context.scaleBy(x: 1, y: -1)
+        context.setFillColor(textColor.cgColor)
+        context.setStrokeColor(textColor.cgColor)
+        context.setLineWidth(0.3)
+        context.addPath(outline)
+        context.drawPath(using: .fillStroke)
+        context.restoreGState()
+    }
 }
