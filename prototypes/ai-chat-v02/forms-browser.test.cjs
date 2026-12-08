@@ -203,6 +203,26 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.setViewportSize({ width: 720, height: 800 });
     assert.ok(await expectFullCell() < wideCell, '缩窄后独占框不保持旧列宽');
     assert.equal(await inlineField.evaluate(el => document.activeElement === el), true, '缩栏时混排框保留焦点');
+    await page.setViewportSize({ width: 560, height: 800 });
+    const preceding = page.getByLabel('B 的 b');
+    await preceding.scrollIntoViewIfNeeded();
+    const trace = await preceding.evaluateHandle(field => {
+      field.focus({ preventScroll: true });
+      const table = field.closest('.exercise-table');
+      table.scrollLeft = 25;
+      const offsets = [];
+      table.addEventListener('focusin', () => offsets.push(table.scrollLeft), { once: true });
+      document.addEventListener('keydown', () => offsets.push(table.scrollLeft), { once: true });
+      return offsets;
+    });
+    await page.keyboard.press('Tab');
+    assert.deepEqual(await trace.jsonValue(), [25, 0], '表内先切焦点，再回到横轨左端');
+    await trace.dispose();
+    await page.waitForFunction(() => {
+      const field = document.activeElement, table = field.closest('.exercise-table');
+      if (field.getAttribute('aria-label') !== 'B 的 c' || !table) return false;
+      return table.scrollLeft > 0 && Math.abs(field.getBoundingClientRect().right - table.getBoundingClientRect().right) < 1;
+    });
     await page.setViewportSize({ width: 1000, height: 800 });
     await page.locator('.exercise textarea').fill('相邻值跨越了取整边界');
     await page.getByText('进一格', { exact: true }).click();

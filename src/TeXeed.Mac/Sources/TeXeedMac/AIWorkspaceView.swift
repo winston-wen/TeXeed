@@ -2437,31 +2437,8 @@ private extension NSAttributedString.Key {
             baselineOffset.pointee = equation.bounds.maxY
             return true
         }
-        if storage.attribute(.texeedInlinePracticeParagraph, at: start, effectiveRange: nil) != nil,
-           let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle {
-            let characters = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
-            let (top, bottom) = AIReadingParagraphGaps.practiceLinePadding(style, text: storage.mutableString, characters: characters)
-            // WPF MaxHeight centers the inline controls and the natural text box
-            // within the same row. TeX boxes participate in the text baseline.
-            var ascent = AIReadingTypography.bodyCharacterBaseline
-            var descent = AIReadingTypography.naturalLineHeight - ascent
-            var controlHeight: CGFloat = 0
-            storage.enumerateAttribute(.attachment, in: characters) { value, range, _ in
-                guard let attachment = value as? NSTextAttachment else { return }
-                if storage.attribute(.texeedInlinePracticeControl, at: range.location, effectiveRange: nil) != nil {
-                    controlHeight = max(controlHeight, attachment.bounds.height)
-                } else {
-                    ascent = max(ascent, attachment.bounds.maxY)
-                    descent = max(descent, -attachment.bounds.minY)
-                }
-            }
-            let naturalHeight = ascent + descent
-            let height = max(naturalHeight, controlHeight)
-            fragment.pointee.size.height = top + height + bottom
-            lineFragmentUsedRect.pointee.size.height = fragment.pointee.height
-            baselineOffset.pointee = top + ascent + (height - naturalHeight) / 2
-            return true
-        }
+        if AIReadingParagraphGaps.layoutPracticeLine(layoutManager, storage: storage, start: start, glyphs: glyphRange,
+                                                     fragment: fragment, used: lineFragmentUsedRect, baseline: baselineOffset) { return true }
         let listBaseline = storage.attribute(.texeedAnswerListBaseline, at: start, effectiveRange: nil) as? CGFloat
         if (listBaseline != nil || storage.attribute(.texeedQuoteBaseline, at: start, effectiveRange: nil) != nil),
            let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle {
@@ -3406,6 +3383,10 @@ private extension NSAttributedString.Key {
         if abs(dy) > 0.5 { scrollReading(to: viewport.minY + dy, clip: reading.contentView) }
         if abs(dy) > 0.5 || next.table?.window == nil && next.target.window == nil { placeReadingOverlays() }
         if let table = next.table {
+            if !sameLine, source.table === table, table.hasHorizontalScroller {
+                if next.target.window !== window { placeReadingOverlays(retaining: next.control) }
+                return next.target.window === window && table.focusPracticeTabStop(next.target, in: window)
+            }
             if next.control.isPracticeButton, next.inner.minX < table.documentVisibleRect.minX {
                 table.scrollHorizontally(to: 0)
             }
@@ -3740,7 +3721,7 @@ private extension NSAttributedString.Key {
         }
     }
 
-    private func placeReadingOverlays() {
+    private func placeReadingOverlays(retaining focusTarget: AIPracticeControl? = nil) {
         let width = tableViewportWidth
         resizePracticeFields()
         if let storage = transcript.textStorage {
@@ -3809,6 +3790,7 @@ private extension NSAttributedString.Key {
             let key = ObjectIdentifier(parent)
             if visible[key] == nil, parent.window != nil { visible[key] = visibleCharacters(of: parent) }
             if visible[key].map({ NSLocationInRange(placement.offset, $0) }) != true,
+               placement.view !== focusTarget,
                responder !== placement.view, responder?.isDescendant(of: placement.view) != true,
                practiceUnlockPanel?.holdsUnlockTarget(in: placement.view) != true {
                 if placement.view.superview != nil { placement.view.removeFromSuperview() }
@@ -4246,9 +4228,9 @@ private extension NSAttributedString.Key {
                     appendReadingSpacer(control, size: NSSize(width: width, height: height), to: output, attributes: style,
                                         reader: nested, followsReadingWidth: followsReadingWidth, stretchesToCell: inTable && standalone,
                                         baselineFromTop: control.readingBaselineFromTop)
-                    if !inTable && (!followsReadingWidth || paragraph != nil) {
-                        inlinePracticeOffsets.append(start)
+                    if !followsReadingWidth || paragraph != nil {
                         output.addAttribute(.texeedInlinePracticeControl, value: true, range: NSRange(location: start, length: 1))
+                        if !inTable { inlinePracticeOffsets.append(start) }
                         if let paragraph, paragraph.start != emittedPracticeParagraphs.last?.start {
                             emittedPracticeParagraphs.append(paragraph)
                         }

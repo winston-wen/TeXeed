@@ -395,14 +395,27 @@
     for (const [id, answer] of Object.entries(expected)) { const value = latest.values[id] || ''; if (value.trim()) fields[id] = { value, correct: value.trim() === answer }; }
     return Object.keys(fields).length ? { id: uid(), turnId: latest.turnId, fields } : null;
   }
-  function revealPracticeFocus(target) {
+  let practiceFocusRequest = 0;
+  function revealPracticeFocus(target, fromTabIn) {
+    const request = ++practiceFocusRequest;
     const table = target.closest('.exercise-table');
     if (table) {
-      const viewport = table.getBoundingClientRect(), rect = target.getBoundingClientRect();
-      if (rect.left < viewport.left && target.matches('button,input[type=radio],input[type=checkbox]')) table.scrollLeft = 0;
-      const current = target.getBoundingClientRect();
-      if (current.left < viewport.left) table.scrollLeft += current.left - viewport.left;
-      else if (current.right > viewport.right) table.scrollLeft += current.right - viewport.right;
+      const reveal = () => {
+        const viewport = table.getBoundingClientRect(), current = target.getBoundingClientRect();
+        if (current.left < viewport.left) table.scrollLeft += current.left - viewport.left;
+        else if (current.right > viewport.right) table.scrollLeft += current.right - viewport.right;
+      };
+      if (table === fromTabIn && table.scrollWidth > table.clientWidth) {
+        table.scrollLeft = 0;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (request === practiceFocusRequest && document.activeElement === target && table.scrollLeft === 0) reveal();
+        }));
+      } else {
+        const rect = target.getBoundingClientRect();
+        if (rect.left < table.getBoundingClientRect().left &&
+            target.matches('button,input[type=radio],input[type=checkbox]')) table.scrollLeft = 0;
+        reveal();
+      }
     }
     const viewport = reader.getBoundingClientRect(), rect = target.getBoundingClientRect();
     if (rect.top < viewport.top) reader.scrollTop += rect.top - viewport.top;
@@ -443,7 +456,7 @@
     if (!next) return;
     event.preventDefault();
     next.focus({ preventScroll: true });
-    if (next !== reader) revealPracticeFocus(next);
+    if (next !== reader) revealPracticeFocus(next, tab ? source.closest('.exercise-table') : null);
   }
   function turnNavigation(event) {
     if (event.defaultPrevented || event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -546,7 +559,7 @@
           const inline = id === 'Bc';
           if (inline) {
             cell.append(document.createTextNode('约 '));
-            answer.classList.add('exercise-answer-inline');
+            cell.classList.add('exercise-inline-cell');
           }
           const field = document.createElement('input');
           field.type = 'text'; field.value = values[id] || ''; field.disabled = locked;
@@ -583,8 +596,12 @@
             updateVerdict(); saveForm(turn);
           });
           answer.append(field, verdict);
-          cell.append(answer);
-          if (inline) cell.append(document.createTextNode('（输出）'));
+          if (inline) {
+            const inlineAnswer = document.createElement('span');
+            inlineAnswer.className = 'exercise-answer-inline';
+            inlineAnswer.append(answer);
+            cell.append(inlineAnswer, document.createTextNode('（输出）'));
+          } else cell.append(answer);
           updateVerdict();
         }
       }

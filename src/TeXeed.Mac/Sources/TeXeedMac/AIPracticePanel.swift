@@ -504,6 +504,7 @@ struct AIPracticeState: Decodable, Equatable {
         toggle?.needsDisplay = true
         guard focused, NSEvent.pressedMouseButtons & 1 == 0 else { return }
         if let button = fixedButton, button.isEnabled, let table = button.enclosingScrollView as? AIReadingTable,
+           !table.isFocusingPracticeTabStop,
            table.textView.convert(button.bounds, from: button).minX < table.documentVisibleRect.minX {
             table.scrollHorizontally(to: 0)
         }

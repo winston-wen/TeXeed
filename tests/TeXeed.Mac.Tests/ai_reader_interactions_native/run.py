@@ -154,6 +154,7 @@ def compare(actual, expected):
 
 def verify_practice_focus(report, scenario, full_panel=False):
     reference = json.loads((ROOT / "tests/performance-baselines/macos-ai-practice-focus-20261208/kuma.json").read_text())
+    current_table = json.loads((ROOT / "tests/performance-baselines/macos-ai-practice-table-focus-20261208/kuma.json").read_text())
     initial_field = "table-text" if full_panel and scenario == "locked" else "pre"
     assert report["initial"]["focus"] == initial_field, report["initial"]
     if scenario == "locked":
@@ -168,7 +169,8 @@ def verify_practice_focus(report, scenario, full_panel=False):
     assert [step["focus"] for step in report["backward"]] == reference["backward"]
     assert not any(step["popup"] for step in report["forward"] + report["backward"])
     forward = {step["focus"]: step for step in report["forward"]}
-    compare([forward["far"]["x"], forward["far"]["horizontalEdges"][1]], [reference["farOffset"], 0])
+    compare([forward["far"]["tableViewportWidth"], forward["far"]["x"], forward["far"]["horizontalEdges"][1]],
+            [current_table["clip"][2], current_table["farOffset"], 0])
     if scenario == "normal":
         assert [step["focus"] for step in report["arrows"]] == reference["arrows"]
         assert report["checked"] == ["甲"] and report["caret"] == reference["caret"]
@@ -177,6 +179,35 @@ def verify_practice_focus(report, scenario, full_panel=False):
         compare([report["rightClippedAfter"]["x"] - report["rightClippedBefore"]["x"]], [reference["rightReveal"]])
         compare([step["y"] for step in report["forward"][:6]], [report["initial"]["y"]] * 6)
         if full_panel:
+            table = report["table"]
+            compare([*table["clip"][2:], table["documentWidth"], table["outer"][3], table["rail"][3]],
+                    [*current_table["clip"][2:], current_table["documentWidth"], current_table["outer"][3], 12])
+            for column, expected in zip(table["columns"], current_table["columns"], strict=True):
+                compare(column, expected)
+            table_top = table["outer"][1] + table["readerOffset"]
+            assert abs(table_top - current_table["outer"][1]) < 0.12, table
+            for name, expected in current_table["focusedFields"].items():
+                entry = forward[name]
+                x, y, width, height = entry["focusRect"]
+                compare([x, y + entry["y"] - table_top, width, height], expected)
+            if "tabTransitions" in report:
+                matrix = current_table["tabMatrix"]
+                for transition, start in zip(report["tabTransitions"], matrix["starts"], strict=True):
+                    before, focused, origin, settled = (transition[stage] for stage in ("before", "focused", "origin", "settled"))
+                    assert before["focus"] == matrix["focus"][0], transition
+                    assert all(stage["focus"] == matrix["focus"][1] for stage in (focused, origin, settled)), transition
+                    compare([before["x"], focused["x"], origin["x"], settled["x"]],
+                            [start, start, matrix["firstRenderOffset"], matrix["settledOffset"]])
+                    compare([focused["y"], origin["y"], settled["y"]], [before["y"]] * 3)
+                reverse = report["reverseTabTransition"]
+                expected_reverse = matrix["reverse"]
+                assert reverse["before"]["focus"] == expected_reverse["from"], reverse
+                assert reverse["focused"]["focus"] == reverse["settled"]["focus"] == expected_reverse["to"], reverse
+                compare([reverse["focused"]["x"], reverse["settled"]["x"]],
+                        [expected_reverse["start"], expected_reverse["settledOffset"]])
+                interrupted = report["tabInterruptedByScroll"]
+                assert interrupted["focus"] == "far", interrupted
+                compare([interrupted["x"]], [160])
             before, after = report["beforeFirstLeft"], report["firstLeft"]
             assert before["focus"] == after["focus"] == "甲"
             assert (before["x"], before["y"], before["focusRect"]) == (after["x"], after["y"], after["focusRect"])
@@ -315,6 +346,7 @@ def main():
     parser.add_argument("--mixed-grading", action="store_true")
     parser.add_argument("--practice-focus", choices=["normal", "distant", "locked"])
     parser.add_argument("--record-practice-focus", action="store_true")
+    parser.add_argument("--practice-table-tabs", action="store_true", help="Capture focus, first offset, and settled offset inside a wide table")
     parser.add_argument("--full-practice-panel", action="store_true")
     parser.add_argument("--practice-status", action="store_true")
     parser.add_argument("--practice-layout", action="store_true", help="Measure first-turn paragraph and practice container geometry")
@@ -328,6 +360,8 @@ def main():
         parser.error("--measure needs both baseline Swift sources and baseline bridge")
     if args.inline_practice_source_breaks and not args.inline_practice:
         parser.error("--inline-practice-source-breaks needs --inline-practice")
+    if args.practice_table_tabs and (not args.full_practice_panel or args.practice_focus != "normal"):
+        parser.error("--practice-table-tabs needs --full-practice-panel --practice-focus normal")
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", run, flush=True)
@@ -363,6 +397,8 @@ def main():
         flags = ["--full-practice-panel"] if args.full_practice_panel else []
         if args.practice_status:
             flags.append("--practice-status")
+        if args.practice_table_tabs:
+            flags.append("--practice-table-tabs")
         if args.practice_layout:
             flags.extend(["--practice-layout", "--capture-practice-layout"])
         result = subprocess.run([probe, project, notebook, *flags, "--practice-focus", args.practice_focus], env=env,

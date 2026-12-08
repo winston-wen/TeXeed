@@ -3,6 +3,13 @@ import CoreText
 
 @MainActor private final class ReaderFocusWindow: TeXeedWindow {
     override var isKeyWindow: Bool { true }
+    var didChangeResponder: (() -> Void)?
+
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let changed = super.makeFirstResponder(responder)
+        if changed { didChangeResponder?() }
+        return changed
+    }
 }
 
 @main @MainActor
@@ -37,7 +44,12 @@ private struct ReaderProbe {
         let root = CommandLine.arguments[1]
         let store = URL(fileURLWithPath: CommandLine.arguments[2])
         let mixedInline = CommandLine.arguments.contains("--inline-practice")
-        let frame = NSRect(x: -2200, y: -1000, width: mixedInline ? 876 : 780, height: mixedInline ? 727 : 700)
+        // The archived mixed-table studies use a 645-point inner viewport,
+        // measured before the reading track moved 22 points to the right.
+        let archivedTable = CommandLine.arguments.contains("--mixed-geometry") ||
+            CommandLine.arguments.contains("--mixed-grading") || CommandLine.arguments.contains("--mixed-grading-cold")
+        let width: CGFloat = mixedInline ? 876 : (archivedTable ? 758 : 780)
+        let frame = NSRect(x: -2200, y: -1000, width: width, height: mixedInline ? 727 : 700)
         let practiceFocus = CommandLine.arguments.contains("--practice-focus")
         let window: NSWindow = practiceFocus || mixedInline
             ? ReaderFocusWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
@@ -1063,6 +1075,9 @@ private struct ReaderProbe {
                 "tableMounted": table != nil, "popup": popup != nil,
                 "commandFocused": (popup?.firstResponder as? NSButton)?.title == "解锁本轮题目",
             ]
+            if let table {
+                result["tableViewportWidth"] = table.documentVisibleRect.width
+            }
             if fullPanel {
                 result["viewport"] = panelFrame(outer.contentView)
                 result["topText"] = visibleText()
@@ -1101,7 +1116,8 @@ private struct ReaderProbe {
             return result
         }
         var dispatchMS: Double = 0
-        func key(_ code: UInt16 = 48, backward: Bool = false, appDispatch: Bool = false) async throws -> [String: Any] {
+        func key(_ code: UInt16 = 48, backward: Bool = false, appDispatch: Bool = false,
+                 afterDispatch: (() -> Void)? = nil) async throws -> [String: Any] {
             let flags: NSEvent.ModifierFlags = backward ? .shift : []
             let codepoint: UInt8 = code == 53 ? 27 : backward ? 25 : 9
             let character = switch code {
@@ -1116,6 +1132,7 @@ private struct ReaderProbe {
             let start = ContinuousClock.now
             if appDispatch { NSApp.sendEvent(event) } else { window.sendEvent(event) }
             dispatchMS += milliseconds(since: start)
+            afterDispatch?()
             try await Task.sleep(for: .milliseconds(60))
             return focusSample()
         }
@@ -1217,6 +1234,57 @@ private struct ReaderProbe {
         result["metrics"] = ["dispatchMilliseconds": dispatchMS, "settledMilliseconds": milliseconds(since: measuredStart),
                               "netHeapBytes": heap() - measuredHeap, "visibleViews": visible.count,
                               "visibleControls": visible.filter { $0 is NSControl }.count]
+        if fullPanel, scenario == "normal", let table = tables(in: reader).first {
+            let layout = try require(table.textView.layoutManager, "focus table layout")
+            let storage = try require(table.textView.textStorage, "focus table storage")
+            let container = try require(table.textView.textContainer, "focus table text container")
+            layout.ensureLayout(for: container)
+            var columns: [[CGFloat]] = []
+            storage.enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
+                guard let style = value as? NSParagraphStyle, let cell = style.textBlocks.first as? NSTextTableBlock,
+                      cell.startingRow == 0 else { return }
+                let line = layout.lineFragmentRect(forGlyphAt: layout.glyphIndexForCharacter(at: range.location), effectiveRange: nil)
+                let leading = cell.width(for: .padding, edge: .minX)
+                let trailing = cell.width(for: .padding, edge: .maxX)
+                columns.append([line.minX - leading, cell.value(for: .width) + leading + trailing])
+            }
+            result["table"] = ["outer": panelFrame(table), "clip": panelFrame(table.contentView),
+                               "documentWidth": table.documentWidth, "documentHeight": table.textView.frame.height,
+                               "columns": columns, "rail": table.horizontalScroller.map(panelFrame) ?? [],
+                               "readerOffset": outer.documentVisibleRect.minY]
+            if CommandLine.arguments.contains("--practice-table-tabs"), let focusWindow = window as? ReaderFocusWindow {
+                let end = try require((result["rightClippedAfter"] as? [String: Any])?["x"] as? CGFloat, "far offset")
+                func traceTab(to name: String, backward: Bool = false) async throws -> [String: Any] {
+                    let before = focusSample()
+                    var focused: [String: Any] = [:]
+                    var origin: [String: Any] = [:]
+                    focusWindow.didChangeResponder = {
+                        let sample = focusSample()
+                        if sample["focus"] as? String == name, focused.isEmpty { focused = sample }
+                    }
+                    defer { focusWindow.didChangeResponder = nil }
+                    let settled = try await key(backward: backward) { origin = focusSample() }
+                    return ["before": before, "focused": focused, "origin": origin, "settled": settled]
+                }
+                var transitions: [[String: Any]] = []
+                for offset in [CGFloat(100), 200, 350, end - 26, end] {
+                    table.scrollHorizontally(to: 0)
+                    try await Task.sleep(for: .milliseconds(55))
+                    fieldFocus("attachment")
+                    table.scrollHorizontally(to: offset)
+                    transitions.append(try await traceTab(to: "far"))
+                }
+                table.scrollHorizontally(to: 200)
+                result["reverseTabTransition"] = try await traceTab(to: "attachment", backward: true)
+                table.scrollHorizontally(to: 0)
+                try await Task.sleep(for: .milliseconds(55))
+                fieldFocus("attachment")
+                table.scrollHorizontally(to: 200)
+                let interrupted = try await key { table.scrollHorizontally(to: 160) }
+                result["tabTransitions"] = transitions
+                result["tabInterruptedByScroll"] = interrupted
+            }
+        }
         return result
     }
 

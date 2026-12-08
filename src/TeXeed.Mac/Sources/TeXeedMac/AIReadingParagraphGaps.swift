@@ -26,6 +26,35 @@ extension NSAttributedString.Key {
                 characters.upperBound >= paragraph.upperBound ? style.paragraphSpacing : 0)
     }
 
+    nonisolated static func layoutPracticeLine(_ layout: NSLayoutManager, storage: NSTextStorage, start: Int,
+                                              glyphs: NSRange, fragment: UnsafeMutablePointer<NSRect>,
+                                              used: UnsafeMutablePointer<NSRect>, baseline: UnsafeMutablePointer<CGFloat>) -> Bool {
+        guard storage.attribute(.texeedInlinePracticeParagraph, at: start, effectiveRange: nil) != nil,
+              let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle else { return false }
+        let characters = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+        let (top, bottom) = practiceLinePadding(style, text: storage.mutableString, characters: characters)
+        // WPF MaxHeight centers the inline controls and the natural text box
+        // within the same row. TeX boxes participate in the text baseline.
+        var ascent = AIReadingTypography.bodyCharacterBaseline
+        var descent = AIReadingTypography.naturalLineHeight - ascent
+        var controlHeight: CGFloat = 0
+        storage.enumerateAttribute(.attachment, in: characters) { value, range, _ in
+            guard let attachment = value as? NSTextAttachment else { return }
+            if storage.attribute(.texeedInlinePracticeControl, at: range.location, effectiveRange: nil) != nil {
+                controlHeight = max(controlHeight, attachment.bounds.height)
+            } else {
+                ascent = max(ascent, attachment.bounds.maxY)
+                descent = max(descent, -attachment.bounds.minY)
+            }
+        }
+        let naturalHeight = ascent + descent
+        let height = max(naturalHeight, controlHeight)
+        fragment.pointee.size.height = top + height + bottom
+        used.pointee.size.height = fragment.pointee.height
+        baseline.pointee = top + ascent + (height - naturalHeight) / 2
+        return true
+    }
+
     static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [(offset: Int, singleLine: Bool)],
                       inlinePracticeOffsets: [Int], headings: [Int],
                       formulas: [Int], formulaLinkStarts: Set<Int>,

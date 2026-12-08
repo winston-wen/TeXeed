@@ -84,6 +84,11 @@ private final class AIAnswerTextTable: NSTextTable {
     private var wheel = AIReadingWheelRouting()
     private var requestedHorizontalOffset: CGFloat = 0
     private var reportedViewport: NSRect = .zero
+    private weak var tabRevealTarget: NSView?
+    private var tabRevealLink: CADisplayLink?
+    private var tabRevealFallback: Task<Void, Never>?
+    private var drewTabOrigin = false
+    private(set) var isFocusingPracticeTabStop = false
     private lazy var readingRail: AIReadingScrollbar = {
         let scroll = AIReadingScrollbar(axis: .horizontal, owner: self)
         scroll.applyTheme(dark: palette.dark)
@@ -267,6 +272,14 @@ private final class AIAnswerTextTable: NSTextTable {
                     }
                 }
                 if formTable {
+                    var hasControl = false
+                    content.enumerateAttribute(.texeedInlinePracticeControl, in: cell.range) { value, _, stop in
+                        if value != nil { hasControl = true; stop.pointee = true }
+                    }
+                    if hasControl {
+                        style.minimumLineHeight = 0
+                        content.addAttribute(.texeedInlinePracticeParagraph, value: true, range: cell.range)
+                    }
                     if let natural = formCellWidths[cell.range.location], natural <= usableWidth + 0.000_001 {
                         // An exactly fitting WPF line can lose a fraction of
                         // a point in TextKit's cell width rounding.
@@ -302,11 +315,14 @@ private final class AIAnswerTextTable: NSTextTable {
     nonisolated func layoutManager(_ layout: NSLayoutManager, shouldSetLineFragmentRect fragment: UnsafeMutablePointer<NSRect>,
                                    lineFragmentUsedRect: UnsafeMutablePointer<NSRect>, baselineOffset: UnsafeMutablePointer<CGFloat>,
                                    in textContainer: NSTextContainer, forGlyphRange glyphs: NSRange) -> Bool {
-        guard glyphs.length > 0, abs(fragment.pointee.height - 25) < 0.01, let storage = layout.textStorage else { return false }
+        guard glyphs.length > 0, let storage = layout.textStorage else { return false }
         let start = layout.characterIndexForGlyph(at: glyphs.location)
         guard start < storage.length, storage.attribute(.texeedAnswerTableCell, at: start, effectiveRange: nil) != nil else {
             return false
         }
+        if AIReadingParagraphGaps.layoutPracticeLine(layout, storage: storage, start: start, glyphs: glyphs,
+                                                     fragment: fragment, used: lineFragmentUsedRect, baseline: baselineOffset) { return true }
+        guard abs(fragment.pointee.height - 25) < 0.01 else { return false }
         baselineOffset.pointee = 18.45
         // A continuation containing only TeX boxes keeps the boxes' own baseline.
         // The lines at either end of the span also carry the paragraph's text metrics.
@@ -474,9 +490,63 @@ private final class AIAnswerTextTable: NSTextTable {
     }
 
     func scrollHorizontally(to offset: CGFloat) {
+        cancelTabReveal()
         guard hasHorizontalScroller else { return }
         requestedHorizontalOffset = min(max(0, offset), horizontalLimit)
         applyHorizontalOffset()
+    }
+
+    func focusPracticeTabStop(_ target: NSView, in window: NSWindow) -> Bool {
+        isFocusingPracticeTabStop = true
+        let focused = window.makeFirstResponder(target)
+        isFocusingPracticeTabStop = false
+        if focused { revealPracticeTabStop(target) }
+        return focused
+    }
+
+    private func revealPracticeTabStop(_ target: NSView) {
+        scrollHorizontally(to: 0)
+        guard tabRevealOffset(for: target) > 0 else { return }
+        // WPF delivers focus first, paints the left edge of the table, then
+        // reveals the focused control on the next pass.
+        tabRevealTarget = target
+        drewTabOrigin = false
+        let link = displayLink(target: self, selector: #selector(advanceTabReveal(_:)))
+        tabRevealLink = link
+        link.add(to: .main, forMode: .common)
+        // An occluded or off-screen view does not receive a display callback.
+        tabRevealFallback = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(45)) } catch { return }
+            self?.finishTabReveal()
+        }
+    }
+
+    private func tabRevealOffset(for target: NSView) -> CGFloat {
+        let box = textView.convert(target.bounds, from: target)
+        return max(0, min(box.minX, box.maxX - contentView.bounds.width))
+    }
+
+    @objc private func advanceTabReveal(_ link: CADisplayLink) {
+        guard link === tabRevealLink else { return }
+        if drewTabOrigin { finishTabReveal() }
+        else { drewTabOrigin = true }
+    }
+
+    private func finishTabReveal() {
+        let target = tabRevealTarget
+        cancelTabReveal()
+        guard let target, target.isDescendant(of: textView), let window, window.isKeyWindow,
+              let responder = window.firstResponder,
+              responder === target || responder === (target as? NSTextField)?.currentEditor() else { return }
+        scrollHorizontally(to: tabRevealOffset(for: target))
+    }
+
+    private func cancelTabReveal() {
+        tabRevealLink?.invalidate()
+        tabRevealLink = nil
+        tabRevealFallback?.cancel()
+        tabRevealFallback = nil
+        tabRevealTarget = nil
     }
 
     func prepareRailContextMenu(_ event: NSEvent) {
@@ -525,6 +595,7 @@ private final class AIAnswerTextTable: NSTextTable {
     private var horizontalLimit: CGFloat { max(0, documentWidth - viewportWidth) }
 
     @objc private func recordHorizontalScroll(_ notification: Notification) {
+        cancelTabReveal()
         if hasHorizontalScroller { requestedHorizontalOffset = contentView.bounds.minX }
     }
 
@@ -551,6 +622,7 @@ private final class AIAnswerTextTable: NSTextTable {
     override func reflectScrolledClipView(_ clipView: NSClipView) {
         super.reflectScrolledClipView(clipView)
         if clipView === contentView, reportedViewport != clipView.bounds {
+            if clipView.bounds.minX != 0 { cancelTabReveal() }
             (horizontalScroller as? AIReadingScrollbar)?.reflectOrigin(clipView.bounds.origin)
             reportedViewport = clipView.bounds
             onVisibleColumnsChanged?()
@@ -558,6 +630,7 @@ private final class AIAnswerTextTable: NSTextTable {
     }
 
     override func scrollWheel(with event: NSEvent) {
+        cancelTabReveal()
         if let distance = wheel.horizontalDistance(for: event) {
             if distance != 0 { scrollHorizontally(to: contentView.bounds.minX - distance) }
         } else {
