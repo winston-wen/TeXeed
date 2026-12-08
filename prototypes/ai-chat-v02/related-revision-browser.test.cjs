@@ -182,6 +182,33 @@ async function feedbackBeforeApproval(browser) {
   } finally { await page.close(); }
 }
 
+async function cancelApprovalKeepsProjectFocus(browser) {
+  const page = await browser.newPage();
+  try {
+    await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href + '?test=1');
+    const result = await page.evaluate(() => {
+      const launcher = document.createElement('button');
+      const project = document.createElement('textarea');
+      project.value = '保留草稿和选区';
+      document.body.append(launcher, project);
+      launcher.focus();
+      let outcomes = 0;
+      const cancel = () => window.turnRevision.showDecision({title: '焦点复测', message: '请选择',
+        choices: [['批准', () => outcomes++]], deny: () => outcomes++});
+      const dismiss = cancel();
+      project.focus();
+      project.setSelectionRange(2, 4);
+      dismiss();
+      const preserved = document.activeElement === project && project.selectionStart === 2 && project.selectionEnd === 4;
+      launcher.focus();
+      cancel();
+      document.querySelector('.revision-approval-window button[aria-label="关闭"]').click();
+      return {preserved, returned: document.activeElement === launcher, outcomes};
+    });
+    assert.deepEqual(result, {preserved: true, returned: true, outcomes: 1});
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true, args: [
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'
@@ -191,6 +218,7 @@ async function feedbackBeforeApproval(browser) {
     await exercise(browser, '执行前询问', false);
     await exercise(browser, '执行前询问', true);
     await feedbackBeforeApproval(browser);
+    await cancelApprovalKeepsProjectFocus(browser);
     console.log('PASS sequential related revision, independent refusals, unchanged drafts and frozen branch context');
   } finally {
     await browser.close();

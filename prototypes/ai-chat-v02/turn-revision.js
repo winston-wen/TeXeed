@@ -1226,9 +1226,10 @@ function mountReadingPictureFlow(viewport,history=false){
      if(resolved)return;
      resolved=true;
      clearTimeout(iconClick);
+     const returnToOwner=box.contains(document.activeElement);
      box.close();
      box.remove();
-     if(owner?.isConnected&&!owner.closest('.revision-approval-window'))owner.focus({preventScroll:true});
+     if(returnToOwner&&owner?.isConnected&&!owner.closest('.revision-approval-window'))owner.focus({preventScroll:true});
      callback?.();
    }
    const row=make('div','revision-approval-choices');

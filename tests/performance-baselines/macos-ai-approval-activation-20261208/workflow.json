@@ -1,0 +1,58 @@
+{
+  "ask": {
+    "approvals": [
+      "primary",
+      "related-2"
+    ],
+    "foregroundUnchanged": true,
+    "primaryHistory": 2,
+    "relatedHistory": 2,
+    "reopenedLatestPrimaryFromOriginalBranch": true,
+    "persistedReplayNoNewWrite": true,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "relatedRequests": 6
+  },
+  "deny": {
+    "approvals": [
+      "primary",
+      "related-2"
+    ],
+    "foregroundUnchanged": true,
+    "primaryHistory": 2,
+    "relatedHistory": 0,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "relatedRequests": 6
+  },
+  "close": {
+    "approvals": [
+      "primary",
+      "related-2"
+    ],
+    "foregroundUnchanged": true,
+    "primaryHistory": 2,
+    "relatedHistory": 0,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "relatedRequests": 6
+  },
+  "direction": {
+    "approvals": [
+      "primary-direction",
+      "primary-feedback",
+      "primary",
+      "related-direction",
+      "related-feedback",
+      "related-2"
+    ],
+    "foregroundUnchanged": true,
+    "primaryHistory": 2,
+    "relatedHistory": 2,
+    "reopenedLatestPrimaryFromOriginalBranch": true,
+    "persistedReplayNoNewWrite": true,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "relatedRequests": 8
+  }
+}

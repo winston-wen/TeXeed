@@ -455,6 +455,8 @@ AI 阅读区的鼠标拖动沿用[共同说明](ai-workspace.md)。双键捕获�
 
 执行前询问的改稿窗口沿用[审批交互](ai-workspace.md#连接与会话)。初次打开由项目窗口拥有，窗口本身先获得焦点，不预选授权动作。原轮及连带轮次都可提交其他意见。拟稿预览使用应用附带的 Cascadia Code Regular；可用的 Microsoft YaHei UI 作为预览的中文后备字体，不随 Mac 应用分发。[KUMA 功能与审批复测](../tests/performance-baselines/macos-ai-revision-approval-20261207/)
 
+审批窗可以与项目来回切换。关闭仍有焦点的审批窗时，项目窗口重新获得焦点。若已切回项目输入框或其他窗口，取消审批请求后保留当前焦点和选区。 [AppKit 窗口激活实测](../tests/performance-baselines/macos-ai-approval-activation-20261208/)
+
 「等待你确认答案」在当前轮页脚，同一行依次显示确认和结束按钮。确认后焦点回工作区，同一页脚切换为等待或生成状态，题目和其他草稿不换位置。[KUMA 坐标及原生回环复测](../tests/performance-baselines/macos-ai-practice-footer-20261207/)
 
 练习的「添加附件」按钮显示当前选择、提交或上次提交的项数。悬停可查看用途、待发送和未勾选的具体文件。发送只携带仍勾选的项，解锁和重开保留上一份提交记录。从该控件点按或右键均可上传文件、引用文件或引用文件夹。 [练习附件复测](../tests/performance-baselines/macos-ai-practice-attachment-state-20261206/)

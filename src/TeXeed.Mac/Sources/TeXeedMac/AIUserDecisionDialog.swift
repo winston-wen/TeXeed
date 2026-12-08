@@ -179,10 +179,10 @@ import CoreText
     func windowWillStartLiveResize(_ notification: Notification) { manualSize = true }
 
     func windowWillClose(_ notification: Notification) {
-        let wasKey = window.isKeyWindow || NSApp.keyWindow == nil
+        let returnToOwner = NSApp.isActive && window.isKeyWindow
         let owner = owner
         owner?.removeChildWindow(window)
-        if NSApp.isActive, let owner, wasKey || owner.isKeyWindow {
+        if returnToOwner, let owner {
             _ = owner.makeFirstResponder(owner)
             owner.makeKey()
         }

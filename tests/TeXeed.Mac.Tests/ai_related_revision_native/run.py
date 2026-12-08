@@ -11,6 +11,7 @@ from statistics import median
 import subprocess
 import tempfile
 from threading import Thread
+from time import sleep
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -266,7 +267,7 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bridge", type=Path, required=True)
+    parser.add_argument("--bridge", type=Path)
     parser.add_argument("--resources", type=Path)
     parser.add_argument("--source-root", type=Path, default=ROOT)
     parser.add_argument("--binary", type=Path)
@@ -276,19 +277,69 @@ def main():
                         help="Compare the same phase in both versions, with related review enabled on both")
     parser.add_argument("--before", action="store_true")
     parser.add_argument("--build-only", action="store_true")
+    parser.add_argument("--activation", action="store_true", help="measure native window activation in foreground")
     phases = ("full", "ask", "deny", "close", "permission", "version", "skip", "draft", "feedback", "direction")
     parser.add_argument("--phase", choices=phases, action="append")
     parser.add_argument("--samples", type=int, default=7)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-ai-related-revision")
     args = parser.parse_args()
-    if bool(args.baseline_binary) != bool(args.baseline_bridge):
+    if not args.activation and not args.build_only and args.bridge is None:
+        parser.error("--bridge is required for the related revision workflow")
+    if not args.activation and bool(args.baseline_binary) != bool(args.baseline_bridge):
         parser.error("Supply the baseline binary and bridge together")
     args.output.mkdir(exist_ok=True, parents=True)
     directory = Path(tempfile.mkdtemp(prefix="native-", dir=args.output.resolve()))
     print(directory, flush=True)
-    binary = args.binary.resolve() if args.binary else build(args.source_root, directory, args.resources)
+    probe_source = HERE / ("ActivationProbe.swift" if args.activation else "Probe.swift")
+    binary = args.binary.resolve() if args.binary else build(args.source_root, directory, args.resources, probe_source=probe_source)
     print(binary, flush=True)
     if args.build_only:
+        return
+    if args.activation:
+        def sample(executable, log):
+            # WindowServer and the previous app finish processing deactivation after the probe exits.
+            sleep(0.45)
+            result = subprocess.run([executable], text=True, capture_output=True, timeout=40)
+            (directory / log).write_text(result.stdout + result.stderr)
+            assert result.returncode == 0, result.stderr
+            return json.loads(result.stdout)
+
+        def check_focus(trace):
+            states = {(row["phase"], row["stage"]): row for row in trace["trace"]}
+            assert trace["projectEditorStayedFocused"] and trace["projectEdited"] and trace["caretPreserved"], trace
+            active = states["cancel-on-owner", "cancelled"]
+            assert (active["key"], active["projectFocus"], active["result"]) == ("project", "项目输入框", "deny"), active
+            other = states["cancel-on-other-window", "cancelled"]
+            assert (other["key"], other["otherFocus"], other["result"]) == ("other", "项目输入框", "deny"), other
+            background = states["cancel-in-background", "cancelled"]
+            assert trace["backgroundChecked"] and not background["activeApp"] and background["foreground"] == "prior", background
+            assert states["approve", "approval-returned"]["dialogFocus"] == "其他意见", trace
+            for phase, stage, result in (("approve", "approved", "approve"), ("deny", "finished", "deny"),
+                                         ("close", "finished", "deny"), ("minimize", "finished", "deny")):
+                closed = states[phase, stage]
+                assert (closed["key"], closed["projectFocus"], closed["result"]) == ("project", "window", result), closed
+
+        if args.baseline_binary:
+            pairs = []
+            for index in range(args.samples + 1):
+                configs = [("baseline", args.baseline_binary.resolve()), ("candidate", binary)]
+                if index % 2:
+                    configs.reverse()
+                pair = {label: sample(executable, f"{index}-{label}.log") for label, executable in configs}
+                check_focus(pair["candidate"])
+                if index:
+                    pairs.append(pair)
+                print(f"Activation pair {index}/{args.samples}", flush=True)
+            metrics = ("elapsedMs", "netLiveBytes", "ownedVisibleViews", "cancelMs", "cancelNetLiveBytes")
+            trace = {key: dict(baseline=median(p["baseline"][key] for p in pairs),
+                               candidate=median(p["candidate"][key] for p in pairs),
+                               pairedDelta=median(p["candidate"][key] - p["baseline"][key] for p in pairs)) for key in metrics}
+            trace["pairs"] = pairs
+        else:
+            trace = sample(binary, "probe.log")
+            if not args.before:
+                check_focus(trace)
+        (directory / "activation.json").write_text(json.dumps(trace, ensure_ascii=False, indent=2) + "\n")
         return
     bridge = args.bridge.resolve()
     if args.baseline_binary:
