@@ -79,9 +79,22 @@ window.turnDecision=(()=>{
     const turn=form&&current().turns.find(t=>t.id===form.closest('.turn')?.id);
     return turn?.decision?.id===form?.dataset.decision&&turn?.decision?turn:null;
   }
+  function continuationRequest(conversation,turn){
+    const history=[...(conversation.inheritedContext||[]),...conversation.turns.slice(0,conversation.turns.indexOf(turn)+1).map(item=>({
+      id:item.id,question:item.question,answer:turnRevision.snapshot(item),incomplete:!!item.incomplete,
+      annotations:item.annotations||[],
+      decisions:item.decisions||[],
+      ...(item.decision?{pendingQuestion:item.decision.question,options:item.decision.options,
+        ...(item.decision.confirmed?{confirmedAnswer:item.decision.draft}:{})}:{}),
+      observations:(item.segments||[]).filter(segment=>segment.kind==='activity'&&segment.details)
+        .map(segment=>({text:segment.text,details:segment.details}))
+    }))];
+    return structuredClone({history,question:turn.decision.question,answer:turn.decision.draft});
+  }
   function resume(conversation,turn){
     const question=turn.decision,viewVersion=readingRestoreVersion;
-    const job={turn,timers:[]};
+    const continuation=continuationRequest(conversation,turn);
+    const job={turn,timers:[],continuation};
     requests.set(conversation.id,job);
     job.timers.push(setTimeout(()=>{
       if(requests.get(conversation.id)!==job)return;
@@ -94,12 +107,12 @@ window.turnDecision=(()=>{
       delete question.confirmed;
       if(question.task){
         const target=conversation.turns.find(t=>t.id===question.task.turnId);
-        if(target)turnRevision.askAi(target,question.draft,null,turn,viewVersion);
+        if(target)turnRevision.askAi(target,continuation.answer,null,turn,viewVersion);
         if(turn.decision===question){persist();showWait(turn);}
         return;
       }
       const previous=turn.answer,previousHtml=turn.answerHtml,undo=finish(turn);
-      const reply=question.results?.[question.options?.indexOf(question.draft)]||'已收到你的回答。';
+      const reply=question.results?.[question.options?.indexOf(continuation.answer)]||'已收到你的回答。';
       turn.answer=[previous,reply].filter(Boolean).join('\n\n');
       delete turn.answerHtml;
       if(!persist()){undo();turn.answer=previous;turn.answerHtml=previousHtml;}

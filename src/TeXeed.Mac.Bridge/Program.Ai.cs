@@ -333,7 +333,7 @@ internal static partial class Program
                     (!turn.IsIncomplete && !turn.IsWaitingForInput || turn.ContextEntries.Any(entry => entry.HasAttachments)))
                 .Select(turn => AiSteeringHistory.WithContext(turn with
                 {
-                    Answer = replaying && turn.IsIncomplete ? RetryHistoryAnswer(turn)
+                    Answer = replaying && turn.IsIncomplete ? IncompleteHistoryAnswer(turn)
                         : !replaying && (turn.IsIncomplete || turn.IsWaitingForInput) ? "" : CurrentAnswer(turn)
                 }, steeringHistory)).ToArray();
             var submitted = queued?.Entries ?? (retry is null ? SnapshotSelectedEntries(root, conversation, ct)
@@ -463,8 +463,8 @@ internal static partial class Program
         return NotebookSnapshot(saved, current.Id);
     }
 
-    // Match the WPF retry context without rewriting the previously stopped turn or executing its tool calls.
-    private static string RetryHistoryAnswer(AiTurn turn)
+    // Recover the WPF history text for a stopped reply saved by Mac without the unfinished marker.
+    private static string IncompleteHistoryAnswer(AiTurn turn)
     {
         const string incomplete = "[本轮未完成]";
         if (turn.Answer.StartsWith(incomplete, StringComparison.Ordinal) ||

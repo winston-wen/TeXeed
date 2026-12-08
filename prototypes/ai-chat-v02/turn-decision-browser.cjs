@@ -201,6 +201,34 @@ module.exports=async function checkTurnDecision(page){
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   near((await paragraph.boundingBox()).y,beforeReply);
   assert(await page.locator('.app').evaluate(el=>el===document.activeElement));
+
+  await page.evaluate(()=>{
+    const c=current();
+    c.turns=[
+      {id:'context-stopped',question:'先前中止的指令',answer:'先前中止的残答',incomplete:true,endReason:'user',
+        segments:[{kind:'activity',text:'读取材料',details:'先前中止的操作记录'}]},
+      {id:'context-waiting',question:'另一轮用户指令',answer:'另一轮的部分回答',segments:[],
+        decision:{id:'earlier-choice',question:'另一轮尚未确认的题面',draft:'不能发出的文字草稿'}},
+      {id:'context-target',question:'本轮原任务',answer:'本轮的部分回答',segments:[],
+        decision:{id:'target-choice',question:'接下来选什么？',options:['明确选择'],results:['按明确选择完成。'],draft:''}},
+      {id:'context-later',question:'后续轮次的用户问题',answer:'后续轮次的答复',segments:[]}
+    ];
+    renderTurns();persist();
+  });
+  const target=page.locator('#context-target');
+  await target.getByLabel('明确选择').check();
+  await target.getByRole('button',{name:'确认并继续',exact:true}).click();
+  const request=await page.evaluate(()=>running?.continuation);
+  assert.deepEqual(request.history.map(item=>item.id),['context-stopped','context-waiting','context-target']);
+  assert.equal(request.history[0].answer,'先前中止的残答');
+  assert.equal(request.history[0].incomplete,true);
+  assert.equal(request.history[0].observations[0].details,'先前中止的操作记录');
+  assert.equal(request.history[1].pendingQuestion,'另一轮尚未确认的题面');
+  assert.doesNotMatch(JSON.stringify(request),/不能发出的文字草稿|保留第二份主草稿/);
+  assert.equal(request.answer,'明确选择');
+  await target.getByText('按明确选择完成。',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>current().turns[1].decision.draft),'不能发出的文字草稿');
+  assert.equal(await page.evaluate(()=>current().turns[3].answer),'后续轮次的答复');
   console.log('PASS: blocking direction question, explicit confirmation, persistent choices, same-turn continuation and independent draft');
 };
 

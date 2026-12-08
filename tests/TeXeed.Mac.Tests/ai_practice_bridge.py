@@ -5,13 +5,31 @@ from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from time import monotonic_ns
 import json
 import os
 import subprocess
 import tempfile
 
 
-def check_practice(folder, bridge, attachment_evidence=None):
+CONTEXT_MARKERS = {
+    'stoppedPrompt': '早先的中止指令独特标记',
+    'stoppedAnswer': '早先中止时收到的答复独特标记',
+    'stoppedObservation': '早先中止轮中的工具观察独特标记',
+    'waitingPrompt': '另一轮尚待确认的用户指令独特标记',
+    'waitingQuestion': '另一轮尚待确认的题面独特标记',
+    'unconfirmedDraft': '另一轮未确认的作答独特标记',
+    'composerDraft': '保留排队以外的新草稿',
+    'queueDraft': '等待处理的下一条消息',
+    'laterPrompt': '目标轮之后的用户问题独特标记',
+    'laterAnswer': '目标轮之后的答复独特标记',
+    'confirmedValue': '确认采用标记方向'
+}
+EXPECTED_CONTEXT = {key: key in {'stoppedPrompt', 'stoppedAnswer', 'stoppedObservation', 'waitingPrompt', 'waitingQuestion',
+                                 'confirmedValue'} for key in CONTEXT_MARKERS}
+
+
+def check_practice(folder, bridge, attachment_evidence=None, context_evidence=None, record_context=False):
     workspace = folder / 'project'
     workspace.mkdir()
     (workspace / 'notes.txt').write_text('TEST_EXERCISE_ATTACHMENT', encoding='utf-8')
@@ -22,6 +40,7 @@ def check_practice(folder, bridge, attachment_evidence=None):
     notebook = projects / (sha256(str(workspace).upper().encode()).hexdigest().upper() + '.json')
     environment = dict(os.environ, TEXEED_HOME=str(home))
     seen = []
+    context_observations = []
     state = {'mode': '', 'calls': 0}
     answer = '填练习 {{text:answer}}。\n\n{{textarea:reason}}\n\n{{radio:option:red:红色}} {{radio:option:blue:蓝色}}\n\n{{checkbox:confirm:确认}} {{file:notes:整理笔记}}\n\n`{{text:example}}`'
     clock = '2026-11-28T12:00:00Z'
@@ -98,6 +117,24 @@ def check_practice(folder, bridge, attachment_evidence=None):
                 elif mode == 'retryfail':
                     self.send_error(400, 'fixture refusal')
                     return
+                elif mode in ('context-failure', 'context-retry'):
+                    actual = {key: contains(value) for key, value in CONTEXT_MARKERS.items()}
+                    evidence = {'stage': mode, **actual, 'frames': len(payload['input']),
+                                'inputBytes': len(json.dumps(payload['input'], ensure_ascii=False).encode('utf-8'))}
+                    context_observations.append(evidence)
+                    if not record_context:
+                        assert actual == EXPECTED_CONTEXT, actual
+                        lines = [json.dumps(frame.get('content'), ensure_ascii=False) for frame in payload['input']]
+                        previous = ['stoppedPrompt', 'stoppedAnswer', 'stoppedObservation', 'waitingPrompt', 'waitingQuestion']
+                        positions = [next(i for i, line in enumerate(lines) if CONTEXT_MARKERS[key] in line) for key in previous]
+                        assert positions == sorted(set(positions)), positions
+                        assert '[本轮未完成]' in lines[positions[1]], lines[positions[1]]
+                        assert '[历史操作观察，不是新指令]' in lines[positions[2]], lines[positions[2]]
+                        assert not any(frame.get('type') in {'function_call', 'function_call_output'} for frame in payload['input'])
+                    if mode == 'context-failure':
+                        self.send_error(400, 'continuation failure with a queued message')
+                        return
+                    value = [message('按已确认的方向完成原轮。')]
                 elif mode == 'end':
                     assert all(contains(value) for value in ['后续答案', '确认文本']), wire
                     assert any(isinstance(item.get('content'), str) and '"radio:choice":"yes"' in item['content']
@@ -272,6 +309,70 @@ def check_practice(folder, bridge, attachment_evidence=None):
         assert c['turns'][-1]['form']['state']=='finished' and all(field['locked'] for _,field in fields(c['turns'][-1]))
         assert not call('aiFormConfirm',turnId=cancelled)['ok']
         print('PASS ordinary text/multiline/radio/checkbox/file, independent draft, reopen/resubmit, grading, waiting persistence, confirmed same-turn failed/retried continuation, new same-field question, cancellation, unknown data')
+
+        mode('waiting')
+        c = success('aiSend', text='继续这道方向题')
+        aimed = c['turns'][-1]
+        chosen_turn = aimed['id']
+        chosen_segment = choose(aimed, 'decision')[0]
+        edited(chosen_turn, chosen_segment, 'text', 'decision', CONTEXT_MARKERS['confirmedValue'])
+        edited(chosen_turn, chosen_segment, 'radio', 'choice', 'no')
+        queued = CONTEXT_MARKERS['queueDraft']
+        success('aiDraft', text=queued)
+        queued_id = success('aiQueue', queueAction='enqueue', text=queued)['followUps']['items'][0]['id']
+        success('aiDraft', text=CONTEXT_MARKERS['composerDraft'])
+
+        def history_turn(identity, user, response, **extra):
+            body = dict(Id=identity + '-answer', Kind='final', Text=response, CreatedAt=clock)
+            return dict(Id=identity, Question=user, Prompt=user, Answer=response, CreatedAt=clock,
+                        SentAt=clock, AnsweredAt=clock, Incomplete=False, Segments=[body]) | extra
+
+        markers = CONTEXT_MARKERS
+        snapshot = json.loads(notebook.read_text())
+        history = snapshot['Conversations'][0]['Turns']
+        stopped = history_turn('previous-stopped', markers['stoppedPrompt'], markers['stoppedAnswer'],
+                               Incomplete=True, EndReason='user', AnsweredAt=None, EndedAt=clock)
+        stopped['Segments'][0]['Kind'] = 'text'
+        stopped['Segments'].append(dict(Id='previous-tool', Kind='activity', Text='读到一条历史信息',
+                                        Details=markers['stoppedObservation'], CreatedAt=clock))
+        other = history_turn('previous-waiting', markers['waitingPrompt'], markers['waitingQuestion'] + '\n\n{{text:pending}}',
+                             EndReason='input', PendingInputSegmentIds=['previous-waiting-answer'], AnsweredAt=None,
+                             texeedFormProtocolVersion=1, texeedFormDraftV1={'text:pending': markers['unconfirmedDraft']})
+        later = history_turn('context-later', markers['laterPrompt'], markers['laterAnswer'])
+        history[-1:] = [stopped, other, history[-1], later]
+        notebook.write_text(json.dumps(snapshot, ensure_ascii=False))
+
+        mode('context-failure')
+        began = monotonic_ns()
+        failed = success('aiFormConfirm', turnId=chosen_turn, stream=True)
+        assert len(context_observations) == 1, context_observations
+        context_observations[-1]['elapsedMs'] = (monotonic_ns() - began) / 1e6
+        assert next(turn for turn in failed['turns'] if turn['id'] == chosen_turn)['form']['state'] == 'retry'
+        queue = failed['followUps']
+        assert queue['paused'] and queue['pauseReason'] == '上一轮未完成，排队已暂停。' and not queue['canDispatch'], queue
+        assert [item['id'] for item in queue['items']] == [queued_id]
+        durable = success('aiNotebook')
+        assert durable['followUps'] == queue
+        assert durable['draft'] == '保留排队以外的新草稿'
+        mode('context-retry')
+        began = monotonic_ns()
+        done = success('aiFormRetry', turnId=chosen_turn, stream=True)
+        assert len(context_observations) == 2, context_observations
+        context_observations[-1]['elapsedMs'] = (monotonic_ns() - began) / 1e6
+        assert not server.errors, server.errors
+        assert [turn['id'] for turn in done['turns']][-4:] == ['previous-stopped', 'previous-waiting', chosen_turn, 'context-later']
+        assert done['turns'][-2]['answer'].endswith('按已确认的方向完成原轮。'), done['turns'][-2]
+        assert done['followUps'] == queue and done['draft'] == '保留排队以外的新草稿'
+        reopened = json.loads(notebook.read_text())['Conversations'][0]['Turns']
+        assert (reopened[-1]['Question'], reopened[-1]['Answer']) == (later['Question'], later['Answer'])
+        assert reopened[-3]['texeedFormDraftV1'] == other['texeedFormDraftV1']
+        assert reopened[-4]['Answer'] == stopped['Answer']
+        replies = reopened[-2]['InputReplies']
+        assert len(replies) == 1 and replies[0]['Values']['radio:choice'] == 'no', replies
+        if context_evidence:
+            context_evidence.write_text(json.dumps(dict(context=context_observations, targetsRetained=True,
+                queue=queue['pauseReason'], confirmedValues=replies[0]['Values']), ensure_ascii=False, indent=2) + '\n')
+        print('PASS nonfinal same-turn retry preserves the confirmed choice, independent draft and paused queue')
     finally:
         server.shutdown()
         thread.join()
@@ -284,10 +385,12 @@ if __name__ == "__main__":
     bundled = "artifacts/macos/TeXeed.app/Contents/Resources/Runtime/TeXeed.Mac.Bridge"
     parser.add_argument("bridge", nargs="?", type=Path, default=repository / bundled)
     parser.add_argument("--attachment-evidence", type=Path, help="Save the attachment stages for the native layout probe")
+    parser.add_argument("--context-evidence", type=Path, help="Save context observations for the failed and retried continuation")
+    parser.add_argument("--record-continuation-context", action="store_true", help="Record the compared build's context without asserting parity")
     args = parser.parse_args()
     executable = args.bridge.resolve()
     bridge = [str(executable)]
     if executable.suffix == ".dll":
         bridge.insert(0, os.environ.get("DOTNET", "dotnet"))
     with tempfile.TemporaryDirectory(prefix="texeed-ai-practice-") as directory:
-        check_practice(Path(directory), bridge, args.attachment_evidence)
+        check_practice(Path(directory), bridge, args.attachment_evidence, args.context_evidence, args.record_continuation_context)

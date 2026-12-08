@@ -295,9 +295,10 @@ internal static partial class Program
             conversation.Turns[conversation.Turns.IndexOf(turn)] = running;
             foreach (var file in files) conversation.Entries.Remove(file);
             var steeringHistory = SteeringHistory(conversation);
+            // Keep earlier stopped replies and unanswered questions for a same-turn continuation.
             history = conversation.InheritedTurns.Concat(conversation.Turns.TakeWhile(item => item.Id != turnId))
-                .Where(item => !item.IsIncomplete && !item.IsWaitingForInput)
-                .Select(item => item with { Answer = CurrentAnswer(item) }).Append(running)
+                .Select(item => item with { Answer = item.IsIncomplete ? IncompleteHistoryAnswer(item) : CurrentAnswer(item) })
+                .Append(running)
                 .Select(item => AiSteeringHistory.WithContext(item, steeringHistory)).ToArray();
             context = new(ModelContextWindow(request, running.Model), conversation.ContextMemory, conversation.ParentConversationId is not null);
             conversation.UpdatedAt = DateTimeOffset.UtcNow;
