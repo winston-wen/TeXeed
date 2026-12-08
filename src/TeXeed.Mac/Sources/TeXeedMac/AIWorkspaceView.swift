@@ -1973,6 +1973,7 @@ private extension NSAttributedString.Key {
             let number = row.index
             let turn = turns[number]
             let live = isSending && turn.id == acceptedTurnID && retryingTurn == nil
+            let turnStartOffset = result.length
             if !turn.foldState.collapsed { result.append(live ? Self.liveQuestionTop : Self.questionTop) }
             readingMarkers.append(.init(id: turn.id, start: NSRange(location: result.length, length: 1),
                                         collapsed: turn.foldState.collapsed, compactGroup: row.compacted ? row.group : nil))
@@ -2088,7 +2089,7 @@ private extension NSAttributedString.Key {
             hasReadingJoinBaselines = true
             foldControls.append(.init(id: turn.id, target: NSRange(location: sentStart, length: turn.sentTime.utf16.count),
                                       label: nil, hint: nil, isTimestamp: true,
-                                      unfoldedScrollAnchor: NSRange(location: sample, length: 1)))
+                                      unfoldedScrollAnchor: NSRange(location: live ? sample : turnStartOffset, length: 1)))
             let turnStart = result.length
             let accepted = turn.id == acceptedTurnID && retryingTurn == nil
             if accepted || turn.id == retryingTurn && !continuingPractice {
@@ -3802,14 +3803,17 @@ private extension NSAttributedString.Key {
     }
 
     private func placeDisplayFormulaScrollers(in visible: NSRange) {
-        guard let storage = transcript.textStorage else { return }
+        let viewport = reading.documentVisibleRect
+        // A tab can be temporarily clipped by its ancestors during activation.
+        // Use the same document viewport as visibleCharacters so the rail survives that layout pass.
+        guard !viewport.isEmpty, let storage = transcript.textStorage else { return }
         let range = NSIntersectionRange(visible, NSRange(location: 0, length: storage.length))
         var retained = Set<ObjectIdentifier>()
         storage.enumerateAttribute(.attachment, in: range) { value, range, _ in
             guard let formula = value as? AIReadingDisplayFormulaAttachment,
                   let glyph = placementRectangle(range.location, in: transcript) else { return }
             guard formula.overflows(glyph.width) else { formula.horizontalOffset = 0; return }
-            guard glyph.intersects(transcript.visibleRect) else { return }
+            guard glyph.intersects(viewport) else { return }
             let key = ObjectIdentifier(formula)
             let view = formulaScrollers[key] ?? {
                 let scroller = AIReadingFormulaScrollView(formula)

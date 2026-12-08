@@ -10,7 +10,7 @@ import Darwin
     struct Failure: LocalizedError { let errorDescription: String? }
 
     static func main() {
-        NSApplication.shared.setActivationPolicy(.accessory)
+        NSApplication.shared.setActivationPolicy(CommandLine.arguments.contains("--edge-open") ? .prohibited : .accessory)
         Task {
             do {
                 let result = try await run()
@@ -49,7 +49,8 @@ import Darwin
     static func run() async throws -> [String: Any] {
         let capture = CommandLine.arguments.contains("--capture")
         let output = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
-        let frame = NSRect(x: -2800, y: 75, width: 876, height: 727)
+        let edge = CommandLine.arguments.contains("--edge-open")
+        let frame = NSRect(x: -2800, y: 75, width: edge ? 780 : 876, height: 727)
         let window = FoldGeometryWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.alphaValue = 0
@@ -60,6 +61,9 @@ import Darwin
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "missing answer reader")
         let roller = try require(reader.enclosingScrollView, "missing native scroll clip")
         let overlay = try require(views(pane).compactMap { $0 as? AITurnFoldOverlay }.first, "missing fold paint layer")
+        #if FOLD_NATIVE_SURFACES
+        if edge { return try await openAtViewportEdge(pane: pane, window: window, reader: reader, scroll: roller) }
+        #endif
         let data = [
             FoldFixture(name: "solo", numbers: ["[2]"], folded: 2...2, group: false),
             FoldFixture(name: "ordinary", numbers: ["[2]", "[3]", "[4]"], folded: 2...4, group: false),
@@ -164,6 +168,128 @@ import Darwin
     }
 
     #if FOLD_NATIVE_SURFACES
+    private static func edgeNotebook(_ id: String) throws -> AINotebook {
+        let turns: [[String: Any]] = (1...39).map { i in
+            let question = i == 39 ? "末轮短问。" : i >= 9 ? "折叠夹具第 \(i) 轮。" : "合成提问 \(i)。"
+            let body: String
+            if i == 1 {
+                body = (1...90).map { "首轮长文 " + String(format: "%02d", $0) + "。后文记录已知条件。" }.joined(separator: "\n\n")
+            } else if i == 3 { body = "合成短答 3，保留正常阅读内容。" }
+            else { body = i == 39 ? "末轮短答。" : "短答。" }
+            let segment: [String: Any] = ["id": "answer-\(i)", "kind": "final", "text": body, "revision": "original"]
+            var turn: [String: Any] = ["id": "turn-\(i)", "question": question, "answer": body, "incomplete": false,
+                                       "sentTime": "2026-12-07 (+8) 13:48:00 发送", "answerTime": "2026-12-07 (+8) 13:48:06 答复",
+                                       "collapsed": (2...38).contains(i), "segments": [segment],
+                                       "references": [], "attachmentNames": [], "hasRevisions": false, "hasRevisionDraft": false]
+            if (6...8).contains(i) { turn["foldGroup"] = "later-compact" }
+            if i == 3 {
+                turn["sentQuestion"] = ["segmentId": "sent-3", "revision": "original",
+                    "rows": [["index": 1, "prefix": "#1 · 合成引文：", "copyText": "回源标记",
+                              "parts": [["text": "回源标记", "display": false]]]]]
+                turn["references"] = [["id": "sent-3-1", "ownerId": "turn:turn-3:1", "title": "合成引文",
+                                        "text": "回源标记", "selected": true, "protected": false, "selectionLocked": false,
+                                        "sources": [], "pdfBlocks": [], "imageCount": 0, "readingNumber": 1]]
+            }
+            return turn
+        }
+        let conversation: [String: Any] = ["id": id, "title": "轮次布局合成夹具", "draft": "保留输入稿", "turns": turns,
+                                           "permission": "readOnly", "references": [], "attachments": [], "children": []]
+        return try JSONDecoder().decode(AINotebook.self, from: JSONSerialization.data(
+            withJSONObject: ["activeConversationId": id, "conversations": [conversation]]))
+    }
+
+    static func openAtViewportEdge(pane: AIWorkspaceView, window: NSWindow, reader: AIReadingTextView,
+                                   scroll: NSScrollView) async throws -> [String: Any] {
+        let historical = CommandLine.arguments.contains("--historical")
+        let foreground = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        var trials: [[String: Any]] = []
+        for startY in [CGFloat(-10), 46] {
+            pane.applyTheme(dark: true)
+            pane.show(try edgeNotebook("edge-\(startY)"))
+            pane.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(120))
+            let fold = try geometry(characterRange("[3]", in: reader), in: reader).line
+            let clip = scroll.contentView
+            var bounds = clip.bounds
+            bounds.origin.y = fold.minY - startY
+            clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+            scroll.reflectScrolledClipView(clip)
+            pane.layoutSubtreeIfNeeded()
+            let baseY = scroll.documentVisibleRect.minY
+            let rowY = fold.minY - baseY
+            try check(abs(rowY - startY) < 0.5, "could not position folded row: \(rowY) instead of \(startY)")
+            let point = NSPoint(x: reader.convert(NSPoint(x: 78, y: 0), from: pane).x,
+                                y: baseY + startY + (startY < 0 ? 17 : 7))
+            let viewPoint = reader.convert(point, to: nil)
+            let hit = pane.hitTest(pane.superview?.convert(viewPoint, from: nil) ?? viewPoint)
+            let control = try require(hit as? AITurnFoldFocusTarget, "pointer did not hit the native folded row: \(String(describing: hit))")
+            try check(control.part == .row && control.turnID == "turn-3", "wrong row received the click")
+            func mouse(_ count: Int) throws {
+                let event = try require(NSEvent.mouseEvent(with: .leftMouseDown, location: viewPoint,
+                    modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: count, clickCount: count, pressure: 1), "could not produce native double click")
+                control.mouseDown(with: event)
+            }
+            try mouse(1)
+            try check(window.firstResponder === scroll && scroll.documentVisibleRect.minY == baseY,
+                      "folded row single click changed viewport or focus")
+            let before = heap()
+            let began = ContinuousClock.now
+            try mouse(2)
+            pane.layoutSubtreeIfNeeded()
+            func state(at delay: Int) throws -> [String: Any] {
+                let visible = scroll.documentVisibleRect
+                let questionRange = try characterRange("合成提问 3。", in: reader)
+                let answerRange = try characterRange("合成短答 3，保留正常阅读内容。", in: reader)
+                let question = try geometry(questionRange, in: reader).line.minY
+                let body = try geometry(answerRange, in: reader).line.minY
+                let text = reader.string as NSString
+                let timestamp = text.range(of: "2026-12-07 (+8) 13:48:00 发送", options: [], range: NSRange(location: NSMaxRange(questionRange),
+                                      length: answerRange.location - NSMaxRange(questionRange)))
+                try check(timestamp.location != NSNotFound, "unfolded turn lost the send timestamp")
+                let sentInk = try geometry(timestamp, in: reader)
+                let sent = sentInk.line.minY
+                let point = NSPoint(x: 12, y: visible.minY + 1)
+                let offset = reader.characterIndexForInsertion(at: point)
+                let line = offset < text.length ? text.substring(with: text.lineRange(for: NSRange(location: offset, length: 0))) : ""
+                let elapsed = began.duration(to: .now).components
+                return ["delayMS": delay, "elapsedMS": Double(elapsed.seconds) * 1_000 + Double(elapsed.attoseconds) / 1e15,
+                        "scrollY": visible.minY, "questionY": question - visible.minY, "sentY": sent - visible.minY,
+                        "sentBaselineY": sentInk.baseline - visible.minY, "answerY": body - visible.minY,
+                        "visibleTopLine": line.trimmingCharacters(in: .whitespacesAndNewlines),
+                        "focusInViewport": window.firstResponder === scroll,
+                        "netLiveBytes": heap() - before,
+                        "visibleControls": views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+            }
+            var frames = [try state(at: 0)]
+            var previous = 0
+            for delay in [50, 200, 750] {
+                try await Task.sleep(for: .milliseconds(delay - previous))
+                pane.layoutSubtreeIfNeeded()
+                frames.append(try state(at: delay))
+                previous = delay
+            }
+            try check(reader.string.contains("合成提问 3。") && !reader.string.contains("合成提问 2。") &&
+                      !reader.string.contains("合成提问 4。") && reader.string.contains("[6 ~ 8]"), "unfolding changed other rows")
+            if !historical {
+                let expectedSent = startY + 59.247
+                let expectedTop = startY < 0 ? "[3]" : "[2]"
+                try check(frames.allSatisfy { frame in
+                    abs((frame["sentY"] as? CGFloat ?? 0) - expectedSent) < 0.25 &&
+                    abs((frame["sentBaselineY"] as? CGFloat ?? 0) - expectedSent - 20.893) < 0.25 &&
+                    (frame["visibleTopLine"] as? String)?.hasPrefix(expectedTop) == true &&
+                    frame["focusInViewport"] as? Bool == true
+                }, "Expansion moved the viewport or sent timestamp: \(frames)")
+            }
+            let draft = views(pane).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }
+            try check(draft?.string == "保留输入稿", "unfolding changed the original draft")
+            trials.append(["foldedRowY": rowY, "clickY": point.y - baseY, "initialScrollY": baseY,
+                           "frames": frames])
+        }
+        try check(foreground == NSWorkspace.shared.frontmostApplication?.processIdentifier, "probe changed foreground app")
+        return ["trials": trials, "metrics": [:]]
+    }
+
     static func verifyGeometry(_ row: [String: Any], fixture: String, number: String, panelWidth: CGFloat, overlayX: CGFloat) throws {
         let control = row["paintedControl"] as! [CGFloat]
         try check(near(control[0], 8) && near(control[2], panelWidth - 26) && near(control[3], 28.125),

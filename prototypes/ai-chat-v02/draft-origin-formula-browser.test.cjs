@@ -17,12 +17,14 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
     const parent = await page.evaluate(({ longTeX, draft }) => {
       newConversation();
       const c = current();
-      c.turns = [{ id: 'formula-origin', question: '原式出处', answer: `前述。\n\n$$${longTeX}$$\n\n后述。`, sections: {} }];
+      const preceding = Array.from({length: 20}, (_, i) => `前述第 ${i + 1} 段。`).join('\n\n');
+      const following = Array.from({length: 20}, (_, i) => `后述第 ${i + 1} 段。`).join('\n\n');
+      c.turns = [{ id: 'formula-origin', question: '原式出处', answer: `${preceding}\n\n$$${longTeX}$$\n\n${following}`, sections: {} }];
       c.draft = draft;
       renderConversation();
       return c.id;
     }, fixture);
-    await page.locator('#formula-origin .equation-number').click({ button: 'right' });
+    await page.locator(baseline ? '#formula-origin .equation-number' : '#formula-origin .equation > .math').click({ button: 'right' });
     await page.locator('#branch-conversation').click();
     const child = await page.evaluate(() => ({ id: current().id, source: current().branchSource }));
     assert.equal(child.source.preview.tex, fixture.longTeX);
@@ -66,7 +68,7 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
     await preview.locator('#branch-origin-return').click();
     assert.equal(await page.evaluate(() => current().id), parent);
     assert.equal(await page.locator('#composer').inputValue(), fixture.draft);
-    const link = page.locator('#formula-origin .passage [data-open-child]');
+    const link = page.locator(`#formula-origin .passage [data-open-child="${child.id}"]`);
     if (!baseline) {
       const row = await link.evaluate(button => {
         const equation = button.previousElementSibling;
@@ -77,15 +79,19 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
         const number = label.getBoundingClientRect();
         const captionStyle = getComputedStyle(label);
         const captionCenter = (number.top + number.bottom + parseFloat(captionStyle.marginBottom)) / 2;
+        const reader = document.getElementById('reader').getBoundingClientRect();
+        const selection = getSelection(), selected = selection.rangeCount
+          ? selection.getRangeAt(0).cloneContents().querySelector('.math')?.dataset.tex : null;
         return { overflow: math.scrollWidth - math.clientWidth, belowRow: button.getBoundingClientRect().top >= equation.getBoundingClientRect().bottom,
           numberCentered: Math.abs(captionCenter - (viewport.top + viewport.bottom) / 2) < 1,
           number: label.textContent, focus: document.activeElement.matches('.app'),
-          selection: getSelection().toString() };
+          selected, offsetFromCenter: equation.getBoundingClientRect().top - (reader.top + reader.bottom) / 2 };
       });
       assert.ok(row.overflow > 1000, JSON.stringify(row));
       assert.ok(row.belowRow && row.numberCentered && row.focus, JSON.stringify(row));
       assert.equal(row.number, '(19)');
-      assert.equal(row.selection, '');
+      assert.equal(row.selected, fixture.longTeX);
+      assert.ok(Math.abs(row.offsetFromCenter) < 1, JSON.stringify(row));
       await page.evaluate(childId => {
         const source = state.conversations.find(chat => chat.id === childId).branchSource;
         delete source.endMediaIndex;
@@ -97,6 +103,23 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
         state.conversations.find(chat => chat.id === child.id).branchSource = child.source;
         renderConversation();
       }, child);
+      await page.locator('#formula-origin .equation-number').click({ button: 'right' });
+      await page.locator('#branch-conversation').click();
+      const second = await page.evaluate(() => current().id);
+      assert.notEqual(second, child.id);
+      await preview.locator('#branch-origin-return').click();
+      const returned = await page.evaluate(() => {
+        const equation = document.querySelector('#formula-origin .equation');
+        const clip = document.getElementById('reader').getBoundingClientRect();
+        const selection = getSelection();
+        return {
+          links: Array.from(equation.parentNode.querySelectorAll('[data-open-child]'), button => button.dataset.openChild),
+          selected: selection.rangeCount ? selection.getRangeAt(0).cloneContents().querySelector('.math')?.dataset.tex : null,
+          centered: Math.abs(equation.getBoundingClientRect().top - (clip.top + clip.bottom) / 2) < 1,
+          windowFocus: document.activeElement.matches('.app')
+        };
+      });
+      assert.deepEqual(returned, { links: [child.id, second], selected: fixture.longTeX, centered: true, windowFocus: true });
     }
     await link.click();
     assert.equal(await page.evaluate(() => current().id), child.id);

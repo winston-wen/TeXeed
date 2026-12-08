@@ -1,0 +1,1958 @@
+{
+  "baseline": "85bb7367",
+  "windowsBaseline": "f7428158",
+  "probeSHA256": "218732afbb66d77f4186c8a9726049e0be13edc699afb92eb7da876d3395cd2e",
+  "environment": {
+    "macOS": "27.2.1",
+    "architecture": "arm64",
+    "cpu": "Apple M6",
+    "conditions": "780 x 727 DIP dark reader, four frames through 750 ms after double-click"
+  },
+  "resizeOnly": false,
+  "windowOrdered": false,
+  "captures": {
+    "before": {
+      "metrics": {},
+      "trials": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 86.75,
+              "delayMS": 0,
+              "elapsedMS": 35.967834,
+              "focusInViewport": true,
+              "netLiveBytes": 188464,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 50,
+              "elapsedMS": 86.972375,
+              "focusInViewport": true,
+              "netLiveBytes": 390224,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 200,
+              "elapsedMS": 246.550417,
+              "focusInViewport": true,
+              "netLiveBytes": 393488,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 750,
+              "elapsedMS": 835.596709,
+              "focusInViewport": true,
+              "netLiveBytes": 392704,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 142.75,
+              "delayMS": 0,
+              "elapsedMS": 41.194458,
+              "focusInViewport": true,
+              "netLiveBytes": 61712,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 50,
+              "elapsedMS": 92.488667,
+              "focusInViewport": true,
+              "netLiveBytes": 52160,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 200,
+              "elapsedMS": 254.175417,
+              "focusInViewport": true,
+              "netLiveBytes": 54992,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 750,
+              "elapsedMS": 818.581042,
+              "focusInViewport": true,
+              "netLiveBytes": 53312,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ]
+    },
+    "candidate": {
+      "metrics": {},
+      "trials": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 94.75,
+              "delayMS": 0,
+              "elapsedMS": 29.918,
+              "focusInViewport": true,
+              "netLiveBytes": 188352,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 50,
+              "elapsedMS": 83.759041,
+              "focusInViewport": true,
+              "netLiveBytes": 393648,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 200,
+              "elapsedMS": 245.045333,
+              "focusInViewport": true,
+              "netLiveBytes": 396864,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 750,
+              "elapsedMS": 799.261791,
+              "focusInViewport": true,
+              "netLiveBytes": 392688,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 150.75,
+              "delayMS": 0,
+              "elapsedMS": 39.999084,
+              "focusInViewport": true,
+              "netLiveBytes": 60800,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 50,
+              "elapsedMS": 91.374292,
+              "focusInViewport": true,
+              "netLiveBytes": 44480,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 200,
+              "elapsedMS": 245.908375,
+              "focusInViewport": true,
+              "netLiveBytes": 47280,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 750,
+              "elapsedMS": 816.887084,
+              "focusInViewport": true,
+              "netLiveBytes": 45600,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ]
+    }
+  },
+  "pairedMedianChange": {},
+  "pairs": [
+    {
+      "candidate": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 94.75,
+              "delayMS": 0,
+              "elapsedMS": 32.030417,
+              "focusInViewport": true,
+              "netLiveBytes": 188864,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 50,
+              "elapsedMS": 85.747042,
+              "focusInViewport": true,
+              "netLiveBytes": 370112,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 200,
+              "elapsedMS": 242.980625,
+              "focusInViewport": true,
+              "netLiveBytes": 373328,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 750,
+              "elapsedMS": 827.327708,
+              "focusInViewport": true,
+              "netLiveBytes": 372096,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 150.75,
+              "delayMS": 0,
+              "elapsedMS": 38.928375,
+              "focusInViewport": true,
+              "netLiveBytes": 60144,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 50,
+              "elapsedMS": 90.947,
+              "focusInViewport": true,
+              "netLiveBytes": 11072,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 200,
+              "elapsedMS": 248.586084,
+              "focusInViewport": true,
+              "netLiveBytes": 13840,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 750,
+              "elapsedMS": 837.551875,
+              "focusInViewport": true,
+              "netLiveBytes": 8688,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ],
+      "before": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 86.75,
+              "delayMS": 0,
+              "elapsedMS": 35.13425,
+              "focusInViewport": true,
+              "netLiveBytes": 188320,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 50,
+              "elapsedMS": 85.988833,
+              "focusInViewport": true,
+              "netLiveBytes": 392704,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 200,
+              "elapsedMS": 247.741542,
+              "focusInViewport": true,
+              "netLiveBytes": 395920,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 750,
+              "elapsedMS": 837.127708,
+              "focusInViewport": true,
+              "netLiveBytes": 394688,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 142.75,
+              "delayMS": 0,
+              "elapsedMS": 38.969375,
+              "focusInViewport": true,
+              "netLiveBytes": 61648,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 50,
+              "elapsedMS": 90.536417,
+              "focusInViewport": true,
+              "netLiveBytes": 12864,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 200,
+              "elapsedMS": 250.011667,
+              "focusInViewport": true,
+              "netLiveBytes": 15696,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 750,
+              "elapsedMS": 835.407917,
+              "focusInViewport": true,
+              "netLiveBytes": 14016,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 86.75,
+              "delayMS": 0,
+              "elapsedMS": 35.812125,
+              "focusInViewport": true,
+              "netLiveBytes": 190960,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 50,
+              "elapsedMS": 91.020875,
+              "focusInViewport": true,
+              "netLiveBytes": 394752,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 200,
+              "elapsedMS": 248.540166,
+              "focusInViewport": true,
+              "netLiveBytes": 397968,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 750,
+              "elapsedMS": 817.948541,
+              "focusInViewport": true,
+              "netLiveBytes": 396736,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 142.75,
+              "delayMS": 0,
+              "elapsedMS": 39.249375,
+              "focusInViewport": true,
+              "netLiveBytes": 60272,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 50,
+              "elapsedMS": 94.285625,
+              "focusInViewport": true,
+              "netLiveBytes": 10608,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 200,
+              "elapsedMS": 249.286167,
+              "focusInViewport": true,
+              "netLiveBytes": 13440,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 750,
+              "elapsedMS": 815.229542,
+              "focusInViewport": true,
+              "netLiveBytes": 11760,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ],
+      "candidate": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 94.75,
+              "delayMS": 0,
+              "elapsedMS": 35.441958,
+              "focusInViewport": true,
+              "netLiveBytes": 188400,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 50,
+              "elapsedMS": 89.325667,
+              "focusInViewport": true,
+              "netLiveBytes": 368016,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 200,
+              "elapsedMS": 244.77625,
+              "focusInViewport": true,
+              "netLiveBytes": 371232,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 750,
+              "elapsedMS": 827.507458,
+              "focusInViewport": true,
+              "netLiveBytes": 370000,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 150.75,
+              "delayMS": 0,
+              "elapsedMS": 38.8985,
+              "focusInViewport": true,
+              "netLiveBytes": 61520,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 50,
+              "elapsedMS": 90.727167,
+              "focusInViewport": true,
+              "netLiveBytes": 12128,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 200,
+              "elapsedMS": 252.422667,
+              "focusInViewport": true,
+              "netLiveBytes": 14896,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 750,
+              "elapsedMS": 823.498708,
+              "focusInViewport": true,
+              "netLiveBytes": 13216,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 94.75,
+              "delayMS": 0,
+              "elapsedMS": 36.066916,
+              "focusInViewport": true,
+              "netLiveBytes": 176528,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 50,
+              "elapsedMS": 89.401083,
+              "focusInViewport": true,
+              "netLiveBytes": 379328,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 200,
+              "elapsedMS": 241.152791,
+              "focusInViewport": true,
+              "netLiveBytes": 382560,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 750,
+              "elapsedMS": 800.000041,
+              "focusInViewport": true,
+              "netLiveBytes": 381920,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 150.75,
+              "delayMS": 0,
+              "elapsedMS": 39.238667,
+              "focusInViewport": true,
+              "netLiveBytes": 60432,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 50,
+              "elapsedMS": 93.146959,
+              "focusInViewport": true,
+              "netLiveBytes": 10864,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 200,
+              "elapsedMS": 252.115209,
+              "focusInViewport": true,
+              "netLiveBytes": 11632,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 750,
+              "elapsedMS": 806.653125,
+              "focusInViewport": true,
+              "netLiveBytes": 10208,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ],
+      "before": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 86.75,
+              "delayMS": 0,
+              "elapsedMS": 35.68675,
+              "focusInViewport": true,
+              "netLiveBytes": 188208,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 50,
+              "elapsedMS": 89.016042,
+              "focusInViewport": true,
+              "netLiveBytes": 394384,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 200,
+              "elapsedMS": 249.954042,
+              "focusInViewport": true,
+              "netLiveBytes": 397600,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 750,
+              "elapsedMS": 807.835458,
+              "focusInViewport": true,
+              "netLiveBytes": 393568,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 142.75,
+              "delayMS": 0,
+              "elapsedMS": 38.043542,
+              "focusInViewport": true,
+              "netLiveBytes": 60608,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 50,
+              "elapsedMS": 91.78775,
+              "focusInViewport": true,
+              "netLiveBytes": 49472,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 200,
+              "elapsedMS": 252.893167,
+              "focusInViewport": true,
+              "netLiveBytes": 50160,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 750,
+              "elapsedMS": 825.634042,
+              "focusInViewport": true,
+              "netLiveBytes": 48480,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 86.75,
+              "delayMS": 0,
+              "elapsedMS": 35.804208,
+              "focusInViewport": true,
+              "netLiveBytes": 177232,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 50,
+              "elapsedMS": 91.105875,
+              "focusInViewport": true,
+              "netLiveBytes": 361232,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 200,
+              "elapsedMS": 250.0095,
+              "focusInViewport": true,
+              "netLiveBytes": 366080,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 750,
+              "elapsedMS": 833.293,
+              "focusInViewport": true,
+              "netLiveBytes": 365296,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 142.75,
+              "delayMS": 0,
+              "elapsedMS": 38.427875,
+              "focusInViewport": true,
+              "netLiveBytes": 62800,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 50,
+              "elapsedMS": 91.771458,
+              "focusInViewport": true,
+              "netLiveBytes": 12768,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 200,
+              "elapsedMS": 244.070333,
+              "focusInViewport": true,
+              "netLiveBytes": 15600,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 750,
+              "elapsedMS": 812.852208,
+              "focusInViewport": true,
+              "netLiveBytes": 13920,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ],
+      "candidate": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 94.75,
+              "delayMS": 0,
+              "elapsedMS": 34.966375,
+              "focusInViewport": true,
+              "netLiveBytes": 188336,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 50,
+              "elapsedMS": 89.403666,
+              "focusInViewport": true,
+              "netLiveBytes": 396384,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 200,
+              "elapsedMS": 250.500208,
+              "focusInViewport": true,
+              "netLiveBytes": 399600,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 750,
+              "elapsedMS": 836.711208,
+              "focusInViewport": true,
+              "netLiveBytes": 399648,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 150.75,
+              "delayMS": 0,
+              "elapsedMS": 40.575334,
+              "focusInViewport": true,
+              "netLiveBytes": 60784,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 50,
+              "elapsedMS": 95.677667,
+              "focusInViewport": true,
+              "netLiveBytes": 39664,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 200,
+              "elapsedMS": 253.521959,
+              "focusInViewport": true,
+              "netLiveBytes": 42432,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 750,
+              "elapsedMS": 827.34975,
+              "focusInViewport": true,
+              "netLiveBytes": 40752,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 94.75,
+              "delayMS": 0,
+              "elapsedMS": 37.139708,
+              "focusInViewport": true,
+              "netLiveBytes": 190736,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 50,
+              "elapsedMS": 87.824041,
+              "focusInViewport": true,
+              "netLiveBytes": 372752,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 200,
+              "elapsedMS": 245.301583,
+              "focusInViewport": true,
+              "netLiveBytes": 375856,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 750,
+              "elapsedMS": 798.331791,
+              "focusInViewport": true,
+              "netLiveBytes": 371824,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 150.75,
+              "delayMS": 0,
+              "elapsedMS": 32.001916,
+              "focusInViewport": true,
+              "netLiveBytes": 65840,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 50,
+              "elapsedMS": 87.381583,
+              "focusInViewport": true,
+              "netLiveBytes": 12432,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 200,
+              "elapsedMS": 239.773875,
+              "focusInViewport": true,
+              "netLiveBytes": 13056,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 750,
+              "elapsedMS": 797.519458,
+              "focusInViewport": true,
+              "netLiveBytes": 11376,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ],
+      "before": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 86.75,
+              "delayMS": 0,
+              "elapsedMS": 35.13025,
+              "focusInViewport": true,
+              "netLiveBytes": 188352,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 50,
+              "elapsedMS": 86.973291,
+              "focusInViewport": true,
+              "netLiveBytes": 399520,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 200,
+              "elapsedMS": 248.0785,
+              "focusInViewport": true,
+              "netLiveBytes": 402736,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 750,
+              "elapsedMS": 829.865166,
+              "focusInViewport": true,
+              "netLiveBytes": 401504,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 142.75,
+              "delayMS": 0,
+              "elapsedMS": 40.128209,
+              "focusInViewport": true,
+              "netLiveBytes": 60224,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 50,
+              "elapsedMS": 90.674792,
+              "focusInViewport": true,
+              "netLiveBytes": 44528,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 200,
+              "elapsedMS": 252.3075,
+              "focusInViewport": true,
+              "netLiveBytes": 47328,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 750,
+              "elapsedMS": 831.298417,
+              "focusInViewport": true,
+              "netLiveBytes": 45648,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 86.75,
+              "delayMS": 0,
+              "elapsedMS": 35.882666,
+              "focusInViewport": true,
+              "netLiveBytes": 188272,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 50,
+              "elapsedMS": 89.750833,
+              "focusInViewport": true,
+              "netLiveBytes": 397888,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 200,
+              "elapsedMS": 251.490666,
+              "focusInViewport": true,
+              "netLiveBytes": 401104,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 750,
+              "elapsedMS": 806.82275,
+              "focusInViewport": true,
+              "netLiveBytes": 399872,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 142.75,
+              "delayMS": 0,
+              "elapsedMS": 40.31025,
+              "focusInViewport": true,
+              "netLiveBytes": 62352,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 50,
+              "elapsedMS": 94.35975,
+              "focusInViewport": true,
+              "netLiveBytes": 37360,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 200,
+              "elapsedMS": 246.23475,
+              "focusInViewport": true,
+              "netLiveBytes": 40160,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 750,
+              "elapsedMS": 807.755292,
+              "focusInViewport": true,
+              "netLiveBytes": 38480,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ],
+      "candidate": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 94.75,
+              "delayMS": 0,
+              "elapsedMS": 36.338541,
+              "focusInViewport": true,
+              "netLiveBytes": 186848,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 50,
+              "elapsedMS": 87.946916,
+              "focusInViewport": true,
+              "netLiveBytes": 390816,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 200,
+              "elapsedMS": 244.947958,
+              "focusInViewport": true,
+              "netLiveBytes": 394032,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 750,
+              "elapsedMS": 813.426458,
+              "focusInViewport": true,
+              "netLiveBytes": 393392,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 150.75,
+              "delayMS": 0,
+              "elapsedMS": 39.122792,
+              "focusInViewport": true,
+              "netLiveBytes": 61824,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 50,
+              "elapsedMS": 90.887959,
+              "focusInViewport": true,
+              "netLiveBytes": 12480,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 200,
+              "elapsedMS": 251.246292,
+              "focusInViewport": true,
+              "netLiveBytes": 13248,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 750,
+              "elapsedMS": 808.495709,
+              "focusInViewport": true,
+              "netLiveBytes": 11824,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 94.75,
+              "delayMS": 0,
+              "elapsedMS": 36.154,
+              "focusInViewport": true,
+              "netLiveBytes": 186496,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 50,
+              "elapsedMS": 90.643542,
+              "focusInViewport": true,
+              "netLiveBytes": 366032,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 200,
+              "elapsedMS": 248.412459,
+              "focusInViewport": true,
+              "netLiveBytes": 370864,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 94.75,
+              "delayMS": 750,
+              "elapsedMS": 834.280584,
+              "focusInViewport": true,
+              "netLiveBytes": 369632,
+              "questionY": -2,
+              "scrollY": 3639.5,
+              "sentBaselineY": 70.14300000000003,
+              "sentY": 49.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 150.75,
+              "delayMS": 0,
+              "elapsedMS": 36.929541,
+              "focusInViewport": true,
+              "netLiveBytes": 62048,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 50,
+              "elapsedMS": 90.268583,
+              "focusInViewport": true,
+              "netLiveBytes": 12080,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 200,
+              "elapsedMS": 251.869958,
+              "focusInViewport": true,
+              "netLiveBytes": 14848,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 150.75,
+              "delayMS": 750,
+              "elapsedMS": 817.971833,
+              "focusInViewport": true,
+              "netLiveBytes": 13168,
+              "questionY": 54,
+              "scrollY": 3583.5,
+              "sentBaselineY": 126.14300000000003,
+              "sentY": 105.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ],
+      "before": [
+        {
+          "clickY": 7,
+          "foldedRowY": -10,
+          "frames": [
+            {
+              "answerY": 86.75,
+              "delayMS": 0,
+              "elapsedMS": 35.960125,
+              "focusInViewport": true,
+              "netLiveBytes": 188336,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 50,
+              "elapsedMS": 90.122542,
+              "focusInViewport": true,
+              "netLiveBytes": 393984,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 200,
+              "elapsedMS": 243.112542,
+              "focusInViewport": true,
+              "netLiveBytes": 397200,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            },
+            {
+              "answerY": 86.75,
+              "delayMS": 750,
+              "elapsedMS": 797.113292,
+              "focusInViewport": true,
+              "netLiveBytes": 393168,
+              "questionY": -10,
+              "scrollY": 3647.5,
+              "sentBaselineY": 62.14300000000003,
+              "sentY": 41.25,
+              "visibleControls": 38,
+              "visibleTopLine": "[3]\t合成提问 3。"
+            }
+          ],
+          "initialScrollY": 3609.5
+        },
+        {
+          "clickY": 53,
+          "foldedRowY": 46,
+          "frames": [
+            {
+              "answerY": 142.75,
+              "delayMS": 0,
+              "elapsedMS": 37.889833,
+              "focusInViewport": true,
+              "netLiveBytes": 61648,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 50,
+              "elapsedMS": 90.158542,
+              "focusInViewport": true,
+              "netLiveBytes": 11968,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 200,
+              "elapsedMS": 251.769,
+              "focusInViewport": true,
+              "netLiveBytes": 12656,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            },
+            {
+              "answerY": 142.75,
+              "delayMS": 750,
+              "elapsedMS": 808.488875,
+              "focusInViewport": true,
+              "netLiveBytes": 10976,
+              "questionY": 46,
+              "scrollY": 3591.5,
+              "sentBaselineY": 118.14300000000003,
+              "sentY": 97.25,
+              "visibleControls": 37,
+              "visibleTopLine": "[2]"
+            }
+          ],
+          "initialScrollY": 3553.5
+        }
+      ]
+    }
+  ]
+}

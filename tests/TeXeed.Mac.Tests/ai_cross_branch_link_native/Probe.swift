@@ -41,6 +41,7 @@ import CoreText
         try Data("\\documentclass{article}\n\\begin{document}\nSynthetic fixture.\n\\end{document}\n".utf8).write(to: document)
         let wantedWidth = CGFloat(Int(args[2]) ?? 876)
         let table = args[3] == "table"
+        let formula = args[3] == "formula"
         let dark = args[4] == "dark"
         let quote = args[5]
         let inspectDrawing = args[6] == "verify"
@@ -123,9 +124,12 @@ import CoreText
         try check(app.sendAction(action, to: recent.target, from: recent), "opening source did not dispatch")
         delegate.menuDidClose(menu)
         let (parent, outer) = try await eventually("source conversation and real transcript") {
-            conversation("parent", with: "原会话的第 1 段。")
+            conversation("parent", with: formula ? "前文第1段" : "原会话的第 1 段。")
         }
         parent.applyTheme(dark: dark)
+        if formula, let size = window.contentView?.bounds.size {
+            window.setContentSize(NSSize(width: size.width, height: size.height + 727 - parent.bounds.height))
+        }
         let split = try need(allViews(workspace).first { $0.accessibilityIdentifier() == "TeXeed.BaseSplit" }, "actual grid split")
         for _ in 0..<5 {
             workspace.layoutSubtreeIfNeeded()
@@ -144,6 +148,10 @@ import CoreText
         try check(abs(paneWidth - wantedWidth) < 0.5, "fixture could not set the requested pane width: \(paneWidth)")
         try await Task.sleep(for: .milliseconds(160))
         let wrapper = try need(outer.enclosingScrollView, "source scroll")
+        if formula {
+            return try await formulaRoundTrips(parent, reader: outer, scroll: wrapper,
+                                               workspace: workspace, window: window, before: before)
+        }
         if table, let storage = outer.textStorage {
             var tableAnchor: NSRange?
             storage.enumerateAttribute(.texeedEmbeddedTable, in: NSRange(location: 0, length: storage.length)) { attribute, range, stop in
@@ -302,6 +310,97 @@ import CoreText
                 "returnedOffset": after, "dispatchMs": synchronous, "settledMs": settled,
                 "returnDispatchMs": returnDispatch, "returnSettledMs": returnSettled, "returnNetHeapBytes": returnAllocation,
                 "visibleControls": count, "netHeapBytes": allocated]
+    }
+
+    private static func formulaRoundTrips(_ pane: AIWorkspaceView, reader: AIReadingTextView, scroll: NSScrollView,
+                                          workspace: WorkspaceView, window: NSWindow, before: Bool) async throws -> [String: Any] {
+        let storage = try need(reader.textStorage, "Formula text storage")
+        let layout = try need(reader.layoutManager, "Formula text layout")
+        let container = try need(reader.textContainer, "Formula text container")
+        let numberKey = NSAttributedString.Key("TeXeed.AIDisplayFormulaNumber")
+        func ranges() -> (formula: NSRange, number: NSRange, links: [NSRange])? {
+            var formula: NSRange?, number: NSRange?, links: [NSRange] = []
+            storage.enumerateAttributes(in: NSRange(location: 0, length: storage.length)) { values, range, _ in
+                if let group = values[.texeedFormulaGroup] as? AIFormulaGroup, group.source.contains("wide-origin") { formula = range }
+                if let group = values[numberKey] as? AIFormulaGroup, group.source.contains("wide-origin") { number = range }
+                if let link = values[.link] as? String, link.hasPrefix("texeed-branch:") { links.append(range) }
+            }
+            guard let formula, let number else { return nil }
+            return (formula, number, links)
+        }
+        func box(_ range: NSRange) -> NSRect {
+            layout.ensureLayout(forCharacterRange: range)
+            let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            return layout.boundingRect(forGlyphRange: glyphs, in: container)
+                .offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+        }
+        func rail() -> AIReadingFormulaScrollView? {
+            reader.subviews.compactMap { $0 as? AIReadingFormulaScrollView }.first { !$0.visibleRect.isEmpty }
+        }
+        let initial = try await eventually("Numbered formula", ranges)
+        reader.onReadingPointerPress?()
+        let clip = scroll.contentView
+        scroll.contentView.scroll(to: clip.constrainBoundsRect(
+            NSRect(origin: NSPoint(x: 0, y: box(initial.formula).minY - 70), size: clip.bounds.size)).origin)
+        scroll.reflectScrolledClipView(clip)
+        _ = try await eventually("Initial horizontal scroller", rail)
+
+        var returns: [[String: Any]] = []
+        for fromNumber in [false, true] {
+            let current = try need(ranges(), "Formula source")
+            let target = box(fromNumber ? current.number : current.formula)
+            let point = reader.convert(NSPoint(x: target.midX, y: target.midY), to: nil)
+            let event = try need(NSEvent.mouseEvent(with: .rightMouseDown, location: point, modifierFlags: [],
+                                                   timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                                   eventNumber: 91, clickCount: 1, pressure: 1), "Formula right click")
+            let menu = try need(reader.menu(for: event), "Formula context menu")
+            let action = try need(menu.item(withTitle: "开辟新会话"), "Formula follow-up menu item")
+            try check(reader.selectedRange() == current.formula, "Right click should select the whole formula")
+            menu.performActionForItem(at: menu.index(of: action))
+            let back: NSButton = try await eventually("Return control in the active follow-up") {
+                allViews(workspace).compactMap { $0 as? NSButton }.first {
+                    $0.accessibilityIdentifier() == "TeXeed.AI.DraftOrigin.Return" && !$0.isHiddenOrHasHiddenAncestor
+                }
+            }
+            let memory = heap(), start = ContinuousClock.now
+            back.performClick(nil)
+            let dispatchMs = ms(start)
+            try await Task.sleep(for: .milliseconds(250))
+            let settledMs = ms(start), netHeapBytes = heap() - memory
+            let returned = try need(ranges(), "Returned formula")
+            let viewport = scroll.documentVisibleRect
+            let formula = box(returned.formula), number = box(returned.number)
+            let focus = window.firstResponder === window
+            let selection = reader.selectedRange() == returned.formula
+            let center = formula.minY - viewport.midY
+            let horizontal = rail()
+            try check(!pane.isHiddenOrHasHiddenAncestor && selection && focus && abs(center) < 0.5 &&
+                      abs(formula.minY - number.minY) < 0.5 && returned.links.count == returns.count + 1,
+                      "Return changed the source, formula row, selection, focus, or link count")
+            if !before {
+                let scroller = try need(horizontal, "Formula rail disappeared after returning to the original tab")
+                try check(abs(scroller.contentSize.width - 545.840) < 0.25, "Formula viewport width: \(scroller.contentSize.width)")
+                let wheel = try need(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2,
+                                             wheel1: 0, wheel2: -150, wheel3: 0), "Native horizontal wheel")
+                let hit = reader.convert(NSPoint(x: formula.midX, y: formula.midY), to: nil)
+                let screen = window.convertPoint(toScreen: hit)
+                wheel.location = CGPoint(x: screen.x, y: (NSScreen.screens.first?.frame.maxY ?? 0) - screen.y)
+                wheel.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+                let priorX = scroller.contentView.bounds.minX
+                reader.scrollWheel(with: try need(NSEvent(cgEvent: wheel), "AppKit wheel"))
+                try check(scroller.contentView.bounds.minX > priorX && scroll.documentVisibleRect == viewport &&
+                          box(returned.number) == number, "Returned formula did not scroll independently")
+            }
+            returns.append(["numberEntry": fromNumber, "railWidth": horizontal?.contentSize.width ?? 0,
+                            "bodyWidth": formula.width, "offsetFromCenter": center, "selectionPreserved": selection,
+                            "windowFocus": focus, "links": returned.links.count, "dispatchMs": dispatchMs,
+                            "settledMs": settledMs, "netHeapBytes": netHeapBytes,
+                            "visibleControls": allViews(pane).filter {
+                                $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+                            }.count])
+        }
+        return ["paneWidth": pane.bounds.width, "paneHeight": pane.bounds.height, "viewportWidth": scroll.contentSize.width,
+                "returns": returns]
     }
 
     private static func allViews(_ view: NSView?) -> [NSView] {

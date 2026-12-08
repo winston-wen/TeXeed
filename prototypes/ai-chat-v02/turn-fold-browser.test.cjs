@@ -81,7 +81,8 @@ async function run() {
     await line(5).locator('.fold-number').dblclick();
     assert.deepEqual(await numbers(), ['[5]', '[7]', '[8]', '[13]'], 'Peeking opens only the chosen turn');
     assert.equal(await page.locator('#fold-5 .question').count(), 1);
-    assert(Math.abs(await y('#fold-5-question') - peekY) < 2, 'The revealed question appears where its divider was');
+    assert(Math.abs(await y('#fold-5') - peekY) < 2, 'The turn container appears where its divider was');
+    assert(Math.abs(await y('#fold-5-question') - peekY - 8) < 2, 'The question retains the turn top padding');
     await line(5).press('Space');
     await hint(4).dblclick();
     assert.deepEqual(await numbers(), ['[5 ~ 8]', '[13]']);
@@ -124,6 +125,31 @@ async function run() {
     assert.deepEqual(await numbers(),['[1]','[2 ~ 8]','[9]']);
     await hint(1).dblclick();
     assert.deepEqual(await numbers(),Array.from({length:9},(_,i)=>'['+(i+1)+']'));
+    await page.setViewportSize({width:780,height:727});
+    for (const start of [-10,46]) {
+      const hit = await page.evaluate(start => {
+        current().turns = Array.from({length:39}, (_, i) => ({
+          id:'edge-'+(i+1), question:'合成提问 '+(i+1)+'。', prompt:'合成提问 '+(i+1)+'。',
+          answer:i===0?'首轮长文。\n\n'.repeat(90):'合成短答 3，保留正常阅读内容。',
+          annotations:i===2?[{id:'sent-3',number:1,title:'合成引文',summary:'回源标记',question:'回源标记'}]:[],
+          collapsed:i>0&&i<38, foldGroup:i>=5&&i<=7?'edge-group':undefined,
+          sentAt:'2026-12-07T13:48:00+08:00', answeredAt:'2026-12-07T13:48:06+08:00'
+        }));
+        renderTurns();
+        cancelReadingRestore();
+        const reader = $('reader'), clip = reader.getBoundingClientRect();
+        reader.scrollTop += $('edge-3-divider').getBoundingClientRect().top - clip.top - start;
+        return {x:78,y:clip.top+start+(start<0?17:7)};
+      }, start);
+      const actualStart = await y('#edge-3-divider');
+      await page.mouse.dblclick(hit.x,hit.y);
+      for(const delay of [0,50,150,550]) {
+        if(delay) await page.waitForTimeout(delay);
+        assert(Math.abs(await y('#edge-3 .sent-time') - actualStart - 59.25) < 1);
+        assert(Math.abs(await y('#edge-3-question') - actualStart - 8) < 1);
+        assert.deepEqual((await states()).slice(1,8), [[true,false],[false,false],[true,false],[true,false],[true,true],[true,true],[true,true]]);
+      }
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: three folding states, nearby start/end hints, absorption and merge, double-click and keyboard, peek, viewport, persistence and navigation.');
   } finally {

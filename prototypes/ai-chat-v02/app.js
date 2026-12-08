@@ -463,14 +463,19 @@ function addSameTurnLinks(){
   if(offset<0||offset>text.length)continue;if(!positions.has(id))positions.set(id,[]);positions.get(id).push({offset,...spec});
  }
  for(const [id,links] of positions){const body=$(id)?.querySelector('.passage-body');if(!body)continue;links.sort((a,b)=>(b.offset??-1)-(a.offset??-1)||b.index-a.index);
-  for(const item of links){const nodes=sourceTextNodes(body);let n=item.offset,target=null;if(!item.media){for(const node of nodes){if(n<=node.length){target=node;break;}n-=node.length;}if(!target)continue;}
+  let formulaEnds;
+  for(const item of links){let n=item.offset,target=null;if(!item.media){for(const node of sourceTextNodes(body)){if(n<=node.length){target=node;break;}n-=node.length;}if(!target)continue;}
    const link=document.createElement('button');link.type='button';link.className='same-turn-link';link.dataset.revisionRef=item.key;link.dataset.sourceBlock=id;if(item.media)link.dataset.sourceMedia=[...body.querySelectorAll('.math,img,table')].indexOf(item.media);else link.dataset.sourceOffset=item.offset;if(item.child){link.dataset.openChild=item.child.id;link.title=item.child.title;}else{link.dataset.openTurn=item.turn.id;link.title='['+(item.index+1)+']';link.setAttribute('aria-label','追问：'+link.title);}
    const icon=document.createElement('span');icon.className='reading-bubble';icon.textContent=window.readingChatBubble||'🗨️';
    if(item.child){const label=document.createElement('span');label.append(icon,' '+item.child.title);link.append(label);link.setAttribute('aria-label','追问：'+link.title);}
    else link.append(icon,' ['+(item.index+1)+']');
    if(item.media){
-    const row=item.media.matches('.equation > .math')?item.media.parentElement:item.media;
-    row.after(link);
+    if(item.media.matches('.equation > .math')){
+     const row=item.media.parentElement;
+     formulaEnds??=new Map();
+     (formulaEnds.get(row)||row).after(link);
+     formulaEnds.set(row,link);
+    }else item.media.after(link);
    }else{const tail=target.splitText(n);tail.parentNode.insertBefore(link,tail);}
    if(item.child){branchButtons.push(link);const table=link.closest('table');if(table)branchTables.add(table);}
   }
@@ -684,7 +689,8 @@ function toggleTurn(t,control){
  }
  cancelReadingRestore();renderTurns();
  const anchor=expanding?$(t.id+'-question'):$(turns[first].id+'-divider');
- $('reader').scrollTop+=anchor.getBoundingClientRect().top-offset;
+ const row=expanding&&!anchor.parentElement.classList.contains('turn-live')?anchor.parentElement:anchor;
+ $('reader').scrollTop+=row.getBoundingClientRect().top-offset;
  saveReading();
  return expanding?anchor.nextElementSibling:anchor.querySelector(t.foldGroup?'.fold-run-hint':'.fold-number');
 }
@@ -1110,7 +1116,7 @@ function openBranchFrom(ctx){
  const inherited=[...(parent.inheritedContext||[]),...parent.turns.slice(0,index+1).map(turn=>({question:turn.question,answer:window.turnRevision?.snapshot(turn)??turn.answer,annotations:turn.annotations||[],...(turn.decisions?.length?{decisions:turn.decisions}:{})}))];
  const entry={id:crypto.randomUUID(),number:1,title:'追问出处',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote,preview:preview?.kind==='image'?preview:undefined,block:null,sourceLocked:true};
  const child={id:crypto.randomUUID(),title:shortTitle(quote),updatedAt:new Date().toISOString(),turns:[],entries:[entry],next:2,draft:'',permission:parent.permission||'完全访问',model:conversationModel(parent),effort:conversationEffort(parent),branchSource:source,inheritedContext:clone(inherited)};
- state.conversations.push(child);if(!persist()){state.conversations.pop();return;}openConversation(child.id);document.querySelector('.app').focus({preventScroll:true});record('open-branch',{parent:parent.id,source:ctx.block});
+ state.conversations.push(child);if(!persist()){state.conversations.pop();return;}rememberBranchSelection();openConversation(child.id);document.querySelector('.app').focus({preventScroll:true});record('open-branch',{parent:parent.id,source:ctx.block});
 }
 const branchSourceSelections=new Map();
 function rememberBranchSelection(){
@@ -1122,12 +1128,32 @@ function rememberBranchSelection(){
   const parts=prefix.cloneContents();parts.querySelectorAll('.same-turn-link,.heading-marker,.margin-notes,.math,svg').forEach(el=>el.remove());
   return [body.closest('.passage').id,parts.textContent.length];
  };
- branchSourceSelections.set(current().id,{input:[input.selectionStart,input.selectionEnd,input.selectionDirection],
+ const inputSelection=[input.selectionStart,input.selectionEnd,input.selectionDirection];
+ if(selection.rangeCount&&!selection.isCollapsed){
+  const range=selection.getRangeAt(0);
+  const atom=range.startContainer===range.endContainer&&range.endOffset===range.startOffset+1
+   ?range.startContainer.childNodes[range.startOffset]:null;
+  const body=atom?.matches?.('.answer .equation > .math')?atom.closest('.passage-body'):null;
+  if(body){
+   const formula={block:body.closest('.passage').id,tex:atom.dataset.tex,index:Array.from(body.querySelectorAll('.math')).indexOf(atom)};
+   branchSourceSelections.set(current().id,{input:inputSelection,formula});
+   return;
+  }
+ }
+ branchSourceSelections.set(current().id,{input:inputSelection,
   from:endpoint(selection.anchorNode,selection.anchorOffset),to:endpoint(selection.focusNode,selection.focusOffset)});
 }
 function restoreBranchSelection(){
  const saved=branchSourceSelections.get(current().id);if(!saved)return;
  $('composer').setSelectionRange(...saved.input);
+ if(saved.formula){
+  const {block,tex,index}=saved.formula,atom=$(block)?.querySelectorAll('.passage-body .math')[index];
+  if(atom?.matches('.equation > .math')&&atom.dataset.tex===tex){
+   const range=document.createRange(),selection=getSelection();
+   range.selectNode(atom);selection.removeAllRanges();selection.addRange(range);
+  }
+  return;
+ }
  const endpoint=spec=>{
   if(!spec)return null;
   const [block,at]=spec,body=$(block)?.querySelector('.passage-body');if(!body)return null;
@@ -1142,7 +1168,9 @@ function returnBranchOrigin(){
  if(revealHeadingAncestors(turn,marker()||branchQuoteRange(source)?.startContainer||owner()))renderTurns();
  if(!revealRevisedTableEndpoint(turn,source,marker()?.closest('.passage')||$(source.endBlock)||owner())){
   const media=branchSourceMedia(source,owner()?.querySelector('.passage-body'));
-  const box=branchQuoteRange(source)?.getClientRects()[0]||(media||marker()||owner())?.getBoundingClientRect();
+  const row=media?.matches('.equation > .math')?media.parentElement:media;
+  const quoteRect=source.preview?.kind==='formula'&&row?null:branchQuoteRange(source)?.getClientRects()[0];
+  const box=quoteRect||(row||marker()||owner())?.getBoundingClientRect();
   if(box){
    const viewport=$('reader'),clip=viewport.getBoundingClientRect();
    viewport.scrollTop+=box.top-clip.top-clip.height/2;
