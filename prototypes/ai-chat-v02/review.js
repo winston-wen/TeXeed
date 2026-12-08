@@ -79,7 +79,7 @@
  picker.addEventListener('change',e=>{const input=e.target;if(input.matches('[data-pick-conversation][data-pick-turn]'))setMode(input.dataset.pickConversation,input.dataset.pickTurn,input.value);});
  pinnedSummary.addEventListener('click',e=>{const button=e.target.closest('[data-unpin-conversation]');if(button)setMode(button.dataset.unpinConversation,button.dataset.unpinTurn,'none');});
  const oldQuestionHtml=questionHtml;questionHtml=function(t,index){return oldQuestionHtml(t,index)+(t.request?.review?snapshotHtmlReview(t.request.review):'');};
- const oldRender=renderTurns;renderTurns=function(){oldRender();mount();};
+ const oldRender=renderTurns;renderTurns=function(...args){oldRender(...args);mount();};
  const oldConversation=renderConversation;renderConversation=function(){selection=null;autoLatest(current());oldConversation();mount();updateSendToggle();persist();};
  const oldSend=send;send=function(retryTurn=null,queued=null){if(queued){oldSend(retryTurn,queued);return;}const conversation=current(),before=conversation.turns.length;if(!retryTurn&&selections().some(pin=>!source(pin).turn)){status('携带的批注来源不可用，请先恢复来源或取消该轮，再发送。');return;}const review=retryTurn?clone(retryTurn.request?.review||null):(selections().length?snapshot(conversation):null);oldSend(retryTurn);if(conversation.turns.length===before)return;const sent=conversation.turns.at(-1);if(review)sent.request.review=review;if(!retryTurn)state.reviewTemporaryTurns=[];autoLatest(conversation);updateSendToggle();persist();renderTurns();};
  document.addEventListener('selectionchange',collectSelection);

@@ -294,6 +294,13 @@ import CoreText
               activeRow[3] == 26.5, abs(rule[1] - activeRow[1] - 42.5) < 0.35 else {
             throw BridgeError(message: "The original turn lost its single, stable continuation status.")
         }
+        if flags.contains("--continue-reading") {
+            try await verifyContinuationReading(path: path, reader: reader, scroll: scroll, window: window)
+            resumedController.close()
+            await resumedController.finishCleanup()
+            window.close()
+            return
+        }
         let stamp = pending[0]
         let mark = CTLineCreateWithAttributedString(AIConversationIntroText.label("等待 AI 响应", size: 13, color: .white))
         let ink = CTLineGetBoundsWithOptions(mark, .useGlyphPathBounds)
@@ -316,6 +323,14 @@ import CoreText
                 labels("等待 AI 响应", in: reader).count == 1 && dots[0].layer?.animationKeys()?.isEmpty == false
             }
             trace("13pt footer ink-axis drift \(abs(visibleInkAxis - lightAxis)); outer drift 0; active fold and unfold stop and restore exactly one light")
+            // Unfolding reveals the question. Bring the original footer into view before looking for its retry button.
+            if let waitingStamp = labels("等待 AI 响应", in: reader).first {
+                let row = waitingStamp.convert(waitingStamp.bounds, to: reader)
+                var target = outer.bounds
+                target.origin.y = row.midY - target.height / 2
+                outer.scroll(to: outer.constrainBoundsRect(target).origin)
+                scroll.reflectScrolledClipView(outer)
+            }
         }
         let stoppedByUser = flags.contains("--user-stop")
         let oldFooter = flags.contains("--legacy-retry")
@@ -432,16 +447,20 @@ import CoreText
         second.insertText("后续确认文本\n第二行", replacementRange: second.selectedRange())
         try await until("second exercise can confirm") { button("确认并继续", in: resumed)?.isEnabled == true }
         click(button("确认并继续", in: resumed)!)
-        try await until("the original footer switches from waiting to streamed generation") {
-            labels("正在生成回复", in: reader).count == 1 && reader.string.contains("已完成原轮。") &&
+        try await until("the original footer switches from waiting to generation") {
+            labels("正在生成回复", in: reader).count == 1 &&
                 labels("正在生成回复", in: resumed).allSatisfy { $0.isDescendant(of: reader) }
+        }
+        try await Task.sleep(for: .milliseconds(160))
+        guard !reader.string.contains("已完成原轮。") else {
+            throw BridgeError(message: "Unpublished same-round output appeared before the bridge completed.")
         }
         FileManager.default.createFile(atPath: CommandLine.arguments[4], contents: Data())
         try await until("answer continues same round") {
             let b = await snapshot(path)
             let c = b?.conversations.first
             return c?.turns.map(\.id) == ["original-turn", "unrelated-turn"] &&
-                   views(reader).allSatisfy { $0.identifier?.rawValue != "AIPracticeContinuationIndicator" || $0.isHiddenOrHasHiddenAncestor } &&
+                   reader.string.contains("已完成原轮。") && labels("正在生成回复", in: reader).isEmpty &&
                    c?.turns.first?.answer.contains("已完成原轮。") == true && c?.draft == "保留下一条问题草稿"
         }
         trace("finished same round")
@@ -461,6 +480,87 @@ import CoreText
         reopenedController.close()
         await reopenedController.finishCleanup()
         window.close()
+    }
+
+    @MainActor private static func verifyContinuationReading(path: String, reader: AIReadingTextView,
+                                                              scroll: NSScrollView, window: NSWindow) async throws {
+        let outer = scroll.contentView
+        let flags = Set(CommandLine.arguments.dropFirst(5))
+        let recordBaseline = flags.contains("--record-continuation")
+        let clock = ContinuousClock()
+        let finish = URL(fileURLWithPath: CommandLine.arguments[4])
+        let answerLandmark = "后来问题的第 18 段。"
+        func landmarkY() -> CGFloat? {
+            let range = (reader.string as NSString).range(of: answerLandmark)
+            guard range.location != NSNotFound, let layout = reader.layoutManager else { return nil }
+            let glyph = layout.glyphIndexForCharacter(at: range.location)
+            return layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY + reader.textContainerOrigin.y - outer.bounds.minY
+        }
+        func wheelDown(_ distance: Int32) {
+            let wheel = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: -distance, wheel2: 0, wheel3: 0)
+            if let wheel, let event = NSEvent(cgEvent: wheel) { scroll.scrollWheel(with: event) }
+        }
+        guard let landmark = landmarkY() else { throw BridgeError(message: "Later-turn paragraph missing.") }
+        outer.scroll(to: NSPoint(x: 0, y: outer.bounds.minY + landmark - outer.bounds.height * 0.55))
+        scroll.reflectScrolledClipView(outer)
+        let prior = outer.bounds.minY
+        wheelDown(68)
+        try await until("wheel travels within the later turn", interval: .milliseconds(10)) { outer.bounds.minY > prior }
+        try await Task.sleep(for: .milliseconds(160))
+        guard let startY = landmarkY(), startY > 20, startY < outer.bounds.height - 20 else {
+            throw BridgeError(message: "Later-turn paragraph outside the measured viewport.")
+        }
+        let initialHeap = heapBytes()
+        let started = clock.now
+        FileManager.default.createFile(atPath: finish.appendingPathExtension("emit").path, contents: Data())
+        try await until("the held server flushes the reply fragment", interval: .milliseconds(10)) {
+            FileManager.default.fileExists(atPath: finish.appendingPathExtension("sent").path)
+        }
+        try await Task.sleep(for: .milliseconds(160))
+        let interimElapsed = started.duration(to: clock.now)
+        let interimHeap = heapBytes() - initialHeap
+        let unpublished = reader.string.contains("已完成原轮。")
+        let interim = landmarkY() ?? 0
+        wheelDown(38)
+        let beforeRelease = landmarkY() ?? 0
+        let focus = window.firstResponder
+        let finalHeapStart = heapBytes()
+        let released = clock.now
+        FileManager.default.createFile(atPath: finish.path, contents: Data())
+        try await until("answer continues same round", interval: .milliseconds(12)) {
+            let b = await snapshot(path)
+            let c = b?.conversations.first
+            return c?.turns.map(\.id) == ["original-turn", "unrelated-turn"] &&
+                   reader.string.contains("原轮续答的第 28 段。") && labels("正在生成回复", in: reader).isEmpty &&
+                   views(reader).allSatisfy { $0.identifier?.rawValue != "AIPracticeContinuationIndicator" || $0.isHiddenOrHasHiddenAncestor } &&
+                   c?.turns.first?.answer.contains("已完成原轮。") == true && c?.draft == "保留下一条问题草稿"
+        }
+        do {
+            let displayed = released.duration(to: clock.now)
+            try await Task.sleep(for: .milliseconds(160))
+            let settled = released.duration(to: clock.now)
+            let finalHeap = heapBytes() - finalHeapStart
+            let final = landmarkY() ?? 0
+            let visibleControls = views(reader).filter {
+                ($0 is NSControl || $0 is NSTextView) && $0 !== reader && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+            }.count
+            func milliseconds(_ span: Duration) -> Double {
+                Double(span.components.seconds) * 1000 + Double(span.components.attoseconds) / 1e15
+            }
+            let focusStable = window.firstResponder === focus
+            let sample: [String: Any] = ["partialInReadingArea": unpublished, "startY": startY, "streamY": interim,
+                "beforeReleaseY": beforeRelease, "finalY": final, "focusStable": focusStable, "visibleControls": visibleControls,
+                "streamSettledMs": milliseconds(interimElapsed), "finalVisibleMs": milliseconds(displayed),
+                "finalSettledMs": milliseconds(settled), "streamHeapBytes": interimHeap, "finalHeapBytes": finalHeap]
+            print(String(decoding: try JSONSerialization.data(withJSONObject: sample, options: .sortedKeys), as: UTF8.self))
+            if !recordBaseline, (abs(interim - startY) > 0.5 || interim - beforeRelease < 10 ||
+                                 abs(final - beforeRelease) > 0.5 || !focusStable) {
+                throw BridgeError(message: "Earlier continuation displaced later reading: \(startY), \(interim), \(beforeRelease), \(final), focus held: \(focusStable).")
+            }
+        }
+        if !recordBaseline && unpublished {
+            throw BridgeError(message: "Unpublished same-round output appeared before the bridge completed.")
+        }
     }
 
     @MainActor static func click(_ button: NSButton) {

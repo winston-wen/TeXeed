@@ -443,7 +443,7 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func apply(_ value: AINotebook, selection: String? = nil, replaceDraft: Bool = true) {
+    private func apply(_ value: AINotebook, selection: String? = nil, replaceDraft: Bool = true, completingPractice: Bool = false) {
         var projected = value
         let nextID = selection ?? value.activeConversationId
         if selectedID != nextID {
@@ -473,7 +473,7 @@ enum ProjectFileRenameConflict: Error {
                 return SourceAnnotationTarget.resolve(reference.id, number: number, sources: reference.sources, root: root)
             } ?? []
         }
-        view.show(projected, selectedID: selectedID, replaceDraft: replaceDraft)
+        view.show(projected, selectedID: selectedID, replaceDraft: replaceDraft, completingPractice: completingPractice)
         refreshEntries()
         if let queuedReveal {
             self.queuedReveal = nil
@@ -930,9 +930,9 @@ enum ProjectFileRenameConflict: Error {
                     unlockSaved = true
                     unlockCompleted(true)
                 }
-                apply(value, selection: id, replaceDraft: false)
+                apply(value, selection: id, replaceDraft: false, completingPractice: continuation)
                 if action != .unlock { mayContinueQueue = conversation?.followUps?.canDispatch == true }
-                view.setActivity("", sending: false)
+                if !continuation { view.setActivity("", sending: false) }
                 if action == .unlock, !wasPaused,
                    conversation?.followUps?.pauseReason == "题目已解锁，请填写后决定是否继续排队。" {
                     view.showNotice("题目已解锁，排队已暂停；填写后可继续。")

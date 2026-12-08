@@ -370,9 +370,11 @@ function transcriptRowHtml(turns,row){
 function transcriptHtml(turns){
  return transcriptRows(turns).map(row=>transcriptRowHtml(turns,row)).join('');
 }
-function renderTurns(){
+function renderTurns(preserveReadingTurn=false){
  closeEquationPreview();
- const pos=$('reader').scrollTop,revisionFocus=window.turnRevision?.focusState();
+ const reader=$('reader'),pos=reader.scrollTop,revisionFocus=window.turnRevision?.focusState();
+ const readingTurn=preserveReadingTurn===true?readingPosition().turnId:null;
+ const readingTurnY=readingTurn?$(readingTurn).getBoundingClientRect().top:null;
  const focused=document.activeElement;
  const stoppedFooter=focused?.matches('.turn-footer') ? focused.id : null;
  const heading=focused?.matches('.heading-toggle') ? focused.dataset.section : null;
@@ -380,7 +382,8 @@ function renderTurns(){
  const turns=current().turns;
  $('thread').style.setProperty('--extra-ordinals',Math.max(0,String(turns.length).length-2)*11+'px');
  $('thread').innerHTML=turns.length?transcriptHtml(turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2><span class="empty-title-latin">AI</span> <strong>对话</strong></h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
- enhanceAnswers();fitOrdinaryAnswerTables($('thread'));addSameTurnLinks();window.alignReadingMedia?.($('thread'));fitBranchOriginTable($('thread'));alignReadingInk();alignPendingIndicator();$('reader').scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
+ enhanceAnswers();fitOrdinaryAnswerTables($('thread'));addSameTurnLinks();window.alignReadingMedia?.($('thread'));fitBranchOriginTable($('thread'));alignReadingInk();alignPendingIndicator();reader.scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
+ if(readingTurnY!==null&&$(readingTurn))reader.scrollTop+=$(readingTurn).getBoundingClientRect().top-readingTurnY;
  if(stoppedFooter)$(stoppedFooter)?.focus({preventScroll:true});
  else if(heading)$(heading)?.querySelector('.heading-toggle')?.focus({preventScroll:true});
  else if(reference)$('thread').querySelector('[data-revision-ref="'+CSS.escape(reference)+'"]')?.focus({preventScroll:true});

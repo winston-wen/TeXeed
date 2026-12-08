@@ -699,13 +699,13 @@ private extension NSAttributedString.Key {
         renderTranscript(scrollToEnd: false)
     }
 
-    func show(_ notebook: AINotebook?, selectedID: String? = nil, replaceDraft: Bool = true) {
+    func show(_ notebook: AINotebook?, selectedID: String? = nil, replaceDraft: Bool = true, completingPractice: Bool = false) {
         let selected = selectedID ?? notebook?.activeConversationId
         let conversations = notebook?.conversations ?? []
         let next = selected.flatMap { id in conversations.first { $0.id == id } } ?? conversations.first
         let nextScope = next.map { ReadingScope(root: projectRoot, conversation: $0.id) }
         let replacingConversation = nextScope != readingScope
-        let transcriptChanged = replacingConversation || next?.turns != current?.turns ||
+        let transcriptChanged = completingPractice || replacingConversation || next?.turns != current?.turns ||
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor ||
             next?.branchTablePreview != current?.branchTablePreview || next?.showsUnsentBranchOrigin != current?.showsUnsentBranchOrigin
         if replacingConversation {
@@ -734,6 +734,8 @@ private extension NSAttributedString.Key {
         }
         readingScope = nextScope
         current = next
+        let scrollToEnd = followsLiveReply
+        if completingPractice { setActivity("", sending: false, redrawTranscript: false) }
         if replacingConversation {
             composerChoicesPopup?.close(restoreAnchor: false)
             answerMenusWithReadingLineHeight.removeAll(keepingCapacity: true)
@@ -782,7 +784,9 @@ private extension NSAttributedString.Key {
         updateBranchNavigation(conversations.map(AIConversationRelation.init))
         for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = next != nil && !savingFollowUps }
         relationButton.isEnabled = next != nil
-        if transcriptChanged { renderTranscript(scrollToEnd: followsLiveReply) }
+        if transcriptChanged {
+            renderTranscript(scrollToEnd: scrollToEnd, preservingReadingTurn: (continuingPractice || completingPractice) && !replacingConversation)
+        }
         else if annotationsChanged || bookmarkFlagsChanged {
             if annotationsChanged { resolveAnswerAnnotations() }
             if bookmarkFlagsChanged { resolveBookmarkFlags() }
@@ -797,7 +801,7 @@ private extension NSAttributedString.Key {
     }
 
     func setActivity(_ text: String, sending: Bool, pending: String? = nil, retrying: String? = nil,
-                     continuingPractice: Bool = false) {
+                     continuingPractice: Bool = false, redrawTranscript: Bool = true) {
         let hadLiveStatus = liveReplyText != nil
         let previousPracticeProgress = practiceProgress
         practiceProgress = sending && continuingPractice && !text.isEmpty ? text : nil
@@ -833,6 +837,7 @@ private extension NSAttributedString.Key {
             }
         }
         if pendingQuestion != pending || retryingTurn != retrying || self.continuingPractice != continuingPractice {
+            let finishingPractice = self.continuingPractice && !sending
             pendingQuestion = pending
             retryingTurn = retrying
             self.continuingPractice = continuingPractice
@@ -843,8 +848,10 @@ private extension NSAttributedString.Key {
             // The waiting footer is still in place while the bridge saves the answer.
             let waitingForConfirmation = sending && continuingPractice && practiceProgress == nil &&
                 retrying.flatMap { practicePanels[$0]?.replacesAnswerTime } == true
-            if !waitingForConfirmation { renderTranscript(scrollToEnd: followsLiveReply) }
-        } else if acceptedPractice || hadLiveStatus != inline || previousSending != sending && current?.turns.last?.canRetry == true {
+            if redrawTranscript && !waitingForConfirmation {
+                renderTranscript(scrollToEnd: followsLiveReply, preservingReadingTurn: finishingPractice)
+            }
+        } else if redrawTranscript && (acceptedPractice || hadLiveStatus != inline || previousSending != sending && current?.turns.last?.canRetry == true) {
             renderTranscript(scrollToEnd: followsLiveReply)
         }
         bookmarkShelf?.update(current, liveTurn: bookmarkableLiveTurn)
@@ -878,7 +885,8 @@ private extension NSAttributedString.Key {
                 showNotice(progress.text ?? "")
             }
         case "delta", "activity":
-            guard let id = progress.id else { return }
+            // Show progress in the original footer until the bridge saves the completed continuation.
+            guard !continuingPractice, let id = progress.id else { return }
             if progress.reset == true {
                 pendingSegments.removeValue(forKey: id)
                 pendingOrder.removeAll { $0 == id }
@@ -1845,7 +1853,11 @@ private extension NSAttributedString.Key {
     private static let turnBottom = turnSpacing(30)
     private static let answerTop = turnSpacing(2)
 
-    private func renderTranscript(scrollToEnd: Bool, preservingActivity: String? = nil) {
+    private func renderTranscript(scrollToEnd: Bool, preservingActivity: String? = nil, preservingReadingTurn: Bool = false) {
+        let readingTurn = preservingReadingTurn && !scrollToEnd ? snapshotReadingPosition()?.turnId : nil
+        let readingTurnY = readingTurn.flatMap { id in
+            readingMarkers.first { $0.id == id }.flatMap { foldTextRect($0.start, line: true)?.minY }
+        }
         equationPreview.close()
         clearReadingPictureSurfaces()
         clearDisplayFormulaScrollers()
@@ -2213,9 +2225,6 @@ private extension NSAttributedString.Key {
                 }
             }
             for activity in process[nil] ?? [] { appendActivity(activity, turn: turn.id) }
-            if turn.id == retryingTurn, continuingPractice {
-                appendPending(turn: turn.id)
-            }
             answerSpans.append((turn.id, NSRange(location: turnStart, length: result.length - turnStart)))
             let replyFooterStart = result.length
             var footerOwnsRule = false
@@ -2334,6 +2343,10 @@ private extension NSAttributedString.Key {
             if let key = preservingActivity, let row = activityRows[key], let activityY,
                let current = foldTextRect(row.range, line: true)?.minY {
                 origin.y += current - activityY
+            } else if let readingTurn, let readingTurnY, let marker = readingMarkers.first(where: { $0.id == readingTurn }),
+                      let current = foldTextRect(marker.start, line: true)?.minY {
+                origin.y += current - readingTurnY
+                ensureReadingExtent(through: NSRect(origin: origin, size: clip.bounds.size))
             }
             clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin)
             reading.reflectScrolledClipView(clip)
@@ -3125,6 +3138,19 @@ private extension NSAttributedString.Key {
         let anchor = NSPoint(x: clip.bounds.minX, y: y)
         clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: anchor, size: clip.bounds.size)).origin)
         reading.reflectScrolledClipView(clip)
+    }
+
+    private func ensureReadingExtent(through viewport: NSRect) {
+        // After a transcript replacement, TextKit may only have laid out through the anchor's first line.
+        guard viewport.maxY > transcript.frame.height,
+              let layout = transcript.layoutManager, let container = transcript.textContainer else { return }
+        let origin = transcript.textContainerOrigin
+        layout.ensureLayout(forBoundingRect: viewport.offsetBy(dx: -origin.x, dy: -origin.y), in: container)
+        let textBottom = origin.y + layout.usedRect(for: container).maxY + transcript.textContainerInset.height
+        let extent = ceil(min(viewport.maxY, textBottom))
+        if extent > transcript.frame.height {
+            transcript.setFrameSize(NSSize(width: transcript.frame.width, height: extent))
+        }
     }
 
     private func revealFocusLine(_ range: NSRange) {

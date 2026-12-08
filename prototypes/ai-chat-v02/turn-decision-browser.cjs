@@ -176,6 +176,31 @@ module.exports=async function checkTurnDecision(page){
   assert.deepEqual(await page.evaluate(()=>current().turns.map(t=>t.id)),ids);
   assert.match(await turn.locator('.decision-record').last().innerText(),/你的回答　沿原方向/);
   assert.equal(await page.locator('#composer').inputValue(),'保留第二份主草稿');
+
+  await page.evaluate(()=>{
+    const t=current().turns[0];
+    delete current().turns[1].answerHtml;
+    const response=Array.from({length:28},(_,i)=>'原轮续答的第 '+(i+1)+' 段。').join('\n\n');
+    turnDecision.wait(t,{id:'continue-while-reading',question:'要继续吗？',options:['继续阅读'],results:[response],draft:''});
+    renderTurns();
+    turnDecision.showWait(t);
+  });
+  await form.getByLabel('继续阅读').check();
+  await confirm.click();await lamp.waitFor();
+  const paragraph=page.getByText('后来问题的第 18 段。',{exact:true});
+  await paragraph.evaluate(el=>el.scrollIntoView({block:'center'}));
+  const initialY=(await paragraph.boundingBox()).y;
+  const viewport=await reader.boundingBox();
+  await page.mouse.move(viewport.x+viewport.width/2,viewport.y+viewport.height/2);
+  await page.mouse.wheel(0,57);
+  await page.waitForFunction(y=>Array.from(document.querySelectorAll('#thread p')).some(el=>
+    el.textContent==='后来问题的第 18 段。'&&el.getBoundingClientRect().y<y-30),initialY);
+  const beforeReply=(await paragraph.boundingBox()).y;
+  assert.equal(await page.getByText('原轮续答的第 28 段。',{exact:true}).count(),0);
+  await page.getByText('原轮续答的第 28 段。',{exact:true}).waitFor();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  near((await paragraph.boundingBox()).y,beforeReply);
+  assert(await page.locator('.app').evaluate(el=>el===document.activeElement));
   console.log('PASS: blocking direction question, explicit confirmation, persistent choices, same-turn continuation and independent draft');
 };
 

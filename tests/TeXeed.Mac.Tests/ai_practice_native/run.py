@@ -42,7 +42,7 @@ class Responses(BaseHTTPRequestHandler):
         payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.payloads.append(payload)
         step = len(self.server.payloads)
-        if step == 1:
+        if step == 1 and not self.server.continuation_reading:
             self.server.entered.touch()
             self.wait_for(self.server.release)
             fault = b'{"error":{"code":"fixture_fault","message":"synthetic service fault"}}'
@@ -59,16 +59,24 @@ class Responses(BaseHTTPRequestHandler):
             items = [dict(type="function_call", id="wait", call_id="wait", name="await_user_input", arguments="{}")]
         else:
             text = "再解释一次。\n\n{{textarea:explain}}" if step == 3 else "已完成原轮。"
+            if self.server.continuation_reading:
+                self.server.entered.touch()
+                text += "".join(f"\n\n原轮续答的第 {i} 段。" for i in range(1, 29))
             items = [dict(type="message", role="assistant", content=[dict(type="output_text", text=text)])]
         body = self.frame(dict(type="response.completed", response=dict(output=items)))
-        delta = self.frame(dict(type="response.output_text.delta", delta="已完成原轮。")) if step == 4 else b""
+        streams = step == 4 or self.server.continuation_reading
+        delta = self.frame(dict(type="response.output_text.delta", delta=text)) if streams else b""
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Content-Length", str(len(body) + len(delta)))
         self.end_headers()
         if delta:
+            if self.server.continuation_reading:
+                self.wait_for(self.server.emit)
             self.wfile.write(delta)
             self.wfile.flush()
+            if self.server.continuation_reading:
+                self.server.finish.with_suffix(".sent").touch()
             self.wait_for(self.server.finish)
         self.wfile.write(body)
 
@@ -129,10 +137,13 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
     project.mkdir()
     (project / "Main.tex").write_text("\\documentclass{article}\n\\begin{document}\nFixture\n\\end{document}\n")
     home = sandbox / "home"
+    continuation_reading = "--continue-reading" in retry_flags
     notebook = seed_notebook(project, home, scrolled="--focus-order" in retry_flags)
     with ThreadingHTTPServer(("127.0.0.1", 0), Responses) as server:
         server.payloads = []
         server.entered, server.release, server.finish = sandbox / "entered", sandbox / "release", sandbox / "finish"
+        server.emit = server.finish.with_suffix(".emit")
+        server.continuation_reading = continuation_reading
         listener = Thread(target=server.serve_forever, daemon=True)
         listener.start()
         try:
@@ -153,8 +164,11 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
             stored = json.loads(notebook.read_text())["Conversations"][0]["Turns"]
             assert [turn["Id"] for turn in stored] == ["original-turn", "unrelated-turn"]
             replies = stored[0]["InputReplies"]
-            assert len(replies) == 2
+            assert len(replies) == (1 if continuation_reading else 2)
             assert replies[0]["Values"] == {"text:answer": "首次确认文本", "radio:path": "example", "checkbox:accept": "true"}
+            if continuation_reading:
+                assert len(server.payloads) == 1
+                return json.loads(process.stdout.splitlines()[0])
             assert replies[1]["Values"] == {"textarea:explain": "后续确认文本\n第二行"}
             assert len(server.payloads) == 4 and server.payloads[2].get("tool_choice") == "none"
             def contains(request, value):
@@ -173,6 +187,7 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
                 assert any(item["Id"].endswith("-failure") for item in stored[0]["Segments"])
         finally:
             server.release.touch()
+            server.emit.touch()
             server.finish.touch()
             server.shutdown()
             listener.join()
@@ -195,6 +210,8 @@ def main():
     parser.add_argument("--layout-evidence", action="store_true")
     parser.add_argument("--connection-binding", action="store_true")
     parser.add_argument("--focus-order", action="store_true")
+    parser.add_argument("--continue-reading", action="store_true")
+    parser.add_argument("--record-continuation", action="store_true", help="sample baseline drift without asserting parity")
     args = parser.parse_args()
     bridge = args.bridge.resolve()
     if not os.access(bridge, os.X_OK):
@@ -205,7 +222,7 @@ def main():
         sandbox = Path(temporary).resolve()
         current = args.probe or build_probe(args.keep_probe or sandbox / "current", args.sources.resolve())
         retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow",
-                       "wrapped", "layout_evidence", "connection_binding", "focus_order")
+                       "wrapped", "layout_evidence", "connection_binding", "focus_order", "continue_reading", "record_continuation")
                        if getattr(args, name)]
         check(bridge, sandbox / "fixture", current.resolve(), retry_flags=retry_flags)
         if args.measure_output:
@@ -215,8 +232,13 @@ def main():
             for index in range(9):
                 pair = {}
                 for name, binary in variants[::(-1 if index % 2 else 1)]:
-                    pair[name] = check(bridge, sandbox / f"measurement-{index}-{name}", binary, measure=True,
-                                       retry_flags=("--focus-order",) if args.focus_order else ())
+                    flags = ("--focus-order",) if args.focus_order else ()
+                    if args.continue_reading:
+                        flags += ("--continue-reading",)
+                        if name == "baseline":
+                            flags += ("--record-continuation",)
+                    pair[name] = check(bridge, sandbox / f"measurement-{index}-{name}", binary.resolve(),
+                                       measure=not args.continue_reading, retry_flags=flags)
                 if index >= 2:
                     pairs.append(pair)
             args.measure_output.parent.mkdir(parents=True, exist_ok=True)

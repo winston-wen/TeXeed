@@ -98,11 +98,12 @@ window.turnDecision=(()=>{
         if(turn.decision===question){persist();showWait(turn);}
         return;
       }
-      const previous=turn.answer,undo=finish(turn);
+      const previous=turn.answer,previousHtml=turn.answerHtml,undo=finish(turn);
       const reply=question.results?.[question.options?.indexOf(question.draft)]||'已收到你的回答。';
       turn.answer=[previous,reply].filter(Boolean).join('\n\n');
-      if(!persist()){undo();turn.answer=previous;}
-      if(visible)renderTurns();
+      delete turn.answerHtml;
+      if(!persist()){undo();turn.answer=previous;turn.answerHtml=previousHtml;}
+      if(visible)renderTurns(true);
     },playbackResponseMs));
     return job;
   }
