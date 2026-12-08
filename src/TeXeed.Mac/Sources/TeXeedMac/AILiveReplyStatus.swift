@@ -38,7 +38,7 @@ import CoreText
                             blue: dark ? 54 / 255 : 159 / 255, alpha: 1)
         if let known = knownPhases[text] { lines = known }
         else {
-            let value = AIConversationIntroText.label(text, size: AIPracticeLamp.diameter, color: palette.muted)
+            let value = AIReadingTypography.timestampText(text, color: palette.muted)
             let room = max(1, width - AIPracticeLamp.diameter - Self.lampGap)
             let typesetter = CTTypesetterCreateWithAttributedString(value)
             lines.removeAll(keepingCapacity: true)
@@ -104,7 +104,7 @@ import CoreText
         guard time != text || dark != palette.dark else { return }
         text = time
         dark = palette.dark
-        line = time.map { CTLineCreateWithAttributedString(AIConversationIntroText.label($0, size: 13, color: palette.muted)) }
+        line = time.map { CTLineCreateWithAttributedString(AIReadingTypography.timestampText($0, color: palette.muted)) }
         setAccessibilityElement(line != nil)
         setAccessibilityValue(time)
         needsDisplay = true

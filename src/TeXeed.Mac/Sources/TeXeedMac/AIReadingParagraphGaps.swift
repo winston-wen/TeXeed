@@ -4,9 +4,6 @@ extension NSAttributedString.Key {
     static let texeedAnswerCodeBlock = Self("TeXeed.AIAnswerCodeBlock")
     static let texeedReadingCodeBaseline = Self("TeXeed.AIReadingCodeBaseline")
     static let texeedReadingJoinBaseline = Self("TeXeed.AIReadingJoinBaseline")
-    static let texeedTurnTimestamp = Self("TeXeed.AITurnTimestamp")
-    static let texeedTurnQuestion = Self("TeXeed.AITurnQuestion")
-    static let texeedCompactQuestionEnd = Self("TeXeed.AICompactQuestionEnd")
 }
 
 @MainActor enum AIReadingParagraphGaps {

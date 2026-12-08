@@ -63,6 +63,12 @@ enum AIReadingTypography {
         return NSFont(descriptor: latin.fontDescriptor.addingAttributes(attributes), size: bodySize) ?? latin
     }()
 
+    static let timestamp = NSFont(descriptor: body.fontDescriptor, size: 13) ?? .systemFont(ofSize: 13)
+
+    static func timestampText(_ text: String, color: NSColor) -> NSAttributedString {
+        chatText(text, attributes: [.font: timestamp, .foregroundColor: color])
+    }
+
     static let obliqueBody: NSFont = {
         // The reading font supplies only a regular face. Shear its vector
         // outlines, including Core Text's cascaded Chinese glyphs.

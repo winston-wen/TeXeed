@@ -55,7 +55,7 @@ class Responses(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-def seed(project, core, *, pointers=False, practice_focus=None):
+def seed(project, core, *, pointers=False, practice_focus=None, practice_timestamp=None):
     sections = []
     for i in range(1, 4):
         paragraphs = "\n\n".join(f"第 {i} 组说明 {n}：这里是用于定位的普通正文。" for n in range(35))
@@ -100,6 +100,8 @@ def seed(project, core, *, pointers=False, practice_focus=None):
         long_turn["Question"] = "用键盘检查练习顺序"
         for key in ("SentAt", "AnsweredAt", "Segments"):
             del long_turn[key]
+        if practice_timestamp:
+            long_turn["SentAt"] = practice_timestamp
         values = {"text:pre": "前置", "text:table-text": "甲乙丙丁", "radio:choice": "a",
                   "text:far": "远端", "textarea:post": "第一行\n第二行"}
         long_turn["texeedFormDraftV1"] = values
@@ -287,7 +289,10 @@ def main():
         font = home / "Library/Application Support/TeXeed/Fonts/WindowsUI" / matching_symbol.name
         font.parent.mkdir(parents=True)
         font.symlink_to(matching_symbol)
-    notebook = seed(project, core, pointers=args.pointers or args.rail_paint, practice_focus=args.practice_focus)
+    metadata = (json.loads((ROOT / "tests/performance-baselines/macos-ai-timestamp-20261208/kuma.json").read_text())
+                if args.practice_layout else None)
+    notebook = seed(project, core, pointers=args.pointers or args.rail_paint, practice_focus=args.practice_focus,
+                    practice_timestamp=metadata["sentAt"] if metadata else None)
     probe = args.binary or build(args.sources, run / "candidate")
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
@@ -322,8 +327,18 @@ def main():
                         actual = report["frames"][frame]
                         expected = guide["frames"][reference]["rect"]
                         assert all(abs(a - b) < 0.125 for a, b in zip(actual, expected)), (frame, actual, expected)
-                    for row, reference in ((sent, "sentTime"), (footer, "reply")):
-                        assert abs(row["baselineY"] - guide["text"][reference]["baselineY"]) < 0.125, row
+                    def glyphs(stamp):
+                        return [(run["font"], glyph) for run in stamp["runs"] for glyph in run["glyphs"]]
+
+                    for row, reference in ((sent, "sent"), (footer, "reply")):
+                        expected_stamp = metadata["rows"][reference]
+                        assert row["text"] == expected_stamp["text"], row
+                        assert abs(row["baselineY"] - expected_stamp["baselineY"]) < 0.125, row
+                        timestamp = report["timestamps"][row["text"]]
+                        assert all(run["size"] == expected_stamp["size"] for run in timestamp["runs"]), timestamp
+                        assert glyphs(timestamp) == glyphs(expected_stamp), timestamp
+                        compare([width for run in timestamp["runs"] for width in run["advances"]],
+                                [width for run in expected_stamp["runs"] for width in run["advances"]])
                     windows = json.loads((ROOT / "tests/performance-baselines/macos-ai-turn-geometry-20261208/kuma.json").read_text())
                     compare([next_question["line"][1] - footer_rule["line"][1] - footer_rule["line"][3]], [windows["distanceDip"]])
                     next_sent, next_rule = lines[lines.index(next_question) + 1:lines.index(next_question) + 3]

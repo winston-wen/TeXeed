@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 @MainActor private final class ReaderFocusWindow: TeXeedWindow {
     override var isKeyWindow: Bool { true }
@@ -826,6 +827,7 @@ private struct ReaderProbe {
         func frame(_ view: NSView) -> [CGFloat] { panelRect(view.bounds, in: view) }
         let origin = reader.textContainerOrigin
         var lines: [[String: Any]] = []
+        var timestampRuns: [String: Any] = [:]
         let glyphs = layout.glyphRange(forCharacterRange: firstTwoTurns, actualCharacterRange: nil)
         layout.enumerateLineFragments(forGlyphRange: glyphs) { line, used, _, range, _ in
             let characters = layout.characterRange(forGlyphRange: range, actualGlyphRange: nil)
@@ -833,14 +835,30 @@ private struct ReaderProbe {
             let baseline = layout.location(forGlyphAt: range.location).y
             let anchor = line.offsetBy(dx: origin.x, dy: origin.y)
             let content = used.offsetBy(dx: origin.x, dy: origin.y)
+            let label = text.substring(with: characters).trimmingCharacters(in: .newlines)
             lines.append([
-                "text": text.substring(with: characters).trimmingCharacters(in: .newlines),
+                "text": label,
                 "line": panelRect(anchor, in: reader),
                 "used": panelRect(content, in: reader),
                 "baselineY": panelRect(NSRect(x: anchor.minX, y: anchor.minY + baseline, width: 1, height: 0), in: reader)[1],
                 "paragraphSpacing": [style?.paragraphSpacingBefore ?? 0, style?.paragraphSpacing ?? 0],
                 "lineHeight": [style?.minimumLineHeight ?? 0, style?.maximumLineHeight ?? 0],
             ])
+            if label.hasSuffix(" 发送") || label.hasSuffix(" 答复") {
+                let timestamp = storage.attributedSubstring(from: NSRange(location: characters.location, length: label.utf16.count))
+                let line = CTLineCreateWithAttributedString(timestamp)
+                timestampRuns[label] = ["advance": CTLineGetTypographicBounds(line, nil, nil, nil),
+                                        "runs": (CTLineGetGlyphRuns(line) as? [CTRun] ?? []).map { run -> [String: Any] in
+                    let attributes = CTRunGetAttributes(run) as NSDictionary
+                    let font = attributes[kCTFontAttributeName] as? NSFont
+                    var glyphs = [CGGlyph](repeating: 0, count: CTRunGetGlyphCount(run))
+                    var advances = [CGSize](repeating: .zero, count: glyphs.count)
+                    CTRunGetGlyphs(run, CFRange(location: 0, length: 0), &glyphs)
+                    CTRunGetAdvances(run, CFRange(location: 0, length: 0), &advances)
+                    return ["font": font?.fontName ?? "", "size": font?.pointSize ?? 0,
+                            "glyphs": glyphs, "advances": advances.map(\.width)]
+                }]
+            }
         }
         let table = try require(tables(in: reader).first, "native practice table")
         let multiple = try require(views(reader).compactMap { $0 as? AIPracticeMultiline }.first, "practice multiline host")
@@ -866,7 +884,7 @@ private struct ReaderProbe {
             pane.cacheDisplay(in: pane.bounds, to: image)
             try image.representation(using: .png, properties: [:])?.write(to: directory.appendingPathComponent("practice-layout.png"))
         }
-        return ["lines": lines, "frames": frames, "documentY": outer.documentVisibleRect.minY]
+        return ["lines": lines, "frames": frames, "documentY": outer.documentVisibleRect.minY, "timestamps": timestampRuns]
     }
 
     static func practiceNavigation(in reader: AIReadingTextView, outer: NSScrollView, window: NSWindow,

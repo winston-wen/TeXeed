@@ -83,6 +83,14 @@ enum AIKeychain {
     }
 }
 
+private enum AITurnTextLine: Int {
+    case timestamp, question, lastQuestion, lastReference
+}
+
+private extension NSAttributedString.Key {
+    static let texeedTurnTextLine = Self("TeXeed.AITurnTextLine")
+}
+
 @MainActor final class AIWorkspaceView: NSView, NSTextViewDelegate, NSLayoutManagerDelegate {
     var onSelect: ((String) -> Void)?
     var onDraft: ((String) -> Void)?
@@ -1837,7 +1845,8 @@ enum AIKeychain {
         footerMetadata[.paragraphStyle] = lanes.paragraph(lineHeight: AILiveReplyStatus.lineHeight, track: .footer)
         let activityMetadata = footerMetadata
         var turnTimestamp = footerMetadata
-        turnTimestamp[.texeedTurnTimestamp] = true
+        turnTimestamp[.font] = AIReadingTypography.timestamp
+        turnTimestamp[.texeedTurnTextLine] = AITurnTextLine.timestamp.rawValue
         var legacyCitation = metadata
         legacyCitation[.paragraphStyle] = lanes.paragraph(lineHeight: 26.5, track: .question)
         let question: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.accent, .paragraphStyle: style]
@@ -1846,14 +1855,16 @@ enum AIKeychain {
         }
         func appendQuestionText(_ text: String, from ordinalStart: Int) {
             append(text + "\n", citationBody)
-            result.addAttribute(.texeedTurnQuestion, value: true,
+            result.addAttribute(.texeedTurnTextLine, value: AITurnTextLine.question.rawValue,
                                 range: NSRange(location: ordinalStart, length: result.length - ordinalStart))
         }
         func finishQuestion(compact: Bool) {
             guard compact, result.length > 0 else { return }
             let text = result.mutableString
             let last = text.lineRange(for: NSRange(location: text.length - 1, length: 1))
-            result.addAttribute(.texeedCompactQuestionEnd, value: true, range: last)
+            let isQuestion = result.attribute(.texeedTurnTextLine, at: last.location, effectiveRange: nil) as? Int == AITurnTextLine.question.rawValue
+            let kind: AITurnTextLine = isQuestion ? .lastQuestion : .lastReference
+            result.addAttribute(.texeedTurnTextLine, value: kind.rawValue, range: last)
             hasReadingJoinBaselines = true
         }
         func appendOrdinal(_ label: String) -> Int {
@@ -2344,25 +2355,27 @@ enum AIKeychain {
         guard glyphRange.length > 0, let storage = layoutManager.textStorage else { return false }
         let start = layoutManager.characterIndexForGlyph(at: glyphRange.location)
         guard start < storage.length else { return false }
-        if storage.attribute(.texeedTurnTimestamp, at: start, effectiveRange: nil) != nil {
-            baselineOffset.pointee = AILiveReplyStatus.baseline
-            return true
-        }
-        let adjustsQuestionBaseline = storage.attribute(.texeedTurnQuestion, at: start, effectiveRange: nil) != nil &&
-            abs(fragment.pointee.height - AIReadingTypography.lineHeight) < 0.01
-        if adjustsQuestionBaseline {
-            // The question document uses MaxHeight rather than the answer's block line height.
-            baselineOffset.pointee = 18
-        }
-        if storage.attribute(.texeedCompactQuestionEnd, at: start, effectiveRange: nil) != nil {
-            let characters = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
-            if (storage.string as NSString).character(at: NSMaxRange(characters) - 1) == 10 {
-                fragment.pointee.size.height -= 5
-                lineFragmentUsedRect.pointee.size.height = min(lineFragmentUsedRect.pointee.height, fragment.pointee.height)
+        if let value = storage.attribute(.texeedTurnTextLine, at: start, effectiveRange: nil) as? Int,
+           let kind = AITurnTextLine(rawValue: value) {
+            if kind == .timestamp {
+                baselineOffset.pointee = AILiveReplyStatus.baseline
                 return true
             }
+            let adjustsQuestionBaseline = kind != .lastReference && abs(fragment.pointee.height - AIReadingTypography.lineHeight) < 0.01
+            if adjustsQuestionBaseline {
+                // The question document uses MaxHeight rather than the answer's block line height.
+                baselineOffset.pointee = 18
+            }
+            if kind == .lastQuestion || kind == .lastReference {
+                let characters = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
+                if (storage.string as NSString).character(at: NSMaxRange(characters) - 1) == 10 {
+                    fragment.pointee.size.height -= 5
+                    lineFragmentUsedRect.pointee.size.height = min(lineFragmentUsedRect.pointee.height, fragment.pointee.height)
+                    return true
+                }
+            }
+            if adjustsQuestionBaseline { return true }
         }
-        if adjustsQuestionBaseline { return true }
         if let offset = storage.attribute(.texeedPictureFlowBaseline, at: start, effectiveRange: nil) as? CGFloat,
            let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle {
             var top: CGFloat = 0, bottom: CGFloat = 0

@@ -53,7 +53,7 @@ import CoreText
             retry.isHidden = !showRetry
             retry.apply(palette)
             stampView.setAccessibilityValue(stamp)
-            let target = AIConversationIntroText.label(stamp, size: 13, color: palette.muted)
+            let target = AIReadingTypography.timestampText(stamp, color: palette.muted)
             let typesetter = CTTypesetterCreateWithAttributedString(target)
             var lines: [CTLine] = []
             var cursor = 0

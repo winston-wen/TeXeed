@@ -46,7 +46,7 @@ import QuartzCore
         fitWidth = width
         lines.removeAll(keepingCapacity: true)
         let reserve = progress ? gap + AIPracticeLamp.diameter : 0
-        let value = AIConversationIntroText.label(text, size: AIPracticeLamp.diameter, color: palette.muted)
+        let value = AIReadingTypography.timestampText(text, color: palette.muted)
         let room = max(1, width - reserve)
         if value.length == 0 {
             size = .zero
