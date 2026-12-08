@@ -4,6 +4,7 @@
 import argparse
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -48,7 +49,8 @@ class DelayedImage(BaseHTTPRequestHandler):
         (self.server.gate / "returned").touch()
 
 
-def seed(fixture, project, core, png, delay_url=None, leading=False, dpi=None, ordinary=False, first_line=False):
+def seed(fixture, project, core, png, delay_url=None, leading=False, dpi=None, ordinary=False, first_line=False,
+         keyboard_rows=3):
     project.mkdir()
     (project / "main.tex").write_text("\\documentclass{article}\n\\begin{document}\nHistory.\n\\end{document}\n")
     versions = []
@@ -72,6 +74,9 @@ def seed(fixture, project, core, png, delay_url=None, leading=False, dpi=None, o
                 for index, text in enumerate(paragraphs)
             ]))
     original = versions[0]["Sources"]["body"]
+    for index in range(len(versions), keyboard_rows):
+        time = datetime(2026, 12, 9, tzinfo=timezone.utc) + timedelta(seconds=index)
+        versions.append(dict(versions[-1], Id=f"history-{index}", At=time.isoformat()))
     stamp = fixture["versions"][0]["timestamp"]
     turn = dict(Id="exercise", Question=fixture["question"], Prompt=fixture["question"], Answer=original,
                 Segments=[dict(Id="body", Kind="final", Text=original, CreatedAt=stamp)],
@@ -137,6 +142,9 @@ def main():
     parser.add_argument("--baseline-probe", type=Path, help="Reuse a compiled historical probe")
     parser.add_argument("--geometry", action="store_true", help="Record native line boxes and actual painted pixels at two widths")
     parser.add_argument("--preview-action", action="store_true", help="Also run a separate native modal preview activation")
+    parser.add_argument("--keyboard-matrix", action="store_true", help="Record keys from both closed and open version selectors")
+    parser.add_argument("--verify-keys", action="store_true", help="Require the KUMA keyboard results")
+    parser.add_argument("--keyboard-rows", type=int, choices=(3, 48), default=3)
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("The pair count must be positive")
@@ -150,11 +158,12 @@ def main():
     candidate = args.probe or build(ROOT, run / "candidate", "Probe.swift", ("-O", "-j", "4"), foreground=False)
 
     def replay(executable, name, gate=None, url=None, leading=False, geometry=False, dpi=None, preview=False,
-               ordinary=False, first_line=False):
+               ordinary=False, first_line=False, keyboard=False, verify_keys=False):
         folder = run / name
         core, project, home = (folder / item for item in ("Core", "Project", "Home"))
         home.mkdir(parents=True)
-        store = seed(fixture, project, core, png, url, leading=leading, dpi=dpi, ordinary=ordinary, first_line=first_line)
+        store = seed(fixture, project, core, png, url, leading=leading, dpi=dpi, ordinary=ordinary, first_line=first_line,
+                     keyboard_rows=args.keyboard_rows if keyboard else 3)
         notebook = store.read_bytes()
         environment = dict(os.environ, TEXEED_HOME=str(core), CFFIXED_USER_HOME=str(home), TEXEED_MAC_BRIDGE=str(args.bridge.resolve()))
         command = [str(executable), str(project), str(FIXTURE)]
@@ -166,6 +175,10 @@ def main():
             command += ["--preview-action"]
         if ordinary:
             command += ["--ordinary"]
+        if keyboard:
+            command += ["--keyboard-matrix"]
+            if verify_keys:
+                command += ["--verify-keys"]
         result = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=55)
         (folder / "probe.log").write_text(result.stdout + result.stderr, encoding="utf-8")
         if result.returncode:
@@ -184,6 +197,36 @@ def main():
             assert store.read_bytes() == notebook, "Browsing history changed the persisted notebook"
         return json.loads(result.stdout)
 
+    def historical_probe():
+        if args.baseline_probe:
+            return args.baseline_probe
+        previous = run / "previous"
+        previous.mkdir()
+        archive = subprocess.check_output(["git", "archive", args.before, str(SOURCE)], cwd=ROOT)
+        subprocess.run(["tar", "-xf", "-", "-C", previous], input=archive, check=True)
+        flags = ["-O", "-j", "4", "-D", "AI_HISTORY_PICTURE_ANCHOR_BASELINE"]
+        if "init(page: AIRevisionHistoryPage, projectRoot:" not in (previous / SOURCE / "AIRevisionHistoryDialog.swift").read_text():
+            flags += ["-D", "AI_HISTORY_PICTURES_BASELINE"]
+        return build(previous, run / "baseline", "Probe.swift", tuple(flags), foreground=False)
+
+    if args.keyboard_matrix:
+        if not args.before and not args.baseline_probe:
+            save_json(run / "keyboard-matrix.json", replay(candidate, "keyboard", keyboard=True, verify_keys=args.verify_keys))
+            return
+        baseline = historical_probe()
+        samples = []
+        for index in range(args.pairs + 1):
+            pair = {}
+            variants = [("before", baseline), ("candidate", candidate)]
+            for name, binary in variants[::(-1 if index % 2 else 1)]:
+                pair[name] = replay(binary, f"keyboard-{index}-{name}", keyboard=True,
+                                    verify_keys=args.verify_keys and name == "candidate")
+            if index:
+                samples.append(pair)
+            print(f"Keyboard pair {index}/{args.pairs}", flush=True)
+        save_json(run / "keyboard-paired.json", dict(before=args.before, arch=platform.machine(),
+                  macOS=platform.mac_ver()[0], versions=args.keyboard_rows, pairs=samples))
+        return
     save_json(run / "functional.json", replay(candidate, "functional", geometry=args.geometry))
     if args.geometry:
         save_json(run / "leading.json", replay(candidate, "leading", leading=True, geometry=True))
@@ -213,16 +256,7 @@ def main():
     if not args.before:
         return
 
-    baseline = args.baseline_probe
-    if baseline is None:
-        previous = run / "previous"
-        previous.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.before, str(SOURCE)], cwd=ROOT)
-        subprocess.run(["tar", "-xf", "-", "-C", previous], input=archive, check=True)
-        flags = ["-O", "-j", "4", "-D", "AI_HISTORY_PICTURE_ANCHOR_BASELINE"]
-        if "init(page: AIRevisionHistoryPage, projectRoot:" not in (previous / SOURCE / "AIRevisionHistoryDialog.swift").read_text():
-            flags += ["-D", "AI_HISTORY_PICTURES_BASELINE"]
-        baseline = build(previous, run / "baseline", "Probe.swift", tuple(flags), foreground=False)
+    baseline = historical_probe()
     if args.geometry:
         save_json(run / "before-geometry.json", replay(baseline, "before-geometry", geometry=True))
     samples = []

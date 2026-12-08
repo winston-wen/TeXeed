@@ -1,0 +1,845 @@
+{
+  "samples": [
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 0,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 32.215083,
+      "initialOpen": false,
+      "key": "Home",
+      "netHeapBytes": 8464
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 2,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 37.39575,
+      "initialOpen": false,
+      "key": "End",
+      "netHeapBytes": 196416
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 27.776916,
+      "initialOpen": false,
+      "key": "PageUp",
+      "netHeapBytes": -28144
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 27.4365,
+      "initialOpen": false,
+      "key": "PageDown",
+      "netHeapBytes": 1024
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:01:00　用户",
+        "candidateIndex": 1,
+        "candidateTop": 27.29,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 43.270458,
+      "initialOpen": false,
+      "key": "Alt+Up",
+      "netHeapBytes": 285472
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:01:00　用户",
+        "candidateIndex": 1,
+        "candidateTop": 27.29,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 38.121791,
+      "initialOpen": false,
+      "key": "Alt+Down",
+      "netHeapBytes": 29392
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:01:00　用户",
+        "candidateIndex": 1,
+        "candidateTop": 27.29,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 38.069959,
+      "initialOpen": false,
+      "key": "F4",
+      "netHeapBytes": 21968
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 30.412208,
+      "initialOpen": false,
+      "key": "Space",
+      "netHeapBytes": 1152
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "reader",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 37.4045,
+      "initialOpen": false,
+      "key": "Tab",
+      "netHeapBytes": 10192
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "reader",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 37.294334,
+      "initialOpen": false,
+      "key": "Shift+Tab",
+      "netHeapBytes": -368
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 0,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 37.423917,
+      "initialOpen": false,
+      "key": "Up",
+      "netHeapBytes": 7824
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 2,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 37.401042,
+      "initialOpen": false,
+      "key": "Down",
+      "netHeapBytes": 2032
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 0,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 37.401958,
+      "initialOpen": false,
+      "key": "Escape",
+      "netHeapBytes": -1664
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "elapsedMs": 27.708542,
+      "initialOpen": false,
+      "key": "Enter",
+      "netHeapBytes": -12352
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:02:00　AI",
+        "candidateIndex": 0,
+        "candidateTop": 0,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 37.322666,
+      "initialOpen": true,
+      "key": "Home",
+      "netHeapBytes": 1664
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 37.352958,
+      "initialOpen": true,
+      "key": "End",
+      "netHeapBytes": 1424
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:02:00　AI",
+        "candidateIndex": 0,
+        "candidateTop": 0,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 37.361625,
+      "initialOpen": true,
+      "key": "PageUp",
+      "netHeapBytes": -8752
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 37.319416,
+      "initialOpen": true,
+      "key": "PageDown",
+      "netHeapBytes": -4192
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 2,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 37.330708,
+      "initialOpen": true,
+      "key": "Alt+Up",
+      "netHeapBytes": 6720
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 2,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 37.369625,
+      "initialOpen": true,
+      "key": "Alt+Down",
+      "netHeapBytes": -2464
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 2,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 37.342542,
+      "initialOpen": true,
+      "key": "F4",
+      "netHeapBytes": -5120
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 37.400667,
+      "initialOpen": true,
+      "key": "Space",
+      "netHeapBytes": 1456
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:02:00　AI",
+        "candidateIndex": 0,
+        "candidateTop": 0,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 74.563041,
+      "initialOpen": true,
+      "key": "Tab",
+      "netHeapBytes": -5424
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:01:00　用户",
+        "candidateIndex": 1,
+        "candidateTop": 27.29,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 64.711708,
+      "initialOpen": true,
+      "key": "Shift+Tab",
+      "netHeapBytes": -1680
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:01:00　用户",
+        "candidateIndex": 1,
+        "candidateTop": 27.29,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 28.365417,
+      "initialOpen": true,
+      "key": "Up",
+      "netHeapBytes": 592
+    },
+    {
+      "after": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 34.775833,
+      "initialOpen": true,
+      "key": "Down",
+      "netHeapBytes": 1552
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 37.296833,
+      "initialOpen": true,
+      "key": "Escape",
+      "netHeapBytes": -18656
+    },
+    {
+      "after": {
+        "candidate": "",
+        "candidateIndex": -1,
+        "candidateTop": 0,
+        "candidateVisible": false,
+        "height": 0,
+        "open": false,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 2,
+        "visibleRows": 0
+      },
+      "before": {
+        "candidate": "2026-12-06 08:00:00　原答 · AI",
+        "candidateIndex": 2,
+        "candidateTop": 54.58,
+        "candidateVisible": true,
+        "height": 84,
+        "open": true,
+        "ownerFocus": "picker",
+        "scrollY": 0,
+        "selected": 1,
+        "visibleRows": 3
+      },
+      "elapsedMs": 27.776291,
+      "initialOpen": true,
+      "key": "Enter",
+      "netHeapBytes": -1328
+    }
+  ],
+  "versions": 3
+}

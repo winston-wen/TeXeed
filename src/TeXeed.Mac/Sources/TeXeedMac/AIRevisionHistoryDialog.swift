@@ -153,8 +153,10 @@ import AppKit
         body.needsLayout = true
         body.layoutSubtreeIfNeeded()
         window.onKeyDown = { [weak self] event in
-            guard let self, event.keyCode == 48, window.firstResponder === window,
+            guard let self, event.keyCode == 48,
                   event.modifierFlags.intersection([.option, .control, .command]).isEmpty else { return false }
+            if window.firstResponder === chooser { return reader.focusHistoricalQuote() }
+            guard window.firstResponder === window else { return false }
             return window.makeFirstResponder(chooser)
         }
     }

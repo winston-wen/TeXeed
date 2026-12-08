@@ -155,7 +155,8 @@ import CoreText
         panel.alphaValue = owner.alphaValue
         updateTheme(dark: workspace.darkReadingTheme)
         position(panel: panel, owner: owner, anchor: anchor)
-        scrollTo(0)
+        if historyVersionPicker { scrollHistory(toRow: selected ?? 0) }
+        else { scrollTo(0) }
         if !isReadingMenu { owner.makeFirstResponder(anchor) }
         owner.addChildWindow(panel, ordered: .above)
         panel.orderFront(nil)
@@ -262,7 +263,9 @@ import CoreText
         scroll.hasVerticalScroller = overflows
         if panel.frame != frame { panel.setFrame(frame, display: true) }
         surface.layoutSubtreeIfNeeded()
-        list.frame = NSRect(x: 0, y: 0, width: scroll.contentView.bounds.width, height: documentHeight)
+        let viewport = scroll.contentView.bounds
+        let partialRowHeight = historyVersionPicker && overflows ? max(0, viewport.height - CGFloat(historyRowsPerPage) * rowHeight) : 0
+        list.frame = NSRect(x: 0, y: 0, width: viewport.width, height: documentHeight + partialRowHeight)
         layoutRows()
     }
 
@@ -513,7 +516,8 @@ import CoreText
             else { focusRow(current + (event.keyCode == 125 ? 1 : -1), scrollIntoView: true) }
         case 115, 119: focusRow(event.keyCode == 115 ? 0 : entries.count - 1, scrollIntoView: true)
         case 116, 121:
-            let page = max(1, Int(scroll.contentView.bounds.height / Self.rowHeight))
+            let page = historyVersionPicker ? max(1, historyRowsPerPage - 1) :
+                max(1, Int(scroll.contentView.bounds.height / Self.rowHeight))
             focusRow(current + (event.keyCode == 121 ? page : -page), scrollIntoView: true)
         case 118: accept(item)
         default: return false
@@ -528,6 +532,13 @@ import CoreText
         clip.scroll(to: clip.constrainBoundsRect(proposed).origin)
         scroll.reflectScrolledClipView(clip)
         layoutRows()
+    }
+
+    private var historyRowsPerPage: Int { max(1, Int(scroll.contentView.bounds.height / rowHeight)) }
+
+    private func scrollHistory(toRow row: Int) {
+        let lastStart = max(0, entries.count - historyRowsPerPage)
+        scrollTo(CGFloat(min(max(0, row), lastStart)) * rowHeight)
     }
 
     private func highlight(_ index: Int) {
@@ -551,7 +562,10 @@ import CoreText
         if scrollIntoView {
             let view = scroll.contentView.bounds
             let target = rowFrame(row)
-            if target.minY < view.minY { scrollTo(target.minY) }
+            if historyVersionPicker {
+                if target.minY < view.minY - 0.01 { scrollHistory(toRow: row) }
+                else if target.maxY > view.maxY + 0.01 { scrollHistory(toRow: row - historyRowsPerPage + 1) }
+            } else if target.minY < view.minY { scrollTo(target.minY) }
             else if target.maxY > view.maxY { scrollTo(target.maxY - view.height) }
         }
         layoutRows()

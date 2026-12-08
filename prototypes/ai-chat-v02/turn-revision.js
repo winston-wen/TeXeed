@@ -1378,7 +1378,8 @@ function mountReadingPictureFlow(viewport,history=false){
    const list=[{author:'原答 · AI',at:turn.answeredAt??turn.at},...revisions].map((v,i)=>({
      value:i,label:[historyTimestamp(v.at),v.author].filter(Boolean).join('　')
    })).reverse();
-   let selected=version??revisions.length,highlighted=-1,restoreOnClose=false;
+   let selected=version??revisions.length,highlighted=-1,focused=-1,restoreOnClose=false;
+   const rowHeight=27.29;
    close.onclick=()=>{restoreOnClose=true;dialog.close();};
    const setCurrent=()=>{
      const selection=list.find(v=>v.value===selected);
@@ -1412,24 +1413,29 @@ function mountReadingPictureFlow(viewport,history=false){
      prepareReadingMath(preview);
    }
    function positionChoices(){
-     const rect=picker.getBoundingClientRect(),height=Math.min(320,2+27.29*list.length);
+     const rect=picker.getBoundingClientRect(),height=Math.min(320,2+rowHeight*list.length);
      popup.style.width=rect.width+'px';popup.style.left=rect.left+'px';
      popup.style.top=(rect.bottom+height<=innerHeight?rect.bottom:Math.max(0,rect.top-height))+'px';
    }
-   function focusChoice(index){
-     highlighted=Math.max(0,Math.min(list.length-1,index));
+   function rowsPerPage(){return Math.max(1,Math.floor(popup.clientHeight/rowHeight));}
+   function scrollToRow(index){
+     popup.scrollTop=rowHeight*Math.max(0,Math.min(index,list.length-rowsPerPage()));
+   }
+   function focusChoice(index,updateHighlight=true){
+     focused=Math.max(0,Math.min(list.length-1,index));
+     if(updateHighlight)highlighted=focused;
      for(const [i,row] of [...popup.children].entries())row.classList.toggle('highlighted',i===highlighted);
-     const row=popup.children[highlighted];
+     const row=popup.children[focused];
      if(!row)return;
      row.focus({preventScroll:true});
-     const y=row.offsetTop;
-     if(y<popup.scrollTop)popup.scrollTop=y;
-     else if(y+row.offsetHeight>popup.scrollTop+popup.clientHeight)popup.scrollTop=y+row.offsetHeight-popup.clientHeight;
+     const y=focused*rowHeight;
+     if(y<popup.scrollTop-0.1)scrollToRow(focused);
+     else if(y+rowHeight>popup.scrollTop+popup.clientHeight+0.1)scrollToRow(focused-rowsPerPage()+1);
    }
    function closeChoices(refocus){
      if(popup.hidden)return;
      popup.hidden=true;popup.replaceChildren();
-     picker.setAttribute('aria-expanded','false');highlighted=-1;
+     picker.setAttribute('aria-expanded','false');highlighted=focused=-1;
      if(refocus)picker.focus({preventScroll:true});
    }
    function openChoices(){
@@ -1439,10 +1445,13 @@ function mountReadingPictureFlow(viewport,history=false){
        const row=button(record.label,()=>choose(record.value));row.setAttribute('role','option');
        row.dataset.version=String(record.value);
        row.setAttribute('aria-selected',String(record.value===selected));
-       row.tabIndex=-1;row.addEventListener('mouseenter',()=>focusChoice(index));
+       row.tabIndex=-1;row.addEventListener('pointermove',()=>{if(focused!==index||highlighted!==index)focusChoice(index);});
        return row;
      }));
-     positionChoices();focusChoice(list.findIndex(record=>record.value===selected));
+     positionChoices();
+     popup.style.paddingBottom=list.length>rowsPerPage()?Math.max(0,popup.clientHeight-rowHeight*rowsPerPage())+'px':'0';
+     const index=list.findIndex(record=>record.value===selected);
+     scrollToRow(index);focusChoice(index);
    }
    function choose(value){
      closeChoices(true);
@@ -1458,17 +1467,29 @@ function mountReadingPictureFlow(viewport,history=false){
    dialog.addEventListener('focusin',()=>raiseHistory(dialog));
    dialog.addEventListener('keydown',event=>{
      const key=event.key;
-     if(key==='Tab'&&event.target===dialog&&popup.hidden){event.preventDefault();picker.focus();return;}
+     if(key==='Tab'&&popup.hidden&&(event.target===dialog||event.target===picker)){
+       event.preventDefault();(event.target===picker?preview:picker).focus({preventScroll:true});return;
+     }
      if(popup.hidden&&event.target!==picker)return;
      const prev=key==='ArrowUp',next=key==='ArrowDown';
      if(!popup.hidden){
        if(key==='Escape'){event.preventDefault();event.stopPropagation();closeChoices(true);}
        else if(key==='Enter'||key==='F4'||event.altKey&&(next||prev)){
          event.preventDefault();choose(list[highlighted].value);
-       }else if(next||prev){event.preventDefault();focusChoice(highlighted+(prev?-1:1));}
-     }else if(key==='Enter'){event.preventDefault();}
-     else if(key==='F4'||key===' '||event.altKey&&next){
+       }else if(key==='Tab'){
+         event.preventDefault();focusChoice((focused+(event.shiftKey?-1:1)+list.length)%list.length,false);
+       }else if(key===' '){event.preventDefault();}
+       else if(next||prev){event.preventDefault();focusChoice(focused+(prev?-1:1));}
+       else if(key==='Home'||key==='End'){
+         event.preventDefault();focusChoice(key==='Home'?0:list.length-1);
+       }else if(key==='PageUp'||key==='PageDown'){
+         event.preventDefault();focusChoice(focused+(key==='PageUp'?-1:1)*Math.max(1,rowsPerPage()-1));
+       }
+     }else if(['Enter',' ','PageUp','PageDown'].includes(key)){event.preventDefault();}
+     else if(key==='F4'||event.altKey&&(next||prev)){
        event.preventDefault();openChoices();
+     }else if(['Escape','Home','End'].includes(key)){
+       event.preventDefault();event.stopPropagation();choose(list[key==='End'?list.length-1:0].value);
      }else if(prev||next){
        event.preventDefault();
        const index=list.findIndex(record=>record.value===selected)+(prev?-1:1);

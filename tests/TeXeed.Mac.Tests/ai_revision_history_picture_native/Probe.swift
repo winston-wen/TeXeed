@@ -75,6 +75,10 @@ private enum Probe {
         let scroller = try require(reader.enclosingScrollView, "History is not scrollable")
         body.layoutSubtreeIfNeeded()
         let opened = elapsed(started)
+        if args.contains("--keyboard-matrix") {
+            return try await keyboardMatrix(chooser, owner: panel, versions: page.versions.map(\.id),
+                                            dialog: dialog, verify: args.contains("--verify-keys"))
+        }
         var results: [[String: Any]] = []
         var renderedImages: [(version: Fixture.Version, image: NSImage)] = []
         let capturesGeometry = args.contains("--geometry")
@@ -355,6 +359,152 @@ private enum Probe {
                 "width": content.frame.width, "surface": surface.accessibilityIdentifier()]
     }
     #endif
+
+    static func keyboardMatrix(_ chooser: NSPopUpButton, owner: NSWindow, versions: [String],
+                               dialog: AIRevisionHistoryDialog, verify: Bool) async throws -> [String: Any] {
+        owner.alphaValue = 0
+        owner.setFrameOrigin(NSPoint(x: -30_000, y: -30_000))
+        owner.order(.below, relativeTo: 0)
+        defer { owner.orderOut(nil) }
+        try expect(owner.isVisible && !NSApp.isActive, "History probe needs an isolated window")
+        let keys: [(label: String, code: UInt16, text: String, flags: NSEvent.ModifierFlags)] = [
+            ("Home", 115, "\u{f729}", []), ("End", 119, "\u{f72b}", []),
+            ("PageUp", 116, "\u{f72c}", []), ("PageDown", 121, "\u{f72d}", []),
+            ("Alt+Up", 126, "\u{f700}", .option), ("Alt+Down", 125, "\u{f701}", .option),
+            ("F4", 118, "\u{f707}", []), ("Space", 49, " ", []),
+            ("Tab", 48, "\t", []), ("Shift+Tab", 48, "\t", .shift),
+            ("Up", 126, "\u{f700}", []), ("Down", 125, "\u{f701}", []),
+            ("Escape", 53, "\u{1b}", []), ("Enter", 36, "\r", []),
+        ]
+        func surface() -> NSWindow? {
+            owner.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.HistoryVersions" && $0.isVisible }
+        }
+        func event(_ code: UInt16, _ text: String, _ flags: NSEvent.ModifierFlags = []) throws -> NSEvent {
+            try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: owner.windowNumber, context: nil,
+                characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code), "History key event")
+        }
+        func dispatch(_ event: NSEvent) async throws {
+            if surface() == nil {
+                if event.keyCode == 48 { owner.sendEvent(event) }
+                else { chooser.keyDown(with: event) }
+            }
+            else { NSApp.postEvent(event, atStart: false) }
+            try await Task.sleep(for: .milliseconds(27))
+        }
+        func state() -> [String: Any] {
+            let popup = surface()
+            let first = popup?.firstResponder as? NSView
+            let clip = first?.enclosingScrollView?.contentView.bounds
+            let selected = chooser.indexOfSelectedItem
+            let candidate = first?.accessibilityLabel() ?? ""
+            let focus = owner.firstResponder === chooser ? "picker" : owner.firstResponder is AIReadingTextView ? "reader" : "window"
+            let realizedRows = popup?.contentView.map { views($0).filter { $0.accessibilityRole() == .row && !$0.visibleRect.isEmpty }.count }
+            return ["selected": selected, "open": popup != nil, "ownerFocus": focus,
+                    "candidate": candidate, "candidateIndex": chooser.itemTitles.firstIndex(of: candidate) ?? -1,
+                    "height": popup?.frame.height ?? 0, "scrollY": clip?.minY ?? 0,
+                    "candidateTop": first.map { $0.frame.minY - (clip?.minY ?? 0) } ?? 0,
+                    "visibleRows": realizedRows ?? 0,
+                    "candidateVisible": first.map { $0.visibleRect.height + 0.3 >= $0.bounds.height } ?? false]
+        }
+        let opening = try event(118, "\u{f707}")
+        let cancel = try event(53, "\u{1b}")
+        let numberOfVersions = chooser.numberOfItems
+        func reset(to index: Int) async throws {
+            if surface() != nil { try await dispatch(cancel) }
+            try expect(surface() == nil, "Escape did not close the prior list")
+            chooser.selectItem(at: index)
+            let action = try require(chooser.action, "Missing history selection action")
+            try expect(NSApp.sendAction(action, to: chooser.target, from: chooser), "Could not prepare the selected history version")
+            try await until("history version \(index) installed") {
+                Mirror(reflecting: dialog).descendant("renderedVersion") as? String == versions[index]
+            }
+            owner.makeFirstResponder(chooser)
+        }
+        if numberOfVersions > 3 {
+            var observations: [String: Any] = [:]
+            func sample(_ input: NSEvent) async throws -> [String: Any] {
+                let start = ContinuousClock.now, memory = heap()
+                try await dispatch(input)
+                let duration = elapsed(start), heapDelta = heap() - memory
+                var value = state()
+                value["elapsedMs"] = duration
+                value["netHeapBytes"] = heapDelta
+                return value
+            }
+            func show(_ index: Int) async throws {
+                try await reset(to: index)
+                let current = try await sample(opening)
+                observations["start-\(index)"] = current
+                if verify {
+                    let first = min(index, numberOfVersions - 11)
+                    try expect(current["candidateIndex"] as? Int == index && current["candidateVisible"] as? Bool == true &&
+                               abs((current["height"] as? CGFloat ?? 0) - 320) < 0.1 &&
+                               abs((current["scrollY"] as? CGFloat ?? -1) - CGFloat(first) * 27.29) < 0.4,
+                               "Wrong opening position for long history at \(index): \(current)")
+                }
+            }
+            for index in [0, numberOfVersions / 2, numberOfVersions - 1] {
+                try await show(index)
+            }
+            try await show(numberOfVersions / 2)
+            for item in [("PageDown", UInt16(121), "\u{f72d}", 10), ("PageUp", UInt16(116), "\u{f72c}", 0)] {
+                let current = try await sample(event(item.1, item.2))
+                if verify {
+                    try expect(current["selected"] as? Int == numberOfVersions / 2 &&
+                               current["candidateIndex"] as? Int == numberOfVersions / 2 + item.3,
+                               "Wrong long-history \(item.0): \(current)")
+                }
+                observations[item.0] = current
+            }
+            try await dispatch(cancel)
+            return ["versions": numberOfVersions, "states": observations]
+        }
+        typealias Result = (selected: Int, candidate: Int, focus: String)
+        let closed: [String: Result] = [
+            "Home": (0, -1, "picker"), "End": (2, -1, "picker"),
+            "PageUp": (1, -1, "picker"), "PageDown": (1, -1, "picker"),
+            "Alt+Up": (1, 1, "picker"), "Alt+Down": (1, 1, "picker"), "F4": (1, 1, "picker"),
+            "Space": (1, -1, "picker"), "Tab": (1, -1, "reader"), "Shift+Tab": (1, -1, "reader"),
+            "Up": (0, -1, "picker"), "Down": (2, -1, "picker"), "Escape": (0, -1, "picker"), "Enter": (1, -1, "picker"),
+        ]
+        let expanded: [String: Result] = [
+            "Home": (1, 0, "picker"), "End": (1, 2, "picker"),
+            "PageUp": (1, 0, "picker"), "PageDown": (1, 2, "picker"),
+            "Alt+Up": (2, -1, "picker"), "Alt+Down": (2, -1, "picker"), "F4": (2, -1, "picker"),
+            "Space": (1, 2, "picker"), "Tab": (1, 0, "picker"), "Shift+Tab": (1, 1, "picker"),
+            "Up": (1, 1, "picker"), "Down": (1, 2, "picker"), "Escape": (1, -1, "picker"), "Enter": (2, -1, "picker"),
+        ]
+        var results: [[String: Any]] = []
+        for open in [false, true] {
+            for key in keys {
+                try await reset(to: numberOfVersions / 2)
+                if open {
+                    try await dispatch(opening)
+                    try expect(surface() != nil, "F4 did not open the history list")
+                    try await dispatch(event(125, "\u{f701}"))
+                }
+                let before = state()
+                let start = ContinuousClock.now
+                let memory = heap()
+                try await dispatch(event(key.code, key.text, key.flags))
+                let after = state()
+                if verify, let expected = (open ? expanded : closed)[key.label] {
+                    try expect(after["selected"] as? Int == expected.selected && after["candidateIndex"] as? Int == expected.candidate &&
+                               after["ownerFocus"] as? String == expected.focus && after["open"] as? Bool == (expected.candidate >= 0),
+                               "Wrong history key \(key.label), open \(open): \(after)")
+                    if open && key.code == 48 {
+                        try await dispatch(event(36, "\r"))
+                        try expect(surface() == nil && chooser.indexOfSelectedItem == 2,
+                                   "Tab moved the committed highlight instead of only keyboard focus")
+                    }
+                }
+                results.append(["key": key.label, "initialOpen": open, "before": before, "after": after,
+                                "elapsedMs": elapsed(start), "netHeapBytes": heap() - memory])
+            }
+        }
+        return ["versions": numberOfVersions, "samples": results]
+    }
 
     static func elapsed(_ started: ContinuousClock.Instant) -> Double {
         let duration = started.duration(to: .now).components

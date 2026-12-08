@@ -26,8 +26,7 @@ import CoreText
 
     override func keyDown(with event: NSEvent) {
         let flags = event.modifierFlags.intersection([.shift, .option, .control, .command])
-        if event.keyCode == 118 && flags.isEmpty || event.keyCode == 125 && flags == .option ||
-            event.keyCode == 49 && flags.isEmpty {
+        if event.keyCode == 118 && flags.isEmpty || [125, 126].contains(event.keyCode) && flags == .option {
             if !event.isARepeat { onOpen?(false) }
             return
         }
@@ -35,8 +34,12 @@ import CoreText
             onStep?(event.keyCode == 125 ? 1 : -1)
             return
         }
-        // A closed chooser never consumes Escape or commits its highlighted item.
-        if ![36, 53, 76].contains(event.keyCode) { super.keyDown(with: event) }
+        if [53, 115, 119].contains(event.keyCode), flags.isEmpty {
+            let boundary = event.keyCode == 119 ? numberOfItems - 1 : 0
+            if boundary != indexOfSelectedItem { onStep?(boundary - indexOfSelectedItem) }
+            return
+        }
+        if ![36, 49, 53, 76, 116, 121].contains(event.keyCode) { super.keyDown(with: event) }
     }
 
     override func draw(_ dirtyRect: NSRect) {
