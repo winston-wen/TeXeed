@@ -3,15 +3,18 @@ import Darwin
 import PDFKit
 
 @MainActor private final class ProbeApplication: NSApplication {
-    weak var probeWindow: NSWindow?
-    override var keyWindow: NSWindow? { probeWindow ?? super.keyWindow }
-    override var mainWindow: NSWindow? { probeWindow ?? super.mainWindow }
+    weak var probeWindow: ProbeWindow?
+    override var keyWindow: NSWindow? { probeWindow?.usesNativeActivation == true ? super.keyWindow : probeWindow ?? super.keyWindow }
+    override var mainWindow: NSWindow? { probeWindow?.usesNativeActivation == true ? super.mainWindow : probeWindow ?? super.mainWindow }
 }
 
 @MainActor private final class ProbeWindow: TeXeedWindow {
     var ordersForPointerEvents = false
-    override var isKeyWindow: Bool { true }
-    override func makeKeyAndOrderFront(_ sender: Any?) {}
+    var usesNativeActivation = false
+    override var isKeyWindow: Bool { usesNativeActivation ? super.isKeyWindow : true }
+    override func makeKeyAndOrderFront(_ sender: Any?) {
+        if usesNativeActivation { super.makeKeyAndOrderFront(sender) }
+    }
     override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {
         if ordersForPointerEvents { super.order(place, relativeTo: otherWin) }
     }
@@ -29,7 +32,7 @@ import PDFKit
 
     static func main() {
         let app = ProbeApplication.shared as! ProbeApplication
-        app.setActivationPolicy(.prohibited)
+        app.setActivationPolicy(CommandLine.arguments.contains("--real-pointer") ? .accessory : .prohibited)
         Task {
             do {
                 let result = try await run(app)
@@ -50,10 +53,16 @@ import PDFKit
         let notebook = URL(fileURLWithPath: CommandLine.arguments[4])
         let baseline = CommandLine.arguments.contains("--baseline")
         let observe = CommandLine.arguments.contains("--observe")
+        let realPointer = CommandLine.arguments.contains("--real-pointer")
+        let previousApp = NSWorkspace.shared.frontmostApplication
         let beforeBytes = try Data(contentsOf: document)
         let sourceWithDraft = Data(sourcePrefix.utf8) + beforeBytes
         let window = ProbeWindow(contentRect: NSRect(x: -30000, y: -30000, width: 1500, height: 1050),
                                  styleMask: [.titled, .resizable, .closable], backing: .buffered, defer: false)
+        defer {
+            window.orderOut(nil)
+            if realPointer && app.isActive { _ = previousApp?.activate(from: .current, options: []) }
+        }
         app.probeWindow = window
         UserDefaults.standard.set(false, forKey: "live")
         let delegate = AppDelegate(window: window, displayPrefersCurrentGrid: { _ in false })
@@ -135,8 +144,36 @@ import PDFKit
         try check(editor.string == changed, "Did not enter a real AI revision draft")
         window.alphaValue = 0
         window.ordersForPointerEvents = true
-        window.order(.below, relativeTo: 0)
-        try check(window.isVisible && !app.isActive, "The offscreen probe must receive AppKit pointer events")
+        if realPointer {
+            window.usesNativeActivation = true
+            window.center()
+            window.makeKeyAndOrderFront(nil)
+            app.activate()
+            _ = try await until("native active project window") { app.isActive && window.isKeyWindow ? true : nil }
+            try check(window.firstResponder === editor, "The fixture activation moved the starting revision focus")
+        } else {
+            window.order(.below, relativeTo: 0)
+            try check(window.isVisible && !app.isActive, "The offscreen probe must receive AppKit pointer events")
+        }
+
+        func clickText(_ text: String, in view: NSTextView) throws {
+            let range = (view.string as NSString).range(of: text)
+            try check(range.location != NSNotFound, "Missing click target \(text)")
+            let layout = try require(view.layoutManager, "Click target has no text layout")
+            let container = try require(view.textContainer, "Click target has no text container")
+            view.scrollRangeToVisible(range)
+            window.contentView?.layoutSubtreeIfNeeded()
+            layout.ensureLayout(forCharacterRange: range)
+            let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            let glyphBounds = layout.boundingRect(forGlyphRange: glyphs, in: container)
+            let local = NSPoint(x: glyphBounds.midX + view.textContainerOrigin.x, y: glyphBounds.midY + view.textContainerOrigin.y)
+            let point = view.convert(local, to: nil)
+            let content = try require(window.contentView, "Missing window content")
+            let hit = content.hitTest(content.superview?.convert(point, from: nil) ?? point)
+            try check(view.visibleRect.contains(local) && (hit === view || hit?.isDescendant(of: view) == true),
+                      "Text click missed \(type(of: view)): hit \(String(describing: hit)), local \(local), visible \(view.visibleRect)")
+            try click(point, in: window, app: app)
+        }
 
         let startFocusHeap = heap()
         let startFocus = ContinuousClock.now
@@ -160,13 +197,25 @@ import PDFKit
                                   "No actual independent PDF tab")
             try click(tab.convert(NSPoint(x: tab.bounds.midX, y: tab.bounds.midY), to: nil), in: window, app: app)
         case "reader":
-            try check(window.makeFirstResponder(reader), "Ordinary reading did not receive focus")
-            try await Task.sleep(for: .milliseconds(40))
-            let range = (reader.string as NSString).range(of: other)
-            try check(range.location != NSNotFound, "Missing unrelated reading row after focus change")
-            reader.setSelectedRange(NSRange(location: range.location, length: 0))
+            if realPointer {
+                try clickText(other, in: reader)
+                let range = (reader.string as NSString).range(of: other)
+                try check(window.firstResponder === reader && NSLocationInRange(reader.selectedRange().location, range),
+                          "Clicking an ordinary answer did not focus its text")
+            } else {
+                try check(window.makeFirstResponder(reader), "Ordinary reading did not receive focus")
+                try await Task.sleep(for: .milliseconds(40))
+                let range = (reader.string as NSString).range(of: other)
+                try check(range.location != NSNotFound, "Missing unrelated reading row after focus change")
+                reader.setSelectedRange(NSRange(location: range.location, length: 0))
+            }
         case "composer":
-            try check(window.makeFirstResponder(composer), "Main composer did not receive focus")
+            if realPointer {
+                try clickText(draft, in: composer)
+                try check(window.firstResponder === composer, "Clicking the main composer did not give it keyboard focus")
+            } else {
+                try check(window.makeFirstResponder(composer), "Main composer did not receive focus")
+            }
         case "source":
             let source = try sourceInput()
             let point = source.convert(NSPoint(x: source.bounds.midX, y: source.bounds.minY + 12), to: nil)
@@ -256,12 +305,12 @@ import PDFKit
             try check(try Data(contentsOf: document) == sourceWithDraft, "Finishing revision changed source bytes")
         }
         try check(composer.string == draft, "Save changed the visible conversation input")
-        try check(!app.isActive && window.alphaValue == 0 &&
-                  NSWorkspace.shared.frontmostApplication?.processIdentifier != ProcessInfo.processInfo.processIdentifier,
-                  "The test window took foreground focus or stopped being transparent")
-        window.orderOut(nil)
+        let frontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier == ProcessInfo.processInfo.processIdentifier
+        try check(window.alphaValue == 0 && (realPointer ? app.isActive && frontmost : !app.isActive && !frontmost),
+                  "The fixture did not preserve the requested window activation")
         return ["mode": mode, "menuTitle": title, "menuEnabled": enabled, "firstResponder": inputClass,
                 "focusPath": focusPath, "selectedTextOffset": selectedTextOffset ?? -1,
+                "pointerInActiveWindow": realPointer,
                 "afterSaveResponder": window.firstResponder.map { String(describing: type(of: $0)) } ?? "nil",
                 "historyContainsRevision": observed.history, "revisionDraftPreserved": observed.draft,
                 "sourceSaved": documentSaved, "resumedAndCommitted": CommandLine.arguments.contains("--resume"),

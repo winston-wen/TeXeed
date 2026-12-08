@@ -1,0 +1,92 @@
+{
+  "bridgeSHA256": "94d9d1244fd4532e660d8522feda394225b959ddd0ba99637dd5d1bc8262ffb7",
+  "baseline": null,
+  "results": {
+    "reader": [
+      {
+        "candidate": {
+          "afterSaveResponder": "AIReadingTextView",
+          "dispatchMs": 3.058,
+          "firstResponder": "AIReadingTextView",
+          "focusDispatchMs": 2.797375,
+          "focusNetHeapBytes": 67776,
+          "focusPath": [
+            "AIReadingTextView",
+            "NSClipView",
+            "AIWorkspaceReadingScrollView",
+            "NSView",
+            "NSView",
+            "NSStackView",
+            "AIWorkspaceView",
+            "NSView",
+            "NSStackView",
+            "NSView",
+            "NSView",
+            "WorkspaceSplitView",
+            "NSView",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": false,
+          "menuEnabled": true,
+          "menuTitle": "保存并编译",
+          "mode": "reader",
+          "netHeapBytes": -252720,
+          "pointerInActiveWindow": true,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": true,
+          "selectedTextOffset": 133,
+          "settledMs": 774.534625,
+          "sourceSaved": true,
+          "visibleControls": 49
+        }
+      }
+    ],
+    "composer": [
+      {
+        "candidate": {
+          "afterSaveResponder": "AIComposer",
+          "dispatchMs": 3.176416,
+          "firstResponder": "AIComposer",
+          "focusDispatchMs": 2.390917,
+          "focusNetHeapBytes": 67760,
+          "focusPath": [
+            "AIComposer",
+            "AIComposerClipView",
+            "AIComposerViewport",
+            "NSView",
+            "NSStackView",
+            "NSStackView",
+            "AIComposerFocusPanel",
+            "NSStackView",
+            "AIWorkspaceView",
+            "NSView",
+            "NSStackView",
+            "NSView",
+            "NSView",
+            "WorkspaceSplitView",
+            "NSView",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": false,
+          "menuEnabled": true,
+          "menuTitle": "保存并编译",
+          "mode": "composer",
+          "netHeapBytes": -259024,
+          "pointerInActiveWindow": true,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": true,
+          "selectedTextOffset": 4,
+          "settledMs": 886.393791,
+          "sourceSaved": true,
+          "visibleControls": 49
+        }
+      }
+    ]
+  }
+}

@@ -55,10 +55,12 @@ def fixture(work):
     return tex, path, home, core
 
 
-def trial(binary, work, bridge, mode, *, baseline=False, resume=False, observe=False):
+def trial(binary, work, bridge, mode, *, baseline=False, resume=False, observe=False, real_pointer=False):
     tex, notebook, home, core = fixture(work)
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge))
     flags = (['--baseline'] if baseline else []) + (['--resume'] if resume else []) + (['--observe'] if observe else [])
+    if real_pointer:
+        flags.append('--real-pointer')
     call = subprocess.run([binary, '--probe', tex, mode, notebook, *flags], env=env, capture_output=True, text=True, timeout=60)
     (work / 'native.log').write_text(call.stdout + call.stderr)
     if call.returncode:
@@ -80,11 +82,14 @@ def main():
     parser.add_argument('--pairs', type=int, default=0)
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--observe', action='store_true', help='Record the actual target of a save without assuming its route')
+    parser.add_argument('--real-pointer', action='store_true', help='Briefly activate a transparent window for the reader and composer clicks')
     args = parser.parse_args()
     if args.pairs and not (args.baseline or args.baseline_probe):
         parser.error('paired measurements require a baseline')
     if args.resume and (args.pairs or args.baseline or args.baseline_probe or set(args.modes) != {'pdf'}):
         parser.error('the resume trace needs only the candidate PDF scenario')
+    if args.real_pointer and not set(args.modes).issubset({'reader', 'composer'}):
+        parser.error('the active-window pointer trace supports --modes reader composer')
     args.output.mkdir(parents=True, exist_ok=True)
     output = Path(tempfile.mkdtemp(prefix='save-focus-', dir=args.output.resolve()))
     print('Evidence:', output, flush=True)
@@ -98,7 +103,7 @@ def main():
         for index in range(args.pairs + 1):
             variants = versions[::-1] if index % 2 else versions
             results = {label: trial(binary, output / f'{mode}-{index}-{label}', bridge, mode,
-                                    baseline=label == 'baseline', resume=args.resume, observe=args.observe)
+                                    baseline=label == 'baseline', resume=args.resume, observe=args.observe, real_pointer=args.real_pointer)
                        for label, binary in variants}
             print('PASS', mode, index, results, flush=True)
             if not args.pairs or index:

@@ -4,7 +4,7 @@ KUMA 的 Windows 0.6.29（`0717344`）以独立 PDF 分栏、未落盘的 TeX、
 
 Mac 构建 210 同步区分页数文字、PDF 正文和标题按钮。点页数文字时先将源码段收回读区中的同一排版段，切换 PDF 分栏，并保留整理保存目标。标签标题本身可以保持键盘焦点。整理提交成功后焦点回主窗口。正在保存时重复按键沿用同一任务。原型在成功保存时把整理焦点交回工作区，源于主输入框的 AI 改稿操作保留主输入框焦点。
 
-AppKit 在透明离屏且禁止应用激活的主窗中投递 PDF 的三个原生鼠标动作。完成整理的测试覆盖输入状态、Esc 后排版段、页数文字及两个保存快捷键。普通答复和主输入框在 AppKit 探针中显式设为实际 first responder，再核对文件菜单、磁盘和焦点。浏览器使用鼠标点击主输入框及真实键盘事件。 [AppKit 功能读数](native-functional.json)
+AppKit 在透明离屏且禁止应用激活的主窗中投递 PDF 的三个原生鼠标动作。完成整理的测试覆盖输入状态、Esc 后排版段、页数文字及两个保存快捷键。普通答复和主输入框另用真实取得键盘焦点的透明夹具窗复测。点击前按 TextKit 字形坐标命中文字，点击后核对实际键盘焦点和文字光标，再按 ⌘S。两项均保存 TeX，键盘焦点留在所点控件，整理草稿和主输入框草稿继续保留。夹具关闭后恢复原前台应用。浏览器也使用真实鼠标和键盘事件。 [AppKit 功能读数](native-functional.json) · [键盘窗口的鼠标读数](native-pointer.json)
 
 本地 Responses 回环分别复测预先提交手工稿、批准和拒绝连带改稿、变更版本、等待用户选择改稿方向、重开及原追问回源。修订写到各自轮次，既有追问快照保留，重开没有再次写入。 [改稿功能记录](ai-functional.json)
 
@@ -13,6 +13,7 @@ AppKit 在透明离屏且禁止应用激活的主窗中投递 PDF 的三个原�
 ```sh
 bridge=artifacts/macos/TeXeed.app/Contents/Resources/Runtime/TeXeed.Mac.Bridge
 python3 tests/TeXeed.Mac.Tests/ai_revision_save_focus_native/run.py --bridge "$bridge"
+python3 tests/TeXeed.Mac.Tests/ai_revision_save_focus_native/run.py --bridge "$bridge" --modes reader composer --real-pointer
 python3 tests/TeXeed.Mac.Tests/ai_revision_save_focus_native/run.py --bridge "$bridge" --baseline 99ff42d3 --modes pdf-footer pdf-tab escape --pairs 7 --observe
 python3 tests/TeXeed.Mac.Tests/ai_practice_bridge.py "$bridge"
 node --test prototypes/ai-chat-v02/{turn-revision,related-revision}-browser.test.cjs
