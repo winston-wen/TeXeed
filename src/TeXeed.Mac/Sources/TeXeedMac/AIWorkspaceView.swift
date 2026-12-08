@@ -267,6 +267,21 @@ private extension NSAttributedString.Key {
     private struct AnswerMenuOwner: Hashable { let turn: String; let segment: String }
     private var answerMenusWithReadingLineHeight: Set<AnswerMenuOwner> = []
     private var questionSpans: [(turn: String, range: NSRange, live: Bool)] = []
+    private enum SelectionOwner: Hashable {
+        case question(String), references(String), answer(String, String?)
+    }
+    private struct SelectionSpan {
+        let owner: SelectionOwner
+        var range: NSRange
+    }
+    private struct ScopedSelection {
+        let localRange: NSRange
+        let text: String
+        let affinity: NSSelectionAffinity
+    }
+    private var selectionSpans: [SelectionSpan] = []
+    private var scopedSelections: [SelectionOwner: ScopedSelection] = [:]
+    private var changingReadingStorage = false
     private struct CitationSpan {
         struct Piece {
             var visible: NSRange
@@ -709,6 +724,9 @@ private extension NSAttributedString.Key {
         if replacingConversation {
             composerChoicesPopup?.close(restoreAnchor: false)
             answerMenusWithReadingLineHeight.removeAll(keepingCapacity: true)
+            selectionSpans.removeAll(keepingCapacity: true)
+            scopedSelections.removeAll(keepingCapacity: true)
+            transcript.setSelectedRange(NSRange(location: 0, length: 0))
             searchQuery = nil
             searchBar?.clear()
         }
@@ -1821,6 +1839,10 @@ private extension NSAttributedString.Key {
         updateEmptyIntro()
         let savedOrigin = reading.contentView.bounds.origin
         let savedSelection = transcript.selectedRange()
+        let previousSpan = readingSelectionSpan(at: savedSelection.location)
+        let previousOwner = previousSpan.flatMap { NSMaxRange(savedSelection) <= NSMaxRange($0.range) ? $0.owner : nil }
+        changingReadingStorage = true
+        defer { changingReadingStorage = false }
         let activityY = preservingActivity.flatMap { key in
             activityRows[key].flatMap { foldTextRect($0.range, line: true)?.minY }
         }
@@ -1841,6 +1863,7 @@ private extension NSAttributedString.Key {
         answerSpans.removeAll(keepingCapacity: true)
         replyFooters.removeAll(keepingCapacity: true)
         questionSpans.removeAll(keepingCapacity: true)
+        selectionSpans.removeAll(keepingCapacity: true)
         citationSpans.removeAll(keepingCapacity: true)
         foldControls.removeAll(keepingCapacity: true)
         readingMarkers.removeAll(keepingCapacity: true)
@@ -1883,6 +1906,10 @@ private extension NSAttributedString.Key {
             append(text + "\n", citationBody)
             result.addAttribute(.texeedTurnTextLine, value: AITurnTextLine.question.rawValue,
                                 range: NSRange(location: ordinalStart, length: result.length - ordinalStart))
+        }
+        func appendSelectionSpan(_ owner: SelectionOwner, from start: Int) {
+            guard start < result.length else { return }
+            selectionSpans.append(.init(owner: owner, range: NSRange(location: start, length: result.length - start)))
         }
         func finishQuestion(compact: Bool) {
             guard compact, result.length > 0 else { return }
@@ -2063,11 +2090,14 @@ private extension NSAttributedString.Key {
             let userText = turn.questionText ?? turn.question
             let liveCitations = live && turn.sentQuestion != nil
             if !userText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let questionStart = result.length
                 if !liveCitations {
                     questionSpans.append((turn.id, NSRange(location: result.length, length: userText.utf16.count), live))
                 }
                 appendQuestionText(userText, from: ordinalStart)
+                if !liveCitations { appendSelectionSpan(.question(turn.id), from: questionStart) }
             }
+            let referenceStart = result.length
             if let sentQuestion = turn.sentQuestion {
                 appendSentQuestion(sentQuestion, turnID: turn.id, references: turn.references,
                                    attributes: citationBody, metadata: legacyCitation, to: result)
@@ -2105,6 +2135,8 @@ private extension NSAttributedString.Key {
                 }
                 if !turn.attachmentNames.isEmpty { append("附件  " + turn.attachmentNames.joined(separator: "、") + "\n", legacyCitation) }
             }
+            if liveCitations { appendSelectionSpan(.question(turn.id), from: sample) }
+            else { appendSelectionSpan(.references(turn.id), from: referenceStart) }
             if result.length == sample { append("\n", citationBody) }
             turnOrdinals.append(.init(label: ordinal, sample: NSRange(location: sample, length: result.length - sample)))
             finishQuestion(compact: !live)
@@ -2143,6 +2175,7 @@ private extension NSAttributedString.Key {
                              collapsedSections: turn.collapsedSections, segment: segment,
                              links: links, fields: fields, practice: practice, revision: editing, to: result, attributes: answerBody)
                 if result.length > 0, (result.string as NSString).character(at: result.length - 1) != 10 { append("\n", answerBody) }
+                if editing == nil { appendSelectionSpan(.answer(turn.id, segment.id), from: answerStart) }
                 if !process.isEmpty, result.length > answerStart {
                     activityTabStops[turn.id, default: []].append((NSRange(location: answerStart, length: result.length - answerStart), nil))
                 }
@@ -2151,6 +2184,7 @@ private extension NSAttributedString.Key {
                 appendDivider()
                 let answerStart = result.length
                 append(turn.answer + "\n", answerBody)
+                appendSelectionSpan(.answer(turn.id, nil), from: answerStart)
                 if !process.isEmpty {
                     activityTabStops[turn.id, default: []].append((NSRange(location: answerStart, length: result.length - answerStart), nil))
                 }
@@ -2262,7 +2296,14 @@ private extension NSAttributedString.Key {
         if scrollToEnd {
             scrollToReadingTail()
         } else {
-            if savedSelection.location <= result.length, NSMaxRange(savedSelection) <= result.length {
+            if let previousOwner, savedSelection.length > 0 {
+                if let span = selectionSpans.first(where: { $0.owner == previousOwner }),
+                   let (range, affinity) = savedReadingSelection(in: span) {
+                    transcript.setSelectedRange(range, affinity: affinity, stillSelecting: false)
+                } else {
+                    transcript.setSelectedRange(NSRange(location: 0, length: 0))
+                }
+            } else if savedSelection.location <= result.length, NSMaxRange(savedSelection) <= result.length {
                 transcript.setSelectedRange(savedSelection)
             }
             let clip = reading.contentView
@@ -2928,7 +2969,8 @@ private extension NSAttributedString.Key {
         let point = transcript.convert(event.locationInWindow, from: nil)
         guard reading.documentVisibleRect.contains(point) else { return false }
         var control = foldedControl(at: point)
-        if control == nil, let id = replyFooter(at: point) {
+        let footer = replyFooter(at: point)
+        if control == nil, let id = footer {
             control = foldControls.last { $0.id == id && $0.label == nil }
         }
         if control == nil {
@@ -2941,6 +2983,8 @@ private extension NSAttributedString.Key {
         let hint = control.hint.flatMap { foldTextRect($0)?.insetBy(dx: -8, dy: -4) }?.contains(point) == true
         if event.clickCount == 2 {
             changeTurnFold(hint ? .group : .toggle, id: control.id, preserving: control, hintFocus: hint)
+        } else if footer != nil {
+            window?.makeFirstResponder(reading)
         } else {
             transcript.window?.makeFirstResponder(transcript)
             transcript.setSelectedRange(NSRange(location: (hint ? control.hint : nil)?.location ?? control.target.location, length: 0))
@@ -3078,7 +3122,11 @@ private extension NSAttributedString.Key {
 
     private func focusReadingText(at range: NSRange, reveal: Bool) -> Bool {
         guard let window, range.location < (transcript.textStorage?.length ?? 0) else { return false }
-        transcript.setSelectedRange(NSRange(location: range.location, length: 0))
+        if reveal, let span = readingSelectionSpan(at: range.location), let (saved, affinity) = savedReadingSelection(in: span) {
+            transcript.setSelectedRange(saved, affinity: affinity, stillSelecting: false)
+        } else {
+            transcript.setSelectedRange(NSRange(location: range.location, length: 0))
+        }
         if reveal { revealFocusLine(range) }
         return window.makeFirstResponder(transcript)
     }
@@ -3661,6 +3709,20 @@ private extension NSAttributedString.Key {
                 }
             }
             for index in answerSpans.indices { answerSpans[index].range = transform(answerSpans[index].range) }
+            for index in selectionSpans.indices {
+                let previous = selectionSpans[index]
+                let adjusted = transform(previous.range)
+                selectionSpans[index].range = adjusted
+                guard let stored = scopedSelections[previous.owner], let text = transcript.textStorage?.mutableString,
+                      NSMaxRange(stored.localRange) <= previous.range.length else { continue }
+                let absolute = NSRange(location: previous.range.location + stored.localRange.location, length: stored.localRange.length)
+                let mapped = transform(absolute)
+                guard mapped.location >= adjusted.location, NSMaxRange(mapped) <= NSMaxRange(adjusted),
+                      NSMaxRange(mapped) <= text.length else { continue }
+                scopedSelections[previous.owner] = .init(
+                    localRange: NSRange(location: mapped.location - adjusted.location, length: mapped.length),
+                    text: text.substring(with: mapped), affinity: stored.affinity)
+            }
             for index in replyFooters.indices { replyFooters[index].range = transform(replyFooters[index].range) }
             foldControls = foldControls.map { control in
                 FoldControl(id: control.id, target: transform(control.target),
@@ -5068,6 +5130,8 @@ private extension NSAttributedString.Key {
                 let glyph = min(manager.glyphIndex(for: line, in: container), manager.numberOfGlyphs - 1)
                 return (manager.characterIndexForGlyph(at: glyph), manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY)
             }
+            let wasChangingReadingStorage = changingReadingStorage
+            if reader === transcript { changingReadingStorage = true }
             storage.beginEditing()
             for (range, replacement) in changed.reversed() {
                 storage.replaceCharacters(in: range, with: replacement)
@@ -5091,6 +5155,7 @@ private extension NSAttributedString.Key {
             storage.endEditing()
             remapReaderOffsets(reader, using: mapper.range)
             if selection.location != NSNotFound { reader.setSelectedRange(mapper.range(selection)) }
+            changingReadingStorage = wasChangingReadingStorage
             if reader === transcript, followsLiveReply {
                 scrollToReadingTail()
             } else if let origin, let (previous, offset) = viewport, reading.contentView.bounds.origin == origin,
@@ -5373,6 +5438,7 @@ private extension NSAttributedString.Key {
         // The reading viewport also receives clicks on the space between turns.
         guard reader !== transcript || containsReadingOffset(offset, in: answerSpans, range: { $0.range })
         else { return nil }
+        if reader === transcript { activateReadingSelection(at: offset) }
         let selected = reader.selectedRange()
         if let picture {
             reader.setSelectedRange(NSRange(location: picture, length: 1))
@@ -5493,16 +5559,19 @@ private extension NSAttributedString.Key {
 
     private func questionMenu(at point: NSPoint, offset focusedOffset: Int? = nil) -> NSMenu? {
         let offset = focusedOffset ?? transcript.characterIndexForInsertion(at: point)
-        let visible = transcript.selectedRange()
         let scope: NSRange
         var bookmark: AIAnswerSelection?
         var bookmarkUnavailable: String?
         let clickedQuestion = questionSpans.first {
             NSLocationInRange(offset, $0.range) && questionBlock($0.range, contains: point)
         }
-        if clickedQuestion?.live != true, let citation = citationSpans.first(where: {
+        let clickedCitation = clickedQuestion?.live == true ? nil : citationSpans.first(where: {
             $0.range.location <= offset && offset <= NSMaxRange($0.range) && questionBlock($0.range, contains: point)
-        }) {
+        })
+        guard clickedQuestion != nil || clickedCitation != nil else { return nil }
+        if focusedOffset == nil { activateReadingSelection(at: offset) }
+        let visible = transcript.selectedRange()
+        if let citation = clickedCitation {
             scope = citation.range
             if let selection = citation.map(visible, toSource: true) {
                 let quote = (citation.model.text as NSString).substring(with: selection)
@@ -5689,7 +5758,8 @@ private extension NSAttributedString.Key {
                                                                   centered: centered, locked: menu.kind.isLocked,
                                                                   standardEdit: menu.kind == .composer,
                                                                   typography: menu.kind.typography,
-                                                                  takesFocusOnRow: takesFocusOnRow)) { id in
+                                                                  takesFocusOnRow: takesFocusOnRow,
+                                                                  hidesSourceSelection: menu.kind == .replyTime)) { id in
             guard let item = actions[id] else { return }
             if let action = item.action, item.isEnabled { NSApp.sendAction(action, to: item.target, from: item) }
         }
@@ -5725,12 +5795,54 @@ private extension NSAttributedString.Key {
     }
 
     private func containsReadingOffset<T>(_ offset: Int, in spans: [T], range: (T) -> NSRange) -> Bool {
+        readingSpan(at: offset, in: spans, range: range) != nil
+    }
+
+    private func readingSpan<T>(at offset: Int, in spans: [T], range: (T) -> NSRange) -> T? {
         var low = 0, high = spans.count
         while low < high {
             let mid = (low + high) / 2
             if range(spans[mid]).location <= offset { low = mid + 1 } else { high = mid }
         }
-        return low > 0 && NSLocationInRange(offset, range(spans[low - 1]))
+        guard low > 0, NSLocationInRange(offset, range(spans[low - 1])) else { return nil }
+        return spans[low - 1]
+    }
+
+    private func readingSelectionSpan(at offset: Int) -> SelectionSpan? {
+        readingSpan(at: offset, in: selectionSpans, range: { $0.range })
+    }
+
+    private func saveReadingSelection() {
+        guard !changingReadingStorage, let text = transcript.textStorage?.mutableString else { return }
+        let selected = transcript.selectedRange()
+        guard let span = readingSelectionSpan(at: selected.location),
+              NSMaxRange(selected) <= NSMaxRange(span.range), NSMaxRange(selected) <= text.length else { return }
+        if selected.length == 0 { scopedSelections.removeValue(forKey: span.owner); return }
+        let local = NSRange(location: selected.location - span.range.location, length: selected.length)
+        scopedSelections[span.owner] = .init(localRange: local, text: text.substring(with: selected), affinity: transcript.selectionAffinity)
+    }
+
+    private func savedReadingSelection(in span: SelectionSpan) -> (NSRange, NSSelectionAffinity)? {
+        guard let stored = scopedSelections[span.owner], let text = transcript.textStorage?.mutableString,
+              NSMaxRange(stored.localRange) <= span.range.length else { return nil }
+        let absolute = NSRange(location: span.range.location + stored.localRange.location, length: stored.localRange.length)
+        guard NSMaxRange(absolute) <= text.length, text.substring(with: absolute) == stored.text else {
+            scopedSelections.removeValue(forKey: span.owner)
+            return nil
+        }
+        return (absolute, stored.affinity)
+    }
+
+    private func activateReadingSelection(at offset: Int) {
+        guard let target = readingSelectionSpan(at: offset) else { return }
+        let selected = transcript.selectedRange()
+        if NSLocationInRange(selected.location, target.range), NSMaxRange(selected) <= NSMaxRange(target.range) { return }
+        saveReadingSelection()
+        if let (range, affinity) = savedReadingSelection(in: target) {
+            transcript.setSelectedRange(range, affinity: affinity, stillSelecting: false)
+        } else {
+            transcript.setSelectedRange(NSRange(location: offset, length: 0))
+        }
     }
 
     private func setReadingAnnotationPointer(_ marking: Bool) {
@@ -6488,6 +6600,10 @@ private extension NSAttributedString.Key {
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
+        if notification.object as? NSTextView === transcript {
+            saveReadingSelection()
+            return
+        }
         guard notification.object as? NSTextView === composer, !loadingDraft else { return }
         refreshMentions()
     }
@@ -6716,7 +6832,7 @@ private extension NSAttributedString.Key {
         textContainer?.replaceLayoutManager(AIReadingLinkChrome())
     }
 
-    fileprivate func setInactiveSelectionHidden(_ hidden: Bool) {
+    func setInactiveSelectionHidden(_ hidden: Bool) {
         guard let chrome = layoutManager as? AIReadingLinkChrome, chrome.suppressInactiveSelection != hidden else { return }
         chrome.suppressInactiveSelection = hidden
         if selectedRange().length > 0 { setNeedsDisplay(visibleRect) }
@@ -6726,6 +6842,12 @@ private extension NSAttributedString.Key {
         guard super.becomeFirstResponder() else { return false }
         setInactiveSelectionHidden(false)
         return true
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let resigned = super.resignFirstResponder()
+        if resigned, usesReadingPointer { setInactiveSelectionHidden(true) }
+        return resigned
     }
 
     fileprivate func inlineButtonBox(_ range: NSRange) -> NSRect? {

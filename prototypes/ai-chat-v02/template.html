@@ -321,6 +321,9 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .same-turn-link:is([data-open-turn],[data-open-child]):focus:not(:focus-visible) { outline:none }
 .same-turn-link:is([data-open-turn],[data-open-child]):focus-visible { outline:1px dashed var(--turn-link-ring,#fff1f3); outline-offset:-3px }
 .app:focus .answer ::selection { background:transparent; color:inherit }
+body:has(#composer:focus,#reply-footer-menu:focus-within,.turn-footer:focus) #thread ::selection {
+  background:transparent; color:inherit
+}
 :root[data-theme="light"] { --turn-link-ink:#0969da; --turn-link-hover:#ddf4ff; --turn-link-ring:#24292f }
 .branch-origin-view { margin:0; font:var(--reading-font)/var(--reading-line) var(--serif); color:var(--ink) }
 .branch-origin-header { display:flex; align-items:center; justify-content:space-between; height:22.9px;

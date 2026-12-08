@@ -137,6 +137,7 @@ def main():
     parser.add_argument("--light", action="store_true", help="use the light reading theme")
     parser.add_argument("--menu-focus", action="store_true", help="record menu focus handoff on hover, navigation and Escape")
     parser.add_argument("--foreground", action="store_true", help="temporarily activate the fixture window to measure key-window changes")
+    parser.add_argument("--selection-scope", action="store_true", help="exercise separate question and answer selections and menu targets")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="footer-"))
@@ -160,7 +161,8 @@ def main():
     results = []
     flags = [flag for enabled, flag in [(args.compare_composer, "--compare-composer"), (args.before_owned, "--before-owned"),
                                         (args.menu_typography, "--menu-typography"), (args.light, "--light"),
-                                        (args.menu_focus, "--menu-focus"), (args.foreground, "--foreground")] if enabled]
+                                        (args.menu_focus, "--menu-focus"), (args.foreground, "--foreground"),
+                                        (args.selection_scope, "--selection-scope")] if enabled]
     for pair in range(args.pairs + (1 if args.before else 0)):
         order = list(versions) if pair % 2 else list(reversed(versions))
         results.append({name: trial(binaries[name], work / f"{pair:02}-{name}", args.bridge.resolve(),

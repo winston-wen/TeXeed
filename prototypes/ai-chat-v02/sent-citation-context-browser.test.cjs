@@ -65,7 +65,7 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
       await sent.scrollIntoViewIfNeeded();
       await page.waitForTimeout(220);
       const number = await selectSubstring(sent, '1.');
-      await page.evaluate(() => getSelection().removeAllRanges());
+      await page.evaluate(() => getSelection().collapseToStart());
       await openAt(number);
       assert.equal(await page.locator('#bookmark-citation').isDisabled(), true);
       assert.equal(await page.locator('#copy-citation').isDisabled(), true);
@@ -89,9 +89,13 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
       await page.locator('#copy-citation').click();
       assert.equal(await page.evaluate(() => window.testCopy), '清晨开始');
 
-      await selectSubstring(page.locator('#context-citing .question-text'), '复核这段');
+      const prompt=await selectSubstring(page.locator('#context-citing .question-text'), '复核这段');
       await openAt(number);
-      assert.equal(await page.locator('#copy-citation').isDisabled(), true);
+      assert.equal(await page.locator('#copy-citation').isEnabled(), true);
+      assert.equal(await page.evaluate(() => getSelection().toString()), '清晨开始');
+      await page.locator('#copy-citation').click();
+      assert.equal(await page.evaluate(() => window.testCopy), '清晨开始');
+      await openAt(prompt);
       assert.equal(await page.evaluate(() => getSelection().toString()), '复核这段');
       await page.keyboard.press('Escape');
     }

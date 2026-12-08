@@ -1,0 +1,20 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.29+0717344",
+  "fixture": "actual WPF MarkdownViews, isolated synthetic two-turn conversation",
+  "separateViewSelections": [
+    {"scope": "Q1", "selection": [6, 14], "outsideRightClick": [6, 14], "copyTarget": "Q1"},
+    {"scope": "A1", "selection": [8, 16], "outsideRightClick": [8, 8], "copyTarget": "A1"},
+    {"scope": "Q2", "selection": [11, 19], "outsideRightClick": [11, 19], "copyTarget": "Q2"},
+    {"scope": "A2", "selection": [14, 22], "outsideRightClick": [14, 14], "copyTarget": "A2"}
+  ],
+  "rightClickInside": ["focus target on press", "keep target range", "open menu on release"],
+  "leftClickInside": ["focus target", "collapse selection at clicked insertion"],
+  "footerLeftClick": ["focus reading scroll viewer", "keep four ranges", "hide inactive highlight"],
+  "footerRightClick": ["preserve source focus on opening", "hide source highlight after menu item takes focus"],
+  "textMenuHover": "source text selection remains painted",
+  "inactiveViews": "stored ranges, zero selection-highlight pixels",
+  "draftUnchanged": true,
+  "clipboardSequenceUnchanged": true,
+  "networkRequests": 0
+}

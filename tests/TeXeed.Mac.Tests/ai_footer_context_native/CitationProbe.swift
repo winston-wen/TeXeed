@@ -220,7 +220,7 @@ import Darwin
                 record["\(width)-layout"] = ["lane": scroll.contentSize.width, "lineRanges": lines]
                 let first = point(NSRange(location: cited.location, length: 1))
                 let last = point(NSRange(location: NSMaxRange(cited) - 8, length: 4))
-                reader.setSelectedRange(NSRange(location: 0, length: 0))
+                reader.setSelectedRange(NSRange(location: cited.location, length: 0))
                 let popup = try click("\(width)-number", at: first, expected: [false, false, true])
                 if !baseline {
                     try invoke("全选", in: require(popup, "Missing citation select-all"))
@@ -237,8 +237,16 @@ import Darwin
                     try check(CitationProbePasteboard.board.string(forType: .string) == phrase, "Partial copy expanded the whole citation")
                     let prompt = (reader.string as NSString).range(of: "复核这段")
                     reader.setSelectedRange(prompt)
-                    _ = try click("\(width)-cross", at: first, expected: [false, false, true])
-                    try check(reader.selectedRange() == prompt, "Switching menu scope changed prompt selection")
+                    let cross = try require(try click("\(width)-cross", at: first, expected: [true, true, true]),
+                                            "Missing restored citation menu")
+                    try check(reader.selectedRange() == selected, "Citation did not restore its own selection")
+                    try invoke("复制", in: cross)
+                    try check(CitationProbePasteboard.board.string(forType: .string) == phrase, "Citation copied the prompt selection")
+                    let promptPopup = try require(try click("\(width)-restored-prompt", at: point(prompt), expected: [true, true, true]),
+                                                  "Missing restored prompt menu")
+                    try check(reader.selectedRange() == prompt, "Returning to prompt lost its own selection")
+                    try invoke("复制", in: promptPopup)
+                    try check(CitationProbePasteboard.board.string(forType: .string) == "复核这段", "Prompt copied the citation selection")
                 }
             }
             if !baseline {

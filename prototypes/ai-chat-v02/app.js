@@ -1934,24 +1934,32 @@ function prepareAnswerContext(e,preserveSelection=false){
  return ctx;
 }
 let pointerReadingContext, translatedControlContext, headingPress;
-let inactiveReadingSelection;
-function readingSelection(){
- const selection=getSelection(),anchor=selection.anchorNode,focus=selection.focusNode;
- const part=node=>(node?.nodeType===Node.ELEMENT_NODE?node:node?.parentElement)?.closest('.answer,[data-question-citation],.question-text');
- if(part(anchor)&&part(focus))return [anchor,selection.anchorOffset,focus,selection.focusOffset];
+const scopedReadingSelections=new WeakMap();
+function readingSelectionOwner(node){
+ const element=node?.nodeType===Node.ELEMENT_NODE?node:node?.parentElement;
+ return element?.closest('.answer,[data-question-citation],.question-text');
 }
+function rememberReadingSelection(){
+ const selection=getSelection(),anchor=selection.anchorNode,focus=selection.focusNode;
+ const owner=readingSelectionOwner(anchor);
+ if(!owner||owner!==readingSelectionOwner(focus)||!$('reader').contains(owner))return;
+ if(selection.isCollapsed)scopedReadingSelections.delete(owner);
+ else scopedReadingSelections.set(owner,[anchor,selection.anchorOffset,focus,selection.focusOffset]);
+}
+document.addEventListener('selectionchange',rememberReadingSelection);
 $('reader').addEventListener('focusout',event=>{
- if(!$('reader').contains(event.relatedTarget))inactiveReadingSelection=readingSelection();
+ if(!$('reader').contains(event.relatedTarget))rememberReadingSelection();
 });
-function focusReadingForContext(){
+function focusReadingForContext(target){
  const reader=$('reader');
- if(document.activeElement!==reader){
-  const saved=readingSelection()||inactiveReadingSelection;
-  reader.focus({preventScroll:true});
-  const valid=(node,offset)=>reader.contains(node)&&offset<=(node.nodeType===Node.TEXT_NODE?node.length:node.childNodes.length);
-  if(saved&&valid(saved[0],saved[1])&&valid(saved[2],saved[3]))getSelection().setBaseAndExtent(...saved);
- }
- inactiveReadingSelection=null;
+ const owner=readingSelectionOwner(target),selection=getSelection();
+ rememberReadingSelection();
+ if(document.activeElement!==reader)reader.focus({preventScroll:true});
+ if(!owner||(readingSelectionOwner(selection.anchorNode)===owner&&readingSelectionOwner(selection.focusNode)===owner))return;
+ const saved=scopedReadingSelections.get(owner);
+ const valid=(node,offset)=>owner.contains(node)&&offset<=(node.nodeType===Node.TEXT_NODE?node.length:node.childNodes.length);
+ if(saved&&valid(saved[0],saved[1])&&valid(saved[2],saved[3]))selection.setBaseAndExtent(...saved);
+ else selection.removeAllRanges();
 }
 function readingContextTarget(target){
  return target.closest('.answer .passage,.revision-row,.turn-footer:not(.folded),[data-question-citation],.question-text');
@@ -2035,7 +2043,7 @@ $('thread').addEventListener('mousedown',event=>{
  event.preventDefault();
  const table=tableContextHit(event);
  if(table)prepareTableContext(event,table);
- else if(event.target.closest('.answer .passage,[data-question-citation],.question-text'))focusReadingForContext();
+ else if(event.target.closest('.answer .passage,[data-question-citation],.question-text'))focusReadingForContext(event.target);
  pointerReadingContext={target:event.target, button:event.button, table, ctx:table?null:prepareAnswerContext(event), released:false, deferred:null};
 });
 // Some browsers generate contextmenu on the press; the selection belongs to the

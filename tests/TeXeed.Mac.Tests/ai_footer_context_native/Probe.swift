@@ -123,11 +123,126 @@ import Darwin
             NSApp.sendEvent(event)
         }
         func pointer(_ type: NSEvent.EventType, _ p: NSPoint, flags: NSEvent.ModifierFlags = []) throws {
+            NSApp.sendEvent(try mouse(type, p, flags: flags))
+        }
+        func mouse(_ type: NSEvent.EventType, _ p: NSPoint, flags: NSEvent.ModifierFlags = []) throws -> NSEvent {
             let position = reader.convert(p, to: nil)
-            let event = try require(NSEvent.mouseEvent(with: type, location: position, modifierFlags: flags,
+            return try require(NSEvent.mouseEvent(with: type, location: position, modifierFlags: flags,
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
                 eventNumber: 0, clickCount: 1, pressure: 1), "Missing mouse event")
-            NSApp.sendEvent(event)
+        }
+        if CommandLine.arguments.contains("--selection-scope") {
+            let cases = [
+                ("question-1", "引文来源", true), ("answer-1", "观察记录", false),
+                ("question-2", "复核这段", true), ("answer-2", "收到引用", false)
+            ]
+            func position(_ range: NSRange, fraction: CGFloat) -> NSPoint {
+                let rect = reader.firstRect(forCharacterRange: range, actualRange: nil)
+                return reader.convert(window.convertPoint(fromScreen: NSPoint(x: rect.minX + rect.width * fraction, y: rect.midY)), from: nil)
+            }
+            func reveal(_ range: NSRange) {
+                reader.scrollRangeToVisible(range)
+                content.layoutSubtreeIfNeeded()
+            }
+            var observations: [String: Any] = [:]
+            for (name, phrase, _) in cases {
+                let range = text.range(of: phrase)
+                try check(range.location != NSNotFound, "Missing \(name) fixture")
+                reveal(range)
+                let first = position(NSRange(location: range.location, length: 1), fraction: 0.25)
+                let last = position(NSRange(location: NSMaxRange(range) - 1, length: 1), fraction: 0.75)
+                try check(reader.visibleRect.contains(first) && reader.visibleRect.contains(last), "Hidden selection at \(name)")
+                let memory = heap(), start = DispatchTime.now().uptimeNanoseconds
+                if ProcessInfo.processInfo.environment["TEXEED_SELECTION_DRAGS"] == "1" {
+                    NSApp.postEvent(try mouse(.leftMouseDragged, last), atStart: false)
+                    NSApp.postEvent(try mouse(.leftMouseUp, last), atStart: false)
+                    try pointer(.leftMouseDown, first)
+                } else {
+                    _ = window.makeFirstResponder(reader)
+                    reader.setSelectedRange(range)
+                }
+                try check(reader.selectedRange() == range, "\(name) did not select \(phrase): \(reader.selectedRange())")
+                observations["select-" + name] = ["selection": [range.location, range.length],
+                    "selectionMs": Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6, "netHeapBytes": heap() - memory,
+                    "visibleViews": views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+            }
+            func checkMenu(_ name: String, at hit: String, retaining phrase: String, question: Bool, collapsed: Bool = false) throws {
+                let hitRange = text.range(of: hit)
+                try check(hitRange.location != NSNotFound, "Missing target for \(name)")
+                reveal(hitRange)
+                let sampleOffset = hitRange.location + min(1, hitRange.length - 1)
+                let point = position(NSRange(location: sampleOffset, length: 1), fraction: 0.35)
+                let windowPoint = reader.convert(point, to: nil)
+                let target = content.hitTest(content.superview?.convert(windowPoint, from: nil) ?? windowPoint)
+                try check(reader.visibleRect.contains(point) && target === reader,
+                          "Wrong hit for \(name): \(String(describing: target)), \(point), \(reader.visibleRect)")
+                let start = DispatchTime.now().uptimeNanoseconds
+                let memory = heap()
+                try pointer(.rightMouseDown, point)
+                let pressed = reader.selectedRange()
+                try pointer(.rightMouseUp, point)
+                let panel = try require(ownedMenu(), "No \(name) menu at \(point), insertion \(reader.characterIndexForInsertion(at: point))")
+                let ended = DispatchTime.now().uptimeNanoseconds
+                let commands = Dictionary(uniqueKeysWithValues: menuRows(panel).compactMap { view in
+                    view.accessibilityLabel().map { ($0, view.isAccessibilityEnabled()) }
+                })
+                let copy = commands[question ? "复制" : "复制所选"] == true
+                let bookmark = commands[question ? "为所选内容添加标签" : "添加标签"] == true
+                let selected = reader.selectedRange()
+                let actual = copy ? reader.formattedSelectionForClipboard() ?? text.substring(with: selected) : nil
+                if !before {
+                    let range = text.range(of: phrase)
+                    let expected = collapsed ? NSRange(location: range.location, length: 0) : range
+                    try check(pressed == expected && copy != collapsed && bookmark != collapsed && (collapsed || actual == phrase),
+                              "Wrong selection for \(name): \(pressed); expected \(expected), copy=\(actual ?? "<disabled>"), bookmark=\(bookmark)")
+                }
+                try key(53, "\u{1b}", in: panel)
+                try check(window.firstResponder === reader && composer.string == "保留原稿", "Selection menu lost focus or draft")
+                observations[name] = ["selection": [pressed.location, pressed.length], "copy": actual as Any? ?? NSNull(),
+                                      "bookmark": bookmark, "openMs": Double(ended - start) / 1e6,
+                                      "netHeapBytes": heap() - memory,
+                                      "visibleViews": views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+            }
+            for (name, phrase, isQuestion) in cases {
+                if name == "question-2" {
+                    _ = window.makeFirstResponder(composer)
+                    if !before { try check((lm as? AIReadingLinkChrome)?.suppressInactiveSelection == true, "Inactive answer still paints its selection") }
+                }
+                try checkMenu(name, at: phrase, retaining: phrase, question: isQuestion)
+            }
+            let footerStamp = text.range(of: "答复", options: .backwards)
+            reveal(footerStamp)
+            let footerPoint = position(footerStamp, fraction: 0.5)
+            let lastAnswer = reader.selectedRange()
+            try pointer(.rightMouseDown, footerPoint)
+            try pointer(.rightMouseUp, footerPoint)
+            let footer = try require(ownedMenu(), "No footer menu on retained selection")
+            try check(reader.selectedRange() == lastAnswer, "Footer open changed the last answer selection")
+            if !before {
+                let row = try require(menuRows(footer).first, "Missing footer action")
+                let hover = try require(NSEvent.mouseEvent(with: .mouseMoved, location: row.convert(NSPoint(x: row.bounds.midX, y: row.bounds.midY), to: nil),
+                    modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: footer.windowNumber,
+                    context: nil, eventNumber: 0, clickCount: 0, pressure: 0), "Missing footer hover")
+                NSApp.sendEvent(hover)
+                try check((lm as? AIReadingLinkChrome)?.suppressInactiveSelection == true, "Footer hover kept answer selection paint")
+            }
+            try key(53, "\u{1b}", in: footer)
+            try pointer(.leftMouseDown, footerPoint)
+            try pointer(.leftMouseUp, footerPoint)
+            if !before {
+                try check(reader.selectedRange() == lastAnswer && window.firstResponder === viewport,
+                          "Left click in footer did not preserve selection and focus reading scroll view")
+            }
+            try checkMenu("question-1-outside", at: "这是", retaining: "引文来源", question: true)
+            try checkMenu("answer-1-outside", at: "来源后记", retaining: "观察记录", question: false, collapsed: true)
+            pane.applyTheme(dark: false)
+            try checkMenu("question-2-after-theme", at: "复核这段", retaining: "复核这段", question: true)
+            try checkMenu("answer-2-after-theme", at: "收到引用", retaining: "收到引用", question: false)
+            try checkMenu("answer-2-outside", at: "本轮回答", retaining: "收到引用", question: false, collapsed: true)
+            let data = try JSONSerialization.data(withJSONObject: observations, options: [.sortedKeys])
+            print(String(decoding: data, as: UTF8.self))
+            withExtendedLifetime(controller) {}
+            return
         }
         var captures: [String: Any] = [:]
         var focusHandoffs: [String: Any] = [:]

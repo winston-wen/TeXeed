@@ -174,6 +174,50 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
       assert.equal(await editMenu.isVisible(),true);
       await page.keyboard.press('Escape');
     }
+    const scopes=[
+      ['#context-origin .question-text','引文来源',true],
+      ['#context-origin .answer','观察记录',false],
+      ['#context-citing .question-text','复核这段',true],
+      ['#context-citing .answer','收到引用',false]
+    ];
+    async function pointInScope(selector,phrase,select=false) {
+      const scope=page.locator(selector);
+      await scope.scrollIntoViewIfNeeded();
+      return scope.evaluate((node,[word,shouldSelect])=>{
+        const nodes=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+        for(let text=nodes.nextNode();text;text=nodes.nextNode()){
+          const start=text.nodeValue.indexOf(word);
+          if(start<0)continue;
+          const range=document.createRange();
+          range.setStart(text,start);range.setEnd(text,start+word.length);
+          if(shouldSelect){
+            const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+          }
+          const rect=range.getClientRects()[0];
+          return [rect.x+rect.width/2,rect.y+rect.height/2];
+        }
+      },[phrase,select]);
+    }
+    await reader.focus();
+    for(const [scope,phrase] of scopes){
+      assert.ok(await pointInScope(scope,phrase,true));
+      await page.evaluate(()=>new Promise(requestAnimationFrame));
+    }
+    await composer.focus();
+    async function menuSelection(scope,hit,expected,isQuestion){
+      await page.mouse.click(...await pointInScope(scope,hit),{button:'right'});
+      const menu=page.locator(isQuestion?'#question-citation-menu':'#answer-menu');
+      assert.equal(await menu.isVisible(),true);
+      assert.equal(await page.evaluate(()=>getSelection().toString()),expected);
+      assert.equal(await menu.getByRole('menuitem',{name:isQuestion?'复制':'复制所选',exact:true}).isEnabled(),!!expected);
+      assert.equal(await menu.getByRole('menuitem',{name:isQuestion?'为所选内容添加标签':'添加标签',exact:true}).isEnabled(),!!expected);
+      await page.keyboard.press('Escape');
+    }
+    for(const [scope,phrase,isQuestion] of scopes)await menuSelection(scope,phrase,phrase,isQuestion);
+    await menuSelection(scopes[0][0],'这是','引文来源',true);
+    await menuSelection(scopes[1][0],'来源后记','',false);
+    await menuSelection(scopes[2][0],'复核这段','复核这段',true);
+    await menuSelection(scopes[3][0],'收到引用','收到引用',false);
     await footer.locator('time').click({button: 'right'});
     await popup.getByRole('menuitem', {name: '整理这一轮'}).click();
     await page.locator('#context-citing .revision-editor').waitFor();

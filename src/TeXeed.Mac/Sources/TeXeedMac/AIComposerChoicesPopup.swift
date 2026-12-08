@@ -24,6 +24,7 @@ import CoreText
         var typography: MenuTypography?
         var branchNavigation = false
         var takesFocusOnRow = false
+        var hidesSourceSelection = false
     }
     enum PickerStyle {
         case historyVersion, bookmarkOrder
@@ -259,6 +260,9 @@ import CoreText
         owner.removeChildWindow(panel)
         panel.orderOut(nil)
         panel.makeFirstResponder(nil)
+        if readingLayout?.hidesSourceSelection == true {
+            (returnFocus as? AIReadingTextView)?.setInactiveSelectionHidden(false)
+        }
         if returnKey { owner.makeKey() }
         if restoreAnchor {
             if let view = returnFocus as? NSView, view.window === owner, !view.isHiddenOrHasHiddenAncestor {
@@ -658,6 +662,9 @@ import CoreText
             panel.makeFirstResponder(view)
             if readingLayout?.takesFocusOnRow == true, !panel.takesKeyboardFocus {
                 panel.takesKeyboardFocus = true
+                if readingLayout?.hidesSourceSelection == true {
+                    (readingReturnFocus as? AIReadingTextView)?.setInactiveSelectionHidden(true)
+                }
                 if NSApp.isActive, panel.parent?.isKeyWindow == true { panel.makeKey() }
             }
         }
