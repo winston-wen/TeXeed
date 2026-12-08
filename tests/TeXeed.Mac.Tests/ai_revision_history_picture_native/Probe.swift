@@ -178,6 +178,7 @@ private enum Probe {
             try await record(versions[index])
         }
         var openedFullImage = false
+        var historyPreviewState: [String: Any] = [:]
         weak var exercisedPreview: NSWindow?
         #if !AI_HISTORY_PICTURE_ANCHOR_BASELINE
         if opensPreview, !old {
@@ -185,15 +186,33 @@ private enum Probe {
             try await until("visible history image action") { views(reader).contains { $0 is AIReadingPictureSurface } }
             let imageControl = try require(views(reader).compactMap { $0 as? AIReadingPictureSurface }.first,
                                            "No projected native history image control")
+            _ = panel.makeFirstResponder(imageControl)
             let close = Timer(timeInterval: 0.12, repeats: false) { _ in
                 MainActor.assumeIsolated {
-                    if let preview = NSApp.modalWindow, preview.title == versions[0].alt,
-                       let canvas = preview.contentView, let original = views(canvas).compactMap({ ($0 as? NSImageView)?.image }).first {
+                    if let preview = NSApp.modalWindow, preview.title == versions[0].alt, preview.parent === panel,
+                       let canvas = preview.contentView,
+                       let viewport = views(canvas).compactMap({ $0 as? NSScrollView }).first,
+                       let picture = viewport.documentView?.subviews.compactMap({ $0 as? NSImageView }).first,
+                       let original = picture.image {
                         exercisedPreview = preview
-                        openedFullImage = Int(original.size.width) == versions[0].width &&
-                                          Int(original.size.height) == versions[0].height
-                        if let dismiss = views(canvas).compactMap({ $0 as? NSButton }).first(where: { $0.title == "关闭" }) {
-                            dismiss.performClick(nil)
+                        let native = NSSize(width: versions[0].width, height: versions[0].height)
+                        openedFullImage = original.size == native && picture.frame.size == native &&
+                            !viewport.hasHorizontalScroller && !viewport.hasVerticalScroller &&
+                            (preview.firstResponder as? NSButton)?.title == "关闭"
+                        let fitted = picture.frame
+                        if let plus = views(canvas).compactMap({ $0 as? NSButton }).first(where: { $0.title == "+" }) {
+                            plus.performClick(nil)
+                        }
+                        let enlarged = picture.frame
+                        openedFullImage = openedFullImage && enlarged.width == native.width * 1.25 &&
+                            enlarged.height == native.height * 1.25 && !viewport.hasHorizontalScroller && !viewport.hasVerticalScroller
+                        historyPreviewState = ["initialImage": rect(fitted), "oneStepLarger": rect(enlarged),
+                                               "verticalRail": viewport.hasVerticalScroller, "horizontalRail": viewport.hasHorizontalScroller]
+                        if let escape = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                         timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: preview.windowNumber,
+                                                         context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
+                                                         isARepeat: false, keyCode: 53) {
+                            preview.sendEvent(escape)
                             return
                         }
                     }
@@ -203,7 +222,8 @@ private enum Probe {
             RunLoop.main.add(close, forMode: .modalPanel)
             imageControl.performClick(nil)
             close.invalidate()
-            try expect(openedFullImage, "History control did not open its complete original image")
+            try expect(openedFullImage && NSApp.modalWindow == nil && panel.firstResponder === imageControl,
+                       "History image preview did not preserve its original size, focus or Escape closure")
         }
         #endif
         let finished = elapsed(started)
@@ -276,7 +296,7 @@ private enum Probe {
         }
         return ["openedMilliseconds": opened, "settledMilliseconds": finished, "netLiveHeapBytes": liveBytes,
                 "stages": results, "rapidSelectionVerified": rapid, "capturedQuoteAlternateTextVerified": capturedQuote,
-                "openedFullImage": openedFullImage, "foregroundChanged": foregroundChanged]
+                "openedFullImage": openedFullImage, "imagePreview": historyPreviewState, "foregroundChanged": foregroundChanged]
     }
 
     #if !AI_HISTORY_PICTURES_BASELINE && !AI_HISTORY_PICTURE_ANCHOR_BASELINE

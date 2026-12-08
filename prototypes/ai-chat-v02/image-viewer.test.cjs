@@ -1,7 +1,15 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const app=fs.readFileSync(__dirname+'/app.js','utf8'),nodes=new Map(),listeners={document:{},window:{}};
-function node(id){if(!nodes.has(id))nodes.set(id,{id,style:{},listeners:{},textContent:'',disabled:false,focus(){this.focused=(this.focused||0)+1;},addEventListener(type,listener){this.listeners[type]=listener;}});return nodes.get(id);}
+const attributes=new Map();
+function node(id){
+ if(!nodes.has(id))nodes.set(id,{id,style:{},listeners:{},textContent:'',disabled:false,
+  focus(){this.focused=(this.focused||0)+1;},addEventListener(type,listener){this.listeners[type]=listener;},
+  hasAttribute(name){return attributes.has(id+name);},setAttribute(name,value){attributes.set(id+name,value);},
+  removeAttribute(name){attributes.delete(id+name);},
+  toggleAttribute(name){const active=!this.hasAttribute(name);if(active)this.setAttribute(name,'');else this.removeAttribute(name);return active;}
+ });return nodes.get(id);
+}
 const dialog=node('image-viewer'),preview=node('image-preview'),viewport=node('image-viewport');
 dialog.showModal=()=>{dialog.open=true;};dialog.close=()=>{dialog.open=false;dialog.listeners.close();};
 Object.assign(preview,{naturalWidth:1600,naturalHeight:900,complete:true,removeAttribute(name){delete this[name];}});
@@ -24,6 +32,11 @@ viewport.clientWidth=400;viewport.clientHeight=225;listeners.window.resize[0]();
 clickButton('image-fit');fittedHeight(223);assert.equal(node('image-scale').textContent,'25%');
 viewport.clientWidth=800;viewport.clientHeight=450;listeners.window.resize[0]();fittedHeight(448);
 const focuses=source.focused;dialog.close();assert.equal(source.focused,focuses+1);assert.equal(preview.src,undefined);
+listeners.document.click[0](event(source));
+clickButton('image-caption-maximize');assert.equal(dialog.hasAttribute('data-maximized'),true);
+clickButton('image-caption-minimize');assert.equal(dialog.hasAttribute('data-minimized'),true);
+clickButton('image-caption-minimize');assert.equal(dialog.hasAttribute('data-minimized'),false);
+clickButton('image-caption-close');assert.equal(dialog.open,false);assert.equal(dialog.hasAttribute('data-maximized'),false);
 source.parentElement={tagName:'A',href:'https://example.test/full.svg'};
 const linkedImageClick=event(source);listeners.document.click[0](linkedImageClick);assert.equal(linkedImageClick.prevented,true,'Previewing a linked image must cancel anchor navigation');dialog.close();
 const enter=event(source,'Enter');listeners.document.keydown[0](enter);assert.equal(enter.prevented,true);assert.equal(dialog.open,true);

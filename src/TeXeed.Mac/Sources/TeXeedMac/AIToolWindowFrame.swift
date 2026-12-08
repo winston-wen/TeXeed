@@ -8,14 +8,17 @@ import AppKit
     static let verticalInset = captionHeight + rim
     static let horizontalInset = 2 * rim
 
+    enum CaptionStyle { case tool, imagePreview }
+
     let client: NSView
     private let caption: Caption
     private let roundsClientHeight: Bool
 
-    init(client: NSView, title: String, resizable: Bool = true, darkCaption: Bool = false, fractionalClientHeight: Bool = false) {
+    init(client: NSView, title: String, resizable: Bool = true, darkCaption: Bool = false,
+         fractionalClientHeight: Bool = false, captionStyle: CaptionStyle = .tool) {
         self.client = client
         roundsClientHeight = resizable && !fractionalClientHeight
-        caption = Caption(title: title, resizable: resizable, dark: darkCaption)
+        caption = Caption(title: title, resizable: resizable, dark: darkCaption, style: captionStyle)
         super.init(frame: .zero)
         addSubview(client)
         addSubview(caption)
@@ -48,14 +51,17 @@ import AppKit
         private let close = CaptionButton(.close)
         private let paper: NSColor
         private let resizable: Bool
+        private let style: CaptionStyle
 
-        init(title: String, resizable: Bool, dark: Bool) {
+        init(title: String, resizable: Bool, dark: Bool, style: CaptionStyle) {
             self.resizable = resizable
+            self.style = style
             let value: CGFloat = dark ? 32/255 : 243/255
             paper = NSColor(srgbRed: value, green: value, blue: value, alpha: 1)
             let text: CGFloat = dark ? 207/255 : 146/255
             let ink = NSColor(srgbRed: text, green: text, blue: text, alpha: 1)
-            self.title = AIBranchNavigationTypography.label(title, size: 12, ink: ink)
+            self.title = style == .imagePreview ? AIBranchNavigationTypography.imagePreviewLabel(title, ink: ink)
+                : AIBranchNavigationTypography.label(title, size: 12, ink: ink)
             super.init(frame: .zero)
             setAccessibilityIdentifier("TeXeed.AI.ToolCaption")
             iconView.image = Bundle.main.url(forResource: "TeXeed", withExtension: "ico").flatMap(NSImage.init(contentsOf:))
@@ -65,6 +71,7 @@ import AppKit
             addSubview(systemMenuButton)
             for button in resizable ? [minimize, zoom, close] : [close] {
                 button.normalInk = ink
+                button.centersGlyph = style == .imagePreview
                 addSubview(button)
             }
             minimize.fire = { [weak self] in self?.window?.miniaturize(nil) }
@@ -79,9 +86,15 @@ import AppKit
         override func setFrameSize(_ newSize: NSSize) {
             super.setFrameSize(newSize)
             // Native WPF non-client hit rectangles, trailing from GetWindowRect (including its rim).
-            minimize.frame = NSRect(x: bounds.width - 112, y: 6.5, width: 34.5, height: 22)
-            zoom.frame = NSRect(x: bounds.width - 76.5, y: 6.5, width: 34.5, height: 22)
-            close.frame = NSRect(x: bounds.width - 42, y: 6.5, width: 35.5, height: 22)
+            if style == .imagePreview {
+                minimize.frame = NSRect(x: bounds.width - 146, y: 0.5, width: 47, height: 28.5)
+                zoom.frame = NSRect(x: bounds.width - 99, y: 0.5, width: 46, height: 28.5)
+                close.frame = NSRect(x: bounds.width - 53, y: 0.5, width: 47, height: 28.5)
+            } else {
+                minimize.frame = NSRect(x: bounds.width - 112, y: 6.5, width: 34.5, height: 22)
+                zoom.frame = NSRect(x: bounds.width - 76.5, y: 6.5, width: 34.5, height: 22)
+                close.frame = NSRect(x: bounds.width - 42, y: 6.5, width: 35.5, height: 22)
+            }
             needsDisplay = true
         }
 
@@ -148,6 +161,7 @@ import AppKit
         enum Kind: String { case minimize, maximize, restore, close }
         var kind: Kind { didSet { configure(); needsDisplay = true } }
         var normalInk = NSColor(srgbRed: 146/255, green: 146/255, blue: 146/255, alpha: 1)
+        var centersGlyph = false
         private var hovering = false
         private var tracking: NSTrackingArea?
 
@@ -202,7 +216,7 @@ import AppKit
                 ? (kind == .close ? .white : .black)
                 : normalInk
             ink.setStroke()
-            let center = min(bounds.midY, 8)
+            let center = centersGlyph ? bounds.midY : min(bounds.midY, 8)
             let x = bounds.midX - 5, y = center - 5
             let path = NSBezierPath()
             path.lineWidth = 1

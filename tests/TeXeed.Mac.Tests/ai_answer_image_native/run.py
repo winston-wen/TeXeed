@@ -114,13 +114,52 @@ def verify_persisted(store, project):
     check(child["BranchAnchor"], PICTURES[1])
 
 
-def build_baseline(build, run, revision, supports_images):
+def build_baseline(build, run, revision, supports_images, preview=False):
     before = run / "previous"
     before.mkdir()
     archive = subprocess.check_output(["git", "archive", revision, "src/TeXeed.Mac/Sources/TeXeedMac"], cwd=ROOT)
     subprocess.run(["tar", "-xf", "-", "-C", before], input=archive, check=True)
     flag = "AI_ANSWER_PICTURE_FLOW_BASELINE" if supports_images else "AI_IMAGE_BASELINE"
-    return build(before, run / "build-before", "Probe.swift", ("-O", "-j", "4", "-D", flag), foreground=False)
+    flags = ("-O", "-j", "4") if preview else ("-O", "-j", "4", "-D", flag)
+    return build(before, run / "build-before", "Probe.swift", flags, foreground=False)
+
+
+def verify_preview_geometry(sample, matching_font):
+    reference = ROOT / "tests/performance-baselines/macos-ai-picture-preview-20261208/kuma.json"
+    windows = json.loads(reference.read_text(encoding="utf-8"))
+    mac = sample["geometry"]
+
+    def near(actual, expected, label, tolerance=0.01):
+        assert len(actual) == len(expected) and all(abs(a - b) < tolerance for a, b in zip(actual, expected)), (
+            label, actual, expected
+        )
+
+    for key in ("outer", "client", "scroll"):
+        near(mac[key], windows[key], key)
+    if matching_font:
+        near(mac["toolbar"], windows["toolbar"], "toolbar")
+        for actual, (label, *rect) in zip(mac["items"], windows["toolbarItems"], strict=True):
+            assert actual["label"] == label, actual
+            near(actual["frame"], rect, label)
+        assert mac["items"][1]["fontName"] == "MicrosoftYaHeiUI" and mac["items"][1]["fontSize"] == 12
+    for entry in mac["titleBar"]:
+        role = entry["id"].rsplit(".", 1)[-1]
+        if role in ("minimize", "maximize", "close"):
+            near(entry["frame"], windows["titleBar"][role], role)
+    for stage in ("fit", "plus", "actual"):
+        # AppKit paints the clip edge on the device pixel grid. The enclosing
+        # logical viewport, scrollbar frames and image sizes are measured separately.
+        near(mac[stage]["clip"], windows[stage]["clip"], stage + " clip", 0.3)
+        near(mac[stage]["picture"], windows[stage]["picture"], stage + " picture", 0.3)
+        assert mac[stage]["scale"] == windows[stage]["scale"], stage
+    for rail in ("horizontalRail", "verticalRail"):
+        near(mac["actual"][rail], windows["actual"][rail], rail)
+    near(mac["panned"]["offset"], windows["panned100Percent"], "two-axis pan")
+    near(mac["fitAgain"]["offset"], windows["fitAfterPan"], "pan reset", 0.3)
+    assert "verticalRail" not in mac["fitAgain"] and "horizontalRail" not in mac["fitAgain"]
+    resize = windows["fitWindowResize"][0]
+    near(mac["smallerFit"]["clip"][2:], resize["viewport"], "small viewport", 0.3)
+    near(mac["smallerFit"]["picture"][2:], resize["pictureSize"], "small fit")
 
 
 def main():
@@ -129,6 +168,9 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/ai-answer-image/native")
     parser.add_argument("--probe", type=Path, help="Reuse the native fixture executable")
     parser.add_argument("--measure-pairs", type=int, default=0)
+    parser.add_argument("--preview-only", action="store_true", help="Measure the owned image preview window")
+    parser.add_argument("--matching-font-directory", type=Path,
+                        default=Path.home() / "Library/Application Support/TeXeed/Fonts/WindowsUI")
     parser.add_argument("--baseline-commit")
     parser.add_argument("--baseline-bridge", type=Path)
     parser.add_argument("--baseline-already-supports-images", action="store_true")
@@ -142,6 +184,12 @@ def main():
     project, core, home = (run / name for name in ("Project", "Core", "Home"))
     project.mkdir()
     home.mkdir()
+    fonts = args.matching_font_directory
+    matching_font = args.preview_only and (fonts / "msyh.ttc").is_file()
+    if matching_font:
+        private = home / "Library/Application Support/TeXeed/Fonts/WindowsUI"
+        private.parent.mkdir(parents=True)
+        private.symlink_to(fonts.resolve(), target_is_directory=True)
     build = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
     build.__globals__["HERE"] = HERE
     flags = ("-O", "-j", "4") if args.measure_pairs else ("-j", "4")
@@ -165,6 +213,30 @@ def main():
                 print(result.stdout + result.stderr, end="", flush=True)
                 result.check_returncode()
                 return result.stdout
+
+            if args.preview_only:
+                if not args.measure_pairs:
+                    preview = replay(executable, args.bridge, "preview", "--preview")
+                    verify_preview_geometry(json.loads(preview), matching_font)
+                    return
+                historical = args.baseline_probe or build_baseline(build, run, args.baseline_commit, True, preview=True)
+                variants = [("before", historical, args.baseline_bridge), ("candidate", executable, args.bridge)]
+                samples = []
+                for pair in range(args.measure_pairs + 1):
+                    for name, binary, runtime in (variants if pair % 2 == 0 else reversed(variants)):
+                        raw = replay(binary, runtime, f"preview-{pair}-{name}", "--preview")
+                        sample = json.loads(raw)
+                        if name == "candidate":
+                            verify_preview_geometry(sample, matching_font)
+                        if pair:
+                            samples.append(dict(sample, variant=name, pair=pair))
+                metrics = ("openMilliseconds", "interactionMilliseconds", "settledMilliseconds", "netLiveHeapBytes",
+                           "settledLiveHeapBytes", "visibleControls", "visibleViews")
+                medians = {name: {key: median(sample[key] for sample in samples if sample["variant"] == name)
+                                  for key in metrics} for name, *_ in variants}
+                report = dict(baselineCommit=args.baseline_commit, medians=medians, samples=samples)
+                (run / "preview-performance.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+                return
 
             replay(executable, args.bridge, "native")
             verify_persisted(store, project)

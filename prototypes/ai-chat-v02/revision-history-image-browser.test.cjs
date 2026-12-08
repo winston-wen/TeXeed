@@ -47,6 +47,28 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     });
     assert.ok(flow.top < 0 && flow.projectedHit && !flow.hitAbove, JSON.stringify(flow));
     assert.ok(Math.abs(flow.height - 28.125) <= 0.02 && Math.abs(flow.baseline - 22.175) <= 0.03);
+    await ordinaryImage.focus();
+    await page.keyboard.press('Enter');
+    const preview = page.locator('#image-viewer');
+    await preview.waitFor({ state: 'visible' });
+    const initial = await preview.boundingBox();
+    const viewport = await preview.locator('#image-viewport').boundingBox();
+    assert.equal(initial.width, 1000);
+    assert.ok(Math.abs(viewport.width - 955) < 0.03 && Math.abs(viewport.y - initial.y - 94.24) < 0.03);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'image-close');
+    for (const id of ['image-zoom-out', 'image-zoom-in', 'image-fit', 'image-actual', 'image-close']) {
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.id), id);
+    }
+    await preview.getByRole('button', { name: '最大化' }).click();
+    assert.equal((await preview.boundingBox()).height, 800);
+    await preview.getByRole('button', { name: '最小化' }).click();
+    assert.equal((await preview.boundingBox()).height, 29);
+    await preview.getByRole('button', { name: '还原最小化窗口' }).click();
+    assert.equal((await preview.boundingBox()).height, 800);
+    await preview.getByRole('button', { name: '关闭图片窗口' }).click();
+    await preview.waitFor({ state: 'hidden' });
+    assert.equal(await ordinaryImage.evaluate(img => document.activeElement === img), true);
     const footer = page.locator('#history-picture .turn-footer');
     await footer.click({ button: 'right' });
     await page.getByRole('menuitem', { name: '编辑历史', exact: true }).click();

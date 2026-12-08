@@ -46,6 +46,11 @@ import CoreText
     static func advance(_ title: String, size: CGFloat) -> CGFloat {
         CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(label(title, size: size, ink: .black)), nil, nil, nil))
     }
+
+    static func imagePreviewLabel(_ text: String, ink: NSColor) -> NSAttributedString {
+        guard let face = yaHei.flatMap({ NSFont(descriptor: $0, size: 12) }) else { return label(text, size: 12, ink: ink) }
+        return NSAttributedString(string: text, attributes: [.font: face, .foregroundColor: ink])
+    }
 }
 
 @MainActor class AIBranchNavigationButton: ActionButton {
@@ -54,6 +59,7 @@ import CoreText
     private var palette = Palette(dark: true)
     var horizontalInkOffset: CGFloat = 0.333
     var attributedLabel: ((NSColor) -> NSAttributedString)?
+    var textBaselineFromTop: CGFloat?
 
     func apply(_ palette: Palette) {
         self.palette = palette
@@ -116,10 +122,17 @@ import CoreText
         let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         drawing.saveGState()
         drawing.clip(to: bounds.insetBy(dx: 1, dy: 1))
-        drawing.translateBy(x: bounds.midX + horizontalInkOffset, y: bounds.midY + (isFlipped ? 0.88 : -0.88))
+        if let baseline = textBaselineFromTop {
+            drawing.translateBy(x: bounds.midX, y: isFlipped ? bounds.minY + baseline : bounds.maxY - baseline)
+        } else {
+            drawing.translateBy(x: bounds.midX + horizontalInkOffset, y: bounds.midY + (isFlipped ? 0.88 : -0.88))
+        }
         if isFlipped { drawing.scaleBy(x: 1, y: -1) }
         drawing.textMatrix = .identity
-        drawing.textPosition = CGPoint(x: -ink.midX, y: -ink.midY)
+        if textBaselineFromTop != nil {
+            let advance = CTLineGetTypographicBounds(line, nil, nil, nil)
+            drawing.textPosition = CGPoint(x: -advance / 2, y: 0)
+        } else { drawing.textPosition = CGPoint(x: -ink.midX, y: -ink.midY) }
         CTLineDraw(line, drawing)
         drawing.restoreGState()
     }

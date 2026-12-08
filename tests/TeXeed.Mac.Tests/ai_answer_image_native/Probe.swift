@@ -61,7 +61,13 @@ import Darwin
                 let args = CommandLine.arguments
                 let fixture = try JSONDecoder().decode(Fixture.self,
                     from: Data(contentsOf: URL(fileURLWithPath: args[2])))
-                if args.count > 3 {
+                if args.count > 3, args[3] == "--preview" {
+#if AI_IMAGE_BASELINE || AI_ANSWER_PICTURE_FLOW_BASELINE
+                    throw Failure("This fixture requires the projected answer image")
+#else
+                    try await measurePreview(root: args[1], sample: fixture.cases[0])
+#endif
+                } else if args.count > 3 {
                     let width = try require(Int(args[3]), "Missing performance window width")
                     try await measure(root: args[1], fixture: fixture, width: width)
                 } else {
@@ -143,6 +149,64 @@ import Darwin
     }
 
 #if !AI_IMAGE_BASELINE && !AI_ANSWER_PICTURE_FLOW_BASELINE
+    private static func measurePreview(root: String, sample: Fixture.Picture) async throws {
+        let host = try makeHost(root: root, width: 620)
+        try await until("picture token in answer") {
+            host.pane.layoutSubtreeIfNeeded()
+            return atom(sample, in: host.reader, pending: true) != nil
+        }
+        let pending = try require(atom(sample, in: host.reader, pending: true), "Missing picture token")
+        try center(pending.range, reader: host.reader, scroll: host.scroll)
+        let trigger = try await awaitValue("visible picture control") { pictureControl(pending.range, in: host.reader) }
+        _ = host.window.makeFirstResponder(trigger)
+        let prior = heap()
+        let start = ContinuousClock.now
+        var result: Result<[String: Any], Error>?
+        // Use the first iteration of the real AppKit modal loop as the ready boundary.
+        let timer = Timer(timeInterval: 0, repeats: false) { _ in
+            MainActor.assumeIsolated {
+                guard let modal = NSApp.modalWindow else { return }
+                result = Result {
+                    try check(modal.parent === host.window && modal.sheetParent == nil, "Preview lost modal ownership")
+                    let opened = milliseconds(since: start)
+                    let geometry = try previewGeometry(modal)
+                    let toolbar = try previewToolbar(modal)
+                    let keys = toolbarItems(toolbar).flatMap(views).compactMap { $0 as? NSButton }
+                    let close = try require(keys.first { $0.title == "关闭" }, "Missing close command")
+                    try check(modal.firstResponder === close, "Preview did not activate its close command first")
+                    let keyViews = keys.map { command in
+                        let next = command.nextKeyView
+                        return (next as? NSButton)?.title ?? (next is NSScrollView ? "scroll" : "")
+                    }
+                    let interactions = ContinuousClock.now
+                    try verifyPreview(modal, size: NSSize(width: sample.width, height: sample.height))
+                    let interactionTime = milliseconds(since: interactions)
+                    let shown = views(try require(modal.contentView, "Missing preview")).filter {
+                        !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+                    }
+                    let viewTypes = Dictionary(grouping: shown, by: { String(describing: type(of: $0)) }).mapValues(\.count)
+                    modal.performClose(nil)
+                    return ["openMilliseconds": opened, "interactionMilliseconds": interactionTime,
+                            "netLiveHeapBytes": heap() - prior, "visibleViews": shown.count,
+                            "visibleControls": shown.filter { $0 is NSControl }.count,
+                            "geometry": geometry, "nextKeyViews": keyViews, "visibleTypes": viewTypes]
+                }
+                if case .failure = result { NSApp.stopModal() }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .modalPanel)
+        trigger.performClick(nil)
+        timer.invalidate()
+        var report = try require(result, "Preview never entered its modal loop").get()
+        try check(NSApp.modalWindow == nil && host.window.firstResponder === trigger, "Closing lost the source control")
+        try await Task.sleep(for: .milliseconds(100))
+        report["settledMilliseconds"] = milliseconds(since: start)
+        report["settledLiveHeapBytes"] = heap() - prior
+        report["sourceFocusRestored"] = true
+        try emit(report)
+        withExtendedLifetime(host.controller) {}
+    }
+
     private static func run(root: String, fixture: Fixture) async throws {
         let setup = try makeHost(root: root, width: 620)
         let window = setup.window
@@ -357,17 +421,31 @@ import Darwin
     #endif
 
     #if !AI_IMAGE_BASELINE
-    private static func verifyPreview(_ modal: NSWindow, size: NSSize) throws -> [Double] {
+    @discardableResult private static func verifyPreview(_ modal: NSWindow, size: NSSize) throws -> [Double] {
         let content = try require(modal.contentView, "Missing preview contents")
         content.layoutSubtreeIfNeeded()
-        let stack = try require(content.subviews.compactMap { $0 as? NSStackView }.first, "Missing preview toolbar")
-        let scale = try require(stack.arrangedSubviews.compactMap { $0 as? NSTextField }.first, "Missing preview scale")
-        let labels = stack.arrangedSubviews.map { slot in
+        let items = toolbarItems(try previewToolbar(modal))
+        let scale = try require(items.compactMap { $0 as? NSTextField }.first, "Missing preview scale")
+        let labels = items.map { slot in
             slot === scale ? "scale" : views(slot).compactMap { $0 as? NSButton }.first?.title ?? ""
         }
         try check(labels == ["−", "scale", "+", "适应", "100%", "关闭"], "Wrong image preview toolbar: \(labels)")
         try check((modal.firstResponder as? NSButton)?.title == "关闭", "The modal did not focus 关闭 first")
-        let scroll = try require(content.subviews.compactMap { $0 as? NSScrollView }.first, "Missing preview zoom viewport")
+        let requiresTabCycle = items.first is NSButton
+        func verifyTabCycle() throws {
+            for (modifiers, labels): (NSEvent.ModifierFlags, [String]) in [
+                ([], ["−", "+", "适应", "100%", "关闭"]), (.shift, ["100%", "适应", "+", "−", "关闭"])
+            ] {
+                for label in labels {
+                    try key("\t", code: 48, in: modal, modifiers: modifiers)
+                    if requiresTabCycle {
+                        try check((modal.firstResponder as? NSButton)?.title == label, "Tab did not focus \(label)")
+                    }
+                }
+            }
+        }
+        try verifyTabCycle()
+        let scroll = try require(views(content).compactMap { $0 as? NSScrollView }.first, "Missing preview zoom viewport")
         let image = try require(scroll.documentView?.subviews.compactMap { $0 as? NSImageView }.first, "Missing preview PNG")
         try check(image.frame.width > 0 && image.frame.width < size.width && !scale.stringValue.isEmpty, "Missing initial preview fit")
         let fitted = image.frame.width
@@ -382,6 +460,7 @@ import Darwin
                   scroll.horizontalScroller is AIReadingScrollbar && scroll.verticalScroller is AIReadingScrollbar &&
                   image.frame.width > scroll.contentSize.width && image.frame.height > scroll.contentSize.height,
                   "Actual-size image did not overflow independently in both axes")
+        try verifyTabCycle()
         let clip = scroll.contentView
         clip.scroll(to: NSPoint(x: 40, y: 50))
         scroll.reflectScrolledClipView(clip)
@@ -402,6 +481,82 @@ import Darwin
         try press("适应")
         try check(abs(image.frame.width - fitted) < 2, "Fit did not restore the original downscale")
         return [fitted, down, maximum, minimum]
+    }
+
+    private static func previewGeometry(_ modal: NSWindow) throws -> [String: Any] {
+        let content = try require(modal.contentView, "Missing preview content")
+        content.layoutSubtreeIfNeeded()
+        let toolbar = try previewToolbar(modal)
+        let items = toolbarItems(toolbar)
+        let scroll = try require(views(content).compactMap { $0 as? NSScrollView }.first, "Missing scroll view")
+        let picture = try require(scroll.documentView?.subviews.compactMap { $0 as? NSImageView }.first, "Missing preview picture")
+        func frame(_ view: NSView) -> [CGFloat] {
+            let rect = view.convert(view.bounds, to: nil)
+            return [rect.minX, modal.frame.height - rect.maxY, rect.width, rect.height]
+        }
+        func command(_ label: String) throws -> NSButton {
+            try require(items.flatMap(views).compactMap { $0 as? NSButton }.first { $0.title == label },
+                        "Missing toolbar command \(label)")
+        }
+        func stage() -> [String: Any] {
+            let clip = scroll.contentView
+            let scale = items.compactMap { $0 as? NSTextField }.first?.stringValue ?? ""
+            var result: [String: Any] = ["outer": [modal.frame.width, modal.frame.height],
+                                         "clip": frame(clip), "picture": frame(picture), "scale": scale,
+                                         "offset": [clip.bounds.minX, clip.bounds.minY]]
+            if scroll.hasHorizontalScroller, let rail = scroll.horizontalScroller { result["horizontalRail"] = frame(rail) }
+            if scroll.hasVerticalScroller, let rail = scroll.verticalScroller { result["verticalRail"] = frame(rail) }
+            return result
+        }
+        func press(_ label: String) throws {
+            let button = try command(label)
+            let action = try require(button.action, "Missing zoom action")
+            try check(NSApp.sendAction(action, to: button.target, from: button), "Missing zoom action")
+        }
+        var layout: [String: Any] = ["outer": [modal.frame.width, modal.frame.height],
+                                     "client": toolbar.superview.map(frame) ?? [], "toolbar": frame(toolbar), "scroll": frame(scroll),
+                                     "items": items.map { item in
+            if let scale = item as? NSTextField {
+                let label = scale.attributedStringValue
+                let font = label.length > 0 ? label.attribute(.font, at: 0, effectiveRange: nil) as? NSFont : scale.font
+                return ["label": "%", "frame": frame(scale), "fontSize": font?.pointSize ?? 0, "fontName": font?.fontName ?? ""]
+            }
+            let button = views(item).compactMap { $0 as? NSButton }.first
+            return ["label": button?.title ?? "", "frame": button.map(frame) ?? [], "slot": frame(item)]
+        }]
+        layout["titleBar"] = views(content).filter {
+            $0.accessibilityIdentifier().hasPrefix("TeXeed.AI.ToolCaption")
+        }.map { ["id": $0.accessibilityIdentifier(), "frame": frame($0)] }
+        layout["fit"] = stage()
+        try press("+")
+        layout["plus"] = stage()
+        try press("100%")
+        layout["actual"] = stage()
+        scroll.contentView.scroll(to: NSPoint(x: 428.35, y: 420.56))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        layout["panned"] = stage()
+        try press("适应")
+        layout["fitAgain"] = stage()
+        let original = modal.frame
+        modal.setFrame(NSRect(origin: original.origin, size: NSSize(width: 600, height: 420)), display: false)
+        content.layoutSubtreeIfNeeded()
+        layout["smallerFit"] = stage()
+        modal.setFrame(NSRect(origin: original.origin, size: NSSize(width: 1180, height: 820)), display: false)
+        content.layoutSubtreeIfNeeded()
+        layout["largerFit"] = stage()
+        modal.setFrame(original, display: false)
+        content.layoutSubtreeIfNeeded()
+        return layout
+    }
+
+    private static func previewToolbar(_ modal: NSWindow) throws -> NSView {
+        let content = try require(modal.contentView, "Missing preview contents")
+        return try require(views(content).first { $0.accessibilityIdentifier() == "TeXeed.AI.ImagePreview.Toolbar" || $0 is NSStackView },
+                           "Missing preview toolbar")
+    }
+
+    private static func toolbarItems(_ toolbar: NSView) -> [NSView] {
+        (toolbar as? NSStackView)?.arrangedSubviews ?? toolbar.subviews
     }
 
     private static func atom(_ sample: Fixture.Picture, in reader: AIReadingTextView, pending: Bool = false) -> Atom? {
@@ -503,8 +658,8 @@ import Darwin
                                        eventNumber: 0, clickCount: 1, pressure: 1), "Missing local mouse event")
     }
 
-    private static func key(_ character: String, code: UInt16, in window: NSWindow) throws {
-        let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+    private static func key(_ character: String, code: UInt16, in window: NSWindow, modifiers: NSEvent.ModifierFlags = []) throws {
+        let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers,
                                                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
                                                 context: nil, characters: character, charactersIgnoringModifiers: character,
                                                 isARepeat: false, keyCode: code), "Missing native key event")

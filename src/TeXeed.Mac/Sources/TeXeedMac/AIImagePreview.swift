@@ -1,12 +1,14 @@
 import AppKit
+import CoreText
 
 @MainActor final class AIImagePreview: NSObject, NSWindowDelegate {
     private let window: PreviewWindow
     private let scroll = PictureScrollView()
     private let canvas = ImageCanvas()
     private let picture = NSImageView()
-    private let scaleText = NSTextField(labelWithString: "")
+    private let scaleText = PreviewScaleLabel(labelWithString: "")
     private let nativeSize: NSSize
+    private let palette: Palette
     private var fitting = true
     private var scale: CGFloat = 1
     private var updatingLayout = false
@@ -44,19 +46,25 @@ import AppKit
 
     private init(image: NSImage, alternative: String, size: NSSize, owner: NSWindow, dark: Bool) {
         nativeSize = size
-        let style: NSWindow.StyleMask = [.titled, .closable, .resizable]
+        palette = Palette(dark: dark)
+        let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         let available = owner.screen?.visibleFrame.size ?? NSSize(width: 1000, height: 720)
         let windowSize = NSSize(width: min(1000, available.width), height: min(720, available.height))
-        let content = NSWindow.contentRect(forFrameRect: NSRect(origin: .zero, size: windowSize), styleMask: style)
-        window = PreviewWindow(contentRect: content, styleMask: style, backing: .buffered, defer: false)
+        window = PreviewWindow(contentRect: NSRect(origin: .zero, size: windowSize), styleMask: style, backing: .buffered, defer: false)
         super.init()
 
         window.isReleasedWhenClosed = false
         window.title = alternative.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "图片预览" : alternative
         window.minSize = NSSize(width: 360, height: 280)
         window.appearance = owner.appearance
+        window.collectionBehavior.formUnion([.fullScreenAuxiliary, .fullScreenNone])
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        for role in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            window.standardWindowButton(role)?.isHidden = true
+        }
         window.delegate = self
-        window.handleKey = { [weak self] event in self?.handleKey(event) ?? false }
+        window.onKeyDown = { [weak self] event in self?.handleKey(event) ?? false }
 
         picture.image = image
         picture.imageScaling = .scaleAxesIndependently
@@ -64,6 +72,7 @@ import AppKit
         canvas.addSubview(picture)
         scroll.documentView = canvas
         scroll.drawsBackground = false
+        scroll.automaticallyAdjustsContentInsets = false
         scroll.scrollerStyle = .legacy
         scroll.autohidesScrollers = false
         scroll.applyTheme(dark: dark)
@@ -71,7 +80,6 @@ import AppKit
         NotificationCenter.default.addObserver(self, selector: #selector(viewportChanged),
                                                name: NSView.frameDidChangeNotification, object: scroll.contentView)
 
-        let palette = Palette(dark: dark)
         let minus = button("−", palette: palette) { [weak self] in self?.zoomOut() }
         let plus = button("+", palette: palette) { [weak self] in self?.zoomIn() }
         let fit = button("适应", palette: palette) { [weak self] in self?.fitImage() }
@@ -79,30 +87,20 @@ import AppKit
         let close = button("关闭", palette: palette) { [weak self] in self?.dismiss() }
         close.keyEquivalent = "\u{1b}"
         scaleText.alignment = .center
-        scaleText.font = .systemFont(ofSize: 13)
+        scaleText.font = .systemFont(ofSize: 12)
         scaleText.textColor = palette.ink
 
-        let toolbar = NSStackView(views: [slot(minus), scaleText, slot(plus), slot(fit), slot(original), slot(close)])
-        toolbar.orientation = .horizontal
-        toolbar.alignment = .centerY
-        toolbar.spacing = 0
-        toolbar.translatesAutoresizingMaskIntoConstraints = false
-        scroll.translatesAutoresizingMaskIntoConstraints = false
-        let container = NSView()
+        let toolbar = PreviewToolbar([minus, scaleText, plus, fit, original, close])
+        let container = PreviewClient(toolbar: toolbar, scroll: scroll)
         container.wantsLayer = true
         container.layer?.backgroundColor = palette.editor.cgColor
-        container.addSubview(toolbar)
-        container.addSubview(scroll)
-        window.contentView = container
-        NSLayoutConstraint.activate([
-            scaleText.widthAnchor.constraint(greaterThanOrEqualToConstant: 50),
-            toolbar.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            toolbar.topAnchor.constraint(equalTo: container.topAnchor, constant: 12),
-            scroll.topAnchor.constraint(equalTo: toolbar.bottomAnchor, constant: 28),
-            scroll.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 16),
-            scroll.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -16),
-            scroll.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -16)
-        ])
+        let frame = AIToolWindowFrame(client: container, title: window.title, fractionalClientHeight: true,
+                                     captionStyle: .imagePreview)
+        window.contentView = frame
+        window.enableCaptionMenu(maximized: false, captionHeight: AIToolWindowFrame.captionHeight,
+                                 maximizedFrame: { $0.visibleFrame.insetBy(dx: -AIToolWindowFrame.rim, dy: -AIToolWindowFrame.rim) }) {
+            [weak frame] maximized in frame?.setMaximized(maximized)
+        }
         window.autorecalculatesKeyViewLoop = false
         let commands = [minus, plus, fit, original, close]
         for (index, command) in commands.enumerated() { command.nextKeyView = commands[(index + 1) % commands.count] }
@@ -119,28 +117,20 @@ import AppKit
     private func button(_ title: String, palette: Palette, action: @escaping () -> Void) -> PreviewButton {
         let command = PreviewButton(title, fire: action)
         command.apply(palette)
-        command.translatesAutoresizingMaskIntoConstraints = false
-        command.widthAnchor.constraint(equalToConstant: 22 + AIBranchNavigationTypography.advance(title, size: 13)).isActive = true
-        command.heightAnchor.constraint(equalToConstant: 27.29).isActive = true
+        command.attributedLabel = { AIBranchNavigationTypography.imagePreviewLabel(title, ink: $0) }
+        command.textBaselineFromTop = PreviewToolbar.buttonBaseline
         return command
-    }
-
-    private func slot(_ button: NSButton) -> NSView {
-        let view = NSView()
-        view.addSubview(button)
-        NSLayoutConstraint.activate([
-            button.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 3),
-            button.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -3),
-            button.topAnchor.constraint(equalTo: view.topAnchor),
-            button.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        ])
-        return view
     }
 
     private func handleKey(_ event: NSEvent) -> Bool {
         if event.keyCode == 53 {
             dismiss()
             return true
+        }
+        if event.keyCode == 48, event.modifierFlags.intersection([.control, .option, .command]).isEmpty {
+            let focused = window.firstResponder as? PreviewButton
+            let target = event.modifierFlags.contains(.shift) ? focused?.previousKeyView : focused?.nextKeyView
+            return window.makeFirstResponder(target ?? window.initialFirstResponder)
         }
         switch event.charactersIgnoringModifiers {
         case "+", "=": zoomIn()
@@ -183,14 +173,76 @@ import AppKit
             scale = min(1, max(1, available.width - 2) / nativeSize.width,
                         max(1, available.height - 2) / nativeSize.height)
         }
-        scaleText.stringValue = Double(scale).formatted(.percent.precision(.fractionLength(0)))
+        let percentage = Double(scale).formatted(.percent.precision(.fractionLength(0)))
+        if scaleText.stringValue != percentage {
+            scaleText.attributedStringValue = AIBranchNavigationTypography.imagePreviewLabel(percentage, ink: palette.ink)
+        }
         let scaled = NSSize(width: nativeSize.width * scale, height: nativeSize.height * scale)
         scroll.adjustRails(image: scaled)
-        let viewport = scroll.contentView.bounds.size
+        let viewport = scroll.contentView.frame.size
         let document = NSSize(width: max(viewport.width, scaled.width), height: max(viewport.height, scaled.height))
         canvas.setFrameSize(document)
         picture.frame = NSRect(x: (document.width - scaled.width) / 2, y: (document.height - scaled.height) / 2,
                                width: scaled.width, height: scaled.height)
+    }
+
+    private final class PreviewClient: NSView {
+        let toolbar: PreviewToolbar
+        let scroll: NSScrollView
+
+        init(toolbar: PreviewToolbar, scroll: NSScrollView) {
+            self.toolbar = toolbar
+            self.scroll = scroll
+            super.init(frame: .zero)
+            addSubview(toolbar)
+            addSubview(scroll)
+        }
+
+        required init?(coder: NSCoder) { nil }
+        override var isFlipped: Bool { true }
+
+        override func setFrameSize(_ newSize: NSSize) {
+            super.setFrameSize(newSize)
+            let toolbarMargin: CGFloat = 12
+            let scrollMargin: CGFloat = 16
+            let toolbarSize = toolbar.frame.size
+            toolbar.setFrameOrigin(NSPoint(x: (bounds.width - toolbarSize.width) / 2, y: toolbarMargin))
+            let top = 2 * toolbarMargin + toolbarSize.height + scrollMargin
+            scroll.frame = NSRect(x: scrollMargin, y: top, width: max(1, bounds.width - 2 * scrollMargin),
+                                  height: max(1, bounds.height - top - scrollMargin))
+        }
+    }
+
+    private final class PreviewToolbar: NSView {
+        // The WPF text line centers in the content box. Padding and border
+        // take another five points both above and below the button label.
+        static let lineHeight: CGFloat = 15.24
+        static let labelBaseline: CGFloat = 12.19
+        static let buttonBaseline: CGFloat = 5 + labelBaseline
+
+        init(_ items: [NSView]) {
+            super.init(frame: .zero)
+            setAccessibilityIdentifier("TeXeed.AI.ImagePreview.Toolbar")
+            let height = Self.lineHeight + 10
+            var x: CGFloat = 0
+            for item in items {
+                addSubview(item)
+                if let button = item as? NSButton {
+                    let label = AIBranchNavigationTypography.imagePreviewLabel(button.title, ink: .black)
+                    let textWidth = CTLineGetTypographicBounds(CTLineCreateWithAttributedString(label), nil, nil, nil)
+                    let width = 2 * (10 + 1) + textWidth
+                    item.frame = NSRect(x: x + 3, y: 0, width: width, height: height)
+                    x += width + 6
+                } else {
+                    item.frame = NSRect(x: x, y: 5, width: 50, height: Self.lineHeight)
+                    x += 50
+                }
+            }
+            setFrameSize(NSSize(width: x, height: height))
+        }
+
+        required init?(coder: NSCoder) { nil }
+        override var isFlipped: Bool { true }
     }
 
     private final class PictureScrollView: NSScrollView {
@@ -235,12 +287,26 @@ import AppKit
         }
     }
 
-    private final class PreviewWindow: NSWindow {
-        var handleKey: ((NSEvent) -> Bool)?
+    private final class PreviewWindow: TeXeedWindow {
+        // The custom title bar owns the visible close control.
+        override func performClose(_ sender: Any?) {
+            if delegate?.windowShouldClose?(self) != false { close() }
+        }
+    }
 
-        override func sendEvent(_ event: NSEvent) {
-            if event.type == .keyDown, handleKey?(event) == true { return }
-            super.sendEvent(event)
+    private final class PreviewScaleLabel: NSTextField {
+        override func draw(_ dirtyRect: NSRect) {
+            guard let context = NSGraphicsContext.current?.cgContext else { return }
+            let line = CTLineCreateWithAttributedString(attributedStringValue)
+            let width = CTLineGetTypographicBounds(line, nil, nil, nil)
+            context.saveGState()
+            let baseline = PreviewToolbar.labelBaseline
+            context.translateBy(x: bounds.midX - width / 2, y: isFlipped ? baseline : bounds.height - baseline)
+            if isFlipped { context.scaleBy(x: 1, y: -1) }
+            context.textMatrix = .identity
+            context.textPosition = .zero
+            CTLineDraw(line, context)
+            context.restoreGState()
         }
     }
 

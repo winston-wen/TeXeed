@@ -221,7 +221,7 @@ function installImageViewer(){
   zoom=fitting?value:Math.max(.05,Math.min(8,value));preview.style.width=preview.naturalWidth*zoom+'px';preview.style.height=preview.naturalHeight*zoom+'px';
   $('image-scale').textContent=Math.round(zoom*100)+'%';
  }
- function fit(){scale(Math.min(1,Math.max(1,viewport.clientWidth-2)/preview.naturalWidth,Math.max(1,viewport.clientHeight-2)/preview.naturalHeight),true);}
+ function fit(){if(!viewport.clientWidth||!viewport.clientHeight)return;scale(Math.min(1,Math.max(1,viewport.clientWidth-2)/preview.naturalWidth,Math.max(1,viewport.clientHeight-2)/preview.naturalHeight),true);}
  function open(image){
   source=image;zoom=1;fitMode=true;preview.alt=image.alt;$('image-title').textContent=image.alt||'图片预览';$('image-scale').textContent='加载中';
   preview.style.width=preview.style.height='';preview.src=image.currentSrc||image.src;source.focus({preventScroll:true});dialog.showModal();$('image-close').focus();
@@ -235,16 +235,37 @@ function installImageViewer(){
  document.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.matches('.zoomable-image')){event.preventDefault();if(!event.repeat)open(event.target);}});
  dialog.addEventListener('click',event=>{
   const id=event.target.closest('button')?.id;
-  if(id==='image-close')dialog.close();
+  if(id==='image-close'||id==='image-caption-close')dialog.close();
+  else if(id==='image-caption-maximize'){
+   dialog.removeAttribute('data-minimized');$('image-caption-minimize').setAttribute('aria-label','最小化');
+   const maximized=dialog.toggleAttribute('data-maximized');
+   $('image-caption-maximize').setAttribute('aria-label',maximized?'还原':'最大化');
+   if(fitMode)fit();$('image-close').focus();
+  }
+  else if(id==='image-caption-minimize'){
+   const minimized=dialog.toggleAttribute('data-minimized');
+   $('image-caption-minimize').setAttribute('aria-label',minimized?'还原最小化窗口':'最小化');
+   if(minimized)$('image-caption-minimize').focus();
+   else{if(fitMode)fit();$('image-close').focus();}
+  }
   else if(id==='image-fit'){fitMode=true;fit();}
   else if(id==='image-actual'){fitMode=false;scale(1);}
   else if(id==='image-zoom-in'||id==='image-zoom-out'){fitMode=false;scale(zoom*(id==='image-zoom-in'?1.25:.8));}
  });
  dialog.addEventListener('keydown',event=>{
-  if(!['+','=','-','−'].includes(event.key))return;
+  if(event.key==='Tab'&&!dialog.hasAttribute('data-minimized')){
+   const commands=['image-zoom-out','image-zoom-in','image-fit','image-actual','image-close'];
+   const step=event.shiftKey?-1:1,index=commands.indexOf(document.activeElement?.id);
+   event.preventDefault();$(commands[(index+step+commands.length)%commands.length]).focus();return;
+  }
+  if(!['+','=','-','−'].includes(event.key)||dialog.hasAttribute('data-minimized'))return;
   event.preventDefault();fitMode=false;scale(zoom*(['+','='].includes(event.key)?1.25:.8));
  });
- dialog.addEventListener('close',()=>{preview.removeAttribute('src');if(source?.isConnected)source.focus({preventScroll:true});source=null;});
+ dialog.addEventListener('close',()=>{
+  dialog.removeAttribute('data-minimized');dialog.removeAttribute('data-maximized');
+  $('image-caption-minimize').setAttribute('aria-label','最小化');$('image-caption-maximize').setAttribute('aria-label','最大化');
+  preview.removeAttribute('src');if(source?.isConnected)source.focus({preventScroll:true});source=null;
+ });
  window.addEventListener('resize',()=>{if(dialog.open&&fitMode)fit();});
 }
 function turnEnd(t){
