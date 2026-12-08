@@ -5634,8 +5634,7 @@ private extension NSAttributedString.Key {
                 region.origin.x = readingLanes.textLeading
                 region.size.width = readingLanes.answerWidth
             }
-            return showReadingMenu(commands, at: NSPoint(x: region.midX, y: region.midY), in: reader, centered: true,
-                                   defersFocus: commands.kind == .answer)
+            return showReadingMenu(commands, at: NSPoint(x: region.midX, y: region.midY), in: reader, centered: true)
         }
         menu.popUp(positioning: nil, at: NSPoint(x: visible.minX, y: visible.maxY), in: reader)
         return true
@@ -5684,13 +5683,13 @@ private extension NSAttributedString.Key {
         let selectionWidth: CGFloat = menu.kind == .revisionSelection
             ? CGFloat(max(0, (commands.first(where: { $0.label.hasPrefix("删除所选") })?.label.count ?? 8) - "删除所选 0 段".count)) * 7
             : 0
+        let takesFocusOnRow = defersFocus || menu.kind.takesFocusOnRow
         list.show(commands, selectedID: nil, anchor: anchor, workspace: self, openedFromMouse: false,
                   commandPoint: screenPoint, readingLayout: .init(width: menu.kind.width + selectionWidth, captionHeight: lineHeight,
                                                                   centered: centered, locked: menu.kind.isLocked,
                                                                   standardEdit: menu.kind == .composer,
                                                                   typography: menu.kind.typography,
-                                                                  keepsOwnerWindow: menu.kind == .replyTime || menu.kind == .composer || defersFocus,
-                                                                  takesFocusOnRow: defersFocus)) { id in
+                                                                  takesFocusOnRow: takesFocusOnRow)) { id in
             guard let item = actions[id] else { return }
             if let action = item.action, item.isEnabled { NSApp.sendAction(action, to: item.target, from: item) }
         }
@@ -6530,6 +6529,12 @@ private extension NSAttributedString.Key {
         case answer, question, replyTime, revision, revisionSelection, lockedTable, lockedFormula, tableRail, editor, composer
         var isLocked: Bool { self == .lockedTable || self == .lockedFormula }
         var isRevision: Bool { self == .revision || self == .revisionSelection || isLocked }
+        var takesFocusOnRow: Bool {
+            switch self {
+            case .answer, .question, .replyTime, .composer: true
+            default: false
+            }
+        }
         var typography: AIComposerChoicesPopup.MenuTypography? {
             switch self {
             case .answer, .question, .replyTime: .applicationMenu
@@ -7011,7 +7016,9 @@ private extension NSAttributedString.Key {
             pendingPointerMenu = (.table, release, point)
         } else {
             let menu = contextMenu?(event)
-            if (menu as? AIReadingCommandMenu)?.kind == .answer { window?.makeFirstResponder(self) }
+            if let kind = (menu as? AIReadingCommandMenu)?.kind, kind == .answer || kind == .question {
+                window?.makeFirstResponder(self)
+            }
             pendingPointerMenu = (.prepared(menu), release, point)
         }
     }
@@ -7040,7 +7047,7 @@ private extension NSAttributedString.Key {
         guard event.window === window, visibleRect.contains(point), visibleRect.contains(pending.origin) else { return true }
         switch pending.menu {
         case .prepared(let menu):
-            if let menu { showPointerMenu(menu, at: point, defersFocus: (menu as? AIReadingCommandMenu)?.kind == .answer) }
+            if let menu { showPointerMenu(menu, at: point) }
         case .table:
             presentReleasedTableContextMenu(event, context: pending.origin)
         }

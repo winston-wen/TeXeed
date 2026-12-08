@@ -23,7 +23,6 @@ import CoreText
         var standardEdit = false
         var typography: MenuTypography?
         var branchNavigation = false
-        var keepsOwnerWindow = false
         var takesFocusOnRow = false
     }
     enum PickerStyle {
@@ -158,7 +157,7 @@ import CoreText
         self.pickerStyle = pickerStyle
         // Reading menus can open before taking keyboard focus from their owner.
         // The local monitor routes menu keys from either window.
-        panel.takesKeyboardFocus = pickerStyle == nil && !isBranchMenu && readingLayout?.keepsOwnerWindow != true
+        panel.takesKeyboardFocus = pickerStyle == nil && !isBranchMenu && readingLayout?.takesFocusOnRow != true
         readingReturnFocus = isReadingMenu ? owner.firstResponder : nil
         panel.setAccessibilityIdentifier(isBranchMenu ? "TeXeed.AI.BranchChildrenPopup" :
             isChildMenu ? "TeXeed.AI.ReadingSubmenuPopup" : isReadingMenu ? "TeXeed.AI.ReadingMenuPopup" :
@@ -656,11 +655,11 @@ import CoreText
         }
         layoutRows()
         if let panel, let view = rows[row] {
+            panel.makeFirstResponder(view)
             if readingLayout?.takesFocusOnRow == true, !panel.takesKeyboardFocus {
                 panel.takesKeyboardFocus = true
                 if NSApp.isActive, panel.parent?.isKeyWindow == true { panel.makeKey() }
             }
-            panel.makeFirstResponder(view)
         }
     }
 

@@ -1,0 +1,20 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.29+0717344",
+  "input": "native WPF events on isolated Windows desktop",
+  "consoleLocked": true,
+  "opened": "source control retains keyboard focus and no menu item is highlighted",
+  "afterHover": "enabled MenuItem receives keyboard focus",
+  "navigationStages": ["hover", "Down", "Tab", "Shift+Tab", "Escape"],
+  "cases": {
+    "composer": ["剪切(T)", "复制(C)", "剪切(T)", "复制(C)", "composer"],
+    "reply-footer-from-answer": ["整理这一轮", "请 AI 改这一轮", "编辑历史", "请 AI 改这一轮", "answer"],
+    "answer": ["批注到当前会话", "开辟新会话", "添加标签", "开辟新会话", "answer"],
+    "sent-question": ["为所选内容添加标签", "复制", "全选", "复制", "sent question"]
+  },
+  "crossControl": {
+    "composer-to-answer": ["composer", "answer on right down", "answer menu on right up", "answer after Escape"],
+    "window-to-question": ["MainWindow", "sent question on right down", "question menu on right up", "sent question after Escape"],
+    "questionSelectionInside": "preserved"
+  }
+}

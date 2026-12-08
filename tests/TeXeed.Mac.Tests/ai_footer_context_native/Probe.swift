@@ -3,7 +3,7 @@ import CoreText
 import Darwin
 
 @MainActor private final class ProbeWindow: TeXeedWindow {
-    override var isKeyWindow: Bool { true }
+    override var isKeyWindow: Bool { CommandLine.arguments.contains("--foreground") ? super.isKeyWindow : true }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
@@ -41,9 +41,12 @@ import Darwin
     }
 
     static func run() async throws {
-        let baseline = CommandLine.arguments.contains("--baseline") && !CommandLine.arguments.contains("--before-owned")
+        let before = CommandLine.arguments.contains("--baseline")
+        let baseline = before && !CommandLine.arguments.contains("--before-owned")
         let compareComposer = CommandLine.arguments.contains("--compare-composer")
         let previousComposer = compareComposer && baseline
+        let foreground = CommandLine.arguments.contains("--foreground")
+        let previousApp = NSWorkspace.shared.frontmostApplication
         let window = ProbeWindow(contentRect: NSRect(x: -2400, y: 40, width: 620, height: 850),
                                  styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let content = try require(window.contentView, "Missing window content")
@@ -51,7 +54,21 @@ import Darwin
         if CommandLine.arguments.contains("--light") { pane.applyTheme(dark: false) }
         pane.autoresizingMask = [.width, .height]
         content.addSubview(pane)
-        window.orderBack(nil)
+        if foreground {
+            window.center()
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+        } else {
+            window.orderBack(nil)
+        }
+        defer {
+            window.orderOut(nil)
+            if foreground, previousApp?.processIdentifier != ProcessInfo.processInfo.processIdentifier { previousApp?.activate() }
+        }
+        if foreground {
+            for _ in 0..<120 where !NSApp.isActive || !window.isKeyWindow { try await Task.sleep(for: .milliseconds(25)) }
+            try check(NSApp.isActive && window.isKeyWindow, "Probe could not acquire the foreground window")
+        }
         let controller = AIWorkspaceController(view: pane, window: window)
         controller.show(root: CommandLine.arguments[1], selecting: "footer-fixture")
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "Missing transcript")
@@ -113,6 +130,53 @@ import Darwin
             NSApp.sendEvent(event)
         }
         var captures: [String: Any] = [:]
+        var focusHandoffs: [String: Any] = [:]
+        func recordFocus(_ name: String, panel: NSWindow, source: NSResponder) throws {
+            guard CommandLine.arguments.contains("--menu-focus") else { return }
+            let snapshot = ["openedOwnerKey": window.isKeyWindow, "openedPanelKey": panel.isKeyWindow,
+                            "openedPanelCanBecomeKey": panel.canBecomeKey,
+                            "openedSourceFocused": window.firstResponder === source]
+            let answerRange = reader.selectedRange(), draftRange = composer.selectedRange()
+            let draft = composer.string, y = viewport.contentView.bounds.minY
+            let rows = menuRows(panel)
+            let enabled = rows.filter { $0.isAccessibilityEnabled() }
+            let first = try require(enabled.first, "Missing enabled row for \(name)")
+            let location = first.convert(NSPoint(x: first.bounds.midX, y: first.bounds.midY), to: nil)
+            let mouse = try require(NSEvent.mouseEvent(with: .mouseMoved, location: location, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+                eventNumber: 0, clickCount: 0, pressure: 0), "Missing menu hover")
+            let memory = heap(), start = DispatchTime.now().uptimeNanoseconds
+            NSApp.sendEvent(mouse)
+            let afterHover = DispatchTime.now().uptimeNanoseconds
+            let hovered = ["hoverPanelKey": panel.isKeyWindow, "hoverPanelCanBecomeKey": panel.canBecomeKey,
+                           "hoverFirstFocused": panel.firstResponder === first]
+            if !before {
+                try check(!snapshot["openedPanelCanBecomeKey"]! && snapshot["openedSourceFocused"]! &&
+                          (!foreground || snapshot["openedOwnerKey"]! && !snapshot["openedPanelKey"]!),
+                          "\(name) took focus on open: \(snapshot)")
+                try check(hovered["hoverPanelCanBecomeKey"]! && hovered["hoverFirstFocused"]! && (!foreground || hovered["hoverPanelKey"]!),
+                          "\(name) did not transfer focus to the hovered row: \(hovered)")
+            }
+            var index = 0
+            for (code, char, flags, step) in [(UInt16(125), "\u{F701}", NSEvent.ModifierFlags(), 1),
+                                              (48, "\t", [], 1), (48, "\t", .shift, -1)] {
+                try key(code, char, flags: flags, in: panel)
+                index = (index + step + enabled.count) % enabled.count
+                try check(panel.firstResponder === enabled[index], "\(name) did not move to enabled row \(index)")
+            }
+            try key(53, "\u{1b}", in: panel)
+            let finished = DispatchTime.now().uptimeNanoseconds
+            let restored = window.firstResponder === source
+            try check(ownedMenu() == nil && (before || restored) && (!foreground || window.isKeyWindow) &&
+                      reader.selectedRange() == answerRange && composer.selectedRange() == draftRange &&
+                      composer.string == draft && abs(viewport.contentView.bounds.minY - y) < 0.5,
+                      "\(name) changed focus, selection, draft or viewport: focus restored=\(restored), " +
+                      "answer=\(reader.selectedRange()), draft=\(composer.selectedRange()), offset=\(viewport.contentView.bounds.minY-y)")
+            focusHandoffs[name] = ["open": snapshot, "hover": hovered, "restored": restored,
+                "hoverMs": Double(afterHover - start) / 1e6, "navigationAndCloseMs": Double(finished - afterHover) / 1e6,
+                "heapBytes": heap() - memory, "rows": rows.count,
+                "visiblePaneViews": views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+        }
         var menuTypography: [String: Any] = [:]
         func recordTypography(_ name: String, panel: NSWindow) throws {
             guard CommandLine.arguments.contains("--menu-typography"), let surface = panel.contentView else { return }
@@ -194,7 +258,9 @@ import Darwin
                     try check(abs(rect.minX - menu.frame.minX - 4) < 0.6 && abs(menu.frame.maxY - rect.maxY - 3) < 0.6,
                               "Standard menu row starts at the wrong inset: \(rect), menu \(menu.frame)")
                     if name == "inside-selection" { try recordTypography("composer-edit", panel: menu) }
-                    try key(53, "\u{1b}", in: menu)
+                    if name == "inside-selection", CommandLine.arguments.contains("--menu-focus") {
+                        try recordFocus("composer", panel: menu, source: composer)
+                    } else { try key(53, "\u{1b}", in: menu) }
                     try check(ownedMenu() == nil && window.firstResponder === composer, "Composer lost focus after Escape")
                 }
                 try await Task.sleep(for: .milliseconds(50))
@@ -289,7 +355,9 @@ import Darwin
                         try check(abs(panel.frame.width - 149.07) < 1 && abs(panel.frame.height - 85.72) < 1,
                                   "Footer menu frame \(panel.frame) differs from WPF")
                         if name == "glyph", width == 620 { try recordTypography("reply-footer", panel: panel) }
-                        try key(53, "\u{1b}", in: panel)
+                        if width == 620, name == "glyph", CommandLine.arguments.contains("--menu-focus") {
+                            try recordFocus("footer-from-answer", panel: panel, source: reader)
+                        } else { try key(53, "\u{1b}", in: panel) }
                         try check(ownedMenu() == nil && window.firstResponder === reader, "Escape did not return focus to reader")
                     }
                 }
@@ -321,7 +389,11 @@ import Darwin
                                   "Footer \(name) at \(width) changed answer selection: \(answerOnPress), \(reader.selectedRange())")
                     }
                     focusSamples[name] = ["selectionOnPress": answerOnPress.length, "selectionOnRelease": reader.selectedRange().length]
-                    if let panel = ownedMenu() { try key(53, "\u{1b}", in: panel) }
+                    if let panel = ownedMenu() {
+                        if width == 620, name == "glyph", CommandLine.arguments.contains("--menu-focus") {
+                            try recordFocus("footer-from-composer", panel: panel, source: composer)
+                        } else { try key(53, "\u{1b}", in: panel) }
+                    }
                     try check(window.firstResponder === composer, "Footer dismissal moved composer focus at \(width) \(name)")
                 }
                 samples["composerFocus"] = focusSamples
@@ -366,6 +438,13 @@ import Darwin
             try key(48, "\t", in: answerPanel)
             try check(answerPanel.firstResponder === answerRows[5], "Tab did not cross the separator")
             try key(53, "\u{1b}", in: answerPanel)
+            if CommandLine.arguments.contains("--menu-focus") {
+                reader.setSelectedRange(selection)
+                let selectedBody = try readingPoint("收到引用")
+                try pointer(.rightMouseDown, selectedBody)
+                try pointer(.rightMouseUp, selectedBody)
+                try recordFocus("answer", panel: require(ownedMenu(), "No answer focus popup"), source: reader)
+            }
             let question = try readingPoint("这段引文")
             try pointer(.leftMouseDown, question, flags: .control)
             try check(ownedMenu() == nil, "Control-click opened before release")
@@ -380,6 +459,22 @@ import Darwin
             try key(125, "\u{F701}", in: questionPanel)
             try key(36, "\r", in: questionPanel)
             try check(ownedMenu() == nil && text.substring(with: reader.selectedRange()) == "请复核这段引文。", "Enter did not select only the question")
+            if CommandLine.arguments.contains("--menu-focus") {
+                let questionSelection = reader.selectedRange()
+                for (name, origin) in [("question-from-window", window as NSResponder), ("question-from-composer", composer as NSResponder)] {
+                    try check(window.makeFirstResponder(origin === window ? nil : origin) && window.firstResponder === origin,
+                              "Could not focus the original responder for \(name)")
+                    try pointer(.rightMouseDown, question)
+                    let focusedOnPress = window.firstResponder === reader
+                    if !before {
+                        try check(focusedOnPress && reader.selectedRange() == questionSelection && ownedMenu() == nil,
+                                  "Question press did not focus its text with the original selection for \(name)")
+                    }
+                    try pointer(.rightMouseUp, question)
+                    let panel = try require(ownedMenu(), "No question focus popup for \(name)")
+                    try recordFocus(name, panel: panel, source: before && !focusedOnPress ? origin : reader)
+                }
+            }
             reader.scrollRangeToVisible(stamp)
             reader.setSelectedRange(NSRange(location: stamp.location, length: 0))
             _ = window.makeFirstResponder(reader)
@@ -402,6 +497,7 @@ import Darwin
         }
         try check(composer.string == "保留原稿", "Footer menu changed draft")
         if !menuTypography.isEmpty { captures["menuTypography"] = menuTypography }
+        if !focusHandoffs.isEmpty { captures["focusHandoffs"] = focusHandoffs }
         let result = try JSONSerialization.data(withJSONObject: captures, options: [.sortedKeys])
         print(String(decoding: result, as: UTF8.self))
         withExtendedLifetime(controller) {}

@@ -28,7 +28,31 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
     const footer = page.locator('#context-citing .turn-footer');
     const popup = page.locator('#reply-footer-menu');
     const composer = page.locator('#composer');
+    const reader = page.locator('#reader');
     const labels = ['整理这一轮', '请 AI 改这一轮', '编辑历史'];
+    async function checkFocusHandoff(menu,source) {
+      const focused = element=>element.evaluate(node=>document.activeElement===node);
+      assert.equal(await focused(source),true);
+      const enabled=menu.locator('button:visible:enabled');
+      const count=await enabled.count();
+      assert.ok(count>0);
+      const highlighted=()=>enabled.evaluateAll(rows=>rows.flatMap((row,index)=>
+        getComputedStyle(row).backgroundColor==='rgba(0, 0, 0, 0)'?[]:[index]));
+      assert.deepEqual(await highlighted(),[]);
+      await enabled.first().hover();
+      assert.equal(await focused(enabled.first()),true);
+      assert.deepEqual(await highlighted(),[0]);
+      let index=0;
+      for (const [key,distance] of [['ArrowDown',1],['Tab',1],['Shift+Tab',-1]]) {
+        await page.keyboard.press(key);
+        index=(index+distance+count)%count;
+        assert.equal(await focused(enabled.nth(index)),true);
+        assert.deepEqual(await highlighted(),[index]);
+      }
+      await page.keyboard.press('Escape');
+      assert.equal(await menu.isHidden(),true);
+      assert.equal(await focused(source),true);
+    }
     for (const [width, height] of fixture.windowTargetsDIP) {
       await page.setViewportSize({width, height});
       await footer.evaluate(element => element.scrollIntoView({block: 'center', inline: 'nearest'}));
@@ -64,25 +88,51 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
       }
       await composer.focus();
       await composer.evaluate(el => el.setSelectionRange(0, 2));
-      for (const [x,y] of locations) {
+      for (const [index,[x,y]] of locations.entries()) {
         await page.mouse.move(x,y);
         await page.mouse.down({button:'right'});
         assert.equal(await popup.isHidden(),true);
         assert.deepEqual(await composer.evaluate(el=>[document.activeElement===el,el.selectionStart,el.selectionEnd]),[true,0,2]);
         await page.mouse.up({button:'right'});
         assert.deepEqual(await popup.locator('button:visible').allTextContents(),labels);
-        await page.keyboard.press('Escape');
+        if(index===0)await checkFocusHandoff(popup,composer);
+        else await page.keyboard.press('Escape');
         assert.deepEqual(await composer.evaluate(el=>[document.activeElement===el,el.selectionStart,el.selectionEnd]),[true,0,2]);
       }
       await footer.focus();
       await page.keyboard.press('Shift+F10');
       assert.deepEqual(await popup.locator('button:visible').allTextContents(), labels);
-      await page.keyboard.press('Escape');
+      await checkFocusHandoff(popup,footer);
       await page.locator('#context-citing .answer p').click({button: 'right'});
       assert.equal(await popup.isHidden(), true);
       assert.equal(await page.locator('#revise-here').textContent(), '整理这一段');
-      await page.keyboard.press('Escape');
+      await checkFocusHandoff(page.locator('#answer-menu'),reader);
     }
+    const question=page.locator('#context-citing .question-text');
+    await reader.focus();
+    const questionPoint=await question.evaluate(node=>{
+      const nodes=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+      for(let text=nodes.nextNode();text;text=nodes.nextNode()){
+        const start=text.nodeValue.indexOf('复核这段');
+        if(start<0)continue;
+        const range=document.createRange(),selection=getSelection();
+        range.setStart(text,start);range.setEnd(text,start+4);
+        selection.removeAllRanges();selection.addRange(range);
+        const rect=range.getBoundingClientRect();
+        return [rect.x+rect.width/2,rect.y+rect.height/2];
+      }
+    });
+    const questionSelection=await page.evaluate(()=>getSelection().toString());
+    assert.equal(questionSelection,'复核这段');
+    await composer.focus();
+    await page.mouse.move(...questionPoint);
+    await page.mouse.down({button:'right'});
+    assert.equal(await reader.evaluate(el=>document.activeElement===el),true);
+    assert.equal(await page.locator('#question-citation-menu').isHidden(),true);
+    assert.equal(await page.evaluate(()=>getSelection().toString()),questionSelection);
+    await page.mouse.up({button:'right'});
+    await checkFocusHandoff(page.locator('#question-citation-menu'),reader);
+    assert.equal(await page.evaluate(()=>getSelection().toString()),questionSelection);
     const editMenu = page.locator('#composer-edit-menu');
     const points = await composer.evaluate(el => {
       const box = el.getBoundingClientRect(), css = getComputedStyle(el);
@@ -115,7 +165,9 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
         const outer=el.getBoundingClientRect(),row=el.firstElementChild.getBoundingClientRect();
         return [outer.width,outer.height,row.x-outer.x,row.y-outer.y,row.width,row.height].map(value=>Math.round(value*100)/100);
       }),[170.33,72,4,3,162.33,22]);
-      await page.keyboard.press('Escape');
+      if(!fromReader&&targetEnd>targetStart)await checkFocusHandoff(editMenu,composer);
+      else await page.keyboard.press('Escape');
+      assert.deepEqual(await composerState(),[true,targetStart,targetEnd,'保留原稿']);
     }
     for (const key of ['Shift+F10','ContextMenu']) {
       await page.keyboard.press(key);

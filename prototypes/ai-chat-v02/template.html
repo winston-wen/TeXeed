@@ -672,6 +672,9 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 #question-citation-menu button[data-gesture="Ctrl+A"]::after { width:37.6167px }
 :is(.reading-command-menu,.revision-menu) button:disabled { opacity:.4 }
 :is(.reading-command-menu,.revision-menu) button:enabled:is(:hover,:focus) { background:var(--menu-hot) }
+:is(#answer-menu,#question-citation-menu,#reply-footer-menu,#composer-edit-menu) button:enabled:hover:not(:focus) {
+  background:transparent
+}
 #composer-edit-menu button:not([hidden]) { height:22px; padding:0 20px 0 35px }
 #composer-edit-menu button::after { width:37.29px; color:var(--menu-shortcut) }
 #composer-edit-menu button:disabled { opacity:1; color:#707070 }

@@ -1867,7 +1867,6 @@ function showComposerEditMenu(x,y){
  $('composer-paste').disabled=!navigator.clipboard?.readText;
  showContextAt(composerContextMenu,x,y);
  composerContextMenu.returnFocus=composerContextField;
- composerContextMenu.tablePointer=true;
 }
 let composerContextButton=null;
 composerContextField.addEventListener('mousedown',event=>{
@@ -1935,24 +1934,24 @@ function prepareAnswerContext(e,preserveSelection=false){
  return ctx;
 }
 let pointerReadingContext, translatedControlContext, headingPress;
-let inactiveAnswerSelection;
-function answerSelection(){
+let inactiveReadingSelection;
+function readingSelection(){
  const selection=getSelection(),anchor=selection.anchorNode,focus=selection.focusNode;
- const part=node=>(node?.nodeType===Node.ELEMENT_NODE?node:node?.parentElement)?.closest('.answer');
+ const part=node=>(node?.nodeType===Node.ELEMENT_NODE?node:node?.parentElement)?.closest('.answer,[data-question-citation],.question-text');
  if(part(anchor)&&part(focus))return [anchor,selection.anchorOffset,focus,selection.focusOffset];
 }
 $('reader').addEventListener('focusout',event=>{
- if(!$('reader').contains(event.relatedTarget))inactiveAnswerSelection=answerSelection();
+ if(!$('reader').contains(event.relatedTarget))inactiveReadingSelection=readingSelection();
 });
-function focusAnswerForContext(){
+function focusReadingForContext(){
  const reader=$('reader');
  if(document.activeElement!==reader){
-  const saved=answerSelection()||inactiveAnswerSelection;
+  const saved=readingSelection()||inactiveReadingSelection;
   reader.focus({preventScroll:true});
   const valid=(node,offset)=>reader.contains(node)&&offset<=(node.nodeType===Node.TEXT_NODE?node.length:node.childNodes.length);
   if(saved&&valid(saved[0],saved[1])&&valid(saved[2],saved[3]))getSelection().setBaseAndExtent(...saved);
  }
- inactiveAnswerSelection=null;
+ inactiveReadingSelection=null;
 }
 function readingContextTarget(target){
  return target.closest('.answer .passage,.revision-row,.turn-footer:not(.folded),[data-question-citation],.question-text');
@@ -2008,7 +2007,6 @@ function releaseTableContext(pending,event){
   if(!ctx)return;
   if(ctx.tableObject&&hit)hit.wrap.scrollLeft=hit.wrap.scrollWidth;
   showAnswerMenu(ctx,event.clientX,event.clientY,false,target);
-  $('answer-menu').tablePointer=true;
  }else if(target===$('composer')){
   const edit=target,selected=edit.selectionStart!==edit.selectionEnd;
   const selection=()=>edit.value.slice(edit.selectionStart,edit.selectionEnd);
@@ -2037,7 +2035,7 @@ $('thread').addEventListener('mousedown',event=>{
  event.preventDefault();
  const table=tableContextHit(event);
  if(table)prepareTableContext(event,table);
- else if(event.target.closest('.answer .passage'))focusAnswerForContext();
+ else if(event.target.closest('.answer .passage,[data-question-citation],.question-text'))focusReadingForContext();
  pointerReadingContext={target:event.target, button:event.button, table, ctx:table?null:prepareAnswerContext(event), released:false, deferred:null};
 });
 // Some browsers generate contextmenu on the press; the selection belongs to the
@@ -2088,10 +2086,6 @@ $('thread').addEventListener('contextmenu',e=>{
 });
 $('thread').addEventListener('mousedown',e=>{
  if((e.button===2||e.button===0&&e.ctrlKey)&&e.target.closest('.turn-footer:not(.folded)'))e.preventDefault();
-});
-$('reply-footer-menu').addEventListener('pointermove',e=>{
- const row=e.target.closest('button:enabled');
- if(row&&document.activeElement!==row)row.focus({preventScroll:true});
 });
 $('reader').addEventListener('keydown',event=>{
  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||
@@ -2291,7 +2285,9 @@ for(const menu of document.querySelectorAll('.reading-command-menu')){
  }
  menu.addEventListener('mousedown',e=>e.preventDefault());
  menu.addEventListener('pointermove',e=>{
-  if(menu.tablePointer)e.target.closest('button:enabled')?.focus({preventScroll:true});
+  if(!menu.tablePointer&&!menu.matches('#answer-menu,#question-citation-menu,#reply-footer-menu,#composer-edit-menu'))return;
+  const row=e.target.closest('button:enabled');
+  if(row&&document.activeElement!==row)row.focus({preventScroll:true});
  });
 }
 document.addEventListener('keydown',e=>{
