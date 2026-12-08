@@ -3854,7 +3854,7 @@ private extension NSAttributedString.Key {
         var standaloneFields: [(offset: Int, singleLine: Bool)] = []
         var headingStarts: [Int] = []
         var formulaStarts: [Int] = []
-        var inlineDisplayStarts: [Int] = []
+        var formulaLinkStarts: Set<Int> = []
         let listJoins = segment.presentation?.listJoins ?? []
         var projectedListJoins: [Int: Bool] = [:]
         var listJoinIndex = 0
@@ -4242,14 +4242,6 @@ private extension NSAttributedString.Key {
                         let displayRow: AIFormulaGroup.DisplayRow?
                         if formula.display, !inTable {
                             formulaStarts.append(start)
-                            let line = source.lineRange(for: formula.range)
-                            let prose = CharacterSet.whitespacesAndNewlines.inverted
-                            let before = NSRange(location: line.location, length: formula.start - line.location)
-                            let after = NSRange(location: NSMaxRange(formula.range), length: NSMaxRange(line) - NSMaxRange(formula.range))
-                            if source.rangeOfCharacter(from: prose, options: [], range: before).location != NSNotFound ||
-                               source.rangeOfCharacter(from: prose, options: [], range: after).location != NSNotFound {
-                                inlineDisplayStarts.append(start)
-                            }
                             let numberWidth = formula.number.map { (("(" + $0 + ")") as NSString).size(withAttributes: [.font: numberFont]).width }
                             displayRow = .init(numberWidth: numberWidth, horizontalRailHeight: preciseHistoryLayout ? 12 : nil)
                             hasDisplayFormulaRows = true
@@ -4289,6 +4281,7 @@ private extension NSAttributedString.Key {
                         var separator = renderedStyle
                         separator[.texeedBranchMarker] = true
                         output.append(NSAttributedString(string: "\n", attributes: separator))
+                        formulaLinkStarts.insert(output.length)
                         while marker < links.count, links[marker].0 <= cursor {
                             appendBranch(links[marker].1, style)
                             marker += 1
@@ -4481,7 +4474,7 @@ private extension NSAttributedString.Key {
         if alignMixedLines && (!projectedListJoins.isEmpty || !codeInlines.isEmpty) { hasReadingJoinBaselines = true }
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
                                      fields: standaloneFields, headings: headingStarts, formulas: formulaStarts,
-                                     inlineDisplayStarts: inlineDisplayStarts,
+                                     formulaLinkStarts: formulaLinkStarts,
                                      listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
                                      hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists,
                                      hasThematicRules: hasThematicRules, hasInlineStyling: hasInlineStyling, alignMixedLines: alignMixedLines,

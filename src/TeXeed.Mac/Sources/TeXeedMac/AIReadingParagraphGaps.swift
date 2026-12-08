@@ -17,7 +17,8 @@ extension NSAttributedString.Key {
     static let codeExitGap: CGFloat = 14
 
     static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [(offset: Int, singleLine: Bool)], headings: [Int],
-                      formulas: [Int], inlineDisplayStarts: [Int] = [], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int],
+                      formulas: [Int], formulaLinkStarts: Set<Int>,
+                      listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int],
                       hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool,
                       hasThematicRules: Bool, hasInlineStyling: Bool, alignMixedLines: Bool, hasLexicalProjection: Bool = false) {
         let blocks = headings + formulas
@@ -32,11 +33,12 @@ extension NSAttributedString.Key {
             if field.singleLine { centered.insert(line.location) }
         }
         let headingLines = Set(headings.compactMap { line(at: $0)?.location })
+        // Display formulas have their own padded row. The centered baseline
+        // correction applies only to standalone single-line fields.
+        let adjustedCenters = centered
         centered.formUnion(formulas.map {
             text.lineRange(for: NSRange(location: $0, length: 1)).location
         })
-        // An inline-source display formula gets two ordinary paragraph joins in WPF.
-        let adjustedCenters = centered.subtracting(inlineDisplayStarts.compactMap { line(at: $0)?.location })
         var listLines: [Int: Bool] = [:]
         for (position, sibling) in listJoins {
             if let row = line(at: position) { listLines[row.location] = sibling }
@@ -77,6 +79,7 @@ extension NSAttributedString.Key {
             CGFloat(quotesAt(line).filter { NSMaxRange($0.range) == NSMaxRange(line) }.count) * AIReadingQuote.bottomPadding
         }
         func desiredGap(_ preceding: NSRange, _ following: NSRange) -> CGFloat {
+            if formulaLinkStarts.contains(following.location) { return 0 }
             let old = quotesAt(preceding), new = quotesAt(following)
             let left = itemsAt(preceding), right = itemsAt(following)
             let listSibling = sharesSiblingBoundary(left, right)
@@ -110,6 +113,7 @@ extension NSAttributedString.Key {
         }
         func isProse(_ line: NSRange) -> Bool {
             guard !isCode(line), !isRule(line) else { return false }
+            if formulaLinkStarts.contains(line.location) { return true }
             if let picture = content.attribute(.texeedReadingPicture, at: line.location, effectiveRange: nil) as? AIReadingPicture,
                picture.projectsFromBaseline { return true }
             if let formula = content.attribute(.texeedFormulaGroup, at: line.location, effectiveRange: nil) as? AIFormulaGroup,
@@ -151,6 +155,7 @@ extension NSAttributedString.Key {
                 let followingCode = line(at: cursor).map(isCode) ?? false
                 let stack = quotesAt(current)
                 let item = itemsAt(current).last
+                let formulaLinks = formulaLinkStarts.contains(current.location)
                 let usesStructuredBaseline = hasLists || hasThematicRules || hasInlineStyling || hasLexicalProjection
                 let usesPlainBaseline = alignMixedLines && !formulaLines.contains(current.location) &&
                     content.attribute(.texeedReadingJoinBaseline, at: current.location, effectiveRange: nil) == nil
@@ -161,8 +166,12 @@ extension NSAttributedString.Key {
                         ? 18.45 : AIReadingQuote.proseBaseline
                     content.addAttribute(.texeedAnswerListBaseline, value: baseline, range: current)
                 }
-                if rule || item != nil || !stack.isEmpty || code && (!neighboringCode || !followingCode) {
+                if formulaLinks || rule || item != nil || !stack.isEmpty || code && (!neighboringCode || !followingCode) {
                     let style = spacingStyle(at: current.location)
+                    if formulaLinks {
+                        style.minimumLineHeight = AIReadingBranchLabel.lineHeight
+                        style.maximumLineHeight = 0
+                    }
                     if rule {
                         style.minimumLineHeight = AIReadingThematicRule.rowHeight
                         style.maximumLineHeight = AIReadingThematicRule.rowHeight

@@ -24,6 +24,10 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
       renderConversation();
       return c.id;
     }, fixture);
+    await page.evaluate(() => document.fonts.ready);
+    const followingGap = () => page.locator('#formula-origin .equation').evaluate(row =>
+      row.closest('.passage').nextElementSibling.getBoundingClientRect().top - row.getBoundingClientRect().bottom);
+    const paragraphGaps = [await followingGap()];
     await page.locator(baseline ? '#formula-origin .equation-number' : '#formula-origin .equation > .math').click({ button: 'right' });
     await page.locator('#branch-conversation').click();
     const child = await page.evaluate(() => ({ id: current().id, source: current().branchSource }));
@@ -34,6 +38,7 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
     const preview = page.locator('.branch-origin-view');
     const formula = preview.locator('.equation > .math');
     const records = [];
+    const linkRows = [];
     for (const width of fixture.widths) {
       await page.setViewportSize({ width, height: 780 });
       if (baseline) {
@@ -71,7 +76,7 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
     const link = page.locator(`#formula-origin .passage [data-open-child="${child.id}"]`);
     if (!baseline) {
       const row = await link.evaluate(button => {
-        const equation = button.previousElementSibling;
+        const equation = button.parentElement.previousElementSibling;
         const math = equation?.querySelector(':scope > .math');
         const label = equation?.querySelector(':scope > .equation-number');
         if (!math || !label) return { placement: button.parentElement.outerHTML.slice(-700), previousClass: equation?.className };
@@ -92,13 +97,24 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
       assert.equal(row.number, '(19)');
       assert.equal(row.selected, fixture.longTeX);
       assert.ok(Math.abs(row.offsetFromCenter) < 1, JSON.stringify(row));
+      const linkRow = () => link.evaluate(button => {
+        const equation = button.parentElement.previousElementSibling;
+        const frame = equation.getBoundingClientRect();
+        return Array.from(equation.parentElement.querySelectorAll('[data-open-child]'), link => {
+          const box = link.getBoundingClientRect();
+          return { x: box.left - frame.left, y: box.top - frame.bottom, width: box.width,
+            height: box.height, title: link.title };
+        });
+      });
+      linkRows.push(await linkRow());
+      paragraphGaps.push(await followingGap());
       await page.evaluate(childId => {
         const source = state.conversations.find(chat => chat.id === childId).branchSource;
         delete source.endMediaIndex;
         source.endTextOffset = 0;
         renderConversation();
       }, child.id);
-      assert.equal(await link.evaluate(button => button.previousElementSibling?.matches('.equation')), true);
+      assert.equal(await link.evaluate(button => button.parentElement.previousElementSibling?.matches('.equation')), true);
       await page.evaluate(child => {
         state.conversations.find(chat => chat.id === child.id).branchSource = child.source;
         renderConversation();
@@ -120,6 +136,29 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
         };
       });
       assert.deepEqual(returned, { links: [child.id, second], selected: fixture.longTeX, centered: true, windowFocus: true });
+      linkRows.push(await linkRow());
+      paragraphGaps.push(await followingGap());
+      assert.ok(Math.abs(paragraphGaps[0] - 10) < 0.05, JSON.stringify(paragraphGaps));
+      for (const gap of paragraphGaps.slice(1)) {
+        assert.ok(Math.abs(gap - paragraphGaps[0] - 23.4) < 0.05, JSON.stringify(paragraphGaps));
+      }
+      for (const [i, buttons] of linkRows.entries()) {
+        assert.equal(buttons.length, i + 1);
+        for (const [j, button] of buttons.entries()) {
+          assert.equal(button.title, '$$a_{1} + a_{2} ');
+          const expected = { x: 3 + j * 159.533, y: 0, width: 153.533, height: 23.4 };
+          for (const [key, value] of Object.entries(expected)) {
+            assert.ok(Math.abs(button[key] - value) < 0.05, JSON.stringify({ button, expected }));
+          }
+        }
+      }
+      await page.setViewportSize({ width: 400, height: 780 });
+      const wrapped = await linkRow();
+      assert.equal(wrapped.length, 2);
+      assert.ok(wrapped.every(item => Math.abs(item.x - 3) < 0.05), JSON.stringify(wrapped));
+      assert.ok(Math.abs(wrapped[1].y - wrapped[0].height) < 0.05, JSON.stringify(wrapped));
+      assert.ok(Math.abs(await followingGap() - paragraphGaps[0] - 2 * 23.4) < 0.05, JSON.stringify(wrapped));
+      await page.setViewportSize({ width: fixture.widths[0], height: 780 });
     }
     await link.click();
     assert.equal(await page.evaluate(() => current().id), child.id);
@@ -133,7 +172,7 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
       assert.equal(await page.locator('#branch-upstream').isEnabled(), true);
     }
     if (process.env.TEXEED_ORIGIN_EVIDENCE) {
-      fs.writeFileSync(process.env.TEXEED_ORIGIN_EVIDENCE, JSON.stringify({ records, draft, sourceNumber: 19 }, null, 2) + '\n');
+      fs.writeFileSync(process.env.TEXEED_ORIGIN_EVIDENCE, JSON.stringify({ records, linkRows, paragraphGaps, draft, sourceNumber: 19 }, null, 2) + '\n');
     }
     console.log('PASS real draft follow-up, its formula viewport, durable draft and return to the source');
   } finally {

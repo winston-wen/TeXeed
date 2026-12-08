@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Record native cross-conversation inline branch layout and activation."""
 import argparse
+from datetime import datetime, timedelta
 from hashlib import sha256
 import json
 import os
@@ -15,6 +16,8 @@ HERE = Path(__file__).resolve().parent
 common = runpy.run_path(str(HERE.parent / "ai_viewport_native/run.py"))
 ROOT, SOURCE, STAMP, build = (common[k] for k in ("ROOT", "SOURCE", "STAMP", "build"))
 KUMA = json.loads((ROOT / "tests/performance-baselines/macos-ai-cross-branch-link-20261207/kuma.json").read_bytes())
+FORMULA_FIXTURE = json.loads((ROOT / "tests/performance-fixtures/ai-formula-followup-spacing.json").read_bytes())
+KUMA_FORMULA = json.loads((ROOT / "tests/performance-baselines/macos-ai-formula-followup-spacing-20261208/kuma.json").read_bytes())
 
 
 def compile_probe(run, root, name):
@@ -34,17 +37,23 @@ def fixture(folder, kind, variant):
     notebook = core / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
     notebook.parent.mkdir(parents=True)
     if kind == "formula":
-        tex = " + ".join("a_{" + str(i) + "}" for i in range(1, 26)) + r"\label{wide-origin}"
-        quote = "$$\n" + tex + "\n$$"
-        before = "\n\n".join(f"前文第{n}段。这里核对计算条件。" for n in range(1, 14))
-        after = "\n\n".join(f"后文第{n}段。这里核对计算结论。" for n in range(1, 15))
+        quote = "$$\n" + FORMULA_FIXTURE["tex"] + "\n$$"
         turns = []
-        for i in range(1, 24):
-            answer = "\n\n".join((before, quote, after)) if i == 12 else f"本轮简答 {i}。"
-            turns.append(dict(Id=f"turn-{i}", Question=f"第 {i} 轮测试", Answer=answer, SentAt=STAMP, AnsweredAt=STAMP,
-                              Segments=[dict(Id=f"body-{i}", Kind="final", Text=answer, CreatedAt=STAMP)]))
-        book = dict(ActiveConversationId="parent", Conversations=[dict(Id="parent", Title="公式回源",
-                    Draft="保留父会话未发送草稿", UpdatedAt=STAMP, Turns=turns)])
+        date = datetime.fromisoformat("2026-12-07T13:45:00+08:00")
+        for index, item in enumerate(FORMULA_FIXTURE["turns"], 1):
+            sent = (date + timedelta(minutes=index)).isoformat()
+            answered = (date + timedelta(minutes=index, seconds=6)).isoformat()
+            turns.append(dict(Id=f"turn-{index}", Question=item["question"], Answer=item["answer"],
+                              CreatedAt=sent, SentAt=sent, AnsweredAt=answered,
+                              Segments=[dict(Id=f"body-{index}", Kind="final", Text=item["answer"], CreatedAt=answered)]))
+        reference = FORMULA_FIXTURE["reference"]
+        anchor = dict(TurnId="turn-1", SegmentId="body-1", Offset=0, Length=len(reference), Quote=reference,
+                      Revision=sha256(turns[0]["Answer"].encode()).hexdigest().upper(), TextOffset=0,
+                      PreviewKind="text", PreviewSource=reference, PreviewAfter="。点它后方的气泡")
+        turns[2]["SentAnnotations"] = [dict(Id="sent-reference", Title="合成引文", Question=reference, Number=1,
+                                            EntryKind="reference", SentReferencePart=True, AnswerAnchor=anchor)]
+        book = dict(ActiveConversationId="parent", Conversations=[dict(Id="parent", Title=FORMULA_FIXTURE["title"],
+                    Draft="保留父会话未发送草稿", UpdatedAt=STAMP, Permission=2, Turns=turns)])
         notebook.write_text(json.dumps(book, ensure_ascii=False))
         return project, core, home, notebook, quote
     source_fixture = KUMA["sources"]["paragraph" if kind == "prose" else kind]
@@ -88,6 +97,8 @@ def main():
         env = dict(os.environ, TEXEED_HOME=str(core), CFFIXED_USER_HOME=str(home),
                    TEXEED_MAC_BRIDGE=str(args.bridge.resolve()))
         command = [executable, "--probe", project, str(width), kind, color, quote, str(iteration)]
+        if kind == "formula":
+            env["TEXEED_FORMULA_FOLLOWING_PREFIX"] = FORMULA_FIXTURE["followingPrefix"]
         if edition == "before":
             command.append("--baseline")
         result = subprocess.run(command,
@@ -101,9 +112,24 @@ def main():
         if kind == "formula":
             parent, *children = saved["Conversations"]
             assert parent["Draft"] == "保留父会话未发送草稿"
-            expected = "$$" + quote[3:-3] + r"\tag{1}$$"
+            expected = "$$" + FORMULA_FIXTURE["tex"].replace(r" \label", r"\label") + r"\tag{1}$$"
             assert len(children) == 2 and all(c["ParentConversationId"] == "parent" and
                        c["BranchAnchor"]["Quote"] == expected for c in children)
+            if edition != "before":
+                positions = KUMA_FORMULA["states"]
+                def check_prose(observed_line, expected_line):
+                    for metric in ("baseline", "firstGlyphInkTop"):
+                        assert abs(observed_line[metric] - expected_line[metric]) < 0.05, (observed_line, expected_line)
+
+                check_prose(observed["initialFollowingLine"], positions[0])
+                for count, returned in enumerate(observed["returns"], 1):
+                    expected_state = positions[count]
+                    check_prose(returned["followingLine"], expected_state)
+                    assert len(returned["linkFrames"]) == count
+                    for item, expected_frame in zip(returned["linkFrames"], expected_state["links"]):
+                        frame = tuple(item[key] for key in ("x", "yFromFormulaBottom", "width", "height"))
+                        assert all(abs(a - b) < 0.05 for a, b in zip(frame, expected_frame)), (frame, expected_frame)
+                        assert item["title"] == "$$a_{1} + a_{2} " and item["edgeHit"] and item["marginClear"], item
             return observed
         assert saved["FutureNotebook"]["keep"] == 7
         assert [c["Draft"] for c in saved["Conversations"]] == ["保留父会话未发送草稿", "保留子会话未发送草稿"]

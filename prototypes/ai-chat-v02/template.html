@@ -295,6 +295,8 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .reading-shell .same-turn-link[data-open-child] { display:inline-flex; max-width:calc(100% - 6px); margin:0 3px; border-radius:4px;
   color:var(--turn-link-ink,#c9798c); line-height:23.4px; vertical-align:baseline; text-align:start }
 .same-turn-link[data-open-child] > span { min-width:0; overflow-wrap:anywhere }
+.formula-links { display:flex; flex-wrap:wrap; align-items:flex-start }
+.formula-links .same-turn-link { flex:none }
 .same-turn-link:is([data-open-turn],[data-open-child]):hover { background:var(--turn-link-hover,#4b4242); text-decoration:none }
 .same-turn-link:is([data-open-turn],[data-open-child]):active { opacity:.7 }
 .same-turn-link:is([data-open-turn],[data-open-child]):focus:not(:focus-visible) { outline:none }

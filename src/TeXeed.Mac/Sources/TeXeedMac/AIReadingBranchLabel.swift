@@ -39,10 +39,14 @@ final class AIReadingBranchLabel: NSTextAttachmentCell {
             var count = CTTypesetterSuggestLineBreak(typesetter, offset, Double(width))
             if count <= 0 { count = chars.rangeOfComposedCharacterSequence(at: offset).length }
             let line = CTTypesetterCreateLine(typesetter, CFRange(location: offset, length: count))
-            let advance = CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line)
+            offset += count
+            let bounds = CTLineGetTypographicBounds(line, nil, nil, nil)
+            let withoutTrailingSpace = bounds - CTLineGetTrailingWhitespaceWidth(line)
+            // The title's final space belongs to the button. A space at a soft wrap does not.
+            let advance = offset == styledLabel.length
+                ? max(withoutTrailingSpace, min(width, bounds)) : withoutTrailingSpace
             longest = max(longest, advance)
             lines.append(line)
-            offset += count
         }
         layout = Layout(lines: lines, size: NSSize(width: ceil(longest * 1000) / 1000,
                                                  height: max(1, CGFloat(lines.count)) * Self.lineHeight))

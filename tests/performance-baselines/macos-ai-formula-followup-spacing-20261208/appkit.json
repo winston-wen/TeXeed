@@ -1,0 +1,1333 @@
+{
+  "baseline": "72ad304b",
+  "warmup": {
+    "candidate": {
+      "initialFollowingLine": {
+        "baseline": 32.177,
+        "firstGlyphInkTop": 17.363,
+        "lineTop": 10
+      },
+      "paneHeight": 727,
+      "paneWidth": 780,
+      "returns": [
+        {
+          "bodyWidth": 545.841796875,
+          "dispatchMs": 1.035792,
+          "followingLine": {
+            "baseline": 55.57700000000009,
+            "firstGlyphInkTop": 40.76300000000009,
+            "lineTop": 33.40000000000009
+          },
+          "linkFrames": [
+            {
+              "edgeHit": true,
+              "height": 23.4,
+              "marginClear": true,
+              "title": "$$a_{1} + a_{2} ",
+              "trailingWhitespace": 4.247999999999999,
+              "width": 153.54,
+              "x": 59,
+              "yFromFormulaBottom": 0
+            }
+          ],
+          "links": 1,
+          "netHeapBytes": 1578688,
+          "numberEntry": false,
+          "offsetFromCenter": 0,
+          "railWidth": 546,
+          "selectionPreserved": true,
+          "settledMs": 261.300542,
+          "visibleControls": 23,
+          "windowFocus": true
+        },
+        {
+          "bodyWidth": 545.841796875,
+          "dispatchMs": 1.309417,
+          "followingLine": {
+            "baseline": 55.57700000000009,
+            "firstGlyphInkTop": 40.76300000000009,
+            "lineTop": 33.40000000000009
+          },
+          "linkFrames": [
+            {
+              "edgeHit": true,
+              "height": 23.4,
+              "marginClear": true,
+              "title": "$$a_{1} + a_{2} ",
+              "trailingWhitespace": 4.247999999999999,
+              "width": 153.54,
+              "x": 59,
+              "yFromFormulaBottom": 0
+            },
+            {
+              "edgeHit": true,
+              "height": 23.4,
+              "marginClear": true,
+              "title": "$$a_{1} + a_{2} ",
+              "trailingWhitespace": 4.247999999999999,
+              "width": 153.54,
+              "x": 218.54,
+              "yFromFormulaBottom": 0
+            }
+          ],
+          "links": 2,
+          "netHeapBytes": 2189520,
+          "numberEntry": true,
+          "offsetFromCenter": 0,
+          "railWidth": 546,
+          "selectionPreserved": true,
+          "settledMs": 256.578375,
+          "visibleControls": 23,
+          "windowFocus": true
+        }
+      ],
+      "viewportWidth": 758
+    },
+    "before": {
+      "initialFollowingLine": {
+        "baseline": 28.22700000000018,
+        "firstGlyphInkTop": 13.413000000000183,
+        "lineTop": 6.050000000000182
+      },
+      "paneHeight": 727,
+      "paneWidth": 780,
+      "returns": [
+        {
+          "bodyWidth": 545.841796875,
+          "dispatchMs": 1.906541,
+          "followingLine": {
+            "baseline": 78.42699999999999,
+            "firstGlyphInkTop": 63.61299999999999,
+            "lineTop": 56.25
+          },
+          "linkFrames": [
+            {
+              "edgeHit": true,
+              "height": 23.4,
+              "marginClear": true,
+              "title": "$$a_{1} + a_{2} ",
+              "trailingWhitespace": 4.247999999999999,
+              "width": 149.292,
+              "x": 59,
+              "yFromFormulaBottom": 0
+            }
+          ],
+          "links": 1,
+          "netHeapBytes": 847744,
+          "numberEntry": false,
+          "offsetFromCenter": 0,
+          "railWidth": 546,
+          "selectionPreserved": true,
+          "settledMs": 259.159916,
+          "visibleControls": 23,
+          "windowFocus": true
+        },
+        {
+          "bodyWidth": 545.841796875,
+          "dispatchMs": 1.352708,
+          "followingLine": {
+            "baseline": 66.35199999999972,
+            "firstGlyphInkTop": 51.53799999999972,
+            "lineTop": 44.17499999999973
+          },
+          "linkFrames": [
+            {
+              "edgeHit": true,
+              "height": 23.4,
+              "marginClear": true,
+              "title": "$$a_{1} + a_{2} ",
+              "trailingWhitespace": 4.247999999999999,
+              "width": 149.292,
+              "x": 59,
+              "yFromFormulaBottom": 6.049999999999727
+            },
+            {
+              "edgeHit": true,
+              "height": 23.4,
+              "marginClear": true,
+              "title": "$$a_{1} + a_{2} ",
+              "trailingWhitespace": 4.247999999999999,
+              "width": 149.292,
+              "x": 214.292,
+              "yFromFormulaBottom": 6.049999999999727
+            }
+          ],
+          "links": 2,
+          "netHeapBytes": 2212128,
+          "numberEntry": true,
+          "offsetFromCenter": 0,
+          "railWidth": 546,
+          "selectionPreserved": true,
+          "settledMs": 268.082875,
+          "visibleControls": 23,
+          "windowFocus": true
+        }
+      ],
+      "viewportWidth": 758
+    }
+  },
+  "pairs": [
+    {
+      "before": {
+        "initialFollowingLine": {
+          "baseline": 28.22700000000018,
+          "firstGlyphInkTop": 13.413000000000183,
+          "lineTop": 6.050000000000182
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.531125,
+            "followingLine": {
+              "baseline": 78.42699999999999,
+              "firstGlyphInkTop": 63.61299999999999,
+              "lineTop": 56.25
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 856688,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 253.624125,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.325,
+            "followingLine": {
+              "baseline": 66.35199999999972,
+              "firstGlyphInkTop": 51.53799999999972,
+              "lineTop": 44.17499999999973
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 6.049999999999727
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 214.292,
+                "yFromFormulaBottom": 6.049999999999727
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 2217552,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 261.668917,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      },
+      "candidate": {
+        "initialFollowingLine": {
+          "baseline": 32.177,
+          "firstGlyphInkTop": 17.363,
+          "lineTop": 10
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.590959,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 905472,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 256.060209,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.162167,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 218.54,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 2240000,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 257.453917,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      }
+    },
+    {
+      "candidate": {
+        "initialFollowingLine": {
+          "baseline": 32.177,
+          "firstGlyphInkTop": 17.363,
+          "lineTop": 10
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.164542,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 1563600,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 263.637375,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.669584,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 218.54,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 1551744,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 253.778334,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      },
+      "before": {
+        "initialFollowingLine": {
+          "baseline": 28.22700000000018,
+          "firstGlyphInkTop": 13.413000000000183,
+          "lineTop": 6.050000000000182
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.4135,
+            "followingLine": {
+              "baseline": 78.42699999999999,
+              "firstGlyphInkTop": 63.61299999999999,
+              "lineTop": 56.25
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 880992,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 253.3965,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.581791,
+            "followingLine": {
+              "baseline": 66.35199999999972,
+              "firstGlyphInkTop": 51.53799999999972,
+              "lineTop": 44.17499999999973
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 6.049999999999727
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 214.292,
+                "yFromFormulaBottom": 6.049999999999727
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 1536368,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 252.927291,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      }
+    },
+    {
+      "before": {
+        "initialFollowingLine": {
+          "baseline": 28.22700000000018,
+          "firstGlyphInkTop": 13.413000000000183,
+          "lineTop": 6.050000000000182
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.079708,
+            "followingLine": {
+              "baseline": 78.42699999999999,
+              "firstGlyphInkTop": 63.61299999999999,
+              "lineTop": 56.25
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 1525088,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 251.564916,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.675334,
+            "followingLine": {
+              "baseline": 66.35199999999972,
+              "firstGlyphInkTop": 51.53799999999972,
+              "lineTop": 44.17499999999973
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 6.049999999999727
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 214.292,
+                "yFromFormulaBottom": 6.049999999999727
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 1526272,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 268.400959,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      },
+      "candidate": {
+        "initialFollowingLine": {
+          "baseline": 32.177,
+          "firstGlyphInkTop": 17.363,
+          "lineTop": 10
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.112292,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 1522128,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 267.836458,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.229,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 218.54,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 2218944,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 267.160542,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      }
+    },
+    {
+      "candidate": {
+        "initialFollowingLine": {
+          "baseline": 32.177,
+          "firstGlyphInkTop": 17.363,
+          "lineTop": 10
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.623166,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 880384,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 268.344541,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.62,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 218.54,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 1539760,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 267.705042,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      },
+      "before": {
+        "initialFollowingLine": {
+          "baseline": 28.22700000000018,
+          "firstGlyphInkTop": 13.413000000000183,
+          "lineTop": 6.050000000000182
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.480084,
+            "followingLine": {
+              "baseline": 78.42699999999999,
+              "firstGlyphInkTop": 63.61299999999999,
+              "lineTop": 56.25
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 868160,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 265.808667,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.311875,
+            "followingLine": {
+              "baseline": 66.35199999999972,
+              "firstGlyphInkTop": 51.53799999999972,
+              "lineTop": 44.17499999999973
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 6.049999999999727
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 214.292,
+                "yFromFormulaBottom": 6.049999999999727
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 2202016,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 254.94775,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      }
+    },
+    {
+      "before": {
+        "initialFollowingLine": {
+          "baseline": 28.22700000000018,
+          "firstGlyphInkTop": 13.413000000000183,
+          "lineTop": 6.050000000000182
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.584458,
+            "followingLine": {
+              "baseline": 78.42699999999999,
+              "firstGlyphInkTop": 63.61299999999999,
+              "lineTop": 56.25
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 852640,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 257.334875,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.325708,
+            "followingLine": {
+              "baseline": 66.35199999999972,
+              "firstGlyphInkTop": 51.53799999999972,
+              "lineTop": 44.17499999999973
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 6.049999999999727
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 214.292,
+                "yFromFormulaBottom": 6.049999999999727
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 2184576,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 262.829667,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      },
+      "candidate": {
+        "initialFollowingLine": {
+          "baseline": 32.177,
+          "firstGlyphInkTop": 17.363,
+          "lineTop": 10
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.105625,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 1538032,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 255.131958,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.713375,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 218.54,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 1511632,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 261.701917,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      }
+    },
+    {
+      "candidate": {
+        "initialFollowingLine": {
+          "baseline": 32.177,
+          "firstGlyphInkTop": 17.363,
+          "lineTop": 10
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.554333,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 877072,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 252.744167,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.697458,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 218.54,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 1533424,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 267.90075,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      },
+      "before": {
+        "initialFollowingLine": {
+          "baseline": 28.22700000000018,
+          "firstGlyphInkTop": 13.413000000000183,
+          "lineTop": 6.050000000000182
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.420083,
+            "followingLine": {
+              "baseline": 78.42699999999999,
+              "firstGlyphInkTop": 63.61299999999999,
+              "lineTop": 56.25
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 868096,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 257.068833,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.253458,
+            "followingLine": {
+              "baseline": 66.35199999999972,
+              "firstGlyphInkTop": 51.53799999999972,
+              "lineTop": 44.17499999999973
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 6.049999999999727
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 214.292,
+                "yFromFormulaBottom": 6.049999999999727
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 2201632,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 252.17225,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      }
+    },
+    {
+      "before": {
+        "initialFollowingLine": {
+          "baseline": 28.22700000000018,
+          "firstGlyphInkTop": 13.413000000000183,
+          "lineTop": 6.050000000000182
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.752291,
+            "followingLine": {
+              "baseline": 78.42699999999999,
+              "firstGlyphInkTop": 63.61299999999999,
+              "lineTop": 56.25
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 874032,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 254.406916,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.634125,
+            "followingLine": {
+              "baseline": 66.35199999999972,
+              "firstGlyphInkTop": 51.53799999999972,
+              "lineTop": 44.17499999999973
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 59,
+                "yFromFormulaBottom": 6.049999999999727
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 149.292,
+                "x": 214.292,
+                "yFromFormulaBottom": 6.049999999999727
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 1499248,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 267.326792,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      },
+      "candidate": {
+        "initialFollowingLine": {
+          "baseline": 32.177,
+          "firstGlyphInkTop": 17.363,
+          "lineTop": 10
+        },
+        "paneHeight": 727,
+        "paneWidth": 780,
+        "returns": [
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.213958,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 1,
+            "netHeapBytes": 1559184,
+            "numberEntry": false,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 258.620333,
+            "visibleControls": 23,
+            "windowFocus": true
+          },
+          {
+            "bodyWidth": 545.841796875,
+            "dispatchMs": 1.366125,
+            "followingLine": {
+              "baseline": 55.57700000000009,
+              "firstGlyphInkTop": 40.76300000000009,
+              "lineTop": 33.40000000000009
+            },
+            "linkFrames": [
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 59,
+                "yFromFormulaBottom": 0
+              },
+              {
+                "edgeHit": true,
+                "height": 23.4,
+                "marginClear": true,
+                "title": "$$a_{1} + a_{2} ",
+                "trailingWhitespace": 4.247999999999999,
+                "width": 153.54,
+                "x": 218.54,
+                "yFromFormulaBottom": 0
+              }
+            ],
+            "links": 2,
+            "netHeapBytes": 2214448,
+            "numberEntry": true,
+            "offsetFromCenter": 0,
+            "railWidth": 546,
+            "selectionPreserved": true,
+            "settledMs": 268.085667,
+            "visibleControls": 23,
+            "windowFocus": true
+          }
+        ],
+        "viewportWidth": 758
+      }
+    }
+  ]
+}

@@ -124,7 +124,7 @@ import CoreText
         try check(app.sendAction(action, to: recent.target, from: recent), "opening source did not dispatch")
         delegate.menuDidClose(menu)
         let (parent, outer) = try await eventually("source conversation and real transcript") {
-            conversation("parent", with: formula ? "前文第1段" : "原会话的第 1 段。")
+            conversation("parent", with: formula ? "公式前合成段 01" : "原会话的第 1 段。")
         }
         parent.applyTheme(dark: dark)
         if formula, let size = window.contentView?.bounds.size {
@@ -337,6 +337,19 @@ import CoreText
         func rail() -> AIReadingFormulaScrollView? {
             reader.subviews.compactMap { $0 as? AIReadingFormulaScrollView }.first { !$0.visibleRect.isEmpty }
         }
+        func followingLine(_ formula: NSRect) throws -> [String: CGFloat] {
+            let prefix = try need(ProcessInfo.processInfo.environment["TEXEED_FORMULA_FOLLOWING_PREFIX"], "Fixture paragraph prefix")
+            let prose = storage.mutableString.range(of: prefix)
+            try check(prose.location != NSNotFound, "Missing the paragraph immediately following the formula")
+            let first = NSRange(location: prose.location, length: 1)
+            layout.ensureLayout(forCharacterRange: first)
+            let glyph = layout.glyphRange(forCharacterRange: first, actualCharacterRange: nil).location
+            let fragment = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            let top = fragment.minY + reader.textContainerOrigin.y - formula.maxY
+            let baseline = top + layout.location(forGlyphAt: glyph).y
+            let ink = AIReadingTypography.inkBounds(for: storage.attributedSubstring(from: first))
+            return ["lineTop": top, "baseline": baseline, "firstGlyphInkTop": baseline - ink.maxY]
+        }
         let initial = try await eventually("Numbered formula", ranges)
         reader.onReadingPointerPress?()
         let clip = scroll.contentView
@@ -344,6 +357,7 @@ import CoreText
             NSRect(origin: NSPoint(x: 0, y: box(initial.formula).minY - 70), size: clip.bounds.size)).origin)
         scroll.reflectScrolledClipView(clip)
         _ = try await eventually("Initial horizontal scroller", rail)
+        let initialLine = try followingLine(box(initial.formula))
 
         var returns: [[String: Any]] = []
         for fromNumber in [false, true] {
@@ -391,16 +405,42 @@ import CoreText
                 try check(scroller.contentView.bounds.minX > priorX && scroll.documentVisibleRect == viewport &&
                           box(returned.number) == number, "Returned formula did not scroll independently")
             }
+            let chrome = try need(layout as? AIReadingLinkChrome, "Formula link drawing")
+            let linkFrames: [[String: Any]] = try returned.links.map { range in
+                let glyph = box(range)
+                let attachment = storage.attribute(.attachment, at: range.location, effectiveRange: nil) as? NSTextAttachment
+                let label = try need(attachment?.attachmentCell as? AIReadingBranchLabel, "Formula link label")
+                let line = try need(label.layout.lines.first, "First line of formula link")
+                @MainActor func move(to x: CGFloat) throws -> NSRect? {
+                    let point = reader.convert(NSPoint(x: x, y: glyph.minY + 9), to: nil)
+                    let hover = try need(NSEvent.mouseEvent(with: .mouseMoved, location: point, modifierFlags: [],
+                                                           timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                                           eventNumber: 92, clickCount: 0, pressure: 0), "Formula link hover")
+                    reader.mouseMoved(with: hover)
+                    return chrome.linkSurfaces.first { $0.hover != nil }?.box
+                }
+                let actual = try need(try move(to: glyph.minX + 9), "Actual hover rectangle")
+                let hitBox = actual.offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+                let local = pane.convert(hitBox, from: reader)
+                let edgeHit = try move(to: hitBox.maxX - 0.5) == actual
+                let marginClear = try move(to: hitBox.maxX + 1.5) == nil
+                return ["x": local.minX, "yFromFormulaBottom": hitBox.minY - formula.maxY,
+                        "width": hitBox.width, "height": hitBox.height,
+                        "edgeHit": edgeHit, "marginClear": marginClear,
+                        "trailingWhitespace": CTLineGetTrailingWhitespaceWidth(line),
+                        "title": storage.attribute(.toolTip, at: range.location, effectiveRange: nil) as? String ?? ""]
+            }
             returns.append(["numberEntry": fromNumber, "railWidth": horizontal?.contentSize.width ?? 0,
                             "bodyWidth": formula.width, "offsetFromCenter": center, "selectionPreserved": selection,
-                            "windowFocus": focus, "links": returned.links.count, "dispatchMs": dispatchMs,
+                            "windowFocus": focus, "links": returned.links.count, "linkFrames": linkFrames,
+                            "followingLine": try followingLine(formula), "dispatchMs": dispatchMs,
                             "settledMs": settledMs, "netHeapBytes": netHeapBytes,
                             "visibleControls": allViews(pane).filter {
                                 $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
                             }.count])
         }
         return ["paneWidth": pane.bounds.width, "paneHeight": pane.bounds.height, "viewportWidth": scroll.contentSize.width,
-                "returns": returns]
+                "initialFollowingLine": initialLine, "returns": returns]
     }
 
     private static func allViews(_ view: NSView?) -> [NSView] {

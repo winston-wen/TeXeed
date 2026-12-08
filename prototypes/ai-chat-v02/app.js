@@ -463,18 +463,24 @@ function addSameTurnLinks(){
   if(offset<0||offset>text.length)continue;if(!positions.has(id))positions.set(id,[]);positions.get(id).push({offset,...spec});
  }
  for(const [id,links] of positions){const body=$(id)?.querySelector('.passage-body');if(!body)continue;links.sort((a,b)=>(b.offset??-1)-(a.offset??-1)||b.index-a.index);
-  let formulaEnds;
+  let formulaLinks;
   for(const item of links){let n=item.offset,target=null;if(!item.media){for(const node of sourceTextNodes(body)){if(n<=node.length){target=node;break;}n-=node.length;}if(!target)continue;}
    const link=document.createElement('button');link.type='button';link.className='same-turn-link';link.dataset.revisionRef=item.key;link.dataset.sourceBlock=id;if(item.media)link.dataset.sourceMedia=[...body.querySelectorAll('.math,img,table')].indexOf(item.media);else link.dataset.sourceOffset=item.offset;if(item.child){link.dataset.openChild=item.child.id;link.title=item.child.title;}else{link.dataset.openTurn=item.turn.id;link.title='['+(item.index+1)+']';link.setAttribute('aria-label','追问：'+link.title);}
    const icon=document.createElement('span');icon.className='reading-bubble';icon.textContent=window.readingChatBubble||'🗨️';
-   if(item.child){const label=document.createElement('span');label.append(icon,' '+item.child.title);link.append(label);link.setAttribute('aria-label','追问：'+link.title);}
+   if(item.child){
+    const label=document.createElement('span');
+    const title=link.title.endsWith(' ')?link.title.replace(/ +$/,spaces=>'\u00a0'.repeat(spaces.length)):link.title;
+    label.append(icon,' '+title);link.append(label);link.setAttribute('aria-label','追问：'+link.title);
+   }
    else link.append(icon,' ['+(item.index+1)+']');
    if(item.media){
     if(item.media.matches('.equation > .math')){
      const row=item.media.parentElement;
-     formulaEnds??=new Map();
-     (formulaEnds.get(row)||row).after(link);
-     formulaEnds.set(row,link);
+     formulaLinks??=new Map();
+     if(!formulaLinks.has(row)){
+      const group=document.createElement('div');group.className='formula-links';row.after(group);formulaLinks.set(row,group);
+     }
+     formulaLinks.get(row).append(link);
     }else item.media.after(link);
    }else{const tail=target.splitText(n);tail.parentNode.insertBefore(link,tail);}
    if(item.child){branchButtons.push(link);const table=link.closest('table');if(table)branchTables.add(table);}
@@ -1115,7 +1121,8 @@ function openBranchFrom(ctx){
   ...(ctx.tableEndpoint?{tableEndpoint:ctx.tableEndpoint}:{}),quote,preview};
  const inherited=[...(parent.inheritedContext||[]),...parent.turns.slice(0,index+1).map(turn=>({question:turn.question,answer:window.turnRevision?.snapshot(turn)??turn.answer,annotations:turn.annotations||[],...(turn.decisions?.length?{decisions:turn.decisions}:{})}))];
  const entry={id:crypto.randomUUID(),number:1,title:'追问出处',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote,preview:preview?.kind==='image'?preview:undefined,block:null,sourceLocked:true};
- const child={id:crypto.randomUUID(),title:shortTitle(quote),updatedAt:new Date().toISOString(),turns:[],entries:[entry],next:2,draft:'',permission:parent.permission||'完全访问',model:conversationModel(parent),effort:conversationEffort(parent),branchSource:source,inheritedContext:clone(inherited)};
+ const title=Array.from(quote.trim()).slice(0,16).join('');
+ const child={id:crypto.randomUUID(),title,updatedAt:new Date().toISOString(),turns:[],entries:[entry],next:2,draft:'',permission:parent.permission||'完全访问',model:conversationModel(parent),effort:conversationEffort(parent),branchSource:source,inheritedContext:clone(inherited)};
  state.conversations.push(child);if(!persist()){state.conversations.pop();return;}rememberBranchSelection();openConversation(child.id);document.querySelector('.app').focus({preventScroll:true});record('open-branch',{parent:parent.id,source:ctx.block});
 }
 const branchSourceSelections=new Map();

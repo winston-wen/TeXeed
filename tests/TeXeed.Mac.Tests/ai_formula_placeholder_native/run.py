@@ -95,7 +95,8 @@ def main():
             close(actual["row"][1], figure_height + 12)
             close(actual["formulaInRow"][0], 128)
             close(actual["formulaInRow"][1], figure_baseline + 6)
-            close(actual["number"][0] + 12 + 15.158, width - 101)
+            # The main reader gives the formula row the 22 DIP reclaimed at its right edge in 0.6.28.
+            close(actual["number"][0] + 12 + 15.158, width - 79)
             close(actual["number"][1], number_baseline)
             close(actual["before"], -15.95)
             close(actual["after"] - actual["row"][1], 32.1767)

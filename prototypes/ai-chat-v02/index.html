@@ -295,6 +295,8 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .reading-shell .same-turn-link[data-open-child] { display:inline-flex; max-width:calc(100% - 6px); margin:0 3px; border-radius:4px;
   color:var(--turn-link-ink,#c9798c); line-height:23.4px; vertical-align:baseline; text-align:start }
 .same-turn-link[data-open-child] > span { min-width:0; overflow-wrap:anywhere }
+.formula-links { display:flex; flex-wrap:wrap; align-items:flex-start }
+.formula-links .same-turn-link { flex:none }
 .same-turn-link:is([data-open-turn],[data-open-child]):hover { background:var(--turn-link-hover,#4b4242); text-decoration:none }
 .same-turn-link:is([data-open-turn],[data-open-child]):active { opacity:.7 }
 .same-turn-link:is([data-open-turn],[data-open-child]):focus:not(:focus-visible) { outline:none }
@@ -421,24 +423,13 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .activity summary,.activity-summary { display:flex; align-items:baseline; gap:8px; min-height:var(--expanded-line) }
 .activity summary:before { display:none }
 .activity summary>span,.activity-summary>span { min-width:0 }
-.activity summary:focus-visible { outline:none }
-.activity summary:focus-visible>span { outline:1px dotted #fff1f3; outline-offset:-1px }
-:root[data-theme="light"] .activity summary:focus-visible>span { outline-color:#24292f }
 .activity time { margin:0; padding:0; font:inherit; font-variant-numeric:tabular-nums; flex:none; color:var(--quiet) }
-.activity-body { background:#403838; border-radius:8px; margin-top:6px; overflow:hidden }
-:root[data-theme="light"] .activity-body { background:#eaeef2 }
-.activity-time { padding:4px 8px; font:var(--meta-font)/16.9px var(--reading-face); color:inherit }
-.activity .activity-time time { color:inherit }
-.activity-code { display:grid; grid-template-columns:auto minmax(0,1fr); padding:8px; overflow:hidden }
-.activity-code textarea,.activity-code pre { font:300 var(--meta-font)/20px var(--code-font); color:inherit; background:transparent; border:0; border-radius:0; margin:0; padding:0; white-space:pre }
+.activity-time { color:var(--quiet) }
+.activity-code { display:grid; grid-template-columns:auto minmax(0,1fr); background:var(--question); border-radius:5px; margin:8px 0 4px; overflow:hidden; color:#aaa4a0 }
+.activity-code textarea,.activity-code pre { font:300 var(--meta-font)/20px var(--code-font); color:inherit; background:transparent; border:0; border-radius:0; margin:0; padding:8px; white-space:pre }
 .activity-code textarea { resize:none; width:100%; height:100%; min-height:0; overflow:auto; box-sizing:border-box; outline:none }
-.activity-code textarea::-webkit-scrollbar { width:14px; height:12px }
-.activity-code textarea::-webkit-scrollbar-track { background:var(--reader-rail) }
-.activity-code textarea::-webkit-scrollbar-thumb { background:var(--reader-grip); border-radius:2px }
-.activity-code textarea::-webkit-scrollbar-thumb:hover { background:var(--reader-grip-hover) }
-.activity-numbers { position:relative; overflow:hidden; min-width:calc(2ch + 13px); color:inherit }
-.activity-numbers:after { content:""; position:absolute; right:2px; top:0; bottom:0; border-right:1px dotted gray }
-.activity-numbers pre { text-align:right; padding-right:13px }
+.activity-numbers { overflow:hidden; min-width:2ch; color:inherit }
+.activity-numbers pre { text-align:right; padding-right:8px }
 
 /* The editor, pending items and two footer groups share the panel guides. */
 .composer-shell { --control-size:24px; --composer-focus:#c9798c; --composer-paper:#332c2c; grid-row:5; position:relative; border-top:1px solid var(--guide); background:var(--composer-paper); padding:0 15px 0 21px; margin:0; min-width:0; overflow:hidden }
@@ -1492,18 +1483,24 @@ function addSameTurnLinks(){
   if(offset<0||offset>text.length)continue;if(!positions.has(id))positions.set(id,[]);positions.get(id).push({offset,...spec});
  }
  for(const [id,links] of positions){const body=$(id)?.querySelector('.passage-body');if(!body)continue;links.sort((a,b)=>(b.offset??-1)-(a.offset??-1)||b.index-a.index);
-  let formulaEnds;
+  let formulaLinks;
   for(const item of links){let n=item.offset,target=null;if(!item.media){for(const node of sourceTextNodes(body)){if(n<=node.length){target=node;break;}n-=node.length;}if(!target)continue;}
    const link=document.createElement('button');link.type='button';link.className='same-turn-link';link.dataset.revisionRef=item.key;link.dataset.sourceBlock=id;if(item.media)link.dataset.sourceMedia=[...body.querySelectorAll('.math,img,table')].indexOf(item.media);else link.dataset.sourceOffset=item.offset;if(item.child){link.dataset.openChild=item.child.id;link.title=item.child.title;}else{link.dataset.openTurn=item.turn.id;link.title='['+(item.index+1)+']';link.setAttribute('aria-label','追问：'+link.title);}
    const icon=document.createElement('span');icon.className='reading-bubble';icon.textContent=window.readingChatBubble||'🗨️';
-   if(item.child){const label=document.createElement('span');label.append(icon,' '+item.child.title);link.append(label);link.setAttribute('aria-label','追问：'+link.title);}
+   if(item.child){
+    const label=document.createElement('span');
+    const title=link.title.endsWith(' ')?link.title.replace(/ +$/,spaces=>'\u00a0'.repeat(spaces.length)):link.title;
+    label.append(icon,' '+title);link.append(label);link.setAttribute('aria-label','追问：'+link.title);
+   }
    else link.append(icon,' ['+(item.index+1)+']');
    if(item.media){
     if(item.media.matches('.equation > .math')){
      const row=item.media.parentElement;
-     formulaEnds??=new Map();
-     (formulaEnds.get(row)||row).after(link);
-     formulaEnds.set(row,link);
+     formulaLinks??=new Map();
+     if(!formulaLinks.has(row)){
+      const group=document.createElement('div');group.className='formula-links';row.after(group);formulaLinks.set(row,group);
+     }
+     formulaLinks.get(row).append(link);
     }else item.media.after(link);
    }else{const tail=target.splitText(n);tail.parentNode.insertBefore(link,tail);}
    if(item.child){branchButtons.push(link);const table=link.closest('table');if(table)branchTables.add(table);}
@@ -2144,7 +2141,8 @@ function openBranchFrom(ctx){
   ...(ctx.tableEndpoint?{tableEndpoint:ctx.tableEndpoint}:{}),quote,preview};
  const inherited=[...(parent.inheritedContext||[]),...parent.turns.slice(0,index+1).map(turn=>({question:turn.question,answer:window.turnRevision?.snapshot(turn)??turn.answer,annotations:turn.annotations||[],...(turn.decisions?.length?{decisions:turn.decisions}:{})}))];
  const entry={id:crypto.randomUUID(),number:1,title:'追问出处',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote,preview:preview?.kind==='image'?preview:undefined,block:null,sourceLocked:true};
- const child={id:crypto.randomUUID(),title:shortTitle(quote),updatedAt:new Date().toISOString(),turns:[],entries:[entry],next:2,draft:'',permission:parent.permission||'完全访问',model:conversationModel(parent),effort:conversationEffort(parent),branchSource:source,inheritedContext:clone(inherited)};
+ const title=Array.from(quote.trim()).slice(0,16).join('');
+ const child={id:crypto.randomUUID(),title,updatedAt:new Date().toISOString(),turns:[],entries:[entry],next:2,draft:'',permission:parent.permission||'完全访问',model:conversationModel(parent),effort:conversationEffort(parent),branchSource:source,inheritedContext:clone(inherited)};
  state.conversations.push(child);if(!persist()){state.conversations.pop();return;}rememberBranchSelection();openConversation(child.id);document.querySelector('.app').focus({preventScroll:true});record('open-branch',{parent:parent.id,source:ctx.block});
 }
 const branchSourceSelections=new Map();
