@@ -1092,7 +1092,7 @@ private extension NSAttributedString.Key {
             return clickRevisionRow(event) || clickTurnFold(event)
         }
         transcript.foldKey = { [weak self] in self?.useFocusedTurnFold() == true }
-        transcript.headingClick = { [weak self] point in self?.clickHeading(point) == true }
+        transcript.pressHeading = { [weak self] point in self?.pressHeading(at: point) }
         transcript.tabReading = { [weak self] backward in self?.traverseReading(backward: backward) == true }
         transcript.annotationSelected = { [weak self] in
             guard let self else { return }
@@ -2957,11 +2957,20 @@ private extension NSAttributedString.Key {
         return true
     }
 
-    private func clickHeading(_ point: NSPoint) -> Bool {
-        guard let offset = transcript.characterIndex(at: point),
-              let heading = headingControls.first(where: { NSLocationInRange(offset, $0.range) }) else { return false }
-        toggleHeading(heading)
-        return true
+    private func heading(at point: NSPoint) -> HeadingControl? {
+        guard let offset = transcript.characterIndex(at: point) else { return nil }
+        guard transcript.textStorage?.attribute(.link, at: offset, effectiveRange: nil) == nil else { return nil }
+        return headingControls.first { NSLocationInRange(offset, $0.range) }
+    }
+
+    private func pressHeading(at point: NSPoint) -> ((NSPoint) -> Void)? {
+        guard let target = heading(at: point), let conversation = current?.id,
+              setInlineFocus(.heading(turn: target.turnID, key: target.key), reveal: false) else { return nil }
+        return { [weak self] release in
+            guard let self, current?.id == conversation, window?.firstResponder === inlineFocus,
+                  let released = heading(at: release), released.turnID == target.turnID, released.key == target.key else { return }
+            toggleHeading(released)
+        }
     }
 
     private func headingLocation(_ turn: String, _ key: String) -> HeadingControl? {
@@ -5622,7 +5631,8 @@ private extension NSAttributedString.Key {
                 region.origin.x = readingLanes.textLeading
                 region.size.width = readingLanes.answerWidth
             }
-            return showReadingMenu(commands, at: NSPoint(x: region.midX, y: region.midY), in: reader, centered: true)
+            return showReadingMenu(commands, at: NSPoint(x: region.midX, y: region.midY), in: reader, centered: true,
+                                   defersFocus: commands.kind == .answer)
         }
         menu.popUp(positioning: nil, at: NSPoint(x: visible.minX, y: visible.maxY), in: reader)
         return true
@@ -6634,7 +6644,7 @@ private extension NSAttributedString.Key {
     var onLayout: (() -> Void)?
     var foldClick: ((NSEvent) -> Bool)?
     var foldKey: (() -> Bool)?
-    var headingClick: ((NSPoint) -> Bool)?
+    var pressHeading: ((NSPoint) -> ((NSPoint) -> Void)?)?
     var tabReading: ((Bool) -> Bool)?
     var onRevisionCommand: ((String) -> Bool)?
     var onRevisionLockedInsert: ((Bool) -> Bool)?
@@ -6681,6 +6691,7 @@ private extension NSAttributedString.Key {
     }
     private var inlineHover: InlineButton?
     private var inlinePointerPress: InlineButton?
+    private var releaseHeading: ((NSPoint) -> Void)?
     private var inlineSpacePress: InlineButton?
     private var inlineKeyboardMark: InlineButton?
 
@@ -6926,6 +6937,11 @@ private extension NSAttributedString.Key {
     }
 
     override func mouseUp(with event: NSEvent) {
+        if let release = releaseHeading {
+            releaseHeading = nil
+            release(convert(event.locationInWindow, from: nil))
+            return
+        }
         if let press = inlinePointerPress {
             inlinePointerPress = nil
             let target = inlineButton(at: event.locationInWindow)
@@ -6954,6 +6970,7 @@ private extension NSAttributedString.Key {
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         if newWindow !== window {
             pendingPointerMenu = nil
+            releaseHeading = nil
             equationPress = nil
             inlinePointerPress = nil
             inlineHover = nil
@@ -6981,7 +6998,9 @@ private extension NSAttributedString.Key {
             workspace.prepareAnswerPointerSelection(in: self, at: point, selectTable: false)
             pendingPointerMenu = (.table, release, point)
         } else {
-            pendingPointerMenu = (.prepared(contextMenu?(event)), release, point)
+            let menu = contextMenu?(event)
+            if (menu as? AIReadingCommandMenu)?.kind == .answer { window?.makeFirstResponder(self) }
+            pendingPointerMenu = (.prepared(menu), release, point)
         }
     }
 
@@ -6997,6 +7016,7 @@ private extension NSAttributedString.Key {
 
     func interruptReadingPointerGesture() {
         pendingPointerMenu = nil
+        releaseHeading = nil
         equationPress = nil
         if inlinePointerPress != nil { inlinePointerPress = nil; setInlineHover(nil); refreshInlineButtonSurfaces() }
     }
@@ -7008,7 +7028,7 @@ private extension NSAttributedString.Key {
         guard event.window === window, visibleRect.contains(point), visibleRect.contains(pending.origin) else { return true }
         switch pending.menu {
         case .prepared(let menu):
-            if let menu { showPointerMenu(menu, at: point) }
+            if let menu { showPointerMenu(menu, at: point, defersFocus: (menu as? AIReadingCommandMenu)?.kind == .answer) }
         case .table:
             presentReleasedTableContextMenu(event, context: pending.origin)
         }
@@ -7049,7 +7069,7 @@ private extension NSAttributedString.Key {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        if inlinePointerPress != nil {
+        if inlinePointerPress != nil || releaseHeading != nil {
             _ = applyReadingPointer(at: event.locationInWindow)
             return
         }
@@ -7263,6 +7283,7 @@ private extension NSAttributedString.Key {
     override func mouseDown(with event: NSEvent) {
         onReadingPointerPress?()
         pendingPointerMenu = nil
+        releaseHeading = nil
         if contextMenu != nil, event.modifierFlags.intersection([.control, .shift, .command, .option]) == .control {
             preparePointerContextMenu(event)
             return
@@ -7286,6 +7307,11 @@ private extension NSAttributedString.Key {
                 window?.makeFirstResponder(self)
                 equationPress = (link.key, link.index, event.locationInWindow)
             }
+            return
+        }
+        if event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
+           let release = pressHeading?(point) {
+            releaseHeading = release
             return
         }
         let picture = pictureIndex(at: point)
@@ -7320,10 +7346,6 @@ private extension NSAttributedString.Key {
             if openPicture(at: picture) { return }
         }
         let selected = selectedRange()
-        if !annotationMarking, event.clickCount == 1,
-           event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
-           selected.length == 0 || formulaRange(at: point) == selected,
-           headingClick?(point) == true { return }
         if selected.length > 0 {
             let selection = atomicSelection(selected)
             if selection != selectedRange() { setSelectedRange(selection) }

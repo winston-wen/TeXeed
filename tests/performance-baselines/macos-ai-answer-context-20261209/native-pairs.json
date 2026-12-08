@@ -1,0 +1,666 @@
+{
+  "historical": "2f6f7307",
+  "width": 876,
+  "light": false,
+  "median": {
+    "before": {
+      "loadedMilliseconds": 311.324375,
+      "clickPairMs": 16.752542,
+      "dispatchMs": 25.028625,
+      "settledMs": 139.377542,
+      "netHeapBytes": 5876960,
+      "visibleControls": 30,
+      "visibleViews": 70
+    },
+    "candidate": {
+      "loadedMilliseconds": 311.793958,
+      "clickPairMs": 5.738417,
+      "dispatchMs": 10.112833,
+      "settledMs": 124.000625,
+      "netHeapBytes": 5876944,
+      "visibleControls": 30,
+      "visibleViews": 70
+    }
+  },
+  "pairedMedianDelta": {
+    "loadedMilliseconds": 0.4695830000000001,
+    "clickPairMs": -7.699458,
+    "dispatchMs": -14.364291000000001,
+    "settledMs": -13.365165999999988,
+    "netHeapBytes": 1264,
+    "visibleControls": 0,
+    "visibleViews": 0
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "loadedMilliseconds": 335.3875,
+        "clickPairMs": 5.738417,
+        "dispatchMs": 9.422958,
+        "settledMs": 119.797416,
+        "netHeapBytes": 5876944,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": true,
+        "rightClick": {
+          "press": true,
+          "release": true
+        },
+        "markedGestures": [
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 2.379,
+            "name": "hint",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.802208,
+            "name": "formula",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.943333,
+            "name": "marker",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.845625,
+            "name": "inside drag",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.913375,
+            "name": "label",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 6.937917,
+            "name": "outside drag",
+            "pressed": false,
+            "selected": 9
+          }
+        ]
+      },
+      "before": {
+        "loadedMilliseconds": 371.531709,
+        "clickPairMs": 13.437875,
+        "dispatchMs": 25.61675,
+        "settledMs": 137.671083,
+        "netHeapBytes": 5876960,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": false,
+        "rightClick": {
+          "press": false,
+          "release": false
+        },
+        "markedGestures": [
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 1.363625,
+            "name": "hint",
+            "pressed": false,
+            "selected": 0
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "loadedMilliseconds": 311.324375,
+        "clickPairMs": 9.75725,
+        "dispatchMs": 25.028625,
+        "settledMs": 135.263792,
+        "netHeapBytes": 5886336,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": false,
+        "rightClick": {
+          "press": false,
+          "release": false
+        },
+        "markedGestures": [
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 4.159125,
+            "name": "hint",
+            "pressed": false,
+            "selected": 0
+          }
+        ]
+      },
+      "candidate": {
+        "loadedMilliseconds": 311.793958,
+        "clickPairMs": 5.393541,
+        "dispatchMs": 10.664334,
+        "settledMs": 124.000625,
+        "netHeapBytes": 5858528,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": true,
+        "rightClick": {
+          "press": true,
+          "release": true
+        },
+        "markedGestures": [
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 2.32,
+            "name": "hint",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.746791,
+            "name": "formula",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.902916,
+            "name": "marker",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.804292,
+            "name": "inside drag",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.8325,
+            "name": "label",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 6.396709,
+            "name": "outside drag",
+            "pressed": false,
+            "selected": 9
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 317.868083,
+        "clickPairMs": 5.442333,
+        "dispatchMs": 9.104916,
+        "settledMs": 126.584083,
+        "netHeapBytes": 5865552,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": true,
+        "rightClick": {
+          "press": true,
+          "release": true
+        },
+        "markedGestures": [
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 2.304,
+            "name": "hint",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.739209,
+            "name": "formula",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.87875,
+            "name": "marker",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.763,
+            "name": "inside drag",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.82275,
+            "name": "label",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 6.2635,
+            "name": "outside drag",
+            "pressed": false,
+            "selected": 9
+          }
+        ]
+      },
+      "before": {
+        "loadedMilliseconds": 317.201875,
+        "clickPairMs": 10.751875,
+        "dispatchMs": 25.391834,
+        "settledMs": 138.266917,
+        "netHeapBytes": 5864288,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": false,
+        "rightClick": {
+          "press": false,
+          "release": false
+        },
+        "markedGestures": [
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 4.8135,
+            "name": "hint",
+            "pressed": false,
+            "selected": 0
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "loadedMilliseconds": 303.2195,
+        "clickPairMs": 17.587542,
+        "dispatchMs": 25.81675,
+        "settledMs": 139.377542,
+        "netHeapBytes": 5867488,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": false,
+        "rightClick": {
+          "press": false,
+          "release": false
+        },
+        "markedGestures": [
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 5.540833,
+            "name": "hint",
+            "pressed": false,
+            "selected": 0
+          }
+        ]
+      },
+      "candidate": {
+        "loadedMilliseconds": 310.4765,
+        "clickPairMs": 5.2345,
+        "dispatchMs": 9.076542,
+        "settledMs": 120.94075,
+        "netHeapBytes": 5884736,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": true,
+        "rightClick": {
+          "press": true,
+          "release": true
+        },
+        "markedGestures": [
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 2.288375,
+            "name": "hint",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.847667,
+            "name": "formula",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 2.074042,
+            "name": "marker",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 2.990542,
+            "name": "inside drag",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.896,
+            "name": "label",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 6.001334,
+            "name": "outside drag",
+            "pressed": false,
+            "selected": 9
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 329.887625,
+        "clickPairMs": 6.553375,
+        "dispatchMs": 10.112833,
+        "settledMs": 122.049833,
+        "netHeapBytes": 6025504,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": true,
+        "rightClick": {
+          "press": true,
+          "release": true
+        },
+        "markedGestures": [
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 2.125375,
+            "name": "hint",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.682625,
+            "name": "formula",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.833334,
+            "name": "marker",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 3.528542,
+            "name": "inside drag",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.820167,
+            "name": "label",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 5.717041,
+            "name": "outside drag",
+            "pressed": false,
+            "selected": 9
+          }
+        ]
+      },
+      "before": {
+        "loadedMilliseconds": 306.546583,
+        "clickPairMs": 20.804334,
+        "dispatchMs": 23.552834,
+        "settledMs": 140.964167,
+        "netHeapBytes": 5895632,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": false,
+        "rightClick": {
+          "press": false,
+          "release": false
+        },
+        "markedGestures": [
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 1.217625,
+            "name": "hint",
+            "pressed": false,
+            "selected": 0
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "loadedMilliseconds": 316.4305,
+        "clickPairMs": 16.752542,
+        "dispatchMs": 24.605333,
+        "settledMs": 142.081541,
+        "netHeapBytes": 5886144,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": false,
+        "rightClick": {
+          "press": false,
+          "release": false
+        },
+        "markedGestures": [
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 3.609958,
+            "name": "hint",
+            "pressed": false,
+            "selected": 0
+          }
+        ]
+      },
+      "candidate": {
+        "loadedMilliseconds": 308.099125,
+        "clickPairMs": 12.498416,
+        "dispatchMs": 14.034375,
+        "settledMs": 128.716375,
+        "netHeapBytes": 5863024,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": true,
+        "rightClick": {
+          "press": true,
+          "release": true
+        },
+        "markedGestures": [
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 2.241709,
+            "name": "hint",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.710375,
+            "name": "formula",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 2.004833,
+            "name": "marker",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.761041,
+            "name": "inside drag",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.801625,
+            "name": "label",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 6.438041,
+            "name": "outside drag",
+            "pressed": false,
+            "selected": 9
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 296.466542,
+        "clickPairMs": 12.287084,
+        "dispatchMs": 15.344042,
+        "settledMs": 132.813875,
+        "netHeapBytes": 5899952,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": true,
+        "rightClick": {
+          "press": true,
+          "release": true
+        },
+        "markedGestures": [
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 2.19175,
+            "name": "hint",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.707167,
+            "name": "formula",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.870917,
+            "name": "marker",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.736958,
+            "name": "inside drag",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": true,
+            "marking": true,
+            "milliseconds": 1.858542,
+            "name": "label",
+            "pressed": true,
+            "selected": 0
+          },
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 7.242583,
+            "name": "outside drag",
+            "pressed": false,
+            "selected": 9
+          }
+        ]
+      },
+      "before": {
+        "loadedMilliseconds": 304.247583,
+        "clickPairMs": 34.662417,
+        "dispatchMs": 23.439583,
+        "settledMs": 140.261625,
+        "netHeapBytes": 5870064,
+        "visibleControls": 30,
+        "visibleViews": 70,
+        "doubleClickCloses": false,
+        "rightClick": {
+          "press": false,
+          "release": false
+        },
+        "markedGestures": [
+          {
+            "foldChanged": false,
+            "marking": true,
+            "milliseconds": 1.285125,
+            "name": "hint",
+            "pressed": false,
+            "selected": 0
+          }
+        ]
+      }
+    }
+  ]
+}

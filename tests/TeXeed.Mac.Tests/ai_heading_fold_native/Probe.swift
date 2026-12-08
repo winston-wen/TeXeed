@@ -65,9 +65,11 @@ private struct Probe {
                 .offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
         }
         func charBox(_ text: String) throws -> NSRect {
-            let chars = range(text)
+            try charBox(range(text))
+        }
+        func charBox(_ chars: NSRange) throws -> NSRect {
             guard chars.location != NSNotFound, let layout = reader.layoutManager, let container = reader.textContainer else {
-                throw Failure("heading text missing: " + text)
+                throw Failure("heading text missing for \(chars)")
             }
             layout.ensureLayout(forCharacterRange: chars)
             let glyphs = layout.glyphRange(forCharacterRange: chars, actualCharacterRange: nil)
@@ -82,16 +84,19 @@ private struct Probe {
             scroll.reflectScrolledClipView(clip)
         }
         func click(_ text: String) throws { try click(box: charBox(text)) }
-        func click(box: NSRect) throws {
+        func click(box: NSRect, count: Int = 1) throws {
             let point = reader.convert(NSPoint(x: box.midX, y: box.midY), to: nil)
             let down = try require(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [], timestamp: 0,
-                                                       windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1,
+                                                       windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: count,
                                                        pressure: 1), "cannot create native press")
             let up = try require(NSEvent.mouseEvent(with: .leftMouseUp, location: point, modifierFlags: [], timestamp: 0,
-                                                     windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1,
+                                                     windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: count,
                                                      pressure: 0), "cannot create native release")
             NSApp.postEvent(up, atStart: true)
             reader.mouseDown(with: down)
+            if let pending = NSApp.nextEvent(matching: .leftMouseUp, until: .distantPast, inMode: .default, dequeue: true) {
+                reader.mouseUp(with: pending)
+            }
         }
 
         if mode == "--mixed" {
@@ -140,12 +145,24 @@ private struct Probe {
                 }
                 return result
             }
+            func pointer(_ box: NSRect) -> String {
+                String(describing: reader.readingPointer(at: NSPoint(x: box.midX, y: box.midY)))
+            }
+            let headingLine = try line("主标题")
+            let trailing = NSRect(x: reader.visibleRect.maxX - 42, y: headingLine.midY, width: 0, height: 0)
+            let titlePoints = try [
+                "marker": charBox("[7:1]"), "label": charBox("主标题"),
+                "formula": charBox(require(formula("x^2"), "heading formula")),
+                "trailing": trailing, "prose": charBox("正文公式")
+            ]
+            var pointers = ["ordinary": titlePoints.mapValues(pointer)]
             let initial = try sample()
             try check(reader.string.contains("二级说明"), "fixture unexpectedly started with a folded subheading")
             let gestureStart = ContinuousClock.now
             try click("子标题")
             try check(reader.string.contains("（已折叠）") && !reader.string.contains("二级说明"), "mouse did not fold subheading")
             let folded = try glyph(range("（已折叠）"))
+            pointers["ordinary"]?["foldedHint"] = pointer(try charBox("（已折叠）"))
             try click("子标题")
             let clickPair = milliseconds(since: gestureStart)
             try check(reader.string.contains("二级说明"), "second pointer activation did not reopen the heading")
@@ -237,9 +254,115 @@ private struct Probe {
             let dispatched = milliseconds(since: ready)
             try await Task.sleep(for: .milliseconds(110))
             let finalViews = views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let settled = milliseconds(since: ready)
+            let finalHeap = heap()
+            let title = try charBox("主标题")
+            // The second release of a double-click can meet the same link after a reflow.
+            try click(box: title)
+            let reopened = reader.string.contains("正文公式")
+            try click(box: title, count: 2)
+            let doubleClickCloses = reopened && !reader.string.contains("正文公式")
+            if expected { try check(doubleClickCloses, "both releases of a title double-click must activate") }
+            if !doubleClickCloses, reader.string.contains("正文公式") {
+                reader.setSelectedRange(NSRange(location: range("主标题").location, length: 0))
+                try click("主标题")
+            }
+
+            func secondary(_ type: NSEvent.EventType) throws -> NSEvent {
+                let point = reader.convert(NSPoint(x: trailing.midX, y: trailing.midY), to: nil)
+                return try require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: 0,
+                                                       windowNumber: window.windowNumber, context: nil, eventNumber: 2,
+                                                       clickCount: 1, pressure: type == .rightMouseUp ? 0 : 1), "right click event")
+            }
+            let oldSelection = range("主标题")
+            _ = window.makeFirstResponder(composer)
+            reader.setSelectedRange(oldSelection)
+            reader.rightMouseDown(with: try secondary(.rightMouseDown))
+            func answerMenu() -> NSWindow? {
+                window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ReadingMenuPopup" }
+            }
+            let rightPressMatches = window.firstResponder === reader && answerMenu() == nil &&
+                reader.selectedRange() == NSRange(location: oldSelection.location, length: 0)
+            reader.rightMouseUp(with: try secondary(.rightMouseUp))
+            let rightReleaseMatches = window.firstResponder === reader && answerMenu()?.canBecomeKey == false
+            let escape = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                      windowNumber: window.windowNumber, context: nil, characters: "\u{1b}",
+                                                      charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53), "Escape event")
+            NSApp.postEvent(escape, atStart: true)
+            try await until("dismissed answer context menu") { answerMenu() == nil }
+            if expected {
+                try check(rightPressMatches && rightReleaseMatches && window.firstResponder === reader,
+                          "answer right-click focus, selection or popup timing diverged")
+            }
+            pane.beginAnnotation()
+            pointers["marking"] = try [
+                "marker": pointer(charBox("[7:1]")), "label": pointer(charBox("主标题")),
+                "formula": pointer(charBox(require(formula("x^2"), "folded heading formula"))),
+                "foldedHint": pointer(charBox("（已折叠）")), "trailing": pointer(trailing)
+            ]
+            func markedGesture(from source: NSRect, to end: NSRect, name: String, startsOnHeading: Bool = true) throws -> [String: Any] {
+                let start = reader.convert(NSPoint(x: source.midX, y: source.midY), to: nil)
+                let finish = reader.convert(NSPoint(x: end.midX, y: end.midY), to: nil)
+                func event(_ type: NSEvent.EventType, at point: NSPoint) throws -> NSEvent {
+                    try require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: 0,
+                                                   windowNumber: window.windowNumber, context: nil, eventNumber: 1,
+                                                   clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1), "marked heading mouse event")
+                }
+                let before = reader.string.contains("正文公式")
+                let timer = ContinuousClock.now
+                NSApp.postEvent(try event(.leftMouseUp, at: finish), atStart: true)
+                if start != finish {
+                    NSApp.postEvent(try event(.leftMouseDragged, at: finish), atStart: true)
+                }
+                reader.mouseDown(with: try event(.leftMouseDown, at: start))
+                let pressed = focused(heading) && reader.string.contains("正文公式") == before && reader.selectedRange().length == 0
+                while let queued = NSApp.nextEvent(matching: [.leftMouseDragged, .leftMouseUp], until: .distantPast, inMode: .default, dequeue: true) {
+                    if queued.type == .leftMouseDragged { reader.mouseDragged(with: queued) }
+                    else { reader.mouseUp(with: queued); break }
+                }
+                let changed = reader.string.contains("正文公式") != before
+                if expected && startsOnHeading {
+                    try check(pressed && changed && reader.annotationMarking && focused(heading) && reader.selectedRange().length == 0,
+                              "marked \(name) failed focus-on-press or activation-on-release")
+                }
+                return ["name": name, "pressed": pressed, "foldChanged": changed, "marking": reader.annotationMarking,
+                        "selected": reader.selectedRange().length, "milliseconds": milliseconds(since: timer)]
+            }
+            let markedViewport = scroll.documentVisibleRect.minY
+            var markedGestures = [try markedGesture(from: charBox("（已折叠）"), to: charBox("（已折叠）"), name: "hint")]
+            if reader.string.contains("正文公式") {
+                let tex = try charBox(require(formula("x^2"), "heading formula in marking mode"))
+                markedGestures.append(try markedGesture(from: tex, to: tex, name: "formula"))
+                markedGestures.append(try markedGesture(from: charBox("[7:1]"), to: charBox("[7:1]"), name: "marker"))
+                markedGestures.append(try markedGesture(from: charBox("主"), to: charBox("标题"), name: "inside drag"))
+                markedGestures.append(try markedGesture(from: charBox("主标题"), to: charBox("主标题"), name: "label"))
+                let edge = try charBox("主")
+                let selectionEnd = NSRect(x: edge.minX - 1, y: edge.midY, width: 0, height: 0)
+                let blankDrag = try markedGesture(from: trailing, to: selectionEnd, name: "outside drag", startsOnHeading: false)
+                markedGestures.append(blankDrag)
+                if expected {
+                    try check(blankDrag["foldChanged"] as? Bool == false &&
+                                reader.selectedRange().length > 0 && abs(scroll.documentVisibleRect.minY - markedViewport) < 0.55,
+                              "drag from heading whitespace did not select the title with the fold intact")
+                    try await until("the annotation popup from a drag starting in heading whitespace") {
+                        window.childWindows?.contains { $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotationPopup" } == true
+                    }
+                }
+            }
+            if expected {
+                try check(pointers["ordinary"] == ["marker": "link", "label": "link", "formula": "link",
+                                                    "foldedHint": "link", "trailing": "text", "prose": "text"],
+                          "ordinary title cursor matrix: \(pointers)")
+                try check(pointers["marking"]?.values.allSatisfy { $0 == "pen" } == true, "title pen hit area")
+            }
+            pane.cancelAnnotation()
             let metrics: [String: Any] = ["geometry": initial, "foldedTag": folded, "focus": focusSteps,
-                                         "clickPairMs": clickPair, "dispatchMs": dispatched, "settledMs": milliseconds(since: ready),
-                                         "netHeapBytes": heap() - before, "visibleControls": finalViews.filter { $0 is NSControl }.count,
+                                         "clickPairMs": clickPair, "dispatchMs": dispatched, "settledMs": settled,
+                                         "netHeapBytes": finalHeap - before, "visibleControls": finalViews.filter { $0 is NSControl }.count,
+                                         "pointers": pointers,
+                                         "doubleClickCloses": doubleClickCloses,
+                                         "rightClick": ["press": rightPressMatches, "release": rightReleaseMatches],
+                                         "markedGestures": markedGestures,
                                          "visibleViews": finalViews.count, "pitch": pitch, "markers": marker, "sameLine": sameLine]
             let sample = try JSONSerialization.data(withJSONObject: metrics, options: [.sortedKeys])
             print(String(decoding: sample, as: UTF8.self))

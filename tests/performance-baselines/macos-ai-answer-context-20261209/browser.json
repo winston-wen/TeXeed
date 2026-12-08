@@ -1,0 +1,136 @@
+{
+  "browser": "151.0.7922.34",
+  "viewport": {
+    "width": 1000,
+    "height": 800
+  },
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "after": {
+        "keptCaret": true,
+        "pressMs": 0.4000000059604645,
+        "menuMs": 1.199999988079071,
+        "settledMs": 9.599999994039536,
+        "visibleCommands": 8,
+        "netJsHeap": 59456
+      },
+      "before": {
+        "keptCaret": false,
+        "pressMs": 0.5,
+        "menuMs": 1.300000011920929,
+        "settledMs": 8.900000005960464,
+        "visibleCommands": 8,
+        "netJsHeap": 58652
+      }
+    },
+    {
+      "before": {
+        "keptCaret": false,
+        "pressMs": 0.5,
+        "menuMs": 1.300000011920929,
+        "settledMs": 10.5,
+        "visibleCommands": 8,
+        "netJsHeap": 58652
+      },
+      "after": {
+        "keptCaret": true,
+        "pressMs": 0.5,
+        "menuMs": 1.4000000059604645,
+        "settledMs": 10.199999988079071,
+        "visibleCommands": 8,
+        "netJsHeap": 59456
+      }
+    },
+    {
+      "after": {
+        "keptCaret": true,
+        "pressMs": 0.3999999761581421,
+        "menuMs": 1.199999988079071,
+        "settledMs": 10.5,
+        "visibleCommands": 8,
+        "netJsHeap": 59456
+      },
+      "before": {
+        "keptCaret": false,
+        "pressMs": 0.4000000059604645,
+        "menuMs": 1.2000000178813934,
+        "settledMs": 10.700000017881393,
+        "visibleCommands": 8,
+        "netJsHeap": 58652
+      }
+    },
+    {
+      "before": {
+        "keptCaret": false,
+        "pressMs": 0.4000000059604645,
+        "menuMs": 1.0999999940395355,
+        "settledMs": 11.200000017881393,
+        "visibleCommands": 8,
+        "netJsHeap": 58652
+      },
+      "after": {
+        "keptCaret": true,
+        "pressMs": 0.4000000059604645,
+        "menuMs": 1.100000023841858,
+        "settledMs": 11,
+        "visibleCommands": 8,
+        "netJsHeap": 59456
+      }
+    },
+    {
+      "after": {
+        "keptCaret": true,
+        "pressMs": 0.4000000059604645,
+        "menuMs": 1.199999988079071,
+        "settledMs": 10.400000005960464,
+        "visibleCommands": 8,
+        "netJsHeap": 59456
+      },
+      "before": {
+        "keptCaret": false,
+        "pressMs": 0.29999998211860657,
+        "menuMs": 1.0999999940395355,
+        "settledMs": 10.699999988079071,
+        "visibleCommands": 8,
+        "netJsHeap": 58652
+      }
+    },
+    {
+      "before": {
+        "keptCaret": false,
+        "pressMs": 0.4000000059604645,
+        "menuMs": 1.2000000178813934,
+        "settledMs": 10.700000017881393,
+        "visibleCommands": 8,
+        "netJsHeap": 58652
+      },
+      "after": {
+        "keptCaret": true,
+        "pressMs": 0.4000000059604645,
+        "menuMs": 1.2000000178813934,
+        "settledMs": 7.300000011920929,
+        "visibleCommands": 8,
+        "netJsHeap": 59456
+      }
+    },
+    {
+      "after": {
+        "keptCaret": true,
+        "pressMs": 0.4000000059604645,
+        "menuMs": 1.2999999821186066,
+        "settledMs": 9.599999994039536,
+        "visibleCommands": 8,
+        "netJsHeap": 59456
+      },
+      "before": {
+        "keptCaret": false,
+        "pressMs": 0.3999999761581421,
+        "menuMs": 1.2999999821186066,
+        "settledMs": 9.099999994039536,
+        "visibleCommands": 8,
+        "netJsHeap": 58652
+      }
+    }
+  ]
+}
