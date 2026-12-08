@@ -49,7 +49,7 @@ import PDFKit
             workspace.showBaseTab(in: .right, view: pdf)
             pdf.display(pdfURL)
             workspace.restoreSidebar(visible: true, width: 294)
-            let initialStatus = "编译成功 · main.tex · latexmk · 0.1 秒"
+            let initialStatus = "编译成功 · main.tex · xelatex · 4.2s"
             workspace.setStatus(initialStatus, building: false, available: true)
             workspace.setLogs(Compilation(success: true, pdfPath: pdfURL.path, log: "ResearchNote fixture log – retained between panes\n",
                                           diagnostics: [.init(message: "ResearchNote diagnostic seed", path: main.path, line: 3, isWarning: true)],
@@ -66,7 +66,7 @@ import PDFKit
             leftText.insertText("% unsaved insertion\n", replacementRange: NSRange(location: 0, length: 0))
             leftText.setSelectedRange(selection)
             let output = try unwrap(walk(workspace).compactMap { $0 as? ActionButton }.first {
-                $0.title == "展开输出" && !$0.isHiddenOrHasHiddenAncestor
+                ($0.title == "展开输出" || $0.title == "⌃ 展开输出") && !$0.isHiddenOrHasHiddenAncestor
             }, "Left output button missing")
             let tabs = try visibleStrips(workspace)
             let leftStrip = tabs[0], rightStrip = tabs[1]
@@ -92,7 +92,8 @@ import PDFKit
                         "rightOutputVisible": rightEditor.map { source in
                     let candidates = walk(workspace).compactMap { $0 as? ActionButton }
                     return candidates.contains { !$0.isHiddenOrHasHiddenAncestor &&
-                        $0.toolTip == "编译输出" && rect($0)[0] >= rect(source)[0] }
+                        ($0.accessibilityIdentifier() == "TeXeed.RightCompileOutput" || $0.toolTip == "编译输出") &&
+                        rect($0)[0] >= rect(source)[0] }
                 } as Any? ?? NSNull()]
             }
             let sourcePDF = geometries()
@@ -100,8 +101,10 @@ import PDFKit
             let initialHeap = heap()
             let start = DispatchTime.now().uptimeNanoseconds
             output.performClick(nil)
+            let afterOutputAction = heap()
             layout()
             let immediate = elapsed(start)
+            let afterOutputLayout = heap()
             try await Task.sleep(for: .milliseconds(45)); layout()
             let settled = elapsed(start)
             let extraHeap = heap() - initialHeap
@@ -120,6 +123,20 @@ import PDFKit
             try await Task.sleep(for: .milliseconds(20)); layout()
             let moved = geometries(right)
             let movedX = (moved["log"] as? [CGFloat])?.first
+            let named = "编译失败 · sections/method.tex · " + String(repeating: "计划记录和文件信息1234；", count: 40)
+            let statusHeap = heap()
+            let statusStarted = DispatchTime.now().uptimeNanoseconds
+            workspace.setStatus(named, building: true, available: true)
+            let afterStatusUpdate = heap()
+            layout()
+            let statusDispatch = elapsed(statusStarted)
+            let afterStatusLayout = heap()
+            try await Task.sleep(for: .milliseconds(45)); layout()
+            let statusSettled = elapsed(statusStarted)
+            let statusLiveBytes = heap() - statusHeap
+            let statusVisible = visibleControls(workspace)
+            workspace.setStatus(initialStatus, building: false, available: true)
+            layout()
             var rightStatusEvidence: [String: Any]?
             if !baseline {
                 try check(moved["rightOutputVisible"] as? Bool == true && movedX.map { abs($0 - rect(right)[0]) < 0.05 } == true &&
@@ -135,31 +152,58 @@ import PDFKit
                 try check(log.isHiddenOrHasHiddenAncestor && right.hasDocumentKeyboardFocus, "Collapsing right output did not preserve the right source focus")
                 rightOutput.performClick(nil); layout()
                 try check(!log.isHiddenOrHasHiddenAncestor && right.hasDocumentKeyboardFocus, "Expanding right output did not preserve the right source focus")
-                try check(rightOutput.title == initialStatus && rightOutput.toolTip == "编译输出" &&
-                          rightOutput.accessibilityLabel() == initialStatus && output.title == "收起输出",
-                          "Right status label, title or tooltip did not follow the original")
-                let cursor = try unwrap(walk(workspace).compactMap { $0 as? NSTextField }.first {
+                try check(rightOutput.title == "⌄ 收起输出" && rightOutput.accessibilityLabel() == "收起输出" &&
+                          rightOutput.state == .on && output.title == "⌄ 收起输出" && output.state == .on,
+                          "Left and right buttons did not reflect the same expanded state")
+                let footer = try unwrap(rightOutput.superview, "Right status bar missing")
+                let compileStatus = try unwrap(walk(footer).compactMap { $0 as? NSTextField }.first {
+                    $0.accessibilityIdentifier() == "TeXeed.CompileStatus"
+                }, "Separate noninteractive compilation status missing")
+                let cursor = try unwrap(walk(footer).compactMap { $0 as? NSTextField }.first {
                     !$0.isHiddenOrHasHiddenAncestor && $0.stringValue.hasPrefix("行 ") &&
                     rect($0)[0] >= rect(right)[0] && rect($0)[1] > size.height - 28
                 }, "Right source cursor status missing")
-                let named = "编译失败 · sections/method.tex · " + String(repeating: "计划记录和文件信息1234；", count: 40)
                 let cursorBefore = rect(cursor)
-                let statusBefore = rect(rightOutput)
+                let statusBefore = rect(compileStatus)
+                let rightBox = rect(rightOutput)
+                let leftBox = rect(output)
+                try check(compileStatus.stringValue == initialStatus && compileStatus.toolTip == initialStatus &&
+                          abs(rightBox[0] - statusBefore[0] - statusBefore[2] - 6) <= 0.5 &&
+                          abs(rightBox[3] - 22) <= 0.5 && abs(leftBox[3] - 22) <= 0.5 &&
+                          abs(rightBox[1] - (size.height - 28 + 3.5)) <= 0.25,
+                          "Compiler button geometry did not follow the status text: \(statusBefore), \(rightBox)")
+                if ProcessInfo.processInfo.environment["TEXEED_MATCHED_STATUS_FONTS"] == "1" {
+                    try check(abs(rightBox[2] - 68.5333) <= 0.5 && abs(leftBox[2] - 68.5333) <= 0.5,
+                              "Compiler button width differed from KUMA: \(leftBox), \(rightBox)")
+                    if size.width > 1000 {
+                        try check(abs(statusBefore[2] - 162.6067) <= 0.5,
+                                  "Windows status text width differed from KUMA: \(statusBefore)")
+                    }
+                }
+                let labelPoint = compileStatus.convert(NSPoint(x: compileStatus.bounds.midX, y: compileStatus.bounds.midY), to: footer.superview)
+                let outputPoint = rightOutput.convert(NSPoint(x: rightOutput.bounds.midX, y: rightOutput.bounds.midY), to: footer.superview)
+                let labelHit = footer.hitTest(labelPoint)
+                let outputHit = footer.hitTest(outputPoint)
+                try check(labelHit !== rightOutput && labelHit?.isDescendant(of: rightOutput) != true &&
+                          (outputHit === rightOutput || outputHit?.isDescendant(of: rightOutput) == true),
+                          "Compiler status or output button had the wrong hit target")
                 workspace.setStatus(named, building: true, available: true)
                 layout()
-                let statusAfter = rect(rightOutput)
+                let statusAfter = rect(compileStatus)
+                let outputAfter = rect(rightOutput)
                 let cursorAfter = rect(cursor)
-                try check(rightOutput.title == named && rightOutput.accessibilityLabel() == named &&
-                          rightOutput.toolTip == "编译输出" && rightOutput.lineBreakMode == .byTruncatingTail &&
-                          rightOutput.font?.pointSize == 11 && rightOutput.usesSingleLineMode &&
-                          statusAfter[0] + statusAfter[2] < cursorAfter[0] && cursorAfter == cursorBefore &&
-                          statusAfter[2] <= rect(right)[2] && abs(statusAfter[2] - statusBefore[2]) < 0.1,
-                          "A long live status escaped pane/caret: status \(statusBefore)→\(statusAfter), caret \(cursorBefore)→\(cursorAfter), titleEqual=\(rightOutput.title == named), AXEqual=\(rightOutput.accessibilityLabel() == named), font=\(String(describing: rightOutput.font?.pointSize)), mode=\(rightOutput.lineBreakMode.rawValue)/\(rightOutput.usesSingleLineMode)")
+                try check(compileStatus.stringValue == named && compileStatus.toolTip == named &&
+                          compileStatus.lineBreakMode == .byTruncatingTail && compileStatus.usesSingleLineMode &&
+                          abs(outputAfter[0] - statusAfter[0] - statusAfter[2] - 6) <= 0.5 &&
+                          outputAfter[0] + outputAfter[2] <= cursorAfter[0] && cursorAfter == cursorBefore &&
+                          abs(outputAfter[2] - rightBox[2]) <= 0.5 && statusAfter[2] <= rect(right)[2],
+                          "A long status shifted the cursor or displaced the toggle: status \(statusBefore)→\(statusAfter), caret \(cursorBefore)→\(cursorAfter)")
                 workspace.setStatus(initialStatus, building: false, available: true)
                 layout()
-                rightStatusEvidence = ["initial": initialStatus, "updated": named, "tooltip": "编译输出",
+                rightStatusEvidence = ["initial": initialStatus, "updated": named, "tooltip": named,
                                        "statusBefore": statusBefore, "statusAfter": statusAfter,
-                                       "cursorBefore": cursorBefore, "cursorAfter": cursorAfter, "leftHint": output.title]
+                                       "cursorBefore": cursorBefore, "cursorAfter": cursorAfter, "leftHint": output.title,
+                                       "leftToggle": leftBox, "rightToggle": rightBox, "rightToggleAfter": outputAfter]
 
             }
             _ = workspace.activateBaseTab(main.path)
@@ -187,7 +231,13 @@ import PDFKit
                             "rightSource": moved, "backToPDF": backToPDF, "backToSource": backToSource,
                             "focusUntouchedByLog": sameFocusAfterOpening, "outputDispatchMs": immediate,
                             "outputSettledMs": settled, "netLiveMallocBytes": extraHeap,
+                            "outputActionNetLiveBytes": afterOutputAction - initialHeap,
+                            "outputLayoutNetLiveBytes": afterOutputLayout - afterOutputAction,
                             "visibleControlsBefore": initialControls, "visibleControls": actualControls,
+                            "statusDispatchMs": statusDispatch, "statusSettledMs": statusSettled,
+                            "statusUpdateNetLiveBytes": afterStatusUpdate - statusHeap,
+                            "statusLayoutNetLiveBytes": afterStatusLayout - afterStatusUpdate,
+                            "statusNetLiveBytes": statusLiveBytes, "statusVisibleControls": statusVisible,
                             "rightStatus": rightStatusEvidence as Any? ?? NSNull()])
 
             if size.width > 1000 {
@@ -243,6 +293,13 @@ import PDFKit
         try check(window.representedURL?.standardizedFileURL.resolvingSymlinksInPath().path == main.path, "Bridge did not open ResearchNote: expected \(main.path), found \(window.representedURL?.path ?? "nil")")
         let content = try unwrap(window.contentView, "Missing application window content")
         let workspace = try unwrap(walk(content).compactMap { $0 as? WorkspaceView }.first, "Missing production workspace")
+        let openedSource = workspace.sourceEditor(in: .left)
+        for _ in 0..<160 {
+            if openedSource.documentPath == main.path, openedSource.isEditable { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        try check(openedSource.documentPath == main.path && openedSource.isEditable,
+                  "Project opening did not finish before the pointer test")
         workspace.applyTheme(dark: false)
         let lkey = WorkspaceView.sourceTabKey(main.path)
         let rkey = WorkspaceView.sourceTabKey(method.path)
@@ -268,7 +325,7 @@ import PDFKit
         func layout() { workspace.layoutSubtreeIfNeeded() }
         layout()
         let leftOutput = try unwrap(walk(workspace).compactMap { $0 as? ActionButton }.first {
-            $0.title == "展开输出" && !$0.isHiddenOrHasHiddenAncestor
+            ($0.title == "展开输出" || $0.title == "⌃ 展开输出") && !$0.isHiddenOrHasHiddenAncestor
         }, "Missing left output command")
         leftOutput.performClick(nil)
         logs.selectTabViewItem(at: 1)
@@ -282,12 +339,7 @@ import PDFKit
             originalPointer?(point)
         }
         defer { window.onPrimaryPointer = originalPointer }
-        func clickText(_ editor: SourceEditor) throws {
-            let text = try unwrap(walk(editor).compactMap { $0 as? NSTextView }.first(where: { $0.isEditable }), "Editable source missing")
-            let point = text.convert(NSPoint(x: text.textContainerOrigin.x + 12, y: text.textContainerOrigin.y + 8), to: nil)
-            let testedPoint = content.superview?.convert(point, from: nil) ?? point
-            let hit = content.hitTest(testedPoint)
-            try check(hit === text, "Synthetic click must land in the visible text view; got \(String(describing: hit))")
+        func click(at point: NSPoint) throws {
             func mouse(_ type: NSEvent.EventType) throws -> NSEvent {
                 let native = try unwrap(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
                     timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
@@ -304,7 +356,56 @@ import PDFKit
             app.discardEvents(matching: .leftMouseUp, before: nil)
             firstResponder = window.firstResponder.map { String(describing: type(of: $0)) }
         }
+        func clickText(_ editor: SourceEditor) throws {
+            let text = try unwrap(walk(editor).compactMap { $0 as? NSTextView }.first(where: { $0.isEditable }), "Editable source missing")
+            let point = text.convert(NSPoint(x: text.textContainerOrigin.x + 12, y: text.textContainerOrigin.y + 8), to: nil)
+            let testedPoint = content.superview?.convert(point, from: nil) ?? point
+            let hit = content.hitTest(testedPoint)
+            try check(hit === text, "Synthetic click must land in the visible text view; got \(String(describing: hit))")
+            try click(at: point)
+        }
         func paneX(_ view: NSView) -> CGFloat { view.convert(view.bounds, to: workspace).minX }
+        func keyboardCycle() async throws -> [String: Any] {
+            try check(workspace.onPreviewDock?(main.path, .base(group: .left, index: nil, split: false)) == true,
+                      "Could not place the source and preview in one pane")
+            func tab(_ modifiers: NSEvent.ModifierFlags, repeatKey: Bool = false) throws {
+                let event = try unwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers,
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\t",
+                    charactersIgnoringModifiers: "\t", isARepeat: repeatKey, keyCode: 48), "Cannot create Ctrl+Tab event")
+                window.sendEvent(event)
+                layout()
+            }
+            try check(workspace.activeBaseTab(in: .left) == main.path, "Preview did not end up on the left")
+            let rightKey = workspace.activeBaseTab(in: .right)
+            try tab(.control)
+            let sourceReached = workspace.activeBaseTab(in: .left) == lkey && left.hasDocumentKeyboardFocus
+            let memoryBefore = heap()
+            let started = DispatchTime.now().uptimeNanoseconds
+            try tab([.control, .shift])
+            let dispatch = elapsed(started)
+            try await Task.sleep(for: .milliseconds(45))
+            layout()
+            let settled = elapsed(started)
+            let liveBytes = heap() - memoryBefore
+            let controls = visibleControls(workspace)
+            let previewReached = workspace.activeBaseTab(in: .left) == main.path
+            let titleFocused = (window.firstResponder as? PDFDockTab)?.tabKey == main.path
+            try tab(.control, repeatKey: true)
+            let repeatIgnored = workspace.activeBaseTab(in: .left) == main.path
+            let otherPanePreserved = workspace.activeBaseTab(in: .right) == rightKey
+            let leftBeforeFocusTransfer = workspace.activeBaseTab(in: .left)
+            right.focus()
+            try tab(.control)
+            let keyboardPaneHonored = workspace.activeBaseTab(in: .left) == leftBeforeFocusTransfer &&
+                workspace.activeBaseTab(in: .right) == rightKey
+            if !baseline {
+                try check(sourceReached && previewReached && titleFocused && repeatIgnored && otherPanePreserved && keyboardPaneHonored,
+                          "Same-pane keyboard focus: source \(sourceReached), PDF \(previewReached), title \(titleFocused), repeat \(repeatIgnored), right \(otherPanePreserved), transferred focus \(keyboardPaneHonored)")
+            }
+            return ["source": sourceReached, "preview": previewReached, "title": titleFocused,
+                    "repeatIgnored": repeatIgnored, "otherPanePreserved": otherPanePreserved, "keyboardPaneHonored": keyboardPaneHonored,
+                    "dispatchMs": dispatch, "settledMs": settled, "netLiveBytes": liveBytes, "visibleControls": controls]
+        }
         let previousLeft = workspace.activeBaseTab(in: .left), previousRight = workspace.activeBaseTab(in: .right)
         try clickText(right)
         try await Task.sleep(for: .milliseconds(25)); layout()
@@ -317,8 +418,18 @@ import PDFKit
         try clickText(left)
         try await Task.sleep(for: .milliseconds(25)); layout()
         let leftClickMoves = abs(paneX(logHost) - paneX(left)) < 7.1 && !logHost.isHiddenOrHasHiddenAncestor
-        try check(clickedKey == lkey && leftClickMoves, "Direct left source click did not move output back")
-        if baseline { return ["rightClickMoves": rightClickMoves, "leftClickMoves": leftClickMoves] }
+        try check(clickedKey == lkey && leftClickMoves,
+                  "Direct left click hit \(clickedKey ?? "-") vs \(lkey), responder \(firstResponder ?? "-"), " +
+                  "left focus \(left.hasDocumentKeyboardFocus), focused group \(workspace.baseTabLayout.focused), " +
+                  "log visible \(!logHost.isHiddenOrHasHiddenAncestor), log/source X \(paneX(logHost))/\(paneX(left))")
+        let keyboardEvidence = try await keyboardCycle()
+        if baseline { return ["rightClickMoves": rightClickMoves, "leftClickMoves": leftClickMoves, "keyboard": keyboardEvidence] }
+        try check(workspace.onPreviewDock?(main.path, .base(group: .right, index: nil, split: false)) == true,
+                  "Could not restore the preview to its starting pane")
+        _ = workspace.activateBaseTab(rkey)
+        workspace.showSourceTab(in: .right, path: method.path, text: methodText, wrap: true, editable: true)
+        workspace.updateBaseVisibility()
+        layout()
 
         try clickText(right)
         try await Task.sleep(for: .milliseconds(25)); layout()
@@ -327,18 +438,26 @@ import PDFKit
         _ = workspace.activateBaseTab(main.path)
         workspace.showBaseTab(in: .right, view: viewer)
         layout()
-        try check(logHost.isHiddenOrHasHiddenAncestor && leftOutput.title == "收起输出",
+        try check(logHost.isHiddenOrHasHiddenAncestor && leftOutput.title == "⌄ 收起输出",
                   "Showing PDF must hide the output owner without clearing the checked state")
         leftOutput.performClick(nil); layout()
-        try check(logHost.isHiddenOrHasHiddenAncestor && leftOutput.title == "展开输出",
+        try check(logHost.isHiddenOrHasHiddenAncestor && leftOutput.title == "⌃ 展开输出",
                   "A checked WPF-equivalent toggle must first close the hidden-owner output")
         leftOutput.performClick(nil); layout()
         try check(!logHost.isHiddenOrHasHiddenAncestor && abs(paneX(logHost) - paneX(left)) < 0.1 &&
                   logs.indexOfTabViewItem(logs.selectedTabViewItem!) == 1,
                   "Second explicit click must open the same output in the chosen source pane")
+        let leftFocusedAfterClicks = left.hasDocumentKeyboardFocus
+        let outputLocation = leftOutput.convert(NSPoint(x: leftOutput.bounds.midX, y: leftOutput.bounds.midY), to: nil)
+        try click(at: outputLocation)
+        layout()
+        let buttonFocused = window.firstResponder === leftOutput
+        try check(buttonFocused && logHost.isHiddenOrHasHiddenAncestor && leftOutput.state == .off,
+                  "Mouse click did not close compiler output and retain focus on the toggle")
         return ["rightClickMoves": rightClickMoves, "leftClickMoves": leftClickMoves,
                 "hiddenOwnerClosesBeforeReopen": true, "retainedLogPage": true,
-                "leftNativeKeyboardFocusAfterClicks": left.hasDocumentKeyboardFocus]
+                "leftNativeKeyboardFocusAfterClicks": leftFocusedAfterClicks, "mouseToggleFocused": buttonFocused,
+                "keyboard": keyboardEvidence]
     }
 
     private static func visibleStrips(_ workspace: WorkspaceView) throws -> [WorkspaceTabStrip] {

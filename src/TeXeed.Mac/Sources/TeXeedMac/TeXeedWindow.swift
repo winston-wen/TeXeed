@@ -373,8 +373,9 @@ class TeXeedWindow: NSWindow {
         if event.type == .keyDown {
             if event.keyCode == 48, attachedSheet == nil, NSApp.modalWindow == nil {
                 let flags = event.modifierFlags.intersection([.control, .shift, .option, .command, .function])
-                if flags == .control || flags == [.control, .shift],
-                   onSwitchWorkspaceTab?(flags.contains(.shift) ? -1 : 1, true) == true { return }
+                if (flags == .control || flags == [.control, .shift]), let switchTab = onSwitchWorkspaceTab {
+                    if event.isARepeat || switchTab(flags.contains(.shift) ? -1 : 1, true) { return }
+                }
                 if flags.isEmpty || flags == .shift,
                    let practice = focusBoundary(for: firstResponder) as? AIPracticeControl,
                    practice.traverseTab(backward: flags == .shift) { return }

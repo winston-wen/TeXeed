@@ -116,6 +116,13 @@ final class WorkspaceTabStrip: NSScrollView {
         }
     }
 
+    func focusTitle(for key: String) {
+        let chip = items?.arrangedSubviews.compactMap { $0 as? WorkspaceTabChip }.first { $0.workspaceTabKey == key }
+        guard let chip, let button = chip.arrangedSubviews.first as? PDFDockTab,
+              window?.makeFirstResponder(button) == true else { return }
+        revealAfterLayout(chip)
+    }
+
     func insertionIndex(at windowPoint: CGPoint) -> Int? {
         guard let items, bounds.contains(convert(windowPoint, from: nil)) else { return nil }
         let point = items.convert(windowPoint, from: nil)

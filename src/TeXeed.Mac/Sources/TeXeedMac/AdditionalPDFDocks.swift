@@ -317,6 +317,14 @@ final class AdditionalPDFDocks: NSView {
         updatePane(group)
     }
 
+    func focusTitle(for key: String, in id: String) {
+        panes[id]?.focusTitle(for: key)
+    }
+
+    func group(containing view: NSView) -> String? {
+        panes.first { view.isDescendant(of: $0.value) }?.key
+    }
+
     static func isPDFKey(_ key: String) -> Bool { key.hasPrefix("/") }
 
     func setTabDefinitions(_ definitions: [String: WorkspaceView.TabDefinition]) {
@@ -867,6 +875,10 @@ private final class AdditionalPDFPane: NSView {
     func updatePDFStatus(_ preview: PDFPreview) {
         guard mountedContent === preview else { return }
         pdfStatus.text = preview.statusText
+    }
+
+    func focusTitle(for key: String) {
+        header.focusTitle(for: key)
     }
 
     func setTabs(_ paths: [String], active: String, definitions: [String: WorkspaceView.TabDefinition], preview: PDFPreview?) {

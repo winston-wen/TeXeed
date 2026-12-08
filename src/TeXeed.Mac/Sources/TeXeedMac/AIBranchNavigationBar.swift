@@ -25,6 +25,12 @@ import CoreText
     private static let yaHeiLight = descriptors(localDirectory?.appendingPathComponent("msyhl.ttc")).first {
         ($0.object(forKey: .name) as? String) == "MicrosoftYaHeiUILight"
     }
+    private static let uiSymbol = descriptors(localDirectory?.appendingPathComponent("seguisym.ttf")).first
+
+    static func symbolFont(size: CGFloat) -> NSFont? {
+        uiSymbol.map { CTFontCreateWithFontDescriptor($0 as CTFontDescriptor, size, nil) as NSFont }
+            ?? NSFont(name: "SegoeUISymbol", size: size)
+    }
 
     static func withChineseFallback(_ font: NSFont, light: Bool = false) -> NSFont {
         guard let descriptor = light ? yaHeiLight ?? yaHei : yaHei else { return font }

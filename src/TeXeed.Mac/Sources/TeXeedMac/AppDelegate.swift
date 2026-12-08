@@ -138,9 +138,13 @@ import UniformTypeIdentifiers
     }
 
     private func switchWorkspaceTab(_ direction: Int, wrapping: Bool) -> Bool {
-        guard state.entry != nil, window.attachedSheet == nil, NSApp.modalWindow == nil,
-              let location = focusedWorkspaceTabLocation else { return false }
-        return workspace.switchTab(in: location, direction: direction, wrapping: wrapping)
+        guard state.entry != nil, window.attachedSheet == nil, NSApp.modalWindow == nil else { return false }
+        let keyboardLocation = wrapping ? workspace.tabLocation(containing: window.firstResponder) : nil
+        guard !state.opening, let location = keyboardLocation ?? focusedWorkspaceTabLocation else { return wrapping }
+        if wrapping, waitForMarkdownEdit({ _ = $0.switchWorkspaceTab(direction, wrapping: true) }) { return true }
+        let changed = workspace.switchTab(in: location, direction: direction, wrapping: wrapping,
+                                          focusTitle: wrapping && window.isKeyWindow)
+        return changed || wrapping
     }
 
     private var showingAI: Bool { focusedWorkspaceTab == Self.aiTab || focusedWorkspaceTab.flatMap(Self.conversationID(for:)) != nil }
@@ -513,7 +517,6 @@ import UniformTypeIdentifiers
         }
         workspace.onShowMarkdown = { [weak self] in self?.toggleMarkdown() }
         workspace.onBuild = { [weak self] in self?.build() }
-        workspace.onStop = { [weak self] in self?.stop() }
         workspace.onDiagnostic = { [weak self] in self?.navigate(path: $0.path, line: $0.line, column: 1) }
         workspace.onPriority = { [weak self] path, add in self?.setPriority(path, add: add) }
         workspace.canRenameFile = { [weak self] in

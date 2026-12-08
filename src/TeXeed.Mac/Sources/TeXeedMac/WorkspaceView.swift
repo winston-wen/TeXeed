@@ -677,17 +677,16 @@ enum WorkspaceTabLocation: Hashable {
     private weak var leftPreviewFooter: NSView?
     private weak var rightSourceFooter: NSView?
     private let noTab = NSTextField(labelWithString: "从左侧选择文件继续编辑")
-    private let status = NSTextField(labelWithString: "就绪")
-    private let cursor = NSTextField(labelWithString: "")
-    private let outputButton = ActionButton("展开输出", fire: {})
-    private let rightOutputButton = ActionButton("就绪", fire: {})
+    private let status = SourceStatusLabel("就绪")
+    private let rightStatus = SourceStatusLabel("就绪")
+    private let cursor = SourceStatusLabel("行 1，列 1  ·  LaTeX")
+    private let outputButton = SourceOutputButton("⌃ 展开输出", fire: {})
+    private let rightOutputButton = SourceOutputButton("⌃ 展开输出", fire: {})
     private let markdownButton = ActionButton("就地编辑", fire: {})
     private let rightMarkdownButton = ActionButton("就地编辑", fire: {})
-    private let stopButton = ActionButton("停止编译", symbol: "stop.fill", fire: {})
-    private let compileButton = ActionButton("编译文档", symbol: "play.fill", fire: {})
     private let previewStatus = NSTextField(labelWithString: "等待首次编译")
     private let leftPreviewStatus = NSTextField(labelWithString: "等待首次编译")
-    private let rightCursor = NSTextField(labelWithString: "")
+    private let rightCursor = SourceStatusLabel("")
     private let outputHost = NSView()
     private let logs = NSTabView()
     private var outputExpanded = false
@@ -738,7 +737,6 @@ enum WorkspaceTabLocation: Hashable {
     var onMarkdownTableRefresh: (() -> Void)?
     var onMarkdownTableError: ((String) -> Void)?
     var onBuild: (() -> Void)?
-    var onStop: (() -> Void)?
     var onDiagnostic: ((Diagnostic) -> Void)?
     var onExpandGroups: ((Bool) -> Void)?
     var onPriority: ((String, Bool) -> Void)?
@@ -874,8 +872,16 @@ enum WorkspaceTabLocation: Hashable {
         rightTabsScroll.applyPalette(palette)
         paint(editorPane, palette.editor)
         paint(previewBody, palette.preview)
-        for label in [status, cursor, rightCursor, noTab, previewStatus, leftPreviewStatus, emptyRows, sidebarTitle, priorityHeading, priorityHint] { label.textColor = palette.muted }
-        for button in [outputButton, rightOutputButton, markdownButton, stopButton, compileButton] { button.contentTintColor = palette.muted }
+        for label in [noTab, previewStatus, leftPreviewStatus, emptyRows, sidebarTitle, priorityHeading, priorityHint] {
+            label.textColor = palette.muted
+        }
+        for label in [status, cursor, rightCursor] { label.display(label.stringValue, color: palette.muted) }
+        rightStatus.mirror(status)
+        (sourceFooter as? SourceStatusBar)?.applyPalette(palette)
+        (rightSourceFooter as? SourceStatusBar)?.applyPalette(palette)
+        outputButton.display(expanded: outputExpanded, palette: palette)
+        rightOutputButton.display(expanded: outputExpanded, palette: palette)
+        for button in [markdownButton, rightMarkdownButton] { button.contentTintColor = palette.muted }
         table.backgroundColor = palette.sidebar
         logText.backgroundColor = palette.editor
         logText.textColor = palette.muted
@@ -954,7 +960,8 @@ enum WorkspaceTabLocation: Hashable {
         guard lastSourceDockID == nil else { return }
         let location = editor.location
         let target = lastSourceGroup == .left ? cursor : rightCursor
-        target.stringValue = editor.documentPath == nil ? "" : "行 \(location.line)，列 \(location.column)  ·  \(language)"
+        let label = editor.documentPath == nil ? "未打开文件" : "行 \(location.line)，列 \(location.column)  ·  \(language)"
+        target.display(label, color: palette.muted)
     }
 
     var isEditingMarkdownTable: Bool { markdownTable?.isEditing == true || sourceEditors.contains(where: \.isEditingMarkdownCell) }
@@ -1061,11 +1068,17 @@ enum WorkspaceTabLocation: Hashable {
     }
 
     @discardableResult
-    func switchTab(in location: WorkspaceTabLocation, direction: Int, wrapping: Bool) -> Bool {
+    func switchTab(in location: WorkspaceTabLocation, direction: Int, wrapping: Bool, focusTitle: Bool = false) -> Bool {
         guard let key = adjacentTab(in: location, direction: direction, wrapping: wrapping) else { return false }
         switch location {
         case .base: selectBaseTabFromHeader(key)
         case .dock: additionalDocks.onSelect?(key)
+        }
+        if focusTitle, Self.sourcePath(forTabKey: key) == nil, activeTab(in: location) == key {
+            switch location {
+            case let .base(group): (group == .left ? leftTabsScroll : rightTabsScroll).focusTitle(for: key)
+            case let .dock(id): additionalDocks.focusTitle(for: key, in: id)
+            }
         }
         return true
     }
@@ -1077,6 +1090,16 @@ enum WorkspaceTabLocation: Hashable {
     func tabLocation(owning key: String) -> WorkspaceTabLocation? {
         if let id = additionalDocks.layoutState?.group(containing: key)?.id { return .dock(id) }
         return baseTabLayout.group(owning: key).map(WorkspaceTabLocation.base)
+    }
+
+    func tabLocation(containing responder: NSResponder?) -> WorkspaceTabLocation? {
+        var focused = responder as? NSView
+        if let editor = focused as? NSTextView, editor.isFieldEditor { focused = editor.delegate as? NSView }
+        guard let focused, !focused.isHiddenOrHasHiddenAncestor else { return nil }
+        if let id = additionalDocks.group(containing: focused) { return .dock(id) }
+        if focused.isDescendant(of: editorPane) { return .base(.left) }
+        if focused.isDescendant(of: primaryPreviewPane) { return .base(.right) }
+        return nil
     }
 
     func activeTab(in location: WorkspaceTabLocation) -> String? {
@@ -1429,14 +1452,11 @@ enum WorkspaceTabLocation: Hashable {
 
     var sidebarVisible: Bool { showsSidebar }
 
-    func setStatus(_ text: String, building: Bool, available: Bool) {
-        status.stringValue = text
-        if rightOutputButton.title != text {
-            rightOutputButton.title = text
-            rightOutputButton.setAccessibilityLabel(text)
-        }
-        stopButton.isHidden = !building
-        compileButton.isHidden = !available || building
+    func setStatus(_ text: String, building _: Bool, available: Bool) {
+        status.display(text, color: palette.muted)
+        rightStatus.mirror(status)
+        status.toolTip = text
+        rightStatus.toolTip = text
         outputAvailable = available
         outputButton.isHidden = !available
         rightOutputButton.isHidden = !available
@@ -1564,9 +1584,8 @@ enum WorkspaceTabLocation: Hashable {
             if outputHost.isHidden { outputHost.isHidden = false }
             if logHeight?.isActive == false { logHeight?.isActive = true }
         }
-        let title = outputExpanded ? "收起输出" : "展开输出"
-        if outputButton.title != title { outputButton.title = title }
-        rightOutputButton.setAccessibilityExpanded(outputExpanded)
+        outputButton.display(expanded: outputExpanded, palette: palette)
+        rightOutputButton.display(expanded: outputExpanded, palette: palette)
     }
 
     func changeMode(_ next: SidebarMode, notify: Bool = true) {
@@ -1824,25 +1843,7 @@ enum WorkspaceTabLocation: Hashable {
         configureLogs()
         moveOutput(to: .left)
 
-        let footer = bar(in: stack, height: Self.paneStatusHeight)
-        sourceFooter = footer
-        footer.addArrangedSubview(status)
-        footer.addArrangedSubview(outputButton)
-        footer.addArrangedSubview(compileButton)
-        footer.addArrangedSubview(stopButton)
-        footer.addArrangedSubview(NSView())
-        footer.addArrangedSubview(markdownButton)
-        footer.addArrangedSubview(cursor)
-        status.font = .systemFont(ofSize: 11)
-        status.lineBreakMode = .byTruncatingTail
-        status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        cursor.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-        outputButton.fire = { [weak self] in self?.toggleOutput(in: .left) }
-        markdownButton.fire = { [weak self] in self?.toggleSourceMarkdown(in: .left) }
-        stopButton.fire = { [weak self] in self?.onStop?() }
-        compileButton.fire = { [weak self] in self?.onBuild?() }
-        compileButton.widthAnchor.constraint(equalToConstant: 23).isActive = true
-        stopButton.widthAnchor.constraint(equalToConstant: 23).isActive = true
+        sourceFooter = sourceStatusBar(in: stack, group: .left)
         let pdfFooter = PDFPreviewStatusBar(label: leftPreviewStatus)
         append(pdfFooter, to: stack)
         pdfFooter.heightAnchor.constraint(equalToConstant: PDFPreviewStatusBar.rowHeight).priorityActivate(.init(999))
@@ -1869,25 +1870,28 @@ enum WorkspaceTabLocation: Hashable {
         append(footer, to: stack)
         footer.heightAnchor.constraint(equalToConstant: PDFPreviewStatusBar.rowHeight).priorityActivate(.init(999))
         previewFooter = footer
-        let source = bar(in: stack, height: Self.paneStatusHeight)
+        let source = sourceStatusBar(in: stack, group: .right)
         rightSourceFooter = source
-        source.distribution = .fill
-        rightOutputButton.font = .systemFont(ofSize: 11)
-        rightOutputButton.alignment = .left
-        rightOutputButton.lineBreakMode = .byTruncatingTail
-        rightOutputButton.usesSingleLineMode = true
-        rightOutputButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        rightOutputButton.setContentHuggingPriority(.init(NSLayoutConstraint.Priority.defaultLow.rawValue - 1), for: .horizontal)
-        rightOutputButton.toolTip = "编译输出"
-        rightOutputButton.setAccessibilityIdentifier("TeXeed.RightCompileOutput")
-        rightOutputButton.setAccessibilityLabel(status.stringValue)
-        rightOutputButton.fire = { [weak self] in self?.toggleOutput(in: .right) }
-        source.addArrangedSubview(rightOutputButton)
-        source.addArrangedSubview(rightMarkdownButton)
-        source.addArrangedSubview(rightCursor)
-        rightMarkdownButton.fire = { [weak self] in self?.toggleSourceMarkdown(in: .right) }
         source.isHidden = true
-        rightCursor.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+    }
+
+    private func sourceStatusBar(in stack: NSStackView, group: WorkspaceTabGroup) -> SourceStatusBar {
+        let left = group == .left
+        let bar = SourceStatusBar()
+        let label = left ? status : rightStatus
+        let output = left ? outputButton : rightOutputButton
+        let mode = left ? markdownButton : rightMarkdownButton
+        let caret = left ? cursor : rightCursor
+        bar.setAccessibilityIdentifier(left ? "TeXeed.LeftSourceStatusBar" : "TeXeed.RightSourceStatusBar")
+        label.setAccessibilityIdentifier("TeXeed.CompileStatus")
+        caret.setAccessibilityIdentifier("TeXeed.SourceCursorStatus")
+        output.configure(identifier: left ? "TeXeed.LeftCompileOutput" : "TeXeed.RightCompileOutput")
+        output.fire = { [weak self] in self?.toggleOutput(in: group) }
+        mode.fire = { [weak self] in self?.toggleSourceMarkdown(in: group) }
+        bar.configure(status: label, output: output, mode: mode, cursor: caret)
+        append(bar, to: stack)
+        bar.heightAnchor.constraint(equalToConstant: Self.paneStatusHeight).priorityActivate(.init(999))
+        return bar
     }
 
     private func configureLogs() {

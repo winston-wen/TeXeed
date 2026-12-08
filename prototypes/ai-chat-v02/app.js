@@ -2090,6 +2090,19 @@ document.addEventListener('keydown',e=>{
   rows[next].focus({preventScroll:true});rows[next].scrollIntoView({block:'nearest'});
  }
 },true);
+function cycleWorkspaceTab(e){
+ if(e.key!=='Tab'||!e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog:modal'))return;
+ e.preventDefault();
+ e.stopPropagation();
+ const current=openTabs.indexOf(activeView);
+ if(e.repeat||current<0||openTabs.length<2)return;
+ const next=openTabs[(current+(e.shiftKey?-1:1)+openTabs.length)%openTabs.length];
+ const strip=$('workspace-tabs');
+ const title=()=>[...strip.children].find(item=>item.dataset.tab===next);
+ title()?.click();
+ title()?.focus();
+}
+document.addEventListener('keydown',cycleWorkspaceTab,true);
 document.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();
  if(e.ctrlKey&&e.altKey&&key==='t'){e.preventDefault();openLab();}

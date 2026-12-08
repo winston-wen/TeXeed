@@ -21,6 +21,33 @@ assert.equal(c.state.conversations[0].draft,'未发送的输入');assert.equal(c
 assert(node('closed').hidden===false);assert.equal(c.persisted,2);assert.deepEqual(Array.from(c.stopped),['two','one']);
 console.log('Middle-click tabs: native close path, inactive/active tabs, non-middle/blank protection and retained conversation/input passed.');
 
+let focus=null, modal=false;
+c.document={querySelector:()=>modal};
+c.openTabs=['one','settings','two'];c.activeView='one';c.state.active='one';
+function rebuildTitles(){
+ tabs.children=c.openTabs.map(id=>({dataset:{tab:id},click(){
+  if(id==='settings')c.showView(id);else c.openConversation(id);
+  rebuildTitles();
+ },focus(){assert(tabs.children.includes(this));focus=id;}}));
+}
+rebuildTitles();
+const cycleStart=app.indexOf('function cycleWorkspaceTab(');
+vm.runInContext(app.slice(cycleStart,app.indexOf("document.addEventListener('keydown'",cycleStart)),c);
+function cycle(shiftKey=false,options={}){
+ const input={key:'Tab',ctrlKey:true,shiftKey,prevented:false,stopped:false,
+  preventDefault(){this.prevented=true;},stopPropagation(){this.stopped=true;},...options};
+ c.cycleWorkspaceTab(input);assert.equal(input.stopped,input.prevented);return input.prevented;
+}
+assert(cycle());assert.equal(c.activeView,'settings');assert.equal(focus,'settings');
+assert(cycle());assert.equal(c.activeView,'two');assert.equal(focus,'two');
+assert(cycle());assert.equal(c.activeView,'one');assert.equal(focus,'one');
+assert(cycle(true));assert.equal(c.activeView,'two');assert.equal(focus,'two');
+assert(cycle(false,{repeat:true}));assert.equal(c.activeView,'two');
+modal=true;assert(!cycle());assert.equal(c.activeView,'two');modal=false;
+assert(!cycle(false,{ctrlKey:false}));
+assert.deepEqual(c.state.conversations.map(item=>item.draft),['未发送的输入','另一份输入']);
+console.log('Workspace cycle: forward and backward wrapping, rebuilt title focus, modal protection and retained drafts passed.');
+
 const blank={id:'blank',title:'新对话',draft:'',entries:[],turns:[],permission:'完全访问',model:'default',effort:'高'};
 let next=1;
 const newTab=vm.createContext({$:()=>({focus(){}}),state:{conversations:[blank]},requests:new Map(),

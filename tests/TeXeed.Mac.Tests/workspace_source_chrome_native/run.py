@@ -26,7 +26,10 @@ def run():
     p.add_argument("--candidate-binary", type=Path)
     p.add_argument("--reference-pdf", type=Path, help="Provide a compiled ResearchNote PDF instead of running latexmk")
     p.add_argument("--bridge", type=Path, help="Also assert actual source clicks using this TeXeed bridge")
+    p.add_argument("--focus-pairs", action="store_true", help="Measure live project keyboard focus in every pair")
     args = p.parse_args()
+    if args.focus_pairs and args.bridge is None:
+        p.error("--focus-pairs requires --bridge")
     args.output.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", out, flush=True)
@@ -58,6 +61,8 @@ def run():
     main = project / "main.tex"
     pdf = project / "fixture.pdf"
     digest = {item.name: hashlib.sha256(item.read_bytes()).hexdigest() for item in (main, pdf)}
+    private_fonts = Path.home() / "Library/Application Support/TeXeed/Fonts/WindowsUI"
+    status_fonts = [private_fonts / name for name in ("segoeui.ttf", "seguisym.ttf", "msyh.ttc")]
     pairs = []
     for i in range(args.pairs + 1):
         order = ("baseline", "candidate") if i % 2 == 0 else ("candidate", "baseline")
@@ -66,16 +71,25 @@ def run():
             home = out / f"{i:02}-{name}-home"
             home.mkdir()
             env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(home / "state"))
+            if all(path.is_file() for path in status_fonts):
+                destination = home / "Library/Application Support/TeXeed/Fonts/WindowsUI"
+                destination.mkdir(parents=True)
+                for path in status_fonts:
+                    (destination / path.name).symlink_to(path)
+                env["TEXEED_MATCHED_STATUS_FONTS"] = "1"
             flags = ["--baseline"] if name == "baseline" else []
-            if i == 0 and args.bridge:
+            fixture = project
+            if args.bridge and (i == 0 or args.focus_pairs):
+                fixture = home / "ResearchNote"
+                shutil.copytree(project, fixture)
                 env["TEXEED_MAC_BRIDGE"] = str(args.bridge.resolve(strict=True))
                 flags.append("--native-chrome-focus")
-            result = subprocess.run([binaries[name].resolve(), "--probe", project, *flags], text=True, env=env,
+            result = subprocess.run([binaries[name].resolve(), "--probe", fixture, *flags], text=True, env=env,
                                     timeout=15, capture_output=True)
             if result.returncode:
                 raise RuntimeError(f"{name}: {result.stderr}")
             data[name] = json.loads(result.stdout)
-            assert data[name]["frontUnchanged"] and digest[main.name] == hashlib.sha256(main.read_bytes()).hexdigest()
+            assert data[name]["frontUnchanged"] and digest[main.name] == hashlib.sha256((fixture / main.name).read_bytes()).hexdigest()
         if i == 0:
             (out / "functional.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
         else:

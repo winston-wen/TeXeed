@@ -277,7 +277,7 @@ import AppKit
             selectSource(path)
         }
         if refreshPreview { onPreview?(target.pdfPath) }
-        updateStatus(target.compilation.map(compilationStatus) ?? "就绪")
+        updateStatus(target.compilation.map { compilationStatus($0, project: target.project) } ?? "就绪")
         scheduleIndex()
     }
 
@@ -662,7 +662,7 @@ import AppKit
         liveTask = nil
         building = true
         syncRevision += 1
-        updateStatus("正在编译…")
+        updateStatus("正在排版，仍可继续编辑…")
         let task = Task {
             let prefix = expectedRoot.hasSuffix("/") ? expectedRoot : expectedRoot + "/"
             let snapshot = dirty.filter { !isMarkdown($0.key) && AIProjectToolMailbox.canonicalPath($0.key).hasPrefix(prefix) }
@@ -690,7 +690,7 @@ import AppKit
                 } == true
                 if result.success && !published {
                     updateStatus("编译结果已过期或未发布，请重新编译")
-                } else { updateStatus(compilationStatus(result)) }
+                } else { updateStatus(compilationStatus(result, project: target)) }
                 return AICompileReport.format(result: result, target: target, main: project,
                                               current: current, published: published,
                                               preview: entries[target.mainPath]?.pdfPath)
@@ -856,7 +856,7 @@ import AppKit
             syncRevision += 1
             entries[path]?.current = false
         }
-        updateStatus(compile ? "正在编译…" : "正在保存…")
+        updateStatus(compile ? "正在排版，仍可继续编辑…" : "正在保存…")
         buildTask = Task { [weak self] in
             guard let self else { return }
             defer {
@@ -874,7 +874,7 @@ import AppKit
                 compilingBuild = true
                 let (result, _) = try await compileSavedProject(current)
                 if result.success { onPreview?(result.pdfPath) }
-                updateStatus(compilationStatus(result))
+                updateStatus(compilationStatus(result, project: current))
             } catch {
                 if error is CancellationError || Task.isCancelled {
                     if !opening { updateStatus("编译已取消") }
@@ -1046,9 +1046,13 @@ import AppKit
         return tabs.filter { $0.hasPrefix(root) && (files[$0]?.isEditable ?? false) }
     }
 
-    private func compilationStatus(_ result: Compilation) -> String {
-        if !result.success { return "编译失败 · \(result.diagnostics.count) 个问题" }
-        return "编译成功 · \(result.engine) · \(String(format: "%.1f", result.durationMilliseconds / 1000)) 秒"
+    private func compilationStatus(_ result: Compilation, project: Project) -> String {
+        guard result.success else { return "编译未完成 · 已保留上次预览，请查看编译输出" }
+        let name = project.files.first { $0.path == project.mainPath }?.relativePath
+            ?? URL(fileURLWithPath: project.mainPath).lastPathComponent
+        let seconds = String(format: "%.1f", result.durationMilliseconds / 1000)
+        let note = result.synctexAvailable ? "" : " · 未生成 SyncTeX 定位信息"
+        return "编译成功 · \(name) · \(result.engine) · \(seconds)s" + note
     }
 
     private func cleaned(_ path: String) -> String {
