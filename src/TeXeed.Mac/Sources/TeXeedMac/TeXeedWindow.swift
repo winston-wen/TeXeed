@@ -400,6 +400,8 @@ class TeXeedWindow: NSWindow {
             }
             if onKeyDown?(event) == true { return }
             if event.keyCode == 53, onCancelPointerGesture?() == true { return }
+            if event.keyCode == 53, attachedSheet == nil, NSApp.modalWindow == nil,
+               AIWorkspaceView.focused(in: self)?.closeSearchIfVisible() == true { return }
         }
         if event.type == .leftMouseDown, !event.modifierFlags.contains(.control) {
             onPrimaryPointer?(event.locationInWindow)

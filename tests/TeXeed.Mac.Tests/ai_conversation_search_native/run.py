@@ -19,7 +19,7 @@ FIXTURE = ROOT / "tests/performance-fixtures/ai-conversation-search.json"
 STAMP = "2026-12-05T02:00:00Z"
 
 
-def seed(directory, formal):
+def seed(directory, formal, controls):
     project = directory / "Project"
     project.mkdir(parents=True)
     core = directory / "core"
@@ -42,7 +42,12 @@ def seed(directory, formal):
         for n in range(5, 41):
             answer = "\n\n".join(f"第{n}轮正文第{i}段。Ordinary text and a few Unicode symbols µ, Λ, café. "
                                   "同一段混排文字用于测量较长的对话查找路径。" for i in range(1, 40))
-            main.append(turn(dict(id=f"filler-{n}", question=f"第{n}问", answer=answer, foldGroup="long-closed")))
+            row = dict(id=f"filler-{n}", question=f"第{n}问", answer=answer)
+            if controls and n > 17:
+                row["foldGroup"] = "long-closed-later"
+            elif n != 17 or not controls:
+                row["foldGroup"] = "long-closed"
+            main.append(turn(row))
     conversations = [
         dict(Id="conversation-a", Title="查找词条", Draft=fixture["initialDraft"], Permission=2, Turns=main),
         dict(Id="conversation-b", Title="另一栏", Draft=fixture["otherDraft"], Permission=2,
@@ -79,6 +84,7 @@ def main():
     parser.add_argument("--baseline-only", action="store_true")
     parser.add_argument("--reuse-binaries", type=Path)
     parser.add_argument("--pairs", type=int, default=0)
+    parser.add_argument("--controls", action="store_true", help="Measure focus, native clicks and the visible viewport against a recent reference")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-ai-conversation-search")
     args = parser.parse_args()
     if args.pairs < 0 or ((args.pairs or args.baseline_only) and not args.baseline) or (args.pairs and args.baseline_only):
@@ -99,9 +105,15 @@ def main():
     def run(version, label, formal=False):
         directory = root / f"{label}-{version}"
         directory.mkdir()
-        project, index, env = seed(directory, formal)
+        project, index, env = seed(directory, formal, args.controls)
         env["TEXEED_MAC_BRIDGE"] = str(args.bridge.resolve())
-        flags = (["--baseline"] if version == "baseline" else []) + (["--formal"] if formal else [])
+        flags = ["--formal"] if formal else []
+        if args.controls:
+            flags += ["--controls"]
+            if version == "baseline":
+                flags += ["--before-controls"]
+        elif version == "baseline":
+            flags += ["--baseline"]
         process = subprocess.run([binaries / version / "probe", project, FIXTURE, *flags],
                                  capture_output=True, text=True, env=env, timeout=45)
         (directory / "run.log").write_text(process.stdout + process.stderr)

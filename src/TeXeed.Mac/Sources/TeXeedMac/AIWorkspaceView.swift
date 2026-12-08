@@ -622,6 +622,7 @@ private extension NSAttributedString.Key {
         revisionSurface?.applyTheme(palette)
         bookmarkShelf?.applyTheme(palette)
         followUps?.applyTheme(palette)
+        searchBar?.applyTheme(palette)
         let paper = composerPaper
         composer.backgroundColor = paper
         if let composerPanel { paint(composerPanel, paper) }
@@ -6216,6 +6217,7 @@ private extension NSAttributedString.Key {
         guard current != nil, let readingStack else { return }
         if searchBar == nil {
             let bar = AIMessageSearchBar(frame: .zero)
+            bar.applyTheme(palette)
             bar.onQuery = { [weak self] query in
                 guard let self else { return }
                 searchQuery = WindowsOrdinalQuery(query)
@@ -6224,7 +6226,7 @@ private extension NSAttributedString.Key {
                 revealSearchMatch()
             }
             bar.onStep = { [weak self] in self?.moveSearch(by: $0) }
-            bar.onClose = { [weak self] in self?.closeSearch() }
+            bar.onClose = { [weak self] in _ = self?.closeSearchIfVisible() }
             bar.isHidden = true
             readingStack.insertArrangedSubview(bar, at: 1)
             bar.widthAnchor.constraint(equalTo: readingStack.widthAnchor).isActive = true
@@ -6234,9 +6236,12 @@ private extension NSAttributedString.Key {
         searchBar?.focus()
     }
 
-    private func closeSearch() {
+    @discardableResult
+    func closeSearchIfVisible() -> Bool {
+        guard searchBar?.isHidden == false else { return false }
         setSearchVisible(false)
         focusComposer()
+        return true
     }
 
     private func setSearchVisible(_ visible: Bool) {
@@ -6251,7 +6256,7 @@ private extension NSAttributedString.Key {
         let origin = clip.bounds.origin
         searchBar.isHidden = !visible
         layoutSubtreeIfNeeded()
-        guard !followsLiveReply else { return }
+        guard !followsLiveReply, origin.y > 0 else { return }
         let desired = NSPoint(x: origin.x, y: origin.y + top - topInWindow())
         clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: desired, size: clip.bounds.size)).origin)
         reading.reflectScrolledClipView(clip)

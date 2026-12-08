@@ -26,15 +26,37 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
   await page.keyboard.press('Control+f');
   const input = page.locator('#search-input');
   const status = page.locator('#search-count');
+  const prev = page.locator('#search-prev');
+  const next = page.locator('#search-next');
   assert.equal(await input.evaluate(node => node === document.activeElement), true);
+  assert.equal(await prev.isEnabled(), true);
+  assert.equal(await next.isEnabled(), true);
+  const offset = await page.locator('#reader').evaluate(node => node.scrollTop);
+  await next.click();
+  assert.equal(await next.evaluate(node => node === document.activeElement), true);
+  assert.equal(await status.textContent(), '0');
+  assert.equal(await page.locator('#reader').evaluate(node => node.scrollTop), offset);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#search').isHidden(), true);
+  assert.equal(await page.locator('#composer').evaluate(node => node === document.activeElement), true);
+  await page.keyboard.press('Control+f');
   await input.fill('回环词');
   assert.equal(await status.textContent(), '1/2');
-  await page.locator('#search-prev').click();
+  await prev.click();
+  assert.equal(await prev.evaluate(node => node === document.activeElement), true);
   assert.equal(await status.textContent(), '2/2');
   assert.equal(await page.locator('#a3 .answer').isVisible(), true);
   assert.equal(await page.locator('#a2').evaluate(node => node.classList.contains('collapsed-turn')), true);
-  await page.locator('#search-next').click();
+  await next.click();
   assert.equal(await status.textContent(), '1/2');
+  for (const responder of ['#reader', '#composer', '#search-input']) {
+   await page.locator(responder).focus();
+   await page.keyboard.press('Escape');
+   assert.equal(await page.locator('#search').isHidden(), true, responder);
+   assert.equal(await page.locator('#composer').evaluate(node => node === document.activeElement), true, responder);
+   await page.keyboard.press('Control+f');
+   assert.equal(await input.inputValue(), '回环词');
+  }
 
   let first = 'a1';
   for (const row of fixture.queries) {
@@ -72,6 +94,26 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
   await input.fill('另一栏专属');
   assert.equal(await status.textContent(), '1/1');
   assert.equal(await page.locator('#composer').inputValue(), fixture.otherDraft);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+   const oldTurn = current().turns[0];
+   current().turns = [{id:'long-search-turn', question:oldTurn.question, sentAt:oldTurn.sentAt,
+    answeredAt:oldTurn.answeredAt, answer:Array.from({length:55}, (_, index) => `长会话第 ${index + 1} 段，核对查找栏开合。`).join('\n\n')}];
+   renderConversation();
+  });
+  const passage = page.getByText('长会话第 26 段，核对查找栏开合。', {exact:true});
+  await passage.evaluate(node => {
+   node.id = 'search-viewport-fixture';
+   node.scrollIntoView({block:'center'});
+  });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const readingY = (await passage.boundingBox()).y;
+  await page.keyboard.press('Control+f');
+  await page.waitForFunction(y => Math.abs(document.querySelector('#search-viewport-fixture').getBoundingClientRect().top - y) < 1, readingY, {timeout:3000});
+  await page.locator('#reader').focus();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(y => Math.abs(document.querySelector('#search-viewport-fixture').getBoundingClientRect().top - y) < 1, readingY, {timeout:3000});
+  assert.equal(await page.locator('#search').isHidden(), true);
   console.log('PASS ordinal search, wrapped navigation, saved revision and draft isolation');
  } finally {
   await browser.close();

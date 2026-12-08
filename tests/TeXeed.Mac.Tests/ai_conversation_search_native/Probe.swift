@@ -45,17 +45,20 @@ private struct ConversationSearchProbe {
 
     private static func run(root: String, fixture: Fixture, baseline: Bool, formal: Bool) async throws -> [String: Any] {
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        let window = NSWindow(contentRect: NSRect(x: -4200, y: 20, width: 1120, height: 760),
+        let controls = CommandLine.arguments.contains("--controls")
+        let width: CGFloat = controls ? 780 : 620
+        let height: CGFloat = controls ? 700 : 760
+        let window = TeXeedWindow(contentRect: NSRect(x: -4200, y: 20, width: width + 500, height: height),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.alphaValue = 0
         window.isReleasedWhenClosed = false
         let host = try get(window.contentView, "native window content")
-        let left = AIWorkspaceView(frame: NSRect(x: 0, y: 0, width: 620, height: 760))
-        let right = AIWorkspaceView(frame: NSRect(x: 620, y: 0, width: 500, height: 760))
+        let left = AIWorkspaceView(frame: NSRect(x: 0, y: 0, width: width, height: height))
+        let right = AIWorkspaceView(frame: NSRect(x: width, y: 0, width: 500, height: height))
         host.addSubview(left)
         host.addSubview(right)
         window.orderBack(nil)
-        window.setContentSize(NSSize(width: 1120, height: 760))
+        window.setContentSize(NSSize(width: width + 500, height: height))
         host.layoutSubtreeIfNeeded()
         defer { window.close() }
         let first = AIWorkspaceController(view: left, window: window)
@@ -113,6 +116,12 @@ private struct ConversationSearchProbe {
         }
 
         let (bar, field, count) = try search(left)
+        let previous = try get(views(bar).compactMap { $0 as? NSButton }.first {
+            $0.accessibilityLabel() == "上一个匹配"
+        }, "previous result button")
+        let next = try get(views(bar).compactMap { $0 as? NSButton }.first {
+            $0.accessibilityLabel() == "下一个匹配"
+        }, "next result button")
         if formal {
             let controlsBefore = visibleControls(left)
             let before = mallocBytes()
@@ -128,19 +137,109 @@ private struct ConversationSearchProbe {
                                 "visibleControls": visibleControls(left)])
             }
             try check(front == NSWorkspace.shared.frontmostApplication?.processIdentifier, "The probe changed the foreground app")
-            return ["controlsBefore": controlsBefore, "measurements": metrics]
+            var result: [String: Any] = ["controlsBefore": controlsBefore, "measurements": metrics]
+            if controls {
+                let clip = try get(reader.enclosingScrollView?.contentView, "reader viewport")
+                func pressEscape() throws {
+                    let event = try get(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                        characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53), "Esc key")
+                    window.sendEvent(event)
+                }
+                func click(_ button: NSButton) throws {
+                    let point = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
+                    func event(_ type: NSEvent.EventType) throws -> NSEvent {
+                        try get(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                            context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "find button mouse event")
+                    }
+                    NSApp.postEvent(try event(.leftMouseUp), atStart: true)
+                    window.sendEvent(try event(.leftMouseDown))
+                }
+                func frame(_ view: NSView) -> [CGFloat] {
+                    let rect = view.convert(view.bounds, to: left)
+                    return [rect.minX, left.isFlipped ? rect.minY : left.bounds.height - rect.maxY, rect.width, rect.height]
+                }
+                func frames() -> [[CGFloat]] {
+                    left.layoutSubtreeIfNeeded()
+                    return [field, count, previous, next].map(frame)
+                }
+                let beforeControls = CommandLine.arguments.contains("--before-controls")
+                let start = time(), heap = mallocBytes()
+                var outcomes: [String: Any] = [:]
+                outcomes["zeroFrames"] = frames()
+                outcomes["zeroEnabled"] = [previous.isEnabled, next.isEnabled]
+                let zeroOffset = clip.bounds.origin
+                try click(next)
+                outcomes["zeroClickFocused"] = window.firstResponder === next
+                try check(count.stringValue == "0" && zeroOffset == clip.bounds.origin, "An empty navigation changed the match or scroll position")
+                try enter("回环词", into: field)
+                try click(previous)
+                outcomes["hitClickFocused"] = window.firstResponder === previous
+                outcomes["hitClickStatus"] = count.stringValue
+                outcomes["hitFrames"] = frames()
+                for (name, responder) in [("arrow", previous as NSView), ("reader", reader), ("composer", composer), ("query", field)] {
+                    _ = try search(left)
+                    _ = window.makeFirstResponder(responder)
+                    try pressEscape()
+                    outcomes["escape-\(name)"] = bar.isHidden && window.firstResponder === composer
+                    if !bar.isHidden {
+                        _ = try search(left)
+                        try escape(bar, field, composer)
+                    }
+                }
+                let anchor = (reader.string as NSString).range(of: "第17轮正文第18段")
+                let layout = try get(reader.layoutManager, "reader layout")
+                let container = try get(reader.textContainer, "reader text container")
+                try check(anchor.location != NSNotFound, "The viewport test passage did not load")
+                layout.ensureLayout(forCharacterRange: anchor)
+                let glyphs = layout.glyphRange(forCharacterRange: anchor, actualCharacterRange: nil)
+                let box = layout.boundingRect(forGlyphRange: glyphs, in: container)
+                    .offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+                clip.scroll(to: NSPoint(x: 0, y: box.minY - 160))
+                reader.enclosingScrollView?.reflectScrolledClipView(clip)
+                try await Task.sleep(for: .milliseconds(100))
+                func anchorY() -> CGFloat { reader.convert(box, to: nil).midY }
+                let originalY = anchorY()
+                _ = try search(left)
+                try await Task.sleep(for: .milliseconds(80))
+                let openedY = anchorY()
+                try pressEscape()
+                try await Task.sleep(for: .milliseconds(160))
+                let closedY = anchorY()
+                outcomes["anchorY"] = [originalY, openedY, closedY]
+                try check(abs(openedY - originalY) < 1 && abs(closedY - originalY) < 1, "The same reading line moved when toggling search: \(outcomes)")
+                outcomes["elapsedMilliseconds"] = elapsed(since: start)
+                outcomes["netLiveMallocBytes"] = mallocBytes() - heap
+                outcomes["visibleControls"] = visibleControls(left)
+                if !beforeControls {
+                    try check(outcomes["zeroEnabled"] as? [Bool] == [true, true], "Zero matches must keep both arrows available")
+                    try check(outcomes["zeroClickFocused"] as? Bool == true && outcomes["hitClickFocused"] as? Bool == true &&
+                              outcomes["hitClickStatus"] as? String == "2/2", "Match clicks did not focus and navigate like WPF: \(outcomes)")
+                    for name in ["arrow", "reader", "composer", "query"] {
+                        try check(outcomes["escape-\(name)"] as? Bool == true, "Esc did not close search from \(name)")
+                    }
+                    let references = [
+                        "zeroFrames": [[20, 35.29, 678.72, 30.25], [704.72, 41.77, 7.01, 17.29],
+                                       [720.73, 35.29, 18.14, 30.25], [744.86, 35.29, 18.14, 30.25]],
+                        "hitFrames": [[20, 35.29, 666.65, 30.25], [692.65, 41.77, 19.08, 17.29],
+                                      [720.73, 35.29, 18.14, 30.25], [744.86, 35.29, 18.14, 30.25]],
+                    ]
+                    for (key, reference) in references {
+                        let measured = try get(outcomes[key] as? [[CGFloat]], key)
+                        try check(zip(measured.flatMap { $0 }, reference.flatMap { $0 }).allSatisfy { abs($0 - $1) <= 0.6 },
+                                  "The \(key) did not match the KUMA frames within 0.6 points: \(measured)")
+                    }
+                }
+                result["controlInteractions"] = outcomes
+            }
+            return result
         }
 
         try check(state("a2")?.collapsed == true && state("a3")?.collapsed == true && state("a3")?.foldGroup != nil,
                   "The initial collapsed group did not load")
         try enter("回环词", into: field)
         try check(count.stringValue == "1/2" && selectedMatch() == "a1", "Initial match did not select the first result")
-        let previous = try get(views(bar).compactMap { $0 as? NSButton }.first {
-            $0.accessibilityLabel() == "上一个匹配"
-        }, "previous result button")
-        let next = try get(views(bar).compactMap { $0 as? NSButton }.first {
-            $0.accessibilityLabel() == "下一个匹配"
-        }, "next result button")
         try invoke(previous)
         try check(count.stringValue == "2/2" && selectedMatch() == "a3" &&
                   state("a2")?.collapsed == true && state("a3")?.collapsed != true && reader.string.contains("第三问"),

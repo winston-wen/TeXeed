@@ -1979,6 +1979,10 @@ Windows 原版与 Mac 使用带两条追问引用的同一段落。沿第一个�
 
 首词的净在用堆配对差范围为 −189,392 至 +5,264 B，末词为 −190,912 至 +26,496 B。复测参数为 `--bridge /绝对路径/TeXeed.Mac.Bridge --baseline d0634d2 --pairs 7`。使用 Chromium 运行配套入口可复核原型的输入、上下循环、原位改稿和草稿隔离。 [原生复测入口](../tests/TeXeed.Mac.Tests/ai_conversation_search_native/run.py) · [逐次原生样本](../tests/performance-baselines/macos-ai-conversation-search-20261206/native.json) · [原型回归](../prototypes/ai-chat-v02/conversation-search-browser.test.cjs)
 
+### macOS AI 会话查找栏的控件和焦点（2026-12-09）
+
+以 KUMA 的 Windows 0.6.29 主窗口记录为参照，780 × 700 面板的查找框、计数和两箭头在 `0` 与 `2/2` 两种状态下与构建 205 的最大矩形分量差为 0.36。打开或关闭查找保留正在阅读的长段位置，点箭头可循环定位并取得焦点。Esc 在会话区关闭查找并返回主编辑框。以构建 204 做七对 AppKit 复测，四次查找的同步耗时配对中位差为 −0.65 至 −0.23 ms，首次输入的净在用堆增量主要来自原版字号及字族。 [两端读数、性能样本与复测](../tests/performance-baselines/macos-ai-search-controls-20261209/README.md)
+
 ### macOS AI 练习判题标记（2026-12-06）
 
 同一 Windows 判题夹具在 Mac 原生中从 24→42 点的评分行改为保持 24 点，符号距输入框 5 点，两者中线重合。短评和长评均通过对应字段与标记的辅助说明读取。构建 54 和候选的七对原生样本中，同步布局为 1.06→1.94 ms，含延迟配对中位差 +0.42 ms，净在用堆增加 56,768 B，可见控件 27→27。首次评分创建行内符号和约束，并设置原生提示与辅助说明。原型最终七对同步为 5.20→4.80 ms，控件 15→15，评分行保持 54 CSS px。浏览器的单变量实验将原型初版的等待归于半粗字形首次使用阅读区字族，最终采用系统字族。 [两端读数与性能样本](../tests/performance-baselines/macos-ai-grade-mark-20261206/)
