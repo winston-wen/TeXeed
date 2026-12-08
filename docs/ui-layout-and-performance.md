@@ -2140,6 +2140,8 @@ Windows 原版 `--ai-revision-source-only --offscreen` 和 AppKit 用同样的 1
 
 构建 221 在同轮续答结束并保存后显示新增正文。用户滚到后续轮次时，按回复到达那一刻的视口保留原段落的屏幕位置。AppKit 只在目标视口超出当前文档高度时补齐该区域的 TextKit 布局。前台 876 点及 479、300 点分栏均复测了滚轮、长回复和焦点。 [WPF 依据、AppKit 与浏览器配对样本](../tests/performance-baselines/macos-ai-practice-continuation-viewport-20261209/)
 
+构建 222 在 AI 改稿写回和连带复核结束时，以当时的可见轮次定位。读者位于后续轮次时，正文、焦点和选区在写回前后的可见位置均保持。AppKit 七对样本中，构建 221 的两次位移为 838.902、610 点，构建 222 为 −0.098、0 点。原型在独立审批窗仍打开时滚动并选择后续正文，批准改稿后位置和选区均保持。 [两端依据与配对数据](../tests/performance-baselines/macos-ai-revision-writeback-viewport-20261209/)
+
 ### macOS 回答正文及表格的键盘菜单
 
 回答与表格的 Shift+F10 在 AppKit 复用原菜单命令和当前选区。与构建 94 对照的七对样本中，键盘弹出中位数介于 0.167 和 0.233 ms，菜单关闭后控件数与基准一致。基准未打开键盘菜单。新增菜单的净在用堆配对中位差为 +0.79 至 +0.88 MB，包含原生菜单和系统转接内存。鼠标入口首次弹出为 14.204 → 14.142 ms，净在用堆配对中位差为 +3,504 B。 [同夹具步骤及原始样本](../tests/performance-baselines/macos-ai-answer-keyboard-context-20261206/)

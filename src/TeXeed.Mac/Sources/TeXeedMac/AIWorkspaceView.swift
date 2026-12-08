@@ -699,13 +699,13 @@ private extension NSAttributedString.Key {
         renderTranscript(scrollToEnd: false)
     }
 
-    func show(_ notebook: AINotebook?, selectedID: String? = nil, replaceDraft: Bool = true, completingPractice: Bool = false) {
+    func show(_ notebook: AINotebook?, selectedID: String? = nil, replaceDraft: Bool = true, completingReply: Bool = false) {
         let selected = selectedID ?? notebook?.activeConversationId
         let conversations = notebook?.conversations ?? []
         let next = selected.flatMap { id in conversations.first { $0.id == id } } ?? conversations.first
         let nextScope = next.map { ReadingScope(root: projectRoot, conversation: $0.id) }
         let replacingConversation = nextScope != readingScope
-        let transcriptChanged = completingPractice || replacingConversation || next?.turns != current?.turns ||
+        let transcriptChanged = completingReply || replacingConversation || next?.turns != current?.turns ||
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor ||
             next?.branchTablePreview != current?.branchTablePreview || next?.showsUnsentBranchOrigin != current?.showsUnsentBranchOrigin
         if replacingConversation {
@@ -735,7 +735,7 @@ private extension NSAttributedString.Key {
         readingScope = nextScope
         current = next
         let scrollToEnd = followsLiveReply
-        if completingPractice { setActivity("", sending: false, redrawTranscript: false) }
+        if completingReply { setActivity("", sending: false, redrawTranscript: false) }
         if replacingConversation {
             composerChoicesPopup?.close(restoreAnchor: false)
             answerMenusWithReadingLineHeight.removeAll(keepingCapacity: true)
@@ -785,7 +785,7 @@ private extension NSAttributedString.Key {
         for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = next != nil && !savingFollowUps }
         relationButton.isEnabled = next != nil
         if transcriptChanged {
-            renderTranscript(scrollToEnd: scrollToEnd, preservingReadingTurn: (continuingPractice || completingPractice) && !replacingConversation)
+            renderTranscript(scrollToEnd: scrollToEnd, preservingReadingTurn: (continuingPractice || completingReply) && !replacingConversation)
         }
         else if annotationsChanged || bookmarkFlagsChanged {
             if annotationsChanged { resolveAnswerAnnotations() }

@@ -1828,7 +1828,7 @@ function mountReadingPictureFlow(viewport,history=false){
      if(reply){reply.answer=text;delete reply.answerHtml;}
    }
    function report(text){
-     setReply(reply?.annotationEdits?.length?reply.answer+' '+text:text);if(reply){persist();renderTurns();}status(text);
+     setReply(reply?.annotationEdits?.length?reply.answer+' '+text:text);if(reply){persist();renderTurns(true);}status(text);
    }
    if(binding?.entryId&&!entry){report('无法确定这条批注的来源，请重新选择原文。');return;}
    if(conversation.permission==='只读'){report('当前为只读，改稿未写入。');return;}
@@ -1977,7 +1977,7 @@ function mountReadingPictureFlow(viewport,history=false){
               written.push(item.turn);
               const undoDecision=primary&&reply?turnDecision.finish(reply):null;
               if(reply){const result=receipt();reply.annotationEdits=result.allEdits;setReply(result.message);}
-              if(commitBatch([item],'AI',primary?plan.aliases:[])){renderTurns();return true;}
+              if(commitBatch([item],'AI',primary?plan.aliases:[])){renderTurns(true);return true;}
               undoDecision?.();
               written.pop();
               if(reply){reply.annotationEdits=priorEdits;setReply(previousReply);}

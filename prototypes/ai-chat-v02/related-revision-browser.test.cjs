@@ -209,7 +209,85 @@ async function cancelApprovalKeepsProjectFocus(browser) {
   } finally { await page.close(); }
 }
 
-(async () => {
+async function revisionWhileReading(browser, index = path.join(__dirname, 'index.html'), measure = false) {
+  const page = await browser.newPage({ viewport: { width: 970, height: 790 } });
+  page.setDefaultTimeout(5000);
+  const text = '无关答复的第 18 段。';
+  const replacement = '更新后的约定。' + '由该约定推得相同的结论。'.repeat(65);
+  try {
+    await page.addInitScript(() => {
+      const chat = {id: 'fixture-viewport', title: '改稿期间阅读', draft: '', turns: [], entries: [], permission: '执行前询问', next: 1};
+      localStorage.setItem('texeed-ai-baseline-v02-test', JSON.stringify({active: chat.id, conversations: [chat],
+        sampleHistoryVersion: 1, visualMediaVersion: 1, events: []}));
+    });
+    await page.goto(pathToFileURL(path.resolve(index)).href + '?test=1');
+    await page.evaluate(() => {
+      const chat = current();
+      const completed = {sentAt: '2026-12-07T00:00:00Z', answeredAt: '2026-12-07T00:00:03Z', incomplete: false, segments: []};
+      chat.turns = [
+        { ...completed, id: 'writeback-source', question: '原问题', answer: '旧说明留其余内容。' },
+        { ...completed, id: 'writeback-later', question: '其他问题',
+          answer: Array.from({length: 32}, (_, i) => '无关答复的第 ' + (i + 1) + ' 段。').join('\n\n') }
+      ];
+      chat.permission = '执行前询问';
+      chat.draft = '';
+      chat.entries = [];
+      renderConversation();
+    });
+    await page.locator('#composer').fill('请改写第 1 轮：把「旧说明」改为「' + replacement + '」');
+    await page.locator('#send').click();
+    const approval = page.getByRole('dialog', { name: '允许修改会话正文？' });
+    try { await approval.waitFor(); }
+    catch (error) {
+      error.message += '\n' + await page.evaluate(() => $('status').textContent);
+      throw error;
+    }
+    const paragraph = page.getByText(text, { exact: true });
+    await paragraph.evaluate(el => el.scrollIntoView({block: 'center'}));
+    const ruler = await paragraph.boundingBox();
+    const view = await page.locator('#reader').boundingBox();
+    await page.mouse.move(view.x + 16, view.y + view.height / 2);
+    await page.mouse.wheel(0, 50);
+    await page.waitForFunction(y => [...document.querySelectorAll('#writeback-later p')].some(el =>
+      el.textContent === '无关答复的第 18 段。' && el.getBoundingClientRect().y < y - 25), ruler.y);
+    await paragraph.evaluate(el => {
+      el.closest('.answer').focus({preventScroll: true});
+      const selection = getSelection(), range = document.createRange();
+      range.selectNodeContents(el);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    });
+    const cdp = measure ? await page.context().newCDPSession(page) : null;
+    if (cdp) {
+      await cdp.send('HeapProfiler.collectGarbage');
+      await cdp.send('HeapProfiler.startSampling', {samplingInterval: 1024, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true});
+    }
+    const sample = await approval.getByRole('button', {name: '同意修改'}).evaluate(async (button, landmark) => {
+      const reader = document.querySelector('#reader');
+      const find = () => [...document.querySelectorAll('#writeback-later p')].find(el => el.textContent === landmark);
+      const relativeY = () => find().getBoundingClientRect().top - reader.getBoundingClientRect().top;
+      const before = relativeY(), start = performance.now();
+      button.click();
+      const actionMs = performance.now() - start;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const settledMs = performance.now() - start;
+      const viewport = reader.getBoundingClientRect();
+      const visibleControls = [...reader.querySelectorAll('input,textarea,select,button,[role=button]')].filter(el => {
+        const bounds = el.getBoundingClientRect();
+        return bounds.height > 0 && bounds.width > 0 && bounds.bottom > viewport.top && bounds.top < viewport.bottom;
+      }).length;
+      return {before, after: relativeY(), actionMs, settledMs, visibleControls,
+        focus: document.activeElement === find().closest('.answer'), selection: getSelection().toString()};
+    }, text);
+    const profile = cdp ? (await cdp.send('HeapProfiler.stopSampling')).profile : null;
+    if (profile) sample.sampledBytes = profile.samples.reduce((total, item) => total + item.size, 0);
+    assert.match(await page.locator('#writeback-source .answer').innerText(), /更新后的约定/);
+    return sample;
+  } finally { await page.close(); }
+}
+
+module.exports = { revisionWhileReading };
+if (require.main === module) (async () => {
   const browser = await chromium.launch({ headless: true, args: [
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'
   ] });
@@ -219,6 +297,10 @@ async function cancelApprovalKeepsProjectFocus(browser) {
     await exercise(browser, '执行前询问', true);
     await feedbackBeforeApproval(browser);
     await cancelApprovalKeepsProjectFocus(browser);
+    const view = await revisionWhileReading(browser);
+    assert.ok(Math.abs(view.before - view.after) < .5, JSON.stringify(view));
+    assert.equal(view.focus, true);
+    assert.equal(view.selection, '无关答复的第 18 段。');
     console.log('PASS sequential related revision, independent refusals, unchanged drafts and frozen branch context');
   } finally {
     await browser.close();

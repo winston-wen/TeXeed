@@ -1,0 +1,615 @@
+{
+  "phase": "viewport",
+  "medians": {
+    "elapsedMilliseconds": {
+      "baseline": 3430.107875,
+      "candidate": 3255.62075,
+      "pairedDelta": -81.97983299999987
+    },
+    "visiblePrimaryMilliseconds": {
+      "baseline": 3430.106625,
+      "candidate": 3255.619375,
+      "pairedDelta": -81.97991600000023
+    },
+    "netLiveHeapAt520ms": {
+      "baseline": 2741616,
+      "candidate": 2508272,
+      "pairedDelta": -233344
+    },
+    "visibleControls": {
+      "baseline": 22,
+      "candidate": 21,
+      "pairedDelta": -1
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3289.470125,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2707440,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 1116.6016666666667,
+            "focus": true,
+            "netHeap": 1939936,
+            "selection": true,
+            "settledMs": 1428.525917,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1261.514125
+          },
+          {
+            "finalY": 876.5999999999999,
+            "focus": true,
+            "netHeap": -626192,
+            "selection": true,
+            "settledMs": 599.308459,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 432.124792
+          }
+        ],
+        "visibleControls": 22,
+        "visiblePrimaryMilliseconds": 3289.468666,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3207.490292,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2504752,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 277.6016666666667,
+            "focus": true,
+            "netHeap": 1168128,
+            "selection": true,
+            "settledMs": 1386.569334,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1215.842959
+          },
+          {
+            "finalY": 266.59999999999945,
+            "focus": true,
+            "netHeap": -2035904,
+            "selection": true,
+            "settledMs": 583.099166,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 412.3445
+          }
+        ],
+        "visibleControls": 21,
+        "visiblePrimaryMilliseconds": 3207.48875,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3242.889625,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2508272,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 277.6016666666667,
+            "focus": true,
+            "netHeap": -832208,
+            "selection": true,
+            "settledMs": 1404.422209,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1233.702084
+          },
+          {
+            "finalY": 266.59999999999945,
+            "focus": true,
+            "netHeap": -2043648,
+            "selection": true,
+            "settledMs": 608.768084,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 443.319667
+          }
+        ],
+        "visibleControls": 21,
+        "visiblePrimaryMilliseconds": 3242.888208,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3241.77925,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2741616,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 1116.6016666666667,
+            "focus": true,
+            "netHeap": 1943136,
+            "selection": true,
+            "settledMs": 1341.9870409999999,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1177.471875
+          },
+          {
+            "finalY": 876.5999999999999,
+            "focus": true,
+            "netHeap": -626656,
+            "selection": true,
+            "settledMs": 596.371041,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 426.129541
+          }
+        ],
+        "visibleControls": 22,
+        "visiblePrimaryMilliseconds": 3241.777667,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3256.136458,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2789136,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 1116.6016666666667,
+            "focus": true,
+            "netHeap": -103696,
+            "selection": true,
+            "settledMs": 1409.983584,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1242.60575
+          },
+          {
+            "finalY": 876.5999999999999,
+            "focus": true,
+            "netHeap": -625040,
+            "selection": true,
+            "settledMs": 597.02425,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 431.975625
+          }
+        ],
+        "visibleControls": 22,
+        "visiblePrimaryMilliseconds": 3256.135083,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3247.955667,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2500416,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 277.6016666666667,
+            "focus": true,
+            "netHeap": -839536,
+            "selection": true,
+            "settledMs": 1394.3142910000001,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1225.456916
+          },
+          {
+            "finalY": 266.59999999999945,
+            "focus": true,
+            "netHeap": -104864,
+            "selection": true,
+            "settledMs": 599.674209,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 432.976542
+          }
+        ],
+        "visibleControls": 21,
+        "visiblePrimaryMilliseconds": 3247.954208,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3255.62075,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2550416,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 277.6016666666667,
+            "focus": true,
+            "netHeap": -803856,
+            "selection": true,
+            "settledMs": 1397.940667,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1230.278209
+          },
+          {
+            "finalY": 266.59999999999945,
+            "focus": true,
+            "netHeap": -104752,
+            "selection": true,
+            "settledMs": 603.485917,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 432.729208
+          }
+        ],
+        "visibleControls": 21,
+        "visiblePrimaryMilliseconds": 3255.619375,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 4193.884667,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2840944,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 1116.6016666666667,
+            "focus": true,
+            "netHeap": -58656,
+            "selection": true,
+            "settledMs": 1783.1319170000002,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1616.484667
+          },
+          {
+            "finalY": 876.5999999999999,
+            "focus": true,
+            "netHeap": -585712,
+            "selection": true,
+            "settledMs": 788.166333,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 622.086458
+          }
+        ],
+        "visibleControls": 22,
+        "visiblePrimaryMilliseconds": 4193.8835,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3460.223917,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2735760,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 1116.6016666666667,
+            "focus": true,
+            "netHeap": -276784,
+            "selection": true,
+            "settledMs": 1488.860625,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1318.13375
+          },
+          {
+            "finalY": 876.5999999999999,
+            "focus": true,
+            "netHeap": -616224,
+            "selection": true,
+            "settledMs": 641.421792,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 475.424708
+          }
+        ],
+        "visibleControls": 22,
+        "visiblePrimaryMilliseconds": 3460.222792,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3308.002125,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2508080,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 277.6016666666667,
+            "focus": true,
+            "netHeap": 942896,
+            "selection": true,
+            "settledMs": 1379.007625,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1215.114167
+          },
+          {
+            "finalY": 266.59999999999945,
+            "focus": true,
+            "netHeap": -2015888,
+            "selection": true,
+            "settledMs": 621.080834,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 452.080667
+          }
+        ],
+        "visibleControls": 21,
+        "visiblePrimaryMilliseconds": 3308.000834,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3414.323042,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2509616,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 277.6016666666667,
+            "focus": true,
+            "netHeap": 948032,
+            "selection": true,
+            "settledMs": 1471.769959,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1305.954875
+          },
+          {
+            "finalY": 266.59999999999945,
+            "focus": true,
+            "netHeap": -2024880,
+            "selection": true,
+            "settledMs": 624.626417,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 457.896625
+          }
+        ],
+        "visibleControls": 21,
+        "visiblePrimaryMilliseconds": 3414.321875,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3503.663417,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2743568,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 1116.6016666666667,
+            "focus": true,
+            "netHeap": -242320,
+            "selection": true,
+            "settledMs": 1406.142166,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1235.411625
+          },
+          {
+            "finalY": 876.5999999999999,
+            "focus": true,
+            "netHeap": -639136,
+            "selection": true,
+            "settledMs": 599.581417,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 433.00225
+          }
+        ],
+        "visibleControls": 22,
+        "visiblePrimaryMilliseconds": 3503.66225,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3430.107875,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2741536,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 1116.6016666666667,
+            "focus": true,
+            "netHeap": 1729152,
+            "selection": true,
+            "settledMs": 1516.1823749999999,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1354.585458
+          },
+          {
+            "finalY": 876.5999999999999,
+            "focus": true,
+            "netHeap": -631328,
+            "selection": true,
+            "settledMs": 607.195875,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 444.535167
+          }
+        ],
+        "visibleControls": 22,
+        "visiblePrimaryMilliseconds": 3430.106625,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 3472.2005,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 2550528,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "viewport": [
+          {
+            "finalY": 277.6016666666667,
+            "focus": true,
+            "netHeap": 960880,
+            "selection": true,
+            "settledMs": 1538.968167,
+            "stage": "primary",
+            "startY": 277.70000000000005,
+            "visibleControls": 0,
+            "visibleMs": 1372.022459
+          },
+          {
+            "finalY": 266.59999999999945,
+            "focus": true,
+            "netHeap": -102832,
+            "selection": true,
+            "settledMs": 606.4015,
+            "stage": "related",
+            "startY": 266.5999999999999,
+            "visibleControls": 0,
+            "visibleMs": 435.7355
+          }
+        ],
+        "visibleControls": 21,
+        "visiblePrimaryMilliseconds": 3472.199292,
+        "phase": "viewport",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    }
+  ]
+}

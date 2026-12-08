@@ -376,6 +376,8 @@ function renderTurns(preserveReadingTurn=false){
  const readingTurn=preserveReadingTurn===true?readingPosition().turnId:null;
  const readingTurnY=readingTurn?$(readingTurn).getBoundingClientRect().top:null;
  const focused=document.activeElement;
+ const focusedAnswer=preserveReadingTurn===true&&focused?.matches('#thread .answer')?focused.dataset.turn:null;
+ const selection=preserveReadingTurn===true&&!getSelection()?.isCollapsed?captureTranscriptSelection():null;
  const stoppedFooter=focused?.matches('.turn-footer') ? focused.id : null;
  const heading=focused?.matches('.heading-toggle') ? focused.dataset.section : null;
  const reference=focused?.matches('.same-turn-link') ? focused.dataset.revisionRef : null;
@@ -387,6 +389,8 @@ function renderTurns(preserveReadingTurn=false){
  if(stoppedFooter)$(stoppedFooter)?.focus({preventScroll:true});
  else if(heading)$(heading)?.querySelector('.heading-toggle')?.focus({preventScroll:true});
  else if(reference)$('thread').querySelector('[data-revision-ref="'+CSS.escape(reference)+'"]')?.focus({preventScroll:true});
+ else if(focusedAnswer)$(focusedAnswer)?.querySelector('.answer')?.focus({preventScroll:true});
+ if(selection)restoreTranscriptSelection(selection);
  if(searchQuery)refreshSearchMatches();
 }
 function sourceTextNodes(root){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.parentElement.closest('.same-turn-link,.heading-marker,.margin-notes,.math,svg'))nodes.push(node);}return nodes;}
@@ -1144,8 +1148,8 @@ function openBranchFrom(ctx){
  state.conversations.push(child);if(!persist()){state.conversations.pop();return;}rememberBranchSelection();openConversation(child.id);document.querySelector('.app').focus({preventScroll:true});record('open-branch',{parent:parent.id,source:ctx.block});
 }
 const branchSourceSelections=new Map();
-function rememberBranchSelection(){
- const input=$('composer'),selection=getSelection();
+function captureTranscriptSelection(){
+ const selection=getSelection();
  const endpoint=(node,offset)=>{
   const body=(node?.nodeType===3?node.parentElement:node)?.closest?.('.passage-body');
   if(!body||!$('thread').contains(body))return null;
@@ -1153,7 +1157,6 @@ function rememberBranchSelection(){
   const parts=prefix.cloneContents();parts.querySelectorAll('.same-turn-link,.heading-marker,.margin-notes,.math,svg').forEach(el=>el.remove());
   return [body.closest('.passage').id,parts.textContent.length];
  };
- const inputSelection=[input.selectionStart,input.selectionEnd,input.selectionDirection];
  if(selection.rangeCount&&!selection.isCollapsed){
   const range=selection.getRangeAt(0);
   const atom=range.startContainer===range.endContainer&&range.endOffset===range.startOffset+1
@@ -1161,16 +1164,12 @@ function rememberBranchSelection(){
   const body=atom?.matches?.('.answer .equation > .math')?atom.closest('.passage-body'):null;
   if(body){
    const formula={block:body.closest('.passage').id,tex:atom.dataset.tex,index:Array.from(body.querySelectorAll('.math')).indexOf(atom)};
-   branchSourceSelections.set(current().id,{input:inputSelection,formula});
-   return;
+   return {formula};
   }
  }
- branchSourceSelections.set(current().id,{input:inputSelection,
-  from:endpoint(selection.anchorNode,selection.anchorOffset),to:endpoint(selection.focusNode,selection.focusOffset)});
+ return {from:endpoint(selection.anchorNode,selection.anchorOffset),to:endpoint(selection.focusNode,selection.focusOffset)};
 }
-function restoreBranchSelection(){
- const saved=branchSourceSelections.get(current().id);if(!saved)return;
- $('composer').setSelectionRange(...saved.input);
+function restoreTranscriptSelection(saved){
  if(saved.formula){
   const {block,tex,index}=saved.formula,atom=$(block)?.querySelectorAll('.passage-body .math')[index];
   if(atom?.matches('.equation > .math')&&atom.dataset.tex===tex){
@@ -1186,6 +1185,16 @@ function restoreBranchSelection(){
   return null;
  };
  const a=endpoint(saved.from),b=endpoint(saved.to);if(a&&b)getSelection().setBaseAndExtent(...a,...b);
+}
+function rememberBranchSelection(){
+ const input=$('composer');
+ branchSourceSelections.set(current().id,{input:[input.selectionStart,input.selectionEnd,input.selectionDirection],
+  reading:captureTranscriptSelection()});
+}
+function restoreBranchSelection(){
+ const saved=branchSourceSelections.get(current().id);if(!saved)return;
+ $('composer').setSelectionRange(...saved.input);
+ restoreTranscriptSelection(saved.reading);
 }
 function returnBranchOrigin(){
  const child=current(),source=child.branchSource,parent=source&&state.conversations.find(c=>c.id===source.parentId),turn=parent?.turns.find(t=>t.id===source.turn);if(!parent||!turn){status('原会话或来源已不存在。');return;}

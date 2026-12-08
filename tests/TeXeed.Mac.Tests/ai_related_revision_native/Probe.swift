@@ -64,9 +64,10 @@ import AppKit
             let snapshot: AINotebook = try await Bridge.required({ var r = BridgeRequest("aiNotebook"); r.root = root; return r }())
             let parent = try require(snapshot.conversations.first { $0.id == "root" }, "Parent missing")
             let child = try require(snapshot.conversations.first { $0.id == childID }, "Child missing")
-            try check(parent.turns.count == 3 && parent.turns[0].answer.contains(latest) && parent.turns[2].answer == "独立结论保持原样。",
+            try check(parent.turns.count == 3 && parent.turns[0].answer.contains(latest) &&
+                      (phase == "viewport" ? parent.turns[2].answer.contains("无关答复的第 32 段。") : parent.turns[2].answer == "独立结论保持原样。"),
                       "Unexpected primary, unrelated answer or extra turns")
-            let expected = !before && ["full", "ask", "draft", "feedback", "direction"].contains(phase) ? latest : original
+            let expected = !before && ["full", "ask", "draft", "feedback", "direction", "viewport"].contains(phase) ? latest : original
             try check(parent.turns[1].answer.contains(expected) && parent.turns[1].answer.contains(#"\eqref{1:a}"#), "Dependent conclusion or cross-turn reference changed unexpectedly")
             try check(child.branchAnchor?.previewSource == "x=1" && child.draft == "保留子会话草稿",
                       "Child source snapshot or draft changed")
@@ -344,6 +345,62 @@ import AppKit
             if phase == "close" { related.performClose(nil) }
             else { try decide(phase != "deny", in: related) }
         }
+        var viewport: [[String: Any]] = []
+        if phase == "viewport" {
+            let scroll = try require(reader.enclosingScrollView, "Reader has no enclosing scroll view")
+            let clip = scroll.contentView
+            let port = URL(fileURLWithPath: root)
+            let landmark = "无关答复的第 18 段。"
+            func readingY() -> CGFloat? {
+                let target = (reader.string as NSString).range(of: landmark)
+                guard target.location != NSNotFound, let layout = reader.layoutManager else { return nil }
+                layout.ensureLayout(forCharacterRange: target)
+                let glyph = layout.glyphIndexForCharacter(at: target.location)
+                return layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY +
+                    reader.textContainerOrigin.y - clip.bounds.minY
+            }
+            for (name, published) in [("primary", "原轮新增第 22 段。"), ("related", "连带轮新增第 16 段。")] {
+                try await until("\(name) model holds its write") {
+                    FileManager.default.fileExists(atPath: port.appendingPathComponent(name + ".entered").path)
+                }
+                let y = try require(readingY(), "Later paragraph missing")
+                var target = clip.bounds
+                target.origin.y += y - target.height * 0.6
+                clip.scroll(to: clip.constrainBoundsRect(target).origin)
+                scroll.reflectScrolledClipView(clip)
+                let beforeWheel = clip.bounds.minY
+                let wheel = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1,
+                                    wheel1: -52, wheel2: 0, wheel3: 0)
+                if let wheel, let event = NSEvent(cgEvent: wheel) { scroll.scrollWheel(with: event) }
+                try await until("the user scrolled while the model is held") { clip.bounds.minY > beforeWheel + 10 }
+                try check(window.makeFirstResponder(reader), "Could not focus the later reply")
+                reader.setSelectedRange((reader.string as NSString).range(of: landmark))
+                try await Task.sleep(for: .milliseconds(90))
+                let startY = try require(readingY(), "Later paragraph missing before the revision")
+                try check(startY > 0 && startY < clip.bounds.height, "Later paragraph outside view before the revision")
+                let heapBefore = heap()
+                let began = ContinuousClock.now
+                FileManager.default.createFile(atPath: port.appendingPathComponent(name + ".release").path, contents: Data())
+                try await until("the saved \(name) revision is in the reader") { reader.string.contains(published) }
+                let first = began.duration(to: .now)
+                try await Task.sleep(for: .milliseconds(160))
+                let settled = began.duration(to: .now)
+                let net = heap() - heapBefore
+                let finalY = try require(readingY(), "Later paragraph missing after the revision")
+                let focus = window.firstResponder === reader
+                let selected = reader.selectedRange() == (reader.string as NSString).range(of: landmark)
+                let visible = views(reader).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+                func ms(_ span: Duration) -> Double {
+                    Double(span.components.seconds) * 1_000 + Double(span.components.attoseconds) / 1e15
+                }
+                if ProcessInfo.processInfo.environment["TEXEED_RECORD_REVISION_VIEWPORT"] != "1" {
+                    try check(abs(finalY - startY) < 0.5 && focus && selected,
+                              "Revision shifted later reading: \(startY) → \(finalY), focus: \(focus), selection: \(selected)")
+                }
+                viewport.append(["stage": name, "startY": startY, "finalY": finalY, "focus": focus, "selection": selected,
+                                 "visibleMs": ms(first), "settledMs": ms(settled), "netHeap": net, "visibleControls": visible])
+            }
+        }
         try await until("AI write-back completed") {
             let values = texts(pane)
             if primaryPublished == nil && (values.contains("原轮已保存，正在复核相关轮次…") || values.contains { $0.hasPrefix("AI 修订已写回原轮") }) {
@@ -361,7 +418,8 @@ import AppKit
                   "An approval remained or another app was activated")
         let primary = try await revision(root, "a1")
         let related = try await revision(root, "a2")
-        return ["approvals": approvals, "approvalLayout": approvalLayout, "elapsedMilliseconds": elapsed, "visiblePrimaryMilliseconds": primaryPublished ?? elapsed,
+        return ["approvals": approvals, "approvalLayout": approvalLayout, "viewport": viewport,
+                "elapsedMilliseconds": elapsed, "visiblePrimaryMilliseconds": primaryPublished ?? elapsed,
                 "approvalReadyMilliseconds": approvalReady ?? 0, "approvalVisibleControls": approvalControls,
                 "netLiveHeapAt520ms": settledHeap, "visibleControls": controls, "primaryHistory": primary.history?.count ?? 0,
                 "relatedHistory": related.history?.count ?? 0, "foregroundUnchanged": true]

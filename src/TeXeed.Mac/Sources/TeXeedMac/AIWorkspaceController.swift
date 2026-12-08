@@ -416,7 +416,7 @@ enum ProjectFileRenameConflict: Error {
         draftEdit = nil
     }
 
-    private func load(root: String, selecting id: String? = nil) async {
+    private func load(root: String, selecting id: String? = nil, completingReply: Bool = false) async {
         let generation = queueGeneration
         do {
             var request = BridgeRequest("aiNotebook")
@@ -431,10 +431,10 @@ enum ProjectFileRenameConflict: Error {
                 value = try await recoverQueue(root: root, conversation: conversationID)
             }
             guard self.root == root, queueGeneration == generation, !Task.isCancelled else { return }
-            view.setActivity("", sending: false)
+            if !completingReply { view.setActivity("", sending: false) }
             // A queued return uses the viewport after the loading notice releases its space.
             if queuedReveal != nil { view.layoutSubtreeIfNeeded() }
-            apply(value, selection: selectedID, replaceDraft: draftEdit == nil)
+            apply(value, selection: selectedID, replaceDraft: draftEdit == nil, completingReply: completingReply)
             preloadComposerCatalog()
         } catch is CancellationError {
             return
@@ -443,7 +443,7 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func apply(_ value: AINotebook, selection: String? = nil, replaceDraft: Bool = true, completingPractice: Bool = false) {
+    private func apply(_ value: AINotebook, selection: String? = nil, replaceDraft: Bool = true, completingReply: Bool = false) {
         var projected = value
         let nextID = selection ?? value.activeConversationId
         if selectedID != nextID {
@@ -473,7 +473,7 @@ enum ProjectFileRenameConflict: Error {
                 return SourceAnnotationTarget.resolve(reference.id, number: number, sources: reference.sources, root: root)
             } ?? []
         }
-        view.show(projected, selectedID: selectedID, replaceDraft: replaceDraft, completingPractice: completingPractice)
+        view.show(projected, selectedID: selectedID, replaceDraft: replaceDraft, completingReply: completingReply)
         refreshEntries()
         if let queuedReveal {
             self.queuedReveal = nil
@@ -930,7 +930,7 @@ enum ProjectFileRenameConflict: Error {
                     unlockSaved = true
                     unlockCompleted(true)
                 }
-                apply(value, selection: id, replaceDraft: false, completingPractice: continuation)
+                apply(value, selection: id, replaceDraft: false, completingReply: continuation)
                 if action != .unlock { mayContinueQueue = conversation?.followUps?.canDispatch == true }
                 if !continuation { view.setActivity("", sending: false) }
                 if action == .unlock, !wasPaused,
@@ -2125,14 +2125,14 @@ enum ProjectFileRenameConflict: Error {
             try checkScope()
             if proposal.awaitingReply == true {
                 if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
-                await load(root: root)
+                await load(root: root, completingReply: true)
                 view.setActivity(proposal.question ?? "等待你确认。", sending: false)
                 return
             }
             if proposal.changes.isEmpty {
                 if proposal.revisionTaskId != nil {
                     if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
-                    await load(root: root)
+                    await load(root: root, completingReply: true)
                 }
                 view.setActivity(proposal.notice ?? "AI 未提交需要写回的修改。", sending: false)
                 return
@@ -2166,7 +2166,7 @@ enum ProjectFileRenameConflict: Error {
         let applied: AIRevision = try await Bridge.required(save)
         try checkScope()
         if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
-        await load(root: root)
+        await load(root: root, completingReply: true)
         try checkScope()
         if applied.related?.isEmpty == false {
             let mailbox = try AIProjectToolMailbox(root: root)
@@ -2195,13 +2195,15 @@ enum ProjectFileRenameConflict: Error {
                     }
                 }
                 try checkScope()
-                await load(root: root)
+                await load(root: root, completingReply: true)
                 try checkScope()
                 let changed = result.turns.map(String.init).joined(separator: "、")
                 let status = changed.isEmpty ? "AI 修订已写回原轮。" : "AI 修订已写回原轮及第 \(changed) 轮。"
                 view.setActivity(status + (result.denied ? "已停止后续连带改稿。" : ""), sending: false)
             } catch {
-                if self.root == root, selectedID == id, queueGeneration == generation { await load(root: root) }
+                if self.root == root, selectedID == id, queueGeneration == generation {
+                    await load(root: root, completingReply: true)
+                }
                 throw error
             }
         } else {

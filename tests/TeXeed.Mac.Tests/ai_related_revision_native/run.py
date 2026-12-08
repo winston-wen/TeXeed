@@ -11,7 +11,7 @@ from statistics import median
 import subprocess
 import tempfile
 from threading import Thread
-from time import sleep
+from time import monotonic, sleep
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -68,7 +68,7 @@ def function(name, suffix, **arguments):
             "arguments": json.dumps(arguments, ensure_ascii=False)}
 
 
-def run_trial(executable, bridge, directory, phase, before=False, formal=False):
+def run_trial(executable, bridge, directory, phase, before=False, formal=False, record_viewport=False):
     project = directory / "project"
     project.mkdir(parents=True)
     (project / "main.tex").write_text("\\documentclass{article}\n\\begin{document}Probe\\end{document}\n")
@@ -83,11 +83,28 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False):
     primary = turn("a1", "公式定义？", BEFORE + "\n\n" + FORMULA)
     related = turn("a2", "这一约定用于后面吗？", RELATED)
     related["EquationReferenceTurns"] = {"1:a": "a1"}
-    unrelated = turn("a3", "无关问题？", OTHER)
+    later = OTHER
+    if phase == "viewport":
+        later += "".join(f"\n\n无关答复的第 {i} 段。" for i in range(1, 33))
+    unrelated = turn("a3", "无关问题？", later)
     original = dict(Id="root", Title="改稿关联", Permission=1 if phase in ("ask", "deny", "close", "permission", "version", "feedback", "direction") else 0,
                     Turns=[primary, related, unrelated], Draft="保留未提交的其他材料")
     path.write_text(json.dumps(dict(ActiveConversationId="root", Conversations=[original]), ensure_ascii=False))
     environment = dict(os.environ, TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(user_home), TEXEED_MAC_BRIDGE=str(bridge))
+    if record_viewport:
+        environment["TEXEED_RECORD_REVISION_VIEWPORT"] = "1"
+
+    def hold_reply(name):
+        (project / f"{name}.entered").touch()
+        release = project / f"{name}.release"
+        deadline = monotonic() + 12
+        while not release.exists() and monotonic() < deadline:
+            sleep(.02)
+        assert release.exists(), name
+
+    def extend(change, name, count):
+        change["paragraphs"].extend({"level": 0, "parts": [{"kind": "text", "value": f"{name}新增第 {i} 段。"}]}
+                                    for i in range(1, count + 1))
 
     def call(command, **fields):
         config = dict(command=command, root=str(project), **fields)
@@ -152,6 +169,9 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False):
                         changes = [edit(row, row["text"].replace("x=1", "x=2") + (extra if row["text"] == BEFORE else ""))
                                    for row in setup["rows"] if "x=1" in row["text"]]
                         assert len(changes) == 2
+                        if phase == "viewport":
+                            extend(changes[0], "原轮", 22)
+                            hold_reply("primary")
                         reply = outcome(json.dumps(dict(target="a1", version=setup["version"], changes=changes, clarification=None), ensure_ascii=False))
                 else:
                     assert setup["potentiallyAffected"][0]["target"] == "a2" and len(setup["potentiallyAffected"]) == 1, setup
@@ -178,6 +198,9 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False):
                         assert page["target"] == "a2" and page["turn"] == 2 and BEFORE in page["rows"][0]["text"], page
                         proposed = dict(target="a2", version=page["version"],
                                         changes=[edit(page["rows"][0], page["rows"][0]["text"].replace(BEFORE, AFTER))])
+                        if phase == "viewport":
+                            extend(proposed["changes"][0], "连带轮", 16)
+                            hold_reply("related")
                         assert phase != "draft" or USER_EDIT in page["rows"][0]["text"], page
                         if phase in ("feedback", "direction") and "opinion" not in results:
                             reply = function("apply_answer_revision", "opinion", **proposed)
@@ -232,7 +255,7 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False):
             source_history = turns[0]["RevisionHistory"]
             assert len(source_history) == 2 and source_history[1]["Author"] == "ai" and AFTER in turns[0]["Answer"]
             related_history = turns[1].get("RevisionHistory") or []
-            wrote_related = not before and phase in ("full", "ask", "draft", "feedback", "direction")
+            wrote_related = not before and phase in ("full", "ask", "draft", "feedback", "direction", "viewport")
             assert len(related_history) == (3 if phase == "draft" else 2 if wrote_related or phase == "version" else 0), turns[1]
             latest = RELATED.replace(BEFORE, AFTER) if wrote_related else RELATED
             if phase in ("feedback", "direction"):
@@ -246,7 +269,9 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False):
                 assert related_history[1]["Author"] == "user" and related_history[2]["Author"] == "ai"
                 assert related_history[1]["Sources"]["a2-answer"] == RELATED + USER_EDIT
                 assert turns[1].get("UserRevisionDraft") is None
-            assert turns[1]["Answer"] == latest and turns[2]["Answer"] == OTHER and not turns[2].get("RevisionHistory")
+            if phase == "viewport":
+                latest += "".join(f"\n\n连带轮新增第 {i} 段。" for i in range(1, 17))
+            assert turns[1]["Answer"] == latest and turns[2]["Answer"] == later and not turns[2].get("RevisionHistory")
             assert not branch_state.get("Turns") and branch_state["BranchAnchor"]["PreviewSource"] == "x=1"
             assert branch_state["InheritedTurns"][0]["Answer"] == primary["Answer"]
             if wrote_related:
@@ -273,13 +298,14 @@ def main():
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--baseline-binary", type=Path)
     parser.add_argument("--baseline-bridge", type=Path)
-    parser.add_argument("--paired-phase", choices=("full", "ask"),
+    parser.add_argument("--paired-phase", choices=("full", "ask", "viewport"),
                         help="Compare the same phase in both versions, with related review enabled on both")
     parser.add_argument("--before", action="store_true")
     parser.add_argument("--build-only", action="store_true")
     parser.add_argument("--activation", action="store_true", help="measure native window activation in foreground")
     phases = ("full", "ask", "deny", "close", "permission", "version", "skip", "draft", "feedback", "direction")
-    parser.add_argument("--phase", choices=phases, action="append")
+    parser.add_argument("--phase", choices=(*phases, "viewport"), action="append")
+    parser.add_argument("--record-viewport", action="store_true", help="record baseline motion without asserting a stable view")
     parser.add_argument("--samples", type=int, default=7)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-ai-related-revision")
     args = parser.parse_args()
@@ -345,14 +371,18 @@ def main():
     if args.baseline_binary:
         pairs = []
         phase = args.paired_phase or "full"
-        for index in range(args.samples):
+        warmups = 2 if phase == "viewport" else 0
+        for index in range(args.samples + warmups):
             configs = [("baseline", args.baseline_binary.resolve(), args.baseline_bridge.resolve(), not args.paired_phase),
                        ("candidate", binary, bridge, False)]
             if index % 2:
                 configs.reverse()
-            pairs.append({label: run_trial(exe, core, directory / f"{index+1}-{label}", phase, before, formal=True)
-                          for label, exe, core, before in configs})
-            print(f"Paired {index+1}/{args.samples}", flush=True)
+            pair = {label: run_trial(exe, core, directory / f"{index+1}-{label}", phase, before, formal=True,
+                                     record_viewport=phase == "viewport" and label == "baseline")
+                    for label, exe, core, before in configs}
+            if index >= warmups:
+                pairs.append(pair)
+                print(f"Paired {len(pairs)}/{args.samples}", flush=True)
         keys = ("elapsedMilliseconds", "visiblePrimaryMilliseconds", "netLiveHeapAt520ms", "visibleControls")
         if phase == "ask":
             keys += ("approvalReadyMilliseconds", "approvalVisibleControls")
@@ -362,7 +392,8 @@ def main():
         result = dict(phase=phase, medians=readings, pairs=pairs)
     else:
         selected = args.phase or (["full"] if args.before else phases)
-        result = {phase: run_trial(binary, bridge, directory / phase, phase, args.before) for phase in selected}
+        result = {phase: run_trial(binary, bridge, directory / phase, phase, args.before,
+                                   record_viewport=args.record_viewport) for phase in selected}
     (directory / "evidence.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(result.get("medians", result), ensure_ascii=False), flush=True)
 
