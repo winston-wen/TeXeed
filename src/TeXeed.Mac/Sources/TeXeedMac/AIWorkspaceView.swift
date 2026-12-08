@@ -647,7 +647,7 @@ private extension NSAttributedString.Key {
         for label in [contextUsage, connectionName] { label.textColor = palette.muted }
         for button in [relationButton, sourceButton, downstreamButton] { button.apply(palette) }
         for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, permissionButton] {
-            button.contentTintColor = button === sendButton || button === stopButton ? composerFocus : palette.muted
+            button.contentTintColor = button === sendButton || button === stopButton ? palette.chatFocus : palette.muted
         }
         for choice in [permissionButton, modelButton, effortButton] { choice.hoverColor = palette.composerChoiceHover }
         onItemsThemeChanged?()
@@ -3996,7 +3996,7 @@ private extension NSAttributedString.Key {
         func branchText(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) -> NSMutableAttributedString {
             var linked = style
             linked[.link] = (branch.targetTurnId.map { "texeed-turn:" + $0 }) ?? "texeed-branch:" + branch.id
-            linked[.foregroundColor] = composerFocus
+            linked[.foregroundColor] = palette.chatFocus
             linked[.texeedBranchMarker] = true
             linked[.texeedInlineBranchDecoration] = true
             linked[.toolTip] = branch.title
@@ -6200,10 +6200,6 @@ private extension NSAttributedString.Key {
             : NSColor(srgbRed: 240 / 255, green: 242 / 255, blue: 245 / 255, alpha: 1)
     }
 
-    private var composerFocus: NSColor {
-        palette.dark ? NSColor(srgbRed: 201 / 255, green: 121 / 255, blue: 140 / 255, alpha: 1) : palette.accent
-    }
-
     private var composerPanelHasFocus: Bool {
         guard let window else { return false }
         if !(window is TeXeedWindow) { return window.firstResponder === composer }
@@ -6213,7 +6209,7 @@ private extension NSAttributedString.Key {
     }
 
     private func updateComposerDivider(focused: Bool) {
-        if let composerDivider { paint(composerDivider, focused ? composerFocus : palette.practiceGuide) }
+        if let composerDivider { paint(composerDivider, focused ? palette.chatFocus : palette.practiceGuide) }
     }
     func focusComposer() { window?.makeFirstResponder(composer) }
 

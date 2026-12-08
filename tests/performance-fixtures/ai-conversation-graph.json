@@ -1,0 +1,6 @@
+[
+  {"id":"root","title":"根会话 ROOT","draft":"父会话草稿 R-17"},
+  {"id":"child","title":"子会话 CHILD 很长的标题用于测试鼠标提示、折行规则与截断","parent":"root","draft":"子会话草稿 C-29"},
+  {"id":"grandchild","title":"孙会话 GRANDCHILD","parent":"child","draft":"孙会话草稿 G-13"},
+  {"id":"sibling","title":"同级会话 PEER","parent":"root","draft":"同级草稿 S-17"}
+]

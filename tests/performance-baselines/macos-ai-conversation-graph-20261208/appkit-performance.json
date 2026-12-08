@@ -1,0 +1,246 @@
+{
+  "baseline": "32835a40",
+  "order": [
+    "before",
+    "candidate",
+    "candidate",
+    "before"
+  ],
+  "runs": {
+    "before": [
+      [
+        {
+          "heapBytesAtSettling": 25536,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.339542,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 30544,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.303959,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 30144,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.339583,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": -17968,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.331167,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 3200,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.374333,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 25904,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.504167,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 25184,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.300125,
+          "visibleControls": 31,
+          "visibleViews": 108
+        }
+      ],
+      [
+        {
+          "heapBytesAtSettling": 26176,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.390541,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 25424,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.379666,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 29744,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.358083,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 7680,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.325167,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": -13552,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.304333,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 25424,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.385708,
+          "visibleControls": 31,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 25184,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.330541,
+          "visibleControls": 31,
+          "visibleViews": 108
+        }
+      ]
+    ],
+    "candidate": [
+      [
+        {
+          "heapBytesAtSettling": 29568,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.34,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": 29216,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.425875,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": 39296,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.304375,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": 6560,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.271084,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": -7888,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.338333,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": 30384,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.366042,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": 34048,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.315834,
+          "visibleControls": 31,
+          "visibleViews": 105
+        }
+      ],
+      [
+        {
+          "heapBytesAtSettling": 29280,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.470292,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": 35376,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.358042,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": 29728,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.310375,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": 9840,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.306208,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": -37152,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.419667,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": 30448,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.336583,
+          "visibleControls": 31,
+          "visibleViews": 105
+        },
+        {
+          "heapBytesAtSettling": 29616,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.321709,
+          "visibleControls": 31,
+          "visibleViews": 105
+        }
+      ]
+    ]
+  },
+  "delta": {
+    "heapBytesAtSettling": {
+      "median": 4232.0,
+      "min": -23600,
+      "max": 24528
+    },
+    "retainedGraphs": {
+      "median": 0.0,
+      "min": 0,
+      "max": 0
+    },
+    "synchronousMilliseconds": {
+      "median": -0.020291499999999907,
+      "min": -0.1381249999999996,
+      "max": 0.12191600000000014
+    },
+    "visibleControls": {
+      "median": 0.0,
+      "min": 0,
+      "max": 0
+    },
+    "visibleViews": {
+      "median": -3.0,
+      "min": -3,
+      "max": -3
+    }
+  }
+}

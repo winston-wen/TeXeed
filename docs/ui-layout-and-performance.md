@@ -2728,3 +2728,7 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 ### macOS 行间公式追问链接
 
 构建 194 的第一排追问链接占 23.4 点，两枚并排时后文基线与单枚时相同。AppKit 使用与 KUMA 相同的 23 轮对话交错测七对，按公式本体、编号回源的布局稳定中位差分别为 +2.536、+0.759 ms，可见控件数相同。 [按钮命中、正文坐标及配对数据](../tests/performance-baselines/macos-ai-formula-followup-spacing-20261208/)
+
+### macOS AI 会话关系图
+
+构建 195 的关系图沿用同一画布，标题区与横轨分别占用独立区域。在两轮进程交错复测中，从工具栏打开原关系的同步时间配对中位差 −0.020 ms，500 ms 时净在用堆 +4,232 B。可见视图 108 → 105，可见控件同为 31。 [KUMA 几何、矢量报告与性能数据](../tests/performance-baselines/macos-ai-conversation-graph-20261208/)

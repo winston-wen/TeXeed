@@ -1,0 +1,78 @@
+{
+  "graph-330-light": {
+    "fonts": [
+      "MicrosoftYaHei",
+      "MicrosoftYaHeiUI"
+    ],
+    "palette": [
+      "#0969DA",
+      "#1F2328",
+      "#656D76",
+      "#D8DEE4",
+      "#EAEEF2",
+      "#FFFFFF"
+    ],
+    "imageObjects": 0
+  },
+  "graph-620-dark": {
+    "fonts": [
+      "MicrosoftYaHei",
+      "MicrosoftYaHeiUI"
+    ],
+    "palette": [
+      "#2C2525",
+      "#403838",
+      "#5B5353",
+      "#C3B7B8",
+      "#C9798C",
+      "#FFF1F3"
+    ],
+    "imageObjects": 0,
+    "textOrigins": [
+      [
+        20.0,
+        34.343
+      ],
+      [
+        20.0,
+        55.56
+      ],
+      [
+        104.0,
+        115.542
+      ],
+      [
+        146.0,
+        193.542
+      ],
+      [
+        365.045,
+        193.542
+      ],
+      [
+        188.0,
+        271.542
+      ],
+      [
+        146.0,
+        349.542
+      ]
+    ]
+  },
+  "graph-330-dark": {
+    "fonts": [
+      "MicrosoftYaHei",
+      "MicrosoftYaHeiUI"
+    ],
+    "palette": [
+      "#2C2525",
+      "#403838",
+      "#5B5353",
+      "#C3B7B8",
+      "#C9798C",
+      "#F9CC6C",
+      "#FFF1F3"
+    ],
+    "imageObjects": 0
+  }
+}

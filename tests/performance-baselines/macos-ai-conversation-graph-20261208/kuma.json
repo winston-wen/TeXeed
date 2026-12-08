@@ -1,0 +1,39 @@
+{
+  "machine": "KUMA",
+  "version": "0.6.29+071734447796fb5ddc3f5a233f7c6531f8758687",
+  "dpi": 192,
+  "coordinateOrigin": "Top left of the content below the workspace tabs, in DIP",
+  "layouts": [
+    {"panel":[620,727],"title":[20,16,580,22.61],"help":[20,42.61,580,15.96],"viewport":[0,58.57,620,668.43],"horizontalScroller":null},
+    {"panel":[330,727],"title":[20,16,290,22.61],"help":[20,42.61,290,15.96],"viewport":[0,58.57,330,656.43],"horizontalScroller":[0,715,330,12]}
+  ],
+  "headingFont": "MicrosoftYaHeiUI",
+  "nodeFont": "MicrosoftYaHei",
+  "headingBaseline": [34.343,55.56],
+  "canvas": [468,336],
+  "nodes": [
+    {"id":"root","frame":[92,82.57,260,54],"baseline":115.542,"narrowVisibleWidth":238},
+    {"id":"child","frame":[134,160.57,260,54],"baseline":193.542,"narrowVisibleWidth":196,"renderedTitle":"子会话 CHILD 很长的标题用于测…"},
+    {"id":"grandchild","frame":[176,238.57,260,54],"baseline":271.542,"narrowVisibleWidth":154},
+    {"id":"sibling","frame":[134,316.57,260,54],"baseline":349.542,"narrowVisibleWidth":196}
+  ],
+  "nodeStyle": {"fontSize":15,"radius":5,"textInset":12,"textWidth":236,"stroke":1,"currentStroke":1.5,"selectionStroke":2},
+  "palette": {
+    "dark":{"background":"#2C2525","panel":"#403838","ink":"#FFF1F3","muted":"#C3B7B8","border":"#5B5353","focus":"#C9798C"},
+    "light":{"background":"#FFFFFF","panel":"#EAEEF2","ink":"#1F2328","muted":"#656D76","border":"#D8DEE4","focus":"#0969DA"}
+  },
+  "interaction": {
+    "initialFocus":"MainWindow",
+    "blankPointer":"Arrow",
+    "nodePointer":"Hand",
+    "tooltipContent":"子会话 CHILD 很长的标题用于测试鼠标提示、折行规则与截断",
+    "tooltipOpeningObserved":false,
+    "clickedFocus":"AiConversationGraph",
+    "keyboardOffsets":[22,64,106],
+    "enterOpens":"grandchild",
+    "returnedFocus":"Button",
+    "returnedOffset":106,
+    "pageOffset":138
+  },
+  "captureDirectory": "artifacts/ai-relations-layout-0629"
+}

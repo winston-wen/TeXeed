@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 struct AIConversationRelation: Decodable, Equatable {
     let id: String
@@ -26,6 +27,15 @@ struct AIConversationGraphLayout {
     let nodes: [Node]
     let routes: [Route]
     let size: CGSize
+
+    private static let firstRowY: CGFloat = 24
+    private static let rowStride: CGFloat = 78
+
+    func nodeIndex(at point: CGPoint) -> Int? {
+        guard point.y >= Self.firstRowY, point.y < size.height else { return nil }
+        let index = Int((point.y - Self.firstRowY) / Self.rowStride)
+        return nodes.indices.contains(index) && nodes[index].rect.contains(point) ? index : nil
+    }
 
     init(conversations: [AIConversationRelation], focus: String) {
         let names = Dictionary(conversations.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
@@ -80,7 +90,8 @@ struct AIConversationGraphLayout {
         let left = 92 + max(0, (routes.map(\.lane).max() ?? 0) * 8 - 60)
         nodes = order.enumerated().map { index, id in
             Node(id: id, title: names[id, default: ""], rect: CGRect(
-                x: CGFloat(left + min(depth[id, default: 0], 6) * 42), y: CGFloat(24 + index * 78), width: 260, height: 54))
+                x: CGFloat(left + min(depth[id, default: 0], 6) * 42), y: Self.firstRowY + CGFloat(index) * Self.rowStride,
+                width: 260, height: 54))
         }
         size = CGSize(width: (nodes.map { $0.rect.maxX }.max() ?? 328) + 32,
                       height: (nodes.last?.rect.maxY ?? 76) + 24)
@@ -90,6 +101,11 @@ struct AIConversationGraphLayout {
 @MainActor final class AIConversationGraph: NSView {
     private let canvas: Canvas
     private let current: String
+    private let scroll = AIReadingDocumentScrollView()
+    private let header = NSView()
+    private let title = Heading(labelWithString: "会话关系")
+    private let help = Heading(labelWithString: "双击打开会话")
+    private var palette = Palette(dark: true)
 
     init(conversations: [AIConversationRelation], current: String, open: @escaping (String) -> Void) {
         self.current = current
@@ -97,34 +113,87 @@ struct AIConversationGraphLayout {
         canvas = Canvas(layout: layout, current: current, open: open)
         super.init(frame: .zero)
         setAccessibilityIdentifier("TeXeed.AIConversationGraph")
-        let scroll = NSScrollView()
         scroll.drawsBackground = false
-        scroll.hasVerticalScroller = true
-        scroll.hasHorizontalScroller = true
-        scroll.autohidesScrollers = true
+        scroll.automaticallyAdjustsContentInsets = false
+        scroll.scrollerStyle = .legacy
         scroll.documentView = canvas
-        let title = NSTextField(labelWithString: "会话关系")
-        title.font = .systemFont(ofSize: 17)
-        let help = NSTextField(labelWithString: "双击打开会话")
-        help.textColor = .secondaryLabelColor
-        let header = NSStackView(views: [title, help])
-        header.orientation = .vertical
-        header.alignment = .leading
-        header.edgeInsets = NSEdgeInsets(top: 16, left: 20, bottom: 0, right: 20)
-        header.spacing = 4
-        let stack = NSStackView(views: [header, scroll])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 0
-        addPinned(stack, to: self)
-        header.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-        scroll.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        title.font = AIBranchNavigationTypography.microsoftYaHei(size: 17, ui: true)
+        title.baseline = 18.343
+        help.font = AIBranchNavigationTypography.microsoftYaHei(size: 12, ui: true)
+        help.baseline = 12.950
+        header.addSubview(title)
+        header.addSubview(help)
+        addSubview(header)
+        addSubview(scroll)
+        needsLayout = true
+        applyTheme()
     }
 
     required init?(coder: NSCoder) { nil }
 
     func update(_ conversations: [AIConversationRelation]) {
         canvas.update(AIConversationGraphLayout(conversations: conversations, focus: current))
+        needsLayout = true
+    }
+
+    override func layout() {
+        super.layout()
+        let top: CGFloat = 16, side: CGFloat = 20, gap: CGFloat = 4
+        let titleHeight: CGFloat = 22.610, helpHeight: CGFloat = 15.960
+        let headerHeight = top + titleHeight + gap + helpHeight
+        let textWidth = max(0, bounds.width - 2 * side)
+        header.frame = NSRect(x: 0, y: 0, width: bounds.width, height: headerHeight)
+        title.frame = NSRect(x: side, y: gap + helpHeight, width: textWidth, height: titleHeight)
+        help.frame = NSRect(x: side, y: 0, width: textWidth, height: helpHeight)
+        scroll.frame = NSRect(x: 0, y: headerHeight, width: bounds.width, height: max(0, bounds.height - headerHeight))
+        scroll.adjustRails(to: canvas.frame.size)
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        needsLayout = true
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyTheme()
+    }
+
+    private func applyTheme() {
+        palette = Palette(dark: effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
+        title.textColor = palette.chatInk
+        help.textColor = palette.chatMuted
+        scroll.applyTheme(dark: palette.dark)
+        canvas.needsDisplay = true
+        needsDisplay = true
+    }
+
+    override var isOpaque: Bool { true }
+    override var isFlipped: Bool { true }
+
+    override func draw(_ dirtyRect: NSRect) {
+        palette.editor.setFill()
+        dirtyRect.fill()
+    }
+
+    private static func drawLine(_ line: CTLine, at point: CGPoint, flipped: Bool) {
+        guard let cg = NSGraphicsContext.current?.cgContext else { return }
+        cg.saveGState()
+        cg.textMatrix = CGAffineTransform(scaleX: 1, y: flipped ? -1 : 1)
+        cg.textPosition = point
+        CTLineDraw(line, cg)
+        cg.restoreGState()
+    }
+
+    private final class Heading: NSTextField {
+        var baseline: CGFloat = 0
+        override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsets() }
+
+        override func draw(_ dirtyRect: NSRect) {
+            let line = CTLineCreateWithAttributedString(attributedStringValue)
+            AIConversationGraph.drawLine(line, at: CGPoint(x: 0, y: isFlipped ? baseline : bounds.height - baseline),
+                                         flipped: isFlipped)
+        }
     }
 
     private final class Canvas: NSView {
@@ -132,7 +201,9 @@ struct AIConversationGraphLayout {
         private var boundsByID: [String: CGRect]
         private let current: String
         private let open: (String) -> Void
+        private let titleFont = AIBranchNavigationTypography.microsoftYaHei(size: 15, ui: false)
         private var selected: Int
+        private var tracking: NSTrackingArea?
 
         init(layout: AIConversationGraphLayout, current: String, open: @escaping (String) -> Void) {
             layoutData = layout
@@ -159,12 +230,13 @@ struct AIConversationGraphLayout {
             boundsByID = Dictionary(uniqueKeysWithValues: layout.nodes.map { ($0.id, $0.rect) })
             selected = layout.nodes.firstIndex { $0.id == priorSelection } ?? layout.nodes.firstIndex { $0.id == current } ?? 0
             setFrameSize(layout.size)
+            toolTip = nil
             needsDisplay = true
         }
 
         override func draw(_ dirtyRect: CGRect) {
             let palette = Palette(dark: effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
-            palette.muted.setStroke()
+            palette.chatMuted.setStroke()
             let lines = NSBezierPath()
             lines.lineWidth = 1.1
             for route in layoutData.routes {
@@ -178,34 +250,43 @@ struct AIConversationGraphLayout {
                 let x = min(from.x, to.x) - 18 - lane * 8
                 lines.move(to: from)
                 lines.line(to: CGPoint(x: x, y: from.y))
+                lines.move(to: CGPoint(x: x, y: from.y))
                 lines.line(to: CGPoint(x: x, y: to.y))
+                lines.move(to: CGPoint(x: x, y: to.y))
                 lines.line(to: to)
-                lines.move(to: CGPoint(x: to.x - 5, y: to.y - 3))
-                lines.line(to: to)
+                lines.move(to: to)
+                lines.line(to: CGPoint(x: to.x - 5, y: to.y - 3))
+                lines.move(to: to)
                 lines.line(to: CGPoint(x: to.x - 5, y: to.y + 3))
             }
             lines.stroke()
-            let style = NSMutableParagraphStyle()
-            style.lineBreakMode = .byTruncatingTail
-            let textAttributes: [NSAttributedString.Key: Any] = [
-                .font: NSFont.systemFont(ofSize: 15), .foregroundColor: palette.ink, .paragraphStyle: style
-            ]
+            let textAttributes: [NSAttributedString.Key: Any] = [.font: titleFont, .foregroundColor: palette.chatInk]
+            var ellipsis: CTLine?
             for (index, node) in layoutData.nodes.enumerated() where dirtyRect.intersects(node.rect) {
                 let box = NSBezierPath(roundedRect: node.rect, xRadius: 5, yRadius: 5)
                 palette.panel.setFill()
                 box.fill()
                 let focused = window?.firstResponder === self && index == selected
-                (focused || node.id == current ? palette.accent : palette.line).setStroke()
+                (focused || node.id == current ? palette.chatFocus : palette.guide).setStroke()
                 box.lineWidth = focused ? 2 : node.id == current ? 1.5 : 1
                 box.stroke()
                 let text = node.title + (node.id == current ? "（当前）" : "")
-                (text as NSString).draw(in: node.rect.insetBy(dx: 12, dy: 18), withAttributes: textAttributes)
+                let full = CTLineCreateWithAttributedString(AIReadingEmoji.style(text, attributes: textAttributes))
+                let width = node.rect.width - 24
+                let line: CTLine?
+                if CTLineGetTypographicBounds(full, nil, nil, nil) > width {
+                    if ellipsis == nil { ellipsis = CTLineCreateWithAttributedString(NSAttributedString(string: "…", attributes: textAttributes)) }
+                    line = CTLineCreateTruncatedLine(full, width, .end, ellipsis)
+                } else { line = full }
+                if let line {
+                    AIConversationGraph.drawLine(line, at: CGPoint(x: node.rect.minX + 12, y: node.rect.minY + 32.972), flipped: true)
+                }
             }
         }
 
         override func mouseDown(with event: NSEvent) {
             let point = convert(event.locationInWindow, from: nil)
-            guard let index = layoutData.nodes.firstIndex(where: { $0.rect.contains(point) }) else { return }
+            guard let index = layoutData.nodeIndex(at: point) else { return }
             window?.makeFirstResponder(self)
             select(index)
             if event.clickCount == 2 { open(layoutData.nodes[index].id) }
@@ -215,20 +296,50 @@ struct AIConversationGraphLayout {
             guard !layoutData.nodes.isEmpty else { return }
             switch event.keyCode {
             case 36: open(layoutData.nodes[selected].id)
-            case 125: select(min(selected + 1, layoutData.nodes.count - 1))
-            case 126: select(max(selected - 1, 0))
+            case 125: select(min(selected + 1, layoutData.nodes.count - 1), reveal: true)
+            case 126: select(max(selected - 1, 0), reveal: true)
             default: super.keyDown(with: event)
             }
         }
 
-        override func becomeFirstResponder() -> Bool { needsDisplay = true; return super.becomeFirstResponder() }
-        override func resignFirstResponder() -> Bool { needsDisplay = true; return super.resignFirstResponder() }
+        override func becomeFirstResponder() -> Bool { invalidateSelection(); return super.becomeFirstResponder() }
+        override func resignFirstResponder() -> Bool { invalidateSelection(); return super.resignFirstResponder() }
 
-        private func select(_ next: Int) {
-            setNeedsDisplay(layoutData.nodes[selected].rect.insetBy(dx: -2, dy: -2))
-            selected = next
-            setNeedsDisplay(layoutData.nodes[next].rect.insetBy(dx: -2, dy: -2))
-            scrollToVisible(layoutData.nodes[next].rect)
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            guard tracking == nil else { return }
+            let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeInKeyWindow, .mouseMoved,
+                                                            .mouseEnteredAndExited, .cursorUpdate], owner: self, userInfo: nil)
+            tracking = area
+            addTrackingArea(area)
+        }
+
+        override func mouseEntered(with event: NSEvent) { updatePointer(at: event.locationInWindow) }
+        override func mouseMoved(with event: NSEvent) { updatePointer(at: event.locationInWindow) }
+        override func cursorUpdate(with event: NSEvent) { updatePointer(at: event.locationInWindow) }
+        override func mouseExited(with event: NSEvent) { toolTip = nil }
+
+        private func updatePointer(at windowPoint: CGPoint) {
+            let point = convert(windowPoint, from: nil)
+            let title = visibleRect.contains(point) ? layoutData.nodeIndex(at: point).map { layoutData.nodes[$0].title } : nil
+            if toolTip != title { toolTip = title }
+            let cursor = title == nil ? NSCursor.arrow : .pointingHand
+            if NSCursor.current !== cursor { cursor.set() }
+        }
+
+        private func invalidateSelection() {
+            if layoutData.nodes.indices.contains(selected) {
+                setNeedsDisplay(layoutData.nodes[selected].rect.insetBy(dx: -2, dy: -2))
+            }
+        }
+
+        private func select(_ next: Int, reveal: Bool = false) {
+            if selected != next {
+                invalidateSelection()
+                selected = next
+                invalidateSelection()
+            }
+            if reveal { scrollToVisible(layoutData.nodes[next].rect) }
         }
     }
 }

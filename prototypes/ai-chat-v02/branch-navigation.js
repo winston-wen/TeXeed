@@ -49,6 +49,14 @@ window.TeXeedBranchNavigation = (() => {
   const byId=id=>document.getElementById(id);
   const map=byId('branch-relations'),parent=byId('branch-upstream'),children=byId('branch-downstream');
   const menu=byId('branch-children'),canvas=byId('relation-canvas');
+  const graphScroll=canvas.parentElement,graphStates=new Map();
+  let currentGraph;
+  function rememberGraph(){
+   if(currentGraph && !graphScroll.closest('.relations-view').hidden){
+    currentGraph.x=graphScroll.scrollLeft;
+    currentGraph.y=graphScroll.scrollTop;
+   }
+  }
   const focusWorkspace=()=>document.querySelector('.app').focus({preventScroll:true});
   function openFromNavigation(id){open(id);focusWorkspace();}
   const list=()=>conversations().filter(c=>parentOf(c)===current().id);
@@ -96,6 +104,9 @@ window.TeXeedBranchNavigation = (() => {
 
   function renderGraph(id){
    const {rows,paths,width,height}=layout(conversations(),id);
+   if(!graphStates.has(id))graphStates.set(id,{selected:id,x:0,y:0});
+   const viewState=graphStates.get(id);
+   currentGraph=viewState;
    const artwork=document.createElementNS(svgNS,'svg');
    artwork.setAttribute('width',width);artwork.setAttribute('height',height);artwork.setAttribute('aria-hidden','true');
    for(const path of paths){
@@ -105,28 +116,39 @@ window.TeXeedBranchNavigation = (() => {
     const node=document.createElement('button');
     node.type='button';node.tabIndex=-1;node.className='relation-node';
     node.style.left=row.x+'px';node.style.top=row.y+'px';
-    node.textContent=row.title+(row.id===id?'（当前）':'');node.classList.toggle('current',row.id===id);
+    const label=document.createElement('span');label.className='relation-label';
+    label.textContent=row.title+(row.id===id?'（当前）':'');node.append(label);
+    node.title=row.title;node.classList.toggle('current',row.id===id);
     node.onclick=()=>{select(i);canvas.focus({preventScroll:true});};
     node.ondblclick=()=>openFromNavigation(row.id);
     node.id='relation-node-'+i;return node;
    });
    canvas.style.width=width+'px';canvas.style.height=height+'px';
    canvas.replaceChildren(artwork,...nodes);
+   graphScroll.scrollTo(viewState.x,viewState.y);
    let selected=0;
    function select(i,reveal=false){
     if(!nodes.length)return;
+    nodes[selected].classList.remove('selected');
     selected=Math.min(nodes.length-1,Math.max(0,i));
-    nodes.forEach((node,index)=>node.classList.toggle('selected',index===selected));
-    if(reveal)nodes[selected].scrollIntoView({block:'nearest',inline:'nearest'});
+    nodes[selected].classList.add('selected');
+    viewState.selected=rows[selected].id;
+    if(reveal){
+     const node=nodes[selected].getBoundingClientRect(),clip=graphScroll.getBoundingClientRect();
+     const x=node.left<clip.left?node.left-clip.left:Math.max(0,node.right-clip.left-graphScroll.clientWidth);
+     const y=node.top<clip.top?node.top-clip.top:Math.max(0,node.bottom-clip.top-graphScroll.clientHeight);
+     graphScroll.scrollBy(x,y);
+    }
    }
-   select(rows.findIndex(row=>row.id===id));
+   const active=rows.findIndex(row=>row.id===viewState.selected);
+   select(active<0?rows.findIndex(row=>row.id===id):active);
    canvas.onkeydown=e=>{
     if(['ArrowUp','ArrowDown'].includes(e.key)){
      e.preventDefault();select(selected+(e.key==='ArrowUp'?-1:1),true);
     }else if(e.key==='Enter'&&rows[selected]){e.preventDefault();openFromNavigation(rows[selected].id);}
    };
   }
-  return {refresh,close,renderGraph};
+  return {refresh,close,renderGraph,rememberGraph,closeGraph:id=>graphStates.delete(id)};
  }
  return {relationId,relationTab,mount,layout};
 })();

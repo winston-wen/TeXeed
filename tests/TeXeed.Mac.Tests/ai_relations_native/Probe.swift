@@ -7,12 +7,6 @@ private struct Probe {
         init(_ message: String) { errorDescription = message }
     }
 
-    @MainActor private final class MenuWitness: NSObject, NSMenuDelegate {
-        private(set) var opened = false
-        func menuWillOpen(_ menu: NSMenu) { opened = true }
-        @objc func cancel(_ timer: Timer) { (timer.userInfo as? NSMenu)?.cancelTracking() }
-    }
-
     static let rootGraph = "texeed://ai-relationships/root"
     static let childGraph = "texeed://ai-relationships/child"
     static let missingGraph = "texeed://ai-relationships/missing"
@@ -39,7 +33,7 @@ private struct Probe {
         let source = WorkspaceView.sourceTabKey(path)
         let defaults = UserDefaults.standard
         defaults.set(false, forKey: "live")
-        if phase == "--seed" || phase == "--measure" {
+        if phase == "--seed" || phase == "--measure" || phase == "--geometry" {
             let layout = phase == "--seed" ? WorkspaceTabLayout(
                 left: .init(tabs: [source, rootGraph], active: rootGraph),
                 right: .init(tabs: [path, childGraph, missingGraph], active: path),
@@ -56,8 +50,12 @@ private struct Probe {
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         delegate.application(app, open: [URL(fileURLWithPath: path)])
         let window = try await component("project opened") { app.windows.first { $0.representedURL?.lastPathComponent == "Main.tex" } }
-        window.setContentSize(NSSize(width: 1280, height: 795))
+        window.setContentSize(NSSize(width: 1280, height: phase == "--geometry" ? 827 : 795))
         let workspace = try require(views(window.contentView).compactMap { $0 as? WorkspaceView }.first, "no workspace")
+        if phase == "--geometry" {
+            try await measureGraphLayout(in: workspace, window: window)
+            return
+        }
         if phase == "--measure" {
             try await measureRelationship(in: workspace)
             return
@@ -107,6 +105,9 @@ private struct Probe {
             try clickTab(childGraph, in: workspace)
             try clickTab(rootGraph, in: workspace)
             let rootCanvas = try await visibleGraph("父会话 ROOT", in: workspace)
+            // In compact windows new tool tabs open in the focused group.
+            try clickTab(childGraph, in: workspace)
+            try check(workspace.baseTabLayout.focused == .right, "history must open in the right group for this fixture")
             try openHistory()
             let history = try await component("history tab") {
                 views(workspace).compactMap { $0 as? AIHistoryView }.first { !$0.isHiddenOrHasHiddenAncestor }
@@ -140,7 +141,9 @@ private struct Probe {
                     views(pane).compactMap { $0 as? NSTextView }.contains { $0.isEditable && $0.string == "子会话草稿 C-29" }
             }
             print("PASS fresh process restored PDF focus, switches hid background pages/status, history renamed live graph, double-click retained conversation draft")
-            try await verifyToolbar(in: workspace)
+            if !CommandLine.arguments.contains("--workspace-only") {
+                try await verifyToolbar(in: workspace)
+            }
         }
     }
 
@@ -150,6 +153,102 @@ private struct Probe {
         let visibleViews: Int
         let visibleControls: Int
         let retainedGraphs: Int
+    }
+
+    static func measureGraphLayout(in workspace: WorkspaceView, window: NSWindow) async throws {
+        let root = try await component("root conversation for graph") { conversation("root", in: workspace) }
+        let trigger = try await component("relationship button") {
+            views(root).compactMap { $0 as? NSButton }.first { $0.toolTip == "会话关系" && $0.isEnabled }
+        }
+        trigger.performClick(nil)
+        let canvas = try await visibleGraph("根会话 ROOT", in: workspace)
+        let graph = try require(views(workspace).compactMap { $0 as? AIConversationGraph }.first { !$0.isHiddenOrHasHiddenAncestor }, "no graph")
+        let layout = try require(Mirror(reflecting: canvas).descendant("layoutData") as? AIConversationGraphLayout, "no node layout")
+        let scroll = try require(canvas.enclosingScrollView, "no graph viewport")
+        let split = try require(views(workspace).first { $0.accessibilityIdentifier() == "TeXeed.BaseSplit" }, "no split")
+        let graphs = views(graph)
+        let title = try require(graphs.compactMap { $0 as? NSTextField }.first { $0.stringValue == "会话关系" }, "no title")
+        let help = try require(graphs.compactMap { $0 as? NSTextField }.first { $0.stringValue == "双击打开会话" }, "no help")
+        func rect(_ view: NSView, _ bounds: NSRect? = nil) -> [CGFloat] {
+            let box = graph.convert(bounds ?? view.bounds, from: view)
+            return [box.minX, graph.isFlipped ? box.minY : graph.bounds.maxY - box.maxY, box.width, box.height]
+        }
+        func move(_ point: NSPoint) throws -> [String: Any] {
+            let event = try require(NSEvent.mouseEvent(with: .mouseMoved, location: canvas.convert(point, to: nil),
+                                                      modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                                                      context: nil, eventNumber: 22, clickCount: 0, pressure: 0), "no mouse move")
+            canvas.mouseMoved(with: event)
+            return ["hand": NSCursor.current == NSCursor.pointingHand, "tip": canvas.toolTip ?? ""]
+        }
+        let initialFocus = window.firstResponder === window
+        let blank = try move(NSPoint(x: 22, y: 86))
+        let hovered = try move(nodePoint(1))
+        let cleared = try move(NSPoint(x: 22, y: 86))
+        canvas.mouseDown(with: mouse(at: nodePoint(1), view: canvas, clicks: 1, in: window))
+        let focusAfterClick = window.firstResponder === canvas
+        let selected = canvas.accessibilityValue() as? String ?? ""
+        let folder = URL(fileURLWithPath: try require(ProcessInfo.processInfo.environment["TEXEED_GRAPH_CAPTURE"], "no output path"))
+        var samples: [[String: Any]] = []
+        for width: CGFloat in [620, 330] {
+            workspace.restoreBaseSplitLeftFraction(1 - width / (split.bounds.width - 2))
+            try await Task.sleep(for: .milliseconds(40))
+            workspace.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+            let rail = scroll.horizontalScroller.flatMap { $0.superview === scroll && !$0.isHidden ? rect($0) : nil }
+            let nodes = layout.nodes.map { node in
+                ["id": node.id, "frame": rect(canvas, node.rect),
+                 "visibleWidth": node.rect.intersection(canvas.visibleRect).width] as [String: Any]
+            }
+            samples.append(["panel": [graph.bounds.width, graph.bounds.height], "title": rect(title), "help": rect(help),
+                            "viewport": rect(scroll.contentView), "canvas": [canvas.bounds.width, canvas.bounds.height],
+                            "horizontalScroller": rail as Any, "nodes": nodes,
+                            "titleFont": title.font?.fontName ?? "", "helpFont": help.font?.fontName ?? ""])
+            try graph.dataWithPDF(inside: graph.bounds).write(to: folder.appendingPathComponent("graph-\(Int(width))-dark.pdf"))
+        }
+        func key(_ code: UInt16, _ characters: String) throws {
+            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                    windowNumber: window.windowNumber, context: nil,
+                                                    characters: characters, charactersIgnoringModifiers: characters,
+                                                    isARepeat: false, keyCode: code), "no graph keyboard event")
+            canvas.keyDown(with: event)
+        }
+        let clip = scroll.contentView
+        clip.scroll(to: .zero)
+        scroll.reflectScrolledClipView(clip)
+        canvas.mouseDown(with: mouse(at: nodePoint(1), view: canvas, clicks: 1, in: window))
+        let singleClickOffset = clip.bounds.minX
+        var keyboard: [[String: Any]] = []
+        for (code, character) in [(126 as UInt16, "\u{f700}"), (125, "\u{f701}"), (125, "\u{f701}")] {
+            try key(code, character)
+            keyboard.append(["selected": canvas.accessibilityValue() as? String ?? "", "x": clip.bounds.minX])
+        }
+        try key(36, "\r")
+        _ = try await component("keyboard opens the grandchild conversation") { conversation("grandchild", in: workspace) }
+        let openedWindowFocus = window.firstResponder === window
+        try clickTab(rootGraph, in: workspace)
+        _ = try await visibleGraph("孙会话 GRANDCHILD", in: workspace)
+        let returned: [String: Any] = ["focusIsTab": (window.firstResponder as? PDFDockTab)?.tabKey == rootGraph,
+                                       "focusIsGraph": window.firstResponder === canvas, "x": clip.bounds.minX]
+        graph.appearance = NSAppearance(named: .aqua)
+        try graph.dataWithPDF(inside: graph.bounds).write(to: folder.appendingPathComponent("graph-330-light.pdf"))
+        var pageOffset: CGFloat?
+        if let rail = scroll.horizontalScroller as? AIReadingScrollbar {
+            let point = NSPoint(x: rail.bounds.maxX - 1, y: rail.bounds.midY)
+            let down = mouse(at: point, view: rail, clicks: 1, in: window)
+            let up = try require(NSEvent.mouseEvent(with: .leftMouseUp, location: down.locationInWindow, modifierFlags: [],
+                                                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                                    eventNumber: 1, clickCount: 1, pressure: 0), "no scroller release")
+            window.postEvent(up, atStart: true)
+            rail.mouseDown(with: down)
+            pageOffset = clip.bounds.minX
+        }
+        let output: [String: Any] = ["initialWindowFocus": initialFocus, "focusAfterClick": focusAfterClick,
+                                     "selection": selected, "blankHover": blank, "nodeHover": hovered, "hoverCleared": cleared,
+                                     "samples": samples, "pageOffset": pageOffset as Any,
+                                     "singleClickOffset": singleClickOffset, "keyboard": keyboard,
+                                     "openedWindowFocus": openedWindowFocus, "returned": returned]
+        let data = try JSONSerialization.data(withJSONObject: output, options: [.sortedKeys])
+        print(String(decoding: data, as: UTF8.self))
     }
 
     static func measureRelationship(in workspace: WorkspaceView) async throws {
@@ -198,45 +297,55 @@ private struct Probe {
         let root = try await component("upstream toolbar opens its source") { conversation("root", in: workspace) }
         let rootButtons = try toolbarButtons(root)
         try await until("root disables upstream and enables downstream") { !rootButtons.up.isEnabled && rootButtons.down.isEnabled }
-        let source = try await component("upstream selects the actual answer source") {
-            views(root).compactMap { $0 as? NSTextView }.first { field in
-                let range = field.selectedRange()
-                guard range.length > 0, NSMaxRange(range) <= field.string.utf16.count else { return false }
-                return (field.string as NSString).substring(with: range) == "Parent answer source marker 483."
+        func sourceGeometry() -> (AIReadingTextView, NSRect, NSRect)? {
+            for reader in views(root).compactMap({ $0 as? AIReadingTextView }) {
+                let quote = (reader.string as NSString).range(of: "Parent answer source marker 483.")
+                guard quote.location != NSNotFound, let scroll = reader.enclosingScrollView,
+                      let window = reader.window else { continue }
+                let screen = reader.firstRect(forCharacterRange: quote, actualRange: nil)
+                let box = reader.convert(window.convertFromScreen(screen), from: nil)
+                if !box.isEmpty { return (reader, box, scroll.documentVisibleRect) }
             }
+            return nil
+        }
+        let source: AIReadingTextView, paragraph: NSRect, viewport: NSRect
+        do {
+            (source, paragraph, viewport) = try await component("upstream centers the actual answer source") {
+                guard let geometry = sourceGeometry(), geometry.2.minY > 0,
+                      abs(geometry.1.minY - geometry.2.midY) < 2 else { return nil }
+                return geometry
+            }
+        } catch {
+            if let (_, box, clip) = sourceGeometry() { fputs("Upstream quote \(box), viewport \(clip)\n", stderr) }
+            throw error
         }
         let window = try require(source.window, "upstream reader did not mount in a window")
-        let scroll = try require(source.enclosingScrollView, "upstream reader has no viewport")
-        let screenRect = source.firstRect(forCharacterRange: source.selectedRange(), actualRange: nil)
-        let paragraph = source.convert(window.convertFromScreen(screenRect), from: nil)
-        let viewport = source.convert(scroll.contentView.bounds, from: scroll.contentView)
-        try check(abs(paragraph.midY - viewport.midY) < 2 && viewport.minY > 0, "upstream quote was not centered in the reader")
-        print("Source quote relative Y: \(paragraph.midY - viewport.minY) of \(viewport.height) pt")
+        try check(window.firstResponder === window && source.selectedRange().length == 0,
+                  "upstream navigation changed the reader selection or project focus")
+        print("Source quote relative Y: \(paragraph.minY - viewport.minY) of \(viewport.height) pt")
         try check(views(root).compactMap { $0 as? NSTextView }.contains { $0.isEditable && $0.string == "父会话草稿 R-17" },
                   "upstream navigation lost the parent draft")
         let menu = try require(rootButtons.down.menu, "downstream has no popup menu")
         try check(menu.items.map(\.title) == ["子会话 已改名"], "one child must still be an explicit renamed menu option")
-        let witness = MenuWitness()
-        menu.delegate = witness
-        let cancel = Timer(timeInterval: 0.25, target: witness, selector: #selector(MenuWitness.cancel(_:)), userInfo: menu, repeats: false)
-        RunLoop.main.add(cancel, forMode: .eventTracking)
-        RunLoop.main.add(cancel, forMode: .common)
         rootButtons.down.performClick(nil)
-        cancel.invalidate()
-        try check(witness.opened, "the native popup did not enter menu tracking")
+        let popup = try await component("native downstream popup") {
+            window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.BranchChildrenPopup" }
+        }
+        try check(window.firstResponder === rootButtons.down && !popup.canBecomeKey, "downstream popup took window focus")
         try check(conversation("root", in: workspace) === root, "clicking downstream alone switched the conversation")
-        let choice = try require(menu.items.first, "child disappeared from the menu")
-        let action = try require(choice.action, "child menu action missing")
-        try check(NSApp.sendAction(action, to: choice.target, from: choice), "child menu did not dispatch")
+        let choice = try await component("child command in the popup") {
+            views(popup.contentView).first { $0.accessibilityIdentifier() == "TeXeed.AI.BranchChild.child" }
+        }
+        try check(choice.accessibilityPerformPress(), "child menu did not dispatch")
         try await until("selecting the sole menu choice opens its own conversation") { conversation("child", in: workspace) === child }
-        print("PASS actual toolbar upstream source selection and explicit single downstream menu choice")
+        print("PASS actual toolbar upstream source position and explicit single downstream menu choice")
     }
 
     static func toolbarButtons(_ pane: AIWorkspaceView) throws -> (up: NSButton, down: NSButton) {
         let toolbar = try require(views(pane).first { $0.accessibilityIdentifier() == "TeXeed.AIBranchToolbar" }, "missing toolbar")
         let buttons = views(toolbar).compactMap { $0 as? NSButton }
         let shown = buttons.filter { !$0.isHiddenOrHasHiddenAncestor }.map(\.title)
-        try check(shown == ["↑ 上游会话", "↓ 下游会话", "会话关系"], "unexpected toolbar buttons: \(shown)")
+        try check(shown == ["会话关系", "↑ 上游会话", "↓ 下游会话"], "unexpected toolbar buttons: \(shown)")
         let up = try require(buttons.first { $0.title == "↑ 上游会话" }, "missing upstream button")
         let down = try require(buttons.first { $0.title == "↓ 下游会话" }, "missing downstream button")
         return (up, down)

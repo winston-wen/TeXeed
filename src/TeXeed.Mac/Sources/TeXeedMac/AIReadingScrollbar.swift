@@ -288,3 +288,49 @@ import AppKit
         NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: owner)
     }
 }
+
+@MainActor final class AIReadingDocumentScrollView: NSScrollView {
+    private lazy var xRail = AIReadingScrollbar(axis: .horizontal, owner: self)
+    private lazy var yRail = AIReadingScrollbar(axis: .vertical, owner: self)
+    private var dark = true
+
+    func applyTheme(dark: Bool) {
+        self.dark = dark
+        (horizontalScroller as? AIReadingScrollbar)?.applyTheme(dark: dark)
+        (verticalScroller as? AIReadingScrollbar)?.applyTheme(dark: dark)
+    }
+
+    func adjustRails(to document: NSSize) {
+        var horizontal = document.width > bounds.width
+        var vertical = document.height > bounds.height
+        horizontal = horizontal || vertical && document.width > bounds.width - AIReadingScrollbar.verticalWidth
+        vertical = vertical || horizontal && document.height > bounds.height - AIReadingScrollbar.horizontalHeight
+        if horizontal, horizontalScroller !== xRail { horizontalScroller = xRail; xRail.applyTheme(dark: dark) }
+        if vertical, verticalScroller !== yRail { verticalScroller = yRail; yRail.applyTheme(dark: dark) }
+        if hasHorizontalScroller != horizontal { hasHorizontalScroller = horizontal }
+        if hasVerticalScroller != vertical { hasVerticalScroller = vertical }
+        tile()
+    }
+
+    override func tile() {
+        let horizontal = hasHorizontalScroller ? AIReadingScrollbar.horizontalHeight : 0
+        let vertical = hasVerticalScroller ? AIReadingScrollbar.verticalWidth : 0
+        let width = max(0, bounds.width - vertical), height = max(0, bounds.height - horizontal)
+        let y = isFlipped ? 0 : horizontal
+        let clip = NSRect(x: 0, y: y, width: width, height: height)
+        if contentView.frame != clip { contentView.frame = clip }
+        if hasHorizontalScroller {
+            horizontalScroller?.frame = NSRect(x: 0, y: isFlipped ? height : 0, width: width, height: horizontal)
+        }
+        if hasVerticalScroller {
+            verticalScroller?.frame = NSRect(x: width, y: y, width: vertical, height: height)
+        }
+    }
+
+    override func reflectScrolledClipView(_ clipView: NSClipView) {
+        super.reflectScrolledClipView(clipView)
+        guard clipView === contentView else { return }
+        (horizontalScroller as? AIReadingScrollbar)?.reflectOrigin(clipView.bounds.origin)
+        (verticalScroller as? AIReadingScrollbar)?.reflectOrigin(clipView.bounds.origin)
+    }
+}

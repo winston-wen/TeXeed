@@ -17,7 +17,8 @@ import CoreText
         let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.microsoft.rdc.macos")
         return descriptors(app.flatMap(Bundle.init(url:))?.url(forResource: "segoeui", withExtension: "ttf")).first
     }()
-    private static let yaHei = descriptors(localDirectory?.appendingPathComponent("msyh.ttc")).first { descriptor in
+    private static let yaHeiFaces = descriptors(localDirectory?.appendingPathComponent("msyh.ttc"))
+    private static let yaHei = yaHeiFaces.first { descriptor in
         (descriptor.object(forKey: .family) as? String) == "Microsoft YaHei UI" ||
         (descriptor.object(forKey: .name) as? String) == "MicrosoftYaHeiUI"
     }
@@ -26,6 +27,13 @@ import CoreText
         ($0.object(forKey: .name) as? String) == "MicrosoftYaHeiUILight"
     }
     private static let uiSymbol = descriptors(localDirectory?.appendingPathComponent("seguisym.ttf")).first
+
+    static func microsoftYaHei(size: CGFloat, ui: Bool) -> NSFont {
+        let name = ui ? "MicrosoftYaHeiUI" : "MicrosoftYaHei"
+        let face = yaHeiFaces.first { ($0.object(forKey: .name) as? String) == name }
+        return face.map { CTFontCreateWithFontDescriptor($0 as CTFontDescriptor, size, nil) as NSFont }
+            ?? NSFont(name: name, size: size) ?? withChineseFallback(.systemFont(ofSize: size))
+    }
 
     static func symbolFont(size: CGFloat) -> NSFont? {
         uiSymbol.map { CTFontCreateWithFontDescriptor($0 as CTFontDescriptor, size, nil) as NSFont }

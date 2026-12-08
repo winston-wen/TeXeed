@@ -1955,6 +1955,7 @@ import UniformTypeIdentifiers
         if relationshipOrder.contains(path) {
             requestBaseSelection(path)
             update()
+            workspace.focusBaseTabHeader(path)
             queueViewPersistence()
             return
         }

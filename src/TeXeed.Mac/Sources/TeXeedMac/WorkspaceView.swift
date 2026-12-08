@@ -14,6 +14,7 @@ struct Palette {
     var thinking: NSColor { color(0x80c693, 0x1a7f37) }
     var chatInk: NSColor { color(0xfff1f3, 0x1f2328) }
     var chatMuted: NSColor { color(0xc3b7b8, 0x656d76) }
+    var chatFocus: NSColor { color(0xc9798c, 0x0969da) }
     var chatHeading: NSColor { color(0xd8c09b, 0x8b6428) }
     var chatDivider: NSColor { color(0x443a36, 0x8c959f) }
     var revisionCaret: NSColor { color(0x62e5ff, 0x005fcc) }
@@ -1389,6 +1390,17 @@ enum WorkspaceTabLocation: Hashable {
         else {
             activateBaseTab(key)
             selectPreviewTab?(key)
+        }
+    }
+
+    func focusBaseTabHeader(_ key: String) {
+        guard let group = baseTabLayout.group(owning: key) else { return }
+        let strip = group == .left ? leftTabs : rightTabs
+        for case let chip as WorkspaceTabChip in strip.arrangedSubviews where chip.workspaceTabKey == key {
+            if let tab = chip.arrangedSubviews.compactMap({ $0 as? PDFDockTab }).first {
+                window?.makeFirstResponder(tab)
+            }
+            break
         }
     }
 

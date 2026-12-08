@@ -2,9 +2,10 @@
 const assert=require('node:assert/strict'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
+const relationFixture=require('../../tests/performance-fixtures/ai-conversation-graph.json');
 
 (async()=>{
- const browser=await chromium.launch({headless:true,executablePath:process.env.TEXEED_BROWSER_PATH});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.TEXEED_BROWSER_PATH,ignoreDefaultArgs:['--hide-scrollbars']});
  try{
   const page=await browser.newPage({viewport:{width:876,height:809}});
   await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?test=1');
@@ -80,6 +81,58 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
    {id:'a',title:'甲',branchSource:{parentId:'b'}},{id:'b',title:'乙',branchSource:{parentId:'a'}},
    {id:'other',title:'不连通'}],'a'));
   assert.deepEqual(cyclic.rows.map(x=>x.id),['a','b']);assert.equal(cyclic.paths.length,2);
-  console.log(JSON.stringify({before,search:open,states:['isolated','root','middle','leaf'],cyclic:cyclic.rows.length}));
+  await page.evaluate(fixture=>{
+   state.conversations=fixture.map(({parent,...node})=>({...node,turns:[],entries:[],next:1,
+    ...(parent?{branchSource:{parentId:parent}}:{})}));
+   openConversation('root');
+  },relationFixture);
+  await map.click();
+  const graphLayout=()=>page.locator('#relations-view').evaluate(view=>{
+   const scroll=view.querySelector('.relation-scroll'),origin=view.getBoundingClientRect();
+   const box=element=>{
+    const bounds=element.getBoundingClientRect();
+    return [bounds.x-origin.x,bounds.y-origin.y,bounds.width,bounds.height];
+   };
+   return {title:box(view.querySelector('h2')),help:box(view.querySelector('p')),
+    scroll:[...box(scroll).slice(0,2),scroll.clientWidth,scroll.clientHeight],
+    nodes:Array.from(view.querySelectorAll('.relation-node'),box),x:scroll.scrollLeft,
+    extent:[scroll.scrollWidth,scroll.scrollHeight],active:view.querySelector('.selected')?.id,
+    canvasFocused:view.querySelector('#relation-canvas')===document.activeElement};
+  });
+  const relations=page.locator('#relations-view');
+  await relations.evaluate(view=>{view.style.width='620px';view.style.height='727px';});
+  const wide=await graphLayout();
+  for(const [key,expected] of Object.entries({title:[20,16,580,22.61],help:[20,42.61,580,15.96]})){
+   assert.ok(wide[key].every((item,i)=>close(item,expected[i])),JSON.stringify(wide));
+  }
+  for(const [i,expected] of [[0,[92,82.57,260,54]],[1,[134,160.57,260,54]],
+   [2,[176,238.57,260,54]],[3,[134,316.57,260,54]]]){
+   assert.ok(wide.nodes[i].every((item,j)=>close(item,expected[j])),JSON.stringify(wide));
+  }
+  const long=graph.getByRole('button',{name:relationFixture[1].title});
+  assert.equal(await long.getAttribute('title'),relationFixture[1].title);
+  assert.equal(await long.evaluate(node=>getComputedStyle(node).cursor),'pointer');
+  assert.ok(await long.evaluate(node=>node.firstElementChild.scrollWidth>node.firstElementChild.clientWidth));
+  assert.equal(wide.canvasFocused,false);
+  await relations.evaluate(view=>{view.style.width='330px';});
+  const narrowGraph=await graphLayout();
+  assert.equal(narrowGraph.extent[0]-narrowGraph.scroll[2],138,JSON.stringify(narrowGraph));
+  assert.equal(wide.scroll[3]-narrowGraph.scroll[3],12,JSON.stringify({wide,narrowGraph}));
+  await long.click({position:{x:20,y:20}});
+  assert.equal((await graphLayout()).x,0);
+  const offsets=[];
+  for(const key of ['ArrowUp','ArrowDown','ArrowDown']){await page.keyboard.press(key);offsets.push((await graphLayout()).x);}
+  assert.deepEqual(offsets,[22,64,106]);
+  await page.keyboard.press('Enter');
+  assert.equal(await active(),'grandchild');assert.equal(await focus(),'MAIN');
+  assert.equal(await page.locator('#composer').inputValue(),relationFixture[2].draft);
+  const relationTab=page.getByRole('tab',{name:'会话关系'});
+  await relationTab.locator('.tab-label').click();
+  const returned=await graphLayout();
+  assert.equal(returned.active,'relation-node-2');assert.equal(returned.x,106);
+  assert.equal(returned.canvasFocused,false);
+  assert.equal(await relationTab.evaluate(tab=>tab===document.activeElement),true);
+  console.log(JSON.stringify({before,search:open,states:['isolated','root','middle','leaf'],cyclic:cyclic.rows.length,
+   graph:{wide,narrow:narrowGraph,offsets,returned}}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

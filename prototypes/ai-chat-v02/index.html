@@ -105,17 +105,25 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
   border:1px solid var(--guide); background:var(--panel); padding:4px; overflow:auto }
 .branch-children button { display:block; width:100%; height:25.24px; box-sizing:border-box; border:0;
   text-align:left; padding:0 32px 0 28px; white-space:nowrap; font:12px var(--sans) }
-.relations-view { display:flex; flex-direction:column; min-width:0; min-height:0 }
-.relations-view h2 { margin:16px 20px 0; font:17px var(--sans) }
-.relations-view p { margin:4px 20px 0; font:12px var(--sans); color:var(--muted) }
+.relations-view { --relation-paper:#2c2525; --relation-panel:#403838; --relation-ink:#fff1f3;
+  --relation-muted:#c3b7b8; --relation-border:#5b5353; --relation-focus:#c9798c;
+  display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--relation-paper); color:var(--relation-ink) }
+:root[data-theme="light"] .relations-view { --relation-paper:#fff; --relation-panel:#eaeef2; --relation-ink:#1f2328;
+  --relation-muted:#656d76; --relation-border:#d8dee4; --relation-focus:#0969da }
+.relations-view h2 { margin:16px 20px 0; font:17px/22.61px "Microsoft YaHei UI",var(--sans) }
+.relations-view p { margin:4px 20px 0; font:12px/15.96px "Microsoft YaHei UI",var(--sans); color:var(--relation-muted) }
 .relation-scroll { flex:1; min-height:0; overflow:auto }
+.relation-scroll::-webkit-scrollbar { width:14px; height:12px }
 #relation-canvas { position:relative; width:max-content; outline:none }
-#relation-canvas svg { position:absolute; top:0; left:0; fill:none; stroke:var(--muted); stroke-width:1.1 }
-.relation-node { position:absolute; text-align:left; width:260px; height:54px; box-sizing:border-box;
-  padding:0 12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:15px var(--sans);
-  border:1px solid var(--guide); border-radius:5px; background:var(--panel) }
-.relation-node.current { border-color:var(--focus) }
-#relation-canvas:focus .relation-node.selected { outline:1px solid var(--focus); outline-offset:2px }
+#relation-canvas svg { position:absolute; top:0; left:0; fill:none; stroke:var(--relation-muted); stroke-width:1.1 }
+.relation-node,.relation-node:hover,.relation-node:focus { position:absolute; display:flex; align-items:center; text-align:left;
+  width:260px; height:54px; padding:0 12px; border:0; border-radius:5px; background:var(--relation-panel);
+  color:inherit; font:15px "Microsoft YaHei",var(--sans); outline:none; cursor:pointer }
+.relation-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.relation-node::before { content:""; pointer-events:none; position:absolute; inset:-.5px; border:1px solid var(--relation-border); border-radius:5.5px }
+.relation-node.current::before { inset:-.75px; border-width:1.5px; border-color:var(--relation-focus); border-radius:5.75px }
+#relation-canvas:focus .relation-node.selected::after { content:""; pointer-events:none; position:absolute;
+  inset:-1px; border:2px solid var(--relation-focus); border-radius:6px }
 .bookmark-ball { position:absolute; z-index:20; width:36px; height:36px; padding:0; display:grid; place-items:center; border:1px solid var(--guide); border-radius:50%; background:var(--question); color:var(--accent); box-shadow:0 3px 12px #0005; cursor:grab; touch-action:none }
 .bookmark-ball:active { cursor:grabbing }
 .bookmark-ball svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
@@ -174,20 +182,21 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 :root[data-reading-thumb="grabbing"] { cursor:var(--reading-grabbing) }
 :root[data-reading-thumb="pen"] { cursor:var(--reading-pen) }
 :root[data-reading-thumb] * { cursor:inherit!important }
-:is(#reader,#equation-preview .equation-preview-body,.reading-horizontal-rail,.reading-vertical-rail) {
+:is(#reader,#equation-preview .equation-preview-body,.relation-scroll,.reading-horizontal-rail,.reading-vertical-rail) {
   --reader-rail:rgba(64,56,56,.25);
   --reader-grip:rgba(249,204,108,.35); --reader-grip-hover:rgba(252,222,160,.55); --reader-grip-active:rgba(249,204,108,.75)
 }
-:root[data-theme="light"] :is(#reader,#equation-preview .equation-preview-body,.reading-horizontal-rail,.reading-vertical-rail) {
+:root[data-theme="light"] :is(#reader,#equation-preview .equation-preview-body,.relation-scroll,.reading-horizontal-rail,.reading-vertical-rail) {
   --reader-rail:rgba(216,222,228,.25);
   --reader-grip:rgba(9,105,218,.82); --reader-grip-hover:rgba(5,80,174,.70); --reader-grip-active:rgba(9,105,218,.58)
 }
-:is(#reader,#equation-preview .equation-preview-body)::-webkit-scrollbar-track { background:var(--reader-rail) }
-:is(#reader,#equation-preview .equation-preview-body)::-webkit-scrollbar-thumb {
+:is(#reader,#equation-preview .equation-preview-body,.relation-scroll)::-webkit-scrollbar-track { background:var(--reader-rail) }
+:is(#reader,#equation-preview .equation-preview-body,.relation-scroll)::-webkit-scrollbar-thumb {
   min-height:24px; min-width:24px; background:var(--reader-grip); border:0; border-radius:2px
 }
-:is(#reader,#equation-preview .equation-preview-body)::-webkit-scrollbar-thumb:hover { background:var(--reader-grip-hover) }
+:is(#reader,#equation-preview .equation-preview-body,.relation-scroll)::-webkit-scrollbar-thumb:hover { background:var(--reader-grip-hover) }
 #reader.scroll-active::-webkit-scrollbar-thumb,
+.relation-scroll.scroll-active::-webkit-scrollbar-thumb,
 #equation-preview .equation-preview-body.scroll-active::-webkit-scrollbar-thumb { background:var(--reader-grip-active) }
 #reader[data-custom-vertical]::-webkit-scrollbar-track,
 #reader[data-custom-vertical]::-webkit-scrollbar-thumb { visibility:hidden }
@@ -2649,7 +2658,7 @@ function renderTabs(){
  });
 }
 function showView(id){
- stopReaderAutoScroll();branchNavigation.close();
+ stopReaderAutoScroll();branchNavigation.close();branchNavigation.rememberGraph();
  if(activeView==='history')historyDialog.commit();if(activeView===state.active)saveReading();
  activeView=id;if(!openTabs.includes(id))openTabs.push(id);
  const graph=relationId(id);
@@ -2659,7 +2668,7 @@ function showView(id){
  renderTabs();persist();
 }
 function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();saveReading();if(state.active!==id){$('search-input').value='';searchQuery=null;matches=[];matchIndex=0;updateSearchCount();}state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
-function closeTab(id){if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();stopConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(toolTab(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=$('relations-view').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();persist();}
+function closeTab(id){if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();const graph=relationId(id);if(graph!=null)branchNavigation.closeGraph(graph);stopConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(toolTab(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=$('relations-view').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();persist();}
 function showSettings(){closePopups(true);showView('settings');}
 function showChat(){openConversation(state.active);}
 function showHistory(){closePopups(true);showView('history');}
@@ -2742,7 +2751,8 @@ $('workspace-tabs').onclick=e=>{
  const tab=e.target.closest('[data-tab]');
  if(!tab||(e.target===tab&&e.detail>0))return;
  const id=tab.dataset.tab;
- if(toolTab(id))showView(id);else openConversation(id);
+ if(toolTab(id)){showView(id);if(relationId(id)!=null)tab.focus({preventScroll:true});}
+ else openConversation(id);
 };
 $('workspace-tabs').onmousedown=e=>{if(e.button===1&&e.target.closest('[data-tab]'))e.preventDefault();};
 $('workspace-tabs').onauxclick=e=>{if(e.button!==1)return;const tab=e.target.closest('[data-tab]');if(tab){e.preventDefault();closeTab(tab.dataset.tab);}};

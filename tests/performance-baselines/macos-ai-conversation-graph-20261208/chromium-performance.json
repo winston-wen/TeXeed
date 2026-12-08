@@ -1,0 +1,104 @@
+{
+  "baseline": "32835a40",
+  "chromium": "159.0.8154.6",
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMs": 28.399999991059303,
+        "settledMs": 47.599999994039536,
+        "visibleControls": 4,
+        "sampledBytes": 1751268
+      },
+      "before": {
+        "dispatchMs": 30,
+        "settledMs": 64.59999999403954,
+        "visibleControls": 4,
+        "sampledBytes": 1825696
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 31.100000008940697,
+        "settledMs": 64.6000000089407,
+        "visibleControls": 4,
+        "sampledBytes": 1756120
+      },
+      "candidate": {
+        "dispatchMs": 31.5,
+        "settledMs": 64.8999999910593,
+        "visibleControls": 4,
+        "sampledBytes": 1806644
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 28.100000008940697,
+        "settledMs": 47.80000001192093,
+        "visibleControls": 4,
+        "sampledBytes": 1936792
+      },
+      "before": {
+        "dispatchMs": 28.099999994039536,
+        "settledMs": 48.3999999910593,
+        "visibleControls": 4,
+        "sampledBytes": 1869396
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 28.100000008940697,
+        "settledMs": 48.30000001192093,
+        "visibleControls": 4,
+        "sampledBytes": 1689548
+      },
+      "candidate": {
+        "dispatchMs": 28.399999991059303,
+        "settledMs": 48.3999999910593,
+        "visibleControls": 4,
+        "sampledBytes": 1845116
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 28.100000008940697,
+        "settledMs": 48.20000000298023,
+        "visibleControls": 4,
+        "sampledBytes": 1775456
+      },
+      "before": {
+        "dispatchMs": 27.5,
+        "settledMs": 46.8999999910593,
+        "visibleControls": 4,
+        "sampledBytes": 1794740
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 27.700000002980232,
+        "settledMs": 48.5,
+        "visibleControls": 4,
+        "sampledBytes": 1762252
+      },
+      "candidate": {
+        "dispatchMs": 29.599999994039536,
+        "settledMs": 50,
+        "visibleControls": 4,
+        "sampledBytes": 1713736
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 30.5,
+        "settledMs": 65.09999999403954,
+        "visibleControls": 4,
+        "sampledBytes": 1870748
+      },
+      "before": {
+        "dispatchMs": 29.5,
+        "settledMs": 47.900000005960464,
+        "visibleControls": 4,
+        "sampledBytes": 1843408
+      }
+    }
+  ]
+}
