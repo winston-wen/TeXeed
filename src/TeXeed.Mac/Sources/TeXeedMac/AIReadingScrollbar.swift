@@ -12,6 +12,7 @@ import AppKit
     private static let pageRepeatInterval: TimeInterval = 0.046
 
     private let axis: Axis
+    private let allowsKeyboardFocus: Bool
     private weak var owner: NSScrollView?
     var isAnswerMarking: (() -> Bool)?
     private(set) var drawingPointer: AIReadingPointer = .arrow
@@ -25,8 +26,9 @@ import AppKit
     private var idle: Task<Void, Never>?
     var hasScrollHighlight: Bool { lastScroll != nil }
 
-    init(axis: Axis, owner: NSScrollView) {
+    init(axis: Axis, owner: NSScrollView, allowsKeyboardFocus: Bool = true) {
         self.axis = axis
+        self.allowsKeyboardFocus = allowsKeyboardFocus
         self.owner = owner
         super.init(frame: axis == .horizontal ? NSRect(x: 0, y: 0, width: 50, height: Self.horizontalHeight)
                                              : NSRect(x: 0, y: 0, width: Self.verticalWidth, height: 50))
@@ -35,6 +37,7 @@ import AppKit
 
     required init?(coder: NSCoder) { nil }
     override class var isCompatibleWithOverlayScrollers: Bool { true }
+    override var acceptsFirstResponder: Bool { allowsKeyboardFocus && super.acceptsFirstResponder }
 
     override var doubleValue: Double { didSet { if oldValue != doubleValue { geometryChanged() } } }
     override var knobProportion: CGFloat { didSet { if oldValue != knobProportion { geometryChanged() } } }

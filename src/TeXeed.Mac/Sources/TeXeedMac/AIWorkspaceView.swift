@@ -328,6 +328,7 @@ private extension NSAttributedString.Key {
         case heading(turn: String, key: String)
         case reply(String)
         case turnLink(String)
+        case activity(String)
     }
     private var inlineStop: (conversation: String, target: InlineStop)?
     private var inlineFocus: AIReadingInlineFocus?
@@ -434,6 +435,8 @@ private extension NSAttributedString.Key {
         var range: NSRange
     }
     private var activityRows: [String: ActivityRow] = [:]
+    private var activityTabStops: [String: [(range: NSRange, activity: String?)]] = [:]
+    private var activityFocusAfterLoad: String?
     private var openActivities: [String: AIActivityDetailView] = [:]
     private var activityDetails: [String: String] = [:]
     private var activityLoads: [String: Task<Void, Never>] = [:]
@@ -676,6 +679,7 @@ private extension NSAttributedString.Key {
             activityDetails.removeAll()
             activityLoads.values.forEach { $0.cancel() }
             activityLoads.removeAll()
+            activityFocusAfterLoad = nil
             mentions.dismiss()
             equationPreview.close()
         }
@@ -1823,6 +1827,7 @@ private extension NSAttributedString.Key {
         turnOrdinals.removeAll(keepingCapacity: true)
         headingControls.removeAll(keepingCapacity: true)
         activityRows.removeAll(keepingCapacity: true)
+        activityTabStops.removeAll(keepingCapacity: true)
         let bodyFont = AIReadingTypography.body
         let style = NSMutableParagraphStyle()
         style.minimumLineHeight = AIReadingTypography.lineHeight
@@ -1881,8 +1886,9 @@ private extension NSAttributedString.Key {
             let start = result.length
             append(record.text, summary)
             hasReadingJoinBaselines = true
-            activityRows[key] = ActivityRow(turn: turn, record: record, live: live,
-                                            range: NSRange(location: start, length: result.length - start))
+            let range = NSRange(location: start, length: result.length - start)
+            activityRows[key] = ActivityRow(turn: turn, record: record, live: live, range: range)
+            if range.length > 0 { activityTabStops[turn, default: []].append((range, key)) }
             append("\n", turnTimestamp)
             if let panel = openActivities[key] {
                 let width = metadataViewportWidth
@@ -2109,14 +2115,22 @@ private extension NSAttributedString.Key {
                     return offset.map { ($0, branch) }
                 }.sorted { $0.0 < $1.0 }
                 let fields = turn.form?.blocks.first(where: { $0.segmentId == segment.id })?.fields ?? []
+                let answerStart = result.length
                 appendAnswer(turn: turn.id, turnNumber: number + 1, headingNumbers: &headingNumbers,
                              collapsedSections: turn.collapsedSections, segment: segment,
                              links: links, fields: fields, practice: practice, revision: editing, to: result, attributes: answerBody)
                 if result.length > 0, (result.string as NSString).character(at: result.length - 1) != 10 { append("\n", answerBody) }
+                if !process.isEmpty, result.length > answerStart {
+                    activityTabStops[turn.id, default: []].append((NSRange(location: answerStart, length: result.length - answerStart), nil))
+                }
             }
             if segments.isEmpty, editing?.revision.userDraft == nil, !turn.answer.isEmpty {
                 appendDivider()
+                let answerStart = result.length
                 append(turn.answer + "\n", answerBody)
+                if !process.isEmpty {
+                    activityTabStops[turn.id, default: []].append((NSRange(location: answerStart, length: result.length - answerStart), nil))
+                }
             }
             for activity in process[nil] ?? [] { appendActivity(activity, turn: turn.id) }
             if turn.id == retryingTurn, continuingPractice {
@@ -2236,6 +2250,7 @@ private extension NSAttributedString.Key {
         guard let row = activityRows[key] else { return }
         if openActivities.removeValue(forKey: key) != nil {
             activityLoads.removeValue(forKey: key)?.cancel()
+            if activityFocusAfterLoad == key { activityFocusAfterLoad = nil }
         } else {
             openActivities[key] = AIActivityDetailView(frame: .zero)
             if row.record.hasDetails, !row.live, activityDetails[key] == nil, let onActivityDetails {
@@ -2246,9 +2261,17 @@ private extension NSAttributedString.Key {
                         activityLoads[key] = nil
                         activityDetails[key] = details
                         if let details { applyActivityDetails(details, for: key) }
+                        if activityFocusAfterLoad == key {
+                            activityFocusAfterLoad = nil
+                            if case .activity(key) = inlineStop?.target, window?.firstResponder === inlineFocus {
+                                placeReadingOverlays()
+                                _ = openActivities[key]?.focusCode()
+                            }
+                        }
                     } catch {
                         guard !Task.isCancelled, let self else { return }
                         activityLoads[key] = nil
+                        if activityFocusAfterLoad == key { activityFocusAfterLoad = nil }
                         showNotice(error.localizedDescription)
                     }
                 }
@@ -2609,6 +2632,7 @@ private extension NSAttributedString.Key {
         surface.tabToReading = { [weak self, weak surface] backward in
             guard let self, let surface, let window else { return false }
             if surface.part == .timestamp {
+                if !backward, let moved = traverseActivityStops(turn: surface.turnID, from: nil, backward: false) { return moved }
                 let range = backward ? questionSpans.first(where: { $0.turn == surface.turnID })?.range
                     : answerFocusRange(turn: surface.turnID)
                 if let range { return focusReadingText(at: range, reveal: true) }
@@ -3036,6 +3060,7 @@ private extension NSAttributedString.Key {
             guard let footer = replyFooters.first(where: { $0.id == turn }) else { return nil }
             return foldControls.first { $0.id == turn && $0.target.location == footer.range.location }?.target
         case let .turnLink(id): return turnLinkOrigins[id]?.range
+        case let .activity(id): return activityRows[id]?.range
         }
     }
 
@@ -3057,6 +3082,10 @@ private extension NSAttributedString.Key {
             return foldTextRect(NSRange(location: table.offset, length: 1))
         }
         if case .turnLink = stop { return transcript.inlineButtonBox(range) }
+        if case .activity = stop, let text = foldTextRect(range), let first = foldTextRect(range, line: true),
+           let last = foldTextRect(NSRange(location: NSMaxRange(range) - 1, length: 1), line: true) {
+            return NSRect(x: text.minX, y: first.minY, width: text.width, height: last.maxY - first.minY)
+        }
         return foldTextRect(range)
     }
 
@@ -3069,6 +3098,7 @@ private extension NSAttributedString.Key {
             return
         }
         if inlineFocus.frame != rect { inlineFocus.frame = rect }
+        if case .activity = inlineStop.target, inlineFocus.dottedOutline != palette.ink { inlineFocus.dottedOutline = palette.ink }
     }
 
     private func setInlineFocus(_ stop: InlineStop, reveal: Bool) -> Bool {
@@ -3089,14 +3119,19 @@ private extension NSAttributedString.Key {
             view.invoke = { [weak self] in self?.activateInlineStop() == true }
             view.move = { [weak self] backward in self?.traverseInlineStop(backward: backward) == true }
             view.openMenu = { [weak self] in self?.openInlineStopMenu() == true }
-            view.markKeyboardFocus = { [weak self] marked in self?.markTurnLinkKeyboardFocus(marked) }
+            view.markKeyboardFocus = { [weak self] marked in
+                if !marked { self?.activityFocusAfterLoad = nil }
+                self?.markTurnLinkKeyboardFocus(marked)
+            }
             transcript.addSubview(view)
             inlineFocus = view
             return view
         }()
         target.cancelSpacePress()
         markTurnLinkKeyboardFocus(false)
+        activityFocusAfterLoad = nil
         target.spacePress = nil
+        target.dottedOutline = nil
         inlineStop = (conversation, stop)
         target.frame = rect
         target.setAccessibilityHelp(nil)
@@ -3119,6 +3154,12 @@ private extension NSAttributedString.Key {
             target.setAccessibilityHelp(origin.label)
             target.spaceActivates = true
             target.spacePress = { [weak self] pressed in self?.setTurnLinkSpacePressed(pressed) }
+        case let .activity(id):
+            target.setAccessibilityIdentifier("TeXeed.AI.ActivityTitle")
+            target.setAccessibilityRole(.link)
+            target.setAccessibilityLabel(activityRows[id]?.record.text)
+            target.spaceActivates = false
+            target.dottedOutline = palette.ink
         }
         return window.makeFirstResponder(target)
     }
@@ -3157,6 +3198,8 @@ private extension NSAttributedString.Key {
             guard let origin = turnLinkOrigins[id] else { return false }
             if origin.opensConversation { onSelect?(origin.destination) }
             else { navigateSameConversationTurn(origin.destination) }
+        case let .activity(id):
+            toggleActivity(id)
         }
         return true
     }
@@ -3179,6 +3222,7 @@ private extension NSAttributedString.Key {
             }
             return setInlineFocus(.reply(turn), reveal: true)
         case let .reply(turn):
+            if backward, let moved = traverseActivityStops(turn: turn, from: nil, backward: true) { return moved }
             if backward, let answer = answerFocusRange(turn: turn) {
                 return focusReadingText(at: answer, reveal: true)
             }
@@ -3205,7 +3249,35 @@ private extension NSAttributedString.Key {
             }
             guard let body = answerSpans.first(where: { $0.id == origin.turn })?.range else { return false }
             return focusReadingText(at: body, reveal: true)
+        case let .activity(id):
+            guard let row = activityRows[id] else { return false }
+            if !backward, openActivities[id]?.focusCode() == true { return true }
+            if !backward, activityLoads[id] != nil {
+                activityFocusAfterLoad = id
+                return true
+            }
+            return traverseActivityStops(turn: row.turn, from: row.range, backward: backward) == true
         }
+    }
+
+    private func traverseActivityStops(turn: String, from source: NSRange?, backward: Bool) -> Bool? {
+        guard !historyOnly, !transcript.annotationMarking, let stops = activityTabStops[turn] else { return nil }
+        let earlier = source?.location ?? Int.max
+        let later = source.map(NSMaxRange) ?? 0
+        let destination = backward ? stops.last { NSMaxRange($0.range) <= earlier }
+            : stops.first { $0.range.location >= later }
+        if let destination {
+            if let activity = destination.activity {
+                if backward, openActivities[activity]?.focusCode() == true { return true }
+                return setInlineFocus(.activity(activity), reveal: true)
+            }
+            return focusReadingText(at: destination.range, reveal: true)
+        }
+        if backward {
+            guard let sent = foldControls.first(where: { $0.id == turn && $0.isTimestamp }) else { return false }
+            return focusFoldSurface(sent)
+        }
+        return setInlineFocus(.reply(turn), reveal: true)
     }
 
     private func traverseReading(backward: Bool, offset explicitOffset: Int? = nil) -> Bool {
@@ -3214,6 +3286,8 @@ private extension NSAttributedString.Key {
         if let answer = answerSpans.first(where: { NSLocationInRange(offset, $0.range) }) {
             // The revision surface handles its own traversal.
             if revisionSurface?.revision.turnId == answer.id { return false }
+            if let source = activityTabStops[answer.id]?.first(where: { NSLocationInRange(offset, $0.range) }),
+               let moved = traverseActivityStops(turn: answer.id, from: source.range, backward: backward) { return moved }
             if !backward { return setInlineFocus(.reply(answer.id), reveal: true) }
             if let sent = foldControls.first(where: { $0.id == answer.id && $0.isTimestamp }) {
                 return focusFoldSurface(sent)
@@ -3536,6 +3610,9 @@ private extension NSAttributedString.Key {
             for index in headingControls.indices { headingControls[index].range = transform(headingControls[index].range) }
             for key in activityRows.keys {
                 if let range = activityRows[key]?.range { activityRows[key]?.range = transform(range) }
+            }
+            for key in activityTabStops.keys {
+                activityTabStops[key] = activityTabStops[key]?.map { (transform($0.range), $0.activity) }
             }
             for index in answerDividers.indices { answerDividers[index].range = transform(answerDividers[index].range) }
             for index in turnOrdinals.indices { turnOrdinals[index].sample = transform(turnOrdinals[index].sample) }

@@ -419,6 +419,9 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .activity summary,.activity-summary { display:flex; align-items:baseline; gap:8px; min-height:var(--expanded-line) }
 .activity summary:before { display:none }
 .activity summary>span,.activity-summary>span { min-width:0 }
+.activity summary:focus-visible { outline:none }
+.activity summary:focus-visible>span { outline:1px dotted #fff1f3; outline-offset:-1px }
+:root[data-theme="light"] .activity summary:focus-visible>span { outline-color:#24292f }
 .activity time { margin:0; padding:0; font:inherit; font-variant-numeric:tabular-nums; flex:none; color:var(--quiet) }
 .activity-body { background:#403838; border-radius:8px; margin-top:6px; overflow:hidden }
 :root[data-theme="light"] .activity-body { background:#eaeef2 }
@@ -1152,6 +1155,10 @@ function mountActivityCode(details){
  const numbers=document.createElement('div');numbers.className='activity-numbers';numbers.setAttribute('aria-hidden','true');
  const labels=document.createElement('pre');labels.textContent=Array.from({length:lines},(_,i)=>i+1).join('\n');numbers.append(labels);
  const code=document.createElement('textarea');code.readOnly=true;code.wrap='off';code.spellcheck=false;code.value=text;code.setAttribute('aria-label','只读工具详情');
+ code.addEventListener('focus',()=>{if(code.style.overflowX==='scroll'&&code.scrollLeft<8)code.scrollLeft=8;});
+ code.addEventListener('keydown',event=>{
+  if(!event.ctrlKey&&!event.metaKey&&!event.altKey&&(event.key==='Tab'||event.key==='Escape'))event.preventDefault();
+ });
  const metrics=document.createElement('canvas').getContext('2d');
  code.onscroll=()=>{
   labels.style.transform='translateY(-'+code.scrollTop+'px)';
@@ -3155,6 +3162,15 @@ $('thread').addEventListener('toggle',e=>{
  if(entry.open){openActivityDetails.add(key);mountActivityCode(entry);}
  else openActivityDetails.delete(key);
 },true);
+$('thread').addEventListener('keydown',event=>{
+ const title=event.target.closest('details.activity>summary');
+ if(!title||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+ if(event.key===' '||event.key==='Enter')event.preventDefault();
+ if(event.key==='Enter'&&!event.repeat){
+  const details=title.parentElement;details.open=!details.open;
+  if(details.open)mountActivityCode(details);
+ }
+});
 function refreshEditors(){document.querySelectorAll('.code-editor textarea').forEach(updateEditor);}
 function summarizeSnapshot(e){return e.summary||contextText(e).replace(/\s+/g,' ').slice(0,48)||e.question.trim().slice(0,48)||'圈选内容';}
 function migrateSnapshots(){

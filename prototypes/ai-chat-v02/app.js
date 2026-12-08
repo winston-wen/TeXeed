@@ -128,6 +128,10 @@ function mountActivityCode(details){
  const numbers=document.createElement('div');numbers.className='activity-numbers';numbers.setAttribute('aria-hidden','true');
  const labels=document.createElement('pre');labels.textContent=Array.from({length:lines},(_,i)=>i+1).join('\n');numbers.append(labels);
  const code=document.createElement('textarea');code.readOnly=true;code.wrap='off';code.spellcheck=false;code.value=text;code.setAttribute('aria-label','只读工具详情');
+ code.addEventListener('focus',()=>{if(code.style.overflowX==='scroll'&&code.scrollLeft<8)code.scrollLeft=8;});
+ code.addEventListener('keydown',event=>{
+  if(!event.ctrlKey&&!event.metaKey&&!event.altKey&&(event.key==='Tab'||event.key==='Escape'))event.preventDefault();
+ });
  const metrics=document.createElement('canvas').getContext('2d');
  code.onscroll=()=>{
   labels.style.transform='translateY(-'+code.scrollTop+'px)';
@@ -2131,6 +2135,15 @@ $('thread').addEventListener('toggle',e=>{
  if(entry.open){openActivityDetails.add(key);mountActivityCode(entry);}
  else openActivityDetails.delete(key);
 },true);
+$('thread').addEventListener('keydown',event=>{
+ const title=event.target.closest('details.activity>summary');
+ if(!title||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+ if(event.key===' '||event.key==='Enter')event.preventDefault();
+ if(event.key==='Enter'&&!event.repeat){
+  const details=title.parentElement;details.open=!details.open;
+  if(details.open)mountActivityCode(details);
+ }
+});
 function refreshEditors(){document.querySelectorAll('.code-editor textarea').forEach(updateEditor);}
 function summarizeSnapshot(e){return e.summary||contextText(e).replace(/\s+/g,' ').slice(0,48)||e.question.trim().slice(0,48)||'圈选内容';}
 function migrateSnapshots(){

@@ -465,6 +465,14 @@ private struct ProcessProbe {
         func editor(_ marker: String) -> NSTextView? {
             panels().flatMap(views).compactMap { $0 as? NSTextView }.first { $0.string.contains(marker) }
         }
+        if CommandLine.arguments.contains("--activity-keyboard") {
+            let report = try await activityKeyboard(window: window, pane: pane, reader: reader, outer: outer,
+                title: titles, toggle: toggle, panels: panels, editor: editor)
+            let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys])
+            print(String(decoding: data, as: UTF8.self))
+            await controller.finishCleanup()
+            return
+        }
         func resetReader(to y: CGFloat = 0) {
             let clip = outer.contentView
             clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: NSPoint(x: 0, y: y), size: clip.bounds.size)).origin)
@@ -585,6 +593,112 @@ private struct ProcessProbe {
         let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys])
         print(String(decoding: data, as: UTF8.self))
         await controller.finishCleanup()
+    }
+
+    static func activityKeyboard(window: NSWindow, pane: AIWorkspaceView, reader: NSTextView, outer: NSScrollView,
+                                 title: [String], toggle: (Int) throws -> Void, panels: () -> [AIActivityDetailView],
+                                 editor: (String) -> NSTextView?) async throws -> [String: Any] {
+        let question = (reader.string as NSString).range(of: "检查过程")
+        let sent = "2026-12-08 (+8) 10:00:00 发送"
+        let reply = "2026-12-08 (+8) 10:00:04 答复"
+        try check(question.location != NSNotFound, "question missing")
+        func start() throws {
+            try check(window.makeFirstResponder(reader), "could not focus the question")
+            reader.setSelectedRange(NSRange(location: question.location, length: 0))
+            outer.contentView.scroll(to: .zero)
+        }
+        func focus() -> String {
+            guard let view = window.firstResponder as? NSView else { return "" }
+            if view === reader { return reader.selectedRange().location == question.location ? "question" : "answer" }
+            return view.accessibilityLabel() ?? view.accessibilityIdentifier()
+        }
+        func key(_ code: UInt16 = 48, _ value: String = "\t", direction: NSEvent.EventType = .keyDown, shift: Bool = false) throws {
+            let event = try require(NSEvent.keyEvent(with: direction, location: .zero, modifierFlags: shift ? .shift : [],
+                                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                    characters: value, charactersIgnoringModifiers: value, isARepeat: false, keyCode: code), "keyboard event")
+            window.sendEvent(event)
+            pane.layoutSubtreeIfNeeded()
+        }
+        try start()
+        if CommandLine.arguments.contains("--record-keyboard") {
+            let heap = liveHeap()
+            let start = ContinuousClock.now
+            var stops: [String] = []
+            for _ in 0..<6 {
+                try key()
+                stops.append(focus())
+            }
+            let dispatch = milliseconds(since: start)
+            try await Task.sleep(for: .milliseconds(80))
+            pane.layoutSubtreeIfNeeded()
+            let settled = milliseconds(since: start)
+            let liveBytes = liveHeap() - heap
+            let visibleViews = views(pane).count { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            return ["dispatchMs": dispatch, "settledMs": settled, "liveBytes": liveBytes, "visibleViews": visibleViews, "stops": stops]
+        }
+        var forward = [focus()]
+        var outlines: [[CGFloat]] = []
+        for target in [sent] + title + ["answer", reply] {
+            try key()
+            forward.append(focus())
+            try check(focus() == target, "Tab expected \(target), got \(focus())")
+            try check(abs(outer.contentView.bounds.minY) <= 0.5, "collapsed traversal moved the reader")
+            if let index = title.firstIndex(of: target), let view = window.firstResponder as? NSView {
+                let box = pane.convert(view.bounds, from: view)
+                let y = pane.isFlipped ? box.minY : pane.bounds.maxY - box.maxY
+                let coordinates = [box.minX, y, box.width, box.height]
+                outlines.append(coordinates)
+                let expected: [CGFloat] = [56, 97 + CGFloat(index) * 26.5, 78, 26.5]
+                try check(zip(coordinates, expected).allSatisfy { abs($0.0 - $0.1) <= 0.5 },
+                          "title focus rectangle differs from KUMA: \(coordinates)")
+            }
+        }
+        var reverse: [String] = []
+        for target in forward.dropLast().reversed() {
+            try key(shift: true)
+            reverse.append(focus())
+            try check(focus() == target, "Shift+Tab expected \(target), got \(focus())")
+        }
+        try key()
+        try key()
+        try key(49, " ")
+        try key(49, " ", direction: .keyUp)
+        try check(panels().isEmpty && focus() == title[0], "Space opened the time-only entry or changed its focus")
+        try key(36, "\r")
+        try await until("time-only detail from Enter down") { panels().count == 1 }
+        try key(36, "\r", direction: .keyUp)
+        try key(53, "\u{1b}")
+        try check(panels().count == 1 && focus() == title[0], "Escape closed the time-only detail or changed its focus")
+        try key()
+        try check(focus() == title[1], "time-only detail introduced an extra Tab stop")
+        try key(36, "\r")
+        try key()
+        try await until("Tab from freshly opened detail") {
+            guard let code = editor("第一行 detail 01") else { return false }
+            return window.firstResponder === code
+        }
+        let short = try require(editor("第一行 detail 01"), "two-line editor")
+        try check(window.firstResponder === short, "Tab did not enter the two-line detail")
+        for shift in [false, false, true, true] { try key(shift: shift) }
+        try key(53, "\u{1b}")
+        try check(window.firstResponder === short && !short.isEditable, "keys left the read-only detail")
+        let shortX = short.enclosingScrollView?.contentView.bounds.minX ?? -1
+        try check(abs(shortX) <= 0.5, "two-line detail scrolled horizontally on focus")
+        try toggle(1)
+        try start()
+        for _ in 0..<4 { try key() }
+        try check(focus() == title[2], "could not return to the third title")
+        try key(36, "\r")
+        try await until("long code mounted") { editor("记录 24")?.enclosingScrollView?.bounds.height ?? 0 > 0 }
+        let long = try require(editor("记录 24"), "long editor")
+        try key()
+        let rail = try require(long.enclosingScrollView, "long detail viewport")
+        try check(window.firstResponder === long && abs(rail.contentView.bounds.minX - 8) <= 0.5,
+                  "focus did not reveal the first long line at the expected horizontal offset")
+        try check(rail.horizontalScroller?.acceptsFirstResponder == false && rail.verticalScroller?.acceptsFirstResponder == false,
+                  "a detail rail accepted keyboard focus")
+        return ["forward": forward, "reverse": reverse, "outlines": outlines, "shortX": shortX, "longX": rail.contentView.bounds.minX,
+                "longY": rail.contentView.bounds.minY, "outerY": outer.contentView.bounds.minY]
     }
 
     static func liveHeap() -> Int {

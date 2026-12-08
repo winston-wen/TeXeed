@@ -9,10 +9,20 @@ import AppKit
     var markKeyboardFocus: ((Bool) -> Void)?
     var spaceActivates = false
     var spacePress: ((Bool) -> Void)?
+    var dottedOutline: NSColor? { didSet { needsDisplay = true } }
     private var spaceDown = false
 
     override var acceptsFirstResponder: Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let dottedOutline, bounds.width > 1, bounds.height > 1 else { return }
+        let outline = NSBezierPath(rect: bounds.insetBy(dx: 0.5, dy: 0.5))
+        outline.setLineDash([1, 1], count: 2, phase: 0)
+        outline.lineWidth = 1
+        dottedOutline.setStroke()
+        outline.stroke()
+    }
 
     override func becomeFirstResponder() -> Bool {
         setAccessibilityElement(true)
@@ -21,6 +31,7 @@ import AppKit
 
     override func resignFirstResponder() -> Bool {
         cancelSpacePress()
+        dottedOutline = nil
         markKeyboardFocus?(false)
         setAccessibilityElement(false)
         return true

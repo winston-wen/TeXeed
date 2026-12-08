@@ -167,9 +167,15 @@ def main():
                         help="record the installed build's typography differences without expecting the fix")
     parser.add_argument("--output", default=ROOT / "artifacts/process-records/native", type=Path)
     parser.add_argument("--activity-layout", choices=["780-dark", "780-light", "430-dark", "430-light"])
+    parser.add_argument("--activity-keyboard", action="store_true", help="exercise the process detail focus sequence")
+    parser.add_argument("--record-keyboard", action="store_true", help="record six Tab keys for a paired comparison")
     parser.add_argument("--record-layout", action="store_true", help="record historical builds for comparison")
     parser.add_argument("--binary", type=Path)
     args = parser.parse_args()
+    if args.activity_keyboard and not args.activity_layout:
+        parser.error("--activity-keyboard requires --activity-layout")
+    if args.record_keyboard and not args.activity_keyboard:
+        parser.error("--record-keyboard requires --activity-keyboard")
     args.output.mkdir(parents=True, exist_ok=True)
     evidence = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", evidence, flush=True)
@@ -201,15 +207,21 @@ def main():
     build.__globals__["HERE"] = HERE
     if args.activity_layout:
         probe = args.binary or build(args.sources.resolve(), evidence, extra_fonts=(CASCADE,))
-        result = subprocess.run([probe, root, store, "--activity-layout", args.activity_layout],
+        mode = ["--activity-keyboard"] if args.activity_keyboard else []
+        if args.record_keyboard:
+            mode.append("--record-keyboard")
+        result = subprocess.run([probe, root, store, *mode, "--activity-layout", args.activity_layout],
                                 env=env, capture_output=True, text=True, timeout=35)
         (evidence / "native.log").write_text(result.stderr)
         if result.returncode:
             print(result.stderr, end="")
             result.check_returncode()
         report = json.loads(result.stdout)
-        (evidence / "activity-layout.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
-        if not args.record_layout:
+        filename = "activity-keyboard.json" if args.activity_keyboard else "activity-layout.json"
+        (evidence / filename).write_text(json.dumps(report, ensure_ascii=False, indent=2))
+        if args.activity_keyboard and not args.record_keyboard:
+            print(f"PASS WPF activity keyboard sequence in {args.activity_layout}")
+        elif not args.activity_keyboard and not args.record_layout:
             verify_layout(report, light_face.is_file())
             print(f"PASS WPF geometry and wheel routing in {args.activity_layout}")
         return

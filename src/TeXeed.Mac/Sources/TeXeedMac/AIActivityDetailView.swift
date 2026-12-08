@@ -48,6 +48,13 @@ import AppKit
 
     required init?(coder: NSCoder) { nil }
 
+    func focusCode() -> Bool {
+        guard let text, let code, !code.isHidden, let window else { return false }
+        guard window.makeFirstResponder(text) else { return false }
+        code.applyLeadingInsetOnFocus()
+        return true
+    }
+
     func display(time label: String, details: String?, palette: Palette, width: CGFloat) -> CGFloat {
         self.palette = palette
         if timeLabel != label {
@@ -119,7 +126,7 @@ import AppKit
         scroll.autohidesScrollers = false
         scroll.horizontalScrollElasticity = .none
         scroll.verticalScrollElasticity = .none
-        let editor = NSTextView()
+        let editor = AIActivityCodeTextView()
         editor.setAccessibilityLabel("过程记录详情")
         editor.font = font
         editor.isEditable = false
@@ -193,6 +200,16 @@ import AppKit
     }
 }
 
+@MainActor private final class AIActivityCodeTextView: NSTextView {
+    override func keyDown(with event: NSEvent) {
+        let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        if (event.keyCode == 48 && (modifiers.isEmpty || modifiers == .shift)) || (event.keyCode == 53 && modifiers.isEmpty) {
+            return
+        }
+        super.keyDown(with: event)
+    }
+}
+
 @MainActor private final class AIActivityCodeScrollView: NSScrollView {
     private let padding: CGFloat
     private var wheel = AIReadingWheelRouting()
@@ -208,8 +225,12 @@ import AppKit
     required init?(coder: NSCoder) { nil }
 
     func setOverflow(horizontal: Bool, vertical: Bool, dark: Bool) {
-        if horizontal, !(horizontalScroller is AIReadingScrollbar) { horizontalScroller = AIReadingScrollbar(axis: .horizontal, owner: self) }
-        if vertical, !(verticalScroller is AIReadingScrollbar) { verticalScroller = AIReadingScrollbar(axis: .vertical, owner: self) }
+        if horizontal, !(horizontalScroller is AIReadingScrollbar) {
+            horizontalScroller = AIReadingScrollbar(axis: .horizontal, owner: self, allowsKeyboardFocus: false)
+        }
+        if vertical, !(verticalScroller is AIReadingScrollbar) {
+            verticalScroller = AIReadingScrollbar(axis: .vertical, owner: self, allowsKeyboardFocus: false)
+        }
         (horizontalScroller as? AIReadingScrollbar)?.applyTheme(dark: dark)
         (verticalScroller as? AIReadingScrollbar)?.applyTheme(dark: dark)
         if hasHorizontalScroller != horizontal { hasHorizontalScroller = horizontal }
@@ -247,6 +268,11 @@ import AppKit
             previousY = clip.bounds.minY
             onVerticalMove?()
         }
+    }
+
+    func applyLeadingInsetOnFocus() {
+        let offset = contentView.bounds.minX
+        if hasHorizontalScroller, offset < padding { _ = move(x: padding - offset, y: 0) }
     }
 
     override func scrollWheel(with event: NSEvent) {
