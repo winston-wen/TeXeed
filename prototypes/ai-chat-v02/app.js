@@ -1844,6 +1844,7 @@ $('branch-conversation').onclick=()=>{const ctx=context;closePopups();openBranch
 $('copy-selection').onclick=()=>{if(context)copy(context.copyQuote??context.quote);closePopups();};
 $('copy-answer').onclick=()=>{if(context)copy(context.paragraph);closePopups();};
 const stopReaderAutoScroll=installReaderAutoScroll($('reader'),cancelReadingRestore);
+installReaderDragScroll($('reader'));
 $('reader').addEventListener('wheel',event=>{
  const inner=event.target.closest('.table-wrap,.equation > .math');
  const horizontal=Math.abs(event.shiftKey&&Math.abs(event.deltaX)<0.01?event.deltaY:event.deltaX);

@@ -1,6 +1,8 @@
 import AppKit
 
 @MainActor final class ReadingAutoScroll: NSObject {
+    enum Profile { case preview, conversation }
+
     private static let deadZone: CGFloat = 12
     private static var active: ReadingAutoScroll?
 
@@ -8,7 +10,8 @@ import AppKit
     private weak var window: NSWindow?
     private let anchor: NSPoint
     private var pointer: NSPoint
-    private let cancelOnWheel: Bool
+    private let profile: Profile
+    private let previousCursor: NSCursor?
     private let onScrolled: (() -> Void)?
     private let onFirstMovement: (() -> Void)?
     private let indicator: AutoScrollIndicator
@@ -21,7 +24,7 @@ import AppKit
     private var dragged = false
     private var moved = false
 
-    static func begin(_ event: NSEvent, in scroll: NSScrollView, cancelOnWheel: Bool = true,
+    static func begin(_ event: NSEvent, in scroll: NSScrollView, profile: Profile = .preview,
                       onScrolled: (() -> Void)? = nil, onFirstMovement: (() -> Void)? = nil) -> Bool {
         let modifiers = event.modifierFlags.intersection([.command, .control, .shift, .option])
         guard active == nil, event.type == .otherMouseDown, event.buttonNumber == 2, modifiers.isEmpty,
@@ -31,7 +34,7 @@ import AppKit
         let axes = scrollableAxes(of: scroll.contentView)
         guard axes.horizontal || axes.vertical else { return false }
         active = ReadingAutoScroll(scroll: scroll, window: window, anchor: point, axes: axes,
-                                   cancelOnWheel: cancelOnWheel, onScrolled: onScrolled, onFirstMovement: onFirstMovement)
+                                   profile: profile, onScrolled: onScrolled, onFirstMovement: onFirstMovement)
         return true
     }
 
@@ -44,12 +47,13 @@ import AppKit
     }
 
     private init(scroll: NSScrollView, window: NSWindow, anchor: NSPoint, axes: (horizontal: Bool, vertical: Bool),
-                 cancelOnWheel: Bool, onScrolled: (() -> Void)?, onFirstMovement: (() -> Void)?) {
+                 profile: Profile, onScrolled: (() -> Void)?, onFirstMovement: (() -> Void)?) {
         self.scroll = scroll
         self.window = window
         self.anchor = anchor
         self.pointer = anchor
-        self.cancelOnWheel = cancelOnWheel
+        self.profile = profile
+        previousCursor = profile == .conversation ? NSCursor.current : nil
         self.onScrolled = onScrolled
         self.onFirstMovement = onFirstMovement
         indicator = AutoScrollIndicator(horizontal: axes.horizontal, vertical: axes.vertical)
@@ -58,6 +62,10 @@ import AppKit
         positionIndicator(in: scroll)
         scroll.addSubview(indicator, positioned: .above, relativeTo: nil)
         window.acceptsMouseMovedEvents = true
+        if previousCursor != nil {
+            window.disableCursorRects()
+            NSCursor.arrow.set()
+        }
         NotificationCenter.default.addObserver(self, selector: #selector(windowLeft), name: NSWindow.didResignKeyNotification, object: window)
         let pointerEvents: NSEvent.EventTypeMask = [.mouseMoved, .otherMouseDragged, .otherMouseUp]
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: pointerEvents.union([.leftMouseDown, .rightMouseDown,
@@ -89,13 +97,14 @@ import AppKit
         switch event.type {
         case .mouseMoved, .otherMouseDragged:
             if let point = Self.point(for: event, in: window) { updatePointer(to: point) }
+            if previousCursor != nil { NSCursor.arrow.set(); return true }
         case .otherMouseUp:
             return releaseIfMiddle(event)
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             stop()
             return true
         case .scrollWheel:
-            if cancelOnWheel { stop() }
+            if profile == .preview || atVerticalWheelLimit(event, in: scroll.contentView) { stop() }
         case .keyDown:
             stop()
             return event.keyCode == 53
@@ -103,6 +112,14 @@ import AppKit
             break
         }
         return false
+    }
+
+    private func atVerticalWheelLimit(_ event: NSEvent, in clip: NSClipView) -> Bool {
+        let dy = event.scrollingDeltaY
+        guard dy != 0, abs(dy) >= abs(event.scrollingDeltaX), !event.modifierFlags.contains(.shift) else { return false }
+        let direction: CGFloat = (dy < 0) == clip.isFlipped ? 1 : -1
+        let proposed = clip.bounds.offsetBy(dx: 0, dy: direction * max(1, clip.documentRect.height))
+        return abs(clip.constrainBoundsRect(proposed).minY - clip.bounds.minY) < 0.001
     }
 
     private func handleOutside(_ event: NSEvent) {
@@ -194,6 +211,7 @@ import AppKit
         outsideMonitor = nil
         NotificationCenter.default.removeObserver(self)
         window?.acceptsMouseMovedEvents = acceptedMouseMovement
+        if let previousCursor { window?.enableCursorRects(); previousCursor.set() }
         indicator.removeFromSuperview()
     }
 }

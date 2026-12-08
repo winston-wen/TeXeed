@@ -47,6 +47,10 @@ function installReaderAutoScroll(reader,onFirstMovement) {
   window.addEventListener('mouseup',()=>setTimeout(()=>window.removeEventListener(type,swallow,true),0),{capture:true,once:true});
   stop();
  }
+ function wheel(event){
+  if(event.shiftKey||!event.deltaY||Math.abs(event.deltaY)<Math.abs(event.deltaX||0))return;
+  if(event.deltaY>0?reader.scrollTop>=maximum()-.5:reader.scrollTop<=.5)stop();
+ }
  function key(event){if(event.key==='Escape'){event.preventDefault();event.stopPropagation();}stop();}
  function hidden(){if(document.hidden)stop();}
  function stop(){
@@ -56,12 +60,12 @@ function installReaderAutoScroll(reader,onFirstMovement) {
   indicator.remove();indicator=null;
   window.removeEventListener('mousemove',move,true);window.removeEventListener('mouseup',up,true);
   window.removeEventListener('mousedown',down,true);window.removeEventListener('keydown',key,true);
-  window.removeEventListener('blur',stop);window.removeEventListener('resize',position);
+  window.removeEventListener('wheel',wheel,true);window.removeEventListener('blur',stop);window.removeEventListener('resize',position);
   document.removeEventListener('visibilitychange',hidden);
  }
  reader.addEventListener('mousedown',event=>{
   if(event.button!==1||event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||maximum()<=.5||
-     event.target.closest('input,textarea,select,button,a,[role="button"],[contenteditable]:not([contenteditable="false"])'))return;
+     event.target.closest('input,textarea,select,button,a,[role="button"]:not(img.zoomable-image),[contenteditable]:not([contenteditable="false"])'))return;
   for(let node=event.target;node&&node!==reader;node=node.parentElement){
    const style=getComputedStyle(node);
    if((/(auto|scroll)/.test(style.overflowX)&&node.scrollWidth>node.clientWidth+.5)||
@@ -75,7 +79,7 @@ function installReaderAutoScroll(reader,onFirstMovement) {
   document.body.append(indicator);
   window.addEventListener('mousemove',move,true);window.addEventListener('mouseup',up,true);
   window.addEventListener('mousedown',down,true);window.addEventListener('keydown',key,true);
-  window.addEventListener('blur',stop);window.addEventListener('resize',position);
+  window.addEventListener('wheel',wheel,{capture:true,passive:true});window.addEventListener('blur',stop);window.addEventListener('resize',position);
   document.addEventListener('visibilitychange',hidden);
  });
  return stop;

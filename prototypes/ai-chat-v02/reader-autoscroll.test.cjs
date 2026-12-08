@@ -22,7 +22,9 @@ middle();win.emit('mousemove',{clientX:180,clientY:280});win.emit('mouseup',{but
 middle();win.emit('keydown',{key:'Escape',preventDefault(){},stopPropagation(){}});assert(indicator.removed);
 middle();stop();assert(indicator.removed,'Changing the view ends scrolling');
 reader.scrollTop=799;middle();win.emit('mouseup',{button:1});win.emit('mousemove',{clientX:180,clientY:300});step();assert.equal(reader.scrollTop,800);assert.equal(frames.size,0,'Animation stops at boundary');
-win.emit('mousemove',{clientX:180,clientY:200});step();assert(reader.scrollTop<800,'Moving inward resumes from boundary');stop();
+win.emit('mousemove',{clientX:180,clientY:200});step();assert(reader.scrollTop<800,'Moving inward resumes from boundary');
+win.emit('wheel',{deltaY:32});assert(!indicator.removed,'Wheel motion while the reader has room keeps the anchor');
+reader.scrollTop=800;win.emit('wheel',{deltaY:32});assert(indicator.removed,'Outward wheel at the boundary ends the mode');
 middle(text,{clientX:152,clientY:101});assert.equal(indicator.style.left,'174.5px');assert.equal(indicator.style.top,'124.5px','Marker clamps to the reader, not the browser');stop();
 assert(!middle(text,{ctrlKey:true}).prevented,'Modified mouse gesture keeps its normal route');
 let roundedTop=400;Object.defineProperty(reader,'scrollTop',{get:()=>roundedTop,set:top=>{roundedTop=Math.round(top)}});

@@ -1,0 +1,31 @@
+{
+  "platform": "KUMA",
+  "product": "Windows TeXeed 0.6.23 / f00d9546",
+  "assemblySHA256": "3FDF2593AD9B3A9DE775FE0C7CBA071E477A19E9C01A6090142D2976B83E1ECE",
+  "dpi": 192,
+  "windowDIP": [980, 700],
+  "input": "Win32 鼠标消息送入隔离桌面上的原生 WPF 窗口。指针由 WPF 查询。夹具准备、原生输入和程序化操作分别记录。",
+  "raw": "C:/Users/winst/Desktop/texeed/artifacts/ai-mouse-kuma-20261208/run-02/measurements.json",
+  "readout": "C:/Users/winst/Desktop/texeed/artifacts/ai-mouse-kuma-20261208/run-02/readout.json",
+  "chord": {
+    "scenarios": 22,
+    "initialPointerDeltaDIP": [-64, -40],
+    "ordinary": {"horizontal": 0, "readerVertical": 40},
+    "wideTable": {"tableHorizontal": 64, "readerVertical": 40},
+    "wideFormula": {"formulaHorizontal": 64, "readerVertical": 40},
+    "picture": {"horizontal": 0, "readerVertical": 40},
+    "cursorDuringChord": "closed hand",
+    "afterEitherRelease": "停住并取消抓手，另一键的释放不打开菜单或图片",
+    "rightFirst": "图片或公式在第二键按下前先被选中，拖动和松手均保留该选区",
+    "existingSelectedProse": "两种按键顺序均保留原选区",
+    "clamp": "各轴各自到限位便停，反向移动立即有效"
+  },
+  "middle": {
+    "canStart": ["正文", "图片"],
+    "cannotStart": ["溢出的宽表", "溢出的长行间公式"],
+    "cursor": "普通箭头",
+    "startThresholdDIP": 12,
+    "wheelWithRoom": "移动正文，保留自动滚动",
+    "wheelOutwardAtBoundary": "退出自动滚动"
+  }
+}

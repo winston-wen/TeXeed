@@ -498,6 +498,7 @@ enum AIKeychain {
     }
 
     private func stopReadingAutoScroll() {
+        (window as? TeXeedWindow)?.cancelReadingDrag(for: self)
         ReadingAutoScroll.stop(in: reading)
         if let autoScrollMonitor { NSEvent.removeMonitor(autoScrollMonitor) }
         autoScrollMonitor = nil
@@ -511,6 +512,7 @@ enum AIKeychain {
         else if event.window == nil, window.isKeyWindow { location = window.convertPoint(fromScreen: event.locationInWindow) }
         else { return false }
         guard reading.contentView.bounds.contains(reading.contentView.convert(location, from: nil)) else { return false }
+        if formulaScroller(at: location) != nil { return false }
         var target = content.hitTest(content.superview?.convert(location, from: nil) ?? location)
         // Inspect the actual hit path so links and nested controls keep their own input.
         while let view = target, view !== reading {
@@ -519,7 +521,7 @@ enum AIKeychain {
             if let text = view as? NSTextView, text.isEditable { return false }
             if let field = view as? NSTextField {
                 if field.isEditable { return false }
-            } else if view is NSControl || view is AIPracticeControl {
+            } else if (view is NSControl && !(view is AIReadingPictureSurface)) || view is AIPracticeControl {
                 return false
             }
             if let nested = view as? NSScrollView {
@@ -529,9 +531,43 @@ enum AIKeychain {
             target = view.superview
         }
         guard target === reading else { return false }
-        return ReadingAutoScroll.begin(event, in: reading, cancelOnWheel: false, onFirstMovement: { [weak self] in
+        return ReadingAutoScroll.begin(event, in: reading, profile: .conversation, onFirstMovement: { [weak self] in
             self?.readingScrollBegan()
         })
+    }
+
+    func dragScrollTarget(at point: NSPoint, hit: NSView) -> AIReadingDragGesture.Target? {
+        // Windows installs the chord on the conversation's outer reader.
+        // Independent excerpts and the composer have their own input.
+        guard !historyOnly, !reading.isHiddenOrHasHiddenAncestor,
+              reading.bounds.contains(reading.convert(point, from: nil)) else { return nil }
+        var horizontal: NSScrollView?
+        var text: AIReadingTextView?
+        var ancestor: NSView? = hit
+        while let view = ancestor {
+            if text == nil { text = view as? AIReadingTextView }
+            if horizontal == nil, let scroll = view as? NSScrollView, AIReadingDragGesture.Target.overflows(.horizontal, in: scroll) {
+                horizontal = scroll
+            }
+            if view === reading {
+                // A wide formula's ink deliberately passes pointer hit testing
+                // through to the transcript so right-click and selection work.
+                return .init(workspace: self, vertical: reading, horizontal: horizontal ?? formulaScroller(at: point), text: text)
+            }
+            ancestor = view.superview
+        }
+        return nil
+    }
+
+    func readingDragDidMove(finished: Bool) {
+        if !finished { reading.resetWheelNavigation() }
+        trackReadingNavigation(finished: finished)
+    }
+
+    private func formulaScroller(at pointInWindow: NSPoint) -> AIReadingFormulaScrollView? {
+        guard !formulaScrollers.isEmpty else { return nil }
+        let point = transcript.convert(pointInWindow, from: nil)
+        return formulaScrollers.values.first { $0.frame.contains(point) }
     }
 
     override func setFrameSize(_ newSize: NSSize) {
@@ -616,6 +652,7 @@ enum AIKeychain {
             next?.branchTablePreview != current?.branchTablePreview || next?.showsUnsentBranchOrigin != current?.showsUnsentBranchOrigin
         if replacingConversation {
             cancelWidthReadingRestore()
+            (window as? TeXeedWindow)?.cancelReadingDrag(for: self)
             ReadingAutoScroll.stop(in: reading)
             cancelPracticeUnlock()
             acceptedTurnID = nil
@@ -1041,12 +1078,10 @@ enum AIKeychain {
         transcript.onVerticalNavigation = { [weak self] finished in self?.trackReadingNavigation(finished: finished) }
         transcript.onReadingPointerPress = { [weak self] in self?.cancelViewportRestore() }
         transcript.onFormulaScroll = { [weak self] event in
-            guard let self, !formulaScrollers.isEmpty else { return false }
+            guard let self else { return false }
             let pointer = event.window == nil ? window?.convertPoint(fromScreen: event.locationInWindow) : event.locationInWindow
             guard let pointer else { return false }
-            let point = transcript.convert(pointer, from: nil)
-            let formula = formulaScrollers.values.first { $0.frame.contains(point) }
-            return formula?.scrollFormula(with: event) == true
+            return formulaScroller(at: pointer)?.scrollFormula(with: event) == true
         }
         NotificationCenter.default.addObserver(self, selector: #selector(readingScrollBegan),
                                                name: NSScrollView.willStartLiveScrollNotification, object: reading)
@@ -6059,6 +6094,11 @@ private extension NSAttributedString.Key {
     // A single click on a folded row focuses the viewport, not its editor.
     override func becomeFirstResponder() -> Bool { true }
 
+    func resetWheelNavigation() {
+        lastWheelOrigin = nil
+        wheelRemainder = 0
+    }
+
     override func scrollWheel(with event: NSEvent) {
         guard !event.modifierFlags.contains(.shift), event.scrollingDeltaY != 0,
               abs(event.scrollingDeltaY) >= abs(event.scrollingDeltaX) else {
@@ -6473,6 +6513,12 @@ private extension NSAttributedString.Key {
 
     func presentPointerContextMenu(_ event: NSEvent) { _ = presentPointerMenu(event) }
 
+    func interruptReadingPointerGesture() {
+        pendingPointerMenu = nil
+        equationPress = nil
+        if inlinePointerPress != nil { inlinePointerPress = nil; setInlineHover(nil); refreshInlineButtonSurfaces() }
+    }
+
     private func stagePointerMenu(_ event: NSEvent, release: NSEvent.EventType) {
         // The press decides what was hit and prepares the text selection.
         // Tracking starts on release, after the selection is already visible.
@@ -6772,6 +6818,10 @@ private extension NSAttributedString.Key {
         }
         if visibleRect.contains(point) { _ = window?.makeFirstResponder(self) }
         super.mouseDown(with: event)
+        if let window = window as? TeXeedWindow, window.readingDragOwnsRelease {
+            window.finishReadingDragTracking()
+            return
+        }
         if window?.firstResponder is AIReadingInlineFocus { return }
         if !annotationMarking, let picture, event.clickCount == 1, selectedRange().length == 0,
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty {

@@ -54,6 +54,22 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  const wrap=tables.nth(1),box=await wrap.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);const beforeHorizontal=await measure(second);await page.mouse.wheel(500,0);await page.waitForTimeout(120);const afterHorizontal=await measure(second);
  assert.ok(afterHorizontal.horizontal>beforeHorizontal.horizontal,'宽表应能水平滚动');assert.ok(Math.abs(afterHorizontal.top-beforeHorizontal.top)<1.5&&Math.abs(afterHorizontal.scrollTop-beforeHorizontal.scrollTop)<1.5,'水平滚动不应跳转上下文');
  await page.mouse.wheel(-500,0);await page.waitForTimeout(120);await wheelTo(second);
+ for(const [firstButton,lastButton] of [['left','right'],['right','left']]){
+  const before=await measure(second),bounds=await wrap.boundingBox(),x=bounds.x+200,y=bounds.y+24;
+  await page.mouse.move(x,y);await page.mouse.down({button:firstButton});await page.mouse.down({button:lastButton});
+  assert.match(await page.evaluate(([x,y])=>getComputedStyle(document.elementFromPoint(x,y)).cursor,[x,y]),
+   /grabbing\.svg"\) 16 18, grabbing$/);
+  await page.mouse.move(x-64,y-40,{steps:5});
+  const dragged=await measure(second);
+  assert.ok(Math.abs(dragged.horizontal-before.horizontal-64)<2&&Math.abs(dragged.scrollTop-before.scrollTop-40)<2);
+  assert.ok(Math.abs(dragged.left-before.left+64)<2&&Math.abs(dragged.top-before.top+40)<2);
+  await page.mouse.up({button:firstButton});
+  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('reader-grabbing')),false);
+  await page.mouse.move(x-100,y-70);await page.mouse.up({button:lastButton});
+  assert.deepEqual(await measure(second),dragged);
+  assert.equal(await page.locator('#answer-menu').isVisible(),false);
+  await wrap.evaluate(el=>{el.scrollLeft=0;});await reader.evaluate((el,top)=>{el.scrollTop=top;},before.scrollTop);
+ }
  const beforePending=await measure(second);
  await page.evaluate(()=>{const version=++readingRestoreVersion;restoring=true;setTimeout(()=>restoreReading({top:0},version),150);});
  const rect=await second.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().toJSON()});await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);await page.waitForTimeout(250);

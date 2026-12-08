@@ -77,6 +77,7 @@ enum TeXeedTextContextMenu {
 @MainActor
 class TeXeedWindow: NSWindow {
     private let textContext = TeXeedTextContextRouter()
+    private var readingDrag: AIReadingDragGesture?
     private var captionMenu: CaptionWindowMenu?
     private struct FullscreenTransition {
         let entering: Bool
@@ -130,6 +131,7 @@ class TeXeedWindow: NSWindow {
     }
 
     override func resignKey() {
+        cancelReadingDrag()
         workspaceSwipe = .init()
         suppressSwipeMomentum = false
         let previous = focusBoundary(for: firstResponder)
@@ -315,7 +317,54 @@ class TeXeedWindow: NSWindow {
         return false
     }
 
+    var readingDragOwnsRelease: Bool { readingDrag?.ownsRelease == true }
+    func finishReadingDragTracking() { readingDrag?.nativeLeftPressFinished() }
+
+    func cancelReadingDrag(for pane: AIWorkspaceView? = nil) {
+        guard let readingDrag, pane == nil || pane.map({ readingDrag.belongs(to: $0) }) == true else { return }
+        readingDrag.cancel(in: self)
+        self.readingDrag = nil
+    }
+
+    override func nextEvent(matching mask: NSEvent.EventTypeMask, until expiration: Date?, inMode mode: RunLoop.Mode,
+                            dequeue: Bool) -> NSEvent? {
+        // NSTextView and AppKit buttons can track left releases without using
+        // sendEvent. During that press also listen for a right button joining.
+        guard mode == .eventTracking, dequeue, mask.contains(.leftMouseUp),
+              let gesture = readingDrag, gesture.tracksNativeLeftPress else {
+            return super.nextEvent(matching: mask, until: expiration, inMode: mode, dequeue: dequeue)
+        }
+        let event = super.nextEvent(matching: mask.union(.rightMouseDown), until: expiration, inMode: mode, dequeue: true)
+        guard let event else { return nil }
+        if event.type == .rightMouseDown {
+            if event.window === self, gesture.handle(event, in: self, cancelContext: textContext.cancelPress),
+               let release = gesture.interruptNativeLeftPress(with: event) { return release }
+            if !mask.contains(.rightMouseDown) {
+                postEvent(event, atStart: true)
+                return super.nextEvent(matching: mask, until: expiration, inMode: mode, dequeue: dequeue)
+            }
+        } else if event.type == .leftMouseUp {
+            _ = gesture.handle(event, in: self, cancelContext: textContext.cancelPress)
+            if gesture.ended { readingDrag = nil }
+        }
+        return event
+    }
+
+    private func handleReadingDrag(_ event: NSEvent) -> Bool {
+        if let readingDrag {
+            let consumed = readingDrag.handle(event, in: self, cancelContext: textContext.cancelPress)
+            if readingDrag.ended { self.readingDrag = nil }
+            if consumed { return true }
+        }
+        if readingDrag == nil, event.type == .leftMouseDown || event.type == .rightMouseDown {
+            readingDrag = AIReadingDragGesture(press: event, window: self)
+        }
+        return false
+    }
+
     override func sendEvent(_ event: NSEvent) {
+        if handleReadingDrag(event) { return }
+        defer { if event.type == .leftMouseDown { finishReadingDragTracking() } }
         if event.type == .scrollWheel {
             if (firstResponder as? TeXeedWorkspaceResizeCapture)?.capturesWorkspaceResize == true || suppressWorkspaceSwipeScroll(event) { return }
         }
@@ -401,6 +450,8 @@ private final class TeXeedTextContextRouter {
     }
 
     private var textContextPress: (type: NSEvent.EventType, location: NSPoint, target: TextContext)?
+
+    func cancelPress() { textContextPress = nil }
 
     func handle(_ event: NSEvent, in window: NSWindow) -> Bool {
         guard event.window === window else { return false }

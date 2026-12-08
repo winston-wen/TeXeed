@@ -46,6 +46,7 @@ import Darwin
         let recordedSource = "Readable synthetic text for scrolling."
         let startY: CGFloat = 2519.423
         func place(_ y: CGFloat) {
+            NotificationCenter.default.post(name: NSScrollView.willStartLiveScrollNotification, object: scroll)
             let proposal = NSRect(x: clip.bounds.minX, y: y, width: clip.bounds.width, height: clip.bounds.height)
             clip.scroll(to: clip.constrainBoundsRect(proposal).origin)
             scroll.reflectScrolledClipView(clip)
@@ -155,6 +156,13 @@ import Darwin
             rows["wheelY"] = clip.bounds.minY - beforeWheel
             try mouse(.leftMouseDown, button: .left)
             try check(marker() == nil && window.firstResponder === composer, "Click cancellation changed focus or left the indicator")
+            let originalY = clip.bounds.minY
+            place(clip.documentRect.maxY)
+            try arm()
+            try check(marker() != nil && NSCursor.current === NSCursor.arrow, "Armed AI cursor is not an arrow")
+            NSApp.sendEvent(wheel)
+            try check(marker() == nil, "Wheeling downward at the bottom did not end AI autoscroll")
+            place(originalY)
             try mouse(.otherMouseDown)
             try mouse(.otherMouseDragged, dy: 50)
             try await sleep(150)
@@ -187,14 +195,19 @@ import Darwin
 
             try arm()
             controller.show(root: CommandLine.arguments[1], selecting: "windows-table")
-            try await until("shared nested table variant") { reader.string.contains("Column 01") || value("current", in: pane, as: AIConversation.self)?.id == "windows-table" }
+            try await until("shared nested table variant") {
+                value("current", in: pane, as: AIConversation.self)?.id == "windows-table"
+                    && reader.string.contains("Question 12")
+            }
             try check(marker() == nil, "Switching conversations retained the previous scroll anchor")
             let question = (reader.string as NSString).range(of: "Question 12")
             guard question.location != NSNotFound else {
                 throw Failure("Missing nested Windows table position")
             }
+            layout.ensureLayout(forCharacterRange: question)
             let glyph = layout.glyphRange(forCharacterRange: question, actualCharacterRange: nil)
-            place(layout.boundingRect(forGlyphRange: glyph, in: container).minY - 50)
+            let target = layout.boundingRect(forGlyphRange: glyph, in: container).minY + reader.textContainerOrigin.y
+            place(target - 50)
             try await until("native wide table mounted") {
                 views(reader).compactMap { $0 as? AIReadingTable }.contains { $0.hasHorizontalScroller && !$0.visibleRect.isEmpty }
             }
