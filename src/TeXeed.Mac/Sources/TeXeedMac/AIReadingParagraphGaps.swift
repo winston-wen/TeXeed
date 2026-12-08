@@ -4,6 +4,7 @@ extension NSAttributedString.Key {
     static let texeedAnswerCodeBlock = Self("TeXeed.AIAnswerCodeBlock")
     static let texeedReadingCodeBaseline = Self("TeXeed.AIReadingCodeBaseline")
     static let texeedReadingJoinBaseline = Self("TeXeed.AIReadingJoinBaseline")
+    static let texeedReadingNaturalSelectionHeight = Self("TeXeed.AIReadingNaturalSelectionHeight")
     static let texeedInlinePracticeParagraph = Self("TeXeed.AIInlinePracticeParagraph")
     static let texeedInlinePracticeControl = Self("TeXeed.AIInlinePracticeControl")
 }
@@ -191,6 +192,9 @@ extension NSAttributedString.Key {
                 let item = itemsAt(current).last
                 let formulaLinks = formulaLinkStarts.contains(current.location)
                 let hasInlinePractice = inlinePracticeLines.contains(current.location)
+                if formulaLines.contains(current.location) || hasInlinePractice || formulaLinks {
+                    content.addAttribute(.texeedReadingNaturalSelectionHeight, value: true, range: current)
+                }
                 let usesStructuredBaseline = hasLists || hasThematicRules || hasInlineStyling || hasLexicalProjection
                 let usesPlainBaseline = alignMixedLines && !formulaLines.contains(current.location) &&
                     content.attribute(.texeedReadingJoinBaseline, at: current.location, effectiveRange: nil) == nil

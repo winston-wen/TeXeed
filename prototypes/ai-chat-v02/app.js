@@ -1946,7 +1946,25 @@ function rememberReadingSelection(){
  if(selection.isCollapsed)scopedReadingSelections.delete(owner);
  else scopedReadingSelections.set(owner,[anchor,selection.anchorOffset,focus,selection.focusOffset]);
 }
-document.addEventListener('selectionchange',rememberReadingSelection);
+let selectedEquationRows=new Set();
+document.addEventListener('selectionchange',()=>{
+ rememberReadingSelection();
+ const selection=getSelection(),owner=readingSelectionOwner(selection.anchorNode);
+ const range=selection.rangeCount&&!selection.isCollapsed&&owner?.matches('.answer')&&
+  owner==readingSelectionOwner(selection.focusNode)?selection.getRangeAt(0):null;
+ const ancestor=range?.commonAncestorContainer;
+ const element=ancestor?.nodeType===Node.ELEMENT_NODE?ancestor:ancestor?.parentElement;
+ const equation=element?.closest('.equation');
+ if(!equation&&ancestor?.nodeType!==Node.ELEMENT_NODE&&!selectedEquationRows.size)return;
+ const rows=new Set();
+ if(range)for(const row of equation?[equation]:element.querySelectorAll('.equation')){
+  const formula=row.querySelector(':scope > .math[data-display="true"]');
+  if(formula&&range.intersectsNode(formula))rows.add(row);
+ }
+ for(const row of selectedEquationRows)if(!rows.has(row))row.classList.remove('reading-selected');
+ for(const row of rows)if(!selectedEquationRows.has(row))row.classList.add('reading-selected');
+ selectedEquationRows=rows;
+});
 $('reader').addEventListener('focusout',event=>{
  if(!$('reader').contains(event.relatedTarget))rememberReadingSelection();
 });

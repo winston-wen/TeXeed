@@ -20,7 +20,7 @@ BUILD = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_
 BUILD.__globals__["HERE"] = HERE
 
 
-def seed(work, *, citation=False):
+def seed(work, *, citation=False, paint=False):
     fixture = json.loads((HERE / "fixture.json").read_text())
     project = work / "Project"
     project.mkdir(parents=True)
@@ -43,6 +43,19 @@ def seed(work, *, citation=False):
                                        Revision=reference["revision"], CapturedRevisionId=reference["capturedRevisionId"]))
             ]
         turns.append(turn)
+    if paint:
+        wide = "+".join(map(str, range(1, 41))) + "=820"
+        answer = (turns[-1]["Answer"] + "\n\n"
+                  "选区样文甲乙丙丁戊己庚辛。\n\n"
+                  "这是位置参照，甲段选起，行末继续。  \n"
+                  "普通第二行保留几字用于同字形比较。  \n"
+                  "普通第三行到乙处结束，此后文字仍未选中。\n\n"
+                  "公式首哨 $x^2+1$ 公式尾哨。\n\n"
+                  "式前一句。\n\n$$E=mc^2\\label{selection-display}\\tag{7}$$\n\n式后一句。\n\n"
+                  "[链接可见词](https://example.invalid/texeed)。\n\n"
+                  "$$" + wide + "\\label{selection-overflow}\\tag{8}$$\n\n宽公式之后。")
+        turns[-1]["Answer"] = answer
+        turns[-1]["Segments"][0]["Text"] = answer
     if citation:
         original = turns[-1]
         original_reference = original["SentAnnotations"][0]
@@ -58,7 +71,7 @@ def seed(work, *, citation=False):
 
 
 def trial(binary, work, bridge, baseline, citation, flags):
-    project, home = seed(work, citation=citation)
+    project, home = seed(work, citation=citation, paint="--selection-paint" in flags)
     environment = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
     args = [binary, project, *(["--baseline"] if baseline else []), *flags]
     result = subprocess.run(args, env=environment, capture_output=True, text=True, timeout=30)
@@ -105,6 +118,15 @@ def build_citation(root, destination):
     return executable
 
 
+def build_reading_probe(root, destination, with_reading_font):
+    executable = BUILD(root, destination, "Probe.swift", foreground=False)
+    if with_reading_font:
+        fonts = executable.parent.parent / "Resources/Assets/Fonts"
+        fonts.mkdir(parents=True)
+        shutil.copy2(ROOT / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", fonts)
+    return executable
+
+
 def verify_menu_typography(samples):
     reference_path = ROOT / "tests/performance-baselines/macos-ai-menu-typography-20261209/windows.json"
     reference = json.loads(reference_path.read_text())
@@ -138,6 +160,7 @@ def main():
     parser.add_argument("--menu-focus", action="store_true", help="record menu focus handoff on hover, navigation and Escape")
     parser.add_argument("--foreground", action="store_true", help="temporarily activate the fixture window to measure key-window changes")
     parser.add_argument("--selection-scope", action="store_true", help="exercise separate question and answer selections and menu targets")
+    parser.add_argument("--selection-paint", action="store_true", help="capture selected and unselected reading text and formulas")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="footer-"))
@@ -155,14 +178,14 @@ def main():
             subprocess.run(["tar", "-xf", "-", "-C", versions["baseline"]], input=source, check=True)
         with ThreadPoolExecutor(len(versions)) as build:
             tasks = {name: (build.submit(build_citation, path, work / name) if args.citation
-                            else build.submit(BUILD, path, work / name, "Probe.swift", foreground=False))
+                            else build.submit(build_reading_probe, path, work / name, args.selection_paint))
                      for name, path in versions.items()}
             binaries = {name: result.result() for name, result in tasks.items()}
     results = []
     flags = [flag for enabled, flag in [(args.compare_composer, "--compare-composer"), (args.before_owned, "--before-owned"),
                                         (args.menu_typography, "--menu-typography"), (args.light, "--light"),
                                         (args.menu_focus, "--menu-focus"), (args.foreground, "--foreground"),
-                                        (args.selection_scope, "--selection-scope")] if enabled]
+                                        (args.selection_scope, "--selection-scope"), (args.selection_paint, "--selection-paint")] if enabled]
     for pair in range(args.pairs + (1 if args.before else 0)):
         order = list(versions) if pair % 2 else list(reversed(versions))
         results.append({name: trial(binaries[name], work / f"{pair:02}-{name}", args.bridge.resolve(),

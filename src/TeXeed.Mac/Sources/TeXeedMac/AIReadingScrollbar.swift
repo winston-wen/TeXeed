@@ -137,12 +137,20 @@ import AppKit
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        let hover = hoveringThumb || capturedPart == .knob
-        let thumb = rect(for: .knob)
+        drawKnobSlot(in: bounds, highlight: false)
+        drawKnob()
+    }
+
+    override func drawKnobSlot(in slotRect: NSRect, highlight flag: Bool) {
         let track = themeIsDark ? Self.darkTrack : Self.lightTrack
         track.setFill()
         bounds.fill()
+    }
+
+    override func drawKnob() {
+        let thumb = rect(for: .knob)
         guard !thumb.isEmpty else { return }
+        let hover = hoveringThumb || capturedPart == .knob
         let paint = themeIsDark ? Self.darkThumb : Self.lightThumb
         let swatch = hasScrollHighlight ? paint.active : hover ? paint.hover : paint.idle
         swatch.setFill()

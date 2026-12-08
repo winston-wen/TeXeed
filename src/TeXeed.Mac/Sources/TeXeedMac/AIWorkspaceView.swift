@@ -504,6 +504,9 @@ private extension NSAttributedString.Key {
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         stopReadingAutoScroll()
         if newWindow !== window {
+            for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
+                NotificationCenter.default.removeObserver(self, name: name, object: nil)
+            }
             onDismissItems?()
             composerChoicesPopup?.close(restoreAnchor: false)
             equationPreview.close()
@@ -515,6 +518,11 @@ private extension NSAttributedString.Key {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         monitorReadingAutoScroll()
+        if window != nil {
+            for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
+                NotificationCenter.default.addObserver(self, selector: #selector(updateDisplayFormulaSelectionForWindow(_:)), name: name, object: nil)
+            }
+        }
     }
 
     override func viewDidHide() {
@@ -643,8 +651,13 @@ private extension NSAttributedString.Key {
         palette = Palette(dark: dark)
         paint(self, palette.editor)
         transcript.backgroundColor = palette.editor
+        transcript.applySelectionTheme(palette)
+        for table in tableViews.values {
+            (table.textView as? AIReadingTextView)?.applySelectionTheme(palette)
+        }
         (reading.verticalScroller as? AIReadingScrollbar)?.applyTheme(dark: dark)
-        for view in formulaScrollers.values { view.applyRailTheme(dark: dark) }
+        for view in formulaScrollers.values { view.applyTheme(palette) }
+        updateDisplayFormulaSelection()
         if historyOnly {
             if let historyPage { displayHistory(historyPage) }
             return
@@ -1075,6 +1088,7 @@ private extension NSAttributedString.Key {
         transcript.linkTextAttributes = [:]
         transcript.delegate = self
         transcript.usesReadingPointer = true
+        transcript.onSelectionVisibilityChange = { [weak self] in self?.updateDisplayFormulaSelection() }
         transcript.answerPointerScope = { [weak self] offset in
             guard let self else { return false }
             return containsReadingOffset(offset, in: answerSpans) { $0.range }
@@ -1884,6 +1898,7 @@ private extension NSAttributedString.Key {
         answerBody[.paragraphStyle] = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight)
         var citationBody = body
         citationBody[.paragraphStyle] = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight, track: .question)
+        citationBody[.texeedReadingNaturalSelectionHeight] = true
         let ordinalParagraph = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight, track: .question)
         ordinalParagraph.firstLineHeadIndent = 0
         ordinalParagraph.tabStops = [NSTextTab(textAlignment: .left, location: lanes.insets.leading)]
@@ -2107,6 +2122,7 @@ private extension NSAttributedString.Key {
                     let key = "\(turn.id):\(idx)"
                     visibleReferences[key] = reference
                     var link = legacyCitation
+                    link[.texeedReadingNaturalSelectionHeight] = true
                     link[.link] = "texeed-reference:" + key
                     link[.foregroundColor] = palette.accent
                     link[.underlineStyle] = NSUnderlineStyle.single.rawValue
@@ -3636,6 +3652,7 @@ private extension NSAttributedString.Key {
         if let existing = tableViews[key] { return existing }
         let reader = AIReadingTextView()
         reader.installInlineButtonChrome()
+        reader.applySelectionTheme(palette)
         reader.layoutManager?.usesFontLeading = false
         reader.linkTextAttributes = [:]
         reader.delegate = self
@@ -3953,13 +3970,14 @@ private extension NSAttributedString.Key {
             let key = ObjectIdentifier(formula)
             let view = formulaScrollers[key] ?? {
                 let scroller = AIReadingFormulaScrollView(formula)
-                scroller.applyRailTheme(dark: palette.dark)
+                scroller.applyTheme(palette)
                 scroller.isAnswerMarking = { [weak transcript] in transcript?.annotationMarking == true }
                 return scroller
             }()
             let height = formula.paddedHeight + formula.railHeight
             let frame = NSRect(x: glyph.minX, y: glyph.midY - height / 2, width: glyph.width, height: height)
             if view.superview == nil { transcript.addSubview(view) }
+            view.characterOffset = range.location
             view.place(in: frame)
             retained.insert(key)
             formulaScrollers[key] = view
@@ -3967,6 +3985,7 @@ private extension NSAttributedString.Key {
         for key in Array(formulaScrollers.keys) where !retained.contains(key) {
             formulaScrollers.removeValue(forKey: key)?.removeFromSuperview()
         }
+        updateDisplayFormulaSelection()
     }
 
     private func placementRectangle(_ offset: Int, in reader: AIReadingTextView) -> NSRect? {
@@ -6602,10 +6621,26 @@ private extension NSAttributedString.Key {
     func textViewDidChangeSelection(_ notification: Notification) {
         if notification.object as? NSTextView === transcript {
             saveReadingSelection()
+            updateDisplayFormulaSelection()
             return
         }
         guard notification.object as? NSTextView === composer, !loadingDraft else { return }
         refreshMentions()
+    }
+
+    @objc private func updateDisplayFormulaSelectionForWindow(_ notification: Notification) {
+        guard let changed = notification.object as? NSWindow, changed === window || changed.parent === window else { return }
+        updateDisplayFormulaSelection()
+        if transcript.selectedRange().length > 0 { transcript.setNeedsDisplay(transcript.visibleRect) }
+    }
+
+    private func updateDisplayFormulaSelection() {
+        guard !formulaScrollers.isEmpty else { return }
+        let selection = transcript.selectedRange()
+        let tint = transcript.visibleSelectionTint
+        for view in formulaScrollers.values {
+            view.showSelection(NSLocationInRange(view.characterOffset, selection) ? tint : nil)
+        }
     }
 
     private func refreshSend() {
@@ -6827,15 +6862,39 @@ private extension NSAttributedString.Key {
     private var releaseHeading: ((NSPoint) -> Void)?
     private var inlineSpacePress: InlineButton?
     private var inlineKeyboardMark: InlineButton?
+    var onSelectionVisibilityChange: (() -> Void)?
+
+    var visibleSelectionTint: NSColor? {
+        guard let chrome = layoutManager as? AIReadingLinkChrome, !chrome.suppressInactiveSelection,
+              let window, window.firstResponder === self else { return nil }
+        if window.isKeyWindow { return chrome.selectionTint }
+        let key = NSApp.keyWindow
+        return key?.parent === window && key?.accessibilityIdentifier() == "TeXeed.AI.ReadingMenuPopup"
+            ? chrome.selectionTint : nil
+    }
 
     func installInlineButtonChrome() {
         textContainer?.replaceLayoutManager(AIReadingLinkChrome())
+        selectedTextAttributes = [.backgroundColor: AIReadingLinkChrome.selectionMarker]
+    }
+
+    func applySelectionTheme(_ palette: Palette) {
+        (layoutManager as? AIReadingLinkChrome)?.selectionTint = palette.practiceSelection.withAlphaComponent(0.35)
+        if selectedRange().length > 0 { setNeedsDisplay(visibleRect) }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let chrome = layoutManager as? AIReadingLinkChrome
+        chrome?.paintsSelection = visibleSelectionTint != nil
+        super.draw(dirtyRect)
+        chrome?.drawSelection(in: self)
     }
 
     func setInactiveSelectionHidden(_ hidden: Bool) {
         guard let chrome = layoutManager as? AIReadingLinkChrome, chrome.suppressInactiveSelection != hidden else { return }
         chrome.suppressInactiveSelection = hidden
         if selectedRange().length > 0 { setNeedsDisplay(visibleRect) }
+        onSelectionVisibilityChange?()
     }
 
     override func becomeFirstResponder() -> Bool {
@@ -7413,12 +7472,38 @@ private extension NSAttributedString.Key {
     }
 
     override func setSelectedRange(_ charRange: NSRange) {
+        let previous = selectedRange()
         super.setSelectedRange(atomicSelection(charRange))
+        invalidateDisplaySelection(from: previous)
     }
 
     override func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting flag: Bool) {
+        let previous = selectedRange()
         super.setSelectedRanges(ranges.map { NSValue(range: atomicSelection($0.rangeValue)) },
                                 affinity: affinity, stillSelecting: flag)
+        invalidateDisplaySelection(from: previous)
+    }
+
+    private func invalidateDisplaySelection(from previous: NSRange) {
+        let current = selectedRange()
+        guard previous != current, previous.length > 0 || current.length > 0,
+              let storage = textStorage, let container = textContainer,
+              let chrome = layoutManager as? AIReadingLinkChrome else { return }
+        let origin = textContainerOrigin
+        let visible = chrome.glyphRange(forBoundingRectWithoutAdditionalLayout: visibleRect.offsetBy(dx: -origin.x, dy: -origin.y),
+                                       in: container)
+        guard visible.length > 0 else { return }
+        let laidOut = chrome.characterRange(forGlyphRange: visible, actualGlyphRange: nil)
+        for range in [previous, current] {
+            let inspect = NSIntersectionRange(range, laidOut)
+            guard inspect.length > 0, NSMaxRange(inspect) <= storage.length else { continue }
+            storage.enumerateAttribute(.attachment, in: inspect) { item, effective, _ in
+                guard item is AIReadingDisplayFormulaAttachment,
+                      NSLocationInRange(effective.location, current) != NSLocationInRange(effective.location, previous),
+                      let rect = chrome.displaySelectionRect(at: effective.location, in: self) else { return }
+                setNeedsDisplay(rect)
+            }
+        }
     }
 
     override func mouseDown(with event: NSEvent) {

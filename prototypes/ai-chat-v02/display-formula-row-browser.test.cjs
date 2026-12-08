@@ -37,7 +37,24 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
    assert.equal(result.dark,'rgb(195, 183, 184)');
    assert.equal(result.light,'rgb(101, 109, 118)');
   }
+  const row=page.locator('#display-row .equation');
+  await row.evaluate(node=>{
+   document.getElementById('reader').focus();
+   const selection=getSelection(),range=document.createRange();
+   range.selectNode(node.querySelector('.math'));
+   selection.removeAllRanges();selection.addRange(range);
+  });
+  await page.waitForFunction(()=>document.querySelector('#display-row .equation').classList.contains('reading-selected'));
+  const tint=()=>row.evaluate(node=>{
+   const overlay=getComputedStyle(node,'::after');
+   return {visible:overlay.display!=='none'&&overlay.content!=='none',tint:overlay.backgroundColor,right:overlay.right,pointer:overlay.pointerEvents};
+  });
+  assert.deepEqual(await tint(),{visible:true,tint:'color(srgb 0.658824 0.780392 0.980392 / 0.35)',right:'22px',pointer:'none'});
+  await page.evaluate(()=>{document.documentElement.dataset.theme='light';});
+  assert.equal((await tint()).tint,'color(srgb 0.0352941 0.411765 0.854902 / 0.35)');
+  await page.locator('#composer').focus();
+  assert.equal((await tint()).visible,false);
   assert.equal(await page.locator('#composer').inputValue(),'保留草稿');
-  console.log('PASS formula host insets, adjacent paragraph gaps, centered caption and theme colors at two widths');
+  console.log('PASS formula row geometry, caption colors, whole-row selection and composer focus');
  } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

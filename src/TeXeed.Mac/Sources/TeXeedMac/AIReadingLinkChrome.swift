@@ -12,13 +12,101 @@ final class AIReadingLinkChrome: NSLayoutManager {
 
     static let height: CGFloat = 23.4
     static let baseline: CGFloat = 18.45
+    static let selectionMarker = NSColor(srgbRed: 0, green: 0, blue: 0, alpha: 0.01)
     var linkSurfaces: [Surface] = []
     var suppressInactiveSelection = false
+    var paintsSelection = false
+    var selectionTint = NSColor.clear
+    private var selectionRects: [NSRect] = []
 
     override func fillBackgroundRectArray(_ rectArray: UnsafePointer<NSRect>, count rectCount: Int,
                                           forCharacterRange range: NSRange, color: NSColor) {
-        if suppressInactiveSelection && color == .unemphasizedSelectedContentBackgroundColor { return }
+        if color == Self.selectionMarker || color == .unemphasizedSelectedContentBackgroundColor {
+            if paintsSelection, rectCount > 0 {
+                selectionRects.append(contentsOf: UnsafeBufferPointer(start: rectArray, count: rectCount))
+            }
+            return
+        }
         super.fillBackgroundRectArray(rectArray, count: rectCount, forCharacterRange: range, color: color)
+    }
+
+    // RichTextBox tints both the paper and the original glyphs in its selection adorner.
+    @MainActor func drawSelection(in view: NSTextView) {
+        guard !selectionRects.isEmpty else { return }
+        defer { selectionRects.removeAll(keepingCapacity: true) }
+        guard let context = NSGraphicsContext.current?.cgContext,
+              let container = view.textContainer, let storage = textStorage else { return }
+        let range = view.selectedRange()
+        let origin = view.textContainerOrigin
+        let path = CGMutablePath()
+        for rect in selectionRects {
+            let point = NSPoint(x: rect.midX - origin.x, y: rect.midY - origin.y)
+            let glyph = glyphIndex(for: point, in: container)
+            var lineGlyphs = NSRange()
+            let line = lineFragmentRect(forGlyphAt: glyph, effectiveRange: &lineGlyphs, withoutAdditionalLayout: true)
+            let characters = characterRange(forGlyphRange: lineGlyphs, actualGlyphRange: nil)
+            guard characters.length > 0, NSMaxRange(characters) <= storage.length else { continue }
+            let first = characters.location
+            if NSLocationInRange(first, range),
+               let row = displaySelectionRect(at: first, in: view) {
+                path.addRect(row)
+                continue
+            }
+            guard let font = storage.attribute(.font, at: first, effectiveRange: nil) as? NSFont,
+                  font.pointSize == AIReadingTypography.bodySize else {
+                path.addRect(rect)
+                continue
+            }
+            let baseline = origin.y + line.minY + location(forGlyphAt: lineGlyphs.location).y
+            let sample = max(first, min(range.location, NSMaxRange(characters) - 1))
+            let naturalHeight = storage.attribute(.texeedReadingNaturalSelectionHeight, at: sample, effectiveRange: nil) != nil
+            // WPF uses the block line for ordinary prose and the natural line box
+            // for questions, sent references and paragraphs with inline objects.
+            var top = baseline - (naturalHeight ? AIReadingTypography.bodyCharacterBaseline : AIReadingQuote.proseBaseline)
+            var bottom = top + (naturalHeight ? AIReadingTypography.naturalLineHeight : AIReadingTypography.lineHeight)
+            if naturalHeight {
+                storage.enumerateAttribute(.attachment, in: characters) { item, _, _ in
+                    guard let box = item as? NSTextAttachment else { return }
+                    top = min(top, baseline - box.bounds.maxY)
+                    bottom = max(bottom, baseline - box.bounds.minY)
+                }
+            }
+            let used = lineFragmentUsedRect(forGlyphAt: glyph, effectiveRange: nil, withoutAdditionalLayout: true)
+            var left = origin.x + used.minX
+            var right = origin.x + used.maxX
+            let end = NSMaxRange(characters) - 1
+            // TextKit fills the rest of the fragment for a selected line break.
+            // WPF places a half-em selection box just after the final glyph.
+            if NSLocationInRange(end, range), [10, 13, 0x2028].contains(storage.mutableString.character(at: end)) {
+                let terminal = origin.x + line.minX + location(forGlyphAt: glyphIndexForCharacter(at: end)).x
+                if terminal < left + AIReadingTypography.bodySize / 2 {
+                    left = min(left, terminal - AIReadingTypography.bodySize / 2)
+                } else {
+                    right = terminal + AIReadingTypography.bodySize / 2
+                }
+            }
+            let startX = max(rect.minX, left)
+            let endX = min(rect.maxX, right)
+            if startX < endX {
+                path.addRect(NSRect(x: startX, y: top, width: endX - startX, height: bottom - top))
+            }
+        }
+        context.saveGState()
+        context.setFillColor(selectionTint.cgColor)
+        context.addPath(path)
+        context.fillPath()
+        context.restoreGState()
+    }
+
+    @MainActor func displaySelectionRect(at index: Int, in view: NSTextView) -> NSRect? {
+        guard let storage = textStorage, index < storage.length,
+              storage.attribute(.attachment, at: index, effectiveRange: nil) is AIReadingDisplayFormulaAttachment,
+              let style = storage.attribute(.paragraphStyle, at: index, effectiveRange: nil) as? NSParagraphStyle,
+              let tab = style.tabStops.first(where: { $0.alignment == .right }) else { return nil }
+        let left = style.firstLineHeadIndent - 4 * AIReadingTypography.bodySize
+        let row = lineFragmentRect(forGlyphAt: glyphIndexForCharacter(at: index), effectiveRange: nil, withoutAdditionalLayout: true)
+        let origin = view.textContainerOrigin
+        return NSRect(x: origin.x + left, y: origin.y + row.minY, width: max(0, tab.location - left), height: row.height)
     }
 
     override func drawGlyphs(forGlyphRange glyphsToShow: NSRange, at origin: NSPoint) {

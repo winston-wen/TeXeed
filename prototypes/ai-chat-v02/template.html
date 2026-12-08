@@ -320,8 +320,13 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .same-turn-link:is([data-open-turn],[data-open-child]):active { opacity:.7 }
 .same-turn-link:is([data-open-turn],[data-open-child]):focus:not(:focus-visible) { outline:none }
 .same-turn-link:is([data-open-turn],[data-open-child]):focus-visible { outline:1px dashed var(--turn-link-ring,#fff1f3); outline-offset:-3px }
-.app:focus .answer ::selection { background:transparent; color:inherit }
-body:has(#composer:focus,#reply-footer-menu:focus-within,.turn-footer:focus) #thread ::selection {
+:root { --reading-selection:#a8c7fa }
+:root[data-theme="light"] { --reading-selection:#0969da }
+#thread ::selection {
+  background:color-mix(in srgb,var(--reading-selection) 35%,transparent);
+  color:color-mix(in srgb,currentColor 65%,var(--reading-selection));
+}
+body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer:focus) #thread ::selection {
   background:transparent; color:inherit
 }
 :root[data-theme="light"] { --turn-link-ink:#0969da; --turn-link-hover:#ddf4ff; --turn-link-ring:#24292f }
@@ -396,6 +401,15 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .answer .equation { gap:12px; margin:0; padding:6px 22px 6px calc(4 * var(--reading-font)) }
 .answer .equation > .equation-number { padding:0 }
 .answer .equation .katex-display { margin:0 }
+.answer .equation.reading-selected { position:relative }
+.answer .equation.reading-selected::after {
+  content:''; position:absolute; inset:0 22px 0 0; pointer-events:none;
+  background:color-mix(in srgb,var(--reading-selection) 35%,transparent)
+}
+#thread .equation.reading-selected ::selection { background:transparent; color:inherit }
+body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer:focus) .equation.reading-selected::after {
+  display:none
+}
 .equation-number { flex-shrink:0; font:normal 400 13px/1.5 "Times New Roman",serif; color:var(--heading-fold-ink,#c3b7b8); margin-left:auto; padding:1px 0 1px 16px; white-space:nowrap }
 .equation-ref { color:var(--accent); font:inherit; padding:0; text-decoration:none; white-space:nowrap }
 .equation-ref:hover,.equation-ref:focus-visible { text-decoration:underline; background:none }

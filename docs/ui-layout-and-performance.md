@@ -2132,6 +2132,8 @@ Windows 原版 `--ai-revision-source-only --offscreen` 和 AppKit 用同样的 1
 
 构建 217 在同一阅读滚动区内保留各提问、引文列表和答复段的独立选区。轮尾的点击和菜单焦点只改变选区的绘制状态。与构建 216 交错七对，同样四个选区的建立耗时中位差为 −0.038 至 +0.005 ms，净在用堆多 +64 至 +384 B。可见视图数各场景相同。 [Windows 实测与 AppKit 前台和离屏样本](../tests/performance-baselines/macos-ai-reading-selection-20261209/)
 
+构建 218 按 Windows 行框和公式行绘制 AI 阅读区选区。35% 的主题色覆盖原墨迹，行间公式连同编号及横向滚动轨一起高亮。TeXeed 窗口采用 sRGB 合成。正文菜单进入键盘导航后仍绘制原选区，轮尾菜单和主输入框接管焦点后隐藏高亮。 [KUMA 深浅主题、AppKit 前台像素和同机配对](../tests/performance-baselines/macos-ai-selection-paint-20261209/)
+
 ### macOS 回答正文及表格的键盘菜单
 
 回答与表格的 Shift+F10 在 AppKit 复用原菜单命令和当前选区。与构建 94 对照的七对样本中，键盘弹出中位数介于 0.167 和 0.233 ms，菜单关闭后控件数与基准一致。基准未打开键盘菜单。新增菜单的净在用堆配对中位差为 +0.79 至 +0.88 MB，包含原生菜单和系统转接内存。鼠标入口首次弹出为 14.204 → 14.142 ms，净在用堆配对中位差为 +3,504 B。 [同夹具步骤及原始样本](../tests/performance-baselines/macos-ai-answer-keyboard-context-20261206/)

@@ -131,6 +131,144 @@ import Darwin
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
                 eventNumber: 0, clickCount: 1, pressure: 1), "Missing mouse event")
         }
+        if CommandLine.arguments.contains("--selection-paint") {
+            let storage = try require(reader.textStorage, "Missing reading text")
+            for _ in 0..<100 where !reader.string.contains("链接可见词") { try await Task.sleep(for: .milliseconds(25)) }
+            func range(_ phrase: String, last: Bool = false) throws -> NSRange {
+                let result = storage.mutableString.range(of: phrase, options: last ? .backwards : [])
+                try check(result.location != NSNotFound, "Missing paint sample \(phrase)")
+                return result
+            }
+            func formula(display: Bool, wide: Bool = false) async throws -> NSRange {
+                for _ in 0..<160 {
+                    var match: (NSRange, AIFormulaGroup)?
+                    storage.enumerateAttribute(.texeedFormulaGroup, in: NSRange(location: 0, length: storage.length)) { value, extent, stop in
+                        guard let group = value as? AIFormulaGroup, group.specification.display == display,
+                              group.specification.source.hasSuffix("=820") == wide else { return }
+                        match = (extent, group)
+                        stop.pointee = true
+                    }
+                    let (extent, group) = try require(match, "Missing formula selection sample")
+                    reader.scrollRangeToVisible(extent)
+                    if group.isResolved { return extent }
+                    try await Task.sleep(for: .milliseconds(50))
+                }
+                throw Failure("Formula never resolved to vector artwork")
+            }
+            func rect(_ range: NSRange) -> NSRect {
+                let glyphs = lm.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+                return lm.boundingRect(forGlyphRange: glyphs, in: container).offsetBy(dx: reader.textContainerOrigin.x,
+                                                                                     dy: reader.textContainerOrigin.y)
+            }
+            let destination = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+            _ = try await formula(display: false)
+            _ = try await formula(display: true)
+            _ = try await formula(display: true, wide: true)
+            var samples: [String: Any] = [:]
+            for name in ["plain", "question", "citation", "link", "multiline", "inline", "display", "overflow", "overflow-scrolled"] {
+                let chosen: NSRange
+                switch name {
+                case "plain": chosen = try range("乙丙丁戊")
+                case "question": chosen = try range("复核这段")
+                case "citation": chosen = try range("清晨开始", last: true)
+                case "link": chosen = try range("链接可见词")
+                case "multiline":
+                    let start = try range("甲段选起").location
+                    chosen = NSRange(location: start, length: NSMaxRange(try range("乙处结束")) - start)
+                default: chosen = try await formula(display: name != "inline", wide: name.hasPrefix("overflow"))
+                }
+                reader.scrollRangeToVisible(chosen)
+                if foreground, name == "plain" { reader.scrollRangeToVisible(try range("答复", last: true)) }
+                content.layoutSubtreeIfNeeded()
+                var scrollFrame: NSRect?
+                var railClass: String?
+                if name.hasPrefix("overflow") {
+                    var projection: AIReadingFormulaScrollView?
+                    for _ in 0..<100 {
+                        projection = views(pane).compactMap { $0 as? AIReadingFormulaScrollView }
+                            .first { $0.frame.intersects(reader.visibleRect) }
+                        if projection != nil { break }
+                        try await Task.sleep(for: .milliseconds(20))
+                    }
+                    let scroller = try require(projection, "Wide formula has no projected rail")
+                    scrollFrame = scroller.frame
+                    railClass = scroller.horizontalScroller.map { String(describing: type(of: $0)) }
+                    let clip = scroller.contentView
+                    let offset = name == "overflow" ? 0 : (scroller.formula.bounds.width - clip.bounds.width) / 2
+                    clip.scroll(to: NSPoint(x: offset, y: 0))
+                    scroller.reflectScrolledClipView(clip)
+                    try check(abs(clip.bounds.minX - offset) < 1, "Wide formula did not scroll")
+                }
+                let glyphs = lm.glyphRange(forCharacterRange: chosen, actualCharacterRange: nil)
+                let line = lm.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil)
+                    .offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+                let selectedRect = rect(chosen)
+                let crop = NSRect(x: 0, y: min(line.minY, selectedRect.minY) - 3,
+                                  width: reader.visibleRect.maxX,
+                                  height: max(line.maxY, selectedRect.maxY) - min(line.minY, selectedRect.minY) + 6).intersection(reader.visibleRect)
+                let windowCrop = reader.convert(crop, to: content)
+                let bitmap = try require(content.bitmapImageRepForCachingDisplay(in: windowCrop), "Missing paint bitmap")
+                func capture() { content.cacheDisplay(in: windowCrop, to: bitmap) }
+                func save(_ state: String) throws {
+                    let png = try require(bitmap.representation(using: .png, properties: [:]), "Missing paint image")
+                    try png.write(to: destination.appendingPathComponent(name + "-" + state + ".png"))
+                }
+                _ = window.makeFirstResponder(reader)
+                reader.setSelectedRange(NSRange(location: chosen.location, length: 0))
+                capture()
+                try save("clear")
+                let beforeHeap = heap(), start = DispatchTime.now().uptimeNanoseconds
+                reader.setSelectedRange(chosen)
+                let stateMs = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
+                content.layoutSubtreeIfNeeded()
+                capture()
+                let selectionMs = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
+                let selectedHeap = heap() - beforeHeap
+                try save("selected")
+                if foreground, name == "plain" {
+                    func menuPaint(_ name: String, at point: NSPoint) throws {
+                        try check(reader.visibleRect.contains(point), "Hidden paint menu target")
+                        try pointer(.rightMouseDown, point)
+                        try pointer(.rightMouseUp, point)
+                        let panel = try require(ownedMenu(), "Paint fixture did not open \(name)")
+                        let item = try require(menuRows(panel).first, "Missing first paint menu command")
+                        let point = item.convert(NSPoint(x: item.bounds.midX, y: item.bounds.midY), to: nil)
+                        let move = try require(NSEvent.mouseEvent(with: .mouseMoved, location: point, modifierFlags: [],
+                            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+                            eventNumber: 0, clickCount: 0, pressure: 0), "Missing paint menu hover event")
+                        NSApp.sendEvent(move)
+                        capture()
+                        try save(name)
+                        try key(53, "\u{1b}", in: panel)
+                        try check(reader.selectedRange() == chosen, "Paint menu changed the selected text")
+                    }
+                    try menuPaint("answer-menu", at: NSPoint(x: selectedRect.midX, y: selectedRect.midY))
+                    let footer = rect(try range("答复", last: true))
+                    try menuPaint("footer-menu", at: NSPoint(x: footer.midX, y: footer.midY))
+                }
+                _ = window.makeFirstResponder(composer)
+                capture()
+                try save("inactive")
+                try check(reader.selectedRange() == chosen, "Paint pass changed selection")
+                var baselines: [CGFloat] = []
+                lm.enumerateLineFragments(forGlyphRange: glyphs) { fragment, _, _, row, _ in
+                    baselines.append(reader.textContainerOrigin.y + fragment.minY + lm.location(forGlyphAt: row.location).y)
+                }
+                var observation: [String: Any] = ["line": [line.minX, line.minY, line.width, line.height],
+                                 "crop": [crop.minX, crop.minY, crop.width, crop.height],
+                                 "glyphBox": [selectedRect.minX, selectedRect.minY, selectedRect.width, selectedRect.height],
+                                 "baselines": baselines, "selection": [chosen.location, chosen.length],
+                                 "stateMs": stateMs, "selectionMs": selectionMs, "heapBytes": selectedHeap,
+                                 "visibleViews": views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+                if let scrollFrame { observation["scrollFrame"] = [scrollFrame.minX, scrollFrame.minY, scrollFrame.width, scrollFrame.height] }
+                if let railClass { observation["railClass"] = railClass }
+                samples[name] = observation
+            }
+            let data = try JSONSerialization.data(withJSONObject: samples, options: [.sortedKeys])
+            print(String(decoding: data, as: UTF8.self))
+            withExtendedLifetime(controller) {}
+            return
+        }
         if CommandLine.arguments.contains("--selection-scope") {
             let cases = [
                 ("question-1", "引文来源", true), ("answer-1", "观察记录", false),

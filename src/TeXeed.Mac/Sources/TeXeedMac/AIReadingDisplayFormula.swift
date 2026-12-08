@@ -60,8 +60,10 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
 
 @MainActor final class AIReadingFormulaScrollView: NSScrollView {
     let formula: AIReadingDisplayFormulaAttachment
+    var characterOffset = 0
     private var wheel = AIReadingWheelRouting()
     private lazy var readingRail = AIReadingScrollbar(axis: .horizontal, owner: self)
+    private let selectionSurface = SelectionSurface(frame: .zero)
     var isAnswerMarking: (() -> Bool)? {
         didSet { readingRail.isAnswerMarking = isAnswerMarking }
     }
@@ -69,7 +71,7 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
     init(_ formula: AIReadingDisplayFormulaAttachment) {
         self.formula = formula
         super.init(frame: .zero)
-        drawsBackground = false
+        drawsBackground = true
         borderType = .noBorder
         scrollerStyle = .legacy
         hasHorizontalScroller = true
@@ -81,6 +83,8 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
         ink.image = formula.paddedImage
         ink.imageScaling = .scaleNone
         documentView = ink
+        selectionSurface.isHidden = true
+        addSubview(selectionSurface, positioned: .above, relativeTo: nil)
         setAccessibilityIdentifier("TeXeed.AIReadingDisplayFormula")
     }
 
@@ -93,9 +97,39 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
         let visible = max(0, bounds.height - height)
         contentView.frame = NSRect(x: 0, y: isFlipped ? 0 : height, width: bounds.width, height: visible)
         rail.frame = NSRect(x: 0, y: isFlipped ? visible : 0, width: bounds.width, height: height)
+        selectionSurface.frame = bounds
     }
 
-    func applyRailTheme(dark: Bool) { readingRail.applyTheme(dark: dark) }
+    func applyTheme(_ palette: Palette) {
+        backgroundColor = palette.editor
+        readingRail.applyTheme(dark: palette.dark)
+    }
+
+    func showSelection(_ tint: NSColor?) {
+        guard let tint else {
+            selectionSurface.isHidden = true
+            return
+        }
+        if selectionSurface.tint != tint {
+            selectionSurface.tint = tint
+            selectionSurface.needsDisplay = true
+        }
+        selectionSurface.isHidden = false
+    }
+
+    // The text view paints the rest of the row. This tint sits above the
+    // projected artwork and the rail, which are AppKit child views.
+    private final class SelectionSurface: NSView {
+        var tint = NSColor.clear
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+        override func isAccessibilityElement() -> Bool { false }
+
+        override func draw(_ dirtyRect: NSRect) {
+            tint.setFill()
+            bounds.fill()
+        }
+    }
 
     func refreshReadingPointer() { readingRail.refreshPointer() }
 

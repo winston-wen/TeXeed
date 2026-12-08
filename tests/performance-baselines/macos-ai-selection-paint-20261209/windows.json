@@ -1,0 +1,47 @@
+{
+  "source": "KUMA, Windows TeXeed 0.6.29, 071734447796fb5ddc3f5a233f7c6531f8758687",
+  "dpi": 192,
+  "pixelsPerDip": 2,
+  "brushOpacity": 0.35,
+  "themes": {
+    "ristretto": {
+      "tint": "#A8C7FA",
+      "paper": ["#2C2525", "#585E70"],
+      "prose": ["#FFF1F3", "#E1E3F6"],
+      "link": ["#F9CC6C", "#DDCB9E"],
+      "formulaNumber": ["#C3B7B8", "#BABDD0"],
+      "overflowTrack": ["#312A2A", "#5A6173"],
+      "overflowThumb": ["#766241", "#888683"]
+    },
+    "github-light-default": {
+      "tint": "#0969DA",
+      "paper": ["#FFFFFF", "#A9CBF2"],
+      "prose": ["#1F2328", "#173C66"],
+      "link": ["#0969DA", "#0969DA"],
+      "formulaNumber": ["#656D76", "#456C99"]
+    }
+  },
+  "samples": {
+    "ordinaryLineHeightDip": 28.125,
+    "singleFirstPx": {"paint": [508, 645, 144, 57], "baselineY": 689.48},
+    "singleMiddlePx": {"paint": [508, 701, 144, 57], "baselineY": 745.73},
+    "crossingFirstPx": {"paint": [508, 645, 378, 57], "baselineY": 689.48},
+    "crossingMiddlePx": {"paint": [112, 701, 324, 57], "baselineY": 745.73},
+    "inlinePx": [444, 833, 105, 48],
+    "displayPx": [112, 910, 970, 65],
+    "overflowLeftPx": [112, 910, 970, 84],
+    "overflowMiddlePx": [112, 910, 970, 84],
+    "overflowArtworkWidthDip": 1782.20,
+    "overflowVisibleArtworkWidthDip": 385.84,
+    "displayRowIncludesRailAndNumber": true
+  },
+  "focus": {
+    "answerMenuHover": "same pixels as active",
+    "replyFooterMenuHover": "same pixels as clear, range retained",
+    "composerFocus": "same pixels as clear, range retained"
+  },
+  "raw": [
+    "artifacts/ai-selection-paint-0629-kuma-20261209/selection-measurements.json",
+    "artifacts/ai-selection-boundaries-0629-kuma-20261209/native-01/exact-pixel-summary.json"
+  ]
+}

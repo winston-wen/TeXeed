@@ -107,6 +107,13 @@ class TeXeedWindow: NSWindow {
     private var workspaceSwipe = WorkspaceThreeFingerSwipe()
     private var suppressSwipeMomentum = false
 
+    override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing backingStoreType: NSWindow.BackingStoreType,
+                  defer flag: Bool) {
+        super.init(contentRect: contentRect, styleMask: style, backing: backingStoreType, defer: flag)
+        // The shared Windows theme composes translucent brushes in sRGB.
+        colorSpace = .sRGB
+    }
+
     private func focusBoundary(for responder: NSResponder?) -> (any TeXeedFocusBoundary)? {
         var view = responder as? NSView
         if let editor = responder as? NSTextView, editor.isFieldEditor, let field = editor.delegate as? NSView {
