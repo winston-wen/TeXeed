@@ -2756,3 +2756,7 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 ### macOS AI 改稿后返回行间公式
 
 构建 201 将公式下方的源链接行顶边与阅读视口中线对齐。KUMA 0.6.29 的长会话中，冷、暖回源均以同一行定位。AppKit 冷回源七对的耗时配对中位差 +1.282 ms，净在用堆 −155,760 B，可见控件均为 22。 [两端坐标与配对读数](../tests/performance-baselines/macos-ai-revised-formula-return-20261208/)
+
+### macOS PDF 双键拖动
+
+构建 202 在高倍率和适宽时沿用原有 PDF 滚动区。与构建 201 交错七对，同窗口的八次原生手势同步派发中位差 +1.817 ms，整体含布局 +2.443 ms，净在用堆 +139,936 B，可见控件均为 2。新路径的分配包含页面移动后的 PDFKit 绘制与跟随事件。另复测了跨页后的可见页、SyncTeX 目标及源码光标。 [KUMA 坐标和 AppKit 测量](../tests/performance-baselines/macos-pdf-reading-drag-20261208/)

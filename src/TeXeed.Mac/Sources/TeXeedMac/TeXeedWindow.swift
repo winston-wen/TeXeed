@@ -77,7 +77,7 @@ enum TeXeedTextContextMenu {
 @MainActor
 class TeXeedWindow: NSWindow {
     private let textContext = TeXeedTextContextRouter()
-    private var readingDrag: AIReadingDragGesture?
+    private var readingDrag: ReadingDragGesture?
     private var captionMenu: CaptionWindowMenu?
     private struct FullscreenTransition {
         let entering: Bool
@@ -320,8 +320,8 @@ class TeXeedWindow: NSWindow {
     var readingDragOwnsRelease: Bool { readingDrag?.ownsRelease == true }
     func finishReadingDragTracking() { readingDrag?.nativeLeftPressFinished() }
 
-    func cancelReadingDrag(for pane: AIWorkspaceView? = nil) {
-        guard let readingDrag, pane == nil || pane.map({ readingDrag.belongs(to: $0) }) == true else { return }
+    func cancelReadingDrag(for surface: (any ReadingDragSurface)? = nil) {
+        guard let readingDrag, surface == nil || surface.map({ readingDrag.belongs(to: $0) }) == true else { return }
         readingDrag.cancel(in: self)
         self.readingDrag = nil
     }
@@ -350,14 +350,17 @@ class TeXeedWindow: NSWindow {
         return event
     }
 
-    private func handleReadingDrag(_ event: NSEvent) -> Bool {
+    // PDFKit's local pointer monitor handles clicks before sendEvent, including
+    // the right press that can turn a pending click into a pan.
+    func handleReadingDrag(_ event: NSEvent, only surface: (any ReadingDragSurface)? = nil) -> Bool {
         if let readingDrag {
+            if let surface, !readingDrag.belongs(to: surface) { return false }
             let consumed = readingDrag.handle(event, in: self, cancelContext: textContext.cancelPress)
             if readingDrag.ended { self.readingDrag = nil }
             if consumed { return true }
         }
         if readingDrag == nil, event.type == .leftMouseDown || event.type == .rightMouseDown {
-            readingDrag = AIReadingDragGesture(press: event, window: self)
+            readingDrag = ReadingDragGesture(press: event, window: self, only: surface)
         }
         return false
     }

@@ -1,0 +1,11 @@
+{
+  "build": 202,
+  "fixture": "Three-page TeX with SyncTeX and source context between page breaks",
+  "previewCenterPage": [2, 3],
+  "targetPageVisible": true,
+  "distancePoints": 40.000000000628425,
+  "syncTeXLine": 117,
+  "sourceViewportLine": 117,
+  "sourceCaretLine": 40,
+  "contextMenuOpened": false
+}

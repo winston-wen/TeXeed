@@ -129,6 +129,8 @@ Mac 队列与正文使用同一次文档保存交接消息。两端以本地模�
 
 PDF 深色预览按当前倍率和屏幕像素密度绘制原始 PDF 的矢量文字与线条，在 PDFKit 的局部绘制中着色；原 PDF 的内嵌位图按原有像素显示。预览留出首尾页阅读空间时，滚动条轨道仍贴合视口边缘。 [Retina 清晰度和主题切换](../tests/performance-baselines/macos-pdf-native-paper-20261206/) · [原生滚动条拖动和尺寸对照](../tests/performance-baselines/macos-pdf-scrollbar-20261206/)
 
+PDF 预览沿用[双键拖动](ui-chrome.md#pdf-阅读)，高倍率下可沿两个方向移动。抓手由 TeXeed 的矢量路径绘制。 [KUMA 与 AppKit 复测](../tests/performance-baselines/macos-pdf-reading-drag-20261208/)
+
 AI 回答与过程记录沿用正文左边缘。过程标题保留灰字和单击展开。原生阅读区沿用 Windows 的 Markdown 解析规则处理强调、代码和表格，已保存的会话原文、引用位置及草稿不因显示格式而改写。 [深浅主题与实际字形对照](../tests/performance-baselines/macos-ai-process-ink-20261206/)
 
 过程记录展开后把时间和可选的只读详情放在同一块底板上。详情使用 Cascadia Mono Light，汉字优先使用应用私有字体目录中的微软雅黑 UI Light。长详情在自己的视口内滚动，过宽的可见行滚出时收起横向滚动条。到达纵向边界后，继续同方向滚动会移动外层会话。 [KUMA 和 AppKit 对照及性能样本](../tests/performance-baselines/macos-ai-activity-detail-20261208/)

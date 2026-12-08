@@ -14,7 +14,7 @@ struct PDFReadingState: Codable, Equatable {
 }
 
 @MainActor
-final class PDFPreview: NSView {
+final class PDFPreview: NSView, ReadingDragSurface {
     private static let previewPointsPerPDFPoint: CGFloat = 96 / 72
     private static let minimumManualScale = 0.2 * previewPointsPerPDFPoint
     var onInverse: ((Int, Double, Double) -> Void)?
@@ -133,6 +133,7 @@ final class PDFPreview: NSView {
 
     override func viewDidHide() {
         super.viewDidHide()
+        (window as? TeXeedWindow)?.cancelReadingDrag(for: self)
         secondaryPress = nil
         followPress = nil
         secondaryMenu?.cancel()
@@ -141,6 +142,7 @@ final class PDFPreview: NSView {
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
+        (window as? TeXeedWindow)?.cancelReadingDrag(for: self)
         if let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
         if let window {
             NotificationCenter.default.removeObserver(self, name: NSWindow.didChangeScreenNotification, object: window)
@@ -306,6 +308,7 @@ final class PDFPreview: NSView {
         }
 
         if key != displayedURL, let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
+        (window as? TeXeedWindow)?.cancelReadingDrag(for: self)
         cancelAnnotation()
         clearHighlight()
         releaseViewportPadding()
@@ -464,6 +467,7 @@ final class PDFPreview: NSView {
     }
 
     private func clear(message: String) {
+        (window as? TeXeedWindow)?.cancelReadingDrag(for: self)
         if let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
         releaseViewportPadding()
         cancelAnnotation()
@@ -982,6 +986,26 @@ final class PDFPreview: NSView {
         originalData != nil && pageCount > 0 && annotationCapture == nil && onAnnotateSelection != nil
     }
 
+    func dragScrollTarget(at point: NSPoint, hit: NSView) -> ReadingDragGesture.Target? {
+        guard pageCount > 0, let scroll = viewer.documentView?.enclosingScrollView,
+              scroll.bounds.contains(scroll.convert(point, from: nil)),
+              hit === scroll || hit.isDescendant(of: scroll) || hit.isDescendant(of: pendingAnnotationPins) else { return nil }
+        let horizontal = ReadingDragGesture.Target.overflows(.horizontal, in: scroll) ? scroll : nil
+        return .init(surface: self, vertical: scroll, horizontal: horizontal, text: nil)
+    }
+
+    func readingDragDidStart() {
+        secondaryMenu?.cancel()
+        secondaryPress = nil
+        followPress = nil
+        annotationOverlay.cancelDrag()
+    }
+
+    func readingDragDidMove(finished: Bool) {
+        if finished { noteUserNavigation(followViewport: true) }
+        else { onReadingNavigationRequested?() }
+    }
+
     // PDFKit's document view owns its own cursor menus. Resolve the preview under
     // the pointer before AppKit forwards the event to any of those subviews.
     func handlePreviewEvent(_ event: NSEvent) -> Bool {
@@ -992,6 +1016,7 @@ final class PDFPreview: NSView {
         else if (event.type == .scrollWheel || event.type == .otherMouseDown), event.window == nil, window.isKeyWindow {
             windowPoint = window.convertPoint(fromScreen: event.locationInWindow)
         } else { return false }
+        if (window as? TeXeedWindow)?.handleReadingDrag(event, only: self) == true { return true }
         switch event.type {
         case .otherMouseDown:
             guard eventHitsViewer(at: windowPoint), let scroll = viewer.documentView?.enclosingScrollView else { return false }

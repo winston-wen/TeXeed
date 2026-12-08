@@ -91,7 +91,7 @@ private extension NSAttributedString.Key {
     static let texeedTurnTextLine = Self("TeXeed.AITurnTextLine")
 }
 
-@MainActor final class AIWorkspaceView: NSView, NSTextViewDelegate, NSLayoutManagerDelegate {
+@MainActor final class AIWorkspaceView: NSView, NSTextViewDelegate, NSLayoutManagerDelegate, ReadingDragSurface {
     var onSelect: ((String) -> Void)?
     var onDraft: ((String) -> Void)?
     var onSend: ((String) -> Void)?
@@ -548,7 +548,7 @@ private extension NSAttributedString.Key {
         })
     }
 
-    func dragScrollTarget(at point: NSPoint, hit: NSView) -> AIReadingDragGesture.Target? {
+    func dragScrollTarget(at point: NSPoint, hit: NSView) -> ReadingDragGesture.Target? {
         // Windows installs the chord on the conversation's outer reader.
         // Independent excerpts and the composer have their own input.
         guard !historyOnly, !reading.isHiddenOrHasHiddenAncestor,
@@ -558,13 +558,13 @@ private extension NSAttributedString.Key {
         var ancestor: NSView? = hit
         while let view = ancestor {
             if text == nil { text = view as? AIReadingTextView }
-            if horizontal == nil, let scroll = view as? NSScrollView, AIReadingDragGesture.Target.overflows(.horizontal, in: scroll) {
+            if horizontal == nil, let scroll = view as? NSScrollView, ReadingDragGesture.Target.overflows(.horizontal, in: scroll) {
                 horizontal = scroll
             }
             if view === reading {
                 // A wide formula's ink deliberately passes pointer hit testing
                 // through to the transcript so right-click and selection work.
-                return .init(workspace: self, vertical: reading, horizontal: horizontal ?? formulaScroller(at: point), text: text)
+                return .init(surface: self, vertical: reading, horizontal: horizontal ?? formulaScroller(at: point), text: text)
             }
             ancestor = view.superview
         }

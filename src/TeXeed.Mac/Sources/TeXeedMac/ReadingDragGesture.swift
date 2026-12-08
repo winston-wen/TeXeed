@@ -1,10 +1,20 @@
 import AppKit
 
+@MainActor protocol ReadingDragSurface: AnyObject {
+    func dragScrollTarget(at point: NSPoint, hit: NSView) -> ReadingDragGesture.Target?
+    func readingDragDidStart()
+    func readingDragDidMove(finished: Bool)
+}
+
+extension ReadingDragSurface {
+    func readingDragDidStart() {}
+}
+
 /// A left/right chord keeps the scroll destinations from its second press.
 /// The first release stops motion. The trailing release is still claimed.
-@MainActor final class AIReadingDragGesture {
+@MainActor final class ReadingDragGesture {
     @MainActor struct Target {
-        let workspace: AIWorkspaceView
+        let surface: any ReadingDragSurface
         let vertical: NSScrollView
         let horizontal: NSScrollView?
         let text: AIReadingTextView?
@@ -26,7 +36,7 @@ import AppKit
 
     private enum Phase { case pressed, dragging, draining, ended }
 
-    private weak var workspace: AIWorkspaceView?
+    private weak var surface: (any ReadingDragSurface)?
     private weak var vertical: NSScrollView?
     private weak var horizontal: NSScrollView?
     private weak var sourceText: AIReadingTextView?
@@ -42,14 +52,14 @@ import AppKit
     var tracksNativeLeftPress: Bool { phase == .pressed && buttons == 1 }
     var ownsRelease: Bool { phase == .dragging || phase == .draining }
 
-    func belongs(to pane: AIWorkspaceView) -> Bool { workspace === pane }
+    func belongs(to target: any ReadingDragSurface) -> Bool { surface === target }
 
-    init?(press: NSEvent, window: NSWindow) {
+    init?(press: NSEvent, window: NSWindow, only surface: (any ReadingDragSurface)? = nil) {
         guard let button = Self.buttonDown(press), let target = Self.target(at: press.locationInWindow, in: window),
-              target.canScroll else { return nil }
+              target.canScroll, surface == nil || target.surface === surface else { return nil }
         buttons = button
         pointer = press.locationInWindow
-        workspace = target.workspace
+        self.surface = target.surface
         vertical = target.vertical
         sourceText = target.text
         originalSelection = target.text?.selectedRanges
@@ -69,7 +79,7 @@ import AppKit
               let hit = content.hitTest(content.superview?.convert(point, from: nil) ?? point) else { return nil }
         var ancestor: NSView? = hit
         while let view = ancestor {
-            if let pane = view as? AIWorkspaceView { return pane.dragScrollTarget(at: point, hit: hit) }
+            if let surface = view as? any ReadingDragSurface { return surface.dragScrollTarget(at: point, hit: hit) }
             ancestor = view.superview
         }
         return nil
@@ -90,6 +100,7 @@ import AppKit
             pointer = event.locationInWindow
             phase = .dragging
             cancelContext()
+            surface?.readingDragDidStart()
             sourceText?.interruptReadingPointerGesture()
             target.text?.interruptReadingPointerGesture()
             // The right press has already selected any hit formula or picture.
@@ -115,6 +126,8 @@ import AppKit
                 return true
             }
             return phase == .draining
+        case .cursorUpdate:
+            return phase == .dragging
         default: return false
         }
     }
@@ -175,7 +188,7 @@ import AppKit
         }
         let outer = outerClip.constrainBoundsRect(nextOuter).origin
         guard outer != outerOrigin || nextHorizontal != nil else { return }
-        workspace?.readingDragDidMove(finished: false)
+        surface?.readingDragDidMove(finished: false)
         if outer != outerOrigin {
             outerClip.scroll(to: outer)
             vertical.reflectScrolledClipView(outerClip)
@@ -184,7 +197,7 @@ import AppKit
             nested.contentView.scroll(to: nextHorizontal)
             nested.reflectScrolledClipView(nested.contentView)
         }
-        workspace?.readingDragDidMove(finished: true)
+        surface?.readingDragDidMove(finished: true)
         AIReadingPointer.grabbing.cursor.set()
     }
 }

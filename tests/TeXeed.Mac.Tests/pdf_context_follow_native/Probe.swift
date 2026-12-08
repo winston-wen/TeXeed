@@ -177,6 +177,7 @@ import PDFKit
             let controls = visibleControls()
 
             var wheelVerified = false
+            var drag: [String: Any] = [:]
             if enabled {
                 let scroll = try need(pdf.documentView?.enclosingScrollView, "Missing PDF scroll view")
                 let wheelPoint = window.convertPoint(toScreen: pdf.convert(NSPoint(x: pdf.bounds.midX, y: pdf.bounds.midY), to: nil))
@@ -193,6 +194,44 @@ import PDFKit
                 }
                 try expect(editor.location.line == caret, "Mouse wheel changed the caret")
                 wheelVerified = true
+
+                // Start just inside page 2 so a 40-point pan changes the SyncTeX source page.
+                let secondPaper = try need(document.page(at: 1), "No second PDF page")
+                let secondBox = clip.convert(pdf.convert(secondPaper.bounds(for: pdf.displayBox), from: secondPaper), from: pdf)
+                let thirdBox = clip.convert(pdf.convert(lastPaper.bounds(for: pdf.displayBox), from: lastPaper), from: pdf)
+                let boundary = clip.isFlipped ? (secondBox.maxY + thirdBox.minY) / 2 : (secondBox.minY + thirdBox.maxY) / 2
+                let sign: CGFloat = clip.isFlipped ? 1 : -1
+                let pointsPerUnit = abs(clip.convert(NSSize(width: 1, height: 1), to: nil).height)
+                let origin = NSPoint(x: clip.bounds.minX, y: boundary - clip.bounds.height / 2 - sign * 12 / pointsPerUnit)
+                clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin)
+                scroll.reflectScrolledClipView(clip)
+                try expect(preview.readingState()?.page == 2, "Pan did not start on PDF page 2")
+                let beforeDrag = clip.bounds.origin
+                let startPoint = clip.convert(NSPoint(x: clip.bounds.midX, y: clip.bounds.midY - sign * 55 / pointsPerUnit), to: nil)
+                let endPoint = NSPoint(x: startPoint.x, y: startPoint.y + 40)
+                let menusBeforeDrag = PDFContextProbeCapture.menus
+                for (kind, point) in [(NSEvent.EventType.rightMouseDown, startPoint), (.leftMouseDown, startPoint),
+                                      (.leftMouseDragged, endPoint), (.rightMouseUp, endPoint), (.leftMouseUp, endPoint)] {
+                    let event = try need(NSEvent.mouseEvent(with: kind, location: point, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                        eventNumber: 1, clickCount: 1, pressure: 0), "No PDF pan event")
+                    NSApp.sendEvent(event)
+                }
+                let afterDrag = clip.bounds.origin
+                let distance = sign * (afterDrag.y - beforeDrag.y) * pointsPerUnit
+                try expect(abs(distance - 40) < 1 && preview.readingState()?.page == 3 && pdf.visiblePages.contains(lastPaper),
+                           "Pan missed page 3 or moved \(distance) points")
+                let center = pdf.convert(NSPoint(x: clip.bounds.midX, y: clip.bounds.midY), from: clip)
+                let paper = pdf.convert(center, to: lastPaper)
+                let media = lastPaper.bounds(for: .mediaBox)
+                let expected = try need(try await delegate.probeSource(.init(page: 3, x: paper.x - media.minX,
+                    y: media.maxY - paper.y)), "No SyncTeX target at the pan's visible center")
+                try await wait("Pan did not follow the source viewport") { abs(editor.viewportLocation.line - expected.line) <= 1 }
+                try expect(editor.location.line == caret && PDFContextProbeCapture.menus == menusBeforeDrag,
+                           "Pan moved the source caret or opened a context menu")
+                drag = ["distancePoints": distance, "visiblePage": 3, "syncTeXLine": expected.line,
+                        "sourceViewportLine": editor.viewportLocation.line, "sourceCaretLine": editor.location.line]
+
                 let group = try need(workspace.baseTabLayout.group(owning: WorkspaceView.sourceTabKey(file.path)), "No source grid")
                 try expect(workspace.onPreviewDock?(file.path, .base(group: group, index: nil, split: false)) == true, "Could not put both tabs in one grid")
                 delegate.probeShowPDF(file.path)
@@ -221,7 +260,7 @@ import PDFKit
             return ["twoWay": ["dispatchMS": dispatch, "followSettledMS": leftReady, "menuReadyMS": menu,
                     "settledMS": settled, "menuLiveBytes": menuBytes, "settledLiveBytes": settledBytes, "visibleControls": controls,
                     "caret": caret, "viewport": reading, "viewportReadyMS": viewportReady, "sameGridVerified": enabled,
-                    "mouseWheelVerified": wheelVerified]]
+                    "mouseWheelVerified": wheelVerified, "crossPageDrag": drag]]
         }
 
         func trial(control: Bool, whitespace: Bool) async throws -> [String: Any] {
