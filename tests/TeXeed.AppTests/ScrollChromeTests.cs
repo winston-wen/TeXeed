@@ -124,7 +124,7 @@ internal static partial class Program
 
             log.IsExpanded = true; window.UpdateLayout();
             AssertEditorScrollEdges(editor);
-            if (!((TextBlock)window.FindName("LogToggleHint")).Text.Contains("收起")) throw new Exception("Missing collapse output hint");
+            if (!Equals(((ToggleButton)window.FindName("LogToggle")).Content, "⌄ 收起输出")) throw new Exception("Missing collapse output hint");
             foreach (var atEnd in new[] { false, true })
             {
                 if (atEnd) editor.ScrollToEnd(); else editor.ScrollToHome();
@@ -171,7 +171,7 @@ internal static partial class Program
                 Capture(window, Path.Combine(output, $"{theme}-output-{tab}.png"));
             }
             log.IsExpanded = false; window.UpdateLayout();
-            if (!((TextBlock)window.FindName("LogToggleHint")).Text.Contains("展开")) throw new Exception("Missing expand output hint");
+            if (!Equals(((ToggleButton)window.FindName("LogToggle")).Content, "⌃ 展开输出")) throw new Exception("Missing expand output hint");
             Console.WriteLine($"PASS: {theme} persistent dim scrollbar, active thumb brightness, pane isolation, capture retention, cursors, divider hit targets, thumb bounds and output alignment");
         }
         finally

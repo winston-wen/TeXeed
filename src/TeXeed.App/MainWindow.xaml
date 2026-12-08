@@ -12,6 +12,37 @@
     <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ModeChrome" Property="Background" Value="{DynamicResource Hover}"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ModeChrome" Property="Background" Value="{DynamicResource Hover}"/></Trigger></ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
+  <Style x:Key="LogToggleButton" TargetType="ToggleButton">
+   <Setter Property="Content" Value="⌃ 展开输出"/>
+   <Setter Property="AutomationProperties.Name" Value="展开输出"/>
+   <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+   <Setter Property="FontSize" Value="11"/>
+   <Setter Property="Padding" Value="7,0"/>
+   <Setter Property="Margin" Value="6,0,0,0"/>
+   <Setter Property="Height" Value="22"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+    <Border x:Name="Chrome" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="3">
+     <ContentPresenter VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Line}"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+   <Style.Triggers><Trigger Property="IsChecked" Value="True">
+    <Setter Property="Content" Value="⌄ 收起输出"/>
+    <Setter Property="AutomationProperties.Name" Value="收起输出"/>
+    <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+   </Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="CompileStatusLabel" TargetType="TextBlock">
+   <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+   <Setter Property="FontSize" Value="11"/>
+   <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="HorizontalAlignment" Value="Left"/>
+  </Style>
  </ResourceDictionary></Window.Resources>
  <Grid x:Name="WindowRoot" ClipToBounds="True" Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Window}}">
   <Grid.RowDefinitions><RowDefinition x:Name="TitleBarRow" Height="40"/><RowDefinition Height="*"/></Grid.RowDefinitions>
@@ -98,10 +129,12 @@
      <DockPanel Margin="10,0">
       <TextBlock x:Name="CursorStatus" Text="行 1，列 1  ·  LaTeX" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="11"/>
       <Button x:Name="LeftMarkdownMode" Style="{StaticResource MarkdownModeButton}" DockPanel.Dock="Right" VerticalAlignment="Center" Click="MarkdownMode_Click"/>
-      <ToggleButton x:Name="LogToggle" IsChecked="{Binding IsExpanded, ElementName=LogExpander, Mode=TwoWay}" ToolTip="显示或隐藏编译输出" AutomationProperties.Name="编译输出" Foreground="{DynamicResource Muted}" MinWidth="0">
-       <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="StatusChrome" Background="Transparent" Padding="0,2"><ContentPresenter VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="StatusChrome" Property="Background" Value="{DynamicResource Hover}"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
-       <DockPanel><TextBlock x:Name="LogToggleHint" DockPanel.Dock="Right" Margin="8,0,0,0" FontSize="11"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="⌃ 展开输出"/><Style.Triggers><DataTrigger Binding="{Binding IsExpanded, ElementName=LogExpander}" Value="True"><Setter Property="Text" Value="⌄ 收起输出"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><TextBlock x:Name="StatusText" Text="就绪" FontSize="11" TextTrimming="CharacterEllipsis"/></DockPanel>
-      </ToggleButton>
+      <Grid HorizontalAlignment="Left">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <TextBlock x:Name="StatusText" Text="就绪" Style="{StaticResource CompileStatusLabel}"/>
+       <ToggleButton x:Name="LogToggle" Grid.Column="1" Style="{StaticResource LogToggleButton}"
+                     IsChecked="{Binding IsExpanded, ElementName=LogExpander, Mode=TwoWay}"/>
+      </Grid>
      </DockPanel>
     </Border>
 
@@ -118,7 +151,12 @@
       <Border x:Name="RightEditorStatusBar" Grid.Row="2" Background="{DynamicResource SidebarBackground}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"><DockPanel Margin="10,0">
        <TextBlock x:Name="RightCursorStatus" DockPanel.Dock="Right" Foreground="{DynamicResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="12,0,0,0"/>
        <Button x:Name="RightMarkdownMode" Style="{StaticResource MarkdownModeButton}" DockPanel.Dock="Right" VerticalAlignment="Center" Click="MarkdownMode_Click"/>
-       <ToggleButton IsChecked="{Binding IsExpanded, ElementName=LogExpander, Mode=TwoWay}" Click="RightLog_Click" ToolTip="编译输出" Foreground="{DynamicResource Muted}"><ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"><TextBlock Text="{Binding Text, ElementName=StatusText}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/></Border></ControlTemplate></ToggleButton.Template></ToggleButton>
+       <Grid HorizontalAlignment="Left">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Text, ElementName=StatusText}" ToolTip="{Binding ToolTip, ElementName=StatusText}" Style="{StaticResource CompileStatusLabel}"/>
+        <ToggleButton x:Name="RightLogToggle" Grid.Column="1" Style="{StaticResource LogToggleButton}"
+                      IsChecked="{Binding IsExpanded, ElementName=LogExpander, Mode=TwoWay}" Click="RightLog_Click"/>
+       </Grid>
       </DockPanel></Border>
      </Grid>
      <Grid x:Name="PreviewContent" Visibility="Collapsed" Background="{DynamicResource PreviewBackground}"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="28"/></Grid.RowDefinitions>

@@ -181,7 +181,7 @@ public partial class MainWindow : Window
             CloseWelcomeSettings(); Workspace.Visibility = Visibility.Visible; Welcome.Visibility = Visibility.Collapsed;
             Title = project.Name + " — TeXeed";
             LogText.Text = ""; DiagnosticsList.ItemsSource = null; LogExpander.IsExpanded = false;
-            LogExpander.Visibility = LogToggleHint.Visibility = project.IsMarkdown ? Visibility.Collapsed : Visibility.Visible;
+            LogExpander.Visibility = LogToggle.Visibility = RightLogToggle.Visibility = project.IsMarkdown ? Visibility.Collapsed : Visibility.Visible;
             PdfStatus.Text = "等待首次编译";
             var main = project.Files.First(f => string.Equals(f.Path, project.MainPath, StringComparison.OrdinalIgnoreCase));
             ResetPreviewDocks(); _workspaceTabs.Reset(main.Path); _activeEditor = LeftEditor;

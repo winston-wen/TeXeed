@@ -123,15 +123,27 @@ internal static partial class Program
             || !((FrameworkElement)window.FindName("CollapseAllButton")).IsVisible)
             throw new Exception("Sidebar bulk actions are missing or the old panel-collapse control returned");
         var log = (Expander)window.FindName("LogExpander");
-        ((ToggleButton)window.FindName("LogToggle")).IsChecked = true; window.UpdateLayout();
+        var logToggle = (ToggleButton)window.FindName("LogToggle");
+        var status = (TextBlock)window.FindName("StatusText");
+        var statusCenter = status.TranslatePoint(new Point(status.ActualWidth / 2, status.ActualHeight / 2), footer);
+        var toggleCenter = logToggle.TranslatePoint(new Point(logToggle.ActualWidth / 2, logToggle.ActualHeight / 2), footer);
+        var toggleLeft = logToggle.TranslatePoint(new Point(), footer).X;
+        var statusRight = status.TranslatePoint(new Point(status.ActualWidth, 0), footer).X;
+        if (Math.Abs(toggleLeft - statusRight - 6) > .1
+            || !HitsToggle(toggleCenter) || HitsToggle(statusCenter) || HitsToggle(new Point(toggleLeft - 2, toggleCenter.Y)))
+            throw new Exception("Compiler output should toggle only over its button");
+        logToggle.IsChecked = true; window.UpdateLayout();
         if (!log.IsExpanded || log.ActualHeight < 100) throw new Exception("Status bar cannot open compiler output");
-        ((ToggleButton)window.FindName("LogToggle")).IsChecked = false; window.UpdateLayout();
+        logToggle.IsChecked = false; window.UpdateLayout();
         if (log.ActualHeight > 1) throw new Exception("Closed compiler output still consumes editor space");
         Invoke(window, "ToggleWorkspace"); window.UpdateLayout();
         if (Math.Abs(footer.TranslatePoint(new Point(), workspace).Y - pdfFooter.TranslatePoint(new Point(), workspace).Y) > .1)
             throw new Exception("Collapsing sidebar moved pane footers");
         Invoke(window, "ToggleWorkspace"); window.UpdateLayout();
         return Task.CompletedTask;
+
+        bool HitsToggle(Point point) => footer.InputHitTest(point) is DependencyObject hit
+            && (ReferenceEquals(hit, logToggle) || logToggle.IsAncestorOf(hit));
     }
 
     private static void WriteThemePdf(string path)

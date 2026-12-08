@@ -16,10 +16,6 @@ public partial class MainWindow
             ? Editor.IsMarkdownSourceMode ? "切换到就地编辑" : "切换到 Markdown 源码"
             : "切换注释";
         FormatDocumentMenuItem.IsEnabled = !markdown;
-        LogToggleHint.Visibility = _project?.IsMarkdown == true ? Visibility.Collapsed : Visibility.Visible;
-        LogToggle.IsHitTestVisible = _project?.IsMarkdown != true;
-        LogToggle.Focusable = LogToggle.IsHitTestVisible;
-        if (_project?.IsMarkdown == true) LogExpander.IsExpanded = false;
 
         static void Update(Controls.LatexEditor editor, Button button)
         {
