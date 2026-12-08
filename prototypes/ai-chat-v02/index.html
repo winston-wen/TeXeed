@@ -1289,7 +1289,10 @@ function scrollToReadingTarget(target,block){
  lastReaderBounds=readingViewport.getBoundingClientRect();readerRounding=0;chromeScrollOffset=null;
  target.scrollIntoView({block});
 }
-function turnAnnotations(t){return (t.annotations||[]).map((e,i)=>({...e,number:i+1}));}
+function turnAnnotations(t){
+ const attachments=(t.request?.prototypeAttachments||[]).map(file=>({attachment:true,summary:file.name}));
+ return [...(t.annotations||[]),...attachments].map((e,i)=>({...e,number:i+1}));
+}
 function questionHtml(t,index){
  const annotations=turnAnnotations(t),prompt=annotations.length?t.prompt||'':t.question;
  const question='<div class="question-text rich-text">'+renderRichText(prompt)+'</div>';
@@ -1315,10 +1318,10 @@ function showSnapshot(link){
  if(!preview.hidden&&preview.dataset.number===String(number)){hideSnapshot(preview);return;}
  document.querySelectorAll('.snapshot-preview:not([hidden])').forEach(hideSnapshot);
  preview.querySelector('.preview-label').textContent='原文 · '+number;
- preview.querySelector('.snapshot-scroll').innerHTML=snapshotHtml(entry)||'<p class="muted">此条没有保存原文。</p>';
+ preview.querySelector('.snapshot-scroll').innerHTML=entry.attachment?'':snapshotHtml(entry)||'<p class="muted">此条没有保存原文。</p>';
  preview.dataset.number=String(number);preview.hidden=false;link.setAttribute('aria-expanded','true');
  prepareReadingMath(preview);
- queueReadingNavigation(()=>{scrollToReadingTarget(preview,'nearest');preview.querySelector('.snapshot-scroll').focus({preventScroll:true});});
+ queueReadingNavigation(()=>{scrollToReadingTarget(preview,'nearest');preview.querySelector(entry.attachment?'[data-close-preview]':'.snapshot-scroll').focus({preventScroll:true});});
 }
 function installImageViewer(){
  const dialog=$('image-viewer'),viewport=$('image-viewport'),preview=$('image-preview'),minimize=$('image-caption-minimize');

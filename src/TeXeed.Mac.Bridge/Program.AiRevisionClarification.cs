@@ -22,7 +22,7 @@ internal static partial class Program
 
     private static object? PendingRevisionClarification(AiConversation conversation, string? targetId = null)
     {
-        if (PendingRevisionTurn(conversation, targetId) is not { RevisionRequest: { } task } pending) return null;
+        if (PendingRevisionTurn(conversation, targetId) is not { RevisionRequest: { } task } pending || UsesRevisionTools(pending)) return null;
         return new { task.TaskId, TurnId = task.TargetTurnId, Question = RevisionQuestion(pending) };
     }
 

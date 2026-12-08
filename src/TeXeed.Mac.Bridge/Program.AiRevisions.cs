@@ -202,7 +202,7 @@ internal static partial class Program
     }
 
     private static async Task<object> CommitRevisionAsync(string root, BridgeRequest request, CancellationToken token,
-        Action<RevisionTarget>? validateScope = null)
+        Action<RevisionTarget>? validateScope = null, bool fromRunningRevision = false)
     {
         var model = request.Command == BridgeCommand.AiRevisionApply;
         var operationId = model ? ValidOperationId(request.RevisionOperationId) : null;
@@ -225,7 +225,7 @@ internal static partial class Program
             if (model)
             {
                 var changes = request.RevisionChanges ?? throw new ArgumentException("缺少改稿段落。");
-                clarificationReply = RequirePreparedRevisionReply(original, operationId!, changes);
+                if (!fromRunningRevision) clarificationReply = RequirePreparedRevisionReply(original, operationId!, changes);
                 rows = AiRevisionText.Normalize(original.Baseline, MacRevisionText.ApplyChanges(original.Baseline, changes, scope), scope);
             }
             else
@@ -254,7 +254,7 @@ internal static partial class Program
             RequireModelRevision(current, approving: true, request.RevisionApproved);
             if (HasAppliedRevision(current, operationId!))
                 return RevisionSnapshot(current);
-            clarificationReply = RequirePreparedRevisionReply(current, operationId!, request.RevisionChanges!.Value);
+            if (!fromRunningRevision) clarificationReply = RequirePreparedRevisionReply(current, operationId!, request.RevisionChanges!.Value);
         }
         RequireRevisionVersion(current, original.Baseline.Version);
         if (DraftToken(current.Turn.UserRevisionDraft) != draftToken)

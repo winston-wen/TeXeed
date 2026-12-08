@@ -1,0 +1,677 @@
+{
+  "baseline": {
+    "version": "0.6.29",
+    "build": 227,
+    "commit": "dccf085882484a6af1780378b46da83898941386"
+  },
+  "candidate": {
+    "version": "0.6.29",
+    "build": 228
+  },
+  "environment": {
+    "macOS": "27.2.1",
+    "machine": "Apple M6",
+    "windowPoints": [
+      970,
+      710
+    ],
+    "warmupPairs": 2,
+    "measuredPairs": 7
+  },
+  "comparison": {
+    "typed": {
+      "pairs": [
+        {
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": false,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 1927.993125,
+            "sentLinks": 0,
+            "settledNetHeap": 27818592,
+            "visibleControls": 22,
+            "waitingControls": 22,
+            "waitingMs": 996.00875,
+            "waitingNetHeap": 18959104
+          },
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 0,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 785.687958,
+            "sentLinks": 0,
+            "settledNetHeap": 32622400,
+            "visibleControls": 23,
+            "waitingControls": 22,
+            "waitingMs": 560.595458,
+            "waitingNetHeap": 19951904,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 0
+          }
+        },
+        {
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 0,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 813.597958,
+            "sentLinks": 0,
+            "settledNetHeap": 23400832,
+            "visibleControls": 23,
+            "waitingControls": 22,
+            "waitingMs": 553.90475,
+            "waitingNetHeap": 19900608,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 0
+          },
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": false,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 1924.205709,
+            "sentLinks": 0,
+            "settledNetHeap": 27829712,
+            "visibleControls": 22,
+            "waitingControls": 22,
+            "waitingMs": 958.379792,
+            "waitingNetHeap": 18955136
+          }
+        },
+        {
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": false,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 1893.517875,
+            "sentLinks": 0,
+            "settledNetHeap": 27863216,
+            "visibleControls": 22,
+            "waitingControls": 22,
+            "waitingMs": 961.232792,
+            "waitingNetHeap": 19011936
+          },
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 0,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 774.525375,
+            "sentLinks": 0,
+            "settledNetHeap": 32613072,
+            "visibleControls": 23,
+            "waitingControls": 22,
+            "waitingMs": 553.718542,
+            "waitingNetHeap": 19905696,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 0
+          }
+        },
+        {
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 0,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 780.345792,
+            "sentLinks": 0,
+            "settledNetHeap": 32004496,
+            "visibleControls": 23,
+            "waitingControls": 22,
+            "waitingMs": 554.617958,
+            "waitingNetHeap": 11076080,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 0
+          },
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": false,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 1923.206375,
+            "sentLinks": 0,
+            "settledNetHeap": 27825584,
+            "visibleControls": 22,
+            "waitingControls": 22,
+            "waitingMs": 956.529958,
+            "waitingNetHeap": 18975280
+          }
+        },
+        {
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": false,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 1949.189959,
+            "sentLinks": 0,
+            "settledNetHeap": 27828432,
+            "visibleControls": 22,
+            "waitingControls": 22,
+            "waitingMs": 994.916334,
+            "waitingNetHeap": 18961040
+          },
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 0,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 778.442917,
+            "sentLinks": 0,
+            "settledNetHeap": 32609312,
+            "visibleControls": 23,
+            "waitingControls": 22,
+            "waitingMs": 555.344459,
+            "waitingNetHeap": 19915952,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 0
+          }
+        },
+        {
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 0,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 851.10775,
+            "sentLinks": 0,
+            "settledNetHeap": 23398144,
+            "visibleControls": 23,
+            "waitingControls": 22,
+            "waitingMs": 557.130416,
+            "waitingNetHeap": 19902608,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 0
+          },
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": false,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 1897.969,
+            "sentLinks": 0,
+            "settledNetHeap": 27862032,
+            "visibleControls": 22,
+            "waitingControls": 22,
+            "waitingMs": 961.965083,
+            "waitingNetHeap": 19002896
+          }
+        },
+        {
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": false,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 1926.072625,
+            "sentLinks": 0,
+            "settledNetHeap": 27835616,
+            "visibleControls": 22,
+            "waitingControls": 22,
+            "waitingMs": 958.278083,
+            "waitingNetHeap": 18947200
+          },
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 0,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 815.714334,
+            "sentLinks": 0,
+            "settledNetHeap": 23414432,
+            "visibleControls": 23,
+            "waitingControls": 22,
+            "waitingMs": 557.900375,
+            "waitingNetHeap": 19908592,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 0
+          }
+        }
+      ],
+      "medians": {
+        "waitingMs": {
+          "baseline": 961.232792,
+          "candidate": 555.344459,
+          "delta": -404.8346670000001
+        },
+        "elapsedMs": {
+          "baseline": 1924.205709,
+          "candidate": 785.687958,
+          "delta": -1118.9924999999998
+        },
+        "waitingControls": {
+          "baseline": 22,
+          "candidate": 22,
+          "delta": 0
+        },
+        "visibleControls": {
+          "baseline": 22,
+          "candidate": 23,
+          "delta": 1
+        },
+        "waitingNetHeap": {
+          "baseline": 18961040,
+          "candidate": 19905696,
+          "delta": 945472
+        },
+        "settledNetHeap": {
+          "baseline": 27829712,
+          "candidate": 32004496,
+          "delta": 4178912
+        }
+      }
+    },
+    "mixed": {
+      "pairs": [
+        {
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 2214.403208,
+            "sentLinks": 2,
+            "settledNetHeap": 30993728,
+            "visibleControls": 23,
+            "waitingControls": 23,
+            "waitingMs": 1295.961333,
+            "waitingNetHeap": 21055504
+          },
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 4,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": true,
+            "draftPreserved": true,
+            "elapsedMs": 852.776291,
+            "sentLinks": 4,
+            "settledNetHeap": 32560352,
+            "visibleControls": 22,
+            "waitingControls": 23,
+            "waitingMs": 631.516166,
+            "waitingNetHeap": 21148768,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 4
+          }
+        },
+        {
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 4,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": true,
+            "draftPreserved": true,
+            "elapsedMs": 817.969208,
+            "sentLinks": 4,
+            "settledNetHeap": 32567040,
+            "visibleControls": 22,
+            "waitingControls": 23,
+            "waitingMs": 594.364292,
+            "waitingNetHeap": 21133024,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 4
+          },
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 2257.294125,
+            "sentLinks": 2,
+            "settledNetHeap": 30981120,
+            "visibleControls": 23,
+            "waitingControls": 23,
+            "waitingMs": 1293.978459,
+            "waitingNetHeap": 21059440
+          }
+        },
+        {
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 2295.412917,
+            "sentLinks": 2,
+            "settledNetHeap": 30982768,
+            "visibleControls": 23,
+            "waitingControls": 23,
+            "waitingMs": 1297.321583,
+            "waitingNetHeap": 21060768
+          },
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 4,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": true,
+            "draftPreserved": true,
+            "elapsedMs": 843.877791,
+            "sentLinks": 4,
+            "settledNetHeap": 23130512,
+            "visibleControls": 22,
+            "waitingControls": 23,
+            "waitingMs": 620.621291,
+            "waitingNetHeap": 21150496,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 4
+          }
+        },
+        {
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 4,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": true,
+            "draftPreserved": true,
+            "elapsedMs": 815.273875,
+            "sentLinks": 4,
+            "settledNetHeap": 32566352,
+            "visibleControls": 22,
+            "waitingControls": 23,
+            "waitingMs": 592.757166,
+            "waitingNetHeap": 21149152,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 4
+          },
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 2287.283083,
+            "sentLinks": 2,
+            "settledNetHeap": 30976416,
+            "visibleControls": 23,
+            "waitingControls": 23,
+            "waitingMs": 1290.871875,
+            "waitingNetHeap": 21052016
+          }
+        },
+        {
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 2262.459,
+            "sentLinks": 2,
+            "settledNetHeap": 30971472,
+            "visibleControls": 23,
+            "waitingControls": 23,
+            "waitingMs": 1300.672791,
+            "waitingNetHeap": 21056080
+          },
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 4,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": true,
+            "draftPreserved": true,
+            "elapsedMs": 827.2325,
+            "sentLinks": 4,
+            "settledNetHeap": 32564400,
+            "visibleControls": 22,
+            "waitingControls": 23,
+            "waitingMs": 634.43,
+            "waitingNetHeap": 21135424,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 4
+          }
+        },
+        {
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 4,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": true,
+            "draftPreserved": true,
+            "elapsedMs": 812.347791,
+            "sentLinks": 4,
+            "settledNetHeap": 23118080,
+            "visibleControls": 22,
+            "waitingControls": 23,
+            "waitingMs": 625.625541,
+            "waitingNetHeap": 21134704,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 4
+          },
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 2254.692583,
+            "sentLinks": 2,
+            "settledNetHeap": 30968448,
+            "visibleControls": 23,
+            "waitingControls": 23,
+            "waitingMs": 1289.048083,
+            "waitingNetHeap": 21057680
+          }
+        },
+        {
+          "baseline": {
+            "requests": 1,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": false,
+            "draftPreserved": true,
+            "elapsedMs": 2258.757625,
+            "sentLinks": 2,
+            "settledNetHeap": 31003408,
+            "visibleControls": 23,
+            "waitingControls": 23,
+            "waitingMs": 1296.163833,
+            "waitingNetHeap": 21060768
+          },
+          "candidate": {
+            "requests": 3,
+            "sentEntries": 4,
+            "oneReceipt": true,
+            "externalModelRequests": 0,
+            "attachmentsVisible": true,
+            "draftPreserved": true,
+            "elapsedMs": 851.72425,
+            "sentLinks": 4,
+            "settledNetHeap": 32567648,
+            "visibleControls": 22,
+            "waitingControls": 23,
+            "waitingMs": 626.607708,
+            "waitingNetHeap": 21127936,
+            "reopenDraftPreserved": true,
+            "reopenedLinks": 4
+          }
+        }
+      ],
+      "medians": {
+        "waitingMs": {
+          "baseline": 1295.961333,
+          "candidate": 625.625541,
+          "delta": -669.5561250000001
+        },
+        "elapsedMs": {
+          "baseline": 2258.757625,
+          "candidate": 827.2325,
+          "delta": -1439.324917
+        },
+        "waitingControls": {
+          "baseline": 23,
+          "candidate": 23,
+          "delta": 0
+        },
+        "visibleControls": {
+          "baseline": 23,
+          "candidate": 22,
+          "delta": -1
+        },
+        "waitingNetHeap": {
+          "baseline": 21057680,
+          "candidate": 21135424,
+          "delta": 79344
+        },
+        "settledNetHeap": {
+          "baseline": 30981120,
+          "candidate": 32564400,
+          "delta": 1566624
+        }
+      }
+    }
+  },
+  "typedBeforeSkippingRedundantAcceptanceSnapshot": {
+    "waitingMs": {
+      "baseline": 995.135834,
+      "candidate": 595.517333,
+      "delta": -374.1092080000001
+    },
+    "elapsedMs": {
+      "baseline": 1928.336042,
+      "candidate": 814.312417,
+      "delta": -1108.3211660000002
+    },
+    "waitingControls": {
+      "baseline": 22,
+      "candidate": 23,
+      "delta": 1
+    },
+    "visibleControls": {
+      "baseline": 22,
+      "candidate": 23,
+      "delta": 1
+    },
+    "waitingNetHeap": {
+      "baseline": 18955072,
+      "candidate": 21439328,
+      "delta": 2486192
+    },
+    "settledNetHeap": {
+      "baseline": 27821024,
+      "candidate": 33967504,
+      "delta": 6122656
+    }
+  },
+  "verification": {
+    "typed": {
+      "requests": 3,
+      "sentEntries": 0,
+      "oneReceipt": true,
+      "externalModelRequests": 0,
+      "attachmentsVisible": false,
+      "draftPreserved": true,
+      "elapsedMs": 814.423084,
+      "sentLinks": 0,
+      "settledNetHeap": 32605824,
+      "visibleControls": 23,
+      "waitingControls": 22,
+      "waitingMs": 555.373792,
+      "waitingNetHeap": 19876064,
+      "reopenDraftPreserved": true,
+      "reopenedLinks": 0
+    },
+    "mixed": {
+      "requests": 3,
+      "sentEntries": 4,
+      "oneReceipt": true,
+      "externalModelRequests": 0,
+      "attachmentsVisible": true,
+      "draftPreserved": true,
+      "elapsedMs": 856.294458,
+      "sentLinks": 4,
+      "settledNetHeap": 32563312,
+      "visibleControls": 22,
+      "waitingControls": 23,
+      "waitingMs": 633.444583,
+      "waitingNetHeap": 21144224,
+      "reopenDraftPreserved": true,
+      "reopenedLinks": 4
+    },
+    "files": {
+      "requests": 3,
+      "sentEntries": 2,
+      "oneReceipt": true,
+      "externalModelRequests": 0,
+      "attachmentsVisible": true,
+      "draftPreserved": true,
+      "elapsedMs": 847.787458,
+      "sentLinks": 2,
+      "settledNetHeap": 32666544,
+      "visibleControls": 23,
+      "waitingControls": 23,
+      "waitingMs": 626.160083,
+      "waitingNetHeap": 19972368,
+      "reopenDraftPreserved": true,
+      "reopenedLinks": 2
+    },
+    "clarify": {
+      "requests": 5,
+      "sentEntries": 2,
+      "oneReceipt": true,
+      "externalModelRequests": 0
+    },
+    "related": {
+      "requests": 5,
+      "sentEntries": 0,
+      "oneReceipt": true,
+      "externalModelRequests": 0
+    },
+    "manual": {
+      "requests": 3,
+      "sentEntries": 0,
+      "oneReceipt": true,
+      "externalModelRequests": 0
+    },
+    "approval": {
+      "requests": 3,
+      "sentEntries": 0,
+      "oneReceipt": true,
+      "externalModelRequests": 0,
+      "attachmentsVisible": false,
+      "draftPreserved": true,
+      "elapsedMs": 881.240959,
+      "sentLinks": 0,
+      "settledNetHeap": 24722128,
+      "visibleControls": 23,
+      "waitingControls": 22,
+      "waitingMs": 548.277792,
+      "waitingNetHeap": 19946256,
+      "reopenDraftPreserved": true,
+      "reopenedLinks": 0
+    }
+  }
+}

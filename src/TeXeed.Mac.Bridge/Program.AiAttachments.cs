@@ -281,7 +281,8 @@ internal static partial class Program
         IReadOnlyList<AiEntry> selectedEntries, IReadOnlyList<AiTurn> history, Action<AiStreamEvent> activity, AiTurnContext context,
         CancellationToken ct, bool retrying = false,
         Action? waitForInput = null, Action<IReadOnlySet<string>>? gradingAvailable = null, MacProjectToolSession? projectTools = null,
-        AiSteeringController? steering = null, Action<AiContextUsage>? usage = null, Action<AiContextMemory>? compacted = null)
+        AiSteeringController? steering = null, Action<AiContextUsage>? usage = null, Action<AiContextMemory>? compacted = null,
+        RevisionTools? revisionTools = null, string? revisionNotice = null, AiPermission sendPermission = AiPermission.ReadOnly)
     {
         root = MacAiAttachments.ProjectRoot(root);
         ChatMathAssetRenderer.InvocationCancellation = ct;
@@ -298,6 +299,7 @@ internal static partial class Program
         var tools = new HashSet<string>(StringComparer.Ordinal);
         if (hasCatalog) tools.Add("attachments");
         if (waitForInput is not null) tools.Add("await_user_input");
+        if (revisionTools is not null) tools.Add("revision");
         if (projectTools is not null) tools.UnionWith(projectTools.Names);
         var canCompile = tools.Contains("compile_project");
         using var connection = new AiConnection(profile, bearer, toolNames: tools,
@@ -322,11 +324,13 @@ internal static partial class Program
         AiToolRunner? runner = projectTools is null ? null : projectTools.ExecuteAsync;
         await responses.RunAsync(pending.Model, entries, prior, [], _ => { }, _ => { }, ct,
             reasoningEffort: pending.ReasoningEffort, toolRunner: runner, activity: activity, instructionsOverride: instructions,
-            permission: projectTools?.Permission ?? AiPermission.ReadOnly, resuming: retrying, waitForInput: waitForInput,
+            permission: revisionTools is null ? projectTools?.Permission ?? AiPermission.ReadOnly : sendPermission,
+            resuming: retrying, waitForInput: waitForInput,
             formSourceIds: prior.Select(turn => turn.Id).ToHashSet(StringComparer.Ordinal),
             formCurrentSubmissions: AiForms.AllFromTurn(pending), formCurrentSubmissionId: pending.Id, formGradingAvailable: gradingAvailable,
             steering: steering, contextWindow: context.Window, usage: usage, memory: context.Memory, compacted: compacted, isBranch: context.IsBranch,
             proofread: (answer, token) => AiMathProofreading.CheckAsync(answer, token, ChatMathAssetRenderer.RenderAsync),
-            projectCompilationAvailable: canCompile);
+            projectCompilationAvailable: canCompile, revisionRunner: revisionTools is null ? null : revisionTools.ExecuteAsync,
+            revisionNotice: revisionNotice);
     }
 }

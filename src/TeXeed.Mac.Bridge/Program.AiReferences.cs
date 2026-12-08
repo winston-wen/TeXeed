@@ -485,6 +485,7 @@ internal static partial class Program
         return new
         {
             entry.Id, entry.Title, entry.State, Text = entry.Question, Selected = entry.ReferenceSelected, Protected = origin,
+            AttachmentOnly = !entry.HasReference && entry.HasAttachments,
             OwnerId = ownerId, ReadingNumber = readingNumber,
             SelectionLocked = false, SourceConversationId = source?.Id,
             entry.AnswerAnchor, CitationHistory = citationHistory, entry.Sources, PdfPath = pdfPath,

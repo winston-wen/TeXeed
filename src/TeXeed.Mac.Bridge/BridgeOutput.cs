@@ -66,5 +66,6 @@ internal sealed class BridgeOutput
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Reset = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Details = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? DisplayTime = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] QuestionCheckpoint? Question = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] QuestionCheckpoint? Question = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? Notebook = null);
 }

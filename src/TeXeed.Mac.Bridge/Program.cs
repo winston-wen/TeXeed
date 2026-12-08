@@ -323,6 +323,7 @@ internal static partial class Program
         public bool RevisionJoinKeepRight { get; init; }
         public string[]? RevisionDeleteRowIds { get; init; }
         public string? ProjectToolMailbox { get; init; }
+        public string? RevisionToolMailbox { get; init; }
         public string? AiCompileEntry { get; init; }
         public string? ProjectToolOperation { get; init; }
         public int ProjectToolDepth { get; init; }

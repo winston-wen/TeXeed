@@ -284,22 +284,27 @@ internal static partial class Program
         var conversationId = Required(request.ConversationId, "conversationId");
         // Serialize sends in one conversation without blocking draft saves or other conversations.
         using var send = await MacAiProfiles.LockAsync(HistorySendLock(root, conversationId), ct);
+        if (!profile.IsAgy) await SaveRevisionDraftBeforeSendAsync(root, request, conversationId, text, ct);
         AiTurn pending;
         AiTurnContext context;
         MacProjectToolSession? projectTools;
         AiTurn[] history;
         List<AiEntry> batch;
+        string? revisionNotice = null;
+        var sendPermission = AiPermission.ReadOnly;
         string? agyPrompt = null;
         var retrying = request.TurnId is not null;
         var retryingInPlace = retrying && profile.IsAgy;
         var replaying = retrying && !retryingInPlace;
         var dispatching = request.Command == BridgeCommand.AiDispatchQueued;
         BridgeOutput.QuestionCheckpoint? questionCheckpoint = null;
+        object? acceptedRevision = null;
         if (dispatching && retrying) throw new ArgumentException("排队发送使用消息标识。");
         using (await OpenNotebookLockAsync(root, ct))
         {
             var book = AiStorage.Load(root);
             var conversation = FindConversation(book, conversationId);
+            sendPermission = conversation.Permission;
             AiFollowUpQueue? queue = null;
             AiFollowUpMessage? queued = null;
             if (dispatching)
@@ -337,6 +342,13 @@ internal static partial class Program
             if (retry is not null) text = retry.Prompt ?? (submitted.Count == 0 ? retry.DisplayQuestion : "");
             ValidateSendBatch(text, submitted, forms);
             if (profile.IsAgy) ValidateAgySubmission(submitted, retry, steeringHistory);
+            AiRevisionRequest? revision = retry?.RevisionRequest;
+            if (!profile.IsAgy && retry is null)
+            {
+                (revision, revisionNotice) = ResolveSentRevision(book, conversation, text, forms, submitted);
+                if (revision is { Cancelled: false } && sendPermission == AiPermission.ReadOnly)
+                    revisionNotice = "当前会话为只读。可以讨论改稿内容，原回答尚未写回。";
+            }
             batch = submitted.Select(item =>
             {
                 var snapshot = item.Snapshot();
@@ -351,6 +363,8 @@ internal static partial class Program
                     batch.AddRange(steer.Entries);
                 }
             var question = text.Length > 0 ? text : string.Join("\n", submitted.Select(item => item.DisplayTitle + "：" + item.Question));
+            if (revision is not null)
+                question = string.Join("\n", batch.Select(item => item.Title == "统一问题" ? item.Question : item.DisplayTitle + "：" + item.Question));
             if (question.Length == 0 && forms.Count > 0) question = "提交填写的答案";
             var sentAt = DateTimeOffset.UtcNow;
             if (retryingInPlace && retry is not null)
@@ -361,11 +375,15 @@ internal static partial class Program
             }
             else
             {
+                Dictionary<string, JsonElement>? extra = null;
+                if (queued is not null) extra = new() { [QueueDispatchKey] = JsonSerializer.SerializeToElement(queued.Id) };
+                if (revision is not null && (retry is null || UsesRevisionTools(retry)))
+                    (extra ??= new())[RevisionToolsKey] = JsonSerializer.SerializeToElement(true);
                 pending = AiForms.WithSubmissions(new AiTurn(question, "")
                 {
                     Prompt = text, CreatedAt = sentAt, SentAt = sentAt, Incomplete = true, Model = model, SentAnnotations = submitted,
-                    ReasoningEffort = effort, ConnectionProfileId = profile.Id, RevisionRequest = retry?.RevisionRequest,
-                    AdditionalData = queued is null ? null : new() { [QueueDispatchKey] = JsonSerializer.SerializeToElement(queued.Id) }
+                    ReasoningEffort = effort, ConnectionProfileId = profile.Id, RevisionRequest = revision,
+                    AdditionalData = extra
                 }, forms);
                 if (conversation.Turns.Count == 0 && conversation.Title == "新对话") conversation.Title = AiConversation.MakeTitle(question);
                 conversation.LastSentAt = conversation.UpdatedAt = sentAt;
@@ -395,18 +413,24 @@ internal static partial class Program
             {
                 var sentQuestion = SentQuestion(pending);
                 var references = sentQuestion is null ? null : pending.SentAnnotations
-                    .Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference)
+                    .Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference || item.entry.HasAttachments)
                     .Select(item => ReferenceSnapshot(book, conversation, item.entry, $"turn:{pending.Id}:{item.index}")).ToArray();
                 questionCheckpoint = new(QuestionText(pending), sentQuestion is not null, sentQuestion, references, pending.SentTime);
+                // A plain question is already in the live reader. Update the full notebook here only
+                // when accepting the send also changes the visible pending entries or practice controls.
+                if (UsesRevisionTools(pending) && (submitted.Count > 0 || forms.Count > 0))
+                    acceptedRevision = NotebookSnapshot(book, conversationId);
             }
         }
 
         FormResponse result;
+        var revisionTools = OpenRevisionTools(root, conversationId, pending, request, output, sendPermission, bearer);
         await using (var steering = profile.IsAgy ? null : StartSteering(root, conversationId, pending.Id, output, ct))
         {
-            output?.Publish(new("accepted", "", pending.Id, Question: questionCheckpoint));
+            output?.Publish(new("accepted", "", pending.Id, Question: questionCheckpoint, Notebook: acceptedRevision));
             if (steering is not null) output?.Publish(new("steeringReady", steering.Channel, pending.Id));
-            result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, context, output, ct, retrying, projectTools, steering, agyPrompt);
+            result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, context, output, ct, retrying,
+                projectTools, steering, agyPrompt, revisionTools, revisionNotice, sendPermission);
         }
         var segments = result.Segments;
         var answer = FormAnswer(segments);
@@ -427,6 +451,8 @@ internal static partial class Program
             AnsweredAt = result.Reason is null ? result.Finished : null, EndedAt = result.Reason is null ? null : result.Finished
         };
         finished = FinishSteering(current, finished, result.Reason is null);
+        if (revisionTools is not null && finished.RevisionRequest is { } task)
+            finished = finished with { RevisionRequest = task with { AwaitingReply = result.Waiting && result.Reason is null } };
         current.Turns[index] = result.Waiting && result.Reason is null ? AiTurnInput.WithQuestion(finished, segments) : finished;
         SaveFormGrade(current, current.Turns[index], result.GradingSources);
         SaveRequestContext(current, context, result);
@@ -541,7 +567,7 @@ internal static partial class Program
             HasRevisions = turn.RevisionHistory is { Count: > 0 }, HasRevisionDraft = turn.UserRevisionDraft is not null,
             QuestionText = render ? QuestionText(turn) : null,
             SentQuestion = render ? SentQuestion(turn) : null,
-            References = turn.SentAnnotations.Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference)
+            References = turn.SentAnnotations.Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference || item.entry.HasAttachments)
                 .Select(item => ReferenceSnapshot(book, conversation, item.entry, $"turn:{turn.Id}:{item.index}", includeHistory: render)),
             AttachmentNames = turn.SentAnnotations.SelectMany(entry => entry.AttachmentItems).Select(item => item.DisplayPath),
             Error = turn.Segments.LastOrDefault(segment => segment.Id == "failure")?.Text

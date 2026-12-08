@@ -1,0 +1,22 @@
+{
+  "machine": "KUMA",
+  "version": "0.6.29+071734447796fb5ddc3f5a233f7c6531f8758687",
+  "turn": "01a257bf-853f-7022-a678-6ba1db9329e9",
+  "artifacts": "artifacts/ai-revision-entry-attachments-0629-kuma-20261209",
+  "externalModelRequests": 0,
+  "cases": {
+    "menu-only-main-window": {"sentEntries": 0, "boundAnnotations": 0, "menuPrefill": "请改写第 1 轮：", "menuFocus": "AI 对话编辑栏"},
+    "mixed-files-roundtrip-main-window": {"sentEntries": 4, "boundAnnotations": 1, "emptyComposerBlocked": true},
+    "composer-files-roundtrip-main-window": {"sentEntries": 2, "boundAnnotations": 0}
+  },
+  "duringFirstResponse": {
+    "ordinal": "[2]",
+    "status": "等待 AI 响应",
+    "draftClearedAfterCheckpoint": true,
+    "sentEntriesRemovedAfterCheckpoint": true,
+    "checkpointBeforeFirstModelRequest": true,
+    "focus": "MainWindow"
+  },
+  "attachments": {"snapshot": "白鹭", "uploadOnDiskAfterSelection": "山雀", "pathContentAtSend": "银杏", "smallPathInline": true, "previewBodyCount": 0},
+  "afterReopen": {"unsentDraftPreserved": true, "pendingEntries": 0, "originalTurnHistoryAuthors": ["ai", "ai"], "receiptHistoryCount": 0}
+}

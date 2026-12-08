@@ -443,7 +443,8 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func apply(_ value: AINotebook, selection: String? = nil, replaceDraft: Bool = true, completingReply: Bool = false) {
+    private func apply(_ value: AINotebook, selection: String? = nil, replaceDraft: Bool = true, completingReply: Bool = false,
+                       preservingReadingTurn: Bool = false) {
         var projected = value
         let nextID = selection ?? value.activeConversationId
         if selectedID != nextID {
@@ -473,7 +474,8 @@ enum ProjectFileRenameConflict: Error {
                 return SourceAnnotationTarget.resolve(reference.id, number: number, sources: reference.sources, root: root)
             } ?? []
         }
-        view.show(projected, selectedID: selectedID, replaceDraft: replaceDraft, completingReply: completingReply)
+        view.show(projected, selectedID: selectedID, replaceDraft: replaceDraft, completingReply: completingReply,
+                  preservingReadingTurn: preservingReadingTurn)
         refreshEntries()
         if let queuedReveal {
             self.queuedReveal = nil
@@ -909,15 +911,17 @@ enum ProjectFileRenameConflict: Error {
                     request.profileId = profile.id
                     request.modelContextWindows = composerModels.contextWindows(for: profile)
                     request.bearer = try await AIOAuth.bearer(for: profile)
-                    let mailbox = try projectMailbox(for: root, connection: profile)
+                    let mailbox = try revisionMailbox(for: root, connection: profile, request: &request)
                     defer { mailbox?.finish() }
-                    request.projectToolMailbox = mailbox?.directoryPath
                     view.setActivity("", sending: true, retrying: turn, continuingPractice: true)
                     value = try await Bridge.streaming(request) { [weak self] update in
                         guard let self, self.root == root, queueGeneration == generation,
-                              !relayProjectTool(update, via: mailbox), !receiveSteering(update) else { return }
+                              !relayProjectTool(update, via: mailbox), !relayRevisionApproval(update, via: mailbox, conversation: id),
+                              !receiveSteering(update) else { return }
                         if update.event == "accepted" {
                             view.setActivity("等待 AI 响应", sending: true, retrying: turn, continuingPractice: true)
+                        } else if update.event == "revisionCommitted", let committed = update.notebook {
+                            apply(committed, selection: id, replaceDraft: false, preservingReadingTurn: true)
                         } else {
                             view.receive(update)
                         }
@@ -994,9 +998,23 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func projectMailbox(for root: String, connection: AIProfile) throws -> AIProjectToolMailbox? {
-        guard connection.kind != "agy", onProjectTool != nil else { return nil }
-        return try AIProjectToolMailbox(root: root)
+    private func revisionMailbox(for root: String, connection: AIProfile, request: inout BridgeRequest) throws -> AIProjectToolMailbox? {
+        guard connection.kind != "agy" else { return nil }
+        let mailbox = try AIProjectToolMailbox(root: root)
+        if onProjectTool != nil { request.projectToolMailbox = mailbox.directoryPath }
+        request.revisionToolMailbox = mailbox.directoryPath
+        return mailbox
+    }
+
+    private func relayRevisionApproval(_ progress: BridgeProgress, via mailbox: AIProjectToolMailbox?, conversation id: String) -> Bool {
+        mailbox?.acceptRevision(progress) { [weak self] approval in
+            guard let self, selectedID == id, approval.conversationId == id else { throw CancellationError() }
+            let related = approval.turnId == approval.primaryTurnId ? nil : approval.reasons
+            let answer = await approveRevision(approval.preview, turnNumber: approval.turn, relatedReasons: related)
+            try Task.checkCancellation()
+            guard selectedID == id else { throw CancellationError() }
+            return answer
+        } ?? false
     }
 
     private func relayProjectTool(_ event: BridgeProgress, via mailbox: AIProjectToolMailbox?) -> Bool {
@@ -1125,16 +1143,7 @@ enum ProjectFileRenameConflict: Error {
                                                 instruction: text, profile: profile, taskId: clarification.taskId, submittedDraft: text)
                     return
                 }
-                let revisionTarget = retryID == nil && queued == nil ? try await detectRevision(root: root, conversation: conversation, text: text) : nil
-                if let target = revisionTarget?.turnId, self.conversation?.permission != .readOnly {
-                    if revisionTarget?.annotationIds?.isEmpty == false { revisionReceipt = UUID().uuidString.lowercased() }
-                    try await performAIRevision(root: root, conversation: conversation, turn: target, instruction: text,
-                                                profile: profile, annotationIds: revisionTarget?.annotationIds,
-                                                annotationInstructions: revisionTarget?.annotationInstructions ?? [],
-                                                receiptID: revisionReceipt, submittedDraft: text)
-                    return
-                }
-                if let notice = revisionTarget?.notice { view.showNotice(notice) }
+                if profile.kind != "agy" { try await closeRevisionPanel() }
                 var request = BridgeRequest(queued == nil ? "aiSend" : "aiDispatchQueued")
                 request.root = root
                 request.conversationId = conversation
@@ -1145,9 +1154,8 @@ enum ProjectFileRenameConflict: Error {
                 request.profileId = profile.id
                 request.modelContextWindows = composerModels.contextWindows(for: profile)
                 request.bearer = try await AIOAuth.bearer(for: profile)
-                let mailbox = try projectMailbox(for: root, connection: profile)
+                let mailbox = try revisionMailbox(for: root, connection: profile, request: &request)
                 defer { mailbox?.finish() }
-                request.projectToolMailbox = mailbox?.directoryPath
                 let retryInPlace = profile.kind == "agy" ? retryID : nil
                 let replaying = retryID != nil && retryInPlace == nil
                 if replaying, let original = self.conversation?.turns.last?.connectionProfileId, original != profile.id,
@@ -1165,10 +1173,11 @@ enum ProjectFileRenameConflict: Error {
                 var accepted = false
                 let value: AINotebook = try await Bridge.streaming(request) { [weak self] event in
                     guard let self, self.root == root, queueGeneration == generation else { return }
-                    if relayProjectTool(event, via: mailbox) || receiveSteering(event) { return }
+                    if relayProjectTool(event, via: mailbox) || relayRevisionApproval(event, via: mailbox, conversation: conversation) ||
+                       receiveSteering(event) { return }
                     if event.event == "accepted" {
                         accepted = true
-                        if let turn = event.id { view.acceptLiveTurn(turn, question: event.question) }
+                        if let turn = event.id { view.acceptLiveTurn(turn, question: event.question, redraw: event.notebook == nil) }
                         if let queued {
                             view.acceptQueuedMessage(queued.id)
                             view.setActivity("正在等待答复…", sending: true, pending: text.isEmpty ? "引用与附件" : text)
@@ -1178,6 +1187,9 @@ enum ProjectFileRenameConflict: Error {
                             draftTask?.cancel()
                             draftEdit = nil
                         }
+                        if let snapshot = event.notebook { apply(snapshot, selection: conversation, replaceDraft: false) }
+                    } else if event.event == "revisionCommitted", let committed = event.notebook {
+                        apply(committed, selection: conversation, replaceDraft: false, preservingReadingTurn: true)
                     } else { view.receive(event) }
                 }
                 guard self.root == root, queueGeneration == generation else { return }
@@ -1779,14 +1791,6 @@ enum ProjectFileRenameConflict: Error {
     func commitAnswerIfEditing() {
         guard revisionPanel != nil else { return }
         commitRevision()
-    }
-
-    private func detectRevision(root: String, conversation: String, text: String) async throws -> AIRevisionTarget {
-        var request = BridgeRequest("aiRevisionTarget")
-        request.root = root
-        request.conversationId = conversation
-        request.text = text
-        return try await Bridge.required(request)
     }
 
     private func getRevision(root: String, id: String, turn: String) async throws -> AIRevision {

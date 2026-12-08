@@ -212,6 +212,7 @@ struct BridgeRequest: Encodable {
     var revisionJoinKeepRight: Bool?
     var revisionDeleteRowIds: [String]?
     var projectToolMailbox: String?
+    var revisionToolMailbox: String?
     var projectShell: AIProjectShellRequest?
     var aiCompileEntry: String?
     var projectToolOperation: String?
@@ -248,6 +249,7 @@ struct BridgeProgress: Decodable {
     var details: String? = nil
     var displayTime: String? = nil
     var question: AIQuestionCheckpoint? = nil
+    var notebook: AINotebook? = nil
 }
 
 enum Bridge {

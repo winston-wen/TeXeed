@@ -360,6 +360,7 @@ private extension NSAttributedString.Key {
     }
     private var inlineStop: (conversation: String, target: InlineStop)?
     private var inlineFocus: AIReadingInlineFocus?
+    private var sentAttachmentPreviews: [String: Int] = [:]
     private static let foldHintInset = "\u{2003}\u{2003}\u{2003}\u{2003}\u{2002}\u{2002}"
 
     private struct TableIdentity: Hashable {
@@ -699,7 +700,8 @@ private extension NSAttributedString.Key {
         renderTranscript(scrollToEnd: false)
     }
 
-    func show(_ notebook: AINotebook?, selectedID: String? = nil, replaceDraft: Bool = true, completingReply: Bool = false) {
+    func show(_ notebook: AINotebook?, selectedID: String? = nil, replaceDraft: Bool = true, completingReply: Bool = false,
+              preservingReadingTurn: Bool = false) {
         let selected = selectedID ?? notebook?.activeConversationId
         let conversations = notebook?.conversations ?? []
         let next = selected.flatMap { id in conversations.first { $0.id == id } } ?? conversations.first
@@ -709,6 +711,7 @@ private extension NSAttributedString.Key {
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor ||
             next?.branchTablePreview != current?.branchTablePreview || next?.showsUnsentBranchOrigin != current?.showsUnsentBranchOrigin
         if replacingConversation {
+            sentAttachmentPreviews.removeAll()
             cancelWidthReadingRestore()
             (window as? TeXeedWindow)?.cancelReadingDrag(for: self)
             ReadingAutoScroll.stop(in: reading)
@@ -785,7 +788,8 @@ private extension NSAttributedString.Key {
         for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = next != nil && !savingFollowUps }
         relationButton.isEnabled = next != nil
         if transcriptChanged {
-            renderTranscript(scrollToEnd: scrollToEnd, preservingReadingTurn: (continuingPractice || completingReply) && !replacingConversation)
+            renderTranscript(scrollToEnd: scrollToEnd,
+                             preservingReadingTurn: (continuingPractice || completingReply || preservingReadingTurn) && !replacingConversation)
         }
         else if annotationsChanged || bookmarkFlagsChanged {
             if annotationsChanged { resolveAnswerAnnotations() }
@@ -1007,11 +1011,12 @@ private extension NSAttributedString.Key {
         return acceptedTurnID
     }
 
-    func acceptLiveTurn(_ id: String, question: AIQuestionCheckpoint? = nil) {
+    func acceptLiveTurn(_ id: String, question: AIQuestionCheckpoint? = nil, redraw: Bool = true) {
         guard isSending, id != acceptedTurnID else { return }
         acceptedTurnID = id
         acceptedQuestion = question
         liveSentStamp?.display(question?.sentTime, palette: palette)
+        guard redraw else { return }
         if current?.turns.contains(where: { $0.id == id }) == true ||
             (current?.showsUnsentBranchOrigin == true && hasDisplayFormulaRows) {
             renderTranscript(scrollToEnd: followsLiveReply)
@@ -2175,6 +2180,7 @@ private extension NSAttributedString.Key {
             if result.length == sample { append("\n", citationBody) }
             turnOrdinals.append(.init(label: ordinal, sample: NSRange(location: sample, length: result.length - sample)))
             finishQuestion(compact: !live)
+            appendSentAttachmentPreview(turn.id, lanes: lanes, to: result, attributes: citationBody)
             let sentStart = result.length
             append(turn.sentTime + "\n", turnTimestamp)
             hasReadingJoinBaselines = true
@@ -2296,6 +2302,7 @@ private extension NSAttributedString.Key {
                 appendQuestionText(pendingQuestion, from: ordinalStart)
             }
             turnOrdinals.append(.init(label: ordinal, sample: NSRange(location: sample, length: result.length - sample)))
+            appendSentAttachmentPreview(turnID, lanes: lanes, to: result, attributes: citationBody)
             let stamp = liveSentStamp ?? AILiveSentStamp()
             liveSentStamp = stamp
             stamp.display(acceptedQuestion?.sentTime, palette: palette)
@@ -4891,6 +4898,39 @@ private extension NSAttributedString.Key {
                                    pieces: pieces))
     }
 
+    private func appendSentAttachmentPreview(_ turn: String, lanes: AIReadingLanes, to result: NSMutableAttributedString,
+                                              attributes: [NSAttributedString.Key: Any]) {
+        guard let index = sentAttachmentPreviews[turn] else { return }
+        let caption = NSTextField(labelWithString: "原文 · \(index + 1)")
+        caption.font = .systemFont(ofSize: 12)
+        caption.textColor = palette.chatInk
+        let close = NSButton(title: "×", target: self, action: #selector(closeSentAttachmentPreview(_:)))
+        close.bezelStyle = .inline
+        close.toolTip = "关闭原文预览"
+        close.setAccessibilityLabel("关闭原文预览")
+        close.identifier = NSUserInterfaceItemIdentifier(turn)
+        let header = NSView()
+        header.setAccessibilityIdentifier("TeXeed.AI.SentAttachmentPreview")
+        for child in [caption, close] as [NSView] {
+            child.translatesAutoresizingMaskIntoConstraints = false
+            header.addSubview(child)
+        }
+        NSLayoutConstraint.activate([
+            caption.leadingAnchor.constraint(equalTo: header.leadingAnchor),
+            caption.centerYAnchor.constraint(equalTo: header.topAnchor, constant: 18),
+            close.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -8),
+            close.centerYAnchor.constraint(equalTo: caption.centerYAnchor)
+        ])
+        appendReadingSpacer(header, size: NSSize(width: lanes.footerWidth, height: 38), to: result, attributes: attributes)
+        result.append(NSAttributedString(string: "\n", attributes: attributes))
+    }
+
+    @objc private func closeSentAttachmentPreview(_ sender: NSButton) {
+        guard let turn = sender.identifier?.rawValue else { return }
+        sentAttachmentPreviews.removeValue(forKey: turn)
+        renderTranscript(scrollToEnd: false, preservingReadingTurn: true)
+    }
+
     private func appendPicture(_ picture: AIReadingPicture, to result: NSMutableAttributedString,
                                attributes: [NSAttributedString.Key: Any]) {
         hasPictures = true
@@ -6181,7 +6221,13 @@ private extension NSAttributedString.Key {
         if key.hasPrefix("texeed-branch:") { onSelect?(String(key.dropFirst("texeed-branch:".count))); return true }
         if key.hasPrefix("texeed-reference:"),
            let reference = visibleReferences[String(key.dropFirst("texeed-reference:".count))] {
-            onOpenReference?(reference)
+            if reference.attachmentOnly == true,
+               let payload = reference.ownerId?.dropFirst("turn:".count), let separator = payload.lastIndex(of: ":"),
+               let index = Int(payload[payload.index(after: separator)...]) {
+                let turn = String(payload[..<separator])
+                sentAttachmentPreviews[turn] = sentAttachmentPreviews[turn] == index ? nil : index
+                renderTranscript(scrollToEnd: false, preservingReadingTurn: true)
+            } else { onOpenReference?(reference) }
             return true
         }
         if key.hasPrefix("texeed-citation-history:"),

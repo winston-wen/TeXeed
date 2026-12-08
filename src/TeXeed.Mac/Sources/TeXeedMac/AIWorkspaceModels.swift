@@ -363,6 +363,7 @@ struct AIReference: Decodable, Equatable {
     let protected: Bool
     let selectionLocked: Bool
     let sourceConversationId: String?
+    var attachmentOnly: Bool? = nil
     let answerAnchor: AIAnswerAnchor?
     let sources: [AISourceQuote]
     let pdfPath: String?
@@ -658,13 +659,6 @@ struct AIRevisionClarification: Decodable {
     let taskId: String
     let turnId: String
     let question: String
-}
-
-struct AIRevisionTarget: Decodable {
-    let turnId: String?
-    let notice: String?
-    let annotationIds: [String]?
-    let annotationInstructions: [String]?
 }
 
 struct AIRevisionDraftState: Decodable {
