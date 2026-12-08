@@ -112,7 +112,8 @@ private struct ReaderProbe {
                                                      directory: store.deletingLastPathComponent())
             } else {
                 report = try await practiceNavigation(in: reader, outer: outer, window: window, pane: pane,
-                                                       fullPanel: fullPanel, scenario: CommandLine.arguments.last ?? "normal")
+                                                       fullPanel: fullPanel, scenario: CommandLine.arguments.last ?? "normal",
+                                                       directory: store.deletingLastPathComponent())
             }
             let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .prettyPrinted])
             print(String(decoding: data, as: UTF8.self))
@@ -1042,7 +1043,8 @@ private struct ReaderProbe {
     }
 
     static func practiceNavigation(in reader: AIReadingTextView, outer: NSScrollView, window: NSWindow,
-                                   pane: AIWorkspaceView, fullPanel: Bool, scenario: String) async throws -> [String: Any] {
+                                   pane: AIWorkspaceView, fullPanel: Bool, scenario: String,
+                                   directory: URL) async throws -> [String: Any] {
         func name(_ view: NSView) -> String? {
             if view === reader { return "reader" }
             if view.accessibilityIdentifier() == "TeXeed.AI.ReplyTimestamp" { return "reply" }
@@ -1081,6 +1083,22 @@ private struct ReaderProbe {
             }
             let characters = layout.characterRange(forGlyphRange: line, actualGlyphRange: nil)
             return (reader.string as NSString).substring(with: characters).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        func bodyInk() -> [[String: Any]] {
+            guard let storage = reader.textStorage, let layout = reader.layoutManager else { return [] }
+            let contents = storage.string as NSString
+            let origin = reader.textContainerOrigin
+            return [1, 2, 21, 22, 23, 24, 25, 26, 33, 34].compactMap { number in
+                let phrase = "表前远距离段落 \(number)。仅用于隔离键盘测试。"
+                let range = contents.range(of: phrase)
+                guard range.location != NSNotFound else { return nil }
+                let glyph = layout.glyphIndexForCharacter(at: range.location)
+                let fragment = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                let baseline = fragment.minY + origin.y + layout.location(forGlyphAt: glyph).y
+                let ink = AIReadingTypography.inkBounds(for: storage.attributedSubstring(from: range))
+                return ["paragraph": number, "line": [origin.y + fragment.minY, origin.y + fragment.maxY],
+                        "ink": [baseline - ink.maxY, baseline - ink.minY], "baseline": baseline]
+            }
         }
         func focusSample() -> [String: Any] {
             var responder = window.firstResponder as? NSView
@@ -1182,7 +1200,16 @@ private struct ReaderProbe {
             fieldFocus("pre")
             var forward: [[String: Any]] = []
             var backward: [[String: Any]] = []
-            for _ in 0..<7 { forward.append(try await key()) }
+            forward.append(try await key())
+            if CommandLine.arguments.contains("--practice-ink") {
+                let clip = outer.documentVisibleRect
+                result["firstTableFocusInk"] = ["clip": [clip.minY, clip.maxY], "paragraphs": bodyInk()]
+                if let image = pane.bitmapImageRepForCachingDisplay(in: pane.bounds) {
+                    pane.cacheDisplay(in: pane.bounds, to: image)
+                    try image.representation(using: .png, properties: [:])?.write(to: directory.appendingPathComponent("practice-viewport.png"))
+                }
+            }
+            for _ in 1..<7 { forward.append(try await key()) }
             if fullPanel && scenario == "normal" {
                 var following: [[String: Any]] = []
                 for _ in 0..<5 { following.append(try await key()) }

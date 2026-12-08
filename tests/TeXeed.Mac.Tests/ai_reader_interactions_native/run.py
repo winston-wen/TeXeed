@@ -152,7 +152,7 @@ def compare(actual, expected):
     assert len(actual) == len(expected) and all(abs(a - b) <= 0.02 for a, b in zip(actual, expected)), (actual, expected)
 
 
-def verify_practice_focus(report, scenario, full_panel=False):
+def verify_practice_focus(report, scenario, full_panel=False, status=False):
     reference = json.loads((ROOT / "tests/performance-baselines/macos-ai-practice-focus-20261208/kuma.json").read_text())
     current_table = json.loads((ROOT / "tests/performance-baselines/macos-ai-practice-table-focus-20261208/kuma.json").read_text())
     initial_field = "table-text" if full_panel and scenario == "locked" else "pre"
@@ -230,6 +230,17 @@ def verify_practice_focus(report, scenario, full_panel=False):
     else:
         assert not report["initial"]["tableMounted"] and forward["table-text"]["tableMounted"]
         compare([forward["table-text"]["verticalEdges"][1], report["backward"][-1]["verticalEdges"][0]], [0, 0])
+        if ink := report.get("firstTableFocusInk"):
+            kuma = json.loads((ROOT / "tests/performance-baselines/macos-ai-practice-leading-gap-20261209/kuma.json").read_text())
+            expected = kuma["distant"]["status" if status else "noStatus"]
+            clip_start, clip_end = ink["clip"]
+            earliest = next(row["paragraph"] for row in ink["paragraphs"] if row["ink"][1] > clip_start and row["ink"][0] < clip_end)
+            assert earliest == expected["firstPainted"], ink
+            assert abs(forward["table-text"]["y"] - expected["documentY"]) < 0.3, forward["table-text"]
+            initial = report["initial"]
+            field_bottom = initial["focusRect"][1] + initial["focusRect"][3] - initial["viewport"][1] + initial["y"]
+            first_line = next(row["line"][0] for row in ink["paragraphs"] if row["paragraph"] == 1)
+            compare([first_line - field_bottom], [kuma["leadingProseGapDip"]])
         for side, focus in (("bottom", "table-text"), ("top", "pre")):
             before = report[f"{side}ClippedBefore"]
             after = report[f"{side}ClippedAfter"]
@@ -362,6 +373,7 @@ def main():
     parser.add_argument("--full-practice-panel", action="store_true")
     parser.add_argument("--practice-status", action="store_true")
     parser.add_argument("--practice-layout", action="store_true", help="Measure first-turn paragraph and practice container geometry")
+    parser.add_argument("--practice-ink", action="store_true", help="Record actual paragraph ink and clipped AppKit drawing after focusing the distant table")
     parser.add_argument("--inline-practice", action="store_true", help="Measure actual lines with prose, formula and practice controls through a resize")
     parser.add_argument("--inline-practice-source-breaks", action="store_true", help="Include source line breaks inside the exercise paragraphs")
     parser.add_argument("--record-inline-practice", action="store_true", help="Record old builds without asserting the KUMA geometry")
@@ -376,6 +388,8 @@ def main():
         parser.error("--practice-table-tabs needs --full-practice-panel --practice-focus normal")
     if args.practice_table_display and not args.practice_table_tabs:
         parser.error("--practice-table-display needs --practice-table-tabs")
+    if args.practice_ink and (not args.full_practice_panel or args.practice_focus != "distant" or args.practice_layout):
+        parser.error("--practice-ink needs the full distant practice navigation scenario")
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", run, flush=True)
@@ -417,6 +431,8 @@ def main():
             flags.append("--practice-table-display")
         if args.practice_layout:
             flags.extend(["--practice-layout", "--capture-practice-layout"])
+        if args.practice_ink:
+            flags.append("--practice-ink")
         result = subprocess.run([probe, project, notebook, *flags, "--practice-focus", args.practice_focus], env=env,
                                 timeout=35, text=True, stdout=subprocess.PIPE, check=True)
         report = json.loads(result.stdout)
@@ -438,9 +454,12 @@ def main():
                     footer = next(row for row in lines if row["text"] == "未记录 答复")
                     footer_rule = lines[lines.index(footer) + 1]
                     next_question = next(row for row in lines if row["text"].endswith("下一轮测试"))
+                    current_table = json.loads((ROOT / "tests/performance-baselines/macos-ai-practice-table-focus-20261208/kuma.json").read_text())
+                    width_difference = current_table["clip"][2] - guide["frames"]["tableOuter"]["rect"][2]
                     for frame, reference in (("pre", "preOuter"), ("table", "tableOuter"), ("multiline", "postOuter")):
                         actual = report["frames"][frame]
-                        expected = guide["frames"][reference]["rect"]
+                        expected = list(guide["frames"][reference]["rect"])
+                        expected[2] += width_difference
                         assert all(abs(a - b) < 0.125 for a, b in zip(actual, expected)), (frame, actual, expected)
                     def glyphs(stamp):
                         return [(run["font"], glyph) for run in stamp["runs"] for glyph in run["glyphs"]]
@@ -464,8 +483,10 @@ def main():
                 print("PASS practice question display, paragraph gap, and two-turn geometry")
         else:
             (run / "practice-focus.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+            if args.practice_ink:
+                notebook.with_name("practice-viewport.png").replace(run / "practice-viewport.png")
         if not args.practice_layout and not args.record_practice_focus:
-            verify_practice_focus(report, args.practice_focus, args.full_practice_panel)
+            verify_practice_focus(report, args.practice_focus, args.full_practice_panel, args.practice_status)
             print(f"PASS: practice keyboard focus ({args.practice_focus})")
         return
     warm_math(bridge, env, wide=args.pointers or args.rail_paint)

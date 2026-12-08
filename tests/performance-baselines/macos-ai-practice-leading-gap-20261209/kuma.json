@@ -1,0 +1,17 @@
+{
+  "host": "KUMA",
+  "version": "Windows 0.6.29",
+  "commit": "07173444",
+  "panel": [780, 700],
+  "distant": {
+    "noStatus": {"viewportY": [39.29, 579], "documentY": 970.493, "field": [209, 542.5, 120, 36.5], "firstPainted": 23, "precedingCharacterLineY": [-3.417, 19.983], "precedingInkY": [-0.5, 16.5]},
+    "status": {"viewportY": [39.29, 560.37], "documentY": 989.123, "field": [209, 523.87, 120, 36.5], "firstPainted": 24, "precedingCharacterLineY": [16.08, 39.48], "precedingInkY": [19, 36]}
+  },
+  "ordinary": {"preY": [99.29, 135.79], "tableY": [145.79, 265.287], "multilineY": [281.287, 364.287], "replyY": [402.413, 445.913]},
+  "leadingProseGapDip": 10,
+  "artifactsOnKuma": [
+    "artifacts/ai-practice-full-0629-kuma-20261209/distant-full-panel-no-status/after-tab-pane.png",
+    "artifacts/ai-practice-full-0629-kuma-20261209/distant-full-panel-with-status/after-tab-pane.png",
+    "artifacts/ai-practice-full-0629-kuma-20261209/normal-full-panel-no-status/ordinary-pre-focused-pane.png"
+  ]
+}

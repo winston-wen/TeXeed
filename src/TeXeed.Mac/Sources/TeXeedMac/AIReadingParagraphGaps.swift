@@ -9,10 +9,6 @@ extension NSAttributedString.Key {
 }
 
 @MainActor enum AIReadingParagraphGaps {
-    // TextKit's join next to a centered field has 2 points below the
-    // preceding baseline. The WPF reading line has 28.125 - 22.175.
-    // Redistribute the two adjacent gaps without changing their total.
-    private static let joinCorrection = AIReadingTypography.lineHeight - 22.175 - 2
     nonisolated static let codeLineHeight: CGFloat = 23
     nonisolated static let codeBaseline: CGFloat = 12.987
     static let codePadding: CGFloat = 14
@@ -74,9 +70,7 @@ extension NSAttributedString.Key {
         }
         let headingLines = Set(headings.compactMap { line(at: $0)?.location })
         let inlinePracticeLines = Set(inlinePracticeOffsets.compactMap { line(at: $0)?.location })
-        // Display formulas have their own padded row. The centered baseline
-        // correction applies only to standalone single-line fields.
-        let adjustedCenters = centered
+        // Fields and display formulas both own a row instead of using the prose baseline.
         centered.formUnion(formulas.map {
             text.lineRange(for: NSRange(location: $0, length: 1)).location
         })
@@ -130,9 +124,7 @@ extension NSAttributedString.Key {
             if isCode(preceding) { return codeExitGap }
             if isCode(following) || old.count < new.count { return AIReadingTypography.paragraphGap }
             let sibling = listSibling || (left.isEmpty && right.isEmpty && listLines[following.location] == true)
-            return (sibling ? 0 : AIReadingTypography.paragraphGap)
-                + (adjustedCenters.contains(following.location) ? joinCorrection : 0)
-                - (adjustedCenters.contains(preceding.location) ? joinCorrection : 0)
+            return sibling ? 0 : AIReadingTypography.paragraphGap
         }
         func line(at character: Int) -> NSRange? {
             guard character >= contentStart, character < text.length else { return nil }

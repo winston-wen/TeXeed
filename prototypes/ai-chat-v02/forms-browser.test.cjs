@@ -180,6 +180,18 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
         el.parentElement.nextElementSibling.getBoundingClientRect().top - field.bottom];
     });
     assert.deepEqual(blockSpacing, [10, 10], '独占输入框按段落间距排列，前后不插入一行空白正文');
+    const leadingSpacing = await page.locator('.exercise-single-full').evaluate(field => {
+      const leading = field.parentElement.cloneNode(true);
+      leading.querySelector('.exercise-single-caption').remove();
+      const prose = document.createElement('p');
+      prose.textContent = '这是练习后的首段正文。';
+      field.closest('.exercise').prepend(leading, prose);
+      const gap = prose.getBoundingClientRect().top - leading.querySelector('input').getBoundingClientRect().bottom;
+      leading.remove();
+      prose.remove();
+      return gap;
+    });
+    assert.equal(leadingSpacing, 10, '首个独占输入框与后续正文共享一处段距');
     for (const field of [page.locator('.exercise-single-full'), page.getByLabel('A 的 a')]) {
       const metrics = await field.evaluate(el => {
         const style = getComputedStyle(el);

@@ -202,7 +202,12 @@ import Darwin
                 try check(near(baselines[0], -15.95) && near(baselines[1], 32.17667),
                           "standalone text paragraph retained incorrect spacing: \(baselines)")
             }
-            try check(near(wide["firstColumnContentWidth"] as! CGFloat, 437.68841) &&
+            // The current reader gives the table 22 more points than the original
+            // KUMA fixture. The WPF column shares and the 18-point cell insets stay fixed.
+            let wideShare: CGFloat = 455.68841 / 741
+            try check(near(wide["tableViewport"] as! CGFloat, 763) &&
+                      near(wide["firstColumnContentWidth"] as! CGFloat, wideShare * 763 - 18) &&
+                      near(narrow["tableViewport"] as! CGFloat, 407) &&
                       near(narrow["firstColumnContentWidth"] as! CGFloat, 240.74) &&
                       near(narrow["tableWidth"] as! CGFloat, 420.74),
                       "table widths don't match the KUMA fixture")

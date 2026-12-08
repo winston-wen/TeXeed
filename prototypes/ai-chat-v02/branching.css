@@ -62,7 +62,7 @@
 .exercise .exercise-single-label{margin:10px 0}
 .exercise-single-caption{display:block;font:18px/28.125px "TeXeed Reading Plex","Hiragino Sans GB",var(--sans)}
 .exercise .exercise-single-full{display:block;margin-top:10px}
-.exercise .exercise-single-label+.exercise-label{margin-top:0}
+.exercise .exercise-single-label+:is(.exercise-label,p){margin-top:0}
 .exercise input[type=text]{height:36.5px;min-width:90px;padding:6px 9px;border:1px solid #403838;border-radius:0;background:#211c1c;color:#fff1f3;font-size:18px;line-height:22.5px;font-family:"TeXeed Sarasa Light","TeXeed Sarasa Regular","Sarasa Mono SC",var(--mono)}
 .exercise input[type=text]::selection{color:#17243a;background:#a8c7fa}
 .exercise input[type=text]:focus{border-color:#569de5;outline:none}
