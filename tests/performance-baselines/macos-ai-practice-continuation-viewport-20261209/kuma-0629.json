@@ -1,0 +1,132 @@
+{
+  "windows": {
+    "machine": "KUMA",
+    "release": "0.6.29+071734447796fb5ddc3f5a233f7c6531f8758687",
+    "dpi": 192,
+    "turn": "01a25791-5f02-7ed3-bfa9-4f0d4560b35c",
+    "model": "local loopback",
+    "capture": "native WPF MainWindow, isolated Windows desktop, delivered WM_MOUSEWHEEL",
+    "fixture": "28 continuation paragraphs, landmark later question paragraph 18",
+    "runs": [
+      "continuation-native-main-window",
+      "continuation-repeat-native-main-window"
+    ],
+    "identicalLandmarkCoordinatesAcrossRuns": true,
+    "stages": [
+      {
+        "stage": "before-partial",
+        "viewportY": 264.692,
+        "screenYPx": 796,
+        "visible": true,
+        "firstVisible": {
+          "turn": 2,
+          "text": "后来问题的第",
+          "viewportY": 11
+        },
+        "focus": "段。",
+        "selection": "",
+        "verticalOffset": 65951628
+      },
+      {
+        "stage": "after-partial",
+        "viewportY": 264.692,
+        "screenYPx": 796,
+        "visible": true,
+        "firstVisible": {
+          "turn": 2,
+          "text": "后来问题的第",
+          "viewportY": 11
+        },
+        "focus": "段。",
+        "selection": "",
+        "verticalOffset": 65951628
+      },
+      {
+        "stage": "after-partial-160ms",
+        "viewportY": 264.692,
+        "screenYPx": 796,
+        "visible": true,
+        "firstVisible": {
+          "turn": 2,
+          "text": "后来问题的第",
+          "viewportY": 11
+        },
+        "focus": "段。",
+        "selection": "",
+        "verticalOffset": 65951628
+      },
+      {
+        "stage": "after-wheel-before-save",
+        "viewportY": 232.692,
+        "screenYPx": 732,
+        "visible": true,
+        "firstVisible": {
+          "turn": 2,
+          "text": "后来问题的第",
+          "viewportY": 12
+        },
+        "focus": "段。",
+        "selection": "",
+        "verticalOffset": 65951628
+      },
+      {
+        "stage": "after-saved",
+        "viewportY": 6.693,
+        "screenYPx": 280,
+        "visible": true,
+        "firstVisible": {
+          "turn": 2,
+          "text": "后来问题的第",
+          "viewportY": 18
+        },
+        "focus": "段。",
+        "selection": "",
+        "verticalOffset": 65951628
+      },
+      {
+        "stage": "saved-layout-160ms",
+        "viewportY": 6.693,
+        "screenYPx": 280,
+        "visible": true,
+        "firstVisible": {
+          "turn": 2,
+          "text": "后来问题的第",
+          "viewportY": 18
+        },
+        "focus": "段。",
+        "selection": "",
+        "verticalOffset": 65951628
+      },
+      {
+        "stage": "saved-layout-520ms",
+        "viewportY": 6.693,
+        "screenYPx": 280,
+        "visible": true,
+        "firstVisible": {
+          "turn": 2,
+          "text": "后来问题的第",
+          "viewportY": 18
+        },
+        "focus": "段。",
+        "selection": "",
+        "verticalOffset": 65951628
+      }
+    ],
+    "stableDeltaDip": -226,
+    "publishedBeforeSave": false,
+    "focusPreserved": true,
+    "draftPreserved": true
+  },
+  "macOS": {
+    "build": "0.6.29 (224)",
+    "source": "40bb809c",
+    "capture": "AppKit isolated window, local loopback and synthetic AppKit wheel events",
+    "continuation": {
+      "partialY": 243.57500000000005,
+      "beforePartialY": 243.57500000000005,
+      "beforeSaveY": 205.57500000000005,
+      "afterSaveY": 205.57500000000027,
+      "focusStable": true
+    }
+  }
+}

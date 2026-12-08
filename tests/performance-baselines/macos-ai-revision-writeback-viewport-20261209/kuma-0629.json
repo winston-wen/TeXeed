@@ -1,0 +1,187 @@
+{
+  "windows": {
+    "machine": "KUMA",
+    "release": "0.6.29+071734447796fb5ddc3f5a233f7c6531f8758687",
+    "dpi": 192,
+    "remoteTurn": "01a25791-5f02-7ed3-bfa9-4f0d4560b35c",
+    "capture": "native WPF MainWindow on isolated Windows desktop; local loopback SSE and WM_MOUSEWHEEL; no external model requests",
+    "run": "revision-verified-native-main-window",
+    "originalParagraphsAdded": 22,
+    "relatedParagraphsAdded": 16,
+    "stableScreenDeltaPx": {
+      "primary": 362,
+      "related": 557
+    },
+    "focusAndSelectionPreserved": true,
+    "laterTurnUnchanged": true,
+    "stages": [
+      {
+        "stage": "primary-before-write",
+        "screenYPx": 828,
+        "viewportY": 280.692,
+        "visible": true,
+        "firstVisible": {
+          "turn": 3,
+          "text": "无关答复的第"
+        },
+        "focus": "11",
+        "selection": "段。 MarkdownView 无关答复的第 18 段。"
+      },
+      {
+        "stage": "primary-after-saved",
+        "screenYPx": 1190,
+        "viewportY": 461.957,
+        "visible": true,
+        "firstVisible": {
+          "turn": 3,
+          "text": "无关答复的第"
+        },
+        "focus": "6",
+        "selection": "段。 MarkdownView 无关答复的第 18 段。"
+      },
+      {
+        "stage": "primary-layout-160ms",
+        "screenYPx": 1190,
+        "viewportY": 461.957,
+        "visible": true,
+        "firstVisible": {
+          "turn": 3,
+          "text": "无关答复的第"
+        },
+        "focus": "6",
+        "selection": "段。 MarkdownView 无关答复的第 18 段。"
+      },
+      {
+        "stage": "primary-layout-520ms",
+        "screenYPx": 1190,
+        "viewportY": 461.957,
+        "visible": true,
+        "firstVisible": {
+          "turn": 3,
+          "text": "无关答复的第"
+        },
+        "focus": "6",
+        "selection": "段。 MarkdownView 无关答复的第 18 段。"
+      },
+      {
+        "stage": "related-before-write",
+        "screenYPx": 1094,
+        "viewportY": 413.957,
+        "visible": true,
+        "firstVisible": {
+          "turn": 3,
+          "text": "无关答复的第"
+        },
+        "focus": "7",
+        "selection": "段。 MarkdownView 无关答复的第 18 段。"
+      },
+      {
+        "stage": "related-after-saved",
+        "screenYPx": 1651,
+        "viewportY": 692.24,
+        "visible": false,
+        "firstVisible": {
+          "turn": 3,
+          "text": "独立结论保持原样。"
+        },
+        "focus": "MarkdownView",
+        "selection": "无关答复的第 18 段。"
+      },
+      {
+        "stage": "related-layout-160ms",
+        "screenYPx": 1651,
+        "viewportY": 692.24,
+        "visible": false,
+        "firstVisible": {
+          "turn": 3,
+          "text": "独立结论保持原样。"
+        },
+        "focus": "MarkdownView",
+        "selection": "无关答复的第 18 段。"
+      },
+      {
+        "stage": "related-layout-520ms",
+        "screenYPx": 1651,
+        "viewportY": 692.24,
+        "visible": false,
+        "firstVisible": {
+          "turn": 3,
+          "text": "独立结论保持原样。"
+        },
+        "focus": "MarkdownView",
+        "selection": "无关答复的第 18 段。"
+      },
+      {
+        "stage": "final-task-layout-160ms",
+        "screenYPx": 1651,
+        "viewportY": 692.24,
+        "visible": false,
+        "firstVisible": {
+          "turn": 3,
+          "text": "独立结论保持原样。"
+        },
+        "focus": "MarkdownView",
+        "selection": "无关答复的第 18 段。"
+      },
+      {
+        "stage": "final-task-layout-520ms",
+        "screenYPx": 1651,
+        "viewportY": 692.24,
+        "visible": false,
+        "firstVisible": {
+          "turn": 3,
+          "text": "独立结论保持原样。"
+        },
+        "focus": "MarkdownView",
+        "selection": "无关答复的第 18 段。"
+      }
+    ]
+  },
+  "macOS": {
+    "build": "0.6.29 (224)",
+    "source": "40bb809c",
+    "capture": "AppKit isolated window, local loopback and synthetic AppKit wheel events",
+    "revision": [
+      {
+        "stage": "primary",
+        "beforeY": 277.70000000000005,
+        "afterY": 277.6016666666667,
+        "focusPreserved": true,
+        "selectionPreserved": true
+      },
+      {
+        "stage": "related",
+        "beforeY": 266.5999999999999,
+        "afterY": 266.59999999999945,
+        "focusPreserved": true,
+        "selectionPreserved": true
+      }
+    ],
+    "pane": [
+      970,
+      710
+    ],
+    "kumaPane": {
+      "size": [
+        876,
+        727
+      ],
+      "revision": [
+        {
+          "stage": "primary",
+          "beforeY": 287.9,
+          "afterY": 288.1016666666667,
+          "focusPreserved": true,
+          "selectionPreserved": true
+        },
+        {
+          "stage": "related",
+          "beforeY": 276.79999999999995,
+          "afterY": 276.7999999999997,
+          "focusPreserved": true,
+          "selectionPreserved": true
+        }
+      ]
+    }
+  }
+}

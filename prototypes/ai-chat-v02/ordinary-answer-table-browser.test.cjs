@@ -6,9 +6,11 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
 const kuma = require('../../tests/performance-baselines/macos-ai-ordinary-table-0629-20261209/kuma.json');
 const cellStyle = require('../../tests/performance-baselines/macos-ai-ordinary-table-20261207/kuma.json');
-const fixture = fs.readFileSync(path.join(__dirname, '../../tests/TeXeed.Mac.Tests/ai_ordinary_table_native/fixture.md'), 'utf8').trimEnd();
+const fixtures = path.join(__dirname, '../../tests/TeXeed.Mac.Tests/ai_ordinary_table_native');
+const fixture = fs.readFileSync(path.join(fixtures, 'fixture.md'), 'utf8').trimEnd();
+const emptyFixture = fs.readFileSync(path.join(fixtures, 'empty-cell.md'), 'utf8').trimEnd();
 
-async function seed(page, theme) {
+async function seed(page, theme, answer = fixture) {
   await page.evaluate(async ({answer, theme}) => {
     await document.fonts.ready;
     document.documentElement.dataset.theme = theme;
@@ -17,7 +19,29 @@ async function seed(page, theme) {
     conversation.turns = [{id:'ordinary-reference', question:'普通表格对照', answer,
       sentAt:'2026-12-07T00:00:00Z', answeredAt:'2026-12-07T00:00:10Z', incomplete:false}];
     renderConversation();
-  }, {answer:fixture, theme});
+  }, {answer, theme});
+}
+
+async function verifyEmptyCell(page, theme) {
+  await seed(page, theme, emptyFixture);
+  for (const width of [876, 450]) {
+    await page.setViewportSize({width, height:727});
+    const cell=page.locator('#ordinary-reference .answer .ordinary-answer-table tbody td').last();
+    assert.equal((await cell.textContent()).trim(),'');
+    const bounds=await cell.boundingBox();
+    await cell.click({position:{x:bounds.width-4.5,y:bounds.height/2}});
+    const rail=await page.evaluate(()=>{
+      const track=document.querySelector('.reading-vertical-rail');
+      return {width:track.getBoundingClientRect().width, thumb:track.firstElementChild.getBoundingClientRect().height>0,
+        focus:document.activeElement.className, selection:getSelection().toString()};
+    });
+    assert.equal(rail.width,kuma.panes[width].verticalRail.width);
+    assert.equal(rail.thumb,kuma.readingRailThumb.withoutOverflow);
+    assert.match(rail.focus,/\btable-wrap\b/);
+    assert.equal(rail.selection,kuma.cellClickSelection);
+    await page.keyboard.press('Tab');
+    assert.match(await page.evaluate(()=>document.activeElement.className),/\bturn-footer\b/);
+  }
 }
 
 async function gather(page, source, width, tab = false) {
@@ -183,6 +207,7 @@ async function measure(page) {
         await page.setViewportSize({width,height:727});
         for(const kind of ['A','B']) snapshots[`${theme}/${kind}/${width}`]=await gather(page,kind,width,kind==='A');
       }
+      if (!process.env.TEXEED_TABLE_RAW) await verifyEmptyCell(page, theme);
       assert.deepEqual(errors,[]);
       await page.close();
     }

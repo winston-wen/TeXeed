@@ -44,7 +44,9 @@ import AppKit
         let before = args.contains("--before")
         let reopen = args.contains("--reopen")
         let foreground = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        let window = HiddenRevisionWindow(contentRect: NSRect(x: -4500, y: 50, width: 970, height: reopen ? 350 : 710),
+        let kumaPane = phase == "viewport" && ProcessInfo.processInfo.environment["TEXEED_REVISION_KUMA_PANE"] == "1"
+        let size = kumaPane ? NSSize(width: 876, height: 727) : NSSize(width: 970, height: reopen ? 350 : 710)
+        let window = HiddenRevisionWindow(contentRect: NSRect(origin: NSPoint(x: -4500, y: 50), size: size),
             styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: window.contentView!.bounds)
         if ProcessInfo.processInfo.environment["TEXEED_APPROVAL_LIGHT"] == "1" { pane.applyTheme(dark: false) }

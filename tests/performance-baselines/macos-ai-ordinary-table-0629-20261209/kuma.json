@@ -171,6 +171,10 @@
   },
   "ordinaryCellFocus": "MarkdownView",
   "emptyCellFocus": "MarkdownView",
+  "emptyCellHitInClip": {
+    "876": [758.5, 71.995],
+    "450": [332.5, 71.995]
+  },
   "cellClickSelection": "",
   "tabFocus": "AiReplyStatus",
   "modelRequests": 0

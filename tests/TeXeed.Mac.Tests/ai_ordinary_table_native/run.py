@@ -14,19 +14,20 @@ HERE = Path(__file__).resolve().parent
 src = runpy.run_path(str(HERE.parent / "ai_viewport_native/run.py"))
 ROOT, SOURCE, STAMP, build = (src[k] for k in ("ROOT", "SOURCE", "STAMP", "build"))
 ANSWER = (HERE / "fixture.md").read_text().rstrip("\n")
+EMPTY_CELL_ANSWER = (HERE / "empty-cell.md").read_text().rstrip("\n")
 BASELINES = ROOT / "tests/performance-baselines"
 REFERENCE = json.loads((BASELINES / "macos-ai-ordinary-table-0629-20261209/kuma.json").read_bytes())
 CELL_STYLE = json.loads((BASELINES / "macos-ai-ordinary-table-20261207/kuma.json").read_bytes())
 
 
-def seed(folder):
+def seed(folder, answer=ANSWER):
     project, home, core = (folder / name for name in ("project", "home", "core"))
     for path in (project, home):
         path.mkdir(parents=True)
     store = core / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
     store.parent.mkdir(parents=True)
-    turn = dict(Id="tables", Question="普通表格对照", Answer=ANSWER, CreatedAt=STAMP, SentAt=STAMP, AnsweredAt=STAMP,
-                Segments=[dict(Id="tables-answer", Kind="final", Text=ANSWER, CreatedAt=STAMP)])
+    turn = dict(Id="tables", Question="普通表格对照", Answer=answer, CreatedAt=STAMP, SentAt=STAMP, AnsweredAt=STAMP,
+                Segments=[dict(Id="tables-answer", Kind="final", Text=answer, CreatedAt=STAMP)])
     conversation = dict(Id="root", Title="普通表格对照", Draft="保留未发送草稿", Permission=0, Turns=[turn])
     store.write_text(json.dumps(dict(ActiveConversationId="root", FutureData={"keep":True}, Conversations=[conversation]), ensure_ascii=False))
     return project, home, core, store
@@ -46,10 +47,12 @@ def main():
     print("Evidence:", run, flush=True)
     candidate = args.probe or build(run, ROOT / SOURCE, "candidate", HERE / "Probe.swift")
 
-    def trial(program, key, theme):
-        project, home, core, book = seed(run / key)
+    def trial(program, key, theme, *, empty_cell=False):
+        answer = EMPTY_CELL_ANSWER if empty_cell else ANSWER
+        project, home, core, book = seed(run / key, answer)
         env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(args.bridge.resolve()))
-        call = subprocess.run([program, project, theme], capture_output=True, env=env, text=True, timeout=32)
+        options = ["--empty-cell"] if empty_cell else []
+        call = subprocess.run([program, project, theme, *options], capture_output=True, env=env, text=True, timeout=32)
         (project.parent / "native.log").write_text(call.stderr)
         if call.returncode:
             raise RuntimeError(call.stderr)
@@ -58,11 +61,21 @@ def main():
         current = json.loads(book.read_text())
         assert current["FutureData"]["keep"] is True
         assert current["Conversations"][0]["Draft"] == "保留未发送草稿"
-        assert current["Conversations"][0]["Turns"][0]["Answer"] == ANSWER
+        assert current["Conversations"][0]["Turns"][0]["Answer"] == answer
         return sample
 
     report = {"verification": {theme: trial(candidate, theme, theme) for theme in ("dark", "light")}}
+    report["emptyCell"] = {theme: trial(candidate, f"empty-{theme}", theme, empty_cell=True)["captures"]
+                           for theme in ("dark", "light")}
     if not args.raw:
+        for captures in report["emptyCell"].values():
+            for cell in captures:
+                expected_hit = REFERENCE["emptyCellHitInClip"][str(cell["pane"])]
+                assert all(abs(a-b) < .05 for a, b in zip(cell["hit"], expected_hit)), cell
+                assert cell["clickFocus"] == "table reader" and "Reply" in cell["tabFocus"], cell
+                assert cell["clickSelection"] == REFERENCE["cellClickSelection"], cell
+                assert cell["verticalRailWidth"] == REFERENCE["panes"][str(cell["pane"])]["verticalRail"]["width"], cell
+                assert cell["verticalRailThumb"] == REFERENCE["readingRailThumb"]["withoutOverflow"], cell
         for theme, sample in report["verification"].items():
             for capture in sample["captures"]:
                 assert len(capture["tables"]) == 2

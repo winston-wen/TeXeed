@@ -20,6 +20,7 @@ import CoreText
     }
     private static func run() async throws -> [String: Any] {
         let args = CommandLine.arguments
+        let emptyCell = args.contains("--empty-cell")
         let window = NSWindow(contentRect: NSRect(x: -4000, y: 90, width: 876, height: 727),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
@@ -36,7 +37,7 @@ import CoreText
         let memoryStart = heap()
         let start = ContinuousClock.now
         controller.show(root: args[1], selecting: "root")
-        try await until("loaded tables") { reader.string.contains("表后正文 B1") }
+        try await until("loaded tables") { reader.string.contains(emptyCell ? "空白格补测。" : "表后正文 B1") }
         try await Task.sleep(for: .milliseconds(140))
         let load = ms(start)
 
@@ -52,8 +53,70 @@ import CoreText
             storage.enumerateAttribute(.texeedEmbeddedTable, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
                 if let table = (value as? NSTextView)?.enclosingScrollView as? AIReadingTable { anchors.append((table, range)) }
             }
-            try check(anchors.count == 2, "expected two real Markdown tables, found \(anchors.count)")
+            let expected = emptyCell ? 1 : 2
+            try check(anchors.count == expected, "expected \(expected) real Markdown tables, found \(anchors.count)")
             return anchors
+        }
+        func clickAndTab(_ cellReader: AIReadingTextView, at point: NSPoint) throws -> [String: Any] {
+            func responder() -> String {
+                if window.firstResponder === cellReader { return "table reader" }
+                guard let view = window.firstResponder as? NSView else { return "window" }
+                let name = view.accessibilityIdentifier()
+                return name.isEmpty ? String(describing: type(of: view)) : name
+            }
+            let location = cellReader.convert(point, to: nil)
+            func event(_ kind: NSEvent.EventType) throws -> NSEvent {
+                try require(NSEvent.mouseEvent(with: kind, location: location, modifierFlags: [], timestamp: 0,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1,
+                    pressure: kind == .leftMouseDown ? 1 : 0), "visible cell click")
+            }
+            NSApp.postEvent(try event(.leftMouseUp), atStart: true)
+            cellReader.mouseDown(with: try event(.leftMouseDown))
+            let click = responder()
+            let selection = (cellReader.string as NSString).substring(with: cellReader.selectedRange())
+            let key = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\t",
+                charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48), "physical Tab")
+            let start = ContinuousClock.now
+            window.firstResponder?.keyDown(with: key)
+            return ["clickFocus": click, "clickSelection": selection, "tabFocus": responder(), "tabDispatchMs": ms(start)]
+        }
+        if emptyCell {
+            let composer = try require(walk(pane).compactMap { $0 as? AIComposer }.first, "composer")
+            var captures: [[String: Any]] = []
+            for width in [876, 450] {
+                window.setContentSize(NSSize(width: width, height: 727))
+                pane.layoutSubtreeIfNeeded()
+                try await Task.sleep(for: .milliseconds(145))
+                let (table, _) = try tableAnchors()[0]
+                let cellReader = try require(table.textView as? AIReadingTextView, "cell reader")
+                let layout = try require(cellReader.layoutManager, "cell layout")
+                let storage = try require(cellReader.textStorage, "cell text")
+                var hit: NSPoint?
+                storage.enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
+                    guard let block = (value as? NSParagraphStyle)?.textBlocks.last as? NSTextTableBlock,
+                          block.startingRow == 1 && block.startingColumn == 1,
+                          (cellReader.string as NSString).substring(with: range).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+                    let glyph = layout.glyphIndexForCharacter(at: range.location)
+                    let line = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                    let top = line.minY - block.width(for: .padding, edge: .minY)
+                    let bottom = line.maxY + block.width(for: .padding, edge: .maxY) + block.width(for: .border, edge: .maxY)
+                    hit = NSPoint(x: line.maxX + block.width(for: .padding, edge: .maxX) - 4.5, y: (top + bottom) / 2)
+                }
+                let point = try require(hit, "empty cell in the second column")
+                try check(cellReader.visibleRect.contains(point), "empty cell hit point is clipped: \(point)")
+                _ = window.makeFirstResponder(composer)
+                var result = try clickAndTab(cellReader, at: point)
+                let rail = try require(port.verticalScroller, "outer rail")
+                result["pane"] = width
+                result["hit"] = [point.x, point.y]
+                result["verticalRailWidth"] = rail.frame.width
+                result["verticalRailThumb"] = !rail.rect(for: .knob).isEmpty
+                captures.append(result)
+            }
+            controller.close()
+            await controller.finishCleanup()
+            return ["captures": captures]
         }
         func lineInk(_ text: String) throws -> NSPoint {
             let range = (reader.string as NSString).range(of: text)
@@ -119,31 +182,9 @@ import CoreText
             let after = try lineInk("表后正文 " + id + "1")
             let headGap = at.minY - before.y - 4.95
             let tailGap = after.y - 18.45 - at.maxY
-            func responder() -> String {
-                if window.firstResponder === tv { return "table reader" }
-                guard let v = window.firstResponder as? NSView else { return "window" }
-                let name = v.accessibilityIdentifier()
-                return name.isEmpty ? String(describing: type(of: v)) : name
-            }
-            var click = "", selection = "", tab = "", tabMs: Double = 0
+            var focusResult: [String: Any] = ["clickFocus": "", "clickSelection": "", "tabFocus": "", "tabDispatchMs": 0]
             if focus, let firstSelectable, let t = tv as? AIReadingTextView {
-                let p = t.convert(firstSelectable, to: nil)
-                func event(_ kind: NSEvent.EventType) throws -> NSEvent {
-                    try require(NSEvent.mouseEvent(with: kind, location: p, modifierFlags: [], timestamp: 0,
-                        windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1,
-                        pressure: kind == .leftMouseDown ? 1 : 0), "visible cell click")
-                }
-                NSApp.postEvent(try event(.leftMouseUp), atStart: true)
-                t.mouseDown(with: try event(.leftMouseDown))
-                click = responder()
-                selection = text.substring(with: t.selectedRange())
-                let key = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
-                    timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\t",
-                    charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48), "physical Tab")
-                let start = ContinuousClock.now
-                window.firstResponder?.keyDown(with: key)
-                tabMs = ms(start)
-                tab = responder()
+                focusResult = try clickAndTab(t, at: firstSelectable)
             }
             let start = table.contentView.bounds.minX
             let marker = text.range(of: id == "A" ? "短行" : "末格", options: .backwards)
@@ -170,8 +211,7 @@ import CoreText
                     "columns": columns, "precedingGap": headGap, "followingGap": tailGap,
                     "scrollStart": start, "scrollEnd": table.contentView.bounds.minX,
                     "railHeight": table.hasHorizontalScroller ? table.horizontalScroller?.frame.height ?? 0 : 0,
-                    "clickFocus": click, "clickSelection": selection, "tabFocus": tab,
-                    "tabDispatchMs": tabMs, "scrollDispatchMs": ms(scrollStart)]
+                    "scrollDispatchMs": ms(scrollStart)].merging(focusResult) { measured, _ in measured }
         }
         var captures: [[String: Any]] = []
         var resizeTotal: Double = 0

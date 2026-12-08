@@ -2146,6 +2146,8 @@ Windows 原版 `--ai-revision-source-only --offscreen` 和 AppKit 用同样的 1
 
 构建 224 用 KUMA 0.6.29 复测 AI 普通表格。AppKit 在 876、450 点的分栏中分别使用 763、337 点的表格裁剪口。修正表格前后各 1 点的段距，并按实际末格文字检查横向裁切。更新的参照同时覆盖阅读区的 14 点竖轨和表内焦点。 [Windows、AppKit 与 Chromium 的同夹具读数](../tests/performance-baselines/macos-ai-ordinary-table-0629-20261209/)
 
+KUMA 0.6.29 的同轮续答保存使所读正文向上移动 226 DIP。原轮和连带轮改稿保存分别使后续正文向下移动约 181、278.5 DIP。三次都保留了写回前的焦点和选区。Mac 构建 224 在相同 876 × 727 分栏尺寸下保留了阅读位置，三次位移绝对值均小于 0.21 点。 [续答的阶段与坐标](../tests/performance-baselines/macos-ai-practice-continuation-viewport-20261209/) · [改稿的阶段与坐标](../tests/performance-baselines/macos-ai-revision-writeback-viewport-20261209/)
+
 ### macOS 回答正文及表格的键盘菜单
 
 回答与表格的 Shift+F10 在 AppKit 复用原菜单命令和当前选区。与构建 94 对照的七对样本中，键盘弹出中位数介于 0.167 和 0.233 ms，菜单关闭后控件数与基准一致。基准未打开键盘菜单。新增菜单的净在用堆配对中位差为 +0.79 至 +0.88 MB，包含原生菜单和系统转接内存。鼠标入口首次弹出为 14.204 → 14.142 ms，净在用堆配对中位差为 +3,504 B。 [同夹具步骤及原始样本](../tests/performance-baselines/macos-ai-answer-keyboard-context-20261206/)

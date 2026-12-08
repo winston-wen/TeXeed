@@ -1,0 +1,62 @@
+{
+  "release": "0.6.29 (224)",
+  "source": "40bb809c",
+  "themes": {
+    "dark": [
+      {
+        "clickFocus": "table reader",
+        "clickSelection": "",
+        "hit": [
+          758.5,
+          72
+        ],
+        "pane": 876,
+        "tabDispatchMs": 0.341667,
+        "tabFocus": "TeXeed.AI.ReplyTimestamp",
+        "verticalRailThumb": false,
+        "verticalRailWidth": 14
+      },
+      {
+        "clickFocus": "table reader",
+        "clickSelection": "",
+        "hit": [
+          332.5,
+          72
+        ],
+        "pane": 450,
+        "tabDispatchMs": 0.243,
+        "tabFocus": "TeXeed.AI.ReplyTimestamp",
+        "verticalRailThumb": false,
+        "verticalRailWidth": 14
+      }
+    ],
+    "light": [
+      {
+        "clickFocus": "table reader",
+        "clickSelection": "",
+        "hit": [
+          758.5,
+          72
+        ],
+        "pane": 876,
+        "tabDispatchMs": 0.409,
+        "tabFocus": "TeXeed.AI.ReplyTimestamp",
+        "verticalRailThumb": false,
+        "verticalRailWidth": 14
+      },
+      {
+        "clickFocus": "table reader",
+        "clickSelection": "",
+        "hit": [
+          332.5,
+          72
+        ],
+        "pane": 450,
+        "tabDispatchMs": 0.24225,
+        "tabFocus": "TeXeed.AI.ReplyTimestamp",
+        "verticalRailThumb": false,
+        "verticalRailWidth": 14
+      }
+    ]
+  }
+}
