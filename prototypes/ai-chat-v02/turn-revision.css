@@ -87,6 +87,7 @@
 .revision-approval-choices button,.revision-approval-opinion button { font:inherit; border:1px solid var(--line); border-radius:4px;
   padding:7px 14px; cursor:pointer; background:transparent; color:inherit }
 .revision-approval-choices button:hover,.revision-approval-opinion button:hover { background:var(--hover) }
+.revision-approval-body :is(button,summary):is(:active,[data-space-pressed]) { opacity:.7 }
 .revision-approval-body :focus-visible { outline:1px dashed var(--muted); outline-offset:-2px }
 .revision-approval-opinion { margin-top:12px; display:grid; justify-items:end; gap:8px }
 .revision-approval-opinion textarea { width:100%; resize:none; margin:0; padding:6px 8px;

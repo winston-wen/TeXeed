@@ -1224,11 +1224,16 @@ function mountReadingPictureFlow(viewport,history=false){
      });
      body.append(detail);
    }
-   let resolved=false;
+   let resolved=false, pressedButton;
+   function cancelSpacePress(){
+     pressedButton?.removeAttribute('data-space-pressed');
+     pressedButton=undefined;
+   }
    function finish(callback){
      if(resolved)return;
      resolved=true;
      clearTimeout(iconClick);
+     window.removeEventListener('blur',cancelSpacePress);
      const returnToOwner=box.contains(document.activeElement);
      box.close();
      box.remove();
@@ -1253,7 +1258,22 @@ function mountReadingPictureFlow(viewport,history=false){
    box.append(head,body);document.body.append(box);box.show();
    box.style.top=Math.max(8,(window.innerHeight-box.offsetHeight)/2)+'px';
    body.focus({preventScroll:true});
+   window.addEventListener('blur',cancelSpacePress);
+   box.addEventListener('focusout',event=>{if(event.target===pressedButton)cancelSpacePress();});
+   box.addEventListener('keyup',event=>{
+     if(event.key!==' '||!pressedButton)return;
+     const button=pressedButton;
+     cancelSpacePress();
+     event.preventDefault();
+     if(event.target===button&&!button.disabled)button.click();
+   });
    box.addEventListener('keydown',event=>{
+     if(event.key!==' ')cancelSpacePress();
+     if(event.key===' '&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&body.contains(event.target)&&event.target.matches('button,summary')){
+       event.preventDefault();
+       if(!event.repeat){pressedButton=event.target;pressedButton.setAttribute('data-space-pressed','');}
+       return;
+     }
      if(system.contains(event.target)&&event.key==='Escape'){
        event.preventDefault();event.stopPropagation();system.hidden=true;body.focus({preventScroll:true});return;
      }

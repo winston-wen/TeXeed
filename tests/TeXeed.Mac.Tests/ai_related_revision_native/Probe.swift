@@ -162,8 +162,9 @@ import AppKit
         var approvalReady: Double?
         var approvalControls = 0
         let asks = ["ask", "deny", "close", "permission", "version", "feedback", "direction"].contains(phase)
-        func key(_ code: UInt16, _ characters: String, flags: NSEvent.ModifierFlags = [], in approval: NSWindow) throws {
-            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+        func key(_ code: UInt16, _ characters: String, flags: NSEvent.ModifierFlags = [],
+                 type: NSEvent.EventType = .keyDown, in approval: NSWindow) throws {
+            let event = try require(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags,
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: approval.windowNumber,
                 context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code),
                 "Could not synthesize approval keyboard input")
@@ -246,8 +247,11 @@ import AppKit
             try check(!preview.isEditable && preview.string.contains("x=2"), "Wrong proposed source")
             if isPrimary { try recordLayout("expanded", approval, screenshot: true) }
             try key(49, " ", in: approval)
+            try check(!preview.isHiddenOrHasHiddenAncestor, "Held Space collapsed the proposed text")
+            try key(49, " ", type: .keyUp, in: approval)
             try check(preview.isHiddenOrHasHiddenAncestor, "Space did not collapse the proposed text")
             try key(49, " ", in: approval)
+            try key(49, " ", type: .keyUp, in: approval)
             try check(!preview.isHiddenOrHasHiddenAncestor, "Space did not expand the proposed text")
             _ = approval.makeFirstResponder(preview)
             try key(48, "\t", in: approval)

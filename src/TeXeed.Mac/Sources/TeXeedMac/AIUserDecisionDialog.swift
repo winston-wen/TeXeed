@@ -405,15 +405,42 @@ import CoreText
 
     private final class ApprovalWindow: TeXeedWindow {
         var tabStops: [NSView] = []
+        private weak var spaceButton: ApprovalButton?
+
+        override func resignKey() {
+            cancelSpacePress()
+            super.resignKey()
+        }
+
+        private func cancelSpacePress() {
+            spaceButton?.highlight(false)
+            spaceButton = nil
+        }
 
         override func sendEvent(_ event: NSEvent) {
             let modifiers = event.modifierFlags.intersection([.control, .command, .option])
+            if event.type == .keyUp, event.keyCode == 49, let pressed = spaceButton {
+                let activate = pressed === firstResponder && pressed.isHighlighted && pressed.isEnabled
+                cancelSpacePress()
+                if activate { pressed.performClick(nil) }
+                return
+            }
+            if event.type == .keyDown, event.keyCode != 49 { cancelSpacePress() }
             if event.type == .keyDown, modifiers.isEmpty {
                 if event.keyCode == 53, (firstResponder as? NSTextView)?.hasMarkedText() != true { return }
-                if event.keyCode == 36 || event.keyCode == 76 || event.keyCode == 49,
-                   let button = firstResponder as? ApprovalButton {
-                    if !event.isARepeat { button.performClick(nil) }
-                    return
+                if let button = firstResponder as? ApprovalButton, button.isEnabled {
+                    switch event.keyCode {
+                    case 36, 76:
+                        if !event.isARepeat { button.performClick(nil) }
+                        return
+                    case 49:
+                        if !event.isARepeat {
+                            spaceButton = button
+                            button.highlight(true)
+                        }
+                        return
+                    default: break
+                    }
                 }
             }
             if event.type == .keyDown, event.keyCode == 48, modifiers.isEmpty, !tabStops.isEmpty {
@@ -611,7 +638,7 @@ import CoreText
         didSet { needsDisplay = true }
     }
     override func becomeFirstResponder() -> Bool { needsDisplay = true; return true }
-    override func resignFirstResponder() -> Bool { needsDisplay = true; return true }
+    override func resignFirstResponder() -> Bool { highlight(false); return true }
     override func highlight(_ flag: Bool) { super.highlight(flag); needsDisplay = true }
     override func mouseDown(with event: NSEvent) {
         _ = window?.makeFirstResponder(self)

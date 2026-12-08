@@ -203,10 +203,11 @@ import CoreGraphics
         let turn = try require(pending.conversations.first?.turns.last, "Question was not saved before the prompt")
         try check(turn.incomplete && !turn.answer.contains("继续结果"), "AI did not wait for a decision")
 
-        func key(_ code: UInt16, _ value: String, _ modifiers: NSEvent.ModifierFlags = []) throws {
-            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers,
+        func key(_ code: UInt16, _ value: String, _ modifiers: NSEvent.ModifierFlags = [], type: NSEvent.EventType = .keyDown,
+                 repeatKey: Bool = false) throws {
+            let event = try require(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: modifiers,
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: dialog.windowNumber,
-                context: nil, characters: value, charactersIgnoringModifiers: value, isARepeat: false, keyCode: code), "No key event")
+                context: nil, characters: value, charactersIgnoringModifiers: value, isARepeat: repeatKey, keyCode: code), "No key event")
             dialog.sendEvent(event)
         }
         let idleKeys: [(UInt16, String)] = [(36,"\r"),(49," "),(53,"\u{1b}")]
@@ -223,9 +224,41 @@ import CoreGraphics
             try key(48,"\u{19}",.shift)
             try key(48,"\u{19}",.shift)
             try check((dialog.firstResponder as? NSButton)?.title == fixture.options[1].label, "Incorrect reverse Tab")
-            try key(36,"\r")
+            if ProcessInfo.processInfo.environment["TEXEED_DECISION_MEASURE_SPACE"] == "1" {
+                try key(49," ")
+                if decisionWindow() === dialog { try key(49," ", type: .keyUp) }
+            } else {
+                try key(36,"\r")
+            }
         case "feedback":
+            let other = try require(dialog.firstResponder as? NSButton, "Other opinion button missing")
             try key(49," ")
+            try check(other.isHighlighted && decisionWindow() === dialog && dialog.firstResponder === other,
+                      "Holding Space opened the feedback editor")
+            try key(49," ", repeatKey: true)
+            try check(other.isHighlighted && dialog.firstResponder === other, "Space repeat changed the pending action")
+            try key(53,"\u{1b}")
+            try key(49," ", type: .keyUp)
+            try check(!other.isHighlighted && decisionWindow() === dialog && dialog.firstResponder === other,
+                      "Escape failed to cancel the pending Space press")
+            try key(49," ")
+            try key(48,"\u{19}",.shift)
+            try key(49," ", type: .keyUp)
+            try check(!other.isHighlighted && decisionWindow() === dialog && dialog.firstResponder !== other,
+                      "Changing focus failed to cancel the pending Space press")
+            try key(48,"\t")
+            if checksForeground {
+                try key(49," ")
+                owner.makeKeyAndOrderFront(nil)
+                try await until("project regained focus with Space held") { owner.isKeyWindow && !other.isHighlighted }
+                dialog.makeKeyAndOrderFront(nil)
+                try await until("decision regained focus on the same button") { dialog.isKeyWindow && dialog.firstResponder === other }
+                try key(49," ", type: .keyUp)
+                try check(dialog.firstResponder === other, "Returning to the decision reactivated a cancelled press")
+                caption?["spaceCancelledByWindowChange"] = true
+            }
+            try key(49," ")
+            try key(49," ", type: .keyUp)
             let edit = try require(views(client).compactMap { $0 as? NSTextView }.first {
                 $0.accessibilityIdentifier() == "TeXeed.AI.ProjectDecision.Feedback"
             }, "Feedback missing")
@@ -237,6 +270,21 @@ import CoreGraphics
             try key(36,"\r")
             edit.insertText(lines[1], replacementRange: edit.selectedRange())
             try check(edit.string == fixture.feedback, "Ordinary Enter did not insert one newline")
+            if checksForeground {
+                let selected = NSRange(location: 0, length: 5)
+                edit.setSelectedRange(selected)
+                let minimize = try require(views(frameView).compactMap { $0 as? NSButton }.first {
+                    $0.accessibilityIdentifier() == "TeXeed.AI.ToolCaption.minimize"
+                }, "No minimize action")
+                minimize.performClick(nil)
+                try await until("the entered opinion stays pending when minimized") { dialog.isMiniaturized && promptStillOwned() && owner.isKeyWindow }
+                dialog.deminiaturize(nil)
+                dialog.makeKeyAndOrderFront(nil)
+                try await until("restored decision keeps the same editor and selection") {
+                    dialog.isKeyWindow && dialog.firstResponder === edit && edit.selectedRange() == selected
+                }
+                caption?["minimizedWithOpinion"] = true
+            }
             feedbackLayout = layout()
             try await capture("feedback")
             try key(36,"\r",.control)
