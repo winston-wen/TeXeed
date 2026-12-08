@@ -397,7 +397,9 @@ import UniformTypeIdentifiers
             }
             guard let key = workspace.activeTab(atWindowPoint: point) else { return }
             if state.entries[key] != nil, let preview = previewForEntry(key) {
-                activateVisiblePreview(preview, entry: key, takingReadingFocus: true)
+                let insidePreview = preview.bounds.contains(preview.convert(point, from: nil))
+                if !insidePreview { focusedAIRevision?.focusRenderedParagraph() }
+                activateVisiblePreview(preview, entry: key, takingReadingFocus: insidePreview)
                 return
             }
             guard key != focusedWorkspaceTab else { return }

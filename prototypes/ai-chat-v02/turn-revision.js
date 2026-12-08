@@ -1018,12 +1018,15 @@ function mountReadingPictureFlow(viewport,history=false){
    }
    function closeEditor(rows){
      const draft=turn.readingRevisionDraft;
+     const owner=root.contains(document.activeElement)?root.closest('main[tabindex]'):null;
      delete turn.readingRevisionDraft;
      if(!(rows?commit(turn,rows,'用户'):persist())){
        if(draft!==undefined)turn.readingRevisionDraft=draft;
        notice.textContent='无法保存，请重试。';return false;
      }
-     clearTimeout(pendingWrite);endCaret();active=null;anchoredRefresh(turn.id,activeId);return true;
+     clearTimeout(pendingWrite);endCaret();active=null;anchoredRefresh(turn.id,activeId);
+     owner?.focus({preventScroll:true});
+     return true;
    }
    function focusRow(id){Array.from(body.children).find(r=>r.dataset.id===id)?.querySelector('.words')?.focus({preventScroll:true});}
    active={turn,root,finish,focus:focusRow,endCaret,

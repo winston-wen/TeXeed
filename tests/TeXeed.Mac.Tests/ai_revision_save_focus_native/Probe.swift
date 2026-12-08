@@ -9,9 +9,12 @@ import PDFKit
 }
 
 @MainActor private final class ProbeWindow: TeXeedWindow {
+    var ordersForPointerEvents = false
     override var isKeyWindow: Bool { true }
     override func makeKeyAndOrderFront(_ sender: Any?) {}
-    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {}
+    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {
+        if ordersForPointerEvents { super.order(place, relativeTo: otherWin) }
+    }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
@@ -46,6 +49,7 @@ import PDFKit
         let mode = CommandLine.arguments[3]
         let notebook = URL(fileURLWithPath: CommandLine.arguments[4])
         let baseline = CommandLine.arguments.contains("--baseline")
+        let observe = CommandLine.arguments.contains("--observe")
         let beforeBytes = try Data(contentsOf: document)
         let sourceWithDraft = Data(sourcePrefix.utf8) + beforeBytes
         let window = ProbeWindow(contentRect: NSRect(x: -30000, y: -30000, width: 1500, height: 1050),
@@ -91,10 +95,13 @@ import PDFKit
         let aiHistory = try require(app.mainMenu?.item(withTitle: "AI")?.submenu?.item(withTitle: "AI 历史")?.submenu,
                                     "Missing normal AI history menu")
         delegate.menuWillOpen(aiHistory)
+        delegate.menuDidClose(aiHistory)
         let recent = try await until("actual recent conversation item") {
             aiHistory.items.first { ($0.representedObject as? String) == conversation }
         }
+        delegate.menuWillOpen(aiHistory)
         try invoke(recent, app)
+        delegate.menuDidClose(aiHistory)
         let pane: AIWorkspaceView = try await until("native conversation mounted") {
             views(workspace).compactMap { $0 as? AIWorkspaceView }.first {
                 $0.accessibilityIdentifier() == "TeXeed.AIConversation." + conversation && !$0.isHiddenOrHasHiddenAncestor
@@ -126,6 +133,10 @@ import PDFKit
         }
         editor.insertText(changed, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
         try check(editor.string == changed, "Did not enter a real AI revision draft")
+        window.alphaValue = 0
+        window.ordersForPointerEvents = true
+        window.order(.below, relativeTo: 0)
+        try check(window.isVisible && !app.isActive, "The offscreen probe must receive AppKit pointer events")
 
         let startFocusHeap = heap()
         let startFocus = ContinuousClock.now
@@ -137,7 +148,7 @@ import PDFKit
             try click(point, in: window, app: app)
             try check(window.firstResponder !== editor && workspace.activeBaseTab(in: workspace.baseTabLayout.focused) == "texeed://ai/" + conversation,
                       "PDF body did not leave the AI base tab selected with changed keyboard focus")
-        case "pdf-footer":
+        case "pdf-footer", "pdf-footer-control":
             let pdf = try require(workspace.additionalDocks.preview(for: path), "Missing independent PDF")
             let host = try require(pdf.superview, "Missing PDF dock host")
             let count = try require(views(host).compactMap { $0 as? NSTextField }.first {
@@ -147,7 +158,7 @@ import PDFKit
         case "pdf-tab":
             let tab = try require(views(workspace.additionalDocks).compactMap { $0 as? PDFDockTab }.first { $0.tabKey == path },
                                   "No actual independent PDF tab")
-            tab.performClick(nil)
+            try click(tab.convert(NSPoint(x: tab.bounds.midX, y: tab.bounds.midY), to: nil), in: window, app: app)
         case "reader":
             try check(window.makeFirstResponder(reader), "Ordinary reading did not receive focus")
             try await Task.sleep(for: .milliseconds(40))
@@ -173,8 +184,11 @@ import PDFKit
         }
         let focusDispatch = ms(startFocus)
         let focusHeap = heap() - startFocusHeap
-        if !baseline && mode.hasPrefix("pdf") {
-            try check(window.firstResponder is PDFView, "Selecting PDF left a non-PDF keyboard target")
+        if !observe && !baseline && mode == "pdf" {
+            try check(window.firstResponder is PDFView, "Clicking the PDF page left a non-PDF keyboard target")
+        }
+        if !observe && !baseline && mode == "pdf-tab" {
+            try check((window.firstResponder as? PDFDockTab)?.tabKey == path, "Clicking the PDF title did not focus its button")
         }
         _ = try await until("draft on disk with no committed history") {
             let value = try? storedTurn(notebook)
@@ -187,6 +201,13 @@ import PDFKit
         app.mainMenu?.update()
         menu.update()
         let inputClass = window.firstResponder.map { String(describing: type(of: $0)) } ?? "nil"
+        let selectedTextOffset = (window.firstResponder as? NSTextView)?.selectedRange().location
+        var focusPath = [inputClass]
+        var parent = (window.firstResponder as? NSView)?.superview
+        while let container = parent {
+            focusPath.append(String(describing: type(of: container)))
+            parent = container.superview
+        }
         let title = item.title
         let enabled = item.isEnabled
         let initialHeap = heap()
@@ -200,13 +221,13 @@ import PDFKit
             app.sendEvent(try key(1, "s", .command, window))
         }
         let dispatch = ms(start)
-        let wantsRevision = mode.hasPrefix("revision") || mode.hasPrefix("escape") ||
+        let wantsRevision = mode.hasPrefix("revision") || mode.hasPrefix("escape") || mode.hasPrefix("pdf-footer") ||
             (baseline && (mode.hasPrefix("pdf") || ["reader", "composer"].contains(mode)))
         let observed: (draft: Bool, history: Bool) = try await until("save settled for \(mode)") {
             guard let value = try? storedTurn(notebook), !state.building, window.attachedSheet == nil else { return nil }
             let wrote = (try? Data(contentsOf: document)) == sourceWithDraft
-            if wantsRevision && value.history && !value.draft && !wrote { return value }
-            if !wantsRevision && wrote && value.draft && !value.history { return value }
+            if (observe || wantsRevision) && value.history && !value.draft && !wrote { return value }
+            if (observe || !wantsRevision) && wrote && value.draft && !value.history { return value }
             return nil
         }
         try await Task.sleep(for: .milliseconds(150))
@@ -215,8 +236,11 @@ import PDFKit
         let documentSaved = try Data(contentsOf: document) == sourceWithDraft
         let controls = views(workspace).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
         let netHeap = heap() - initialHeap
-        try check(title == (wantsRevision ? "完成整理" : "保存并编译") && enabled,
+        try check(title == (observed.history ? "完成整理" : "保存并编译") && enabled,
                   "File item did not match the save target for \(mode): \(title)")
+        if !observe && !baseline && observed.history {
+            try check(window.firstResponder === window, "Completed revision did not restore main-window focus")
+        }
         if CommandLine.arguments.contains("--resume") {
             try check(!wantsRevision, "Resume only follows a document save while editing")
             reader.mouseDown(with: try pointer(.leftMouseDown, show(changed), window))
@@ -232,9 +256,13 @@ import PDFKit
             try check(try Data(contentsOf: document) == sourceWithDraft, "Finishing revision changed source bytes")
         }
         try check(composer.string == draft, "Save changed the visible conversation input")
-        try check(!app.isActive && !window.isVisible && NSWorkspace.shared.frontmostApplication?.processIdentifier != ProcessInfo.processInfo.processIdentifier,
-                  "The test window became visible or took foreground focus")
+        try check(!app.isActive && window.alphaValue == 0 &&
+                  NSWorkspace.shared.frontmostApplication?.processIdentifier != ProcessInfo.processInfo.processIdentifier,
+                  "The test window took foreground focus or stopped being transparent")
+        window.orderOut(nil)
         return ["mode": mode, "menuTitle": title, "menuEnabled": enabled, "firstResponder": inputClass,
+                "focusPath": focusPath, "selectedTextOffset": selectedTextOffset ?? -1,
+                "afterSaveResponder": window.firstResponder.map { String(describing: type(of: $0)) } ?? "nil",
                 "historyContainsRevision": observed.history, "revisionDraftPreserved": observed.draft,
                 "sourceSaved": documentSaved, "resumedAndCommitted": CommandLine.arguments.contains("--resume"),
                 "focusDispatchMs": focusDispatch, "focusNetHeapBytes": focusHeap,

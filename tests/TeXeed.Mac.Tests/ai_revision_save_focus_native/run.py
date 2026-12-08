@@ -55,10 +55,10 @@ def fixture(work):
     return tex, path, home, core
 
 
-def trial(binary, work, bridge, mode, *, baseline=False, resume=False):
+def trial(binary, work, bridge, mode, *, baseline=False, resume=False, observe=False):
     tex, notebook, home, core = fixture(work)
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge))
-    flags = (['--baseline'] if baseline else []) + (['--resume'] if resume else [])
+    flags = (['--baseline'] if baseline else []) + (['--resume'] if resume else []) + (['--observe'] if observe else [])
     call = subprocess.run([binary, '--probe', tex, mode, notebook, *flags], env=env, capture_output=True, text=True, timeout=60)
     (work / 'native.log').write_text(call.stdout + call.stderr)
     if call.returncode:
@@ -73,12 +73,13 @@ def main():
     parser.add_argument('--baseline')
     parser.add_argument('--baseline-probe', type=Path)
     parser.add_argument('--candidate-probe', type=Path)
-    parser.add_argument('--modes', nargs='+', choices=('pdf', 'pdf-footer', 'pdf-tab', 'reader', 'composer', 'source', 'revision',
+    parser.add_argument('--modes', nargs='+', choices=('pdf', 'pdf-footer', 'pdf-footer-control', 'pdf-tab', 'reader', 'composer', 'source', 'revision',
                                  'revision-control', 'escape', 'escape-control'),
-                        default=('pdf', 'pdf-footer', 'pdf-tab', 'reader', 'composer', 'source', 'revision',
+                        default=('pdf', 'pdf-footer', 'pdf-footer-control', 'pdf-tab', 'reader', 'composer', 'source', 'revision',
                                  'revision-control', 'escape', 'escape-control'))
     parser.add_argument('--pairs', type=int, default=0)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--observe', action='store_true', help='Record the actual target of a save without assuming its route')
     args = parser.parse_args()
     if args.pairs and not (args.baseline or args.baseline_probe):
         parser.error('paired measurements require a baseline')
@@ -97,7 +98,7 @@ def main():
         for index in range(args.pairs + 1):
             variants = versions[::-1] if index % 2 else versions
             results = {label: trial(binary, output / f'{mode}-{index}-{label}', bridge, mode,
-                                    baseline=label == 'baseline', resume=args.resume)
+                                    baseline=label == 'baseline', resume=args.resume, observe=args.observe)
                        for label, binary in variants}
             print('PASS', mode, index, results, flush=True)
             if not args.pairs or index:

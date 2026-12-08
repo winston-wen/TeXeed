@@ -1995,7 +1995,7 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func commitRevision() {
-        guard let root, let id = selectedID, let panel = revisionPanel else { return }
+        guard let root, let id = selectedID, let panel = revisionPanel, !panel.busy else { return }
         revisionDraftDelay?.cancel()
         panel.setBusy(true, note: "正在校验与保存…")
         revisionTask = Task { [weak self, weak panel] in
@@ -2007,6 +2007,7 @@ enum ProjectFileRenameConflict: Error {
                 let saved = try await revisionRequest("aiRevisionCommit", root: root, id: id, revision: panel.revision, changes: staged, profile: profiles.active)
                 guard self.root == root, selectedID == id, revisionPanel === panel else { return }
                 let location = panel.visibleAnchor()
+                if view.focusedRevisionPanel === panel, let window = view.window { _ = window.makeFirstResponder(window) }
                 revisionPanel = nil
                 view.setRevisionPanel(nil)
                 if let snapshot = saved.notebook,

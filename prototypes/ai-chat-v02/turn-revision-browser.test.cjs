@@ -561,7 +561,7 @@ async function checkCaretBlink(page,editor,dir){
   });
   assert(geometry.x<1&&geometry.mid<1&&geometry.color==='rgb(98, 229, 255)',JSON.stringify(geometry));
   await checkCaretBlink(page,editor,dir);
-  await page.locator('#composer').focus();assert.equal(await fields.count(),0);
+  await page.locator('#composer').click();assert.equal(await fields.count(),0);
   for(const shortcut of ['Control+s','Meta+s']){
     await page.keyboard.press(shortcut);
     assert.deepEqual(await page.evaluate(()=>{
@@ -576,6 +576,7 @@ async function checkCaretBlink(page,editor,dir){
   assert.match(await row('focus-p1').textContent(),/已核对/);
   await page.keyboard.press('Meta+s');
   assert.deepEqual(await page.evaluate(()=>current().turns.at(-1).readingRevisions.map(v=>v.author)),['用户']);
+  assert(await page.locator('main.app').evaluate(app=>document.activeElement===app),'完成整理后将焦点交回工作区');
   await page.evaluate(()=>{
     current().turns=[
       {id:'source-math',question:'定义',answer:'先计算。\n\n$$w=x\\label{eq:old}$$\n\n参见公式 \\eqref{eq:old}。',segments:[]},

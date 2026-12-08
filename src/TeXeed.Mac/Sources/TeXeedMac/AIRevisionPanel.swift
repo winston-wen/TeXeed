@@ -25,7 +25,7 @@ import AppKit
     private var loading = false
     private var folded = false
     private var lockedFocus: String?
-    private var busy = false
+    private(set) var busy = false
     private var splitAfter: (id: String, additionalRows: Int)?
     private var seam: Int?
     private var preservingAtoms = false
@@ -146,6 +146,8 @@ import AppKit
         onRevealSource?()
         window?.makeFirstResponder(editor)
     }
+
+    func focusRenderedParagraph() { leaveParagraph(returnFocus: true) }
 
     func takeAnchor() -> (id: String, top: CGFloat)? {
         defer { pendingAnchor = nil }

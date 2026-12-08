@@ -896,7 +896,10 @@ private final class AdditionalPDFPane: NSView {
             let title = item?.title ?? Self.fallbackTitle(for: path)
             let tab = PDFDockTab(path: path, title: title, tooltip: item?.tooltip ?? item?.path,
                                  changed: item?.changed == true)
-            tab.activate = { [weak self] in self?.onSelect?(path) }
+            tab.activate = { [weak self] in
+                self?.onSelect?(path)
+                if AdditionalPDFDocks.isPDFKey(path) { self?.focusTitle(for: path) }
+            }
             if item?.isConversation == true {
                 tab.onDoubleClick = { [weak self] in self?.onRenameConversation?(path) }
             }
