@@ -483,6 +483,8 @@ AI 阅读区的鼠标拖动沿用[共同说明](ai-workspace.md)。双键捕获�
 
 独占一行的多行练习框使用 18 点等距更纱黑体和 25 点行高。文字与行号分栏排版，行号与对应逻辑行首个视觉行同基线。输入框默认预留三行，计入自动折行后最多显示八行。仅溢出时出现靠文本框右边缘的 14 点纵轨，达到边界后同方向的后续滚动继续移动阅读区。 [KUMA 对照、AppKit 坐标与配对测量](../tests/performance-baselines/macos-ai-practice-multiline-20261207/)
 
+正文混排的练习控件沿用 Windows 的行高与基线规则。单行框独占一个源码行时仍使用正文可用宽度，缩窄后的续行与原行共用段落间距规则。 [共用练习说明](ai-workspace.md) · [宽窄栏与源码换行的原生复测](../tests/performance-baselines/macos-ai-inline-practice-20261208/)
+
 ### ChatGPT OAuth
 
 在 AI 设置选择「新建连接」，类型选「ChatGPT OAuth」，再点「登录 ChatGPT…」。浏览器按系统默认设置打开，授权成功后回到 TeXeed 保存连接。取消会结束本次等待，连接列表仍可操作。授权和刷新令牌保存在 macOS 钥匙串，连接仍使用原有的独占激活规则。

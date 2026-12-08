@@ -36,9 +36,10 @@ private struct ReaderProbe {
     static func run() async throws {
         let root = CommandLine.arguments[1]
         let store = URL(fileURLWithPath: CommandLine.arguments[2])
-        let frame = NSRect(x: -2200, y: -1000, width: 780, height: 700)
+        let mixedInline = CommandLine.arguments.contains("--inline-practice")
+        let frame = NSRect(x: -2200, y: -1000, width: mixedInline ? 876 : 780, height: mixedInline ? 727 : 700)
         let practiceFocus = CommandLine.arguments.contains("--practice-focus")
-        let window: NSWindow = practiceFocus
+        let window: NSWindow = practiceFocus || mixedInline
             ? ReaderFocusWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
             : NSWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
@@ -53,9 +54,18 @@ private struct ReaderProbe {
         let composer = try require(views(pane).compactMap { $0 as? NSTextView }.first {
             $0.accessibilityLabel() == "AI 对话输入"
         }, "composer")
-        let initialNeedle = practiceFocus ? "这是表后另一段独立正文。" : "表后观察点3。"
+        let initialNeedle = mixedInline ? "收尾标记。" : practiceFocus ? "这是表后另一段独立正文。" : "表后观察点3。"
         try await until("original conversation loaded") { reader.string.contains(initialNeedle) }
         let loadTime = milliseconds(since: loadStart)
+        if mixedInline {
+            let geometry = try await inlinePracticeLayout(in: reader, outer: outer, pane: pane, window: window,
+                                                          composer: composer, directory: store.deletingLastPathComponent())
+            let data = try JSONSerialization.data(withJSONObject: geometry, options: [.sortedKeys])
+            print(String(decoding: data, as: UTF8.self))
+            controller.close()
+            await controller.finishCleanup()
+            return
+        }
 
         if practiceFocus {
             let fullPanel = CommandLine.arguments.contains("--full-practice-panel")
@@ -796,6 +806,120 @@ private struct ReaderProbe {
         let field = { views(table).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == label } }
         try await until(label) { field() != nil }
         return try require(field(), label)
+    }
+
+    static func inlinePracticeLayout(in reader: AIReadingTextView, outer: NSScrollView, pane: AIWorkspaceView,
+                                     window: NSWindow, composer: NSTextView, directory: URL) async throws -> [[String: Any]] {
+        let layout = try require(reader.layoutManager, "inline exercise layout")
+        let storage = try require(reader.textStorage, "inline exercise text")
+        let container = try require(reader.textContainer, "inline exercise container")
+        func formulas() -> [(AIFormulaGroup, NSRange, NSTextAttachment)] {
+            var values: [(AIFormulaGroup, NSRange, NSTextAttachment)] = []
+            storage.enumerateAttribute(.texeedFormulaGroup, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
+                if let group = value as? AIFormulaGroup,
+                   let attachment = storage.attribute(.attachment, at: range.location, effectiveRange: nil) as? NSTextAttachment,
+                   group.isResolved, attachment.image != nil { values.append((group, range, attachment)) }
+            }
+            return values
+        }
+        try await until("all three inline formula assets are resolved") { formulas().count == 3 }
+        pane.showNotice("")
+        func panel(_ rect: NSRect, in view: NSView) -> [CGFloat] {
+            let box = pane.convert(rect, from: view)
+            return [box.minX, pane.isFlipped ? box.minY : pane.bounds.height - box.maxY, box.width, box.height]
+        }
+        var frames: [[String: Any]] = []
+        for width in [CGFloat(876), 479, 876] {
+            let heapBefore = heap(), start = ContinuousClock.now
+            window.setContentSize(NSSize(width: width, height: 727))
+            pane.layoutSubtreeIfNeeded()
+            outer.contentView.scroll(to: .zero)
+            outer.reflectScrolledClipView(outer.contentView)
+            layout.ensureLayout(for: container)
+            let dispatch = milliseconds(since: start)
+            try await Task.sleep(for: .milliseconds(180))
+            let settled = milliseconds(since: start), bytes = heap() - heapBefore
+            let text = storage.string as NSString
+            let origin = reader.textContainerOrigin
+            var lines: [[String: Any]] = []
+            let scope = NSRange(location: 0, length: storage.length)
+            layout.enumerateLineFragments(forGlyphRange: layout.glyphRange(forCharacterRange: scope, actualCharacterRange: nil)) { line, used, _, glyphs, _ in
+                let chars = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+                let baseline = line.minY + origin.y + layout.location(forGlyphAt: glyphs.location).y
+                lines.append(["text": text.substring(with: chars).trimmingCharacters(in: .newlines),
+                              "baseline": panel(NSRect(x: 0, y: baseline, width: 0, height: 0), in: reader)[1],
+                              "frame": panel(line.offsetBy(dx: origin.x, dy: origin.y), in: reader),
+                              "inkRange": panel(used.offsetBy(dx: origin.x, dy: origin.y), in: reader)])
+            }
+            let boxes = formulas().map { group, range, attachment -> [String: Any] in
+                let glyph = layout.glyphIndexForCharacter(at: range.location)
+                let line = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                let location = layout.location(forGlyphAt: glyph)
+                let baseline = line.minY + origin.y + location.y + attachment.bounds.minY
+                let frame = NSRect(x: line.minX + origin.x + location.x, y: baseline - attachment.bounds.maxY,
+                                   width: attachment.bounds.width, height: attachment.bounds.height)
+                return ["tex": group.specification.source, "frame": panel(frame, in: reader),
+                        "baseline": panel(NSRect(x: frame.minX, y: baseline, width: 0, height: 0), in: reader)[1]]
+            }
+            let controls = views(reader).compactMap { item -> [String: Any]? in
+                guard !item.isHiddenOrHasHiddenAncestor else { return nil }
+                if let button = item as? AIPracticeChoice {
+                    return ["title": button.title, "frame": panel(button.bounds, in: button), "checked": button.state == .on]
+                }
+                if let button = item as? AIPracticeFileButton {
+                    return ["title": button.accessibilityLabel() ?? button.title, "frame": panel(button.bounds, in: button)]
+                }
+                if let field = item as? NSTextField, field.accessibilityLabel() == "answer" {
+                    return ["title": "answer", "frame": panel(field.bounds, in: field), "value": field.stringValue]
+                }
+                return nil
+            }
+            try check(controls.count == 4 && controls.contains { $0["title"] as? String == "看推导" && $0["checked"] as? Bool == true } &&
+                      controls.contains { $0["title"] as? String == "answer" && $0["value"] as? String == "已有答案" } &&
+                      composer.string == "保留独立的下一条草稿", "mixed choices or composer draft were lost")
+            frames.append(["width": pane.bounds.width, "viewport": panel(outer.contentView.bounds, in: outer.contentView),
+                           "scroll": outer.contentView.bounds.minY, "lines": lines, "formulas": boxes, "controls": controls,
+                           "dispatchMs": dispatch, "settledMs": settled, "netHeap": bytes])
+        }
+        let radio = try require(views(reader).compactMap { $0 as? AIPracticeChoice }.first { $0.title == "看推导" }, "inline radio")
+        let answer = try require(views(reader).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "answer" },
+                                 "inline answer")
+        let file = try require(views(reader).compactMap { $0 as? AIPracticeFileButton }.first, "inline attachment")
+        func focusName() -> String {
+            let view = window.firstResponder as? NSView
+            if let editor = answer.currentEditor(), view === editor { return "answer" }
+            if view === reader { return "reader" }
+            if let choice = view as? AIPracticeChoice { return choice.title }
+            if view === file { return "file" }
+            return view?.accessibilityIdentifier() ?? view?.accessibilityLabel() ?? ""
+        }
+        func traverse(from view: NSView, backward: Bool) throws -> [String] {
+            try check(window.makeFirstResponder(view), "could not focus inline practice control")
+            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: backward ? .shift : [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                characters: backward ? "\u{19}" : "\t", charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48),
+                "inline practice tab")
+            return (0..<4).map { _ in window.sendEvent(event); return focusName() }
+        }
+        window.setContentSize(NSSize(width: 479, height: 727))
+        pane.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(180))
+        let forward = try traverse(from: radio, backward: false)
+        let backward = try traverse(from: file, backward: true)
+        try check(forward == ["answer", "勾选确认", "file", "TeXeed.AI.ReplyTimestamp"] &&
+                  backward == ["勾选确认", "answer", "看推导", "reader"], "inline practice traversal differs: \(forward), \(backward)")
+        frames[1]["forwardTab"] = forward
+        frames[1]["backwardTab"] = backward
+        if CommandLine.arguments.contains("--capture-practice-layout") {
+            let text = storage.string as NSString
+            let opening = text.range(of: "开头标记。")
+            let closing = text.range(of: "收尾标记。")
+            let scope = NSRange(location: opening.location, length: closing.upperBound - opening.location)
+            let bounds = layout.boundingRect(forGlyphRange: layout.glyphRange(forCharacterRange: scope, actualCharacterRange: nil),
+                                             in: container).offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+            try reader.dataWithPDF(inside: bounds).write(to: directory.appendingPathComponent("inline-practice.pdf"))
+        }
+        return frames
     }
 
     static func practiceTurnLayout(in reader: AIReadingTextView, outer: NSScrollView, pane: AIWorkspaceView,

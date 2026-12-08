@@ -20,7 +20,8 @@ internal static partial class Program
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacReadingListItem[]? ListItems = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? ListHidden = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? TextHidden = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacReadingColumns[]? Columns = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacReadingColumns[]? Columns = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? PracticeParagraphs = null);
     private sealed record MacReadingColumns(int Start, int Length, MacHiddenRange[] Cells);
     private sealed record MacReadingListItem(int Start, int End, int Group, int Level, int Leading, long? Number);
     private sealed record MacReadingQuote(int Start, int End, int Level,
@@ -116,8 +117,8 @@ internal static partial class Program
         var inlineDocument = linksPossible || lexicalPossible ? Markdown.Parse(source, ChatMarkdown.ReadingPipeline) : null;
         var formulas = ReadingMath(source, inlineDocument);
         var tables = ReadingTables(source, formulas);
-        var (headings, listJoins, quotes, quoteHidden, listItems, listHidden, rules, containerFences, columns) = includeHeadings
-            ? ReadingBlockStructure(segment) : ([], null, null, null, null, null, null, null, null);
+        var (headings, listJoins, quotes, quoteHidden, listItems, listHidden, rules, containerFences, columns, practiceParagraphs) = includeHeadings
+            ? ReadingBlockStructure(segment) : ([], null, null, null, null, null, null, null, null, null);
         var links = linksPossible && inlineDocument is not null ? ReadingLinks(source, inlineDocument) : null;
         var lexical = includeHeadings ? ReadingTextHidden(source, lexicalPossible ? inlineDocument : null, formulas) : null;
         if (containerFences is not null)
@@ -126,12 +127,12 @@ internal static partial class Program
         if (rules is { Length: > 0 })
             styles = styles is null ? rules : styles.Concat(rules).OrderBy(style => style.Start).ToArray();
         if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null && styles is null &&
-            listJoins is null && quotes is null && lexical is null) return segment;
+            listJoins is null && quotes is null && lexical is null && practiceParagraphs is null) return segment;
         return segment with
         {
             Presentation = new(formulas.Select(token => new MacReadingFormula(token.OriginalOffset, token.OriginalLength,
                 token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(),
-                tables, headings, links, styles, listJoins, quotes, quoteHidden, listItems, listHidden, lexical, columns)
+                tables, headings, links, styles, listJoins, quotes, quoteHidden, listItems, listHidden, lexical, columns, practiceParagraphs)
         };
     }).ToArray();
 
@@ -337,11 +338,13 @@ internal static partial class Program
 
     private static (MacReadingHeading[] Headings, MacListJoin[]? ListJoins, MacReadingQuote[]? Quotes, MacHiddenRange[]? QuoteHidden,
         MacReadingListItem[]? ListItems, MacHiddenRange[]? ListHidden, MacReadingStyle[]? RuleStyles,
-        MacHiddenRange[]? ContainerFences, MacReadingColumns[]? Columns) ReadingBlockStructure(
+        MacHiddenRange[]? ContainerFences, MacReadingColumns[]? Columns, MacHiddenRange[]? PracticeParagraphs) ReadingBlockStructure(
         MacAnswerSegment segment, bool includeListJoins = true)
     {
         var source = segment.Text;
-        if (!CouldContainBlockStructure(source)) return ([], null, null, null, null, null, null, null, null);
+        var mayHavePracticeParagraphs = includeListJoins && source.Contains('\n') &&
+            source.Contains("{{", StringComparison.Ordinal) && AiForms.Token.IsMatch(source);
+        if (!mayHavePracticeParagraphs && !CouldContainBlockStructure(source)) return ([], null, null, null, null, null, null, null, null, null);
         var math = source.AsSpan().ContainsAny('$', '\\') ? new ChatMath() : null;
         var prepared = math?.Prepare(source, ChatMarkdown.ReadingPipeline) ?? source;
         var document = ChatMarkdown.Parse(prepared, ChatMarkdown.ReadingPipeline, out _, segment.IsRevision);
@@ -375,7 +378,7 @@ internal static partial class Program
             if (start < end && start <= titleStart && titleStart <= titleEnd && titleEnd <= end)
                 result.Add(new(segment.Id + ":" + heading.Span.Start, heading.Level, start, end, titleStart, titleEnd - titleStart, wideInline));
         }
-        if (!includeListJoins) return ([.. result], null, null, null, null, null, null, null, null);
+        if (!includeListJoins) return ([.. result], null, null, null, null, null, null, null, null, null);
         var (joins, listItems, listHidden, listIndents) = ReadingLists(document, source, Original);
         var (quotes, quoteHidden) = source.Contains('>') ? ReadingQuotes(document, source, Original, listIndents) : default;
         List<MacReadingStyle>? rules = null;
@@ -412,8 +415,21 @@ internal static partial class Program
             ? ReadingContainers(document, source, Original) : default;
         if (containerJoins is not null)
             joins = joins is null ? containerJoins : joins.Concat(containerJoins).OrderBy(join => join.Start).ToArray();
+        List<MacHiddenRange>? practice = null;
+        if (mayHavePracticeParagraphs)
+        {
+            foreach (var paragraph in document.Descendants<ParagraphBlock>())
+            {
+                var start = Original(paragraph.Span.Start);
+                var end = Original(paragraph.Span.End + 1);
+                if (end <= start) continue;
+                var text = source.AsSpan(start, end - start);
+                if (text.Contains('\n') && AiForms.Token.IsMatch(text))
+                    (practice ??= []).Add(new(start, end - start));
+            }
+        }
         return ([.. result], joins, quotes, quoteHidden, listItems, listHidden, rules?.OrderBy(rule => rule.Start).ToArray(),
-            fences, columns);
+            fences, columns, practice?.ToArray());
     }
 
     private static (MacHiddenRange[]? Fences, MacReadingColumns[]? Columns, MacListJoin[]? Joins) ReadingContainers(

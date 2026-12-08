@@ -55,7 +55,8 @@ class Responses(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-def seed(project, core, *, pointers=False, practice_focus=None, practice_timestamp=None):
+def seed(project, core, *, pointers=False, practice_focus=None, practice_timestamp=None, inline_practice=False,
+         inline_practice_source_breaks=False):
     sections = []
     for i in range(1, 4):
         paragraphs = "\n\n".join(f"第 {i} 组说明 {n}：这里是用于定位的普通正文。" for n in range(35))
@@ -120,6 +121,15 @@ def seed(project, core, *, pointers=False, practice_focus=None, practice_timesta
             later.append(submitted)
     conversation = {"Id": "root", "Title": "本地表格阅读夹具", "Draft": "", "Permission": 2,
                     "Turns": [long_turn] + later}
+    if inline_practice:
+        body = (ROOT / "tests/performance-fixtures/ai-inline-practice.md").read_text().rstrip()
+        if inline_practice_source_breaks:
+            body = body.replace("甲后文字。", "甲后文字。\n甲续行标记。")
+            body = body.replace("乙前文字 {{text:answer}} 乙中", "乙前文字\n{{text:answer}}\n乙中")
+        mixed = turn("inline-practice", "逐行核对混排", body)
+        mixed["texeedFormProtocolVersion"] = 1
+        mixed["texeedFormDraftV1"] = {"radio:path": "math", "text:answer": "已有答案"}
+        conversation.update(Draft="保留独立的下一条草稿", Turns=[mixed])
     notebook = core / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
     notebook.parent.mkdir(parents=True)
     notebook.write_text(json.dumps({"ActiveConversationId": "root", "Conversations": [conversation]}, ensure_ascii=False))
@@ -258,6 +268,38 @@ def build(sources, run, baseline=False, extra_fonts=()):
     return probe
 
 
+def check_inline_practice(report, source_breaks):
+    path = ROOT / "tests/performance-baselines/macos-ai-inline-practice-20261208/kuma.json"
+    cases = json.loads(path.read_text())["sourceBreaks" if source_breaks else "normal"]
+
+    def match(label, actual, expected, tolerance):
+        assert abs(actual - expected) <= tolerance, (label, actual, expected)
+
+    for pane in report:
+        expected = cases.get(str(round(pane["width"])))
+        if expected is None:
+            continue
+        assert pane["scroll"] == 0, pane
+        rows = pane["lines"]
+        first = next(i for i, row in enumerate(rows) if row["text"] == "开头标记。")
+        last = next(i for i, row in enumerate(rows) if row["text"] == "收尾标记。")
+        rows = [row for row in rows[first:last + 1] if row["text"]]
+        assert len(rows) == len(expected["lines"]), rows
+        for row, (label, top, height, baseline) in zip(rows, expected["lines"]):
+            text = "".join(row["text"].replace("\ufffc", "").split())
+            assert text == label, (text, label)
+            match((label, "line top"), row["frame"][1], top, 0.12)
+            match((label, "line height"), row["frame"][3], height, 0.025)
+            if baseline is not None:
+                match((label, "text baseline"), row["baseline"], baseline, 0.12)
+        for control in pane["controls"]:
+            bounds = expected["controls"][control["title"]]
+            for actual, target in zip(control["frame"], bounds):
+                match(control["title"], actual, target, 0.12)
+        for formula in pane["formulas"]:
+            match(formula["tex"], formula["baseline"], expected["formulas"][formula["tex"]], 0.12)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", required=True, type=Path)
@@ -276,10 +318,16 @@ def main():
     parser.add_argument("--full-practice-panel", action="store_true")
     parser.add_argument("--practice-status", action="store_true")
     parser.add_argument("--practice-layout", action="store_true", help="Measure first-turn paragraph and practice container geometry")
+    parser.add_argument("--inline-practice", action="store_true", help="Measure actual lines with prose, formula and practice controls through a resize")
+    parser.add_argument("--inline-practice-source-breaks", action="store_true", help="Include source line breaks inside the exercise paragraphs")
+    parser.add_argument("--record-inline-practice", action="store_true", help="Record old builds without asserting the KUMA geometry")
+    parser.add_argument("--capture-practice-layout", action="store_true", help="Save the rendered inline practice rows as PDF")
     parser.add_argument("--record-grading", action="store_true", help="Record grading evidence without applying the KUMA geometry assertions")
     args = parser.parse_args()
     if args.measure and not (args.baseline_sources and args.baseline_bridge):
         parser.error("--measure needs both baseline Swift sources and baseline bridge")
+    if args.inline_practice_source_breaks and not args.inline_practice:
+        parser.error("--inline-practice-source-breaks needs --inline-practice")
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", run, flush=True)
@@ -294,10 +342,23 @@ def main():
     metadata = (json.loads((ROOT / "tests/performance-baselines/macos-ai-timestamp-20261208/kuma.json").read_text())
                 if args.practice_layout else None)
     notebook = seed(project, core, pointers=args.pointers or args.rail_paint, practice_focus=args.practice_focus,
-                    practice_timestamp=metadata["sentAt"] if metadata else None)
+                    practice_timestamp=metadata["sentAt"] if metadata else None, inline_practice=args.inline_practice,
+                    inline_practice_source_breaks=args.inline_practice_source_breaks)
     probe = args.binary or build(args.sources, run / "candidate")
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
+    if args.inline_practice:
+        flags = ["--capture-practice-layout"] if args.capture_practice_layout else []
+        result = subprocess.run([probe, project, notebook, "--inline-practice", *flags], env=env, timeout=35,
+                                check=True, text=True, stdout=subprocess.PIPE)
+        report = json.loads(result.stdout)
+        (run / "inline-practice.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        if args.capture_practice_layout:
+            notebook.with_name("inline-practice.pdf").rename(run / "inline-practice.pdf")
+        if not args.record_inline_practice:
+            check_inline_practice(report, args.inline_practice_source_breaks)
+        print("PASS: mixed inline controls, formulas, and unchanged choices and draft through resize")
+        return
     if args.practice_focus:
         flags = ["--full-practice-panel"] if args.full_practice_panel else []
         if args.practice_status:

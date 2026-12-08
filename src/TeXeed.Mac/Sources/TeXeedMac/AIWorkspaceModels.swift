@@ -126,6 +126,7 @@ struct AIAnswerPresentation: Decodable, Equatable {
     var listHidden: [AIAnswerHiddenRange]? = nil
     var textHidden: [AIAnswerHiddenRange]? = nil
     var columns: [AIAnswerColumns]? = nil
+    var practiceParagraphs: [AIAnswerHiddenRange]? = nil
 }
 
 struct AIAnswerColumns: Decodable, Equatable {

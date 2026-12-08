@@ -4,6 +4,8 @@ extension NSAttributedString.Key {
     static let texeedAnswerCodeBlock = Self("TeXeed.AIAnswerCodeBlock")
     static let texeedReadingCodeBaseline = Self("TeXeed.AIReadingCodeBaseline")
     static let texeedReadingJoinBaseline = Self("TeXeed.AIReadingJoinBaseline")
+    static let texeedInlinePracticeParagraph = Self("TeXeed.AIInlinePracticeParagraph")
+    static let texeedInlinePracticeControl = Self("TeXeed.AIInlinePracticeControl")
 }
 
 @MainActor enum AIReadingParagraphGaps {
@@ -15,10 +17,17 @@ extension NSAttributedString.Key {
     nonisolated static let codeBaseline: CGFloat = 12.987
     static let codePadding: CGFloat = 14
     static let codeExitGap: CGFloat = 14
-    private static let nonChoiceCharacters = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{fffc}")).inverted
+
+    nonisolated static func practiceLinePadding(_ style: NSParagraphStyle, text: NSString, characters: NSRange)
+        -> (top: CGFloat, bottom: CGFloat) {
+        guard style.paragraphSpacingBefore != 0 || style.paragraphSpacing != 0 else { return (0, 0) }
+        let paragraph = text.paragraphRange(for: NSRange(location: characters.location, length: 1))
+        return (characters.location == paragraph.location ? style.paragraphSpacingBefore : 0,
+                characters.upperBound >= paragraph.upperBound ? style.paragraphSpacing : 0)
+    }
 
     static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [(offset: Int, singleLine: Bool)],
-                      choiceOffsets: Set<Int>, headings: [Int],
+                      inlinePracticeOffsets: [Int], headings: [Int],
                       formulas: [Int], formulaLinkStarts: Set<Int>,
                       listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int],
                       hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool,
@@ -35,6 +44,7 @@ extension NSAttributedString.Key {
             if field.singleLine { centered.insert(line.location) }
         }
         let headingLines = Set(headings.compactMap { line(at: $0)?.location })
+        let inlinePracticeLines = Set(inlinePracticeOffsets.compactMap { line(at: $0)?.location })
         // Display formulas have their own padded row. The centered baseline
         // correction applies only to standalone single-line fields.
         let adjustedCenters = centered
@@ -103,16 +113,6 @@ extension NSAttributedString.Key {
         func blank(_ line: NSRange) -> Bool {
             text.rangeOfCharacter(from: CharacterSet.whitespacesAndNewlines.inverted, options: [], range: line).location == NSNotFound
         }
-        func containsOnlyChoices(_ line: NSRange) -> Bool {
-            guard !choiceOffsets.isEmpty,
-                  text.rangeOfCharacter(from: nonChoiceCharacters, options: [], range: line).location == NSNotFound else { return false }
-            var found = false
-            for offset in line.location..<NSMaxRange(line) where text.character(at: offset) == 0xfffc {
-                guard choiceOffsets.contains(offset) else { return false }
-                found = true
-            }
-            return found
-        }
         func spacingStyle(at location: Int) -> NSMutableParagraphStyle {
             (content.attribute(.paragraphStyle, at: location, effectiveRange: nil) as? NSParagraphStyle)?
                 .mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
@@ -125,6 +125,7 @@ extension NSAttributedString.Key {
         }
         func isProse(_ line: NSRange) -> Bool {
             guard !isCode(line), !isRule(line) else { return false }
+            if inlinePracticeLines.contains(line.location) { return true }
             if formulaLinkStarts.contains(line.location) { return true }
             if let picture = content.attribute(.texeedReadingPicture, at: line.location, effectiveRange: nil) as? AIReadingPicture,
                picture.projectsFromBaseline { return true }
@@ -168,20 +169,23 @@ extension NSAttributedString.Key {
                 let stack = quotesAt(current)
                 let item = itemsAt(current).last
                 let formulaLinks = formulaLinkStarts.contains(current.location)
-                let choices = containsOnlyChoices(current)
+                let hasInlinePractice = inlinePracticeLines.contains(current.location)
                 let usesStructuredBaseline = hasLists || hasThematicRules || hasInlineStyling || hasLexicalProjection
                 let usesPlainBaseline = alignMixedLines && !formulaLines.contains(current.location) &&
                     content.attribute(.texeedReadingJoinBaseline, at: current.location, effectiveRange: nil) == nil
-                if (usesStructuredBaseline || usesPlainBaseline) && !choices && isProse(current) && !centered.contains(current.location) {
+                if (usesStructuredBaseline || usesPlainBaseline) && !hasInlinePractice && isProse(current) && !centered.contains(current.location) {
                     // A TeX attachment keeps the mixed line's higher baseline;
                     // its marker, when present, follows that same baseline.
                     let baseline = formulaLines.contains(current.location)
                         ? 18.45 : AIReadingQuote.proseBaseline
                     content.addAttribute(.texeedAnswerListBaseline, value: baseline, range: current)
                 }
-                if choices || formulaLinks || rule || item != nil || !stack.isEmpty || code && (!neighboringCode || !followingCode) {
+                if hasInlinePractice || formulaLinks || rule || item != nil || !stack.isEmpty || code && (!neighboringCode || !followingCode) {
                     let style = spacingStyle(at: current.location)
-                    if choices { style.minimumLineHeight = 0 }
+                    if hasInlinePractice {
+                        style.minimumLineHeight = 0
+                        content.addAttribute(.texeedInlinePracticeParagraph, value: true, range: current)
+                    }
                     if formulaLinks {
                         style.minimumLineHeight = AIReadingBranchLabel.lineHeight
                         style.maximumLineHeight = 0

@@ -2437,6 +2437,31 @@ private extension NSAttributedString.Key {
             baselineOffset.pointee = equation.bounds.maxY
             return true
         }
+        if storage.attribute(.texeedInlinePracticeParagraph, at: start, effectiveRange: nil) != nil,
+           let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle {
+            let characters = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
+            let (top, bottom) = AIReadingParagraphGaps.practiceLinePadding(style, text: storage.mutableString, characters: characters)
+            // WPF MaxHeight centers the inline controls and the natural text box
+            // within the same row. TeX boxes participate in the text baseline.
+            var ascent = AIReadingTypography.bodyCharacterBaseline
+            var descent = AIReadingTypography.naturalLineHeight - ascent
+            var controlHeight: CGFloat = 0
+            storage.enumerateAttribute(.attachment, in: characters) { value, range, _ in
+                guard let attachment = value as? NSTextAttachment else { return }
+                if storage.attribute(.texeedInlinePracticeControl, at: range.location, effectiveRange: nil) != nil {
+                    controlHeight = max(controlHeight, attachment.bounds.height)
+                } else {
+                    ascent = max(ascent, attachment.bounds.maxY)
+                    descent = max(descent, -attachment.bounds.minY)
+                }
+            }
+            let naturalHeight = ascent + descent
+            let height = max(naturalHeight, controlHeight)
+            fragment.pointee.size.height = top + height + bottom
+            lineFragmentUsedRect.pointee.size.height = fragment.pointee.height
+            baselineOffset.pointee = top + ascent + (height - naturalHeight) / 2
+            return true
+        }
         let listBaseline = storage.attribute(.texeedAnswerListBaseline, at: start, effectiveRange: nil) as? CGFloat
         if (listBaseline != nil || storage.attribute(.texeedQuoteBaseline, at: start, effectiveRange: nil) != nil),
            let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle {
@@ -3812,7 +3837,17 @@ private extension NSAttributedString.Key {
            let width = reader.textStorage?.attribute(.texeedTableFieldLayoutWidth, at: placement.offset, effectiveRange: nil) as? CGFloat {
             size.width = width
         }
-        return NSRect(x: glyph.minX, y: glyph.midY - size.height / 2, width: size.width, height: size.height)
+        var center = glyph.midY
+        if let storage = reader.textStorage, let layout = reader.layoutManager,
+           storage.attribute(.texeedInlinePracticeControl, at: placement.offset, effectiveRange: nil) != nil,
+           let style = storage.attribute(.paragraphStyle, at: placement.offset, effectiveRange: nil) as? NSParagraphStyle {
+            var lineGlyphs = NSRange()
+            let line = layout.lineFragmentRect(forGlyphAt: layout.glyphIndexForCharacter(at: placement.offset), effectiveRange: &lineGlyphs)
+            let characters = layout.characterRange(forGlyphRange: lineGlyphs, actualGlyphRange: nil)
+            let (top, bottom) = AIReadingParagraphGaps.practiceLinePadding(style, text: storage.mutableString, characters: characters)
+            center = reader.textContainerOrigin.y + line.midY + (top - bottom) / 2
+        }
+        return NSRect(x: glyph.minX, y: center - size.height / 2, width: size.width, height: size.height)
     }
 
     private func visibleCharacters(of reader: AIReadingTextView) -> NSRange {
@@ -3880,7 +3915,10 @@ private extension NSAttributedString.Key {
         var pictureViewport: AIAnswerPictureViewport?
         let firstBodySpan = bodySpans.count
         var standaloneFields: [(offset: Int, singleLine: Bool)] = []
-        var choiceOffsets = Set<Int>()
+        var inlinePracticeOffsets: [Int] = []
+        let practiceParagraphs = segment.presentation?.practiceParagraphs ?? []
+        var emittedPracticeParagraphs: [AIAnswerHiddenRange] = []
+        var practiceParagraphIndex = 0
         var headingStarts: [Int] = []
         var formulaStarts: [Int] = []
         var formulaLinkStarts: Set<Int> = []
@@ -4184,6 +4222,13 @@ private extension NSAttributedString.Key {
                 } else if let candidate, fieldOffset < (formula?.start ?? Int.max), let practice {
                     let textField = candidate.field.type == "text" || candidate.field.type == "textarea"
                     let span = inTable ? raw : source.lineRange(for: candidate.range)
+                    while practiceParagraphIndex < practiceParagraphs.count,
+                          practiceParagraphs[practiceParagraphIndex].range.upperBound <= candidate.range.location {
+                        practiceParagraphIndex += 1
+                    }
+                    let paragraph = !inTable && practiceParagraphIndex < practiceParagraphs.count &&
+                        NSLocationInRange(candidate.range.location, practiceParagraphs[practiceParagraphIndex].range)
+                        ? practiceParagraphs[practiceParagraphIndex] : nil
                     let standalone = textField &&
                         source.substring(with: span).trimmingCharacters(in: .whitespacesAndNewlines) == candidate.field.token
                     if !standalone {
@@ -4196,12 +4241,18 @@ private extension NSAttributedString.Key {
                         occurrence: candidate.occurrence, multiline: followsReadingWidth && candidate.field.type == "textarea")
                     let width = followsReadingWidth ? tableViewportWidth : control.preferredWidth
                     let start = output.length
-                    if followsReadingWidth { standaloneFields.append((start, control.hasSingleLine)) }
-                    if !inTable, control.choiceType != nil { choiceOffsets.insert(start) }
+                    if followsReadingWidth, paragraph == nil { standaloneFields.append((start, control.hasSingleLine)) }
                     let height = control.preferredHeight(forWidth: width)
                     appendReadingSpacer(control, size: NSSize(width: width, height: height), to: output, attributes: style,
                                         reader: nested, followsReadingWidth: followsReadingWidth, stretchesToCell: inTable && standalone,
                                         baselineFromTop: control.readingBaselineFromTop)
+                    if !inTable && (!followsReadingWidth || paragraph != nil) {
+                        inlinePracticeOffsets.append(start)
+                        output.addAttribute(.texeedInlinePracticeControl, value: true, range: NSRange(location: start, length: 1))
+                        if let paragraph, paragraph.start != emittedPracticeParagraphs.last?.start {
+                            emittedPracticeParagraphs.append(paragraph)
+                        }
+                    }
                     if inTable {
                         output.addAttribute(.texeedTableControlSource, value: candidate.field.token,
                                             range: NSRange(location: start, length: 1))
@@ -4465,7 +4516,7 @@ private extension NSAttributedString.Key {
         var hasLists = false
         let quotes = segment.presentation?.quotes ?? []
         let listItems = segment.presentation?.listItems ?? []
-        if !quotes.isEmpty || !listItems.isEmpty {
+        if !quotes.isEmpty || !listItems.isEmpty || !emittedPracticeParagraphs.isEmpty {
             let spans = bodySpans[firstBodySpan...].filter { $0.reader == nil }
             func project<T>(_ elements: [T], bounds: (T) -> (Int, Int)) -> [(NSRange, T)] {
                 var start = 0
@@ -4491,6 +4542,13 @@ private extension NSAttributedString.Key {
                                                into: result, baseLeading: leading, color: palette.accent)
             hasLists = AIReadingListItem.install(project(listItems) { ($0.start, $0.end) },
                                                 into: result, color: attributes[.foregroundColor] as? NSColor ?? palette.ink)
+            for (range, _) in project(emittedPracticeParagraphs, bounds: { ($0.start, $0.range.upperBound) }) {
+                var offset = range.location
+                while offset < range.upperBound {
+                    inlinePracticeOffsets.append(offset)
+                    offset = result.mutableString.lineRange(for: NSRange(location: offset, length: 1)).upperBound
+                }
+            }
             if hasQuotes { transcript.hasAnswerQuotes = true }
             if hasLists { transcript.hasAnswerLists = true }
             if hasQuotes || hasLists { hasReadingJoinBaselines = true }
@@ -4502,8 +4560,10 @@ private extension NSAttributedString.Key {
         if hasInlineStyling || !textHidden.isEmpty { hasReadingJoinBaselines = true }
         let alignMixedLines = !historyOnly && !draftOrigin
         if alignMixedLines && (!projectedListJoins.isEmpty || !codeInlines.isEmpty) { hasReadingJoinBaselines = true }
+        if !inlinePracticeOffsets.isEmpty { hasReadingJoinBaselines = true }
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
-                                     fields: standaloneFields, choiceOffsets: choiceOffsets, headings: headingStarts, formulas: formulaStarts,
+                                     fields: standaloneFields, inlinePracticeOffsets: inlinePracticeOffsets,
+                                     headings: headingStarts, formulas: formulaStarts,
                                      formulaLinkStarts: formulaLinkStarts,
                                      listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
                                      hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists,
