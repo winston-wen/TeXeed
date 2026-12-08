@@ -150,6 +150,15 @@ module.exports=async function checkAnnotationRevision(page){
  await receipt.locator('.sent-summary').filter({hasText:'local-upload.txt'}).click();
  assert.equal(await receipt.locator('.preview-label').innerText(),'原文 · 2');
  assert.equal(await receipt.locator('.snapshot-scroll').innerText(),'');
+ const uploadLink=receipt.locator('.sent-summary').filter({hasText:'local-upload.txt'});
+ assert.equal(await uploadLink.evaluate(el=>document.activeElement===el),true);
+ await page.keyboard.press('Escape');
+ assert.equal(await receipt.locator('.attachment-preview').isHidden(),true);
+ assert.equal(await uploadLink.evaluate(el=>document.activeElement===el),true);
+ await page.keyboard.press('Enter');
+ assert.equal(await receipt.locator('.attachment-preview').isVisible(),true);
+ await page.keyboard.press('Tab');
+ assert.equal(await receipt.getByRole('button',{name:'关闭原文预览'}).evaluate(el=>document.activeElement===el),true);
  await receipt.getByRole('button',{name:'关闭原文预览'}).click();
  await setup();await attach(source,'解释这一步，别修改。');await page.locator('#send').click();
  await page.locator('#stop').click();assert.deepEqual((await histories()).filter(Boolean),[]);

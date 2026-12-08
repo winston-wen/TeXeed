@@ -21,9 +21,14 @@ PROMPT = "请改写第 1 轮：把公式改为 x=2，保留这句正文。"
 RECEIPT = r"已写回第 1 轮的公式 \eqref{1:a}。这句正文限定了约定的适用范围。"
 RELATED = r"沿用公式 \eqref{1:a}，因此 $x=1$。"
 MANUAL = " 先保存这句手动整理。"
+VIEWPORT_PARAGRAPHS = "\n\n".join(f"后文的第 {number} 段。" for number in range(1, 46))
 
 
-def exercise(bridge, folder, scenario, probe=None, baseline=False):
+def revision_growth(turn):
+    return [f"第 {turn} 轮新增的第 {number} 段。" for number in range(1, 15)]
+
+
+def exercise(bridge, folder, scenario, probe=None, baseline=False, attachment_baseline=False):
     project = folder / "project"
     project.mkdir(parents=True)
     home = folder / "store"
@@ -32,14 +37,19 @@ def exercise(bridge, folder, scenario, probe=None, baseline=False):
     path = home / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
     path.parent.mkdir(parents=True)
     env = dict(os.environ, TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(local_home), TEXEED_MAC_BRIDGE=str(bridge))
+    if attachment_baseline:
+        env["TEXEED_RECORD_ATTACHMENT_INTERACTION"] = "1"
     source = f"{ORIGINAL}\n\n{FORMULA}"
     at = "2026-12-06T00:00:00Z"
     original = {"Id": "a1", "Question": "定义是什么？", "Answer": source, "CreatedAt": at, "SentAt": at, "AnsweredAt": at,
                 "Segments": [{"Id": "a1-answer", "Kind": "final", "Text": source, "CreatedAt": at}]}
     initial = [original]
-    if scenario == "related":
+    if scenario in ("related", "viewport"):
         initial.append({**original, "Id": "a2", "Answer": RELATED, "EquationReferenceTurns": {"1:a": "a1"},
                         "Segments": [{"Id": "a2-answer", "Kind": "final", "Text": RELATED, "CreatedAt": at}]})
+    if scenario == "viewport":
+        initial.append({**original, "Id": "a3", "Question": "后文校对", "Answer": VIEWPORT_PARAGRAPHS,
+                        "Segments": [{"Id": "a3-answer", "Kind": "final", "Text": VIEWPORT_PARAGRAPHS, "CreatedAt": at}]})
     path.write_text(json.dumps({"ActiveConversationId": "root", "Conversations": [
         {"Id": "root", "Title": "改稿发送", "Permission": 1 if scenario == "approval" else 0,
          "Turns": initial, "Draft": PROMPT if scenario != "clarify" else BOUND}]}))
@@ -92,14 +102,14 @@ def exercise(bridge, folder, scenario, probe=None, baseline=False):
     def text(answer):
         return {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": answer}]}
 
-    def wait_for_probe():
+    def wait_for_probe(stage="model"):
         if not probe:
             return
-        (project / "model-entered").touch()
+        (project / f"{stage}-entered").touch()
         expires = monotonic() + 10
-        while not (project / "model-release").exists() and monotonic() < expires:
+        while not (project / f"{stage}-release").exists() and monotonic() < expires:
             sleep(0.03)
-        assert (project / "model-release").exists(), "AppKit did not see the model request"
+        assert (project / f"{stage}-release").exists(), f"AppKit did not observe {stage}"
 
     def changes_for(target, preserve_parts=False):
         row, = [item for item in target["rows"] if "x=1" in json.dumps(item)]
@@ -109,8 +119,12 @@ def exercise(bridge, folder, scenario, probe=None, baseline=False):
         else:
             parts = [{"kind": part["kind"], "value": part["value"].replace("x=1", "x=2") if part["kind"] == "text" else part["value"]}
                      for part in row["parts"]]
-        return {"target": target["target"], "version": target["version"], "changes": [{
-            "row": row["id"], "position": "replace", "paragraphs": [{"level": 0, "parts": parts}]}]}
+        changes = [{"row": row["id"], "position": "replace", "paragraphs": [{"level": 0, "parts": parts}]}]
+        if scenario == "viewport":
+            changes.append({"row": row["id"], "position": "after", "paragraphs": [
+                {"level": 0, "parts": [{"kind": "text", "value": paragraph}]}
+                for paragraph in revision_growth(target["turn"])]})
+        return {"target": target["target"], "version": target["version"], "changes": changes}
 
     def baseline_reply(data):
         target = json.loads(data["input"][0]["content"])
@@ -157,14 +171,18 @@ def exercise(bridge, folder, scenario, probe=None, baseline=False):
             if resume:
                 assert any("确认改为二" in values.values() for values in instruction["replies"]), target
             reply = function("apply_answer_revision", changes_for(target))
-        elif scenario == "related" and len(histories) == 2:
+        elif scenario in ("related", "viewport") and len(histories) == 2:
             assert '"target":"a2"' in histories[-1]["output"], histories
+            if scenario == "viewport":
+                wait_for_probe("primary")
             reply = function("read_related_answer_revision", {"target": "a2", "start_row": 0, "max_rows": 10})
-        elif scenario == "related" and len(histories) == 3:
+        elif scenario in ("related", "viewport") and len(histories) == 3:
             reply = function("apply_answer_revision", changes_for(json.loads(histories[-1]["output"]), preserve_parts=True))
         else:
-            number = 2 if scenario == "related" else 1
+            number = 2 if scenario in ("related", "viewport") else 1
             assert f"已保存到第 {number} 轮" in histories[-1]["output"], histories
+            if scenario == "viewport":
+                wait_for_probe("related")
             reply = text(RECEIPT)
         return reply
 
@@ -227,14 +245,20 @@ def exercise(bridge, folder, scenario, probe=None, baseline=False):
             (folder / "requests.json").write_text(json.dumps(requests, ensure_ascii=False, indent=2))
     turns = stored()["Turns"]
     latest = f"{ORIGINAL}{MANUAL if scenario == 'manual' else ''}\n\n{FORMULA.replace('x=1', 'x=2')}"
+    if scenario == "viewport":
+        latest += "\n\n" + "\n\n".join(revision_growth(1))
     assert turns[0]["Answer"] == latest, turns[0]
     assert [item["Author"] for item in turns[0]["RevisionHistory"]] == (["ai", "user", "ai"] if scenario == "manual" else ["ai", "ai"])
     if baseline:
         assert len(turns) == (2 if scenario == "mixed" else 1)
         assert len(stored()["Entries"]) == (2 if scenario == "mixed" else sent_count)
         return {"requests": len(requests), "oneReceipt": len(turns) == 2, "externalModelRequests": 0, **native_result}
-    if scenario == "related":
-        assert turns[1]["Answer"] == RELATED.replace("x=1", "x=2") and turns[1]["RevisionHistory"][-1]["Author"] == "ai"
+    if scenario in ("related", "viewport"):
+        affected = RELATED.replace("x=1", "x=2")
+        if scenario == "viewport":
+            affected += "\n\n" + "\n\n".join(revision_growth(2))
+            assert turns[2]["Answer"] == VIEWPORT_PARAGRAPHS and not turns[2].get("RevisionHistory")
+        assert turns[1]["Answer"] == affected and turns[1]["RevisionHistory"][-1]["Author"] == "ai"
     assert len(turns) == len(initial) + 1 and RECEIPT in turns[-1]["Answer"] and not turns[-1].get("RevisionHistory"), turns[-1]
     reopened = require("aiNotebook")["conversations"][0]["turns"][-1]
     assert not reopened["incomplete"] and len(reopened.get("attachmentNames", [])) == (2 if scenario in ("mixed", "files") else 0)
@@ -246,12 +270,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bridge", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--scenario", choices=("typed", "mixed", "files", "clarify", "related", "manual", "approval"), action="append")
+    parser.add_argument("--scenario", choices=("typed", "mixed", "files", "clarify", "related", "manual", "approval", "viewport"), action="append")
     parser.add_argument("--resources", type=Path, help="Build and run the AppKit probe using these bundle resources")
     parser.add_argument("--probe", type=Path, help="Reuse an already built AppKit probe")
     parser.add_argument("--baseline-probe", type=Path)
     parser.add_argument("--baseline-bridge", type=Path)
     parser.add_argument("--pairs", type=int, default=7)
+    parser.add_argument("--paired-attachment-preview", action="store_true", help="Compare the inline attachment preview with build 228")
     args = parser.parse_args()
     probe = args.probe.resolve() if args.probe else None
     if args.resources:
@@ -261,7 +286,8 @@ if __name__ == "__main__":
                                  probe_source=here / "ai_revision_send_native/Probe.swift")
     candidate = args.bridge.resolve()
     output = args.output.resolve()
-    scenarios = args.scenario or ("typed", "mixed", "files", "clarify", "related", "manual", *(("approval",) if probe else ()))
+    scenarios = args.scenario or (("files",) if args.paired_attachment_preview else
+        ("typed", "mixed", "files", "clarify", "related", "manual", *(("approval", "viewport") if probe else ())))
     if args.baseline_bridge:
         assert probe and args.baseline_probe and "clarify" not in scenarios
         paired = {}
@@ -270,12 +296,18 @@ if __name__ == "__main__":
             samples = []
             for count in range(args.pairs + 2):
                 order = configs if count % 2 == 0 else reversed(configs)
-                sample = {label: exercise(bridge, output / name / f"{count}-{label}", name, binary, baseline)
+                sample = {label: exercise(bridge, output / name / f"{count}-{label}", name, binary,
+                                          baseline and not args.paired_attachment_preview,
+                                          baseline and args.paired_attachment_preview)
                           for label, bridge, binary, baseline in order}
                 if count >= 2:
                     samples.append(sample)
                 print(f"{name} pair {count + 1}/{args.pairs + 2}", flush=True)
-            keys = ("waitingMs", "elapsedMs", "waitingControls", "visibleControls", "waitingNetHeap", "settledNetHeap")
+            if args.paired_attachment_preview:
+                samples = [{label: run["attachment"] for label, run in row.items()} for row in samples]
+                keys = ("mountMs", "settledMs", "netHeap", "visibleControls", "receiptShift", "lastLinkShift")
+            else:
+                keys = ("waitingMs", "elapsedMs", "waitingControls", "visibleControls", "waitingNetHeap", "settledNetHeap")
             paired[name] = {"pairs": samples, "medians": {key: {
                 "baseline": median(row["baseline"][key] for row in samples),
                 "candidate": median(row["candidate"][key] for row in samples),
@@ -283,5 +315,5 @@ if __name__ == "__main__":
             } for key in keys}}
         (output / "paired.json").write_text(json.dumps(paired, ensure_ascii=False, indent=2))
     else:
-        print(json.dumps({name: exercise(candidate, output / name, name, probe if name in ("typed", "mixed", "files", "approval") else None)
+        print(json.dumps({name: exercise(candidate, output / name, name, probe if name in ("typed", "mixed", "files", "approval", "viewport") else None)
                           for name in scenarios}, ensure_ascii=False))

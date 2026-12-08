@@ -357,10 +357,18 @@ private extension NSAttributedString.Key {
         case reply(String)
         case turnLink(String)
         case activity(String)
+        case sentAttachment(String)
+    }
+    private struct SentAttachmentLink {
+        let turn: String
+        let index: Int
+        let title: String
+        let range: NSRange
     }
     private var inlineStop: (conversation: String, target: InlineStop)?
     private var inlineFocus: AIReadingInlineFocus?
-    private var sentAttachmentPreviews: [String: Int] = [:]
+    private var sentAttachmentLinks: [String: SentAttachmentLink] = [:]
+    private var sentAttachmentPreview: AISentAttachmentPreview?
     private static let foldHintInset = "\u{2003}\u{2003}\u{2003}\u{2003}\u{2002}\u{2002}"
 
     private struct TableIdentity: Hashable {
@@ -711,7 +719,7 @@ private extension NSAttributedString.Key {
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor ||
             next?.branchTablePreview != current?.branchTablePreview || next?.showsUnsentBranchOrigin != current?.showsUnsentBranchOrigin
         if replacingConversation {
-            sentAttachmentPreviews.removeAll()
+            sentAttachmentPreview = nil
             cancelWidthReadingRestore()
             (window as? TeXeedWindow)?.cancelReadingDrag(for: self)
             ReadingAutoScroll.stop(in: reading)
@@ -1887,6 +1895,7 @@ private extension NSAttributedString.Key {
         let result = NSMutableAttributedString()
         hasPictures = false
         visibleReferences.removeAll(keepingCapacity: true)
+        sentAttachmentLinks.removeAll(keepingCapacity: true)
         turnLinkOrigins.removeAll(keepingCapacity: true)
         bodySpans.removeAll(keepingCapacity: true)
         equationDestinations.removeAll(keepingCapacity: true)
@@ -3210,6 +3219,7 @@ private extension NSAttributedString.Key {
             return foldControls.first { $0.id == turn && $0.target.location == footer.range.location }?.target
         case let .turnLink(id): return turnLinkOrigins[id]?.range
         case let .activity(id): return activityRows[id]?.range
+        case let .sentAttachment(key): return sentAttachmentLinks[key]?.range
         }
     }
 
@@ -3247,7 +3257,11 @@ private extension NSAttributedString.Key {
             return
         }
         if inlineFocus.frame != rect { inlineFocus.frame = rect }
-        if case .activity = inlineStop.target, inlineFocus.dottedOutline != palette.ink { inlineFocus.dottedOutline = palette.ink }
+        switch inlineStop.target {
+        case .activity, .sentAttachment:
+            if inlineFocus.dottedOutline != palette.ink { inlineFocus.dottedOutline = palette.ink }
+        default: break
+        }
     }
 
     private func setInlineFocus(_ stop: InlineStop, reveal: Bool, preferRetry: Bool = false) -> Bool {
@@ -3270,6 +3284,11 @@ private extension NSAttributedString.Key {
             view.invoke = { [weak self] in self?.activateInlineStop() == true }
             view.move = { [weak self] backward in self?.traverseInlineStop(backward: backward) == true }
             view.openMenu = { [weak self] in self?.openInlineStopMenu() == true }
+            view.dismiss = { [weak self] in
+                guard let self, case let .sentAttachment(key) = inlineStop?.target,
+                      let turn = sentAttachmentLinks[key]?.turn else { return false }
+                return closeSentAttachmentPreview(turn)
+            }
             view.markKeyboardFocus = { [weak self] marked in
                 if !marked { self?.activityFocusAfterLoad = nil }
                 self?.markTurnLinkKeyboardFocus(marked)
@@ -3309,6 +3328,13 @@ private extension NSAttributedString.Key {
             target.setAccessibilityIdentifier("TeXeed.AI.ActivityTitle")
             target.setAccessibilityRole(.link)
             target.setAccessibilityLabel(activityRows[id]?.record.text)
+            target.spaceActivates = false
+            target.dottedOutline = palette.ink
+        case let .sentAttachment(key):
+            guard let link = sentAttachmentLinks[key] else { return false }
+            target.setAccessibilityIdentifier("TeXeed.AI.SentAttachmentLink")
+            target.setAccessibilityRole(.link)
+            target.setAccessibilityLabel(link.title)
             target.spaceActivates = false
             target.dottedOutline = palette.ink
         }
@@ -3351,6 +3377,9 @@ private extension NSAttributedString.Key {
             else { navigateSameConversationTurn(origin.destination) }
         case let .activity(id):
             toggleActivity(id)
+        case let .sentAttachment(key):
+            guard let link = sentAttachmentLinks[key] else { return false }
+            toggleSentAttachmentPreview(link)
         }
         return true
     }
@@ -3396,6 +3425,16 @@ private extension NSAttributedString.Key {
                 return true
             }
             return traverseActivityStops(turn: row.turn, from: row.range, backward: backward) == true
+        case let .sentAttachment(key):
+            guard let link = sentAttachmentLinks[key] else { return false }
+            if backward { return focusReadingText(at: link.range, reveal: false) }
+            if let preview = sentAttachmentPreview, preview.turn == link.turn,
+               let offset = practicePlacements.first(where: { $0.view === preview })?.offset {
+                revealFocusLine(NSRange(location: offset, length: 1))
+                placeReadingOverlays()
+                return window?.makeFirstResponder(preview.closeControl) == true
+            }
+            return focusSentTimestamp(afterAttachmentIn: link.turn)
         }
     }
 
@@ -3437,6 +3476,9 @@ private extension NSAttributedString.Key {
     private func traverseReading(backward: Bool, offset explicitOffset: Int? = nil) -> Bool {
         guard !historyOnly, !transcript.annotationMarking else { return false }
         let offset = explicitOffset ?? transcript.selectedRange().location
+        if !backward, let link = sentAttachmentLinks.first(where: { NSLocationInRange(offset, $0.value.range) }) {
+            return setInlineFocus(.sentAttachment(link.key), reveal: true)
+        }
         if let answer = answerSpans.first(where: { NSLocationInRange(offset, $0.range) }) {
             // The revision surface handles its own traversal.
             if revisionSurface?.revision.turnId == answer.id { return false }
@@ -3568,6 +3610,9 @@ private extension NSAttributedString.Key {
         for index in layout.states.indices where layout.states[index] != previous[index] {
             conversation.turns[index].foldState = layout.states[index]
             edits.append(.init(turnId: conversation.turns[index].id, before: previous[index], after: layout.states[index]))
+            if layout.states[index].collapsed && sentAttachmentPreview?.turn == conversation.turns[index].id {
+                sentAttachmentPreview = nil
+            }
         }
         current = conversation
         renderTranscript(scrollToEnd: false)
@@ -4856,6 +4901,7 @@ private extension NSAttributedString.Key {
         var pieces: [CitationSpan.Piece] = []
         var offset = 0
         for row in model.rows {
+            let rowStart = result.length
             let key = "\(turnID):\(row.index)"
             let reference = references.first { $0.ownerId == "turn:" + key }
             var style = attributes
@@ -4884,6 +4930,10 @@ private extension NSAttributedString.Key {
             for part in row.parts {
                 append(part.text, using: style, formula: part.formula.map { AIMathSpec(source: $0, display: part.display) })
             }
+            if reference?.attachmentOnly == true {
+                sentAttachmentLinks[key] = .init(turn: turnID, index: row.index, title: row.parts.map(\.text).joined(),
+                                                range: NSRange(location: offsetInTranscript + rowStart, length: result.length - rowStart))
+            }
             if reference?.citationHistory != nil {
                 var history = metadata
                 history[.link] = "texeed-citation-history:" + key
@@ -4900,35 +4950,51 @@ private extension NSAttributedString.Key {
 
     private func appendSentAttachmentPreview(_ turn: String, lanes: AIReadingLanes, to result: NSMutableAttributedString,
                                               attributes: [NSAttributedString.Key: Any]) {
-        guard let index = sentAttachmentPreviews[turn] else { return }
-        let caption = NSTextField(labelWithString: "原文 · \(index + 1)")
-        caption.font = .systemFont(ofSize: 12)
-        caption.textColor = palette.chatInk
-        let close = NSButton(title: "×", target: self, action: #selector(closeSentAttachmentPreview(_:)))
-        close.bezelStyle = .inline
-        close.toolTip = "关闭原文预览"
-        close.setAccessibilityLabel("关闭原文预览")
-        close.identifier = NSUserInterfaceItemIdentifier(turn)
-        let header = NSView()
-        header.setAccessibilityIdentifier("TeXeed.AI.SentAttachmentPreview")
-        for child in [caption, close] as [NSView] {
-            child.translatesAutoresizingMaskIntoConstraints = false
-            header.addSubview(child)
-        }
-        NSLayoutConstraint.activate([
-            caption.leadingAnchor.constraint(equalTo: header.leadingAnchor),
-            caption.centerYAnchor.constraint(equalTo: header.topAnchor, constant: 18),
-            close.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -8),
-            close.centerYAnchor.constraint(equalTo: caption.centerYAnchor)
-        ])
-        appendReadingSpacer(header, size: NSSize(width: lanes.footerWidth, height: 38), to: result, attributes: attributes)
+        guard let preview = sentAttachmentPreview, preview.turn == turn else { return }
+        preview.apply(index: preview.index, ink: palette.chatInk)
+        appendReadingSpacer(preview, size: NSSize(width: max(1, lanes.footerWidth - 8), height: AISentAttachmentPreview.rowHeight),
+                            to: result, attributes: attributes)
         result.append(NSAttributedString(string: "\n", attributes: attributes))
     }
 
-    @objc private func closeSentAttachmentPreview(_ sender: NSButton) {
-        guard let turn = sender.identifier?.rawValue else { return }
-        sentAttachmentPreviews.removeValue(forKey: turn)
+    @discardableResult private func closeSentAttachmentPreview(_ turn: String) -> Bool {
+        guard let preview = sentAttachmentPreview, preview.turn == turn else { return false }
+        sentAttachmentPreview = nil
+        if let focus = window?.firstResponder as? NSView, focus.isDescendant(of: preview) {
+            _ = window?.makeFirstResponder(window)
+        }
         renderTranscript(scrollToEnd: false, preservingReadingTurn: true)
+        return true
+    }
+
+    fileprivate func closeSentAttachmentPreview(at offset: Int) -> Bool {
+        guard let turn = readingMarkers.last(where: { $0.start.location <= offset })?.id else { return false }
+        return closeSentAttachmentPreview(turn)
+    }
+
+    private func toggleSentAttachmentPreview(_ link: SentAttachmentLink) {
+        if let preview = sentAttachmentPreview, preview.turn == link.turn, preview.index == link.index {
+            closeSentAttachmentPreview(link.turn)
+            return
+        }
+        let turn = link.turn
+        let existing = sentAttachmentPreview.flatMap { $0.turn == turn ? $0 : nil }
+        let preview = existing ?? AISentAttachmentPreview(turn: turn, index: link.index) { [weak self] in
+            self?.closeSentAttachmentPreview(turn)
+        }
+        preview.onCloseTraversal = { [weak self] backward in
+            guard let self, let preview = sentAttachmentPreview, preview.turn == turn else { return false }
+            if backward { return setInlineFocus(.sentAttachment("\(turn):\(preview.index)"), reveal: true) }
+            return focusSentTimestamp(afterAttachmentIn: turn)
+        }
+        preview.apply(index: link.index, ink: palette.chatInk)
+        sentAttachmentPreview = preview
+        renderTranscript(scrollToEnd: false, preservingReadingTurn: true)
+    }
+
+    private func focusSentTimestamp(afterAttachmentIn turn: String) -> Bool {
+        guard let sent = foldControls.first(where: { $0.id == turn && $0.isTimestamp }) else { return false }
+        return focusFoldSurface(sent)
     }
 
     private func appendPicture(_ picture: AIReadingPicture, to result: NSMutableAttributedString,
@@ -6221,12 +6287,10 @@ private extension NSAttributedString.Key {
         if key.hasPrefix("texeed-branch:") { onSelect?(String(key.dropFirst("texeed-branch:".count))); return true }
         if key.hasPrefix("texeed-reference:"),
            let reference = visibleReferences[String(key.dropFirst("texeed-reference:".count))] {
-            if reference.attachmentOnly == true,
-               let payload = reference.ownerId?.dropFirst("turn:".count), let separator = payload.lastIndex(of: ":"),
-               let index = Int(payload[payload.index(after: separator)...]) {
-                let turn = String(payload[..<separator])
-                sentAttachmentPreviews[turn] = sentAttachmentPreviews[turn] == index ? nil : index
-                renderTranscript(scrollToEnd: false, preservingReadingTurn: true)
+            let citation = String(key.dropFirst("texeed-reference:".count))
+            if let link = sentAttachmentLinks[citation] {
+                _ = setInlineFocus(.sentAttachment(citation), reveal: false)
+                toggleSentAttachmentPreview(link)
             } else { onOpenReference?(reference) }
             return true
         }
@@ -7418,6 +7482,8 @@ private extension NSAttributedString.Key {
             if (modifiers.isEmpty || modifiers == .shift), onRevisionLockedInsert?(modifiers == .shift) == true { return }
         }
         if annotationMarking, event.keyCode == 53 { annotationCancelled?(); return }
+        if event.keyCode == 53, event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
+           (delegate as? AIWorkspaceView)?.closeSentAttachmentPreview(at: selectedRange().location) == true { return }
         if !annotationMarking, [36, 76].contains(event.keyCode), !event.isARepeat {
             let modifiers = event.modifierFlags.intersection([.control, .shift, .command, .option])
             let index = selectedRange().location

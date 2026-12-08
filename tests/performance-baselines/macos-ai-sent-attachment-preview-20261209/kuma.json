@@ -1,0 +1,22 @@
+{
+  "machine": "KUMA",
+  "version": "0.6.29+071734447796fb5ddc3f5a233f7c6531f8758687",
+  "turn": "01a257d7-0dc7-7ad2-9479-66bc5671517e",
+  "artifact": "artifacts/ai-sent-attachment-preview-0629-kuma-20261209/preview-native-main-window/sent-attachment-preview.json",
+  "externalModelRequests": 0,
+  "widePanelDip": [624.076923076923, 727],
+  "panelRectsDip": {
+    "previewAndHeader": [56, 335.2783333333, 542.0769230769, 18.9],
+    "title": [56, 335.2783333333, 518.2769230769, 18.9],
+    "close": [577.2769230769, 335.2783333333, 17.8, 18.9],
+    "body": [56, 354.1783333333, 542.0769230769, 0]
+  },
+  "marginsDip": {"leftFromTurn": 36, "top": 8, "bottom": 10, "right": 12, "closeFromRight": 3},
+  "visibleGapsDip": {"fromQuestionControl": 3, "toSentTime": 10},
+  "openingDisplacementDip": {"above": 0, "sentTime": 36.9, "answer": 36.9, "nextTurn": 36.9, "scrollOffset": 0},
+  "focus": {"open": "Hyperlink", "tabFromOpenLink": "CloseButton", "escapeFromLink": "Hyperlink", "escapeFromAnswer": "AnswerReader", "closeButtonAfterRemoval": "MainWindow"},
+  "states": {"enterOpens": true, "spaceOpens": false, "escapeFromComposerCloses": false, "repeatClickCloses": true, "switchingTurnClosesPrevious": true, "foldingCloses": true, "unfoldingRestores": false},
+  "narrowPanelDip": [550.076923076923, 553],
+  "narrowCloseButtonHit": false,
+  "narrowPreviewWidthDip": 542.0766666666667
+}

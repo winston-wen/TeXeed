@@ -232,11 +232,13 @@ function showSnapshot(link){
  if(entry.citation){window.turnRevision.openCitation(entry,link.classList.contains('source-updated'),turn.id);return;}
  if(!preview.hidden&&preview.dataset.number===String(number)){hideSnapshot(preview);return;}
  document.querySelectorAll('.snapshot-preview:not([hidden])').forEach(hideSnapshot);
+ preview.classList.toggle('attachment-preview',!!entry.attachment);
  preview.querySelector('.preview-label').textContent='原文 · '+number;
  preview.querySelector('.snapshot-scroll').innerHTML=entry.attachment?'':snapshotHtml(entry)||'<p class="muted">此条没有保存原文。</p>';
  preview.dataset.number=String(number);preview.hidden=false;link.setAttribute('aria-expanded','true');
  prepareReadingMath(preview);
- queueReadingNavigation(()=>{scrollToReadingTarget(preview,'nearest');preview.querySelector(entry.attachment?'[data-close-preview]':'.snapshot-scroll').focus({preventScroll:true});});
+ if(entry.attachment){link.focus({preventScroll:true});return;}
+ queueReadingNavigation(()=>{scrollToReadingTarget(preview,'nearest');preview.querySelector('.snapshot-scroll').focus({preventScroll:true});});
 }
 function installImageViewer(){
  const dialog=$('image-viewer'),viewport=$('image-viewport'),preview=$('image-preview'),minimize=$('image-caption-minimize');
@@ -2731,8 +2733,26 @@ $('thread').addEventListener('click',event=>{
  if(revealFoldedTurn(turn))renderTurns();
  scrollToReadingTarget($(turn.id+'-question'),'start');saveReading();
 });
-$('thread').addEventListener('click',event=>{const link=event.target.closest('[data-snapshot-turn]');if(link){event.preventDefault();showSnapshot(link);return;}const close=event.target.closest('[data-close-preview]');if(close){const preview=$(close.dataset.closePreview+'-preview'),number=preview.dataset.number;hideSnapshot(preview);document.querySelector('[data-snapshot-turn="'+close.dataset.closePreview+'"][data-snapshot-number="'+number+'"]').focus({preventScroll:true});}});
-$('thread').addEventListener('keydown',event=>{if(event.key==='Escape'){const preview=event.target.closest('.snapshot-preview');if(preview){event.preventDefault();preview.querySelector('[data-close-preview]').click();}}});
+$('thread').addEventListener('click',event=>{
+ const link=event.target.closest('[data-snapshot-turn]');if(link){event.preventDefault();showSnapshot(link);return;}
+ const close=event.target.closest('[data-close-preview]');if(!close)return;
+ const preview=$(close.dataset.closePreview+'-preview'),number=preview.dataset.number;
+ hideSnapshot(preview);
+ if(preview.classList.contains('attachment-preview'))return;
+ document.querySelector('[data-snapshot-turn="'+close.dataset.closePreview+'"][data-snapshot-number="'+number+'"]').focus({preventScroll:true});
+});
+$('thread').addEventListener('keydown',event=>{
+ const turn=event.target.closest('article.turn');
+ const attachment=turn?.querySelector('.attachment-preview:not([hidden])');
+ if(event.key==='Escape'){
+  if(attachment){event.preventDefault();event.stopPropagation();hideSnapshot(attachment);return;}
+  const preview=event.target.closest('.snapshot-preview');
+  if(preview){event.preventDefault();preview.querySelector('[data-close-preview]').click();}
+ }
+ if(event.key==='Tab'&&!event.shiftKey&&attachment&&event.target.matches('.sent-summary')){
+  event.preventDefault();attachment.querySelector('[data-close-preview]').focus({preventScroll:true});
+ }
+});
 // Keep formula clicks in the reading surface.
 $('thread').addEventListener('click',event=>{if(event.target.closest('.math'))event.preventDefault();});
 $('annotation-input').addEventListener('input',()=>{const field=$('entries').querySelector('[data-question="'+editing+'"]');if(field)updateEditor(field);});

@@ -43,18 +43,8 @@ import AppKit
                 try check(linkedRows.count == 2, "The reopened receipt lost its two attachment links")
             }
             if scenario == "mixed" || scenario == "files" {
-                let attachment = (reader.string as NSString).range(of: "local-upload.txt")
-                let storage = try require(reader.textStorage, "Reader storage missing")
-                try check(attachment.location != NSNotFound, "Cannot locate the sent upload")
-                let key = try require(storage.attribute(.link, at: attachment.location, effectiveRange: nil), "Sent upload is not a link")
-                try check(view.textView(reader, clickedOnLink: key, at: attachment.location), "Could not click the attachment link")
-                let heading = "原文 · \(scenario == "mixed" ? 3 : 1)"
-                try await until("the attachment preview mounts in the receipt") {
-                    views(view).compactMap { $0 as? NSTextField }.contains { $0.stringValue == heading }
-                }
-                let close = try require(views(view).compactMap { $0 as? NSButton }.first { $0.toolTip == "关闭原文预览" }, "Missing attachment preview close")
-                close.performClick(nil)
-                try await until("the attachment preview closes") { close.superview == nil || close.window == nil }
+                return ["reopenDraftPreserved": true, "reopenedLinks": linkedRows.count,
+                        "attachment": try await inspectAttachment(in: view, reader: reader, window: window, mixed: scenario == "mixed")]
             }
             return ["reopenDraftPreserved": true, "reopenedLinks": linkedRows.count]
         }
@@ -84,7 +74,51 @@ import AppKit
         try check(scenario != "mixed" || reader.string.contains("只解释这句话，不要修改。"), "The discussion annotation disappeared")
         _ = window.makeFirstResponder(composer)
         composer.insertText(nextDraft, replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
-        FileManager.default.createFile(atPath: URL(fileURLWithPath: root).appendingPathComponent("model-release").path, contents: Data())
+        let fixture = URL(fileURLWithPath: root)
+        func release(_ stage: String) {
+            FileManager.default.createFile(atPath: fixture.appendingPathComponent(stage + "-release").path, contents: Data())
+        }
+        var viewport: [[String: Any]] = []
+        let landmark = "后文的第 24 段。"
+        let port = try require(reader.enclosingScrollView, "No reading scroll view")
+        func range() -> NSRange { (reader.string as NSString).range(of: landmark) }
+        func screenY() -> CGFloat? {
+            let selected = range()
+            guard selected.location != NSNotFound, let manager = reader.layoutManager else { return nil }
+            manager.ensureLayout(forCharacterRange: selected)
+            let glyph = manager.glyphIndexForCharacter(at: selected.location)
+            return manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY + reader.textContainerOrigin.y - port.documentVisibleRect.minY
+        }
+        var beforeY: CGFloat?
+        if scenario == "viewport" {
+            let clip = port.contentView
+            var bounds = clip.bounds
+            bounds.origin.y += try require(screenY(), "Later paragraph missing") - bounds.height * 0.60
+            clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+            port.reflectScrolledClipView(clip)
+            let oldY = clip.bounds.minY
+            let wheel = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: -55, wheel2: 0, wheel3: 0)
+            if let wheel, let event = NSEvent(cgEvent: wheel) { port.scrollWheel(with: event) }
+            try await until("actual reading scroll while the model is held") { clip.bounds.minY > oldY + 15 }
+            try check(window.makeFirstResponder(reader), "Could not focus reading area")
+            reader.setSelectedRange(range())
+            try await Task.sleep(for: .milliseconds(100))
+            beforeY = try require(screenY(), "No position before write-back")
+            try check(beforeY! > 0 && beforeY! < clip.bounds.height, "The selected paragraph is not visible")
+        }
+        func checkViewport(_ stage: String) throws {
+            guard let beforeY else { return }
+            let y = try require(screenY(), "Later reading text missing after \(stage)")
+            let focus = window.firstResponder === reader
+            let selected = reader.selectedRange() == range()
+            viewport.append(["stage": stage, "beforeY": beforeY, "afterY": y, "shift": y - beforeY,
+                             "readingFocus": focus, "selectionPreserved": selected])
+            if ProcessInfo.processInfo.environment["TEXEED_RECORD_REVISION_SEND_VIEWPORT"] != "1" {
+                try check(abs(y - beforeY) < 0.5 && focus && selected,
+                          "Reading moved after \(stage): \(beforeY) to \(y), focus \(focus), selection \(selected)")
+            }
+        }
+        release("model")
         if scenario == "approval" {
             func dialog() -> NSWindow? { window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.RevisionApproval" } }
             try await until("approval is attached to the project window") { dialog() != nil }
@@ -95,16 +129,152 @@ import AppKit
             allow.performClick(nil)
             try await until("approval closes") { dialog() == nil }
         }
+        if scenario == "viewport" {
+            for (stage, number) in [("primary", 1), ("related", 2)] {
+                try await until("the saved \(stage) revision is displayed") {
+                    FileManager.default.fileExists(atPath: fixture.appendingPathComponent(stage + "-entered").path) &&
+                        reader.string.contains("第 \(number) 轮新增的第 14 段。")
+                }
+                try await Task.sleep(for: .milliseconds(150))
+                try checkViewport(stage)
+                release(stage)
+            }
+        }
         if !baseline || scenario == "mixed" {
             try await until("the explanation appears in the receipt") { reader.string.contains("限定了约定的适用范围。") }
         }
         try await until("the send button returns") { sendButton()?.isEnabled == true }
         let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
         try await Task.sleep(for: .milliseconds(520))
+        try checkViewport("finished")
         try check(composer.string == nextDraft, "The next draft disappeared")
         return ["waitingMs": waiting, "elapsedMs": elapsed, "visibleControls": visibleControls(view),
                 "waitingControls": waitingControls, "waitingNetHeap": waitingHeap, "settledNetHeap": heap() - startHeap,
-                "sentLinks": sentLinks(reader).count, "draftPreserved": true, "attachmentsVisible": attachmentsVisible]
+                "sentLinks": sentLinks(reader).count, "draftPreserved": true, "attachmentsVisible": attachmentsVisible,
+                "viewport": viewport]
+    }
+
+    private static func inspectAttachment(in view: AIWorkspaceView, reader: NSTextView, window: NSWindow,
+                                          mixed: Bool) async throws -> [String: Any] {
+        let upload = "local-upload.txt", path = "local-reference.txt"
+        let number = mixed ? 3 : 1
+        let recordOnly = ProcessInfo.processInfo.environment["TEXEED_RECORD_ATTACHMENT_INTERACTION"] == "1"
+        let boxID = "TeXeed.AI.SentAttachmentPreview"
+        let port = try require(reader.enclosingScrollView, "No reading scroll view")
+        let storage = try require(reader.textStorage, "Reader storage missing")
+        let manager = try require(reader.layoutManager, "Reader layout missing")
+        func attachment(_ name: String) -> NSRange { (reader.string as NSString).range(of: name) }
+        func openOrClose(_ name: String) throws {
+            let range = attachment(name)
+            try check(range.location != NSNotFound, "Cannot locate \(name)")
+            let key = try require(storage.attribute(.link, at: range.location, effectiveRange: nil), "\(name) is not a link")
+            try check(view.textView(reader, clickedOnLink: key, at: range.location), "Could not activate \(name)")
+        }
+        func preview() -> NSView? { views(reader).first { $0.accessibilityIdentifier() == boxID } }
+        func previewHeader() -> NSView? {
+            preview().map { holder in views(holder).first { $0.accessibilityIdentifier() == boxID + ".Header" } ?? holder }
+        }
+        func caption() -> NSTextField? { previewHeader()?.subviews.compactMap { $0 as? NSTextField }.first }
+        func firstResponder() -> String {
+            if window.firstResponder === reader { return "reader" }
+            if window.firstResponder === window { return "project-window" }
+            guard let control = window.firstResponder as? NSView else { return "none" }
+            let identifier = control.accessibilityIdentifier()
+            return identifier.isEmpty ? String(describing: type(of: control)) : identifier
+        }
+        func key(_ code: UInt16, _ literal: String) throws {
+            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                  windowNumber: window.windowNumber, context: nil, characters: literal,
+                  charactersIgnoringModifiers: literal, isARepeat: false, keyCode: code), "Key event missing")
+            window.firstResponder?.keyDown(with: event)
+        }
+        func screenY(_ label: String) throws -> CGFloat {
+            let selected = attachment(label)
+            try check(selected.location != NSNotFound, "Text missing: \(label)")
+            manager.ensureLayout(forCharacterRange: selected)
+            let glyph = manager.glyphIndexForCharacter(at: selected.location)
+            return manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY + reader.textContainerOrigin.y - port.documentVisibleRect.minY
+        }
+        func frame(_ item: NSView) -> [CGFloat] {
+            let rect = reader.convert(item.bounds, from: item).offsetBy(dx: 0, dy: -port.documentVisibleRect.minY)
+            return [rect.minX, rect.minY, rect.width, rect.height]
+        }
+
+        let receipt = "已写回第 1 轮的公式"
+        reader.scrollRangeToVisible(attachment(upload))
+        try check(window.makeFirstResponder(reader), "Could not focus the sent link")
+        reader.setSelectedRange(NSRange(location: attachment(upload).location, length: 0))
+        let originalY = try screenY(receipt)
+        let linkY = try screenY(path)
+        let startHeap = heap()
+        let start = DispatchTime.now().uptimeNanoseconds
+        try openOrClose(upload)
+        try await until("the attachment preview mounts") { caption()?.stringValue == "原文 · \(number)" }
+        view.layoutSubtreeIfNeeded()
+        let mounted = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let header = try require(previewHeader(), "Missing preview header")
+        let title = try require(caption(), "Missing preview title")
+        let close = try require(header.subviews.compactMap { $0 as? NSButton }.first, "Missing preview close")
+        let geometry = ["header": frame(header), "label": frame(title), "close": frame(close)]
+        let initialFocus = firstResponder()
+        let receiptShift = try screenY(receipt) - originalY
+        let linkShift = try screenY(path) - linkY
+        try await Task.sleep(for: .milliseconds(160))
+        let settled = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let netHeap = heap() - startHeap
+        let controls = visibleControls(view)
+
+        try key(53, "\u{1b}")
+        try await Task.sleep(for: .milliseconds(60))
+        let escapeClosed = preview() == nil
+        if recordOnly && !escapeClosed { try openOrClose(upload) }
+        try await until("preview closes after Escape or the baseline reset") { preview() == nil }
+        if recordOnly {
+            try openOrClose(upload)
+        } else {
+            try check(initialFocus == "TeXeed.AI.SentAttachmentLink" && firstResponder() == initialFocus, "Opening and Escape should keep the attachment link focused")
+            try check(abs(header.frame.height - 18.9) < 0.1 && abs(close.frame.width - 17.8) < 0.1, "Preview controls do not match the observed bounds")
+            try check(abs(receiptShift - 36.9) < 0.5 && abs(linkShift) < 0.5, "Preview moved the wrong text")
+            try key(49, " ")
+            try check(preview() == nil, "Space opened the attachment link")
+            try key(36, "\r")
+        }
+        try await until("the first preview reopens") { caption()?.stringValue == "原文 · \(number)" }
+        try openOrClose(path)
+        try await until("the other entry replaces the first preview") { caption()?.stringValue == "原文 · \(number + 1)" }
+        let nextClose = try require(previewHeader()?.subviews.compactMap { $0 as? NSButton }.first, "Missing replacement close")
+        if recordOnly { _ = window.makeFirstResponder(nextClose) }
+        else {
+            try key(48, "\t")
+            try check(window.firstResponder === nextClose, "Tab did not focus the open preview's close control")
+        }
+        nextClose.performClick(nil)
+        try await until("the preview closes") { preview() == nil }
+        let afterFocus = firstResponder()
+        if !recordOnly {
+            try check(afterFocus == "project-window", "Closing should return focus to the project window")
+            try openOrClose(upload)
+            try await until("the preview opens for body focus") { preview() != nil }
+            _ = window.makeFirstResponder(reader)
+            reader.setSelectedRange(NSRange(location: attachment(receipt).location, length: 0))
+            try key(53, "\u{1b}")
+            try await until("Escape closes from inside the same turn") { preview() == nil }
+            try check(firstResponder() == "reader", "Escape moved the reader focus")
+            window.setContentSize(NSSize(width: 550, height: 553))
+            view.layoutSubtreeIfNeeded()
+            reader.scrollRangeToVisible(attachment(path))
+            try openOrClose(path)
+            try await until("the narrow-pane preview is visible") { previewHeader() != nil }
+            view.layoutSubtreeIfNeeded()
+            let narrowClose = try require(previewHeader()?.subviews.compactMap { $0 as? NSButton }.first, "The narrow preview lost its close button")
+            let right = reader.convert(narrowClose.bounds, from: narrowClose).maxX
+            try check(right <= port.documentVisibleRect.maxX, "The close button was clipped after narrowing the pane")
+            try openOrClose(path)
+            try await until("the second click closes the narrow preview") { preview() == nil }
+        }
+        return ["geometry": geometry, "receiptShift": receiptShift, "lastLinkShift": linkShift,
+                "escapeClosed": escapeClosed, "openFocus": initialFocus, "closeFocus": afterFocus,
+                "mountMs": mounted, "settledMs": settled, "netHeap": netHeap, "visibleControls": controls]
     }
 
     private static func sentLinks(_ reader: NSTextView) -> Set<String> {

@@ -6,6 +6,7 @@ import AppKit
     var invoke: (() -> Bool)?
     var move: ((Bool) -> Bool)?
     var openMenu: (() -> Bool)?
+    var dismiss: (() -> Bool)?
     var markKeyboardFocus: ((Bool) -> Void)?
     var spaceActivates = false
     var spacePress: ((Bool) -> Void)?
@@ -41,6 +42,7 @@ import AppKit
         let modifiers = event.modifierFlags.intersection([.control, .option, .command, .shift])
         if event.keyCode == 48, (modifiers.isEmpty || modifiers == .shift),
            move?(modifiers == .shift) == true { return }
+        if event.keyCode == 53, modifiers.isEmpty, dismiss?() == true { return }
         if event.keyCode == 109, modifiers == .shift, openMenu?() == true { return }
         if modifiers.isEmpty, [36, 49, 76].contains(event.keyCode) {
             if event.keyCode == 49, let spacePress {
