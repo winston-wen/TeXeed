@@ -9,7 +9,6 @@ extension NSAttributedString.Key {
 @MainActor final class AIFormulaGroup: NSObject {
     struct DisplayRow {
         let numberWidth: CGFloat?
-        let linkWidth: CGFloat
         var horizontalRailHeight: CGFloat? = nil
     }
 

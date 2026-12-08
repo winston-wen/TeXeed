@@ -44,6 +44,8 @@ import Darwin
         let before = CommandLine.arguments.contains("--baseline")
         let numberSize: CGFloat = before || CommandLine.arguments.contains("--baseline-number-font") ? 18 : 13
         let measuring = CommandLine.arguments.contains("--measure")
+        let compareReturn = CommandLine.arguments.contains("--compare-return")
+        let previousReturn = CommandLine.arguments.contains("--previous-return")
         let pid = ProcessInfo.processInfo.processIdentifier
         let window = ProbeWindow(contentRect: NSRect(x: -4100, y: 42, width: CGFloat(fixture.widths[0]), height: 740),
                                  styleMask: [.titled, .resizable], backing: .buffered, defer: false)
@@ -120,6 +122,8 @@ import Darwin
         try await until("saved answer and draft") {
             composer.string == fixture.draft && reader.string.contains("回到公式")
         }
+        pane.layoutSubtreeIfNeeded()
+        reader.onReadingPointerPress?()
         let short = try require(formula("energy"), "Missing short formula")
         let shortNumber = try number(short.group)
         scrollNear(short.range)
@@ -230,7 +234,7 @@ import Darwin
             if before {
                 try check(scrollers().isEmpty && wide.allSatisfy { $0["sameLine"] as? Bool == false }, "Baseline long overflow mismatch did not reproduce")
             }
-            if measuring || before { return ["wide": wide] }
+            if measuring && !compareReturn || before { return ["wide": wide] }
             let current = try require(formula("wide-display"), "Missing wide formula after three sizes")
             let inner = try require(scrollers().first, "Missing independent formula scroller")
             let scroller = try require(inner.horizontalScroller, "Missing native horizontal scrollbar")
@@ -354,19 +358,44 @@ import Darwin
                     $0.accessibilityIdentifier() == "TeXeed.AI.DraftOrigin.Return" && !$0.isHiddenOrHasHiddenAncestor
                 }
             }
+            let returnHeap = heap(), returnStart = DispatchTime.now().uptimeNanoseconds
             returnButton.performClick(nil)
-            try await until("actual formula selection and viewport after return") {
+            let returnDispatch = Double(DispatchTime.now().uptimeNanoseconds - returnStart) / 1e6
+            var returned: [String: Any] = [:]
+            func measureReturn() -> Bool {
                 guard let recaptured = formula("wide-display"), let tag = try? number(recaptured.group) else { return false }
-                return reader.selectedRange() == recaptured.range && composer.string == fixture.draft &&
-                    scrollers().count == 1 && abs(line(recaptured.range).minY - line(tag).minY) < 0.25
+                let rectangle = reader.firstRect(forCharacterRange: recaptured.range, actualRange: nil)
+                guard !rectangle.isEmpty else { return false }
+                let top = reader.convert(window.convertFromScreen(rectangle), from: nil).minY
+                let expected = max(0, min(top - scroll.contentSize.height / 2, reader.bounds.height - scroll.contentSize.height))
+                returned = ["selectionLength": reader.selectedRange().length, "windowFocus": window.firstResponder === window,
+                            "scrollY": scroll.documentVisibleRect.minY, "targetY": expected,
+                            "independentScroller": scrollers().count == 1, "numberOnLine": abs(line(recaptured.range).minY - line(tag).minY) < 0.25,
+                            "tagRight": bounds(tag).maxX, "formulaViewportWidth": scrollers().first?.contentSize.width ?? 0]
+                return composer.string == fixture.draft && recaptured.group.isResolved && scrollers().count == 1
             }
+            try await until("returning to the formula's original conversation") { measureReturn() }
+            try await Task.sleep(for: .milliseconds(150))
+            let returnSettled = Double(DispatchTime.now().uptimeNanoseconds - returnStart) / 1e6
+            let returnAllocated = heap() - returnHeap
+            try check(measureReturn(), "Formula return did not settle at its source")
+            returned["dispatchMs"] = returnDispatch
+            returned["settledMs"] = returnSettled
+            returned["netLiveBytes"] = returnAllocated
+            returned["visibleControls"] = views(pane).filter {
+                ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+            }.count
+            try check(returned["selectionLength"] as? Int == 0 && returned["windowFocus"] as? Bool == true &&
+                      returned["numberOnLine"] as? Bool == !previousReturn &&
+                      abs((returned["scrollY"] as? CGFloat ?? -.infinity) - (returned["targetY"] as? CGFloat ?? .infinity)) <= 1,
+                      "Formula viewport or window focus after return: \(returned)")
             let source = try require(try await parent(), "Missing reopened original conversation")
             try check(source.draft == fixture.draft && source.turns.first?.answer.contains(quote) == true,
                       "Changing the reading projection modified durable draft or content")
             try check(NSWorkspace.shared.frontmostApplication?.processIdentifier != pid, "Wide probe became frontmost")
-            return ["wide": wide, "gesture": ["outerY": resting.y, "verticalY": afterDiagonalY, "momentumY": afterMomentumY,
+            return ["wide": wide, "return": returned, "gesture": ["outerY": resting.y, "verticalY": afterDiagonalY, "momentumY": afterMomentumY,
                     "directMomentumY": directMomentumY, "maximumX": endpoint],
-                    "actions": ["saved full annotation", "branched from number", "returned to selected original formula"]]
+                    "actions": ["saved full annotation", "branched from number", "returned to formula with window focus"]]
         }
         var readings: [[String: Any]] = []
         let viewportAnchor = (reader.string as NSString).range(of: "后述。")

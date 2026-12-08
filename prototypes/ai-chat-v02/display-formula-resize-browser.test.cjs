@@ -44,7 +44,7 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
       });
       assert.equal(metrics.label, '(6)');
       assert.ok(Math.abs(metrics.rightGap - 22) < 1 && Math.abs(metrics.midline) < 1);
-      assert.ok(Math.abs(metrics.formulaLeft - 128) < 1 && Math.abs(metrics.labelRight - width + 101) < 1);
+      assert.ok(Math.abs(metrics.formulaLeft - 128) < 1 && Math.abs(metrics.labelRight - width + 79) < 1, JSON.stringify(metrics));
       assert.equal(await reference.getAttribute('data-equation-ref'), target);
       assert.equal(await page.locator('#composer').inputValue(), fixture.draft);
       assert.equal(await row.locator('.math').evaluate(el => el.scrollWidth - el.clientWidth), 0);
@@ -99,7 +99,7 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
     await page.locator('#branch-origin-return').click();
     assert.equal(await page.evaluate(() => current().id), expected);
     assert.equal(await page.locator('#composer').inputValue(), fixture.draft);
-    assert.equal(await wide.locator('[data-open-child]').count(), 1);
+    assert.equal(await page.locator('#formula-resize .passage [data-open-child]').count(), 1);
     if (process.env.TEXEED_WIDE_FORMULA_EVIDENCE) {
       fs.writeFileSync(process.env.TEXEED_WIDE_FORMULA_EVIDENCE, JSON.stringify({ readings, branchReturn: true }, null, 2) + '\n');
     }

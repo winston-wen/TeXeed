@@ -106,7 +106,7 @@
       }
       if (el && pos.center) {
         const rect = anchorRect || el.getBoundingClientRect();
-        const anchorY = rect.top + Math.min(rect.height, 24) / 2;
+        const anchorY = rect.top;
         reader.scrollTop += anchorY - reader.getBoundingClientRect().top - reader.clientHeight / 2;
       }
       else if (el && anchorRect) reader.scrollTop += anchorRect.top - reader.getBoundingClientRect().top - (pos.lineY || 0);

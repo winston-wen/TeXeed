@@ -268,7 +268,7 @@ enum ProjectFileRenameConflict: Error {
         view.onComposerCommand = { [weak self] in self?.composerCommand($0) }
         view.onBranchOrigin = { [weak self] in self?.openBranchOrigin(fromToolbar: true, preserveSelection: true) }
         view.onBranchPreviewReturn = { [weak self] in self?.openBranchOrigin(fromToolbar: true, preserveSelection: true) }
-        view.onBranchUpstream = { [weak self] in self?.openBranchOrigin(fromToolbar: true) }
+        view.onBranchUpstream = { [weak self] in self?.openBranchOrigin(fromToolbar: true, preserveSelection: true) }
         view.onBranchDownstream = { [weak self] in self?.select($0, fromToolbar: true) }
         view.onOpenReference = { [weak self] in self?.openReference($0) }
         view.onCitationHistory = { [weak self] in self?.showCitationHistory($0) }

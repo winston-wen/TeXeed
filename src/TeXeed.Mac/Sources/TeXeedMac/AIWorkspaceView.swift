@@ -4247,9 +4247,7 @@ private extension NSAttributedString.Key {
                                 inlineDisplayStarts.append(start)
                             }
                             let numberWidth = formula.number.map { (("(" + $0 + ")") as NSString).size(withAttributes: [.font: numberFont]).width }
-                            let linkWidth = links[marker...].prefix { $0.0 <= NSMaxRange(formula.range) }
-                                .reduce(CGFloat.zero) { $0 + branchText($1.1, renderedStyle).size().width }
-                            displayRow = .init(numberWidth: numberWidth, linkWidth: linkWidth, horizontalRailHeight: preciseHistoryLayout ? 12 : nil)
+                            displayRow = .init(numberWidth: numberWidth, horizontalRailHeight: preciseHistoryLayout ? 12 : nil)
                             hasDisplayFormulaRows = true
                         } else { displayRow = nil }
                         formulaGroup = appendFormula(formula.specification, copy: source.substring(with: formula.range),
@@ -4260,9 +4258,12 @@ private extension NSAttributedString.Key {
                                            source: formula.range, atom: true, reader: nested))
                     cursor = NSMaxRange(formula.range)
                     formulaIndex += 1
-                    while marker < links.count, links[marker].0 <= cursor {
-                        appendBranch(links[marker].1, renderedStyle)
-                        marker += 1
+                    let hasIndependentRow = formula.display && !inTable
+                    if !hasIndependentRow {
+                        while marker < links.count, links[marker].0 <= cursor {
+                            appendBranch(links[marker].1, renderedStyle)
+                            marker += 1
+                        }
                     }
                     if formula.display, let number = formula.number, formula.reference == nil {
                         if !inTable { renderedFormulaNumberTabStop = formulaNumberTabStop }
@@ -4279,7 +4280,18 @@ private extension NSAttributedString.Key {
                         }
                         output.append(NSAttributedString(string: "(" + number + ")", attributes: tagStyle))
                     }
-                    if formula.display, !inTable, cursor < NSMaxRange(raw),
+                    if hasIndependentRow, marker < links.count, links[marker].0 <= cursor {
+                        // The formula and number share a row. Its references flow after the row.
+                        var separator = renderedStyle
+                        separator[.texeedBranchMarker] = true
+                        output.append(NSAttributedString(string: "\n", attributes: separator))
+                        while marker < links.count, links[marker].0 <= cursor {
+                            appendBranch(links[marker].1, style)
+                            marker += 1
+                        }
+                        renderedStyle = style
+                    }
+                    if hasIndependentRow, cursor < NSMaxRange(raw),
                        ![10, 13].contains(source.character(at: cursor)) {
                         output.append(NSAttributedString(string: "\n", attributes: renderedStyle))
                     }
@@ -4603,7 +4615,7 @@ private extension NSAttributedString.Key {
             }
             let number = (anchor.previewNumber ?? (scrollDisplay ? "1" : nil))
                 .map { NSAttributedString(string: " (" + $0 + ")", attributes: numberAttributes) }
-            let row: AIFormulaGroup.DisplayRow? = scrolls ? .init(numberWidth: number?.size().width, linkWidth: 0) : nil
+            let row: AIFormulaGroup.DisplayRow? = scrolls ? .init(numberWidth: number?.size().width) : nil
             appendFormula(.init(source: tex, display: display), copy: anchor.quote, to: result, attributes: attributes, displayRow: row)
             if let number { result.append(number) }
         } else if let parts = anchor.previewParts, !parts.isEmpty {
@@ -5173,7 +5185,9 @@ private extension NSAttributedString.Key {
         let rectangle = reader.firstRect(forCharacterRange: range, actualRange: nil)
         if let window, !rectangle.isEmpty {
             let local = transcript.convert(window.convertFromScreen(rectangle), from: nil)
-            let top = topInset.map { local.minY - $0 } ?? (local.midY - reading.contentSize.height / 2)
+            // Branch returns center the source's forward character edge, as in MarkdownView.BookmarkPoint.
+            let sourceY = hidePreservedSelection ? local.minY : local.midY
+            let top = topInset.map { local.minY - $0 } ?? (sourceY - reading.contentSize.height / 2)
             let y = max(0, min(top, transcript.bounds.height - reading.contentSize.height))
             reading.contentView.scroll(to: NSPoint(x: 0, y: y))
             reading.reflectScrolledClipView(reading.contentView)

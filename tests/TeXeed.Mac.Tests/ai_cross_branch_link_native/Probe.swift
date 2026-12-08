@@ -44,6 +44,7 @@ import CoreText
         let dark = args[4] == "dark"
         let quote = args[5]
         let inspectDrawing = args[6] == "verify"
+        let before = args.contains("--baseline")
 
         let window = ProbeWindow(contentRect: NSRect(x: -30000, y: -30000, width: 1500, height: 810),
                                   styleMask: [.titled, .resizable, .closable], backing: .buffered, defer: false)
@@ -114,12 +115,13 @@ import CoreText
 
         let menu = try need(app.mainMenu?.item(withTitle: "AI")?.submenu?.item(withTitle: "AI 历史")?.submenu,
                             "native recent chat menu")
-        delegate.menuWillOpen(menu)
         let recent: NSMenuItem = try await eventually("parent in the recent chats menu") {
             menu.items.first { ($0.representedObject as? String) == "parent" }
         }
+        delegate.menuWillOpen(menu)
         let action = try need(recent.action, "recent chat click")
         try check(app.sendAction(action, to: recent.target, from: recent), "opening source did not dispatch")
+        delegate.menuDidClose(menu)
         let (parent, outer) = try await eventually("source conversation and real transcript") {
             conversation("parent", with: "原会话的第 1 段。")
         }
@@ -262,13 +264,14 @@ import CoreText
         let quoteRange = (returnedReader.string as NSString).range(of: quote)
         let nativeFrame = returnedReader.firstRect(forCharacterRange: quoteRange, actualRange: nil)
         let local = outer.convert(window.convertFromScreen(nativeFrame), from: nil)
-        let centerDelta = local.midY - after - wrapper.contentView.bounds.height / 2
+        let centerDelta = local.minY - after - wrapper.contentView.bounds.height / 2
         let readingPreserved = returnedReader.selectedRange() == expectedReading
         let composerPreserved = text.selectedRange() == expectedComposer
         let layout = drawing.map { Mirror(reflecting: $0).descendant("layout", "lines") as? [CTLine] ?? [] }
         let linesMeasured = layout?.map { CTLineGetTypographicBounds($0, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth($0) }
         if drawing != nil {
-            try check(focus() == "window" && abs(centerDelta) < 1 && readingPreserved && composerPreserved,
+            let offset = before ? centerDelta + local.height / 2 : centerDelta
+            try check(focus() == "window" && abs(offset) < 1 && readingPreserved && composerPreserved,
                       "return changed source selection, focus or center: \(focus()) \(centerDelta) \(readingPreserved) \(composerPreserved)")
             if inspectDrawing {
                 let selected = returnedReader.selectedRange()

@@ -33,7 +33,7 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
 
     private func availableWidth(leading: CGFloat, right: CGFloat) -> CGFloat {
         let separator = row.numberWidth.map { $0 + 12 } ?? 0
-        return max(1, floor(right - leading - separator - row.linkWidth))
+        return max(1, floor(right - leading - separator))
     }
 
     override func attachmentBounds(for textContainer: NSTextContainer?, proposedLineFragment line: NSRect,

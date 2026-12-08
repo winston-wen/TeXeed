@@ -26,6 +26,7 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
     await page.locator('#branch-conversation').click();
     const child = await page.evaluate(() => ({ id: current().id, source: current().branchSource }));
     assert.equal(child.source.preview.tex, fixture.longTeX);
+    if (!baseline) assert.equal(child.source.endMediaIndex, 0);
     const draft = '这条长公式的首轮草稿';
     await page.locator('#composer').fill(draft);
     const preview = page.locator('.branch-origin-view');
@@ -61,10 +62,42 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
       assert.equal(await page.locator('#composer').inputValue(), draft);
       records.push({ width, before, after });
     }
+    if (!baseline) await page.setViewportSize({ width: fixture.widths[0], height: 780 });
     await preview.locator('#branch-origin-return').click();
     assert.equal(await page.evaluate(() => current().id), parent);
     assert.equal(await page.locator('#composer').inputValue(), fixture.draft);
-    const link = page.locator('#formula-origin .equation [data-open-child]');
+    const link = page.locator('#formula-origin .passage [data-open-child]');
+    if (!baseline) {
+      const row = await link.evaluate(button => {
+        const equation = button.previousElementSibling;
+        const math = equation?.querySelector(':scope > .math');
+        const label = equation?.querySelector(':scope > .equation-number');
+        if (!math || !label) return { placement: button.parentElement.outerHTML.slice(-700), previousClass: equation?.className };
+        const viewport = math.getBoundingClientRect();
+        const number = label.getBoundingClientRect();
+        const captionStyle = getComputedStyle(label);
+        const captionCenter = (number.top + number.bottom + parseFloat(captionStyle.marginBottom)) / 2;
+        return { overflow: math.scrollWidth - math.clientWidth, belowRow: button.getBoundingClientRect().top >= equation.getBoundingClientRect().bottom,
+          numberCentered: Math.abs(captionCenter - (viewport.top + viewport.bottom) / 2) < 1,
+          number: label.textContent, focus: document.activeElement.matches('.app'),
+          selection: getSelection().toString() };
+      });
+      assert.ok(row.overflow > 1000, JSON.stringify(row));
+      assert.ok(row.belowRow && row.numberCentered && row.focus, JSON.stringify(row));
+      assert.equal(row.number, '(19)');
+      assert.equal(row.selection, '');
+      await page.evaluate(childId => {
+        const source = state.conversations.find(chat => chat.id === childId).branchSource;
+        delete source.endMediaIndex;
+        source.endTextOffset = 0;
+        renderConversation();
+      }, child.id);
+      assert.equal(await link.evaluate(button => button.previousElementSibling?.matches('.equation')), true);
+      await page.evaluate(child => {
+        state.conversations.find(chat => chat.id === child.id).branchSource = child.source;
+        renderConversation();
+      }, child);
+    }
     await link.click();
     assert.equal(await page.evaluate(() => current().id), child.id);
     assert.equal(await page.locator('#composer').inputValue(), draft);

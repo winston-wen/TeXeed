@@ -40,7 +40,7 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
       const reader = document.querySelector('#reader'), el = document.querySelector('.source-flash'), walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: node => node.parentElement?.closest('.associated') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
       let node, left = 5, target; while ((node = walker.nextNode())) { if (left <= node.length) { target = node; break; } left -= node.length; }
       const range = document.createRange(); range.setStart(target, Math.min(left, target.length)); range.collapse(true); const rect = range.getBoundingClientRect(), bounds = reader.getBoundingClientRect();
-      return { distance: rect.top + Math.min(rect.height, 24) / 2 - bounds.top - reader.clientHeight / 2, scroll: reader.scrollTop, max: reader.scrollHeight - reader.clientHeight };
+      return { distance: rect.top - bounds.top - reader.clientHeight / 2, scroll: reader.scrollTop, max: reader.scrollHeight - reader.clientHeight };
     });
     await fixture('middle');
     assert.equal(await page.locator('.sent-origin').count(), 1, 'legacy branch without FoldKeys still shows its source');

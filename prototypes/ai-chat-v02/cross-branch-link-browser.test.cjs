@@ -63,8 +63,18 @@ async function verify(page, source, variant, width, kind) {
   const link = page.getByRole('button', {name: '追问：' + source[variant + 'Title'], exact: true});
   await link.hover();
   const box = await link.boundingBox(), expected = reference[kind+'/'+width][variant].box;
-  assert(Math.abs(box.height - expected[3]) < .1, `${kind} ${width} ${variant}: ${box.height}, expected ${expected[3]}`);
-  assert(Math.abs(box.width - expected[2]) < .05, `${kind} ${width} ${variant}: ${box.width}, expected ${expected[2]}`);
+  if (expected[3] < 24) {
+    assert(Math.abs(box.height - expected[3]) < .1, `${kind} ${width} ${variant}: ${box.height}, expected ${expected[3]}`);
+    assert(Math.abs(box.width - expected[2]) < .05, `${kind} ${width} ${variant}: ${box.width}, expected ${expected[2]}`);
+  } else {
+    const laneWidth = await link.evaluate(el => {
+      const lane = el.closest('td,th,.answer');
+      const style = getComputedStyle(lane);
+      return lane.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    });
+    assert(box.width <= laneWidth - 6 + .05 && box.width >= expected[2] - .05);
+    assert(Math.abs(box.height / 23.4 - Math.round(box.height / 23.4)) < .02 && box.height <= expected[3] + .1);
+  }
   assert.equal(await link.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(75, 66, 66)');
   await page.evaluate(ids => {
     $('composer').setSelectionRange(1, 4);
@@ -84,10 +94,10 @@ async function verify(page, source, variant, width, kind) {
   assert.equal(await page.evaluate(() => document.activeElement.matches('.app')), true);
   await page.locator('#branch-origin-return').click();
   const restored = await page.evaluate(ids => {
-    const r = branchQuoteRange({block:ids.body, quote:ids.quote}).getBoundingClientRect();
+    const r = branchQuoteRange({block:ids.body, quote:ids.quote}).getClientRects()[0];
     const clip = $('reader').getBoundingClientRect();
     return { draft:$('composer').value, selected:getSelection().toString(), caret:[$('composer').selectionStart,$('composer').selectionEnd],
-      center:r.top+r.height/2-clip.top-clip.height/2, focus:document.activeElement.className, chat:current().id };
+      center:r.top-clip.top-clip.height/2, focus:document.activeElement.className, chat:current().id };
   }, ids);
   assert.equal(restored.chat, ids.parent);
   assert.equal(restored.draft, '保留父会话未发送草稿');

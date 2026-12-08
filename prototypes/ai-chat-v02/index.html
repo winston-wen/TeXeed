@@ -1452,9 +1452,20 @@ function revealRevisedTableEndpoint(turn,source,passage){
  const caret=range.getBoundingClientRect(),clip=wrap.getBoundingClientRect();
  if(caret.left<clip.left+4)wrap.scrollLeft+=caret.left-clip.left-4;
  else if(caret.right>clip.right-4)wrap.scrollLeft+=caret.right-clip.right+4;
- area.scrollTop+=caret.top-lastReaderBounds.top+(caret.height-lastReaderBounds.height)/2;
+ area.scrollTop+=caret.top-lastReaderBounds.top-lastReaderBounds.height/2;
  getSelection()?.collapse(node,offset);
  return true;
+}
+function branchSourceMedia(source,body){
+ if(!body)return null;
+ if(Number.isInteger(source.endMediaIndex))return body.querySelectorAll('.math,img,table')[source.endMediaIndex]||null;
+ // Older formula selections saved an offset among the caption's text nodes.
+ const tex=source.preview?.tex;
+ if(!source.preview?.display||!tex)return null;
+ const quote=String(source.quote||'').trim();
+ if(!quote.startsWith('$$')||!quote.endsWith('$$')||quote.slice(2,-2).trim()!==tex.trim())return null;
+ const matches=Array.from(body.querySelectorAll('.equation > .math')).filter(item=>item.dataset.tex===tex);
+ return matches.length===1?matches[0]:null;
 }
 function addSameTurnLinks(){
  const turns=current().turns,positions=new Map(),branchTables=new Set(),branchButtons=[];
@@ -1468,7 +1479,9 @@ function addSameTurnLinks(){
   const id=entry.endBlock||entry.block,source=entry.block&&$(entry.block),end=id&&$(id);if(!source||!end||source.closest('.answer')!==end.closest('.answer'))continue;
   const sourceIndex=turns.findIndex(t=>t.id===source.closest('.answer')?.dataset.turn);if(sourceIndex<0||(!child&&sourceIndex>=index))continue;
   const body=end.querySelector('.passage-body');if(!body)continue;
-  if(Number.isInteger(entry.endMediaIndex)){const media=body.querySelectorAll('.math,img,table')[entry.endMediaIndex];if(media){if(!positions.has(id))positions.set(id,[]);positions.get(id).push({media,...spec});}continue;}
+  const media=branchSourceMedia(entry,body);
+  if(media){if(!positions.has(id))positions.set(id,[]);positions.get(id).push({media,...spec});continue;}
+  if(Number.isInteger(entry.endMediaIndex))continue;
   const text=sourceText(body);let offset=entry.endTextOffset;
   if(!Number.isInteger(offset)){const quote=String(entry.quote||'').trim();if(!quote||source!==end)continue;
    const matches=[...body.querySelectorAll('.math,img,table')].filter(media=>(media.matches('img')?media.alt:serialize(media).trim())===quote);
@@ -1482,7 +1495,10 @@ function addSameTurnLinks(){
    const icon=document.createElement('span');icon.className='reading-bubble';icon.textContent=window.readingChatBubble||'🗨️';
    if(item.child){const label=document.createElement('span');label.append(icon,' '+item.child.title);link.append(label);link.setAttribute('aria-label','追问：'+link.title);}
    else link.append(icon,' ['+(item.index+1)+']');
-   if(item.media)item.media.after(link);else{const tail=target.splitText(n);tail.parentNode.insertBefore(link,tail);}
+   if(item.media){
+    const row=item.media.matches('.equation > .math')?item.media.parentElement:item.media;
+    row.after(link);
+   }else{const tail=target.splitText(n);tail.parentNode.insertBefore(link,tail);}
    if(item.child){branchButtons.push(link);const table=link.closest('table');if(table)branchTables.add(table);}
   }
  }
@@ -2030,7 +2046,8 @@ function targetContext(target,event,selectMedia=true){
   copyQuote=serializeReadingClipboard(media);
  }
  if(!quote.trim())quote=serialize(body).trim();
- if(media&&body?.contains(media)&&(!selected||endInMedia)){endBlock=p.id;endMediaIndex=[...body.querySelectorAll('.math,img,table')].indexOf(media);}
+ const wholeFormula=media?.matches('.math')&&quote.trim()===serialize(media).trim();
+ if(media&&body?.contains(media)&&(!selected||endInMedia||wholeFormula)){endBlock=p.id;endMediaIndex=[...body.querySelectorAll('.math,img,table')].indexOf(media);}
  const surrounding=media?.matches('img')?
   [p.previousElementSibling&&serialize(p.previousElementSibling).trim().slice(-32),
    p.nextElementSibling&&serialize(p.nextElementSibling).trim().slice(0,32)].filter(Boolean).join(' … '):undefined;
@@ -2151,11 +2168,12 @@ function returnBranchOrigin(){
  revealFoldedTurn(turn,parent.turns);openConversation(parent.id);cancelReadingRestore();const marker=()=>document.querySelector('[data-revision-ref="'+CSS.escape('branch:'+child.id)+'"]'),owner=()=>marker()?.closest('.passage')||$(source.block);
  if(revealHeadingAncestors(turn,marker()||branchQuoteRange(source)?.startContainer||owner()))renderTurns();
  if(!revealRevisedTableEndpoint(turn,source,marker()?.closest('.passage')||$(source.endBlock)||owner())){
-  const quote=branchQuoteRange(source);
-  if(quote){
-   const viewport=$('reader'),box=quote.getBoundingClientRect(),clip=viewport.getBoundingClientRect();
-   viewport.scrollTop+=box.top+box.height/2-clip.top-clip.height/2;
-  }else scrollToReadingTarget(marker()||owner(),'center');
+  const media=branchSourceMedia(source,owner()?.querySelector('.passage-body'));
+  const box=branchQuoteRange(source)?.getClientRects()[0]||(media||marker()||owner())?.getBoundingClientRect();
+  if(box){
+   const viewport=$('reader'),clip=viewport.getBoundingClientRect();
+   viewport.scrollTop+=box.top-clip.top-clip.height/2;
+  }
  }
  saveReading();document.querySelector('.app').focus({preventScroll:true});restoreBranchSelection();
 }

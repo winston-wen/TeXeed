@@ -51,10 +51,14 @@ def build(directory, before=None):
     return BUILD(snapshot, directory / "compiled", "Probe.swift", flags, foreground=False)
 
 
-def run(binary, directory, bridge, before, measuring=False, compare_number_size=False, wide=False):
+def run(binary, directory, bridge, before, measuring=False, compare_number_size=False, wide=False, compare_return=False):
     project, home = seed(directory)
     env = dict(os.environ, TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge.resolve()))
-    args = (["--baseline-number-font" if compare_number_size else "--baseline"] if before else [])
+    args = []
+    if compare_return:
+        args.append("--compare-return")
+    if before:
+        args.append("--previous-return" if compare_return else "--baseline-number-font" if compare_number_size else "--baseline")
     if measuring:
         args.append("--measure")
     if wide:
@@ -71,6 +75,7 @@ if __name__ == "__main__":
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--baseline-binary", type=Path)
     parser.add_argument("--compare-number-size", action="store_true", help="Use a baseline with the same formula resize behavior")
+    parser.add_argument("--compare-return", action="store_true", help="Compare formulas before and after keeping the number with the row")
     parser.add_argument("--pairs", type=int, default=0)
     parser.add_argument("--wide", action="store_true", help="check independent horizontal scrolling and complete source actions")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/ai-display-formula-layout")
@@ -80,7 +85,7 @@ if __name__ == "__main__":
     print(enclosing, flush=True)
     if not options.pairs:
         run(options.binary or build(enclosing, options.before), enclosing, options.bridge, options.before,
-            compare_number_size=options.compare_number_size, wide=options.wide)
+            compare_number_size=options.compare_number_size, wide=options.wide, compare_return=options.compare_return)
     else:
         if not options.before:
             parser.error("--pairs needs the matching --before revision")
@@ -90,11 +95,12 @@ if __name__ == "__main__":
         }
         for variant, binary in binaries.items():
             run(binary, enclosing / ("warmup-" + variant), options.bridge, variant == "baseline", measuring=True,
-                compare_number_size=options.compare_number_size, wide=options.wide)
+                compare_number_size=options.compare_number_size, wide=options.wide, compare_return=options.compare_return)
         samples = []
         for index in range(options.pairs):
             order = ["baseline", "candidate"] if index % 2 == 0 else ["candidate", "baseline"]
             samples.append({variant: run(binaries[variant], enclosing / f"{index}-{variant}", options.bridge,
                                          variant == "baseline", measuring=True,
-                                         compare_number_size=options.compare_number_size, wide=options.wide) for variant in order})
+                                         compare_number_size=options.compare_number_size, wide=options.wide,
+                                         compare_return=options.compare_return) for variant in order})
         (enclosing / "pairs.json").write_text(json.dumps(samples, ensure_ascii=False, indent=2) + "\n")

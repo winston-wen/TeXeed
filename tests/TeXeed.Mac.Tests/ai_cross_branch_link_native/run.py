@@ -71,7 +71,10 @@ def main():
         project, core, home, notebook, quote = fixture(run / f"{edition}-{width}-{kind}-{color}-{variant}-{iteration}", kind, variant)
         env = dict(os.environ, TEXEED_HOME=str(core), CFFIXED_USER_HOME=str(home),
                    TEXEED_MAC_BRIDGE=str(args.bridge.resolve()))
-        result = subprocess.run([executable, "--probe", project, str(width), kind, color, quote, str(iteration)],
+        command = [executable, "--probe", project, str(width), kind, color, quote, str(iteration)]
+        if edition == "before":
+            command.append("--baseline")
+        result = subprocess.run(command,
                                 env=env, capture_output=True, text=True, timeout=28)
         (project.parent / "native.log").write_text(result.stderr)
         if result.returncode:
@@ -84,7 +87,14 @@ def main():
         (project.parent / "native.json").write_text(json.dumps(observed, ensure_ascii=False, indent=2) + "\n")
         if observed["actualButtonSize"]:
             expected = KUMA[f"{'paragraph' if kind == 'prose' else kind}/{width}"][variant]["box"][2:]
-            assert all(abs(a-b) < 0.05 for a, b in zip(observed["actualButtonSize"], expected)), (observed, expected)
+            size = observed["actualButtonSize"]
+            if expected[1] < 24:
+                assert all(abs(a-b) < 0.05 for a, b in zip(size, expected)), (observed, expected)
+            else:
+                # The edge rail leaves up to 22 more points for a wrapped label.
+                limit = min(width - 119, expected[0] + 22) if kind == "table" else width - 119
+                assert expected[0] - 0.05 <= size[0] <= limit + 0.05, (observed, expected)
+                assert abs(size[1] - 23.4 * len(observed["titleLineAdvances"])) < 0.05 and size[1] <= expected[1] + 0.05, observed
         return observed
 
     candidate = args.probe or compile_probe(run, ROOT / SOURCE, "candidate")
