@@ -7,6 +7,7 @@ using System.Windows.Threading;
 using TeXeed.App;
 using TeXeed.App.AI;
 using TeXeed.App.Controls;
+using TeXeed.App.Services;
 using TeXeed.Core;
 
 internal static partial class Program
@@ -25,17 +26,16 @@ internal static partial class Program
         const string draft = "等待提交的独立草稿";
         book.Active.Draft = draft;
         AiStorage.Save(main, book);
+        var aiKey = TabWorkspace.AiConversationKey(aiId);
+        ProjectReadingStore.Save(main, new ProjectReadingState
+        {
+            LeftTabs = [main, two, aiKey], LeftActive = aiKey,
+            RightTabs = [one, TabWorkspace.PreviewKey], RightActive = one
+        });
 
         await CallAsync(window, "OpenAsync", main);
         var tabs = (TabWorkspace)Field(window, "_workspaceTabs")!;
-        Invoke(window, "ActivateFile", one);
-        Invoke(window, "MoveWorkspaceTab", one, TabSide.Right, 0, false);
-        Invoke(window, "ActivateFile", two);
-        await CallAsync(window, "OpenAiConversationAsync", aiId);
-        var aiKey = TabWorkspace.AiConversationKey(aiId);
         var ai = (AiPanel)Field(window, "_aiPanel")!;
-        Invoke(window, "MoveWorkspaceTab", aiKey, TabSide.Left, int.MaxValue, false);
-        Invoke(window, "SelectWorkspaceTab", TabSide.Right, one);
         await Flush();
 
         var left = (LatexEditor)window.FindName("LeftEditor");
@@ -47,7 +47,7 @@ internal static partial class Program
         Check(composer.IsKeyboardFocused && tabs.FocusedSide == TabSide.Left, "Keyboard focus in the AI composer must select its own group");
 
         await PressTab(false, TabSide.Left, main, one);
-        Check(left.TextArea.IsKeyboardFocused, "Cycling to source must focus the editor");
+        Check(left.TextArea.IsKeyboardFocused, $"Cycling to source must focus the editor. Actual focus: {Keyboard.FocusedElement}; editor attached: {PresentationSource.FromVisual(left.TextArea) is not null}; visible: {left.TextArea.IsVisible}; window active: {window.IsActive}");
         await PressTab(false, TabSide.Left, two, one);
         left.Document.Insert(left.Document.TextLength, " An unsaved edit.");
         await PressTab(false, TabSide.Left, aiKey, one);

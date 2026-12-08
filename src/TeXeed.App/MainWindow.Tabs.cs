@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using TeXeed.App.Controls;
 using TeXeed.Core;
 
@@ -98,10 +99,10 @@ public partial class MainWindow
     {
         var side = _workspaceTabs.FocusedSide;
         if (_workspaceTabs.Adjacent(side, backwards) is { } key)
-            await SelectWorkspaceTabAsync(side, key, focusTitle: true);
+            await SelectWorkspaceTabAsync(side, key, fromKeyboard: true);
     }
     private async void SelectWorkspaceTab(TabSide side, string key) => await SelectWorkspaceTabAsync(side, key);
-    private async Task SelectWorkspaceTabAsync(TabSide side, string key, bool focusTitle = false)
+    private async Task SelectWorkspaceTabAsync(TabSide side, string key, bool fromKeyboard = false)
     {
         if (_transitioning || _closing) return;
         if (BidirectionalFollow) PrepareFollowForTab(key);
@@ -114,10 +115,20 @@ public partial class MainWindow
         RefreshWorkspaceViews();
         if (TabWorkspace.IsSource(key))
         {
-            if (!BidirectionalFollow) ResumeFollowFromSource(SourceEditor(side));
-            SourceEditor(side).TextArea.Focus();
+            var editor = SourceEditor(side);
+            if (!BidirectionalFollow) ResumeFollowFromSource(editor);
+            if (!editor.TextArea.Focus() && fromKeyboard)
+            {
+                // A previously hidden editor can acquire its text area's visual tree during layout.
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    if (IsActive && !_closing && !_transitioning && _workspaceTabs.FocusedSide == side
+                        && string.Equals(_workspaceTabs.Active(side), key, StringComparison.OrdinalIgnoreCase))
+                        editor.TextArea.Focus();
+                }, DispatcherPriority.Loaded);
+            }
         }
-        else if (focusTitle && IsActive) GroupStrip(side).FocusTitle(key);
+        else if (fromKeyboard && IsActive) GroupStrip(side).FocusTitle(key);
     }
     private async void CloseTabs(string path, TabCloseScope scope)
     {
