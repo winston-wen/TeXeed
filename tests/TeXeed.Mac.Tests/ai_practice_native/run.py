@@ -187,6 +187,7 @@ def main():
     parser.add_argument("--user-stop", action="store_true")
     parser.add_argument("--narrow", action="store_true")
     parser.add_argument("--wrapped", action="store_true")
+    parser.add_argument("--layout-evidence", action="store_true")
     args = parser.parse_args()
     bridge = args.bridge.resolve()
     if not os.access(bridge, os.X_OK):
@@ -196,7 +197,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="texeed-native-practice-") as temporary:
         sandbox = Path(temporary).resolve()
         current = args.probe or build_probe(args.keep_probe or sandbox / "current", args.sources.resolve())
-        retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow", "wrapped")
+        retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow", "wrapped", "layout_evidence")
                        if getattr(args, name)]
         check(bridge, sandbox / "fixture", current.resolve(), retry_flags=retry_flags)
         if args.measure_output:

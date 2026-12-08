@@ -6,7 +6,7 @@ const {pathToFileURL} = require('node:url');
 const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
 
 (async () => {
-  const [baseline, output] = process.argv.slice(2);
+  const [baseline, output, baselineControls = '0'] = process.argv.slice(2);
   const browser = await chromium.launch({executablePath: process.env.TEXEED_BROWSER_PATH});
   try {
     const variants = {};
@@ -56,7 +56,7 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
         assert.ok(sample.stopped);
         assert.equal(sample.draft, '保留下一条问题草稿');
         assert.equal(sample.selection, '看例子');
-        assert.equal(sample.controls, name === 'after' ? 1 : 0);
+        assert.equal(sample.controls, name === 'after' ? 1 : Number(baselineControls));
         pair[name] = {...sample, cpuMs, sampledBytes: profile.samples.reduce((sum, row) => sum + row.size, 0)};
       }
       if (index >= 2) pairs.push(pair);

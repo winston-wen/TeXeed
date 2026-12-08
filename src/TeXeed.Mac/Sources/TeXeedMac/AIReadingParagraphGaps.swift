@@ -15,8 +15,10 @@ extension NSAttributedString.Key {
     nonisolated static let codeBaseline: CGFloat = 12.987
     static let codePadding: CGFloat = 14
     static let codeExitGap: CGFloat = 14
+    private static let nonChoiceCharacters = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{fffc}")).inverted
 
-    static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [(offset: Int, singleLine: Bool)], headings: [Int],
+    static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [(offset: Int, singleLine: Bool)],
+                      choiceOffsets: Set<Int>, headings: [Int],
                       formulas: [Int], formulaLinkStarts: Set<Int>,
                       listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int],
                       hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool,
@@ -101,6 +103,16 @@ extension NSAttributedString.Key {
         func blank(_ line: NSRange) -> Bool {
             text.rangeOfCharacter(from: CharacterSet.whitespacesAndNewlines.inverted, options: [], range: line).location == NSNotFound
         }
+        func containsOnlyChoices(_ line: NSRange) -> Bool {
+            guard !choiceOffsets.isEmpty,
+                  text.rangeOfCharacter(from: nonChoiceCharacters, options: [], range: line).location == NSNotFound else { return false }
+            var found = false
+            for offset in line.location..<NSMaxRange(line) where text.character(at: offset) == 0xfffc {
+                guard choiceOffsets.contains(offset) else { return false }
+                found = true
+            }
+            return found
+        }
         func spacingStyle(at location: Int) -> NSMutableParagraphStyle {
             (content.attribute(.paragraphStyle, at: location, effectiveRange: nil) as? NSParagraphStyle)?
                 .mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
@@ -156,18 +168,20 @@ extension NSAttributedString.Key {
                 let stack = quotesAt(current)
                 let item = itemsAt(current).last
                 let formulaLinks = formulaLinkStarts.contains(current.location)
+                let choices = containsOnlyChoices(current)
                 let usesStructuredBaseline = hasLists || hasThematicRules || hasInlineStyling || hasLexicalProjection
                 let usesPlainBaseline = alignMixedLines && !formulaLines.contains(current.location) &&
                     content.attribute(.texeedReadingJoinBaseline, at: current.location, effectiveRange: nil) == nil
-                if (usesStructuredBaseline || usesPlainBaseline) && isProse(current) && !centered.contains(current.location) {
+                if (usesStructuredBaseline || usesPlainBaseline) && !choices && isProse(current) && !centered.contains(current.location) {
                     // A TeX attachment keeps the mixed line's higher baseline;
                     // its marker, when present, follows that same baseline.
                     let baseline = formulaLines.contains(current.location)
                         ? 18.45 : AIReadingQuote.proseBaseline
                     content.addAttribute(.texeedAnswerListBaseline, value: baseline, range: current)
                 }
-                if formulaLinks || rule || item != nil || !stack.isEmpty || code && (!neighboringCode || !followingCode) {
+                if choices || formulaLinks || rule || item != nil || !stack.isEmpty || code && (!neighboringCode || !followingCode) {
                     let style = spacingStyle(at: current.location)
+                    if choices { style.minimumLineHeight = 0 }
                     if formulaLinks {
                         style.minimumLineHeight = AIReadingBranchLabel.lineHeight
                         style.maximumLineHeight = 0

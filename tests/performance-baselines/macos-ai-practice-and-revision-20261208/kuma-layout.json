@@ -1,0 +1,24 @@
+{
+  "host": "KUMA",
+  "version": "Windows 0.6.29",
+  "commit": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "scaleDpi": 192,
+  "unit": "DIP from AI panel top left",
+  "panel": [876, 727],
+  "scroll": 0,
+  "viewport": [8, 39.29, 854, 566.71],
+  "question": {"host":[51,47.29,799,28.4],"character":[56,47.29,36,23.4],"inkBaseline":65.74},
+  "sent": {"frame":[56,70.69,802,26.5],"inkBaseline":91.583333},
+  "startRule": {"frame":[56,105.19,802,1],"marginY":[8,8]},
+  "opening": {"character":[56,119.916667,126,23.4],"inkBaseline":138.366667},
+  "table": {"frame":[56,154.316667,763,107.496667],"marginY":[6,16],"rowHeights":[47.996667,59.5],"cellPadding":[9,6,9,6]},
+  "input": [345, 208.313333, 465, 36.5],
+  "choices": {
+    "看推导": {"frame":[59,278.313333,73,22.4],"inkBaseline":295.763333},
+    "看例子": {"frame":[149.246667,278.313333,73,22.4],"inkBaseline":295.763333},
+    "勾选确认": {"frame":[239.493333,277.813333,92,23.4],"inkBaseline":296.263333}
+  },
+  "footer": [56, 301.213333, 802, 45],
+  "gaps": {"tableToChoices":16,"choicesToFooter":0},
+  "source": "artifacts/ai-wait-layout-revision-hit-0629/waiting-876-main-window/waiting-y-chain.json"
+}

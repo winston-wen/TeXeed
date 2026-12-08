@@ -104,7 +104,15 @@
 
 .decision-question,.decision-record{margin:var(--reading-paragraph-gap,14px) 0;color:var(--ink);font:var(--reading-font)/var(--reading-line) var(--serif)}
 .decision-question p,.decision-record p{margin:0 0 .4em}
-.decision-question>label{display:block;line-height:1.6;cursor:pointer}
+.decision-options{display:flex;flex-wrap:wrap;align-items:center;font:var(--reading-font)/22.4px var(--reading-face,var(--sans));font-feature-settings:"ss04"}
+.decision-options label{position:relative;display:inline-flex;align-items:center;min-width:0;min-height:22.4px;gap:6px;margin-inline:3px 10px;overflow-wrap:anywhere;cursor:default}
+.decision-options input{appearance:none;position:relative;align-self:flex-start;flex:0 0 12px;width:12px;height:12px;margin:1px 0 0 1px;border:1px solid #707070;border-radius:50%;background:#fff}
+.decision-options input:checked::after{content:"";position:absolute;inset:2px;border-radius:50%;background:#212121}
+.decision-options label:hover input:not(:disabled){border-color:#5593ff;background:#f3f9ff}
+.decision-options input:disabled{border-color:#bcbcbc;background:#e6e6e6}
+.decision-options input:checked:disabled::after{background:#707070}
+.decision-options input:focus-visible{outline:none}
+.decision-options label:has(input:focus-visible)::after{content:"";position:absolute;inset:0 0 0 14px;border:1px dashed;pointer-events:none}
 .decision-question textarea{display:block;width:min(38em,100%);box-sizing:border-box;resize:vertical}
 .answer-time.awaiting-decision{display:flex;align-items:center;flex-wrap:wrap;gap:0;min-height:28px}
 .decision-actions{display:contents}

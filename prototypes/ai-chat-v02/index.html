@@ -2891,6 +2891,8 @@ function tableContextHit(event){
  if(!table)return null;
  const box=wrap.getBoundingClientRect();
  const rail=event.target===wrap&&wrap.scrollWidth>wrap.clientWidth&&event.clientY>=box.top+wrap.clientHeight;
+ // The revision editor owns its table body. The viewport still owns its scroll rail.
+ if(!rail&&wrap.closest('.revision-row'))return null;
  return {table,wrap,rail,x:event.clientX-box.left};
 }
 function prepareTableContext(event,hit){

@@ -1,0 +1,131 @@
+{
+  "baseline": "7d1a6026",
+  "pairs": [
+    {
+      "before": {
+        "activeLights": 1,
+        "inputMs": 0.030416675144806504,
+        "liveHeapDeltaBytes": 596576,
+        "outerDelta": 0,
+        "settledMs": 390.8909166639205,
+        "visibleReaderControls": 5
+      },
+      "after": {
+        "activeLights": 1,
+        "inputMs": 0.028458336601033807,
+        "liveHeapDeltaBytes": 589264,
+        "outerDelta": 0,
+        "settledMs": 393.94154166802764,
+        "visibleReaderControls": 5
+      }
+    },
+    {
+      "after": {
+        "activeLights": 1,
+        "inputMs": 0.03333334461785853,
+        "liveHeapDeltaBytes": 559232,
+        "outerDelta": 0,
+        "settledMs": 439.8384166706819,
+        "visibleReaderControls": 5
+      },
+      "before": {
+        "activeLights": 1,
+        "inputMs": 0.02837498323060572,
+        "liveHeapDeltaBytes": 586240,
+        "outerDelta": 0,
+        "settledMs": 395.7577916444279,
+        "visibleReaderControls": 5
+      }
+    },
+    {
+      "before": {
+        "activeLights": 1,
+        "inputMs": 0.028125010430812836,
+        "liveHeapDeltaBytes": 583504,
+        "outerDelta": 0,
+        "settledMs": 404.4598333421163,
+        "visibleReaderControls": 5
+      },
+      "after": {
+        "activeLights": 1,
+        "inputMs": 0.028958311304450035,
+        "liveHeapDeltaBytes": 588496,
+        "outerDelta": 0,
+        "settledMs": 388.5373333177995,
+        "visibleReaderControls": 5
+      }
+    },
+    {
+      "after": {
+        "activeLights": 1,
+        "inputMs": 0.02862501423805952,
+        "liveHeapDeltaBytes": 575856,
+        "outerDelta": 0,
+        "settledMs": 396.9973750063218,
+        "visibleReaderControls": 5
+      },
+      "before": {
+        "activeLights": 1,
+        "inputMs": 0.03308334271423519,
+        "liveHeapDeltaBytes": 603104,
+        "outerDelta": 0,
+        "settledMs": 384.60904167732224,
+        "visibleReaderControls": 5
+      }
+    },
+    {
+      "before": {
+        "activeLights": 1,
+        "inputMs": 0.02962502185255289,
+        "liveHeapDeltaBytes": 605696,
+        "outerDelta": 0,
+        "settledMs": 394.85395833617076,
+        "visibleReaderControls": 5
+      },
+      "after": {
+        "activeLights": 1,
+        "inputMs": 0.031208328437060118,
+        "liveHeapDeltaBytes": 588544,
+        "outerDelta": 0,
+        "settledMs": 404.7250833536964,
+        "visibleReaderControls": 5
+      }
+    },
+    {
+      "after": {
+        "activeLights": 1,
+        "inputMs": 0.030083319870755076,
+        "liveHeapDeltaBytes": 578080,
+        "outerDelta": 0,
+        "settledMs": 388.77987500745803,
+        "visibleReaderControls": 5
+      },
+      "before": {
+        "activeLights": 1,
+        "inputMs": 0.026875000912696123,
+        "liveHeapDeltaBytes": 582320,
+        "outerDelta": 0,
+        "settledMs": 383.05112498346716,
+        "visibleReaderControls": 5
+      }
+    },
+    {
+      "before": {
+        "activeLights": 1,
+        "inputMs": 0.03024999750778079,
+        "liveHeapDeltaBytes": 750496,
+        "outerDelta": 0,
+        "settledMs": 401.36866667307913,
+        "visibleReaderControls": 5
+      },
+      "after": {
+        "activeLights": 1,
+        "inputMs": 0.03037499845959246,
+        "liveHeapDeltaBytes": 568576,
+        "outerDelta": 0,
+        "settledMs": 382.57899999734946,
+        "visibleReaderControls": 5
+      }
+    }
+  ]
+}

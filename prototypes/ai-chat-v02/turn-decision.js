@@ -31,8 +31,8 @@ window.turnDecision=(()=>{
     const history=(turn.decisions||[]).map(recordHtml).join('');
     if(!question)return history;
     const value=String(question.draft||''),id=esc(question.id),locked=question.confirmed?' disabled':'';
-    const fields=question.options?question.options.map(option=>
-      '<label><input type="radio" name="'+id+'" data-decision-input value="'+esc(option)+'"'+(option===value?' checked':'')+locked+'> '+esc(option)+'</label>').join(''):
+    const fields=question.options?'<div class="decision-options" role="radiogroup" aria-labelledby="question-'+id+'">'+question.options.map(option=>
+      '<label><input type="radio" name="'+id+'" data-decision-input value="'+esc(option)+'"'+(option===value?' checked':'')+locked+'><span>'+esc(option)+'</span></label>').join('')+'</div>':
       '<textarea rows="3" data-decision-input aria-labelledby="question-'+id+'"'+locked+'>'+esc(value)+'</textarea>';
     return history+'<section class="decision-question" aria-labelledby="question-'+id+'" data-decision="'+id+'"><p id="question-'+id+'">'+esc(question.question)+'</p>'+fields+'</section>';
   }

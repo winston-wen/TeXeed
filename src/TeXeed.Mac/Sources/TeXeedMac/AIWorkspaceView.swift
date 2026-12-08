@@ -3880,6 +3880,7 @@ private extension NSAttributedString.Key {
         var pictureViewport: AIAnswerPictureViewport?
         let firstBodySpan = bodySpans.count
         var standaloneFields: [(offset: Int, singleLine: Bool)] = []
+        var choiceOffsets = Set<Int>()
         var headingStarts: [Int] = []
         var formulaStarts: [Int] = []
         var formulaLinkStarts: Set<Int> = []
@@ -4196,6 +4197,7 @@ private extension NSAttributedString.Key {
                     let width = followsReadingWidth ? tableViewportWidth : control.preferredWidth
                     let start = output.length
                     if followsReadingWidth { standaloneFields.append((start, control.hasSingleLine)) }
+                    if !inTable, control.choiceType != nil { choiceOffsets.insert(start) }
                     let height = control.preferredHeight(forWidth: width)
                     appendReadingSpacer(control, size: NSSize(width: width, height: height), to: output, attributes: style,
                                         reader: nested, followsReadingWidth: followsReadingWidth, stretchesToCell: inTable && standalone,
@@ -4501,7 +4503,7 @@ private extension NSAttributedString.Key {
         let alignMixedLines = !historyOnly && !draftOrigin
         if alignMixedLines && (!projectedListJoins.isEmpty || !codeInlines.isEmpty) { hasReadingJoinBaselines = true }
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
-                                     fields: standaloneFields, headings: headingStarts, formulas: formulaStarts,
+                                     fields: standaloneFields, choiceOffsets: choiceOffsets, headings: headingStarts, formulas: formulaStarts,
                                      formulaLinkStarts: formulaLinkStarts,
                                      listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
                                      hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists,

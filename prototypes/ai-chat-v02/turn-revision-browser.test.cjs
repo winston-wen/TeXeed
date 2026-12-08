@@ -343,8 +343,17 @@ async function checkCaretBlink(page,editor,dir){
   assert.equal(await row('up-p3').count(),0);
   // Reversibility for whole-paragraph selection. Inline source can be deleted; display math is locked.
   for(const [target,height] of [[row('up-p5'),77],[row('up-p6'),95.375]]){
-    await target.click({button:'right'});
+    await target.scrollIntoViewIfNeeded();
+    const box=await target.boundingBox();
     const locked=page.locator('.revision-menu.locked');
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.mouse.down({button:'right'});
+    assert.equal(await locked.count(),0);
+    assert.equal(await target.evaluate(el=>{
+      const object=el.querySelector('table,.equation > .math'),selection=getSelection();
+      return selection.rangeCount>0&&!selection.isCollapsed&&selection.getRangeAt(0).intersectsNode(object);
+    }),true);
+    await page.mouse.up({button:'right'});
     assert.ok(Math.abs((await locked.boundingBox()).height-height)<.25);
     assert.equal(await locked.getByRole('menuitem',{name:'剪切(T)',exact:true}).isDisabled(),true);
     assert.equal(await locked.getByRole('menuitem',{name:'复制(C)',exact:true}).isEnabled(),true);

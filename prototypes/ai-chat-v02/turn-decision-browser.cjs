@@ -17,6 +17,9 @@ module.exports=async function checkTurnDecision(page){
   await lamp.waitFor();
   assert.equal(await lamp.evaluate(el=>getComputedStyle(el).animationName),'thinking-breathe');
   await form.waitFor();assert(await confirm.isDisabled());
+  const choices=await form.locator('.decision-options').evaluate(group=>[group.getBoundingClientRect().height,
+    ...Array.from(group.querySelectorAll('label'),label=>label.getBoundingClientRect().top)]);
+  assert.ok(Math.abs(choices[0]-22.4)<0.1&&choices[1]===choices[2],JSON.stringify(choices));
   const waitingFooter=turn.locator('.answer-time');
   assert.equal(await waitingFooter.getByRole('status').innerText(),'等待你确认答案');
   assert.equal(await form.getByRole('button',{name:'确认并继续',exact:true}).count(),0);

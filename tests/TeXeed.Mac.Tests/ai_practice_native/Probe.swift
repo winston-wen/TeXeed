@@ -115,7 +115,50 @@ import CoreText
                   abs(rule[1] - row[1] - 44) < 0.35 && rule[3] == 1,
                   oldConfirm.toolTip == "提交这道题的答案，在本轮继续"
             else { throw BridgeError(message:"KUMA waiting footer mismatch: \(String(describing: row)), \(String(describing: rule)), \(rect), \(String(describing: end))") }
+            if !flags.contains("--legacy-retry") {
+                let table = views(reader).compactMap { $0 as? AIReadingTable }.first!
+                let choice = button("勾选确认", in: resumed)!
+                let tableBottom = resumed.bounds.height - table.convert(table.bounds, to: resumed).minY
+                let choiceBox = choice.convert(choice.bounds, to: resumed)
+                let choiceTop = resumed.bounds.height - choiceBox.maxY
+                let choiceBottom = resumed.bounds.height - choiceBox.minY
+                guard abs(choiceTop - tableBottom - 16) < 0.1, abs(row[1] - choiceBottom) < 0.1 else {
+                    throw BridgeError(message: "Table, choice line, and footer gaps: \(tableBottom), \(choiceTop), \(choiceBottom), \(row[1])")
+                }
+            }
             trace("waiting footer row=\(row), rule=\(rule), primary x/w/h=\([rect.minX,rect.width,rect.height]), end x/w/h=\([end.minX,end.width,end.height])")
+        }
+        if flags.contains("--layout-evidence") {
+            func region(_ local: NSRect, in child: NSView) -> [CGFloat] {
+                let rect = child.convert(local, to: resumed)
+                return [rect.minX, resumed.bounds.height - rect.maxY, rect.width, rect.height]
+            }
+            func text(_ phrase: String, in reader: NSTextView) -> [String: Any]? {
+                let range = (reader.string as NSString).range(of: phrase)
+                guard range.location != NSNotFound, let layout = reader.layoutManager else { return nil }
+                let glyph = layout.glyphIndexForCharacter(at: range.location)
+                let fragment = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                let origin = reader.textContainerOrigin
+                let baseline = fragment.minY + origin.y + layout.location(forGlyphAt: glyph).y
+                let frame = window.convertFromScreen(reader.firstRect(forCharacterRange: range, actualRange: nil))
+                let ink = reader.convert(frame, from: nil)
+                return ["frame": region(ink, in: reader),
+                        "line": region(fragment.offsetBy(dx: origin.x, dy: origin.y), in: reader),
+                        "baseline": resumed.bounds.height - reader.convert(NSPoint(x: 0, y: baseline), to: resumed).y]
+            }
+            var geometry: [String: Any] = ["viewport": region(outer.bounds, in: outer), "scroll": outer.bounds.minY]
+            geometry["footer"] = frame("TeXeed.AI.PracticeReplyFooter")
+            for phrase in ["原题", "发送", "请确认后继续。"] { geometry[phrase] = text(phrase, in: reader) }
+            for title in ["看推导", "看例子", "勾选确认"] {
+                if let control = button(title, in: resumed) { geometry[title] = region(control.bounds, in: control) }
+            }
+            if let field = textField("answer", in: resumed) { geometry["answer"] = region(field.bounds, in: field) }
+            if let table = views(reader).compactMap({ $0 as? AIReadingTable }).first {
+                geometry["table"] = region(table.bounds, in: table)
+                for phrase in ["控件", "值", "回答"] { geometry[phrase] = text(phrase, in: table.textView) }
+            }
+            let data = try JSONSerialization.data(withJSONObject: geometry, options: .sortedKeys)
+            print("WAITING " + String(decoding: data, as: UTF8.self))
         }
         _ = window.makeFirstResponder(oldConfirm)
         let initialBytes = heapBytes()
