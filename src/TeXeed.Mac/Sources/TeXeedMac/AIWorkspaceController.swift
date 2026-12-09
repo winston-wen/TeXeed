@@ -310,6 +310,7 @@ enum ProjectFileRenameConflict: Error {
         view.onOpenReference = { [weak self] in self?.openReference($0) }
         view.onCitationHistory = { [weak self] in self?.showCitationHistory($0) }
         view.onEditAnswer = { [weak self] in self?.editRevision($0, location: $1) }
+        view.onLeaveRevisionForEquation = { [weak self] turn in try await self?.closeRevisionPanels(turn: turn) }
         view.onRevisionHistory = { [weak self] in self?.showRevisionHistory($0) }
         view.onItemsThemeChanged = { [weak self] in
             guard let self else { return }
@@ -2165,16 +2166,25 @@ enum ProjectFileRenameConflict: Error {
             guard revisionSessions[session.turn] === session else { continue }
             let panel = session.panel
             guard !panel.busy else { throw BridgeError(message: "正在保存，请稍候。") }
-            let changes = session.drain(adding: panel.activeChange)
+            var activeEdit = panel.activeChange
+            if let edit = activeEdit, let saved = panel.revision.rows.first(where: { $0.id == edit.row }),
+               edit.paragraphs == [AIRevisionParagraph(level: saved.level, parts: saved.parts)] {
+                session.pending.removeValue(forKey: edit.row)
+                activeEdit = nil
+            }
+            let changes = session.drain(adding: activeEdit)
             guard !changes.isEmpty else { continue }
             panel.setBusy(true)
             let write = Task { () throws -> Void in
                 do {
                     let saved = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: changes)
-                    if revisionSessions[session.turn] === session {
-                        panel.display(saved, keepEditing: true)
-                        panel.setBusy(false)
+                    guard revisionSessions[session.turn] === session else { return }
+                    if turn != nil {
+                        removeRevisionSession(session)
+                        return
                     }
+                    panel.display(saved, keepEditing: true)
+                    panel.setBusy(false)
                 } catch {
                     session.restore(changes)
                     if revisionSessions[session.turn] === session { panel.setBusy(false, note: error.localizedDescription) }

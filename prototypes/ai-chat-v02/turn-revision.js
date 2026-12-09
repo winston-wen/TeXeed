@@ -1062,15 +1062,22 @@ function mountReadingPictureFlow(viewport,history=false){
        if(draft!==undefined)turn.readingRevisionDraft=draft;
        notice.textContent='无法保存，请重试。';return false;
      }
-     clearTimeout(pendingWrite);endCaret();editors.delete(turn);anchoredRefresh(turn.id,activeId);
+     showPublished();
      owner?.focus({preventScroll:true});
      return true;
+   }
+   function showPublished(){
+     clearTimeout(pendingWrite);endCaret();editors.delete(turn);anchoredRefresh(turn.id,activeId);
+   }
+   function leaveForEquation(){
+     if(!persist()){notice.textContent='无法保存，请重试。';return false;}
+     showPublished();return true;
    }
    function focusRow(id){
      const row=id?Array.from(body.children).find(r=>r.dataset.id===id):body.querySelector('.words:not(.revision-locked)')?.parentElement;
      row?.querySelector('.words')?.focus({preventScroll:true});
    }
-   editors.set(turn,{conversation,root,finish,focus:focusRow,
+   editors.set(turn,{conversation,root,finish,focus:focusRow,leaveForEquation,
      focusState:()=>({id:activeId,span:sourceWords&&selectionOf(sourceWords),within:root.contains(document.activeElement)}),
      restore(container,position){
        const previous=root.querySelector('.words[contenteditable=true]');
@@ -2175,6 +2182,7 @@ function mountReadingPictureFlow(viewport,history=false){
  },true);
  window.addEventListener('pagehide',()=>{if(editors.size)persist();});
  window.turnRevision={html,snapshot,askAi,showDecision:userDecisionWindow,citationAt,citationChanged,openCitation,
+  leaveForEquation:turn=>editors.get(turn)?.leaveForEquation()??true,
   closeConversation(id){
    for(const [turn,editor] of editors)if(editor.conversation.id===id){editor.dispose();editors.delete(turn);}
   },

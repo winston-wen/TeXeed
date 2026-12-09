@@ -1,0 +1,415 @@
+{
+  "before": "f066d5e4",
+  "platform": "27.2.1",
+  "arch": "arm64",
+  "pairs": {
+    "mouse": [
+      {
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": 392944,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 493.749584,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        },
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -28768,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 232.179625,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -27312,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 225.540625,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": 391728,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 513.850333,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": 387696,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 498.927083,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        },
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -28432,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 230.121583,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -27360,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 225.929041,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": 369024,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 503.676292,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": 396624,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 506.50825,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        },
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -27104,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 235.991375,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -25744,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 235.989708,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": 396928,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 508.593084,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": 392784,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 506.874583,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        },
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -26912,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 221.713292,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        }
+      }
+    ],
+    "keyboard": [
+      {
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": 392016,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 486.835292,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        },
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -29008,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 227.915375,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -26208,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 235.868792,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": 388880,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 512.665416,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": 391792,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 505.076333,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        },
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -27200,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 231.814334,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -26992,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 236.000917,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": 392480,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 510.32125,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": 393120,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 517.718459,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        },
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -28848,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 235.902625,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -26784,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 235.869834,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": 394272,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 507.195875,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": 390064,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 498.141875,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 23
+        },
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -27232,
+          "otherDraftStillShown": true,
+          "outerAfter": 1957,
+          "outerBefore": 1957,
+          "readerFocused": true,
+          "settledMs": 235.831375,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": true,
+          "targetTop": -1822.749950349331,
+          "visibleControls": 23
+        }
+      }
+    ]
+  },
+  "pairedMedians": {
+    "mouse": {
+      "settledMs": 272.60337599999997,
+      "netHeapBytes": 419696,
+      "visibleControls": 0
+    },
+    "keyboard": {
+      "settledMs": 273.26199899999995,
+      "netHeapBytes": 419472,
+      "visibleControls": 0
+    }
+  }
+}

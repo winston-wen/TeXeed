@@ -21,7 +21,8 @@ private enum Probe {
 
     static func main() {
         let app = NSApplication.shared
-        let policy: NSApplication.ActivationPolicy = CommandLine.arguments.contains("--live-surface") ? .accessory : .prohibited
+        let visibleReader = CommandLine.arguments.contains("--live-surface") || CommandLine.arguments.contains("--qualified-draft")
+        let policy: NSApplication.ActivationPolicy = visibleReader ? .accessory : .prohibited
         guard app.activationPolicy() == policy || app.setActivationPolicy(policy) else { exit(2) }
         Task {
             do {
@@ -40,6 +41,8 @@ private enum Probe {
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
         #if !TEXEED_HISTORY_LEGACY_POPOVER
         if args.contains("--live-surface") { return try await live(in: root, fixture: fixture) }
+        if args.contains("--qualified-draft") { return try await qualifiedDraft(in: root, mouse: args.contains("--mouse"),
+                                                                                 observe: args.contains("--observe-qualified-draft")) }
         #endif
         let historical = args.contains("--before")
         let numberSize: CGFloat = args.contains("--baseline-number-font") ? 18 : 13
@@ -218,6 +221,111 @@ private enum Probe {
     }
 
     #if !TEXEED_HISTORY_LEGACY_POPOVER
+    static func qualifiedDraft(in root: String, mouse: Bool, observe: Bool) async throws -> [String: Any] {
+        let window = SurfaceWindow(contentRect: NSRect(x: 70, y: 90, width: 780, height: 727),
+                                   styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        let pane = AIWorkspaceView(frame: .zero)
+        window.contentView = pane
+        window.orderFrontRegardless()
+        defer { window.orderOut(nil) }
+        let controller = AIWorkspaceController(view: pane, window: window)
+        controller.show(root: root, selecting: "root")
+        let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "Missing live reader")
+        let scroll = try require(reader.enclosingScrollView, "Missing reader scroller")
+        let clip = scroll.contentView
+        let popup = try require(Mirror(reflecting: pane).children.first { $0.label == "equationPreview" }?.value as? AIEquationPreview,
+                                "Missing live popup instance")
+        let first = "第一轮尚未提交的整理。", second = "第二轮尚未提交的整理。"
+        func open(_ id: String, _ text: String) async throws {
+            pane.onEditAnswer?(id, nil)
+            try await until("revision focus for \(id)") { pane.focusedRevisionPanel?.revision.turnId == id }
+            let input = try require(window.firstResponder as? NSTextView, "Missing native revision source")
+            input.insertText(text, replacementRange: NSRange(location: 0, length: input.string.utf16.count))
+        }
+        func event(_ type: NSEvent.EventType, _ at: NSPoint, _ count: Int = 1) throws -> NSEvent {
+            try require(NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: 0,
+                                        windowNumber: window.windowNumber, context: nil, eventNumber: 0,
+                                        clickCount: count, pressure: 1), "No equation pointer")
+        }
+        func formulaRange() -> NSRange? {
+            guard let storage = reader.textStorage else { return nil }
+            var result: NSRange?
+            storage.enumerateAttribute(.texeedFormulaGroup, in: NSRange(location: 0, length: storage.length)) { value, range, stop in
+                if let formula = value as? AIFormulaGroup, formula.specification.source.hasPrefix("w=") {
+                    result = range
+                    stop.pointee = true
+                }
+            }
+            return result
+        }
+        func formulaTop() throws -> CGFloat {
+            let range = try require(formulaRange(), "Missing wide formula in actual transcript")
+            return try rectangle(range, in: reader).minY - clip.bounds.minY
+        }
+        try await until("the far-off equation link") { reader.string.contains("远处的跨轮引用") }
+        try await open("target", first)
+        try await open("other", second)
+        _ = window.makeFirstResponder(reader)
+        try await until("both drafts rendered") { reader.string.contains(first) && reader.string.contains(second) }
+        let link = (reader.string as NSString).range(of: "(1:1)", options: .backwards)
+        let linkBox = try rectangle(link, in: reader)
+        let visible = clip.bounds
+        clip.scroll(to: clip.constrainBoundsRect(NSRect(x: visible.minX, y: linkBox.minY - 100,
+                                                        width: visible.width, height: visible.height)).origin)
+        scroll.reflectScrolledClipView(clip)
+        pane.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(120))
+        let click = reader.convert(NSPoint(x: linkBox.midX, y: linkBox.midY), to: nil)
+        let savedY = clip.bounds.minY
+        let sourceSelection = (reader.string as NSString).range(of: "远处的跨轮引用")
+        reader.setSelectedRange(mouse ? sourceSelection : NSRange(location: link.location, length: link.length))
+        func selectedTextMatches() -> Bool {
+            let range = reader.selectedRange()
+            let wanted = mouse ? "远处的跨轮引用" : "(1:1)"
+            return NSMaxRange(range) <= (reader.string as NSString).length &&
+                (reader.string as NSString).substring(with: range) == wanted
+        }
+        reader.mouseDown(with: try event(.leftMouseDown, click))
+        reader.mouseUp(with: try event(.leftMouseUp, click))
+        try await until("preview tied to the actual cross-turn reference") { popup.contentView != nil }
+        try expect(clip.bounds.minY == savedY && reader.string.contains(first) && reader.string.contains(second) &&
+                   selectedTextMatches(),
+                   "A preview changed the reading position or closed a revision")
+
+        let start = ContinuousClock.now
+        let bytes = heap()
+        if mouse {
+            reader.mouseDown(with: try event(.leftMouseDown, click, 2))
+            reader.mouseUp(with: try event(.leftMouseUp, click, 2))
+        } else {
+            let key = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control, timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: "\r", charactersIgnoringModifiers: "\r",
+                isARepeat: false, keyCode: 36), "No Ctrl+Enter")
+            reader.keyDown(with: key)
+        }
+        try await until("formula preview closed for the jump") { popup.contentView == nil }
+        if !observe { try await until("target shows the published answer") { !reader.string.contains(first) } }
+        try await Task.sleep(for: .milliseconds(220))
+        let y = try formulaTop()
+        let targetDraftStillShown = reader.string.contains(first)
+        let otherDraftStillShown = reader.string.contains(second)
+        let report: [String: Any] = ["method": mouse ? "double click" : "Ctrl+Enter", "targetTop": y,
+            "targetDraftStillShown": targetDraftStillShown, "otherDraftStillShown": otherDraftStillShown,
+            "outerBefore": savedY, "outerAfter": clip.bounds.minY, "readerFocused": window.firstResponder === reader,
+            "sourceSelectionRetained": selectedTextMatches(), "settledMs": elapsed(start), "netHeapBytes": heap() - bytes,
+            "visibleControls": views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+        if !observe {
+            try expect(!targetDraftStillShown && otherDraftStillShown, "The jump changed the wrong revision editor")
+            try expect(abs(y - 24) <= 2, "Wide formula did not reach the expected inset: \(y)")
+            try expect(window.firstResponder === reader && selectedTextMatches(),
+                       "The jump changed the source focus or selection")
+        }
+        controller.close()
+        await controller.finishCleanup()
+        return report
+    }
+
     static func live(in root: String, fixture: Fixture) async throws -> [String: Any] {
         let previousApplication = NSWorkspace.shared.frontmostApplication
         defer {
@@ -284,14 +392,13 @@ private enum Probe {
         func rect(_ r: NSRect) -> [CGFloat] { [r.minX, r.minY, r.width, r.height] }
 
         let (first, coordinate) = try bring("(1)")
-        let initial = clip.bounds.origin
         view.mouseDown(with: try mouse(.leftMouseDown, at: coordinate))
         view.mouseUp(with: try mouse(.leftMouseUp, at: NSPoint(x: coordinate.x + 8, y: coordinate.y)))
         try expect(popup.contentView == nil, "A drag through the reference opened the preview")
         view.mouseDown(with: try mouse(.leftMouseDown, at: coordinate))
         try expect(popup.contentView == nil, "Equation preview opened on the first press")
         view.mouseUp(with: try mouse(.leftMouseUp, at: coordinate))
-        try await until("cached single-line vector and caption") { (findMath()?.image?.size.height ?? 0) > 22 }
+        try await until("cached single-line vector and caption") { (findMath()?.image?.size.width ?? 0) > 100 }
         let single = try rootView()
         let panel = try require(single.window, "Preview is not an owned panel")
         try expect(panel.parent === attached && !panel.canBecomeKey && attached.firstResponder === view,
@@ -311,6 +418,7 @@ private enum Probe {
         try expect(abs(mathFrame.minX - 13) < 0.01 && abs(mathFrame.minY - 9) < 0.01
                    && abs(numberFrame.minX - mathFrame.maxX - 12) < 0.01 && number.font?.pointSize == 13,
                    "Formula, inset and caption gap did not match the dock order")
+        let initial = clip.bounds.origin
         try click(coordinate)
         try expect(popup.contentView === single,
                    "A second ordinary click replaced the preview; open=\(popup.contentView != nil), before=\(initial), now=\(clip.bounds.origin)")
@@ -378,7 +486,13 @@ private enum Probe {
                            "A wheel event moved the preview or underlying transcript")
             }
             let thickness = horizontal ? dimensions.height : dimensions.width
-            if horizontal { try expect(abs(surface.bounds.width - 696) <= 0.75, "The wide preview exceeds the measured 800-point reading cap") }
+            if horizontal {
+                // The footer spans from the body text edge to four points before
+                // the scroll viewport edge. The preview uses eight points less.
+                let expected = clip.bounds.width - (56 - 8) - 4 - 8
+                try expect(abs(surface.bounds.width - expected) <= 0.75,
+                           "Wide preview width \(surface.bounds.width) differs from cap \(expected)")
+            }
             try expect(abs(thickness - (horizontal ? 12 : 14)) < 0.01, "Wrong " + name + " rail thickness: \(dimensions)")
             let knob = rail.rect(for: .knob)
             let origin = rail.convert(NSPoint(x: knob.midX, y: knob.midY), to: nil)

@@ -204,6 +204,73 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.reload();
     assert.deepEqual(await cross.allTextContents(),['(1:2)','(1:17)','(4:eq:a ?)','(eq:a ?)','(1)']);
     assert.equal(await page.locator('#composer').inputValue(),'跨轮阅读时的草稿');
+    await page.setViewportSize({width:920,height:760});
+    for(const keyboard of [false,true]){
+      await page.evaluate(()=>{
+        newConversation();
+        const filler=Array.from({length:36},(_,n)=>'中间段 '+(n+1)+'。').join('\n\n');
+        const wide=Array.from({length:64},(_,n)=>'a_{'+n+'}').join('+');
+        current().turns=[
+          {id:'edit-origin',question:'推导',answer:'已保存青石。\n\n$$w='+wide+'\\label{eq:wide}$$\n\n'+filler},
+          {id:'edit-neighbor',question:'旁例',answer:'已保存白鹭。'},
+          {id:'edit-source',question:'依据是什么？',answer:'保留这段选区。见公式 \\eqref{1:eq:wide}。'},
+        ];
+        current().draft='保留未发送文字';
+        renderConversation();persist();
+      });
+      async function addDraft(id,text){
+        const footer=page.locator('#'+id+' .turn-footer');
+        await footer.click({button:'right'});
+        await page.getByRole('menuitem',{name:'整理这一轮',exact:true}).click();
+        const words=page.locator('#'+id+' .revision-editor .words').first();
+        await words.click();
+        await words.evaluate(node=>getSelection().collapse(node,node.childNodes.length));
+        await page.keyboard.insertText(text);
+      }
+      await addDraft('edit-origin','青石草稿。');
+      await addDraft('edit-neighbor','白鹭草稿。');
+      const originEditor=page.locator('#edit-origin .revision-editor');
+      const neighborEditor=page.locator('#edit-neighbor .revision-editor');
+      const neighbor=await neighborEditor.elementHandle();
+      const link=page.locator('#edit-source .equation-ref');
+      await place(link);
+      if(keyboard)await link.focus();
+      else await page.locator('#reader').focus();
+      await link.evaluate(node=>getSelection().setBaseAndExtent(node.previousSibling,0,node.previousSibling,7));
+      const prior=await page.evaluate(()=>getSelection().toString());
+      assert.equal(prior,'保留这段选区。');
+      const before=await position(link);
+      if(keyboard)await page.keyboard.press('Enter');
+      else await link.click();
+      await page.locator('#equation-preview').waitFor();
+      assert.equal(await originEditor.count(),1);
+      assert.equal(await neighborEditor.count(),1);
+      assert.deepEqual(await position(link),before);
+      if(keyboard)await page.keyboard.press('Control+Enter');
+      else await link.dblclick();
+      await waitForTarget('edit-origin-eq-1');
+      assert.equal(await page.locator('#equation-preview').count(),0);
+      assert.equal(await originEditor.count(),0);
+      assert.equal(await neighborEditor.evaluate((node,old)=>node===old,neighbor),true);
+      const result=await page.evaluate(()=>{
+        const reader=document.getElementById('reader'),target=document.getElementById('edit-origin-eq-1');
+        const disk=JSON.parse(localStorage.getItem(KEY)).conversations.find(c=>c.id===current().id);
+        return {
+          y:target.getBoundingClientRect().top-reader.getBoundingClientRect().top,
+          selection:getSelection().toString(),
+          focus:document.activeElement===reader?'reader':document.activeElement.className,
+          drafts:disk.turns.slice(0,2).map(t=>JSON.stringify(t.readingRevisionDraft)),
+          published:disk.turns.slice(0,2).map(t=>[t.answer.slice(0,6),t.readingRevisions?.length||0]),
+        };
+      });
+      assert.ok(Math.abs(result.y-24)<1,result.y);
+      assert.equal(result.selection,prior);
+      assert.match(result.focus,keyboard?/^equation-ref\b/:/^reader$/);
+      assert.match(result.drafts[0],/青石草稿/);
+      assert.match(result.drafts[1],/白鹭草稿/);
+      assert.deepEqual(result.published,[['已保存青石。',0],['已保存白鹭。',0]]);
+      assert.equal(await page.locator('#composer').inputValue(),'保留未发送文字');
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: single and multiline formula previews preserve viewport, folds and draft; double click, direct ref and keyboard reach the target.');
   } finally {

@@ -138,6 +138,7 @@ private extension NSAttributedString.Key {
     var onOpenSourceReference: ((AIChatSourceReference) -> Void)?
     var onCitationHistory: ((AIReference) -> Void)?
     var onEditAnswer: ((String, AIRevisionLocation?) -> Void)?
+    var onLeaveRevisionForEquation: ((String) async throws -> Void)?
     var onRevisionHistory: ((String) -> Void)?
     private let transcript = AIReadingTextView()
     private let reading: AIWorkspaceReadingScrollView
@@ -235,6 +236,7 @@ private extension NSAttributedString.Key {
     private let pictureAssets = AIReadingPictures()
     private var hasPictures = false
     private let equationPreview = AIEquationPreview()
+    private var deferredEquationJump: Task<Void, Never>?
     private var equationDestinations: [String: AIFormulaTarget] = [:]
     private var historicalEquationLinks: [String: AIAnswerFormula] = [:]
     private var liveEquationLinks: [String: AIAnswerFormula] = [:]
@@ -740,6 +742,7 @@ private extension NSAttributedString.Key {
             equationPreview.close()
         }
         if replacingConversation {
+            deferredEquationJump?.cancel()
             if let previous = readingScope, let position = snapshotReadingPosition() {
                 viewportByConversation[previous] = position
             }
@@ -1584,6 +1587,7 @@ private extension NSAttributedString.Key {
 
     private func trackReadingNavigation(finished: Bool) {
         if !finished {
+            deferredEquationJump?.cancel()
             historyRevealPending = false
             cancelViewportRestore()
             practiceWidthAnchor = nil
@@ -3225,6 +3229,7 @@ private extension NSAttributedString.Key {
     }
 
     private func revealFocusRect(_ row: NSRect?) {
+        deferredEquationJump?.cancel()
         cancelViewportRestore()
         cancelWidthReadingRestore()
         guard let row else { return }
@@ -5473,6 +5478,7 @@ private extension NSAttributedString.Key {
 
     func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil, context: (String?, String?)? = nil,
                 bookmark: Bool = false, moveFocus: Bool = true, preserveSelection: Bool = false) {
+        deferredEquationJump?.cancel()
         let segments = current?.turns.first(where: { $0.id == anchor.turnId })?.segments ?? []
         let linked = owner.flatMap { owner in segments.first { $0.linkOffsets?[owner] != nil } }
         let original = segments.first { $0.id == anchor.segmentId && $0.id != linked?.id }
@@ -6414,6 +6420,7 @@ private extension NSAttributedString.Key {
     }
 
     func activateEquation(_ key: String, at character: Int, in reader: AIReadingTextView, jump: Bool) -> Bool {
+        if !jump { deferredEquationJump?.cancel() }
         if key.hasPrefix("texeed-history-equation:") {
             guard let history = historicalEquationLinks[String(key.dropFirst("texeed-history-equation:".count))],
                   let preview = history.historicalPreview else { return false }
@@ -6453,39 +6460,69 @@ private extension NSAttributedString.Key {
     }
 
     private func navigateEquation(_ target: AIFormulaTarget, qualified: Bool) {
+        deferredEquationJump?.cancel()
+        equationPreview.close()
+        cancelViewportRestore()
+        cancelWidthReadingRestore()
+        followsLiveReply = false
+        if qualified, revisionSurfaces[target.turnId] != nil, let leaveRevision = onLeaveRevisionForEquation {
+            let scope = readingScope
+            deferredEquationJump = Task { [weak self] in
+                guard !Task.isCancelled, self?.readingScope == scope else { return }
+                do {
+                    try await leaveRevision(target.turnId)
+                } catch {
+                    if let self, !Task.isCancelled, readingScope == scope { showNotice(error.localizedDescription) }
+                    return
+                }
+                guard let self, !Task.isCancelled, readingScope == scope,
+                      window != nil, !isHiddenOrHasHiddenAncestor else { return }
+                scrollToEquation(target, qualified: true)
+            }
+        } else {
+            scrollToEquation(target, qualified: qualified)
+        }
+    }
+
+    private func scrollToEquation(_ target: AIFormulaTarget, qualified: Bool) {
         let source = NSRange(location: target.offset, length: target.length)
         guard let segment = historyPage?.segment ?? current?.turns.first(where: { $0.id == target.turnId })?
             .segments.first(where: { $0.id == target.segmentId }) else { return }
-        equationPreview.close()
         revealHeadingPath(turnID: target.turnId, segment: segment, offset: target.offset)
         let destination = readerForSource(turn: target.turnId, segment: target.segmentId, source: source)
         guard let range = visibleAnswerRange(turn: target.turnId, segment: target.segmentId, source: source, in: destination)
         else { return }
         practiceWidthAnchor = nil
         cancelWidthReadingRestore()
-        followsLiveReply = false
-        self.layoutSubtreeIfNeeded()
+        layoutSubtreeIfNeeded()
+        let clip = reading.contentView
+        let originInset: CGFloat = 24
         if destination !== transcript, let table = tablePlacements.first(where: { $0.view.textView === destination }) {
+            if table.view.superview == nil, let frame = placementRectangle(table.offset, in: transcript) {
+                let y = max(0, frame.minY - (qualified ? originInset : 0))
+                ensureReadingExtent(through: NSRect(x: clip.bounds.minX, y: y, width: clip.bounds.width, height: clip.bounds.height))
+                scrollReading(to: y, clip: clip)
+            }
             placeReadingOverlays()
             table.view.reveal(range)
         }
-        guard let window else { return }
-        let targetRect = destination.firstRect(forCharacterRange: range, actualRange: nil)
-        guard !targetRect.isEmpty else { return }
-        let local = transcript.convert(window.convertFromScreen(targetRect), from: nil)
-        let clip = reading.contentView
+        // Input-method rectangles can be empty for offscreen text. The layout manager
+        // supplies the destination glyph in document coordinates before the scroll.
+        guard let glyph = placementRectangle(range.location, in: destination), !glyph.isEmpty else { return }
+        let local = transcript.convert(glyph, from: destination)
         let bounds = clip.bounds
         let start = local.minY - bounds.minY, end = local.maxY - bounds.minY
         let height = bounds.height
         let delta: CGFloat
-        if qualified { delta = start - 30 }
+        if qualified { delta = start - originInset }
         else if start <= 0 && end >= height { delta = 0 }
         else if start < 0 { delta = max(start, end - height) }
         else if end > height { delta = min(start, end - height) }
         else { delta = 0 }
         guard abs(delta) > 0.5 else { return }
-        clip.scroll(to: clip.constrainBoundsRect(bounds.offsetBy(dx: 0, dy: delta)).origin)
-        reading.reflectScrolledClipView(clip)
+        let y = max(0, bounds.minY + delta)
+        ensureReadingExtent(through: NSRect(origin: NSPoint(x: bounds.minX, y: y), size: bounds.size))
+        scrollReading(to: y, clip: clip)
     }
 
     private func showEquationPreview(_ key: String, _ spec: AIMathSpec?, caption: String?, accessibleTeX: String?,

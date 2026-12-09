@@ -4044,15 +4044,22 @@ function prepareReadingLayout(answer){
 function jumpToEquation(b,{center=false}={}){const id=b.dataset.equationRef,turn=current().turns.find(t=>t.id===b.dataset.equationTurn);
  if(!turn){if(!b.dataset.direct)previewEquation(b);return;}
  closeEquationPreview();cancelReadingRestore();
- if(revealFoldedTurn(turn))renderTurns();
+ if(b.dataset.qualified&&window.turnRevision?.leaveForEquation(turn)===false)return;
+ const source=b.closest('.turn');
+ const focusedIndex=b===document.activeElement&&source?[...source.querySelectorAll('[data-equation-ref]')].indexOf(b):-1;
+ function refresh(){
+  renderTurns(true);
+  if(focusedIndex>=0)$(source.id)?.querySelectorAll('[data-equation-ref]')[focusedIndex]?.focus({preventScroll:true});
+ }
+ if(revealFoldedTurn(turn))refresh();
  const target=$(id);if(!target?.closest('.answer'))return;
- if(revealHeadingAncestors(turn,target))renderTurns();
+ if(revealHeadingAncestors(turn,target))refresh();
  queueReadingNavigation(()=>{const target=$(id);if(!target)return;
   if(center){scrollToReadingTarget(target,'center');saveReading();return;}
   const reader=$('reader'),view=reader.getBoundingClientRect(),rect=target.getBoundingClientRect();
   lastReaderBounds=view;readerRounding=0;chromeScrollOffset=null;
   const start=rect.top-view.top,end=rect.bottom-view.top,height=reader.clientHeight;
-  const movement=b.dataset.qualified?start-30:start<=0&&end>=height?0:start<0?Math.max(start,end-height):end>height?Math.min(start,end-height):0;
+  const movement=b.dataset.qualified?start-24:start<=0&&end>=height?0:start<0?Math.max(start,end-height):end>height?Math.min(start,end-height):0;
   if(Math.abs(movement)>.5)reader.scrollTop+=movement;
   saveReading();
  });
