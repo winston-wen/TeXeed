@@ -1,0 +1,110 @@
+[
+  {
+    "candidate": {
+      "caretAfterPointer": {
+        "copied": "另一个可复制的段落。",
+        "dispatchMs": 0.594208,
+        "focusAndViewportPreserved": true,
+        "menuRows": 8,
+        "netHeapBytes": 78352,
+        "settledHeapBytes": -44128,
+        "settledMs": 77.50075,
+        "shown": true,
+        "visibleViews": 66
+      },
+      "composer": {
+        "copied": "",
+        "dispatchMs": 1.469375,
+        "focusAndViewportPreserved": true,
+        "menuRows": 3,
+        "netHeapBytes": 68112,
+        "settledHeapBytes": 236864,
+        "settledMs": 82.424708,
+        "shown": true,
+        "visibleViews": 66
+      },
+      "freshAnswerCaret": {
+        "copied": "等待答题的普通回答正文。",
+        "dispatchMs": 4.678084,
+        "focusAndViewportPreserved": true,
+        "menuRows": 8,
+        "netHeapBytes": 802672,
+        "settledHeapBytes": 725968,
+        "settledMs": 83.311459,
+        "shown": true,
+        "visibleViews": 66
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 3,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIBranchNavigationBar": 1,
+        "AIBranchNavigationButton": 3,
+        "AIComposer": 1,
+        "AIComposerClipView": 1,
+        "AIComposerFocusPanel": 1,
+        "AIComposerFooter": 1,
+        "AIComposerFooterLabel": 2,
+        "AIComposerItemButton": 2,
+        "AIComposerKeyboardButton": 3,
+        "AIComposerLineNumbers": 1,
+        "AIComposerNotice": 1,
+        "AIComposerOptionsButton": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIReadingScrollbar": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldFocusTarget": 3,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceReadingScrollView": 1,
+        "AIWorkspaceView": 1,
+        "Caption": 3,
+        "NSBannerView": 1,
+        "NSButtonImageView": 4,
+        "NSButtonTextField": 2,
+        "NSClipView": 2,
+        "NSHardPocketView": 1,
+        "NSStackView": 6,
+        "NSTextFieldSimpleLabel": 2,
+        "NSView": 8
+      },
+      "optionsAndRevisionMenu": true,
+      "shiftF10AfterPointer": {
+        "copied": "另一个可复制的段落。",
+        "dispatchMs": 1.009041,
+        "focusAndViewportPreserved": true,
+        "menuRows": 8,
+        "netHeapBytes": 84752,
+        "settledHeapBytes": 319824,
+        "settledMs": 78.015583,
+        "shown": true,
+        "visibleViews": 66
+      },
+      "tableCaret": {
+        "copied": "右栏词句",
+        "dispatchMs": 1.300459,
+        "focusAndViewportPreserved": true,
+        "menuRows": 8,
+        "netHeapBytes": 87504,
+        "settledHeapBytes": 61184,
+        "settledMs": 78.65675,
+        "shown": true,
+        "visibleViews": 66
+      },
+      "tableSelection": {
+        "copied": "",
+        "dispatchMs": 1.441292,
+        "focusAndViewportPreserved": true,
+        "menuRows": 8,
+        "netHeapBytes": 90688,
+        "settledHeapBytes": -97968,
+        "settledMs": 82.467584,
+        "shown": true,
+        "visibleViews": 66
+      }
+    }
+  }
+]

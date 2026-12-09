@@ -1,5 +1,6 @@
 import AppKit
 import Darwin
+import ObjectiveC
 
 @MainActor private final class ProbeWindow: TeXeedWindow {
     override var isKeyWindow: Bool { true }
@@ -53,6 +54,8 @@ import Darwin
         let testActions = CommandLine.arguments.contains("--actions")
         let numberPerformance = CommandLine.arguments.contains("--number-performance")
         let keyboardContext = CommandLine.arguments.contains("--keyboard-context")
+        let menuKey = CommandLine.arguments.contains("--menu-key")
+        let shiftControl = CommandLine.arguments.contains("--shift-control")
         let keyboardActions = CommandLine.arguments.contains("--keyboard-actions")
         let richTableCopy = CommandLine.arguments.contains("--rich-table-copy")
         let tableCopy = richTableCopy || CommandLine.arguments.contains("--table-copy")
@@ -310,6 +313,121 @@ import Darwin
             } else {
                 try check(!focusObservation().values.contains(true), "The offscreen test activated")
             }
+            print(String(decoding: try JSONSerialization.data(withJSONObject: results, options: [.sortedKeys]), as: UTF8.self))
+            return
+        }
+
+        if menuKey {
+            let method = try require(class_getInstanceMethod(AIReadingTextView.self, #selector(AIReadingTextView.copyContextRange(_:))),
+                                     "Could not inspect the copy command")
+            var copied: String?
+            let capture: @convention(block) (AIReadingTextView, NSMenuItem) -> Void = { target, item in
+                if let range = (item.representedObject as? NSValue)?.rangeValue {
+                    copied = (target.string as NSString).substring(with: range)
+                }
+            }
+            let replacement = imp_implementationWithBlock(capture)
+            let implementation = method_setImplementation(method, replacement)
+            defer { method_setImplementation(method, implementation); imp_removeBlock(replacement) }
+            func ownedMenu() -> NSWindow? {
+                window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ReadingMenuPopup" }
+            }
+            func press(_ code: UInt16, _ character: String, flags: NSEvent.ModifierFlags = [], on target: NSWindow) throws {
+                let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: target.windowNumber, context: nil,
+                    characters: character, charactersIgnoringModifiers: character, isARepeat: false, keyCode: code), "Missing menu key event")
+                NSApp.sendEvent(event)
+            }
+            func testMenu(_ name: String, in target: NSTextView, selection: NSRange, commands: [String], enabled: [Bool],
+                          usingShift: Bool = false, expectedCopy: String? = nil) async throws {
+                try check(selection.location != NSNotFound && window.makeFirstResponder(target), "Could not focus \(name)")
+                target.setSelectedRange(selection)
+                let y = viewport.bounds.minY
+                let horizontal = target.enclosingScrollView?.contentView.bounds.minX
+                let before = heap(), start = DispatchTime.now().uptimeNanoseconds
+                let shift = usingShift || shiftControl
+                try press(shift ? 109 : 110, shift ? "\u{F70D}" : "\u{F735}", flags: shift ? .shift : [], on: window)
+                let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
+                let panel = ownedMenu()
+                let rows = panel?.contentView.map(views)?.filter { $0.accessibilityRole() == .menuItem }
+                    .sorted { $0.frame.minY < $1.frame.minY } ?? []
+                let opens = !baseline || shift
+                try check(opens ? panel != nil && rows.compactMap { $0.accessibilityLabel() } == commands &&
+                    Array(rows.prefix(enabled.count)).map { $0.isAccessibilityEnabled() } == enabled : panel == nil,
+                          "Unexpected keyboard menu or command state for \(name): \(rows.compactMap { $0.accessibilityLabel() })")
+                try check(window.firstResponder === target && target.selectedRange() == selection && abs(viewport.bounds.minY - y) < 0.5 &&
+                    target.enclosingScrollView?.contentView.bounds.minX == horizontal, "The menu changed focus, selection or viewport in \(name)")
+                let bytes = heap() - before
+                copied = nil
+                if let panel, let expectedCopy {
+                    let copy = try require(rows.first { $0.accessibilityLabel() == "复制所在段落" }, "No paragraph command in \(name)")
+                    try check(copy.accessibilityPerformPress() && copied == expectedCopy,
+                              "The command in \(name) copied \(String(describing: copied))")
+                    if ownedMenu() != nil { try press(53, "\u{1b}", on: panel) }
+                } else if let panel { try press(53, "\u{1b}", on: panel) }
+                try await Task.sleep(for: .milliseconds(75))
+                try check(ownedMenu() == nil && window.firstResponder === target && target.selectedRange() == selection,
+                          "Closing the menu changed focus or selection for \(name)")
+                results[name] = ["shown": panel != nil, "dispatchMs": elapsed, "netHeapBytes": bytes,
+                    "settledMs": Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6,
+                    "settledHeapBytes": heap() - before,
+                    "menuRows": rows.count, "visibleViews": visibleViews().count,
+                    "copied": copied ?? "", "focusAndViewportPreserved": true]
+            }
+            let commands = bodyMenu + revisionMenu
+            let caretCommands = [true, false, false, false, true, true, true, true]
+            reader.scrollRangeToVisible(completed)
+            try await testMenu("freshAnswerCaret", in: reader, selection: NSRange(location: completed.location + 2, length: 0),
+                         commands: commands, enabled: caretCommands, expectedCopy: waitingText + "。")
+            try sendPointer("earlier paragraph", at: point(completed), secondary: true)
+            let pointer = try require(ownedMenu(), "Pointer did not open the earlier paragraph menu")
+            try press(53, "\u{1b}", on: pointer)
+            let alternateText = "另一个可复制的段落。"
+            let alternate = source.range(of: alternateText)
+            try check(alternate.location != NSNotFound, "Missing adjacent paragraph")
+            reader.scrollRangeToVisible(alternate)
+            let caret = NSRange(location: alternate.location + 2, length: 0)
+            try await testMenu("caretAfterPointer", in: reader, selection: caret, commands: commands, enabled: caretCommands, expectedCopy: alternateText)
+            try await testMenu("shiftF10AfterPointer", in: reader, selection: caret, commands: commands, enabled: caretCommands,
+                         usingShift: true, expectedCopy: alternateText)
+            let table = try require(views(pane).compactMap { $0 as? AIReadingTextView }
+                .first { $0 !== reader && $0.string.contains("右栏词句") }, "Missing native table reader")
+            let cell = (table.string as NSString).range(of: "右栏词句")
+            try await testMenu("tableCaret", in: table, selection: NSRange(location: cell.location, length: 0),
+                         commands: commands, enabled: caretCommands, expectedCopy: "右栏词句")
+            try await testMenu("tableSelection", in: table, selection: NSRange(location: cell.location, length: 3),
+                               commands: commands, enabled: Array(repeating: true, count: commands.count))
+            try await testMenu("composer", in: composer, selection: NSRange(location: 0, length: 2),
+                         commands: ["剪切(T)", "复制(C)", "粘贴(P)"], enabled: [true, true])
+            if keyboardActions {
+                let options = try require(views(pane).first { $0.accessibilityLabel() == "添加圈点与对话操作" }, "Missing composer add button")
+                try check(window.makeFirstResponder(options), "Could not focus add button")
+                try press(110, "\u{F735}", on: window)
+                let optionsMenu = try require(window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.OptionsPopup" },
+                                              "Menu key did not open the composer options")
+                try press(53, "\u{1b}", on: optionsMenu)
+                try check(window.firstResponder === options, "Closing options changed focus")
+
+                reader.scrollRangeToVisible(alternate)
+                try check(window.makeFirstResponder(reader), "Could not focus the paragraph for revision")
+                reader.setSelectedRange(caret)
+                try press(110, "\u{F735}", on: window)
+                let paragraphMenu = try require(ownedMenu()?.contentView, "Missing paragraph menu")
+                let edit = try require(views(paragraphMenu).first { $0.accessibilityLabel() == "整理这一段" }, "Missing revision command")
+                try check(edit.accessibilityPerformPress(), "Could not invoke revision command")
+                let editor = try await awaitValue("editable paragraph mounted") {
+                    views(pane).compactMap { $0 as? NSTextView }.first { $0 !== composer && $0.isEditable && $0.string.contains(alternateText) }
+                }
+                try check(window.makeFirstResponder(editor), "Could not focus the revision editor")
+                editor.setSelectedRange(NSRange(location: 1, length: 2))
+                try press(110, "\u{F735}", on: window)
+                let revisionMenu = try require(ownedMenu(), "Menu key did not open the revision editor commands")
+                try press(53, "\u{1b}", on: revisionMenu)
+                try check(window.firstResponder === editor && editor.selectedRange() == NSRange(location: 1, length: 2),
+                          "Revision menu changed the editor's selection or focus")
+                results["optionsAndRevisionMenu"] = true
+            }
+            try check(composer.string == draft, "The menu changed the composer draft")
             print(String(decoding: try JSONSerialization.data(withJSONObject: results, options: [.sortedKeys]), as: UTF8.self))
             return
         }

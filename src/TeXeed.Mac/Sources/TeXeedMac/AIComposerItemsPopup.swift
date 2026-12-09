@@ -22,8 +22,7 @@ import AppKit
 
     private func openFromKey(_ event: NSEvent) -> Bool {
         guard isEnabled else { return false }
-        let flags = event.modifierFlags.intersection([.shift, .control, .command, .option])
-        if flags == .shift && event.keyCode == 109 { // F10
+        if TeXeedTextContextMenu.matchesKeyboardShortcut(event) {
             if !event.isARepeat { openContext?(nil) }
             return true
         }

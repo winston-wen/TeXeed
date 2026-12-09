@@ -43,7 +43,7 @@ import AppKit
         if event.keyCode == 48, (modifiers.isEmpty || modifiers == .shift),
            move?(modifiers == .shift) == true { return }
         if event.keyCode == 53, modifiers.isEmpty, dismiss?() == true { return }
-        if event.keyCode == 109, modifiers == .shift, openMenu?() == true { return }
+        if TeXeedTextContextMenu.matchesKeyboardShortcut(event), openMenu?() == true { return }
         if modifiers.isEmpty, [36, 49, 76].contains(event.keyCode) {
             if event.keyCode == 49, let spacePress {
                 if !event.isARepeat && !spaceDown {

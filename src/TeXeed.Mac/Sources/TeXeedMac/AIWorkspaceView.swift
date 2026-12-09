@@ -7489,7 +7489,7 @@ private extension NSAttributedString.Key {
             let modifiers = event.modifierFlags.intersection([.control, .shift, .command, .option])
             if (modifiers.isEmpty || modifiers == .shift), tabReading?(modifiers == .shift) == true { return }
         }
-        if event.keyCode == 109, event.modifierFlags.intersection([.control, .shift, .command, .option]) == .shift,
+        if TeXeedTextContextMenu.matchesKeyboardShortcut(event),
            contextMenuKey?() == true { return }
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .control,
            let command = event.charactersIgnoringModifiers, ["s", "z"].contains(command),
@@ -7953,7 +7953,7 @@ private extension NSAttributedString.Key {
     }
 
     override func keyDown(with event: NSEvent) {
-        if event.keyCode == 109, event.modifierFlags.intersection([.shift, .control, .command, .option]) == .shift,
+        if TeXeedTextContextMenu.matchesKeyboardShortcut(event),
            !hasMarkedText(), let window {
             let caret = firstRect(forCharacterRange: NSRange(location: selectedRange().location, length: 0), actualRange: nil)
             let point = convert(window.convertPoint(fromScreen: NSPoint(x: caret.minX, y: caret.minY)), from: nil)

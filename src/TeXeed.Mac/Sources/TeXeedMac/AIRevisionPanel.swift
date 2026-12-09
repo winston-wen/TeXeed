@@ -778,8 +778,7 @@ private final class RevisionPartBox: NSObject {
 
     override func keyDown(with event: NSEvent) {
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        if !hasMarkedText(), event.keyCode == 109,
-           modifiers.intersection([.control, .shift, .command, .option]) == .shift,
+        if !hasMarkedText(), TeXeedTextContextMenu.matchesKeyboardShortcut(event),
            let window, let menu = context?(), let onContextMenu {
             let screen = firstRect(forCharacterRange: selectedRange(), actualRange: nil)
             let point = convert(window.convertPoint(fromScreen: NSPoint(x: screen.minX, y: screen.minY)), from: nil)

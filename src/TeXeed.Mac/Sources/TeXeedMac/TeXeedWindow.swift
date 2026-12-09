@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 
 /// A view whose feature-specific menu takes precedence over the plain text menu.
 protocol TeXeedContextMenuProvider: AnyObject {}
@@ -36,6 +37,12 @@ extension TeXeedWindowContextMenu {
 
 @MainActor
 enum TeXeedTextContextMenu {
+    static func matchesKeyboardShortcut(_ event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection([.control, .shift, .command, .option])
+        return (event.keyCode == kVK_ContextualMenu && modifiers.isEmpty) ||
+            (event.keyCode == kVK_F10 && modifiers == .shift)
+    }
+
     static func editing(_ editor: NSTextView, menu supplied: NSMenu? = nil, showsAccessKeys: Bool = false) -> NSMenu {
         let secure = editor.delegate is NSSecureTextField
         let menu = supplied ?? NSMenu()

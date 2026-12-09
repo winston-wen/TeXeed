@@ -19,7 +19,7 @@ BUILD.__globals__["HERE"] = HERE
 SOURCES = "src/TeXeed.Mac/Sources/TeXeedMac"
 
 
-def seed(directory, actions, keyboard_context=False, table_copy=False, rich_table_copy=False):
+def seed(directory, actions, keyboard_context=False, table_copy=False, rich_table_copy=False, menu_key=False):
     project = directory / "Project"
     project.mkdir(parents=True)
     home = directory / "core"
@@ -28,6 +28,7 @@ def seed(directory, actions, keyboard_context=False, table_copy=False, rich_tabl
     stamp = "1970-01-01T00:00:00Z"
     formatted = "前述。\n\n$$E=mc^2\\label{energy}\\tag{6}$$\n\n后述。"
     waiting = "等待答题的普通回答正文。"
+    completed = waiting + "\n\n另一个可复制的段落。" if menu_key else waiting
     field = "{{textarea:clarification}}"
     def segment(identity, answer):
         return dict(Id=identity, Kind="final", Text=answer, CreatedAt=stamp)
@@ -37,7 +38,7 @@ def seed(directory, actions, keyboard_context=False, table_copy=False, rich_tabl
                     Segments=segments or [segment(identity + "-answer", answer)], **fields)
     conversation = dict(Id="context-fixture", Title="右键对照", Draft="等待中的本地草稿" if actions else "原会话未发送草稿", Permission=2,
                         Turns=[turn("formula", "公式右键夹具", formatted, AnsweredAt=stamp, EndedAt=stamp),
-                               turn("completed-plain", "同文已完成夹具", waiting, AnsweredAt=stamp, EndedAt=stamp),
+                               turn("completed-plain", "同文已完成夹具", completed, AnsweredAt=stamp, EndedAt=stamp),
                                turn("waiting", "等待答题夹具", waiting + "\n\n" + field,
                                     segments=[segment("waiting-body", waiting), segment("waiting-form", field)],
                                     EndReason="input", PendingInputSegmentIds=["waiting-form"],
@@ -46,9 +47,9 @@ def seed(directory, actions, keyboard_context=False, table_copy=False, rich_tabl
         reference = dict(Id="keyboard-citation", Number=1, Title="AI 回答批注", Question="核对已发送引文",
                          AnswerAnchor=dict(TurnId="completed-plain", SegmentId="completed-plain-answer",
                                            Quote=waiting, Offset=0, TextOffset=0, Length=len(waiting),
-                                           Revision=sha256(waiting.encode()).hexdigest().upper()))
+                                           Revision=sha256(completed.encode()).hexdigest().upper()))
         conversation["Turns"].insert(2, turn("keyboard-table", "键盘表格夹具", "| 标题 | 右栏 |\n| --- | --- |\n| 左栏文字 | 右栏词句 |",
-                                             AnsweredAt=stamp, EndedAt=stamp, SentAnnotations=[reference]))
+                                             AnsweredAt=stamp, EndedAt=stamp, SentAnnotations=[] if menu_key else [reference]))
     if table_copy or rich_table_copy:
         fields = {}
         if rich_table_copy:
@@ -71,8 +72,8 @@ def seed(directory, actions, keyboard_context=False, table_copy=False, rich_tabl
 
 
 def run(executable, work, bridge, baseline, actions, baseline_glyph, number_performance=False, keyboard_context=False,
-        keyboard_actions=False, table_copy=False, rich_table_copy=False):
-    project, home = seed(work, actions, keyboard_context, table_copy, rich_table_copy)
+        keyboard_actions=False, table_copy=False, rich_table_copy=False, menu_key=False, shift_control=False):
+    project, home = seed(work, actions, keyboard_context, table_copy, rich_table_copy, menu_key)
     environment = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
     flags = ["--baseline"] if baseline else []
     if baseline and baseline_glyph:
@@ -85,6 +86,10 @@ def run(executable, work, bridge, baseline, actions, baseline_glyph, number_perf
         flags.append("--keyboard-context")
     if keyboard_actions:
         flags.append("--keyboard-actions")
+    if menu_key:
+        flags.append("--menu-key")
+    if shift_control:
+        flags.append("--shift-control")
     if table_copy:
         flags.append("--table-copy")
     if rich_table_copy:
@@ -143,6 +148,8 @@ def main():
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--number-performance", action="store_true")
     parser.add_argument("--keyboard-context", action="store_true")
+    parser.add_argument("--menu-key", action="store_true", help="exercise the Menu key through the current owned menus")
+    parser.add_argument("--shift-control", action="store_true", help="repeat the same owned menu sequence using Shift+F10")
     parser.add_argument("--keyboard-actions", action="store_true")
     tables = parser.add_mutually_exclusive_group()
     tables.add_argument("--table-copy", action="store_true")
@@ -153,6 +160,10 @@ def main():
     parser.add_argument("--actions", action="store_true", help="Save a waiting-turn annotation, bookmark and follow-up")
     parser.add_argument("--baseline-glyph", action="store_true", help="Use the formula glyph for the first historical popup")
     args = parser.parse_args()
+    if args.shift_control:
+        args.menu_key = True
+    if args.menu_key:
+        args.keyboard_context = True
     if args.number_performance and (not args.before or args.actions):
         parser.error("--number-performance compares two versions outside the action replay")
     if args.keyboard_actions and (not args.keyboard_context or args.before):
@@ -185,7 +196,8 @@ def main():
         pairs.append({key: run(binaries[key], work / f"{index:02}-{key}",
                                (args.before_bridge if key == "baseline" and args.before_bridge else args.bridge).resolve(),
                                key == "baseline", args.actions, args.baseline_glyph, args.number_performance,
-                               args.keyboard_context, args.keyboard_actions, args.table_copy, args.rich_table_copy)
+                               args.keyboard_context, args.keyboard_actions, args.table_copy, args.rich_table_copy,
+                               args.menu_key, args.shift_control)
                       for key in order})
         print(f"PASS AppKit context menus, pair {index + 1}", flush=True)
     if args.actions:

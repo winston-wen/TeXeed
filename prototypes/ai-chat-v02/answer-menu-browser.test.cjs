@@ -82,7 +82,7 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  if(process.env.TEXEED_ANSWER_MENU_SCREENSHOT)await page.screenshot({path:process.env.TEXEED_ANSWER_MENU_SCREENSHOT});
  await page.locator('#copy-answer').click();assert.equal(await page.evaluate(()=>window.copied),'第二段需要单独复制。');
  await menu('#menu-origin-p0 p','single');await page.locator('#copy-selection').click();assert.equal(await page.evaluate(()=>window.copied),'第一段包含');
- async function keyboardMenu(selector,length){
+ async function keyboardMenu(selector,length,shortcut='Shift+F10'){
   const target=page.locator(selector).first();
   await target.scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
@@ -92,20 +92,20 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
    caret.setStart(text,0);caret.setEnd(text,length);
    getSelection().removeAllRanges();getSelection().addRange(caret);
   },length);
-  await page.keyboard.press('Shift+F10');
+  await page.keyboard.press(shortcut);
   assert.equal(await page.locator('#answer-menu').isVisible(),true,selector);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'reader');
  }
  await keyboardMenu('#menu-origin-p0 p',5);
  assert.equal(await page.locator('#bookmark-selection').isEnabled(),true);
  await page.locator('#copy-selection').click();assert.equal(await page.evaluate(()=>window.copied),'第一段包含');
- await keyboardMenu('#menu-origin-p1 p',0);
+ await keyboardMenu('#menu-origin-p1 p',0,'ContextMenu');
  assert.equal(await page.locator('#copy-selection').isDisabled(),true);
  assert.equal(await page.locator('#branch-conversation').isDisabled(),true);
  await page.locator('#copy-answer').click();assert.equal(await page.evaluate(()=>window.copied),'第二段需要单独复制。');
  await keyboardMenu('#menu-origin-p4 td',1);
  await page.locator('#copy-selection').click();assert.equal(await page.evaluate(()=>window.copied),'一');
- await keyboardMenu('#menu-origin-p4 td',0);
+ await keyboardMenu('#menu-origin-p4 td',0,'ContextMenu');
  assert.equal(await page.locator('#bookmark-selection').isDisabled(),true);
  await page.locator('#copy-answer').click();assert.equal(await page.evaluate(()=>window.copied),'一');
  await menu('#menu-origin-p2 .math');assert.equal(await page.evaluate(()=>context.quote),'$x+y$');
