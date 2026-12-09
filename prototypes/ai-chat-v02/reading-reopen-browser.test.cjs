@@ -59,7 +59,35 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await page.locator('#viewport-3').count(),0);
     assert.equal(await page.locator('#viewport-2 .fold-number').textContent(),'[2 ~ 4]');
 
-    // Old snapshots can still contain only the absolute offset.
+    for (const width of [898, 542]) {
+      await page.setViewportSize({width,height:760});
+      const cases=await page.evaluate(()=>{
+        const reader=$('reader'), top=reader.getBoundingClientRect().top;
+        const rowY=id=>$(id).getBoundingClientRect().top-top+reader.scrollTop;
+        return [{offset:rowY('viewport-2')+14,expected:'viewport-2'},
+          {offset:rowY('viewport-7')+496,expected:'viewport-7'},
+          {offset:reader.scrollHeight+1000,expected:null}];
+      });
+      for(const {offset,expected} of cases){
+        await page.evaluate(offset=>{clearTimeout(scrollTimer);restoring=true;current().reading={top:offset};persist();},offset);
+        await page.reload();
+        await page.waitForFunction(()=>!restoring&&document.fonts.status==='loaded');
+        const observed=await page.evaluate(()=>{
+          const reader=$('reader'),bounds=reader.getBoundingClientRect();
+          const row=[...$('thread').querySelectorAll(':scope > .turn')].find(node=>node.getBoundingClientRect().bottom>bounds.top);
+          return {top:reader.scrollTop,max:reader.scrollHeight-reader.clientHeight,turn:row?.id,
+            rowY:row?.getBoundingClientRect().top-bounds.top,lastVisible:$('viewport-12').getBoundingClientRect().top<bounds.bottom};
+        });
+        assert.ok(Math.abs(observed.top-Math.min(offset,observed.max))<1,JSON.stringify(observed));
+        if(expected)assert.equal(observed.turn,expected);
+        else assert.equal(observed.lastVisible,true);
+        if(expected==='viewport-2')assert.ok(Math.abs(observed.rowY+14)<1);
+        assert.equal(await page.locator('#viewport-2 .fold-number').textContent(),'[2 ~ 4]');
+        assert.equal(await page.locator('#composer').inputValue(),'未发送的读区草稿');
+      }
+    }
+
+    // New wheel input supersedes even a queued absolute restoration.
     await page.evaluate(()=>{clearTimeout(scrollTimer);restoring=true;current().reading={top:151};persist();});
     await page.reload();
     await page.waitForFunction(()=>!restoring&&document.fonts.status==='loaded');

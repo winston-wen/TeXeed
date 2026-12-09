@@ -72,6 +72,71 @@ private struct Probe {
             controller.close()
             await controller.finishCleanup()
         }
+        if mode == "legacy-bounds" || mode == "legacy-deep" || mode == "legacy-measure" {
+            let firstOffset = clip.bounds.minY
+            let firstExtent = reader.frame.height
+            let visibleHeight = clip.bounds.height
+            func sample() -> [String: Any] {
+                let offset = clip.bounds.minY
+                let extent = reader.frame.height
+                let origin = reader.textContainerOrigin
+                let position = NSPoint(x: 56 - origin.x, y: max(0, offset - origin.y))
+                let glyph = min(layout.glyphIndex(for: position, in: container), layout.numberOfGlyphs - 1)
+                var line = NSRange()
+                let frame = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
+                let range = layout.characterRange(forGlyphRange: line, actualGlyphRange: nil)
+                return ["offset": offset, "extent": extent, "topLine": (reader.string as NSString).substring(with: range),
+                        "topLineY": frame.minY + origin.y - offset]
+            }
+            var readings: [[String: Any]] = []
+            var restoredAt: Double?
+            if mode != "legacy-bounds" {
+                readings.append(sample())
+                try await until("the absolute viewport restore finished") {
+                    let pending = Mirror(reflecting: pane).children.first { $0.label == "pendingViewport" }?.value
+                    return !(pending is AIReadingPosition)
+                }
+                restoredAt = ms(start)
+                if mode == "legacy-deep" {
+                    try await Task.sleep(for: .milliseconds(750))
+                    readings.append(sample())
+                    try await Task.sleep(for: .milliseconds(750))
+                } else {
+                    try await Task.sleep(for: .milliseconds(120))
+                }
+                readings.append(sample())
+            }
+            let stable = ms(start)
+            let controls = views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let bytes = heap() - before
+            let savedOffset = clip.bounds.minY
+            layout.ensureLayout(for: container)
+            pane.layoutSubtreeIfNeeded()
+            let group = try lineY("[2 ~ 4]")
+            let longTurn = try lineY("问题第07轮")
+            let tail = try lineY("问题第12轮")
+            let lastLine = try lineY("第 12 轮第 12 段")
+            let bottom = clip.constrainBoundsRect(NSRect(x: 0, y: reader.frame.height + visibleHeight, width: clip.bounds.width,
+                                                       height: visibleHeight)).minY
+            if candidate && mode != "legacy-bounds" {
+                try check(abs(savedOffset - min(argument, bottom)) < 0.55, "old offset did not reach its visible location: \(savedOffset) wanted \(argument), bottom \(bottom)")
+                if argument > bottom {
+                    try check(lastLine >= savedOffset && lastLine < savedOffset + visibleHeight, "the final visible paragraph did not reach the viewport")
+                }
+            }
+            try check(reader.string.contains("[2 ~ 4]") && !reader.string.contains("问题第03轮"), "original group was changed")
+            try check(composer.string == "保留未发送的文字", "draft moved")
+            var result: [String: Any] = ["readings": readings, "firstOffset": firstOffset, "firstExtent": firstExtent,
+                "height": visibleHeight, "loadedMs": load, "settledMs": stable, "savedOffset": savedOffset,
+                "groupTop": group, "longTurnTop": longTurn, "tailTop": tail, "lastLineY": lastLine - savedOffset,
+                "bottom": bottom, "netHeapBytes": bytes,
+                "visibleControls": controls.filter { $0 is NSControl }.count, "visibleViews": controls.count]
+            if let restoredAt { result["restoredMs"] = restoredAt }
+            let data = try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys])
+            print(String(decoding: data, as: UTF8.self))
+            await dismiss()
+            return
+        }
         let target = mode == "group" ? "[2 ~ 4]" : "问题第07轮"
         let initial = try lineY(target) - clip.bounds.minY
         let pressOrigin = clip.bounds.minY

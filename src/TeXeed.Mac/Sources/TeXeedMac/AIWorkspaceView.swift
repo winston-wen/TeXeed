@@ -3155,6 +3155,7 @@ private extension NSAttributedString.Key {
         defer {
             if position.turnId != nil || position.offset > 0 { onReadingPositionChange?() }
         }
+        var destination = CGFloat(max(0, position.offset))
         if let turn = position.turnId {
             let ordinal = current?.turns.firstIndex { $0.id == turn }
             let marker = readingMarkers.first { marker in
@@ -3163,11 +3164,15 @@ private extension NSAttributedString.Key {
             if let marker, let row = foldTextRect(marker.start, line: true) {
                 let inset = marker.collapsed ? 0 : max(0, position.turnOffset)
                 coldViewportReflow = !marker.collapsed
-                scrollReading(to: row.minY + CGFloat(inset), clip: reading.contentView)
-                return
+                destination = row.minY + CGFloat(inset)
             }
         }
-        scrollReading(to: CGFloat(max(0, position.offset)), clip: reading.contentView)
+        let clip = reading.contentView
+        // A saved position can be beyond the part TextKit has already laid out.
+        // Establish the intended viewport before clamping to the document edge.
+        ensureReadingExtent(through: NSRect(x: clip.bounds.minX, y: destination,
+                                           width: clip.bounds.width, height: clip.bounds.height))
+        scrollReading(to: destination, clip: clip)
     }
 
     private func scrollReading(to y: CGFloat, clip: NSClipView) {

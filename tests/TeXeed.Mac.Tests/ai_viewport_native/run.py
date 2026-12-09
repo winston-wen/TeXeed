@@ -64,6 +64,8 @@ def main():
     parser.add_argument("--baseline")
     parser.add_argument("--pairs", type=int, default=7)
     parser.add_argument("--probe", type=Path)
+    parser.add_argument("--legacy-offsets", action="store_true", help="restore only an old absolute reading offset")
+    parser.add_argument("--record-legacy-offsets", action="store_true", help="record old UI behavior without asserting the target position")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="viewport-"))
@@ -89,7 +91,62 @@ def main():
                                 env=dict(env, TEXEED_VIEWPORT_NATIVE="1" if candidate else "0"))
         return json.loads(result.stdout.strip().splitlines()[-1])
 
+    def build_baseline():
+        baseline = run / "historical"
+        baseline.mkdir()
+        subprocess.run(["tar", "-xf", "-", "-C", baseline], input=subprocess.check_output(
+            ["git", "archive", args.baseline, str(SOURCE)], cwd=ROOT), check=True)
+        return build(run, baseline / SOURCE, "before")
+
     verification = {}
+    if args.legacy_offsets:
+        def legacy(offset):
+            current = fixture(None, 0, offset)
+            conversation = current["Conversations"][0]
+            conversation.pop("ReadingTurnId")
+            conversation.pop("ReadingTurnOffset")
+            return current
+
+        for width in (876, 520):
+            write(legacy(0))
+            bounds = trial(probe, "legacy-bounds", width, 0)
+            verification[f"bounds-{width}"] = bounds
+            for name, offset in [("folded", bounds["groupTop"] + 14), ("deep", bounds["longTurnTop"] + 496),
+                                 ("bottom", bounds["bottom"] + 1000)]:
+                write(legacy(offset))
+                result = trial(probe, "legacy-deep", width, offset, not args.record_legacy_offsets)
+                saved = json.loads(store.read_text())
+                conversation = saved["Conversations"][0]
+                assert conversation["Draft"] == "保留未发送的文字" and conversation["FutureConversation"]["keep"]
+                assert [conversation["Turns"][i]["FoldGroup"] for i in (1, 2, 3)] == ["group-2-4"] * 3
+                result["seedOffset"] = offset
+                result["persisted"] = {key: conversation.get(key) for key in ("ReadingTurnId", "ReadingTurnOffset", "ReadingOffset")}
+                if not args.record_legacy_offsets:
+                    assert abs(conversation["ReadingOffset"] - result["savedOffset"]) < 0.55
+                    if name in {"folded", "deep"}:
+                        assert conversation["ReadingTurnId"] == ("turn-02" if name == "folded" else "turn-07")
+                        assert abs(conversation["ReadingTurnOffset"] - (14 if name == "folded" else 496)) < 0.55
+                verification[f"{name}-{width}"] = result
+            write(legacy(bounds["bottom"] + 1000))
+            verification[f"new-wheel-{width}"] = trial(probe, "race", width, 0, not args.record_legacy_offsets)
+        report = {"verification": verification}
+        if args.baseline:
+            other = build_baseline()
+            pairs = []
+            bounds = verification["bounds-520"]
+            for i in range(args.pairs + 1):
+                pair = {"deep": {}, "bottom": {}}
+                for name, offset in [("deep", bounds["longTurnTop"] + 496), ("bottom", bounds["bottom"] + 1000)]:
+                    programs = [("before", other), ("candidate", probe)]
+                    for side, program in programs if i % 2 == 0 else reversed(programs):
+                        write(legacy(offset))
+                        pair[name][side] = trial(program, "legacy-measure", 520, offset, side == "candidate")
+                if i:
+                    pairs.append(pair)
+                print("Legacy pair", i + 1, flush=True)
+            report.update({"baseline": args.baseline, "pairs": pairs})
+        (run / "legacy.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        return
     for width in (876, 520):
         for clip in (16, 496):
             write(fixture("turn-07", clip, 609.705 + (clip - 16)))
@@ -97,7 +154,9 @@ def main():
         write(fixture("turn-03", 496, 1089.705))
         verification[f"group-{width}"] = trial(probe, "group", width, 0)
         normalized = json.loads(store.read_text())["Conversations"][0]
-        assert normalized["ReadingTurnId"] == "turn-02" and normalized["ReadingTurnOffset"] == 0
+        assert normalized["ReadingTurnId"] == "turn-02"
+        relative = verification[f"group-{width}"]["lastRelativeY"]
+        assert abs(normalized["ReadingTurnOffset"] - max(0, -relative)) < 0.05
         write(fixture(None, 0, 280))
         verification[f"legacy-{width}"] = trial(probe, "legacy", width, 280)
         write(fixture("turn-07", 496, 1089.705))
@@ -124,11 +183,7 @@ def main():
     print("PASS cold restore, WPF-shaped fields, live scrolling, legacy and compact group, and untouched draft/extension data", flush=True)
     report = {"verification": verification}
     if args.baseline:
-        baseline = run / "historical"
-        baseline.mkdir()
-        subprocess.run(["tar", "-xf", "-", "-C", baseline], input=subprocess.check_output(
-            ["git", "archive", args.baseline, str(SOURCE)], cwd=ROOT), check=True)
-        other = build(run, baseline / SOURCE, "before")
+        other = build_baseline()
         pairs = []
         for i in range(args.pairs + 1):
             pair = {}
