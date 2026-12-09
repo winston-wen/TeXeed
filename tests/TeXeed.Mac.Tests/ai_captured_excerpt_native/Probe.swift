@@ -20,11 +20,24 @@ import Darwin
     static func run(_ app: NSApplication) async throws -> [String: Any] {
         let candidate = CommandLine.arguments[2] == "candidate"
         let foreground = CommandLine.arguments.contains("--foreground")
+        let mixedFocus = CommandLine.arguments.contains("--mixed-focus")
+        let priorApp = NSWorkspace.shared.frontmostApplication
+        defer {
+            if foreground && app.isActive && priorApp?.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+                priorApp?.activate()
+            }
+        }
         let frame = NSRect(x: foreground ? 90 : -2200, y: foreground ? 110 : -1400, width: 900, height: 720)
         let host = TeXeedWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        host.title = "项目"
+        if mixedFocus { host.alphaValue = 0 }
         let pane = AIWorkspaceView(frame: .zero)
         host.contentView = pane
-        if foreground { app.activate(ignoringOtherApps: true); host.makeKeyAndOrderFront(nil) }
+        if foreground {
+            host.orderFrontRegardless()
+            host.makeKeyAndOrderFront(nil)
+            app.activate(ignoringOtherApps: true)
+        }
         else { host.orderFront(nil) }
         let controller = AIWorkspaceController(view: pane, window: host)
         controller.show(root: CommandLine.arguments[1], selecting: "root")
@@ -52,6 +65,52 @@ import Darwin
             let root = try require(window.contentView, "Missing content")
             let body = try require(views(root).compactMap { $0 as? AIReadingTextView }.first, "Missing quote body")
             return (window, body)
+        }
+        if mixedFocus {
+            func openHistory() async throws -> (NSWindow, NSView) {
+                pane.onRevisionHistory?("source")
+                let identifier = "TeXeed.AI.RevisionHistoryWindow"
+                try await until("history becomes key") { app.keyWindow?.accessibilityIdentifier() == identifier }
+                let history = try require(app.keyWindow, "No history window")
+                let content = try require(history.contentView, "No history content")
+                func versionPicker() -> AIChoicePicker? {
+                    views(content).compactMap { $0 as? AIChoicePicker }.first { $0.isEnabled }
+                }
+                try await until("history version picker loads") { versionPicker() != nil }
+                return (history, try require(versionPicker(), "No version picker"))
+            }
+            func openExcerpt() async throws -> (NSWindow, NSView) {
+                let (window, body) = try open(0)
+                try await until("excerpt becomes key") { window.isKeyWindow }
+                return (window, body)
+            }
+            var orders: [[String: Any]] = []
+            for historyFirst in [true, false] {
+                host.makeKey()
+                let first = try await (historyFirst ? openHistory() : openExcerpt())
+                try check(first.0.makeFirstResponder(first.1), "First tool lost its responder")
+                host.makeKey()
+                let second = try await (historyFirst ? openExcerpt() : openHistory())
+                try check(first.0.isVisible, "Second tool hid the first")
+                let count = [first.0, second.0].compactMap(\.contentView).flatMap(views).filter {
+                    $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+                }.count
+                let closeStart = ContinuousClock.now, bytesBeforeClose = heap()
+                second.0.close()
+                let dispatched = closeStart.duration(to: .now)
+                try await Task.sleep(for: .milliseconds(120))
+                let returned = first.0.isKeyWindow && first.0.firstResponder === first.1
+                orders.append(["first": first.0.title, "second": second.0.title,
+                               "afterClosingSecond": app.keyWindow?.title ?? "",
+                               "restoredFirstResponder": returned, "visibleControls": count,
+                               "closeDispatchMS": Double(dispatched.components.seconds) * 1000 +
+                                   Double(dispatched.components.attoseconds) / 1e15,
+                               "closeNetLiveBytes": heap() - bytesBeforeClose])
+                if candidate { try check(returned, "Sibling did not regain its prior responder") }
+                first.0.close()
+                try await until("last tool returns to owner") { host.isKeyWindow }
+            }
+            return ["orders": orders]
         }
         var all: [[[String: Any]]] = []
         for index in 0..<4 {

@@ -1382,7 +1382,16 @@ function mountReadingPictureFlow(viewport,history=false){
    return date.getFullYear()+'-'+pair(date.getMonth()+1)+'-'+pair(date.getDate())+' '+
      pair(date.getHours())+':'+pair(date.getMinutes())+':'+pair(date.getSeconds());
  }
- const excerptFocus=new WeakMap();
+ const historyFocus=new WeakMap();
+ function rememberHistoryFocus(dialog,event){
+   historyFocus.set(dialog,event.target);
+   raiseHistory(dialog);
+ }
+ function restoreHistoryFocus(opener){
+   const previous=historyWindows.at(-1);
+   const focus=historyFocus.get(previous);
+   (previous?(previous.contains(focus)?focus:previous):opener)?.focus({preventScroll:true});
+ }
  function showCapturedExcerpt(turn,entry){
    const opener=document.activeElement,anchor=entry.citation;
    const title='第 '+(current().turns.indexOf(turn)+1)+' 轮 · 批注时的原文';
@@ -1423,7 +1432,7 @@ function mountReadingPictureFlow(viewport,history=false){
        node.dataset?.captureCopy??Array.from(node.childNodes,literal).join('');
      event.clipboardData.setData('text/plain',literal(range.cloneContents()));event.preventDefault();
    });
-   dialog.addEventListener('focusin',event=>{excerptFocus.set(dialog,event.target);raiseHistory(dialog);});
+   dialog.addEventListener('focusin',event=>rememberHistoryFocus(dialog,event));
    dialog.addEventListener('keydown',event=>{
      if(event.key==='Tab'&&!event.altKey&&!event.ctrlKey&&!event.metaKey){event.preventDefault();preview.focus({preventScroll:true});}
    });
@@ -1432,8 +1441,7 @@ function mountReadingPictureFlow(viewport,history=false){
    dialog.onclose=()=>{
      const returns=restore||dialog.contains(document.activeElement)||document.activeElement===document.body;
      historyWindows.splice(historyWindows.indexOf(dialog),1);dialog.remove();
-     const previous=historyWindows.filter(window=>window.classList.contains('captured-excerpt-window')).at(-1);
-     if(returns)(previous?(excerptFocus.get(previous)??previous):opener)?.focus({preventScroll:true});
+     if(returns)restoreHistoryFocus(opener);
    };
    dialog.append(preview);historyWindows.push(dialog);raiseHistory(dialog);dialog.show();
    const frame=dialog.getBoundingClientRect();
@@ -1515,6 +1523,7 @@ function mountReadingPictureFlow(viewport,history=false){
    }
    function closeChoices(refocus){
      if(popup.hidden)return;
+     if(popup.contains(document.activeElement))historyFocus.set(dialog,picker);
      popup.hidden=true;popup.replaceChildren();
      picker.setAttribute('aria-expanded','false');highlighted=focused=-1;
      if(refocus)picker.focus({preventScroll:true});
@@ -1545,7 +1554,7 @@ function mountReadingPictureFlow(viewport,history=false){
    document.addEventListener('mousedown',outside,true);
    window.addEventListener('resize',positionChoices);
    dialog.addEventListener('pointerdown',()=>raiseHistory(dialog),true);
-   dialog.addEventListener('focusin',()=>raiseHistory(dialog));
+   dialog.addEventListener('focusin',event=>rememberHistoryFocus(dialog,event));
    dialog.addEventListener('keydown',event=>{
      const key=event.key;
      if(key==='Tab'&&popup.hidden&&(event.target===dialog||event.target===picker)){
@@ -1582,7 +1591,7 @@ function mountReadingPictureFlow(viewport,history=false){
      if(equationPreviewLink&&dialog.contains(equationPreviewLink))closeEquationPreview();
      document.removeEventListener('mousedown',outside,true);window.removeEventListener('resize',positionChoices);
      historyWindows.splice(historyWindows.indexOf(dialog),1);dialog.remove();
-     if(restore)(historyWindows.at(-1)??opener)?.focus({preventScroll:true});
+     if(restore)restoreHistoryFocus(opener);
    };
    dialog.append(picker,preview,popup);historyWindows.push(dialog);raiseHistory(dialog);
    dialog.show();setCurrent();display();dialog.focus({preventScroll:true});

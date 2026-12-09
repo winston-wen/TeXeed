@@ -1,0 +1,373 @@
+{
+  "baseline": "2bd9d40f",
+  "functional": {
+    "baseline": {
+      "orders": [
+        {
+          "afterClosingSecond": "项目",
+          "closeDispatchMS": 14.705458,
+          "closeNetLiveBytes": 58560,
+          "first": "第 1 轮 · 编辑历史",
+          "restoredFirstResponder": false,
+          "second": "第 1 轮 · 批注时的原文",
+          "visibleControls": 6
+        },
+        {
+          "afterClosingSecond": "项目",
+          "closeDispatchMS": 4.512084,
+          "closeNetLiveBytes": 338656,
+          "first": "第 1 轮 · 批注时的原文",
+          "restoredFirstResponder": false,
+          "second": "第 1 轮 · 编辑历史",
+          "visibleControls": 6
+        }
+      ]
+    },
+    "candidate": {
+      "orders": [
+        {
+          "afterClosingSecond": "第 1 轮 · 编辑历史",
+          "closeDispatchMS": 12.593875,
+          "closeNetLiveBytes": 59536,
+          "first": "第 1 轮 · 编辑历史",
+          "restoredFirstResponder": true,
+          "second": "第 1 轮 · 批注时的原文",
+          "visibleControls": 6
+        },
+        {
+          "afterClosingSecond": "第 1 轮 · 批注时的原文",
+          "closeDispatchMS": 1.670875,
+          "closeNetLiveBytes": 391536,
+          "first": "第 1 轮 · 批注时的原文",
+          "restoredFirstResponder": true,
+          "second": "第 1 轮 · 编辑历史",
+          "visibleControls": 6
+        }
+      ]
+    }
+  },
+  "paired": [
+    {
+      "baseline": {
+        "orders": [
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 10.378,
+            "closeNetLiveBytes": 56240,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 1.887791,
+            "closeNetLiveBytes": 380624,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      },
+      "candidate": {
+        "orders": [
+          {
+            "afterClosingSecond": "第 1 轮 · 编辑历史",
+            "closeDispatchMS": 10.96525,
+            "closeNetLiveBytes": 23680,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "第 1 轮 · 批注时的原文",
+            "closeDispatchMS": 5.229459,
+            "closeNetLiveBytes": 415408,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "orders": [
+          {
+            "afterClosingSecond": "第 1 轮 · 编辑历史",
+            "closeDispatchMS": 10.566167,
+            "closeNetLiveBytes": 22064,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "第 1 轮 · 批注时的原文",
+            "closeDispatchMS": 1.679667,
+            "closeNetLiveBytes": 426576,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      },
+      "baseline": {
+        "orders": [
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 12.095375,
+            "closeNetLiveBytes": 59568,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 1.546416,
+            "closeNetLiveBytes": 337056,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "orders": [
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 11.019292,
+            "closeNetLiveBytes": 73456,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 2.507875,
+            "closeNetLiveBytes": 337248,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      },
+      "candidate": {
+        "orders": [
+          {
+            "afterClosingSecond": "第 1 轮 · 编辑历史",
+            "closeDispatchMS": 10.37975,
+            "closeNetLiveBytes": 24704,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "第 1 轮 · 批注时的原文",
+            "closeDispatchMS": 2.696083,
+            "closeNetLiveBytes": 351264,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "orders": [
+          {
+            "afterClosingSecond": "第 1 轮 · 编辑历史",
+            "closeDispatchMS": 14.53675,
+            "closeNetLiveBytes": 25840,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "第 1 轮 · 批注时的原文",
+            "closeDispatchMS": 1.666916,
+            "closeNetLiveBytes": 351872,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      },
+      "baseline": {
+        "orders": [
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 10.275375,
+            "closeNetLiveBytes": 67200,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 4.963667,
+            "closeNetLiveBytes": 323232,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "orders": [
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 10.266792,
+            "closeNetLiveBytes": 66976,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 1.503709,
+            "closeNetLiveBytes": 19248,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      },
+      "candidate": {
+        "orders": [
+          {
+            "afterClosingSecond": "第 1 轮 · 编辑历史",
+            "closeDispatchMS": 9.906917,
+            "closeNetLiveBytes": 21040,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "第 1 轮 · 批注时的原文",
+            "closeDispatchMS": 1.417292,
+            "closeNetLiveBytes": 410688,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "orders": [
+          {
+            "afterClosingSecond": "第 1 轮 · 编辑历史",
+            "closeDispatchMS": 13.437917,
+            "closeNetLiveBytes": 32400,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "第 1 轮 · 批注时的原文",
+            "closeDispatchMS": 4.376875,
+            "closeNetLiveBytes": 381680,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      },
+      "baseline": {
+        "orders": [
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 10.276167,
+            "closeNetLiveBytes": 68208,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 1.540042,
+            "closeNetLiveBytes": 332192,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "orders": [
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 10.089958,
+            "closeNetLiveBytes": 83984,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "项目",
+            "closeDispatchMS": 2.171708,
+            "closeNetLiveBytes": 333856,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": false,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      },
+      "candidate": {
+        "orders": [
+          {
+            "afterClosingSecond": "第 1 轮 · 编辑历史",
+            "closeDispatchMS": 10.308042,
+            "closeNetLiveBytes": 20816,
+            "first": "第 1 轮 · 编辑历史",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 批注时的原文",
+            "visibleControls": 6
+          },
+          {
+            "afterClosingSecond": "第 1 轮 · 批注时的原文",
+            "closeDispatchMS": 5.740042,
+            "closeNetLiveBytes": 351952,
+            "first": "第 1 轮 · 批注时的原文",
+            "restoredFirstResponder": true,
+            "second": "第 1 轮 · 编辑历史",
+            "visibleControls": 6
+          }
+        ]
+      }
+    }
+  ]
+}

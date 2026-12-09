@@ -11,6 +11,7 @@ import plistlib
 import shutil
 import subprocess
 import tempfile
+import time
 import zlib
 from struct import pack
 
@@ -101,6 +102,7 @@ def main():
     parser.add_argument("--baseline",default="9d565bb9")
     parser.add_argument("--reuse",type=Path)
     parser.add_argument("--foreground",action="store_true")
+    parser.add_argument("--mixed-focus",action="store_true")
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
     run=Path(tempfile.mkdtemp(prefix="run-",dir=args.output.resolve()))
@@ -118,7 +120,8 @@ def main():
         home.mkdir(parents=True); project.mkdir()
         store=seed(project,core)
         before=json.loads(store.read_text())
-        passed=subprocess.run([binary,project,name]+(["--foreground"] if focus else []),text=True,
+        options = ["--foreground", "--mixed-focus"] if args.mixed_focus else ["--foreground"] if focus else []
+        passed=subprocess.run([binary,project,name,*options],text=True,
             capture_output=True,timeout=35,env={**os.environ,"TEXEED_HOME":str(core),"CFFIXED_USER_HOME":str(home),
                 "TEXEED_MAC_BRIDGE":str(args.bridge.resolve())})
         (folder/"probe.log").write_text(passed.stdout+passed.stderr)
@@ -126,6 +129,8 @@ def main():
             print(passed.stderr,flush=True)
             passed.check_returncode()
         after=json.loads(store.read_text())
+        if args.mixed_focus:
+            time.sleep(0.25)  # Allow the previously active app to regain activation between samples.
         prior, saved = before["Conversations"][0], after["Conversations"][0]
         assert prior["Draft"] == saved["Draft"]
         # The normal store serializes default row metadata and normalizes UTC timestamps.
@@ -138,7 +143,7 @@ def main():
             x["AnswerAnchor"] for x in saved["Turns"][1]["SentAnnotations"]]
         return json.loads(passed.stdout)
     functional={k:exercise(k,h,"functional",args.foreground and k=="candidate") for k,h in [("baseline",b),("candidate",c)]}
-    print("PASS native capture layouts",flush=True)
+    print("PASS mixed modeless focus" if args.mixed_focus else "PASS native capture layouts",flush=True)
     paired=[]
     for i in range(args.pairs):
         paired.append({k:exercise(k,h,str(i)) for k,h in [("baseline",b),("candidate",c)][::(-1 if i%2 else 1)]})

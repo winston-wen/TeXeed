@@ -2,6 +2,7 @@ import AppKit
 
 @MainActor final class AIRevisionHistoryDialog: NSObject, NSWindowDelegate {
     static let excerptWindowID = "TeXeed.AI.CapturedExcerptWindow"
+    private static let historyWindowID = "TeXeed.AI.RevisionHistoryWindow"
     private let window: TeXeedWindow
     private let reader = AIWorkspaceView(frame: .zero, historyOnly: true)
     private let chooser = AIChoicePicker(frame: .zero, pullsDown: false)
@@ -107,10 +108,10 @@ import AppKit
         let owner = projectWindow
         owner?.removeChildWindow(window)
         if shouldRestore, let owner {
-            let identifier = window.accessibilityIdentifier()
             let frontHistory = NSApp.orderedWindows.first {
                 $0 !== window && $0.parent === owner && $0.isVisible &&
-                    !$0.isMiniaturized && $0.accessibilityIdentifier() == identifier
+                    !$0.isMiniaturized &&
+                    [Self.historyWindowID, Self.excerptWindowID].contains($0.accessibilityIdentifier())
             }
             (frontHistory ?? owner).makeKey()
         }
@@ -136,7 +137,7 @@ import AppKit
         reader.setProjectRoot(projectRoot)
         reader.applyTheme(dark: dark)
         reader.configureRevisionHistoryLayout()
-        window.setAccessibilityIdentifier("TeXeed.AI.RevisionHistoryWindow")
+        window.setAccessibilityIdentifier(Self.historyWindowID)
         chooser.isEnabled = false
         chooser.palette = Palette(dark: dark)
         chooser.escapeSelectsFirst = true

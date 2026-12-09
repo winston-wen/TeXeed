@@ -13,7 +13,8 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
   await page.evaluate(()=>{
    const c=current();
    c.draft='保留未发草稿';
-   c.turns=[{id:'source',question:'旧版来源',answer:'新版只显示这句话。'},
+   c.turns=[{id:'source',question:'旧版来源',answer:'新版只显示这句话。',
+     readingRevisions:[{id:'saved',author:'用户',rows:[{id:'saved-row',level:0,parts:['新版只显示这句话。']}]}]},
      {id:'reply',question:'历史批注',answer:'合成回执。',annotations:[
         {quote:'旧句写道，春雨沿着旧河岸缓慢落下。', citation:{turnId:'source',rowId:'legacy-text'}},
         {quote:'旧式的前文 $x+1$ 后面仍有普通中文。', citation:{turnId:'source',rowId:'legacy-inline'}},
@@ -55,6 +56,37 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
   assert.equal(await windows.locator('.history-version-picker').count(),0);
   for(let i=3;i>=0;i--)await windows.nth(i).getByRole('button',{name:'关闭'}).click();
   assert.equal(await links.first().evaluate(node=>document.activeElement===node),true);
+  const history=page.locator('.revision-history-window[open]');
+  const historyPicker=history.locator('.history-version-picker');
+  const openHistory=async()=>{
+   await page.locator('#source .turn-footer').click({button:'right',position:{x:3,y:5}});
+   await page.getByRole('menuitem',{name:'编辑历史',exact:true}).click({position:{x:10,y:8}});
+  };
+  for(const historyFirst of [true,false]){
+   if(historyFirst){
+    await openHistory();
+    await historyPicker.focus();
+    await page.keyboard.press('F4');
+    await links.first().evaluate(node=>{
+     node.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));
+     node.focus();
+     node.click();
+    });
+    await windows.first().getByRole('button',{name:'关闭'}).click();
+    await page.waitForFunction(()=>document.activeElement?.matches('.history-version-picker'));
+    assert.equal(await historyPicker.getAttribute('data-version'),'1');
+    await history.getByRole('button',{name:'关闭'}).click();
+   }else{
+    await links.first().click();
+    await body.focus();
+    await openHistory();
+    await history.getByRole('button',{name:'关闭'}).click();
+    await page.waitForFunction(()=>document.activeElement?.matches('.captured-excerpt-body'));
+    await windows.first().getByRole('button',{name:'关闭'}).click();
+   }
+   await history.waitFor({state:'detached'});
+   await windows.first().waitFor({state:'detached'});
+  }
   await page.reload();
   assert.equal(await links.count(),4);
   assert.equal(await page.locator('#composer').inputValue(),'保留未发草稿');
