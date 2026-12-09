@@ -70,6 +70,13 @@ import CoreText
         let controller = makeController(view)
         controller.show(root: path)
         trace("shown controller " + path)
+        if flags.contains("--unlock-at-send") {
+            try await verifyUnlockAtSend(path, view: view, window: window,
+                                         recordOldUnlock: flags.contains("--record-unlock-at-send"))
+            controller.close()
+            await controller.finishCleanup()
+            return
+        }
         if flags.contains("--ordinary-exercise") {
             let expectedLocked = try await verifyOrdinaryExercise(path, view: view, window: window,
                 baseline: flags.contains("--record-discussion"), stopping: flags.contains("--discussion-stop"),
@@ -518,6 +525,96 @@ import CoreText
         reopenedController.close()
         await reopenedController.finishCleanup()
         window.close()
+    }
+
+    @MainActor private static func verifyUnlockAtSend(_ path: String, view: AIWorkspaceView,
+                                                      window: NSWindow, recordOldUnlock: Bool) async throws {
+        let entered = URL(fileURLWithPath: CommandLine.arguments[2])
+        let finish = URL(fileURLWithPath: CommandLine.arguments[4])
+        let files = FileManager.default
+        let composer = views(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }!
+        let send = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "发送" }!
+        let stop = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "停止" }!
+        func prepare(_ text: String) {
+            _ = window.makeFirstResponder(composer)
+            composer.insertText(text, replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
+        }
+        func unlockButton() -> NSButton? {
+            NSApp.windows.first { $0.accessibilityIdentifier() == "TeXeed.AI.PracticeUnlock" && $0.isVisible }?
+                .contentView.flatMap { button("解锁本轮题目", in: $0) }
+        }
+        try await until("ready to submit both ordinary forms") { textField("untouched", in: view)?.isEditable == true && send.isEnabled }
+        try Data().write(to: finish)
+        prepare("先提交本次普通练习。")
+        send.performClick(nil)
+        try await until("first reply and submissions finished") {
+            files.fileExists(atPath: entered.path) && stop.isHidden && textField("untouched", in: view)?.isEditable == false
+        }
+        try files.removeItem(at: entered)
+        try files.removeItem(at: finish)
+        prepare("再发一条独立的讨论。")
+        let field = textField("untouched", in: view) as! AIPracticeReadOnlyField
+        field.scrollToVisible(field.bounds)
+        precondition(window.makeFirstResponder(field))
+        field.onReadOnlyActivation?()
+        try await until("idle unlock notice is available") { unlockButton()?.isEnabled == true }
+        let original = unlockButton()!
+        let originalFrame = original.window?.frame
+        let focus = window.firstResponder
+        let beforeHeap = heapBytes()
+        let start = ProcessInfo.processInfo.systemUptime
+        send.performClick(nil)
+        try await until("second ordinary discussion is held by the loopback", interval: .milliseconds(10)) {
+            files.fileExists(atPath: entered.path) && !stop.isHidden
+        }
+        let heldMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
+        let held = unlockButton()
+        let heldHeap = heapBytes() - beforeHeap
+        let remainedAtAnchor = held?.window?.frame == originalFrame && held != nil
+        let focusedSource = window.firstResponder === focus && field.currentEditor() != nil
+        let visibleControls = views(view).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        if !recordOldUnlock {
+            precondition(held === original && held?.isEnabled == true && remainedAtAnchor && focusedSource)
+        }
+        var commandFocusedAfterClick = false, clickDelivered = false
+        if let held = held as? ActionButton, held.isEnabled, let popup = held.window {
+            let point = held.convert(NSPoint(x: held.bounds.midX, y: held.bounds.midY), to: nil)
+            func mouse(_ phase: NSEvent.EventType, pressure: Float) -> NSEvent {
+                NSEvent.mouseEvent(with: phase, location: point, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: popup.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: 1, pressure: pressure)!
+            }
+            let action = held.fire
+            held.fire = { clickDelivered = true; action?() }
+            NSApp.postEvent(mouse(.leftMouseUp, pressure: 0), atStart: true)
+            held.mouseDown(with: mouse(.leftMouseDown, pressure: 1))
+            held.fire = action
+            commandFocusedAfterClick = popup.firstResponder === held && window.firstResponder === focus
+            if !recordOldUnlock { precondition(clickDelivered && commandFocusedAfterClick) }
+        }
+        let whileHeld = await snapshot(path)?.conversations.first
+        precondition(whileHeld?.turns[1].form?.canUnlock == true)
+        let survivedClick = unlockButton() === original
+        let released = ProcessInfo.processInfo.systemUptime
+        try Data().write(to: finish)
+        try await until("second ordinary reply finished", interval: .milliseconds(10)) { stop.isHidden }
+        try await Task.sleep(for: .milliseconds(120))
+        let settled = unlockButton()
+        if !recordOldUnlock {
+            precondition(survivedClick && settled === original && settled?.isEnabled == true && settled?.window?.frame == originalFrame)
+        }
+        let settledHeap = heapBytes() - beforeHeap
+        let settledMs = (ProcessInfo.processInfo.systemUptime - released) * 1000
+        let metrics: [String: Any] = ["heldMs": heldMs, "heldHeapBytes": heldHeap, "settledMs": settledMs,
+            "settledHeapBytes": settledHeap, "visibleControls": visibleControls, "popupControlsWhileHeld": held == nil ? 0 : 1,
+            "sameButtonWhileHeld": held === original, "enabledWhileHeld": held?.isEnabled == true,
+            "sameAnchorWhileHeld": remainedAtAnchor, "sourceFocusedWhileHeld": focusedSource,
+            "popupSurvivedClick": survivedClick, "clickDelivered": clickDelivered, "commandFocusedAfterClick": commandFocusedAfterClick,
+            "sameButtonAtEnd": settled === original,
+            "enabledAtEnd": settled?.isEnabled == true]
+        let saved = await snapshot(path)?.conversations.first
+        precondition(saved?.turns.count == 4 && saved?.turns[1].form?.canUnlock == true && saved?.draft.isEmpty == true)
+        print(String(decoding: try JSONSerialization.data(withJSONObject: metrics, options: .sortedKeys), as: UTF8.self))
     }
 
     @MainActor private static func verifyOrdinaryExercise(_ path: String, view: AIWorkspaceView,

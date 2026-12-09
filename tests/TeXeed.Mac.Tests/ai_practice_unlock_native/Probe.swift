@@ -328,6 +328,19 @@ import Darwin
                 try check(!requested("unlocks") && locked("first"),
                           "cancel still wrote an unlock")
                 observations["sameFormWaitRetained"] = true
+            #if PRACTICE_UNLOCK_POPUP
+            case "send-during-layout":
+                pane.setActivity("等待 AI 响应", sending: true, keepPracticeUnlockNotice: true)
+                let panel = try practicePanel()
+                let notice: AIPracticeUnlockPopup? = stored("unlockPopup", in: panel)
+                try check(notice == nil, "sending kept the cancellable layout notice")
+                try release("success")
+                try await until("shared formula finished during the next reply") { hasResolvedFormula(in: reader) }
+                let reopened: AIPracticeUnlockPopup? = stored("unlockPopup", in: panel)
+                try check(reopened == nil && !requested("unlocks") && locked("first"),
+                          "the old layout completion reopened or unlocked the exercise")
+                observations["waitCancelledBySend"] = true
+            #endif
             case "fail":
                 try release("fail")
                 try await until("render error is shown") { hasLabel("公式排版失败，题目仍锁定", in: popup) }

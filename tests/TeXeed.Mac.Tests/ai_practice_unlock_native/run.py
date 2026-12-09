@@ -113,7 +113,7 @@ def main():
     parser.add_argument("--candidate-probe", type=Path)
     parser.add_argument("--baseline-probe", type=Path)
     parser.add_argument("--cached-formula", type=Path, help="Reuse the actual z^2 SVG from a prior success trial")
-    parser.add_argument("--cases", nargs="*", choices=["baseline", "cancel", "fail", "success", "keyboard-space", "keyboard-enter"],
+    parser.add_argument("--cases", nargs="*", choices=["baseline", "cancel", "fail", "success", "keyboard-space", "keyboard-enter", "send-during-layout"],
                         default=["baseline", "cancel", "fail", "success"], help="Pass with no values to run timing only")
     parser.add_argument("--pairs", type=int, default=0)
     parser.add_argument("--measure-multiline", action="store_true", help="Measure the ready multiline source and its prompt")

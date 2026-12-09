@@ -2168,6 +2168,8 @@ KUMA 0.6.29 的同轮续答保存使所读正文向上移动 226 DIP。原轮和
 
 构建 234 保留已打开的解锁浮窗坐标及禁用状态。回复期间从源框按 Tab 不移焦。回复结束后再次点击源框，或从源框按 Tab，才重新定位并启用命令。 [KUMA、AppKit 和原型复测](../tests/performance-baselines/macos-ai-unlock-transition-20261209/)
 
+构建 235 发起新讨论时保留已打开的普通解锁提示及按钮显示状态。生成中的按钮操作保留表单锁定，尚在等待排版的解锁则取消。 [两端交互和性能对照](../tests/performance-baselines/macos-ai-unlock-on-send-20261209/)
+
 ### macOS 回答正文及表格的键盘菜单
 
 回答与表格的 Shift+F10 在 AppKit 复用原菜单命令和当前选区。与构建 94 对照的七对样本中，键盘弹出中位数介于 0.167 和 0.233 ms，菜单关闭后控件数与基准一致。基准未打开键盘菜单。新增菜单的净在用堆配对中位差为 +0.79 至 +0.88 MB，包含原生菜单和系统转接内存。鼠标入口首次弹出为 14.204 → 14.142 ms，净在用堆配对中位差为 +3,504 B。 [同夹具步骤及原始样本](../tests/performance-baselines/macos-ai-answer-keyboard-context-20261206/)

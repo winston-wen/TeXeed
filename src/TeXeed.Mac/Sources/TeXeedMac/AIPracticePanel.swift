@@ -101,6 +101,7 @@ struct AIPracticeState: Decodable, Equatable {
     required init?(coder: NSCoder) { nil }
 
     var replacesAnswerTime: Bool { phase != nil || state?.state == .waiting }
+    var isWaitingForUnlockLayout: Bool { unlockAttempt != nil }
 
     func fitFooter(width: CGFloat) -> CGFloat {
         footer.fit(width: width)
@@ -156,8 +157,6 @@ struct AIPracticeState: Decodable, Equatable {
             order = visible
         }
         if !snapshot.canUnlock { dismissUnlock() }
-        // The open notice keeps its disabled command until the field is activated again.
-        else if busy { unlockPopup?.isBusy = true }
         for (position, field) in entries {
             if let row = rows[position] { apply(field, to: row, at: position) }
         }
@@ -260,6 +259,7 @@ struct AIPracticeState: Decodable, Equatable {
             popup = AIPracticeUnlockPopup()
             popup.onDismiss = { [weak self] in self?.dismissUnlock() }
             popup.dispatchAction = { [weak self] in self?.beginUnlock() }
+            popup.canFocusCommand = { [weak self] in self?.busy == false }
             unlockPopup = popup
         }
         unlockAnchor = anchor
@@ -270,9 +270,9 @@ struct AIPracticeState: Decodable, Equatable {
     }
 
     private func beginUnlock() {
-        guard unlockSaveAttempt == nil else { return }
+        guard !busy, unlockSaveAttempt == nil else { return }
         if unlockAttempt != nil { dismissUnlock(); return }
-        guard state?.canUnlock == true, !busy, unlockAnchor?.window != nil else { dismissUnlock(); return }
+        guard state?.canUnlock == true, unlockAnchor?.window != nil else { dismissUnlock(); return }
         let attempt = UUID()
         unlockAttempt = attempt
         let deferred = waitForUnlockLayout? { [weak self] succeeded in

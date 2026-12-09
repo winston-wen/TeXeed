@@ -347,7 +347,7 @@
         focusWithoutUnlockPrompt(target.matches('input[type=radio],input[type=checkbox]') ? $('conversation-view') : target);
         event.preventDefault(); event.stopImmediatePropagation();
       }
-      else if (event.key === 'Tab' && !event.shiftKey && document.activeElement === target && !button.disabled) {
+      else if (event.key === 'Tab' && !event.shiftKey && document.activeElement === target && !button.disabled && !running.has(current().id)) {
         if (!waiting) position();
         button.focus({ preventScroll: true }); event.preventDefault();
       } else if (event.key === 'Tab' && event.shiftKey && document.activeElement === button) {
@@ -379,6 +379,7 @@
     };
     button.addEventListener('click', () => {
       if (waiting) { dismiss(); return; }
+      if (running.has(current().id)) return;
       const images = [...(target.closest('.turn') || target.closest('.exercise')).querySelectorAll('img')].filter(img => !img.complete);
       const fontPending = document.fonts?.status === 'loading';
       if (!fontPending && !images.length) { completeUnlock(); return; }
@@ -914,8 +915,6 @@
   const convertedSteeringHandoff = '排队消息已转为引导，等待当前任务交接。';
   function renderFollowups() {
     const active = running.has(current().id), blocked = state.pending?.kind === 'branch';
-    const unlock = document.querySelector('.exercise-unlock-popover button');
-    if (active && unlock && !pendingFormUnlock) unlock.disabled = true;
     $('enqueue').disabled = !active || blocked;
     $('steer').disabled = !active || blocked || !current().turns.length;
     $('conversation-model').disabled = $('conversation-effort').disabled = active;
@@ -1056,7 +1055,10 @@
   });
   $('demo-running').addEventListener('click', () => {
     const id = current().id;
-    if (!running.has(id)) { running.add(id); $('status').textContent = ''; }
+    if (!running.has(id)) {
+      if (pendingFormUnlock) dismissFormUnlock?.();
+      running.add(id); $('status').textContent = '';
+    }
     else {
       acceptMockSteers(id);
       if (!dispatchFollowup()) $('status').textContent = state.pausedFollowups?.[id] ? '模拟运行已结束；队列仍处于暂停状态。' : '模拟运行已结束。';
@@ -1334,7 +1336,7 @@
     const files = pendingFiles.filter(file => file.selected !== false), retainedFiles = pendingFiles.filter(file => file.selected === false);
     const openForms = current().turns.filter(turn => turn.formValues && !formState(turn).locked), hasFormValues = openForms.some(turn => Object.values(turn.formValues).some(value => Array.isArray(value) ? value.length : value !== '' && value != null));
     if (!question && !selected.length && !files.length && !hasFormValues) { composer.focus(); return; }
-    dismissFormUnlock?.();
+    if (pendingFormUnlock) dismissFormUnlock?.();
     const pending = state.pending && state.pending.parentId === state.active ? state.pending : null;
     const hadInitialSource = !current().turns.length && Boolean(current().source);
     const previousState = JSON.stringify(state);

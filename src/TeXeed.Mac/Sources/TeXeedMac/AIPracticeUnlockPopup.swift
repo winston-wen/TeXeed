@@ -1,8 +1,8 @@
 import AppKit
 import CoreText
 
-/// The notice has an owned surface, but reading and editing keep their native
-/// key window. Only the Tab transition gives its command logical focus.
+/// The project stays key while a click or Tab gives the command logical focus
+/// in the owned notice.
 @MainActor final class AIPracticeUnlockPopup {
     private let panel = Surface()
     private let canvas = Canvas()
@@ -13,6 +13,7 @@ import CoreText
     private var notifications: [NSObjectProtocol] = []
     var onDismiss: (() -> Void)?
     var dispatchAction: (() -> Void)?
+    var canFocusCommand: (() -> Bool)?
     var isWaiting = false
     var isSaving = false {
         didSet { body.command.isEnabled = !isSaving && !isBusy }
@@ -31,6 +32,7 @@ import CoreText
         panel.contentView = canvas
         canvas.addSubview(body)
         body.command.fire = { [weak self] in self?.dispatchAction?() }
+        body.command.onPointerDown = { [weak self] in self?.setCommandFocus(true) }
     }
 
     func open(from target: NSView, palette: Palette, focusCommand: Bool = false) {
@@ -140,7 +142,7 @@ import CoreText
                 return withShift
             }
             guard !withShift, Self.containsFocus(owner.firstResponder, target: anchor) else { return false }
-            if isBusy { return false }
+            if isBusy || canFocusCommand?() == false { return false }
             if isSaving { return true }
             if panel.isVisible && !isWaiting {
                 panel.orderOut(nil)
@@ -261,9 +263,15 @@ import CoreText
     }
 
     private final class Command: AIBranchNavigationButton {
+        var onPointerDown: (() -> Void)?
         var logicalFocus = false { didSet { if logicalFocus != oldValue { needsDisplay = true } } }
         override var acceptsFirstResponder: Bool { isEnabled }
         override var handlesKeyboardActivation: Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            if isEnabled { onPointerDown?() }
+            super.mouseDown(with: event)
+        }
 
         override func draw(_ dirtyRect: NSRect) {
             super.draw(dirtyRect)

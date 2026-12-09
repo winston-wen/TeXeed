@@ -1,0 +1,177 @@
+{
+  "chromium": "151.0.7922.34",
+  "viewport": {
+    "width": 1000,
+    "height": 800
+  },
+  "pairs": [
+    {
+      "before": {
+        "synchronousMs": 0.5999999940395355,
+        "settleMs": 16.30000001192093,
+        "enabledWhileHeld": false,
+        "stillLocked": true,
+        "stablePosition": false,
+        "popupOpen": false,
+        "enabledAtEnd": false,
+        "popupControls": 0,
+        "bytes": 71308
+      },
+      "after": {
+        "synchronousMs": 0.5999999940395355,
+        "settleMs": 12.5,
+        "enabledWhileHeld": true,
+        "stillLocked": true,
+        "stablePosition": true,
+        "popupOpen": true,
+        "enabledAtEnd": true,
+        "popupControls": 1,
+        "bytes": 83228
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 0.5999999940395355,
+        "settleMs": 14.699999988079071,
+        "enabledWhileHeld": true,
+        "stillLocked": true,
+        "stablePosition": true,
+        "popupOpen": true,
+        "enabledAtEnd": true,
+        "popupControls": 1,
+        "bytes": 94800
+      },
+      "before": {
+        "synchronousMs": 0.5999999940395355,
+        "settleMs": 10,
+        "enabledWhileHeld": false,
+        "stillLocked": true,
+        "stablePosition": false,
+        "popupOpen": false,
+        "enabledAtEnd": false,
+        "popupControls": 0,
+        "bytes": 63300
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 0.5,
+        "settleMs": 17.400000005960464,
+        "enabledWhileHeld": false,
+        "stillLocked": true,
+        "stablePosition": false,
+        "popupOpen": false,
+        "enabledAtEnd": false,
+        "popupControls": 0,
+        "bytes": 85208
+      },
+      "after": {
+        "synchronousMs": 0.699999988079071,
+        "settleMs": 10.199999988079071,
+        "enabledWhileHeld": true,
+        "stillLocked": true,
+        "stablePosition": true,
+        "popupOpen": true,
+        "enabledAtEnd": true,
+        "popupControls": 1,
+        "bytes": 85560
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 0.699999988079071,
+        "settleMs": 10.900000005960464,
+        "enabledWhileHeld": true,
+        "stillLocked": true,
+        "stablePosition": true,
+        "popupOpen": true,
+        "enabledAtEnd": true,
+        "popupControls": 1,
+        "bytes": 73440
+      },
+      "before": {
+        "synchronousMs": 0.6000000238418579,
+        "settleMs": 16.700000017881393,
+        "enabledWhileHeld": false,
+        "stillLocked": true,
+        "stablePosition": false,
+        "popupOpen": false,
+        "enabledAtEnd": false,
+        "popupControls": 0,
+        "bytes": 75360
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 0.5999999940395355,
+        "settleMs": 17.299999982118607,
+        "enabledWhileHeld": false,
+        "stillLocked": true,
+        "stablePosition": false,
+        "popupOpen": false,
+        "enabledAtEnd": false,
+        "popupControls": 0,
+        "bytes": 77032
+      },
+      "after": {
+        "synchronousMs": 0.5,
+        "settleMs": 17.5,
+        "enabledWhileHeld": true,
+        "stillLocked": true,
+        "stablePosition": true,
+        "popupOpen": true,
+        "enabledAtEnd": true,
+        "popupControls": 1,
+        "bytes": 75544
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 0.5999999940395355,
+        "settleMs": 17.5,
+        "enabledWhileHeld": true,
+        "stillLocked": true,
+        "stablePosition": true,
+        "popupOpen": true,
+        "enabledAtEnd": true,
+        "popupControls": 1,
+        "bytes": 66544
+      },
+      "before": {
+        "synchronousMs": 0.6000000238418579,
+        "settleMs": 9.900000005960464,
+        "enabledWhileHeld": false,
+        "stillLocked": true,
+        "stablePosition": false,
+        "popupOpen": false,
+        "enabledAtEnd": false,
+        "popupControls": 0,
+        "bytes": 79740
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 0.699999988079071,
+        "settleMs": 10.099999994039536,
+        "enabledWhileHeld": false,
+        "stillLocked": true,
+        "stablePosition": false,
+        "popupOpen": false,
+        "enabledAtEnd": false,
+        "popupControls": 0,
+        "bytes": 77356
+      },
+      "after": {
+        "synchronousMs": 0.5999999940395355,
+        "settleMs": 17.799999982118607,
+        "enabledWhileHeld": true,
+        "stillLocked": true,
+        "stablePosition": true,
+        "popupOpen": true,
+        "enabledAtEnd": true,
+        "popupControls": 1,
+        "bytes": 59096
+      }
+    }
+  ]
+}

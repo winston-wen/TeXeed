@@ -216,6 +216,14 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
             print(process.stdout, end="")
             print(process.stderr, end="", file=sys.stderr)
             assert process.returncode == 0, process.returncode
+            if "--unlock-at-send" in retry_flags:
+                conversation = json.loads(notebook.read_text())["Conversations"][0]
+                forms = conversation["Turns"][2]["texeedFormSubmissionsV1"]
+                assert len(server.payloads) == 2 and len(forms) == 2 and not conversation["Draft"]
+                assert forms[1]["Values"] == {"text:untouched": "", "radio:second-choice": ""}
+                assert not conversation["Turns"][1].get("texeedFormManualReopenV1")
+                assert not conversation["Turns"][3].get("texeedFormSubmissionsV1")
+                return json.loads(process.stdout)
             if ordinary_exercise:
                 conversation = json.loads(notebook.read_text())["Conversations"][0]
                 stored = conversation["Turns"]
@@ -333,11 +341,15 @@ def main():
     parser.add_argument("--ordinary-exercise", action="store_true")
     parser.add_argument("--unlock-transition", action="store_true", help="record the existing unlock popup through reply completion")
     parser.add_argument("--record-unlock-transition", action="store_true", help="record the old unlock behaviour without asserting parity")
+    parser.add_argument("--unlock-at-send", action="store_true", help="send a new discussion with an already enabled unlock command")
+    parser.add_argument("--record-unlock-at-send", action="store_true", help="record the old unlock notice when sending")
     parser.add_argument("--record-discussion", action="store_true", help="record old field state without asserting parity")
     args = parser.parse_args()
     if args.record_unlock_transition:
         args.unlock_transition = True
-    if args.unlock_transition:
+    if args.record_unlock_at_send:
+        args.unlock_at_send = True
+    if args.unlock_transition or args.unlock_at_send:
         args.ordinary_exercise = True
     if args.discussion_stop or args.discussion_files or args.ordinary_exercise:
         args.discussion_editing = True
@@ -352,7 +364,7 @@ def main():
         retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow",
                        "wrapped", "layout_evidence", "connection_binding", "focus_order", "continue_reading", "record_continuation",
                        "discussion_editing", "discussion_stop", "discussion_files", "ordinary_exercise", "record_discussion",
-                       "unlock_transition", "record_unlock_transition")
+                       "unlock_transition", "record_unlock_transition", "unlock_at_send", "record_unlock_at_send")
                        if getattr(args, name)]
         check(bridge, sandbox / "fixture", current.resolve(), retry_flags=retry_flags)
         if args.measure_output:

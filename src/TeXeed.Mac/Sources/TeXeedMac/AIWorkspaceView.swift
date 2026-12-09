@@ -815,7 +815,8 @@ private extension NSAttributedString.Key {
     }
 
     func setActivity(_ text: String, sending: Bool, pending: String? = nil, retrying: String? = nil,
-                     continuingPractice: Bool = false, redrawTranscript: Bool = true, editWaitingPractice: Bool = false) {
+                     continuingPractice: Bool = false, redrawTranscript: Bool = true, editWaitingPractice: Bool = false,
+                     keepPracticeUnlockNotice: Bool = false) {
         let hadLiveStatus = liveReplyText != nil
         let previousPracticeProgress = practiceProgress
         practiceProgress = sending && continuingPractice && !text.isEmpty ? text : nil
@@ -832,7 +833,7 @@ private extension NSAttributedString.Key {
             }
         }
         if sending && !previousSending {
-            cancelPracticeUnlock()
+            cancelPracticeUnlock(waitingOnly: keepPracticeUnlockNotice)
             if continuingPractice {
                 followsLiveReply = retrying == current?.turns.last?.id && readingTailDistance <= 45
             } else {
@@ -3701,7 +3702,8 @@ private extension NSAttributedString.Key {
         return panel
     }
 
-    func cancelPracticeUnlock() {
+    func cancelPracticeUnlock(waitingOnly: Bool = false) {
+        if waitingOnly && practiceUnlockPanel?.isWaitingForUnlockLayout != true { return }
         practiceUnlockPanel?.dismissUnlock()
         practiceUnlockPanel = nil
     }

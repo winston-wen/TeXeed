@@ -1177,11 +1177,13 @@ enum ProjectFileRenameConflict: Error {
         } == true
         let initial = queued == nil && (retryID == nil || showsRetryNow) ? text : nil
         let initialPhase = retryID == nil ? "正在连接…" : showsRetryNow ? "正在等待答复…" : ""
-        let editWaitingPractice = retryID == nil && queued == nil && activeProfile?.kind != "agy" && self.conversation?.pendingRevision == nil
+        let ordinaryDiscussion = retryID == nil && activeProfile?.kind != "agy" && self.conversation?.pendingRevision == nil
+        let editWaitingPractice = ordinaryDiscussion && queued == nil
         addedPracticeFilesDuringDiscussion = false
         mayContinueQueue = false
         view.setActivity(initialPhase, sending: true, pending: initial,
-                         retrying: activeProfile?.kind == "agy" ? retryID : nil, editWaitingPractice: editWaitingPractice)
+                         retrying: activeProfile?.kind == "agy" ? retryID : nil, editWaitingPractice: editWaitingPractice,
+                         keepPracticeUnlockNotice: ordinaryDiscussion)
         sendTask = Task { [weak self] in
             guard let self else { return }
             var revisionReceipt: String?
