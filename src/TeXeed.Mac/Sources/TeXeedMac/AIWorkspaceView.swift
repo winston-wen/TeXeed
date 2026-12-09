@@ -495,6 +495,7 @@ private extension NSAttributedString.Key {
     private var readingPicturePool: [AIReadingPictureSurface] = []
     private var answerPictureViewports: [AIAnswerPictureViewport] = []
     private var readingPictureReach: CGFloat = 0
+    private var readingPictureStatuses: [ObjectIdentifier: AIReadingPictureStatusCell] = [:]
 
     override convenience init(frame: NSRect) {
         self.init(frame: frame, historyOnly: false)
@@ -5030,12 +5031,14 @@ private extension NSAttributedString.Key {
         let attachment = pictureAssets.attachment(for: picture, attributes: attributes)
         if picture.projectsFromBaseline, let ready = attachment as? AIReadingPictureAttachment {
             readingPictureReach = max(readingPictureReach, ready.bounds.height)
+        } else if picture.projectsFromBaseline, let status = attachment.attachmentCell as? AIReadingPictureStatusCell {
+            readingPictureStatuses[ObjectIdentifier(picture)] = status
         }
         let atom = NSMutableAttributedString(attachment: attachment)
         let range = NSRange(location: 0, length: atom.length)
         atom.addAttributes(attributes, range: range)
         atom.addAttributes([.texeedReadingPicture: picture, .texeedPictureText: picture.copyText,
-                            .toolTip: picture.alternative], range: range)
+                            .toolTip: attachment is AIReadingPictureAttachment ? picture.alternative : picture.url.absoluteString], range: range)
         result.append(atom)
     }
 
@@ -5059,8 +5062,14 @@ private extension NSAttributedString.Key {
                 let attachment = pictureAssets.attachment(for: picture, attributes: attributes, resolved: asset)
                 if picture.projectsFromBaseline, let ready = attachment as? AIReadingPictureAttachment {
                     readingPictureReach = max(readingPictureReach, ready.bounds.height)
+                    readingPictureStatuses.removeValue(forKey: ObjectIdentifier(picture))
+                } else if picture.projectsFromBaseline, let status = attachment.attachmentCell as? AIReadingPictureStatusCell {
+                    readingPictureStatuses[ObjectIdentifier(picture)] = status
                 }
                 storage.addAttribute(.attachment, value: attachment, range: range)
+                if attachment is AIReadingPictureAttachment {
+                    storage.addAttribute(.toolTip, value: picture.alternative, range: range)
+                }
             }
             storage.endEditing()
             if reader !== transcript {
@@ -5081,6 +5090,8 @@ private extension NSAttributedString.Key {
         readingPictureSurfaces.removeAll(keepingCapacity: true)
         answerPictureViewports.removeAll(keepingCapacity: true)
         readingPictureReach = 0
+        readingPictureStatuses.removeAll(keepingCapacity: true)
+        transcript.setPictureStatusPlacements([])
     }
 
     private func poolReadingPicture(_ surface: AIReadingPictureSurface) {
@@ -5090,7 +5101,7 @@ private extension NSAttributedString.Key {
     }
 
     private func scheduleReadingPictureLayout() {
-        guard readingPictureReach > 0, readingPictureLayout == nil else { return }
+        guard readingPictureReach > 0 || !readingPictureStatuses.isEmpty, readingPictureLayout == nil else { return }
         readingPictureLayout = Task { [weak self] in
             guard let self, !Task.isCancelled else { return }
             readingPictureLayout = nil
@@ -5106,23 +5117,33 @@ private extension NSAttributedString.Key {
         let origin = transcript.textContainerOrigin
         // The image can project upward from a later line. Use measured asset
         // extents rather than keeping one permanently mounted view per image.
+        let reach = readingPictureStatuses.values.reduce(readingPictureReach) { max($0, $1.projectedSize.height) }
         let probe = viewport.offsetBy(dx: -origin.x, dy: -origin.y)
-            .union(NSRect(x: 0, y: viewport.maxY - origin.y, width: 1, height: readingPictureReach))
+            .union(NSRect(x: 0, y: viewport.maxY - origin.y, width: 1, height: reach))
         let glyphs = layout.glyphRange(forBoundingRect: probe, in: container)
         let domain = NSIntersectionRange(layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil),
                                          NSRange(location: 0, length: storage.length))
         var visible = Set<ObjectIdentifier>()
         var segmentTops: [ObjectIdentifier: CGFloat] = [:]
+        var statuses: [AIReadingTextView.PictureStatusPlacement] = []
         storage.enumerateAttribute(.texeedReadingPicture, in: domain) { value, range, _ in
             guard let picture = value as? AIReadingPicture, picture.projectsFromBaseline,
-                  let attachment = storage.attribute(.attachment, at: range.location, effectiveRange: nil) as? AIReadingPictureAttachment,
-                  let image = attachment.image else { return }
+                  let attachment = storage.attribute(.attachment, at: range.location, effectiveRange: nil) as? NSTextAttachment else { return }
+            let status = attachment.attachmentCell as? AIReadingPictureStatusCell
+            let resolved = attachment as? AIReadingPictureAttachment
             let glyph = layout.glyphIndexForCharacter(at: range.location)
             let line = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
             let position = layout.location(forGlyphAt: glyph)
-            let frame = attachment.projectedFrame(in: container, at: range.location, line: line, glyph: position,
-                baseline: picture.answerViewport == nil ? AIReadingPictureAttachment.proseBaseline : position.y)
-                .offsetBy(dx: origin.x, dy: origin.y)
+            let baseline = picture.answerViewport == nil ? AIReadingPictureAttachment.proseBaseline : position.y
+            let frame: NSRect
+            if let status {
+                let size = status.projectedSize
+                frame = NSRect(x: line.minX + position.x + origin.x, y: line.minY + baseline + origin.y - size.height,
+                               width: size.width, height: size.height)
+            } else if let resolved {
+                frame = resolved.projectedFrame(in: container, at: range.location, line: line, glyph: position, baseline: baseline)
+                    .offsetBy(dx: origin.x, dy: origin.y)
+            } else { return }
             var clipped = frame.intersection(viewport)
             if !clipped.isEmpty, let scope = picture.answerViewport, scope.firstCharacter < storage.length {
                 let id = ObjectIdentifier(scope)
@@ -5140,6 +5161,11 @@ private extension NSAttributedString.Key {
                 }
             }
             guard !clipped.isEmpty else { return }
+            if let status {
+                statuses.append(.init(cell: status, range: range, frame: frame, visible: clipped))
+                return
+            }
+            guard let image = resolved?.image else { return }
             let id = ObjectIdentifier(picture)
             visible.insert(id)
             let offset = range.location
@@ -5172,6 +5198,7 @@ private extension NSAttributedString.Key {
         for id in readingPictureSurfaces.keys where !visible.contains(id) {
             if let retired = readingPictureSurfaces.removeValue(forKey: id) { poolReadingPicture(retired) }
         }
+        transcript.setPictureStatusPlacements(statuses)
     }
 
     private func configurePictureFlowParagraphs(_ content: NSMutableAttributedString, in scope: NSRange) {
@@ -6971,6 +6998,14 @@ private extension NSAttributedString.Key {
 }
 
 @MainActor final class AIReadingTextView: NSTextView, TeXeedPointerContextMenu {
+    struct PictureStatusPlacement: Equatable {
+        let cell: AIReadingPictureStatusCell
+        let range: NSRange
+        let frame: NSRect
+        let visible: NSRect
+    }
+
+    private(set) var pictureStatusPlacements: [PictureStatusPlacement] = []
     var onVerticalNavigation: ((Bool) -> Void)?
     var onReadingPointerPress: (() -> Void)?
     var onFormulaScroll: ((NSEvent) -> Bool)?
@@ -7053,10 +7088,32 @@ private extension NSAttributedString.Key {
         if selectedRange().length > 0 { setNeedsDisplay(visibleRect) }
     }
 
+    func setPictureStatusPlacements(_ placements: [PictureStatusPlacement]) {
+        guard placements != pictureStatusPlacements else { return }
+        // The clip view already redraws newly exposed strips during scrolling.
+        // A change limited to the visible slice does not repaint the label.
+        func sharesDrawing(_ placement: PictureStatusPlacement, with others: [PictureStatusPlacement]) -> Bool {
+            others.contains { $0.cell === placement.cell && $0.frame == placement.frame }
+        }
+        for placement in pictureStatusPlacements where !sharesDrawing(placement, with: placements) {
+            setNeedsDisplay(placement.visible)
+        }
+        for placement in placements where !sharesDrawing(placement, with: pictureStatusPlacements) {
+            setNeedsDisplay(placement.visible)
+        }
+        pictureStatusPlacements = placements
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         let chrome = layoutManager as? AIReadingLinkChrome
         chrome?.paintsSelection = visibleSelectionTint != nil
         super.draw(dirtyRect)
+        for placement in pictureStatusPlacements where placement.visible.intersects(dirtyRect) {
+            NSGraphicsContext.saveGraphicsState()
+            NSBezierPath(rect: placement.visible).addClip()
+            placement.cell.drawLabel(in: placement.frame, flipped: isFlipped)
+            NSGraphicsContext.restoreGraphicsState()
+        }
         chrome?.drawSelection(in: self)
     }
 
@@ -7555,6 +7612,9 @@ private extension NSAttributedString.Key {
 
     func pictureIndex(at localPoint: NSPoint) -> Int? {
         if let image = projectedPictureIndex(at: localPoint) { return image }
+        if let status = pictureStatusPlacements.last(where: { $0.visible.contains(localPoint) }) {
+            return status.range.location
+        }
         guard let index = characterIndex(at: localPoint),
               let picture = textStorage?.attribute(.texeedReadingPicture, at: index, effectiveRange: nil) as? AIReadingPicture else { return nil }
         if picture.projectsFromBaseline,

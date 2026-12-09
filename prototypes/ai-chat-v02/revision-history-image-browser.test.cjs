@@ -108,7 +108,49 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await history.getByRole('button', { name: '关闭' }).click();
     assert.equal(await page.locator('#composer').inputValue(), '保留历史夹具草稿');
     assert.equal(await page.evaluate(() => current().reviewDraft.legacy), '保留旧稿');
-    console.log('PASS ordinary answer clips paint and hits at its own opening; original, user and AI history retain picture and draft.');
+
+    let release;
+    const heldRequest = new Promise(resolve => { release = resolve; });
+    await page.route('https://texeed.fixture/held.png', async route => {
+      await heldRequest;
+      await route.fulfill({ status: 404, body: '' });
+    });
+    await page.evaluate(() => {
+      const c = current();
+      const before = Array.from({ length: 6 }, (_, i) => '图前标记 ' + i + '。').join('\n\n');
+      const alt = ('混排长描述 alpha beta gamma 123。').repeat(12);
+      const table = '\n\n| 窄列 | 宽列 |\n| --- | --- |\n| ![窄单元格 TableCell A1 彩色量块](https://texeed.fixture/held.png) | '+ '校验表格宽度'.repeat(4) +' |';
+      c.turns = [{ id: 'status-picture', question: '图片加载状态',
+        answer: before + '\n\n![' + alt + '](https://texeed.fixture/held.png)\n\n图后标记。'+table, segments: [] }];
+      renderConversation();
+    });
+    const status = page.locator('#status-picture .reading-picture-anchor');
+    await status.scrollIntoViewIfNeeded();
+    assert.match(await status.getAttribute('data-picture-status'), / · 正在读取图片$/);
+    const geometry = () => status.evaluate(anchor => ({
+      y: anchor.closest('.passage').nextElementSibling.getBoundingClientRect().top,
+      height: anchor.getBoundingClientRect().height,
+      position: getComputedStyle(anchor, '::before').position,
+      sourceCopy: serializeReadingClipboard(anchor)
+    }));
+    const held = await geometry();
+    assert.equal(held.height, 28.125);
+    assert.equal(held.position, 'absolute');
+    assert.match(held.sourceCopy, /^\[图片\] 混排长描述/);
+    assert.ok(!held.sourceCopy.includes('正在读取图片'));
+    const cellStatus = page.locator('#status-picture td [data-picture-status]');
+    await page.waitForFunction(() => {
+      const status = document.querySelector('#status-picture td [data-picture-status]');
+      return status?.closest('table').style.getPropertyValue('--picture-table-width');
+    });
+    assert.ok(await cellStatus.evaluate(status => getComputedStyle(status).overflowX === 'clip' &&
+      parseFloat(getComputedStyle(status, '::before').width) > status.getBoundingClientRect().width));
+    release();
+    await page.waitForFunction(() => document.querySelector('#status-picture .reading-picture-anchor')
+      ?.dataset.pictureStatus?.endsWith('无法读取此图片格式或地址'));
+    assert.deepEqual(await geometry(), held);
+    assert.equal(await page.locator('#composer').inputValue(), '保留历史夹具草稿');
+    console.log('PASS picture preview, history and draft; loading and HTTP failure keep the picture source and following text in place.');
   } finally {
     await browser.close();
   }

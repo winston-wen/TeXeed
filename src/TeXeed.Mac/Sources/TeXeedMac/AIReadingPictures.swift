@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 import ImageIO
 
 extension NSAttributedString.Key {
@@ -211,16 +212,111 @@ extension NSAttributedString.Key {
                                              projectsFromBaseline: picture.projectsFromBaseline, naturalSize: asset?.naturalSize)
         }
         let status = asset == nil ? "正在读取图片" : "无法读取此图片格式或地址"
-        let label = NSAttributedString(string: picture.copyText.trimmingCharacters(in: .whitespacesAndNewlines) + " · " + status, attributes: attributes)
-        let size = NSSize(width: ceil(label.size().width), height: ceil(label.size().height))
-        let image = NSImage(size: size, flipped: true) { rect in
-            label.draw(in: rect)
-            return true
+        // The label has its own line box. Copy the font and ink without
+        // retaining the surrounding paragraph or the previous attachment.
+        let typography = attributes.filter { key, _ in
+            key == .font || key == .foregroundColor
         }
+        let label = AIReadingTypography.chatText(picture.copyText + " · " + status, attributes: typography)
         let attachment = NSTextAttachment()
-        attachment.image = image
-        attachment.bounds = NSRect(x: 0, y: -4, width: size.width, height: size.height)
+        attachment.attachmentCell = AIReadingPictureStatusCell(label, maximumWidth: picture.maximumWidth,
+                                                               projectsFromBaseline: picture.projectsFromBaseline)
         return attachment
+    }
+}
+
+final class AIReadingPictureStatusCell: NSTextAttachmentCell {
+    private let label: NSAttributedString
+    private let typesetter: CTTypesetter
+    private let maximumWidth: CGFloat?
+    let projectsFromBaseline: Bool
+    private var lines: [CTLine] = []
+    private var size = NSSize.zero
+    var projectedSize: NSSize { size }
+    private var measuredWidth: CGFloat = 0
+    private var lineHeight = AIReadingTypography.lineHeight
+    private var baseline = AIReadingPictureAttachment.proseBaseline
+
+    init(_ label: NSAttributedString, maximumWidth: CGFloat?, projectsFromBaseline: Bool) {
+        self.label = label
+        typesetter = CTTypesetterCreateWithAttributedString(label)
+        self.maximumWidth = maximumWidth
+        self.projectsFromBaseline = projectsFromBaseline
+        super.init()
+    }
+
+    required init(coder: NSCoder) { fatalError("UI-only picture status") }
+
+    override func cellSize() -> NSSize {
+        projectsFromBaseline ? NSSize(width: size.width, height: 1) : size
+    }
+
+    override func cellBaselineOffset() -> NSPoint {
+        projectsFromBaseline ? .zero : NSPoint(x: 0, y: -size.height)
+    }
+
+    override func cellFrame(for container: NSTextContainer, proposedLineFragment line: NSRect,
+                            glyphPosition position: NSPoint, characterIndex index: Int) -> NSRect {
+        let style = container.layoutManager?.textStorage?.attribute(.paragraphStyle, at: index,
+                                                                    effectiveRange: nil) as? NSParagraphStyle
+        let width: CGFloat
+        let available: CGFloat
+        let height: CGFloat
+        if let block = style?.textBlocks.last {
+            width = block.value(for: .width)
+            // The table's inner Markdown reader uses its full document width
+            // for wrapping. The cell still clips the visible picture status.
+            available = container.containerSize.width
+            height = 25
+            baseline = AIReadingTypography.bodyCharacterBaseline
+        } else {
+            let inner = container.containerSize.width - 2 * container.lineFragmentPadding
+            let leading = max(style?.headIndent ?? 0, style?.firstLineHeadIndent ?? 0)
+            let tail = style?.tailIndent ?? 0
+            width = (tail > 0 ? min(tail, inner) : inner + tail) - leading
+            available = width
+            height = AIReadingTypography.lineHeight
+            baseline = AIReadingPictureAttachment.proseBaseline
+        }
+        let wrapWidth = max(1, min(maximumWidth ?? available, available))
+        measure(width: wrapWidth, lineHeight: height)
+        size.width = max(1, min(wrapWidth, width))
+        return NSRect(origin: cellBaselineOffset(), size: cellSize())
+    }
+
+    private func measure(width: CGFloat, lineHeight: CGFloat) {
+        guard width != measuredWidth || lineHeight != self.lineHeight else { return }
+        measuredWidth = width
+        self.lineHeight = lineHeight
+        lines.removeAll(keepingCapacity: true)
+        let characters = label.string as NSString
+        var offset = 0
+        while offset < label.length {
+            let suggested = CTTypesetterSuggestLineBreak(typesetter, offset, Double(width))
+            let count = suggested > 0 ? suggested : characters.rangeOfComposedCharacterSequence(at: offset).length
+            lines.append(CTTypesetterCreateLine(typesetter, CFRange(location: offset, length: count)))
+            offset += count
+        }
+        size = NSSize(width: width, height: CGFloat(lines.count) * lineHeight)
+    }
+
+    override func draw(withFrame frame: NSRect, in controlView: NSView?) {
+        guard !projectsFromBaseline else { return }
+        drawLabel(in: frame, flipped: controlView?.isFlipped ?? true)
+    }
+
+    func drawLabel(in frame: NSRect, flipped: Bool) {
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        context.saveGState()
+        context.clip(to: frame)
+        context.translateBy(x: frame.minX, y: flipped ? frame.minY : frame.maxY)
+        if flipped { context.scaleBy(x: 1, y: -1) }
+        context.textMatrix = .identity
+        for (row, line) in lines.enumerated() {
+            context.textPosition = CGPoint(x: 0, y: -baseline - CGFloat(row) * lineHeight)
+            CTLineDraw(line, context)
+        }
+        context.restoreGState()
     }
 }
 

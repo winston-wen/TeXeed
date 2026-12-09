@@ -1479,6 +1479,7 @@ function renderTurns(preserveReadingTurn=false){
  const turns=current().turns;
  $('thread').style.setProperty('--extra-ordinals',Math.max(0,String(turns.length).length-2)*11+'px');
  $('thread').innerHTML=turns.length?transcriptHtml(turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2><span class="empty-title-latin">AI</span> <strong>对话</strong></h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
+ if(!turns.length&&current().branchSource)mountReadingPictureFlow($('thread'));
  enhanceAnswers();fitOrdinaryAnswerTables($('thread'));addSameTurnLinks();window.alignReadingMedia?.($('thread'));fitBranchOriginTable($('thread'));alignReadingInk();alignPendingIndicator();reader.scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
  if(readingTurnY!==null&&$(readingTurn))reader.scrollTop+=$(readingTurn).getBoundingClientRect().top-readingTurnY;
  if(stoppedFooter)$(stoppedFooter)?.focus({preventScroll:true});
@@ -3026,11 +3027,14 @@ $('composer-paste').onclick=async()=>{
  }catch{status('无法读取剪贴板。');}
 };
 class ReadingKeyboardContextEvent extends MouseEvent {}
+function answerImageAt(target){
+ return target.closest('.answer img')||target.closest('.answer [data-picture-status]')?.querySelector('img');
+}
 function prepareAnswerContext(e,preserveSelection=false){
  const keyboard=e instanceof ReadingKeyboardContextEvent;
  const equation=!keyboard&&e.target.closest('.equation-number,.math[data-display="true"]')
   ?.closest('.answer .equation')?.querySelector(':scope > .math');
- const image=!keyboard&&e.target.closest('.answer img');
+ const image=!keyboard&&answerImageAt(e.target);
  const atom=equation||image;
  if(atom){
   const selection=window.getSelection(),range=document.createRange();
@@ -3250,7 +3254,7 @@ $('stop-answer-marking').onclick=()=>{closePopups();setAnswerMarking(false);};
 $('thread').addEventListener('pointerup',e=>{
  if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
  if(headingPress)return;
- const image=e.target.closest('.answer img');
+ const image=answerImageAt(e.target);
  if(image&&answerMarking){
   const selection=window.getSelection(),range=document.createRange();
   range.selectNode(image);selection?.removeAllRanges();selection?.addRange(range);

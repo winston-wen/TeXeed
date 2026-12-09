@@ -2332,6 +2332,8 @@ AI 首次按中键，七对同步耗时差中位数为 +0.848 ms，净在用堆�
 
 正文图片以单个文本附着对象参与选择及回源。读取集中在当前可见区附近，解码在后台进行。图片完成后复用原字符位置，按当前阅读位置补偿对象高度的变化。用构建 41 和同一个本地图片夹具测量首次正文、实际解码及延迟布局，并保留可见控件数和净在用堆。[Windows 对照与 AppKit 配对样本](../tests/performance-baselines/macos-ai-answer-image-20261205/)
 
+图片在等待或读取失败时，用正文的字体绘制状态文字。正文使用 28.125 点的行框并从图片所在行基线向上排，表格按内容区宽度折行并由单元格裁切。等待转为失败时保留图片的选择目标和图后正文位置。用相同的长 alt、宽窄面板和回环 HTTP 响应逐行核对两端的真实绘制。 [KUMA 实测与 AppKit 配对样本](../tests/performance-baselines/macos-ai-picture-status-20261209/)
+
 ### AI 回答、表格与引文的横向基准
 
 同一个 AI 面板从 620 缩到 430 点再拉宽，Windows 和 AppKit 的普通回答首字、表格和图像均从面板左侧第 56 点排列，正文及表格视口宽度依次为 485、295、485 点。已发送引文保留 511、321、511 点的独立折行宽度，带提问和只有引文的同段中文分别折成三行、四行、三行。两类引文的右键标签、复制和全选作用于该处引文。宽表格的实际内容宽度维持 645 点，表格控制自己的横向滚动。 [隐藏 AppKit 夹具](../tests/TeXeed.Mac.Tests/ai_reading_lanes_native/run.py) · [原生布局和菜单](../tests/performance-baselines/macos-ai-reading-lanes-20261205/native-geometry.json) · [原生图片](../tests/performance-baselines/macos-ai-reading-lanes-20261205/native-images.json) · [原型同宽对照](../tests/performance-baselines/macos-ai-reading-lanes-20261205/browser-geometry.json)

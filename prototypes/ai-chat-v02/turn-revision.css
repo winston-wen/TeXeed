@@ -171,6 +171,22 @@
   height:auto; max-height:none; max-width:100%;
 }
 .reading-picture-anchor > img:hover { cursor:pointer; }
+.reading-picture[data-picture-status] { display:block; position:relative; max-width:100%; }
+td .reading-picture[data-picture-status],th .reading-picture[data-picture-status] {
+  contain:inline-size; overflow:clip;
+}
+[data-picture-status]::before {
+  display:block; width:100%; content:attr(data-picture-status); overflow-wrap:anywhere;
+}
+td .reading-picture[data-picture-status]::before,th .reading-picture[data-picture-status]::before {
+  width:var(--picture-table-width,100%); line-height:25px;
+}
+.reading-picture-anchor[data-picture-status]::before {
+  position:absolute; left:0; bottom:calc(var(--reading-line) - 22.175px); line-height:var(--reading-line);
+}
+.reading-picture[data-picture-status] > img,.reading-picture-anchor[data-picture-status] > img {
+  position:absolute; top:0; bottom:auto; left:0; width:1px; height:1px; opacity:0; pointer-events:none;
+}
 .revision-history-window .equation { padding-inline-start:72px }
 .revision-history-window .revision-history-body::-webkit-scrollbar { width:14px }
 .revision-history-window .equation > .math::-webkit-scrollbar { height:12px }

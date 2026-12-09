@@ -1,10 +1,38 @@
+const pictureTableWidths=new ResizeObserver(entries=>{
+ for(const {target,contentRect} of entries){
+  if(!target.isConnected){pictureTableWidths.unobserve(target);continue;}
+  if(contentRect.width>0)target.style.setProperty('--picture-table-width',contentRect.width+'px');
+ }
+});
 function mountReadingPictureFlow(viewport,history=false){
- for(const image of viewport.querySelectorAll(':scope > .passage > .passage-body > p img.zoomable-image')){
-  if(image.parentElement.classList.contains('reading-picture-anchor'))continue;
+ for(const image of viewport.querySelectorAll('.passage-body img.zoomable-image, .branch-origin-view img.zoomable-image')){
+  if(image.parentElement.matches('.reading-picture-anchor,.reading-picture'))continue;
   const anchor=document.createElement('span');
-  anchor.className='reading-picture-anchor'+(history?' history-picture-anchor':'');
+  const flowsFromBaseline=image.closest('p')?.matches('.passage-body > p');
+  const table=image.closest('table');
+  anchor.className=flowsFromBaseline?'reading-picture-anchor'+(history?' history-picture-anchor':''):'reading-picture';
   image.before(anchor);
   anchor.append(image);
+  const status=(message)=>{
+   anchor.dataset.pictureStatus='[图片] '+image.alt+' · '+message;
+   anchor.title=image.src;
+   image.tabIndex=-1;
+   image.setAttribute('aria-hidden','true');
+   if(table)pictureTableWidths.observe(table);
+  };
+  const loaded=()=>{
+   delete anchor.dataset.pictureStatus;
+   anchor.removeAttribute('title');
+   image.tabIndex=0;
+   image.removeAttribute('aria-hidden');
+   if(table&&!table.querySelector('[data-picture-status]'))pictureTableWidths.unobserve(table);
+  };
+  const failed=()=>status('无法读取此图片格式或地址');
+  image.addEventListener('load',loaded,{once:true});
+  image.addEventListener('error',failed,{once:true});
+  if(image.complete){
+   if(!image.naturalWidth)failed();
+  }else status('正在读取图片');
  }
 }
 

@@ -1,4 +1,5 @@
 import AppKit
+import PDFKit
 import ApplicationServices
 import Darwin
 
@@ -50,7 +51,7 @@ import Darwin
     private struct Atom {
         let picture: AIReadingPicture
         let range: NSRange
-        let image: NSImage
+        let image: NSImage?
     }
 #endif
 
@@ -67,7 +68,14 @@ import Darwin
                 let args = CommandLine.arguments
                 let fixture = try JSONDecoder().decode(Fixture.self,
                     from: Data(contentsOf: URL(fileURLWithPath: args[2])))
-                if args.count > 3, args[3] == "--preview" {
+                if args.count > 5, args[3] == "--status" {
+#if AI_IMAGE_BASELINE || AI_ANSWER_PICTURE_FLOW_BASELINE || AI_PICTURE_STATUS_BASELINE
+                    throw Failure("This fixture requires a native picture attachment")
+#else
+                    let width = try require(Int(args[4]), "Missing status fixture width")
+                    try await measureStatus(root: args[1], fixture: fixture, width: width, gate: args[5])
+#endif
+                } else if args.count > 3, args[3] == "--preview" {
 #if AI_IMAGE_BASELINE || AI_ANSWER_PICTURE_FLOW_BASELINE
                     throw Failure("This fixture requires the projected answer image")
 #else
@@ -123,6 +131,7 @@ import Darwin
 
     private static func measure(root: String, fixture: Fixture, width: Int) async throws {
         let prior = heap()
+        let priorPurgeable = heap(in: malloc_default_purgeable_zone())
         let start = ContinuousClock.now
         let host = try makeHost(root: root, width: width)
         func marker(_ index: Int) -> NSRange {
@@ -164,11 +173,151 @@ import Darwin
         try emit(["width": width, "firstAnswerMilliseconds": first, "readyMilliseconds": ready,
                   "settledMilliseconds": milliseconds(since: start), "settleIntervalMilliseconds": 220,
                   "netLiveHeapBytes": heap() - prior, "visibleControls": visible.filter { $0 is NSControl }.count,
+                  "netPurgeableHeapBytes": heap(in: malloc_default_purgeable_zone()) - priorPurgeable,
                   "visibleViews": visible.count, "imagesResolved": images])
+        if let report = ProcessInfo.processInfo.environment["TEXEED_PICTURE_HEAP_SNAPSHOT"] {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/heap")
+            process.arguments = ["-s", String(ProcessInfo.processInfo.processIdentifier)]
+            let file = URL(fileURLWithPath: report)
+            try Data().write(to: file)
+            let output = try FileHandle(forWritingTo: file)
+            process.standardOutput = output
+            process.standardError = output
+            try process.run()
+            process.waitUntilExit()
+            try output.close()
+        }
         withExtendedLifetime(host.controller) {}
     }
 
 #if !AI_IMAGE_BASELINE && !AI_ANSWER_PICTURE_FLOW_BASELINE
+#if !AI_PICTURE_STATUS_BASELINE
+    private static func measureStatus(root: String, fixture: Fixture, width: Int, gate: String) async throws {
+        let sample = try require(fixture.cases.last, "Missing held HTTP picture")
+        let prior = heap()
+        let start = ContinuousClock.now
+        let host = try makeHost(root: root, width: max(width, 620))
+        host.pane.frame.size.width = CGFloat(width)
+        host.pane.autoresizingMask = []
+        host.pane.applyTheme(dark: true)
+        let reader = host.reader
+        let storage = try require(reader.textStorage, "Missing picture reader storage")
+        try await until("held picture atom") {
+            host.pane.layoutSubtreeIfNeeded()
+            return atom(sample, in: reader, pending: true) != nil
+        }
+        let (pending, placement) = try await awaitValue("loading status is projected in the real reader") { () -> (Atom, AIReadingTextView.PictureStatusPlacement)? in
+            guard let current = atom(sample, in: reader, pending: true) else { return nil }
+            if let placement = reader.pictureStatusPlacements.first(where: { $0.range == current.range }) {
+                return (current, placement)
+            }
+            let box = try glyphBox(current.range, reader: reader)
+            if !reader.visibleRect.contains(CGPoint(x: box.midX, y: box.midY)) {
+                try center(current.range, reader: reader, scroll: host.scroll)
+            }
+            return nil
+        }
+        let range = pending.range
+        let after = (storage.string as NSString).range(of: "图后4。")
+        try check(after.location != NSNotFound, "Missing text after picture")
+
+        func geometry(_ placement: AIReadingTextView.PictureStatusPlacement) throws -> [String: Any] {
+            let cell = try require(storage.attribute(.attachment, at: range.location, effectiveRange: nil)
+                                   as? NSTextAttachment, "Missing status attachment")
+            let box = placement.frame
+            let manager = try require(reader.layoutManager, "Missing status layout manager")
+            let glyph = manager.glyphIndexForCharacter(at: range.location)
+            let fragment = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            let baseline = manager.location(forGlyphAt: glyph).y
+            let data = NSMutableData()
+            let consumer = try require(CGDataConsumer(data: data), "Cannot capture vector status")
+            var media = CGRect(x: 0, y: 0, width: CGFloat(width), height: 1200)
+            let pdf = try require(CGContext(consumer: consumer, mediaBox: &media, nil), "Cannot open vector capture")
+            pdf.beginPDFPage(nil)
+            pdf.translateBy(x: 0, y: media.height)
+            pdf.scaleBy(x: 1, y: -1)
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: pdf, flipped: true)
+            placement.cell.drawLabel(in: box.offsetBy(dx: 0, dy: 600 - box.maxY), flipped: true)
+            NSGraphicsContext.restoreGraphicsState()
+            pdf.endPDFPage()
+            pdf.closePDF()
+            let lines: [[String: Any]] = PDFDocument(data: data as Data)?.page(at: 0).map { page in
+                (page.selection(for: media)?.selectionsByLine() ?? []).map {
+                    let rect = $0.bounds(for: page)
+                    return ["text": $0.string ?? "", "y": media.height - rect.maxY - 600]
+                }
+            } ?? []
+            return ["imageBacked": cell.image != nil,
+                    "box": [box.minX, box.minY, box.width, box.height],
+                    "anchorHeight": fragment.height, "anchorBaseline": baseline, "drawnLines": lines,
+                    "afterY": try glyphBox(after, reader: reader).minY]
+        }
+        let held = milliseconds(since: start)
+        let pendingGeometry = try geometry(placement)
+        try check(!pending.picture.resolved && pendingGeometry["imageBacked"] as? Bool == false,
+                  "Held picture used an image for the text")
+        let copy = storage.attribute(.texeedPictureText, at: range.location, effectiveRange: nil) as? String
+        try check(copy == sample.clipboard, "Status text became part of the picture's source pairing")
+        let leading = NSPoint(x: placement.visible.minX + 4, y: placement.visible.minY + 2)
+        try check(reader.pictureIndex(at: leading) == range.location, "Projected status is missing its picture target")
+        let clip = host.scroll.contentView
+        let original = clip.bounds.origin
+        var projectionOnly = clip.bounds
+        projectionOnly.origin.y = placement.frame.maxY - 45 - projectionOnly.height
+        clip.scroll(to: clip.constrainBoundsRect(projectionOnly).origin)
+        host.scroll.reflectScrolledClipView(clip)
+        try await until("status draws above an offscreen anchor") {
+            reader.pictureStatusPlacements.contains {
+                $0.range == range && $0.visible.maxY < $0.frame.maxY - 20 && $0.visible.height > 20
+            }
+        }
+        clip.scroll(to: original)
+        host.scroll.reflectScrolledClipView(clip)
+        let table = try require(views(host.pane).compactMap { $0 as? AIReadingTable }.first, "Missing picture table")
+        let tableReader = try require(table.textView as? AIReadingTextView, "Missing nested picture reader")
+        let tableAtom = try require(atoms(in: tableReader, pending: true).first, "Missing picture in the table cell")
+        let tableBox = try glyphBox(tableAtom.range, reader: tableReader)
+        let tableAttachment = tableReader.textStorage?.attribute(.attachment, at: tableAtom.range.location, effectiveRange: nil) as? NSTextAttachment
+        let tableStatus = try require(tableAttachment?.attachmentCell as? AIReadingPictureStatusCell, "Table status used an image")
+        try check(tableStatus.projectedSize.height == 25 && tableStatus.projectedSize.width < table.documentWidth,
+                  "Table status wrapped to the cell width or escaped the cell")
+        try Data().write(to: URL(fileURLWithPath: gate))
+        let updated = try await awaitValue("failed request updated in the same atom") {
+            reader.pictureStatusPlacements.first { pending.picture.resolved && $0.range == range && $0.cell !== placement.cell }
+        }
+        let ready = milliseconds(since: start)
+        let failed = try geometry(updated)
+        try check(failed["imageBacked"] as? Bool == false && failed["afterY"] as? CGFloat == pendingGeometry["afterY"] as? CGFloat,
+                  "Picture failure changed the following line or used an image for the text")
+        try check(updated.frame.maxY == placement.frame.maxY && abs(updated.frame.maxY - placement.frame.minY) > 28.125,
+                  "Wrapped status moves its bottom edge or occupies one line")
+        try check((pendingGeometry["drawnLines"] as? [[String: Any]])?.last?["text"] is String &&
+                  (failed["drawnLines"] as? [[String: Any]])?.last?["text"] is String, "Missing vector text in the capture")
+        try check(host.composer.string == fixture.draft, "Picture state replaced the unsent draft")
+        let afterScreenY = try glyphBox(after, reader: reader).minY - reader.visibleRect.minY
+        host.pane.applyTheme(dark: false)
+        let light = try await awaitValue("failed status in the light theme") {
+            reader.pictureStatusPlacements.first { $0.range == range && $0.cell !== updated.cell }
+        }
+        try await Task.sleep(for: .milliseconds(100))
+        let lightAfterY = try glyphBox(after, reader: reader).minY - reader.visibleRect.minY
+        try check(abs(lightAfterY - afterScreenY) < 0.5 && light.frame.size == updated.frame.size,
+                  "Switching themes moved the picture status or the following text")
+        try await Task.sleep(for: .milliseconds(220))
+        let visible = views(host.pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+        try emit(["width": width, "held": pendingGeometry, "failed": failed,
+                  "heldMilliseconds": held, "readyMilliseconds": ready, "settledMilliseconds": milliseconds(since: start),
+                  "afterScreenY": afterScreenY, "lightAfterScreenY": lightAfterY,
+                  "table": ["documentWidth": table.documentWidth, "clipWidth": tableStatus.projectedSize.width,
+                            "lineHeight": tableStatus.projectedSize.height, "boxWidth": tableBox.width],
+                  "netLiveHeapBytes": heap() - prior, "visibleControls": visible.filter { $0 is NSControl }.count,
+                  "visibleViews": visible.count])
+        withExtendedLifetime(host.controller) {}
+    }
+#endif
+
     private static func measureForegroundLifecycle(root: String, sample: Fixture.Picture) async throws {
         try check(CGPreflightPostEventAccess() && AXIsProcessTrusted(), "Foreground input and Dock access are required")
         let previousApplication = NSWorkspace.shared.frontmostApplication
@@ -441,7 +590,8 @@ import Darwin
             let located = try require(locate(sample, pending: true), "Missing " + sample.kind)
             try center(located.range, reader: reader, scroll: scroll)
             let rendered = try await awaitValue("decoded " + sample.kind + " picture") { locate(sample) }
-            let measured = try sampleColors(rendered.image, width: sample.width, height: sample.height)
+            let pixels = try require(rendered.image, "Decoded picture has no image")
+            let measured = try sampleColors(pixels, width: sample.width, height: sample.height)
             try check(zip(measured, sample.colors).allSatisfy(colorsMatch), "Wrong pixels for \(sample.kind): \(measured)")
             try check(rendered.picture.alternative == sample.alternative, "Wrong alternative for " + sample.kind)
             pictureColors[sample.kind] = measured
@@ -782,9 +932,8 @@ import Darwin
         storage.enumerateAttribute(.texeedReadingPicture, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
             guard let picture = value as? AIReadingPicture,
                   let attachment = storage.attribute(.attachment, at: range.location, effectiveRange: nil) as? NSTextAttachment,
-                  pending || (picture.resolved && attachment is AIReadingPictureAttachment),
-                  let image = attachment.image else { return }
-            result.append(.init(picture: picture, range: range, image: image))
+                  pending || (picture.resolved && attachment is AIReadingPictureAttachment) else { return }
+            result.append(.init(picture: picture, range: range, image: attachment.image))
         }
         return result
     }
@@ -809,9 +958,9 @@ import Darwin
 
 #endif
 
-    private static func heap() -> Int {
+    private static func heap(in zone: UnsafeMutablePointer<malloc_zone_t>? = nil) -> Int {
         var statistics = malloc_statistics_t()
-        malloc_zone_statistics(nil, &statistics)
+        malloc_zone_statistics(zone, &statistics)
         return Int(statistics.size_in_use)
     }
 
