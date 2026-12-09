@@ -32,6 +32,7 @@ public partial class MainWindow
             LeftTabs = _workspaceTabs.Tabs(TabSide.Left).ToArray(), RightTabs = _workspaceTabs.Tabs(TabSide.Right).ToArray(),
             LeftActive = _workspaceTabs.Active(TabSide.Left), RightActive = _workspaceTabs.Active(TabSide.Right), FocusedSide = _workspaceTabs.FocusedSide,
             PreviewDocks = CapturePreviewDocks(),
+            PreviewTopShare = PreviewTopShare(),
             ActivePreviewEntry = _activePreviewEntry,
             Editors = editorPositions, Preview = _project.IsMarkdown ? null : EntryState(_project.MainPath).Position,
             PreviewPositions = _entryPreviews.Where(p => p.Value.Position is not null).ToDictionary(p => p.Key, p => p.Value.Position!, StringComparer.OrdinalIgnoreCase),
@@ -121,6 +122,7 @@ public partial class MainWindow
         }
         _workspaceTabs.Restore(left, right, state.LeftActive, state.RightActive, state.FocusedSide);
         PreviewDock? focusedDock = null;
+        _previewTopShare = state.PreviewTopShare is > 0 and < 1 ? state.PreviewTopShare : .5;
         var restoredTabs = new HashSet<string>(left.Concat(right), StringComparer.OrdinalIgnoreCase);
         foreach (var saved in (state.PreviewDocks ?? []).Take(100))
         {
@@ -128,7 +130,9 @@ public partial class MainWindow
             if (!Enum.TryParse<Dock>(saved.Edge, out var edge) || !Enum.IsDefined(edge)) continue;
             var tabs = (saved.Tabs ?? []).Where(key => key is not null && TabWorkspace.IsPreview(key) && Valid(key) && restoredTabs.Add(key)).ToArray();
             if (tabs.Length == 0) continue;
-            var dock = AddPreviewDock(edge, double.IsFinite(saved.Share) ? saved.Share : .5);
+            PreviewCorner? corner = Enum.TryParse<PreviewCorner>(saved.Corner, out var parsed) && Enum.IsDefined(parsed) &&
+                CornerDock(CornerColumn(parsed)) is null ? parsed : null;
+            var dock = AddPreviewDock(edge, double.IsFinite(saved.Share) ? saved.Share : .5, corner);
             if (saved.Focused) focusedDock = dock;
             foreach (var key in tabs)
             {

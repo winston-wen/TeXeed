@@ -1,0 +1,9 @@
+var overlay = (FrameworkElement)w.FindName("DockDropOverlay");
+var corner = overlay.PointToScreen(new Point(overlay.ActualWidth - 8, 8));
+await Sample("corner-drop", () =>
+{
+    if (!Equals(Call(w, "UpdateDockDrag", key, corner), true)) throw new Exception("Missing drop cue");
+    Call(w, "DropWorkspaceTab", key, corner);
+});
+if (tabs.Owner(key) is null or TabSide.Left or TabSide.Right) throw new Exception("Corner drop failed");
+await Sample("corner-merge", () => Call(w, "MoveWorkspaceTab", key, TabSide.Right, int.MaxValue, false));

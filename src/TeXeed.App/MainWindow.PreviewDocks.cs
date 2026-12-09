@@ -16,6 +16,8 @@ public partial class MainWindow
         internal required Grid Body;
         internal required EditorTabStrip Strip;
         internal Grid? Split;
+        internal PreviewCorner? Corner;
+        internal GridSplitter? RowSplitter;
         internal double Share = .5;
     }
 
@@ -29,7 +31,7 @@ public partial class MainWindow
         if (container.Parent is null) body.Children.Add(container);
     }
 
-    private PreviewDock AddPreviewDock(Dock edge, double share = .5)
+    private PreviewDock AddPreviewDock(Dock edge, double share = .5, PreviewCorner? corner = null)
     {
         var side = _workspaceTabs.AddGroup();
         var pane = new Grid(); pane.SetResourceReference(BackgroundProperty, "EditorBackground");
@@ -40,7 +42,7 @@ public partial class MainWindow
         border.SetResourceReference(Border.BorderBrushProperty, "Line"); border.SetResourceReference(BackgroundProperty, "SidebarBackground");
         var body = new Grid(); Grid.SetRow(body, 1); pane.Children.Add(border); pane.Children.Add(body);
         TrackGroupFocus(pane, side);
-        var dock = new PreviewDock { Side = side, Edge = edge, Pane = pane, Body = body, Strip = strip, Share = Math.Clamp(share, .1, .9) };
+        var dock = new PreviewDock { Side = side, Edge = edge, Pane = pane, Body = body, Strip = strip, Corner = corner, Share = Math.Clamp(share, .1, .9) };
         _previewDocks.Add(dock); return dock;
     }
 
@@ -63,6 +65,7 @@ public partial class MainWindow
         foreach (var dock in empty)
         {
             if (dock.Pane.Parent is Panel parent) parent.Children.Remove(dock.Pane);
+            if (dock.RowSplitter is { } splitter) Workspace.Children.Remove(splitter);
             _previewDocks.Remove(dock); _workspaceTabs.RemoveGroup(dock.Side);
         }
         if (rebuild) RebuildPreviewDocks();
@@ -71,8 +74,11 @@ public partial class MainWindow
     private void ResetPreviewDocks()
     {
         foreach (var dock in _previewDocks)
+        {
             if (dock.Pane.Parent is Panel parent) parent.Children.Remove(dock.Pane);
-        _previewDocks.Clear(); RebuildPreviewDocks();
+            if (dock.RowSplitter is { } splitter) Workspace.Children.Remove(splitter);
+        }
+        _previewDocks.Clear(); RebuildPreviewDocks(); _previewTopShare = .5;
     }
 
     private void RebuildPreviewDocks()
@@ -89,11 +95,19 @@ public partial class MainWindow
         foreach (var dock in _previewDocks)
             if (dock.Pane.Parent is Panel parent) parent.Children.Remove(dock.Pane);
         DockLayoutRoot.Children.Clear();
-        var baseHasTabs = _workspaceTabs.Has(TabSide.Left) || _workspaceTabs.Has(TabSide.Right);
-        UIElement child = !baseHasTabs && _previewDocks.Count > 0 ? _previewDocks[0].Pane : Workspace;
-        if (!baseHasTabs && _previewDocks.Count > 0) _previewDocks[0].Split = null;
-        foreach (var dock in !baseHasTabs && _previewDocks.Count > 0 ? _previewDocks.Skip(1) : _previewDocks)
+        LayoutPreviewCorners();
+        var useFirstDock = _previewDocks.Count > 0 && !NeedsBaseWorkspace;
+        UIElement child = Workspace;
+        foreach (var dock in _previewDocks)
         {
+            if (dock.Corner.HasValue) continue;
+            if (useFirstDock)
+            {
+                useFirstDock = false;
+                child = dock.Pane;
+                dock.Split = null;
+                continue;
+            }
             var split = new Grid(); dock.Split = split;
             Grid.SetRow(child, 0); Grid.SetColumn(child, 0);
             Grid.SetRow(dock.Pane, 0); Grid.SetColumn(dock.Pane, 0);
@@ -127,7 +141,7 @@ public partial class MainWindow
     {
         var total = d.Edge is Dock.Left or Dock.Right ? d.Split?.ActualWidth ?? 0 : d.Split?.ActualHeight ?? 0;
         var size = d.Edge is Dock.Left or Dock.Right ? d.Pane.ActualWidth : d.Pane.ActualHeight;
-        return new PreviewDockState { Edge = d.Edge.ToString(), Share = total > 1 && size > 1 ? Math.Clamp(size / total, .1, .9) : d.Share,
+        return new PreviewDockState { Edge = d.Edge.ToString(), Corner = d.Corner?.ToString(), Share = total > 1 && size > 1 ? Math.Clamp(size / total, .1, .9) : d.Share,
             Tabs = _workspaceTabs.Tabs(d.Side).ToArray(), Active = _workspaceTabs.Active(d.Side), Focused = _workspaceTabs.FocusedSide == d.Side };
     }).ToArray();
 }
