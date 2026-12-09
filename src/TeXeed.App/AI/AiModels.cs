@@ -162,7 +162,7 @@ public sealed class AiEntry : System.ComponentModel.INotifyPropertyChanged, IJso
         }
     }
     public string PdfRevision { get; set; } = "";
-    public AiEntry Snapshot(int? number = null) => new() { Id = Id, Number = number ?? Number, Title = Title, Question = Question, Selected = Selected, ReferenceSelection = ReferenceSelection, AttachmentSelection = AttachmentSelection, SentReferencePart = SentReferencePart, SentAttachmentPart = SentAttachmentPart, EntryKind = EntryKind, State = State, AnswerAnchor = AnswerAnchor, Sources = [.. Sources], PdfBlocks = [.. PdfBlocks], Images = new(Images), Files = [.. Files], PdfRevision = PdfRevision, IsPoint = IsPoint, AdditionalData = AdditionalData is null ? null : new(AdditionalData) };
+    public AiEntry Snapshot(int? number = null) => new() { Id = Id, Number = number ?? Number, Title = Title, Question = Question, Selected = Selected, ReferenceSelection = ReferenceSelection, AttachmentSelection = AttachmentSelection, SentReferencePart = SentReferencePart, SentAttachmentPart = SentAttachmentPart, EntryKind = EntryKind, State = State, AnswerAnchor = AnswerAnchor is { PreviewParts: { } parts } anchor ? anchor with { PreviewParts = [.. parts] } : AnswerAnchor, Sources = [.. Sources], PdfBlocks = [.. PdfBlocks], Images = new(Images), Files = [.. Files], PdfRevision = PdfRevision, IsPoint = IsPoint, AdditionalData = AdditionalData is null ? null : new(AdditionalData) };
     public bool IsPoint { get; set; }
 }
 public sealed record AiTurn(string Question, string Answer)
@@ -323,58 +323,26 @@ public sealed class AiConversation
             Turns[i] = turn with { Prompt = prompt.Trim('\n'), SentAnnotations = entries.Select((e, n) => e.Snapshot(n + 1)).ToList() };
             changed = true;
         }
-        var sent = Turns.SelectMany(t => t.SentAnnotations).GroupBy(e => e.Id).ToDictionary(g => g.Key, g => g.ToArray());
-        // Acceptance, rather than successful completion, consumes a pending entry.
-        // Compare the payload too so an edited/replaced draft remains untouched.
+        if (Entries.Count == 0) return changed;
+        IEnumerable<AiEntry> accepted = Turns.SelectMany(turn => turn.SentAnnotations);
+        if (AdditionalData?.ContainsKey(AiFollowUpQueue.StorageKey) == true)
+        {
+            // A crash can occur after the queue is durable and before its composer cleanup is saved.
+            try
+            {
+                var queue = AiFollowUpQueue.Load(this);
+                accepted = accepted.Concat(queue.StoredAnnotations);
+            }
+            catch (InvalidDataException) { /* Preserve an unreadable queue for its own recovery UI. */ }
+        }
+        var sent = accepted.ToLookup(entry => entry.Id, StringComparer.Ordinal);
         foreach (var entry in Entries.ToArray())
         {
-            if (AiSessionExcerptReferences.IsBranchOrigin(this, entry)) continue;
-            if (!sent.TryGetValue(entry.Id, out var snapshots)) continue;
-            foreach (var snapshot in snapshots)
+            foreach (var snapshot in sent[entry.Id])
             {
-                if (AiFormAttachmentOrigins.TryGet(snapshot, out _))
-                {
-                    // A form attachment's submitted question is synthesized from its provenance.
-                    // Consume only a pure attachment whose original draft still matches exactly.
-                    if (snapshot.SentReferencePart != true && snapshot.SentAttachmentPart != false &&
-                        !entry.HasReference && entry.HasAttachments && entry.Title == snapshot.Title &&
-                        entry.PdfRevision == snapshot.PdfRevision && entry.IsPoint == snapshot.IsPoint &&
-                        AiAnswerAnchor.SamePayload(entry.AnswerAnchor, snapshot.AnswerAnchor) && entry.Sources.SequenceEqual(snapshot.Sources) &&
-                        entry.PdfBlocks.SequenceEqual(snapshot.PdfBlocks) && entry.Images.SequenceEqual(snapshot.Images) &&
-                        entry.Files.SequenceEqual(snapshot.Files) && AiFormAttachmentOrigins.MatchesPendingSnapshot(entry, snapshot))
-                    { Entries.Remove(entry); changed = true; break; }
-                    continue;
-                }
-                if (snapshot.SentReferencePart is null && snapshot.SentAttachmentPart is null)
-                {
-                    if (entry.Title == snapshot.Title && entry.Question == snapshot.Question && entry.PdfRevision == snapshot.PdfRevision && entry.IsPoint == snapshot.IsPoint &&
-                        AiAnswerAnchor.SamePayload(entry.AnswerAnchor, snapshot.AnswerAnchor) && entry.Sources.SequenceEqual(snapshot.Sources) && entry.PdfBlocks.SequenceEqual(snapshot.PdfBlocks) &&
-                        entry.Images.SequenceEqual(snapshot.Images) && entry.Files.SequenceEqual(snapshot.Files))
-                    { Entries.Remove(entry); changed = true; break; }
-                    continue;
-                }
-                // Only consume an accepted part while its content still matches the checkpoint.
-                if (entry.AdditionalData is { Count: > 0 } && entry.AdditionalData.Keys.Any(key => key != AiEntry.MentionTokenKey)) continue;
-                var imageIsAttachment = entry.HasAttachmentImages;
-                var referenceMatches = snapshot.SentReferencePart == true && entry.HasReference && entry.Title == snapshot.Title &&
-                    entry.Question == snapshot.Question && AiAnswerAnchor.SamePayload(entry.AnswerAnchor, snapshot.AnswerAnchor) && entry.PdfRevision == snapshot.PdfRevision &&
-                    entry.IsPoint == snapshot.IsPoint && entry.Sources.SequenceEqual(snapshot.Sources) && entry.PdfBlocks.SequenceEqual(snapshot.PdfBlocks) &&
-                    (imageIsAttachment || entry.Images.SequenceEqual(snapshot.Images));
-                var attachmentMatches = snapshot.SentAttachmentPart == true && entry.HasAttachments && entry.Title == snapshot.Title &&
-                    entry.Files.SequenceEqual(snapshot.Files) && (!imageIsAttachment || entry.Images.SequenceEqual(snapshot.Images));
-                if (!referenceMatches && !attachmentMatches) continue;
-                var keepReference = entry.HasReference && !referenceMatches;
-                var keepAttachment = entry.HasAttachments && !attachmentMatches;
-                if (!keepReference && !keepAttachment) { Entries.Remove(entry); changed = true; break; }
-                if (referenceMatches)
-                {
-                    entry.AnswerAnchor = null; entry.Sources.Clear(); entry.PdfBlocks.Clear(); entry.PdfRevision = "";
-                    if (!imageIsAttachment) entry.Images.Clear();
-                    entry.Question = ""; entry.EntryKind = "attachment"; entry.ReferenceSelection = false;
-                }
-                if (attachmentMatches)
-                { entry.Files.Clear(); if (imageIsAttachment) entry.Images.Clear(); entry.AttachmentSelection = false; }
-                changed = true;
+                var parts = AiAnnotationSubmission.AcceptedParts(entry, snapshot);
+                if (AiAnnotationSubmission.Consume(this, entry, parts.Reference, parts.Attachment)) changed = true;
+                if (!Entries.Contains(entry)) break;
             }
         }
         return changed;

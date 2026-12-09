@@ -666,9 +666,10 @@ function questionHtml(t,index){
  const items=annotations.map(e=>{
   const id=esc(t.id),source=e.citation,attrs=' data-snapshot-turn="'+id+'" data-snapshot-number="'+e.number+'"';
   const destination=source?' href="#'+esc(source.rowId)+'" title="返回当前原文"':' href="#'+id+'-preview" aria-controls="'+id+'-preview" aria-expanded="false"';
-  const link='<a class="sent-summary"'+destination+attrs+'>'+e.number+'. '+renderReferenceSummary(contextText(e)||e.summary||e.question)+'</a>';
+  const label=(!source&&!e.quote&&e.question)||contextText(e)||e.summary||e.question;
+  const link='<a class="sent-summary"'+destination+attrs+'>'+e.number+'. '+renderReferenceSummary(label)+'</a>';
   const changed=source&&window.turnRevision?.citationChanged(e,t.id)?'<button type="button" class="source-updated" title="查看批注时版本" aria-haspopup="dialog"'+attrs+'>原文已更新</button>':'';
-  return '<li>'+link+changed+(source&&e.question?'<div class="citation-comment">'+renderRichText(e.question)+'</div>':'')+'</li>';
+  return '<li>'+link+changed+((source||e.quote)&&e.question?'<div class="citation-comment">'+renderRichText(e.question)+'</div>':'')+'</li>';
  });
  const preview=annotations.some(e=>!e.citation)?'<section class="snapshot-preview" id="'+t.id+'-preview" hidden aria-label="原文预览"><div class="preview-heading"><span class="preview-label"></span><button data-close-preview="'+t.id+'" aria-label="关闭原文预览">'+ICON_CLOSE+'</button></div><div class="snapshot-scroll rich-text" tabindex="0"></div></section>':'';
  return question+'<ol class="sent-summaries">'+items.join('')+'</ol>'+preview;

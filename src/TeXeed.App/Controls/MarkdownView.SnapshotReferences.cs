@@ -15,6 +15,16 @@ public partial class MarkdownView
 {
     internal IReadOnlyList<AiEntry>? SnapshotEntries { get; set; }
     internal string? RevisionSourceOverride { get; set; }
+    internal void SetLiveQuestion(string markdown, string question, IReadOnlyList<AiEntry> entries)
+    {
+        var usesSnapshots = entries.Count > 0 || SnapshotEntries is { Count: > 0 };
+        SnapshotEntries = entries;
+        RevisionSourceOverride = question;
+        LinkListNumbers = entries.Count > 0;
+        // Equal placeholder markup can refer to different snapshots in successive turns.
+        if (usesSnapshots && Markdown == markdown) Render();
+        else Markdown = markdown;
+    }
     private sealed record SnapshotCopy(string Text);
     private sealed record SnapshotFormulaCopy(string Text);
     private sealed record ReadySnapshotFormula(Hyperlink Link, Run Fallback, ChatFormula Formula, string Original, int Version);

@@ -161,7 +161,15 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
     private void Refresh(bool force)
     {
         if (!_host.IsLoaded || !_host.IsVisible) { ClearPositions(); return; }
-        if (_entries().Count == 0) { ClearPositions(); return; }
+        var entries = _entries();
+        if (force)
+        {
+            bool StillPending(AiEntry entry) => entries.Contains(entry) && entry.HasReference &&
+                (!IsAnswerPopup || entry.AnswerAnchor is not null);
+            if (_pendingEdit is { } pendingEdit && !StillPending(pendingEdit)) _pendingEdit = null;
+            if (_editing is { } open && !StillPending(open)) CloseEditor();
+        }
+        if (entries.Count == 0) { ClearPositions(); return; }
         var visible = new Rect(_host.RenderSize);
         for (DependencyObject? parent = VisualTreeHelper.GetParent(_host); parent is Visual; parent = VisualTreeHelper.GetParent(parent))
             if (parent is ScrollContentPresenter clip)
@@ -178,7 +186,7 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
             ClearPositions(); return;
         }
         var positions = new List<(AiEntry, Rect)>();
-        foreach (var entry in _entries().Where(e => e.State != "已完成" && e.State != "提交中"))
+        foreach (var entry in entries.Where(e => e.State != "已完成" && e.State != "提交中"))
         {
             var point = _anchor(entry);
             if (visible.IsEmpty || point is not { } p || p.X < visible.Left || p.X > visible.Right || p.Y < visible.Top - 24 || p.Y >= visible.Bottom) continue;

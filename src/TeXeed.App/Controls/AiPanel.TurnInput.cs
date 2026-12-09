@@ -68,7 +68,7 @@ public partial class AiPanel
             StatusText.Text = "";
             Rebind(); RefreshTranscript();
             _steering = CreateSteeringController(book, running.Id);
-            SteerButton.IsEnabled = true;
+            SteerButton.IsEnabled = QueueButton.IsEnabled = true;
             var generation = _generation;
             var waiting = false;
             var approved = book.Active.Permission;

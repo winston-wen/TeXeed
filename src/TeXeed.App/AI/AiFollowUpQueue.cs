@@ -45,6 +45,7 @@ internal sealed class AiFollowUpQueue
 
     internal IReadOnlyList<AiFollowUpMessage> Items => _data.Items.Where(item => item.State != "accepted").Select(item => item.Snapshot()).ToArray();
     internal IReadOnlyList<AiFollowUpMessage> History => _data.Items.Where(item => item.State == "accepted").Select(item => item.Snapshot()).ToArray();
+    internal IEnumerable<AiEntry> StoredAnnotations => _data.Items.SelectMany(item => item.Entries);
     internal bool IsPaused => _data.Paused;
     internal string? PauseReason => _data.PauseReason;
 

@@ -83,11 +83,11 @@ public partial class AiPanel
 
     private async Task AddFollowUpAsync(string kind)
     {
-        if (_project is null || _operation is null || _followUpsClosing || _followUpSaving || _formGradeCommitPending || kind == "steer" && (_steering is null || FollowUpTurnId is null)) return;
+        if (_project is null || _operation is null || !QueueButton.IsEnabled || _followUpsClosing || _followUpSaving || _formGradeCommitPending || kind == "steer" && (_steering is null || FollowUpTurnId is null)) return;
         if (BlockPendingFormAttachmentRead(_book.Active)) return;
         var draft = Composer.Text;
         var prompt = draft.Trim();
-        var parts = _book.Entries.Where(e => !BelongsToWaitingQuestion(e)).Select(e => (Entry: e, Reference: e.HasReference && e.ReferenceSelected && AiSessionExcerptReferences.IsPendingReference(_book.Active, e), Attachment: e.HasAttachments && e.AttachmentSelected)).Where(x => x.Reference || x.Attachment).ToArray();
+        var parts = SelectedEntryParts();
         var entries = parts.Select((x, i) => SnapshotSelectedParts(x.Entry, x.Reference, x.Attachment, i + 1)).ToList();
         if (prompt.Length == 0 && entries.Count == 0) { StatusText.Text = "请输入消息，或选择引用及附件。"; return; }
         if (prompt.Length == 0 && entries.Any(e => string.IsNullOrWhiteSpace(e.Question))) { StatusText.Text = "请在编辑栏描述要问的问题。"; return; }
@@ -103,12 +103,7 @@ public partial class AiPanel
             var targetTurnId = kind == "steer" ? FollowUpTurnId! : null;
             await MutateFollowUpsAsync(book, queue => { item = queue.Enqueue(kind, prompt, entries, targetTurnId); return true; });
             if (Composer.Text == draft) { DetachUnsentMentions(parts.Where(x => x.Attachment).Select(x => x.Entry)); _editingMention = true; try { Composer.Clear(); } finally { _editingMention = false; } }
-            for (var i = 0; i < parts.Length; i++)
-            {
-                var part = parts[i];
-                if (book.Entries.Contains(part.Entry) && JsonSerializer.Serialize(SnapshotSelectedParts(part.Entry, part.Reference, part.Attachment, i + 1)) == JsonSerializer.Serialize(entries[i]))
-                    ConsumeSelectedParts(book, part.Entry, part.Reference, part.Attachment);
-            }
+            ConsumeAcceptedEntries(book, parts.Select(part => part.Entry).ToArray(), entries);
             Rebind();
             await SaveAsync();
             if (kind == "steer")

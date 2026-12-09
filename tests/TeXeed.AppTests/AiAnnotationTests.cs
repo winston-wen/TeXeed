@@ -131,6 +131,12 @@ internal static partial class Program
         Check(original is not null && moved?.Y > original?.Y, "Source bubble did not follow text edits");
         editor.Undo();
         sourceLayer.Edit(sourceEntry); await Task.Delay(100); Check(popup.IsOpen, "Draft bubble cannot reopen the editor"); popup.IsOpen = false;
+        var otherSource = sourceEntry.Snapshot(); otherSource.Id = Guid.NewGuid().ToString("N");
+        ai.AddEntry(otherSource, false); sourceLayer.Edit(otherSource);
+        await WaitUntilAsync(() => popup.IsOpen && ReferenceEquals(Field(sourceLayer, "_editing"), otherSource), "Second source annotation did not open");
+        ai.ConsumeSelectedParts(book, otherSource, true, false); Invoke(ai, "Rebind"); window.UpdateLayout();
+        Check(!popup.IsOpen && ((System.Collections.ICollection)Field(sourceLayer, "_positions")!).Count == 1 && book.Entries.Contains(sourceEntry),
+            "The accepted source pin or editor remained, or its unsent neighbour disappeared");
         await ai.SaveAsync();
         Check(AiStorage.Load(project.MainPath).Entries.Single().Number == 1, "Draft number did not persist");
 
@@ -201,6 +207,12 @@ internal static partial class Program
         await ai.SaveAsync();
         var savedAnswerEntry = AiStorage.Load(project.MainPath).Entries.Last();
         Check(AiAnswerAnchor.SamePayload(savedAnswerEntry.AnswerAnchor, answerEntry.AnswerAnchor) && savedAnswerEntry.Images.Count == 1, "Answer annotation or image failed persistence");
+        var duplicate = answerEntry.Snapshot(); duplicate.Id = Guid.NewGuid().ToString("N");
+        ai.AddEntry(duplicate, false); answerLayers[answer].Edit(duplicate);
+        await WaitUntilAsync(() => answerPopup.IsOpen, "Could not open the second annotation on the same selection");
+        ai.ConsumeSelectedParts(book, duplicate, true, false); Invoke(ai, "Rebind"); window.UpdateLayout();
+        Check(!answerPopup.IsOpen && book.Entries.Contains(answerEntry) && !book.Entries.Contains(duplicate),
+            "Accepting one of two answer annotations left its editor open or removed its neighbour");
         var oldId = book.Active.Id;
         await CallAsync(window, "OpenNewAiConversationAsync"); window.UpdateLayout();
         Check(((AiPanel)Field(window, "_aiPanel")!).AnnotationEntries.Count == 0, "Annotation leaked to another conversation");
@@ -250,6 +262,9 @@ internal static partial class Program
         Check(!pdfPopup.IsOpen && ai.AnnotationEntries.Contains(pdfEntry), "Switching document panes left a popup or removed its editable annotation");
         Invoke(window, "SelectWorkspaceTab", previewSide, TabWorkspace.PreviewKey); window.UpdateLayout(); await Task.Delay(100);
         Check(pdfLayer.IsVisible && ((System.Collections.ICollection)Field(pdfLayer, "_positions")!).Count == 1, "Returning to PDF lost its annotation");
+        ai.ConsumeSelectedParts(book, pdfEntry, true, false); Invoke(ai, "Rebind"); window.UpdateLayout();
+        Check(((System.Collections.ICollection)Field(pdfLayer, "_positions")!).Count == 0 && !pdfPopup.IsOpen,
+            "The accepted PDF annotation still has a pin or editor");
         Console.WriteLine("AI annotations: math vectors/copy/references, columns/resizing/themes, source popup/binding/anchors, answer quotes, persistence and isolation passed.");
     }
 }

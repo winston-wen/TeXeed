@@ -193,7 +193,7 @@ public partial class AiPanel : UserControl, IDisposable
     private async Task RunOperationAsync(Func<CancellationToken, Task> work)
     {
         if (_operation is not null) return;
-        var operation = new CancellationTokenSource(); var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); _operationDone = done; _operation = operation; UpdateComposerAction(); QueueButton.IsEnabled = true; if (_ownsSettings) Settings.IsEnabled = false; ModelControls.IsEnabled = false; PermissionPicker.IsEnabled = false;
+        var operation = new CancellationTokenSource(); var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); _operationDone = done; _operation = operation; UpdateComposerAction(); QueueButton.IsEnabled = false; if (_ownsSettings) Settings.IsEnabled = false; ModelControls.IsEnabled = false; PermissionPicker.IsEnabled = false;
         UpdateRetryActions();
         try { await work(operation.Token); }
         catch (OperationCanceledException) { StatusText.Text = "已停止；本轮已保留，可继续提问。"; }
@@ -352,51 +352,47 @@ public partial class AiPanel : UserControl, IDisposable
         if (!e.IsRepeat) await SubmitAsync();
     }
     internal static bool IsSendGesture(Key key, ModifierKeys modifiers) => key == Key.Enter && modifiers == ModifierKeys.Control;
+    private (AiEntry Entry, bool Reference, bool Attachment)[] SelectedEntryParts() =>
+        _book.Entries.Where(e => !BelongsToWaitingQuestion(e)).Select(e => (Entry: e,
+            Reference: e.HasReference && e.ReferenceSelected && AiSessionExcerptReferences.IsPendingReference(_book.Active, e),
+            Attachment: e.HasAttachments && e.AttachmentSelected)).Where(x => x.Reference || x.Attachment).ToArray();
     internal static AiEntry SnapshotSelectedParts(AiEntry entry, bool reference, bool attachment, int number)
     {
         var imageIsAttachment = entry.HasAttachmentImages;
         var snapshot = entry.Snapshot(number);
-        if (entry.HasReference && entry.HasAttachments && reference != attachment)
-        { snapshot.SentReferencePart = reference; snapshot.SentAttachmentPart = attachment; }
-        if (reference && AiSessionExcerptReferences.IsProtected(entry))
-        { snapshot.SentReferencePart = true; snapshot.SentAttachmentPart = attachment; }
+        snapshot.SentReferencePart = reference; snapshot.SentAttachmentPart = attachment;
         if (!attachment)
         {
             snapshot.Files.Clear(); if (imageIsAttachment) snapshot.Images.Clear();
             snapshot.AdditionalData?.Remove(AiAttachmentMetadataCompatibility.Key);
             snapshot.AdditionalData?.Remove(AiEntry.MentionTokenKey);
-            if (snapshot.AdditionalData?.Count == 0) snapshot.AdditionalData = null;
+            snapshot.AdditionalData?.Remove(AiFormAttachmentOrigins.Key);
         }
         if (!reference)
         {
             snapshot.AnswerAnchor = null; snapshot.Sources.Clear(); snapshot.PdfBlocks.Clear(); snapshot.PdfRevision = "";
             if (!imageIsAttachment) snapshot.Images.Clear();
+            snapshot.AdditionalData?.Remove(AiSessionExcerptReferences.MetadataKey);
+            snapshot.AdditionalData?.Remove(AiSessionExcerptReferences.OriginLockKey);
             snapshot.EntryKind = "attachment";
             snapshot.Question = attachment ? AiFormAttachmentOrigins.Description(snapshot) : "";
         }
+        if (snapshot.AdditionalData?.Count == 0) snapshot.AdditionalData = null;
         return snapshot;
     }
     internal void ConsumeSelectedParts(AiNotebook book, AiEntry entry, bool reference, bool attachment)
     {
-        if (reference && AiSessionExcerptReferences.IsBranchOrigin(book.Active, entry))
-        { entry.ReferenceSelected = false; reference = false; }
-        if (!reference && !attachment) return;
-        var imageIsAttachment = entry.HasAttachmentImages;
-        var referenceRemains = entry.HasReference && !reference;
-        var attachmentRemains = entry.HasAttachments && !attachment;
-        if (!referenceRemains && !attachmentRemains)
+        if (AiAnnotationSubmission.Consume(book.Active, entry, reference, attachment) && !book.Entries.Contains(entry))
+        { entry.State = "提交中"; entry.PropertyChanged -= AnnotationChanged; }
+    }
+    private void ConsumeAcceptedEntries(AiNotebook book, IReadOnlyList<AiEntry> originals, IReadOnlyList<AiEntry> snapshots)
+    {
+        for (var i = 0; i < originals.Count; i++)
         {
-            entry.State = "提交中"; entry.PropertyChanged -= AnnotationChanged; book.Entries.Remove(entry); return;
-        }
-        if (reference)
-        {
-            entry.AnswerAnchor = null; entry.Sources.Clear(); entry.PdfBlocks.Clear(); entry.PdfRevision = "";
-            if (!imageIsAttachment) entry.Images.Clear();
-            entry.Question = ""; entry.EntryKind = "attachment"; entry.ReferenceSelection = false;
-        }
-        if (attachment)
-        {
-            entry.Files.Clear(); if (imageIsAttachment) entry.Images.Clear(); entry.AttachmentSelection = false;
+            var entry = originals[i];
+            if (!book.Entries.Contains(entry)) continue;
+            var parts = AiAnnotationSubmission.AcceptedParts(entry, snapshots[i]);
+            ConsumeSelectedParts(book, entry, parts.Reference, parts.Attachment);
         }
     }
     private async void Submit_Click(object sender, RoutedEventArgs e) => await SubmitAsync();
@@ -411,7 +407,7 @@ public partial class AiPanel : UserControl, IDisposable
         if (Settings.IsBusy) { StatusText.Text = "AI 设置正在连接，请等待完成或在设置中取消。"; return; }
         var submittedDraft = Composer.Text;
         var prompt = queued is not null ? queued.Prompt : retry is null ? submittedDraft.Trim() : retry.Prompt ?? (retry.SentAnnotations.Count == 0 ? retry.DisplayQuestion : "");
-        var selectedParts = retry is null && queued is null ? _book.Entries.Where(e => !BelongsToWaitingQuestion(e)).Select(e => (Entry: e, Reference: e.HasReference && e.ReferenceSelected && AiSessionExcerptReferences.IsPendingReference(_book.Active, e), Attachment: e.HasAttachments && e.AttachmentSelected)).Where(x => x.Reference || x.Attachment).ToArray() : [];
+        var selectedParts = retry is null && queued is null ? SelectedEntryParts() : [];
         var selected = queued is not null ? queued.Entries.Select(e => e.Snapshot()).ToArray() : retry is null ? selectedParts.Select(x => x.Entry).ToArray() : retry.SentAnnotations.Select(e => e.Snapshot()).ToArray();
         var sentAnnotations = queued is not null ? selected.Select((entry, i) => entry.Snapshot(i + 1)).ToList() : retry is null ? selectedParts.Select((item, i) => SnapshotSelectedParts(item.Entry, item.Reference, item.Attachment, i + 1)).ToList() : selected.Select((entry, i) => entry.Snapshot(i + 1)).ToList();
         var submittedForms = retry is not null ? AiForms.AllFromTurn(retry).ToArray() : _book.Turns
@@ -451,7 +447,9 @@ public partial class AiPanel : UserControl, IDisposable
         {
             var connection = ConnectionForTurn(retry);
             if (revisionRunner is not null) await SaveUserDraftAsync(revision!.TargetTurnId, token);
-            var batch = sentAnnotations.Select((x, i) => new AiEntry { Number = i + 1, AnswerAnchor = x.AnswerAnchor, Id = x.Id, Title = x.Title, Question = string.IsNullOrWhiteSpace(x.Question) ? "请结合统一问题分析此处。" : x.Question, Sources = [.. x.Sources], PdfBlocks = [.. x.PdfBlocks], Images = new(x.Images), Files = [.. x.Files], PdfRevision = x.PdfRevision, IsPoint = x.IsPoint, AdditionalData = x.AdditionalData is null ? null : new(x.AdditionalData) }).ToList();
+            var batch = sentAnnotations.Select(entry => entry.Snapshot()).ToList();
+            foreach (var entry in batch)
+                if (string.IsNullOrWhiteSpace(entry.Question)) entry.Question = "请结合统一问题分析此处。";
             if (prompt.Length > 0) batch.Insert(0, new AiEntry { Title = "统一问题", Question = prompt });
             var generation = _generation; var book = _book;
             var sentAt = DateTimeOffset.Now;
@@ -472,16 +470,14 @@ public partial class AiPanel : UserControl, IDisposable
             CancelReadingRestore();
             var liveRevealVersion = _readingRestoreVersion;
             _liveSegments.Clear();
-            LiveQuestion.SnapshotEntries = sentAnnotations;
-            LiveQuestion.RevisionSourceOverride = question;
-            LiveQuestion.LinkListNumbers = sentAnnotations.Count > 0;
             LiveQuestion.LocalLink = key =>
             {
                 if (key.StartsWith("snapshot-", StringComparison.Ordinal) && int.TryParse(key.AsSpan("snapshot-".Length), out var n) && n > 0 && n <= sentAnnotations.Count)
                     OpenAnswerReference(sentAnnotations[n - 1], pendingTurn);
             };
             var liveReferences = AiReferencePresentation.Markup(sentAnnotations);
-            LiveQuestion.Markdown = sentAnnotations.Count == 0 ? question : (string.IsNullOrWhiteSpace(prompt) ? "" : prompt + "\n\n") + liveReferences;
+            var liveMarkdown = sentAnnotations.Count == 0 ? question : (string.IsNullOrWhiteSpace(prompt) ? "" : prompt + "\n\n") + liveReferences;
+            LiveQuestion.SetLiveQuestion(liveMarkdown, question, sentAnnotations);
             if (string.IsNullOrWhiteSpace(prompt) && LiveQuestion.Document.Blocks.FirstBlock is System.Windows.Documents.List liveList)
             { liveList.Padding = new Thickness(0); liveList.Margin = new Thickness(0); }
             UpdateOrdinalGutter(book.Turns.Count + 1);
@@ -512,7 +508,6 @@ public partial class AiPanel : UserControl, IDisposable
             InvalidateSameConversationLinks(); RefreshVisibleBranchLinks();
             foreach (var submission in submittedForms) AiForms.Lock(book.Active, submission);
             RefreshFormEnabled();
-            SteerButton.IsEnabled = true;
             if (!queueRefreshed) RefreshFollowUps();
             book.Active.LastSentAt = sentAt;
             if (retry is null && queued is null && Composer.Text == submittedDraft)
@@ -524,13 +519,9 @@ public partial class AiPanel : UserControl, IDisposable
             }
             StatusText.Text = "";
             if (retry is null && queued is null)
-                for (var i = 0; i < selectedParts.Length; i++)
-                {
-                    var item = selectedParts[i];
-                    if (book.Entries.Contains(item.Entry) && System.Text.Json.JsonSerializer.Serialize(SnapshotSelectedParts(item.Entry, item.Reference, item.Attachment, i + 1)) == System.Text.Json.JsonSerializer.Serialize(sentAnnotations[i]))
-                        ConsumeSelectedParts(book, item.Entry, item.Reference, item.Attachment);
-                }
+                ConsumeAcceptedEntries(book, selected, sentAnnotations);
             Rebind();
+            SteerButton.IsEnabled = QueueButton.IsEnabled = true;
             var renderTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(200) };
             long renderedVersion = -1;
             long renderedStatusVersion = -1;
