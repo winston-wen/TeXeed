@@ -155,7 +155,8 @@ struct AIPracticeState: Decodable, Equatable {
             }
             order = visible
         }
-        if busy || !snapshot.canUnlock { dismissUnlock() }
+        if !snapshot.canUnlock { dismissUnlock() }
+        else { unlockPopup?.isBusy = busy }
         for (position, field) in entries {
             if let row = rows[position] { apply(field, to: row, at: position) }
         }
@@ -249,7 +250,7 @@ struct AIPracticeState: Decodable, Equatable {
 
     @discardableResult
     private func requestUnlock(from anchor: NSView, focusCommand: Bool = false) -> Bool {
-        guard state?.canUnlock == true, !busy, anchor.window != nil else { return false }
+        guard state?.canUnlock == true, anchor.window != nil else { return false }
         onUnlockPresented?()
         let popup: AIPracticeUnlockPopup
         if let unlockPopup {
@@ -262,8 +263,9 @@ struct AIPracticeState: Decodable, Equatable {
         }
         unlockAnchor = anchor
         popup.isSaving = unlockSaveAttempt != nil
+        popup.isBusy = busy
         popup.open(from: anchor, palette: palette, focusCommand: focusCommand)
-        return true
+        return !focusCommand || !busy
     }
 
     private func beginUnlock() {

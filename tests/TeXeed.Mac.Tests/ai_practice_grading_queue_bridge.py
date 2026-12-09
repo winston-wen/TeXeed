@@ -151,7 +151,10 @@ def exercise(root, bridge, scenario, baseline, native_probe=None):
                     inflight = call("aiNotebook")
                     expected_items = inflight["followUps"]["items"]
                     assert [item["prompt"] for item in expected_items] == ([SECOND] if with_pending else [])
-                    assert field(inflight)["locked"] != bool(prime)
+                    assert field(inflight)["locked"] == (not prime or not baseline)
+                    if prime and not baseline:
+                        submission, = stored()["Turns"][-1]["texeedFormSubmissionsV1"]
+                        assert submission["TurnId"] == "source" and submission["Values"] == {"text:answer": ""}
                     start = monotonic_ns()
                 finally:
                     release.set()

@@ -345,7 +345,7 @@
         focusWithoutUnlockPrompt(target.matches('input[type=radio],input[type=checkbox]') ? $('conversation-view') : target);
         event.preventDefault(); event.stopImmediatePropagation();
       }
-      else if (event.key === 'Tab' && !event.shiftKey && document.activeElement === target) {
+      else if (event.key === 'Tab' && !event.shiftKey && document.activeElement === target && !button.disabled) {
         if (!waiting) position();
         button.focus({ preventScroll: true }); event.preventDefault();
       } else if (event.key === 'Tab' && event.shiftKey && document.activeElement === button) {
@@ -353,7 +353,8 @@
       }
     };
     formUnlockTarget = target; dismissFormUnlock = dismiss;
-    if (focusCommand) button.focus({ preventScroll: true });
+    button.disabled = running.has(current().id);
+    if (focusCommand && !button.disabled) button.focus({ preventScroll: true });
     document.addEventListener('keydown', keys, true); window.addEventListener('resize', position); position();
     const restorePrompt = text => {
       waiting?.abort(); waiting = null; pendingFormUnlock = null;
@@ -908,6 +909,8 @@
   const convertedSteeringHandoff = '排队消息已转为引导，等待当前任务交接。';
   function renderFollowups() {
     const active = running.has(current().id), blocked = state.pending?.kind === 'branch';
+    const unlock = document.querySelector('.exercise-unlock-popover button');
+    if (unlock && !pendingFormUnlock) unlock.disabled = active;
     $('enqueue').disabled = !active || blocked;
     $('steer').disabled = !active || blocked || !current().turns.length;
     $('conversation-model').disabled = $('conversation-effort').disabled = active;

@@ -299,6 +299,7 @@ internal static partial class Program
         var dispatching = request.Command == BridgeCommand.AiDispatchQueued;
         BridgeOutput.QuestionCheckpoint? questionCheckpoint = null;
         object? acceptedRevision = null;
+        IReadOnlyDictionary<string, object>? acceptedPractice = null;
         if (dispatching && retrying) throw new ArgumentException("排队发送使用消息标识。");
         using (await OpenNotebookLockAsync(root, ct))
         {
@@ -340,9 +341,9 @@ internal static partial class Program
             }).ToArray();
             var submitted = queued?.Entries ?? (retry is null ? SnapshotSelectedEntries(root, conversation, ct)
                 : retry.SentAnnotations.Select(item => item.Snapshot()).ToList());
-            var forms = retry is null ? PendingPracticeSubmissions(conversation, submitted) : AiForms.AllFromTurn(retry);
+            var forms = retry is null ? PendingPracticeSubmissions(conversation, submitted, profile.IsAgy) : AiForms.AllFromTurn(retry);
             if (retry is not null) text = retry.Prompt ?? (submitted.Count == 0 ? retry.DisplayQuestion : "");
-            ValidateSendBatch(text, submitted, forms);
+            ValidateSendBatch(text, submitted, forms, string.IsNullOrWhiteSpace(text) && HasPracticeResponse(conversation, forms));
             if (profile.IsAgy) ValidateAgySubmission(submitted, retry, steeringHistory);
             AiRevisionRequest? revision = retry?.RevisionRequest;
             if (!profile.IsAgy && retry is null)
@@ -422,6 +423,13 @@ internal static partial class Program
                 // when accepting the send also changes the visible pending entries or practice controls.
                 if (UsesRevisionTools(pending) && (submitted.Count > 0 || forms.Count > 0))
                     acceptedRevision = NotebookSnapshot(book, conversationId);
+                else if (forms.Count > 0)
+                {
+                    var submittedTurnIds = forms.Select(form => form.TurnId).ToHashSet(StringComparer.Ordinal);
+                    acceptedPractice = conversation.Turns.Where(turn => submittedTurnIds.Contains(turn.Id))
+                        .Select(turn => (turn.Id, Form: FormSnapshot(conversation, turn)))
+                        .Where(item => item.Form is not null).ToDictionary(item => item.Id, item => item.Form!);
+                }
             }
         }
 
@@ -429,7 +437,8 @@ internal static partial class Program
         var revisionTools = OpenRevisionTools(root, conversationId, pending, request, output, sendPermission, bearer);
         await using (var steering = profile.IsAgy ? null : StartSteering(root, conversationId, pending.Id, output, ct))
         {
-            output?.Publish(new("accepted", "", pending.Id, Question: questionCheckpoint, Notebook: acceptedRevision));
+            output?.Publish(new("accepted", "", pending.Id, Question: questionCheckpoint, Notebook: acceptedRevision,
+                PracticeForms: acceptedPractice));
             if (steering is not null) output?.Publish(new("steeringReady", steering.Channel, pending.Id));
             result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, context, output, ct, retrying,
                 projectTools, steering, agyPrompt, revisionTools, revisionNotice, sendPermission);

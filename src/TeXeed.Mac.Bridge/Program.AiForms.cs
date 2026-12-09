@@ -220,19 +220,27 @@ internal static partial class Program
         return AiForms.HasCompleteInput(turn, submission) ? submission : null;
     }
 
-    private static AiForms.Submission[] PendingPracticeSubmissions(AiConversation conversation, IReadOnlyList<AiEntry> attachments)
+    private static AiForms.Submission[] PendingPracticeSubmissions(AiConversation conversation, IReadOnlyList<AiEntry> attachments,
+        bool isAgy = false)
     {
         var result = new List<AiForms.Submission>();
-        foreach (var source in conversation.Turns.Where(turn => !turn.IsWaitingForInput && !turn.IsIncomplete))
+        foreach (var source in conversation.Turns.Where(turn => !turn.IsWaitingForInput &&
+                     (isAgy ? !turn.IsIncomplete : !turn.CanRetryInputReply)))
         {
             if (!AiForms.SupportsForms(source) || AiForms.SubmittedFor(conversation, source.Id) is not null || AiForms.Snapshot(source) is not { } submission)
                 continue;
             AiFormAttachmentOrigins.RecordSelected(submission, attachments);
-            if (AiForms.HasResponse(source, submission) || submission.Attachments?.Values.Any(paths => paths.Length > 0) == true)
+            if (!isAgy || HasPracticeResponse(source, submission))
                 result.Add(submission);
         }
         return result.ToArray();
     }
+
+    private static bool HasPracticeResponse(AiTurn source, AiForms.Submission submission) =>
+        AiForms.HasResponse(source, submission) || submission.Attachments?.Values.Any(paths => paths.Length > 0) == true;
+
+    private static bool HasPracticeResponse(AiConversation conversation, IReadOnlyList<AiForms.Submission> forms) =>
+        forms.Any(form => conversation.Turns.FirstOrDefault(turn => turn.Id == form.TurnId) is { } source && HasPracticeResponse(source, form));
 
     private static async Task<object> ContinueAiFormAsync(string root, BridgeRequest request, string conversationId, string turnId,
         BridgeOutput? output, CancellationToken ct)

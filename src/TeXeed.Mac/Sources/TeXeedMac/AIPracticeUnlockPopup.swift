@@ -15,7 +15,13 @@ import CoreText
     var dispatchAction: (() -> Void)?
     var isWaiting = false
     var isSaving = false {
-        didSet { body.command.isEnabled = !isSaving }
+        didSet { body.command.isEnabled = !isSaving && !isBusy }
+    }
+    var isBusy = false {
+        didSet {
+            body.command.isEnabled = !isSaving && !isBusy
+            if isBusy { setCommandFocus(false) }
+        }
     }
     var contentView: NSView { body }
     var isCommandFocused: Bool { body.command.logicalFocus }
@@ -44,7 +50,7 @@ import CoreText
             panel.order(.above, relativeTo: window.windowNumber)
             observe(window)
         }
-        if focusCommand && !isSaving { setCommandFocus(true) }
+        if focusCommand && body.command.isEnabled { setCommandFocus(true) }
     }
 
     func display(_ text: String, action: String, palette: Palette) {
@@ -134,6 +140,7 @@ import CoreText
                 return withShift
             }
             guard !withShift, Self.containsFocus(owner.firstResponder, target: anchor) else { return false }
+            if isBusy { return false }
             if isSaving { return true }
             if panel.isVisible && !isWaiting {
                 panel.orderOut(nil)

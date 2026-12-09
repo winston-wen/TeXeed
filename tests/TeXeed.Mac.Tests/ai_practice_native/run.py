@@ -122,7 +122,8 @@ def build_probe(sandbox, mac):
     return binary
 
 
-def seed_notebook(project, home, *, scrolled=False, discussion_editing=False, discussion_files=False):
+def seed_notebook(project, home, *, scrolled=False, discussion_editing=False, discussion_files=False,
+                  ordinary_exercise=False):
     projects = home / "ai" / "projects"
     projects.mkdir(parents=True)
     name = sha256(str(project).upper().encode()).hexdigest().upper() + ".json"
@@ -138,6 +139,16 @@ def seed_notebook(project, home, *, scrolled=False, discussion_editing=False, di
     after = "后来问题的答复。" if discussion_editing else "\n\n".join(f"后来问题的第 {i} 段。" for i in range(32))
     later = dict(Id="unrelated-turn", Question="另一个后来问题", Answer=after, CreatedAt=timestamp,
                  SentAt=timestamp, AnsweredAt=timestamp, Segments=[dict(Id="unrelated-answer", Kind="final", Text=after, CreatedAt=timestamp)])
+    if ordinary_exercise:
+        for item, label, field in ((turn, "已填写的普通练习", "filled"), (later, "尚未填写的普通练习", "untouched")):
+            item.pop("EndReason", None)
+            item.pop("PendingInputSegmentIds", None)
+            answer = label + "：{{text:" + field + "}}"
+            if field == "untouched":
+                answer += "\n\n{{radio:second-choice:yes:乙一}} {{radio:second-choice:no:乙二}}"
+            item.update(Answer=answer, AnsweredAt=timestamp, texeedFormProtocolVersion=1)
+            item["Segments"][0]["Text"] = answer
+        turn["texeedFormDraftV1"] = {"text:filled": "已填入并提交这份答案"}
     conversation = dict(Id="exercise", Title="练习", Permission=2, Draft="保留下一条问题草稿", Turns=[turn, later])
     notebook.write_text(json.dumps(dict(ActiveConversationId="exercise", Conversations=[conversation]), ensure_ascii=False))
     return notebook
@@ -162,8 +173,10 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
     continuation_reading = "--continue-reading" in retry_flags
     discussion_editing = "--discussion-editing" in retry_flags
     discussion_files = "--discussion-files" in retry_flags
+    ordinary_exercise = "--ordinary-exercise" in retry_flags
     notebook = seed_notebook(project, home, scrolled="--focus-order" in retry_flags,
-                             discussion_editing=discussion_editing, discussion_files=discussion_files)
+                             discussion_editing=discussion_editing, discussion_files=discussion_files,
+                             ordinary_exercise=ordinary_exercise)
     with ThreadingHTTPServer(("127.0.0.1", 0), Responses) as server:
         server.payloads = []
         server.entered, server.release, server.finish = sandbox / "entered", sandbox / "release", sandbox / "finish"
@@ -176,6 +189,15 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
         try:
             env = dict(os.environ, TZ="Asia/Shanghai", TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
             configure(bridge, env, server.server_port)
+            if ordinary_exercise:
+                initial = notebook.read_bytes()
+                empty = json.loads(initial)
+                empty["Conversations"][0]["Turns"][0].pop("texeedFormDraftV1")
+                notebook.write_text(json.dumps(empty, ensure_ascii=False))
+                request = dict(command="aiSend", root=str(project), conversationId="exercise", text="")
+                result = subprocess.run([bridge], input=json.dumps(request), env=env, capture_output=True, text=True, timeout=15, check=True)
+                assert not json.loads(result.stdout)["ok"] and not server.payloads, result.stdout
+                notebook.write_bytes(initial)
             if "--connection-binding" in retry_flags:
                 configure(bridge, env, server.server_port, alternate=True)
             if discussion_files:
@@ -194,6 +216,28 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
             print(process.stdout, end="")
             print(process.stderr, end="", file=sys.stderr)
             assert process.returncode == 0, process.returncode
+            if ordinary_exercise:
+                stored = json.loads(notebook.read_text())["Conversations"][0]["Turns"]
+                assert len(stored) == 3 and len(server.payloads) == 1
+                if "--discussion-stop" in retry_flags:
+                    assert stored[-1]["EndReason"] == "user", stored[-1]
+                submissions = [{"TurnId": "original-turn", "Values": {"text:filled": "已填入并提交这份答案"}}]
+                if "--record-discussion" not in retry_flags:
+                    submissions.append({"TurnId": "unrelated-turn", "Values": {"text:untouched": "", "radio:second-choice": ""}})
+                assert [{"TurnId": form["TurnId"], "Values": form["Values"]}
+                        for form in stored[-1]["texeedFormSubmissionsV1"]] == submissions
+                assert not stored[1].get("texeedFormDraftV1")
+                requested = []
+                for frame in server.payloads[0]["input"]:
+                    content = frame.get("content", "")
+                    texts = [content] if isinstance(content, str) else [part.get("text", "") for part in content]
+                    for text in texts:
+                        for line in text.splitlines():
+                            if line.startswith('{"TurnId":'):
+                                form = json.loads(line)
+                                requested.append({"TurnId": form["TurnId"], "Values": form["Values"]})
+                assert requested == submissions, requested
+                return json.loads(process.stdout)
             if discussion_editing:
                 conversation = json.loads(notebook.read_text())["Conversations"][0]
                 stored = conversation["Turns"]
@@ -279,9 +323,10 @@ def main():
     parser.add_argument("--discussion-editing", action="store_true")
     parser.add_argument("--discussion-stop", action="store_true")
     parser.add_argument("--discussion-files", action="store_true", help="accept during-proof.txt in the foreground file picker")
+    parser.add_argument("--ordinary-exercise", action="store_true")
     parser.add_argument("--record-discussion", action="store_true", help="record old field state without asserting parity")
     args = parser.parse_args()
-    if args.discussion_stop or args.discussion_files:
+    if args.discussion_stop or args.discussion_files or args.ordinary_exercise:
         args.discussion_editing = True
     bridge = args.bridge.resolve()
     if not os.access(bridge, os.X_OK):
@@ -293,7 +338,7 @@ def main():
         current = args.probe or build_probe(args.keep_probe or sandbox / "current", args.sources.resolve())
         retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow",
                        "wrapped", "layout_evidence", "connection_binding", "focus_order", "continue_reading", "record_continuation",
-                       "discussion_editing", "discussion_stop", "discussion_files", "record_discussion")
+                       "discussion_editing", "discussion_stop", "discussion_files", "ordinary_exercise", "record_discussion")
                        if getattr(args, name)]
         check(bridge, sandbox / "fixture", current.resolve(), retry_flags=retry_flags)
         if args.measure_output:
@@ -310,6 +355,8 @@ def main():
                             flags += ("--record-continuation",)
                     if args.discussion_editing:
                         flags = ("--discussion-editing",)
+                        if args.ordinary_exercise:
+                            flags += ("--ordinary-exercise",)
                         if name == "baseline":
                             flags += ("--record-discussion",)
                     pair[name] = check(bridge, sandbox / f"measurement-{index}-{name}", binary.resolve(),

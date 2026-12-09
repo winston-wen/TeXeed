@@ -848,9 +848,7 @@ private extension NSAttributedString.Key {
         let editWaitingFields = sending && editWaitingPractice
         if previousSending != sending || editsWaitingPracticeDuringSend != editWaitingFields {
             editsWaitingPracticeDuringSend = editWaitingFields
-            for turn in current?.turns ?? [] {
-                if let form = turn.form { practicePanels[turn.id]?.apply(form, busy: sending, editWaitingFields: editWaitingFields) }
-            }
+            refreshPracticeEditing()
         }
         if pendingQuestion != pending || retryingTurn != retrying || self.continuingPractice != continuingPractice {
             let finishingPractice = self.continuingPractice && !sending
@@ -1015,6 +1013,23 @@ private extension NSAttributedString.Key {
         prepareToRevealNewReply()
         followUps?.accepted(id)
     }
+
+    func acceptPracticeForms(_ forms: [String: AIPracticeState]) {
+        guard !forms.isEmpty else { return }
+        current?.applyPracticeForms(forms)
+        for (turn, form) in forms {
+            practicePanels[turn]?.apply(form, busy: isSending, editWaitingFields: editsWaitingPracticeDuringSend)
+        }
+    }
+
+    private func refreshPracticeEditing() {
+        for turn in current?.turns ?? [] {
+            if let form = turn.form {
+                practicePanels[turn.id]?.apply(form, busy: isSending, editWaitingFields: editsWaitingPracticeDuringSend)
+            }
+        }
+    }
+
     func finishEditingQueuedMessage(_ id: String) { followUps?.finishEdit(id) }
 
     private var bookmarkableLiveTurn: String? {

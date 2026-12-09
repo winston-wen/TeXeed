@@ -61,7 +61,7 @@ internal static partial class Program
                 }
                 else entries = SnapshotSelectedEntries(root, conversation, token);
                 var forms = PendingPracticeSubmissions(conversation, entries);
-                ValidateSendBatch(text, entries, forms);
+                ValidateSendBatch(text, entries, forms, string.IsNullOrWhiteSpace(text) && HasPracticeResponse(conversation, forms));
                 (revision, _) = ResolveSentRevision(book, conversation, text, forms, entries);
             }
             if (revision is not { Cancelled: false } ||

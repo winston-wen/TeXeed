@@ -1261,6 +1261,11 @@ enum ProjectFileRenameConflict: Error {
                             draftEdit = nil
                         }
                         if let snapshot = event.notebook { apply(snapshot, selection: conversation, replaceDraft: false) }
+                        let forms = event.practiceForms ?? [:]
+                        if !forms.isEmpty, let index = notebook?.conversations.firstIndex(where: { $0.id == conversation }) {
+                            notebook?.conversations[index].applyPracticeForms(forms)
+                        }
+                        view.acceptPracticeForms(forms)
                     } else if event.event == "revisionCommitted", let committed = event.notebook {
                         apply(committed, selection: conversation, replaceDraft: false, preservingReadingTurn: true)
                     } else { view.receive(event) }

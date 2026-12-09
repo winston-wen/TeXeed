@@ -1,0 +1,170 @@
+[
+  {
+    "before": {
+      "blankPreserved": true,
+      "blankSubmitted": false,
+      "heldHeapBytes": 1457408,
+      "heldMs": 602.7544166718144,
+      "popupWhileHeld": false,
+      "replySettledMs": 326.4706666523125,
+      "settledHeapBytes": 1780080,
+      "submittedLocked": true,
+      "visibleControls": 27
+    },
+    "after": {
+      "blankPreserved": true,
+      "blankSubmitted": true,
+      "heldHeapBytes": 1857968,
+      "heldMs": 597.7869583584834,
+      "popupWhileHeld": true,
+      "replySettledMs": 228.69083334808238,
+      "settledHeapBytes": 1902160,
+      "submittedLocked": true,
+      "visibleControls": 26
+    }
+  },
+  {
+    "after": {
+      "blankPreserved": true,
+      "blankSubmitted": true,
+      "heldHeapBytes": 1869504,
+      "heldMs": 702.6299166609533,
+      "popupWhileHeld": true,
+      "replySettledMs": 319.9460000032559,
+      "settledHeapBytes": 1927120,
+      "submittedLocked": true,
+      "visibleControls": 26
+    },
+    "before": {
+      "blankPreserved": true,
+      "blankSubmitted": false,
+      "heldHeapBytes": 1818336,
+      "heldMs": 596.9758749997709,
+      "popupWhileHeld": false,
+      "replySettledMs": 216.73799998825416,
+      "settledHeapBytes": 1700096,
+      "submittedLocked": true,
+      "visibleControls": 26
+    }
+  },
+  {
+    "before": {
+      "blankPreserved": true,
+      "blankSubmitted": false,
+      "heldHeapBytes": 2002688,
+      "heldMs": 704.5139583351556,
+      "popupWhileHeld": false,
+      "replySettledMs": 316.9355416612234,
+      "settledHeapBytes": 1942304,
+      "submittedLocked": true,
+      "visibleControls": 26
+    },
+    "after": {
+      "blankPreserved": true,
+      "blankSubmitted": true,
+      "heldHeapBytes": 1575920,
+      "heldMs": 602.3534166743048,
+      "popupWhileHeld": true,
+      "replySettledMs": 223.36966666625813,
+      "settledHeapBytes": 1870688,
+      "submittedLocked": true,
+      "visibleControls": 27
+    }
+  },
+  {
+    "after": {
+      "blankPreserved": true,
+      "blankSubmitted": true,
+      "heldHeapBytes": 1843088,
+      "heldMs": 700.3112083184533,
+      "popupWhileHeld": true,
+      "replySettledMs": 317.8472083527595,
+      "settledHeapBytes": 1921248,
+      "submittedLocked": true,
+      "visibleControls": 26
+    },
+    "before": {
+      "blankPreserved": true,
+      "blankSubmitted": false,
+      "heldHeapBytes": 1798368,
+      "heldMs": 605.106083326973,
+      "popupWhileHeld": false,
+      "replySettledMs": 221.65112500078976,
+      "settledHeapBytes": 1717440,
+      "submittedLocked": true,
+      "visibleControls": 26
+    }
+  },
+  {
+    "before": {
+      "blankPreserved": true,
+      "blankSubmitted": false,
+      "heldHeapBytes": 1451824,
+      "heldMs": 615.6834999856073,
+      "popupWhileHeld": false,
+      "replySettledMs": 329.8311250109691,
+      "settledHeapBytes": 1738720,
+      "submittedLocked": true,
+      "visibleControls": 27
+    },
+    "after": {
+      "blankPreserved": true,
+      "blankSubmitted": true,
+      "heldHeapBytes": 1562704,
+      "heldMs": 600.4915833473206,
+      "popupWhileHeld": true,
+      "replySettledMs": 223.79937500227243,
+      "settledHeapBytes": 1887520,
+      "submittedLocked": true,
+      "visibleControls": 27
+    }
+  },
+  {
+    "after": {
+      "blankPreserved": true,
+      "blankSubmitted": true,
+      "heldHeapBytes": 1431040,
+      "heldMs": 599.8485833406448,
+      "popupWhileHeld": true,
+      "replySettledMs": 225.52583334618248,
+      "settledHeapBytes": 1883552,
+      "submittedLocked": true,
+      "visibleControls": 27
+    },
+    "before": {
+      "blankPreserved": true,
+      "blankSubmitted": false,
+      "heldHeapBytes": 1572720,
+      "heldMs": 603.7588333128951,
+      "popupWhileHeld": false,
+      "replySettledMs": 328.54112499626353,
+      "settledHeapBytes": 1776560,
+      "submittedLocked": true,
+      "visibleControls": 27
+    }
+  },
+  {
+    "before": {
+      "blankPreserved": true,
+      "blankSubmitted": false,
+      "heldHeapBytes": 1589952,
+      "heldMs": 604.7499583219178,
+      "popupWhileHeld": false,
+      "replySettledMs": 223.5567083407659,
+      "settledHeapBytes": 1733824,
+      "submittedLocked": true,
+      "visibleControls": 27
+    },
+    "after": {
+      "blankPreserved": true,
+      "blankSubmitted": true,
+      "heldHeapBytes": 1426064,
+      "heldMs": 599.5143750042189,
+      "popupWhileHeld": true,
+      "replySettledMs": 225.70716665359214,
+      "settledHeapBytes": 1881648,
+      "submittedLocked": true,
+      "visibleControls": 27
+    }
+  }
+]

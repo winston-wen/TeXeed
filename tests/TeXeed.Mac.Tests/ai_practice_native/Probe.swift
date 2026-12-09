@@ -70,6 +70,23 @@ import CoreText
         let controller = makeController(view)
         controller.show(root: path)
         trace("shown controller " + path)
+        if flags.contains("--ordinary-exercise") {
+            let expectedLocked = try await verifyOrdinaryExercise(path, view: view, window: window,
+                baseline: flags.contains("--record-discussion"), stopping: flags.contains("--discussion-stop"))
+            controller.close()
+            await controller.finishCleanup()
+            let reopened = AIWorkspaceView(frame: view.frame)
+            mount(reopened)
+            let reopenedController = makeController(reopened)
+            reopenedController.show(root: path)
+            try await until("the submitted form stays locked after reopening") {
+                textField("filled", in: reopened)?.isEditable == false &&
+                    textField("untouched", in: reopened)?.isEditable == !expectedLocked &&
+                    textField("untouched", in: reopened)?.stringValue == "" &&
+                    button("乙二", in: reopened)?.isEnabled == !expectedLocked
+            }
+            return
+        }
         try await until("native practice and footer visible") {
             self.textField("answer", in: view) != nil && self.button("确认并继续", in: view) != nil
         }
@@ -500,6 +517,70 @@ import CoreText
         reopenedController.close()
         await reopenedController.finishCleanup()
         window.close()
+    }
+
+    @MainActor private static func verifyOrdinaryExercise(_ path: String, view: AIWorkspaceView,
+                                                         window: NSWindow, baseline: Bool, stopping: Bool) async throws -> Bool {
+        let entered = CommandLine.arguments[2]
+        let finish = URL(fileURLWithPath: CommandLine.arguments[4])
+        try await until("two independently editable ordinary forms") {
+            textField("filled", in: view)?.stringValue == "已填入并提交这份答案" &&
+                textField("filled", in: view)?.isEditable == true && textField("untouched", in: view)?.isEditable == true
+        }
+        let composer = views(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }!
+        let send = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "发送" }!
+        let stop = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "停止" }!
+        try await until("ready to send an ordinary practice submission") { send.isEnabled }
+        _ = window.makeFirstResponder(composer)
+        composer.insertText("这是一轮独立的普通讨论。", replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
+        let beforeHeap = heapBytes()
+        let start = ProcessInfo.processInfo.systemUptime
+        send.performClick(nil)
+        try await until("ordinary submission reaches the held loopback") { FileManager.default.fileExists(atPath: entered) }
+        let heldMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
+        let submitted = textField("filled", in: view)!
+        let untouched = textField("untouched", in: view) as! AIPracticeReadOnlyField
+        let submittedLocked = !submitted.isEditable, blankLocked = !untouched.isEditable
+        let radioDisabled = button("乙二", in: view)?.isEnabled == false
+        let visibleControls = views(view).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let heldHeap = heapBytes() - beforeHeap
+        let state = await snapshot(path)?.conversations.first
+        precondition(state?.turns[0].form?.blocks.first?.fields.first?.locked == true)
+        let blankSubmission = state?.turns[1].form?.canUnlock == true
+        precondition(submittedLocked && blankLocked && radioDisabled && (baseline || blankSubmission))
+        func unlockButton() -> NSButton? {
+            NSApp.windows.first { $0.accessibilityIdentifier() == "TeXeed.AI.PracticeUnlock" && $0.isVisible }?
+                .contentView.flatMap { button("解锁本轮题目", in: $0) }
+        }
+        untouched.scrollToVisible(untouched.bounds)
+        precondition(window.makeFirstResponder(untouched))
+        untouched.onReadOnlyActivation?()
+        if !baseline { try await until("the busy unlock command is visible and disabled") { unlockButton()?.isEnabled == false } }
+        let popupWhileHeld = unlockButton()?.isEnabled == false
+        precondition(untouched.stringValue.isEmpty && button("乙二", in: view)?.state == .off)
+        let released = ProcessInfo.processInfo.systemUptime
+        if stopping { stop.performClick(nil) }
+        else { try Data().write(to: finish) }
+        try await until("ordinary form states persist after the discussion") {
+            guard stop.isHidden, let field = textField("untouched", in: view), field.isEditable == !blankSubmission,
+                  textField("filled", in: view)?.isEditable == false else { return false }
+            return (field.currentEditor()?.string ?? field.stringValue).isEmpty
+        }
+        try await Task.sleep(for: .milliseconds(120))
+        let settledMs = (ProcessInfo.processInfo.systemUptime - released) * 1000
+        let settledHeap = heapBytes() - beforeHeap
+        if !baseline {
+            let field = textField("untouched", in: view) as! AIPracticeReadOnlyField
+            field.onReadOnlyActivation?()
+            try await until("the unlock command is available after the discussion") { unlockButton()?.isEnabled == true }
+        }
+        let saved = await snapshot(path)?.conversations.first?.turns[1].form?.blocks.first?.fields.first?.value == ""
+        precondition(saved)
+        let metrics: [String: Any] = ["submittedLocked": submittedLocked, "blankSubmitted": blankSubmission,
+            "heldMs": heldMs, "visibleControls": visibleControls, "heldHeapBytes": heldHeap,
+            "replySettledMs": settledMs, "settledHeapBytes": settledHeap, "popupWhileHeld": popupWhileHeld, "blankPreserved": saved]
+        print(String(decoding: try JSONSerialization.data(withJSONObject: metrics, options: .sortedKeys), as: UTF8.self))
+        return blankSubmission
     }
 
     @MainActor private static func verifyDiscussionEditing(_ path: String, view: AIWorkspaceView,

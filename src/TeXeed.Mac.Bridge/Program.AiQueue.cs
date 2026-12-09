@@ -111,11 +111,12 @@ internal static partial class Program
             remaining.AdditionalData!.Remove(AiEntry.MentionTokenKey);
     }
 
-    private static void ValidateSendBatch(string text, IReadOnlyList<AiEntry> submitted, IReadOnlyList<AiForms.Submission> forms)
+    private static void ValidateSendBatch(string text, IReadOnlyList<AiEntry> submitted, IReadOnlyList<AiForms.Submission> forms,
+        bool hasFormResponse = false)
     {
         if (submitted.Any(entry => entry.HasUnresolvedAttachmentMetadata))
             throw new InvalidOperationException("旧版附件元数据无法安全匹配。原数据已保留。");
-        if (forms.Count == 0 && string.IsNullOrWhiteSpace(text) &&
+        if (!hasFormResponse && string.IsNullOrWhiteSpace(text) &&
             (submitted.Count == 0 || submitted.Any(item => string.IsNullOrWhiteSpace(item.Question))))
             throw new ArgumentException("请在编辑栏描述要问的问题。");
         if (submitted.Count > 20 || submitted.Sum(item => (long)item.Question.Length + (item.AnswerAnchor?.Quote.Length ?? 0) +

@@ -507,6 +507,13 @@ struct AIConversation: Decodable {
     let followUps: AIFollowUpState?
 
     var showsUnsentBranchOrigin: Bool { parentConversationId != nil && turns.isEmpty && lastSentAt == nil }
+
+    mutating func applyPracticeForms(_ forms: [String: AIPracticeState]) {
+        guard !forms.isEmpty else { return }
+        for index in turns.indices {
+            if let form = forms[turns[index].id] { turns[index].form = form }
+        }
+    }
 }
 
 struct AIFollowUpState: Decodable, Equatable {

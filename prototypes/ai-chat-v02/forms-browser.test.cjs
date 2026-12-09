@@ -36,10 +36,15 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const sourceField = page.getByLabel('A 的 a');
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await sourceField.scrollIntoViewIfNeeded();
+    await page.locator('#demo-running').click();
     await sourceField.focus();
     const unlock = page.getByRole('button', { name: '解锁本轮题目' });
     assert.equal(await unlock.isVisible(), true, '锁住的输入框获焦时显示解锁入口');
+    assert.equal(await unlock.isDisabled(), true, '回复期间只显示解锁入口');
     assert(await sourceField.evaluate(element => element === document.activeElement));
+    await page.locator('#demo-running').click();
+    await sourceField.focus();
+    assert.equal(await unlock.isEnabled(), true, '回复结束后恢复解锁');
     const unlockedPopup = page.locator('.exercise-unlock-popover');
     const sourceRect = await sourceField.boundingBox(), popupRect = await unlockedPopup.boundingBox(), buttonRect = await unlock.boundingBox();
     const near = (a,b) => assert(Math.abs(a-b) < 0.8, `解锁布局：${a} != ${b}`);

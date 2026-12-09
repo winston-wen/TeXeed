@@ -250,6 +250,7 @@ struct BridgeProgress: Decodable {
     var displayTime: String? = nil
     var question: AIQuestionCheckpoint? = nil
     var notebook: AINotebook? = nil
+    var practiceForms: [String: AIPracticeState]? = nil
 }
 
 enum Bridge {
