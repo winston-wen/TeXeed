@@ -266,18 +266,56 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
         return {
           y:target.getBoundingClientRect().top-reader.getBoundingClientRect().top,
           selection:getSelection().toString(),
-          focus:document.activeElement===reader?'reader':document.activeElement.className,
+          focus:document.activeElement.className,
           drafts:disk.turns.slice(0,2).map(t=>JSON.stringify(t.readingRevisionDraft)),
           published:disk.turns.slice(0,2).map(t=>[t.answer.slice(0,6),t.readingRevisions?.length||0]),
         };
       });
       assert.ok(Math.abs(result.y-24)<1,result.y);
       assert.equal(result.selection,prior);
-      assert.match(result.focus,keyboard?/^equation-ref\b/:/^reader$/);
+      assert.match(result.focus,keyboard?/^equation-ref\b/:/^answer\b/);
       assert.match(result.drafts[0],/青石草稿/);
       assert.match(result.drafts[1],/白鹭草稿/);
       assert.deepEqual(result.published,[['已保存青石。',0],['已保存白鹭。',0]]);
       assert.equal(await page.locator('#composer').inputValue(),'保留未发送文字');
+    }
+    for(const table of [false,true]){
+      await page.evaluate(table=>{
+        newConversation();
+        const body='保留普通正文选区，见公式 \\eqref{1:eq:sample}。';
+        current().turns=[
+          {id:'focus-target',question:'公式如何使用？',answer:'$$w=x+y\\label{eq:sample}$$'},
+          {id:'focus-reference',question:'验证按键',answer:table?'| 题注 | 说明 |\n| --- | --- |\n| 字样 | '+body+' |':body},
+        ];
+        renderConversation();
+      },table);
+      const article=page.locator('#focus-reference');
+      const answer=article.locator('.answer'),link=answer.locator('.equation-ref');
+      const tableView=answer.locator('.table-wrap table');
+      const source=table?tableView:answer;
+      const popup=page.locator('#equation-preview');
+      const hasFocus=locator=>locator.evaluate(node=>document.activeElement===node);
+      await place(link);
+      await link.evaluate(el=>getSelection().setBaseAndExtent(el.previousSibling,0,el.previousSibling,8));
+      await link.click();
+      assert.equal(await hasFocus(source),true);
+      assert.equal(await link.evaluate(el=>el.tabIndex),-1);
+      await page.keyboard.press('Control+Enter');
+      assert.equal(await popup.count(),1);
+      await page.keyboard.press('Tab');
+      assert.equal(await hasFocus(article.locator('.turn-footer')),true);
+      await page.keyboard.press('Tab');
+      assert.equal(await hasFocus(page.locator('#composer')),true);
+      await place(link);
+      await link.evaluate(el=>getSelection().setBaseAndExtent(el.previousSibling,0,el.previousSibling,8));
+      await link.click();
+      await page.keyboard.press('Shift+Tab');
+      if(table){
+        assert.equal(await hasFocus(answer),true);
+        await page.keyboard.press('Shift+Tab');
+      }
+      assert.equal(await hasFocus(article.locator('.sent-time')),true);
+      assert.equal(await page.evaluate(()=>getSelection().toString()),'保留普通正文选区');
     }
     assert.deepEqual(errors, []);
     console.log('PASS: single and multiline formula previews preserve viewport, folds and draft; double click, direct ref and keyboard reach the target.');

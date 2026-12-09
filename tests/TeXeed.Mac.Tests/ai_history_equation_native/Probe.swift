@@ -21,7 +21,9 @@ private enum Probe {
 
     static func main() {
         let app = NSApplication.shared
-        let visibleReader = CommandLine.arguments.contains("--live-surface") || CommandLine.arguments.contains("--qualified-draft")
+        let visibleReader = ["--live-surface", "--qualified-draft", "--equation-focus"].contains {
+            CommandLine.arguments.contains($0)
+        }
         let policy: NSApplication.ActivationPolicy = visibleReader ? .accessory : .prohibited
         guard app.activationPolicy() == policy || app.setActivationPolicy(policy) else { exit(2) }
         Task {
@@ -41,6 +43,9 @@ private enum Probe {
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
         #if !TEXEED_HISTORY_LEGACY_POPOVER
         if args.contains("--live-surface") { return try await live(in: root, fixture: fixture) }
+        if args.contains("--equation-focus") {
+            return try await equationFocus(in: root, table: args.contains("--table"), observe: args.contains("--observe-equation-focus"))
+        }
         if args.contains("--qualified-draft") { return try await qualifiedDraft(in: root, mouse: args.contains("--mouse"),
                                                                                  observe: args.contains("--observe-qualified-draft")) }
         #endif
@@ -354,6 +359,115 @@ private enum Probe {
             report["railOffsetsBefore"] = railOffsets
             report["railOffsetsAfter"] = restored
         }
+        controller.close()
+        await controller.finishCleanup()
+        return report
+    }
+
+    static func equationFocus(in root: String, table: Bool, observe: Bool) async throws -> [String: Any] {
+        let window = SurfaceWindow(contentRect: NSRect(x: 70, y: 90, width: 780, height: 727),
+                                   styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        let pane = AIWorkspaceView(frame: .zero)
+        window.contentView = pane
+        window.orderFrontRegardless()
+        defer { window.orderOut(nil) }
+        let controller = AIWorkspaceController(view: pane, window: window)
+        controller.show(root: root, selecting: "root")
+        let outer = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "Missing outer reader")
+        let scroll = try require(outer.enclosingScrollView, "Missing outer scroll view")
+        let clip = scroll.contentView
+        let popup = try require(Mirror(reflecting: pane).children.first { $0.label == "equationPreview" }?.value as? AIEquationPreview,
+                                "Missing equation popup")
+        try await until("reference turn") { outer.string.contains("远处的跨轮引用。") }
+        try await Task.sleep(for: .milliseconds(190))
+        outer.onReadingPointerPress?()
+        let anchor = (outer.string as NSString).range(of: "远处的跨轮引用。")
+        let y = try rectangle(anchor, in: outer).minY
+        clip.scroll(to: clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: y - clip.bounds.minY - 85)).origin)
+        scroll.reflectScrolledClipView(clip)
+        pane.layoutSubtreeIfNeeded()
+        func sourceReader() -> AIReadingTextView? {
+            views(outer).compactMap { $0 as? AIReadingTextView }.first {
+                $0.string.contains("保留普通正文选区") && ($0 !== outer) == table
+            }
+        }
+        try await until("the actual formula reference reader") { sourceReader() != nil }
+        let source = try require(sourceReader(), "Missing source reader")
+        let text = source.string as NSString
+        let selection = text.range(of: "保留普通正文选区")
+        func press(_ code: UInt16, _ text: String, flags: NSEvent.ModifierFlags = []) throws {
+            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: text,
+                charactersIgnoringModifiers: text, isARepeat: false, keyCode: code), "Missing key event")
+            window.firstResponder?.keyDown(with: event)
+        }
+        func focus() -> String {
+            let target = window.firstResponder
+            if target === outer { return "outer reading" }
+            if target === source { return "table reading" }
+            if let fold = target as? AITurnFoldFocusTarget, fold.part == .timestamp { return "sent time" }
+            if target is AIComposer { return "composer" }
+            if let view = target as? NSView {
+                switch view.accessibilityIdentifier() {
+                case "TeXeed.AI.ReplyTimestamp": return "reply time"
+                case "TeXeed.AI.ComposerEditor": return "composer"
+                default: break
+                }
+            }
+            return String(describing: target.map { type(of: $0) })
+        }
+        func clickReference() throws {
+            _ = window.makeFirstResponder(source)
+            source.setSelectedRange(selection)
+            let link = (source.string as NSString).range(of: "(1:1)")
+            try expect(link.location != NSNotFound, "Missing cross-turn reference after layout")
+            let glyphPoints = try (link.location..<NSMaxRange(link)).map { index in
+                let box = try rectangle(NSRange(location: index, length: 1), in: source)
+                return source.convert(NSPoint(x: box.midX, y: box.midY), to: nil)
+            }
+            let point = try require(glyphPoints.first(where: { source.equationReference(at: $0) != nil }),
+                                    "Missing pointer hit on any glyph of the cross-turn reference")
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                let event = try require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: 0,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1), "Missing pointer action")
+                if type == .leftMouseDown { source.mouseDown(with: event) }
+                else { source.mouseUp(with: event) }
+            }
+        }
+        try clickReference()
+        try expect(popup.contentView != nil && source.selectedRange() == selection, "Click failed to preview while retaining selection")
+        let clickedFocus = focus(), startY = clip.bounds.minY
+        try press(36, "\r", flags: .control)
+        let stayed = popup.contentView != nil && clip.bounds.minY == startY
+        let memory = heap(), start = ContinuousClock.now
+        try press(48, "\t", flags: .shift)
+        let firstBackward = focus()
+        if table { try press(48, "\t", flags: .shift) }
+        let secondBackward = focus()
+        let backwardMs = elapsed(start)
+        try await Task.sleep(for: .milliseconds(180))
+        let settledMs = elapsed(start), bytes = heap() - memory
+        let controls = views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        try expect(focus() == secondBackward, "A queued action overrode keyboard focus")
+        let selectedAfter = source.selectedRange() == selection
+        _ = window.makeFirstResponder(source)
+        source.setSelectedRange(selection)
+        try press(48, "\t")
+        let forward = focus()
+        try press(48, "\t")
+        let nextForward = focus()
+        if !observe {
+            try expect(clickedFocus == (table ? "table reading" : "outer reading") && stayed,
+                       "Pointer and Ctrl+Enter acquired an unexpected reference focus")
+            try expect(firstBackward == (table ? "outer reading" : "sent time"), "Unexpected first Shift+Tab target: \(firstBackward)")
+            if table { try expect(secondBackward == "sent time", "Unexpected second Shift+Tab target: \(secondBackward)") }
+            try expect(selectedAfter && forward == "reply time" && nextForward == "composer",
+                       "Tab lost the source selection or reply/composer order: \(forward), \(nextForward)")
+        }
+        let report: [String: Any] = ["clickedFocus": clickedFocus, "previewStayed": stayed, "firstBackward": firstBackward,
+                  "secondBackward": secondBackward, "forward": forward, "nextForward": nextForward, "selectionRetained": selectedAfter,
+                  "backwardMs": backwardMs, "settledMs": settledMs, "netHeapBytes": bytes, "visibleControls": controls]
         controller.close()
         await controller.finishCleanup()
         return report

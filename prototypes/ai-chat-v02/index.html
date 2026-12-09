@@ -3770,7 +3770,8 @@ $('thread').addEventListener('keydown',event=>{
  if(event.altKey||event.ctrlKey||event.metaKey)return;
  const start=event.target,turn=start.closest('.turn');if(!turn)return;
  const heading=start.matches('.heading-toggle'),turnLink=start.matches('.same-turn-link:is([data-open-turn],[data-open-child])'),
-       answer=start.matches('.answer')||start.matches('.answer .table-wrap:has(> .ordinary-answer-table)'),reply=start.matches('.turn-footer'),
+       table=start.matches('.answer .table-wrap > table'),
+       answer=start.matches('.answer')||table||start.matches('.answer .table-wrap:has(> .ordinary-answer-table)'),reply=start.matches('.turn-footer'),
        question=start.matches('.question'),sent=start.matches('.sent-time'),retry=start.matches('.retry-turn');
  if(heading&&(event.key==='Enter'||event.key===' ')&&!event.shiftKey){
   event.preventDefault();if(event.key==='Enter'&&!event.repeat)toggleHeadingLink(start);return;
@@ -3782,7 +3783,7 @@ $('thread').addEventListener('keydown',event=>{
        sentTime=()=>turn.querySelector('.sent-time[tabindex]'),
        next=()=>turn.nextElementSibling?.querySelector('.question,.fold-number')||$('composer');
  const previous=turn.previousElementSibling;
- const target=heading||turnLink?(back?body():status()):answer?(back?sentTime():status()):
+ const target=heading||turnLink?(back?body():status()):answer?(back?(table?body():sentTime()):status()):
   retry?(back?status():next()):reply?(back?body():start.querySelector('.retry-turn')||next()):
   sent?(back?turn.querySelector('.question'):body()):
   question?(back?previous?.querySelector('.retry-turn')||previous?.querySelector('.turn-footer[tabindex],.fold-number'):sentTime()):null;
@@ -3791,7 +3792,7 @@ $('thread').addEventListener('keydown',event=>{
  if(turnLink&&back){
   const reader=$('reader').getBoundingClientRect(),y=target.getBoundingClientRect().top;
   if(y<reader.top||y>=reader.bottom)target.scrollIntoView({block:'start'});
- }else if(!(heading&&back)&&$('reader').contains(target))target.scrollIntoView({block:'nearest'});
+ }else if(!((heading||table)&&back)&&$('reader').contains(target))target.scrollIntoView({block:'nearest'});
 });
 // Persist answer and heading folds independently of activity disclosures.
 $('thread').addEventListener('pointerdown',event=>{
@@ -4043,7 +4044,7 @@ function prepareReadingLayout(answer){
    const target=resolveEquationReference(key,tid,local);
    if(!target&&match[3])continue;
    const link=document.createElement('button'),direct=match[1]!=='eqref'&&!qualified;
-   link.type='button';link.className='equation-ref';link.dataset.equationRef=target?.id??'';link.dataset.equationTurn=target?.turnId??'';
+   link.type='button';link.className='equation-ref';link.tabIndex=-1;link.dataset.equationRef=target?.id??'';link.dataset.equationTurn=target?.turnId??'';
    link.dataset.equationCaption=target?.tag??key+' ?';
    if(qualified)link.dataset.qualified='true';
    if(direct)link.dataset.direct='true';
@@ -4149,7 +4150,10 @@ document.addEventListener('mousedown',event=>{
  const link=event.target.closest('[data-equation-ref]:not([data-direct])');
  if(equationPreviewLink&&event.target!==equationPreviewLink&&!equationPreviewLink.contains(event.target)&&!event.target.closest('#equation-preview'))closeEquationPreview();
  if(!link||event.button!==0||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return;
- event.preventDefault();$('reader').focus({preventScroll:true});
+ event.preventDefault();
+ const table=link.closest('.answer .table-wrap > table');
+ if(table)table.tabIndex=-1;
+ (table||link.closest('.answer')||$('reader')).focus({preventScroll:true});
  if(event.detail===2&&equationPreviewLink===link){jumpToEquation(link);return;}
  equationPress={link,x:event.clientX,y:event.clientY};
 });

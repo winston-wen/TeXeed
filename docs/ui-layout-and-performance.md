@@ -2603,6 +2603,8 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 
 构建 245 保持长公式各自的横向阅读位置，回源夹具中的两条公式分别保留 205 和 119 点，目标公式行顶仍为 24 点。七对 AppKit 测量中，双击及 Ctrl+Enter 结束耗时配对中位差分别为 −2.93、+2.78 ms，可见控件数均为 25。 [双轨位置和配对样本](../tests/performance-baselines/macos-ai-equation-rail-restore-20261209/)
 
+构建 246 按 KUMA 的正文和表格焦点顺序处理公式引用。表格先用 Shift+Tab 回到所在回答，再按一次才到发送时间。七对 AppKit 样本的正文和表格同步配对中位差分别为 −0.002、−0.018 ms，可见控件数均为 23。 [焦点顺序和逐对结果](../tests/performance-baselines/macos-ai-equation-keyboard-entry-20261209/)
+
 ### AI 答复标题与菜单焦点
 
 同一台 Mac、同一桥接及带行内公式的标题夹具，交错采样构建 212 和 213。普通标题开合两次的中位由 16.75 ms 到 5.74 ms，可见控件均为 30 个，净在用堆的配对差中位为 +1,264 B。Mac 需在指针释放前保留标题身份和按下时的焦点。原型在同机浏览器的八命令菜单就绪中位均为 1.2 ms，候选保留选区起点。 [Windows、Mac 与浏览器数据](../tests/performance-baselines/macos-ai-answer-context-20261209/)

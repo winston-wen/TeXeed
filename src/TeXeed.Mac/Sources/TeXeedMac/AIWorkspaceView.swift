@@ -3822,6 +3822,14 @@ private extension NSAttributedString.Key {
             reader.tabReading = { [weak self, weak reader] backward in
                 guard let self, let reader,
                       let offset = tablePlacements.first(where: { $0.view.textView === reader })?.offset else { return false }
+                // Reverse traversal visits the containing answer before its timestamp.
+                if backward, let answer = answerSpans.first(where: { NSLocationInRange(offset, $0.range) }),
+                   revisionSurfaces[answer.id] == nil {
+                    if NSLocationInRange(transcript.selectedRange().location, answer.range) {
+                        return window?.makeFirstResponder(transcript) == true
+                    }
+                    return focusReadingText(at: NSRange(location: offset, length: 1), reveal: false)
+                }
                 return traverseReading(backward: backward, offset: offset)
             }
         }
