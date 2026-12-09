@@ -156,7 +156,8 @@ struct AIPracticeState: Decodable, Equatable {
             order = visible
         }
         if !snapshot.canUnlock { dismissUnlock() }
-        else { unlockPopup?.isBusy = busy }
+        // The open notice keeps its disabled command until the field is activated again.
+        else if busy { unlockPopup?.isBusy = true }
         for (position, field) in entries {
             if let row = rows[position] { apply(field, to: row, at: position) }
         }
@@ -265,7 +266,7 @@ struct AIPracticeState: Decodable, Equatable {
         popup.isSaving = unlockSaveAttempt != nil
         popup.isBusy = busy
         popup.open(from: anchor, palette: palette, focusCommand: focusCommand)
-        return !focusCommand || !busy
+        return true
     }
 
     private func beginUnlock() {

@@ -1,0 +1,135 @@
+{
+  "chromium": "151.0.7922.34",
+  "viewport": {
+    "width": 1000,
+    "height": 800
+  },
+  "pairs": [
+    {
+      "before": {
+        "synchronousMs": 0.09999999403953552,
+        "settledMs": 13.300000011920929,
+        "disabled": false,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1232092
+      },
+      "after": {
+        "synchronousMs": 0.09999999403953552,
+        "settledMs": 15.199999988079071,
+        "disabled": true,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1252788
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 0.09999999403953552,
+        "settledMs": 16.5,
+        "disabled": true,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1208044
+      },
+      "before": {
+        "synchronousMs": 0.09999999403953552,
+        "settledMs": 16.80000001192093,
+        "disabled": false,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1210320
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 0.19999998807907104,
+        "settledMs": 8.799999982118607,
+        "disabled": false,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1217376
+      },
+      "after": {
+        "synchronousMs": 0.09999999403953552,
+        "settledMs": 14.699999988079071,
+        "disabled": true,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1199744
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 0,
+        "settledMs": 12.300000011920929,
+        "disabled": true,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1253196
+      },
+      "before": {
+        "synchronousMs": 0.20000001788139343,
+        "settledMs": 12.400000005960464,
+        "disabled": false,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1248364
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 0.10000002384185791,
+        "settledMs": 12.800000011920929,
+        "disabled": false,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1295856
+      },
+      "after": {
+        "synchronousMs": 0.09999999403953552,
+        "settledMs": 12.300000011920929,
+        "disabled": true,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1315432
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 0.09999999403953552,
+        "settledMs": 10.099999994039536,
+        "disabled": true,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1273592
+      },
+      "before": {
+        "synchronousMs": 0,
+        "settledMs": 13.699999988079071,
+        "disabled": false,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1216744
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 0,
+        "settledMs": 13.200000017881393,
+        "disabled": false,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1181428
+      },
+      "after": {
+        "synchronousMs": 0.09999999403953552,
+        "settledMs": 16.599999994039536,
+        "disabled": true,
+        "stablePosition": true,
+        "controls": 1,
+        "bytes": 1271348
+      }
+    }
+  ]
+}

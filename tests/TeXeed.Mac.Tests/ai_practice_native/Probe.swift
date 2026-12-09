@@ -72,7 +72,8 @@ import CoreText
         trace("shown controller " + path)
         if flags.contains("--ordinary-exercise") {
             let expectedLocked = try await verifyOrdinaryExercise(path, view: view, window: window,
-                baseline: flags.contains("--record-discussion"), stopping: flags.contains("--discussion-stop"))
+                baseline: flags.contains("--record-discussion"), stopping: flags.contains("--discussion-stop"),
+                testUnlockTransition: flags.contains("--unlock-transition"), recordOldUnlock: flags.contains("--record-unlock-transition"))
             controller.close()
             await controller.finishCleanup()
             let reopened = AIWorkspaceView(frame: view.frame)
@@ -520,7 +521,8 @@ import CoreText
     }
 
     @MainActor private static func verifyOrdinaryExercise(_ path: String, view: AIWorkspaceView,
-                                                         window: NSWindow, baseline: Bool, stopping: Bool) async throws -> Bool {
+                                                         window: NSWindow, baseline: Bool, stopping: Bool,
+                                                         testUnlockTransition: Bool, recordOldUnlock: Bool) async throws -> Bool {
         let entered = CommandLine.arguments[2]
         let finish = URL(fileURLWithPath: CommandLine.arguments[4])
         try await until("two independently editable ordinary forms") {
@@ -536,7 +538,10 @@ import CoreText
         let beforeHeap = heapBytes()
         let start = ProcessInfo.processInfo.systemUptime
         send.performClick(nil)
-        try await until("ordinary submission reaches the held loopback") { FileManager.default.fileExists(atPath: entered) }
+        let pollInterval: Duration = testUnlockTransition ? .milliseconds(10) : .milliseconds(95)
+        try await until("ordinary submission reaches the held loopback", interval: pollInterval) {
+            FileManager.default.fileExists(atPath: entered)
+        }
         let heldMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
         let submitted = textField("filled", in: view)!
         let untouched = textField("untouched", in: view) as! AIPracticeReadOnlyField
@@ -548,6 +553,10 @@ import CoreText
         precondition(state?.turns[0].form?.blocks.first?.fields.first?.locked == true)
         let blankSubmission = state?.turns[1].form?.canUnlock == true
         precondition(submittedLocked && blankLocked && radioDisabled && (baseline || blankSubmission))
+        if testUnlockTransition {
+            _ = window.makeFirstResponder(composer)
+            composer.insertText("在回复期间保留的草稿", replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
+        }
         func unlockButton() -> NSButton? {
             NSApp.windows.first { $0.accessibilityIdentifier() == "TeXeed.AI.PracticeUnlock" && $0.isVisible }?
                 .contentView.flatMap { button("解锁本轮题目", in: $0) }
@@ -557,11 +566,30 @@ import CoreText
         untouched.onReadOnlyActivation?()
         if !baseline { try await until("the busy unlock command is visible and disabled") { unlockButton()?.isEnabled == false } }
         let popupWhileHeld = unlockButton()?.isEnabled == false
+        let busyButton = testUnlockTransition ? unlockButton() : nil
+        let busyFrame = busyButton?.window?.frame
+        let busyFocus = testUnlockTransition ? window.firstResponder : nil
+        func tab() {
+            let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                characters: "\t", charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48)!
+            window.sendEvent(event)
+        }
+        var busyTabKeptFocus = false
+        if testUnlockTransition {
+            tab()
+            busyTabKeptFocus = window.firstResponder === busyFocus && untouched.currentEditor() != nil
+            if !recordOldUnlock { precondition(busyTabKeptFocus && unlockButton()?.isEnabled == false) }
+            if !busyTabKeptFocus {
+                _ = window.makeFirstResponder(untouched)
+                untouched.onReadOnlyActivation?()
+            }
+        }
         precondition(untouched.stringValue.isEmpty && button("乙二", in: view)?.state == .off)
         let released = ProcessInfo.processInfo.systemUptime
         if stopping { stop.performClick(nil) }
         else { try Data().write(to: finish) }
-        try await until("ordinary form states persist after the discussion") {
+        try await until("ordinary form states persist after the discussion", interval: pollInterval) {
             guard stop.isHidden, let field = textField("untouched", in: view), field.isEditable == !blankSubmission,
                   textField("filled", in: view)?.isEditable == false else { return false }
             return (field.currentEditor()?.string ?? field.stringValue).isEmpty
@@ -569,18 +597,49 @@ import CoreText
         try await Task.sleep(for: .milliseconds(120))
         let settledMs = (ProcessInfo.processInfo.systemUptime - released) * 1000
         let settledHeap = heapBytes() - beforeHeap
+        let settledButton = testUnlockTransition ? unlockButton() : nil
+        var metrics: [String: Any] = ["submittedLocked": submittedLocked, "blankSubmitted": blankSubmission,
+            "heldMs": heldMs, "visibleControls": visibleControls, "heldHeapBytes": heldHeap,
+            "replySettledMs": settledMs, "settledHeapBytes": settledHeap, "popupWhileHeld": popupWhileHeld]
+        if testUnlockTransition {
+            metrics["busyTabKeptFocus"] = busyTabKeptFocus
+            metrics["popupSurvivesReply"] = settledButton != nil
+            metrics["reusedCommand"] = busyButton != nil && settledButton === busyButton
+            metrics["enabledBeforeReopen"] = settledButton?.isEnabled == true
+            metrics["popupFrameUnchanged"] = busyFrame != nil && settledButton?.window?.frame == busyFrame
+            metrics["sourceReused"] = textField("untouched", in: view) === untouched
+            metrics["focusUnchanged"] = window.firstResponder === busyFocus
+            if !recordOldUnlock {
+                precondition(settledButton === busyButton && settledButton?.isEnabled == false && settledButton?.window?.frame == busyFrame)
+                precondition(textField("untouched", in: view) === untouched && untouched.currentEditor() != nil && window.firstResponder === busyFocus)
+            }
+        }
+        let reopening = ProcessInfo.processInfo.systemUptime
         if !baseline {
-            let field = textField("untouched", in: view) as! AIPracticeReadOnlyField
-            field.onReadOnlyActivation?()
-            try await until("the unlock command is available after the discussion") { unlockButton()?.isEnabled == true }
+            if testUnlockTransition { tab() }
+            else { (textField("untouched", in: view) as! AIPracticeReadOnlyField).onReadOnlyActivation?() }
+            try await until("the unlock command is available after the discussion", interval: pollInterval) { unlockButton()?.isEnabled == true }
         }
         let saved = await snapshot(path)?.conversations.first?.turns[1].form?.blocks.first?.fields.first?.value == ""
         precondition(saved)
-        let metrics: [String: Any] = ["submittedLocked": submittedLocked, "blankSubmitted": blankSubmission,
-            "heldMs": heldMs, "visibleControls": visibleControls, "heldHeapBytes": heldHeap,
-            "replySettledMs": settledMs, "settledHeapBytes": settledHeap, "popupWhileHeld": popupWhileHeld, "blankPreserved": saved]
+        metrics["blankPreserved"] = saved
+        if testUnlockTransition {
+            metrics["reactivationMs"] = (ProcessInfo.processInfo.systemUptime - reopening) * 1000
+            precondition(unlockButton()?.window?.firstResponder === unlockButton() && window.firstResponder === busyFocus)
+            let unlocking = ProcessInfo.processInfo.systemUptime
+            unlockButton()?.performClick(nil)
+            try await until("the selected exercise alone reopens", interval: pollInterval) {
+                textField("untouched", in: view)?.isEditable == true &&
+                    textField("filled", in: view)?.isEditable == false && unlockButton() == nil
+            }
+            let unlocked = await snapshot(path)?.conversations.first
+            precondition(unlocked?.draft == "在回复期间保留的草稿" && unlocked?.turns[1].form?.canUnlock == false)
+            metrics["selectedFormReopened"] = true
+            metrics["unlockSettledMs"] = (ProcessInfo.processInfo.systemUptime - unlocking) * 1000
+            metrics["unlockHeapBytes"] = heapBytes() - beforeHeap
+        }
         print(String(decoding: try JSONSerialization.data(withJSONObject: metrics, options: .sortedKeys), as: UTF8.self))
-        return blankSubmission
+        return blankSubmission && !testUnlockTransition
     }
 
     @MainActor private static func verifyDiscussionEditing(_ path: String, view: AIWorkspaceView,

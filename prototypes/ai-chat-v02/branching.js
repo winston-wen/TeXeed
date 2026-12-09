@@ -305,7 +305,7 @@
     }
     return true;
   }
-  let dismissFormUnlock = null, pendingFormUnlock = null, formUnlockTarget = null, restoringUnlockFocus = false;
+  let dismissFormUnlock = null, pendingFormUnlock = null, formUnlockTarget = null, reactivateFormUnlock = null, restoringUnlockFocus = false;
   let dismissPracticeFileMenu = null;
   const formUnlockLabel = '解锁本轮题目';
   function focusWithoutUnlockPrompt(target) {
@@ -316,7 +316,7 @@
     if (restoringUnlockFocus) return;
     if (formUnlockTarget === target || pendingFormUnlock?.turn === turn) {
       if (formUnlockTarget !== target) pendingFormUnlock.move(target);
-      if (focusCommand) document.querySelector('.exercise-unlock-popover button')?.focus({ preventScroll: true });
+      reactivateFormUnlock?.(focusCommand);
       return;
     }
     dismissFormUnlock?.();
@@ -337,7 +337,9 @@
       waiting?.abort(); waiting = null; popover.remove();
       document.removeEventListener('keydown', keys, true);
       window.removeEventListener('resize', position);
-      if (dismissFormUnlock === dismiss) { dismissFormUnlock = null; pendingFormUnlock = null; formUnlockTarget = null; }
+      if (dismissFormUnlock === dismiss) {
+        dismissFormUnlock = null; pendingFormUnlock = null; formUnlockTarget = null; reactivateFormUnlock = null;
+      }
     };
     const keys = event => {
       if (event.key === 'Escape' && document.activeElement === button) {
@@ -353,9 +355,12 @@
       }
     };
     formUnlockTarget = target; dismissFormUnlock = dismiss;
-    button.disabled = running.has(current().id);
-    if (focusCommand && !button.disabled) button.focus({ preventScroll: true });
-    document.addEventListener('keydown', keys, true); window.addEventListener('resize', position); position();
+    reactivateFormUnlock = focus => {
+      if (!waiting) { button.disabled = running.has(current().id); position(); }
+      if (focus && !button.disabled) button.focus({ preventScroll: true });
+    };
+    document.addEventListener('keydown', keys, true); window.addEventListener('resize', position);
+    reactivateFormUnlock(focusCommand);
     const restorePrompt = text => {
       waiting?.abort(); waiting = null; pendingFormUnlock = null;
       message.textContent = text || '已锁定'; button.textContent = formUnlockLabel; position();
@@ -910,7 +915,7 @@
   function renderFollowups() {
     const active = running.has(current().id), blocked = state.pending?.kind === 'branch';
     const unlock = document.querySelector('.exercise-unlock-popover button');
-    if (unlock && !pendingFormUnlock) unlock.disabled = active;
+    if (active && unlock && !pendingFormUnlock) unlock.disabled = true;
     $('enqueue').disabled = !active || blocked;
     $('steer').disabled = !active || blocked || !current().turns.length;
     $('conversation-model').disabled = $('conversation-effort').disabled = active;

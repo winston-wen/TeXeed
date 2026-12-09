@@ -217,8 +217,11 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
             print(process.stderr, end="", file=sys.stderr)
             assert process.returncode == 0, process.returncode
             if ordinary_exercise:
-                stored = json.loads(notebook.read_text())["Conversations"][0]["Turns"]
+                conversation = json.loads(notebook.read_text())["Conversations"][0]
+                stored = conversation["Turns"]
                 assert len(stored) == 3 and len(server.payloads) == 1
+                if "--unlock-transition" in retry_flags:
+                    assert conversation["Draft"] == "在回复期间保留的草稿"
                 if "--discussion-stop" in retry_flags:
                     assert stored[-1]["EndReason"] == "user", stored[-1]
                 submissions = [{"TurnId": "original-turn", "Values": {"text:filled": "已填入并提交这份答案"}}]
@@ -226,7 +229,11 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
                     submissions.append({"TurnId": "unrelated-turn", "Values": {"text:untouched": "", "radio:second-choice": ""}})
                 assert [{"TurnId": form["TurnId"], "Values": form["Values"]}
                         for form in stored[-1]["texeedFormSubmissionsV1"]] == submissions
-                assert not stored[1].get("texeedFormDraftV1")
+                draft = stored[1].get("texeedFormDraftV1", {})
+                if "--unlock-transition" in retry_flags:
+                    assert draft == submissions[-1]["Values"], draft
+                else:
+                    assert not draft, draft
                 requested = []
                 for frame in server.payloads[0]["input"]:
                     content = frame.get("content", "")
@@ -324,8 +331,14 @@ def main():
     parser.add_argument("--discussion-stop", action="store_true")
     parser.add_argument("--discussion-files", action="store_true", help="accept during-proof.txt in the foreground file picker")
     parser.add_argument("--ordinary-exercise", action="store_true")
+    parser.add_argument("--unlock-transition", action="store_true", help="record the existing unlock popup through reply completion")
+    parser.add_argument("--record-unlock-transition", action="store_true", help="record the old unlock behaviour without asserting parity")
     parser.add_argument("--record-discussion", action="store_true", help="record old field state without asserting parity")
     args = parser.parse_args()
+    if args.record_unlock_transition:
+        args.unlock_transition = True
+    if args.unlock_transition:
+        args.ordinary_exercise = True
     if args.discussion_stop or args.discussion_files or args.ordinary_exercise:
         args.discussion_editing = True
     bridge = args.bridge.resolve()
@@ -338,7 +351,8 @@ def main():
         current = args.probe or build_probe(args.keep_probe or sandbox / "current", args.sources.resolve())
         retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow",
                        "wrapped", "layout_evidence", "connection_binding", "focus_order", "continue_reading", "record_continuation",
-                       "discussion_editing", "discussion_stop", "discussion_files", "ordinary_exercise", "record_discussion")
+                       "discussion_editing", "discussion_stop", "discussion_files", "ordinary_exercise", "record_discussion",
+                       "unlock_transition", "record_unlock_transition")
                        if getattr(args, name)]
         check(bridge, sandbox / "fixture", current.resolve(), retry_flags=retry_flags)
         if args.measure_output:
