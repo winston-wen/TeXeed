@@ -59,7 +59,7 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
   const history=page.locator('.revision-history-window[open]');
   const historyPicker=history.locator('.history-version-picker');
   const openHistory=async()=>{
-   await page.locator('#source .turn-footer').click({button:'right',position:{x:3,y:5}});
+   await page.locator('#source .answer').click({button:'right',position:{x:3,y:5}});
    await page.getByRole('menuitem',{name:'编辑历史',exact:true}).click({position:{x:10,y:8}});
   };
   for(const historyFirst of [true,false]){
@@ -84,8 +84,11 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     await page.waitForFunction(()=>document.activeElement?.matches('.captured-excerpt-body'));
     await windows.first().getByRole('button',{name:'关闭'}).click();
    }
-   await history.waitFor({state:'detached'});
-   await windows.first().waitFor({state:'detached'});
+   await page.locator('.revision-history-window').waitFor({state:'detached'});
+   await page.locator('.captured-excerpt-window').first().waitFor({state:'detached'});
+   const ownerFocus=historyFirst?links.first():page.locator('#reader');
+   const focused=await ownerFocus.evaluate(node=>[node===document.activeElement,document.activeElement.outerHTML.slice(0,160)]);
+   assert.equal(focused[0],true,`owner focus after ${historyFirst?'history first':'excerpt first'}: ${focused[1]}`);
   }
   await page.reload();
   assert.equal(await links.count(),4);

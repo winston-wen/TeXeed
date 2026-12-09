@@ -1383,17 +1383,25 @@ function mountReadingPictureFlow(viewport,history=false){
      pair(date.getHours())+':'+pair(date.getMinutes())+':'+pair(date.getSeconds());
  }
  const historyFocus=new WeakMap();
+ let historyOwnerFocus=null;
  function rememberHistoryFocus(dialog,event){
    historyFocus.set(dialog,event.target);
    raiseHistory(dialog);
  }
- function restoreHistoryFocus(opener){
+ function rememberHistoryOwnerFocus(){
+   const focus=document.activeElement;
+   if(focus&&focus!==document.body&&!historyWindows.some(window=>window.contains(focus)))historyOwnerFocus=focus;
+ }
+ function restoreHistoryFocus(restore){
    const previous=historyWindows.at(-1);
    const focus=historyFocus.get(previous);
-   (previous?(previous.contains(focus)?focus:previous):opener)?.focus({preventScroll:true});
+   const target=previous?(previous.contains(focus)?focus:previous):historyOwnerFocus;
+   if(!previous)historyOwnerFocus=null;
+   if(restore&&target?.isConnected)target.focus({preventScroll:true});
  }
  function showCapturedExcerpt(turn,entry){
-   const opener=document.activeElement,anchor=entry.citation;
+   rememberHistoryOwnerFocus();
+   const anchor=entry.citation;
    const title='第 '+(current().turns.indexOf(turn)+1)+' 轮 · 批注时的原文';
    const dialog=modal(title),preview=make('article','captured-excerpt-body');
    const close=dialog.querySelector('header button');
@@ -1441,7 +1449,7 @@ function mountReadingPictureFlow(viewport,history=false){
    dialog.onclose=()=>{
      const returns=restore||dialog.contains(document.activeElement)||document.activeElement===document.body;
      historyWindows.splice(historyWindows.indexOf(dialog),1);dialog.remove();
-     if(returns)restoreHistoryFocus(opener);
+     restoreHistoryFocus(returns);
    };
    dialog.append(preview);historyWindows.push(dialog);raiseHistory(dialog);dialog.show();
    const frame=dialog.getBoundingClientRect();
@@ -1450,7 +1458,8 @@ function mountReadingPictureFlow(viewport,history=false){
    dialog.focus({preventScroll:true});
  }
  function showHistory(turn,version,anchor){
-   const opener=document.activeElement,dialog=modal('本轮版本历史'),preview=make('article','revision-history-body');
+   rememberHistoryOwnerFocus();
+   const dialog=modal('本轮版本历史'),preview=make('article','revision-history-body');
    const heading=dialog.querySelector('h2'),close=dialog.querySelector('header button'),popup=make('div','history-version-options');
    const picker=button('',()=>popup.hidden?openChoices():closeChoices(true));picker.className='history-version-picker';
    const title=make('span','history-version-title'),arrow=make('span','history-version-arrow');
@@ -1591,7 +1600,7 @@ function mountReadingPictureFlow(viewport,history=false){
      if(equationPreviewLink&&dialog.contains(equationPreviewLink))closeEquationPreview();
      document.removeEventListener('mousedown',outside,true);window.removeEventListener('resize',positionChoices);
      historyWindows.splice(historyWindows.indexOf(dialog),1);dialog.remove();
-     if(restore)restoreHistoryFocus(opener);
+     restoreHistoryFocus(restore);
    };
    dialog.append(picker,preview,popup);historyWindows.push(dialog);raiseHistory(dialog);
    dialog.show();setCurrent();display();dialog.focus({preventScroll:true});
