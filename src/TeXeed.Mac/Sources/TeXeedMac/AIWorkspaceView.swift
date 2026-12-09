@@ -5993,7 +5993,7 @@ private extension NSAttributedString.Key {
     }
 
     func showReadingMenu(_ menu: NSMenu, at point: NSPoint, in anchor: NSView,
-                         centered: Bool = false, defersFocus: Bool = false) -> Bool {
+                         centered: Bool = false, defersFocus: Bool = false, fromPointer: Bool = false) -> Bool {
         guard let menu = menu as? AIReadingCommandMenu, let window = anchor.window,
               !anchor.isHiddenOrHasHiddenAncestor else { return false }
         var actions: [String: NSMenuItem] = [:]
@@ -6032,7 +6032,9 @@ private extension NSAttributedString.Key {
                                                                   standardEdit: menu.kind == .composer,
                                                                   typography: menu.kind.typography,
                                                                   takesFocusOnRow: takesFocusOnRow,
-                                                                  hidesSourceSelection: menu.kind == .replyTime)) { id in
+                                                                  hidesSourceSelection: menu.kind == .replyTime,
+                                                                  routesKeysThroughOwnerUntilFocused: fromPointer && menu.kind.takesFocusOnRow &&
+                                                                    !transcript.annotationMarking)) { id in
             guard let item = actions[id] else { return }
             if let action = item.action, item.isEnabled { NSApp.sendAction(action, to: item.target, from: item) }
         }
@@ -7567,7 +7569,7 @@ private extension NSAttributedString.Key {
     }
 
     private func showPointerMenu(_ menu: NSMenu, at point: NSPoint, defersFocus: Bool = false) {
-        if (delegate as? AIWorkspaceView)?.showReadingMenu(menu, at: point, in: self, defersFocus: defersFocus) != true {
+        if (delegate as? AIWorkspaceView)?.showReadingMenu(menu, at: point, in: self, defersFocus: defersFocus, fromPointer: true) != true {
             menu.popUp(positioning: nil, at: point, in: self)
         }
     }
@@ -7682,6 +7684,8 @@ private extension NSAttributedString.Key {
         if !annotationMarking, [36, 49, 76].contains(event.keyCode), !event.isARepeat,
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
            (openPicture(at: selectedRange().location) || foldKey?() == true) { return }
+        if !isEditable, !annotationMarking, [36, 76].contains(event.keyCode),
+           event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty { return }
         let page = [115, 116, 119, 121].contains(event.keyCode)
         let documentEdge = event.modifierFlags.contains(.command) && [125, 126].contains(event.keyCode)
         if page || documentEdge { onVerticalNavigation?(false) }
@@ -8104,13 +8108,13 @@ private extension NSAttributedString.Key {
         guard visibleRect.contains(point),
               TeXeedTextContextMenu.prepareSelection(at: event.locationInWindow, in: self)
         else { return }
-        _ = showEditMenu(at: point)
+        _ = showEditMenu(at: point, fromPointer: true)
     }
 
-    private func showEditMenu(at point: NSPoint) -> Bool {
+    private func showEditMenu(at point: NSPoint, fromPointer: Bool = false) -> Bool {
         guard let workspace = delegate as? AIWorkspaceView else { return false }
         let menu = TeXeedTextContextMenu.editing(self, menu: AIReadingCommandMenu(.composer), showsAccessKeys: true)
-        return workspace.showReadingMenu(menu, at: point, in: self)
+        return workspace.showReadingMenu(menu, at: point, in: self, fromPointer: fromPointer)
     }
 
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {

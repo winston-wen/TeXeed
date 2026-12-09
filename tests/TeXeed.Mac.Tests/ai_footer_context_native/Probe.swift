@@ -131,6 +131,132 @@ import Darwin
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
                 eventNumber: 0, clickCount: 1, pressure: 1), "Missing mouse event")
         }
+        if CommandLine.arguments.contains("--cold-menu-keys") {
+            func range(_ phrase: String, in view: NSTextView) throws -> NSRange {
+                let result = (view.string as NSString).range(of: phrase)
+                try check(result.location != NSNotFound, "Missing cold menu sample \(phrase)")
+                return result
+            }
+            func point(_ span: NSRange, in view: NSTextView, label: String) throws -> NSPoint {
+                if view === composer {
+                    let glyph = composer.firstRect(forCharacterRange: NSRange(location: 1, length: 1), actualRange: nil)
+                    return reader.convert(window.convertPoint(fromScreen: NSPoint(x: glyph.minX + glyph.width * 0.25, y: glyph.midY)),
+                                          from: nil)
+                }
+                let manager = try require(view.layoutManager, "Missing menu source layout")
+                let text = try require(view.textContainer, "Missing menu source container")
+                let glyph = manager.glyphRange(forCharacterRange: NSRange(location: span.location, length: 1),
+                                               actualCharacterRange: nil)
+                let box = manager.boundingRect(forGlyphRange: glyph, in: text).offsetBy(dx: view.textContainerOrigin.x,
+                                                                                          dy: view.textContainerOrigin.y)
+                try check(view.visibleRect.contains(NSPoint(x: box.midX, y: box.midY)),
+                          "Cold \(label) menu glyph \(box) is outside \(view.visibleRect)")
+                return reader.convert(NSPoint(x: box.midX, y: box.midY), from: view)
+            }
+            let tableAnchor = try range("表格按键样本", in: reader)
+            reader.scrollRangeToVisible(tableAnchor)
+            content.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(120))
+            let table = try require(views(reader).compactMap { $0 as? AIReadingTable }.first, "Missing cold menu table")
+            let tableReader = table.textView
+            let actions: [(String, UInt16, String, NSEvent.ModifierFlags)] = [
+                ("escape", 53, "\u{1b}", []), ("down", 125, "\u{F701}", []),
+                ("tab", 48, "\t", []), ("shift-tab", 48, "\t", .shift), ("enter", 36, "\r", []),
+            ]
+            var cases: [String: Any] = [:]
+            let originalDraft = composer.string
+            let sources: [(String, NSTextView, NSRange, NSRange)] = [
+                ("answer", reader, selection, selection),
+                ("table", tableReader, try range("保留表格选区", in: tableReader), try range("保留表格选区", in: tableReader)),
+                ("composer", composer, NSRange(location: 0, length: 2), NSRange(location: 0, length: 2)),
+                ("footer", reader, stamp, selection),
+            ]
+            for (label, source, hit, retained) in sources {
+                for (action, code, character, flags) in actions {
+                    if source === composer { composer.string = originalDraft }
+                    _ = window.makeFirstResponder(source)
+                    source.setSelectedRange(retained)
+                    if source === tableReader {
+                        reader.scrollRangeToVisible(tableAnchor)
+                        content.layoutSubtreeIfNeeded()
+                        try await Task.sleep(for: .milliseconds(60))
+                        let clip = viewport.contentView
+                        let tableFrame = table.convert(table.bounds, to: reader)
+                        let y = max(0, tableFrame.minY - 60)
+                        clip.scroll(to: clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: y - clip.bounds.minY)).origin)
+                        viewport.reflectScrolledClipView(clip)
+                        table.reveal(hit)
+                    } else { source.scrollRangeToVisible(hit) }
+                    content.layoutSubtreeIfNeeded()
+                    let location = try point(hit, in: source, label: label)
+                    try pointer(.rightMouseDown, location)
+                    try pointer(.rightMouseUp, location)
+                    let panel = try require(ownedMenu(), "\(label) did not open the cold menu")
+                    let rows = menuRows(panel)
+                    let priorSelection = source.selectedRange(), y = viewport.contentView.bounds.minY, draft = composer.string
+                    let startsInSource = window.firstResponder === source
+                    try check(!panel.canBecomeKey && rows.allSatisfy { panel.firstResponder !== $0 }, "\(label) focused a row at opening")
+                    let started = DispatchTime.now().uptimeNanoseconds, memory = heap()
+                    try key(code, character, flags: flags, in: window)
+                    let dispatched = DispatchTime.now().uptimeNanoseconds
+                    try await Task.sleep(for: .milliseconds(70))
+                    let stillOpen = ownedMenu() === panel
+                    let focusedRow = rows.first { panel.firstResponder === $0 }
+                    if !before {
+                        try check(stillOpen && focusedRow == nil && !panel.canBecomeKey, "\(label)/\(action) gave focus to a cold menu")
+                        switch (label, action) {
+                        case ("composer", "tab"), ("composer", "shift-tab"):
+                            try check(window.firstResponder === composer && composer.string == "\t原稿", "\(label)/\(action) did not insert a tab")
+                        case ("composer", "enter"):
+                            try check(window.firstResponder === composer && composer.string == "\n原稿", "Composer Enter did not insert a newline")
+                        case (_, "tab"):
+                            try check((window.firstResponder as? NSView)?.accessibilityIdentifier() == "TeXeed.AI.ReplyTimestamp",
+                                      "\(label)/\(action) skipped the reply time")
+                        case ("table", "shift-tab"):
+                            try check(window.firstResponder === reader, "Backward traversal skipped the outer answer")
+                        case (_, "shift-tab"):
+                            try check((window.firstResponder as? AITurnFoldFocusTarget)?.part == .timestamp,
+                                      "\(label)/\(action) skipped the sent time")
+                        default:
+                            try check(window.firstResponder === source, "\(label)/\(action) changed the source focus")
+                        }
+                        if source !== composer {
+                            try check(source.selectedRange() == priorSelection, "\(label)/\(action) changed the source selection")
+                        }
+                    }
+                    let measured: [String: Any] = [
+                        "open": stillOpen, "focusedRow": focusedRow?.accessibilityLabel() ?? "",
+                        "startsInSource": startsInSource, "ownerFocused": window.firstResponder === source,
+                        "panelKey": panel.isKeyWindow, "panelCanBecomeKey": panel.canBecomeKey,
+                        "selectionRetained": source.selectedRange() == priorSelection, "draftRetained": composer.string == draft,
+                        "composerText": source === composer ? composer.string : "",
+                        "viewportDelta": viewport.contentView.bounds.minY - y, "rows": rows.count,
+                        "dispatchMs": Double(dispatched - started) / 1e6,
+                        "settledMs": Double(DispatchTime.now().uptimeNanoseconds - started) / 1e6,
+                        "netHeapBytes": heap() - memory,
+                    ]
+                    cases["\(label)/\(action)"] = measured
+                    if stillOpen {
+                        let prior = window.firstResponder
+                        let first = try require(rows.first { $0.isAccessibilityEnabled() }, "No enabled cold menu row")
+                        let location = first.convert(NSPoint(x: first.bounds.midX, y: first.bounds.midY), to: nil)
+                        let hover = try require(NSEvent.mouseEvent(with: .mouseMoved, location: location, modifierFlags: [],
+                            timestamp: 0, windowNumber: panel.windowNumber, context: nil,
+                            eventNumber: 0, clickCount: 0, pressure: 0), "Missing menu hover")
+                        NSApp.sendEvent(hover)
+                        try check(panel.firstResponder === first, "\(label)/\(action) did not hand over focus to the first hovered row")
+                        try key(53, "\u{1b}", in: panel)
+                        if !before { try check(window.firstResponder === prior, "\(label)/\(action) returned to the wrong source") }
+                    }
+                    try check(ownedMenu() == nil, "\(label)/\(action) left a menu behind")
+                }
+            }
+            let data = try JSONSerialization.data(withJSONObject: cases, options: [.sortedKeys])
+            print(String(decoding: data, as: UTF8.self))
+            controller.close()
+            await controller.finishCleanup()
+            return
+        }
         if CommandLine.arguments.contains("--selection-paint") {
             let storage = try require(reader.textStorage, "Missing reading text")
             for _ in 0..<100 where !reader.string.contains("链接可见词") { try await Task.sleep(for: .milliseconds(25)) }

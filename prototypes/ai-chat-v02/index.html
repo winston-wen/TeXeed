@@ -2490,7 +2490,11 @@ function hideReadingMenus(restore=true){
  if(restore&&focus)(menu.returnFocus?.isConnected?menu.returnFocus:$('reader')).focus({preventScroll:true});
  return true;
 }
-function closePopups(closeEditor=false){hideReadingMenus();composerOptions?.close(false);closeComposerItems();composerChoices?.close();if(closeEditor)commitAnnotation();}
+function closePopups(closeEditor=false,keepReadingMenu=false){
+ if(!keepReadingMenu)hideReadingMenus();
+ composerOptions?.close(false);closeComposerItems();composerChoices?.close();
+ if(closeEditor)commitAnnotation();
+}
 function placePopup(id,anchor,above=false){const el=$(id);el.hidden=false;const r=anchor.getBoundingClientRect();el.style.left=Math.max(6,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(6,Math.min(above?r.top-el.offsetHeight:r.bottom+4,innerHeight-el.offsetHeight-8))+'px';}
 function renderComposerFollowUps(){
  const conversation=current(),pending=conversation.prototypeFollowUps||[];
@@ -2941,10 +2945,12 @@ function canReferenceTurn(turn){
 function canReviseTurn(turn){
  return !!turn&&!turn.incomplete&&turn.endReason!=='input'&&!turn.decision&&running?.turn.id!==turn.id;
 }
-function showContextAt(menu,x,y,centered=false){
+function showContextAt(menu,x,y,centered=false,fromPointer=false){
  const focus=document.activeElement;
  menu.returnFocus=focus===$('reader')||focus.closest('.turn-footer,.answer table')?focus:$('reader');
  menu.tablePointer=false;
+ menu.routesKeysThroughSource=fromPointer&&!answerMarking;
+ menu.readingOwner=null;
  menu.readingOffset=$('reader').scrollTop;
  menu.hidden=false;
  const {width,height}=menu.getBoundingClientRect();
@@ -2954,7 +2960,7 @@ function showContextAt(menu,x,y,centered=false){
  menu.style.top=Math.max(0,Math.min(top,innerHeight-height))+'px';
 }
 const answersWithReadingMenuLineHeight=new WeakSet();
-function showAnswerMenu(ctx,x,y,centered,target){
+function showAnswerMenu(ctx,x,y,centered,target,fromPointer=false){
  const turn=current().turns.find(turn=>turn.id===ctx.turn);
  closePopups();context=ctx;
  $('stop-answer-marking').hidden=!answerMarking;
@@ -2967,23 +2973,27 @@ function showAnswerMenu(ctx,x,y,centered,target){
  $('annotate').disabled=!canReference;
  $('branch-conversation').disabled=!canReference||!ctx.selected||!!running;
  $('copy-selection').disabled=!ctx.selected;
- showContextAt($('answer-menu'),x,y,centered);
+ const menu=$('answer-menu');
+ showContextAt(menu,x,y,centered,fromPointer);
+ menu.readingOwner=answer;
 }
-function showReplyFooterMenu(footer,x,y){
+function showReplyFooterMenu(footer,x,y,fromPointer=false){
  const id=footer.closest('.turn')?.id,turn=current().turns.find(turn=>turn.id===id);
  if(!canReviseTurn(turn))return;
  closePopups();context={turn:id};
  const menu=$('reply-footer-menu'),focus=document.activeElement;
- showContextAt(menu,x,y);menu.returnFocus=focus;
+ showContextAt(menu,x,y,false,fromPointer);menu.returnFocus=focus;
+ const source=getSelection()?.anchorNode;
+ menu.readingOwner=(source?.nodeType===Node.TEXT_NODE?source.parentElement:source)?.closest('.answer,.question');
 }
 const composerContextField=$('composer');
 const composerContextMenu=$('composer-edit-menu');
-function showComposerEditMenu(x,y){
+function showComposerEditMenu(x,y,fromPointer=false){
  closePopups();
  const selected=composerContextField.selectionStart!==composerContextField.selectionEnd;
  $('composer-cut').disabled=$('composer-copy').disabled=!selected;
  $('composer-paste').disabled=!navigator.clipboard?.readText;
- showContextAt(composerContextMenu,x,y);
+ showContextAt(composerContextMenu,x,y,false,fromPointer);
  composerContextMenu.returnFocus=composerContextField;
 }
 let composerContextButton=null;
@@ -3008,7 +3018,7 @@ document.addEventListener('mouseup',event=>{
    cursor.offset===start&&event.clientX>=caret.x||cursor.offset===end&&event.clientX<caret.x);
   if(!inside)composerContextField.setSelectionRange(cursor.offset,cursor.offset);
  }
- showComposerEditMenu(event.clientX,event.clientY);
+ showComposerEditMenu(event.clientX,event.clientY,true);
 });
 composerContextField.addEventListener('keydown',event=>{
  if(event.isComposing||event.altKey||event.ctrlKey||event.metaKey||
@@ -3153,7 +3163,7 @@ function releaseTableContext(pending,event){
   const ctx=prepareAnswerContext(event,hit?.table===pending.table.table);
   if(!ctx)return;
   if(ctx.tableObject&&hit)hit.wrap.scrollLeft=hit.wrap.scrollWidth;
-  showAnswerMenu(ctx,event.clientX,event.clientY,false,target);
+  showAnswerMenu(ctx,event.clientX,event.clientY,false,target,true);
  }else if(target===$('composer')){
   const edit=target,selected=edit.selectionStart!==edit.selectionEnd;
   const selection=()=>edit.value.slice(edit.selectionStart,edit.selectionEnd);
@@ -3225,11 +3235,11 @@ $('thread').addEventListener('contextmenu',e=>{
  const staged=pointerReadingContext;
  pointerReadingContext=null;
  const footer=e.target.closest('.turn-footer:not(.folded)');
- if(footer){e.preventDefault();showReplyFooterMenu(footer,e.clientX,e.clientY);return;}
+ if(footer){e.preventDefault();showReplyFooterMenu(footer,e.clientX,e.clientY,Boolean(staged));return;}
  const ctx=staged?.ctx??prepareAnswerContext(e);
  if(!ctx){if(e.target.closest('.branch-origin-view img'))e.preventDefault();return;}
  e.preventDefault();
- showAnswerMenu(ctx,e.clientX,e.clientY,e instanceof ReadingKeyboardContextEvent,e.target);
+ showAnswerMenu(ctx,e.clientX,e.clientY,e instanceof ReadingKeyboardContextEvent,e.target,Boolean(staged));
 });
 $('thread').addEventListener('mousedown',e=>{
  if((e.button===2||e.button===0&&e.ctrlKey)&&e.target.closest('.turn-footer:not(.folded)'))e.preventDefault();
@@ -3296,7 +3306,7 @@ $('reader').onscroll=()=>{
  if(annotationViewportResized()||annotationViewportRefit){recordAnnotationReadingGeometry();positionEditor();}
  else if(offset!==annotationReadingOffset)commitAnnotation();
  const menu=document.querySelector('.reading-command-menu:not([hidden])');
- if(menu&&menu.readingOffset!==offset)hideReadingMenus();
+ if(menu&&!menu.routesKeysThroughSource&&menu.readingOffset!==offset)hideReadingMenus();
  if(!restoring){clearTimeout(scrollTimer);scrollTimer=setTimeout(saveReading,700);}
 };
 window.addEventListener('pagehide',saveReading);
@@ -3434,13 +3444,21 @@ for(const menu of document.querySelectorAll('.reading-command-menu')){
  menu.addEventListener('pointermove',e=>{
   if(!menu.tablePointer&&!menu.matches('#answer-menu,#question-citation-menu,#reply-footer-menu,#composer-edit-menu'))return;
   const row=e.target.closest('button:enabled');
-  if(row&&document.activeElement!==row)row.focus({preventScroll:true});
+  if(row&&document.activeElement!==row){
+   if(menu.routesKeysThroughSource){
+    menu.routesKeysThroughSource=false;
+    menu.returnFocus=document.activeElement;
+    menu.readingOffset=$('reader').scrollTop;
+   }
+   row.focus({preventScroll:true});
+  }
  });
 }
 document.addEventListener('keydown',e=>{
  const menu=document.querySelector('.reading-command-menu:not([hidden])');
  if(!menu)return;
  const rows=[...menu.querySelectorAll('button:not([hidden]):enabled')],index=rows.indexOf(document.activeElement);
+ if(menu.routesKeysThroughSource&&index<0)return;
  const handled=()=>{e.preventDefault();e.stopImmediatePropagation();};
  if(e.key==='Escape'){handled();hideReadingMenus();return;}
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey){
@@ -3488,7 +3506,8 @@ document.addEventListener('keydown',e=>{
  advanceComposerFocus(e);
  if(e.key==='Escape'){
   if(composerItems)return;
-  setAnswerMarking(false);hideAiMenu();closePopups();
+  const menu=document.querySelector('.reading-command-menu:not([hidden])');
+  setAnswerMarking(false);hideAiMenu();closePopups(false,menu?.routesKeysThroughSource===true);
   if(!$('chat').hidden&&$('chat').contains(e.target)&&!$('search').hidden){
    e.preventDefault();$('search').hidden=true;$('composer').focus({preventScroll:true});
   }
@@ -3766,9 +3785,9 @@ $('thread').addEventListener('click',event=>{
  if(event.detail!==0||!link||event.ctrlKey||event.shiftKey||event.altKey||event.metaKey||event.target.closest('a,button')||!getSelection().isCollapsed)return;
  toggleHeadingLink(link);
 });
-$('thread').addEventListener('keydown',event=>{
+function navigateReadingStops(event,start=event.target){
  if(event.altKey||event.ctrlKey||event.metaKey)return;
- const start=event.target,turn=start.closest('.turn');if(!turn)return;
+ const turn=start.closest('.turn');if(!turn)return;
  const heading=start.matches('.heading-toggle'),turnLink=start.matches('.same-turn-link:is([data-open-turn],[data-open-child])'),
        table=start.matches('.answer .table-wrap > table'),
        answer=start.matches('.answer')||table||start.matches('.answer .table-wrap:has(> .ordinary-answer-table)'),reply=start.matches('.turn-footer'),
@@ -3793,6 +3812,12 @@ $('thread').addEventListener('keydown',event=>{
   const reader=$('reader').getBoundingClientRect(),y=target.getBoundingClientRect().top;
   if(y<reader.top||y>=reader.bottom)target.scrollIntoView({block:'start'});
  }else if(!((heading||table)&&back)&&$('reader').contains(target))target.scrollIntoView({block:'nearest'});
+}
+$('thread').addEventListener('keydown',navigateReadingStops);
+$('reader').addEventListener('keydown',event=>{
+ if(event.target!==$('reader'))return;
+ const menu=document.querySelector('.reading-command-menu:not([hidden])');
+ if(menu?.routesKeysThroughSource&&menu.readingOwner)navigateReadingStops(event,menu.readingOwner);
 });
 // Persist answer and heading folds independently of activity disclosures.
 $('thread').addEventListener('pointerdown',event=>{

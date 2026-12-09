@@ -20,7 +20,7 @@ BUILD = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_
 BUILD.__globals__["HERE"] = HERE
 
 
-def seed(work, *, citation=False, paint=False):
+def seed(work, *, citation=False, paint=False, cold_keys=False):
     fixture = json.loads((HERE / "fixture.json").read_text())
     project = work / "Project"
     project.mkdir(parents=True)
@@ -56,6 +56,10 @@ def seed(work, *, citation=False, paint=False):
                   "$$" + wide + "\\label{selection-overflow}\\tag{8}$$\n\n宽公式之后。")
         turns[-1]["Answer"] = answer
         turns[-1]["Segments"][0]["Text"] = answer
+    if cold_keys:
+        answer = turns[-1]["Answer"] + "\n\n表格按键样本。\n\n| 题注 | 说明 |\n| --- | --- |\n| 字样 | 保留表格选区。 |"
+        turns[-1]["Answer"] = answer
+        turns[-1]["Segments"][0]["Text"] = answer
     if citation:
         original = turns[-1]
         original_reference = original["SentAnnotations"][0]
@@ -71,7 +75,7 @@ def seed(work, *, citation=False, paint=False):
 
 
 def trial(binary, work, bridge, baseline, citation, flags):
-    project, home = seed(work, citation=citation, paint="--selection-paint" in flags)
+    project, home = seed(work, citation=citation, paint="--selection-paint" in flags, cold_keys="--cold-menu-keys" in flags)
     environment = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
     args = [binary, project, *(["--baseline"] if baseline else []), *flags]
     result = subprocess.run(args, env=environment, capture_output=True, text=True, timeout=30)
@@ -158,6 +162,7 @@ def main():
     parser.add_argument("--menu-typography", action="store_true", help="record and check menu glyph runs with the matching Windows font")
     parser.add_argument("--light", action="store_true", help="use the light reading theme")
     parser.add_argument("--menu-focus", action="store_true", help="record menu focus handoff on hover, navigation and Escape")
+    parser.add_argument("--cold-menu-keys", action="store_true", help="measure the first key while the menu still has no hovered row")
     parser.add_argument("--foreground", action="store_true", help="temporarily activate the fixture window to measure key-window changes")
     parser.add_argument("--selection-scope", action="store_true", help="exercise separate question and answer selections and menu targets")
     parser.add_argument("--selection-paint", action="store_true", help="capture selected and unselected reading text and formulas")
@@ -185,6 +190,7 @@ def main():
     flags = [flag for enabled, flag in [(args.compare_composer, "--compare-composer"), (args.before_owned, "--before-owned"),
                                         (args.menu_typography, "--menu-typography"), (args.light, "--light"),
                                         (args.menu_focus, "--menu-focus"), (args.foreground, "--foreground"),
+                                        (args.cold_menu_keys, "--cold-menu-keys"),
                                         (args.selection_scope, "--selection-scope"), (args.selection_paint, "--selection-paint")] if enabled]
     for pair in range(args.pairs + (1 if args.before else 0)):
         order = list(versions) if pair % 2 else list(reversed(versions))

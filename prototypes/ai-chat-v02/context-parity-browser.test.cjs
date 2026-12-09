@@ -61,7 +61,10 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     assert.deepEqual(await menu.locator('button:visible').allTextContents(),
       ['批注到当前会话', '开辟新会话', '添加标签', '复制所选', '复制所在段落']);
     const plus = page.locator('#options-button');
-    // The reading menu captures the next press outside it to dismiss.
+    // The reading view receives Escape until a menu row has focus.
+    await page.keyboard.press('Escape');
+    assert.ok(await menu.isVisible());
+    await menu.locator('button:visible:enabled').first().hover();
     await page.keyboard.press('Escape');
     assert.ok(await menu.isHidden());
     await plus.click();

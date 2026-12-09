@@ -25,6 +25,7 @@ import CoreText
         var branchNavigation = false
         var takesFocusOnRow = false
         var hidesSourceSelection = false
+        var routesKeysThroughOwnerUntilFocused = false
     }
     enum PickerStyle {
         case historyVersion, bookmarkOrder
@@ -156,8 +157,7 @@ import CoreText
         isCommandMenu = commandPoint != nil
         self.readingLayout = readingLayout
         self.pickerStyle = pickerStyle
-        // Reading menus can open before taking keyboard focus from their owner.
-        // The local monitor routes menu keys from either window.
+        // A reading menu can keep its owner key until a row takes focus.
         panel.takesKeyboardFocus = pickerStyle == nil && !isBranchMenu && readingLayout?.takesFocusOnRow != true
         readingReturnFocus = isReadingMenu ? owner.firstResponder : nil
         panel.setAccessibilityIdentifier(isBranchMenu ? "TeXeed.AI.BranchChildrenPopup" :
@@ -265,7 +265,9 @@ import CoreText
         }
         if returnKey { owner.makeKey() }
         if restoreAnchor {
-            if let view = returnFocus as? NSView, view.window === owner, !view.isHiddenOrHasHiddenAncestor {
+            if returnFocus === owner {
+                owner.makeFirstResponder(nil)
+            } else if let view = returnFocus as? NSView, view.window === owner, !view.isHiddenOrHasHiddenAncestor {
                 owner.makeFirstResponder(view)
             } else if let button, button.window === owner, !button.isHiddenOrHasHiddenAncestor {
                 owner.makeFirstResponder(button)
@@ -447,7 +449,12 @@ import CoreText
             }
             if event.window === child || event.type == .leftMouseUp && submenu.pressed != nil { return submenu.route(event) }
         }
-        if event.type == .keyDown, event.window === owner || event.window === panel { return routeKey(event) }
+        if event.type == .keyDown, event.window === owner || event.window === panel {
+            if event.window === owner, focused == nil, readingLayout?.routesKeysThroughOwnerUntilFocused == true {
+                return false
+            }
+            return routeKey(event)
+        }
         if event.type == .leftMouseUp, let row = pressed {
             pressed = nil
             if event.window === panel, pointRow(event) == row { accept(row) }
@@ -659,6 +666,9 @@ import CoreText
         }
         layoutRows()
         if let panel, let view = rows[row] {
+            if !panel.takesKeyboardFocus, readingLayout?.routesKeysThroughOwnerUntilFocused == true {
+                readingReturnFocus = panel.parent?.firstResponder
+            }
             panel.makeFirstResponder(view)
             if readingLayout?.takesFocusOnRow == true, !panel.takesKeyboardFocus {
                 panel.takesKeyboardFocus = true

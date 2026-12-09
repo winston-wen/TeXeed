@@ -2605,6 +2605,8 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 
 构建 246 按 KUMA 的正文和表格焦点顺序处理公式引用。表格先用 Shift+Tab 回到所在回答，再按一次才到发送时间。七对 AppKit 样本的正文和表格同步配对中位差分别为 −0.002、−0.018 ms，可见控件数均为 23。 [焦点顺序和逐对结果](../tests/performance-baselines/macos-ai-equation-keyboard-entry-20261209/)
 
+构建 247 的右键菜单在可用菜单项取得焦点前，把按键留给来源控件。AppKit 与 KUMA 对照正文、表格、主输入框和答复时间。七对 AppKit 样本中，表格 Shift+Tab 和主输入框 Tab 的同步配对中位差分别为 +0.330 和 +3.455 ms。菜单项数相同。 [两端焦点及配对样本](../tests/performance-baselines/macos-ai-menu-first-key-20261209/)
+
 ### AI 答复标题与菜单焦点
 
 同一台 Mac、同一桥接及带行内公式的标题夹具，交错采样构建 212 和 213。普通标题开合两次的中位由 16.75 ms 到 5.74 ms，可见控件均为 30 个，净在用堆的配对差中位为 +1,264 B。Mac 需在指针释放前保留标题身份和按下时的焦点。原型在同机浏览器的八命令菜单就绪中位均为 1.2 ms，候选保留选区起点。 [Windows、Mac 与浏览器数据](../tests/performance-baselines/macos-ai-answer-context-20261209/)
