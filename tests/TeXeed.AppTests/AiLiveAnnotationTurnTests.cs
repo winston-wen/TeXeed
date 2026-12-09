@@ -63,7 +63,7 @@ internal static partial class Program
         const string first = "请标出 shape 和 dtype", second = "请检查 255 次多项式", third = "请解释系数的范围";
         const string prompt = "请看本轮", fourth = "比较基底", fifth = "检查零项";
         string[][] batches = [[first], [second], [third], [third], [fourth, fifth], [fifth, fourth],
-            [fourth, fourth, second], [], [second, fifth], []];
+            [fourth, fourth, second], [], [second, fifth], [], [""], ["", second]];
         var unselected = new AiEntry { Question = "留下的草稿", Selected = false };
         panel.AddEntry(unselected);
         var previousEntries = Array.Empty<AiEntry>();
@@ -72,9 +72,9 @@ internal static partial class Program
             for (var i = 0; i < batches.Length; i++)
             {
                 var expected = batches[i];
-                var hasPrompt = i >= 7;
+                var hasPrompt = i is >= 7 and <= 9;
                 var entries = i == 3 ? previousEntries : expected.Select((q, j) => new AiEntry { Question = q,
-                    Sources = [new("main.tex", j + 1, j + 1, 0, $"SOURCE_{i}_{j}", "r")] }).ToArray();
+                    Sources = [new("main.tex", j + 1, j + 1, 0, q.Length == 0 ? $"% TODO: SOURCE_{i}_{j} 核对公式下标" : $"SOURCE_{i}_{j}", "r")] }).ToArray();
                 previousEntries = entries;
                 handler.Received = new(TaskCreationOptions.RunContinuationsAsynchronously);
                 handler.StartReply = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -100,7 +100,7 @@ internal static partial class Program
                 {
                     var visible = string.Join("\n", views.Where(v => v.IsVisible).Select(v =>
                         new TextRange(v.Document.ContentStart, v.Document.ContentEnd).Text.Trim()));
-                    var labels = expected.AsEnumerable();
+                    var labels = entries.Select(e => e.Question.Length == 0 ? e.Sources.Single().Text : e.Question);
                     if (hasPrompt) labels = labels.Prepend(prompt);
                     var offset = 0;
                     foreach (var label in labels)
@@ -109,7 +109,7 @@ internal static partial class Program
                         if (at < 0) { problems.Add($"turn {i + 1} {phase}: missing '{label}' in '{visible}'"); break; }
                         offset = at + label.Length;
                     }
-                    if (batches.SelectMany(batch => batch).Append(unselected.Question).Except(expected).Any(visible.Contains))
+                    if (batches.SelectMany(batch => batch).Append(unselected.Question).Except(expected).Where(q => q.Length > 0).Any(visible.Contains))
                         problems.Add($"turn {i + 1} {phase}: unexpected annotation in '{visible}'");
                 }
                 CheckText([live], "on send");
@@ -117,7 +117,7 @@ internal static partial class Program
                 var latest = payload["input"]!.AsArray().Last(item => item?["role"]?.ToString() == "user")!["content"]!;
                 var text = latest is JsonArray parts ? string.Join("\n", parts.Select(p => p?["text"]?.ToString())) : latest.ToString();
                 var sourceOrder = entries.Select(e => text.IndexOf(e.Sources.Single().Text, StringComparison.Ordinal)).ToArray();
-                if (sourceOrder.Any(at => at < 0) || !sourceOrder.SequenceEqual(sourceOrder.Order()) ||
+                if (text.Contains("请结合统一问题分析此处。") || sourceOrder.Any(at => at < 0) || !sourceOrder.SequenceEqual(sourceOrder.Order()) ||
                     text.Split("SOURCE_").Length - 1 != expected.Length || expected.Any(q => !text.Contains(q)) ||
                     text.Contains(unselected.Question) || hasPrompt && !text.Contains(prompt))
                     throw new Exception($"turn {i + 1}: unexpected current request: {text}");
@@ -144,10 +144,59 @@ internal static partial class Program
             }
             File.WriteAllText(Path.Combine(output, "annotation-send-samples.json"), JsonSerializer.Serialize(samples));
             if (problems.Count > 0) throw new Exception(string.Join("\n", problems));
+            var turnCount = panel.Conversation.Turns.Count;
+            await panel.SubmitAsync();
+            if (panel.Conversation.Turns.Count != turnCount || !panel.AnnotationEntries.SequenceEqual([unselected]))
+                throw new Exception("An unchecked annotation made an empty message sendable");
             await CheckAnnotationHandoffAsync(panel, handler, project, unselected);
             Console.WriteLine("PASS: consecutive annotation-only sends, streamed text, natural completion, user stop, button retry and actual request bodies.");
         }
         finally { handler.StartReply.TrySetResult(); handler.FinishReply.TrySetResult(); host.Close(); }
+    }
+
+    private static async Task CheckSourceTodoAsync(MainWindow window, string output)
+    {
+        const string todo = "% TODO 核对式（3）的下标";
+        var path = Path.Combine(Directory.CreateDirectory(Path.Combine(output, "todo-project")).FullName, "main.tex");
+        File.WriteAllText(path, "\\documentclass{article}\n" + todo + "\n\\begin{document}OK\\end{document}\n");
+        await CallAsync(window, "OpenAsync", path);
+        var panel = (AiPanel)Field(window, "_aiPanel")!;
+        var editor = (LatexEditor)window.FindName("LeftEditor");
+        Invoke(window, "CollectSourceMark", editor, new SourceAiMark(editor.Text.IndexOf(todo, StringComparison.Ordinal), todo.Length, false));
+        var entry = panel.AnnotationEntries.Single();
+        var layer = ((Dictionary<LatexEditor, AiAnnotationLayer>)Field(window, "_sourceAnnotations")!)[editor];
+        var key = CreateKey(window, System.Windows.Input.Key.Enter, System.Windows.Input.Keyboard.PreviewKeyDownEvent);
+        layer.HandleEditorKey(key, System.Windows.Input.ModifierKeys.Control);
+        if (!key.Handled || entry.Sources.Single().Text != todo || entry.Question.Length > 0 || panel.Conversation.Turns.Count != 0)
+            throw new Exception("Confirming the blank note did not stage the selected TODO");
+        await CallAsync(window, "OpenAiConversationAsync", panel.ConversationId);
+        var models = (ComboBox)panel.Settings.FindName("Models");
+        models.ItemsSource = new[] { new AiModel("fixture", "测试模型") }; models.SelectedIndex = 0;
+        using var handler = new AnnotationResponse();
+        using var connection = new AiConnection(handler);
+        var field = typeof(AiPanel).GetField("_connection", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        var original = field.GetValue(panel);
+        field.SetValue(panel, connection);
+        try
+        {
+            var submit = (Button)panel.FindName("SubmitButton");
+            if (!submit.IsVisible || !submit.IsEnabled || ((TextBox)panel.FindName("Composer")).Text.Length != 0)
+                throw new Exception("The selected TODO must be sendable with an empty composer");
+            submit.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var body = await handler.Received.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            var sent = body["input"]!.AsArray().Last(item => item?["role"]?.ToString() == "user")!["content"]!.AsArray();
+            if (sent.Count(item => item?["text"]?.ToString().Contains(todo) == true) != 1 ||
+                panel.AnnotationEntries.Count != 0 || Field(panel, "_foldingLiveTurn") is not AiTurn { Prompt: "" })
+                throw new Exception("Sending a source TODO changed or omitted the quote");
+            handler.StartReply.SetResult(); handler.FinishReply.SetResult();
+            await WaitUntilAsync(() => !panel.HasActiveOperation, "TODO reply did not finish");
+            await panel.SaveAsync();
+            var stored = (await AiWorkspaceStore.LoadAsync(path)).View(panel.ConversationId).Turns.Last();
+            if (stored.Prompt != "" || stored.SentAnnotations.Single().Sources.Single().Text != todo || stored.SentAnnotations[0].Question != "")
+                throw new Exception("Reopening lost the uncommented source TODO");
+            Capture(window, Path.Combine(output, "source-todo.png"));
+        }
+        finally { handler.StartReply.TrySetResult(); handler.FinishReply.TrySetResult(); field.SetValue(panel, original); }
     }
 
     private static async Task CheckAnnotationHandoffAsync(AiPanel panel, AnnotationResponse handler, string project, AiEntry unselected)

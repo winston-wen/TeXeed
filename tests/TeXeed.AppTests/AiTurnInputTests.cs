@@ -125,6 +125,12 @@ internal static partial class Program
             await AssertPhase(id, waiting);
             Check(stop.IsVisible && !submit.IsVisible && Equals(stop.ToolTip, "停止等待并结束本轮"), "Empty waiting composer did not show Stop.");
             Capture(host, Path.Combine(output, "waiting-empty-composer.png"));
+            var note = new AiEntry { Sources = [new("main.tex", 1, 1, 0, "% TODO: 核对公式", "revision")] };
+            panel.AddEntry(note);
+            Check(submit.IsVisible && !stop.IsVisible, "Selected TODO did not enable sending while waiting");
+            note.ReferenceSelected = false;
+            Check(stop.IsVisible && !submit.IsVisible, "Unchecked TODO kept the waiting composer in send mode");
+            panel.RemoveAnnotation(note);
             var end = ButtonOn(shown, "结束本轮");
             end.ApplyTemplate();
             var outline = (Border)end.Template.FindName("Chrome", end);

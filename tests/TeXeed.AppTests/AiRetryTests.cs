@@ -17,6 +17,7 @@ internal static partial class Program
         var checks = 0; void Check(bool condition, string message) { checks++; if (!condition) throw new Exception(message); }
         new AiCredentials { ApiKey = "fixture-not-real", UseApiKey = true }.Save();
         await CheckLiveAnnotationTurnsAsync(owner, output);
+        await CheckSourceTodoAsync(owner, output);
         static HttpResponseMessage Sse(string data) => new(HttpStatusCode.OK) { Content = new StringContent(data, Encoding.UTF8, "text/event-stream") };
         const string success = "data: {\"type\":\"response.output_text.delta\",\"delta\":\"最终答案\"}\n\ndata: {\"type\":\"response.completed\",\"response\":{\"output\":[]}}\n\n";
         var waits = new List<double>(); var executed = 0; var inventories = 0; var buffer = new AiStreamBuffer();

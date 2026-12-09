@@ -46,6 +46,25 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
       assert.deepEqual(await summary.allInnerTexts(), labels);
       assert.equal(await page.evaluate(() => current().turns.at(-1).endReason === 'user'), index === 2);
     }
+    await page.evaluate(() => {
+      const c=current();
+      c.entries.push({id:crypto.randomUUID(),number:c.next++,title:'源码批注',selected:false,question:'',sources:[{file:'main.tex', text:'% TODO 核对下标'}],pdf:[]});
+      renderEntries();
+    });
+    const initial=await page.evaluate(()=>current().turns.length);
+    await page.locator('#send').click();
+    assert.equal(await page.evaluate(()=>current().turns.length),initial);
+    await page.evaluate(()=>{current().entries[0].selected=true;renderEntries();});
+    await page.locator('#composer').press('Control+Enter');
+    await page.waitForFunction(()=>!!running);
+    assert.match(await page.locator('.turn').last().locator('.sent-summary').innerText(),/TODO 核对下标/);
+    await page.waitForFunction(()=>!running);
+    if (process.env.TEXEED_TODO_SCREENSHOT) await page.screenshot({path:process.env.TEXEED_TODO_SCREENSHOT});
+    await page.reload();
+    const sent=await page.evaluate(()=>current().turns.at(-1).request);
+    assert.equal(sent.prompt,'');
+    assert.equal(sent.annotations[0].question,'');
+    assert.equal(sent.annotations[0].sources[0].text,'% TODO 核对下标');
     console.log('PASS: live and saved annotation on natural completion, stop and retry');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

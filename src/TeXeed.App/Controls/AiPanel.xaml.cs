@@ -178,6 +178,7 @@ public partial class AiPanel : UserControl, IDisposable
         EntriesButton.Content = $"引用 · {references.Length}";
         AttachmentsButton.Content = $"附件 · {attachments.Sum(entry => entry.AttachmentItems.Count + (entry.HasAttachmentImages ? entry.Images.Count : 0))}";
         _refreshBranchNavigation?.Invoke();
+        UpdateComposerAction();
     }
     private void Dirty() { if (_updating || _disposed) return; _saveTimer.Stop(); _saveTimer.Start(); }
     public async Task SaveAsync()
@@ -288,8 +289,11 @@ public partial class AiPanel : UserControl, IDisposable
             });
         }
     }
-    private AiTurn? ComposerWaitingTurn() => string.IsNullOrWhiteSpace(Composer.Text)
-        ? _book.Turns.LastOrDefault(turn => turn.IsWaitingForInput) : null;
+    private AiTurn? ComposerWaitingTurn()
+    {
+        if (!string.IsNullOrWhiteSpace(Composer.Text) || _book.Turns.LastOrDefault(turn => turn.IsWaitingForInput) is not { } waiting) return null;
+        return SelectedEntryParts().Any(part => part.Reference && AiAnnotationSubmission.HasContent(part.Entry)) ? null : waiting;
+    }
 
     private void UpdateComposerAction()
     {
@@ -417,8 +421,8 @@ public partial class AiPanel : UserControl, IDisposable
         var hasFormResponse = submittedForms.Any(submission => _book.Turns.FirstOrDefault(turn => turn.Id == submission.TurnId) is { } source && AiForms.HasResponse(source, submission));
         if (sentAnnotations.Any(entry => entry.HasUnresolvedAttachmentMetadata))
         { StatusText.Text = "附件经过旧版本处理后无法安全匹配，原数据已保留；请从备份恢复，或在新会话重新添加附件。"; return; }
-        if (sentAnnotations.Count == 0 && prompt.Length == 0 && !hasFormResponse) { StatusText.Text = "请输入问题，或填写并勾选条目。"; return; }
-        if (prompt.Length == 0 && sentAnnotations.Any(e => string.IsNullOrWhiteSpace(e.Question)) && !hasFormResponse) { StatusText.Text = "请在编辑栏描述要问的问题。"; Composer.Focus(); return; }
+        if (prompt.Length == 0 && !hasFormResponse && !sentAnnotations.Any(AiAnnotationSubmission.HasContent))
+        { StatusText.Text = "请输入问题，或选择要发送的标注。"; return; }
         if (sentAnnotations.Count > 20 || sentAnnotations.Sum(e => e.Sources.Sum(s => s.Text.Length) + e.Question.Length + (e.AnswerAnchor?.Quote.Length ?? 0)) + prompt.Length + submittedForms.Sum(form => (long)AiForms.Describe(form).Length + 100) > 80000 || sentAnnotations.Sum(e => e.PdfBlocks.Sum(p => p.ImageBase64.Length)) > 24_000_000)
         { StatusText.Text = "每批最多 20 个问题、8 万字符和约 18 MB 截图，请分批提交。"; return; }
         InitializeConversationModel();
@@ -448,15 +452,13 @@ public partial class AiPanel : UserControl, IDisposable
             var connection = ConnectionForTurn(retry);
             if (revisionRunner is not null) await SaveUserDraftAsync(revision!.TargetTurnId, token);
             var batch = sentAnnotations.Select(entry => entry.Snapshot()).ToList();
-            foreach (var entry in batch)
-                if (string.IsNullOrWhiteSpace(entry.Question)) entry.Question = "请结合统一问题分析此处。";
             if (prompt.Length > 0) batch.Insert(0, new AiEntry { Title = "统一问题", Question = prompt });
             var generation = _generation; var book = _book;
             var sentAt = DateTimeOffset.Now;
             DateTimeOffset? answeredAt = null;
             var permission = book.Active.Permission;
             var question = string.Join("\n", batch.Select(x => x.Title == "统一问题" ? x.Question :
-                x.HasReference && string.IsNullOrWhiteSpace(x.Question) ? $"{x.DisplayTitle}（引用）" : $"{x.DisplayTitle}：{x.Question}"));
+                x.HasReference && string.IsNullOrWhiteSpace(x.Question) ? $"{x.DisplayTitle}：{AiTurnView.AnnotationSummary(x)}" : $"{x.DisplayTitle}：{x.Question}"));
             if (question.Length == 0 && submittedForms.Length > 0) question = "提交填写的答案";
             // Name the conversation as soon as the first valid question is accepted. The
             // initial save below persists it before any model request can fail or stall.

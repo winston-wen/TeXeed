@@ -89,8 +89,7 @@ public partial class AiPanel
         var prompt = draft.Trim();
         var parts = SelectedEntryParts();
         var entries = parts.Select((x, i) => SnapshotSelectedParts(x.Entry, x.Reference, x.Attachment, i + 1)).ToList();
-        if (prompt.Length == 0 && entries.Count == 0) { StatusText.Text = "请输入消息，或选择引用及附件。"; return; }
-        if (prompt.Length == 0 && entries.Any(e => string.IsNullOrWhiteSpace(e.Question))) { StatusText.Text = "请在编辑栏描述要问的问题。"; return; }
+        if (prompt.Length == 0 && !entries.Any(AiAnnotationSubmission.HasContent)) { StatusText.Text = "请输入消息，或选择要发送的标注。"; return; }
         if (entries.Any(e => e.HasUnresolvedAttachmentMetadata) || entries.Count > 20 || entries.Sum(e => e.Sources.Sum(s => s.Text.Length) + e.Question.Length + (e.AnswerAnchor?.Quote.Length ?? 0)) + prompt.Length > 80000 || entries.Sum(e => e.PdfBlocks.Sum(p => p.ImageBase64.Length)) > 24_000_000)
         { StatusText.Text = "引用或附件无法安全提交，或超过单批大小限制；请检查后重试。"; return; }
         var book = _book;

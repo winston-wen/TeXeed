@@ -4,6 +4,11 @@ namespace TeXeed.App.AI;
 
 internal static class AiAnnotationSubmission
 {
+    internal static bool HasContent(AiEntry entry) =>
+        !string.IsNullOrWhiteSpace(entry.Question) || entry.Sources.Count > 0 || entry.PdfBlocks.Count > 0 ||
+        entry.AnswerAnchor is not null || entry.IsPoint && entry.SentReferencePart != false ||
+        entry.Images.Count > 0 && !entry.HasAttachmentImages;
+
     // Extension data can describe the origin or identity of a selected part.
     // Reference-only snapshots intentionally omit attachment and mention metadata.
     private static bool SameMetadata(AiEntry entry, AiEntry snapshot, bool reference = true, bool attachment = true)

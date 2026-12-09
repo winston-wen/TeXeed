@@ -223,13 +223,15 @@ internal static partial class Program
                 composer.Text = "initial";
                 var run = steerPanel.SubmitAsync();
                 await steeringHandler.FirstEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
-                composer.Text = "convert me";
-                steerPanel.AddEntry(new AiEntry { Question = "attached reference", Sources = [new("fixture.tex", 1, 1, 0, "source", "revision")] });
+                composer.Text = "";
+                steerPanel.AddEntry(new AiEntry { Sources = [new("fixture.tex", 1, 1, 0, "% TODO: 排队检查", "revision")] });
                 ((Button)steerPanel.FindName("QueueButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 var book = (AiNotebook)Field(steerPanel, "_book")!;
                 await WaitUntilAsync(() => status.Text == "消息已排队。" && Descendants<Button>(steerPanel).Any(b => Equals(b.Content, "转为引导")),
                     "Queued message has no conversion action");
-                var id = AiFollowUpQueue.Load(book.Active).Items.Single().Id;
+                var itemToConvert = AiFollowUpQueue.Load(book.Active).Items.Single();
+                Check(itemToConvert.Prompt == "" && itemToConvert.Entries.Single().Sources.Single().Text == "% TODO: 排队检查", "Queued TODO lost its source or acquired a prompt");
+                var id = itemToConvert.Id;
                 Descendants<Button>(steerPanel).Single(b => Equals(b.Content, "转为引导")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 await steeringHandler.SecondEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
                 Check(status.Text == "排队消息已转为引导，等待当前任务交接。", "Converted steering lost its in-flight status");
@@ -237,7 +239,7 @@ internal static partial class Program
                     ((Button)steerPanel.FindName("StopButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 else
                 {
-                    composer.Text = "direct steer";
+                    steerPanel.AddEntry(new AiEntry { Sources = [new("fixture.tex", 2, 2, 10, "% TODO: 引导检查", "revision")] });
                     ((Button)steerPanel.FindName("SteerButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     await steeringHandler.LaterEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
                     Check(status.Text == "引导已保存，等待当前任务交接。" && AiFollowUpQueue.Load(book.Active).Items.Count == 2, "The next steering did not keep the in-flight status");
@@ -261,7 +263,7 @@ internal static partial class Program
                     Check(status.Visibility == Visibility.Collapsed, "The cleared steering status still occupies space");
                     Capture(steerHost, Path.Combine(output, "followup-steer-complete.png"));
                     Check(book.Turns.Count == 1 && queue.Items.Count == 0 && queue.History.Count == 2 && queue.History[0].Id == id
-                        && queue.History[0].Entries.Count == 1 && queue.History[1].Prompt == "direct steer"
+                        && queue.History[0].Entries.Count == 1 && queue.History[1].Prompt == "" && queue.History[1].Entries.Single().Sources.Single().Text == "% TODO: 引导检查"
                         && steeringHandler.Requests == 4, "Handoff duplicated the turn or lost a steering payload");
                 }
                 await steerPanel.StopAndSaveAsync();
