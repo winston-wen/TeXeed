@@ -1982,7 +1982,7 @@ enum ProjectFileRenameConflict: Error {
         let touched = Set(changes.map { $0.row })
         let before = drainRevisionEdits(adding: panel.activeChange)
         let staged = before.filter { !touched.contains($0.row) }
-        panel.setBusy(true, note: "正在保存段落…")
+        panel.setBusy(true)
         let last = revisionWrites
         revisionWrites = Task { [weak self, weak panel] in
             await last?.value
@@ -2005,7 +2005,7 @@ enum ProjectFileRenameConflict: Error {
         revisionDraftDelay?.cancel()
         let staged = drainRevisionEdits(adding: panel.activeChange)
         let last = revisionWrites
-        panel.setBusy(true, note: "正在保存段落…")
+        panel.setBusy(true)
         revisionWrites = Task { [weak self, weak panel] in
             await last?.value
             guard let self, let panel, revisionPanel === panel else { return }

@@ -164,12 +164,29 @@ async function checkLongTurnViewport(page){
  assert.equal(await turn.locator('[contenteditable=true]').count(),1);
  assert.ok(Math.abs(await source.evaluate(node=>node.parentElement.getBoundingClientRect().top)-top)<=4);
  const neighbor=await previous.elementHandle();
+ const previousY=await previous.evaluate(node=>node.getBoundingClientRect().top);
  await source.evaluate(node=>getSelection().collapse(node.firstChild,4));
  await page.keyboard.press('Enter');
  assert.equal(await page.evaluate(()=>document.activeElement.textContent.startsWith(' 段')),true);
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ assert.ok(Math.abs(await previous.evaluate(node=>node.getBoundingClientRect().top)-previousY)<=1,
+   'Splitting a visible paragraph moved the preceding paragraph');
  await page.keyboard.press('Backspace');
  assert.equal(await previous.evaluate((node,before)=>node===before,neighbor),true);
  assert.equal(await turn.locator('[contenteditable=true]').count(),1);
+ const bottomY=await source.evaluate(node=>{
+   const reader=$('reader'),view=reader.getBoundingClientRect(),row=node.getBoundingClientRect();
+   reader.scrollTop+=row.bottom-view.bottom+2;
+   return reader.scrollTop;
+ });
+ await source.evaluate(node=>getSelection().collapse(node.firstChild,4));
+ await page.keyboard.press('Enter');
+ assert.equal(await page.evaluate(()=>document.activeElement.textContent.startsWith(' 段')),true);
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ assert.ok(Math.abs(await page.evaluate(()=>$('reader').scrollTop)-bottomY)<=1,
+   'Splitting at the bottom scrolled to the continuation');
+ await page.keyboard.press('Backspace');
+ await source.evaluate((node,y)=>{$('reader').scrollTop+=node.parentElement.getBoundingClientRect().top-y;},top);
  await placeAtParagraphEnd(source);
  await page.keyboard.insertText('已校对。');
  await page.keyboard.press('Control+s');

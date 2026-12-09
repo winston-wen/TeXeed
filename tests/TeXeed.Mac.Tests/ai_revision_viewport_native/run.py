@@ -32,7 +32,7 @@ def build(sources, output):
         CFBundleIdentifier='org.texeed.RevisionViewportProbe',
         CFBundleExecutable='RevisionViewportProbe', CFBundlePackageType='APPL')))
     sources = [str(file) for file in sorted(sources.glob('*.swift')) if file.name != 'AppDelegate.swift']
-    subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', '-O',
+    subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', '-O', '-whole-module-optimization',
                     *sources, str(HERE / 'Probe.swift'), '-o', binary], check=True)
     return binary
 
@@ -122,6 +122,10 @@ def run(args):
         invocation.append('--escape')
     if args.measure:
         invocation.append('--measure')
+    if getattr(args, 'trace_layout', False):
+        invocation.append('--trace-layout')
+    if getattr(args, 'bottom_split', False):
+        invocation.append('--bottom-split')
     if args.structure:
         invocation.append('--structure')
     if args.navigation:
@@ -182,6 +186,8 @@ if __name__ == '__main__':
     parser.add_argument('--navigation', action='store_true')
     parser.add_argument('--menus', action='store_true', help='Exercise revision context commands, submenu and protected rows')
     parser.add_argument('--measure', action='store_true', help='Measure UI without screenshot drawing between operations')
+    parser.add_argument('--trace-layout', action='store_true', help='Record geometry even when replaying a version with a known drift')
+    parser.add_argument('--bottom-split', action='store_true', help='Split a paragraph next to the bottom of the reading area')
     parser.add_argument('--recovery', choices=('commit', 'switch', 'retire'))
     parser.add_argument('--observe-recovery', action='store_true', help='Allow historical builds to record a lost paragraph')
     run(parser.parse_args())

@@ -52,6 +52,8 @@ import CoreText
         let baseline = CommandLine.arguments.contains("--baseline")
         let escape = CommandLine.arguments.contains("--escape")
         let measure = CommandLine.arguments.contains("--measure")
+        let traceLayout = CommandLine.arguments.contains("--trace-layout")
+        let bottomSplit = CommandLine.arguments.contains("--bottom-split")
         let window = RevisionProbeWindow(contentRect: NSRect(x: 90, y: 75, width: 740, height: 720),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
@@ -70,14 +72,18 @@ import CoreText
         let target = "第 44 段"
         let place = (reader.string as NSString).range(of: target)
         let clip = try require("outer viewport", reader.enclosingScrollView?.contentView)
-        let targetTop = clip.convert(clip.bounds, to: nil).maxY - 150
-        for _ in 0..<3 {
-            scroll(try textTop(target, in: reader), to: targetTop, clip: clip)
+        func topGuide() -> CGFloat { clip.convert(clip.bounds, to: nil).maxY }
+        func targetTop() -> CGFloat {
+            bottomSplit ? topGuide() - clip.bounds.height + AIReadingTypography.lineHeight + 1.5 : topGuide() - 150
+        }
+        for _ in 0..<8 {
+            scroll(try textTop(target, in: reader), to: targetTop(), clip: clip)
             try await Task.sleep(for: .milliseconds(45))
-            if abs(try textTop(target, in: reader) - targetTop) < 1 { break }
+            if abs(try textTop(target, in: reader) - targetTop()) < 1 { break }
         }
         let before = try textTop(target, in: reader)
-        try check(abs(before - targetTop) <= 2, "fixture did not put paragraph 44 at y150: \(before) expected \(targetTop)")
+        let beforeReadingPrevious = topGuide() - (try textTop("第 43 段", in: reader))
+        try check(abs(before - targetTop()) <= 2, "fixture did not position paragraph 44: \(before) expected \(targetTop())")
         let hit = NSRange(location: place.location + 2, length: 1)
         let point = try textRect(hit, in: reader)
         let click = try require("secondary mouse hit", NSEvent.mouseEvent(with: .rightMouseDown,
@@ -105,6 +111,11 @@ import CoreText
         let entry = editingBox.convert(editingBox.bounds, to: nil).maxY
         let opened = clock() - start
         let openBytes = Double(heap() - memory)
+        try await Task.sleep(for: .milliseconds(120))
+        if bottomSplit {
+            scroll(editingBox.convert(editingBox.bounds, to: nil).maxY, to: targetTop(), clip: clip)
+            try await Task.sleep(for: .milliseconds(45))
+        }
         let openViews = walk(pane).filter { !$0.isHiddenOrHasHiddenAncestor }
         let readerBounds = clip.convert(clip.bounds, to: nil)
         var measures: [String: Double] = [
@@ -117,9 +128,21 @@ import CoreText
                 ($0 is NSControl || $0 is NSTextView) && $0.convert($0.bounds, to: nil).intersects(readerBounds)
             }.count)
         ]
-        if !baseline { try check(abs(entry - before) <= 4, "opening shifted the selected reading line: \(before) → \(entry)") }
+        if !baseline, !traceLayout {
+            try check(abs(entry - before) <= 4, "opening shifted the selected reading line: \(before) → \(entry)")
+        }
         let prior = "第 43 段"
         let oldPreviousTop = try textTop(prior, in: reader)
+        let beforeSplitGuide = topGuide()
+        let beforeSplitScroll = clip.bounds.minY
+        let beforeNext = try textTop("第 45 段", in: reader)
+        let composerNotice = walk(pane).compactMap { $0 as? AIComposerNotice }.first
+        let beforeNotice = composerNotice?.text
+        measures["viewportHeight"] = Double(clip.bounds.height)
+        measures["beforePreviousTop"] = Double(beforeSplitGuide - oldPreviousTop)
+        measures["beforeEditedTop"] = Double(beforeSplitGuide - editingBox.convert(editingBox.bounds, to: nil).maxY)
+        measures["beforeEditedHeight"] = Double(editingBox.bounds.height)
+        measures["beforeNextTop"] = Double(beforeSplitGuide - beforeNext)
         if !baseline {
             try check(!reader.isHiddenOrHasHiddenAncestor && reader.string.contains("第 39 轮"),
                       "opening the paragraph hid the rest of the conversation")
@@ -154,10 +177,39 @@ import CoreText
         let sameReader = walk(pane).contains { $0 === reader && !$0.isHiddenOrHasHiddenAncestor }
         measures["splitMs"] = clock() - splitStart
         measures["splitNetBytes"] = Double(heap() - splitHeap)
+        let firstSplitTop = try textTop(prior, in: reader)
+        let afterSplitGuide = topGuide()
+        try await Task.sleep(for: .milliseconds(120))
+        let splitTop = try textTop(prior, in: reader)
+        measures["splitPreviousImmediateDelta"] = Double((afterSplitGuide - firstSplitTop) - (beforeSplitGuide - oldPreviousTop))
+        measures["splitPreviousDelta"] = Double((topGuide() - splitTop) - (beforeSplitGuide - oldPreviousTop))
+        measures["splitNextDelta"] = Double((topGuide() - (try textTop("第 45 段", in: reader))) - (beforeSplitGuide - beforeNext))
+        measures["splitScrollDelta"] = Double(clip.bounds.minY - beforeSplitScroll)
+        let splitBox = try require("split editor viewport", splitCaret.enclosingScrollView)
+        measures["splitEditedTop"] = Double(topGuide() - splitBox.convert(splitBox.bounds, to: nil).maxY)
+        measures["splitEditedHeight"] = Double(splitBox.bounds.height)
+        measures["splitViewportHeight"] = Double(clip.bounds.height)
+        let caretRect = window.convertFromScreen(splitCaret.firstRect(forCharacterRange: splitCaret.selectedRange(), actualRange: nil))
+        let caretTop = topGuide() - caretRect.maxY
+        let caretBottom = topGuide() - caretRect.minY
+        let caretVisible = caretRect.height > 0 && caretTop < clip.bounds.height && caretBottom > 0
+        if caretRect.height > 0 {
+            measures["splitCaretTop"] = Double(caretTop)
+            measures["splitCaretBottom"] = Double(caretBottom)
+        }
+        measures["splitCaretVisible"] = caretVisible ? 1 : 0
         if !baseline {
             try check(sameReader, "splitting replaced the shared reader")
-            let splitTop = try textTop(prior, in: reader)
-            try check(abs(splitTop - oldPreviousTop) <= 4, "splitting moved the adjacent paragraph: \(oldPreviousTop) → \(splitTop)")
+            if !traceLayout {
+                try check(abs(measures["splitPreviousDelta"] ?? .infinity) <= 1,
+                          "splitting moved the adjacent paragraph: \(oldPreviousTop) → \(splitTop)")
+                try check(composerNotice?.text == beforeNotice && abs((measures["viewportHeight"] ?? 0) - Double(clip.bounds.height)) <= 1,
+                          "splitting changed the composer notice or reading viewport height")
+                if bottomSplit {
+                    try check(!caretVisible && (measures["splitEditedTop"] ?? 0) >= Double(clip.bounds.height),
+                              "splitting at the bottom brought the continuation into the reading viewport")
+                }
+            }
             try check(splitCaret.selectedRange().location == 0, "split caret did not land at the continuation start")
         }
         if baseline { splitCaret.setSelectedRange(NSRange(location: 0, length: 0)) }
@@ -168,6 +220,10 @@ import CoreText
         }
         let joined = try require("joined source", active())
         if !baseline { try check(joined.selectedRange().location == 4, "join caret did not land at the seam") }
+        try await Task.sleep(for: .milliseconds(120))
+        let joinDelta = (topGuide() - (try textTop(prior, in: reader))) - (beforeSplitGuide - oldPreviousTop)
+        measures["joinPreviousDelta"] = Double(joinDelta)
+        measures["joinScrollDelta"] = Double(clip.bounds.minY - beforeSplitScroll)
         joined.insertText("已校对。", replacementRange: NSRange(location: joined.string.utf16.count, length: 0))
         let saveBefore: CGFloat
         let shortcutTarget: NSTextView
@@ -177,6 +233,11 @@ import CoreText
                 active() == nil && reader.string.contains("已校对。") && window.firstResponder === reader
             }
             saveBefore = try textTop(target, in: reader)
+            let escapeDelta = (topGuide() - (try textTop(prior, in: reader))) - (beforeSplitGuide - oldPreviousTop)
+            measures["escapePreviousDelta"] = Double(escapeDelta)
+            if !baseline, !traceLayout {
+                try check(abs(escapeDelta - joinDelta) <= 1.5, "Escape moved the preceding paragraph by \(escapeDelta - joinDelta) points")
+            }
             shortcutTarget = reader
         } else {
             saveBefore = try require("joined row", joined.enclosingScrollView).convert(editingBox.bounds, to: nil).maxY
@@ -198,9 +259,14 @@ import CoreText
         measures["saveMs"] = clock() - saveStart
         measures["saveNetBytes"] = Double(heap() - saveHeap)
         measures["settledSaveJump"] = abs(stable - saveBefore)
+        measures["savePreviousDelta"] = Double((topGuide() - (try textTop(prior, in: reader))) - (beforeSplitGuide - oldPreviousTop))
+        measures["savePreviousFromReading"] = Double((topGuide() - (try textTop(prior, in: reader))) - beforeReadingPrevious)
         try JSONSerialization.data(withJSONObject: measures, options: .sortedKeys).write(to: output.appendingPathComponent("metrics.json"))
-        if !baseline { try check(abs(after - saveBefore) <= 4 && abs(stable - saveBefore) <= 4,
-                                 "saving moved the edited paragraph: \(saveBefore) → \(after) → \(stable)") }
+        if !baseline, !traceLayout {
+            try check(abs(joinDelta) <= 1.5, "joining moved the preceding paragraph by \(joinDelta) points")
+            try check(abs(after - saveBefore) <= 4 && abs(stable - saveBefore) <= 4,
+                      "saving moved the edited paragraph: \(saveBefore) → \(after) → \(stable)")
+        }
         let reopened = AIWorkspaceView(frame: .zero)
         let nextWindow = NSWindow(contentRect: window.frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let nextController = AIWorkspaceController(view: reopened, window: nextWindow)

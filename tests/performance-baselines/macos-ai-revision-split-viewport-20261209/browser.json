@@ -1,0 +1,289 @@
+{
+  "chromium": "151.0.7922.34",
+  "viewport": [
+    740,
+    720
+  ],
+  "runs": [
+    {
+      "pair": 0,
+      "version": "before",
+      "bottom": false,
+      "settledMs": 13,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 93440
+    },
+    {
+      "pair": 0,
+      "version": "after",
+      "bottom": false,
+      "settledMs": 13.5,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 90236
+    },
+    {
+      "pair": 1,
+      "version": "after",
+      "bottom": false,
+      "settledMs": 13.100000023841858,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 117128
+    },
+    {
+      "pair": 1,
+      "version": "before",
+      "bottom": false,
+      "settledMs": 13.5,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 101524
+    },
+    {
+      "pair": 2,
+      "version": "before",
+      "bottom": false,
+      "settledMs": 15.800000011920929,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 95140
+    },
+    {
+      "pair": 2,
+      "version": "after",
+      "bottom": false,
+      "settledMs": 14,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 102560
+    },
+    {
+      "pair": 3,
+      "version": "after",
+      "bottom": false,
+      "settledMs": 13.600000023841858,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 96484
+    },
+    {
+      "pair": 3,
+      "version": "before",
+      "bottom": false,
+      "settledMs": 12.800000011920929,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 98928
+    },
+    {
+      "pair": 4,
+      "version": "before",
+      "bottom": false,
+      "settledMs": 13.5,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 102472
+    },
+    {
+      "pair": 4,
+      "version": "after",
+      "bottom": false,
+      "settledMs": 13.099999994039536,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 97964
+    },
+    {
+      "pair": 5,
+      "version": "after",
+      "bottom": false,
+      "settledMs": 13.5,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 104264
+    },
+    {
+      "pair": 5,
+      "version": "before",
+      "bottom": false,
+      "settledMs": 12.900000005960464,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 91716
+    },
+    {
+      "pair": 6,
+      "version": "before",
+      "bottom": false,
+      "settledMs": 16,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 121180
+    },
+    {
+      "pair": 6,
+      "version": "after",
+      "bottom": false,
+      "settledMs": 16,
+      "visibleControls": 1,
+      "previousDelta": 0,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 103404
+    },
+    {
+      "pair": 0,
+      "version": "before",
+      "bottom": true,
+      "settledMs": 12.899999976158142,
+      "visibleControls": 1,
+      "previousDelta": -36,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 107388
+    },
+    {
+      "pair": 0,
+      "version": "after",
+      "bottom": true,
+      "settledMs": 13.200000017881393,
+      "visibleControls": 0,
+      "previousDelta": 0,
+      "continuationVisible": false,
+      "sampledAllocationBytes": 91032
+    },
+    {
+      "pair": 1,
+      "version": "after",
+      "bottom": true,
+      "settledMs": 13.400000005960464,
+      "visibleControls": 0,
+      "previousDelta": 0,
+      "continuationVisible": false,
+      "sampledAllocationBytes": 107292
+    },
+    {
+      "pair": 1,
+      "version": "before",
+      "bottom": true,
+      "settledMs": 13.399999976158142,
+      "visibleControls": 1,
+      "previousDelta": -36,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 91652
+    },
+    {
+      "pair": 2,
+      "version": "before",
+      "bottom": true,
+      "settledMs": 12.800000011920929,
+      "visibleControls": 1,
+      "previousDelta": -36,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 95788
+    },
+    {
+      "pair": 2,
+      "version": "after",
+      "bottom": true,
+      "settledMs": 13.099999994039536,
+      "visibleControls": 0,
+      "previousDelta": 0,
+      "continuationVisible": false,
+      "sampledAllocationBytes": 100260
+    },
+    {
+      "pair": 3,
+      "version": "after",
+      "bottom": true,
+      "settledMs": 13.199999988079071,
+      "visibleControls": 0,
+      "previousDelta": 0,
+      "continuationVisible": false,
+      "sampledAllocationBytes": 111180
+    },
+    {
+      "pair": 3,
+      "version": "before",
+      "bottom": true,
+      "settledMs": 13.300000011920929,
+      "visibleControls": 1,
+      "previousDelta": -36,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 104760
+    },
+    {
+      "pair": 4,
+      "version": "before",
+      "bottom": true,
+      "settledMs": 15.599999994039536,
+      "visibleControls": 1,
+      "previousDelta": -36,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 101652
+    },
+    {
+      "pair": 4,
+      "version": "after",
+      "bottom": true,
+      "settledMs": 13.400000005960464,
+      "visibleControls": 0,
+      "previousDelta": 0,
+      "continuationVisible": false,
+      "sampledAllocationBytes": 89648
+    },
+    {
+      "pair": 5,
+      "version": "after",
+      "bottom": true,
+      "settledMs": 13.199999988079071,
+      "visibleControls": 0,
+      "previousDelta": 0,
+      "continuationVisible": false,
+      "sampledAllocationBytes": 99220
+    },
+    {
+      "pair": 5,
+      "version": "before",
+      "bottom": true,
+      "settledMs": 13.300000011920929,
+      "visibleControls": 1,
+      "previousDelta": -36,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 102060
+    },
+    {
+      "pair": 6,
+      "version": "before",
+      "bottom": true,
+      "settledMs": 13.5,
+      "visibleControls": 1,
+      "previousDelta": -36,
+      "continuationVisible": true,
+      "sampledAllocationBytes": 110596
+    },
+    {
+      "pair": 6,
+      "version": "after",
+      "bottom": true,
+      "settledMs": 13.300000011920929,
+      "visibleControls": 0,
+      "previousDelta": 0,
+      "continuationVisible": false,
+      "sampledAllocationBytes": 96488
+    }
+  ]
+}

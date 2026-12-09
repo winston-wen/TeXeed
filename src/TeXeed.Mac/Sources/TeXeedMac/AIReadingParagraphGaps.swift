@@ -56,11 +56,12 @@ extension NSAttributedString.Key {
                       inlinePracticeOffsets: [Int], headings: [Int],
                       formulas: [Int], formulaLinkStarts: Set<Int>,
                       listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int],
-                      hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool,
-                      hasThematicRules: Bool, hasInlineStyling: Bool, alignMixedLines: Bool, hasLexicalProjection: Bool = false) {
+                      hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool, hasThematicRules: Bool, hasInlineStyling: Bool,
+                      alignMixedLines: Bool, hasLexicalProjection: Bool, revisionSourceOffset: Int?, proseGap: CGFloat) {
         let blocks = headings + formulas
         let text = content.mutableString
         guard contentStart < text.length else { return }
+        let revisionSourceLine = revisionSourceOffset.flatMap { line(at: $0)?.location }
         var standalone = Set<Int>()
         var centered = Set<Int>()
         for field in fields {
@@ -125,7 +126,7 @@ extension NSAttributedString.Key {
             if isCode(preceding) { return codeExitGap }
             if isCode(following) || old.count < new.count { return AIReadingTypography.paragraphGap }
             let sibling = listSibling || (left.isEmpty && right.isEmpty && listLines[following.location] == true)
-            return sibling ? 0 : AIReadingTypography.paragraphGap
+            return sibling ? 0 : proseGap
         }
         func line(at character: Int) -> NSRange? {
             guard character >= contentStart, character < text.length else { return nil }
@@ -157,7 +158,8 @@ extension NSAttributedString.Key {
         }
         func lineGap(_ left: NSRange, _ right: NSRange) -> Bool {
             standalone.contains(left.location) || standalone.contains(right.location)
-                || isCode(left) || isCode(right) || isRule(left) || isRule(right) || (isProse(left) && isProse(right))
+                || isCode(left) || isCode(right) || isRule(left) || isRule(right)
+                || ((left.location == revisionSourceLine || isProse(left)) && (right.location == revisionSourceLine || isProse(right)))
         }
         struct SeparatorStyle: Hashable {
             let base: ObjectIdentifier?

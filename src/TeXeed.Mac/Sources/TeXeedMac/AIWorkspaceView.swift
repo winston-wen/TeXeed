@@ -1472,8 +1472,13 @@ private extension NSAttributedString.Key {
             panel.onContextMenu = { [weak self] menu, point, anchor in
                 self?.showReadingMenu(menu, at: point, in: anchor) ?? false
             }
-            panel.onRevealSource = { [weak self, weak panel] in
-                guard let self, let panel, let placement = practicePlacements.first(where: { $0.view === panel }) else { return }
+            panel.onPrepareSourceFocus = { [weak self, weak panel] reveal in
+                guard let self, let panel else { return }
+                if !reveal {
+                    if panel.superview !== transcript { placeReadingOverlays(retaining: panel) }
+                    return
+                }
+                guard let placement = practicePlacements.first(where: { $0.view === panel }) else { return }
                 if panel.superview === transcript, reading.documentVisibleRect.intersects(panel.frame) { return }
                 transcript.scrollRangeToVisible(NSRange(location: placement.offset, length: 1))
                 placeReadingOverlays()
@@ -3942,7 +3947,7 @@ private extension NSAttributedString.Key {
         }
     }
 
-    private func placeReadingOverlays(retaining focusTarget: AIPracticeControl? = nil) {
+    private func placeReadingOverlays(retaining focusTarget: NSView? = nil) {
         let width = tableViewportWidth
         resizePracticeFields()
         if let storage = transcript.textStorage {
@@ -4165,7 +4170,7 @@ private extension NSAttributedString.Key {
         let selectedRanges = revision.map { panel in
             panel.rows.filter { $0.segmentId == segment.id && panel.selected.contains($0.id) }.compactMap(\.sourceRange)
         } ?? []
-        var placedEditor = false
+        var revisionSourceOffset: Int?
         var fieldOccurrences: [String: Int] = [:]
         let embedded: [(range: NSRange, field: AIPracticeField, occurrence: Int)] = fields.compactMap { field in
             let occurrence = fieldOccurrences[field.token, default: 0]
@@ -4310,8 +4315,8 @@ private extension NSAttributedString.Key {
         }
 
         func appendEditor() {
-            guard let revision, !placedEditor else { return }
-            placedEditor = true
+            guard let revision, revisionSourceOffset == nil else { return }
+            revisionSourceOffset = result.length
             appendReadingSpacer(revision, size: NSSize(width: tableViewportWidth, height: revision.editorHeight),
                                  to: result, attributes: attributes)
         }
@@ -4773,7 +4778,8 @@ private extension NSAttributedString.Key {
                                      listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
                                      hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists,
                                      hasThematicRules: hasThematicRules, hasInlineStyling: hasInlineStyling, alignMixedLines: alignMixedLines,
-                                     hasLexicalProjection: !textHidden.isEmpty)
+                                     hasLexicalProjection: !textHidden.isEmpty, revisionSourceOffset: revisionSourceOffset,
+                                     proseGap: revision == nil ? AIReadingTypography.paragraphGap : AIRevisionPanel.paragraphGap)
         if let pictureViewport {
             answerPictureViewports.append(pictureViewport)
             configurePictureFlowParagraphs(result, in: NSRange(location: segmentStart, length: result.length - segmentStart))

@@ -587,7 +587,7 @@ function mountReadingPictureFlow(viewport,history=false){
     window.removeEventListener('blur',queueCaret);window.removeEventListener('focus',restartCaret);
     cancelAnimationFrame(caretFrame);caretFrame=0;caret.remove();
   }
-  function caretIn(i,at){setCaret(body.querySelectorAll('.words')[i],at)}
+  function caretIn(i,at,reveal=true){setCaret(body.querySelectorAll('.words')[i],at,reveal)}
   function endOfSource(parts){
     let end=parts.length;
     while(end&&!isText(parts[end-1])&&!atomic(parts[end-1].ref))end--;
@@ -691,7 +691,7 @@ function mountReadingPictureFlow(viewport,history=false){
         const rows=lines.map(line=>newRow(compact([line]))),last=rows.at(-1);
         rows[0]={...row,parts:compact([...left,lines[0]])};
         last.parts=compact([...last.parts,...held,...right]);
-        paragraphs.splice(i,1,...rows);render();caretIn(i+rows.length-1,lines.at(-1).length);
+        paragraphs.splice(i,1,...rows);render();caretIn(i+rows.length-1,lines.at(-1).length,false);
         for(const [j,r] of rows.slice(0,-1).entries())if(!r.parts.length){
           if(j===0&&rows.length===2&&right.length)
             body.querySelectorAll('.words')[i+1].addEventListener('blur',()=>deferDraftCleanup(r.id),{once:true});

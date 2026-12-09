@@ -1175,6 +1175,8 @@ WPF 专项 `--ai-turn-input-only` 从会话发送问题，按真实模型工具�
 
 macOS 在手动提交和切换轮次时保留所有待存段落，收到成功响应后再清除。关闭工作区会等待已启动的整理稿写入。构建 239 和 240 用两段编辑、存盘故障和独立控制器重开复测。同机七对中，重试完成的配对中位差为 −18.160 ms，净在用堆 +14,496 B。 [KUMA、AppKit 与浏览器复测](../tests/performance-baselines/macos-ai-revision-save-recovery-20261209/)
 
+原位整理以正文段的位置核对视口。KUMA 的 Windows 0.6.29 在 40 轮会话的第 18 轮按 Enter 拆第 44 段，上一段的首字在首帧和稳定后均停在同一位置。贴近视口底边时，焦点进入续段，阅读区留在原处。Mac 的原位源码编辑框沿用整理段落的间距，Markdown 空行仍只承担一处段间距；浏览器原型按同一间距复测中段和底边。 [长回答拆段与合段](../tests/performance-baselines/macos-ai-revision-split-viewport-20261209/)
+
 Chromium 原型的改稿澄清夹具在相同 1250 × 900 窗口中预热两次、采七次。由改稿指令到显示澄清题，中位同步时间从 6.5 降至 4.9 毫秒，计入两帧为 25.2 和 27.3 毫秒，分配抽样为 189,836 和 170,076 字节，均有三个可见控件。表前说明的改稿写回由 7.7 降至 4.0 毫秒，计入两帧为 25.3 和 26.0 毫秒，分配抽样为 181,316 和 166,240 字节，两版均有三个可见控件。[澄清题样本](../tests/performance-baselines/blocking-questions-20261127/clarification-browser.json) · [改稿样本](../tests/performance-baselines/blocking-questions-20261127/browser.json)
 
 ### 确认后原轮续答的状态灯（0.6.13）

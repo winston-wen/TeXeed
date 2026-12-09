@@ -1,6 +1,8 @@
 import AppKit
 
 @MainActor final class AIRevisionPanel: NSView, NSTextViewDelegate, TeXeedPointerContextMenu {
+    // TurnRevisionEditor gives each row a 3-point margin and a 1-point content inset at both ends.
+    static let paragraphGap: CGFloat = (3 + 1) * 2
     var onDraft: ((AIRevisionChange) -> Void)?
     var onChangeStructure: (([AIRevisionChange], String?) -> Void)?
     var onCommit: (() -> Void)?
@@ -11,7 +13,7 @@ import AppKit
     var onReadingChange: (((id: String, top: CGFloat)?) -> Void)?
     var onHeightChange: (() -> Void)?
     var onDismissSource: ((String?) -> Void)?
-    var onRevealSource: (() -> Void)?
+    var onPrepareSourceFocus: ((_ reveal: Bool) -> Void)?
     var onFocusLocked: ((String, Bool) -> Void)?
     var onFlushDraft: (() -> Void)?
     var onNotice: ((String) -> Void)?
@@ -48,6 +50,7 @@ import AppKit
     }
 
     private var pendingAnchor: (id: String, top: CGFloat)?
+    private var hasRevisionNotice = false
 
     init(_ revision: AIRevision, location: AIRevisionLocation?) {
         self.revision = revision
@@ -128,8 +131,13 @@ import AppKit
         busy = enabled
         editor.isEditable = !enabled
         editor.resetCaretPhase()
-        if !note.isEmpty { onNotice?(note) }
-        else if !enabled { onNotice?("") }
+        if !note.isEmpty {
+            onNotice?(note)
+            hasRevisionNotice = true
+        } else if !enabled, hasRevisionNotice {
+            onNotice?("")
+            hasRevisionNotice = false
+        }
         if !enabled, !note.isEmpty {
             splitAfter = nil
             seam = nil
@@ -140,10 +148,10 @@ import AppKit
         }
     }
 
-    func focusEditor() {
+    func focusEditor(reveal: Bool = true) {
         guard editingRow != nil else { return }
         lockedFocus = nil
-        onRevealSource?()
+        onPrepareSourceFocus?(reveal)
         window?.makeFirstResponder(editor)
     }
 
@@ -203,7 +211,7 @@ import AppKit
         caretBeforeEdit = nil
         loading = false
         onReadingChange?(takeAnchor())
-        if focus { focusEditor() }
+        if focus { focusEditor(reveal: splitAfter == nil) }
     }
 
     func place(in rect: NSRect) {
@@ -572,7 +580,8 @@ import AppKit
             return AIRevisionParagraph(level: 0, parts: index + 1 == words.count ? inline + right : inline)
         }
         rememberStructure()
-        pendingAnchor = visibleAnchor()
+        // Keep the viewport while the source row is replaced by a rendered prefix and a new editor.
+        pendingAnchor = nil
         splitAfter = (row.id, paragraphs.count - 1)
         seam = words.last?.utf16.count
         onChangeStructure?([.init(row: row.id, position: "replace", paragraphs: paragraphs)], row.id)

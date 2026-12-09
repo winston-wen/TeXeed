@@ -1,0 +1,32 @@
+{
+  "host": "KUMA",
+  "app": "Windows TeXeed 0.6.29",
+  "commit": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "runs": 2,
+  "modelRequests": 0,
+  "windowDIP": [740, 720],
+  "panelDIP": [698, 638],
+  "viewportHeightDIP": 477.71,
+  "fixture": {"turns": 40, "turn": 18, "paragraphs": 70, "target": 44},
+  "units": "DIP down from viewport top; glyph positions are first-glyph ink tops",
+  "fields": ["outerScroll", "paragraph43", "paragraph44", "continuation", "paragraph45", "caretTop", "caretUTF16Offset"],
+  "middle": {
+    "reading": [6611.38, 115.20, 153.33, null, 191.46, null, null],
+    "source": [6381.94, 118.21, 154.33, null, 188.46, 151.00, 4],
+    "split": [6411.50, 118.21, 154.33, 190.65, 224.58, 187.13, 0],
+    "merge": [6381.94, 118.21, 154.33, null, 188.46, 151.00, 4],
+    "escape": [6383.58, 118.21, 154.33, null, 190.46, null, null],
+    "saved": [6076.35, 115.20, 153.33, null, 191.46, null, null],
+    "saveFirstFrame": {"milliseconds": 103, "outerScroll": 3718.09, "visibleTurns": [22, 23, 24, 25]},
+    "saveReadingRestoredMilliseconds": 161
+  },
+  "bottom": {
+    "source": [5581.80, 416.29, 452.42, null, 486.54, 449.08, 4],
+    "split": [5603.48, 416.29, 452.42, 488.74, 522.67, 485.21, 0],
+    "splitCaretBottomDIP": 508.61,
+    "splitCaretVisible": false
+  },
+  "rawRoot": "C:/Users/winst/Desktop/texeed/artifacts/ai-revision-split-viewport-0629-kuma-20261209",
+  "raw": ["requested-main-window/long-revision-viewport.json", "repeat-main-window/long-revision-viewport.json"],
+  "screenshots": ["repeat-main-window/center-enter-split-stable.png", "repeat-main-window/bottom-enter-split-stable.png"]
+}
