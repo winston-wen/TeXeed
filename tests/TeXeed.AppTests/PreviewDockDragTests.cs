@@ -16,7 +16,7 @@ internal static partial class Program
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern nint WindowFromPoint(NativePoint point);
     // Exercises the same physical pointer path used to tear a preview out of its tab strip.
-    private static async Task CheckPreviewDockDragAsync(MainWindow window, string root, string output, bool physical, bool gridOnly, bool native)
+    private static async Task CheckPreviewDockDragAsync(MainWindow window, string root, string output, bool physical, bool gridOnly, bool native, bool mixed, bool rowsFirst)
     {
         static void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
         var folder = Path.Combine(output, "preview-dock-drag-project"); Directory.CreateDirectory(folder);
@@ -34,7 +34,7 @@ internal static partial class Program
             "The two previews did not start in the same existing group");
         var overlay = (FrameworkElement)window.FindName("DockDropOverlay");
         var cue = (FrameworkElement)window.FindName("DockDropCue");
-        var originalPointer = new NativePoint(); GetCursorPos(out originalPointer); var pressed = false;
+        var originalPointer = new NativePoint(); GetCursorPos(out originalPointer); var pressed = false; var shiftPressed = false;
         async Task Settle() { await Task.Delay(100); await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle); window.UpdateLayout(); }
         IList Docks(MainWindow w) => (IList)Field(w, "_previewDocks")!;
         PdfPreview View(MainWindow w, string path) => (PdfPreview)Field(Invoke(w, "EntryState", path)!, "View")!;
@@ -64,7 +64,7 @@ internal static partial class Program
             }
             throw new Exception($"Preview title {key} is not exposed in the tab strip");
         }
-        async Task Drag(string key, Point end, bool expectCue = true)
+        async Task Drag(string key, Point end, bool expectCue = true, bool wholeEdge = false, bool cancel = false, Point? via = null, bool viaInsertion = false)
         {
             if (native)
             {
@@ -77,6 +77,7 @@ internal static partial class Program
                 async Task Send(uint message, bool down, Point where)
                 {
                     var keys = (byte[])state.Clone();
+                    if (wholeEdge) keys[16] = keys[0xA0] = 128;
                     keys[1] = down ? (byte)128 : (byte)0;
                     SetKeyboardState(keys);
                     var local = source.RootVisual.PointFromScreen(where);
@@ -84,14 +85,34 @@ internal static partial class Program
                         "Could not send preview drag mouse input");
                     await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
                 }
+                var originalOrder = tabs.Tabs(tabs.Owner(key)!.Value).ToArray();
                 try
                 {
                     SetCapture(source.Handle);
                     await Send(0x200, false, startPoint);
                     await Send(0x201, true, startPoint);
                     await Send(0x200, true, startPoint + new Vector(12, 0));
+                    if (via is { } waypoint)
+                    {
+                        await Send(0x200, true, waypoint);
+                        await Task.Delay(140);
+                        Check(cue.IsVisible && (cue.Width <= 3) == viaInsertion, "Wrong drop cue while passing between a header and a pane");
+                        Check(tabs.Tabs(tabs.Owner(key)!.Value).SequenceEqual(originalOrder), "Crossing a header reordered the source group during a drag");
+                    }
                     await Send(0x200, true, end);
-                    Check(cue.IsVisible && StripFor(key).IsDraggingTab, $"The native drag for {key} did not show a drop cue");
+                    if (mixed)
+                    {
+                        await Task.Delay(140);
+                        Check(tabs.Tabs(tabs.Owner(key)!.Value).SequenceEqual(originalOrder), "Holding a dragged tab reordered its source group");
+                        if (key == a) Capture(window, Path.Combine(output, "source-drop-target.png"));
+                    }
+                    Check(cue.IsVisible == expectCue && StripFor(key).IsDraggingTab, $"Unexpected drop cue for {key} at {end}");
+                    if (cancel)
+                    {
+                        window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, Key.Escape)
+                            { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                        Check(!cue.IsVisible && !StripFor(key).IsDraggingTab, "Escape did not cancel the drag from a split group");
+                    }
                     await Send(0x202, false, end);
                 }
                 finally { ReleaseCapture(); SetKeyboardState(state); }
@@ -100,9 +121,17 @@ internal static partial class Program
             }
             if (!physical)
             {
-                Check((bool)Invoke(window, "UpdateDockDrag", key, end)!, "No destination cue appeared during simulated drag");
-                if (expectCue) Check(cue.IsVisible, "The destination cue was not visible");
-                Invoke(window, "DropWorkspaceTab", key, end); await Settle(); return;
+                var old = new byte[256];
+                GetKeyboardState(old);
+                if (wholeEdge) { var shifted = (byte[])old.Clone(); shifted[16] = shifted[0xA0] = 128; SetKeyboardState(shifted); }
+                try
+                {
+                    Check((bool)Invoke(window, "UpdateDockDrag", key, end)!, "No destination cue appeared during simulated drag");
+                    if (expectCue) Check(cue.IsVisible, "The destination cue was not visible");
+                    Invoke(window, "DropWorkspaceTab", key, end);
+                }
+                finally { if (wholeEdge) SetKeyboardState(old); }
+                await Settle(); return;
             }
             if (gridOnly)
             {
@@ -115,6 +144,7 @@ internal static partial class Program
             Check(Math.Abs(actual.X - start.X) < 4 && Math.Abs(actual.Y - start.Y) < 4, "Pointer moved before preview drag");
             var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
             Check(WindowFromPoint(actual) == hwnd, $"Cannot drag: tab is covered. Mouse window={WindowFromPoint(actual)}, intended window={hwnd}, foreground={GetForegroundWindow()}");
+            if (wholeEdge) { keybd_event(0xA0, 0, 0, UIntPtr.Zero); shiftPressed = true; }
             mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero); pressed = true; await Task.Delay(80);
             Check(Equals(Field(StripFor(key), "_dragPath"), key), $"Pointer press on {key} did not reach its tab at {start}. Mouse over {Mouse.DirectlyOver}, capture {Mouse.Captured}");
             for (var i = 1; i <= 8; i++)
@@ -130,6 +160,7 @@ internal static partial class Program
                 Capture(window, Path.Combine(output, "preview-dock-drag-cue.png"));
             }
             mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero); pressed = false; await Settle();
+            if (shiftPressed) { keybd_event(0xA0, 0, 2, UIntPtr.Zero); shiftPressed = false; }
         }
         Point EdgePoint(Dock edge) => overlay.PointToScreen(edge switch
         {
@@ -157,6 +188,105 @@ internal static partial class Program
                 window.Activate();
             }
             await Settle();
+            if (mixed)
+            {
+                await CallAsync(window, "OpenNewAiConversationAsync");
+                var chat = tabs.FocusedTab!;
+                Check(TabWorkspace.IsAiConversation(chat), "Expected a real conversation tab");
+                var panel = (AiPanel)Field(window, "_aiPanel")!;
+                ((TextBox)panel.FindName("Composer")).Text = "keep this unsent draft";
+                Grid Body(string key) => (Grid)Invoke(window, "GroupBody", tabs.Owner(key)!.Value)!;
+                Point Hit(Grid body, double x, double y) => body.PointToScreen(new Point(body.ActualWidth * x, body.ActualHeight * y));
+                if (!rowsFirst)
+                {
+                    await Drag(chat, Hit(Body(a), .5, .5));
+                    await Drag(TabWorkspace.PreviewKey, overlay.PointToScreen(new Point(overlay.ActualWidth - 4, 2)));
+                    await Drag(secondKey, Hit(Body(a), .55, .5));
+                    Check(!tabs.Has(TabSide.Right), "Expected the vacant lower-right cell of a legacy layout");
+                    await Drag(chat, overlay.PointToScreen(new Point(overlay.ActualWidth * .85, overlay.ActualHeight * .78)));
+                    Check(tabs.Owner(chat) == TabSide.Right && panel.IsVisible && Body(chat).ActualHeight < overlay.ActualHeight * .6,
+                        "Dropping the conversation into the vacant lower-right cell did not fill it");
+                    await Drag(TabWorkspace.PreviewKey, Hit(Body(a), .55, .5));
+                }
+                else
+                {
+                    await Drag(TabWorkspace.PreviewKey, Hit(Body(a), .55, .5));
+                    await Drag(secondKey, Hit(Body(a), .55, .5));
+                    await Drag(chat, Hit(Body(a), .5, .5));
+                }
+                Invoke(window, "SelectWorkspaceTab", tabs.Owner(TabWorkspace.PreviewKey)!, TabWorkspace.PreviewKey);
+                await Settle();
+                if (rowsFirst)
+                {
+                    await Drag(chat, Hit(Body(a), .50, .98));
+                    await Drag(secondKey, Hit(Body(a), .92, .46));
+                    await Drag(a, Hit(Body(chat), .91, .48));
+                }
+                else
+                {
+                    await Drag(secondKey, Hit(Body(a), .46, .995));
+                    await Drag(a, Hit(Body(chat), .53, .92));
+                }
+                var source = (LatexEditor)Invoke(window, "SourceEditor", tabs.Owner(a)!.Value)!;
+                Check(source.IsVisible && source.CurrentFilePath == a && source.Text.Contains("First preview"), "Source did not open in its new pane");
+                Check(panel.IsVisible, "Chat became hidden after splitting its group");
+                var keys = rowsFirst ? new[] { TabWorkspace.PreviewKey, chat, secondKey, a } : new[] { TabWorkspace.PreviewKey, secondKey, chat, a };
+                Rect[] Bounds(MainWindow host)
+                {
+                    var model = (TabWorkspace)Field(host, "_workspaceTabs")!;
+                    return keys.Select(key =>
+                    {
+                        var pane = (Grid)Invoke(host, "GroupPane", model.Owner(key)!.Value)!;
+                        return pane.TransformToVisual(host).TransformBounds(new Rect(pane.RenderSize));
+                    }).ToArray();
+                }
+                void CheckGrid(Rect[] r)
+                {
+                    Check(Math.Abs(r[0].Left - r[1].Left) < 2 && Math.Abs(r[2].Left - r[3].Left) < 2 &&
+                        Math.Abs(r[0].Top - r[2].Top) < 2 && Math.Abs(r[1].Top - r[3].Top) < 2 &&
+                        r[0].Bottom <= r[1].Top && r[0].Right <= r[2].Left && r.All(box => box.Width > 120 && box.Height > 90),
+                        "Mixed tabs did not occupy the four intended cells: " + string.Join(" | ", r));
+                }
+                CheckGrid(Bounds(window));
+                await WaitUntilAsync(() => View(window, a).IsVisible && View(window, b).IsVisible && Rendered(View(window, a)) && Rendered(View(window, b)), "Both PDFs must render alongside the editor and chat");
+                Capture(window, Path.Combine(output, "mixed-grid.png"));
+                await Drag(secondKey, Hit(Body(chat), .50, .45), cancel: true);
+                CheckGrid(Bounds(window));
+                var originalSide = tabs.Owner(b)!.Value;
+                var originalTabs = tabs.Tabs(originalSide).ToArray();
+                await Drag(b, Hit(Body(b), .60, .50), expectCue: false, via: TabPoint(TabWorkspace.PreviewKey), viaInsertion: true);
+                Check(tabs.Tabs(originalSide).SequenceEqual(originalTabs), "Releasing outside the header reordered the tabs");
+                await Drag(b, Hit(Body(a), .50, .48));
+                Check(tabs.Owner(b) == tabs.Owner(a), "Center drop failed to merge a source tab");
+                var pdfTitle = TabPoint(TabWorkspace.PreviewKey);
+                await Drag(b, new Point(pdfTitle.X - 8, pdfTitle.Y), via: Hit(Body(TabWorkspace.PreviewKey), .55, .45));
+                Check(tabs.Owner(b) == originalSide && tabs.Tabs(originalSide)[0] == b, "Cross-group title drop missed its insertion point");
+                await Drag(b, Hit(Body(a), .50, .48));
+                var firstTitle = TabPoint(a);
+                await Drag(b, new Point(firstTitle.X - 8, firstTitle.Y), via: Hit(Body(TabWorkspace.PreviewKey), .55, .45));
+                Check(tabs.Tabs(tabs.Owner(b)!.Value)[0] == b, "Header insertion did not reorder the source tabs");
+                Invoke(window, "SelectWorkspaceTab", tabs.Owner(a)!, a);
+                await Settle();
+                await CloseAndObserveAsync(window, "mixed docking project close");
+                var restored = new MainWindow(a) { WindowStartupLocation = WindowStartupLocation.Manual, Left = -3000, Top = -3000, ShowActivated = false };
+                restored.Show();
+                try
+                {
+                    await WaitUntilAsync(() => Field(restored, "_project") is TexProject && !(bool)Field(restored, "_transitioning")! &&
+                        ((TabWorkspace)Field(restored, "_workspaceTabs")!).Owner(chat) is not null, "Mixed grid did not reopen");
+                    restored.UpdateLayout();
+                    CheckGrid(Bounds(restored));
+                    var model = (TabWorkspace)Field(restored, "_workspaceTabs")!;
+                    var editor = (LatexEditor)Invoke(restored, "SourceEditor", model.Owner(a)!.Value)!;
+                    var savedPanel = (AiPanel)((IDictionary)Field(restored, "_aiPanels")!).Values.Cast<object>().Single(x => ((AiPanel)x).IsVisible);
+                    Check(editor.IsVisible && editor.CurrentFilePath == a && model.Tabs(model.Owner(a)!.Value).SequenceEqual(new[] { b, a }) &&
+                        ((TextBox)savedPanel.FindName("Composer")).Text == "keep this unsent draft", "Reopen lost source tabs, order or chat draft");
+                    await CloseAndObserveAsync(restored, "restored mixed grid");
+                }
+                finally { if (restored.IsVisible) restored.Close(); }
+                Console.WriteLine($"PASS: native mixed PDF, source and chat tab drags split each {(rowsFirst ? "row" : "column")} independently, merge, header reorder, reopen and preserve draft");
+                return;
+            }
             if (gridOnly)
             {
                 var c = Path.Combine(folder, "notes.tex"); var d = Path.Combine(folder, "appendix.tex");
@@ -170,7 +300,7 @@ internal static partial class Program
                 var keys = new[] { TabWorkspace.PreviewKey, secondKey, TabWorkspace.PreviewKeyFor(c), TabWorkspace.PreviewKeyFor(d) };
                 Point Corner(int index) => overlay.PointToScreen(new Point(index % 2 == 0 ? 8 : overlay.ActualWidth - 8,
                     index < 2 ? 8 : overlay.ActualHeight - 8));
-                await Drag(keys[0], EdgePoint(Dock.Top));
+                await Drag(keys[0], EdgePoint(Dock.Top), wholeEdge: true);
                 for (var i = 0; i < entries.Length; i++)
                 {
                     await Drag(keys[i], Corner(i));
@@ -251,7 +381,7 @@ internal static partial class Program
                     await WaitUntilAsync(() => string.Equals(Field(window, "_activePreviewEntry") as string, a, StringComparison.OrdinalIgnoreCase)
                         && !(bool)Field(window, "_switchingEntryPreview")!, "Could not activate the first preview before dragging an inactive tab");
                 }
-                await Drag(secondKey, EdgePoint(edge));
+                await Drag(secondKey, EdgePoint(edge), wholeEdge: true);
                 Check(Docks(window).Count == 1 && (Dock)Field(Docks(window)[0]!, "Edge")! == edge,
                     $"Dragging to {edge} did not create the requested preview area");
                 await WaitUntilAsync(() => string.Equals(Field(window, "_activePreviewEntry") as string, b, StringComparison.OrdinalIgnoreCase)
@@ -340,6 +470,7 @@ internal static partial class Program
         }
         finally
         {
+            if (shiftPressed) keybd_event(0xA0, 0, 2, UIntPtr.Zero);
             if (pressed) mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
             if (physical) SetCursorPos(originalPointer.X, originalPointer.Y);
         }

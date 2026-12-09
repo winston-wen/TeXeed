@@ -1,0 +1,13 @@
+var rightBody = (FrameworkElement)w.FindName("RightGroupBody");
+var bottom = rightBody.PointToScreen(new Point(rightBody.ActualWidth * .52, rightBody.ActualHeight - 10));
+await Sample("pane-bottom-drop", () =>
+{
+    if (!Equals(Call(w, "UpdateDockDrag", key, bottom), true)) throw new Exception("Missing bottom target");
+    Call(w, "DropWorkspaceTab", key, bottom);
+});
+if (tabs.Owner(key) is null or TabSide.Left or TabSide.Right) throw new Exception("Bottom split failed");
+await Sample("pane-bottom-merge", () => Call(w, "MoveWorkspaceTab", key, TabSide.Right, int.MaxValue, false));
+var sourceGroup = tabs.Owner(a)!.Value;
+var insertAt = tabs.Tabs(sourceGroup)[0] == a ? 1 : 0;
+await Sample("title-reorder", () => Call(w, "MoveTab", a, insertAt));
+if (tabs.Tabs(sourceGroup)[insertAt] != a) throw new Exception("Source tab reorder failed");

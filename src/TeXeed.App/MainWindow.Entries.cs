@@ -145,7 +145,7 @@ public partial class MainWindow
             if (Entry() is { } entry) { EntryState(entry).Position = null; EntryState(entry).PositionPending = false; }
             if (!ReferenceEquals(view, Preview)) return;
             _pendingPreviewPosition = null;
-            LeftEditor.SuppressPendingViewportFollow(); RightEditor.SuppressPendingViewportFollow();
+            foreach (var editor in Editors) editor.SuppressPendingViewportFollow();
             CancelPendingNavigation();
         };
         view.UserScrollRequested += (_, _) => _previewScrollSequence = ++_userNavigationSequence;

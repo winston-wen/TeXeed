@@ -52,10 +52,10 @@ public partial class MainWindow
                 _project = _project with { Files = _project.Files.Select(f => f == previous ? file : f).ToArray() };
             // Unreferenced files stay in the project's saved catalog through their source tab.
             // Preserve the active chat/editor and split focus while adding that tab.
-            var leftActive = _workspaceTabs.Active(TabSide.Left); var rightActive = _workspaceTabs.Active(TabSide.Right); var focus = _workspaceTabs.FocusedSide;
+            if (_workspaceTabs.Owner(file.Path) is not null) return;
+            var leftActive = _workspaceTabs.Active(TabSide.Left); var focus = _workspaceTabs.FocusedSide;
             _workspaceTabs.Open(file.Path);
             if (leftActive is not null) _workspaceTabs.Select(TabSide.Left, leftActive);
-            if (rightActive is not null) _workspaceTabs.Select(TabSide.Right, rightActive);
             _workspaceTabs.Focus(focus);
         }
 
@@ -99,7 +99,6 @@ public partial class MainWindow
                 _aiToolBusy = true;
                 _aiShellRunning = true;
                 var editorStates = Editors.Select(e => (Editor: e, Enabled: e.IsEnabled)).ToArray();
-                var leftActive = _workspaceTabs.Active(TabSide.Left); var rightActive = _workspaceTabs.Active(TabSide.Right); var focus = _workspaceTabs.FocusedSide;
                 foreach (var state in editorStates) state.Editor.IsEnabled = false;
                 try
                 {
@@ -116,16 +115,21 @@ public partial class MainWindow
                         if (_session == session && !_closing && !_transitioning)
                         {
                             _externalChangePending = true;
+                            var activeTabs = WorkspaceGroups().Select(side => (side, key: _workspaceTabs.Active(side))).ToArray();
+                            var focusedTab = _workspaceTabs.FocusedTab;
                             await ReloadExternalAsync();
-                            if (leftActive is not null) _workspaceTabs.Select(TabSide.Left, leftActive);
-                            if (rightActive is not null) _workspaceTabs.Select(TabSide.Right, rightActive);
-                            _workspaceTabs.Focus(focus); RefreshTabs();
+                            foreach (var (side, key) in activeTabs)
+                                if (key is not null && _workspaceTabs.Owner(key) == side) _workspaceTabs.Select(side, key);
+                            if (focusedTab is not null && _workspaceTabs.Owner(focusedTab) is { } focus) _workspaceTabs.Focus(focus);
+                            RefreshTabs();
                             readVersions.Clear(); // Shell may have changed any source on disk.
                         }
                     }
                     finally
                     {
                         foreach (var state in editorStates) state.Editor.IsEnabled = state.Enabled;
+                        foreach (var editor in Editors.Where(editor => !editorStates.Any(old => old.Editor == editor)))
+                            editor.IsEnabled = !_closing && !_transitioning;
                         _aiToolBusy = false;
                     }
                 }

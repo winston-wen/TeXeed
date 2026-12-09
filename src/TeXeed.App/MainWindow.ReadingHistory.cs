@@ -31,7 +31,7 @@ public partial class MainWindow
         {
             LeftTabs = _workspaceTabs.Tabs(TabSide.Left).ToArray(), RightTabs = _workspaceTabs.Tabs(TabSide.Right).ToArray(),
             LeftActive = _workspaceTabs.Active(TabSide.Left), RightActive = _workspaceTabs.Active(TabSide.Right), FocusedSide = _workspaceTabs.FocusedSide,
-            PreviewDocks = CapturePreviewDocks(),
+            PreviewDocks = CapturePreviewDocks(), DockLayout = CaptureLocalLayout(),
             PreviewTopShare = PreviewTopShare(),
             ActivePreviewEntry = _activePreviewEntry,
             Editors = editorPositions, Preview = _project.IsMarkdown ? null : EntryState(_project.MainPath).Position,
@@ -78,7 +78,7 @@ public partial class MainWindow
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException) { }
         }
         if (_entryPreviews.Count > 0) _project = _project with { IsolateEntryOutputs = true };
-        var requested = (state.LeftTabs ?? []).Concat(state.RightTabs ?? []).Where(item => !string.IsNullOrWhiteSpace(item)).Take(200).ToArray();
+        var requested = (state.LeftTabs ?? []).Concat(state.RightTabs ?? []).Concat((state.PreviewDocks ?? []).Where(d => d is not null).SelectMany(d => d.Tabs ?? [])).Where(item => !string.IsNullOrWhiteSpace(item)).Take(200).ToArray();
         foreach (var path in requested.Where(TabWorkspace.IsSource))
         {
             if (CurrentFiles().Any(f => f.IsEditable && f.Path.Equals(path, StringComparison.OrdinalIgnoreCase))) continue;
@@ -114,13 +114,8 @@ public partial class MainWindow
         if (markdownWorkspace && !left.Concat(right).Contains(_project.MainPath, StringComparer.OrdinalIgnoreCase))
             left = [_project.MainPath, .. left];
         if (left.Concat(right).Contains(TabWorkspace.AiHistoryKey)) OpenAiHistory();
-        foreach (var (path, position) in state.Editors ?? [])
-        {
-            if (position is null || !left.Concat(right).Contains(path, StringComparer.OrdinalIgnoreCase)) continue;
-            var file = CurrentFiles().FirstOrDefault(f => f.IsEditable && f.Path.Equals(path, StringComparison.OrdinalIgnoreCase));
-            if (file is not null) SourceEditor(left.Contains(path, StringComparer.OrdinalIgnoreCase) ? TabSide.Left : TabSide.Right).RestoreReadingPosition(file, position);
-        }
         _workspaceTabs.Restore(left, right, state.LeftActive, state.RightActive, state.FocusedSide);
+        var groupIds = new Dictionary<TabSide, TabSide> { [TabSide.Left] = TabSide.Left, [TabSide.Right] = TabSide.Right };
         PreviewDock? focusedDock = null;
         _previewTopShare = state.PreviewTopShare is > 0 and < 1 ? state.PreviewTopShare : .5;
         var restoredTabs = new HashSet<string>(left.Concat(right), StringComparer.OrdinalIgnoreCase);
@@ -128,11 +123,12 @@ public partial class MainWindow
         {
             if (saved is null) continue;
             if (!Enum.TryParse<Dock>(saved.Edge, out var edge) || !Enum.IsDefined(edge)) continue;
-            var tabs = (saved.Tabs ?? []).Where(key => key is not null && TabWorkspace.IsPreview(key) && Valid(key) && restoredTabs.Add(key)).ToArray();
+            var tabs = (saved.Tabs ?? []).Where(key => key is not null && (state.DockLayout is not null || TabWorkspace.IsPreview(key)) && Valid(key) && restoredTabs.Add(key)).ToArray();
             if (tabs.Length == 0) continue;
             PreviewCorner? corner = Enum.TryParse<PreviewCorner>(saved.Corner, out var parsed) && Enum.IsDefined(parsed) &&
                 CornerDock(CornerColumn(parsed)) is null ? parsed : null;
             var dock = AddPreviewDock(edge, double.IsFinite(saved.Share) ? saved.Share : .5, corner);
+            if (saved.Group is >= 2) groupIds.TryAdd((TabSide)saved.Group, dock.Side);
             if (saved.Focused) focusedDock = dock;
             foreach (var key in tabs)
             {
@@ -141,6 +137,13 @@ public partial class MainWindow
             }
             if (saved.Active is not null) _workspaceTabs.Select(dock.Side, saved.Active);
         }
+        _dockTree = MapLeaves(state.DockLayout, side => groupIds.TryGetValue(side, out var mapped) ? Leaf(mapped) : null);
+        foreach (var (path, position) in state.Editors ?? [])
+        {
+            if (position is null || !TabWorkspace.IsSource(path) || _workspaceTabs.Owner(path) is not { } owner) continue;
+            var file = CurrentFiles().FirstOrDefault(f => f.Path.Equals(path, StringComparison.OrdinalIgnoreCase));
+            if (file is not null) SourceEditor(owner).RestoreReadingPosition(file, position);
+        }
         RebuildPreviewDocks();
         if (state.LeftActive is not null && _workspaceTabs.Owner(state.LeftActive) == TabSide.Left) _workspaceTabs.Select(TabSide.Left, state.LeftActive);
         if (state.RightActive is not null && _workspaceTabs.Owner(state.RightActive) == TabSide.Right) _workspaceTabs.Select(TabSide.Right, state.RightActive);
@@ -148,7 +151,11 @@ public partial class MainWindow
         else if (state.FocusedSide is TabSide.Left or TabSide.Right) _workspaceTabs.Focus(state.FocusedSide);
         _splitLeftWidth = new GridLength(ValidWidth(state.LeftWidth, 1), GridUnitType.Star);
         _splitRightWidth = new GridLength(ValidWidth(state.RightWidth, 1), GridUnitType.Star);
-        Workspace.ColumnDefinitions[2].Width = _splitLeftWidth; Workspace.ColumnDefinitions[4].Width = _splitRightWidth;
+        if (_columnNode is null)
+        {
+            Workspace.ColumnDefinitions[2].Width = _splitLeftWidth;
+            Workspace.ColumnDefinitions[4].Width = _splitRightWidth;
+        }
         _wasSplit = true;
         _sidebar = new[] { "outline", "files", "search", "bookmarks", "labels", "todos" }.Contains(state.Sidebar) ? state.Sidebar : "outline";
         var sidebarWidth = Math.Clamp(ValidWidth(state.SidebarWidth, 294), 242, 1000);

@@ -16,27 +16,33 @@ public partial class MainWindow
     private bool _wasSplit = true;
     private GridLength _splitLeftWidth = new(1, GridUnitType.Star), _splitRightWidth = new(.95, GridUnitType.Star);
     private LatexEditor Editor => _activeEditor ?? LeftEditor;
-    private LatexEditor SourceEditor(TabSide side) => side == TabSide.Left ? LeftEditor : RightEditor;
-    private Grid SourceView(TabSide side) => side == TabSide.Left ? LeftSourceView : RightSourceView;
-    private Grid GroupBody(TabSide side) => side == TabSide.Left ? LeftGroupBody : RightGroupBody;
-    private Grid GroupPane(TabSide side) => side == TabSide.Left ? EditorPane : PreviewPane;
+    private LatexEditor SourceEditor(TabSide side) => side == TabSide.Left ? LeftEditor : side == TabSide.Right ? RightEditor : EnsureDockEditor(DockFor(side));
+    private Grid SourceView(TabSide side) => side == TabSide.Left ? LeftSourceView : side == TabSide.Right ? RightSourceView : DockFor(side).Source!;
+    private Grid GroupBody(TabSide side) => side == TabSide.Left ? LeftGroupBody : side == TabSide.Right ? RightGroupBody : DockFor(side).Body;
+    private Grid GroupPane(TabSide side) => side == TabSide.Left ? EditorPane : side == TabSide.Right ? PreviewPane : DockFor(side).Pane;
     private EditorTabStrip GroupStrip(TabSide side) => side == TabSide.Left ? FileTabs : side == TabSide.Right ? RightFileTabs : PreviewDockStrip(side)!;
-    private IEnumerable<LatexEditor> Editors => new[] { LeftEditor, RightEditor };
+    private readonly List<LatexEditor> _editors = [];
+    private IReadOnlyList<LatexEditor> Editors => _editors;
     private void InitializeTabs()
     {
+        _editors.AddRange([LeftEditor, RightEditor]);
         RegisterName("Editor", LeftEditor); // Compatibility for source-editor accessibility/test clients.
         foreach (var side in new[] { TabSide.Left, TabSide.Right })
         {
             var strip = GroupStrip(side); var editor = SourceEditor(side);
             InitializeTabStrip(strip, side);
             TrackGroupFocus(GroupPane(side), side);
-            editor.GotKeyboardFocus += (_, _) => SetActiveSource(editor);
-            editor.MarkdownModeChanged += (_, _) => UpdateMarkdownChrome();
-            editor.PreviewMouseDown += (_, _) => ResumeFollowFromSource(editor);
-            editor.PreviewKeyDown += (_, _) => ResumeFollowFromSource(editor);
-            editor.PreviewMouseWheel += (_, _) => ResumeFollowFromSource(editor, viewportGesture: true);
+            WireTabEditor(editor);
         }
         LogToggle.Click += (_, _) => MoveLogTo(TabSide.Left);
+    }
+    private void WireTabEditor(LatexEditor editor)
+    {
+        editor.GotKeyboardFocus += (_, _) => SetActiveSource(editor);
+        editor.MarkdownModeChanged += (_, _) => UpdateMarkdownChrome();
+        editor.PreviewMouseDown += (_, _) => ResumeFollowFromSource(editor);
+        editor.PreviewKeyDown += (_, _) => ResumeFollowFromSource(editor);
+        editor.PreviewMouseWheel += (_, _) => ResumeFollowFromSource(editor, viewportGesture: true);
     }
     private void TrackGroupFocus(FrameworkElement pane, TabSide side)
     {
@@ -50,10 +56,9 @@ public partial class MainWindow
         strip.PreviewRequested += async entry => await ShowEntryPreviewAsync(entry);
         strip.RenameRequested += ShowAiConversationRename;
         strip.CloseRequested += CloseTabs;
-        strip.ReorderRequested += (key, target) => MoveTab(key, target);
         strip.DockDragMoved = UpdateDockDrag;
         strip.DockDropped += DropWorkspaceTab;
-        strip.DragEnded += () => DockDropCue.Visibility = Visibility.Collapsed;
+        strip.DragEnded += ClearTabDragFeedback;
     }
     private void ResumeFollowFromSource(LatexEditor editor, bool viewportGesture = false)
     {
@@ -82,11 +87,11 @@ public partial class MainWindow
     {
         if (_updatingWorkspace) return;
         _activeEditor = editor;
-        _workspaceTabs.Focus(ReferenceEquals(editor, LeftEditor) ? TabSide.Left : TabSide.Right);
+        _workspaceTabs.Focus(SideForEditor(editor));
         UpdateMarkdownChrome();
         OutlineTree.MarkCaret(editor.CurrentLocation); BookmarkTree.MarkCaret(editor.CurrentLocation);
         OutlineTree.HighlightViewport(editor.VisibleSourceRange); BookmarkTree.HighlightViewport(editor.VisibleSourceRange);
-        MoveLogTo(ReferenceEquals(editor, LeftEditor) ? TabSide.Left : TabSide.Right);
+        MoveLogTo(SideForEditor(editor));
         QueueFollowSync();
     }
     private void MoveLogTo(TabSide side)
@@ -208,6 +213,11 @@ public partial class MainWindow
         if (split && TabWorkspace.IsPreview(key) && (!_workspaceTabs.Has(TabSide.Left) || !_workspaceTabs.Has(TabSide.Right))
             && TabWorkspace.IsPreview(_workspaceTabs.FocusedTab ?? ""))
             _followAwaitingSourceInteraction = true;
+        if (_dockTree is null && side is not (TabSide.Left or TabSide.Right) && !TabWorkspace.IsPreview(key))
+        {
+            _dockTree = LegacyLayout();
+            _localLayoutDirty = true;
+        }
         var before = _workspaceTabs.Sources.ToDictionary(path => path, path => _workspaceTabs.Owner(path)!.Value, StringComparer.OrdinalIgnoreCase);
         _updatingWorkspace = true;
         try
@@ -231,7 +241,8 @@ public partial class MainWindow
     private void RefreshWorkspaceViews()
     {
         if (_updatingWorkspace) return;
-        if (_previewDocks.Count > 0 && (Workspace.Parent is null) == NeedsBaseWorkspace)
+        if (_dockTree is not null) EnsureLocalLayout();
+        else if (_previewDocks.Count > 0 && (Workspace.Parent is null) == NeedsBaseWorkspace)
             RebuildPreviewDocks();
         _updatingWorkspace = true;
         try
@@ -239,30 +250,42 @@ public partial class MainWindow
             var grid = Workspace;
             var fourCells = Workspace.RowDefinitions.Count == 3;
             var split = fourCells || _workspaceTabs.Has(TabSide.Left) && _workspaceTabs.Has(TabSide.Right);
-            if (_wasSplit && !split)
+            if (_dockTree is null && _wasSplit && !split)
             { _splitLeftWidth = grid.ColumnDefinitions[2].Width; _splitRightWidth = grid.ColumnDefinitions[4].Width; }
-            else if (!_wasSplit && split)
+            else if (_dockTree is null && !_wasSplit && split)
             { grid.ColumnDefinitions[2].Width = _splitLeftWidth; grid.ColumnDefinitions[4].Width = _splitRightWidth; }
-            foreach (var side in new[] { TabSide.Left, TabSide.Right })
+            foreach (var side in new[] { TabSide.Left, TabSide.Right }.Concat(_workspaceTabs.ExtraGroups))
             {
-                var has = _workspaceTabs.Has(side); var pane = GroupPane(side); var source = SourceView(side); var editor = SourceEditor(side);
+                var has = _workspaceTabs.Has(side);
+                var pane = GroupPane(side);
                 pane.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
-                var column = grid.ColumnDefinitions[side == TabSide.Left ? 2 : 4];
-                column.MinWidth = fourCells ? MinPreviewCellWidth : has ? 240 : 0;
-                if (!has && !fourCells) column.Width = new GridLength(0);
-                else if (!split) column.Width = new GridLength(1, GridUnitType.Star);
-                else if (column.Width.IsAbsolute && column.Width.Value == 0) column.Width = new GridLength(1, GridUnitType.Star);
+                if (side is TabSide.Left or TabSide.Right)
+                {
+                    var column = grid.ColumnDefinitions[side == TabSide.Left ? 2 : 4];
+                    column.MinWidth = _columnNode is not null || fourCells ? MinPreviewCellWidth : _dockTree is null && has ? 240 : 0;
+                    if (_dockTree is not null)
+                    {
+                        if (_columnNode is null) column.Width = side == TabSide.Left ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+                    }
+                    else if (!has && !fourCells) column.Width = new GridLength(0);
+                    else if (!split) column.Width = new GridLength(1, GridUnitType.Star);
+                    else if (column.Width.IsAbsolute && column.Width.Value == 0) column.Width = new GridLength(1, GridUnitType.Star);
+                }
                 var active = _workspaceTabs.Active(side);
                 var isSource = active is not null && TabWorkspace.IsSource(active);
-                source.Visibility = isSource ? Visibility.Visible : Visibility.Collapsed;
-                editor.Visibility = isSource ? Visibility.Visible : Visibility.Collapsed;
-                if (isSource)
+                var editor = isSource || side is TabSide.Left or TabSide.Right ? SourceEditor(side) : DockFor(side).Editor;
+                if (editor is not null)
+                {
+                    SourceView(side).Visibility = isSource ? Visibility.Visible : Visibility.Collapsed;
+                    editor.Visibility = isSource ? Visibility.Visible : Visibility.Collapsed;
+                }
+                if (isSource && editor is not null)
                 {
                     var file = CurrentFiles().FirstOrDefault(item => string.Equals(item.Path, active, StringComparison.OrdinalIgnoreCase));
                     if (file is not null)
                     {
-                        var other = SourceEditor(side == TabSide.Left ? TabSide.Right : TabSide.Left);
-                        other.TransferSessionTo(editor, file.Path);
+                        if (!editor.HasFileSession(file.Path))
+                            Editors.FirstOrDefault(e => e != editor && e.HasFileSession(file.Path))?.TransferSessionTo(editor, file.Path);
                         editor.SetProjectFiles(CurrentFiles());
                         if (!string.Equals(editor.CurrentFilePath, file.Path, StringComparison.OrdinalIgnoreCase) || editor.Text != file.Content) editor.ShowFile(file, file.Content);
                         RestoreFollowSource(editor, file.Path);
@@ -301,17 +324,12 @@ public partial class MainWindow
             if(_aiHistory is not null) _aiHistory.Visibility=_workspaceTabs.Owner(TabWorkspace.AiHistoryKey) is { } historySide && _workspaceTabs.Active(historySide)==TabWorkspace.AiHistoryKey ? Visibility.Visible : Visibility.Collapsed;
             foreach (var (key, relations) in _aiRelationViews)
                 relations.Visibility = _workspaceTabs.Owner(key) is { } relationsSide && _workspaceTabs.Active(relationsSide) == key ? Visibility.Visible : Visibility.Collapsed;
-            foreach (var group in _previewDocks)
-            {
-                var active = _workspaceTabs.Active(group.Side);
-                if (active is not null && TabWorkspace.IsPreview(active) && PreviewEntryForKey(active) is not null) AttachPreviewContainer(active, group.Body);
-                UpdateTabStrip(group.Side);
-            }
             RefreshPreviewContainers(new[] { TabSide.Left, TabSide.Right }.Concat(_workspaceTabs.ExtraGroups)
                 .Select(_workspaceTabs.Active).Where(key => key is not null && TabWorkspace.IsPreview(key)).Select(key => key!));
-            _wasSplit = split;
-            PreviewSplitter.Visibility = split ? Visibility.Visible : Visibility.Collapsed;
-            Workspace.ColumnDefinitions[3].Width = new GridLength(split ? 2 : 0);
+            if (_dockTree is null) _wasSplit = split;
+            var showColumnSplitter = _columnNode is not null || split && _dockTree is null;
+            PreviewSplitter.Visibility = showColumnSplitter ? Visibility.Visible : Visibility.Collapsed;
+            Workspace.ColumnDefinitions[3].Width = new GridLength(showColumnSplitter ? 2 : 0);
             NoOpenFile.Visibility = Visibility.Collapsed;
             _tabs.Clear(); _tabs.AddRange(_workspaceTabs.Sources);
             if (_workspaceTabs.FocusedTab is { } selected && TabWorkspace.IsSource(selected)) _activeEditor = SourceEditor(_workspaceTabs.FocusedSide);
@@ -323,58 +341,143 @@ public partial class MainWindow
         OutlineTree.MarkCaret(Editor.CurrentLocation); BookmarkTree.MarkCaret(Editor.CurrentLocation);
         OutlineTree.HighlightViewport(Editor.IsVisible ? Editor.VisibleSourceRange : null); BookmarkTree.HighlightViewport(Editor.IsVisible ? Editor.VisibleSourceRange : null);
     }
-    private (TabSide Side, bool Split, Rect Bounds, Dock? Edge, PreviewCorner? Corner)? DockTarget(string key, Point screen)
+    private enum DropAction { Insert, Merge, Split, BaseSplit, Corner, OuterEdge }
+    private readonly record struct TabDrop(TabSide Side, DropAction Action, Rect Bounds, Dock Edge = Dock.Left, PreviewCorner Corner = default, int Index = 0);
+    private Border? _dragLabel;
+
+    private void ClearTabDragFeedback()
+    {
+        DockDropCue.Visibility = Visibility.Collapsed;
+        if (_dragLabel is not null) { _dragLabel.Visibility = Visibility.Collapsed; _dragLabel.Tag = null; }
+    }
+
+    private void ShowDraggedTab(string key, Point screen)
     {
         var point = DockDropOverlay.PointFromScreen(screen);
-        if (point.Y < 0 || point.Y > DockDropOverlay.ActualHeight || point.X < 0 || point.X > DockDropOverlay.ActualWidth) return null;
-        if (TabWorkspace.IsPreview(key) && PreviewCornerTarget(key, point) is { } cell)
-            return (default, true, cell.Bounds, null, cell.Corner);
-        var onlyOneBaseGroup = _previewDocks.Count == 0 && (!_workspaceTabs.Has(TabSide.Left) || !_workspaceTabs.Has(TabSide.Right));
-        if (TabWorkspace.IsPreview(key) && (point.X < 52 || point.X > DockDropOverlay.ActualWidth - 52 || point.Y < 52 || point.Y > DockDropOverlay.ActualHeight - 52))
+        if (!new Rect(DockDropOverlay.RenderSize).Contains(point)) { ClearTabDragFeedback(); return; }
+        if (_dragLabel is null)
         {
-            var distances = new[] { (Dock.Left, point.X), (Dock.Right, DockDropOverlay.ActualWidth - point.X), (Dock.Top, point.Y), (Dock.Bottom, DockDropOverlay.ActualHeight - point.Y) };
-            var edge = distances.OrderBy(item => item.Item2).First().Item1;
-            var w = DockDropOverlay.ActualWidth; var h = DockDropOverlay.ActualHeight;
-            var bounds = edge switch { Dock.Left => new Rect(0, 0, w / 2, h), Dock.Right => new Rect(w / 2, 0, w / 2, h), Dock.Top => new Rect(0, 0, w, h / 2), _ => new Rect(0, h / 2, w, h / 2) };
-            if (!onlyOneBaseGroup || edge is Dock.Top or Dock.Bottom) return (default, true, bounds, edge, null);
+            var text = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 220 };
+            text.SetResourceReference(ForegroundProperty, "Ink");
+            _dragLabel = new Border { Child = text, Padding = new Thickness(8, 3, 8, 3), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1) };
+            _dragLabel.SetResourceReference(BackgroundProperty, "SidebarBackground");
+            _dragLabel.SetResourceReference(Border.BorderBrushProperty, "Line");
+            DockDropOverlay.Children.Add(_dragLabel);
         }
-        var single = Workspace.RowDefinitions.Count == 0 && (!_workspaceTabs.Has(TabSide.Left) || !_workspaceTabs.Has(TabSide.Right));
-        if (single && (point.X < 52 || point.X > DockDropOverlay.ActualWidth - 52))
+        if (!Equals(_dragLabel.Tag, key))
         {
-            var left = point.X < 52;
-            return (left ? TabSide.Left : TabSide.Right, true, new Rect(left ? 0 : DockDropOverlay.ActualWidth / 2, 0, DockDropOverlay.ActualWidth / 2, DockDropOverlay.ActualHeight), null, null);
+            ((TextBlock)_dragLabel.Child).Text = DescribeTab(key).Title;
+            _dragLabel.Tag = key;
+            _dragLabel.Visibility = Visibility.Visible;
+            _dragLabel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         }
-        foreach (var side in new[] { TabSide.Left, TabSide.Right })
+        Canvas.SetLeft(_dragLabel, Math.Max(0, Math.Min(point.X + 14, DockDropOverlay.ActualWidth - _dragLabel.DesiredSize.Width)));
+        Canvas.SetTop(_dragLabel, Math.Max(0, Math.Min(point.Y + 16, DockDropOverlay.ActualHeight - _dragLabel.DesiredSize.Height)));
+    }
+
+    private TabDrop? DockTarget(string key, Point screen)
+    {
+        var point = DockDropOverlay.PointFromScreen(screen);
+        var area = new Rect(DockDropOverlay.RenderSize);
+        if (!area.Contains(point) || _workspaceTabs.Owner(key) is not { } owner) return null;
+        var preview = TabWorkspace.IsPreview(key);
+        var outsideCorner = Math.Min(point.X, area.Right - point.X) < 12 && Math.Min(point.Y, area.Bottom - point.Y) < 12;
+        // Keep the explicit quarter-window shortcut at the outermost corners.
+        if (_dockTree is null && preview && outsideCorner && !WorkspaceGroups().Any(side => _workspaceTabs.Has(side) && (side != owner || _workspaceTabs.Tabs(side).Count > 1) && GroupStrip(side).OverTab(screen)) &&
+            PreviewCornerTarget(key, point) is { } cell)
+            return new(default, DropAction.Corner, cell.Bounds, Corner: cell.Corner);
+        if (preview && Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) &&
+            NearestEdge(area, point, .07) is { } outer)
+            return new(default, DropAction.OuterEdge, Half(area, outer), outer);
+        // A saved four-corner layout can contain a visible cell without a tab strip yet.
+        if (_dockTree is null && Workspace.RowDefinitions.Count == 3)
+        {
+            foreach (var side in new[] { TabSide.Left, TabSide.Right })
+            {
+                if (_workspaceTabs.Has(side)) continue;
+                var column = Workspace.ColumnDefinitions[side == TabSide.Left ? 2 : 4];
+                var corner = CornerDock(side)?.Corner;
+                var row = corner is { } occupied && IsTopCorner(occupied) ? 2 : 0;
+                var origin = Workspace.TranslatePoint(new Point(column.Offset, Workspace.RowDefinitions[row].Offset), DockDropOverlay);
+                var vacant = new Rect(origin, new Size(column.ActualWidth, corner is null ? Workspace.ActualHeight : Workspace.RowDefinitions[row].ActualHeight));
+                if (vacant.Contains(point)) return new(side, DropAction.Merge, vacant);
+            }
+        }
+        foreach (var side in WorkspaceGroups())
         {
             if (!_workspaceTabs.Has(side)) continue;
-            var pane = GroupPane(side); var bounds = pane.TransformToVisual(DockDropOverlay).TransformBounds(new Rect(pane.RenderSize));
-            if (bounds.Contains(point)) return (side, false, bounds, null, null);
-        }
-        foreach (var group in _previewDocks)
-        {
-            var bounds = group.Pane.TransformToVisual(DockDropOverlay).TransformBounds(new Rect(group.Pane.RenderSize));
-            if (bounds.Contains(point) && TabWorkspace.IsPreview(key)) return (group.Side, false, bounds, null, null);
+            var pane = GroupPane(side);
+            var bounds = pane.TransformToVisual(DockDropOverlay).TransformBounds(new Rect(pane.RenderSize));
+            if (!bounds.Contains(point)) continue;
+            var strip = GroupStrip(side);
+            if (new Rect(strip.RenderSize).Contains(strip.PointFromScreen(screen)))
+            {
+                var index = strip.InsertionIndex(screen);
+                return new(side, DropAction.Insert, strip.InsertionMarker(index, DockDropOverlay), Index: index);
+            }
+            var body = GroupBody(side);
+            var bodyBox = body.TransformToVisual(DockDropOverlay).TransformBounds(new Rect(body.RenderSize));
+            if (NearestEdge(bodyBox, point, .24) is { } edge)
+            {
+                if (side == owner && _workspaceTabs.Tabs(owner).Count == 1) return null;
+                if (_dockTree is null && _previewDocks.Count == 0 && edge is Dock.Left or Dock.Right &&
+                    (!_workspaceTabs.Has(TabSide.Left) || !_workspaceTabs.Has(TabSide.Right)))
+                    return new(edge == Dock.Left ? TabSide.Left : TabSide.Right, DropAction.BaseSplit, Half(bounds, edge), edge);
+                return new(side, DropAction.Split, Half(bounds, edge), edge);
+            }
+            return owner == side ? null : new(side, DropAction.Merge, bounds);
         }
         return null;
     }
+
+    private static Dock? NearestEdge(Rect bounds, Point point, double band)
+    {
+        if (!bounds.Contains(point) || bounds.Width <= 0 || bounds.Height <= 0) return null;
+        var x = (point.X - bounds.Left) / bounds.Width;
+        var y = (point.Y - bounds.Top) / bounds.Height;
+        var dx = Math.Min(x, 1 - x); var dy = Math.Min(y, 1 - y);
+        if (Math.Min(dx, dy) > band) return null;
+        return dx < dy ? x < .5 ? Dock.Left : Dock.Right : y < .5 ? Dock.Top : Dock.Bottom;
+    }
+
+    private static Rect Half(Rect box, Dock edge)
+    {
+        var rows = edge is Dock.Top or Dock.Bottom;
+        var width = rows ? box.Width : Math.Max(0, (box.Width - 4) / 2);
+        var height = rows ? Math.Max(0, (box.Height - 4) / 2) : box.Height;
+        return new Rect(edge == Dock.Right ? box.Right - width : box.Left, edge == Dock.Bottom ? box.Bottom - height : box.Top, width, height);
+    }
+
     private bool UpdateDockDrag(string key, Point screen)
     {
-        var target = DockTarget(key, screen);
-        if (target is null || !target.Value.Split && target.Value.Side == _workspaceTabs.Owner(key)) { DockDropCue.Visibility = Visibility.Collapsed; return false; }
-        var box = target.Value.Bounds;
-        Canvas.SetLeft(DockDropCue, box.X + 3); Canvas.SetTop(DockDropCue, box.Y + 3);
-        DockDropCue.Width = Math.Max(0, box.Width - 6); DockDropCue.Height = Math.Max(0, box.Height - 6); DockDropCue.Visibility = Visibility.Visible;
+        ShowDraggedTab(key, screen);
+        if (DockTarget(key, screen) is not { } target) { DockDropCue.Visibility = Visibility.Collapsed; return false; }
+        var box = target.Bounds;
+        var inset = target.Action == DropAction.Insert ? 0 : 3;
+        Canvas.SetLeft(DockDropCue, box.X + inset); Canvas.SetTop(DockDropCue, box.Y + inset);
+        DockDropCue.Width = Math.Max(0, box.Width - 2 * inset); DockDropCue.Height = Math.Max(0, box.Height - 2 * inset);
+        DockDropCue.Opacity = target.Action == DropAction.Insert ? .95 : .23;
+        DockDropCue.Visibility = Visibility.Visible;
         return true;
     }
+
     private void DropWorkspaceTab(string key, Point screen)
     {
-        DockDropCue.Visibility = Visibility.Collapsed;
-        if (DockTarget(key, screen) is not { } target || !target.Split && target.Side == _workspaceTabs.Owner(key)) return;
-        if (target.Corner is { } corner) { DockPreviewInCorner(key, corner); return; }
-        if (target.Edge is { } edge) { CreatePreviewDock(key, edge); return; }
-        var strip = PreviewDockStrip(target.Side) ?? GroupStrip(target.Side);
-        var point = strip.IsVisible ? strip.PointFromScreen(screen) : new Point();
-        var index = strip.IsVisible && point.Y <= strip.ActualHeight ? strip.InsertionIndex(screen) : int.MaxValue;
-        MoveWorkspaceTab(key, target.Side, index, target.Split);
+        ClearTabDragFeedback();
+        if (DockTarget(key, screen) is not { } target) return;
+        switch (target.Action)
+        {
+            case DropAction.Corner: DockPreviewInCorner(key, target.Corner); break;
+            case DropAction.OuterEdge: CreatePreviewDock(key, target.Edge); break;
+            case DropAction.BaseSplit: MoveWorkspaceTab(key, target.Side, split: true); break;
+            case DropAction.Split: SplitLocalGroup(key, target.Side, target.Edge); break;
+            case DropAction.Insert when _workspaceTabs.Owner(key) == target.Side:
+                var old = _workspaceTabs.Tabs(target.Side).ToList().IndexOf(key);
+                var index = target.Index > old ? target.Index - 1 : target.Index;
+                if (index != old) MoveTab(key, index);
+                break;
+            case DropAction.Insert: MoveWorkspaceTab(key, target.Side, target.Index); break;
+            case DropAction.Merge: MoveWorkspaceTab(key, target.Side); break;
+        }
     }
 }

@@ -15,6 +15,10 @@ public partial class MainWindow
         internal required Grid Pane;
         internal required Grid Body;
         internal required EditorTabStrip Strip;
+        internal Grid? Source;
+        internal LatexEditor? Editor;
+        internal TextBlock? CursorStatus;
+        internal Button? MarkdownMode;
         internal Grid? Split;
         internal PreviewCorner? Corner;
         internal GridSplitter? RowSplitter;
@@ -50,6 +54,7 @@ public partial class MainWindow
     {
         if (_transitioning || _closing || !TabWorkspace.IsPreview(key) || _workspaceTabs.Owner(key) is null) return;
         if (new[] { TabSide.Left, TabSide.Right }.Concat(_workspaceTabs.ExtraGroups).Sum(side => _workspaceTabs.Tabs(side).Count) <= 1) return;
+        if (_dockTree is not null) { SplitLocalGroup(key, _workspaceTabs.Owner(key)!.Value, edge, wholeWorkspace: true); return; }
         CancelPendingNavigation();
         if (TabWorkspace.IsPreview(_workspaceTabs.FocusedTab ?? "")) _followAwaitingSourceInteraction = true;
         var dock = AddPreviewDock(edge);
@@ -66,6 +71,7 @@ public partial class MainWindow
         {
             if (dock.Pane.Parent is Panel parent) parent.Children.Remove(dock.Pane);
             if (dock.RowSplitter is { } splitter) Workspace.Children.Remove(splitter);
+            ReleaseDockEditor(dock);
             _previewDocks.Remove(dock); _workspaceTabs.RemoveGroup(dock.Side);
         }
         if (rebuild) RebuildPreviewDocks();
@@ -73,8 +79,10 @@ public partial class MainWindow
 
     private void ResetPreviewDocks()
     {
+        ResetLocalLayout();
         foreach (var dock in _previewDocks)
         {
+            ReleaseDockEditor(dock);
             if (dock.Pane.Parent is Panel parent) parent.Children.Remove(dock.Pane);
             if (dock.RowSplitter is { } splitter) Workspace.Children.Remove(splitter);
         }
@@ -83,6 +91,7 @@ public partial class MainWindow
 
     private void RebuildPreviewDocks()
     {
+        if (_dockTree is not null) { EnsureLocalLayout(); return; }
         foreach (var dock in _previewDocks)
             if (dock.Split is { } split)
             {
@@ -141,7 +150,7 @@ public partial class MainWindow
     {
         var total = d.Edge is Dock.Left or Dock.Right ? d.Split?.ActualWidth ?? 0 : d.Split?.ActualHeight ?? 0;
         var size = d.Edge is Dock.Left or Dock.Right ? d.Pane.ActualWidth : d.Pane.ActualHeight;
-        return new PreviewDockState { Edge = d.Edge.ToString(), Corner = d.Corner?.ToString(), Share = total > 1 && size > 1 ? Math.Clamp(size / total, .1, .9) : d.Share,
+        return new PreviewDockState { Group = (int)d.Side, Edge = d.Edge.ToString(), Corner = d.Corner?.ToString(), Share = total > 1 && size > 1 ? Math.Clamp(size / total, .1, .9) : d.Share,
             Tabs = _workspaceTabs.Tabs(d.Side).ToArray(), Active = _workspaceTabs.Active(d.Side), Focused = _workspaceTabs.FocusedSide == d.Side };
     }).ToArray();
 }

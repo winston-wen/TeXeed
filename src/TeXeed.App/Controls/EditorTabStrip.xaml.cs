@@ -21,13 +21,12 @@ public partial class EditorTabStrip : UserControl
     private string? _active, _dragPath;
     private Point _dragStart;
     private bool _dragging;
-    private double _dragX;
+    private Point _dragPoint;
     private readonly DispatcherTimer _dragScroll = new() { Interval = TimeSpan.FromMilliseconds(50) };
     public event Action<string>? Selected;
     public event Action<string>? PreviewRequested;
     public event Action<string>? RenameRequested;
     public event Action<string, TabCloseScope>? CloseRequested;
-    public event Action<string, int>? ReorderRequested;
     public Func<string, Point, bool>? DockDragMoved { get; set; }
     public event Action<string, Point>? DockDropped;
     public event Action? DragEnded;
@@ -39,6 +38,29 @@ public partial class EditorTabStrip : UserControl
         for (var i = 0; i < _tabs.Count; i++)
             if (point.X < _views[_tabs[i].Path].TranslatePoint(new Point(_views[_tabs[i].Path].ActualWidth / 2, 0), this).X) return i;
         return _tabs.Count;
+    }
+    internal bool OverTab(Point screen)
+    {
+        var hit = InputHitTest(PointFromScreen(screen)) as DependencyObject;
+        while (hit is not null && hit != this)
+        {
+            if (hit is Border { Tag: string key } && _views.ContainsKey(key)) return true;
+            hit = hit is Visual ? VisualTreeHelper.GetParent(hit) : LogicalTreeHelper.GetParent(hit);
+        }
+        return false;
+    }
+
+    internal Rect InsertionMarker(int index, UIElement overlay)
+    {
+        var last = index >= _tabs.Count;
+        var x = 0.0;
+        if (_tabs.Count > 0)
+        {
+            var view = _views[_tabs[last ? _tabs.Count - 1 : index].Path];
+            x = view.TranslatePoint(new Point(last ? view.ActualWidth : 0, 0), this).X;
+        }
+        return new Rect(TranslatePoint(new Point(Math.Clamp(x, 0, Math.Max(0, ActualWidth - 3)), 4), overlay),
+            new Size(3, Math.Max(0, ActualHeight - 8)));
     }
     public double HorizontalOffset => Scroller.HorizontalOffset;
     public double ScrollableWidth => Scroller.ScrollableWidth;
@@ -65,7 +87,12 @@ public partial class EditorTabStrip : UserControl
         _dragScroll.Tick += (_, _) =>
         {
             if (!_dragging || Mouse.LeftButton != MouseButtonState.Pressed) { EndDrag(); return; }
-            if (_dragX < 30 || _dragX > ActualWidth - 30) DragTo(_dragX);
+            if (!new Rect(RenderSize).Contains(_dragPoint)) return;
+            if (_dragPoint.X < 30 || _dragPoint.X > ActualWidth - 30)
+            {
+                ScrollBy(_dragPoint.X < 30 ? -24 : 24);
+                DockDragMoved?.Invoke(_dragPath!, PointToScreen(_dragPoint));
+            }
         };
     }
     private void ThemeChanged(object? sender, EventArgs e) => UpdateChrome();
@@ -227,8 +254,8 @@ public partial class EditorTabStrip : UserControl
             if (!BeginDrag()) return;
         }
         e.Handled = true;
-        _dragX = point.X;
-        if (DockDragMoved?.Invoke(_dragPath, PointToScreen(point)) != true && point.Y >= 0 && point.Y <= ActualHeight) DragTo(point.X);
+        _dragPoint = point;
+        DockDragMoved?.Invoke(_dragPath, PointToScreen(point));
     }
     private bool BeginDrag()
     {
@@ -237,20 +264,6 @@ public partial class EditorTabStrip : UserControl
         Mouse.UpdateCursor();
         _dragScroll.Start();
         return true;
-    }
-    private void DragTo(double x)
-    {
-        if (_dragPath is null) return;
-        if (x < 30) ScrollBy(-24); else if (x > ActualWidth - 30) ScrollBy(24);
-        var slot = _tabs.Count;
-        for (var i = 0; i < _tabs.Count; i++)
-        {
-            var view = _views[_tabs[i].Path];
-            if (x < view.TranslatePoint(new Point(view.ActualWidth / 2, 0), this).X) { slot = i; break; }
-        }
-        var from = _tabs.ToList().FindIndex(t => string.Equals(t.Path, _dragPath, StringComparison.OrdinalIgnoreCase));
-        var target = Math.Clamp(slot > from ? slot - 1 : slot, 0, Math.Max(0, _tabs.Count - 1));
-        if (target >= 0 && target != from) ReorderRequested?.Invoke(_dragPath, target);
     }
     private void Drag_Up(object sender, MouseButtonEventArgs e)
     {

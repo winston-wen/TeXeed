@@ -90,9 +90,23 @@ public partial class MainWindow : Window
             else await ForwardAsync(false);
         };
         _watchTimer.Tick += async (_, _) => { _watchTimer.Stop(); await ReloadExternalAsync(); };
-        foreach (var sourceEditor in Editors)
+        foreach (var owner in Editors) WireEditorChanges(owner);
+        ConfigurePreview(InitialPreview, null, InitialPdfStatus);
+        UpdateRecent();
+        Loaded += async (_, _) =>
         {
-        var owner = sourceEditor;
+            if (!string.IsNullOrWhiteSpace(initialPath)) await OpenAsync(initialPath);
+            else
+            {
+                var tools = CompileService.DetectTools();
+                if (_project != null || _transitioning || _closing) return;
+                StatusText.Text = tools.Engines.Count > 0 ? $"就绪 · 检测到 {tools.Engines[0].Name}" : "就绪 · 首次排版前请在设置中配置 TeX Live 或 MiKTeX";
+            }
+        };
+    }
+
+    private void WireEditorChanges(LatexEditor owner)
+    {
         owner.ContentEdited += (_, _) => { _activeEditor = owner; OnEdited(); };
         owner.CursorLocationChanged += (_, location) =>
         {
@@ -112,19 +126,6 @@ public partial class MainWindow : Window
             if (_settings.FollowMode == PreviewFollowMode.Viewport) QueueFollowSync();
         };
         owner.VisibleRangeChanged += (_, _) => { if (!_updatingWorkspace && ReferenceEquals(owner, Editor)) { OutlineTree.HighlightViewport(Editor.VisibleSourceRange); BookmarkTree.HighlightViewport(Editor.VisibleSourceRange); } };
-        }
-        ConfigurePreview(InitialPreview, null, InitialPdfStatus);
-        UpdateRecent();
-        Loaded += async (_, _) =>
-        {
-            if (!string.IsNullOrWhiteSpace(initialPath)) await OpenAsync(initialPath);
-            else
-            {
-                var tools = CompileService.DetectTools();
-                if (_project != null || _transitioning || _closing) return;
-                StatusText.Text = tools.Engines.Count > 0 ? $"就绪 · 检测到 {tools.Engines[0].Name}" : "就绪 · 首次排版前请在设置中配置 TeX Live 或 MiKTeX";
-            }
-        };
     }
 
     private IEnumerable<ProjectFile> CurrentFiles() => _project?.Files.Select(f => _changes.TryGetValue(f.Path, out var text) ? f with { Content = text } : f) ?? [];
@@ -278,7 +279,7 @@ public partial class MainWindow : Window
             var format = ProjectFile.IsMarkdownPath(sourceEditor.CurrentFilePath) ? "Markdown"
                 : Path.GetExtension(sourceEditor.CurrentFilePath ?? "").Equals(".bib", StringComparison.OrdinalIgnoreCase) ? "BibTeX" : "LaTeX";
             var location = sourceEditor.CurrentLocation;
-            var status = ReferenceEquals(sourceEditor, LeftEditor) ? CursorStatus : RightCursorStatus;
+            var status = ReferenceEquals(sourceEditor, LeftEditor) ? CursorStatus : ReferenceEquals(sourceEditor, RightEditor) ? RightCursorStatus : DockForEditor(sourceEditor).CursorStatus!;
             status.Text = location is null ? "未打开文件" : $"行 {location.Line}，列 {location.Column}  ·  {format}";
         }
     }
@@ -902,8 +903,8 @@ public partial class MainWindow : Window
         { e.Handled = true; return; }
         if (_aiMarking && e.Key == Key.Escape)
         { SetAiMarking(false); e.Handled = true; return; }
-        if (e.Key == Key.Escape && (FileTabs.IsDraggingTab || RightFileTabs.IsDraggingTab))
-        { FileTabs.CancelDrag(); RightFileTabs.CancelDrag(); DockDropCue.Visibility = Visibility.Collapsed; e.Handled = true; return; }
+        if (e.Key == Key.Escape && WorkspaceGroups().Select(GroupStrip).FirstOrDefault(strip => strip.IsDraggingTab) is { } dragging)
+        { dragging.CancelDrag(); e.Handled = true; return; }
         if (e.Key == Key.Escape && AiPanel.IsRevisionInput(e.OriginalSource as DependencyObject)) return;
         if (HandleMenuKeyDown(e)) return;
         await HandleShortcutAsync(e, Keyboard.Modifiers);

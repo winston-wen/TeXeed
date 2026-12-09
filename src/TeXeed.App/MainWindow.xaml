@@ -54,6 +54,21 @@
    <Setter Property="VerticalAlignment" Value="Center"/>
    <Setter Property="HorizontalAlignment" Value="Left"/>
   </Style>
+  <DataTemplate x:Key="DockedSource">
+     <Grid Visibility="Collapsed"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="28"/></Grid.RowDefinitions>
+      <controls:LatexEditor x:Name="RightEditor"/>
+      <Border x:Name="RightEditorStatusBar" Grid.Row="2" Background="{DynamicResource SidebarBackground}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"><DockPanel Margin="10,0">
+       <TextBlock x:Name="RightCursorStatus" DockPanel.Dock="Right" Foreground="{DynamicResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="12,0,0,0"/>
+       <Button x:Name="RightMarkdownMode" Style="{StaticResource MarkdownModeButton}" DockPanel.Dock="Right" VerticalAlignment="Center" />
+       <Grid HorizontalAlignment="Left">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock x:Name="CompileLabel" Style="{StaticResource CompileStatusLabel}"/>
+        <ToggleButton x:Name="RightLogToggle" Grid.Column="1" Style="{StaticResource LogToggleButton}"
+                       />
+       </Grid>
+      </DockPanel></Border>
+     </Grid>
+  </DataTemplate>
  </ResourceDictionary></Window.Resources>
  <Grid x:Name="WindowRoot" ClipToBounds="True" Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Window}}">
   <Grid.RowDefinitions><RowDefinition x:Name="TitleBarRow" Height="40"/><RowDefinition Height="*"/></Grid.RowDefinitions>

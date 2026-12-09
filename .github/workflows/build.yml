@@ -80,6 +80,8 @@ jobs:
           $env:TEXEED_READER_CHROME_SCREENSHOTS = 'artifacts/ci-browser-reader'
           node prototypes/ai-chat-v02/reader-chrome-browser.test.cjs
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-turn-fold-only --offscreen --output artifacts/ci-turn-fold-check
+      - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --mixed-dock-only --output artifacts/ci-mixed-columns
+      - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --mixed-dock-rows-only --output artifacts/ci-mixed-rows
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --preview-grid-only --output artifacts/ci-four-preview-cells
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --preview-close-restore-only --offscreen --output artifacts/ci-preview-eye-check
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-eqref-only --offscreen --output artifacts/ci-ai-eqref-check

@@ -18,32 +18,33 @@ public partial class MainWindow
         _aiSettings = new AiSettingsPanel(_aiConnection); _aiPanel = CreateAiPanel();
         Activated += (_, _) => _aiSettings.RefreshWorkspaceLabel();
         RegisterPdfAi(InitialPreview);
-        foreach (var editor in Editors)
+        foreach (var editor in Editors) RegisterSourceAi(editor);
+    }
+    private void RegisterSourceAi(LatexEditor editor)
+    {
+        var annotations = new AiAnnotationLayer(editor, () => _aiPanel.AnnotationEntries,
+            entry => _project is null ? null : editor.AnnotationPosition(entry, _project.Root), entry=>_aiPanel.RemoveAnnotation(entry), margin: true, confirm: entry=>_aiPanel.ConfirmAnnotation(entry), commit: () => _aiPanel.SaveAnnotationChanges());
+        _sourceAnnotations[editor] = annotations;
+        editor.AiMarked += (_, mark) => CollectSourceMark(editor, mark);
+        editor.PreviewMouseRightButtonDown += (_, e) => editor.CaptureAnnotationContext(e.GetPosition(editor.TextArea.TextView));
+        var menu = new ContextMenu();
+        var annotate = new MenuItem { Header = "批注到当前会话" };
+        menu.Opened += (_, _) => annotate.IsEnabled = _project is not null && editor.CurrentFilePath is not null && !_transitioning;
+        annotate.Click += (_, _) => AnnotateSource(editor);
+        menu.Items.Add(annotate); menu.Items.Add(new Separator());
+        void Command(string title, RoutedCommand command, string gesture)
         {
-            var annotations = new AiAnnotationLayer(editor, () => _aiPanel.AnnotationEntries,
-                entry => _project is null ? null : editor.AnnotationPosition(entry, _project.Root), entry=>_aiPanel.RemoveAnnotation(entry), margin: true, confirm: entry=>_aiPanel.ConfirmAnnotation(entry), commit: () => _aiPanel.SaveAnnotationChanges());
-            _sourceAnnotations[editor] = annotations;
-            editor.AiMarked += (_, mark) => CollectSourceMark(editor, mark);
-            editor.PreviewMouseRightButtonDown += (_, e) => editor.CaptureAnnotationContext(e.GetPosition(editor.TextArea.TextView));
-            var menu = new ContextMenu();
-            var annotate = new MenuItem { Header = "批注到当前会话" };
-            menu.Opened += (_, _) => annotate.IsEnabled = _project is not null && editor.CurrentFilePath is not null && !_transitioning;
-            annotate.Click += (_, _) => AnnotateSource(editor);
-            menu.Items.Add(annotate); menu.Items.Add(new Separator());
-            void Command(string title, RoutedCommand command, string gesture)
-            {
-                // Avoid global CanExecute requery opening the shared Windows clipboard.
-                var item = new MenuItem { Header = title, InputGestureText = gesture };
-                menu.Opened += (_, _) => { try { item.IsEnabled = command.CanExecute(null, editor.TextArea); } catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or UnauthorizedAccessException) { item.IsEnabled = false; } };
-                item.Click += (_, _) => { try { command.Execute(null, editor.TextArea); } catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or UnauthorizedAccessException) { Status("剪贴板暂时无法访问，请重试。"); } };
-                menu.Items.Add(item);
-            }
-            Command("撤销", ApplicationCommands.Undo, "Ctrl+Z"); Command("重做", ApplicationCommands.Redo, "Ctrl+Y"); menu.Items.Add(new Separator());
-            Command("剪切", ApplicationCommands.Cut, "Ctrl+X"); Command("复制", ApplicationCommands.Copy, "Ctrl+C"); Command("粘贴", ApplicationCommands.Paste, "Ctrl+V"); Command("全选", ApplicationCommands.SelectAll, "Ctrl+A"); menu.Items.Add(new Separator());
-            foreach (var (title, action) in new[] { ("切换注释", "comment"), ("增加缩进", "indent"), ("减少缩进", "outdent"), ("查找", "find"), ("替换", "replace"), ("格式化文档", "format") })
-            { var item = new MenuItem { Header = title }; item.Click += (_, _) => editor.ExecuteCommand(action); menu.Items.Add(item); }
-            editor.ContextMenu = menu;
+            // Avoid global CanExecute requery opening the shared Windows clipboard.
+            var item = new MenuItem { Header = title, InputGestureText = gesture };
+            menu.Opened += (_, _) => { try { item.IsEnabled = command.CanExecute(null, editor.TextArea); } catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or UnauthorizedAccessException) { item.IsEnabled = false; } };
+            item.Click += (_, _) => { try { command.Execute(null, editor.TextArea); } catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or UnauthorizedAccessException) { Status("剪贴板暂时无法访问，请重试。"); } };
+            menu.Items.Add(item);
         }
+        Command("撤销", ApplicationCommands.Undo, "Ctrl+Z"); Command("重做", ApplicationCommands.Redo, "Ctrl+Y"); menu.Items.Add(new Separator());
+        Command("剪切", ApplicationCommands.Cut, "Ctrl+X"); Command("复制", ApplicationCommands.Copy, "Ctrl+C"); Command("粘贴", ApplicationCommands.Paste, "Ctrl+V"); Command("全选", ApplicationCommands.SelectAll, "Ctrl+A"); menu.Items.Add(new Separator());
+        foreach (var (title, action) in new[] { ("切换注释", "comment"), ("增加缩进", "indent"), ("减少缩进", "outdent"), ("查找", "find"), ("替换", "replace"), ("格式化文档", "format") })
+        { var item = new MenuItem { Header = title }; item.Click += (_, _) => editor.ExecuteCommand(action); menu.Items.Add(item); }
+        editor.ContextMenu = menu;
     }
     private void RegisterPdfAi(PdfPreview view)
     {

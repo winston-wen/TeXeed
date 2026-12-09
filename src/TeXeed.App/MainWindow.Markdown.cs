@@ -10,6 +10,8 @@ public partial class MainWindow
     {
         Update(LeftEditor, LeftMarkdownMode);
         Update(RightEditor, RightMarkdownMode);
+        foreach (var dock in _previewDocks)
+            if (dock.Editor is not null) Update(dock.Editor, dock.MarkdownMode!);
         var markdown = Editor.IsMarkdownDocument;
         SaveMenuItem.Header = markdown || _project?.IsMarkdown == true ? "保存" : "保存并编译";
         SourceModeMenuItem.Header = markdown

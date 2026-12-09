@@ -27,9 +27,9 @@ internal static partial class Program
         var output = outputArgument >= 0 && outputArgument + 1 < args.Length
             ? Path.GetFullPath(args[outputArgument + 1]) : Path.Combine(root, "artifacts", "ui-check");
         Directory.CreateDirectory(output);
-        if (args.Contains("--preview-grid-only"))
+        if (args.Contains("--preview-grid-only") || args.Contains("--mixed-dock-only") || args.Contains("--mixed-dock-rows-only"))
         {
-            RunOnInputDesktopAsync("four preview cells", "--preview-grid-native", output).GetAwaiter().GetResult();
+            RunOnInputDesktopAsync("tab group docking", args.Contains("--mixed-dock-rows-only") ? "--mixed-dock-rows-native" : args.Contains("--mixed-dock-only") ? "--mixed-dock-native" : "--preview-grid-native", output).GetAwaiter().GetResult();
             return 0;
         }
         if (args.Contains("--workspace-chrome-only"))
@@ -64,7 +64,7 @@ internal static partial class Program
             RunOnInputDesktopAsync("Markdown document", option, output).GetAwaiter().GetResult();
             return 0;
         }
-        if (args.Contains("--preview-grid-native") || args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native") ||
+        if (args.Contains("--mixed-dock-rows-native") || args.Contains("--mixed-dock-native") || args.Contains("--preview-grid-native") || args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native") ||
             args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native") ||
             args.Contains("--drag-scroll-native") || args.Contains("--drag-scroll-baseline-native") || args.Contains("--bidirectional-follow-native"))
         {
@@ -301,10 +301,11 @@ internal static partial class Program
                     await CheckMultiMainAsync(window, root, output);
                     result = 0; return;
                 }
-                if (args.Contains("--preview-dock-drag-only") || args.Contains("--preview-dock-sim-only") || args.Contains("--preview-grid-native"))
+                if (args.Contains("--preview-dock-drag-only") || args.Contains("--preview-dock-sim-only") || args.Contains("--preview-grid-native") || args.Contains("--mixed-dock-native") || args.Contains("--mixed-dock-rows-native"))
                 {
-                    var native = args.Contains("--preview-grid-native");
-                    await CheckPreviewDockDragAsync(window, root, output, args.Contains("--preview-dock-drag-only"), native || args.Contains("--four-cells"), native);
+                    var rows = args.Contains("--mixed-dock-rows-native");
+                    var native = args.Contains("--preview-grid-native") || args.Contains("--mixed-dock-native") || rows;
+                    await CheckPreviewDockDragAsync(window, root, output, args.Contains("--preview-dock-drag-only"), native || args.Contains("--four-cells"), native, args.Contains("--mixed-dock-native") || rows, rows);
                     result = 0; return;
                 }
                 if (args.Contains("--ai-live-layout-only"))

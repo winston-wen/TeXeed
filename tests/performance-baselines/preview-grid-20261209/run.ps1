@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string[]]$ReleaseDirectory, [Parameter(Mandatory)][string]$Output)
+param([Parameter(Mandatory)][string[]]$ReleaseDirectory, [Parameter(Mandatory)][string]$Output, [string]$AdditionalSample)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $outputRoot = (New-Item -ItemType Directory -Force $Output).FullName
@@ -6,6 +6,7 @@ $hostDir = (New-Item -ItemType Directory -Force (Join-Path $outputRoot 'runner')
 $source = Get-Content (Join-Path $PSScriptRoot '../preview-split-20261117/split-fixture.cs.txt') -Raw
 $marker = 'if (tabs.Owner(key) != TabSide.Right) throw new Exception("Preview merge failed");'
 $sample = Get-Content (Join-Path $PSScriptRoot 'corner-sample.cs.txt') -Raw
+if ($AdditionalSample) { $sample += [Environment]::NewLine + (Get-Content -LiteralPath $AdditionalSample -Raw) }
 if (!$source.Contains($marker)) { throw 'Missing preview merge in the base fixture.' }
 $source.Replace($marker, "$marker`n$sample") | Set-Content (Join-Path $hostDir 'Program.cs')
 @'
