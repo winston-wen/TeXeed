@@ -1951,7 +1951,7 @@ import UniformTypeIdentifiers
         cancelPendingPreviewActivation()
         if waitForMarkdownEdit({ $0.selectPreview(path) }) { return }
         if path == Self.aiTab { requestBaseSelection(path); update(); return }
-        if let id = Self.conversationID(for: path) { openAIConversation(id); return }
+        if let id = Self.conversationID(for: path) { openAIConversation(id, focusTabHeader: true); return }
         if path == Self.aiSettingsTab { aiSettings(); return }
         if path == Self.aiHistoryTab { openAIHistory(); return }
         if relationshipOrder.contains(path) {
@@ -2515,7 +2515,8 @@ import UniformTypeIdentifiers
     }
 
     private func openAIConversation(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil,
-                                    snapshot: AINotebook? = nil, focusWorkspace: Bool = false, preserveSelection: Bool = false) {
+                                    snapshot: AINotebook? = nil, focusWorkspace: Bool = false, preserveSelection: Bool = false,
+                                    focusTabHeader: Bool = false) {
         guard let root = state.entry?.project.root else { return }
         guard retiringConversations[id] == nil else {
             state.updateStatus("该会话正在关闭并保存，请稍后再打开。")
@@ -2525,9 +2526,15 @@ import UniformTypeIdentifiers
         if let title = snapshot?.conversations.first(where: { $0.id == id })?.title { conversationTabs[id]?.title = title }
         if snapshot?.activeConversationId == id && conversationFocusWrites[root] == nil { recentConversationID = id }
         else { rememberConversationFocus(id, root: root) }
-        requestBaseSelection(Self.conversationKey(id))
+        let key = Self.conversationKey(id)
+        requestBaseSelection(key)
         update()
-        tab.controller.focusConversation(revealing: anchor, owner: owner, focusWorkspace: focusWorkspace, preserveSelection: preserveSelection)
+        if focusTabHeader {
+            if case let .dock(dock) = workspace.tabLocation(owning: key) { workspace.additionalDocks.focusTitle(for: key, in: dock) }
+            else { workspace.focusBaseTabHeader(key) }
+        } else {
+            tab.controller.focusConversation(revealing: anchor, owner: owner, focusWorkspace: focusWorkspace, preserveSelection: preserveSelection)
+        }
         queueViewPersistence()
     }
 

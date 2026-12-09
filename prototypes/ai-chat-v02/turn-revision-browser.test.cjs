@@ -201,7 +201,10 @@ async function checkCrossTurnRevision(page){
  await page.evaluate(()=>{
    current().turns=[{id:'first-edit',question:'先整理这轮',answer:'甲轮原文。',segments:[]},
      {id:'second-edit',question:'再整理这轮',answer:'乙轮原文。',segments:[]}];
-   current().draft='保留未发送的主草稿。';renderConversation();persist();
+   Object.assign(current(),{draft:'保留未发送的主草稿。',entries:[],prototypeAttachments:[],
+     model:defaultModel(),effort:defaultEffort()});
+   state.reviewPinnedTurns=[];state.reviewTemporaryTurns=[];state.reviewAutoSeen={};
+   renderConversation();persist();
  });
  const first=page.locator('#first-edit .revision-editor .words');
  const second=page.locator('#second-edit .revision-editor .words');
@@ -213,6 +216,35 @@ async function checkCrossTurnRevision(page){
  assert.equal(await page.locator('.revision-editor [contenteditable=true]').count(),1);
  await page.evaluate(()=>renderConversation());
  assert.equal(await second.evaluate(node=>node===document.activeElement),true);
+ const ownId=await page.evaluate(()=>{
+   const conversation=current();
+   const neighbor={id:'revision-neighbor',title:'旁边的会话',draft:'旁边会话的草稿。',turns:[],entries:[],next:1,permission:'完全访问'};
+   state.conversations.push(neighbor);openTabs.push(neighbor.id);renderTabs();
+   return conversation.id;
+ });
+ await page.locator('#composer').fill('请简单确认收到这条普通消息。');
+ await page.locator('#send').click();
+ assert.equal(await page.evaluate(()=>current().turns.length===3&&requests.has(current().id)),true,
+   await page.locator('#status').textContent());
+ assert.equal(await page.locator('.revision-editor').count(),2);
+ const firstPanel=await page.locator('#first-edit .revision-editor').elementHandle();
+ const secondPanel=await page.locator('#second-edit .revision-editor').elementHandle();
+ assert.equal(await page.locator('.revision-editor [contenteditable=true]').count(),0);
+ const neighborTab=page.locator('[data-tab=revision-neighbor]');
+ const ownTab=page.locator('[data-tab='+JSON.stringify(ownId)+']');
+ await neighborTab.locator('.tab-label').click();
+ assert.equal(await neighborTab.evaluate(node=>node===document.activeElement),true);
+ assert.equal(await page.locator('#composer').inputValue(),'旁边会话的草稿。');
+ await ownTab.locator('.tab-label').click();
+ await page.waitForFunction(()=>current().turns.length===3&&!requests.has(current().id));
+ assert.equal(await ownTab.evaluate(node=>node===document.activeElement),true);
+ assert.equal(await page.locator('.revision-editor').count(),2);
+ assert.equal(await page.locator('#first-edit .revision-editor').evaluate((node,previous)=>node===previous,firstPanel),true);
+ assert.equal(await page.locator('#second-edit .revision-editor').evaluate((node,previous)=>node===previous,secondPanel),true);
+ assert.equal(await first.textContent(),'甲轮原文。甲稿。待');
+ assert.equal(await second.textContent(),'乙轮原文。乙稿。末');
+ await page.locator('#composer').fill('保留未发送的主草稿。');
+ await second.click({position:{x:25,y:8}});
  await page.keyboard.press('Control+z');
  assert.equal(await second.textContent(),'乙轮原文。乙稿。');
  await first.click({position:{x:25,y:8}});
@@ -224,7 +256,7 @@ async function checkCrossTurnRevision(page){
  assert.equal(await first.count(),0);
  assert.equal(await second.textContent(),'乙轮原文。乙稿。');
  await second.click();await page.keyboard.press('Control+s');
- assert.deepEqual(await page.evaluate(()=>current().turns.map(turn=>[turn.readingRevisions?.length,Boolean(turn.readingRevisionDraft)])),[[1,false],[1,false]]);
+ assert.deepEqual(await page.evaluate(()=>current().turns.slice(0,2).map(turn=>[turn.readingRevisions?.length,Boolean(turn.readingRevisionDraft)])),[[1,false],[1,false]]);
  await editFromFooter(page,'first-edit');await placeAtParagraphEnd(first);await page.keyboard.insertText('弃');
  await editFromFooter(page,'second-edit');await placeAtParagraphEnd(second);await page.keyboard.insertText('留');
  await first.click({button:'right'});await page.getByRole('menuitem',{name:'取消整理',exact:true}).click();
@@ -234,7 +266,7 @@ async function checkCrossTurnRevision(page){
  await editFromFooter(page,'second-edit');
  assert.equal(await second.textContent(),'乙轮原文。乙稿。留');
  assert.equal(await page.locator('#composer').inputValue(),'保留未发送的主草稿。');
- console.log('PASS independent editors, focused undo/save, one-turn cancel and draft recovery');
+ console.log('PASS independent editors, send, tab return, focused undo/save, one-turn cancel and draft recovery');
 }
 
 async function checkCaretBlink(page,editor,dir){

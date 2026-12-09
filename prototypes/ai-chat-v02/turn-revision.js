@@ -415,18 +415,21 @@ function mountReadingPictureFlow(viewport,history=false){
    for(const item of visible){const node=readingRow(item.id);if(node&&node.getClientRects().length){area.scrollTop+=node.getBoundingClientRect().top-item.rect.top;break;}}
  }
  const editors=new Map();
- function begin(turn,sourceId,readingAnchor,restoredFocus){
+ function begin(turn,sourceId,readingAnchor){
    const entry=document.getElementById(turn.id)?.querySelector('.answer');if(!entry)return;
    if(turn.readingRevisions!==undefined&&(!Array.isArray(turn.readingRevisions)||turn.readingRevisions.some(v=>!Array.isArray(v?.rows)))){status('本轮包含当前原型无法编辑的版本记录。');return;}
-   const existing=editors.get(turn.id);
-   if(existing?.turn===turn&&existing.root.isConnected){existing.focus(sourceId);return;}
-   existing?.dispose();
+   const conversation=current();
+   const existing=editors.get(turn);
+   if(existing){
+     if(!existing.root.isConnected)existing.restore(entry);
+     existing.focus(sourceId);return;
+   }
    const original=capture(turn),cat=catalog(turn);
    const draft=turn.readingRevisionDraft;
    const baseVersion=draft?.baseVersion??(turn.readingRevisions?.length||0);
    const compatible=Array.isArray(draft?.rows)?{...draft,rows:editableRows(draft.rows,cat)}:draft;
-   let paragraphs=resumeDraft(compatible,original),painting=false,selecting=restoredFocus?.selecting??false,activeId=sourceId||paragraphs[0]?.id;
-   const selected=new Set(restoredFocus?.selected),history=restoredFocus?.history??[];
+   let paragraphs=resumeDraft(compatible,original),painting=false,selecting=false,activeId=sourceId||paragraphs[0]?.id;
+   const selected=new Set(),history=[];
    const tokenMap=new Map(paragraphs.flatMap(r=>refs(r.parts).map(p=>[p.ref,p])));
    const root=make('section','revision-editor'),body=make('div','revision-body'),notice=make('span','revision-notice');
    notice.setAttribute('role','status');
@@ -442,7 +445,7 @@ function mountReadingPictureFlow(viewport,history=false){
      selecting=!selecting;selected.clear();render();root.focus({preventScroll:true});
    }
    root.append(body,notice);
-   const readingTop=restoredFocus?null:(readingAnchor||document.getElementById(sourceId))?.getBoundingClientRect().top;
+   const readingTop=(readingAnchor||document.getElementById(sourceId))?.getBoundingClientRect().top;
    entry.replaceChildren(root);
    let lastPosition=null;
    function remember(position){
@@ -588,6 +591,14 @@ function mountReadingPictureFlow(viewport,history=false){
     document.removeEventListener('selectionchange',restartCaret);resized.disconnect();
     window.removeEventListener('blur',queueCaret);window.removeEventListener('focus',restartCaret);
     cancelAnimationFrame(caretFrame);caretFrame=0;caret.remove();
+  }
+  function previewSource(words){
+    const row=paragraphs.find(item=>item.id===words.parentElement.dataset.id);
+    words.removeAttribute('contenteditable');
+    if(row){paintReading(words,row);prepareReadingMath(words);}
+    const number=words.parentElement.querySelector('.revision-number');
+    if(number)number.textContent=number.dataset.number;
+    return row;
   }
   function caretIn(i,at,reveal=true){setCaret(body.querySelectorAll('.words')[i],at,reveal)}
   function endOfSource(parts){
@@ -794,11 +805,8 @@ function mountReadingPictureFlow(viewport,history=false){
       if(span)lastPosition={id,span};
       sync();
       if(sourceWords!==words)return;
-      endCaret();words.removeAttribute('contenteditable');
-      const row=paragraphs[index()];
-      if(row){paintReading(words,row);prepareReadingMath(words);}
-      const number=words.parentElement.querySelector('.revision-number');
-      if(number)number.textContent=number.dataset.number;
+      endCaret();
+      const row=previewSource(words);
       if(row&&!row.parts.length)deferDraftCleanup(id);
     };
     words.onpaste=e=>{
@@ -1054,7 +1062,7 @@ function mountReadingPictureFlow(viewport,history=false){
        if(draft!==undefined)turn.readingRevisionDraft=draft;
        notice.textContent='无法保存，请重试。';return false;
      }
-     clearTimeout(pendingWrite);endCaret();editors.delete(turn.id);anchoredRefresh(turn.id,activeId);
+     clearTimeout(pendingWrite);endCaret();editors.delete(turn);anchoredRefresh(turn.id,activeId);
      owner?.focus({preventScroll:true});
      return true;
    }
@@ -1062,8 +1070,18 @@ function mountReadingPictureFlow(viewport,history=false){
      const row=id?Array.from(body.children).find(r=>r.dataset.id===id):body.querySelector('.words:not(.revision-locked)')?.parentElement;
      row?.querySelector('.words')?.focus({preventScroll:true});
    }
-   editors.set(turn.id,{turn,root,finish,focus:focusRow,
-     focusState:()=>({id:activeId,span:sourceWords&&selectionOf(sourceWords),within:root.contains(document.activeElement),selecting,selected:[...selected],history}),
+   editors.set(turn,{conversation,root,finish,focus:focusRow,
+     focusState:()=>({id:activeId,span:sourceWords&&selectionOf(sourceWords),within:root.contains(document.activeElement)}),
+     restore(container,position){
+       const previous=root.querySelector('.words[contenteditable=true]');
+       endCaret();
+       if(previous)previewSource(previous);
+       container.replaceChildren(root);
+       if(position?.span){
+         const row=Array.from(body.children).find(item=>item.dataset.id===position.id);
+         if(row)setCaret(row.querySelector('.words'),position.span[0],false,position.span[1]);
+       }else if(position?.within)root.focus({preventScroll:true});
+     },
      dispose(){
        if(pendingWrite!==null){clearTimeout(pendingWrite);pendingWrite=null;persist();}
        endCaret();
@@ -1071,9 +1089,7 @@ function mountReadingPictureFlow(viewport,history=false){
    render();
    const start=Array.from(body.children).find(r=>r.dataset.id===activeId)||body.firstElementChild;
    if(start&&readingTop!=null)$('reader').scrollTop+=start.getBoundingClientRect().top-readingTop;
-   if(start&&restoredFocus?.span)setCaret(start.querySelector('.words'),restoredFocus.span[0],false,restoredFocus.span[1]);
-   else if(!restoredFocus)start?.querySelector('.words').focus({preventScroll:true});
-   else if(restoredFocus.within)root.focus({preventScroll:true});
+   start?.querySelector('.words').focus({preventScroll:true});
  }
  function validateManualRows(paragraphs,original,cat){
    const rows=editableRows(paragraphs.filter(row=>refs(row.parts).length||!blank(textOf(row.parts))),cat);
@@ -1089,8 +1105,8 @@ function mountReadingPictureFlow(viewport,history=false){
    const draft=turn.readingRevisionDraft;
    if(draft&&(!Array.isArray(draft.rows)||(draft.baseVersion!=null&&draft.baseVersion!==(turn.readingRevisions?.length||0))))
      return '草稿与当前版本不一致，请在整理区核对。';
-   const editor=editors.get(turn.id);
-   if(editor?.turn===turn&&editor.root.isConnected){
+   const editor=editors.get(turn);
+   if(editor?.root.isConnected){
      return editor.finish()?'':(editor.root.querySelector('.revision-notice')?.textContent||'手动修改未能保存。');
    }
    if(!draft)return '';
@@ -2159,15 +2175,20 @@ function mountReadingPictureFlow(viewport,history=false){
  },true);
  window.addEventListener('pagehide',()=>{if(editors.size)persist();});
  window.turnRevision={html,snapshot,askAi,showDecision:userDecisionWindow,citationAt,citationChanged,openCitation,
-  focusState:()=>new Map([...editors].map(([id,editor])=>[id,editor.focusState()])),resume(focus){
-   for(const [id,editor] of editors){
+  closeConversation(id){
+   for(const [turn,editor] of editors)if(editor.conversation.id===id){editor.dispose();editors.delete(turn);}
+  },
+  focusState:()=>new Map([...editors].filter(([,editor])=>editor.root.isConnected).map(([turn,editor])=>[turn,editor.focusState()])),resume(focus){
+   for(const [turn,editor] of editors){
      if(editor.root.isConnected)continue;
-     if(!current().turns.includes(editor.turn)){
-       editor.dispose();editors.delete(id);continue;
+     if(!state.conversations.includes(editor.conversation)||!editor.conversation.turns.includes(turn)){
+       editor.dispose();editors.delete(turn);continue;
      }
-     if(!document.getElementById(id)?.querySelector('.answer'))continue;
-     const state=focus?.get(id)??editor.focusState();
-     begin(editor.turn,state.id,null,state);
+     const entry=editor.conversation===current()&&document.getElementById(turn.id)?.querySelector('.answer');
+     if(!entry){
+       editor.dispose();continue;
+     }
+     editor.restore(entry,focus?.get(turn));
    }
  }};
 })();

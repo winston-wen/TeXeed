@@ -1179,6 +1179,8 @@ macOS 在手动提交和切换轮次时保留所有待存段落，收到成功�
 
 同一会话可以保留多轮整理。每轮分别管理草稿、撤销记录和写入，读取区只展开有键盘焦点的段落源码。Esc 将光标交回该轮的排版正文。Ctrl+S 保存键盘焦点所在的轮次，正文菜单可取消对应轮次的整理。保存失败的提示显示在该轮正文前。 [跨轮整理实测](../tests/performance-baselines/macos-ai-cross-turn-revision-20261209/)
 
+普通发送前，各轮整理回到排版，回复生成期间和落盘后仍可继续整理。激活已打开的会话标签时，键盘焦点停在标签标题，阅读区保持切走前的视口。AppKit 的主窗口和 Chromium 原型均用两轮整理及相邻会话复测。 [发送与标签切换](../tests/performance-baselines/macos-ai-revision-tab-lifecycle-20261209/)
+
 Chromium 原型的改稿澄清夹具在相同 1250 × 900 窗口中预热两次、采七次。由改稿指令到显示澄清题，中位同步时间从 6.5 降至 4.9 毫秒，计入两帧为 25.2 和 27.3 毫秒，分配抽样为 189,836 和 170,076 字节，均有三个可见控件。表前说明的改稿写回由 7.7 降至 4.0 毫秒，计入两帧为 25.3 和 26.0 毫秒，分配抽样为 181,316 和 166,240 字节，两版均有三个可见控件。[澄清题样本](../tests/performance-baselines/blocking-questions-20261127/clarification-browser.json) · [改稿样本](../tests/performance-baselines/blocking-questions-20261127/browser.json)
 
 ### 确认后原轮续答的状态灯（0.6.13）
