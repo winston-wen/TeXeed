@@ -1,0 +1,135 @@
+{
+  "chromium": "151.0.7922.34",
+  "viewport": [
+    880,
+    900
+  ],
+  "runs": [
+    {
+      "pair": 0,
+      "variant": "before",
+      "settledMs": 8.300000011920929,
+      "editors": 1,
+      "sources": 1,
+      "firstDraftVisible": false,
+      "sampledAllocationBytes": 240976
+    },
+    {
+      "pair": 0,
+      "variant": "after",
+      "settledMs": 9.599999994039536,
+      "editors": 2,
+      "sources": 1,
+      "firstDraftVisible": true,
+      "sampledAllocationBytes": 237232
+    },
+    {
+      "pair": 1,
+      "variant": "after",
+      "settledMs": 11.699999988079071,
+      "editors": 2,
+      "sources": 1,
+      "firstDraftVisible": true,
+      "sampledAllocationBytes": 227088
+    },
+    {
+      "pair": 1,
+      "variant": "before",
+      "settledMs": 8.799999982118607,
+      "editors": 1,
+      "sources": 1,
+      "firstDraftVisible": false,
+      "sampledAllocationBytes": 245352
+    },
+    {
+      "pair": 2,
+      "variant": "before",
+      "settledMs": 9.5,
+      "editors": 1,
+      "sources": 1,
+      "firstDraftVisible": false,
+      "sampledAllocationBytes": 251648
+    },
+    {
+      "pair": 2,
+      "variant": "after",
+      "settledMs": 10.5,
+      "editors": 2,
+      "sources": 1,
+      "firstDraftVisible": true,
+      "sampledAllocationBytes": 230812
+    },
+    {
+      "pair": 3,
+      "variant": "after",
+      "settledMs": 9.899999976158142,
+      "editors": 2,
+      "sources": 1,
+      "firstDraftVisible": true,
+      "sampledAllocationBytes": 228720
+    },
+    {
+      "pair": 3,
+      "variant": "before",
+      "settledMs": 8.300000011920929,
+      "editors": 1,
+      "sources": 1,
+      "firstDraftVisible": false,
+      "sampledAllocationBytes": 248384
+    },
+    {
+      "pair": 4,
+      "variant": "before",
+      "settledMs": 9.199999988079071,
+      "editors": 1,
+      "sources": 1,
+      "firstDraftVisible": false,
+      "sampledAllocationBytes": 245556
+    },
+    {
+      "pair": 4,
+      "variant": "after",
+      "settledMs": 10.799999982118607,
+      "editors": 2,
+      "sources": 1,
+      "firstDraftVisible": true,
+      "sampledAllocationBytes": 220744
+    },
+    {
+      "pair": 5,
+      "variant": "after",
+      "settledMs": 10.699999988079071,
+      "editors": 2,
+      "sources": 1,
+      "firstDraftVisible": true,
+      "sampledAllocationBytes": 242108
+    },
+    {
+      "pair": 5,
+      "variant": "before",
+      "settledMs": 8.400000005960464,
+      "editors": 1,
+      "sources": 1,
+      "firstDraftVisible": false,
+      "sampledAllocationBytes": 257104
+    },
+    {
+      "pair": 6,
+      "variant": "before",
+      "settledMs": 8.300000011920929,
+      "editors": 1,
+      "sources": 1,
+      "firstDraftVisible": false,
+      "sampledAllocationBytes": 253516
+    },
+    {
+      "pair": 6,
+      "variant": "after",
+      "settledMs": 11,
+      "editors": 2,
+      "sources": 1,
+      "firstDraftVisible": true,
+      "sampledAllocationBytes": 228836
+    }
+  ]
+}

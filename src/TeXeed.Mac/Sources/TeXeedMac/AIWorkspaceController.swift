@@ -68,12 +68,10 @@ enum ProjectFileRenameConflict: Error {
     private var inlineDrafts: [InlineReferenceScope: [String: InlineReferenceEdit]] = [:]
     private var inlineSaves: [InlineReferenceScope: Task<Void, Error>] = [:]
     private var inlineDelay: Task<Void, Never>?
-    private var revisionTask: Task<Void, Never>?
-    private var revisionPanel: AIRevisionPanel?
+    private var revisionOpeningTask: Task<Void, Never>?
+    private var revisionSessions: [String: RevisionSession] = [:]
+    private var revisionPublications: Task<Void, Never>?
     private var revisionHistories: [UUID: AIRevisionHistoryDialog] = [:]
-    private var revisionDraftDelay: Task<Void, Never>?
-    private var revisionWrites: Task<Void, Never>?
-    private var pendingRevisionEdits: [String: AIRevisionChange] = [:]
     private let composerModels: AIComposerModelDirectory
     private var presentComposerChoices: Task<Void, Never>?
     private var composerPreferenceWrite: Task<Void, Never>?
@@ -180,7 +178,7 @@ enum ProjectFileRenameConflict: Error {
 
     func withProjectFileRename(root projectRoot: String, operation: () async throws -> Void) async throws {
         guard !hasProjectFileRenameConflict else { throw ProjectFileRenameConflict.assistantWorking }
-        guard !renamingProjectFile, !openingRevision, revisionPanel == nil else {
+        guard !renamingProjectFile, !openingRevision, revisionSessions.isEmpty else {
             throw BridgeError(message: "请先完成当前 AI 请求或回答整理。")
         }
         renamingProjectFile = true
@@ -198,6 +196,34 @@ enum ProjectFileRenameConflict: Error {
         let conversation: String
         let text: String
         let preserveActive: Bool
+    }
+
+    @MainActor private final class RevisionSession {
+        let panel: AIRevisionPanel
+        let turn: String
+        var delay: Task<Void, Never>?
+        var writes: Task<Void, Never>?
+        var pending: [String: AIRevisionChange] = [:]
+
+        init(panel: AIRevisionPanel) {
+            self.panel = panel
+            turn = panel.revision.turnId
+        }
+
+        func edits(adding edit: AIRevisionChange? = nil) -> [AIRevisionChange] {
+            if let edit { pending[edit.row] = edit }
+            return Array(pending.values)
+        }
+
+        func drain(adding edit: AIRevisionChange? = nil) -> [AIRevisionChange] {
+            let changes = edits(adding: edit)
+            pending.removeAll(keepingCapacity: true)
+            return changes
+        }
+
+        func restore(_ changes: [AIRevisionChange]) {
+            for change in changes where pending[change.row] == nil { pending[change.row] = change }
+        }
     }
 
     init(view: AIWorkspaceView, window: NSWindow, composerModels: AIComposerModelDirectory? = nil) {
@@ -374,23 +400,7 @@ enum ProjectFileRenameConflict: Error {
         livePracticeDrafts.removeAll(keepingCapacity: true)
         addedPracticeFilesDuringDiscussion = false
         annotationTask?.cancel()
-        revisionTask?.cancel()
-        if let panel = revisionPanel, let root, let id = selectedID {
-            revisionDraftDelay?.cancel()
-            let pending = drainRevisionEdits(adding: panel.activeChange)
-            let previous = revisionWrites
-            if previous != nil || !pending.isEmpty {
-                let save = Task { [weak self] in
-                    await previous?.value
-                    guard !pending.isEmpty else { return }
-                    do { _ = try await self?.revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: pending) }
-                    catch { self?.view.showNotice(error.localizedDescription) }
-                }
-                cleanupTasks.append(save)
-            }
-        }
-        revisionPanel = nil
-        view.setRevisionPanel(nil)
+        retireRevisionSessions()
         closeAnnotationPresentation()
         inlineDelay?.cancel()
         if let scope = inlineReferenceScope, inlineDrafts[scope]?.isEmpty == false || inlineSaves[scope] != nil {
@@ -1130,7 +1140,7 @@ enum ProjectFileRenameConflict: Error {
             do {
                 try await flushDraft()
                 try await flushAnnotation()
-                try await closeRevisionPanel()
+                try await closeRevisionPanels()
                 closeAnnotationPresentation()
                 finishReadingPosition()
                 guard let root else { return }
@@ -1221,7 +1231,6 @@ enum ProjectFileRenameConflict: Error {
                                                 instruction: text, profile: profile, taskId: clarification.taskId, submittedDraft: text)
                     return
                 }
-                if profile.kind != "agy" { try await closeRevisionPanel() }
                 var request = BridgeRequest(queued == nil ? "aiSend" : "aiDispatchQueued")
                 request.root = root
                 request.conversationId = conversation
@@ -1885,12 +1894,7 @@ enum ProjectFileRenameConflict: Error {
     }
 
 
-    var isEditingAnswer: Bool { revisionPanel != nil }
-
-    func commitAnswerIfEditing() {
-        guard revisionPanel != nil else { return }
-        commitRevision()
-    }
+    var isEditingAnswer: Bool { !revisionSessions.isEmpty }
 
     private func getRevision(root: String, id: String, turn: String) async throws -> AIRevision {
         var request = BridgeRequest("aiRevision")
@@ -1902,113 +1906,122 @@ enum ProjectFileRenameConflict: Error {
 
     private func editRevision(_ turn: String, location: AIRevisionLocation?) {
         guard !renamingProjectFile, !openingRevision, let root, let id = selectedID, sendTask == nil else { return }
+        if let panel = revisionSessions[turn]?.panel {
+            if let row = panel.targetRow(at: location) { panel.activate(row, top: location?.windowTop) }
+            return
+        }
         openingRevision = true
-        revisionTask = Task { [weak self] in
+        revisionOpeningTask = Task { [weak self] in
             guard let self else { return }
             defer { openingRevision = false }
             do {
-                try await closeRevisionPanel()
                 let revision = try await getRevision(root: root, id: id, turn: turn)
-                guard self.root == root, selectedID == id else { return }
+                guard self.root == root, selectedID == id, !Task.isCancelled else { return }
                 let panel = AIRevisionPanel(revision, location: location)
                 guard panel.hasEditableRow else {
                     view.showNotice("这一段保留原有排版。")
                     return
                 }
-                panel.onDraft = { [weak self] in self?.queueRevisionEdit($0) }
-                panel.onChangeStructure = { [weak self] changes, target in self?.writeRevisionStructure(changes, focus: target) }
-                panel.onMerge = { [weak self] first, destination, keepRight in
-                    self?.joinRevisionParagraph(first, destination: destination, keepRight: keepRight)
+                let session = RevisionSession(panel: panel)
+                revisionSessions[turn] = session
+                panel.onDraft = { [weak self, weak session] edit in
+                    if let session { self?.queueRevisionEdit(edit, in: session) }
                 }
-                panel.onUndoStructure = { [weak self] in self?.undoRevisionStructure($0) }
-                panel.onDeleteRows = { [weak self] rows, before in self?.applyRevisionMenu(delete: rows, before: before) }
-                panel.onCancel = { [weak self] in self?.applyRevisionMenu(delete: nil) }
-                panel.onCommit = { [weak self] in self?.commitRevision() }
-                panel.onFlushDraft = { [weak self] in
-                    self?.revisionDraftDelay?.cancel()
-                    self?.scheduleRevisionDraft()
+                panel.onChangeStructure = { [weak self, weak session] changes, target in
+                    if let session { self?.writeRevisionStructure(changes, focus: target, in: session) }
                 }
-                revisionPanel = panel
-                view.setRevisionPanel(panel)
+                panel.onMerge = { [weak self, weak session] first, destination, keepRight in
+                    if let session { self?.joinRevisionParagraph(first, destination: destination, keepRight: keepRight, in: session) }
+                }
+                panel.onUndoStructure = { [weak self, weak session] state in
+                    if let session { self?.undoRevisionStructure(state, in: session) }
+                }
+                panel.onDeleteRows = { [weak self, weak session] rows, before in
+                    if let session { self?.applyRevisionMenu(delete: rows, before: before, in: session) }
+                }
+                panel.onCancel = { [weak self, weak session] in
+                    if let session { self?.applyRevisionMenu(delete: nil, in: session) }
+                }
+                panel.onCommit = { [weak self, weak session] in
+                    if let session { self?.commitRevision(in: session) }
+                }
+                panel.onFlushDraft = { [weak self, weak session] in
+                    guard let session else { return }
+                    session.delay?.cancel()
+                    self?.scheduleRevisionDraft(in: session)
+                }
+                view.addRevisionPanel(panel)
             } catch { alert(error) }
         }
     }
 
-    private func queueRevisionEdit(_ edit: AIRevisionChange) {
-        pendingRevisionEdits[edit.row] = edit
-        revisionDraftDelay?.cancel()
-        revisionDraftDelay = Task { [weak self] in
+    private func queueRevisionEdit(_ edit: AIRevisionChange, in session: RevisionSession) {
+        guard revisionSessions[session.turn] === session else { return }
+        session.pending[edit.row] = edit
+        session.delay?.cancel()
+        session.delay = Task { [weak self, weak session] in
             do { try await Task.sleep(for: .milliseconds(330)) }
             catch { return }
-            self?.scheduleRevisionDraft()
+            if let session { self?.scheduleRevisionDraft(in: session) }
         }
     }
 
-    private func revisionEdits(adding edit: AIRevisionChange? = nil) -> [AIRevisionChange] {
-        if let edit { pendingRevisionEdits[edit.row] = edit }
-        return Array(pendingRevisionEdits.values)
-    }
-
-    private func drainRevisionEdits(adding edit: AIRevisionChange? = nil) -> [AIRevisionChange] {
-        let changes = revisionEdits(adding: edit)
-        pendingRevisionEdits.removeAll()
-        return changes
-    }
-
-    private func scheduleRevisionDraft() {
-        guard let panel = revisionPanel, let root, let id = selectedID else { return }
-        let changes = drainRevisionEdits()
+    private func scheduleRevisionDraft(in session: RevisionSession) {
+        guard revisionSessions[session.turn] === session, let root, let id = selectedID else { return }
+        let changes = session.drain()
         guard !changes.isEmpty else { return }
-        let last = revisionWrites
-        let revision = panel.revision
-        revisionWrites = Task { [weak self, weak panel] in
+        let last = session.writes
+        let revision = session.panel.revision
+        session.writes = Task { [weak self] in
             await last?.value
-            guard let self, let panel else { return }
+            guard let self else { return }
             do {
                 let value = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: revision, changes: changes)
-                if revisionPanel === panel { panel.display(value, keepEditing: true) }
+                if revisionSessions[session.turn] === session { session.panel.display(value, keepEditing: true) }
             } catch {
-                if revisionPanel === panel {
-                    restorePendingRevisionEdits(changes)
-                    if !panel.busy { panel.setBusy(false, note: error.localizedDescription) }
+                session.restore(changes)
+                if revisionSessions[session.turn] === session, !session.panel.busy {
+                    session.panel.setBusy(false, note: error.localizedDescription)
                 }
             }
         }
     }
 
-    private func writeRevisionStructure(_ changes: [AIRevisionChange], focus: String?) {
-        guard let panel = revisionPanel, let root, let id = selectedID else { return }
-        revisionDraftDelay?.cancel()
+    private func writeRevisionStructure(_ changes: [AIRevisionChange], focus: String?, in session: RevisionSession) {
+        guard revisionSessions[session.turn] === session, let root, let id = selectedID else { return }
+        let panel = session.panel
+        session.delay?.cancel()
         let touched = Set(changes.map { $0.row })
-        let before = drainRevisionEdits(adding: panel.activeChange)
+        let before = session.drain(adding: panel.activeChange)
         let staged = before.filter { !touched.contains($0.row) }
         panel.setBusy(true)
-        let last = revisionWrites
-        revisionWrites = Task { [weak self, weak panel] in
+        let last = session.writes
+        session.writes = Task { [weak self] in
             await last?.value
-            guard let self, let panel, revisionPanel === panel else { return }
+            guard let self else { return }
             do {
                 let value = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision,
                                                       changes: staged + changes, beforeStructure: before)
-                guard revisionPanel === panel else { return }
-                panel.display(value, selecting: focus, focus: true)
+                guard revisionSessions[session.turn] === session else { return }
+                panel.display(value, selecting: focus, focus: view.focusedRevisionPanel === panel)
                 panel.setBusy(false)
             } catch {
-                restorePendingRevisionEdits(before)
-                panel.setBusy(false, note: error.localizedDescription)
+                session.restore(before)
+                if revisionSessions[session.turn] === session { panel.setBusy(false, note: error.localizedDescription) }
             }
         }
     }
 
-    private func joinRevisionParagraph(_ first: String, destination: String, keepRight: Bool) {
-        guard let panel = revisionPanel, let root, let id = selectedID else { return }
-        revisionDraftDelay?.cancel()
-        let staged = drainRevisionEdits(adding: panel.activeChange)
-        let last = revisionWrites
+    private func joinRevisionParagraph(_ first: String, destination: String, keepRight: Bool, in session: RevisionSession) {
+        guard revisionSessions[session.turn] === session, let root, let id = selectedID else { return }
+        let panel = session.panel
+        session.delay?.cancel()
+        let staged = session.drain(adding: panel.activeChange)
+        let last = session.writes
         panel.setBusy(true)
-        revisionWrites = Task { [weak self, weak panel] in
+        session.writes = Task { [weak self] in
             await last?.value
-            guard let self, let panel, revisionPanel === panel else { return }
+            guard let self else { return }
             do {
                 var request = BridgeRequest("aiRevisionJoin")
                 request.root = root
@@ -2019,25 +2032,26 @@ enum ProjectFileRenameConflict: Error {
                 request.revisionJoinRowId = first
                 request.revisionJoinKeepRight = keepRight
                 let value: AIRevision = try await Bridge.required(request)
-                guard revisionPanel === panel else { return }
-                panel.display(value, selecting: destination, focus: true)
+                guard revisionSessions[session.turn] === session else { return }
+                panel.display(value, selecting: destination, focus: view.focusedRevisionPanel === panel)
                 panel.setBusy(false)
             } catch {
-                restorePendingRevisionEdits(staged)
-                panel.setBusy(false, note: error.localizedDescription)
+                session.restore(staged)
+                if revisionSessions[session.turn] === session { panel.setBusy(false, note: error.localizedDescription) }
             }
         }
     }
 
-    private func undoRevisionStructure(_ state: String) {
-        guard let panel = revisionPanel, let root, let id = selectedID else { return }
-        revisionDraftDelay?.cancel()
-        let last = revisionWrites
-        let staged = drainRevisionEdits(adding: panel.activeChange)
-        panel.setBusy(true, note: "正在撤销段落操作…")
-        revisionWrites = Task { [weak self, weak panel] in
+    private func undoRevisionStructure(_ state: String, in session: RevisionSession) {
+        guard revisionSessions[session.turn] === session, let root, let id = selectedID else { return }
+        let panel = session.panel
+        session.delay?.cancel()
+        let last = session.writes
+        let staged = session.drain(adding: panel.activeChange)
+        panel.setBusy(true)
+        session.writes = Task { [weak self] in
             await last?.value
-            guard let self, let panel, revisionPanel === panel else { return }
+            guard let self else { return }
             do {
                 var request = BridgeRequest("aiRevisionUndo")
                 request.root = root
@@ -2047,31 +2061,28 @@ enum ProjectFileRenameConflict: Error {
                 request.revisionDraftFingerprint = panel.revision.draftFingerprint
                 request.revisionUndoState = state
                 let value: AIRevision = try await Bridge.required(request)
-                guard revisionPanel === panel else { return }
-                panel.finishStructuralUndo(value)
+                guard revisionSessions[session.turn] === session else { return }
+                panel.finishStructuralUndo(value, focus: view.focusedRevisionPanel === panel)
                 panel.setBusy(false)
             } catch {
-                restorePendingRevisionEdits(staged)
-                panel.setBusy(false, note: error.localizedDescription)
+                session.restore(staged)
+                if revisionSessions[session.turn] === session { panel.setBusy(false, note: error.localizedDescription) }
             }
         }
     }
 
-    private func restorePendingRevisionEdits(_ changes: [AIRevisionChange]) {
-        for change in changes where pendingRevisionEdits[change.row] == nil {
-            pendingRevisionEdits[change.row] = change
-        }
-    }
-
-    private func applyRevisionMenu(delete rows: [String]?, before: AIRevisionChange? = nil) {
-        guard let panel = revisionPanel, let root, let id = selectedID else { return }
-        revisionDraftDelay?.cancel()
-        let priorWrite = revisionWrites
-        let staged = rows == nil ? [] : drainRevisionEdits(adding: panel.activeChange)
+    private func applyRevisionMenu(delete rows: [String]?, before: AIRevisionChange? = nil, in session: RevisionSession) {
+        guard revisionSessions[session.turn] === session, let root, let id = selectedID else { return }
+        let panel = session.panel
+        session.delay?.cancel()
+        let priorWrite = session.writes
+        let priorPublication = rows == nil ? revisionPublications : nil
+        let staged = rows == nil ? [] : session.drain(adding: panel.activeChange)
         panel.setBusy(true)
-        revisionWrites = Task { [weak self, weak panel] in
+        session.writes = Task { [weak self] in
             await priorWrite?.value
-            guard let self, let panel, revisionPanel === panel else { return }
+            await priorPublication?.value
+            guard let self else { return }
             do {
                 var request = BridgeRequest(rows == nil ? "aiRevisionCancel" : "aiRevisionDelete")
                 request.root = root
@@ -2082,21 +2093,20 @@ enum ProjectFileRenameConflict: Error {
                 request.revisionDeleteRowIds = rows
                 if let before { request.revisionBeforeStructure = staged.filter { $0.row != before.row } + [before] }
                 let value: AIRevision = try await Bridge.required(request)
-                guard revisionPanel === panel else { return }
+                guard revisionSessions[session.turn] === session else { return }
                 if rows == nil {
-                    pendingRevisionEdits.removeAll()
-                    revisionPanel = nil
-                    view.setRevisionPanel(nil)
-                    await load(root: root)
+                    session.pending.removeAll(keepingCapacity: true)
+                    removeRevisionSession(session)
                 } else {
                     panel.finishRowDeletion(value)
                     panel.setBusy(false)
                 }
             } catch {
-                for edit in staged where pendingRevisionEdits[edit.row] == nil { pendingRevisionEdits[edit.row] = edit }
-                panel.setBusy(false, note: error.localizedDescription)
+                session.restore(staged)
+                if revisionSessions[session.turn] === session { panel.setBusy(false, note: error.localizedDescription) }
             }
         }
+        if rows == nil { revisionPublications = session.writes }
     }
 
     private func revisionRequest(_ command: String, root: String, id: String, revision: AIRevision,
@@ -2116,48 +2126,87 @@ enum ProjectFileRenameConflict: Error {
         return try await Bridge.required(request)
     }
 
-    private func closeRevisionPanel() async throws {
-        guard let panel = revisionPanel, let root, let id = selectedID else { return }
-        revisionDraftDelay?.cancel()
-        await revisionWrites?.value
-        guard revisionPanel === panel else { return }
-        guard !panel.busy else { throw BridgeError(message: "正在保存，请稍候。") }
-        let changes = revisionEdits(adding: panel.activeChange)
-        if !changes.isEmpty {
-            panel.setBusy(true)
-            do {
-                _ = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: changes)
-            } catch {
-                if revisionPanel === panel { panel.setBusy(false) }
-                throw error
-            }
-        }
-        guard revisionPanel === panel else { return }
-        pendingRevisionEdits.removeAll(keepingCapacity: true)
-        revisionPanel = nil
-        view.setRevisionPanel(nil)
+    private func removeRevisionSession(_ session: RevisionSession) {
+        guard revisionSessions[session.turn] === session else { return }
+        revisionSessions.removeValue(forKey: session.turn)
+        view.removeRevisionPanel(turn: session.turn)
     }
 
-    private func commitRevision() {
-        guard let root, let id = selectedID, let panel = revisionPanel, !panel.busy else { return }
-        revisionDraftDelay?.cancel()
-        panel.setBusy(true, note: "正在校验与保存…")
-        revisionTask = Task { [weak self, weak panel] in
-            guard let self, let panel else { return }
-            await revisionWrites?.value
-            guard revisionPanel === panel else { return }
-            // The bridge can fail before its durable draft write. Keep all
-            // edited rows available for another save or for closing the tab.
-            let staged = revisionEdits(adding: panel.activeChange)
+    private func retireRevisionSessions() {
+        revisionOpeningTask?.cancel()
+        let sessions = Array(revisionSessions.values)
+        let publication = revisionPublications
+        revisionSessions.removeAll(keepingCapacity: true)
+        revisionPublications = nil
+        if let root, let id = selectedID {
+            if let publication { cleanupTasks.append(publication) }
+            for session in sessions {
+                session.delay?.cancel()
+                if !session.panel.busy { _ = session.edits(adding: session.panel.activeChange) }
+                let prior = session.writes
+                cleanupTasks.append(Task { [weak self] in
+                    await prior?.value
+                    let pending = session.drain()
+                    guard !pending.isEmpty else { return }
+                    do { _ = try await self?.revisionRequest("aiRevisionDraft", root: root, id: id, revision: session.panel.revision, changes: pending) }
+                    catch { self?.view.showNotice(error.localizedDescription) }
+                })
+            }
+        }
+        view.removeRevisionPanels()
+    }
+
+    private func closeRevisionPanels(turn: String? = nil) async throws {
+        guard let root, let id = selectedID else { return }
+        let sessions = revisionSessions.values.filter { turn == nil || turn == $0.turn }
+        for session in sessions {
+            session.delay?.cancel()
+            await session.writes?.value
+            guard revisionSessions[session.turn] === session else { continue }
+            let panel = session.panel
+            guard !panel.busy else { throw BridgeError(message: "正在保存，请稍候。") }
+            let changes = session.drain(adding: panel.activeChange)
+            guard !changes.isEmpty else { continue }
+            panel.setBusy(true)
+            let write = Task { () throws -> Void in
+                do {
+                    let saved = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: changes)
+                    if revisionSessions[session.turn] === session {
+                        panel.display(saved, keepEditing: true)
+                        panel.setBusy(false)
+                    }
+                } catch {
+                    session.restore(changes)
+                    if revisionSessions[session.turn] === session { panel.setBusy(false, note: error.localizedDescription) }
+                    throw error
+                }
+            }
+            session.writes = Task { _ = await write.result }
+            try await write.value
+        }
+        for session in sessions { removeRevisionSession(session) }
+    }
+
+    private func commitRevision(in session: RevisionSession) {
+        let panel = session.panel
+        guard let root, let id = selectedID, revisionSessions[session.turn] === session, !panel.busy else { return }
+        session.delay?.cancel()
+        panel.setBusy(true)
+        let previous = session.writes
+        let publication = revisionPublications
+        let work = Task { [weak self] in
+            guard let self else { return }
+            await previous?.value
+            await publication?.value
+            let staged = session.drain(adding: panel.activeChange)
             do {
                 let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
                 let saved = try await revisionRequest("aiRevisionCommit", root: root, id: id, revision: panel.revision, changes: staged, profile: profiles.active)
-                guard self.root == root, selectedID == id, revisionPanel === panel else { return }
-                let location = panel.visibleAnchor()
-                if view.focusedRevisionPanel === panel, let window = view.window { _ = window.makeFirstResponder(window) }
-                pendingRevisionEdits.removeAll(keepingCapacity: true)
-                revisionPanel = nil
-                view.setRevisionPanel(nil)
+                guard self.root == root, selectedID == id, revisionSessions[session.turn] === session else { return }
+                let focused = view.focusedRevisionPanel === panel
+                let location = focused ? panel.visibleAnchor() : nil
+                if focused, let window = view.window { _ = window.makeFirstResponder(window) }
+                removeRevisionSession(session)
                 if let snapshot = saved.notebook,
                    snapshot.conversations.first(where: { $0.id == id })?.followUps?.items.isEmpty != false {
                     apply(snapshot, selection: id, replaceDraft: draftEdit == nil)
@@ -2167,11 +2216,13 @@ enum ProjectFileRenameConflict: Error {
                 if self.root == root, selectedID == id, let location, let row = saved.rows.first(where: { $0.id == location.id }) {
                     view.restoreRevisionReading(turn: saved.turnId, row: row, windowTop: location.top)
                 }
-                view.showNotice("已保存用户修订。")
             } catch {
-                if revisionPanel === panel { panel.setBusy(false, note: error.localizedDescription) }
+                session.restore(staged)
+                if revisionSessions[session.turn] === session { panel.setBusy(false, note: error.localizedDescription) }
             }
         }
+        session.writes = work
+        revisionPublications = work
     }
 
     private func showRevisionHistory(_ turn: String) {
@@ -2235,7 +2286,7 @@ enum ProjectFileRenameConflict: Error {
             guard self.root == root, selectedID == id, queueGeneration == generation else { throw CancellationError() }
         }
         // Pending tasks may still be cancelled with agy active. The bridge checks that locally.
-        if !discussionOnly { try await closeRevisionPanel() }
+        if !discussionOnly { try await closeRevisionPanels(turn: turn) }
         try checkScope()
         var target = try await getRevision(root: root, id: id, turn: turn)
         guard target.canModelRevise else { throw BridgeError(message: "当前会话为只读，切换权限后才能让 AI 写回回答。") }

@@ -116,6 +116,8 @@ def run(args):
         env.update(TEXEED_REVISION_TEST_GATE=str(gate), TEXEED_REVISION_TEST_BRIDGE=env["TEXEED_MAC_BRIDGE"],
                    TEXEED_MAC_BRIDGE=str(wrapper))
         invocation.extend(("--recovery", args.recovery))
+        if args.observe_recovery:
+            invocation.append('--observe-recovery')
     if args.baseline:
         invocation.append('--baseline')
     if args.escape:
@@ -139,6 +141,14 @@ def run(args):
         target, other = saved["Turns"]
         desired = ["第一段修改保留。", "第二段修改再继续。"]
         assert saved["Draft"] == "保留主编辑框草稿"
+        if args.recovery == "cross":
+            if not args.observe_recovery:
+                assert target['Answer'] == '甲轮的新稿。\n\n第二段原文。' and not target.get('UserRevisionDraft')
+                assert other['Answer'] == '乙轮的新稿。'
+                assert [row['Text'] for row in other['UserRevisionDraft']['Rows']] == ['乙轮的新稿。留']
+                assert all([revision['Author'] for revision in turn['RevisionHistory']] == ['ai', 'user'] for turn in (target, other))
+            print((directory / 'cross-turn-metrics.json').read_text())
+            return directory
         assert other["Answer"] == "其他轮次保持原样。" and not other.get("RevisionHistory")
         if args.recovery == "commit":
             observed = target["Answer"].split("\n\n")
@@ -188,6 +198,6 @@ if __name__ == '__main__':
     parser.add_argument('--measure', action='store_true', help='Measure UI without screenshot drawing between operations')
     parser.add_argument('--trace-layout', action='store_true', help='Record geometry even when replaying a version with a known drift')
     parser.add_argument('--bottom-split', action='store_true', help='Split a paragraph next to the bottom of the reading area')
-    parser.add_argument('--recovery', choices=('commit', 'switch', 'retire'))
+    parser.add_argument('--recovery', choices=('commit', 'switch', 'retire', 'cross'))
     parser.add_argument('--observe-recovery', action='store_true', help='Allow historical builds to record a lost paragraph')
     run(parser.parse_args())

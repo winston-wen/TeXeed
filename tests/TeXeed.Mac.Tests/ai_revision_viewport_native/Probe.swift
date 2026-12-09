@@ -33,8 +33,12 @@ import CoreText
         let project = CommandLine.arguments[1]
         let output = URL(fileURLWithPath: CommandLine.arguments[2])
         if let recovery = CommandLine.arguments.firstIndex(of: "--recovery") {
-            try await runRecovery(project: project, gate: output.appendingPathComponent("gate"),
-                                  mode: CommandLine.arguments[recovery + 1], output: output)
+            let mode = CommandLine.arguments[recovery + 1]
+            if mode == "cross" {
+                try await runCrossTurn(project: project, output: output, observe: CommandLine.arguments.contains("--observe-recovery"))
+            } else {
+                try await runRecovery(project: project, gate: output.appendingPathComponent("gate"), mode: mode, output: output)
+            }
             return
         }
         if CommandLine.arguments.contains("--menus") {
@@ -247,11 +251,8 @@ import CoreText
         try check(shortcutTarget.performKeyEquivalent(with: try key(window, code: 1, characters: "s",
              modifiers: baseline ? .command : .control)), "save shortcut not consumed")
         try await until("the exact revised paragraph returned to native reading") {
-            let saved = walk(pane).contains { view in
-                let text = (view as? NSTextField)?.stringValue ?? view.accessibilityValue() as? String
-                return text == "已保存用户修订。" && !view.isHiddenOrHasHiddenAncestor
-            }
-            return (baseline || saved) && active() == nil && !reader.isHiddenOrHasHiddenAncestor && reader.string.contains("已校对。")
+            return (baseline || !controller.isEditingAnswer) && active() == nil &&
+                !reader.isHiddenOrHasHiddenAncestor && reader.string.contains("已校对。")
         }
         let after = try textTop(target, in: reader)
         try await Task.sleep(for: .milliseconds(250))
@@ -356,11 +357,12 @@ import CoreText
             try FileManager.default.removeItem(at: commitFault)
         } else {
             pane.onEditAnswer?("other", nil)
-            try await until("switch failed and showed an error") {
-                window.attachedSheet != nil &&
+            try await until("the next turn takes focus while the prior turn shows its error") {
+                window.attachedSheet == nil && editing(in: pane)?.string == "其他轮次保持原样。" &&
+                    reader(in: pane)?.string.contains("模拟整理存盘故障") == true &&
                     FileManager.default.fileExists(atPath: gate.appendingPathComponent("denied-aiRevisionDraft").path)
             }
-            window.endSheet(try require("save error sheet", window.attachedSheet), returnCode: .alertFirstButtonReturn)
+            panel.activate(secondRow, top: nil)
             try await until("editing returns to the old turn") {
                 window.attachedSheet == nil && !panel.busy && second.isEditable
             }
@@ -407,6 +409,119 @@ import CoreText
             .write(to: output.appendingPathComponent("recovery-metrics.json"))
         returning.close()
         await returning.finishCleanup()
+    }
+
+    static func runCrossTurn(project: String, output: URL, observe: Bool) async throws {
+        let window = RevisionProbeWindow(contentRect: NSRect(x: 90, y: 75, width: 880, height: 900),
+                                         styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: .zero)
+        window.contentView = pane
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil) }
+        let controller = AIWorkspaceController(view: pane, window: window)
+        controller.show(root: project, selecting: "main")
+        let reader = try require("shared reading view", walk(pane).compactMap { $0 as? AIReadingTextView }.first)
+        let firstOriginal = "第一段原文。", secondOriginal = "其他轮次保持原样。"
+        let firstDraft = "甲轮的新稿。", secondDraft = "乙轮的新稿。"
+        func editor() -> NSTextView? {
+            guard let source = window.firstResponder as? NSTextView,
+                  source.accessibilityLabel() == "正在整理的回答段落" else { return nil }
+            return source
+        }
+        func open(_ turn: String, expecting: String) async throws -> NSTextView {
+            pane.onEditAnswer?(turn, nil)
+            try await until("source focus in \(turn)") { editor()?.string == expecting }
+            return try require("focused source", editor())
+        }
+        func replace(_ old: NSTextView, _ value: String) {
+            old.insertText(value, replacementRange: NSRange(location: 0, length: old.string.utf16.count))
+        }
+        func suffix(_ source: NSTextView, _ value: String) {
+            source.insertText(value, replacementRange: NSRange(location: source.string.utf16.count, length: 0))
+        }
+        func hit(_ text: String, code: NSEvent.EventType, offset: Int = 0, reveal: Bool = true) throws -> NSEvent {
+            let range = (reader.string as NSString).range(of: text)
+            try check(range.location != NSNotFound, "missing rendered text \(text)")
+            if reveal { reader.scrollRangeToVisible(range) }
+            let rect = try textRect(NSRange(location: range.location + offset, length: 1), in: reader)
+            return try require("pointer event", NSEvent.mouseEvent(with: code,
+                location: NSPoint(x: rect.minX + 1, y: rect.midY), modifierFlags: [], timestamp: clock() / 1000,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+        func save(_ source: NSTextView) throws {
+            try check(source.performKeyEquivalent(with: try key(window, code: 1, characters: "s", modifiers: .control)),
+                      "Ctrl+S did not reach the turn")
+        }
+        func undo(_ source: NSTextView) throws {
+            try check(source.performKeyEquivalent(with: try key(window, code: 6, characters: "z", modifiers: .control)),
+                      "Ctrl+Z did not reach the turn")
+        }
+        try await until("two original replies rendered") { reader.string.contains(firstOriginal) && reader.string.contains(secondOriginal) }
+        let a = try await open("target", expecting: firstOriginal)
+        replace(a, firstDraft)
+        suffix(a, "待")
+        let start = clock(), memory = heap()
+        let b = try await open("other", expecting: secondOriginal)
+        try await Task.sleep(for: .milliseconds(350))
+        let firstRemains = reader.string.contains(firstDraft + "待")
+        let metrics: [String: Any] = ["openSecondSettledMs": clock() - start, "netHeapBytes": heap() - memory,
+            "firstDraftVisible": firstRemains, "focusedSecond": editor() === b,
+            "visibleSources": walk(pane).filter { $0.accessibilityLabel() == "正在整理的回答段落" && !$0.visibleRect.isEmpty }.count]
+        try JSONSerialization.data(withJSONObject: metrics, options: [.sortedKeys, .prettyPrinted])
+            .write(to: output.appendingPathComponent("cross-turn-metrics.json"))
+        if observe {
+            controller.close()
+            await controller.finishCleanup()
+            return
+        }
+        try check(firstRemains, "Opening the second turn closed the first revision")
+        replace(b, secondDraft)
+        suffix(b, "末")
+        try undo(b)
+        try check(b.string == secondDraft && reader.string.contains(firstDraft + "待"), "Undo affected the wrong turn")
+        reader.mouseDown(with: try hit(firstDraft, code: .leftMouseDown, offset: 3))
+        try await until("pointer returned to the first source") { editor() === a }
+        try check(a.selectedRange().location == 3, "The edit caret missed the pointer's paragraph offset")
+        try undo(a)
+        try check(a.string == firstDraft, "The first turn lost its own undo stack")
+        a.keyDown(with: try key(window, code: 53, characters: "\u{1b}"))
+        try await until("Escape kept focus in the first revision") {
+            window.firstResponder === reader && pane.focusedRevisionPanel?.revision.turnId == "target"
+        }
+        let gate = output.appendingPathComponent("gate")
+        let heldCommit = gate.appendingPathComponent("hold-commit")
+        try Data().write(to: heldCommit)
+        defer { try? FileManager.default.removeItem(at: heldCommit) }
+        try save(reader)
+        try await until("the first turn has a commit in flight") {
+            FileManager.default.fileExists(atPath: gate.appendingPathComponent("commit-awaiting-release").path)
+                && reader.string.contains(secondDraft)
+        }
+        reader.mouseDown(with: try hit(secondDraft, code: .leftMouseDown, offset: 3))
+        try await until("the second source can take focus while the first saves") { editor() === b }
+        try FileManager.default.removeItem(at: heldCommit)
+        try await until("the first turn finished while the second draft remained") {
+            guard controller.isEditingAnswer, editor() === b,
+                  let event = try? hit(firstDraft, code: .rightMouseDown, reveal: false) else { return false }
+            return reader.menu(for: event)?.item(withTitle: "整理这一段") != nil
+        }
+        try save(b)
+        try await until("both turns published their own drafts") { !controller.isEditingAnswer }
+
+        let againA = try await open("target", expecting: firstDraft)
+        suffix(againA, "弃")
+        let againB = try await open("other", expecting: secondDraft)
+        suffix(againB, "留")
+        try await until("the first draft became visible") { reader.string.contains(firstDraft + "弃") }
+        let context = try require("first turn's revision menu", reader.menu(for: try hit(firstDraft + "弃", code: .rightMouseDown)))
+        let cancel = try require("cancel first revision", context.item(withTitle: "取消整理"))
+        try check(NSApp.sendAction(try require("revision cancel action", cancel.action), to: cancel.target, from: cancel),
+                  "The first turn's cancel command was not dispatched")
+        try await until("the first draft disappeared while the second stayed editable") {
+            editor() === againB && againB.string == secondDraft + "留" && !reader.string.contains(firstDraft + "弃")
+        }
+        controller.close()
+        await controller.finishCleanup()
     }
 
     static func runMenus(project: String, output: URL, baseline: Bool) async throws {

@@ -50,7 +50,7 @@ import AppKit
     }
 
     private var pendingAnchor: (id: String, top: CGFloat)?
-    private var hasRevisionNotice = false
+    private(set) var notice = ""
 
     init(_ revision: AIRevision, location: AIRevisionLocation?) {
         self.revision = revision
@@ -74,6 +74,11 @@ import AppKit
     required init?(coder: NSCoder) { nil }
 
     var rows: [AIRevisionRow] { revision.userDraft?.rows ?? revision.rows }
+
+    func targetRow(at location: AIRevisionLocation?) -> AIRevisionRow? {
+        guard let location else { return rows.first { !$0.locked } }
+        return row(segment: location.segmentID, offset: location.sourceOffset)
+    }
     var hasEditableRow: Bool { active != nil }
     var editingRow: AIRevisionRow? {
         guard !folded, selectedRows == nil else { return nil }
@@ -131,13 +136,6 @@ import AppKit
         busy = enabled
         editor.isEditable = !enabled
         editor.resetCaretPhase()
-        if !note.isEmpty {
-            onNotice?(note)
-            hasRevisionNotice = true
-        } else if !enabled, hasRevisionNotice {
-            onNotice?("")
-            hasRevisionNotice = false
-        }
         if !enabled, !note.isEmpty {
             splitAfter = nil
             seam = nil
@@ -145,6 +143,11 @@ import AppKit
             structureCursor = nil
             if let clearedRowUndo { history.append(clearedRowUndo) }
             clearedRowUndo = nil
+        }
+        let message = enabled ? "" : note
+        if notice != message {
+            notice = message
+            onNotice?(message)
         }
     }
 
@@ -255,7 +258,7 @@ import AppKit
         editor.context = { [weak self] in self?.paragraphMenu(row.id) }
     }
 
-    func activate(_ row: AIRevisionRow, top: CGFloat?) {
+    func activate(_ row: AIRevisionRow, top: CGFloat?, caret: Int? = nil) {
         guard !busy else { return }
         if var selected = selectedRows {
             guard !row.locked else { return }
@@ -274,6 +277,7 @@ import AppKit
         folded = false
         if let top { pendingAnchor = (row.id, top) }
         rebuild(focus: true)
+        if let caret { setEditorSelection(NSRange(location: caret, length: 0)) }
     }
 
     private func visitAdjacentParagraph(forward: Bool) -> Bool {
@@ -367,12 +371,12 @@ import AppKit
         onDeleteRows?(rows.filter { selectedRows.contains($0.id) }.map(\.id), nil)
     }
 
-    func finishRowDeletion(_ revision: AIRevision) {
+    func finishRowDeletion(_ revision: AIRevision, focus: Bool = true) {
         selectedRows = nil
         let target = deletionFocus
         deletionFocus = nil
-        if target != nil { folded = false }
-        display(revision, selecting: target, focus: target != nil)
+        if focus, target != nil { folded = false }
+        display(revision, selecting: target, focus: focus && target != nil)
     }
 
     @objc private func cancelRevision() { onCancel?() }
@@ -487,12 +491,12 @@ import AppKit
     }
 
     private func leaveParagraph(returnFocus: Bool = false) {
-        guard !loading, !busy, !folded else { return }
+        guard !loading, !folded else { return }
         pendingAnchor = visibleAnchor()
-        if let change = activeChange { onDraft?(change) }
+        if let change = activeChange, !busy { onDraft?(change) }
         folded = true
         rebuild(focus: false)
-        onFlushDraft?()
+        if !busy { onFlushDraft?() }
         if returnFocus { onDismissSource?(active) }
     }
 
@@ -515,11 +519,12 @@ import AppKit
         return true
     }
 
-    func finishStructuralUndo(_ revision: AIRevision) {
+    func finishStructuralUndo(_ revision: AIRevision, focus: Bool = true) {
         guard case let .structure(cursor, _)? = history.popLast() else { return }
         selectedRows = nil
-        folded = false
-        display(revision, selecting: cursor.row, focus: true)
+        if focus { folded = false }
+        display(revision, selecting: cursor.row, focus: focus)
+        guard focus else { return }
         if let row = rows.first(where: { $0.id == cursor.row && $0.locked }) {
             selectLocked(row, atEnd: false)
         } else {

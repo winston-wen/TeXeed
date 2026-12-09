@@ -1,0 +1,136 @@
+{
+  "beforeBuild": 241,
+  "afterBuild": 242,
+  "windowPoints": [
+    880,
+    900
+  ],
+  "runs": [
+    {
+      "pair": 0,
+      "variant": "before",
+      "firstDraftVisible": false,
+      "focusedSecond": true,
+      "netHeapBytes": 346672,
+      "openSecondSettledMs": 897.7121249735355,
+      "visibleSources": 1
+    },
+    {
+      "pair": 0,
+      "variant": "after",
+      "firstDraftVisible": true,
+      "focusedSecond": true,
+      "netHeapBytes": 654816,
+      "openSecondSettledMs": 611.8028333187103,
+      "visibleSources": 1
+    },
+    {
+      "pair": 1,
+      "variant": "after",
+      "firstDraftVisible": true,
+      "focusedSecond": true,
+      "netHeapBytes": 637824,
+      "openSecondSettledMs": 605.4912916719913,
+      "visibleSources": 1
+    },
+    {
+      "pair": 1,
+      "variant": "before",
+      "firstDraftVisible": false,
+      "focusedSecond": true,
+      "netHeapBytes": 271504,
+      "openSecondSettledMs": 901.7182500064373,
+      "visibleSources": 1
+    },
+    {
+      "pair": 2,
+      "variant": "before",
+      "firstDraftVisible": false,
+      "focusedSecond": true,
+      "netHeapBytes": 306880,
+      "openSecondSettledMs": 903.3125833272934,
+      "visibleSources": 1
+    },
+    {
+      "pair": 2,
+      "variant": "after",
+      "firstDraftVisible": true,
+      "focusedSecond": true,
+      "netHeapBytes": 641568,
+      "openSecondSettledMs": 617.1568749845028,
+      "visibleSources": 1
+    },
+    {
+      "pair": 3,
+      "variant": "after",
+      "firstDraftVisible": true,
+      "focusedSecond": true,
+      "netHeapBytes": 637872,
+      "openSecondSettledMs": 634.7164999842644,
+      "visibleSources": 1
+    },
+    {
+      "pair": 3,
+      "variant": "before",
+      "firstDraftVisible": false,
+      "focusedSecond": true,
+      "netHeapBytes": 310432,
+      "openSecondSettledMs": 887.4031249880791,
+      "visibleSources": 1
+    },
+    {
+      "pair": 4,
+      "variant": "before",
+      "firstDraftVisible": false,
+      "focusedSecond": true,
+      "netHeapBytes": 270208,
+      "openSecondSettledMs": 897.4909999966621,
+      "visibleSources": 1
+    },
+    {
+      "pair": 4,
+      "variant": "after",
+      "firstDraftVisible": true,
+      "focusedSecond": true,
+      "netHeapBytes": 632288,
+      "openSecondSettledMs": 630.6605000197887,
+      "visibleSources": 1
+    },
+    {
+      "pair": 5,
+      "variant": "after",
+      "firstDraftVisible": true,
+      "focusedSecond": true,
+      "netHeapBytes": 645424,
+      "openSecondSettledMs": 643.8307083547115,
+      "visibleSources": 1
+    },
+    {
+      "pair": 5,
+      "variant": "before",
+      "firstDraftVisible": false,
+      "focusedSecond": true,
+      "netHeapBytes": 310528,
+      "openSecondSettledMs": 878.9542499780655,
+      "visibleSources": 1
+    },
+    {
+      "pair": 6,
+      "variant": "before",
+      "firstDraftVisible": false,
+      "focusedSecond": true,
+      "netHeapBytes": 303568,
+      "openSecondSettledMs": 900.4681250154972,
+      "visibleSources": 1
+    },
+    {
+      "pair": 6,
+      "variant": "after",
+      "firstDraftVisible": true,
+      "focusedSecond": true,
+      "netHeapBytes": 637600,
+      "openSecondSettledMs": 607.3202083408833,
+      "visibleSources": 1
+    }
+  ]
+}

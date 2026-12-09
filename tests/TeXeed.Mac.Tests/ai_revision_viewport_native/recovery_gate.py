@@ -22,10 +22,11 @@ def main():
             (gate / ("denied-" + command)).touch()
             print(json.dumps({"ok": False, "error": "模拟整理存盘故障"}, ensure_ascii=False))
             return 0
-        if command == "aiRevisionDraft" and (gate / "hold-draft").exists():
-            (gate / "draft-awaiting-release").touch()
+        stage = "draft" if command == "aiRevisionDraft" else "commit"
+        if (gate / ("hold-" + stage)).exists():
+            (gate / (stage + "-awaiting-release")).touch()
             for _ in range(500):
-                if not (gate / "hold-draft").exists():
+                if not (gate / ("hold-" + stage)).exists():
                     break
                 time.sleep(0.02)
             else:

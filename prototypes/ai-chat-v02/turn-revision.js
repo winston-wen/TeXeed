@@ -414,17 +414,19 @@ function mountReadingPictureFlow(viewport,history=false){
    renderBubbles();window.refreshUserBookmarkMarkers?.();
    for(const item of visible){const node=readingRow(item.id);if(node&&node.getClientRects().length){area.scrollTop+=node.getBoundingClientRect().top-item.rect.top;break;}}
  }
- let active=null;
+ const editors=new Map();
  function begin(turn,sourceId,readingAnchor,restoredFocus){
    const entry=document.getElementById(turn.id)?.querySelector('.answer');if(!entry)return;
    if(turn.readingRevisions!==undefined&&(!Array.isArray(turn.readingRevisions)||turn.readingRevisions.some(v=>!Array.isArray(v?.rows)))){status('本轮包含当前原型无法编辑的版本记录。');return;}
-   if(active?.root.isConnected){if(active.turn===turn){if(sourceId)active.focus(sourceId);return;}active.pause();}else active=null;
+   const existing=editors.get(turn.id);
+   if(existing?.turn===turn&&existing.root.isConnected){existing.focus(sourceId);return;}
+   existing?.dispose();
    const original=capture(turn),cat=catalog(turn);
    const draft=turn.readingRevisionDraft;
    const baseVersion=draft?.baseVersion??(turn.readingRevisions?.length||0);
    const compatible=Array.isArray(draft?.rows)?{...draft,rows:editableRows(draft.rows,cat)}:draft;
-   let paragraphs=resumeDraft(compatible,original),painting=false,selecting=false,activeId=sourceId||paragraphs[0]?.id;
-   const selected=new Set(),history=[];
+   let paragraphs=resumeDraft(compatible,original),painting=false,selecting=restoredFocus?.selecting??false,activeId=sourceId||paragraphs[0]?.id;
+   const selected=new Set(restoredFocus?.selected),history=restoredFocus?.history??[];
    const tokenMap=new Map(paragraphs.flatMap(r=>refs(r.parts).map(p=>[p.ref,p])));
    const root=make('section','revision-editor'),body=make('div','revision-body'),notice=make('span','revision-notice');
    notice.setAttribute('role','status');
@@ -451,7 +453,7 @@ function mountReadingPictureFlow(viewport,history=false){
    const save=()=>{
      turn.readingRevisionDraft={...turn.readingRevisionDraft,baseVersion,rows:paragraphs};
      clearTimeout(pendingWrite);
-     pendingWrite=setTimeout(persist,180);
+     pendingWrite=setTimeout(()=>{pendingWrite=null;persist();},180);
    };
    const linkFor=ref=>partNode(tokenMap.get(ref)??{ref},cat,true);
    const stored=row=>{
@@ -1052,14 +1054,20 @@ function mountReadingPictureFlow(viewport,history=false){
        if(draft!==undefined)turn.readingRevisionDraft=draft;
        notice.textContent='无法保存，请重试。';return false;
      }
-     clearTimeout(pendingWrite);endCaret();active=null;anchoredRefresh(turn.id,activeId);
+     clearTimeout(pendingWrite);endCaret();editors.delete(turn.id);anchoredRefresh(turn.id,activeId);
      owner?.focus({preventScroll:true});
      return true;
    }
-   function focusRow(id){Array.from(body.children).find(r=>r.dataset.id===id)?.querySelector('.words')?.focus({preventScroll:true});}
-   active={turn,root,finish,focus:focusRow,endCaret,
-     focusState:()=>({id:activeId,span:sourceWords&&selectionOf(sourceWords),within:root.contains(document.activeElement)}),
-     pause(){clearTimeout(pendingWrite);endCaret();persist();active=null;anchoredRefresh(turn.id,activeId);}};
+   function focusRow(id){
+     const row=id?Array.from(body.children).find(r=>r.dataset.id===id):body.querySelector('.words:not(.revision-locked)')?.parentElement;
+     row?.querySelector('.words')?.focus({preventScroll:true});
+   }
+   editors.set(turn.id,{turn,root,finish,focus:focusRow,
+     focusState:()=>({id:activeId,span:sourceWords&&selectionOf(sourceWords),within:root.contains(document.activeElement),selecting,selected:[...selected],history}),
+     dispose(){
+       if(pendingWrite!==null){clearTimeout(pendingWrite);pendingWrite=null;persist();}
+       endCaret();
+     }});
    render();
    const start=Array.from(body.children).find(r=>r.dataset.id===activeId)||body.firstElementChild;
    if(start&&readingTop!=null)$('reader').scrollTop+=start.getBoundingClientRect().top-readingTop;
@@ -1081,8 +1089,8 @@ function mountReadingPictureFlow(viewport,history=false){
    const draft=turn.readingRevisionDraft;
    if(draft&&(!Array.isArray(draft.rows)||(draft.baseVersion!=null&&draft.baseVersion!==(turn.readingRevisions?.length||0))))
      return '草稿与当前版本不一致，请在整理区核对。';
-   if(active?.turn===turn&&active.root.isConnected){
-     const editor=active;
+   const editor=editors.get(turn.id);
+   if(editor?.turn===turn&&editor.root.isConnected){
      return editor.finish()?'':(editor.root.querySelector('.revision-notice')?.textContent||'手动修改未能保存。');
    }
    if(!draft)return '';
@@ -2149,11 +2157,17 @@ function mountReadingPictureFlow(viewport,history=false){
    const savedId=open.id==='revise-here'?context?.revisionBlock:null;
    closePopups();begin(turn,savedId,readingRow(savedId));
  },true);
- window.addEventListener('pagehide',()=>{if(active?.root.isConnected)persist();});
- window.turnRevision={html,snapshot,askAi,showDecision:userDecisionWindow,citationAt,citationChanged,openCitation,focusState:()=>active?.root.isConnected?active.focusState():null,resume(focus){
-   if(!active||active.root.isConnected)return;
-   active.endCaret();
-   if(current().turns.includes(active.turn)&&document.getElementById(active.turn.id)?.querySelector('.answer'))begin(active.turn,focus?.id,null,focus);
-   else active=null;
+ window.addEventListener('pagehide',()=>{if(editors.size)persist();});
+ window.turnRevision={html,snapshot,askAi,showDecision:userDecisionWindow,citationAt,citationChanged,openCitation,
+  focusState:()=>new Map([...editors].map(([id,editor])=>[id,editor.focusState()])),resume(focus){
+   for(const [id,editor] of editors){
+     if(editor.root.isConnected)continue;
+     if(!current().turns.includes(editor.turn)){
+       editor.dispose();editors.delete(id);continue;
+     }
+     if(!document.getElementById(id)?.querySelector('.answer'))continue;
+     const state=focus?.get(id)??editor.focusState();
+     begin(editor.turn,state.id,null,state);
+   }
  }};
 })();

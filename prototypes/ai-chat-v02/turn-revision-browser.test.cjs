@@ -197,6 +197,46 @@ async function checkLongTurnViewport(page){
  console.log('PASS long 40-turn revision preserved the adjacent row and saved paragraph position');
 }
 
+async function checkCrossTurnRevision(page){
+ await page.evaluate(()=>{
+   current().turns=[{id:'first-edit',question:'先整理这轮',answer:'甲轮原文。',segments:[]},
+     {id:'second-edit',question:'再整理这轮',answer:'乙轮原文。',segments:[]}];
+   current().draft='保留未发送的主草稿。';renderConversation();persist();
+ });
+ const first=page.locator('#first-edit .revision-editor .words');
+ const second=page.locator('#second-edit .revision-editor .words');
+ await editFromFooter(page,'first-edit');
+ await placeAtParagraphEnd(first);await page.keyboard.insertText('甲稿。');await page.keyboard.insertText('待');
+ await editFromFooter(page,'second-edit');
+ await placeAtParagraphEnd(second);await page.keyboard.insertText('乙稿。');await page.keyboard.insertText('末');
+ assert.equal(await first.textContent(),'甲轮原文。甲稿。待');
+ assert.equal(await page.locator('.revision-editor [contenteditable=true]').count(),1);
+ await page.evaluate(()=>renderConversation());
+ assert.equal(await second.evaluate(node=>node===document.activeElement),true);
+ await page.keyboard.press('Control+z');
+ assert.equal(await second.textContent(),'乙轮原文。乙稿。');
+ await first.click({position:{x:25,y:8}});
+ await page.keyboard.press('Control+z');
+ assert.equal(await first.textContent(),'甲轮原文。甲稿。');
+ assert.equal(await second.textContent(),'乙轮原文。乙稿。');
+ await page.keyboard.press('Escape');
+ await page.keyboard.press('Control+s');
+ assert.equal(await first.count(),0);
+ assert.equal(await second.textContent(),'乙轮原文。乙稿。');
+ await second.click();await page.keyboard.press('Control+s');
+ assert.deepEqual(await page.evaluate(()=>current().turns.map(turn=>[turn.readingRevisions?.length,Boolean(turn.readingRevisionDraft)])),[[1,false],[1,false]]);
+ await editFromFooter(page,'first-edit');await placeAtParagraphEnd(first);await page.keyboard.insertText('弃');
+ await editFromFooter(page,'second-edit');await placeAtParagraphEnd(second);await page.keyboard.insertText('留');
+ await first.click({button:'right'});await page.getByRole('menuitem',{name:'取消整理',exact:true}).click();
+ assert.equal(await first.count(),0);
+ assert.equal(await second.textContent(),'乙轮原文。乙稿。留');
+ await page.reload();
+ await editFromFooter(page,'second-edit');
+ assert.equal(await second.textContent(),'乙轮原文。乙稿。留');
+ assert.equal(await page.locator('#composer').inputValue(),'保留未发送的主草稿。');
+ console.log('PASS independent editors, focused undo/save, one-turn cancel and draft recovery');
+}
+
 async function checkCaretBlink(page,editor,dir){
  const indicator=editor.locator('.revision-caret');
  const cycle=await indicator.evaluate(async caret=>{
@@ -264,6 +304,7 @@ async function checkCaretBlink(page,editor,dir){
   page.setDefaultTimeout(5500);
   const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
   await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?test=1');
+  if(process.argv.includes('--cross-turn')){await checkCrossTurnRevision(page);return;}
   if(process.argv.includes("--long-viewport")){await checkLongTurnViewport(page);return;}
   await require('./annotation-revision-browser.cjs')(page);
   await require('./table-revision-browser.cjs')(page);
@@ -271,6 +312,7 @@ async function checkCaretBlink(page,editor,dir){
   await checkEditedStrong(page);
   await checkRevisionFinish(page);
   await checkLongTurnViewport(page);
+  await checkCrossTurnRevision(page);
   const original='# 密钥恢复\n\n先算接收值，再核对。\n\n## 进一步计算\n\n复查结论。\n\n行内 $x+1$ 仍在。\n\n$$w=x+1$$\n\n| 输入 | 输出 |\n| --- | --- |\n| 1 | 2 |';
   await page.evaluate(original=>{
     const c=current();c.turns=[{id:'up',answer:original,question:'如何恢复密钥？',segments:[],reviewDraft:{blocks:{},comments:[],oldComments:{preserve:true}}},{id:'follow',question:'何时核对？',answer:'保留原注。',segments:[],annotations:[{id:'q1',block:'up-p1',quote:'接收值',endTextOffset:5}]}];

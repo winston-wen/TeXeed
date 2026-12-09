@@ -156,8 +156,8 @@ private extension NSAttributedString.Key {
     private var emptyIntro: AIEmptyConversationPrompt?
     private var draftOriginHeader: AIConversationOriginHeader?
     private let foldOverlay = AITurnFoldOverlay()
-    private weak var revisionSurface: AIRevisionPanel?
-    private var revisionResize: Task<Void, Never>?
+    private var revisionSurfaces: [String: AIRevisionPanel] = [:]
+    private var revisionResizes: [String: Task<Void, Never>] = [:]
     private let composer = AIComposer()
     private let composerLines = AIComposerLineNumbers(scrollView: nil, orientation: .verticalRuler)
     private weak var composerPanel: NSView?
@@ -674,7 +674,7 @@ private extension NSAttributedString.Key {
             if let historyPage { displayHistory(historyPage) }
             return
         }
-        revisionSurface?.applyTheme(palette)
+        revisionSurfaces.values.forEach { $0.applyTheme(palette) }
         bookmarkShelf?.applyTheme(palette)
         followUps?.applyTheme(palette)
         searchBar?.applyTheme(palette)
@@ -1164,9 +1164,9 @@ private extension NSAttributedString.Key {
             return true
         }
         transcript.onRevisionLockedInsert = { [weak self] before in
-            guard let self, let panel = revisionSurface,
-                  let row = revisionRow(at: transcript.selectedRange().location, in: transcript, panel: panel) else { return false }
-            return panel.insertNearLocked(row: row.id, before: before)
+            guard let self,
+                  let hit = revisionRow(at: transcript.selectedRange().location, in: transcript) else { return false }
+            return hit.panel.insertNearLocked(row: hit.row.id, before: before)
         }
         transcript.foldClick = { [weak self] event in
             guard let self else { return false }
@@ -1447,61 +1447,77 @@ private extension NSAttributedString.Key {
         stopButton.isHidden = true
     }
 
-    func setRevisionPanel(_ panel: AIRevisionPanel?) {
-        if panel == nil, revisionSurface == nil { return }
-        let previous = revisionSurface
-        revisionSurface = panel
-        if previous !== panel { composerChoicesPopup?.close(restoreAnchor: false) }
-        previous?.removeFromSuperview()
-        if let panel {
-            cancelAnnotation()
-            panel.applyTheme(palette)
-            followsLiveReply = false
-            panel.readingTop = { [weak self, weak panel] row in
-                guard let self, let panel, revisionSurface === panel else { return nil }
-                return revisionTop(turn: panel.revision.turnId, row: row)
-            }
-            panel.onReadingChange = { [weak self, weak panel] anchor in
-                guard let self, let panel, revisionSurface === panel else { return }
-                refreshRevision(panel, anchor: anchor)
-            }
-            panel.onHeightChange = { [weak self, weak panel] in
-                if let panel { self?.scheduleRevisionResize(panel) }
-            }
-            panel.onNotice = { [weak self] in self?.showNotice($0) }
-            panel.onContextMenu = { [weak self] menu, point, anchor in
-                self?.showReadingMenu(menu, at: point, in: anchor) ?? false
-            }
-            panel.onPrepareSourceFocus = { [weak self, weak panel] reveal in
-                guard let self, let panel else { return }
-                if !reveal {
-                    if panel.superview !== transcript { placeReadingOverlays(retaining: panel) }
-                    return
-                }
-                guard let placement = practicePlacements.first(where: { $0.view === panel }) else { return }
-                if panel.superview === transcript, reading.documentVisibleRect.intersects(panel.frame) { return }
-                transcript.scrollRangeToVisible(NSRange(location: placement.offset, length: 1))
-                placeReadingOverlays()
-            }
-            panel.onFocusLocked = { [weak self, weak panel] id, atEnd in
-                guard let self, let panel, let row = panel.rows.first(where: { $0.id == id }),
-                      let range = revisionReadingSpan(turn: panel.revision.turnId, row: row) else { return }
-                transcript.scrollRangeToVisible(range)
-                window?.makeFirstResponder(transcript)
-                let offset = atEnd ? max(range.location, NSMaxRange(range) - 1) : range.location
-                transcript.setSelectedRange(NSRange(location: offset, length: 0))
-            }
-            panel.onDismissSource = { [weak self, weak panel] id in
-                guard let self, let panel, let row = panel.rows.first(where: { $0.id == id }),
-                      let offset = revisionReadingOffset(turn: panel.revision.turnId, row: row) else { return }
-                window?.makeFirstResponder(transcript)
-                transcript.setSelectedRange(NSRange(location: offset, length: 0))
-            }
-            refreshRevision(panel, anchor: panel.takeAnchor())
-            panel.focusEditor()
-        } else {
-            renderTranscript(scrollToEnd: false)
+    func addRevisionPanel(_ panel: AIRevisionPanel) {
+        let turn = panel.revision.turnId
+        focusedRevisionPanel?.focusRenderedParagraph()
+        revisionSurfaces[turn] = panel
+        composerChoicesPopup?.close(restoreAnchor: false)
+        cancelAnnotation()
+        panel.applyTheme(palette)
+        followsLiveReply = false
+        panel.readingTop = { [weak self, weak panel] row in
+            guard let self, let panel, revisionSurfaces[turn] === panel else { return nil }
+            return revisionTop(turn: panel.revision.turnId, row: row)
         }
+        panel.onReadingChange = { [weak self, weak panel] anchor in
+            guard let self, let panel, revisionSurfaces[turn] === panel else { return }
+            refreshRevision(panel, anchor: anchor)
+        }
+        panel.onHeightChange = { [weak self, weak panel] in
+            if let panel { self?.scheduleRevisionResize(panel) }
+        }
+        panel.onNotice = { [weak self, weak panel] _ in
+            guard let self, let panel, revisionSurfaces[turn] === panel else { return }
+            let anchor = focusedRevisionPanel === panel ? panel.visibleAnchor() : nil
+            refreshRevision(panel, anchor: anchor)
+        }
+        panel.onContextMenu = { [weak self] menu, point, anchor in
+            self?.showReadingMenu(menu, at: point, in: anchor) ?? false
+        }
+        panel.onPrepareSourceFocus = { [weak self, weak panel] reveal in
+            guard let self, let panel else { return }
+            if !reveal {
+                if panel.superview !== transcript { placeReadingOverlays(retaining: panel) }
+                return
+            }
+            guard let placement = practicePlacements.first(where: { $0.view === panel }) else { return }
+            if panel.superview === transcript, reading.documentVisibleRect.intersects(panel.frame) { return }
+            transcript.scrollRangeToVisible(NSRange(location: placement.offset, length: 1))
+            placeReadingOverlays()
+        }
+        panel.onFocusLocked = { [weak self, weak panel] id, atEnd in
+            guard let self, let panel, let row = panel.rows.first(where: { $0.id == id }),
+                  let range = revisionReadingSpan(turn: panel.revision.turnId, row: row) else { return }
+            transcript.scrollRangeToVisible(range)
+            window?.makeFirstResponder(transcript)
+            let offset = atEnd ? max(range.location, NSMaxRange(range) - 1) : range.location
+            transcript.setSelectedRange(NSRange(location: offset, length: 0))
+        }
+        panel.onDismissSource = { [weak self, weak panel] id in
+            guard let self, let panel, let row = panel.rows.first(where: { $0.id == id }),
+                  let offset = revisionReadingOffset(turn: panel.revision.turnId, row: row) else { return }
+            window?.makeFirstResponder(transcript)
+            transcript.setSelectedRange(NSRange(location: offset, length: 0))
+        }
+        refreshRevision(panel, anchor: panel.takeAnchor())
+        panel.focusEditor()
+    }
+
+    func removeRevisionPanel(turn: String) {
+        guard let panel = revisionSurfaces.removeValue(forKey: turn) else { return }
+        revisionResizes.removeValue(forKey: turn)?.cancel()
+        panel.removeFromSuperview()
+        renderTranscript(scrollToEnd: false)
+    }
+
+    func removeRevisionPanels() {
+        guard !revisionSurfaces.isEmpty else { return }
+        let panels = Array(revisionSurfaces.values)
+        revisionSurfaces.removeAll(keepingCapacity: true)
+        for resize in revisionResizes.values { resize.cancel() }
+        revisionResizes.removeAll(keepingCapacity: true)
+        for panel in panels { panel.removeFromSuperview() }
+        renderTranscript(scrollToEnd: false)
     }
 
     private func refreshRevision(_ panel: AIRevisionPanel, anchor: (id: String, top: CGFloat)?) {
@@ -1514,11 +1530,12 @@ private extension NSAttributedString.Key {
     }
 
     private func scheduleRevisionResize(_ panel: AIRevisionPanel) {
-        guard revisionResize == nil else { return }
-        revisionResize = Task { [weak self, weak panel] in
-            guard let self else { return }
-            revisionResize = nil
-            guard let panel, revisionSurface === panel,
+        let turn = panel.revision.turnId
+        guard revisionResizes[turn] == nil else { return }
+        revisionResizes[turn] = Task { [weak self, weak panel] in
+            guard let self, !Task.isCancelled else { return }
+            revisionResizes[turn] = nil
+            guard let panel, revisionSurfaces[turn] === panel,
                   let index = practicePlacements.firstIndex(where: { $0.view === panel }),
                   let storage = transcript.textStorage else { return }
             let placement = practicePlacements[index]
@@ -1589,7 +1606,7 @@ private extension NSAttributedString.Key {
     @objc private func readingSizeChanged() {
         scheduleReadingPositionRestore()
         if historyRevealPending { revealHistoryRow() }
-        if let revisionSurface { scheduleRevisionResize(revisionSurface) }
+        if let panel = focusedRevisionPanel, panel.editingRow != nil { scheduleRevisionResize(panel) }
         layoutConversationIntroduction()
         scheduleReadingLaneRefresh()
         if hasDisplayFormulaRows { schedulePracticeLayout() }
@@ -1965,6 +1982,8 @@ private extension NSAttributedString.Key {
         metadataLine.minimumLineHeight = 26.5
         let metadata: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13),
             .foregroundColor: palette.muted, .paragraphStyle: metadataLine]
+        var revisionNotice = metadata
+        revisionNotice[.paragraphStyle] = lanes.paragraph(lineHeight: AILiveReplyStatus.lineHeight)
         var footerMetadata = metadata
         footerMetadata[.paragraphStyle] = lanes.paragraph(lineHeight: AILiveReplyStatus.lineHeight, track: .footer)
         var turnTimestamp = footerMetadata
@@ -2233,9 +2252,10 @@ private extension NSAttributedString.Key {
             }
             let practice = turn.form.map { practicePanel(turn: turn.id, state: $0) }
             var headingNumbers = [Int](repeating: 0, count: 6)
-            let editing = revisionSurface.flatMap { $0.revision.turnId == turn.id ? $0 : nil }
+            let editing = revisionSurfaces[turn.id]
             let segments = editing?.revision.userDraft?.segments ?? turn.segments
             let process = Dictionary(grouping: turn.activities ?? [], by: \.beforeSegmentId)
+            if let note = editing?.notice, !note.isEmpty { append(note + "\n", revisionNotice) }
             for segment in segments {
                 for activity in process[segment.id] ?? [] { appendActivity(activity, turn: turn.id) }
                 if segment.kind != "text" { appendDivider() }
@@ -3512,7 +3532,7 @@ private extension NSAttributedString.Key {
         }
         if let answer = answerSpans.first(where: { NSLocationInRange(offset, $0.range) }) {
             // The revision surface handles its own traversal.
-            if revisionSurface?.revision.turnId == answer.id { return false }
+            if revisionSurfaces[answer.id] != nil { return false }
             if let source = activityTabStops[answer.id]?.first(where: { NSLocationInRange(offset, $0.range) }),
                let moved = traverseActivityStops(turn: answer.id, from: source.range, backward: backward) { return moved }
             if !backward { return setInlineFocus(.reply(answer.id), reveal: true) }
@@ -5697,7 +5717,7 @@ private extension NSAttributedString.Key {
             : bodySpans.first { $0.reader === reader }?.turn
         guard let turnId = defaultTurn ?? selection?.turnId,
               let turn = current?.turns.first(where: { $0.id == turnId }) else { return nil }
-        if let panel = revisionSurface, panel.revision.turnId == turnId,
+        if let panel = revisionSurfaces[turnId],
            let row = revisionRow(at: offset, in: reader, panel: panel) {
             if row.locked, reader !== transcript || reader.isDisplayFormula(at: offset) {
                 return lockedReadingMenu(in: reader, table: reader !== transcript)
@@ -5997,7 +6017,7 @@ private extension NSAttributedString.Key {
     }
 
     func beginAnnotation() {
-        guard current != nil, revisionSurface == nil,
+        guard current != nil, revisionSurfaces.isEmpty,
               current?.turns.contains(where: { !$0.segments.isEmpty && canReferenceAnswer($0) }) == true else { return }
         setReadingAnnotationPointer(true)
         onAnnotationModeChanged?()
@@ -6195,18 +6215,29 @@ private extension NSAttributedString.Key {
         return panel.row(segment: span.segment.id, offset: span.rawRange(NSRange(location: offset, length: 1)).location)
     }
 
+    private func revisionRow(at offset: Int, in reader: AIReadingTextView) -> (panel: AIRevisionPanel, row: AIRevisionRow, caret: Int)? {
+        guard !revisionSurfaces.isEmpty,
+              let span = bodySpans.first(where: { ($0.reader ?? transcript) === reader && NSLocationInRange(offset, $0.range) }),
+              let panel = revisionSurfaces[span.turn] else { return nil }
+        let source = span.rawRange(NSRange(location: offset, length: 1)).location
+        guard let row = panel.row(segment: span.segment.id, offset: source), let range = row.sourceRange else { return nil }
+        return (panel, row, source - range.location)
+    }
+
     private func clickRevisionRow(_ event: NSEvent) -> Bool {
-        guard let panel = revisionSurface,
+        guard !revisionSurfaces.isEmpty,
               event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty else { return false }
         let point = transcript.convert(event.locationInWindow, from: nil)
         let offset = transcript.characterIndexForInsertion(at: point)
-        guard let row = revisionRow(at: offset, in: transcript, panel: panel) else { return false }
-        panel.activate(row, top: revisionTop(turn: panel.revision.turnId, row: row))
+        guard let (panel, row, caret) = revisionRow(at: offset, in: transcript) else { return false }
+        let top = revisionTop(turn: panel.revision.turnId, row: row)
+        if let previous = focusedRevisionPanel, previous !== panel { previous.focusRenderedParagraph() }
+        panel.activate(row, top: top, caret: caret)
         return panel.selectingRows || !row.locked
     }
 
     private func revisionTop(turn: String, row: AIRevisionRow) -> CGFloat? {
-        if let panel = revisionSurface, panel.revision.turnId == turn, panel.editingRow?.id == row.id,
+        if let panel = revisionSurfaces[turn], panel.editingRow?.id == row.id,
            let placement = practicePlacements.first(where: { $0.view === panel }),
            let box = placementRectangle(placement.offset, in: transcript) {
             return transcript.convert(box, to: nil).midY + placement.size.height / 2
@@ -6568,12 +6599,13 @@ private extension NSAttributedString.Key {
     }
 
     var focusedRevisionPanel: AIRevisionPanel? {
-        guard let panel = revisionSurface, let responder = window?.firstResponder as? NSView else { return nil }
-        if responder === panel || responder.isDescendant(of: panel) { return panel }
+        guard !revisionSurfaces.isEmpty, let responder = window?.firstResponder as? NSView else { return nil }
+        if let panel = revisionSurfaces.values.first(where: { responder === $0 || responder.isDescendant(of: $0) }) {
+            return panel
+        }
         // A locked row or an editable row after Esc uses the shared reading text view.
-        guard let reader = responder as? AIReadingTextView,
-              revisionRow(at: reader.selectedRange().location, in: reader, panel: panel) != nil else { return nil }
-        return panel
+        guard let reader = responder as? AIReadingTextView else { return nil }
+        return revisionRow(at: reader.selectedRange().location, in: reader)?.panel
     }
 
     static func handleBookmarkShortcut(_ event: NSEvent, in window: NSWindow) -> Bool {
