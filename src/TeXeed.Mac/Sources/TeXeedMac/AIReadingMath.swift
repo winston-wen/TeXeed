@@ -8,8 +8,16 @@ extension NSAttributedString.Key {
 
 @MainActor final class AIFormulaGroup: NSObject {
     struct DisplayRow {
+        struct PositionKey: Hashable {
+            let turn: String
+            let segment: String
+            let offset: Int
+            let source: String
+        }
+
         let numberWidth: CGFloat?
         var horizontalRailHeight: CGFloat? = nil
+        var positionKey: PositionKey? = nil
     }
 
     let specification: AIMathSpec

@@ -7,6 +7,7 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
     var paddedHeight: CGFloat { bounds.height + 2 * Self.verticalPadding }
     var railHeight: CGFloat { row.horizontalRailHeight ?? Self.scrollBarHeight }
     var horizontalOffset: CGFloat = 0
+    var positionKey: AIFormulaGroup.DisplayRow.PositionKey? { row.positionKey }
     private let row: AIFormulaGroup.DisplayRow
     private static let blank = NSImage(size: NSSize(width: 1, height: 1))
 
@@ -64,6 +65,7 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
     private var wheel = AIReadingWheelRouting()
     private lazy var readingRail = AIReadingScrollbar(axis: .horizontal, owner: self)
     private let selectionSurface = SelectionSurface(frame: .zero)
+    var onHorizontalPosition: ((CGFloat) -> Void)?
     var isAnswerMarking: (() -> Bool)? {
         didSet { readingRail.isAnswerMarking = isAnswerMarking }
     }
@@ -149,8 +151,12 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
     override func reflectScrolledClipView(_ clipView: NSClipView) {
         super.reflectScrolledClipView(clipView)
         if clipView === contentView, frame.width > 0 {
-            readingRail.reflectOrigin(clipView.bounds.origin)
-            formula.horizontalOffset = clipView.bounds.minX
+            let origin = clipView.bounds.origin
+            readingRail.reflectOrigin(origin)
+            if formula.horizontalOffset != origin.x {
+                formula.horizontalOffset = origin.x
+                onHorizontalPosition?(origin.x)
+            }
         }
     }
 

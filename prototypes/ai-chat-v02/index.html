@@ -3976,6 +3976,18 @@ function prepareReadingLists(answer){
   }
  }
 }
+const equationHorizontalPositions=new WeakMap();
+$('thread').addEventListener('scroll',event=>{
+ const math=event.target;
+ if(!math.matches?.('.answer .equation > .math'))return;
+ const equation=math.parentElement,scope=current();
+ if(!equation.id)return;
+ let positions=equationHorizontalPositions.get(scope);
+ if(math.scrollLeft){
+  if(!positions)equationHorizontalPositions.set(scope,positions=new Map());
+  positions.set(equation.id,{source:math.dataset.tex,x:math.scrollLeft});
+ }else positions?.delete(equation.id);
+},true);
 function prepareReadingLayout(answer){
  mountReadingPictureFlow(answer);
  prepareReadingLists(answer);
@@ -3986,6 +3998,7 @@ function prepareReadingLayout(answer){
   const ink=document.createElement('span');ink.className='quote-ink';ink.append(...paragraph.childNodes);paragraph.append(ink);
  }
  const tid=answer.dataset.turn;
+ const positions=equationHorizontalPositions.get(current());
  const equations=answer.querySelectorAll('.equation'),bodySize=equations.length?parseFloat(getComputedStyle(answer).fontSize):0;
  const local=equationIndex(tid,Array.from(equations,eq=>eq.querySelector('.math')));
  for(const link of answer.querySelectorAll('a[href^="#"]:not([data-snapshot-turn])')){
@@ -4006,6 +4019,8 @@ function prepareReadingLayout(answer){
    const clean=source.replace(/\\(?:label|tag\*?)\{[^{}]+\}/g,'').trim();
    math.innerHTML=renderRichText('$$'+clean+'$$',true);
   }
+  const prior=positions?.get(eq.id);
+  if(prior?.source===source)math.scrollLeft=prior.x;
   const tex=math.dataset.tex,svg=math.querySelector('svg'),width=svg?parseFloat(svg.getAttribute('width'))*bodySize:math.scrollWidth*bodySize/parseFloat(getComputedStyle(math).fontSize);
   if(eq.hasAttribute('data-reading-explicit-display')||width>bodySize*5||/=|\\(?:eq|neq|equiv|leq|geq)/.test(tex))continue;
   const passage=eq.closest('.passage'),previous=passage.previousElementSibling,following=passage.nextElementSibling,prevP=previous?.querySelector('.passage-body>p'),nextP=following?.querySelector('.passage-body>p');

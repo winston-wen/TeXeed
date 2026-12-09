@@ -249,6 +249,7 @@ private extension NSAttributedString.Key {
     private var tableViews: [TableIdentity: AIReadingTable] = [:]
     private var hasDisplayFormulaRows = false
     private var formulaScrollers: [ObjectIdentifier: AIReadingFormulaScrollView] = [:]
+    private var formulaHorizontalPositions: [AIFormulaGroup.DisplayRow.PositionKey: CGFloat] = [:]
     private weak var menuReader: AIReadingTextView?
     private var practiceLayout: Task<Void, Never>?
     private var answerSpans: [(id: String, range: NSRange)] = []
@@ -743,6 +744,7 @@ private extension NSAttributedString.Key {
         }
         if replacingConversation {
             deferredEquationJump?.cancel()
+            formulaHorizontalPositions.removeAll(keepingCapacity: true)
             if let previous = readingScope, let position = snapshotReadingPosition() {
                 viewportByConversation[previous] = position
             }
@@ -4108,13 +4110,26 @@ private extension NSAttributedString.Key {
         storage.enumerateAttribute(.attachment, in: range) { value, range, _ in
             guard let formula = value as? AIReadingDisplayFormulaAttachment,
                   let glyph = placementRectangle(range.location, in: transcript) else { return }
-            guard formula.overflows(glyph.width) else { formula.horizontalOffset = 0; return }
+            guard formula.overflows(glyph.width) else {
+                formula.horizontalOffset = 0
+                if let position = formula.positionKey,
+                   (storage.attribute(.texeedFormulaGroup, at: range.location, effectiveRange: nil) as? AIFormulaGroup)?.isResolved == true {
+                    formulaHorizontalPositions.removeValue(forKey: position)
+                }
+                return
+            }
             guard glyph.intersects(viewport) else { return }
             let key = ObjectIdentifier(formula)
             let view = formulaScrollers[key] ?? {
                 let scroller = AIReadingFormulaScrollView(formula)
                 scroller.applyTheme(palette)
                 scroller.isAnswerMarking = { [weak transcript] in transcript?.annotationMarking == true }
+                if let position = formula.positionKey {
+                    formula.horizontalOffset = formulaHorizontalPositions[position] ?? 0
+                    scroller.onHorizontalPosition = { [weak self] value in
+                        self?.formulaHorizontalPositions[position] = value == 0 ? nil : value
+                    }
+                }
                 return scroller
             }()
             let height = formula.paddedHeight + formula.railHeight
@@ -4559,7 +4574,12 @@ private extension NSAttributedString.Key {
                         if formula.display, !inTable {
                             formulaStarts.append(start)
                             let numberWidth = formula.number.map { (("(" + $0 + ")") as NSString).size(withAttributes: [.font: numberFont]).width }
-                            displayRow = .init(numberWidth: numberWidth, horizontalRailHeight: preciseHistoryLayout ? 12 : nil)
+                            let position = historyPage == nil && revision == nil && !draftOrigin
+                                ? AIFormulaGroup.DisplayRow.PositionKey(turn: turn, segment: segment.id,
+                                                                        offset: formula.start, source: formula.source)
+                                : nil
+                            displayRow = .init(numberWidth: numberWidth, horizontalRailHeight: preciseHistoryLayout ? 12 : nil,
+                                               positionKey: position)
                             hasDisplayFormulaRows = true
                         } else { displayRow = nil }
                         formulaGroup = appendFormula(formula.specification, copy: source.substring(with: formula.range),

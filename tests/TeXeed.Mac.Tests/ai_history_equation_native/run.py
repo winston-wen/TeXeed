@@ -26,7 +26,7 @@ def save(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def seed(project, home, fixture, remove_target, live=False, qualified_draft=False):
+def seed(project, home, fixture, remove_target, live=False, qualified_draft=False, positioned_rails=False):
     origin_id = fixture["activeTurn"]
     first, second = fixture["single"], fixture["multi"]
     original = fixture["answerPrefix"] + "\n\n$$" + first + r"\label{example}$$"
@@ -70,9 +70,12 @@ def seed(project, home, fixture, remove_target, live=False, qualified_draft=Fals
         turns = [turn('target', '要保留原位的跨轮源', '# 跨轮目标\n\n'+display(second, 'two')), turn('origin', '预览核对', body)]
         turns[0]['Collapsed'] = True
     if qualified_draft:
-        wide = 'w=' + '+'.join('a_{'+str(i)+'}' for i in range(1, 65))
-        target_source = '第一轮的原排版。\n\n$$' + wide + r'\label{eq:wide}' + '$$\n\n' + '\n\n'.join(
-            f'在目标下面的第 {i} 段。' for i in range(1, 43))
+        wide = '+'.join('a_{'+str(i)+'}' for i in range(1, 65))
+        target_paragraphs = ['第一轮的原排版。', '$$w=' + wide + r'\label{eq:wide}$$']
+        if positioned_rails:
+            target_paragraphs += ['相邻的独立公式。', '$$v=' + wide + r'\label{eq:neighbor}$$']
+        target_paragraphs += [f'在目标下面的第 {i} 段。' for i in range(1, 43)]
+        target_source = '\n\n'.join(target_paragraphs)
         turns = [turn('target', '公开公式所在轮', target_source),
                  turn('other', '独立整理', '第二轮的原排版。'),
                  turn('reference', '晚些时候的引用', r'远处的跨轮引用 \eqref{1:eq:wide}。')]
@@ -99,6 +102,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--skip-live", action="store_true")
     parser.add_argument("--qualified-draft", action="store_true", help="Jump to a published equation with two open revision drafts")
+    parser.add_argument("--positioned-rails", action="store_true", help="Scroll two formulas horizontally before the cross-turn jump")
     parser.add_argument("--observe-qualified-draft", action="store_true", help="Record the old navigation behavior")
     parser.add_argument("--compare-popup-layout", action="store_true", help="Use a baseline with the old AppKit popover")
     parser.add_argument("--compare-number-size", action="store_true", help="Use a baseline with historical previews and an older number size")
@@ -130,7 +134,8 @@ def main():
         location = run / name
         project, home = (location / part for part in ("Project", "Core"))
         qualified = "--qualified-draft" in flags
-        notebook = seed(project, home, fixture, remove_target, live="--live-surface" in flags, qualified_draft=qualified)
+        notebook = seed(project, home, fixture, remove_target, live="--live-surface" in flags, qualified_draft=qualified,
+                        positioned_rails="--positioned-rails" in flags)
         initial = notebook.read_bytes()
         environment = dict(os.environ, TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(location),
                            TEXEED_MAC_BRIDGE=str(bridge.resolve()))
@@ -171,8 +176,9 @@ def main():
 
     if args.qualified_draft:
         flags = ('--observe-qualified-draft',) if args.observe_qualified_draft else ()
+        rail_flags = ('--positioned-rails',) if args.positioned_rails else ()
         for mode in ('mouse', 'keyboard'):
-            report = replay(candidate, args.bridge, mode, '--qualified-draft', f'--{mode}', *flags)
+            report = replay(candidate, args.bridge, mode, '--qualified-draft', f'--{mode}', *flags, *rail_flags)
             save(run / f'{mode}.json', report)
             print(mode, json.dumps(report, ensure_ascii=False), flush=True)
         if args.before:
@@ -187,7 +193,7 @@ def main():
                 for mode in pairs:
                     pair = {
                         key: replay(binary, bridge, f"draft-{mode}-{index:02}-{key}",
-                                    "--qualified-draft", f"--{mode}", *replay_flags)
+                                    "--qualified-draft", f"--{mode}", *replay_flags, *rail_flags)
                         for key, binary, bridge, replay_flags in variants[::(-1 if index % 2 else 1)]
                     }
                     if index:

@@ -248,11 +248,11 @@ private enum Probe {
                                         windowNumber: window.windowNumber, context: nil, eventNumber: 0,
                                         clickCount: count, pressure: 1), "No equation pointer")
         }
-        func formulaRange() -> NSRange? {
+        func formulaRange(_ prefix: String = "w=") -> NSRange? {
             guard let storage = reader.textStorage else { return nil }
             var result: NSRange?
             storage.enumerateAttribute(.texeedFormulaGroup, in: NSRange(location: 0, length: storage.length)) { value, range, stop in
-                if let formula = value as? AIFormulaGroup, formula.specification.source.hasPrefix("w=") {
+                if let formula = value as? AIFormulaGroup, formula.specification.source.hasPrefix(prefix) {
                     result = range
                     stop.pointee = true
                 }
@@ -264,6 +264,32 @@ private enum Probe {
             return try rectangle(range, in: reader).minY - clip.bounds.minY
         }
         try await until("the far-off equation link") { reader.string.contains("远处的跨轮引用") }
+        let measureRails = CommandLine.arguments.contains("--positioned-rails")
+        let railPrefixes = ["w=", "v="]
+        let railDistances: [Int32] = [-205, -119]
+        var railOffsets: [CGFloat] = []
+        func rail(_ prefix: String) -> AIReadingFormulaScrollView? {
+            guard let range = formulaRange(prefix) else { return nil }
+            return views(reader).compactMap { $0 as? AIReadingFormulaScrollView }.first {
+                $0.characterOffset == range.location && !$0.visibleRect.isEmpty
+            }
+        }
+        if measureRails {
+            try await until("both published wide formulas and their independent rails") {
+                railPrefixes.allSatisfy { rail($0) != nil }
+            }
+            for (prefix, distance) in zip(railPrefixes, railDistances) {
+                let view = try require(rail(prefix), "Missing \(prefix) scroll view")
+                let wheel = try require(CGEvent(scrollWheelEvent2Source: nil, units: .pixel,
+                                                wheelCount: 2, wheel1: 0, wheel2: distance, wheel3: 0),
+                                        "Missing Quartz horizontal wheel")
+                wheel.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+                view.scrollWheel(with: try require(NSEvent(cgEvent: wheel), "Missing AppKit horizontal wheel"))
+                let offset = view.contentView.bounds.minX
+                try expect(abs(offset + CGFloat(distance)) <= 1, "Formula \(prefix) did not move to the requested offset: \(offset)")
+                railOffsets.append(offset)
+            }
+        }
         try await open("target", first)
         try await open("other", second)
         _ = window.makeFirstResponder(reader)
@@ -305,21 +331,28 @@ private enum Probe {
             reader.keyDown(with: key)
         }
         try await until("formula preview closed for the jump") { popup.contentView == nil }
-        if !observe { try await until("target shows the published answer") { !reader.string.contains(first) } }
+        if !observe || measureRails { try await until("target shows the published answer") { !reader.string.contains(first) } }
         try await Task.sleep(for: .milliseconds(220))
         let y = try formulaTop()
         let targetDraftStillShown = reader.string.contains(first)
         let otherDraftStillShown = reader.string.contains(second)
-        let report: [String: Any] = ["method": mouse ? "double click" : "Ctrl+Enter", "targetTop": y,
+        var report: [String: Any] = ["method": mouse ? "double click" : "Ctrl+Enter", "targetTop": y,
             "targetDraftStillShown": targetDraftStillShown, "otherDraftStillShown": otherDraftStillShown,
             "outerBefore": savedY, "outerAfter": clip.bounds.minY, "readerFocused": window.firstResponder === reader,
             "sourceSelectionRetained": selectedTextMatches(), "settledMs": elapsed(start), "netHeapBytes": heap() - bytes,
             "visibleControls": views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
-        if !observe {
+        if !observe || measureRails {
             try expect(!targetDraftStillShown && otherDraftStillShown, "The jump changed the wrong revision editor")
             try expect(abs(y - 24) <= 2, "Wide formula did not reach the expected inset: \(y)")
             try expect(window.firstResponder === reader && selectedTextMatches(),
                        "The jump changed the source focus or selection")
+        }
+        if measureRails {
+            try await until("both formula rails mounted again after navigation") { railPrefixes.allSatisfy { rail($0) != nil } }
+            let restored = railPrefixes.map { rail($0)?.contentView.bounds.minX ?? -1 }
+            if !observe { try expect(restored == railOffsets, "Cross-turn navigation reset the wide formulas: \(railOffsets) to \(restored)") }
+            report["railOffsetsBefore"] = railOffsets
+            report["railOffsetsAfter"] = restored
         }
         controller.close()
         await controller.finishCleanup()

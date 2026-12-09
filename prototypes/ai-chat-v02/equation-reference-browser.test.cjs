@@ -211,13 +211,20 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
         const filler=Array.from({length:36},(_,n)=>'中间段 '+(n+1)+'。').join('\n\n');
         const wide=Array.from({length:64},(_,n)=>'a_{'+n+'}').join('+');
         current().turns=[
-          {id:'edit-origin',question:'推导',answer:'已保存青石。\n\n$$w='+wide+'\\label{eq:wide}$$\n\n'+filler},
+          {id:'edit-origin',question:'推导',answer:'已保存青石。\n\n$$w='+wide+'\\label{eq:wide}$$\n\n$$v='+wide+'\\label{eq:neighbor}$$\n\n'+filler},
           {id:'edit-neighbor',question:'旁例',answer:'已保存白鹭。'},
           {id:'edit-source',question:'依据是什么？',answer:'保留这段选区。见公式 \\eqref{1:eq:wide}。'},
         ];
         current().draft='保留未发送文字';
         renderConversation();persist();
       });
+      const rails=page.locator('#edit-origin .equation > .math');
+      const positions=await rails.evaluateAll(nodes=>nodes.map((node,i)=>{
+        node.scrollLeft=[205,119][i];
+        return node.scrollLeft;
+      }));
+      assert.deepEqual(positions,[205,119]);
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       async function addDraft(id,text){
         const footer=page.locator('#'+id+' .turn-footer');
         await footer.click({button:'right'});
@@ -251,6 +258,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       await waitForTarget('edit-origin-eq-1');
       assert.equal(await page.locator('#equation-preview').count(),0);
       assert.equal(await originEditor.count(),0);
+      assert.deepEqual(await rails.evaluateAll(nodes=>nodes.map(node=>node.scrollLeft)),positions);
       assert.equal(await neighborEditor.evaluate((node,old)=>node===old,neighbor),true);
       const result=await page.evaluate(()=>{
         const reader=document.getElementById('reader'),target=document.getElementById('edit-origin-eq-1');

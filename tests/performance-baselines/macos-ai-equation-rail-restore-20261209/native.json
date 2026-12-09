@@ -1,0 +1,639 @@
+{
+  "before": "e37764a2",
+  "platform": "27.2.1",
+  "arch": "arm64",
+  "pairs": {
+    "mouse": [
+      {
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": -33056,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 487.667625,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -34192,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 494.284917,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -37920,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 483.72325,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": -54368,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 489.722458,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": -33120,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 491.515208,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -55216,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 494.267625,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -38128,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 495.125083,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": -28560,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 492.2,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": -32432,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 486.783625,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -32944,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 495.242542,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -38592,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 494.451417,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": -26688,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 481.285875,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "candidate": {
+          "method": "double click",
+          "netHeapBytes": -26368,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 491.970167,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "before": {
+          "method": "double click",
+          "netHeapBytes": -68448,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 492.568667,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      }
+    ],
+    "keyboard": [
+      {
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -31456,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 490.984083,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -42432,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 480.456417,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -60656,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 492.713584,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -37840,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 489.011375,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -30048,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 494.951542,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -44240,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 492.168958,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -42480,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 492.047416,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -26608,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 489.205375,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -55024,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 494.876042,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -33056,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 492.259875,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -38144,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 484.427541,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -36816,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 492.320083,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      },
+      {
+        "candidate": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -27424,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            205,
+            119
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 493.407209,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        },
+        "before": {
+          "method": "Ctrl+Enter",
+          "netHeapBytes": -32480,
+          "otherDraftStillShown": true,
+          "outerAfter": 112.2500496506691,
+          "outerBefore": 2051.5,
+          "railOffsetsAfter": [
+            0,
+            0
+          ],
+          "railOffsetsBefore": [
+            205,
+            119
+          ],
+          "readerFocused": true,
+          "settledMs": 490.242916,
+          "sourceSelectionRetained": true,
+          "targetDraftStillShown": false,
+          "targetTop": 24,
+          "visibleControls": 25
+        }
+      }
+    ]
+  },
+  "pairedMedians": {
+    "mouse": {
+      "settledMs": -2.925083000000029,
+      "netHeapBytes": 9568,
+      "visibleControls": 0
+    },
+    "keyboard": {
+      "settledMs": 2.7825840000000426,
+      "netHeapBytes": 10976,
+      "visibleControls": 0
+    }
+  }
+}
