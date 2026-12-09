@@ -5481,7 +5481,7 @@ private extension NSAttributedString.Key {
                     if isPicture, !preserveSelection { target.setSelectedRange(NSRange(location: displayed.location, length: 0)) }
                     revealReadingRange(displayed, in: target, select: !bookmark && !isPicture && !preserveSelection,
                                        topInset: bookmark ? 24 : nil, moveFocus: moveFocus,
-                                       hidePreservedSelection: preserveSelection, centerAtLink: centerAtLink)
+                                       hidePreservedSelection: preserveSelection, centerAtLink: centerAtLink, alignTableSource: !bookmark)
                     return
                 }
             }
@@ -5497,7 +5497,8 @@ private extension NSAttributedString.Key {
                     // A zero-length TextKit range has no horizontal bounds. Reveal the adjacent actual glyph.
                     let near = min(at, NSMaxRange(nested.range) - 1)
                     revealReadingRange(NSRange(location: near, length: 1), in: reader, select: false,
-                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus, hidePreservedSelection: preserveSelection)
+                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus, hidePreservedSelection: preserveSelection,
+                                       alignTableSource: !bookmark)
                     if !bookmark && !preserveSelection {
                         reader.setSelectedRange(NSRange(location: at, length: 0))
                         if moveFocus { window?.makeFirstResponder(reader) }
@@ -5548,7 +5549,7 @@ private extension NSAttributedString.Key {
 
     private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil, select: Bool = true,
                                     topInset: CGFloat? = nil, moveFocus: Bool = true, hidePreservedSelection: Bool = false,
-                                    centerAtLink: Int? = nil) {
+                                    centerAtLink: Int? = nil, alignTableSource: Bool = false) {
         practiceWidthAnchor = nil
         cancelViewportRestore()
         cancelWidthReadingRestore()
@@ -5561,7 +5562,7 @@ private extension NSAttributedString.Key {
         } else if let table = tablePlacements.first(where: { $0.view.textView === reader }) {
             transcript.scrollRangeToVisible(NSRange(location: table.offset, length: 1))
             placeReadingOverlays()
-            table.view.reveal(range)
+            table.view.reveal(range, alignSource: alignTableSource)
         }
         let rectangle = reader.firstRect(forCharacterRange: range, actualRange: nil)
         if let window, !rectangle.isEmpty {

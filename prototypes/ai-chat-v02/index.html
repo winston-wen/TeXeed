@@ -2314,7 +2314,13 @@ function returnBranchOrigin(){
     saveReading();
    });
   }else{
-   const quoteRect=source.preview?.kind==='formula'&&media?null:branchQuoteRange(source)?.getClientRects()[0];
+   const quote=source.preview?.kind==='formula'&&media?null:branchQuoteRange(source);
+   const quoteRect=quote?.getClientRects()[0];
+   const table=quote?.startContainer.parentElement?.closest('.table-wrap');
+   if(table&&quoteRect){
+    const left=table.getBoundingClientRect().left+table.clientLeft;
+    if(quoteRect.left<left||quoteRect.left>left+table.clientWidth)table.scrollLeft+=quoteRect.left-left-20;
+   }
    center(quoteRect||(media||marker()||owner())?.getBoundingClientRect());
   }
  }

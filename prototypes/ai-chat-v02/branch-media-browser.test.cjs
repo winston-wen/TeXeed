@@ -29,6 +29,7 @@ catch {console.log('SKIP branch media browser: Playwright unavailable');process.
     '| ![表内量块]('+image(120,56)+') | 第二行公式处 | 丙末 | 丁末 | 戊末 | 己末 |'
    ];
    const answer=Array.from({length:16},(_,i)=>'原有定位段 '+i+'。').join('\n\n')+'\n\n'+rows.join('\n')+
+    '\n\n'+Array.from({length:4},(_,i)=>'图前正文 '+i+'。').join('\n\n')+
     '\n\n![独立标定图片]('+image(360,156)+')\n\n'+Array.from({length:12},(_,i)=>'回源后保留的段落 '+i+'。').join('\n\n');
    state.reviewPinnedTurns=[];state.reviewTemporaryTurns=[];state.reviewAutoSeen={};
    const c=current();c.title='宽表公式与图片出处';c.draft='未发送的源会话草稿';
@@ -81,15 +82,15 @@ catch {console.log('SKIP branch media browser: Playwright unavailable');process.
   assert.equal(await wrap.locator('.math').count(),1);
   assert.equal(await wrap.locator('img').getAttribute('alt'),'表内量块');
   const wide=await wrap.boundingBox(),outer=await reader.evaluate(el=>el.scrollTop);
-  near(wide.x,32);near(wide.width,786);
+  near(wide.x,32);near(wide.width,808);
   await pageRight();
-  near(await wrap.evaluate(el=>el.scrollLeft),786);
+  near(await wrap.evaluate(el=>el.scrollLeft),808);
   near(await reader.evaluate(el=>el.scrollTop),outer);
   await page.setViewportSize({width:520,height:727});
   const narrow=await wrap.boundingBox();
-  near(narrow.width,430);near(await wrap.evaluate(el=>el.scrollLeft),786);
+  near(narrow.width,452);near(await wrap.evaluate(el=>el.scrollLeft),808);
   await pageRight();
-  near(await wrap.evaluate(el=>el.scrollLeft),1216);
+  near(await wrap.evaluate(el=>el.scrollLeft),1260);
   near(await reader.evaluate(el=>el.scrollTop),outer);
   await page.setViewportSize({width:876,height:727});
   const whole=await protection();
@@ -123,7 +124,19 @@ catch {console.log('SKIP branch media browser: Playwright unavailable');process.
   await back();
 
   for(const alt of ['表内量块','独立标定图片']){
-   const result=await branch(source.locator('img[alt="'+alt+'"]'));
+   const target=source.locator('img[alt="'+alt+'"]');
+   let overPrevious;
+   if(alt==='独立标定图片'){
+    await target.evaluate(img=>img.decode());
+    await source.getByText('图前正文 3。',{exact:true}).scrollIntoViewIfNeeded();
+    overPrevious=await target.evaluate(img=>{
+     const previous=img.closest('.passage').previousElementSibling.querySelector('p').getBoundingClientRect();
+     const point={x:previous.left+8,y:previous.top+previous.height/2};
+     return document.elementFromPoint(point.x,point.y)===img?point:null;
+    });
+    assert(overPrevious,'The projected image must receive the event over the preceding paragraph');
+   }
+   const result=await branch(target,overPrevious);
    assert.equal(result.quote,'[图片] '+alt);
    const photo=origin.getByRole('button',{name:alt});
    assert(await photo.isVisible());
@@ -147,6 +160,47 @@ catch {console.log('SKIP branch media browser: Playwright unavailable');process.
    await page.keyboard.press('Escape');
    await back();
   }
+
+  await page.setViewportSize({width:520,height:727});
+  const sourceTable=source.locator('.table-wrap');
+  const rightCell=source.locator('tbody tr').first().locator('td').last();
+  const rightQuote='玄武最右栏';
+  await sourceTable.scrollIntoViewIfNeeded();
+  const rightPoint=await rightCell.evaluate((cell,quote)=>{
+   const wrap=cell.closest('.table-wrap'),node=cell.firstChild;
+   wrap.scrollLeft=wrap.scrollWidth-wrap.clientWidth;
+   const range=document.createRange();
+   range.setStart(node,0);range.setEnd(node,quote.length);
+   const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+   const box=range.getClientRects()[0],clip=wrap.getBoundingClientRect();
+   const x=Math.min(box.right-1,clip.right-1);
+   return {x,y:box.top+box.height/2};
+  },rightQuote);
+  const rightBranch=await branch(rightCell,rightPoint);
+  const rightId=await page.evaluate(()=>current().id);
+  assert.equal(rightBranch.quote,rightQuote);
+  async function checkRightColumn(){
+   const location=await rightCell.evaluate((cell,quote)=>{
+    const wrap=cell.closest('.table-wrap'),range=document.createRange();
+    range.setStart(cell.firstChild,0);range.setEnd(cell.firstChild,quote.length);
+    const x=range.getClientRects()[0].left-wrap.getBoundingClientRect().left+wrap.scrollLeft;
+    return {offset:wrap.scrollLeft,expected:Math.min(wrap.scrollWidth-wrap.clientWidth,Math.max(0,x-20))};
+   },rightQuote);
+   assert.ok(location.expected>0);
+   near(location.offset,location.expected);
+  }
+  await back();
+  await checkRightColumn();
+  await page.evaluate(id=>openConversation(id),rightId);
+  await composer.fill('最右列首问');
+  await page.locator('#send').click();
+  await page.clock.runFor(1800);
+  await page.locator('#branch-upstream').click();
+  assert.equal(await page.evaluate(()=>current().id),parent);
+  assert.equal(await composer.inputValue(),'未发送的源会话草稿');
+  await checkRightColumn();
+  await page.setViewportSize({width:876,height:727});
+
   await branch(source.locator('td').first());
   await composer.fill('第一条正式问题');
   await page.locator('#send').click();

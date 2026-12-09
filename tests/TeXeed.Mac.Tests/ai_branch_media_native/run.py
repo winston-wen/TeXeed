@@ -13,7 +13,7 @@ import tempfile
 from threading import Lock, Thread
 import time
 
-from fixture import FORMULA, MIXED, PICTURE_ALT, TABLE_ALT, create_branches, fixture
+from fixture import FORMULA, MIXED, PICTURE_ALT, RIGHT_CELL, TABLE_ALT, create_branches, fixture
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -22,15 +22,17 @@ SWIFT = "src/TeXeed.Mac/Sources/TeXeedMac"
 
 def build(root, folder, optimized):
     helper = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
-    helper.__globals__["HERE"] = HERE
-    exe = helper(root, folder, "Probe.swift", ("-O", "-j", "5") if optimized else ("-j", "8"), foreground=False)
+    source = folder / "Probe.swift"
+    folder.mkdir(parents=True)
+    shutil.copy2(HERE / source.name, source)
+    exe = helper(root, folder, source, ("-O", "-j", "5") if optimized else ("-j", "8"), foreground=False)
     fonts = exe.parent.parent / "Resources/Assets/Fonts"
     fonts.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", fonts)
     return exe
 
 
-def run(bridge, exe, folder, measuring=False, baseline=False):
+def run(bridge, exe, folder, measuring=False, baseline=False, measure_return=False):
     home, project, storage = fixture(folder)
     home, project, folder = home.resolve(), project.resolve(), folder.resolve()
     sent = []
@@ -76,19 +78,19 @@ def run(bridge, exe, folder, measuring=False, baseline=False):
              BaseUrl=f"http://127.0.0.1:{server.server_port}/v1")])))
     env = dict(os.environ,TEXEED_HOME=str(home),CFFIXED_USER_HOME=str(home),TEXEED_MAC_BRIDGE=str(bridge.resolve()))
     try:
-        ids = create_branches(bridge, project, env)
+        ids = create_branches(bridge, project, env, include_right_cell=not measuring or measure_return)
         table = folder / "cases.json"
         table.write_text(json.dumps(ids))
         print("Evidence:", folder, flush=True)
         subprocess.run([exe, project, table, folder, *(["--measure"] if measuring else []), *(["--baseline"] if baseline else [])],
                        env=env, check=True, timeout=65)
-        assert len(sent) == (0 if measuring else 5), len(sent)
+        assert len(sent) == (0 if measuring else 6), len(sent)
         saved = json.loads(storage.read_text())["Conversations"]
         assert saved[0]["Draft"] == "源会话独立草稿" and saved[1]["Draft"] == "保留另一份草稿"
         if measuring:
             assert next(c for c in saved if c["Id"] == ids["table"])["Draft"] == "未发送的宽表草稿"
         else:
-            source_order = ["table","mixed","formula","tableImage","picture"]
+            source_order = ["table","mixed","formula","tableImage","picture","rightColumn"]
             for index, name in enumerate(source_order):
                 child = next(c for c in saved if c["Id"] == ids[name])
                 assert child["Draft"] == "" and len(child["Turns"]) == 1
@@ -103,11 +105,13 @@ def run(bridge, exe, folder, measuring=False, baseline=False):
                     assert anchor["Quote"] == MIXED
                 elif name == "formula":
                     assert anchor["Quote"] == FORMULA
+                elif name == "rightColumn":
+                    assert anchor["Quote"] == RIGHT_CELL
                 else:
                     assert anchor["Quote"] == "[图片] " + (PICTURE_ALT if name == "picture" else TABLE_ALT)
         return json.loads((folder / "metrics.json").read_text())
     finally:
-        for index in range(5):
+        for index in range(6):
             (folder / f"release-{index}").touch()
         server.shutdown()
         worker.join()
@@ -120,6 +124,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--exe", type=Path)
     parser.add_argument("--baseline")
+    parser.add_argument("--measure-table-return", action="store_true",
+                        help="Compare a working table baseline and measure returning to the sixth column")
     parser.add_argument("--pairs", type=int, default=7)
     args = parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
@@ -139,7 +145,9 @@ def main():
     for name in range(args.pairs+2):
         row = {"warmup":name<2}
         for stage,exe in versions[::(-1 if name%2 else 1)]:
-            row[stage] = run(args.bridge,exe,folder/f"p{name}-{stage}",measuring=True,baseline=stage=="previous")
+            row[stage] = run(args.bridge,exe,folder/f"p{name}-{stage}",measuring=True,
+                             baseline=stage=="previous" and not args.measure_table_return,
+                             measure_return=args.measure_table_return)
         pairs.append(row)
     medians = {stage:{k:statistics.median(p[stage]["measurement"][k] for p in pairs if not p["warmup"])
                 for k in pairs[0][stage]["measurement"]} for stage,_ in versions}

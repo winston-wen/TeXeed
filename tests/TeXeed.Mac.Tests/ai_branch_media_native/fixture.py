@@ -11,12 +11,13 @@ MIXED = "青岚公式前 $x^2+y^2=1$ 青岚公式后"
 FORMULA = "$x^2+y^2=1$"
 TABLE_ALT = "表内量块"
 PICTURE_ALT = "独立标定图片"
+RIGHT_CELL = "玄武最右栏"
 TABLE_IMAGE = f"![{TABLE_ALT}](table.png)"
 PICTURE = f"![{PICTURE_ALT}](fixture.png)"
 TABLE = "\n".join([
     "| 字段与量块 | 内联公式 | 丙侧长字段 | 丁侧长字段 | 戊侧长字段 | 己侧最右 |",
     "| --- | --- | --- | --- | --- | --- |",
-    f"| 朱砂普通单元 | {MIXED} | {'m' * 60} | {'n' * 56} | {'w' * 58} | 玄武最右栏 {'z' * 42} |",
+    f"| 朱砂普通单元 | {MIXED} | {'m' * 60} | {'n' * 56} | {'w' * 58} | {RIGHT_CELL} {'z' * 42} |",
     f"| {TABLE_IMAGE} | 第二行公式处 | 丙末 | 丁末 | 戊末 | 己末 |",
 ])
 BEFORE = "\n\n".join(f"来源段落 {n}，用于检查回源居中。" for n in range(30))
@@ -54,7 +55,7 @@ def fixture(root):
     return home, project, database
 
 
-def create_branches(bridge, project, env):
+def create_branches(bridge, project, env, include_right_cell=False):
     def call(command, **args):
         request = dict(command=command, root=str(project), conversationId="parent", preserveActiveConversation=True) | args
         response = subprocess.run([bridge], input=json.dumps(request, ensure_ascii=False), text=True, capture_output=True,
@@ -67,7 +68,8 @@ def create_branches(bridge, project, env):
     parent = next(c for c in notebook["conversations"] if c["id"] == "parent")
     source = parent["turns"][0]["segments"][0]
     ids = {}
-    for name, quote in CASES.items():
+    cases = CASES | ({"rightColumn": RIGHT_CELL} if include_right_cell else {})
+    for name, quote in cases.items():
         index = source["text"].index(quote)
         selection = dict(turnId="source-turn", segmentId=source["id"],
                          offset=index, length=len(quote), quote=quote, revision=source["revision"])
@@ -87,6 +89,8 @@ def create_branches(bridge, project, env):
             assert anchor["previewParts"][2]["text"] == " 青岚公式后"
         elif name == "formula":
             assert anchor["previewKind"] == "formula" and anchor["previewSource"] == FORMULA[1:-1]
+        elif name == "rightColumn":
+            assert anchor["quote"] == RIGHT_CELL
         else:
             assert anchor["previewKind"] == "image" and anchor["previewSource"] == (PICTURE_ALT if name == "picture" else TABLE_ALT)
         ids[name] = child["id"]

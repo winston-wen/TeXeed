@@ -607,12 +607,19 @@ private final class AIAnswerTextTable: NSTextTable {
         }
     }
 
-    func reveal(_ range: NSRange) {
+    func reveal(_ range: NSRange, alignSource: Bool = false) {
         guard hasHorizontalScroller, NSMaxRange(range) <= (textView.string as NSString).length,
               let manager = textView.layoutManager, let container = textView.textContainer else { return }
         let glyphs = manager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-        let box = manager.boundingRect(forGlyphRange: glyphs, in: container)
         let visible = contentView.bounds
+        if alignSource, glyphs.length > 0 {
+            let fragment = manager.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil)
+            let x = textView.textContainerOrigin.x + fragment.minX + manager.location(forGlyphAt: glyphs.location).x
+            // The source pointer follows the WPF document's BookmarkPoint.
+            if x < visible.minX || x > visible.maxX { scrollHorizontally(to: x - 20) }
+            return
+        }
+        let box = manager.boundingRect(forGlyphRange: glyphs, in: container)
         if box.minX < visible.minX && box.maxX <= visible.maxX { scrollHorizontally(to: box.minX - 8) }
         else if box.maxX > visible.maxX && box.minX >= visible.minX {
             scrollHorizontally(to: min(box.minX, box.maxX - visible.width + 8))

@@ -317,7 +317,7 @@ def build(sources, run, baseline=False, extra_fonts=()):
     flags = ["-D", "READER_BASELINE"] if baseline else []
     subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *flags,
                     *map(str, sorted(snapshot.glob("*.swift"))), str(probe_source),
-                    str(HERE / "TableDisplayCapture.swift"), "-o", str(probe)], check=True)
+                    str(Path(__file__).resolve().with_name("TableDisplayCapture.swift")), "-o", str(probe)], check=True)
     return probe
 
 

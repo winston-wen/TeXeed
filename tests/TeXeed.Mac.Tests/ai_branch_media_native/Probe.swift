@@ -74,6 +74,46 @@ import AppKit
             _ = window.makeFirstResponder(composer)
             composer.insertText(text, replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
         }
+        func rightSource(checkAlignment: Bool = true) async throws -> [Double] {
+            try await until("returned table is mounted") {
+                part("TeXeed.AIReadingTable") is AIReadingTable
+            }
+            let table = try require(part("TeXeed.AIReadingTable") as? AIReadingTable, "returned table")
+            let layout = try require(table.textView.layoutManager, "table text layout")
+            let source = (table.textView.string as NSString).range(of: "玄武最右栏")
+            try check(source.location != NSNotFound, "Returned table missed the sixth column source")
+            let glyph = layout.glyphIndexForCharacter(at: source.location)
+            let first = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minX + layout.location(forGlyphAt: glyph).x
+            let viewport = table.contentView.bounds
+            let expected = min(first - 20, table.documentWidth - viewport.width)
+            try check(expected > 0, "The source must start past the initial horizontal viewport")
+            if checkAlignment { try near(viewport.minX, expected, "right column returned at the WPF horizontal stop") }
+            return [viewport.minX, viewport.width, first - viewport.minX]
+        }
+        func pictureOverTable() async throws -> [Double] {
+            func picture() -> AIReadingPictureSurface? {
+                reader.subviews.compactMap { $0 as? AIReadingPictureSurface }
+                    .first { $0.accessibilityLabel() == "查看图片 · 独立标定图片" }
+            }
+            let table = try require(part("TeXeed.AIReadingTable") as? AIReadingTable, "returned table")
+            try await until("source image projects over the table") {
+                picture().map { !$0.frame.intersection(table.frame).isEmpty } == true
+            }
+            let surface = try require(picture(), "source image surface")
+            let intersection = surface.frame.intersection(table.frame).intersection(reader.visibleRect)
+            try check(!intersection.isEmpty, "The visible image and table do not overlap")
+            let point = NSPoint(x: intersection.midX, y: intersection.midY)
+            let hit = reader.hitTest(reader.convert(point, to: reader.superview))
+            try check(hit === surface, "The table covered the projected image's right-click target")
+            let event = try require(NSEvent.mouseEvent(with: .rightMouseDown, location: reader.convert(point, to: nil),
+                                                       modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                                                       context: nil, eventNumber: 0, clickCount: 1, pressure: 1), "image right click")
+            let menu = try require(hit?.menu(for: event), "projected picture menu")
+            try check(menu.items.contains { $0.title == "开辟新会话" } &&
+                      reader.selectedRange().location == surface.sourceOffset,
+                      "Overlapping right click did not select the picture's own source")
+            return [point.x, point.y, intersection.width, intersection.height]
+        }
 
         var evidence: [String: Any] = [:]
         let tableID = try require(ids["table"], "wide branch ID")
@@ -101,14 +141,14 @@ import AppKit
             wideTable = table
             wide = rect(table, in: view)
             try near(wide[0],32,"table guide")
-            try near(wide[2],786,"wide table viewport")
+            try near(wide[2],808,"wide table viewport")
             wideWidth = table.documentWidth
             try near(wideWidth,1776.74,"literal WPF column extent")
             if !measure {
                 initial = clip.bounds.minY
                 try pageRight(table, window: window)
                 wideOffset = table.contentView.bounds.minX
-                try near(wideOffset,786,"wide track page")
+                try near(wideOffset,808,"wide track page")
                 try near(clip.bounds.minY,initial,"outer reader moved during horizontal scroll")
                 try screenshot("table-wide")
             }
@@ -121,15 +161,15 @@ import AppKit
         view.layoutSubtreeIfNeeded()
         metrics["narrowLayoutMs"] = ms() - resize
         try await Task.sleep(for: .milliseconds(90))
-        if let table = wideTable { try near(table.frame.width,430,"narrow table viewport") }
+        if let table = wideTable { try near(table.frame.width,452,"narrow table viewport") }
         if let table = wideTable, !measure {
             let narrow = rect(table, in: view)
-            try near(narrow[2],430,"narrow table viewport")
+            try near(narrow[2],452,"narrow table viewport")
             try near(table.documentWidth,wideWidth,"grid dragged columns changed their extent")
             try near(table.contentView.bounds.minX,wideOffset,"grid drag lost horizontal offset")
             try pageRight(table, window: window)
             let narrowOffset = table.contentView.bounds.minX
-            try near(narrowOffset,wideOffset+430,"narrow track page")
+            try near(narrowOffset,wideOffset+452,"narrow track page")
             try near(clip.bounds.minY,initial,"outer reader moved while paging narrow table")
             try screenshot("table-narrow")
             evidence["table"] = ["wide": wide, "narrow": narrow, "documentWidth": wideWidth,
@@ -169,8 +209,9 @@ import AppKit
         }
 
         if !measure {
-            for (index, name) in ["table","mixed","formula","tableImage","picture"].enumerated() {
+            for (index, name) in ["table","mixed","formula","tableImage","picture","rightColumn"].enumerated() {
                 let id = try require(ids[name], name + " branch")
+                if name == "rightColumn" { window.setContentSize(NSSize(width: 520, height: 727)) }
                 try await select(id) { part("TeXeed.AI.DraftOrigin.Return") != nil }
                 switch name {
                 case "mixed":
@@ -219,6 +260,13 @@ import AppKit
                 back.performClick(nil)
                 try await until("returns to existing source") { controller.currentConversationID == "parent" && composer.string == "源会话独立草稿" }
                 try check(window.firstResponder === window, "Returning from the origin did not activate the workspace")
+                if name == "rightColumn" {
+                    evidence["rightBeforeSend"] = try await rightSource()
+                    evidence["pictureOverTable"] = try await pictureOverTable()
+                    let table = try require(part("TeXeed.AIReadingTable") as? AIReadingTable, "returned table")
+                    table.scrollHorizontally(to: 0)
+                    try near(table.contentView.bounds.minX, 0, "parked table before the post-send return")
+                }
                 try await select(id) { part("TeXeed.AI.DraftOrigin.Return") != nil }
                 write("合成首问 " + name)
                 try require(controls("发送"), "send").performClick(nil)
@@ -231,7 +279,21 @@ import AppKit
                 }
                 try require(part("TeXeed.AI.BranchUpstream") as? NSButton, "new sent round upstream").performClick(nil)
                 try await until("post-send navigation returns to the source") { controller.currentConversationID == "parent" && composer.string == "源会话独立草稿" }
+                if name == "rightColumn" { evidence["rightAfterSend"] = try await rightSource() }
             }
+        } else if let rightID = ids["rightColumn"] {
+            window.setContentSize(NSSize(width: 520, height: 727))
+            try await select(rightID) { part("TeXeed.AI.DraftOrigin.Return") != nil }
+            let back = try require(part("TeXeed.AI.DraftOrigin.Return") as? NSButton, "draft origin return")
+            let returnMemory = heap(), returnStart = ms()
+            back.performClick(nil)
+            try await until("measured source became active") { controller.currentConversationID == "parent" && composer.string == "源会话独立草稿" }
+            evidence["rightReturn"] = try await rightSource(checkAlignment: false)
+            metrics["returnMs"] = ms() - returnStart
+            try await Task.sleep(for: .milliseconds(150))
+            metrics["returnSettledMs"] = ms() - returnStart
+            metrics["returnNetHeap"] = Double(heap() - returnMemory)
+            metrics["returnControls"] = Double(count())
         }
         return ["geometry": evidence, "measurement": metrics]
     }
