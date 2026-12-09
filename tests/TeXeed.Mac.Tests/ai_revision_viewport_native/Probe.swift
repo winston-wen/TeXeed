@@ -32,6 +32,11 @@ import CoreText
     static func run() async throws {
         let project = CommandLine.arguments[1]
         let output = URL(fileURLWithPath: CommandLine.arguments[2])
+        if let recovery = CommandLine.arguments.firstIndex(of: "--recovery") {
+            try await runRecovery(project: project, gate: output.appendingPathComponent("gate"),
+                                  mode: CommandLine.arguments[recovery + 1], output: output)
+            return
+        }
         if CommandLine.arguments.contains("--menus") {
             try await runMenus(project: project, output: output, baseline: CommandLine.arguments.contains("--baseline"))
             return
@@ -208,6 +213,134 @@ import CoreText
             }
         }
         print("PASS AppKit paragraph 44 \(before) → \(entry) and saved \(saveBefore) → \(after) → \(stable), single caret, actual split/join")
+    }
+
+    static func runRecovery(project: String, gate: URL, mode: String, output: URL) async throws {
+        let window = RevisionProbeWindow(contentRect: NSRect(x: -30_000, y: -30_000, width: 740, height: 720),
+                                         styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        window.order(.below, relativeTo: 0)
+        defer { window.orderOut(nil) }
+        let pane = AIWorkspaceView(frame: .zero)
+        window.contentView = pane
+        let controller = AIWorkspaceController(view: pane, window: window)
+        controller.show(root: project, selecting: "main")
+        func reader(in view: AIWorkspaceView) -> NSTextView? {
+            walk(view).compactMap { $0 as? AIReadingTextView }.first
+        }
+        func editing(in view: AIWorkspaceView) -> NSTextView? {
+            walk(view).compactMap { $0 as? NSTextView }.first {
+                $0.accessibilityLabel() == "正在整理的回答段落" && !$0.isHiddenOrHasHiddenAncestor
+            }
+        }
+        try await until("original reply opened") { reader(in: pane)?.string.contains("第二段原文。") == true }
+        let start = clock(), memory = heap()
+        pane.onEditAnswer?("target", nil)
+        try await until("first paragraph focused") {
+            editing(in: pane)?.string == "第一段原文。" && window.firstResponder === editing(in: pane)
+        }
+        let panel = try require("active revision panel", pane.focusedRevisionPanel)
+        let first = try require("first editor", editing(in: pane))
+        let draftFault = gate.appendingPathComponent("fail-aiRevisionDraft")
+        let commitFault = gate.appendingPathComponent("fail-aiRevisionCommit")
+        let draftHold = gate.appendingPathComponent("hold-draft")
+        try Data().write(to: mode == "retire" ? draftHold : draftFault)
+        if mode == "commit" { try Data().write(to: commitFault) }
+        first.insertText("第一段修改保留。", replacementRange: NSRange(location: 0, length: first.string.utf16.count))
+        let secondRow = try require("second source row", panel.rows.first { $0.text == "第二段原文。" })
+        panel.activate(secondRow, top: nil)
+        try await until("second paragraph focused") {
+            editing(in: pane)?.string == "第二段原文。" && window.firstResponder === editing(in: pane)
+        }
+        let second = try require("second editor", editing(in: pane))
+        second.insertText("第二段修改。", replacementRange: NSRange(location: 0, length: second.string.utf16.count))
+        if mode == "retire" {
+            second.insertText("再继续", replacementRange: NSRange(location: second.string.utf16.count - 1, length: 0))
+            panel.activate(try require("protected table row", panel.rows.first(where: \.locked)), top: nil)
+            try await until("draft is already writing with no editable row focused") {
+                editing(in: pane) == nil && FileManager.default.fileExists(atPath: gate.appendingPathComponent("draft-awaiting-release").path)
+            }
+            controller.close()
+            var finished = false
+            let cleanup = Task { await controller.finishCleanup(); finished = true }
+            try await Task.sleep(for: .milliseconds(450))
+            let waited = !finished
+            try FileManager.default.removeItem(at: draftHold)
+            await cleanup.value
+            try check(waited, "Closing the workspace finished before the in-flight draft write")
+            let reopened = AIWorkspaceView(frame: .zero)
+            window.contentView = reopened
+            let returning = AIWorkspaceController(view: reopened, window: window)
+            returning.show(root: project, selecting: "main")
+            try await until("reopen after an in-flight write") { reader(in: reopened)?.string.contains("第二段原文。") == true }
+            reopened.onEditAnswer?("target", nil)
+            try await until("in-flight draft is available when editing again") { editing(in: reopened)?.string == "第一段修改保留。" }
+            returning.close()
+            await returning.finishCleanup()
+            return
+        }
+        let beforeFailure = clock()
+        if mode == "commit" {
+            try check(second.performKeyEquivalent(with: try key(window, code: 1, characters: "s", modifiers: .control)),
+                      "The first save command did not reach the editor")
+            try await until("commit failed and the paragraph was enabled again") {
+                FileManager.default.fileExists(atPath: gate.appendingPathComponent("denied-aiRevisionCommit").path)
+                    && !panel.busy && second.isEditable
+            }
+            try FileManager.default.removeItem(at: commitFault)
+        } else {
+            pane.onEditAnswer?("other", nil)
+            try await until("switch failed and showed an error") {
+                window.attachedSheet != nil &&
+                    FileManager.default.fileExists(atPath: gate.appendingPathComponent("denied-aiRevisionDraft").path)
+            }
+            window.endSheet(try require("save error sheet", window.attachedSheet), returnCode: .alertFirstButtonReturn)
+            try await until("editing returns to the old turn") {
+                window.attachedSheet == nil && !panel.busy && second.isEditable
+            }
+        }
+        let failed = clock()
+        try check(second.string == "第二段修改。" && window.firstResponder === second,
+                  "Failure lost the draft or displaced the editing focus")
+        second.insertText("再继续", replacementRange: NSRange(location: second.string.utf16.count - 1, length: 0))
+        try FileManager.default.removeItem(at: draftFault)
+        if mode == "commit" {
+            try check(second.performKeyEquivalent(with: try key(window, code: 1, characters: "s", modifiers: .control)),
+                      "The retry save command did not reach the editor")
+            try await until("the retry returns to the published answer") {
+                !controller.isEditingAnswer && reader(in: pane)?.string.contains("第二段修改再继续。") == true
+            }
+        } else {
+            pane.onEditAnswer?("other", nil)
+            try await until("the other turn opens after the old draft is saved") {
+                editing(in: pane)?.string == "其他轮次保持原样。"
+            }
+        }
+        let ready = clock()
+        controller.close()
+        await controller.finishCleanup()
+        let reopened = AIWorkspaceView(frame: .zero)
+        window.contentView = reopened
+        let returning = AIWorkspaceController(view: reopened, window: window)
+        returning.show(root: project, selecting: "main")
+        try await until("new controller opened the saved conversation") {
+            reader(in: reopened)?.string.contains("其他轮次保持原样。") == true
+        }
+        let returned = clock()
+        if mode == "switch" {
+            reopened.onEditAnswer?("target", nil)
+            try await until("the original turn reopened in the editor") { editing(in: reopened) != nil }
+        }
+        let visible = walk(reopened).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+        let metrics: [String: Any] = [
+            "openAndEditMs": beforeFailure - start, "failureMs": failed - beforeFailure,
+            "retryMs": ready - failed, "reopenMs": returned - ready, "netHeapBytes": heap() - memory,
+            "visibleControls": visible.filter { $0 is NSControl }.count
+        ]
+        try JSONSerialization.data(withJSONObject: metrics, options: [.sortedKeys, .prettyPrinted])
+            .write(to: output.appendingPathComponent("recovery-metrics.json"))
+        returning.close()
+        await returning.finishCleanup()
     }
 
     static func runMenus(project: String, output: URL, baseline: Bool) async throws {

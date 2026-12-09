@@ -1173,6 +1173,8 @@ WPF 端对包含公式、会话引用和已填写练习框的同一张表调用�
 
 WPF 专项 `--ai-turn-input-only` 从会话发送问题，按真实模型工具协议出题，从题旁确认并在原轮续答，覆盖重开、非末轮、再次出题、重复确认、中止和重试。`--ai-revision-table-only` 与 `--revision-editor-only` 覆盖手动整理与 AI 写回的顺序和落盘失败后的草稿。原生性能夹具 `--ai-turn-input-perf-only` 在同一条旧版改稿澄清上交替点选两项。0.6.11 与本版各独立启动三次，每次预热四次再采十四次。选择至写入的中位数为 0.109 和 0.118 毫秒，计入调度至空闲为 0.248 和 0.249 毫秒。UI 线程分配从 5,224 增至 5,632 字节，等待题增加两个可见操作，普通练习保留原有控件。当前题的字段定义在轮次内复用。[原生样本](../tests/performance-baselines/blocking-questions-20261127/native.json)
 
+macOS 在手动提交和切换轮次时保留所有待存段落，收到成功响应后再清除。关闭工作区会等待已启动的整理稿写入。构建 239 和 240 用两段编辑、存盘故障和独立控制器重开复测。同机七对中，重试完成的配对中位差为 −18.160 ms，净在用堆 +14,496 B。 [KUMA、AppKit 与浏览器复测](../tests/performance-baselines/macos-ai-revision-save-recovery-20261209/)
+
 Chromium 原型的改稿澄清夹具在相同 1250 × 900 窗口中预热两次、采七次。由改稿指令到显示澄清题，中位同步时间从 6.5 降至 4.9 毫秒，计入两帧为 25.2 和 27.3 毫秒，分配抽样为 189,836 和 170,076 字节，均有三个可见控件。表前说明的改稿写回由 7.7 降至 4.0 毫秒，计入两帧为 25.3 和 26.0 毫秒，分配抽样为 181,316 和 166,240 字节，两版均有三个可见控件。[澄清题样本](../tests/performance-baselines/blocking-questions-20261127/clarification-browser.json) · [改稿样本](../tests/performance-baselines/blocking-questions-20261127/browser.json)
 
 ### 确认后原轮续答的状态灯（0.6.13）

@@ -379,12 +379,15 @@ enum ProjectFileRenameConflict: Error {
             revisionDraftDelay?.cancel()
             let pending = drainRevisionEdits(adding: panel.activeChange)
             let previous = revisionWrites
-            let save = Task { [weak self] in
-                await previous?.value
-                do { _ = try await self?.revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: pending) }
-                catch { self?.view.showNotice(error.localizedDescription) }
+            if previous != nil || !pending.isEmpty {
+                let save = Task { [weak self] in
+                    await previous?.value
+                    guard !pending.isEmpty else { return }
+                    do { _ = try await self?.revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: pending) }
+                    catch { self?.view.showNotice(error.localizedDescription) }
+                }
+                cleanupTasks.append(save)
             }
-            if !pending.isEmpty { cleanupTasks.append(save) }
         }
         revisionPanel = nil
         view.setRevisionPanel(nil)
@@ -1941,9 +1944,13 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func drainRevisionEdits(adding edit: AIRevisionChange? = nil) -> [AIRevisionChange] {
+    private func revisionEdits(adding edit: AIRevisionChange? = nil) -> [AIRevisionChange] {
         if let edit { pendingRevisionEdits[edit.row] = edit }
-        let changes = Array(pendingRevisionEdits.values)
+        return Array(pendingRevisionEdits.values)
+    }
+
+    private func drainRevisionEdits(adding edit: AIRevisionChange? = nil) -> [AIRevisionChange] {
+        let changes = revisionEdits(adding: edit)
         pendingRevisionEdits.removeAll()
         return changes
     }
@@ -1962,8 +1969,8 @@ enum ProjectFileRenameConflict: Error {
                 if revisionPanel === panel { panel.display(value, keepEditing: true) }
             } catch {
                 if revisionPanel === panel {
-                    for edit in changes where pendingRevisionEdits[edit.row] == nil { pendingRevisionEdits[edit.row] = edit }
-                    panel.setBusy(false, note: error.localizedDescription)
+                    restorePendingRevisionEdits(changes)
+                    if !panel.busy { panel.setBusy(false, note: error.localizedDescription) }
                 }
             }
         }
@@ -2113,10 +2120,20 @@ enum ProjectFileRenameConflict: Error {
         guard let panel = revisionPanel, let root, let id = selectedID else { return }
         revisionDraftDelay?.cancel()
         await revisionWrites?.value
-        let changes = drainRevisionEdits(adding: panel.activeChange)
+        guard revisionPanel === panel else { return }
+        guard !panel.busy else { throw BridgeError(message: "正在保存，请稍候。") }
+        let changes = revisionEdits(adding: panel.activeChange)
         if !changes.isEmpty {
-            _ = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: changes)
+            panel.setBusy(true)
+            do {
+                _ = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: changes)
+            } catch {
+                if revisionPanel === panel { panel.setBusy(false) }
+                throw error
+            }
         }
+        guard revisionPanel === panel else { return }
+        pendingRevisionEdits.removeAll(keepingCapacity: true)
         revisionPanel = nil
         view.setRevisionPanel(nil)
     }
@@ -2128,13 +2145,17 @@ enum ProjectFileRenameConflict: Error {
         revisionTask = Task { [weak self, weak panel] in
             guard let self, let panel else { return }
             await revisionWrites?.value
-            let staged = drainRevisionEdits(adding: panel.activeChange)
+            guard revisionPanel === panel else { return }
+            // The bridge can fail before its durable draft write. Keep all
+            // edited rows available for another save or for closing the tab.
+            let staged = revisionEdits(adding: panel.activeChange)
             do {
                 let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
                 let saved = try await revisionRequest("aiRevisionCommit", root: root, id: id, revision: panel.revision, changes: staged, profile: profiles.active)
                 guard self.root == root, selectedID == id, revisionPanel === panel else { return }
                 let location = panel.visibleAnchor()
                 if view.focusedRevisionPanel === panel, let window = view.window { _ = window.makeFirstResponder(window) }
+                pendingRevisionEdits.removeAll(keepingCapacity: true)
                 revisionPanel = nil
                 view.setRevisionPanel(nil)
                 if let snapshot = saved.notebook,
@@ -2147,7 +2168,9 @@ enum ProjectFileRenameConflict: Error {
                     view.restoreRevisionReading(turn: saved.turnId, row: row, windowTop: location.top)
                 }
                 view.showNotice("已保存用户修订。")
-            } catch { panel.setBusy(false, note: error.localizedDescription) }
+            } catch {
+                if revisionPanel === panel { panel.setBusy(false, note: error.localizedDescription) }
+            }
         }
     }
 

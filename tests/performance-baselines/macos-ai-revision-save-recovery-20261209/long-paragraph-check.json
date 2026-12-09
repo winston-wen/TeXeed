@@ -1,0 +1,50 @@
+[
+  {
+    "pair": 0,
+    "variant": "before",
+    "exit": 1,
+    "message": "fixture did not put paragraph 44 at y150: 525.5 expected 530.5"
+  },
+  {
+    "pair": 0,
+    "variant": "candidate",
+    "exit": 1,
+    "message": "splitting moved the adjacent paragraph: 584.75 → 566.375"
+  },
+  {
+    "pair": 1,
+    "variant": "candidate",
+    "exit": 1,
+    "message": "fixture did not put paragraph 44 at y150: 525.5 expected 530.5"
+  },
+  {
+    "pair": 1,
+    "variant": "before",
+    "exit": 1,
+    "message": "splitting moved the adjacent paragraph: 585.25 → 566.875"
+  },
+  {
+    "pair": 2,
+    "variant": "before",
+    "exit": 1,
+    "message": "fixture did not put paragraph 44 at y150: 525.5 expected 530.5"
+  },
+  {
+    "pair": 2,
+    "variant": "candidate",
+    "exit": 1,
+    "message": "fixture did not put paragraph 44 at y150: 525.5 expected 530.5"
+  },
+  {
+    "pair": 3,
+    "variant": "candidate",
+    "exit": 1,
+    "message": "splitting moved the adjacent paragraph: 585.25 → 567.125"
+  },
+  {
+    "pair": 3,
+    "variant": "before",
+    "exit": 1,
+    "message": "fixture did not put paragraph 44 at y150: 525.5 expected 530.5"
+  }
+]

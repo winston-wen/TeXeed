@@ -90,6 +90,7 @@ async function checkRevisionFinish(page){
      {id:'first-edit',question:'整理前一轮',answer:'保留这一轮的草稿。',segments:[]},
      {id:'second-edit',question:'整理后一轮',answer:Array.from({length:48},(_,i)=>
        '第 '+(i+1)+' 段，核对符号、公式和上一步的结果。').join('\n\n'),segments:[]}];
+   current().draft='保留未发送的主草稿。';
    renderConversation();persist();
  });
  await page.waitForFunction(()=>!restoring);
@@ -106,6 +107,11 @@ async function checkRevisionFinish(page){
  await page.locator('#revise-here').click();
  const field=page.locator('[data-id="'+id+'"] .words'),editor=page.locator('#second-edit .revision-editor');
  assert.equal(await field.evaluate(el=>el===document.activeElement),true);
+ const prior=editor.locator('[data-id="second-edit-p25"] .words');
+ await prior.click();
+ await placeAtParagraphEnd(prior);
+ await page.keyboard.insertText('相邻段修订保留。');
+ await field.click();
  await placeAtParagraphEnd(field);
  await page.keyboard.insertText('已订正。');
  await page.keyboard.press('Escape');assert.equal(await editor.locator('[contenteditable=true]').count(),0);
@@ -117,6 +123,8 @@ async function checkRevisionFinish(page){
  await page.keyboard.press('Control+s');
  assert.equal(await editor.count(),1);assert.match(await editor.locator('.revision-notice').innerText(),/无法保存/);
  assert.equal(await page.evaluate(()=>current().turns[1].readingRevisions?.length||0),0);
+ assert.match(await prior.textContent(),/相邻段修订保留/);
+ assert.match(await field.textContent(),/已订正/);
  await page.evaluate(()=>{Storage.prototype.setItem=window.originalSetItem;delete window.originalSetItem;});
  await page.keyboard.press('Control+s');assert.equal(await editor.count(),0);
  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -124,6 +132,8 @@ async function checkRevisionFinish(page){
  assert(Math.abs(after-y)<=2,'完成整理时正在读的段落移动了 '+(after-y)+' px');
  console.log('Active paragraph displacement after finishing:',(after-y).toFixed(2),'px');
  await page.reload();assert.match(await reading.textContent(),/已订正/);
+ assert.match(await page.locator('#second-edit-p25 p').textContent(),/相邻段修订保留/);
+ assert.equal(await page.locator('#composer').inputValue(),'保留未发送的主草稿。');
  assert.deepEqual(await page.evaluate(()=>current().turns.map(t=>[t.readingRevisions?.length||0,!!t.readingRevisionDraft])),[[0,true],[1,false]]);
 }
 

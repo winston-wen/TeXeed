@@ -1,0 +1,181 @@
+{
+  "beforeCommit": {
+    "published": [
+      "第一段原文。",
+      "第二段修改再继续。"
+    ],
+    "draft": [],
+    "history": [
+      "ai",
+      "user"
+    ],
+    "composer": "保留主编辑框草稿",
+    "otherPublished": "其他轮次保持原样。",
+    "requests": [
+      {
+        "command": "aiRevisionCommit",
+        "denied": true,
+        "rows": 2
+      },
+      {
+        "command": "aiRevisionCommit",
+        "denied": false,
+        "rows": 1
+      }
+    ],
+    "metrics": {
+      "failureMs": 109.00775000452995,
+      "netHeapBytes": 2379936,
+      "openAndEditMs": 243.84762498736382,
+      "reopenMs": 444.7622500061989,
+      "retryMs": 350.2649166584015,
+      "visibleControls": 23
+    }
+  },
+  "beforeSwitch": {
+    "published": [
+      "第一段原文。",
+      "第二段原文。"
+    ],
+    "draft": [
+      "第一段原文。",
+      "第二段修改再继续。"
+    ],
+    "history": [],
+    "composer": "保留主编辑框草稿",
+    "otherPublished": "其他轮次保持原样。",
+    "requests": [
+      {
+        "command": "aiRevisionDraft",
+        "denied": true,
+        "rows": 2
+      },
+      {
+        "command": "aiRevisionDraft",
+        "denied": false,
+        "rows": 1
+      },
+      {
+        "command": "aiRevisionDraft",
+        "denied": false,
+        "rows": 1
+      },
+      {
+        "command": "aiRevisionDraft",
+        "denied": false,
+        "rows": 1
+      }
+    ],
+    "metrics": {
+      "failureMs": 605.9562083482742,
+      "netHeapBytes": 5017920,
+      "openAndEditMs": 244.16512498259544,
+      "reopenMs": 620.7960833311081,
+      "retryMs": 636.1557083427906,
+      "visibleControls": 23
+    }
+  },
+  "candidateCommit": {
+    "published": [
+      "第一段修改保留。",
+      "第二段修改再继续。"
+    ],
+    "draft": [],
+    "history": [
+      "ai",
+      "user"
+    ],
+    "composer": "保留主编辑框草稿",
+    "otherPublished": "其他轮次保持原样。",
+    "requests": [
+      {
+        "command": "aiRevisionCommit",
+        "denied": true,
+        "rows": 2
+      },
+      {
+        "command": "aiRevisionCommit",
+        "denied": false,
+        "rows": 2
+      }
+    ],
+    "metrics": {
+      "failureMs": 108.94495832920074,
+      "netHeapBytes": 2391344,
+      "openAndEditMs": 264.8282916545868,
+      "reopenMs": 479.8285416662693,
+      "retryMs": 372.11445835232735,
+      "visibleControls": 23
+    }
+  },
+  "candidateSwitch": {
+    "published": [
+      "第一段原文。",
+      "第二段原文。"
+    ],
+    "draft": [
+      "第一段修改保留。",
+      "第二段修改再继续。"
+    ],
+    "history": [],
+    "composer": "保留主编辑框草稿",
+    "otherPublished": "其他轮次保持原样。",
+    "requests": [
+      {
+        "command": "aiRevisionDraft",
+        "denied": true,
+        "rows": 2
+      },
+      {
+        "command": "aiRevisionDraft",
+        "denied": false,
+        "rows": 2
+      },
+      {
+        "command": "aiRevisionDraft",
+        "denied": false,
+        "rows": 1
+      },
+      {
+        "command": "aiRevisionDraft",
+        "denied": false,
+        "rows": 1
+      }
+    ],
+    "metrics": {
+      "failureMs": 572.8944166600704,
+      "netHeapBytes": 7542336,
+      "openAndEditMs": 287.32220831513405,
+      "reopenMs": 542.4454999864101,
+      "retryMs": 502.7590833604336,
+      "visibleControls": 23
+    }
+  },
+  "candidateRetire": {
+    "published": [
+      "第一段原文。",
+      "第二段原文。",
+      "| 只读列 |\n| --- |\n| 保留 |"
+    ],
+    "draft": [
+      "第一段修改保留。",
+      "第二段修改再继续。",
+      "| 只读列 |\n| --- |\n| 保留 |"
+    ],
+    "history": [],
+    "composer": "保留主编辑框草稿",
+    "otherPublished": "其他轮次保持原样。",
+    "requests": [
+      {
+        "command": "aiRevisionDraft",
+        "denied": false,
+        "rows": 2
+      },
+      {
+        "command": "aiRevisionDraft",
+        "denied": false,
+        "rows": 1
+      }
+    ]
+  }
+}

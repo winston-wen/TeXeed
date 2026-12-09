@@ -75,12 +75,30 @@ def navigation_fixture(directory):
     notebook.write_text(json.dumps(result, ensure_ascii=False))
     return project, home, notebook, answer
 
+
+def recovery_fixture(directory, *, locked_row=False):
+    project, home, notebook, _ = fixture(directory)
+    book = json.loads(notebook.read_text())
+    conversation = book["Conversations"][0]
+    answer = "第一段原文。\n\n第二段原文。"
+    if locked_row:
+        answer += "\n\n| 只读列 |\n| --- |\n| 保留 |"
+    conversation["Turns"] = [
+        dict(Id="target", Question="整理两段", Answer=answer),
+        dict(Id="other", Question="另一轮", Answer="其他轮次保持原样。"),
+    ]
+    notebook.write_text(json.dumps(book, ensure_ascii=False))
+    return project, home, notebook
+
+
 def run(args):
     args.output.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix='revision-', dir=args.output.resolve()))
     print(f'Evidence: {directory}', flush=True)
     binary = args.binary or build(args.sources, directory)
-    if args.structure:
+    if args.recovery:
+        project, home, notebook = recovery_fixture(directory, locked_row=args.recovery == "retire")
+    elif args.structure:
         bridge_fixture = runpy.run_path(str(HERE.parent / 'ai_revision_undo_bridge.py'))
         project, home, notebook, branches = bridge_fixture['seed'](directory)
     elif args.navigation or args.menus:
@@ -89,6 +107,15 @@ def run(args):
         project, home, notebook, paragraphs = fixture(directory)
     env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(args.bridge.resolve()), CFFIXED_USER_HOME=str(home))
     invocation = [binary, project, directory]
+    if args.recovery:
+        gate = directory / "gate"
+        gate.mkdir()
+        wrapper = gate / "bridge"
+        shutil.copy2(HERE / "recovery_gate.py", wrapper)
+        wrapper.chmod(0o700)
+        env.update(TEXEED_REVISION_TEST_GATE=str(gate), TEXEED_REVISION_TEST_BRIDGE=env["TEXEED_MAC_BRIDGE"],
+                   TEXEED_MAC_BRIDGE=str(wrapper))
+        invocation.extend(("--recovery", args.recovery))
     if args.baseline:
         invocation.append('--baseline')
     if args.escape:
@@ -104,6 +131,22 @@ def run(args):
     subprocess.run(invocation, env=env, timeout=60, check=True)
     book = json.loads(notebook.read_text())
     saved = book['Conversations'][0]
+    if args.recovery:
+        target, other = saved["Turns"]
+        desired = ["第一段修改保留。", "第二段修改再继续。"]
+        assert saved["Draft"] == "保留主编辑框草稿"
+        assert other["Answer"] == "其他轮次保持原样。" and not other.get("RevisionHistory")
+        if args.recovery == "commit":
+            observed = target["Answer"].split("\n\n")
+            assert [revision["Author"] for revision in target["RevisionHistory"]] == ["ai", "user"]
+            assert not target.get("UserRevisionDraft")
+        else:
+            assert target["Answer"].startswith("第一段原文。\n\n第二段原文。")
+            observed = [row["Text"] for row in target["UserRevisionDraft"]["Rows"][:2]]
+            assert not target.get("RevisionHistory")
+        if not args.observe_recovery:
+            assert observed == desired, (observed, desired)
+        return directory
     if args.navigation or args.menus:
         [turn] = saved['Turns']
         assert turn['Answer'] == answer and not turn.get('UserRevisionDraft') and not turn.get('RevisionHistory')
@@ -139,4 +182,6 @@ if __name__ == '__main__':
     parser.add_argument('--navigation', action='store_true')
     parser.add_argument('--menus', action='store_true', help='Exercise revision context commands, submenu and protected rows')
     parser.add_argument('--measure', action='store_true', help='Measure UI without screenshot drawing between operations')
+    parser.add_argument('--recovery', choices=('commit', 'switch', 'retire'))
+    parser.add_argument('--observe-recovery', action='store_true', help='Allow historical builds to record a lost paragraph')
     run(parser.parse_args())
