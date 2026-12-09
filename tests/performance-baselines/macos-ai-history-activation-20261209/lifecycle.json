@@ -1,0 +1,16 @@
+{
+  "closedPendingHistoryStaysClosed": true,
+  "firstOpenedWhileHeld": true,
+  "keyAfterClose": "第 1 轮 · 编辑历史",
+  "keyAfterRelease": "第 2 轮 · 编辑历史",
+  "keyBeforeRelease": "第 2 轮 · 编辑历史",
+  "keyOrder": [
+    "第 1 轮 · 编辑历史",
+    "第 2 轮 · 编辑历史"
+  ],
+  "loadsAfterConversationSwitch": true,
+  "netHeapBytes": 10486800,
+  "secondReadyMs": 529.572875,
+  "visibleControls": 5,
+  "windowsSettledMs": 724.360417
+}

@@ -32,6 +32,10 @@ import Darwin
         owner.alphaValue = 0
         owner.orderFrontRegardless()
         defer { owner.orderOut(nil) }
+        if CommandLine.arguments.contains("--activation-order") {
+            return try await activationOrder(root: root, owner: owner,
+                observe: before || CommandLine.arguments.contains("--observe-activation-order"))
+        }
 
         func load(_ id: String? = nil, row: String? = nil) async throws -> AIRevisionHistoryPage {
             var request = BridgeRequest("aiRevisionHistory")
@@ -206,6 +210,107 @@ import Darwin
         result["closedEscapeRetainedWindow"] = true
         result["selectorCancelAndCommit"] = true
         return result
+    }
+
+    static func activationOrder(root: String, owner: NSWindow, observe: Bool) async throws -> [String: Any] {
+        let gatePath = try unwrap(ProcessInfo.processInfo.environment["TEXEED_HISTORY_TEST_GATE"], "Missing history gate")
+        let gate = URL(fileURLWithPath: gatePath)
+        let release = gate.appendingPathComponent("release")
+        let ready = gate.appendingPathComponent("first-ready")
+        defer { try? Data().write(to: release) }
+        let pane = AIWorkspaceView(frame: .zero)
+        owner.contentView = pane
+        owner.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        try await until("owner window actually key") { NSApp.isActive && owner.isKeyWindow }
+        let controller = AIWorkspaceController(view: pane, window: owner)
+        controller.show(root: root, selecting: "root")
+        let reader = try unwrap(views(pane).compactMap { $0 as? AIReadingTextView }.first, "Missing conversation reader")
+        try await until("both orders in the conversation") { reader.string.contains("第二扇历史窗口") }
+        let first = "第 1 轮 · 编辑历史", second = "第 2 轮 · 编辑历史"
+        func history(_ title: String) -> NSWindow? { owner.childWindows?.first { $0.title == title } }
+        func content(_ title: String) -> String {
+            guard let root = history(title)?.contentView else { return "" }
+            return views(root).compactMap { $0 as? AIReadingTextView }.first?.string ?? ""
+        }
+        var keyOrder: [String] = []
+        let observer = NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification,
+                                                               object: nil, queue: .main) { notification in
+            MainActor.assumeIsolated {
+                if let window = notification.object as? NSWindow, window.parent === owner {
+                    window.alphaValue = 0
+                    keyOrder.append(window.title)
+                }
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        let start = ContinuousClock.now, memory = bytes()
+        pane.onRevisionHistory?("history")
+        try await until("the first response held by the bridge gate") {
+            FileManager.default.fileExists(atPath: ready.path)
+        }
+        let firstOpenedWhileHeld = history(first)?.isVisible == true
+        owner.makeKey()
+        pane.onRevisionHistory?("history-fast")
+        try await until("the second window has its actual answer") { content(second).contains("第二轮已保存短答") }
+        let secondReadyMs = ms(start)
+        let keyBeforeRelease = NSApp.keyWindow?.title ?? ""
+        try Data().write(to: release)
+        try await until("first window receives its delayed historical body") { content(first).contains("AI 最新版本") }
+        try await Task.sleep(for: .milliseconds(150))
+        let keyAfterRelease = NSApp.keyWindow?.title ?? ""
+        let creationOrder = keyOrder
+        let windowsSettledMs = ms(start), netHeap = bytes() - memory
+        let controls = [history(first), history(second)].compactMap { $0?.contentView }.flatMap(views).filter {
+            $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+        }.count
+        let active = try unwrap(NSApp.keyWindow, "No active history after loading")
+        active.close()
+        try await until("the other history receives focus when the front one closes") {
+            let expected = keyAfterRelease == first ? second : first
+            return NSApp.keyWindow?.title == expected
+        }
+        let restored = NSApp.keyWindow?.title ?? ""
+        NSApp.keyWindow?.close()
+        try await until("project regains key after closing both windows") { owner.isKeyWindow }
+        var report: [String: Any] = ["firstOpenedWhileHeld": firstOpenedWhileHeld, "keyOrder": creationOrder,
+            "keyBeforeRelease": keyBeforeRelease, "keyAfterRelease": keyAfterRelease, "keyAfterClose": restored,
+            "secondReadyMs": secondReadyMs, "windowsSettledMs": windowsSettledMs, "netHeapBytes": netHeap, "visibleControls": controls]
+        if !observe {
+            try check(firstOpenedWhileHeld && Array(creationOrder.prefix(2)) == [first, second],
+                      "History windows opened in response order: \(creationOrder), first present=\(firstOpenedWhileHeld)")
+            try check(keyBeforeRelease == second && keyAfterRelease == second && restored == first,
+                      "A loaded history stole another window's focus")
+            if CommandLine.arguments.contains("--activation-lifecycle") {
+                try FileManager.default.removeItem(at: release)
+                try FileManager.default.removeItem(at: ready)
+                pane.onRevisionHistory?("history")
+                try await until("another pending initial page") { FileManager.default.fileExists(atPath: ready.path) }
+                owner.makeKey()
+                pane.onSelect?("secondary")
+                try await until("switched to the other conversation") { reader.string.contains("切换后的会话") }
+                try Data().write(to: release)
+                try await until("history of the original conversation still loads") { content(first).contains("AI 最新版本") }
+                try check(owner.isKeyWindow, "Loading the old conversation's history reactivated it")
+                history(first)?.close()
+                pane.onSelect?("root")
+                try await until("returned to the first conversation") { reader.string.contains("第二扇历史窗口") }
+
+                try FileManager.default.removeItem(at: release)
+                try FileManager.default.removeItem(at: ready)
+                pane.onRevisionHistory?("history")
+                try await until("a pending history to close") { FileManager.default.fileExists(atPath: ready.path) }
+                try unwrap(history(first), "Pending history never opened").close()
+                try Data().write(to: release)
+                try await Task.sleep(for: .milliseconds(260))
+                try check(history(first) == nil && owner.isKeyWindow, "Closed history was reopened by its response")
+                report["loadsAfterConversationSwitch"] = true
+                report["closedPendingHistoryStaysClosed"] = true
+            }
+        }
+        controller.close()
+        await controller.finishCleanup()
+        return report
     }
 
     static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }

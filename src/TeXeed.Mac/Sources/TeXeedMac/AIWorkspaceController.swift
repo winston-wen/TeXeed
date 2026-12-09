@@ -2236,22 +2236,23 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func showRevisionHistory(_ turn: String) {
-        guard let id = selectedID else { return }
-        openRevisionHistory(source: id, turn: turn)
+        guard let id = selectedID, let index = conversation?.turns.firstIndex(where: { $0.id == turn }) else { return }
+        openRevisionHistory(source: id, turn: turn, turnNumber: index + 1)
     }
 
     private func showCitationHistory(_ reference: AIReference) {
         guard let source = reference.sourceConversationId, let history = reference.citationHistory else { return }
         if let version = history.versionId {
-            openRevisionHistory(source: source, turn: history.turnId, version: version, row: history.rowId)
+            openRevisionHistory(source: source, turn: history.turnId, turnNumber: history.turnNumber, version: version, row: history.rowId)
         } else if let anchor = reference.answerAnchor {
             presentRevisionHistory(.init(quote: anchor, turnNumber: history.turnNumber,
                                          excerpt: history.excerpt, dark: view.darkReadingTheme))
         }
     }
 
-    private func openRevisionHistory(source: String, turn: String, version: String? = nil, row: String? = nil) {
-        guard let root, let active = selectedID else { return }
+    private func openRevisionHistory(source: String, turn: String, turnNumber: Int,
+                                     version: String? = nil, row: String? = nil) {
+        guard let root, selectedID != nil else { return }
         let load: @MainActor (String?, String?) async throws -> AIRevisionHistoryPage = { version, row in
             var request = BridgeRequest("aiRevisionHistory")
             request.root = root
@@ -2261,17 +2262,10 @@ enum ProjectFileRenameConflict: Error {
             request.revisionHistoryRow = row
             return try await Bridge.required(request)
         }
-        Task { [weak self] in
-            guard let self else { return }
-            do {
-                let page = try await load(version, row)
-                guard self.root == root, self.selectedID == active else { return }
-                presentRevisionHistory(.init(page: page, projectRoot: root, dark: view.darkReadingTheme,
-                                             load: { try await load($0, nil) }))
-            } catch {
-                if self.root == root, self.selectedID == active { alert(error) }
-            }
-        }
+        let history = AIRevisionHistoryDialog(turnNumber: turnNumber, projectRoot: root, dark: view.darkReadingTheme,
+                                              load: { try await load($0, nil) })
+        presentRevisionHistory(history)
+        history.loadInitialPage { try await load(version, row) }
     }
 
     private func presentRevisionHistory(_ history: AIRevisionHistoryDialog) {

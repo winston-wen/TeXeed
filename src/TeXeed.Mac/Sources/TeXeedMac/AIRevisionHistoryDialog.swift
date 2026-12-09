@@ -8,7 +8,7 @@ import AppKit
     private lazy var choicesPopup = AIComposerChoicesPopup()
     private var choices: [AIComposerChoice] = []
     private weak var projectWindow: NSWindow?
-    private let versions: [AIRevisionRecord]
+    private var versions: [AIRevisionRecord] = []
     private let load: (@MainActor (String) async throws -> AIRevisionHistoryPage)?
     private var renderedVersion: String?
     private var selection: Task<Void, Never>?
@@ -20,19 +20,22 @@ import AppKit
         override func performClose(_ sender: Any?) { close() }
     }
 
-    init(page: AIRevisionHistoryPage, projectRoot: String, dark: Bool,
+    init(turnNumber: Int, projectRoot: String, dark: Bool,
          load: @escaping @MainActor (String) async throws -> AIRevisionHistoryPage) {
-        self.versions = page.versions
         self.load = load
-        window = Self.makeWindow(title: "第 \(page.turnNumber) 轮 · 编辑历史", size: NSSize(width: 720, height: 560))
+        window = Self.makeWindow(title: "第 \(turnNumber) 轮 · 编辑历史", size: NSSize(width: 720, height: 560))
         window.minSize = NSSize(width: 131, height: 35.5)
         super.init()
         arrange(projectRoot: projectRoot, dark: dark)
-        install(page)
+    }
+
+    convenience init(page: AIRevisionHistoryPage, projectRoot: String, dark: Bool,
+                     load: @escaping @MainActor (String) async throws -> AIRevisionHistoryPage) {
+        self.init(turnNumber: page.turnNumber, projectRoot: projectRoot, dark: dark, load: load)
+        installInitialPage(page)
     }
 
     init(quote: AIAnswerAnchor, turnNumber: Int, excerpt: [AIAnswerSelectionPart]? = nil, dark: Bool) {
-        versions = []
         load = nil
         let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window = CapturedExcerptWindow(contentRect: NSRect(x: 0, y: 0, width: 680, height: 400),
@@ -79,6 +82,19 @@ import AppKit
         _ = window.makeFirstResponder(window)
     }
 
+    func loadInitialPage(_ load: @escaping @MainActor () async throws -> AIRevisionHistoryPage) {
+        selection = Task { [weak self] in
+            do {
+                let page = try await load()
+                guard !Task.isCancelled else { return }
+                self?.installInitialPage(page)
+            } catch {
+                guard !Task.isCancelled, let self else { return }
+                NSAlert(error: error).beginTeXeedSheetModal(for: window)
+            }
+        }
+    }
+
     func close(restoringFocus: Bool = true) {
         restoresOwnerFocus = restoringFocus
         window.close()
@@ -121,22 +137,7 @@ import AppKit
         reader.applyTheme(dark: dark)
         reader.configureRevisionHistoryLayout()
         window.setAccessibilityIdentifier("TeXeed.AI.RevisionHistoryWindow")
-        let precise = ISO8601DateFormatter()
-        precise.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let date = ISO8601DateFormatter()
-        let display = DateFormatter()
-        display.locale = Locale(identifier: "en_US_POSIX")
-        display.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-        for record in versions {
-            let author = record.id == "original" ? "原答 · AI" : record.author == "user" ? "用户" : "AI"
-            let time = record.at.flatMap { precise.date(from: $0) ?? date.date(from: $0) }
-            let title = time.map { display.string(from: $0) + "　" + author } ?? author
-            choices.append(.init(id: record.id, label: title))
-            menu.addItem(NSMenuItem(title: title, action: nil, keyEquivalent: ""))
-        }
-        chooser.menu = menu
+        chooser.isEnabled = false
         chooser.palette = Palette(dark: dark)
         chooser.escapeSelectsFirst = true
         chooser.focusRingType = .none
@@ -154,12 +155,35 @@ import AppKit
         body.needsLayout = true
         body.layoutSubtreeIfNeeded()
         window.onKeyDown = { [weak self] event in
-            guard let self, event.keyCode == 48,
+            guard let self, chooser.isEnabled, event.keyCode == 48,
                   event.modifierFlags.intersection([.option, .control, .command]).isEmpty else { return false }
             if window.firstResponder === chooser { return reader.focusHistoricalQuote() }
             guard window.firstResponder === window else { return false }
             return window.makeFirstResponder(chooser)
         }
+    }
+
+    private func installInitialPage(_ page: AIRevisionHistoryPage) {
+        window.title = "第 \(page.turnNumber) 轮 · 编辑历史"
+        versions = page.versions
+        let precise = ISO8601DateFormatter()
+        precise.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let date = ISO8601DateFormatter()
+        let display = DateFormatter()
+        display.locale = Locale(identifier: "en_US_POSIX")
+        display.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        choices = versions.map { record in
+            let author = record.id == "original" ? "原答 · AI" : record.author == "user" ? "用户" : "AI"
+            let time = record.at.flatMap { precise.date(from: $0) ?? date.date(from: $0) }
+            let title = time.map { display.string(from: $0) + "　" + author } ?? author
+            menu.addItem(NSMenuItem(title: title, action: nil, keyEquivalent: ""))
+            return AIComposerChoice(id: record.id, label: title)
+        }
+        chooser.menu = menu
+        chooser.isEnabled = !versions.isEmpty
+        install(page)
     }
 
     private func openChoices(mouse: Bool) {

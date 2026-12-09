@@ -20,11 +20,15 @@ const {picker} = require('./history-picker-test.cjs');
         readingRevisions:[
           {id:'user-history',author:'用户',at:date,rows:[{id:'user-0',level:0,parts:['用户历史版本。']}]},
           {id:'ai-history',author:'AI',at:date,rows:Array.from({length:45},(_,i)=>({id:'saved-'+i,level:0,parts:['最新历史版本，第 '+(i+1)+' 段。']}))},
+        ]},{id:'case-second',question:'第二扇历史窗口',answer:'# 第二轮原答标题\n\n第二轮原答。',answeredAt:date,
+        readingRevisions:[
+          {id:'second-user',author:'用户',at:date,rows:[{id:'second-0',level:0,parts:['第二轮用户版本。']}]},
+          {id:'second-ai',author:'AI',at:date,rows:[{id:'second-1',level:0,parts:['第二轮 AI 最新版本。']}]},
         ]}];
       renderConversation();
     });
-    async function openFromFooter(){
-      await page.locator('#case .turn-footer').click({button:'right',position:{x:3,y:5}});
+    async function openFromFooter(turn='case'){
+      await page.locator('#'+turn+' .turn-footer').click({button:'right',position:{x:3,y:5}});
       await page.getByRole('menuitem',{name:'编辑历史',exact:true}).click({position:{x:10,y:8}});
     }
     await openFromFooter();
@@ -89,16 +93,25 @@ const {picker} = require('./history-picker-test.cjs');
     await page.locator('#composer').click();
     assert.equal(await page.locator('#composer').evaluate(node=>node===document.activeElement),true);
     assert.ok(await first.isVisible(),'Owner clicks are available while the modeless window remains');
-    await openFromFooter();
+    await openFromFooter('case-second');
     assert.equal(await windows.count(),2);
     const second=windows.last();
     assert.equal(await picker(second).getAttribute('data-version'),'2');
     assert.equal(await selector.getAttribute('data-version'),'1');
+    assert.equal(await second.locator('h2').textContent(),'第 2 轮 · 编辑历史');
+    assert.equal(await second.evaluate(node=>document.activeElement===node),true);
+    const sourceConversation=await page.evaluate(()=>current().id);
+    await page.evaluate(()=>newConversation());
+    assert.equal(await windows.count(),2);
+    await picker(second).focus();
+    await page.keyboard.press('End');
+    assert.equal(await second.locator('h1 .revision-number').textContent(),'[2:1] ');
     await second.getByRole('button',{name:'关闭'}).click();
     assert.equal(await windows.count(),1);
     await page.waitForFunction(()=>document.activeElement?.matches('.revision-history-window[open]'));
     assert.equal(await first.evaluate(node=>node===document.activeElement),true);
     await first.getByRole('button',{name:'关闭'}).click();
+    await page.evaluate(id=>openConversation(id),sourceConversation);
     assert.equal(await page.locator('#composer').inputValue(),'保留草稿');
     await page.evaluate(()=>{
       const turn=current().turns[0];

@@ -1452,7 +1452,9 @@ function mountReadingPictureFlow(viewport,history=false){
    dialog.tabIndex=-1;preview.tabIndex=0;close.tabIndex=-1;
    dialog.classList.add('revision-history-window');popup.id='history-version-options-'+(++nextHistoryId);
    popup.setAttribute('role','listbox');popup.hidden=true;picker.setAttribute('aria-controls',popup.id);
-   heading.textContent='第 '+(current().turns.indexOf(turn)+1)+' 轮 · 编辑历史';
+   const source=state.conversations.find(conversation=>conversation.turns.includes(turn))??current();
+   const turnNumber=source.turns.indexOf(turn)+1;
+   heading.textContent='第 '+turnNumber+' 轮 · 编辑历史';
    const revisions=turn.readingRevisions||[];
    const list=[{author:'原答 · AI',at:turn.answeredAt??turn.at},...revisions].map((v,i)=>({
      value:i,label:[historyTimestamp(v.at),v.author].filter(Boolean).join('　')
@@ -1471,7 +1473,7 @@ function mountReadingPictureFlow(viewport,history=false){
      const nums=Array(6).fill(0);
      for(const h of preview.querySelectorAll('h1,h2,h3,h4,h5,h6')){
        const depth=Number(h.tagName[1]);nums[depth-1]++;nums.fill(0,depth);
-       h.prepend(make('span','revision-number','['+(current().turns.indexOf(turn)+1)+':'+nums.slice(0,depth).join('.')+'] '));
+       h.prepend(make('span','revision-number','['+turnNumber+':'+nums.slice(0,depth).join('.')+'] '));
      }
      preview.scrollTop=preview.scrollLeft=0;
      if(anchor&&selected===version){
