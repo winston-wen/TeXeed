@@ -27,6 +27,11 @@ internal sealed class ChatMath
     internal string Prepare(string markdown, MarkdownPipeline pipeline, int precedingDisplayCount = 0)
     {
         _originalText = markdown;
+        if (markdown.AsSpan().IndexOfAny('\\', '$') < 0)
+        {
+            HasUnclosedMath = false;
+            return _preparedText = markdown;
+        }
         var parsed = Markdig.Markdown.Parse(markdown, pipeline);
         var protectedSpans = parsed.Descendants().Where(b => b is CodeBlock).Select(b => b.Span)
             .Concat(parsed.Descendants<LeafBlock>().Where(b => b.Inline is not null).SelectMany(b => b.Inline!.Descendants<CodeInline>()).Select(i => i.Span)).OrderBy(s => s.Start).ToArray();

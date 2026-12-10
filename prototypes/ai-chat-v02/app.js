@@ -61,9 +61,18 @@ const ICON_SEND='<svg class="icon" viewBox="0 0 20 20"><path d="M10 17V3M4 9L10 
 let restoring=false,scrollTimer,readingRestoreVersion=0;
 function readingPosition(){
  const area=$('reader'),top=area.getBoundingClientRect().top;
- for(const node of area.querySelectorAll('.passage,.question,.fold-line')){
-  const rect=node.getBoundingClientRect();
-  if(rect.height&&rect.bottom>top+2)return {top:area.scrollTop,anchor:node.id||node.closest('.turn')?.id,offset:rect.top-top};
+ const rows=$('thread').children;
+ let first=0,end=rows.length;
+ while(first<end){
+  const mid=Math.floor((first+end)/2);
+  if(rows[mid].getBoundingClientRect().bottom<=top+2)first=mid+1;
+  else end=mid;
+ }
+ for(let i=first;i<rows.length;i++){
+  for(const node of rows[i].querySelectorAll('.passage,.question,.fold-line')){
+   const rect=node.getBoundingClientRect();
+   if(rect.height&&rect.bottom>top+2)return {top:area.scrollTop,anchor:node.id||node.closest('.turn')?.id,offset:rect.top-top};
+  }
  }
  return {top:area.scrollTop,offset:0};
 }

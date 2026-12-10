@@ -337,15 +337,10 @@ public partial class AiPanel : UserControl, IDisposable
         var gutter = Math.Max(0, turnCount.ToString(System.Globalization.CultureInfo.InvariantCulture).Length - 2) * 11;
         if (gutter == _ordinalGutter) return;
         _ordinalGutter = gutter;
-        SetOrdinalGutter(LiveContainer);
-        foreach (var turn in _turnViews.Values) SetOrdinalGutter(turn);
-    }
-
-    private void SetOrdinalGutter(FrameworkElement item)
-    {
-        var margin = item.Margin;
-        var left = 12 + _ordinalGutter;
-        if (margin.Left != left) item.Margin = new Thickness(left, margin.Top, margin.Right, margin.Bottom);
+        // Give virtualized rows their final text width on their first measure.
+        History.Resources["ConversationOrdinalInset"] = new Thickness(gutter, 0, 0, 0);
+        var margin = LiveContainer.Margin;
+        LiveContainer.Margin = new Thickness(12 + gutter, margin.Top, margin.Right, margin.Bottom);
     }
     private void Settings_Click(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke(this, EventArgs.Empty);
     private void Composer_Changed(object sender, TextChangedEventArgs e) { if (!_updating) _book.Draft = Composer.Text; UpdateComposerAction(); Dirty(); }

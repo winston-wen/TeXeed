@@ -324,6 +324,11 @@ internal static partial class Program
                     await CheckAiHeadingAxisAsync(window, output, args.Contains("--assert-heading-axis"));
                     await CloseAndObserveAsync(window, "AI heading marker alignment"); result = 0; return;
                 }
+                if (args.Contains("--hundred-turn-scroll") || args.Contains("--28-turn-scroll"))
+                {
+                    await CheckExpandedTurnScrollAsync(window, output, args.Contains("--28-turn-scroll") ? 28 : 100);
+                    await CloseAndObserveAsync(window, "expanded conversation scrolling"); result = 0; return;
+                }
                 if (args.Contains("--ai-retry-only"))
                 {
                     await CheckAiRetryAsync(window, output);

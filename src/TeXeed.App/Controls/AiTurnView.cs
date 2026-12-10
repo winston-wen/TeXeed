@@ -345,6 +345,8 @@ public sealed class AiTurnView : StackPanel
         var view = new MarkdownView { SourceLink = value => SourceRequested?.Invoke(value), LinkListNumbers = numbers, UseChatEmphasis = true,
             SnapshotEntries = snapshots, RevisionSourceOverride = revisionSource,
             Margin = new Thickness(margin.Left - AiChatTypography.RichTextInset, margin.Top, margin.Right, margin.Bottom), Padding = new Thickness(0) };
+        // The outer conversation owns scrolling. Nested tables and form fields keep their own viewports.
+        view.SetResourceReference(Control.TemplateProperty, "ConversationTextTemplate");
         view.Markdown = source;
         return view;
     }

@@ -119,7 +119,8 @@ public sealed partial class MarkdownView : RichTextBox
         _updatingChatTypography = false;
         Typography.SetStylisticSet4(this, chat);
         if (IsStreaming) _streamParagraph = null;
-        Render();
+        // A new view receives its typography before its source. Build its document once.
+        if (IsStreaming || !string.IsNullOrEmpty(Markdown) || _renderVersion != 0) Render();
     }
     private void Render()
     {

@@ -72,6 +72,11 @@ public sealed partial class MarkdownView
     }
     private void AddMathText(InlineCollection target, string text)
     {
+        if (_math.Tokens.Count == 0 || !text.Contains(_math.Prefix, StringComparison.Ordinal))
+        {
+            AddEmojiText(target, text);
+            return;
+        }
         var offset = 0;
         foreach (Match match in Regex.Matches(text, Regex.Escape(_math.Prefix) + @"\d+END"))
         {

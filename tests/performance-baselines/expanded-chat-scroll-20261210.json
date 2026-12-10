@@ -1,0 +1,387 @@
+{
+  "date": "2026-12-10",
+  "environment": "Windows-11-10.0.26300-SP0",
+  "desktopRuntime": [
+    "Microsoft.WindowsDesktop.App 10.0.7 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]"
+  ],
+  "windowDip": [
+    860,
+    760
+  ],
+  "cachePages": 0.5,
+  "charactersPerAnswer": 1000,
+  "paragraphsPerAnswer": 5,
+  "wheelDelta": 360,
+  "delayAfterIdleMs": 12,
+  "percentile": "nearest rank per process and direction",
+  "samples": [
+    {
+      "turns": 100,
+      "version": "0.6.33",
+      "run": 1,
+      "direction": "first",
+      "visited": 100,
+      "pulses": 617,
+      "frames": 1413,
+      "visibleControlsAtEnd": 6,
+      "uiBytesDuringInputs": 175453000,
+      "inputMs": {
+        "50": 1.78,
+        "95": 27.15,
+        "99": 38.18,
+        "over33ms": 13
+      },
+      "frameGapMs": {
+        "50": 7.91,
+        "95": 19.64,
+        "99": 29.73,
+        "over33ms": 7
+      }
+    },
+    {
+      "turns": 100,
+      "version": "0.6.33",
+      "run": 1,
+      "direction": "return",
+      "visited": 100,
+      "pulses": 617,
+      "frames": 1405,
+      "visibleControlsAtEnd": 7,
+      "uiBytesDuringInputs": 168534600,
+      "inputMs": {
+        "50": 1.52,
+        "95": 19.54,
+        "99": 33.68,
+        "over33ms": 7
+      },
+      "frameGapMs": {
+        "50": 8.24,
+        "95": 14.92,
+        "99": 20.7,
+        "over33ms": 4
+      }
+    },
+    {
+      "turns": 100,
+      "version": "0.6.33",
+      "run": 2,
+      "direction": "first",
+      "visited": 100,
+      "pulses": 617,
+      "frames": 1411,
+      "visibleControlsAtEnd": 6,
+      "uiBytesDuringInputs": 175578688,
+      "inputMs": {
+        "50": 1.39,
+        "95": 25.99,
+        "99": 37.24,
+        "over33ms": 8
+      },
+      "frameGapMs": {
+        "50": 7.78,
+        "95": 18.08,
+        "99": 29.13,
+        "over33ms": 9
+      }
+    },
+    {
+      "turns": 100,
+      "version": "0.6.33",
+      "run": 2,
+      "direction": "return",
+      "visited": 100,
+      "pulses": 617,
+      "frames": 1403,
+      "visibleControlsAtEnd": 7,
+      "uiBytesDuringInputs": 168588088,
+      "inputMs": {
+        "50": 1.06,
+        "95": 15.11,
+        "99": 21.54,
+        "over33ms": 3
+      },
+      "frameGapMs": {
+        "50": 8.52,
+        "95": 13.45,
+        "99": 18.44,
+        "over33ms": 3
+      }
+    },
+    {
+      "turns": 100,
+      "version": "0.6.34",
+      "run": 1,
+      "direction": "first",
+      "visited": 100,
+      "pulses": 617,
+      "frames": 1400,
+      "visibleControlsAtEnd": 6,
+      "uiBytesDuringInputs": 124648224,
+      "inputMs": {
+        "50": 1.4,
+        "95": 16.86,
+        "99": 23.65,
+        "over33ms": 2
+      },
+      "frameGapMs": {
+        "50": 8.7,
+        "95": 14.02,
+        "99": 17.63,
+        "over33ms": 2
+      }
+    },
+    {
+      "turns": 100,
+      "version": "0.6.34",
+      "run": 1,
+      "direction": "return",
+      "visited": 100,
+      "pulses": 617,
+      "frames": 1403,
+      "visibleControlsAtEnd": 7,
+      "uiBytesDuringInputs": 119602128,
+      "inputMs": {
+        "50": 1.44,
+        "95": 12.73,
+        "99": 22.95,
+        "over33ms": 5
+      },
+      "frameGapMs": {
+        "50": 6.98,
+        "95": 13.92,
+        "99": 15.75,
+        "over33ms": 4
+      }
+    },
+    {
+      "turns": 100,
+      "version": "0.6.34",
+      "run": 2,
+      "direction": "first",
+      "visited": 100,
+      "pulses": 617,
+      "frames": 1399,
+      "visibleControlsAtEnd": 6,
+      "uiBytesDuringInputs": 124481656,
+      "inputMs": {
+        "50": 1.49,
+        "95": 18.11,
+        "99": 27.28,
+        "over33ms": 4
+      },
+      "frameGapMs": {
+        "50": 8.24,
+        "95": 14.76,
+        "99": 22.09,
+        "over33ms": 1
+      }
+    },
+    {
+      "turns": 100,
+      "version": "0.6.34",
+      "run": 2,
+      "direction": "return",
+      "visited": 100,
+      "pulses": 617,
+      "frames": 1406,
+      "visibleControlsAtEnd": 7,
+      "uiBytesDuringInputs": 119460208,
+      "inputMs": {
+        "50": 1.15,
+        "95": 11.37,
+        "99": 18.49,
+        "over33ms": 2
+      },
+      "frameGapMs": {
+        "50": 6.88,
+        "95": 13.6,
+        "99": 15.0,
+        "over33ms": 1
+      }
+    },
+    {
+      "turns": 28,
+      "version": "0.6.33",
+      "run": 1,
+      "direction": "first",
+      "visited": 28,
+      "pulses": 170,
+      "frames": 389,
+      "visibleControlsAtEnd": 6,
+      "uiBytesDuringInputs": 35525552,
+      "inputMs": {
+        "50": 1.63,
+        "95": 22.08,
+        "99": 38.53,
+        "over33ms": 2
+      },
+      "frameGapMs": {
+        "50": 8.5,
+        "95": 17.22,
+        "99": 24.78,
+        "over33ms": 2
+      }
+    },
+    {
+      "turns": 28,
+      "version": "0.6.33",
+      "run": 1,
+      "direction": "return",
+      "visited": 28,
+      "pulses": 170,
+      "frames": 387,
+      "visibleControlsAtEnd": 7,
+      "uiBytesDuringInputs": 34300816,
+      "inputMs": {
+        "50": 1.04,
+        "95": 15.78,
+        "99": 35.27,
+        "over33ms": 2
+      },
+      "frameGapMs": {
+        "50": 8.48,
+        "95": 13.49,
+        "99": 19.09,
+        "over33ms": 1
+      }
+    },
+    {
+      "turns": 28,
+      "version": "0.6.33",
+      "run": 2,
+      "direction": "first",
+      "visited": 28,
+      "pulses": 170,
+      "frames": 391,
+      "visibleControlsAtEnd": 6,
+      "uiBytesDuringInputs": 35518160,
+      "inputMs": {
+        "50": 1.75,
+        "95": 21.68,
+        "99": 41.98,
+        "over33ms": 2
+      },
+      "frameGapMs": {
+        "50": 6.75,
+        "95": 15.94,
+        "99": 27.7,
+        "over33ms": 2
+      }
+    },
+    {
+      "turns": 28,
+      "version": "0.6.33",
+      "run": 2,
+      "direction": "return",
+      "visited": 28,
+      "pulses": 170,
+      "frames": 388,
+      "visibleControlsAtEnd": 7,
+      "uiBytesDuringInputs": 34283464,
+      "inputMs": {
+        "50": 1.05,
+        "95": 16.86,
+        "99": 21.05,
+        "over33ms": 1
+      },
+      "frameGapMs": {
+        "50": 8.46,
+        "95": 13.87,
+        "99": 17.9,
+        "over33ms": 2
+      }
+    },
+    {
+      "turns": 28,
+      "version": "0.6.34",
+      "run": 1,
+      "direction": "first",
+      "visited": 28,
+      "pulses": 170,
+      "frames": 389,
+      "visibleControlsAtEnd": 6,
+      "uiBytesDuringInputs": 33152960,
+      "inputMs": {
+        "50": 1.67,
+        "95": 19.78,
+        "99": 37.97,
+        "over33ms": 2
+      },
+      "frameGapMs": {
+        "50": 7.41,
+        "95": 15.1,
+        "99": 21.92,
+        "over33ms": 2
+      }
+    },
+    {
+      "turns": 28,
+      "version": "0.6.34",
+      "run": 1,
+      "direction": "return",
+      "visited": 28,
+      "pulses": 170,
+      "frames": 385,
+      "visibleControlsAtEnd": 7,
+      "uiBytesDuringInputs": 31887328,
+      "inputMs": {
+        "50": 1.0,
+        "95": 13.69,
+        "99": 26.2,
+        "over33ms": 0
+      },
+      "frameGapMs": {
+        "50": 7.56,
+        "95": 13.74,
+        "99": 17.78,
+        "over33ms": 1
+      }
+    },
+    {
+      "turns": 28,
+      "version": "0.6.34",
+      "run": 2,
+      "direction": "first",
+      "visited": 28,
+      "pulses": 170,
+      "frames": 389,
+      "visibleControlsAtEnd": 6,
+      "uiBytesDuringInputs": 33154632,
+      "inputMs": {
+        "50": 1.66,
+        "95": 22.51,
+        "99": 37.86,
+        "over33ms": 2
+      },
+      "frameGapMs": {
+        "50": 7.42,
+        "95": 15.19,
+        "99": 21.88,
+        "over33ms": 2
+      }
+    },
+    {
+      "turns": 28,
+      "version": "0.6.34",
+      "run": 2,
+      "direction": "return",
+      "visited": 28,
+      "pulses": 170,
+      "frames": 386,
+      "visibleControlsAtEnd": 7,
+      "uiBytesDuringInputs": 31884248,
+      "inputMs": {
+        "50": 1.03,
+        "95": 17.37,
+        "99": 29.34,
+        "over33ms": 1
+      },
+      "frameGapMs": {
+        "50": 7.62,
+        "95": 13.74,
+        "99": 17.51,
+        "over33ms": 1
+      }
+    }
+  ]
+}
