@@ -23,6 +23,6 @@ internal sealed class AiHistoryPage(AiNotebook book)
     internal void GoTo(int page) => Scroll((Math.Clamp(page, 1, PageCount) - 1) * Capacity);
     internal static IReadOnlyList<AiConversation> Search(AiNotebook book, string query) => book.Conversations
         .Where(c => query.Length == 0 || c.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
-            || c.Turns.Any(t => t.Question.Contains(query, StringComparison.OrdinalIgnoreCase) || t.Answer.Contains(query, StringComparison.OrdinalIgnoreCase)))
+            || (c.DeferredBody is null ? c : c.Snapshot()).Turns.Any(t => t.Question.Contains(query, StringComparison.OrdinalIgnoreCase) || t.Answer.Contains(query, StringComparison.OrdinalIgnoreCase)))
         .OrderByDescending(c => c.LastSend).ThenByDescending(c => c.UpdatedAt).ToArray();
 }

@@ -410,9 +410,9 @@ async function checkCaretBlink(page,editor,dir){
   assert.equal(await row('focus-p1').locator('strong').innerText(),'符号');
   assert.equal(await row('focus-p1').locator('.math').getAttribute('data-tex'),'x_1');
   // The pending edit also survives a reload without using the finish shortcut.
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem(KEY)).conversations.find(c=>c.id===current().id).turns.at(-1).readingRevisionDraft?.rows[1].parts.includes('先计算 $x_1$，再核对**符号**。已核对。'));
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem(JSON.parse(localStorage.getItem(KEY)).conversations.find(c=>c.id===current().id).bodyKey)).turns.at(-1).readingRevisionDraft?.rows[1].parts.includes('先计算 $x_1$，再核对**符号**。已核对。'));
   assert.deepEqual(await page.evaluate(()=>{
-    const turn=JSON.parse(localStorage.getItem(KEY)).conversations.find(c=>c.id===current().id).turns.at(-1);
+    const turn=JSON.parse(localStorage.getItem(JSON.parse(localStorage.getItem(KEY)).conversations.find(c=>c.id===current().id).bodyKey)).turns.at(-1);
     return [turn.readingRevisions?.length||0,turn.readingRevisionDraft.rows.map(r=>r.id),turn.readingRevisionDraft.rows[1].parts];
   }),[0,['focus-p0','focus-p1','focus-p3'],['先计算 $x_1$，再核对**符号**。已核对。']]);
   const point=await row('focus-p1').locator('strong').evaluate(el=>{

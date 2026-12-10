@@ -116,8 +116,9 @@ internal static partial class Program
         var cleaned = AiStorage.Load(staleProject);
         Check(cleaned.Conversations[0].Entries.Select(e => e.Id).SequenceEqual(new[] { edited.Id, moved.Id, unsent.Id }), "Historical cleanup consumed an edited or unsent draft");
         Check(cleaned.Conversations[1].Entries.Count == 0 && cleaned.Conversations[0].Turns.Single().SentAnnotations[0].PdfBlocks.Single().ImageBase64 == "saved-pdf", "Cleanup missed inactive conversations or lost the sent PDF snapshot");
-        using (var disk = System.Text.Json.JsonDocument.Parse(File.ReadAllText(AiStorage.NotebookPath(staleProject))))
-            Check(disk.RootElement.GetProperty("Conversations")[0].GetProperty("Entries").GetArrayLength() == 3, "Migration was only cosmetic and was not saved");
+        using (var database = new AiNotebookDatabase(AiStorage.NotebookPath(staleProject)))
+        using (var disk = System.Text.Json.JsonDocument.Parse(database.Read("SELECT value FROM catalog WHERE id=1")!))
+            Check(disk.RootElement.GetProperty("Conversations")[0].GetProperty("Header").GetProperty("Entries").GetArrayLength() == 3, "Migration was only cosmetic and was not saved");
         var changedLegacy = new AiConversation();
         changedLegacy.Entries.Add(new() { Number = 1, Title = "同标题", Question = "新内容" });
         changedLegacy.Turns.Add(new("#1 · 同标题：旧内容", "历史回答"));

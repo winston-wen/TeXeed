@@ -19,8 +19,8 @@ public partial class AiPanel
             var active = _book.Active;
             var owners = new Dictionary<string, string?>(StringComparer.Ordinal);
             foreach (var conversation in _book.Conversations)
-                foreach (var turn in conversation.Turns)
-                    if (!owners.TryAdd(turn.Id, conversation.Id) && owners[turn.Id] != conversation.Id) owners[turn.Id] = null;
+                foreach (var ownerTurnId in conversation.TurnIds)
+                    if (!owners.TryAdd(ownerTurnId, conversation.Id) && owners[ownerTurnId] != conversation.Id) owners[ownerTurnId] = null;
             var sourceNumbers = active.Turns.Select((turn, i) => (turn.Id, Number: i + 1))
                 .GroupBy(item => item.Id, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First().Number, StringComparer.Ordinal);
             void AddTurn(AiTurn target, int number)

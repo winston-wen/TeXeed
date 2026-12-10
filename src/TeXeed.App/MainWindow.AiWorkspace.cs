@@ -61,8 +61,14 @@ public partial class MainWindow
     }
     private AiPanel EnsureAiPanel(string id)
     {
+        var panel = PrepareAiPanel(id);
+        panel.ShowBoundTranscript();
+        return panel;
+    }
+    private AiPanel PrepareAiPanel(string id)
+    {
         if (_aiPanels.TryGetValue(id,out var panel)) return panel;
-        panel = CreateAiPanel(); panel.Bind(_aiStore!,id);
+        panel = CreateAiPanel(); panel.BindMetadata(_aiStore!,id);
         _aiPanels.Add(id,panel); return panel;
     }
     private async Task InitializeAiProjectAsync(string project)
@@ -72,7 +78,7 @@ public partial class MainWindow
         if (_aiStore.EmptyCleanupBackupFailed) Status("无法备份会话，已保留空白会话。");
         _aiStore.Changed += AiStoreChanged;
         _aiHistory = null;
-        _aiPanel = EnsureAiPanel(_aiStore.Book.Active.Id);
+        _aiPanel = PrepareAiPanel(_aiStore.Book.Active.Id);
     }
     private async Task StopAiWorkspaceAsync()
     {
@@ -99,6 +105,10 @@ public partial class MainWindow
         if (_deletingAi.Contains(id)) { Status("该会话正在删除，无法打开。"); return; }
         try
         {
+            var store = _aiStore;
+            var conversation = store.Book.Conversations.First(c => c.Id == id);
+            await conversation.PrepareBodyAsync();
+            if (_aiStore != store || _deletingAi.Contains(id) || _closingAi.Contains(id) || !store.Book.Conversations.Contains(conversation)) return;
             var panel = EnsureAiPanel(id); SetAiTarget(panel);
             _aiStore.Book.ActiveConversationId = id;
             _workspaceTabs.Open(TabWorkspace.AiConversationKey(id)); RefreshWorkspaceViews();
@@ -172,7 +182,7 @@ public partial class MainWindow
                 .Select(c => c.ParentConversationId!).Distinct().ToArray();
             _aiStore.Book.Conversations.RemoveAll(c=>ids.Contains(c.Id));
             var active=_aiStore.Book.Active;
-            if(!_aiPanels.Values.Contains(_aiPanel)) _aiPanel=EnsureAiPanel(active.Id);
+            if(!_aiPanels.Values.Contains(_aiPanel)) _aiPanel=PrepareAiPanel(active.Id);
             await _aiStore.SaveAsync();
             foreach (var parent in affectedParents)
                 if (_aiPanels.TryGetValue(parent, out var source)) source.RefreshVisibleBranchLinks();
@@ -211,7 +221,11 @@ public partial class MainWindow
                                 RemoveAiRelations(key);
                                 RefreshTabs();
                             }
-                            else if (store.EmptyCleanupBackupFailed) Status("无法备份会话，已保留空白会话。");
+                            else
+                            {
+                                if (store.EmptyCleanupBackupFailed) Status("无法备份会话，已保留空白会话。");
+                                panel.Conversation.ReleaseBody(store.Project);
+                            }
                         }
                     }
                     finally
@@ -219,7 +233,7 @@ public partial class MainWindow
                         if (panel.Parent is Panel parent) parent.Children.Remove(panel);
                         panel.Dispose();
                         if (ReferenceEquals(panel, _aiPanel) && _aiStore is not null)
-                            _aiPanel = _aiPanels.Values.FirstOrDefault() ?? EnsureAiPanel(_aiStore.Book.Active.Id);
+                            _aiPanel = _aiPanels.Values.FirstOrDefault() ?? PrepareAiPanel(_aiStore.Book.Active.Id);
                     }
                 }
                 catch (Exception ex) { failure ??= ex; }

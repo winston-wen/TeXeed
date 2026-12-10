@@ -14,14 +14,15 @@ internal static partial class Program
     private static async Task CheckRevisionStorageSharingAsync(string project, AiNotebook book)
     {
         var source = book.Turns[0];
-        // Windows needs DELETE access on the file during an atomic rename.
-        using (var replacing = new FileInfo(AiStorage.NotebookPath(project)).Create(
-            FileMode.Open, FileSystemRights.Read | FileSystemRights.Delete, FileShare.ReadWrite | FileShare.Delete,
-            4096, FileOptions.None, null))
+        // A concurrent reader sees the last committed catalog during an edit transaction.
+        using (var writer = new AiNotebookDatabase(AiStorage.NotebookPath(project), true))
         {
+            writer.Execute("BEGIN IMMEDIATE");
+            writer.Execute("UPDATE catalog SET value='uncommitted' WHERE id=1");
             var persisted = AiStorage.Load(project);
             if (persisted.Turns.Count != book.Turns.Count || persisted.Turns[0].Answer != source.Answer)
-                throw new Exception("Reading during atomic replacement lost the saved turn");
+                throw new Exception("Reading during an edit transaction lost the saved turn");
+            writer.Execute("ROLLBACK");
         }
 
         var store = new AiWorkspaceStore(project, book);

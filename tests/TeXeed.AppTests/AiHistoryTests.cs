@@ -14,7 +14,7 @@ internal static partial class Program
     {
         var count=0;void Check(bool ok,string message){count++;if(!ok)throw new Exception(message);}
         var newerProject = Path.Combine(output, "newer-notebook.tex");
-        var newerPath = AiStorage.NotebookPath(newerProject);
+        var newerPath = AiStorage.LegacyPath(newerProject);
         Directory.CreateDirectory(Path.GetDirectoryName(newerPath)!);
         var newerJson = JsonNode.Parse("""
         {"ActiveConversationId":"conversation-1","FutureBook":{"version":4},"Conversations":[
@@ -31,7 +31,8 @@ internal static partial class Program
         newerStore.Book.Active.Title = "新标题";
         newerStore.Book.Active.Draft = "更新草稿";
         await newerStore.SaveAsync();
-        var savedNewer = JsonNode.Parse(File.ReadAllText(newerPath))!;
+        Check(File.ReadAllText(newerPath) == newerJson.ToJsonString(), "Migration changed the legacy backup");
+        var savedNewer = System.Text.Json.JsonSerializer.SerializeToNode(AiStorage.Load(newerProject))!;
         var beforeConversation = newerJson["Conversations"]![0]!;
         var afterConversation = savedNewer["Conversations"]![0]!;
         Check(JsonNode.DeepEquals(newerJson["FutureBook"], savedNewer["FutureBook"]), "Unknown notebook data was lost");

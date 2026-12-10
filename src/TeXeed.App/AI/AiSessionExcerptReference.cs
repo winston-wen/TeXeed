@@ -41,7 +41,7 @@ internal static class AiSessionExcerptReferences
 
     internal static bool IsPendingReference(AiConversation conversation, AiEntry entry)
     {
-        if (conversation.Turns.Count == 0 && conversation.LastSentAt is null) return true;
+        if (!conversation.TurnIds.Any() && conversation.LastSentAt is null) return true;
         if (conversation.ParentConversationId is not { Length: > 0 } parent || conversation.BranchAnchor is not { } anchor ||
             entry.AnswerAnchor is not { } actual || !SameAnchor(actual, anchor)) return true;
         if (entry.AdditionalData?.ContainsKey(MetadataKey) == true)
@@ -65,7 +65,7 @@ internal static class AiSessionExcerptReferences
     {
         source = null; before = null; after = null;
         if (entry.AnswerAnchor is not { } anchor) return false;
-        bool Contains(AiConversation conversation) => conversation.Turns.Any(turn => turn.Id == anchor.TurnId &&
+        bool Contains(AiConversation conversation) => conversation.TurnIds.Contains(anchor.TurnId) && conversation.Turns.Any(turn => turn.Id == anchor.TurnId &&
             (turn.Segments.Count == 0 ? anchor.SegmentId == turn.Id + "-answer" :
                 turn.Segments.Any(segment => segment.Id == anchor.SegmentId && segment.Id != "request" && !segment.IsTransientStatus)));
         if (entry.AdditionalData?.ContainsKey(MetadataKey) == true)

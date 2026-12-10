@@ -17,7 +17,7 @@ internal sealed class AiTurnCheckpoint
     private long _writtenVersion = -1;
     private AiTurnCheckpoint(string project, string conversationId, string title, AiTurn turn, AiStreamBuffer buffer, bool scoped)
     { _path = scoped ? PathFor(project, conversationId) : PathFor(project); _pending = new(conversationId, title, turn); _buffer = buffer; }
-    internal static string PathFor(string project) => AiStorage.NotebookPath(project) + ".pending";
+    internal static string PathFor(string project) => AiStorage.LegacyPath(project) + ".pending";
     internal static string PathFor(string project, string conversationId) => PathFor(project) + "." + AiStorage.Hash(conversationId);
     internal static IEnumerable<string> PathsFor(string project)
     {
@@ -110,8 +110,11 @@ internal sealed class AiTurnCheckpoint
         try
         {
             foreach (var path in PathsFor(project))
-                Retire(path, pending => book.Conversations.Any(c => c.Id == pending.ConversationId && c.Turns.Any(t => t.Id == pending.Turn.Id &&
+            {
+                if (book.Conversations.Any(c => c.DeferredBody is not null && path == PathFor(project,c.Id))) continue;
+                Retire(path, pending => book.Conversations.Any(c => c.Id == pending.ConversationId && c.DeferredBody is null && c.Turns.Any(t => t.Id == pending.Turn.Id &&
                     (pending.Turn.InputAttemptId is null || t.InputAttemptId != pending.Turn.InputAttemptId || t.EndReason != "input-resuming"))));
+            }
         }
         catch (Exception ex) when (DeferredCleanup(ex))
         {
@@ -122,19 +125,37 @@ internal sealed class AiTurnCheckpoint
     {
         foreach (var path in PathsFor(project))
         {
+            var owner = book.Conversations.FirstOrDefault(c => c.DeferredBody is not null && path == PathFor(project, c.Id));
+            if (owner is not null) { owner.PendingRecovery.Add(path); continue; }
             // Retirement may remove a journal between directory enumeration and opening its handle.
             if (ReadPending(path) is not { } pending) continue;
             var conversation = book.Conversations.FirstOrDefault(c => c.Id == pending.ConversationId);
             if (conversation is null) { conversation = new() { Id = pending.ConversationId, Title = pending.Title }; book.Conversations.Add(conversation); }
-            var index = conversation.Turns.FindIndex(t => t.Id == pending.Turn.Id);
-            if (index < 0) conversation.Turns.Add(pending.Turn);
-            else if (pending.Turn.InputAttemptId is { } attempt && conversation.Turns[index] is { EndReason: "input-resuming" } current &&
-                current.InputAttemptId == attempt)
-                conversation.Turns[index] = AiTurnInput.AppendToRevisions(conversation, current,
-                    current with { Answer = pending.Turn.Answer, Segments = pending.Turn.Segments });
-            conversation.LastSentAt = conversation.LastSend;
+            if (conversation.DeferredBody is not null)
+                conversation.PendingRecovery.Add(path);
+            else
+                Apply(conversation, pending);
             if (!book.Conversations.Any(c => c.Id == book.ActiveConversationId)) book.ActiveConversationId = conversation.Id;
             // Only a successful notebook save retires this journal.
         }
+    }
+
+    internal static void RecoverDeferred(AiConversation conversation)
+    {
+        foreach (var path in conversation.PendingRecovery)
+            if (ReadPending(path) is { } pending && pending.ConversationId == conversation.Id)
+                Apply(conversation, pending);
+        conversation.PendingRecovery.Clear();
+    }
+
+    private static void Apply(AiConversation conversation, Pending pending)
+    {
+        var index = conversation.Turns.FindIndex(t => t.Id == pending.Turn.Id);
+        if (index < 0) conversation.Turns.Add(pending.Turn);
+        else if (pending.Turn.InputAttemptId is { } attempt && conversation.Turns[index] is { EndReason: "input-resuming" } current &&
+            current.InputAttemptId == attempt)
+            conversation.Turns[index] = AiTurnInput.AppendToRevisions(conversation, current,
+                current with { Answer = pending.Turn.Answer, Segments = pending.Turn.Segments });
+        conversation.LastSentAt = conversation.LastSend;
     }
 }

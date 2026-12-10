@@ -7,7 +7,13 @@ namespace TeXeed.App.AI;
 internal sealed class AiWorkspaceStore(string project, AiNotebook book)
 {
     private readonly SemaphoreSlim _gate = new(1);
-    internal string Project { get; set; } = project;
+    internal string Project { get; private set; } = project;
+    internal void Retarget(string newProject)
+    {
+        Project = newProject;
+        foreach (var c in Book.Conversations)
+            if (c.DeferredBody is { } body) c.DeferredBody = body with { Path = AiStorage.NotebookPath(newProject) };
+    }
     internal AiNotebook Book { get; } = book;
     internal bool EmptyCleanupBackupFailed { get; private set; }
     internal event Action? Changed;
@@ -32,7 +38,7 @@ internal sealed class AiWorkspaceStore(string project, AiNotebook book)
     internal AiNotebook View(string id) => new() { Conversations = Book.Conversations, ActiveConversationId = id };
     internal static async Task<AiWorkspaceStore> LoadAsync(string project, Func<bool>? otherInstanceRunning = null, Action<string, string>? copyBackup = null)
     {
-        var book = await Task.Run(() => AiStorage.Load(project));
+        var book = await Task.Run(() => AiStorage.Load(project, lazy: true));
         var store = new AiWorkspaceStore(project, book);
         if (book.EmptyNewConversations().Count > 1 && !(otherInstanceRunning ?? OtherTeXeedInstanceRunning)())
         {
@@ -42,7 +48,12 @@ internal sealed class AiWorkspaceStore(string project, AiNotebook book)
             }
             else store.EmptyCleanupBackupFailed = true;
         }
-        if (book.RequiresSave || AiTurnCheckpoint.PathsFor(project).Any()) await store.SaveAsync();
+        if (book.RequiresSave || (book.Conversations.Any(c => c.DeferredBody is null) && AiTurnCheckpoint.PathsFor(project).Any()))
+        {
+            await store.SaveAsync();
+            foreach (var conversation in book.Conversations) conversation.ReleaseBody(project);
+            book.RequiresSave = false;
+        }
         return store;
     }
 
@@ -62,6 +73,7 @@ internal sealed class AiWorkspaceStore(string project, AiNotebook book)
     private static bool TryBackupBeforeEmptyCleanup(string project, Action<string, string>? copyBackup)
     {
         var path = AiStorage.NotebookPath(project);
+        if (!File.Exists(path)) path = AiStorage.LegacyPath(project);
         try
         {
             if (File.Exists(path))

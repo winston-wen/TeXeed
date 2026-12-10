@@ -92,7 +92,7 @@ public partial class MainWindow
             foreach (var editor in Editors) editor.RenameFileSession(previous, next);
             if (isMain)
             {
-                if (_aiStore is not null) _aiStore.Project = next;
+                _aiStore?.Retarget(next);
                 foreach (var panel in _aiPanels.Values) panel.RetargetProject(next);
                 _settings = _settings with { RecentProjects = _settings.RecentProjects.Select(path => path.Equals(previous, StringComparison.OrdinalIgnoreCase) ? next : path).ToArray() };
                 PersistSettings(); UpdateRecent();

@@ -263,7 +263,7 @@ public sealed class AiConversation
     public string Title { get; set; } = "新对话";
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? LastSentAt { get; set; }
-    [JsonIgnore] public DateTimeOffset? LastSend => Turns.Select(t => (DateTimeOffset?)(t.SentAt ?? t.CreatedAt)).Append(LastSentAt).Max();
+    [JsonIgnore] public DateTimeOffset? LastSend => DeferredBody is { } body ? body.Summary.LastSend : Turns.Select(t => (DateTimeOffset?)(t.SentAt ?? t.CreatedAt)).Append(LastSentAt).Max();
     [JsonIgnore] public string TabTitle
     {
         get
@@ -275,13 +275,52 @@ public sealed class AiConversation
         }
     }
     public List<AiEntry> Entries { get; set; } = [];
-    public List<AiTurn> Turns { get; set; } = [];
+    private List<AiTurn> _turns = [], _inheritedTurns = [];
+    internal List<string> PendingRecovery { get; set; } = [];
+    internal AiDeferredBody? DeferredBody { get; set; }
+    internal IEnumerable<string> TurnIds => DeferredBody?.Summary.TurnIds ?? _turns.Select(t => t.Id);
+    internal long SentPdfBytes => DeferredBody?.Summary.SentPdfBytes ?? _turns.Sum(t => t.SentAnnotations.Sum(e => e.PdfBlocks.Sum(b => (long)b.ImageBase64.Length)));
+    public List<AiTurn> Turns { get { Materialize(); return _turns; } set => _turns = value; }
+    internal void Materialize()
+    {
+        if (DeferredBody is not { } source) return;
+        InstallBody(source.Read());
+    }
+    internal bool InstallBody(AiTurnBody body)
+    {
+        _turns = body.Turns;
+        _inheritedTurns = body.InheritedTurns;
+        DeferredBody = null;
+        AiTurnCheckpoint.RecoverDeferred(this);
+        return ReconcileSentAnnotations() | AiTurnInput.Restore(this);
+    }
+    internal void ReleaseBody(string project)
+    {
+        if (DeferredBody is not null) return;
+        DeferredBody = new(AiStorage.NotebookPath(project), Id, DescribeBody());
+        _turns = []; _inheritedTurns = [];
+    }
+    internal AiBodySummary DescribeBody() => DeferredBody?.Summary ?? new(
+        Turns.Select(t => t.Id).ToArray(), Turns.Where(t => t.RevisionHistory is { Count: > 1 }).Select(t => t.Id).ToArray(), InheritedTurns.Count, LastSend, SentPdfBytes);
+    internal async Task PrepareBodyAsync()
+    {
+        if (DeferredBody is not { } source) return;
+        var body = await Task.Run(source.Read);
+        if (ReferenceEquals(DeferredBody, source)) InstallBody(body);
+    }
+    internal AiConversation Header()
+    {
+        var header = (AiConversation)MemberwiseClone();
+        header.DeferredBody = null;
+        header._turns = []; header._inheritedTurns = [];
+        return header;
+    }
     public string Draft { get; set; } = "";
     public string? ParentConversationId { get; set; }
     public AiAnswerAnchor? BranchAnchor { get; set; }
     public string? BranchContextBefore { get; set; }
     public string? BranchContextAfter { get; set; }
-    public List<AiTurn> InheritedTurns { get; set; } = [];
+    public List<AiTurn> InheritedTurns { get { Materialize(); return _inheritedTurns; } set => _inheritedTurns = value; }
     public AiPermission Permission { get; set; } = AiPermission.FullAccess;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SelectedModelId { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SelectedReasoningEffort { get; set; }
@@ -349,10 +388,10 @@ public sealed class AiConversation
     }
     internal AiConversation Snapshot() => new()
     {
-        Id = Id, Title = Title, UpdatedAt = UpdatedAt, LastSentAt = LastSentAt, Draft = Draft, HeaderPinned = HeaderPinned, ReadingOffset = ReadingOffset, ReadingTurnId = ReadingTurnId, ReadingTurnOffset = ReadingTurnOffset, BookmarkBallX = BookmarkBallX, BookmarkBallY = BookmarkBallY, BookmarkSort = BookmarkSort, Bookmarks = Bookmarks.Select(b => b with { FoldKeys = [.. b.FoldKeys] }).ToList(), Turns = Turns.Select(t => t.Snapshot()).ToList(), Permission = Permission, ContextUsage = ContextUsage, ContextMemory = ContextMemory,
+        Id = Id, Title = Title, UpdatedAt = UpdatedAt, LastSentAt = LastSentAt, Draft = Draft, HeaderPinned = HeaderPinned, ReadingOffset = ReadingOffset, ReadingTurnId = ReadingTurnId, ReadingTurnOffset = ReadingTurnOffset, BookmarkBallX = BookmarkBallX, BookmarkBallY = BookmarkBallY, BookmarkSort = BookmarkSort, Bookmarks = Bookmarks.Select(b => b with { FoldKeys = [.. b.FoldKeys] }).ToList(), Turns = _turns.Select(t => t.Snapshot()).ToList(), DeferredBody = DeferredBody, PendingRecovery = [.. PendingRecovery], Permission = Permission, ContextUsage = ContextUsage, ContextMemory = ContextMemory,
         Entries = Entries.Select(e => e.Snapshot()).ToList(), ParentConversationId = ParentConversationId, BranchAnchor = BranchAnchor, BranchContextBefore = BranchContextBefore, BranchContextAfter = BranchContextAfter,
         SelectedModelId = SelectedModelId, SelectedReasoningEffort = SelectedReasoningEffort, ModelPreferenceExplicit = ModelPreferenceExplicit,
-        InheritedTurns = InheritedTurns.Select(t => t.Snapshot()).ToList(), AdditionalData = AdditionalData is null ? null : new(AdditionalData)
+        InheritedTurns = _inheritedTurns.Select(t => t.Snapshot()).ToList(), AdditionalData = AdditionalData is null ? null : new(AdditionalData)
     };
 }
 
@@ -377,9 +416,9 @@ public sealed class AiNotebook
     [JsonIgnore] public string Draft { get => Active.Draft; set => Active.Draft = value; }
 
     private static bool HasEmptyNewConversationContent(AiConversation c) =>
-        c.Title == "新对话" && c.Draft is { Length: 0 } && c.Turns is { Count: 0 } && c.Entries is { Count: 0 } &&
+        c.PendingRecovery.Count == 0 && c.Title == "新对话" && c.Draft is { Length: 0 } && (c.DeferredBody?.Summary.TurnIds.Length ?? c.Turns.Count) == 0 && c.Entries is { Count: 0 } &&
         c.Bookmarks is { Count: 0 } && c.LastSentAt is null && c.ParentConversationId is null && c.BranchAnchor is null &&
-        c.BranchContextBefore is null && c.BranchContextAfter is null && c.InheritedTurns is { Count: 0 } &&
+        c.BranchContextBefore is null && c.BranchContextAfter is null && (c.DeferredBody?.Summary.InheritedCount ?? c.InheritedTurns.Count) == 0 &&
         c.ContextUsage is null && c.ContextMemory is null && !c.HeaderPinned && c.ReadingOffset == 0 &&
         c.ReadingTurnId is null && c.ReadingTurnOffset == 0 && c.BookmarkBallX is null && c.BookmarkBallY is null &&
         c.BookmarkSort == "document" && c.Permission == AiPermission.FullAccess && !c.ModelPreferenceExplicit && c.ShellApprovals.Count == 0 &&
@@ -419,14 +458,13 @@ public sealed class AiNotebook
     internal AiNotebook Snapshot() => new()
     { ActiveConversationId = Active.Id, Conversations = Conversations.Select(c => c.Snapshot()).ToList(), AdditionalData = AdditionalData is null ? null : new(AdditionalData) };
 }
-internal static class AiStorage
+internal static partial class AiStorage
 {
     internal static string Home => Path.Combine(Environment.GetEnvironmentVariable("TEXEED_HOME") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TeXeed"), "ai");
     internal static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
-    internal static string NotebookPath(string project) => Path.Combine(Home, "projects", Hash(Path.GetFullPath(project).ToUpperInvariant()) + ".json");
-    internal static AiNotebook Load(string project)
+    internal static string LegacyPath(string project) => Path.Combine(Home, "projects", Hash(Path.GetFullPath(project).ToUpperInvariant()) + ".json");
+    private static AiNotebook LoadLegacy(string project, string path)
     {
-        var path = NotebookPath(project);
         var text = AtomicFile.ReadTextIfPresent(path);
         if (text is null) return Restore(new AiNotebook());
         var json = JsonNode.Parse(text)?.AsObject();
@@ -452,18 +490,5 @@ internal static class AiStorage
             }
             return book;
         }
-    }
-    internal static void Save(string project, AiNotebook book)
-    {
-        var path = NotebookPath(project); Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
-            { JsonSerializer.Serialize(file, book); file.Flush(flushToDisk: true); }
-            AtomicFile.Replace(temp, path);
-            AiTurnCheckpoint.RetireSaved(project, book);
-        }
-        finally { if (File.Exists(temp)) File.Delete(temp); }
     }
 }

@@ -9,7 +9,7 @@ namespace TeXeed.App.Controls;
 public partial class AiPanel
 {
     internal static bool IsAnnotationInput(IInputElement? input) => input is FrameworkElement { Tag: AiEntry } or FrameworkElement { DataContext: AiEntry };
-    private bool _restoringReading;
+    private bool _restoringReading, _restoreWhenVisible;
     private readonly Dictionary<string, AiTurnView> _turnViews = [];
     private bool _readingQueued;
     private int _readingRestoreVersion;
@@ -25,7 +25,13 @@ public partial class AiPanel
             _book.Active.ReadingTurnOffset = Math.Max(0, -active.TranslatePoint(new Point(), MessagesScroll).Y);
         }
     }
-    private void RestoreReadingAnchor() { CancelLayoutAnchor(); _ = RestoreReadingAnchorAsync(_book.Active, ++_readingRestoreVersion); }
+    private void RestoreReadingAnchor()
+    {
+        CancelLayoutAnchor();
+        var version = ++_readingRestoreVersion;
+        _restoreWhenVisible = !IsVisible;
+        if (!_restoreWhenVisible) _ = RestoreReadingAnchorAsync(_book.Active, version);
+    }
     private async Task RestoreReadingAnchorAsync(AiConversation conversation, int version)
     {
         try

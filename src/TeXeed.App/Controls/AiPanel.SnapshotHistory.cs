@@ -8,21 +8,30 @@ public partial class AiPanel
 {
     private Action? SnapshotHistoryAction(AiEntry entry, AiTurn? citingTurn)
     {
+        if (entry.AnswerAnchor is not { } anchor) return null;
+        AiSessionExcerptReferences.TryRead(entry, out var reference);
+        if (_project is { } project && _book.Conversations.Any(c => c.DeferredBody is not null &&
+            (reference is null || reference.SourceConversationId == c.Id) && c.TurnIds.Contains(anchor.TurnId)))
+        {
+            // The writer compares saved quotations when either side changes. Reading the badge
+            // must not open its source. Fetch the version itself only when the reader asks for it.
+            if (!AiStorage.HasChangedQuotation(project, ConversationId, citingTurn?.Id, entry.Id)) return null;
+            return () => SnapshotHistoryFromBook(_book.Snapshot(), entry, citingTurn)?.Invoke();
+        }
+        return SnapshotHistoryFromBook(_book, entry, citingTurn);
+    }
+
+    private Action? SnapshotHistoryFromBook(AiNotebook book, AiEntry entry, AiTurn? citingTurn)
+    {
         if (entry.AnswerAnchor is not { } anchor ||
-            !AiSessionExcerptReferences.TryResolve(_book, entry, out var conversation, out _, out _) || conversation is null) return null;
+            !AiSessionExcerptReferences.TryResolve(book, entry, out var conversation, out _, out _) || conversation is null) return null;
         var number = conversation.Turns.FindIndex(item => item.Id == anchor.TurnId) + 1;
         var turn = conversation.Turns[number - 1];
-        if (turn.RevisionHistory is not { Count: > 1 } history) return null;
-        var latest = history[^1];
-        if (latest.Id == anchor.CapturedRevisionId || !latest.Sources.TryGetValue(anchor.SegmentId, out var current)) return null;
-        var prior = history.Where(v => anchor.CapturedRevisionId is not null ? v.Id == anchor.CapturedRevisionId :
-            v.Sources.TryGetValue(anchor.SegmentId, out var text) && AiStorage.Hash(text) == anchor.Revision).ToArray();
-        if (prior.Length == 0 || !prior[0].Sources.TryGetValue(anchor.SegmentId, out var captured) || captured == current) return null;
-
         var index = citingTurn?.SentAnnotations.FindIndex(e => e.Id == entry.Id) ?? -1;
-        var linkId = conversation.Id == _book.Active.Id && index >= 0 ? $"turn:{citingTurn!.Id}:{index}" :
-            AiSessionExcerptReferences.IsBranchOrigin(_book.Active, entry) ? _book.Active.Id : null;
-        if (!ChangedExcerpt(anchor, prior[0], latest, linkId, out var rowId)) return null;
+        var linkId = conversation.Id == book.Active.Id && index >= 0 ? $"turn:{citingTurn!.Id}:{index}" :
+            AiSessionExcerptReferences.IsBranchOrigin(book.Active, entry) ? book.Active.Id : null;
+        var prior = ChangedQuotation(turn, anchor, linkId, out var rowId);
+        if (prior.Length == 0) return null;
         if (prior.Length == 1) return () => ShowRevisionHistory(turn, prior[0].Id, number, rowId);
         // Older anchors identify the selected segment, not the version of the rest of the turn.
         return () =>
@@ -34,6 +43,18 @@ public partial class AiPanel
             window.SetResourceReference(BackgroundProperty, "EditorBackground");
             window.Show();
         };
+    }
+
+    internal static AiTurnRevision[] ChangedQuotation(AiTurn turn, AiAnswerAnchor anchor, string? linkId, out string? rowId)
+    {
+        rowId = null;
+        if (turn.RevisionHistory is not { Count: > 1 } history) return [];
+        var latest = history[^1];
+        if (latest.Id == anchor.CapturedRevisionId || !latest.Sources.TryGetValue(anchor.SegmentId, out var current)) return [];
+        var prior = history.Where(v => anchor.CapturedRevisionId is not null ? v.Id == anchor.CapturedRevisionId :
+            v.Sources.TryGetValue(anchor.SegmentId, out var text) && AiStorage.Hash(text) == anchor.Revision).ToArray();
+        return prior.Length > 0 && prior[0].Sources.TryGetValue(anchor.SegmentId, out var captured) && captured != current &&
+            ChangedExcerpt(anchor, prior[0], latest, linkId, out rowId) ? prior : [];
     }
 
     private static bool ChangedExcerpt(AiAnswerAnchor anchor, AiTurnRevision captured, AiTurnRevision latest, string? linkId, out string? rowId)

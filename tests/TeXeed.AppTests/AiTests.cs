@@ -390,7 +390,7 @@ internal static partial class Program
             Check(reloaded.Turns.Single().IsIncomplete == fail, "Partial submission failure state was not preserved");
         }
         var legacyProject = Path.Combine(output, "legacy-ai.tex");
-        var legacyPath = AiStorage.NotebookPath(legacyProject); Directory.CreateDirectory(Path.GetDirectoryName(legacyPath)!);
+        var legacyPath = AiStorage.LegacyPath(legacyProject); Directory.CreateDirectory(Path.GetDirectoryName(legacyPath)!);
         File.WriteAllText(legacyPath, JsonSerializer.Serialize(new { Entries = restored.Entries, Turns = new[] { new { Question = "[a6eb2178] 原来的问题", Answer = "原来的回答" } }, Draft = "原来的草稿" }));
         var migrated = AiStorage.Load(legacyProject);
         Check(migrated.Conversations.Count == 1 && migrated.Turns.Single().Answer == "原来的回答" && migrated.Draft == "原来的草稿" && migrated.Entries.Count == 1, "Legacy conversation migration lost data");
@@ -401,7 +401,8 @@ internal static partial class Program
         Check(nextInput.Count == 1 && !nextInput.ToJsonString().Contains("旧的空回答问题"), "Legacy empty replies polluted the next request context");
         CheckAiContextBudget(Check);
         AiStorage.Save(legacyProject, migrated.Snapshot());
-        using (var migratedJson = JsonDocument.Parse(File.ReadAllText(legacyPath)))
+        using (var migratedDb = new AiNotebookDatabase(AiStorage.NotebookPath(legacyProject)))
+        using (var migratedJson = JsonDocument.Parse(migratedDb.Read("SELECT value FROM catalog WHERE id=1")!))
             Check(migratedJson.RootElement.TryGetProperty("Conversations", out _) && !migratedJson.RootElement.TryGetProperty("Entries", out _), "History schema duplicates media at notebook root");
         using (var failedPanel = new AiPanel(new AiConnection(new AiFakeHandler { ProgramFailure = true })))
         {

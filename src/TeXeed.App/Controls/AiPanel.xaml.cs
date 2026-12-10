@@ -23,6 +23,8 @@ public partial class AiPanel : UserControl, IDisposable
     private readonly ChatScrollViewer MessagesScroll;
     private readonly AutoScrollController _autoScroll;
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromMilliseconds(700) };
+    private bool _contentDirty, _positionDirty, _transcriptDeferred;
+    private readonly SemaphoreSlim _positionGate = new(1);
     private readonly SemaphoreSlim _saveGate = new(1);
     private AiNotebook _book = new();
     private readonly ObservableCollection<object> _transcriptItems = [];
@@ -107,13 +109,19 @@ public partial class AiPanel : UserControl, IDisposable
             if (AttachmentsPopup.Child is FrameworkElement attachmentsSurface) attachmentsSurface.Width = Math.Clamp(ActualWidth - 24, 230, 480);
             ScheduleViewportCapture(); ResizeChoices();
         };
-        _saveTimer.Tick += async (_, _) => { _saveTimer.Stop(); try { await SaveAsync(); } catch (Exception ex) { ShowError(ex); } };
+        _saveTimer.Tick += async (_, _) => { _saveTimer.Stop(); try { if (_contentDirty) await SaveAsync(); else await FlushPositionAsync(); } catch (Exception ex) { ShowError(ex); } };
         MessagesScroll.ScrollChanged += (_, e) =>
         {
             if (!ReferenceEquals(e.OriginalSource, MessagesScroll)) return;
-            if (!_restoringReading && e.VerticalChange != 0) { _book.Active.ReadingOffset = MessagesScroll.VerticalOffset; Dirty(); }
+            if (!_restoringReading && !_transcriptDeferred && IsVisible && e.VerticalChange != 0)
+            {
+                _book.Active.ReadingOffset = MessagesScroll.VerticalOffset;
+                _positionDirty = true;
+                _saveTimer.Stop(); _saveTimer.Start();
+            }
             ScheduleViewportCapture();
         };
+        IsVisibleChanged += (_, _) => { if (IsVisible && _restoreWhenVisible) RestoreReadingAnchor(); };
         Loaded += async (_, _) => { Settings.RefreshWorkspaceLabel(onlyIfUnloaded: true); SyncModelChoices(); if (Settings.SelectedModel is null) await RefreshModelChoicesAsync(); };
         PreviewKeyDown += (_, e) =>
         {
@@ -134,7 +142,7 @@ public partial class AiPanel : UserControl, IDisposable
         await StopFollowUpsAsync();
         _operation?.Cancel(); if (_operationDone is { } pending) await pending.Task;
         _generation++; _saveTimer.Stop(); await SaveAsync();
-        _store = null;
+        _store = null; _transcriptDeferred = false;
         var loaded = await Task.Run(() => AiStorage.Load(project));
         _project = project; _book = loaded;
         _restoringReading = true;
@@ -145,13 +153,25 @@ public partial class AiPanel : UserControl, IDisposable
     }
     internal void Bind(AiWorkspaceStore store, string id)
     {
+        BindMetadata(store, id);
+        ShowBoundTranscript();
+    }
+    internal void BindMetadata(AiWorkspaceStore store, string id)
+    {
         _store = store; _project = store.Project; _book = store.View(id);
+        _transcriptDeferred = true;
+    }
+    internal void ShowBoundTranscript()
+    {
+        if (!_transcriptDeferred) return;
+        _book.Active.Materialize();
+        _transcriptDeferred = false;
         ShowCurrentConversation();
     }
     public bool AddEntry(AiEntry entry, bool focusComposer = true)
     {
         if (_project is null) { StatusText.Text = "请先打开项目。"; return false; }
-        if (_book.Conversations.Sum(c => c.Entries.Concat(c.Turns.SelectMany(t => t.SentAnnotations)).Sum(e => e.PdfBlocks.Sum(p => (long)p.ImageBase64.Length))) + entry.PdfBlocks.Sum(p => (long)p.ImageBase64.Length) > 44_000_000) { StatusText.Text = "项目问题截图合计最多约 32 MB，请清除不再需要的条目。"; return false; }
+        if (_book.Conversations.Sum(c => c.SentPdfBytes + c.Entries.Sum(e => e.PdfBlocks.Sum(p => (long)p.ImageBase64.Length))) + entry.PdfBlocks.Sum(p => (long)p.ImageBase64.Length) > 44_000_000) { StatusText.Text = "项目问题截图合计最多约 32 MB，请清除不再需要的条目。"; return false; }
         if (_book.Entries.Count >= 100) { StatusText.Text = "最多保留 100 个条目，请清除已完成条目。"; return false; }
         entry.Number = _book.Entries.Count + 1;
         _book.Entries.Add(entry); InvalidateAttachmentFeedback(entry); Rebind(); Dirty();
@@ -180,16 +200,35 @@ public partial class AiPanel : UserControl, IDisposable
         _refreshBranchNavigation?.Invoke();
         UpdateComposerAction();
     }
-    private void Dirty() { if (_updating || _disposed) return; _saveTimer.Stop(); _saveTimer.Start(); }
+    private void Dirty() { if (_updating || _disposed) return; _contentDirty = true; _saveTimer.Stop(); _saveTimer.Start(); }
     public async Task SaveAsync()
     {
         if (_project is null) return;
         var project = _project;
-        _book.Draft = Composer.Text;
-        if (!_restoringReading) _book.Active.ReadingOffset = MessagesScroll.VerticalOffset;
-        CaptureReadingAnchor();
-        if (_store is not null) { await _store.SaveAsync(); return; }
-        await _saveGate.WaitAsync(); try { var snapshot = _book.Snapshot(); await Task.Run(() => AiStorage.Save(project, snapshot)); } finally { _saveGate.Release(); }
+        if (!_transcriptDeferred) _book.Draft = Composer.Text;
+        _contentDirty = false;
+        try
+        {
+            await FlushPositionAsync();
+            if (_store is not null) { await _store.SaveAsync(); return; }
+            await _saveGate.WaitAsync(); try { var snapshot = _book.Snapshot(); await Task.Run(() => AiStorage.Save(project, snapshot)); } finally { _saveGate.Release(); }
+        }
+        catch { _contentDirty = true; throw; }
+    }
+    private async Task FlushPositionAsync()
+    {
+        await _positionGate.WaitAsync();
+        try
+        {
+            if (!_positionDirty || _project is not { } project) return;
+            _positionDirty = false;
+            if (IsVisible && !_restoringReading) CaptureReadingAnchor();
+            var id = ConversationId;
+            var position = AiReadingPosition.From(_book.Active);
+            try { await Task.Run(() => AiStorage.SavePosition(project, id, position)); }
+            catch { _positionDirty = true; throw; }
+        }
+        finally { _positionGate.Release(); }
     }
     private async Task RunOperationAsync(Func<CancellationToken, Task> work)
     {
@@ -297,7 +336,7 @@ public partial class AiPanel : UserControl, IDisposable
 
     private void UpdateComposerAction()
     {
-        if (SubmitButton is null || StopButton is null) return;
+        if (_transcriptDeferred || SubmitButton is null || StopButton is null) return;
         var waiting = _operation is null && ComposerWaitingTurn() is not null;
         SubmitButton.IsEnabled = _operation is null && !waiting && !_modelPreferenceSaving;
         StopButton.IsEnabled = _operation is not null || waiting;

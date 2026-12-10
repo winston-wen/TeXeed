@@ -90,6 +90,10 @@ public partial class MainWindow
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException) { }
         }
+        var openIds = requested.Where(TabWorkspace.IsAiConversation).ToHashSet();
+        if (_aiStore is { } ai)
+            foreach (var conversation in ai.Book.Conversations.Where(c => openIds.Contains(TabWorkspace.AiConversationKey(c.Id))))
+                await conversation.PrepareBodyAsync();
         bool Valid(string key)
         {
             if (markdownWorkspace && TabWorkspace.IsPreview(key)) return false;

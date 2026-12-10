@@ -1,0 +1,107 @@
+{
+  "version": "0.6.35",
+  "date": "2026-12-10",
+  "nativeWindowDip": [
+    1440,
+    900
+  ],
+  "fixture": {
+    "conversations": 5,
+    "turnsEach": 100,
+    "charactersPerAnswer": 1000,
+    "paragraphsPerAnswer": 5,
+    "collapsedTurns": 0
+  },
+  "storageRead": {
+    "measurement": "One warmup and five serial reads, same process, elapsed ms and current-thread allocated bytes. Legacy uses the original JSON decoder. Rendering excluded.",
+    "samples": [
+      {
+        "label": "旧格式",
+        "times": [
+          125.8028,
+          127.516,
+          157.4043,
+          159.078,
+          131.7528
+        ],
+        "bytes": [
+          34146896,
+          34146616,
+          34154992,
+          34146840,
+          34146928
+        ]
+      },
+      {
+        "label": "新目录",
+        "times": [
+          1.0936,
+          1.0292,
+          1.0578,
+          1.0374,
+          1.0184
+        ],
+        "bytes": [
+          76232,
+          76176,
+          76176,
+          76176,
+          76264
+        ]
+      },
+      {
+        "label": "打开两个",
+        "times": [
+          20.6559,
+          20.4921,
+          20.4791,
+          20.3669,
+          21.6854
+        ],
+        "bytes": [
+          6136312,
+          6136256,
+          6136256,
+          6136256,
+          6136344
+        ]
+      }
+    ]
+  },
+  "anchorsBeforeAndAfter": {
+    "chat-1": {
+      "Turn": "1-12",
+      "Y": -515.0533333333296,
+      "Paragraph": 409,
+      "Character": 111,
+      "TextY": 204.36000000000365
+    },
+    "chat-3": {
+      "Turn": "3-21",
+      "Y": -542.0000000000093,
+      "Paragraph": 409,
+      "Character": 135,
+      "TextY": 205.53999999999064
+    }
+  },
+  "expandedScroll": [
+    {
+      "direction": "first traversal",
+      "turns": 100,
+      "pulses": 617,
+      "inputP95Ms": 18.22,
+      "frameP95Ms": 14.26,
+      "uiBytes": 124516104,
+      "visibleControls": 6
+    },
+    {
+      "direction": "return traversal",
+      "turns": 100,
+      "pulses": 617,
+      "inputP95Ms": 10.92,
+      "frameP95Ms": 13.46,
+      "uiBytes": 119525984,
+      "visibleControls": 7
+    }
+  ]
+}
