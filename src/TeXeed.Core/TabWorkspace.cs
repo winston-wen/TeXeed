@@ -70,10 +70,12 @@ public sealed class TabWorkspace
         _rightActive = _right.FirstOrDefault(item => string.Equals(item, rightActive, StringComparison.OrdinalIgnoreCase)) ?? _right.FirstOrDefault();
         FocusedSide = focused is TabSide.Left or TabSide.Right && Has(focused) ? focused : Has(TabSide.Left) ? TabSide.Left : TabSide.Right;
     }
-    public void Open(string path)
+    public void Open(string path, TabSide? preferred = null)
     {
-        var side = Owner(path) ?? (IsSource(path) ? TabSide.Left : TabSide.Right);
-        if (Owner(path) is null) List(side).Add(path);
+        var owner = Owner(path);
+        var side = owner ?? (preferred is { } group && (group is TabSide.Left or TabSide.Right || _extra.ContainsKey(group)) ? group :
+            IsSource(path) ? TabSide.Left : TabSide.Right);
+        if (owner is null) List(side).Add(path);
         Select(side, path);
     }
     public void Focus(TabSide side) { if (Has(side)) FocusedSide = side; }

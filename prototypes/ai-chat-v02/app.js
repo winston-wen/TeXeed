@@ -610,7 +610,16 @@ $('rename-form').onsubmit=e=>{
  const conversation=state.conversations.find(c=>c.id===renamingConversation);if(conversation){conversation.title=title;renderTabs();record('rename-conversation',{id:conversation.id,title});}
  $('rename-dialog').close();
 };
-$('ai-menu-button').onclick=showAiMenu;$('ai-new').onclick=()=>{hideAiMenu();newConversation();};$('ai-settings').onclick=()=>{hideAiMenu();showSettings();};$('ai-recent').onclick=showRecent;
+$('ai-menu-button').onclick=showAiMenu;$('ai-new').onclick=()=>{
+ hideAiMenu();
+ const c=current();
+ if(activeView===c.id&&!c.draft&&!c.entries.length&&!c.turns.length&&!c.branchSource&&c.title==='新对话'&&
+    conversationModel(c)===defaultModel()&&conversationEffort(c)===defaultEffort()){
+  $('composer').focus();
+  return;
+ }
+ newConversation();
+};$('ai-settings').onclick=()=>{hideAiMenu();showSettings();};$('ai-recent').onclick=showRecent;
 $('ai-history-menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;hideAiMenu();if(b.hasAttribute('data-manage'))showHistory();else if(b.dataset.recent)openConversation(b.dataset.recent);};
 function openLab(){$('provenance').textContent=DATA.provenance;$('lab-transcripts').textContent='合成示例问题：\n'+DATA.turns.map(t=>t.question).join('\n\n')+'\n\n预编续答：\n'+DATA.playback.answer;$('lab-events').textContent=JSON.stringify(state.events,null,2);$('lab').showModal();}
 async function copy(text){try{await navigator.clipboard.writeText(text);}catch{$('copy-text').value=text;$('copy-dialog').showModal();$('copy-text').select();}closePopups();}

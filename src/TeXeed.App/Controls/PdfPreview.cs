@@ -36,6 +36,10 @@ public sealed partial class PdfPreview : UserControl, IDisposable
     private DispatcherOperation? _userScrollReset;
     private Action? _finishUserScroll;
     private double _zoom = 1, _layoutZoom = double.NaN;
+    private double? _retainedFitWidth;
+    private DispatcherOperation? _settleFitWidth;
+    private string? _statusOverride;
+    private (int Page, int Count) _reportedPages;
     private Thickness _anchorPadding;
     private ZoomAnchor? _readingAnchor;
     private Size _readingViewport;
@@ -125,6 +129,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
     {
         if (_disposed || _autoCrop == crop && _compressWhitespace == compressWhitespace) return;
         var anchor = CaptureAnchor(ViewportCenter);
+        _retainedFitWidth = null;
         _autoCrop = crop; _compressWhitespace = compressWhitespace;
         _zoom = Math.Clamp(_zoom, .2, MaximumZoom);
         RebuildCropLayout(anchor);
@@ -151,16 +156,16 @@ public sealed partial class PdfPreview : UserControl, IDisposable
     {
         try
         {
-            StatusChanged?.Invoke(this, "正在分析 PDF 空白…");
+            SetStatusOverride("正在分析 PDF 空白…");
             await Task.Run(() => document.PrepareCrops(cancellation), cancellation);
             if (_disposed || document != _document || cancellation.IsCancellationRequested) return;
             if (_autoCrop) RebuildCropLayout(CaptureAnchor(ViewportCenter));
-            StatusChanged?.Invoke(this, $"{PageCount} 页 · PDFium");
+            SetStatusOverride(null);
         }
         catch (OperationCanceledException) { }
         catch (ObjectDisposedException) { }
         catch (Exception ex)
-        { if (!_disposed && document == _document) StatusChanged?.Invoke(this, "裁边分析失败：" + ex.Message); }
+        { if (!_disposed && document == _document) SetStatusOverride("裁边分析失败：" + ex.Message); }
     }
     private bool _invertColors;
     public bool InvertColors
@@ -202,7 +207,14 @@ public sealed partial class PdfPreview : UserControl, IDisposable
             ScheduleRender();
         };
         SizeChanged += (_, _) => ResizePages();
-        IsVisibleChanged += (_, _) => { if (IsVisible) { UpdatePhysicalScreen(); UpdatePageSizes(); ScheduleRender(); } else _renderTimer.Stop(); };
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsVisible) { _renderTimer.Stop(); return; }
+            UpdatePhysicalScreen();
+            UpdatePageSizes();
+            SettleRetainedFitWidth();
+            ScheduleRender();
+        };
         _renderTimer.Tick += async (_, _) => { _renderTimer.Stop(); await RenderVisibleAsync(); };
         _highlightTimer.Tick += (_, _) => { _highlightTimer.Stop(); ClearHighlights(); };
         PreviewMouseDown += (_, e) =>
@@ -325,7 +337,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         else if (_autoCrop) _scroll.ScrollToVerticalOffset(Math.Max(0, _pages.Margin.Top - 12));
         RememberReadingAnchor();
         ScheduleRender();
-        StatusChanged?.Invoke(this, $"{PageCount} 页 · PDFium");
+        SetStatusOverride(null);
         if (_autoCrop && document.Crops is null) StartCropAnalysis(document);
     }
 
@@ -334,6 +346,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
     {
         if (_disposed) return;
         var anchor = CaptureAnchor(ViewportCenter);
+        _retainedFitWidth = null;
         _fit = true; _anchorPadding = new Thickness(); UpdatePageSizes();
         RestoreAnchor(anchor, horizontal: false);
         _scroll.ScrollToHorizontalOffset(0);
@@ -352,6 +365,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
     {
         if (_disposed || !double.IsFinite(zoom) || !double.IsFinite(viewportAnchor.X) || !double.IsFinite(viewportAnchor.Y)) return;
         var nextZoom = Math.Clamp(zoom, .2, MaximumZoom);
+        _retainedFitWidth = null;
         _fit = false;
         if (_zoom == nextZoom) { ZoomChanged?.Invoke(this, EventArgs.Empty); return; }
         var anchor = CaptureAnchor(viewportAnchor);
@@ -370,7 +384,9 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         _document?.Dispose(); _document = null;
         _cropDocument = null;
         ClearVisuals(); _layouts.Clear(); _highlight = null; _layoutZoom = double.NaN; _anchorPadding = new Thickness(); _readingAnchor = null;
+        _retainedFitWidth = null;
         _pages.Width = 0; _pages.Height = 0; _empty.Visibility = Visibility.Visible;
+        SetStatusOverride(null);
     }
 
     public void ShowLocation(PdfLocation location, bool highlight = true, double viewportFraction = .35, bool centerBounds = false, bool pageStart = false)
@@ -402,6 +418,33 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         finally { _updatingLayout = false; }
     }
 
+    internal void RetainScaleForTabDrop()
+    {
+        if (!_fit || _document is null) return;
+        // Keep the rendered scale through detach and arrange. A later width change
+        // outside this drop resumes fitting. Hidden tabs settle when first shown.
+        _retainedFitWidth = double.NaN;
+        SettleRetainedFitWidth();
+    }
+
+    private void SettleRetainedFitWidth()
+    {
+        if (_retainedFitWidth is not { } width || !double.IsNaN(width) || _settleFitWidth is { Status: DispatcherOperationStatus.Pending }) return;
+        _settleFitWidth = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            if (!_disposed && IsVisible && ActualWidth > 65 && _retainedFitWidth is { } pending && double.IsNaN(pending))
+                _retainedFitWidth = ActualWidth;
+        }));
+    }
+
+    private bool ShouldFitWidth()
+    {
+        if (!_fit || ActualWidth <= 65) return false;
+        if (_retainedFitWidth is { } width && (double.IsNaN(width) || Math.Abs(width - ActualWidth) < .1 || !IsVisible)) return false;
+        _retainedFitWidth = null;
+        return true;
+    }
+
     private void ResizePages()
     {
         if (_disposed || _document is null || _updatingLayout) return;
@@ -431,6 +474,22 @@ public sealed partial class PdfPreview : UserControl, IDisposable
             _readingViewport = new Size(_scroll.ViewportWidth, _scroll.ViewportHeight);
         }
         finally { _updatingLayout = false; }
+        PublishPageStatus();
+    }
+
+    private void SetStatusOverride(string? status)
+    {
+        _statusOverride = status;
+        PublishPageStatus(force: true);
+    }
+
+    private void PublishPageStatus(bool force = false)
+    {
+        var count = PageCount;
+        var pages = (Page: count == 0 ? 0 : Math.Min((_readingAnchor?.Page ?? 0) + 1, count), Count: count);
+        if (!force && pages == _reportedPages) return;
+        _reportedPages = pages;
+        StatusChanged?.Invoke(this, count == 0 ? _statusOverride ?? "等待首次编译" : $"第 {pages.Page} / {count} 页 · {_statusOverride ?? "PDFium"}");
     }
 
     private void UpdatePageSizesCore()
@@ -438,7 +497,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         var document = _document!;
         var crops = _autoCrop ? (_compressWhitespace ? document.Crops : document.EdgeCrops) : null;
         var sizes = document.Pages.Select((size, index) => crops?[index].Size ?? size).ToArray();
-        if (_fit && ActualWidth > 65)
+        if (ShouldFitWidth())
             // Symmetric 20-DIP gutters plus the two page-border pixels. Overlay
             // scrollbars do not subtract width from just the right-hand side.
             _zoom = Math.Min(Math.Min(ActualWidth - 42, _autoWidthMaximumCm * _screen.DipsPerCentimeter)
@@ -673,7 +732,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
             }
         }
         catch (ObjectDisposedException) { _renderAgain = !_disposed && _document is not null; }
-        catch (Exception ex) { if (!_disposed) StatusChanged?.Invoke(this, "PDF 渲染失败：" + ex.Message); }
+        catch (Exception ex) { if (!_disposed) SetStatusOverride("PDF 渲染失败：" + ex.Message); }
         finally
         {
             _rendering = false;

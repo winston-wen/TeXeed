@@ -465,6 +465,8 @@ public partial class MainWindow
     {
         ClearTabDragFeedback();
         if (DockTarget(key, screen) is not { } target) return;
+        if (target.Action != DropAction.Insert || _workspaceTabs.Owner(key) != target.Side)
+            foreach (var preview in ExistingPreviews) preview.RetainScaleForTabDrop();
         switch (target.Action)
         {
             case DropAction.Corner: DockPreviewInCorner(key, target.Corner); break;

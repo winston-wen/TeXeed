@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-11",
+  "environment": "Windows 10.0.26300, .NET Desktop 10.0.7, Ryzen 7 5700X",
+  "windowDips": [
+    1200,
+    800
+  ],
+  "runs": {
+    "0.6.35": [
+      {
+        "action": "cross-pane-drop",
+        "ms": 7.6403,
+        "bytes": 172488,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 7.0112,
+        "bytes": 200544,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 6.0748,
+        "bytes": 171344,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 6.6465,
+        "bytes": 198856,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 6.1827,
+        "bytes": 171344,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 6.2283,
+        "bytes": 198856,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 5.6826,
+        "bytes": 171104,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 6.7308,
+        "bytes": 198472,
+        "visible": 54
+      },
+      {
+        "action": "new-chat",
+        "ms": 99.139,
+        "bytes": 1530888,
+        "visible": 80
+      }
+    ],
+    "0.6.36": [
+      {
+        "action": "cross-pane-drop",
+        "ms": 9.3223,
+        "bytes": 176960,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 6.0773,
+        "bytes": 207944,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 5.92,
+        "bytes": 175816,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 6.2078,
+        "bytes": 206256,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 5.4013,
+        "bytes": 175816,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 7.7009,
+        "bytes": 206256,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 5.4778,
+        "bytes": 175816,
+        "visible": 54
+      },
+      {
+        "action": "cross-pane-drop",
+        "ms": 6.4161,
+        "bytes": 206416,
+        "visible": 54
+      },
+      {
+        "action": "new-chat",
+        "ms": 110.8467,
+        "bytes": 1378120,
+        "visible": 71
+      }
+    ]
+  }
+}

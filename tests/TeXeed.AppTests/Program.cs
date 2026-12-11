@@ -27,6 +27,11 @@ internal static partial class Program
         var output = outputArgument >= 0 && outputArgument + 1 < args.Length
             ? Path.GetFullPath(args[outputArgument + 1]) : Path.Combine(root, "artifacts", "ui-check");
         Directory.CreateDirectory(output);
+        if (args.Contains("--preview-tab-state-only"))
+        {
+            RunOnInputDesktopAsync("Preview tab zoom and current page", "--preview-tab-state", output).GetAwaiter().GetResult();
+            return 0;
+        }
         if (args.Contains("--preview-grid-only") || args.Contains("--mixed-dock-only") || args.Contains("--mixed-dock-rows-only"))
         {
             RunOnInputDesktopAsync("tab group docking", args.Contains("--mixed-dock-rows-only") ? "--mixed-dock-rows-native" : args.Contains("--mixed-dock-only") ? "--mixed-dock-native" : "--preview-grid-native", output).GetAwaiter().GetResult();
@@ -64,7 +69,7 @@ internal static partial class Program
             RunOnInputDesktopAsync("Markdown document", option, output).GetAwaiter().GetResult();
             return 0;
         }
-        if (args.Contains("--mixed-dock-rows-native") || args.Contains("--mixed-dock-native") || args.Contains("--preview-grid-native") || args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native") ||
+        if (args.Contains("--preview-tab-state") || args.Contains("--preview-tab-state-baseline") || args.Contains("--mixed-dock-rows-native") || args.Contains("--mixed-dock-native") || args.Contains("--preview-grid-native") || args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native") ||
             args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native") ||
             args.Contains("--drag-scroll-native") || args.Contains("--drag-scroll-baseline-native") || args.Contains("--bidirectional-follow-native"))
         {
@@ -300,6 +305,12 @@ internal static partial class Program
                 {
                     await CheckMultiMainAsync(window, root, output);
                     result = 0; return;
+                }
+                if (args.Contains("--preview-tab-state") || args.Contains("--preview-tab-state-baseline"))
+                {
+                    await CheckPreviewDockDragAsync(window, root, output, false, false, true, false, false,
+                        tabStateOnly: true, baseline: args.Contains("--preview-tab-state-baseline"));
+                    await CloseAndObserveAsync(window, "Preview tab zoom and current page"); result = 0; return;
                 }
                 if (args.Contains("--preview-dock-drag-only") || args.Contains("--preview-dock-sim-only") || args.Contains("--preview-grid-native") || args.Contains("--mixed-dock-native") || args.Contains("--mixed-dock-rows-native"))
                 {

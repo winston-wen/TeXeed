@@ -98,7 +98,7 @@ public partial class MainWindow
     }
     private bool IsAiConversationOpen(string id) => _closingAi.Contains(id) || _workspaceTabs.Owner(TabWorkspace.AiConversationKey(id)) is not null;
     private Task OpenAiConversationAsync(string id) => OpenAiConversationCoreAsync(id, null);
-    private async Task OpenAiConversationCoreAsync(string id, Func<AiPanel, Task>? afterOpen)
+    private async Task OpenAiConversationCoreAsync(string id, Func<AiPanel, Task>? afterOpen, TabSide? preferred = null)
     {
         if (_aiStore is null || !_aiStore.Book.Conversations.Any(c=>c.Id==id)) return;
         if (_closingAi.Contains(id)) { Status("该会话正在关闭并保存，请稍后再打开。"); return; }
@@ -111,7 +111,7 @@ public partial class MainWindow
             if (_aiStore != store || _deletingAi.Contains(id) || _closingAi.Contains(id) || !store.Book.Conversations.Contains(conversation)) return;
             var panel = EnsureAiPanel(id); SetAiTarget(panel);
             _aiStore.Book.ActiveConversationId = id;
-            _workspaceTabs.Open(TabWorkspace.AiConversationKey(id)); RefreshWorkspaceViews();
+            _workspaceTabs.Open(TabWorkspace.AiConversationKey(id), preferred); RefreshWorkspaceViews();
             if (afterOpen is not null) panel.Focus();
             var navigation = afterOpen?.Invoke(panel);
             _aiHistory?.RefreshExternal(); await _aiStore.SaveAsync();
@@ -122,11 +122,13 @@ public partial class MainWindow
     private async Task OpenNewAiConversationAsync()
     {
         if (_aiStore is null) { Status("请先打开项目，再使用 AI。"); return; }
+        var target = _workspaceTabs.Has(_workspaceTabs.FocusedSide) ? _workspaceTabs.FocusedSide : TabSide.Left;
         var c = _aiStore.Book.Conversations.FirstOrDefault(item => _aiStore.Book.IsEmptyNewConversation(item) &&
+            (_workspaceTabs.Owner(TabWorkspace.AiConversationKey(item.Id)) is not { } owner || owner == target) &&
             !_closingAi.Contains(item.Id) && !_deletingAi.Contains(item.Id) &&
             (!_aiPanels.TryGetValue(item.Id, out var existing) || !existing.HasActiveOperation))
             ?? _aiStore.Book.NewConversation();
-        await OpenAiConversationAsync(c.Id);
+        await OpenAiConversationCoreAsync(c.Id, null, target);
     }
     private void OpenAiHistory()
     {

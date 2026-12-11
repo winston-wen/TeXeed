@@ -16,7 +16,7 @@ internal static partial class Program
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern nint WindowFromPoint(NativePoint point);
     // Exercises the same physical pointer path used to tear a preview out of its tab strip.
-    private static async Task CheckPreviewDockDragAsync(MainWindow window, string root, string output, bool physical, bool gridOnly, bool native, bool mixed, bool rowsFirst)
+    private static async Task CheckPreviewDockDragAsync(MainWindow window, string root, string output, bool physical, bool gridOnly, bool native, bool mixed, bool rowsFirst, bool tabStateOnly = false, bool baseline = false)
     {
         static void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
         var folder = Path.Combine(output, "preview-dock-drag-project"); Directory.CreateDirectory(folder);
@@ -188,6 +188,114 @@ internal static partial class Program
                 window.Activate();
             }
             await Settle();
+            if (tabStateOnly)
+            {
+                window.Width = 1200; window.Height = 800;
+                var preview = View(window, b);
+                var workspace = (Grid)window.FindName("Workspace");
+                preview.AutoCrop = false;
+                preview.AutoWidthMaximumCm = 200;
+                workspace.ColumnDefinitions[2].Width = new GridLength(350);
+                await Settle();
+                var samples = new List<object>();
+                Grid Body(string key) => (Grid)Invoke(window, "GroupBody", tabs.Owner(key)!.Value)!;
+                static Point Center(Grid body) => body.PointToScreen(new Point(body.ActualWidth * .5, body.ActualHeight * .5));
+                void Expect(bool condition, string message)
+                {
+                    if (!baseline) Check(condition, message);
+                    Console.WriteLine($"{(condition ? "PASS" : "OLD")} {message}");
+                }
+                async Task Measure(string action, Action operation)
+                {
+                    long allocated = GC.GetAllocatedBytesForCurrentThread();
+                    var timer = System.Diagnostics.Stopwatch.StartNew();
+                    operation();
+                    window.UpdateLayout();
+                    await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                    timer.Stop();
+                    samples.Add(new { action, ms = timer.Elapsed.TotalMilliseconds, bytes = GC.GetAllocatedBytesForCurrentThread() - allocated,
+                        visible = Descendants<Control>(window).Count(c => c.IsVisible) });
+                }
+                string Footer(string entry) => ((TextBlock)Field(Invoke(window, "EntryState", entry)!, "StatusText")!).Text;
+                var oldWidth = preview.ActualWidth;
+                preview.FitWidth(); await Settle();
+                var oldZoom = preview.Zoom;
+                preview.ShowLocation(new PdfLocation(2, 0, 0), highlight: false); await Settle();
+                Expect(Footer(b) == "第 2 / 2 页 · PDFium", "Second PDF shows current page 2 of 2");
+                await Drag(secondKey, Center(Body(a)));
+                Check(tabs.Owner(secondKey) == TabSide.Left && Math.Abs(preview.ActualWidth - oldWidth) > 40, "Drag did not move the PDF to a differently sized pane");
+                Expect(preview.IsAutoWidth && Math.Abs(preview.Zoom - oldZoom) < .00001, $"Automatic scale survived drag ({oldZoom:F4} → {preview.Zoom:F4})");
+                Expect(preview.VisiblePage == 2, "PDF page survived drag");
+                Expect(Footer(b) == "第 2 / 2 页 · PDFium", "PDF footer agrees with the page after drag");
+                workspace.ColumnDefinitions[2].Width = new GridLength(460); await Settle();
+                Expect(preview.IsAutoWidth && Math.Abs(preview.Zoom - oldZoom) > .01, "Auto-fit recomputes after a subsequent width adjustment");
+
+                var stationary = View(window, a);
+                stationary.AutoCrop = false;
+                stationary.AutoWidthMaximumCm = 200;
+                stationary.FitWidth(); await Settle();
+                var stationaryZoom = stationary.Zoom;
+                var stationaryWidth = stationary.ActualWidth;
+                var splitBody = Body(TabWorkspace.PreviewKey);
+                await Drag(secondKey, splitBody.PointToScreen(new Point(splitBody.ActualWidth * .88, splitBody.ActualHeight * .5)));
+                Check(Math.Abs(stationary.ActualWidth - stationaryWidth) > 40, "Splitting did not resize the stationary PDF's pane");
+                Expect(stationary.IsAutoWidth && Math.Abs(stationary.Zoom - stationaryZoom) < .00001,
+                    $"Splitting beside another PDF preserves its automatic scale ({stationaryZoom:F4} → {stationary.Zoom:F4})");
+                await Drag(secondKey, Center(Body(a)));
+
+                preview.SetZoom(1.3762);
+                await Drag(secondKey, Center(Body(TabWorkspace.PreviewKey)));
+                Expect(!preview.IsAutoWidth && Math.Abs(preview.Zoom - 1.3762) < .00001, "Fixed scale survived drag back");
+                var scroll = (ScrollViewer)Field(preview, "_scroll")!;
+                scroll.ScrollToTop(); await Settle();
+                Expect(preview.VisiblePage == 1 && Footer(b) == "第 1 / 2 页 · PDFium", "PDF footer follows keyboard/scroll navigation to page 1");
+                await CallAsync(window, "SelectWorkspaceTabAsync", TabSide.Right, TabWorkspace.PreviewKey, false);
+                await Settle();
+                Expect(Footer(a) == "第 1 / 1 页 · PDFium" && !preview.IsVisible, "Switching PDFs shows only the foreground PDF footer");
+
+                // Compare the same settled direct drop on both published assemblies.
+                await CallAsync(window, "SelectWorkspaceTabAsync", tabs.Owner(secondKey)!.Value, secondKey, false);
+                await Settle();
+                for (var i = 0; i < 8; i++)
+                {
+                    var key = tabs.Owner(secondKey) == tabs.Owner(a) ? TabWorkspace.PreviewKey : a;
+                    var point = Center(Body(key));
+                    await Measure("cross-pane-drop", () => Invoke(window, "DropWorkspaceTab", secondKey, point));
+                    await Settle();
+                }
+                // Leave the two visible columns in Left and an extra group, with Right vacant.
+                await Drag(secondKey, Center(Body(a)));
+                await CallAsync(window, "SelectWorkspaceTabAsync", TabSide.Right, TabWorkspace.PreviewKey, false); await Settle();
+                await Drag(TabWorkspace.PreviewKey, EdgePoint(Dock.Right), wholeEdge: true);
+                Check(!tabs.Has(TabSide.Right) && tabs.ExtraGroups.Count() == 1 && tabs.Has(TabSide.Left), "Expected two visible columns with the default right group vacant");
+                var otherGroup = tabs.Owner(TabWorkspace.PreviewKey)!.Value;
+                await CallAsync(window, "SelectWorkspaceTabAsync", TabSide.Left, a, false);
+                var launch = System.Diagnostics.Stopwatch.StartNew();
+                var bytes = GC.GetAllocatedBytesForCurrentThread();
+                await CallAsync(window, "OpenNewAiConversationAsync");
+                await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                samples.Add(new { action = "new-chat", ms = launch.Elapsed.TotalMilliseconds, bytes = GC.GetAllocatedBytesForCurrentThread() - bytes,
+                    visible = Descendants<Control>(window).Count(c => c.IsVisible) });
+                var chat = tabs.FocusedTab!;
+                Expect(tabs.Owner(chat) == TabSide.Left && !tabs.Has(TabSide.Right), "New AI conversation joins the last active left pane");
+                if (!baseline)
+                {
+                    var panel = (AiPanel)Field(window, "_aiPanel")!;
+                    ((TextBox)panel.FindName("Composer")).Text = "保留未发草稿";
+                    await CallAsync(window, "SelectWorkspaceTabAsync", otherGroup, TabWorkspace.PreviewKey, false);
+                    await CallAsync(window, "OpenNewAiConversationAsync");
+                    Check(tabs.Owner(tabs.FocusedTab!) == otherGroup && tabs.FocusedTab != chat && !tabs.Has(TabSide.Right),
+                        "New AI conversation did not join the last active custom pane");
+                    Check(((TextBox)panel.FindName("Composer")).Text == "保留未发草稿", "New chat disturbed the earlier pane's draft");
+                    await CallAsync(window, "SelectWorkspaceTabAsync", TabSide.Left, secondKey, false);
+                    await CallAsync(window, "SelectWorkspaceTabAsync", otherGroup, TabWorkspace.PreviewKey, false);
+                    preview.ShowLocation(new PdfLocation(2, 0, 0), highlight: false); await Settle();
+                    Capture(window, Path.Combine(output, "preview-page-two.png"));
+                }
+                File.WriteAllText(Path.Combine(output, "tab-state-samples.json"), System.Text.Json.JsonSerializer.Serialize(samples));
+                Console.WriteLine("PASS: tab placement, PDF scale, live page status and drag timings sampled.");
+                return;
+            }
             if (mixed)
             {
                 await CallAsync(window, "OpenNewAiConversationAsync");
