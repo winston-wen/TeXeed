@@ -216,17 +216,25 @@ internal static partial class Program
                     samples.Add(new { action, ms = timer.Elapsed.TotalMilliseconds, bytes = GC.GetAllocatedBytesForCurrentThread() - allocated,
                         visible = Descendants<Control>(window).Count(c => c.IsVisible) });
                 }
-                string Footer(string entry) => ((TextBlock)Field(Invoke(window, "EntryState", entry)!, "StatusText")!).Text;
+                Grid PreviewContainer(string entry) => (Grid)Field(Invoke(window, "EntryState", entry)!, "Container")!;
+                TextBox PageInput(string entry) => Descendants<TextBox>(PreviewContainer(entry)).Single(box => box.Name == "PdfPageNumber");
+                bool ShowsPage(string entry, int page, int total)
+                {
+                    var labels = Descendants<TextBlock>(PreviewContainer(entry)).Where(t => t.IsVisible).Select(t => t.Text).ToArray();
+                    var input = Descendants<TextBox>(PreviewContainer(entry)).SingleOrDefault(t => t.Name == "PdfPageNumber");
+                    return input is { IsVisible: true } && input.Text == page.ToString() && labels.Contains($"/ {total} 页") &&
+                        labels.All(t => !t.Contains("PDFium"));
+                }
                 var oldWidth = preview.ActualWidth;
                 preview.FitWidth(); await Settle();
                 var oldZoom = preview.Zoom;
                 preview.ShowLocation(new PdfLocation(2, 0, 0), highlight: false); await Settle();
-                Expect(Footer(b) == "第 2 / 2 页 · PDFium", "Second PDF shows current page 2 of 2");
+                Expect(ShowsPage(b, 2, 2), "Second PDF shows current page 2 of 2");
                 await Drag(secondKey, Center(Body(a)));
                 Check(tabs.Owner(secondKey) == TabSide.Left && Math.Abs(preview.ActualWidth - oldWidth) > 40, "Drag did not move the PDF to a differently sized pane");
                 Expect(preview.IsAutoWidth && Math.Abs(preview.Zoom - oldZoom) < .00001, $"Automatic scale survived drag ({oldZoom:F4} → {preview.Zoom:F4})");
                 Expect(preview.VisiblePage == 2, "PDF page survived drag");
-                Expect(Footer(b) == "第 2 / 2 页 · PDFium", "PDF footer agrees with the page after drag");
+                Expect(ShowsPage(b, 2, 2), "PDF footer agrees with the page after drag");
                 workspace.ColumnDefinitions[2].Width = new GridLength(460); await Settle();
                 Expect(preview.IsAutoWidth && Math.Abs(preview.Zoom - oldZoom) > .01, "Auto-fit recomputes after a subsequent width adjustment");
 
@@ -248,10 +256,18 @@ internal static partial class Program
                 Expect(!preview.IsAutoWidth && Math.Abs(preview.Zoom - 1.3762) < .00001, "Fixed scale survived drag back");
                 var scroll = (ScrollViewer)Field(preview, "_scroll")!;
                 scroll.ScrollToTop(); await Settle();
-                Expect(preview.VisiblePage == 1 && Footer(b) == "第 1 / 2 页 · PDFium", "PDF footer follows keyboard/scroll navigation to page 1");
+                Expect(preview.VisiblePage == 1 && ShowsPage(b, 1, 2), "PDF footer follows keyboard/scroll navigation to page 1");
                 await CallAsync(window, "SelectWorkspaceTabAsync", TabSide.Right, TabWorkspace.PreviewKey, false);
                 await Settle();
-                Expect(Footer(a) == "第 1 / 1 页 · PDFium" && !preview.IsVisible, "Switching PDFs shows only the foreground PDF footer");
+                Expect(ShowsPage(a, 1, 1) && !preview.IsVisible, "Switching PDFs shows only the foreground PDF footer");
+
+                await CallAsync(window, "SelectWorkspaceTabAsync", TabSide.Right, secondKey, false); await Settle();
+                for (var i = 0; i < 8; i++)
+                {
+                    var page = i % 2 == 0 ? 2 : 1;
+                    await Measure("show-page", () => preview.ShowLocation(new PdfLocation(page, 0, 0), highlight: false));
+                    await Settle();
+                }
 
                 // Compare the same settled direct drop on both published assemblies.
                 await CallAsync(window, "SelectWorkspaceTabAsync", tabs.Owner(secondKey)!.Value, secondKey, false);
@@ -290,6 +306,34 @@ internal static partial class Program
                     await CallAsync(window, "SelectWorkspaceTabAsync", TabSide.Left, secondKey, false);
                     await CallAsync(window, "SelectWorkspaceTabAsync", otherGroup, TabWorkspace.PreviewKey, false);
                     preview.ShowLocation(new PdfLocation(2, 0, 0), highlight: false); await Settle();
+                    if (Descendants<TextBox>(PreviewContainer(b)).Any(t => t.Name == "PdfPageNumber"))
+                    {
+                        var input = PageInput(b);
+                        var otherInput = PageInput(a);
+                        window.Activate();
+                        Keyboard.Focus(input);
+                        Check(input.IsKeyboardFocused, "Could not focus the displayed PDF page input");
+                        void Enter() => input.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+                        input.Text = "1";
+                        Enter(); await Settle();
+                        Check(preview.VisiblePage == 1 && ShowsPage(b, 1, 2), "Enter did not jump and refresh page input");
+                        input.Text = "2";
+                        preview.ShowLocation(new PdfLocation(1, 0, 400), highlight: false); await Settle();
+                        Check(preview.VisiblePage == 1 && input.Text == "2", "Preview scrolling replaced uncommitted input");
+                        Keyboard.Focus(otherInput); await Settle();
+                        Check(otherInput.IsKeyboardFocused && preview.VisiblePage == 2 && ShowsPage(b, 2, 2) && ShowsPage(a, 1, 1),
+                            "Moving keyboard focus to the other pane did not commit only the edited PDF");
+                        foreach (var invalid in new[] { "", "abc", "0", "3" })
+                        {
+                            Keyboard.Focus(input);
+                            input.Text = invalid;
+                            Enter(); await Settle();
+                            Check(preview.VisiblePage == 2 && ShowsPage(b, 2, 2), "Invalid page input moved the preview");
+                        }
+                        Check(Math.Abs(preview.Zoom - 1.3762) < .00001 && !preview.IsAutoWidth, "Page entry changed the PDF zoom");
+                        Capture(window, Path.Combine(output, "preview-page-input.png"));
+                        Console.WriteLine("PASS: editable page field commits on Enter and focus loss, keeps pending input and remains isolated per pane.");
+                    }
                     Capture(window, Path.Combine(output, "preview-page-two.png"));
                 }
                 File.WriteAllText(Path.Combine(output, "tab-state-samples.json"), System.Text.Json.JsonSerializer.Serialize(samples));

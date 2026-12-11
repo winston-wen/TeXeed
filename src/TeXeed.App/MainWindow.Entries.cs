@@ -23,7 +23,7 @@ public partial class MainWindow
         internal IEnumerable? Diagnostics;
         internal PdfPreview? View;
         internal Grid? Container;
-        internal TextBlock? StatusText;
+        internal PdfPreviewFooter? Footer;
         internal string? LoadedPdf;
         internal (long Length, DateTime WriteTime)? LoadedStamp;
         internal Task? Loading;
@@ -39,7 +39,7 @@ public partial class MainWindow
     private PdfPreview? _currentPreview;
     private PdfPreview Preview => _currentPreview ?? InitialPreview;
     private IEnumerable<PdfPreview> ExistingPreviews => _entryPreviews.Values.Select(state => state.View).OfType<PdfPreview>().Append(InitialPreview).Distinct();
-    private TextBlock PdfStatus => _activePreviewEntry is { } path && EntryState(path).StatusText is { } text ? text : InitialPdfStatus;
+    private PdfPreviewFooter PdfStatus => _activePreviewEntry is { } path && EntryState(path).Footer is { } text ? text : PreviewStatusBar;
 
     private Grid PreviewContainerForKey(string key)
     {
@@ -49,20 +49,16 @@ public partial class MainWindow
         state.PositionPending = state.Position is not null;
         if (_project is not null && path.Equals(_project.MainPath, StringComparison.OrdinalIgnoreCase))
         {
-            state.View = InitialPreview; state.Container = PreviewContent; state.StatusText = InitialPdfStatus;
+            state.View = InitialPreview; state.Container = PreviewContent; state.Footer = PreviewStatusBar;
         }
         else
         {
             var view = new PdfPreview();
-            var status = new TextBlock { Text = state.Status, Margin = new Thickness(12, 0, 0, 0), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
-                ToolTip = "右键菜单或 Ctrl+左键返回源码；预览设置在排版菜单中" };
-            status.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
-            var bar = new Border { Child = status, BorderThickness = new Thickness(0, 1, 0, 0) };
-            bar.SetResourceReference(Border.BackgroundProperty, "SidebarBackground"); bar.SetResourceReference(Border.BorderBrushProperty, "Line");
+            var status = new PdfPreviewFooter { Message = state.Status };
             var grid = new Grid(); grid.SetResourceReference(Grid.BackgroundProperty, "PreviewBackground");
             grid.RowDefinitions.Add(new RowDefinition()); grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(28) });
-            grid.Children.Add(view); Grid.SetRow(bar, 1); grid.Children.Add(bar);
-            state.View = view; state.Container = grid; state.StatusText = status;
+            grid.Children.Add(view); Grid.SetRow(status, 1); grid.Children.Add(status);
+            state.View = view; state.Container = grid; state.Footer = status;
             ConfigurePreview(view, path, status); RegisterPdfAi(view);
         }
         return state.Container;
@@ -95,7 +91,7 @@ public partial class MainWindow
             if (state.PositionPending && state.Position is { } position && view.IsVisible && view.RestoreReadingPosition(position)) state.PositionPending = false;
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException)
-        { if (state.StatusText is not null) state.StatusText.Text = "预览无法读取：" + ex.Message; }
+        { if (state.Footer is not null) state.Footer.Message = "预览无法读取：" + ex.Message; }
         finally { if (ReferenceEquals(state.View, view)) state.Loading = null; }
     }
 
@@ -109,8 +105,9 @@ public partial class MainWindow
         _aiMarking = view.IsAiSelecting;
     }
 
-    private void ConfigurePreview(PdfPreview view, string? path, TextBlock status)
+    private void ConfigurePreview(PdfPreview view, string? path, PdfPreviewFooter status)
     {
+        status.Bind(view);
         view.InvertColors = _settings.InvertPdfColors;
         view.SetCropOptions(_settings.AutoCropPdf, _settings.CompressPdfWhitespace);
         view.AutoWidthMaximumCm = _settings.AutoWidthMaximumCm;
@@ -183,7 +180,7 @@ public partial class MainWindow
             if (entry is not null && !string.Equals(_activePreviewEntry, entry, StringComparison.OrdinalIgnoreCase) && !await SelectEntryPreviewAsync(entry)) return;
             await InverseAsync(location);
         };
-        view.StatusChanged += (_, text) => { status.Text = text; if (Entry() is { } entry) EntryState(entry).Status = text; };
+        view.StatusChanged += (_, text) => { status.Message = text; if (Entry() is { } entry) EntryState(entry).Status = text; };
     }
 
     private void DisposeAdditionalPreviews()
@@ -211,7 +208,7 @@ public partial class MainWindow
             if (ReferenceEquals(state.View, Preview)) continue;
             RemovePdfAi(state.View); state.View.Dispose();
             if (state.Container?.Parent is Panel panel) panel.Children.Remove(state.Container);
-            state.View = null; state.Container = null; state.StatusText = null; state.LoadedPdf = null; state.LoadedStamp = null; state.Loading = null;
+            state.View = null; state.Container = null; state.Footer = null; state.LoadedPdf = null; state.LoadedStamp = null; state.Loading = null;
         }
     }
 
@@ -242,7 +239,7 @@ public partial class MainWindow
         if (!string.Equals(state.LoadedPdf, _pdfPath, StringComparison.OrdinalIgnoreCase))
         { state.LoadedPdf = _pdfPath; state.LoadedStamp = PdfStamp(_pdfPath); }
         state.Log = LogText.Text; state.Header = LogExpander.Header?.ToString() ?? "编译输出";
-        state.Status = PdfStatus.Text; state.Diagnostics = DiagnosticsList.ItemsSource; state.LogExpanded = LogExpander.IsExpanded;
+        state.Status = PdfStatus.Message; state.Diagnostics = DiagnosticsList.ItemsSource; state.LogExpanded = LogExpander.IsExpanded;
         state.HasCompileErrors = HasCompileErrors;
     }
     private static (long Length, DateTime WriteTime)? PdfStamp(string? path)
@@ -323,7 +320,7 @@ public partial class MainWindow
             _pendingPreviewPosition = state.PositionPending ? state.Position : null; _followAwaitingSourceInteraction = _pendingPreviewPosition is not null;
             LogText.Text = state.Log; LogExpander.Header = state.Header; DiagnosticsList.ItemsSource = state.Diagnostics; LogExpander.IsExpanded = state.LogExpanded;
             HasCompileErrors = state.HasCompileErrors;
-            PdfStatus.Text = state.Status;
+            PdfStatus.Message = state.Status;
             if (state.Pdf is not null && File.Exists(state.Pdf))
             {
                 if (state.Inputs is not null)
@@ -337,7 +334,7 @@ public partial class MainWindow
                 if (_pdfRevision == _revision && !_previewWarning) PrepareSync(state.Pdf);
                 RestorePendingPreviewPosition();
             }
-            else { _pdfPath = null; _pdfRevision = -1; Preview.Clear(); state.LoadedPdf = null; state.LoadedStamp = null; PdfStatus.Text = "等待首次编译"; }
+            else { _pdfPath = null; _pdfRevision = -1; Preview.Clear(); state.LoadedPdf = null; state.LoadedStamp = null; PdfStatus.Message = "等待首次编译"; }
             var label = Path.GetRelativePath(_project.Root, path);
             Status(_pdfPath is null ? $"当前预览：{label} · 尚未编译" : _pdfRevision != _revision || _previewWarning
                 ? $"当前预览：{label} · 结果已过期，请重新编译" : $"当前预览：{label}");

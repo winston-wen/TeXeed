@@ -91,7 +91,7 @@ public partial class MainWindow : Window
         };
         _watchTimer.Tick += async (_, _) => { _watchTimer.Stop(); await ReloadExternalAsync(); };
         foreach (var owner in Editors) WireEditorChanges(owner);
-        ConfigurePreview(InitialPreview, null, InitialPdfStatus);
+        ConfigurePreview(InitialPreview, null, PreviewStatusBar);
         UpdateRecent();
         Loaded += async (_, _) =>
         {
@@ -191,7 +191,7 @@ public partial class MainWindow : Window
             Title = project.Name + " — TeXeed";
             LogText.Text = ""; DiagnosticsList.ItemsSource = null; LogExpander.IsExpanded = false; HasCompileErrors = false;
             LogExpander.Visibility = LogToggle.Visibility = RightLogToggle.Visibility = project.IsMarkdown ? Visibility.Collapsed : Visibility.Visible;
-            PdfStatus.Text = "等待首次编译";
+            PdfStatus.Message = "等待首次编译";
             var main = project.Files.First(f => string.Equals(f.Path, project.MainPath, StringComparison.OrdinalIgnoreCase));
             ResetPreviewDocks(); _workspaceTabs.Reset(main.Path); _activeEditor = LeftEditor;
             if (project.IsMarkdown) _workspaceTabs.Close(TabWorkspace.PreviewKey, TabCloseRange.This);

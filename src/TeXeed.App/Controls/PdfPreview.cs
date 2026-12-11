@@ -38,7 +38,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
     private double _zoom = 1, _layoutZoom = double.NaN;
     private double? _retainedFitWidth;
     private DispatcherOperation? _settleFitWidth;
-    private string? _statusOverride;
+    private int? _pendingPageJump;
     private (int Page, int Count) _reportedPages;
     private Thickness _anchorPadding;
     private ZoomAnchor? _readingAnchor;
@@ -59,6 +59,8 @@ public sealed partial class PdfPreview : UserControl, IDisposable
     public event EventHandler? UserScrollRequested;
     public event EventHandler? UserScrolled;
     public event EventHandler<string>? StatusChanged;
+    internal event EventHandler<(int Page, int Count)>? PagesChanged;
+    internal (int Page, int Count) ReportedPages => _reportedPages;
     public int PageCount => _document?.Pages.Count ?? 0;
     public int VisiblePage => (CaptureAnchor(ViewportCenter)?.Page ?? 0) + 1;
     internal PdfLocation? ViewportLocation => CaptureAnchor(ViewportCenter) is { } anchor
@@ -156,16 +158,16 @@ public sealed partial class PdfPreview : UserControl, IDisposable
     {
         try
         {
-            SetStatusOverride("正在分析 PDF 空白…");
+            ReportStatus("正在分析 PDF 空白…");
             await Task.Run(() => document.PrepareCrops(cancellation), cancellation);
             if (_disposed || document != _document || cancellation.IsCancellationRequested) return;
             if (_autoCrop) RebuildCropLayout(CaptureAnchor(ViewportCenter));
-            SetStatusOverride(null);
+            ReportStatus(null);
         }
         catch (OperationCanceledException) { }
         catch (ObjectDisposedException) { }
         catch (Exception ex)
-        { if (!_disposed && document == _document) SetStatusOverride("裁边分析失败：" + ex.Message); }
+        { if (!_disposed && document == _document) ReportStatus("裁边分析失败：" + ex.Message); }
     }
     private bool _invertColors;
     public bool InvertColors
@@ -213,6 +215,13 @@ public sealed partial class PdfPreview : UserControl, IDisposable
             UpdatePhysicalScreen();
             UpdatePageSizes();
             SettleRetainedFitWidth();
+            if (_pendingPageJump is not null)
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+                {
+                    if (!IsVisible || _pendingPageJump is not { } page) return;
+                    _pendingPageJump = null;
+                    GoToPage(page);
+                }));
             ScheduleRender();
         };
         _renderTimer.Tick += async (_, _) => { _renderTimer.Stop(); await RenderVisibleAsync(); };
@@ -337,7 +346,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         else if (_autoCrop) _scroll.ScrollToVerticalOffset(Math.Max(0, _pages.Margin.Top - 12));
         RememberReadingAnchor();
         ScheduleRender();
-        SetStatusOverride(null);
+        ReportStatus(null);
         if (_autoCrop && document.Crops is null) StartCropAnalysis(document);
     }
 
@@ -385,8 +394,29 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         _cropDocument = null;
         ClearVisuals(); _layouts.Clear(); _highlight = null; _layoutZoom = double.NaN; _anchorPadding = new Thickness(); _readingAnchor = null;
         _retainedFitWidth = null;
+        _pendingPageJump = null;
         _pages.Width = 0; _pages.Height = 0; _empty.Visibility = Visibility.Visible;
-        SetStatusOverride(null);
+        ReportStatus(null);
+    }
+
+    internal void GoToPage(int page)
+    {
+        if (_disposed || _document is null || page < 1 || page > _layouts.Count) return;
+        if (!IsVisible)
+        {
+            _pendingPageJump = page;
+            return;
+        }
+        _pendingPageJump = null;
+        _autoScroll.Stop();
+        _pagePress = null;
+        ViewInteracted?.Invoke(this, EventArgs.Empty);
+        UserScrollRequested?.Invoke(this, EventArgs.Empty);
+        var layout = _layouts[page - 1];
+        var point = DisplayToPage(page - 1, new Point());
+        var fraction = _scroll.ViewportHeight > 0 ? Math.Max(0, .5 - layout.Size.Height / (2 * _scroll.ViewportHeight)) : 0;
+        ShowLocation(new PdfLocation(page, point.X, point.Y), highlight: false, viewportFraction: fraction);
+        UserScrolled?.Invoke(this, EventArgs.Empty);
     }
 
     public void ShowLocation(PdfLocation location, bool highlight = true, double viewportFraction = .35, bool centerBounds = false, bool pageStart = false)
@@ -474,22 +504,22 @@ public sealed partial class PdfPreview : UserControl, IDisposable
             _readingViewport = new Size(_scroll.ViewportWidth, _scroll.ViewportHeight);
         }
         finally { _updatingLayout = false; }
-        PublishPageStatus();
+        PublishPages();
     }
 
-    private void SetStatusOverride(string? status)
+    private void ReportStatus(string? status)
     {
-        _statusOverride = status;
-        PublishPageStatus(force: true);
+        PublishPages();
+        StatusChanged?.Invoke(this, status ?? (PageCount == 0 ? "等待首次编译" : ""));
     }
 
-    private void PublishPageStatus(bool force = false)
+    private void PublishPages()
     {
         var count = PageCount;
         var pages = (Page: count == 0 ? 0 : Math.Min((_readingAnchor?.Page ?? 0) + 1, count), Count: count);
-        if (!force && pages == _reportedPages) return;
+        if (pages == _reportedPages) return;
         _reportedPages = pages;
-        StatusChanged?.Invoke(this, count == 0 ? _statusOverride ?? "等待首次编译" : $"第 {pages.Page} / {count} 页 · {_statusOverride ?? "PDFium"}");
+        PagesChanged?.Invoke(this, pages);
     }
 
     private void UpdatePageSizesCore()
@@ -732,7 +762,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
             }
         }
         catch (ObjectDisposedException) { _renderAgain = !_disposed && _document is not null; }
-        catch (Exception ex) { if (!_disposed) SetStatusOverride("PDF 渲染失败：" + ex.Message); }
+        catch (Exception ex) { if (!_disposed) ReportStatus("PDF 渲染失败：" + ex.Message); }
         finally
         {
             _rendering = false;
