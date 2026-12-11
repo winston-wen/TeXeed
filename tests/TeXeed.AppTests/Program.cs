@@ -516,6 +516,11 @@ internal static partial class Program
                     await CheckAiRelationsSurfaceAsync(window, output);
                     result = 0; return;
                 }
+                if (args.Contains("--ai-annotation-targets") || args.Contains("--ai-annotation-targets-baseline"))
+                {
+                    await CheckAiAnnotationTargetsAsync(window, output, args.Contains("--ai-annotation-targets-baseline"));
+                    await CloseAndObserveAsync(window, "AI annotation targets"); result = 0; return;
+                }
                 if (args.Contains("--ai-history-placement") || args.Contains("--ai-history-placement-baseline"))
                 {
                     await CheckAiHistoryPlacementAsync(window, output, args.Contains("--ai-history-placement-baseline"));

@@ -22,7 +22,7 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
     private readonly Action<AiEntry> _remove;
     private readonly bool _margin;
     private readonly Action<AiEntry>? _confirm;
-    private readonly Action? _commit;
+    private readonly Action<AiEntry>? _commit;
     private readonly Popup _popup = new() { StaysOpen = true, AllowsTransparency = true, Placement = PlacementMode.Relative };
     private Window? _contextWindow;
     private Rect _editingHostBounds, _editingClip, _editingAnchor;
@@ -37,7 +37,7 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
     private Rect _lastClip = Rect.Empty;
     private Size _lastSize;
     private int _lastDocumentVersion = -1;
-    internal AiAnnotationLayer(FrameworkElement host, Func<IReadOnlyList<AiEntry>> entries, Func<AiEntry, Point?> anchor, Action<AiEntry> remove, bool margin = false, Action<AiEntry>? confirm = null, Action? commit = null) : base(host)
+    internal AiAnnotationLayer(FrameworkElement host, Func<IReadOnlyList<AiEntry>> entries, Func<AiEntry, Point?> anchor, Action<AiEntry> remove, bool margin = false, Action<AiEntry>? confirm = null, Action<AiEntry>? commit = null) : base(host)
     {
         _host = host; _entries = entries; _anchor = anchor; _remove = remove; _margin = margin; _confirm = confirm; _commit = commit;
         _popup.PlacementTarget = host;
@@ -57,11 +57,11 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
         };
         _popup.Closed += (_, _) =>
         {
-            var hadEditor = _editing is not null;
+            var entry = _editing;
             _editing = null;
             _editingInput = null;
             ObserveContext(false);
-            if (hadEditor) _commit?.Invoke();
+            if (entry is not null) _commit?.Invoke(entry);
         };
         host.Loaded += HostLoaded;
         host.Unloaded += HostUnloaded;
@@ -269,7 +269,7 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
         input.PreviewKeyDown += (_, e) => HandleEditorKey(e, Keyboard.Modifiers);
         var imageStatus = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
         imageStatus.SetResourceReference(TextElement.ForegroundProperty, "Muted");
-        AiAnnotationImages.EnablePaste(input, entry, () => { imageStatus.Text = ""; _commit?.Invoke(); }, message => imageStatus.Text = message);
+        AiAnnotationImages.EnablePaste(input, entry, () => { imageStatus.Text = ""; _commit?.Invoke(entry); }, message => imageStatus.Text = message);
         var inputGrid = new Grid(); inputGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); inputGrid.ColumnDefinitions.Add(new ColumnDefinition());
         var numbers = new TextBoxLineNumbers();
         numbers.SetResourceReference(Control.ForegroundProperty, "Muted");
@@ -286,7 +286,7 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
         editorStyle.Triggers.Add(focused); editor.Style = editorStyle;
         stack.Children.Add(editor);
         stack.Children.Add(imageStatus);
-        stack.Children.Add(AiAnnotationImages.Create(entry, () => _commit?.Invoke()));
+        stack.Children.Add(AiAnnotationImages.Create(entry, () => _commit?.Invoke(entry)));
         Button Icon(string name, string tooltip, string geometry, int column)
         {
             var path = new System.Windows.Shapes.Path { Data = Geometry.Parse(geometry), Width = 16, Height = 16, Stretch = Stretch.Uniform, StrokeThickness = 1.5, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round };

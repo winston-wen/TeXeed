@@ -180,6 +180,7 @@ public partial class AiPanel : UserControl, IDisposable
     }
     private void Rebind()
     {
+        _answerAnnotationsSnapshot = null;
         for (var i = 0; i < _book.Entries.Count; i++) _book.Entries[i].Number = i + 1;
         foreach (var entry in _book.Entries)
         {

@@ -14,6 +14,10 @@ namespace TeXeed.App.Controls;
 public sealed partial class PdfPreview
 {
     public event EventHandler<AiEntry>? AiSelectionConfirmed;
+    internal Func<IReadOnlyList<AiPanel>>? AnnotationTargets { get; set; }
+    internal Func<AiPanel?>? DefaultAnnotationTarget { get; set; }
+    internal Action<AiEntry, AiPanel?>? RouteAnnotation { get; set; }
+    private AiPanel? _annotationTarget;
     public event EventHandler<bool>? AiMarkingChanged;
     private bool _aiSelecting, _aiDragging, _aiCapturing;
     private Point _aiStart;
@@ -33,21 +37,28 @@ public sealed partial class PdfPreview
             if (_contextLocation is { } location && _contextLoadVersion == _loadVersion && _document is not null)
                 InverseRequested?.Invoke(this, location);
         };
-        var mark = new MenuItem { Header = "AI 圈点" };
-        mark.Click += async (_, _) =>
-        {
-            if (HasAiSelection) await ConfirmAiSelectionAsync();
-            else BeginAiSelection();
-        };
+        menu.Items.Add(inverse);
+        AiAnnotationMenu.Add(menu, "AI 圈点", () => AnnotationTargets?.Invoke() ?? [],
+            () => _document is not null && !_aiCapturing && (!_aiSelecting || HasAiSelection), async target =>
+            {
+                if (HasAiSelection)
+                {
+                    await ConfirmAiSelectionForAsync(target ?? _annotationTarget ?? DefaultAnnotationTarget?.Invoke());
+                }
+                else
+                {
+                    BeginAiSelection();
+                    if (_aiSelecting && target is not null) _annotationTarget = target;
+                }
+            });
         var finish = new MenuItem { Header = "结束 AI 圈点" };
         finish.Click += (_, _) => SetAiMarking(false);
         menu.Opened += (_, _) =>
         {
             inverse.IsEnabled = _document is not null && _contextLocation is not null && _contextLoadVersion == _loadVersion;
-            mark.IsEnabled = _document is not null && !_aiCapturing && (!_aiSelecting || HasAiSelection);
             finish.Visibility = _aiSelecting ? Visibility.Visible : Visibility.Collapsed;
         };
-        menu.Items.Add(inverse); menu.Items.Add(mark); menu.Items.Add(finish);
+        menu.Items.Add(finish);
         ContextMenu = menu;
         PreviewMouseRightButtonDown += (_, e) => CaptureContextLocation(e.GetPosition(_pages));
         _pages.PreviewMouseRightButtonDown += (_, e) => RecordPagePress(e);
@@ -164,6 +175,7 @@ public sealed partial class PdfPreview
     {
         var changed = _aiSelecting != active;
         _aiSelecting = active;
+        _annotationTarget = active ? DefaultAnnotationTarget?.Invoke() : null;
         CancelAiSelection();
         _pages.Cursor = active ? Cursors.Cross : null;
         if (changed) AiMarkingChanged?.Invoke(this, active);
@@ -194,7 +206,9 @@ public sealed partial class PdfPreview
         }
         return result;
     }
-    internal async Task ConfirmAiSelectionAsync()
+    internal Task ConfirmAiSelectionAsync() => ConfirmAiSelectionForAsync(_annotationTarget ?? DefaultAnnotationTarget?.Invoke());
+
+    private async Task ConfirmAiSelectionForAsync(AiPanel? target)
     {
         if (_document is not { } document || _aiCapturing || !HasAiSelection) return;
         _aiCapturing = true; var version = _loadVersion; var selected = new List<(int Page, Rect View)>();
@@ -228,7 +242,11 @@ public sealed partial class PdfPreview
                 }
                 return result;
             });
-            if (!_disposed && version == _loadVersion) AiSelectionConfirmed?.Invoke(this, entry);
+            if (!_disposed && version == _loadVersion)
+            {
+                RouteAnnotation?.Invoke(entry, target);
+                AiSelectionConfirmed?.Invoke(this, entry);
+            }
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException) { StatusChanged?.Invoke(this, "AI 框选失败：" + ex.Message); }
         finally { _aiCapturing = false; CancelAiSelection(); }

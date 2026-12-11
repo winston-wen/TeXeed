@@ -13,7 +13,26 @@ public partial class AiPanel
     public event EventHandler? AnnotationsChanged;
     internal event EventHandler? AnswerMarkingStarted;
     internal IReadOnlyList<AiEntry> AnnotationEntries => _book.Entries;
+    internal Func<IReadOnlyList<AiPanel>>? AnnotationTargets { get; set; }
+    internal Func<AiPanel, bool>? CanUseAnnotationTarget { get; set; }
+    private IReadOnlyDictionary<AiEntry, AiPanel>? _externalAnswerAnnotations;
+    private IReadOnlyList<AiEntry>? _answerAnnotationsSnapshot;
+    private AiPanel? _answerMarkTarget;
     private bool _answerMarking;
+
+    internal void SetExternalAnswerAnnotations(IReadOnlyDictionary<AiEntry, AiPanel>? entries)
+    {
+        if (entries?.Count == _externalAnswerAnnotations?.Count &&
+            (entries is null || entries.All(pair => _externalAnswerAnnotations!.GetValueOrDefault(pair.Key) == pair.Value))) return;
+        _externalAnswerAnnotations = entries;
+        _answerAnnotationsSnapshot = null;
+        foreach (var layer in _answerLayers.Values) layer.Refresh();
+    }
+
+    private IReadOnlyList<AiEntry> AnswerAnnotations() => _externalAnswerAnnotations is null ? AnnotationEntries :
+        _answerAnnotationsSnapshot ??= [.. AnnotationEntries, .. _externalAnswerAnnotations.Keys];
+
+    private AiPanel OwnerOfAnswerAnnotation(AiEntry entry) => _externalAnswerAnnotations?.GetValueOrDefault(entry) ?? this;
     private Window? _answerMarkWindow;
     private const string AnswerActiveHint = "回答批注模式：选择文字或内容区域；Esc 退出。";
     private const string AnswerExitHint = "已退出回答批注模式。";
@@ -61,12 +80,15 @@ public partial class AiPanel
         view.RefreshEquationReferences();
         view.ImageBaseDirectory = System.IO.Path.GetDirectoryName(_project);
         if (AnswerTurn(view) is { } formTurn) ConfigureAnswerForms(view, formTurn);
-        var layer = new AiAnnotationLayer(view, () => AnnotationEntries, entry =>
+        var layer = new AiAnnotationLayer(view, AnswerAnnotations, entry =>
         {
             if (view.DataContext is not AiSegment segment || AnswerTurn(view) is not { } turn || entry.AnswerAnchor is not { } anchor
                 || anchor.TurnId != turn.Id || anchor.SegmentId != segment.Id || anchor.Revision != view.Revision) return null;
+            if (AiSessionExcerptReferences.TryRead(entry, out var source) && source!.SourceConversationId != ConversationId) return null;
             return view.AnnotationPoint(entry.Id, anchor);
-        }, RemoveAnnotation, margin: true, confirm: ConfirmAnnotation, commit: SaveAnnotationChanges);
+        }, entry => OwnerOfAnswerAnnotation(entry).RemoveAnnotation(entry), margin: true,
+            confirm: entry => OwnerOfAnswerAnnotation(entry).ConfirmAnnotation(entry),
+            commit: entry => OwnerOfAnswerAnnotation(entry).SaveAnnotationChanges());
         _answerLayers.Add(view, layer);
         AddBranchLinks(view);
         RefreshBookmarkMarker(view, false);
@@ -76,14 +98,16 @@ public partial class AiPanel
         view.AddHandler(Mouse.QueryCursorEvent, new QueryCursorEventHandler(Answer_QueryCursor), true);
         view.IsVisibleChanged += Answer_VisibilityChanged;
         var menu = new ContextMenu();
-        var annotate = new MenuItem { Header = "批注到当前会话" };
-        annotate.Click += (_, _) =>
-        {
-            if (view.HasBookmarkSelection) AnnotateAnswer(view);
-            else SetAnswerMarking(true);
-        };
-        menu.Opened += (_, _) => annotate.IsEnabled = AnswerTurn(view) is not null;
-        menu.Items.Add(annotate);
+        AiAnnotationMenu.Add(menu, "批注到当前会话", () => AnnotationTargets?.Invoke() ?? [],
+            () => AnswerTurn(view) is not null, target =>
+            {
+                if (view.HasBookmarkSelection) AnnotateAnswerFor(view, target ?? this);
+                else
+                {
+                    SetAnswerMarking(true);
+                    _answerMarkTarget = target;
+                }
+            });
         var stopMarking = new MenuItem { Header = "退出批注模式", Visibility = Visibility.Collapsed };
         stopMarking.Click += (_, _) => SetAnswerMarking(false);
         menu.Opened += (_, _) => stopMarking.Visibility = _answerMarking ? Visibility.Visible : Visibility.Collapsed;
@@ -136,6 +160,7 @@ public partial class AiPanel
         if (_answerMarking == active) return;
         CancelAnswerExitHint();
         _answerMarking = active;
+        _answerMarkTarget = null;
         if (active)
         {
             AnswerMarkingStarted?.Invoke(this, EventArgs.Empty);
@@ -209,8 +234,15 @@ public partial class AiPanel
         if (!_answerMarking || sender is not MarkdownView view || AnswerTurn(view) is null) return;
         e.Cursor = Cursors.Pen; e.Handled = true;
     }
-    internal void AnnotateAnswer(MarkdownView view)
+    internal void AnnotateAnswer(MarkdownView view) => AnnotateAnswerFor(view, _answerMarkTarget ?? this);
+
+    private void AnnotateAnswerFor(MarkdownView view, AiPanel target)
     {
+        if (CanUseAnnotationTarget?.Invoke(target) == false)
+        {
+            StatusText.Text = "批注目标会话已关闭。";
+            return;
+        }
         if (AnswerTurn(view) is not { } turn || view.DataContext is not AiSegment segment || !_answerLayers.TryGetValue(view, out var layer)) return;
         if (!view.HasBookmarkSelection) { StatusText.Text = "请先选择需要批注的内容。"; return; }
         var selection = view.GetAnnotationSelection();
@@ -226,7 +258,8 @@ public partial class AiPanel
               PreviewImageUri = preview.Kind == "image" ? view.SelectedReferenceImageUri() : null, PreviewTableMarkdown = table,
               PreviewParts = preview.Kind is null && table is null ? view.SelectedReferenceParts() : null,
               PreviewNumber = preview.Number, PreviewBefore = context.Before, PreviewAfter = context.After } };
-        AiSessionExcerptReferences.SetMetadata(entry, _book.Active.Id, context.Before, context.After, protectOrigin: false);
-        if (AddEntry(entry, false)) layer.Edit(entry);
+        if (target != this)
+            AiSessionExcerptReferences.SetMetadata(entry, _book.Active.Id, context.Before, context.After, protectOrigin: false);
+        if (target.AddEntry(entry, false)) layer.Edit(entry);
     }
 }

@@ -19,7 +19,7 @@ internal static partial class Program
         var entry = new AiEntry { Title = "AI 回答批注", Number = 1, Question = "原有草稿" };
         var entries = new List<AiEntry> { entry }; var commits = 0; var confirms = 0;
         using var layer = new AiAnnotationLayer(answer, () => entries, _ => new Point(80, 80), item => { if (item.CanRemoveReference) entries.Remove(item); }, margin: true,
-            confirm: item => { item.Selected = true; confirms++; }, commit: () => commits++);
+            confirm: item => { item.Selected = true; confirms++; }, commit: _ => commits++);
         host.Show();
         var popup = (Popup)Field(layer, "_popup")!;
         async Task Settle() { await Task.Delay(100); await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle); host.UpdateLayout(); }

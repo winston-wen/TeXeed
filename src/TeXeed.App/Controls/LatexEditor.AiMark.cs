@@ -12,6 +12,7 @@ public sealed partial class LatexEditor
     private bool _aiMarking;
     private int? _aiMarkStart;
     public event EventHandler<SourceAiMark>? AiMarked;
+    internal event EventHandler? AiMarkingEnded;
     public bool IsAiMarking => _aiMarking;
 
     public void SetAiMarking(bool enabled)
@@ -20,6 +21,7 @@ public sealed partial class LatexEditor
         _aiMarkStart = null;
         if (TextArea.IsMouseCaptured) TextArea.ReleaseMouseCapture();
         Mouse.UpdateCursor();
+        if (!enabled) AiMarkingEnded?.Invoke(this, EventArgs.Empty);
     }
 
     private void InitializeAiMarking()

@@ -41,7 +41,13 @@ public partial class MainWindow
         panel.ProjectFiles = () => CurrentFiles().Where(f => f.IsEditable).ToArray();
         panel.ProjectRoot = () => _project?.Root;
         panel.CreateToolRunner = () => CreateAiToolRunner(panel.Permission, panel.ShellApprovals);
-        panel.AnnotationsChanged += (_,_) => { if (ReferenceEquals(_aiPanel,panel)) RefreshAiAnnotations(); };
+        panel.AnnotationTargets = () => AnnotationTargets(panel);
+        panel.CanUseAnnotationTarget = CanAnnotateIn;
+        panel.AnnotationsChanged += (_,_) =>
+        {
+            if (ReferenceEquals(_aiPanel, panel)) RefreshAiAnnotations();
+            else RefreshCrossAnswerAnnotations();
+        };
         panel.AnswerMarkingStarted += (_, _) => CancelOtherMarkingModes(keepAnswer: panel);
         panel.PreviewMouseDown += (_,_) => SetAiTarget(panel);
         panel.GotKeyboardFocus += (_,_) => SetAiTarget(panel);
@@ -58,6 +64,25 @@ public partial class MainWindow
     {
         foreach (var layer in _pdfAnnotationLayers.Values) layer.Refresh();
         foreach (var layer in _sourceAnnotations.Values) layer.Refresh();
+        RefreshCrossAnswerAnnotations();
+    }
+
+    private void RefreshCrossAnswerAnnotations()
+    {
+        Dictionary<AiPanel, Dictionary<AiEntry, AiPanel>>? bySource = null;
+        if (_aiPanels.Count > 1)
+            foreach (var target in _aiPanels.Values)
+                foreach (var entry in target.AnnotationEntries)
+                {
+                    if (entry.AnswerAnchor is null || AiSessionExcerptReferences.IsProtected(entry) ||
+                        !AiSessionExcerptReferences.TryRead(entry, out var reference) ||
+                        !_aiPanels.TryGetValue(reference!.SourceConversationId, out var source) || source == target) continue;
+                    bySource ??= [];
+                    if (!bySource.TryGetValue(source, out var annotations)) bySource[source] = annotations = [];
+                    annotations[entry] = target;
+                }
+        foreach (var source in _aiPanels.Values)
+            source.SetExternalAnswerAnnotations(bySource?.GetValueOrDefault(source));
     }
     private AiPanel EnsureAiPanel(string id)
     {

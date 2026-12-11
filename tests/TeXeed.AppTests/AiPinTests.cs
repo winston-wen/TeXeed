@@ -27,7 +27,7 @@ internal static partial class Program
         var entries = new List<AiEntry> { entry }; var committed = 0; var confirmed = 0;
         var anchor = new Point(100, 100);
         using var layer = new AiAnnotationLayer(document, () => entries, _ => anchor, e => entries.Remove(e),
-            confirm: e => { confirmed++; e.Selected = true; }, commit: () => committed++);
+            confirm: e => { confirmed++; e.Selected = true; }, commit: _ => committed++);
         host.Show();
         async Task Settle() { host.UpdateLayout(); await host.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle); await Task.Delay(40); host.UpdateLayout(); }
         var popup = (Popup)Field(layer, "_popup")!;

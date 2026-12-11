@@ -11,6 +11,35 @@ public partial class MainWindow
 {
     private AiPanel _aiPanel = null!;
     private bool _aiMarking;
+    private (LatexEditor Editor, AiPanel Target)? _sourceMarkTarget;
+
+    private IReadOnlyList<AiPanel> AnnotationTargets(AiPanel preferred)
+    {
+        if (_aiStore is null) return [];
+        var panels = WorkspaceGroups().SelectMany(_workspaceTabs.Tabs)
+            .Where(key => key.StartsWith(TabWorkspace.AiKey + ":", StringComparison.Ordinal))
+            .Select(key => _aiPanels.GetValueOrDefault(key[(TabWorkspace.AiKey.Length + 1)..]))
+            .OfType<AiPanel>().Where(CanAnnotateIn).ToList();
+        if (panels.Remove(preferred)) panels.Insert(0, preferred);
+        return panels;
+    }
+
+    private bool CanAnnotateIn(AiPanel panel) => !_transitioning && !_closing &&
+        _aiPanels.GetValueOrDefault(panel.ConversationId) == panel && !_closingAi.Contains(panel.ConversationId) &&
+        !_deletingAi.Contains(panel.ConversationId);
+
+    private AiPanel? AnnotationOwner(AiEntry entry) =>
+        _aiPanels.Values.FirstOrDefault(panel => panel.AnnotationEntries.Contains(entry));
+
+    private void CollectDocumentAnnotation(AiPanel target, AiEntry entry, AiAnnotationLayer layer)
+    {
+        if (!CanAnnotateIn(target)) { Status("批注目标会话已关闭。"); return; }
+        if (target.AddEntry(entry, false))
+        {
+            SetAiTarget(target);
+            layer.Edit(entry);
+        }
+    }
     private readonly Dictionary<LatexEditor, AiAnnotationLayer> _sourceAnnotations = [];
     private readonly Dictionary<PdfPreview, AiAnnotationLayer> _pdfAnnotationLayers = [];
     private void InitializeAi()
@@ -23,15 +52,16 @@ public partial class MainWindow
     private void RegisterSourceAi(LatexEditor editor)
     {
         var annotations = new AiAnnotationLayer(editor, () => _aiPanel.AnnotationEntries,
-            entry => _project is null ? null : editor.AnnotationPosition(entry, _project.Root), entry=>_aiPanel.RemoveAnnotation(entry), margin: true, confirm: entry=>_aiPanel.ConfirmAnnotation(entry), commit: () => _aiPanel.SaveAnnotationChanges());
+            entry => _project is null ? null : editor.AnnotationPosition(entry, _project.Root), entry=>AnnotationOwner(entry)?.RemoveAnnotation(entry), margin: true, confirm: entry=>AnnotationOwner(entry)?.ConfirmAnnotation(entry), commit: entry => AnnotationOwner(entry)?.SaveAnnotationChanges());
         _sourceAnnotations[editor] = annotations;
         editor.AiMarked += (_, mark) => CollectSourceMark(editor, mark);
+        editor.AiMarkingEnded += (_, _) => { if (_sourceMarkTarget?.Editor == editor) _sourceMarkTarget = null; };
         editor.PreviewMouseRightButtonDown += (_, e) => editor.CaptureAnnotationContext(e.GetPosition(editor.TextArea.TextView));
         var menu = new ContextMenu();
-        var annotate = new MenuItem { Header = "批注到当前会话" };
-        menu.Opened += (_, _) => annotate.IsEnabled = _project is not null && editor.CurrentFilePath is not null && !_transitioning;
-        annotate.Click += (_, _) => AnnotateSource(editor);
-        menu.Items.Add(annotate); menu.Items.Add(new Separator());
+        AiAnnotationMenu.Add(menu, "批注到当前会话", () => AnnotationTargets(_aiPanel),
+            () => _project is not null && editor.CurrentFilePath is not null && !_transitioning,
+            target => AnnotateSource(editor, target ?? _aiPanel));
+        menu.Items.Add(new Separator());
         void Command(string title, RoutedCommand command, string gesture)
         {
             // Avoid global CanExecute requery opening the shared Windows clipboard.
@@ -48,9 +78,11 @@ public partial class MainWindow
     }
     private void RegisterPdfAi(PdfPreview view)
     {
-        var layer = new AiAnnotationLayer(view, () => _aiPanel.AnnotationEntries, view.AnnotationPosition, entry => _aiPanel.RemoveAnnotation(entry), confirm: entry => _aiPanel.ConfirmAnnotation(entry), commit: () => _aiPanel.SaveAnnotationChanges());
+        var layer = new AiAnnotationLayer(view, () => _aiPanel.AnnotationEntries, view.AnnotationPosition, entry => AnnotationOwner(entry)?.RemoveAnnotation(entry), confirm: entry => AnnotationOwner(entry)?.ConfirmAnnotation(entry), commit: entry => AnnotationOwner(entry)?.SaveAnnotationChanges());
         _pdfAnnotationLayers[view] = layer;
-        view.AiSelectionConfirmed += (_, entry) => { if (_aiPanel.AddEntry(entry, false)) layer.Edit(entry); };
+        view.AnnotationTargets = () => AnnotationTargets(_aiPanel);
+        view.DefaultAnnotationTarget = () => _aiPanel;
+        view.RouteAnnotation = (entry, target) => CollectDocumentAnnotation(target ?? _aiPanel, entry, layer);
         view.AiMarkingChanged += (_, active) =>
         {
             if (active) CancelOtherMarkingModes(keepPdf: view);
@@ -76,13 +108,14 @@ public partial class MainWindow
             if (!ReferenceEquals(panel, keepAnswer)) panel.CancelAnswerMarking();
         _aiMarking = keepPdf is not null && ReferenceEquals(keepPdf, Preview) && keepPdf.IsAiSelecting;
     }
-    private void AnnotateSource(LatexEditor editor)
+    private void AnnotateSource(LatexEditor editor, AiPanel target)
     {
         if (_project is null || _transitioning || editor.CurrentFilePath is not { } path || editor.Document is null) return;
         var segments = editor.TextArea.Selection.Segments.Where(segment => segment.Length > 0).ToArray();
         CancelOtherMarkingModes(keepEditor: editor);
         if (segments.Length == 0)
         {
+            _sourceMarkTarget = (editor, target);
             editor.SetAiMarking(true); editor.TextArea.Focus();
             Status("源码 AI 批注：拖动选择文字；Esc 退出");
             return;
@@ -93,7 +126,7 @@ public partial class MainWindow
         foreach (var segment in segments)
             entry.Sources.Add(new AiSourceBlock(Path.GetRelativePath(_project.Root, path), editor.Document.GetLineByOffset(segment.StartOffset).LineNumber,
                 editor.Document.GetLineByOffset(segment.EndOffset - 1).LineNumber, segment.StartOffset, editor.Document.GetText(segment.StartOffset, segment.Length), revision));
-        if (_aiPanel.AddEntry(entry, false)) _sourceAnnotations[editor].Edit(entry);
+        CollectDocumentAnnotation(target, entry, _sourceAnnotations[editor]);
     }
     private void CollectSourceMark(LatexEditor editor, SourceAiMark mark)
     {
@@ -103,7 +136,8 @@ public partial class MainWindow
         var entry = new AiEntry { Title = $"{Path.GetFileName(path)}:{line} · 源码批注" };
         entry.Sources.Add(new AiSourceBlock(Path.GetRelativePath(_project.Root, path), line, endLine,
             mark.Offset, editor.Document.GetText(mark.Offset, mark.Length), AiStorage.Hash(editor.Text)));
-        if (_aiPanel.AddEntry(entry, false)) _sourceAnnotations[editor].Edit(entry);
+        var target = _sourceMarkTarget is { } selection && ReferenceEquals(selection.Editor, editor) ? selection.Target : _aiPanel;
+        CollectDocumentAnnotation(target, entry, _sourceAnnotations[editor]);
     }
     private async void Ai_Click(object sender, RoutedEventArgs e) { HideMainMenu(false); await OpenNewAiConversationAsync(); }
     private void OpenAiTab()

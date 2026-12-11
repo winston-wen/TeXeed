@@ -60,7 +60,7 @@ internal static partial class Program
         var document = new Border { Width = 500, Height = 300 };
         var pinHost = new Window { Owner = host, Content = new AdornerDecorator { Child = document }, Width = 540, Height = 360 };
         using (var layer = new AiAnnotationLayer(document, () => panel.AnnotationEntries, _ => new Point(60, 40), panel.RemoveAnnotation,
-            confirm: panel.ConfirmAnnotation, commit: panel.SaveAnnotationChanges))
+            confirm: panel.ConfirmAnnotation, commit: _ => panel.SaveAnnotationChanges()))
         {
             pinHost.Show(); pinHost.UpdateLayout();
             async Task OpenPin() { layer.Edit(one); await Task.Delay(100); pinHost.UpdateLayout(); }

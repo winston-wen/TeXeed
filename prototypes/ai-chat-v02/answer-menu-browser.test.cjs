@@ -8,8 +8,8 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  await page.waitForTimeout(350);
  const menu=async(selector,selection='none')=>{await page.locator(selector).first().scrollIntoViewIfNeeded();await page.waitForTimeout(200);return page.evaluate(({selector,selection})=>{const target=document.querySelector(selector),sel=getSelection();sel.removeAllRanges();let rect=target.getBoundingClientRect();if(selection!=='none'){const r=document.createRange(),first=document.querySelector('#menu-origin-p0 p').firstChild,last=document.querySelector('#menu-origin-p1 p').firstChild;r.setStart(first,0);r.setEnd(selection==='cross'?last:first,selection==='cross'?4:5);sel.addRange(r);rect=Array.from(r.getClientRects()).at(-1);}target.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2}));},{selector,selection});};
  await menu('#menu-origin-p1 p','cross');
- assert.deepEqual(await page.locator('#answer-menu button:visible').allTextContents(),['批注到当前会话','开辟新会话','整理这一段','添加标签','复制所选','复制所在段落']);
- assert.equal(await page.locator('#answer-menu button:visible').count(),6,'没有批注模式时应显示六个菜单项');
+ assert.deepEqual(await page.locator('#answer-menu button:visible').allTextContents(),['批注到当前会话','开辟新会话','整理这一段','请 AI 改这一轮','编辑历史','添加标签','复制所选','复制所在段落']);
+ assert.equal(await page.locator('#answer-menu button:visible').count(),8,'没有批注模式时应显示八个菜单项');
  if(process.env.TEXEED_ANSWER_MENU_SCREENSHOT)await page.screenshot({path:process.env.TEXEED_ANSWER_MENU_SCREENSHOT});
  await page.locator('#copy-answer').click();assert.equal(await page.evaluate(()=>window.copied),'第二段需要单独复制。');
  await menu('#menu-origin-p0 p','single');await page.locator('#copy-selection').click();assert.equal(await page.evaluate(()=>window.copied),'第一段包含');
@@ -37,5 +37,39 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  await page.evaluate(id=>openConversation(id),child);await page.locator('#composer').fill('追问');await page.evaluate(()=>{window.oldSetItem=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw new DOMException('denied','QuotaExceededError')}});await page.locator('#send').click();assert.equal(await page.locator('#composer').inputValue(),'追问');assert.equal(await page.evaluate(()=>current().turns.length),0);assert.equal(await page.evaluate(()=>current().entries[0].sourceLocked),true);await page.evaluate(()=>Storage.prototype.setItem=window.oldSetItem);await page.locator('#send').click();assert.equal(await page.evaluate(()=>current().turns.length),1,await page.locator('#status').textContent());assert.equal(await page.evaluate(()=>current().turns[0].request.inheritedContext[0].question),'原问题');assert.equal(await page.evaluate(()=>current().turns[0].annotations[0].sourceLocked),true);assert.equal(await page.locator('#branch-origin-return').count(),0);
  await page.evaluate(()=>{const old=state.conversations.find(c=>c.turns.some(t=>t.id==='menu-origin'));openConversation(old.id)});assert.equal(await page.locator('#composer').inputValue(),'原会话未发送草稿');
  for(const [selector,preview] of [['#menu-origin-p2 .math','.branch-origin-view .katex'],['#menu-origin-p3 img','.branch-origin-view img'],['#menu-origin-p4 table','.branch-origin-view table']]){await menu(selector);await page.locator('#branch-conversation').click();assert.equal(await page.locator(preview).count()>0,true,selector+' 来源预览');await page.locator('#branch-origin-return').click();assert.equal(await page.locator('#composer').inputValue(),'原会话未发送草稿');}
+ const sourceId=await page.evaluate(()=>{
+  const source=current();source.title='来源会话';
+  const titles=['共同前缀名甲','共同前缀名乙','第四个会话超长','🌱第五个会话超长','关闭的会话'];
+  titles.forEach((title,i)=>{const id='annotation-destination-'+i;state.conversations.push({id,title,turns:[],entries:[],next:1,draft:'草稿 '+i});});
+  openTabs=[source.id,...titles.slice(0,4).map((_,i)=>'annotation-destination-'+i)];renderTabs();persist();return source.id;
+ });
+ await menu('#menu-origin-p0 p','single');
+ const directTargets=page.locator('#answer-menu > button[data-annotation-target]:visible');
+ assert.deepEqual(await directTargets.allTextContents(),['批注到会话“来源会话”','批注到会话“共同前缀名”（1）','批注到会话“共同前缀名”（2）','批注到会话 ›']);
+ assert.equal(await directTargets.nth(1).getAttribute('title'),'共同前缀名甲');
+ assert.equal(await directTargets.nth(2).getAttribute('title'),'共同前缀名乙');
+ await directTargets.last().click();
+ const overflow=page.getByRole('group',{name:'更多会话'});
+ assert.deepEqual(await overflow.getByRole('button').allTextContents(),['第四个会话','🌱第五个会']);
+ if(process.env.TEXEED_ANNOTATION_TARGET_SCREENSHOT)await page.screenshot({path:process.env.TEXEED_ANNOTATION_TARGET_SCREENSHOT});
+ await overflow.getByRole('button',{name:'🌱第五个会'}).click();
+ await page.locator('#annotation-input').fill('发给第五个会话');
+ await page.locator('#send-annotation').click();
+ assert.equal(await page.evaluate(()=>current().id),sourceId);
+ await menu('#menu-origin-p0 p');
+ await page.getByRole('button',{name:'批注到会话“共同前缀名”（2）',exact:true}).click();
+ await page.evaluate(()=>{const p=document.querySelector('#menu-origin-p0 p'),r=document.createRange();r.setStart(p.firstChild,0);r.setEnd(p.firstChild,2);getSelection().removeAllRanges();getSelection().addRange(r);p.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,button:0}));});
+ await page.locator('#send-annotation').click();
+ await page.reload();
+ assert.deepEqual(await page.evaluate(()=>state.conversations.filter(c=>c.id.startsWith('annotation-destination-')).map(c=>[c.draft,c.entries.map(e=>[e.sourceConversationId,e.quote,e.question])])),[
+  ['草稿 0',[]],['草稿 1',[[sourceId,'第一','']]],['草稿 2',[]],['草稿 3',[[sourceId,'第一段包含','发给第五个会话']]],['草稿 4',[]]
+ ]);
+ for(const [closed,count,overflowVisible] of [[3,3,true],[2,3,false],[1,2,false],[0,0,false]]){
+  await page.evaluate(id=>closeTab(id),'annotation-destination-'+closed);
+  await menu('#menu-origin-p0 p','single');
+  assert.equal(await directTargets.filter({hasText:'“'}).count(),count);
+  assert.equal(await page.getByRole('button',{name:'批注到会话 ›',exact:true}).isVisible(),overflowVisible);
+  assert.equal(await page.locator('#annotate').isVisible(),count===0);
+ }
  assert.deepEqual(errors,[]);console.log('PASS answer menu order, pointer paragraph, media, annotations, inherited context, protected origin and drafts');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

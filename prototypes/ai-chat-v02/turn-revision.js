@@ -1100,6 +1100,7 @@
    return moved||rows.find(row=>row.id===entry.citation.rowId);
  }
  function citationChanged(entry,replyId){
+   if(entry.sourceConversationId&&entry.sourceConversationId!==current().id)return false;
    const anchor=entry.citation,turn=anchor&&current().turns.find(t=>t.id===anchor.turnId);
    if(!turn||anchor.version===(turn.readingRevisions?.length||0))return false;
    if(anchor.formula)return citationEquation(turn,anchor)?.math.dataset.tex!==anchor.formula.tex;
@@ -1107,6 +1108,10 @@
    return !row||!textOf(aiSourceRows(turn,[row])[0].parts).includes(anchor.tableSource??entry.quote.trim());
  }
  function openCitation(entry,historical,replyId){
+   if(entry.sourceConversationId&&entry.sourceConversationId!==current().id){
+     if(!state.conversations.some(c=>c.id===entry.sourceConversationId))return status('来源会话已不存在。');
+     openConversation(entry.sourceConversationId);cancelReadingRestore();
+   }
    const anchor=entry.citation,turn=current().turns.find(t=>t.id===anchor?.turnId);
    if(!turn)return status('来源轮次已不存在。');
    if(historical)return showHistory(turn,anchor.version,anchor);

@@ -1,0 +1,108 @@
+{
+  "windows": "10.0.26300",
+  "scenario": "Five open AI conversation tabs and one closed session, source context menu in a 1200 × 820 DIP WPF window on a private input desktop.",
+  "measurement": "Eight opens after one warm-up, through WPF ApplicationIdle. UI thread bytes and visible root MenuItems. The closed overflow children are excluded.",
+  "command": "TeXeed.AppTests.exe --ai-annotation-targets --output <directory>; reference uses --ai-annotation-targets-baseline against released TeXeed.dll and TeXeed.Core.dll.",
+  "versions": {
+    "0.6.38": {
+      "sha256": "77905bc888625390d0f819b357f20cdff3c3543b1962461940c387b5028daeb7",
+      "median": {
+        "milliseconds": 1197.5145,
+        "bytes": 61356.0,
+        "visible": 13.0
+      },
+      "samples": [
+        {
+          "milliseconds": 1292.8716,
+          "bytes": 71680,
+          "visible": 13
+        },
+        {
+          "milliseconds": 1187.998,
+          "bytes": 61360,
+          "visible": 13
+        },
+        {
+          "milliseconds": 1198.2498,
+          "bytes": 61392,
+          "visible": 13
+        },
+        {
+          "milliseconds": 1300.605,
+          "bytes": 61352,
+          "visible": 13
+        },
+        {
+          "milliseconds": 1198.901,
+          "bytes": 61472,
+          "visible": 13
+        },
+        {
+          "milliseconds": 1196.7792,
+          "bytes": 61120,
+          "visible": 13
+        },
+        {
+          "milliseconds": 1095.6715,
+          "bytes": 61336,
+          "visible": 13
+        },
+        {
+          "milliseconds": 1083.7771,
+          "bytes": 61080,
+          "visible": 13
+        }
+      ]
+    },
+    "0.6.39": {
+      "sha256": "d786ffd371d73c061b9487c3e972b1c752923712aa1c288c3871403444d4be48",
+      "median": {
+        "milliseconds": 1088.69535,
+        "bytes": 63456.0,
+        "visible": 16.0
+      },
+      "samples": [
+        {
+          "milliseconds": 1102.1185,
+          "bytes": 73648,
+          "visible": 16
+        },
+        {
+          "milliseconds": 1105.3174,
+          "bytes": 63464,
+          "visible": 16
+        },
+        {
+          "milliseconds": 1088.751,
+          "bytes": 63576,
+          "visible": 16
+        },
+        {
+          "milliseconds": 1088.6397,
+          "bytes": 63320,
+          "visible": 16
+        },
+        {
+          "milliseconds": 1088.3714,
+          "bytes": 63576,
+          "visible": 16
+        },
+        {
+          "milliseconds": 1087.1681,
+          "bytes": 63320,
+          "visible": 16
+        },
+        {
+          "milliseconds": 1091.4046,
+          "bytes": 63448,
+          "visible": 16
+        },
+        {
+          "milliseconds": 1084.9915,
+          "bytes": 62744,
+          "visible": 16
+        }
+      ]
+    }
+  }
+}
