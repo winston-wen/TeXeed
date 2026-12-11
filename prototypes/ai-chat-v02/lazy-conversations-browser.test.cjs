@@ -52,6 +52,18 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     await page.evaluate(()=>{for(const id of [...openTabs])closeTab(id);});
     await page.reload(); await page.waitForFunction(()=>!document.getElementById('closed').hidden);
     assert.deepEqual(await page.evaluate(()=>reads.filter(k=>k.includes('/body/'))),[],await page.evaluate(()=>window.lastRead));
+    const historyTab = page.locator('#workspace-tabs [data-tab="history"]');
+    await page.locator('#ai-menu-button').click();
+    await page.locator('#ai-recent').click();
+    await page.locator('#ai-history-menu [data-manage]').click();
+    const historyRow = page.getByRole('button', {name:'打开对话：会话2', exact:true});
+    await historyRow.click();
+    await page.waitForFunction(() => activeView === 'chat-2');
+    assert.equal(await page.locator('#composer').inputValue(), '草稿2');
+    await historyTab.locator('.tab-label').click();
+    await historyRow.press('Enter');
+    await page.waitForFunction(() => activeView === 'chat-2');
+    assert.deepEqual(await page.evaluate(() => openTabs), ['history', 'chat-2']);
     assert.deepEqual(errors,[]);
     console.log('PASS five expanded 100 × 1000 conversations: 2 open bodies, position-only writes, same paragraph and offset, 0 bodies with no tabs.');
   } finally { await browser.close(); }

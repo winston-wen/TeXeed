@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-11",
+  "windowDips": [
+    1200,
+    800
+  ],
+  "fixture": "Two columns with the built-in right group empty. Eight distinct persisted history rows, one warmup per build. Timing includes ordered save and ApplicationIdle.",
+  "runs": {
+    "0.6.37": [
+      {
+        "milliseconds": 307.9176,
+        "bytes": 3750504,
+        "visible": 115,
+        "group": "Right"
+      },
+      {
+        "milliseconds": 83.3256,
+        "bytes": 3632616,
+        "visible": 115,
+        "group": "Right"
+      },
+      {
+        "milliseconds": 74.4342,
+        "bytes": 3617952,
+        "visible": 115,
+        "group": "Right"
+      },
+      {
+        "milliseconds": 90.2503,
+        "bytes": 3656040,
+        "visible": 115,
+        "group": "Right"
+      },
+      {
+        "milliseconds": 74.7376,
+        "bytes": 3642992,
+        "visible": 115,
+        "group": "Right"
+      },
+      {
+        "milliseconds": 78.8546,
+        "bytes": 3627576,
+        "visible": 115,
+        "group": "Right"
+      },
+      {
+        "milliseconds": 79.4486,
+        "bytes": 3696216,
+        "visible": 115,
+        "group": "Right"
+      },
+      {
+        "milliseconds": 76.2492,
+        "bytes": 3623776,
+        "visible": 115,
+        "group": "Right"
+      }
+    ],
+    "0.6.38": [
+      {
+        "milliseconds": 42.6547,
+        "bytes": 2516704,
+        "visible": 94,
+        "group": "Left"
+      },
+      {
+        "milliseconds": 57.071,
+        "bytes": 2481912,
+        "visible": 94,
+        "group": "Left"
+      },
+      {
+        "milliseconds": 35.299,
+        "bytes": 2415552,
+        "visible": 94,
+        "group": "Left"
+      },
+      {
+        "milliseconds": 36.4752,
+        "bytes": 2453800,
+        "visible": 94,
+        "group": "Left"
+      },
+      {
+        "milliseconds": 72.534,
+        "bytes": 2471472,
+        "visible": 94,
+        "group": "Left"
+      },
+      {
+        "milliseconds": 45.0653,
+        "bytes": 2467480,
+        "visible": 94,
+        "group": "Left"
+      },
+      {
+        "milliseconds": 57.1271,
+        "bytes": 2504488,
+        "visible": 94,
+        "group": "Left"
+      },
+      {
+        "milliseconds": 45.6527,
+        "bytes": 2461304,
+        "visible": 94,
+        "group": "Left"
+      }
+    ]
+  }
+}

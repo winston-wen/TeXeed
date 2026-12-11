@@ -119,10 +119,15 @@ public partial class MainWindow
         }
         catch(Exception ex) { Error(ex); }
     }
+    private TabSide ActiveAiConversationPane => _workspaceTabs.Has(_workspaceTabs.FocusedSide) ? _workspaceTabs.FocusedSide : TabSide.Left;
+
+    private Task OpenAiHistoryConversationAsync(string id) => OpenAiConversationCoreAsync(id, null,
+        _workspaceTabs.Owner(TabWorkspace.AiHistoryKey) ?? ActiveAiConversationPane);
+
     private async Task OpenNewAiConversationAsync()
     {
         if (_aiStore is null) { Status("请先打开项目，再使用 AI。"); return; }
-        var target = _workspaceTabs.Has(_workspaceTabs.FocusedSide) ? _workspaceTabs.FocusedSide : TabSide.Left;
+        var target = ActiveAiConversationPane;
         var c = _aiStore.Book.Conversations.FirstOrDefault(item => _aiStore.Book.IsEmptyNewConversation(item) &&
             (_workspaceTabs.Owner(TabWorkspace.AiConversationKey(item.Id)) is not { } owner || owner == target) &&
             !_closingAi.Contains(item.Id) && !_deletingAi.Contains(item.Id) &&
@@ -130,11 +135,14 @@ public partial class MainWindow
             ?? _aiStore.Book.NewConversation();
         await OpenAiConversationCoreAsync(c.Id, null, target);
     }
+    private AiHistoryView EnsureAiHistoryView() => _aiHistory ??= new AiHistoryView(_aiStore!.Book,
+        DeleteAiConversationsAsync, RenameAiConversationAsync, IsAiConversationOpen, id => _ = OpenAiHistoryConversationAsync(id));
+
     private void OpenAiHistory()
     {
         if (_aiStore is null) { Status("请先打开项目，再使用 AI。"); return; }
-        _aiHistory ??= new AiHistoryView(_aiStore.Book,DeleteAiConversationsAsync,RenameAiConversationAsync,IsAiConversationOpen,id=>_ = OpenAiConversationAsync(id));
-        _workspaceTabs.Open(TabWorkspace.AiHistoryKey); RefreshWorkspaceViews(); _aiHistory.RefreshExternal();
+        var history = EnsureAiHistoryView();
+        _workspaceTabs.Open(TabWorkspace.AiHistoryKey, ActiveAiConversationPane); RefreshWorkspaceViews(); history.RefreshExternal();
     }
     private async Task RenameAiConversationAsync(string id,string title)
     {
@@ -284,7 +292,7 @@ public partial class MainWindow
         foreach(var conversation in recent)
         {
             var item=new MenuItem {Header=conversation.TabTitle,ToolTip=conversation.Title+"\n最后发送："+AiTimestamp.Full(conversation.LastSend!.Value)};
-            item.Click+=async(_,_)=>{HideMainMenu(false);await OpenAiConversationAsync(conversation.Id);}; AiRecentMenu.Items.Add(item);
+            item.Click+=async(_,_)=>{HideMainMenu(false);await OpenAiConversationCoreAsync(conversation.Id, null, ActiveAiConversationPane);}; AiRecentMenu.Items.Add(item);
         }
         if(recent.Length==0)AiRecentMenu.Items.Add(new MenuItem{Header="暂无发送记录",IsEnabled=false});
         AiRecentMenu.Items.Add(new Separator());

@@ -97,7 +97,13 @@ public partial class MainWindow
         bool Valid(string key)
         {
             if (markdownWorkspace && TabWorkspace.IsPreview(key)) return false;
-            if (key == TabWorkspace.PreviewKey || key == TabWorkspace.AiSettingsKey || key == TabWorkspace.AiHistoryKey) return true;
+            if (key == TabWorkspace.PreviewKey || key == TabWorkspace.AiSettingsKey) return true;
+            if (key == TabWorkspace.AiHistoryKey)
+            {
+                if (_aiStore is null) return false;
+                EnsureAiHistoryView();
+                return true;
+            }
             if (TabWorkspace.IsAiRelations(key))
             {
                 var id = TabWorkspace.AiRelationsId(key);
@@ -117,7 +123,6 @@ public partial class MainWindow
         var right = (state.RightTabs ?? []).Where(key => key is not null && Valid(key)).Take(200).ToArray();
         if (markdownWorkspace && !left.Concat(right).Contains(_project.MainPath, StringComparer.OrdinalIgnoreCase))
             left = [_project.MainPath, .. left];
-        if (left.Concat(right).Contains(TabWorkspace.AiHistoryKey)) OpenAiHistory();
         _workspaceTabs.Restore(left, right, state.LeftActive, state.RightActive, state.FocusedSide);
         var groupIds = new Dictionary<TabSide, TabSide> { [TabSide.Left] = TabSide.Left, [TabSide.Right] = TabSide.Right };
         PreviewDock? focusedDock = null;

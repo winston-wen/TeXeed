@@ -40,4 +40,4 @@ Get-ChildItem prototypes/ai-chat-v02/*.test.cjs | ForEach-Object { node $_.FullN
 
 交互约定见 [AI 圈点与对话](../../docs/ai-annotations.md)，性能检查见 [排版与性能](../../docs/ui-layout-and-performance.md)。
 
-AI 菜单的新对话在当前标签栏打开。当前会话为空白时，输入焦点回到该会话。原型只有一组标签，跨栏落点在原生程序中验收。
+AI 菜单的新对话在当前标签栏打开。当前会话为空白时，输入焦点回到该会话。历史列表和最近会话也在这一组标签里打开，已有标签直接激活。原型只有一组标签，跨栏落点在原生程序中验收。

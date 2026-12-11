@@ -516,6 +516,11 @@ internal static partial class Program
                     await CheckAiRelationsSurfaceAsync(window, output);
                     result = 0; return;
                 }
+                if (args.Contains("--ai-history-placement") || args.Contains("--ai-history-placement-baseline"))
+                {
+                    await CheckAiHistoryPlacementAsync(window, output, args.Contains("--ai-history-placement-baseline"));
+                    await CloseAndObserveAsync(window, "AI history pane placement"); result = 0; return;
+                }
                 if (args.Contains("--ai-history-only"))
                 {
                     await CheckAiHistoryAsync(window, output);
