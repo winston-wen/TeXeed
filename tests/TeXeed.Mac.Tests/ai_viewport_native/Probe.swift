@@ -42,7 +42,7 @@ private struct Probe {
         let start = ContinuousClock.now
         controller.show(root: args[1], selecting: "root")
         try await until("actual text and existing draft") {
-            reader.string.contains("问题第07轮") && composer.string == "保留未发送的文字"
+            reader.string.contains(mode == "hundred" ? "请说明第100轮" : "问题第07轮") && composer.string == "保留未发送的文字"
         }
         pane.layoutSubtreeIfNeeded()
         let load = ms(start)
@@ -71,6 +71,57 @@ private struct Probe {
         func dismiss() async {
             controller.close()
             await controller.finishCleanup()
+        }
+        if mode == "hundred" {
+            try await Task.sleep(for: .milliseconds(800))
+            clip.scroll(to: .zero)
+            scroll.reflectScrolledClipView(clip)
+            try await Task.sleep(for: .milliseconds(800))
+            func sweep(_ delta: Int32) async throws -> [String: Any] {
+                let initial = heap()
+                var times = [Double](), questions = [Int]()
+                let start = ContinuousClock.now
+                func recordVisibleQuestions() {
+                    let visible = layout.glyphRange(forBoundingRect: clip.bounds.offsetBy(
+                        dx: -reader.textContainerOrigin.x, dy: -reader.textContainerOrigin.y), in: container)
+                    let characters = layout.characterRange(forGlyphRange: visible, actualGlyphRange: nil)
+                    let body = (reader.string as NSString).substring(with: characters)
+                    for part in body.components(separatedBy: "请说明第").dropFirst() {
+                        guard let number = Int(part.prefix(while: { $0.isNumber })) else { continue }
+                        if questions.last != number { questions.append(number) }
+                    }
+                }
+                recordVisibleQuestions()
+                for _ in 0..<2400 {
+                    let old = clip.bounds.minY
+                    let tick = ContinuousClock.now
+                    try wheel(delta)
+                    await Task.yield()
+                    pane.layoutSubtreeIfNeeded()
+                    window.displayIfNeeded()
+                    times.append(ms(tick))
+                    let newY = clip.bounds.minY
+                    recordVisibleQuestions()
+                    let edge = delta < 0 ? newY >= reader.frame.height - clip.bounds.height - 1 : newY <= 1
+                    try check(edge || (newY - old) * CGFloat(delta) < 0, "wheel reversed at \(old) -> \(newY)")
+                    if edge { break }
+                    try await Task.sleep(for: .milliseconds(12))
+                }
+                let expected = Array(1...100)
+                try check(questions == (delta < 0 ? expected : Array(expected.reversed())), "turns \(questions)")
+                let top = observedTop(), y = clip.bounds.minY
+                try await Task.sleep(for: .milliseconds(1000))
+                try check(top == observedTop() && abs(clip.bounds.minY - y) < 1, "delayed movement")
+                return ["inputMs": times, "visited": questions.count, "top": top, "offset": y,
+                        "netHeapBytes": heap() - initial, "settledMs": ms(start),
+                        "controls": views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+            }
+            let forward = try await sweep(-360)
+            let reverse = try await sweep(360)
+            await dismiss()
+            let result: [String: Any] = ["loadMs": load, "down": forward, "up": reverse]
+            print(String(decoding: try JSONSerialization.data(withJSONObject: result), as: UTF8.self))
+            return
         }
         if mode == "legacy-bounds" || mode == "legacy-deep" || mode == "legacy-measure" {
             let firstOffset = clip.bounds.minY

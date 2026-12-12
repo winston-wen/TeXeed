@@ -253,6 +253,7 @@ private extension NSAttributedString.Key {
     private let formulaAssets = AIReadingMath()
     private let pictureAssets = AIReadingPictures()
     private var hasPictures = false
+    private var hasReadingFormulas = false
     private let equationPreview = AIEquationPreview()
     private var deferredEquationJump: Task<Void, Never>?
     private var equationDestinations: [String: AIFormulaTarget] = [:]
@@ -1810,6 +1811,7 @@ private extension NSAttributedString.Key {
         equationPreview.close()
         historyPage = page
         hasPictures = false
+        hasReadingFormulas = false
         bodySpans.removeAll(keepingCapacity: true)
         headingControls.removeAll(keepingCapacity: true)
         turnLinkOrigins.removeAll(keepingCapacity: true)
@@ -1873,6 +1875,7 @@ private extension NSAttributedString.Key {
         columnPlacements.removeAll(keepingCapacity: true)
         renderedFormulaNumberTabStop = nil
         hasPictures = false
+        hasReadingFormulas = false
         let quote = NSMutableAttributedString()
         let paragraph = NSMutableParagraphStyle()
         paragraph.minimumLineHeight = AIReadingTypography.lineHeight
@@ -1965,6 +1968,7 @@ private extension NSAttributedString.Key {
         }
         let result = NSMutableAttributedString()
         hasPictures = false
+        hasReadingFormulas = false
         visibleReferences.removeAll(keepingCapacity: true)
         sentAttachmentLinks.removeAll(keepingCapacity: true)
         turnLinkOrigins.removeAll(keepingCapacity: true)
@@ -2663,6 +2667,20 @@ private extension NSAttributedString.Key {
         return transcript.textContainerOrigin.y + (ink.isEmpty ? row.midY : baseline - ink.midY)
     }
 
+    // The transcript appends markers in text order. Seek past earlier rows
+    // without measuring any offscreen glyphs during scrolling or hit testing.
+    private func visibleMarkers<T>(_ rows: [T], in visible: NSRange, range: (T) -> NSRange) -> ArraySlice<T> {
+        var low = 0, high = rows.count
+        while low < high {
+            let mid = (low + high) / 2
+            if NSMaxRange(range(rows[mid])) <= visible.location { low = mid + 1 }
+            else { high = mid }
+        }
+        let first = low
+        while low < rows.count && range(rows[low]).location < NSMaxRange(visible) { low += 1 }
+        return rows[first..<low]
+    }
+
     private func drawTurnFoldLines(in dirty: NSRect) {
         guard !turnOrdinals.isEmpty || !foldedRows.isEmpty || !answerDividers.isEmpty || !bookmarkFlagLocations.isEmpty else { return }
         let visible = visibleCharacters(of: transcript)
@@ -2674,12 +2692,12 @@ private extension NSAttributedString.Key {
         let foldedRight = lanes.foldedTrailing - viewport.minX
 
         palette.chatDivider.setFill()
-        for (range, footer) in answerDividers where NSLocationInRange(range.location, visible) {
+        for (range, footer) in visibleMarkers(answerDividers, in: visible, range: { $0.range }) {
             guard let row = foldTextRect(range, line: true), dirtyInTranscript.intersects(row) else { continue }
             let y = (footer ? row.maxY - 1 : row.minY + 8) - viewport.minY
             NSRect(x: leading, y: y, width: max(0, footerRight - leading), height: 1).fill()
         }
-        for control in foldedRows where NSIntersectionRange(control.target, visible).length > 0 {
+        for control in visibleMarkers(foldedRows, in: visible, range: { $0.target }) {
             guard let paint = control.paint, let row = foldTextRect(control.target, line: true),
                   dirtyInTranscript.intersects(row) else { continue }
             let guides = foldGuides(paint, lanes: lanes, row: row)
@@ -2694,7 +2712,7 @@ private extension NSAttributedString.Key {
             }
         }
         guard let graphics = NSGraphicsContext.current?.cgContext else { return }
-        for ordinal in turnOrdinals where NSLocationInRange(ordinal.sample.location, visible) {
+        for ordinal in visibleMarkers(turnOrdinals, in: visible, range: { NSRange(location: $0.sample.location, length: 1) }) {
             guard let row = foldTextRect(NSRange(location: ordinal.sample.location, length: 1), line: true),
                   dirtyInTranscript.intersects(row), let midline = readingInkMidline(ordinal.sample) else { continue }
             let value = NSAttributedString(string: ordinal.label, attributes: [.font: AIReadingTypography.body,
@@ -2735,16 +2753,8 @@ private extension NSAttributedString.Key {
         let viewport = reading.documentVisibleRect
         let lanes = readingLanes
         let text = transcript.textStorage?.mutableString
-        var first = 0, end = foldControls.count
-        while first < end {
-            let index = (first + end) / 2
-            if NSMaxRange(foldControls[index].target) <= visible.location { first = index + 1 }
-            else { end = index }
-        }
         var staying = Set<String>()
-        for index in first ..< foldControls.count {
-            let control = foldControls[index]
-            if control.target.location >= NSMaxRange(visible) { break }
+        for control in visibleMarkers(foldControls, in: visible, range: { $0.target }) {
             guard control.label != nil || control.isTimestamp,
                   let line = foldTextRect(control.target, line: true), line.maxY > viewport.minY, line.minY < viewport.maxY else { continue }
             staying.insert(control.id)
@@ -3076,15 +3086,7 @@ private extension NSAttributedString.Key {
         let lanes = readingLanes
         guard point.x >= lanes.foldedLeading, point.x < lanes.foldedTrailing else { return nil }
         let visible = visibleCharacters(of: transcript)
-        var left = 0, right = foldedRows.count
-        while left < right {
-            let mid = (left + right) / 2
-            if NSMaxRange(foldedRows[mid].target) <= visible.location { left = mid + 1 }
-            else { right = mid }
-        }
-        for index in left ..< foldedRows.count {
-            let control = foldedRows[index]
-            guard control.target.location < NSMaxRange(visible) else { break }
+        for control in visibleMarkers(foldedRows, in: visible, range: { $0.target }) {
             if let row = foldTextRect(control.target, line: true), point.y >= row.minY && point.y < row.maxY { return control }
         }
         return nil
@@ -4963,6 +4965,7 @@ private extension NSAttributedString.Key {
     private func appendFormula(_ spec: AIMathSpec, copy: String, clipboardTeX: String? = nil, to result: NSMutableAttributedString,
                                attributes: [NSAttributedString.Key: Any], wraps: Bool = true, inTable: Bool = false,
                                displayRow: AIFormulaGroup.DisplayRow? = nil) -> AIFormulaGroup {
+        hasReadingFormulas = true
         let group = AIFormulaGroup(spec, source: copy, clipboardTeX: clipboardTeX, wraps: wraps, inTable: inTable, displayRow: displayRow)
         result.append(formulaAssets.attributedFormula(group, color: palette.chatInk, attributes: attributes))
         return group
@@ -5319,7 +5322,7 @@ private extension NSAttributedString.Key {
         formulaRun?.cancel()
         formulaRun = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(35)) } catch { return }
-            guard let self else { return }
+            guard let self, hasReadingFormulas || hasPictures else { return }
             var specs: [AIMathSpec] = []
             var cached = Set<AIMathSpec>()
             var pictures = Set<URL>()
