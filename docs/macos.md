@@ -175,7 +175,7 @@ PDF 待发送批注在所选区域左上方附近显示编号。点击编号就�
 
 焦点在 PDF 正文时，Home 和 End 分别移到当前位置的最左、最右侧，Control+Home 和 Control+End 移到全文顶部、底部并保留横向位置。普通方向键移动 16 个视口点，Page Up 和 Page Down 移动一个实际视口高度，到边缘时停住。阅读键会取消排队的自动 SyncTeX，实际滚动后保存位置。左右箭头保留之前的人工阅读状态。没有独立导航键时，Fn+左右箭头对应 Home 和 End，Fn+上下箭头对应 Page Up 和 Page Down。 [Home／End 复测](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/) [方向与翻页复测](../tests/performance-baselines/macos-pdf-direction-steps-20261206/) [Apple 键盘快捷键](https://support.apple.com/102650)
 
-基础分栏和独立分栏的 PDF 预览底部都只保留一行页数及渲染器状态。横向溢出时，滚动条仍在 PDF 阅读区底边。切换到同栏的其他标签时，PDF 和它的状态一同隐藏。
+基础分栏和独立分栏的 PDF 预览共用[页码输入框](ui-chrome.md#pdf-阅读)。滚动时按视口中心所在页更新，避免 PDFKit 的当前页通知延迟。横向溢出时，滚动条仍在 PDF 阅读区底边。切换到同栏的其他标签时，PDF 和它的状态一同隐藏。
 
 [预览跟随](ui-chrome.md#pdf-阅读)的四种模式与 Windows 同名，原有选择不变。macOS 中，右键菜单、⌘单击显式跳转和圈点照常。自动定位不抢键盘焦点或切换标签，不触发编译。源码和 PDF 在同一分栏时，可用 Ctrl+Tab／Ctrl+Shift+Tab、三指横滑或在标签条双指横滑切回查看定位。 [实测与采样](../tests/performance-baselines/macos-bidirectional-follow-20261207/)
 

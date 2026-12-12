@@ -53,7 +53,35 @@ final class PDFPreview: NSView, ReadingDragSurface {
     private let annotationOverlay = PDFAnnotationOverlay()
     private let pendingAnnotationPins = PDFPendingAnnotationPins()
     private let emptyLabel = NSTextField(labelWithString: "等待首次编译")
-    var statusText: String { pageCount > 0 ? "\(pageCount) 页 · PDFKit" : emptyLabel.stringValue }
+    var statusText: String { pageCount > 0 ? "" : emptyLabel.stringValue }
+    weak var navigationFooter: PDFPreviewStatusBar?
+
+    // PDFKit can report the previous page after a direct clip scroll.
+    var visiblePageNumber: Int? {
+        guard let anchor = captureViewportAnchor() else { return currentPageNumber }
+        return anchor.document.index(for: anchor.page) + 1
+    }
+
+    func jumpToPage(_ number: Int) {
+        guard number > 0, let document = viewer.document, number <= document.pageCount,
+              let page = document.page(at: number - 1),
+              let scroll = viewer.documentView?.enclosingScrollView else { return }
+        ReadingAutoScroll.stop(in: scroll)
+        onUserInteraction?()
+        onReadingNavigationRequested?()
+        pendingReadingState = nil
+        presentingInitialCrop = false
+        clearHighlight()
+        let viewport = viewer.convert(scroll.contentView.bounds, from: scroll.contentView)
+        let box = page.bounds(for: viewer.displayBox)
+        let height = viewer.convert(box, from: page).height
+        let x = viewer.convert(viewport.origin, to: page).x
+        // Tall sheets start at the top. A shorter sheet is centered in the viewport.
+        let y = viewport.height - max(0, (viewport.height - height) / 2)
+        restoreViewportAnchor(.init(document: document, page: page, point: NSPoint(x: x, y: box.maxY),
+                                    offset: NSPoint(x: 0, y: y), viewportSize: viewport.size))
+        noteUserNavigation(followViewport: true)
+    }
     var onDocumentStatusChange: (() -> Void)?
     private var displayedURL: URL?
     private var originalData: Data?
@@ -286,6 +314,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
 
     /// Reloads a newly published copy, leaving a readable preview in place if its replacement is incomplete.
     func display(_ url: URL?) {
+        if url?.standardizedFileURL != displayedURL { navigationFooter?.finishEditing() }
         rememberPosition()
         guard let url else {
             clear(message: "等待首次编译")
@@ -653,6 +682,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
 
     @objc private func refreshPendingAnnotationPlacement() {
         pendingAnnotationPins.refreshPlacement()
+        navigationFooter?.refreshPages()
     }
 
     private func pendingAnnotationPoint(_ region: AIPDFPosition) -> (PDFPage, NSPoint)? {
@@ -943,6 +973,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
             scroll.reflectScrolledClipView(clip)
         }
         annotationOverlay.refreshAfterScroll()
+        navigationFooter?.refreshPages()
     }
 
     private func addViewportPadding(to scroll: NSScrollView, x: CGFloat, y: CGFloat) {
@@ -963,6 +994,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
         pendingReadingState = nil
         presentingInitialCrop = false
         annotationOverlay.refreshAfterScroll()
+        navigationFooter?.refreshPages()
         onUserScroll?()
         if followViewport, !marking, allowsBidirectionalFollow?() == true, let onFollowViewport,
            let clip = viewer.documentView?.enclosingScrollView?.contentView {

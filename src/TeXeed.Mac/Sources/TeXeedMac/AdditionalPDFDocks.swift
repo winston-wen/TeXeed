@@ -804,7 +804,7 @@ private final class AdditionalPDFPane: NSView {
 
     fileprivate let header = WorkspaceTabStrip()
     private let strip = NSStackView()
-    private let pdfStatus = PDFPreviewStatusBar(trailingInset: 0)
+    private let pdfStatus = PDFPreviewStatusBar()
     var onShowSourcePreview: ((String) -> Void)?
     var onRenameConversation: ((String) -> Void)?
     private var tabs: [String] = []
@@ -870,6 +870,7 @@ private final class AdditionalPDFPane: NSView {
     }
 
     func mount(_ view: NSView?) {
+        pdfStatus.bind(view as? PDFPreview)
         if mountedContent !== view {
             if let mountedContent, mountedContent.superview === self {
                 mountedContent.isHidden = true

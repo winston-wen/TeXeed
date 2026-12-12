@@ -359,9 +359,9 @@ private struct DockProbe {
         }
         let host = try need(preview.superview, "Missing docked preview host")
         let status = try need(walk(host).compactMap { $0 as? NSTextField }
-            .first { $0.accessibilityIdentifier() == "TeXeed.PDF.Status" && !$0.isHiddenOrHasHiddenAncestor },
+            .first { $0.accessibilityIdentifier() == "TeXeed.PDF.Total" && !$0.isHiddenOrHasHiddenAncestor },
                               "Missing the dock's single PDF status line")
-        try check(status.stringValue == "3 页 · PDFKit" && viewer.frame.height == preview.bounds.height,
+        try check(status.stringValue == "/ 3 页" && viewer.frame.height == preview.bounds.height,
                   "Docked page count or scroll viewport did not own its correct row")
         for page in [2, 1, 2, 3] {
             preview.restoreReadingState(.init(page: page, zoom: scale, fitWidth: false, x: nil, y: nil))

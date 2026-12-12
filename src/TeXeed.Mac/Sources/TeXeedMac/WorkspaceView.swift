@@ -1271,6 +1271,8 @@ enum WorkspaceTabLocation: Hashable {
     func pdfPreview(in group: WorkspaceTabGroup) -> PDFPreview { group == .left ? leftPreview : preview }
 
     func showBaseTab(in group: WorkspaceTabGroup, view: NSView?) {
+        let footer = (group == .left ? leftPreviewFooter : previewFooter) as? PDFPreviewStatusBar
+        footer?.bind(view as? PDFPreview)
         let host = group == .left ? editorBody : (view is SourceEditor ? rightSourceBody : previewBody)
         for child in host.subviews where child !== view && child !== noTab &&
             !(group == .right && child is PDFPreview) {
@@ -1462,7 +1464,7 @@ enum WorkspaceTabLocation: Hashable {
     }
 
     func setPreviewStatus(_ text: String, in group: WorkspaceTabGroup = .right) {
-        (group == .left ? leftPreviewStatus : previewStatus).stringValue = text
+        ((group == .left ? leftPreviewFooter : previewFooter) as? PDFPreviewStatusBar)?.text = text
     }
 
     func setPrimaryPreviewVisible(_ visible: Bool) {

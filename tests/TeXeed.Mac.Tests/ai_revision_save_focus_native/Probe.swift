@@ -189,7 +189,7 @@ import PDFKit
             let pdf = try require(workspace.additionalDocks.preview(for: path), "Missing independent PDF")
             let host = try require(pdf.superview, "Missing PDF dock host")
             let count = try require(views(host).compactMap { $0 as? NSTextField }.first {
-                $0.accessibilityIdentifier() == "TeXeed.PDF.Status" && !$0.isHiddenOrHasHiddenAncestor
+                $0.accessibilityIdentifier() == "TeXeed.PDF.Total" && !$0.isHiddenOrHasHiddenAncestor
             }, "No actual PDF status label")
             try click(count.convert(NSPoint(x: count.bounds.midX, y: count.bounds.midY), to: nil), in: window, app: app)
         case "pdf-tab":

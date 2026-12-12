@@ -404,7 +404,7 @@ private struct Probe {
 
     static func pdfStatusVisible(in workspace: WorkspaceView) -> Bool {
         views(workspace).compactMap { $0 as? NSTextField }.contains {
-            $0.stringValue == "3 页 · PDFKit" && !$0.isHiddenOrHasHiddenAncestor
+            $0.stringValue == "/ 3 页" && !$0.isHiddenOrHasHiddenAncestor
         }
     }
 

@@ -63,8 +63,14 @@ private struct Probe {
 
         func findStatus(in host: NSView) -> NSTextField? {
             views(host).compactMap { $0 as? NSTextField }.first {
-                !$0.isHiddenOrHasHiddenAncestor && $0.stringValue == "6 页 · PDFKit"
+                !$0.isHiddenOrHasHiddenAncestor && $0.stringValue == (candidate ? "/ 6 页" : "6 页 · PDFKit")
             }
+        }
+
+        func pageField(in host: NSView) throws -> NSTextField {
+            try require(views(host).compactMap { $0 as? NSTextField }.first {
+                $0.accessibilityIdentifier() == "TeXeed.PDF.Page" && !$0.isHiddenOrHasHiddenAncestor
+            }, "missing current page field")
         }
 
         func capture(_ label: String, host: NSView, preview: PDFPreview) throws -> [String: Any] {
@@ -95,12 +101,15 @@ private struct Probe {
                 let aligned = caption.alignmentRect(forFrame: caption.frame)
                 try check(abs(f[3] - 28) < 0.03 && abs(layout[1] + layout[3] - f[1]) < 0.03,
                           "\(label): unexpected space between the PDF and its status row: \(layout) / \(f)")
-                let trailing: CGFloat = label.hasPrefix("base") ? 12 : 0
-                try check(abs(aligned.minX - 12) < 0.51 && abs(footerView.bounds.maxX - aligned.maxX - trailing) < 0.51
-                          && caption.font?.pointSize == 11, "\(label): data label not leading-aligned: \(aligned) / \(caption.frame) / \(footerView.bounds)")
+                let input = try pageField(in: footerView)
+                let rect = box(input, in: footerView)
+                try check(rect == [26, 3.5, 27, 22] && abs(aligned.minX - 57) < 0.51 &&
+                          caption.font?.pointSize == 11, "\(label): field \(rect), caption \(aligned)")
             }
             let count = views(preview).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
-            return ["stage": label, "pdf": previewBounds, "viewer": layout, "clip": box(scroll.contentView, in: host),
+            let pageBox = try footerBar.map { candidate ? try box(pageField(in: $0), in: $0) : [] } ?? []
+            let footerControls = footerBar.map { views($0).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count } ?? 0
+            return ["field": pageBox, "footerControls": footerControls, "stage": label, "pdf": previewBounds, "viewer": layout, "clip": box(scroll.contentView, in: host),
                     "panels": preview.subviews.count, "legacyToolbarControls": adornments.count, "visibleControls": count,
                     "rails": rails, "status": footerBar.map { box($0, in: host) } as Any? ?? NSNull(),
                     "caption": footer?.stringValue as Any? ?? NSNull(),
@@ -115,7 +124,7 @@ private struct Probe {
         let preview = workspace.preview
         preview.applyAppearance(dark: dark, invert: dark, autoCrop: false)
         preview.display(input)
-        workspace.setPreviewStatus("6 页 · PDFKit")
+        workspace.setPreviewStatus(candidate ? "" : "6 页 · PDFKit")
         try await settle()
         let load = elapsed(loadStart)
         let baseHost = try require(preview.superview?.superview, "base preview host rows")
@@ -184,6 +193,74 @@ private struct Probe {
         let metrics: [String: Any] = ["loadMs": load, "zoomDispatchMs": zoomDispatch, "zoomSettledMs": zoomSettled,
                                       "dockSettledMs": dockSettled, "netHeapBytes": heap() - beforeHeap,
                                       "states": record, "edition": args[2], "theme": args[3]]
+        if candidate {
+            let field = try pageField(in: baseHost)
+            let other = try pageField(in: dockHost)
+            let zoom = preview.previewZoom
+            func edit(_ value: String, in input: NSTextField) throws -> NSTextView {
+                try check(win.makeFirstResponder(input), "field refused focus")
+                let editor = try require(input.currentEditor() as? NSTextView, "field editor")
+                try check(editor.selectedRange().length == editor.string.utf16.count, "focus did not select all digits")
+                editor.insertText(value, replacementRange: editor.selectedRange())
+                return editor
+            }
+            func enter(_ editor: NSTextView) throws {
+                let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                    timestamp: 0, windowNumber: win.windowNumber, context: nil, characters: "\r",
+                    charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36), "Return event")
+                editor.keyDown(with: event)
+            }
+            let editor = try edit("3", in: field)
+            try enter(editor)
+            try await settle()
+            try check(preview.readingState()?.page == 3 && field.stringValue == "3" && win.firstResponder === editor &&
+                      editor.selectedRange() == NSRange(location: 0, length: 1), "Enter page=\(String(describing: preview.readingState())) field=\(field.stringValue) editor=\(editor.string) selection=\(editor.selectedRange()) active=\(win.firstResponder === editor)")
+            for bad in ["", "abc", "0", "7", "-1", "+1", "1.0", "2147483648"] {
+                if bad.isEmpty { editor.deleteBackward(nil) }
+                else { editor.insertText(bad, replacementRange: editor.selectedRange()) }
+                try enter(editor)
+                try check(editor.string == "3" && preview.readingState()?.page == 3, "invalid input changed page: " + bad)
+            }
+            editor.insertText("2", replacementRange: editor.selectedRange())
+            let scroll = try require(viewer.documentView?.enclosingScrollView, "scroll while typing")
+            let clip = scroll.contentView
+            let last = clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: clip.isFlipped ? 100000 : -100000))
+            clip.scroll(to: last.origin)
+            scroll.reflectScrolledClipView(clip)
+            NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: scroll)
+            try await settle()
+            try check(editor.string == "2" && preview.readingState()?.page == 6, "scroll replaced dirty digits: \(editor.string), page \(String(describing: preview.readingState())), focused \(win.firstResponder === editor)")
+            let secondEditor = try edit("5", in: other)
+            try await settle()
+            try check(preview.readingState()?.page == 2 && docked.readingState()?.page == 4, "focus transfer committed wrong pane")
+            try enter(secondEditor)
+            try await settle()
+            try check(docked.readingState()?.page == 5 && preview.readingState()?.page == 2 &&
+                      abs(preview.previewZoom - zoom) < 0.001, "jump changed a neighboring page or scale")
+            secondEditor.insertText("1", replacementRange: secondEditor.selectedRange())
+            docks.restoreLayout(replaced)
+            docks.showTab(in: group, view: ai)
+            try await settle()
+            try check(other.currentEditor() == nil && findStatus(in: dockHost) == nil, "hidden PDF kept page field focus")
+            docks.restoreLayout(tree)
+            try await settle()
+            let restored = try pageField(in: dockHost)
+            try check(docked.readingState()?.page == 1 && restored.stringValue == "1" &&
+                      abs((docked.readingState()?.zoom ?? 0) - beforeSwitch.zoom) < 0.01, "switch lost page edit or zoom")
+            _ = try edit("7", in: field)
+            win.makeFirstResponder(nil)
+            try check(field.stringValue == "2" && preview.readingState()?.page == 2, "invalid blur navigated")
+            preview.setPreviewZoom(automatic: true, ratio: 1)
+            try await settle()
+            let fit = preview.previewZoom
+            try enter(edit("4", in: field))
+            try await settle()
+            try check(preview.isAutomaticWidth && abs(preview.previewZoom - fit) < 0.001 &&
+                      preview.readingState()?.page == 4, "automatic zoom changed")
+            win.makeFirstResponder(nil)
+            preview.display(nil)
+            try check(field.isHidden && findStatus(in: baseHost) == nil, "empty preview retained navigation")
+        }
         let data = try JSONSerialization.data(withJSONObject: metrics, options: [.sortedKeys])
         print(String(decoding: data, as: UTF8.self))
     }

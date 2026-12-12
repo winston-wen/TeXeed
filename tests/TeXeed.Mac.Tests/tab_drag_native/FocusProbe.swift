@@ -190,7 +190,10 @@ import PDFKit
         try commandW(app)
         try check(docks.paths == [first] && workspace.baseTabLayout.group(owning: settings) == nil,
                   "Clicking AI Settings did not make it the close target")
-        try await openSettings(workspace, app: app)
+        try trigger("AI", "AI 设置", app: app)
+        try await until("reopened AI Settings wizard in the right pane") {
+            workspace.activeBaseTab(in: .right) == settings && button("返回连接列表", in: workspace) != nil
+        }
 
         let target = docked.convert(CGPoint(x: docked.bounds.midX, y: docked.bounds.midY), to: nil)
         try drop(second, at: target, in: workspace, destination: .dock(id: firstGroup.id, index: nil))
@@ -205,7 +208,7 @@ import PDFKit
         try tab(settings, in: workspace).performClick(nil)
         let dockHost = try need(docked.superview, "PDF dock host missing")
         let count = try need(walk(dockHost).compactMap { $0 as? NSTextField }
-            .first { $0.accessibilityIdentifier() == "TeXeed.PDF.Status" && !$0.isHiddenOrHasHiddenAncestor },
+            .first { $0.accessibilityIdentifier() == "TeXeed.PDF.Total" && !$0.isHiddenOrHasHiddenAncestor },
                              "PDF status label missing")
         try clickPDFPaneLabel(count)
         try commandW(app)

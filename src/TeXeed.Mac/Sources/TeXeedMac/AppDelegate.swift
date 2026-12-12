@@ -1428,7 +1428,7 @@ import UniformTypeIdentifiers
         for group in WorkspaceTabGroup.allCases {
             guard let entry = workspace.activeBaseTab(in: group), let document = state.entries[entry] else { continue }
             let count = workspace.pdfPreview(in: group).pageCount
-            if count > 0 { workspace.setPreviewStatus("\(count) 页 · PDFKit", in: group) }
+            if count > 0 { workspace.setPreviewStatus("", in: group) }
             else if document.compilation?.success == false { workspace.setPreviewStatus("编译失败", in: group) }
             else { workspace.setPreviewStatus("等待首次编译", in: group) }
         }
