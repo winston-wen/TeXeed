@@ -87,6 +87,7 @@ struct AIInlineReferenceDraftInput: Encodable {
 }
 
 struct AIAnnotationInput: Codable {
+    var markedSource: Bool?
     var sourceConversationId: String?
     var kind: String
     var answer: AIAnswerSelection?

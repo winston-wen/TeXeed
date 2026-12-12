@@ -188,8 +188,8 @@ import Darwin
         pane.cancelAnnotation()
         try invoke("批注到当前会话", for: quote, label: "annotation")
         let popup = try await until("actual annotation editor") {
-            let annotation = Mirror(reflecting: controller).descendant("annotationPopover") as? NSPopover
-            return annotation?.contentViewController?.view
+            let annotation = Mirror(reflecting: controller).descendant("annotationEditor") as? AIAnnotationEditor
+            return annotation?.view.window?.isVisible == true ? annotation?.view : nil
         }
         let comment = try need(views(popup).compactMap { $0 as? NSTextView }
             .first { $0.accessibilityLabel() == "批注文本" }, "Missing annotation text field")

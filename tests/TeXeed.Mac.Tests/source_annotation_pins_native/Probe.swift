@@ -114,6 +114,35 @@ import Darwin
         }
         let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
         let bytes = mallocBytes() - startBytes
+        let longTitle = CommandLine.arguments.contains("--wrapped")
+        let popup = field.window
+        let popupWidth = popup?.frame.width ?? 0
+        let popupHeight = popup?.frame.height ?? 0
+        let popupControls = popup?.contentView.map { views($0).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count } ?? 0
+        if popup?.accessibilityIdentifier() == "TeXeed.AI.DocumentAnnotationPopup" {
+            try check(abs(popupWidth - 340) < 1 && abs(popupHeight - (longTitle ? 169.25 : 159.75)) < 1, "unexpected popup size \(popupWidth) × \(popupHeight)")
+            if let panel = popup, let surface = panel.contentView {
+                func local(_ control: NSView) -> NSRect {
+                    let r = panel.convertToScreen(control.convert(control.bounds, to:nil))
+                    return NSRect(x:r.minX-panel.frame.minX, y:panel.frame.maxY-r.maxY,width:r.width,height:r.height)
+                }
+                let scroll = field.enclosingScrollView!
+                let input = local(field)
+                try check(abs(input.minX-30.5) < 1.1 && abs(input.minY - (longTitle ? 60 : 50.5)) < 1.1 &&
+                          abs(input.width-295) < 1.1 && abs(input.height-72) < 1.1,"input frame \(input), ruler \(String(describing:scroll.verticalRulerView?.frame)), text \(local(field)), bounds \(scroll.contentView.bounds)")
+                for (name,x,w) in [("Done",269.0,58.0),("Delete",239.0,28.0)] {
+                    guard let item = views(surface).first(where: { $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotation"+name })
+                         else { throw NSError(domain:"Missing "+name,code:1) }
+                    let r = local(item)
+                    try check(abs(r.minX-x) < 1 && abs(r.width-w) < 1 && abs(r.minY-13) < 1 && abs(r.height-28) < 1,"button \(name) \(r)")
+                }
+            }
+            let esc = NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:[],timestamp:0,
+                windowNumber:popup?.windowNumber ?? 0,context:nil,characters:"\u{1B}",charactersIgnoringModifiers:"\u{1B}",
+                isARepeat:false,keyCode:53)!
+            field.keyDown(with:esc)
+            try check(popup?.firstResponder === field && popup?.isVisible == true,"Esc dismissed the annotation")
+        }
         let caret = field.selectedRange()
         try check(field.string == "原批注甲" && caret == NSRange(location: 4, length: 0),
                   "The saved annotation did not receive focus at the end")
@@ -134,7 +163,7 @@ import Darwin
                   "Editing changed the original reference ID, exact selection, or independent draft")
         try check(before || sourceViewport.bounds.origin == origin, "Editing from the source pin scrolled the source document")
         var evidence: [String: Any] = ["before": before, "millisecondsToFocus": elapsed, "netLiveMallocBytes": bytes,
-            "visibleSourceControls": visibleSourceControls, "caret": caret.location, "draft": draft, "id": id,
+            "visibleSourceControls": visibleSourceControls, "caret": caret.location, "popupWidth": popupWidth, "popupHeight": popupHeight, "popupControls": popupControls, "draft": draft, "id": id,
             "sourceTabsRoundTrip": true, "foregroundChanged": false]
         if let initialFrame {
             window.makeFirstResponder(reader)

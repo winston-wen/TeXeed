@@ -26,6 +26,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var onSync: (() -> Void)?
     var onFormat: (() -> Void)?
     var annotationDestinations: (() -> [AIAnnotationDestination])?
+    var markingSource: Bool { activeDocument.textView.isAnnotationMarking }
     var annotationDestinationID: String? { activeDocument.textView.annotationDestinationID }
     var onAnnotateSelection: (([AISourceQuote]) -> Void)?
     var onAnnotationModeChanged: ((Bool) -> Void)?

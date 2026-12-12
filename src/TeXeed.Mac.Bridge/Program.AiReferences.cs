@@ -13,7 +13,7 @@ internal static partial class Program
     private sealed record MacSourceQuote(string File, int StartLine, int EndLine, int Offset, string Text, string Revision);
     private sealed record MacBookmarkPosition(double X, double Y);
     private sealed record MacAnnotation(string Kind, MacAnswerSelection? Answer, MacSourceQuote[]? Sources, AiPdfBlock[]? PdfBlocks,
-        string? PdfRevision, AiPastedImage[]? Images, string? PdfPath, string? SourceConversationId = null);
+        string? PdfRevision, AiPastedImage[]? Images, string? PdfPath, string? SourceConversationId = null, bool MarkedSource = false);
     private sealed record MacInlineReferenceDraft(string Id, string Text, AiPastedImage[]? AddedImages, bool? Selected);
     private sealed record MacAnswerSegment(string Id, string Text, string Revision, Dictionary<string, int>? LinkOffsets = null,
         MacAnswerPresentation? Presentation = null, MacHiddenRange[]? Hidden = null,
@@ -199,7 +199,9 @@ internal static partial class Program
                     var file = await service.ReadEditableFileAsync(root, source.File, ct);
                     entry.Sources.Add(new(file.RelativePath, source.StartLine, source.EndLine, source.Offset, source.Text, source.Revision));
                 }
-                entry.Title = $"{Path.GetFileName(entry.Sources[0].File)} · 源码批注";
+                var first = entry.Sources[0];
+                var line = input.MarkedSource ? $":{first.StartLine}" : "";
+                entry.Title = $"{Path.GetFileName(first.File)}{line} · 源码批注";
                 break;
             }
             case "pdf":

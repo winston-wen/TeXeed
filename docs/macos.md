@@ -113,6 +113,8 @@ AI 写回原轮后会复核同一会话里沿用被改公式、定义或结论�
 
 等待提交的回答批注在原文行右侧显示编号，超出阅读区边界的部分随视口裁切。点击编号可直接重开已有批注，光标停在原有批注文字末尾。用 ⌘Return、Ctrl+Enter 或「✓ 完成」保存并关闭浮窗，主输入框草稿继续保留。完成后可立即点击另一条批注继续编辑。两端用同一份两段回答实测了点击各自编号、立即续写、保存，以及缩窄窗口和滚回原文后的编号。保存后批注仍是原来的两个条目，原文和主草稿逐字保留。 [Windows 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/windows.json) · [Mac 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/native.json) · [底边裁切复测](../tests/performance-baselines/macos-answer-annotation-pins-20261206/viewport-clip.json)
 
+源码、PDF 和回答批注都在编号下方打开编辑浮窗，正文和选区留在原处。浮窗宽度取所在区域宽度减 24 点，限制在 220～340 点之间。输入框使用 15 点等距更纱黑体，行高 20 点，四边留 8 点，随内容从 72 点增高到 200 点。源码浮窗标题和完成按钮沿用源码编辑字体，标题按宽度折行。先进入批注模式再选源码时标题带起始行号，直接批注已有选区时只列文件名和用途。Esc 保持浮窗和插入点。完成后空说明仍保留引用，主草稿不变。只有回答批注可以拖动标题栏。 [两端尺寸及操作复测](ui-layout-and-performance.md#macos-文稿批注浮窗)
+
 回答批注的垃圾桶首次激活显示「再点一下删除」。续写、调整图片或移出浮窗会取消确认。源码和 PDF 批注沿用双击删除，也可在垃圾桶有焦点时连续按两次回车或空格。受保护的追问出处显示停用的垃圾桶。 [批注删除和确认复测](../tests/performance-baselines/macos-annotation-delete-scope-20261206/)
 
 同夹具七对 Mac 样本中，首次重开到编辑框获得焦点的中位数由从「引用」列表打开的 323 ms 降至点击原文编号的 208 ms。重开第二条由 339 ms 降至 327 ms。首条的配对净存活内存增量中位数减少约 2.07 MB。阅读区新增两枚编号按钮，每枚包含一个 AppKit 文本子控件。 [原始样本与控件核对](../tests/performance-baselines/macos-answer-annotation-pins-20261206/)

@@ -1,12 +1,13 @@
 import AppKit
 
-/// The answer annotation is placed relative to the owning project window,
-/// not the screen edge or an AppKit popover arrow.
+/// Answers stay within the project window. Source and PDF annotations follow
+/// the selected region and may extend outside the project window.
 @MainActor final class AIAnswerAnnotationPopup {
     private var panel: Panel?
     private var hint: Panel?
     private var editor: AIAnnotationEditor?
     private var anchor: (() -> NSRect?)?
+    private weak var documentHost: NSView?
     private var manualTopLeft: NSPoint?
     private weak var hintControl: NSView?
     private var observers: [NSObjectProtocol] = []
@@ -17,14 +18,15 @@ import AppKit
 
     var isOpen: Bool { panel?.parent != nil }
 
-    func show(_ editor: AIAnnotationEditor, in owner: NSWindow, anchor: @escaping () -> NSRect?) {
+    func show(_ editor: AIAnnotationEditor, in owner: NSWindow, documentHost: NSView? = nil, anchor: @escaping () -> NSRect?) {
         close()
         let panel = panel ?? Panel()
         self.panel = panel
         self.editor = editor
         self.anchor = anchor
+        self.documentHost = documentHost
         session = UUID()
-        panel.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationPopup")
+        panel.setAccessibilityIdentifier(documentHost == nil ? "TeXeed.AI.AnswerAnnotationPopup" : "TeXeed.AI.DocumentAnnotationPopup")
         _ = editor.view
         panel.contentViewController = editor
         editor.onAnswerSize = { [weak self] in self?.scheduleLayout() }
@@ -62,6 +64,7 @@ import AppKit
         editor?.onAnswerDeleteHint = nil
         editor = nil
         anchor = nil
+        documentHost = nil
         manualTopLeft = nil
     }
 
@@ -96,10 +99,12 @@ import AppKit
 
     private func layout() {
         guard let panel, let owner = panel.parent, let content = owner.contentView, let editor else { return }
-        let available = owner.convertToScreen(content.convert(content.bounds, to: nil)).insetBy(dx: 8, dy: 8)
+        let ownerFrame = owner.convertToScreen(content.convert(content.bounds, to: nil))
+        let available = documentHost == nil ? ownerFrame.insetBy(dx: 8, dy: 8) : owner.screen?.visibleFrame ?? ownerFrame
         guard available.width > 0, available.height > 0 else { return }
         let ideal = editor.answerPreferredSize
-        let width = min(ideal.width, available.width), height = min(ideal.height, available.height)
+        let hostWidth = documentHost.map { max(220, $0.bounds.width - 24) } ?? ideal.width
+        let width = min(ideal.width, hostWidth, available.width), height = min(ideal.height, available.height)
         let pin = anchor?()
         let origin = manualTopLeft ?? NSPoint(x: pin?.minX ?? available.maxX, y: (pin?.minY ?? available.maxY) - 4)
         let frame = NSRect(x: max(available.minX, min(origin.x, available.maxX - width)),

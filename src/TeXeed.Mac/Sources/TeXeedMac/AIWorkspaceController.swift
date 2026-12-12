@@ -58,7 +58,7 @@ enum ProjectFileRenameConflict: Error {
     private lazy var itemsPopover = AIComposerItemsPopup(content: entriesController)
     private let entriesController = AIEntriesController()
     private var entriesKind: String?
-    private let annotationPopover = NSPopover()
+    private let documentAnnotationPopup = AIAnswerAnnotationPopup()
     private let answerAnnotationPopup = AIAnswerAnnotationPopup()
     private weak var annotationAnchorView: NSView?
     private var annotationEditor: AIAnnotationEditor?
@@ -133,7 +133,7 @@ enum ProjectFileRenameConflict: Error {
     func editPDFAnnotation(_ id: String, at pin: NSView) {
         guard let reference = conversation?.references.first(where: { $0.id == id && $0.readingNumber != nil }),
               !reference.pdfBlocks.isEmpty else { return }
-        editAnnotation(reference, anchor: pin, position: pin.bounds, preferredEdge: .minY)
+        editAnnotation(reference, anchor: pin, position: pin.bounds)
     }
 
     func editStoredPDFAnnotation(_ id: String, at pin: NSView, root: String, conversation: String) {
@@ -302,7 +302,7 @@ enum ProjectFileRenameConflict: Error {
             guard let self else { return }
             let recipient = annotationOwner?(id) ?? self
             guard let reference = recipient.conversation?.references.first(where: { $0.id == id && !$0.protected }) else { return }
-            recipient.editAnnotation(reference, anchor: view, position: view.convert(pin.bounds, from: pin), preferredEdge: .minX)
+            recipient.editAnnotation(reference, anchor: view, position: view.convert(pin.bounds, from: pin))
         }
         view.onReadingViewportMovement = { [weak self] in
             guard let self, answerAnnotationPopup.isOpen else { return }
@@ -330,12 +330,10 @@ enum ProjectFileRenameConflict: Error {
         view.onItemsThemeChanged = { [weak self] in
             guard let self else { return }
             answerAnnotationPopup.applyTheme(Palette(dark: view.darkReadingTheme))
+            documentAnnotationPopup.applyTheme(Palette(dark: view.darkReadingTheme))
             if entriesKind != nil { itemsPopover.scheduleLayout() }
         }
         view.onDismissItems = { [weak self] in self?.dismissItems() }
-        annotationPopover.behavior = .applicationDefined
-        // Let the next annotation reuse the popover as soon as the current one closes.
-        annotationPopover.animates = false
     }
 
     func show(root newRoot: String, selecting id: String? = nil, snapshot: AINotebook? = nil) {
@@ -1738,7 +1736,7 @@ enum ProjectFileRenameConflict: Error {
     }
 
     func createAnnotation(_ input: AIAnnotationInput, root projectRoot: String, anchor: NSView,
-                          position: NSRect, preferredEdge: NSRectEdge = .maxY,
+                          position: NSRect,
                           isCurrentSource: (() -> Bool)? = nil) {
         guard !renamingProjectFile else { return }
         show(root: projectRoot)
@@ -1758,14 +1756,14 @@ enum ProjectFileRenameConflict: Error {
                 guard root == projectRoot, selectedID == id else { return }
                 apply(result, selection: id, replaceDraft: false)
                 if let added = conversation?.references.last(where: { !prior.contains($0.id) }) {
-                    editAnnotation(added, anchor: anchor, position: position, preferredEdge: preferredEdge, isCurrentSource: isCurrentSource)
+                    editAnnotation(added, anchor: anchor, position: position, isCurrentSource: isCurrentSource)
                 }
             } catch { alert(error) }
         }
     }
 
     private func editAnnotation(_ reference: AIReference, anchor: NSView, position: NSRect,
-                                preferredEdge: NSRectEdge = .maxY, isCurrentSource: (() -> Bool)? = nil) {
+                                isCurrentSource: (() -> Bool)? = nil) {
         guard let root, let id = selectedID else { return }
         Task { [weak self, weak anchor] in
             guard let self, let anchor else { return }
@@ -1779,7 +1777,7 @@ enum ProjectFileRenameConflict: Error {
                 guard self.root == root, selectedID == id, anchor.window != nil, !anchor.isHiddenOrHasHiddenAncestor,
                       isCurrentSource?() != false else { return }
                 let answer = detail.reference.answerAnchor != nil
-                let editor = AIAnnotationEditor(detail: detail, answerTheme: answer ? Palette(dark: view.darkReadingTheme) : nil,
+                let editor = AIAnnotationEditor(detail: detail, answerTheme: Palette(dark: view.darkReadingTheme),
                                                 answerNumber: reference.readingNumber)
                 let preserveActive = onOpenConversation != nil
                 editor.onDraft = { [weak self] text, images in
@@ -1804,18 +1802,21 @@ enum ProjectFileRenameConflict: Error {
                         guard let source, let owner, source.window === owner else { return nil }
                         return owner.convertToScreen(source.answerAnnotationBounds(id: reference.id, fallback: fallback))
                     }
-                } else {
-                    annotationPopover.contentViewController = editor
-                    annotationPopover.contentSize = editor.view.frame.size
-                    annotationPopover.show(relativeTo: position, of: anchor, preferredEdge: preferredEdge)
+                } else if let owner = anchor.window {
+                    var host = anchor
+                    while !(host is SourceEditor || host is PDFPreview), let parent = host.superview { host = parent }
+                    let region = host.convert(position, from: anchor)
+                    documentAnnotationPopup.show(editor, in: owner, documentHost: host) { [weak host, weak owner] in
+                        guard let host, let owner, host.window === owner else { return nil }
+                        return owner.convertToScreen(host.convert(region, to: nil))
+                    }
                 }
             } catch { alert(error) }
         }
     }
 
     private func closeAnnotationPresentation() {
-        annotationPopover.close()
-        annotationPopover.contentViewController = nil
+        documentAnnotationPopup.close()
         answerAnnotationPopup.close()
         annotationAnchorView = nil
         annotationEditor = nil

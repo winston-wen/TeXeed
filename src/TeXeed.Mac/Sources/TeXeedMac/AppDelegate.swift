@@ -627,7 +627,7 @@ import UniformTypeIdentifiers
         }
         editor.onAnnotateSelection = { [weak self, weak editor] selection in
             guard let self, let editor, let path = editor.documentPath, let root = state.entry?.project.root else { return }
-            annotationRecipient(editor.annotationDestinationID)?.createAnnotation(.init(kind: "source", sources: selection), root: root, anchor: editor,
+            annotationRecipient(editor.annotationDestinationID)?.createAnnotation(.init(markedSource: editor.markingSource, kind: "source", sources: selection), root: root, anchor: editor,
                                 position: editor.annotationAnchor ?? NSRect(x: 12, y: editor.bounds.midY, width: 100, height: 17),
                                 isCurrentSource: { [weak editor] in editor?.documentPath == path })
         }
@@ -1189,8 +1189,7 @@ import UniformTypeIdentifiers
             let pdfPath = mainPath.flatMap { self.state.entries[$0]?.pdfPath } ?? shownPreviewPath
             let input = AIAnnotationInput(kind: "pdf", pdfBlocks: blocks, pdfRevision: revision, pdfPath: pdfPath)
             annotationRecipient(preview.capturedDestinationID)?.createAnnotation(input, root: root, anchor: preview,
-                                position: preview.annotationAnchor ?? NSRect(x: preview.bounds.midX, y: preview.bounds.midY, width: 60, height: 20),
-                                preferredEdge: .minY)
+                                position: preview.annotationAnchor ?? NSRect(x: preview.bounds.midX, y: preview.bounds.midY, width: 60, height: 20))
         }
     }
 

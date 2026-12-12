@@ -150,7 +150,7 @@ async function checkOpeningFocus(page) {
     await page.evaluate(()=>openEditor('drag'));const reopened=await popup.boundingBox();assert.ok(Math.abs(reopened.x-original.x)<2&&Math.abs(reopened.y-original.y)<2,'重开后按来源位置显示');
     await page.locator('#send-annotation').click();
     await create('blank');await page.locator('#annotation-input').fill('  ');
-    assert.equal(await page.locator('#delete-annotation').getAttribute('title'),'删除批注');await page.locator('#delete-annotation').click();
+    assert.equal(await page.locator('#delete-annotation').getAttribute('title'),'点击两次删除此条批注');await page.locator('#delete-annotation').click();
     assert.equal(await page.locator('#annotation-delete-hint').innerText(),'再点一下删除');assert.equal(await page.evaluate(()=>current().entries.some(e=>e.id==='blank')),true);
     const trash=await page.locator('#delete-annotation').boundingBox(),hint=await page.locator('#annotation-delete-hint').boundingBox();
     assert.ok(Math.abs(hint.x-trash.x)<1&&Math.abs(hint.y+hint.height-trash.y)<1&&hint.width===86&&hint.height===25);
@@ -165,7 +165,7 @@ async function checkOpeningFocus(page) {
     await create('single-double');
     assert.equal(await page.locator('#send-annotation').getAttribute('title'), '保存并关闭浮窗\nCtrl+Enter');
     assert.equal(await page.locator('#send-annotation').innerText(), '完成');
-    assert.equal(await page.locator('#delete-annotation').getAttribute('title'), '删除批注');
+    assert.equal(await page.locator('#delete-annotation').getAttribute('title'), '点击两次删除此条批注');
     await page.locator('#delete-annotation').click();
     assert.equal(await page.evaluate(() => current().entries.some(e => e.id === 'single-double')), true, 'single click must preserve annotation');
     assert.equal(await page.locator('#annotation-delete-hint').innerText(),'再点一下删除');

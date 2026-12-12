@@ -1319,17 +1319,13 @@ function positionAnnotationDeleteHint(){
 function sizeAnswerAnnotation(){
  const input=$('annotation-input'),frame=input.closest('.code-editor');
  if(!frame)return;
- if(!annotationCanDrag){
-  input.style.removeProperty('height');frame.style.removeProperty('height');
-  return;
- }
  const prior=input.scrollTop;
  input.style.height='0px';
  const height=Math.min(200,Math.max(72,input.scrollHeight));
  input.style.height=height+'px';frame.style.height=(height+3)+'px';
  input.scrollTop=prior;
 }
-function updateAnnotationDeleteHint(){const e=annotationOwner?.entries.find(entry=>entry.id===editing),button=$('delete-annotation');if(!e)return;button.disabled=protectedAnnotation(e);button.title=button.disabled?'受保护的来源不能删除':annotationCanDrag?'删除批注':'双击删除此条批注';button.setAttribute('aria-label',button.title);}
+function updateAnnotationDeleteHint(){const e=annotationOwner?.entries.find(entry=>entry.id===editing),button=$('delete-annotation');if(!e)return;button.disabled=protectedAnnotation(e);button.title=button.disabled?'受保护的来源不能删除':annotationCanDrag?'点击两次删除此条批注':'双击删除此条批注';button.setAttribute('aria-label',button.title);}
 function openEditor(id,owner=current()){
  const e=owner.entries.find(e=>e.id===id);if(!e)return;
  commitAnnotation();annotationOwner=owner;deleteKeyboardAt=0;editing=id;annotationPosition=null;
@@ -1337,7 +1333,8 @@ function openEditor(id,owner=current()){
  const popup=$('annotation-editor'),input=$('annotation-input');
  popup.querySelector('.annotation-header').dataset.draggable=String(annotationCanDrag);
  popup.classList.toggle('answer-annotation',annotationCanDrag);
- $('annotation-image-status').hidden=!annotationCanDrag;
+ popup.classList.toggle('source-annotation',!annotationCanDrag&&!!e.sources?.length);
+ $('annotation-image-status').hidden=false;
  $('annotation-title').innerHTML=esc('#'+e.number+' · '+e.title)+'<span class="anchor-state"></span>';
  input.value=e.question;popup.hidden=false;resetAnnotationDelete();updateAnnotationDeleteHint();refreshEditors();sizeAnswerAnnotation();positionEditor();
  input.focus({preventScroll:true});
@@ -1349,18 +1346,11 @@ function commitAnnotation(){if(!editing)return;const e=annotationOwner?.entries.
 function confirmAnnotation(id){
  const e=(editing===id?annotationOwner:current()).entries.find(e=>e.id===id);if(!e)return;
  const fromPopup=editing===id;
- const answer=fromPopup&&annotationCanDrag;
- const focus=answer&&$('annotation-editor').contains(document.activeElement)?document.activeElement:null;
+ const focus=fromPopup&&$('annotation-editor').contains(document.activeElement)?document.activeElement:null;
  if(fromPopup)commitAnnotation();
  if(focus&&focus===document.activeElement)focus.blur();
  e.selected=true;renderEntries();
  closeComposerItems('entries-dialog');
- if(fromPopup&&!answer){
-  const selector=CSS.escape(id);
-  const bubble=document.querySelector('[data-bubble="'+selector+'"],[data-pdf-pin="'+selector+'"],[data-source-pin="'+selector+'"]');
-  if(bubble?.getClientRects().length)bubble.focus({preventScroll:true});
-  else if(e.block||e.pdf?.length)$('reader').focus({preventScroll:true});
- }
  record('confirm-annotation',{id});
 }
 function positionEditor(){
@@ -1398,7 +1388,7 @@ annotationHeader.addEventListener('pointercancel',()=>{annotationDrag=null;});
 $('annotation-editor').addEventListener('pointerleave',resetAnnotationDelete);
 $('annotation-editor').addEventListener('focusout',()=>queueMicrotask(()=>{if(!$('annotation-editor').contains(document.activeElement))resetAnnotationDelete();}));
 $('annotation-editor').addEventListener('keydown',event=>{
- if(annotationCanDrag&&event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();}
+ if(event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();}
 });
 
 function hideReadingMenus(restore=true){

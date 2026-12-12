@@ -27,6 +27,11 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await pin.click();
     assert.equal(await note.inputValue(), '原批注甲');
     assert.equal(await note.evaluate(input => input === document.activeElement && input.selectionStart === 4), true);
+    await note.press('Escape');
+    assert.equal(await note.evaluate(el=>el===document.activeElement),true);
+    const popupBox=await page.locator('#annotation-editor').boundingBox();
+    assert.equal(popupBox.width,340);
+    assert.equal((await page.locator('#send-annotation').boundingBox()).width,58);
     await note.pressSequentially('乙');
     await note.press('Control+Enter');
     assert.equal(await note.isVisible(), false);

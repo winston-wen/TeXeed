@@ -32,6 +32,11 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await first.click();
     const input = page.getByRole('textbox',{name:'原位批注内容'});
     assert.deepEqual(await input.evaluate(el=>[el.value,document.activeElement===el,el.selectionStart]),['甲区原稿',true,4]);
+    await input.press('Escape');
+    assert.equal(await input.evaluate(el=>el===document.activeElement),true);
+    const popupBox=await page.locator('#annotation-editor').boundingBox();
+    assert.equal(popupBox.width,340);
+    assert.equal((await page.locator('#send-annotation').boundingBox()).width,54);
     await page.keyboard.insertText('续');
     await page.keyboard.press('Control+Enter');
     assert(await input.isHidden());

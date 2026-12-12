@@ -1,0 +1,533 @@
+{
+  "source": {
+    "beforeRevision": "836ed7e4",
+    "warmupPairs": 1,
+    "before": [
+      {
+        "before": false,
+        "caret": 4,
+        "draft": "保留主输入草稿",
+        "foregroundChanged": false,
+        "glyphOffsetAfterInsertion": 57,
+        "id": "legacy-source",
+        "millisecondsToFocus": 307.503667,
+        "netLiveMallocBytes": 1858064,
+        "pinFrame": [
+          1322,
+          617.5,
+          28,
+          24
+        ],
+        "pinFrameAfterInsertion": [
+          1322,
+          598.75,
+          28,
+          24
+        ],
+        "popupControls": 7,
+        "popupHeight": 321,
+        "popupWidth": 446,
+        "sourceTabsRoundTrip": true,
+        "visibleSourceControls": 3
+      },
+      {
+        "before": false,
+        "caret": 4,
+        "draft": "保留主输入草稿",
+        "foregroundChanged": false,
+        "glyphOffsetAfterInsertion": 57,
+        "id": "legacy-source",
+        "millisecondsToFocus": 314.409958,
+        "netLiveMallocBytes": 1860176,
+        "pinFrame": [
+          1322,
+          617.5,
+          28,
+          24
+        ],
+        "pinFrameAfterInsertion": [
+          1322,
+          598.75,
+          28,
+          24
+        ],
+        "popupControls": 7,
+        "popupHeight": 321,
+        "popupWidth": 446,
+        "sourceTabsRoundTrip": true,
+        "visibleSourceControls": 3
+      },
+      {
+        "before": false,
+        "caret": 4,
+        "draft": "保留主输入草稿",
+        "foregroundChanged": false,
+        "glyphOffsetAfterInsertion": 57,
+        "id": "legacy-source",
+        "millisecondsToFocus": 290.432667,
+        "netLiveMallocBytes": 1866624,
+        "pinFrame": [
+          1322,
+          617.5,
+          28,
+          24
+        ],
+        "pinFrameAfterInsertion": [
+          1322,
+          598.75,
+          28,
+          24
+        ],
+        "popupControls": 7,
+        "popupHeight": 321,
+        "popupWidth": 446,
+        "sourceTabsRoundTrip": true,
+        "visibleSourceControls": 3
+      },
+      {
+        "before": false,
+        "caret": 4,
+        "draft": "保留主输入草稿",
+        "foregroundChanged": false,
+        "glyphOffsetAfterInsertion": 57,
+        "id": "legacy-source",
+        "millisecondsToFocus": 278.385875,
+        "netLiveMallocBytes": 1862912,
+        "pinFrame": [
+          1322,
+          617.5,
+          28,
+          24
+        ],
+        "pinFrameAfterInsertion": [
+          1322,
+          598.75,
+          28,
+          24
+        ],
+        "popupControls": 7,
+        "popupHeight": 321,
+        "popupWidth": 446,
+        "sourceTabsRoundTrip": true,
+        "visibleSourceControls": 3
+      },
+      {
+        "before": false,
+        "caret": 4,
+        "draft": "保留主输入草稿",
+        "foregroundChanged": false,
+        "glyphOffsetAfterInsertion": 57,
+        "id": "legacy-source",
+        "millisecondsToFocus": 291.208167,
+        "netLiveMallocBytes": 1867648,
+        "pinFrame": [
+          1322,
+          617.5,
+          28,
+          24
+        ],
+        "pinFrameAfterInsertion": [
+          1322,
+          598.75,
+          28,
+          24
+        ],
+        "popupControls": 7,
+        "popupHeight": 321,
+        "popupWidth": 446,
+        "sourceTabsRoundTrip": true,
+        "visibleSourceControls": 3
+      }
+    ],
+    "candidate": [
+      {
+        "before": false,
+        "caret": 4,
+        "draft": "保留主输入草稿",
+        "foregroundChanged": false,
+        "glyphOffsetAfterInsertion": 57,
+        "id": "legacy-source",
+        "millisecondsToFocus": 293.848375,
+        "netLiveMallocBytes": 1001664,
+        "pinFrame": [
+          1322,
+          617.5,
+          28,
+          24
+        ],
+        "pinFrameAfterInsertion": [
+          1322,
+          598.75,
+          28,
+          24
+        ],
+        "popupControls": 5,
+        "popupHeight": 160,
+        "popupWidth": 340,
+        "sourceTabsRoundTrip": true,
+        "visibleSourceControls": 3
+      },
+      {
+        "before": false,
+        "caret": 4,
+        "draft": "保留主输入草稿",
+        "foregroundChanged": false,
+        "glyphOffsetAfterInsertion": 57,
+        "id": "legacy-source",
+        "millisecondsToFocus": 282.917541,
+        "netLiveMallocBytes": 830352,
+        "pinFrame": [
+          1322,
+          617.5,
+          28,
+          24
+        ],
+        "pinFrameAfterInsertion": [
+          1322,
+          598.75,
+          28,
+          24
+        ],
+        "popupControls": 5,
+        "popupHeight": 160,
+        "popupWidth": 340,
+        "sourceTabsRoundTrip": true,
+        "visibleSourceControls": 3
+      },
+      {
+        "before": false,
+        "caret": 4,
+        "draft": "保留主输入草稿",
+        "foregroundChanged": false,
+        "glyphOffsetAfterInsertion": 57,
+        "id": "legacy-source",
+        "millisecondsToFocus": 287.9385,
+        "netLiveMallocBytes": 800928,
+        "pinFrame": [
+          1322,
+          617.5,
+          28,
+          24
+        ],
+        "pinFrameAfterInsertion": [
+          1322,
+          598.75,
+          28,
+          24
+        ],
+        "popupControls": 5,
+        "popupHeight": 160,
+        "popupWidth": 340,
+        "sourceTabsRoundTrip": true,
+        "visibleSourceControls": 3
+      },
+      {
+        "before": false,
+        "caret": 4,
+        "draft": "保留主输入草稿",
+        "foregroundChanged": false,
+        "glyphOffsetAfterInsertion": 57,
+        "id": "legacy-source",
+        "millisecondsToFocus": 276.520709,
+        "netLiveMallocBytes": 991888,
+        "pinFrame": [
+          1322,
+          617.5,
+          28,
+          24
+        ],
+        "pinFrameAfterInsertion": [
+          1322,
+          598.75,
+          28,
+          24
+        ],
+        "popupControls": 5,
+        "popupHeight": 160,
+        "popupWidth": 340,
+        "sourceTabsRoundTrip": true,
+        "visibleSourceControls": 3
+      },
+      {
+        "before": false,
+        "caret": 4,
+        "draft": "保留主输入草稿",
+        "foregroundChanged": false,
+        "glyphOffsetAfterInsertion": 57,
+        "id": "legacy-source",
+        "millisecondsToFocus": 254.203083,
+        "netLiveMallocBytes": 982816,
+        "pinFrame": [
+          1322,
+          617.5,
+          28,
+          24
+        ],
+        "pinFrameAfterInsertion": [
+          1322,
+          598.75,
+          28,
+          24
+        ],
+        "popupControls": 5,
+        "popupHeight": 160,
+        "popupWidth": 340,
+        "sourceTabsRoundTrip": true,
+        "visibleSourceControls": 3
+      }
+    ],
+    "wrapped": {
+      "before": false,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "glyphOffsetAfterInsertion": 57,
+      "id": "legacy-source",
+      "millisecondsToFocus": 235.30625,
+      "netLiveMallocBytes": 822800,
+      "pinFrame": [
+        1322,
+        617.5,
+        28,
+        24
+      ],
+      "pinFrameAfterInsertion": [
+        1322,
+        598.75,
+        28,
+        24
+      ],
+      "popupControls": 5,
+      "popupHeight": 170,
+      "popupWidth": 340,
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 3
+    }
+  },
+  "pdf": {
+    "baselineRevision": "836ed7e4",
+    "warmupPairs": 1,
+    "pairs": [
+      {
+        "baseline": {
+          "baseline": false,
+          "caret": 4,
+          "coldWithoutAIPane": false,
+          "draft": "保留主草稿",
+          "keyboardNavigation": false,
+          "netLiveHeapBytes": 1632432,
+          "pageKeys": [],
+          "popupControls": 8,
+          "popupHeight": 403,
+          "popupWidth": 446,
+          "previewControls": 8,
+          "reopenMilliseconds": 96.131333,
+          "saveAndSettleMilliseconds": 259.878583,
+          "savedAnnotations": [
+            "甲区原稿续",
+            "乙区原稿"
+          ],
+          "turnCount": 1,
+          "usedReferencesList": false
+        },
+        "candidate": {
+          "baseline": false,
+          "caret": 4,
+          "coldWithoutAIPane": false,
+          "draft": "保留主草稿",
+          "keyboardNavigation": false,
+          "netLiveHeapBytes": 690992,
+          "pageKeys": [],
+          "popupControls": 5,
+          "popupHeight": 159,
+          "popupWidth": 340,
+          "previewControls": 8,
+          "reopenMilliseconds": 128.579958,
+          "saveAndSettleMilliseconds": 304.466708,
+          "savedAnnotations": [
+            "甲区原稿续",
+            "乙区原稿"
+          ],
+          "turnCount": 1,
+          "usedReferencesList": false
+        }
+      },
+      {
+        "candidate": {
+          "baseline": false,
+          "caret": 4,
+          "coldWithoutAIPane": false,
+          "draft": "保留主草稿",
+          "keyboardNavigation": false,
+          "netLiveHeapBytes": 713200,
+          "pageKeys": [],
+          "popupControls": 5,
+          "popupHeight": 159,
+          "popupWidth": 340,
+          "previewControls": 8,
+          "reopenMilliseconds": 152.863042,
+          "saveAndSettleMilliseconds": 331.599958,
+          "savedAnnotations": [
+            "甲区原稿续",
+            "乙区原稿"
+          ],
+          "turnCount": 1,
+          "usedReferencesList": false
+        },
+        "baseline": {
+          "baseline": false,
+          "caret": 4,
+          "coldWithoutAIPane": false,
+          "draft": "保留主草稿",
+          "keyboardNavigation": false,
+          "netLiveHeapBytes": 1644672,
+          "pageKeys": [],
+          "popupControls": 8,
+          "popupHeight": 403,
+          "popupWidth": 446,
+          "previewControls": 8,
+          "reopenMilliseconds": 169.171792,
+          "saveAndSettleMilliseconds": 384.734041,
+          "savedAnnotations": [
+            "甲区原稿续",
+            "乙区原稿"
+          ],
+          "turnCount": 1,
+          "usedReferencesList": false
+        }
+      },
+      {
+        "baseline": {
+          "baseline": false,
+          "caret": 4,
+          "coldWithoutAIPane": false,
+          "draft": "保留主草稿",
+          "keyboardNavigation": false,
+          "netLiveHeapBytes": 1642880,
+          "pageKeys": [],
+          "popupControls": 8,
+          "popupHeight": 403,
+          "popupWidth": 446,
+          "previewControls": 8,
+          "reopenMilliseconds": 170.267792,
+          "saveAndSettleMilliseconds": 496.63016700000003,
+          "savedAnnotations": [
+            "甲区原稿续",
+            "乙区原稿"
+          ],
+          "turnCount": 1,
+          "usedReferencesList": false
+        },
+        "candidate": {
+          "baseline": false,
+          "caret": 4,
+          "coldWithoutAIPane": false,
+          "draft": "保留主草稿",
+          "keyboardNavigation": false,
+          "netLiveHeapBytes": 687440,
+          "pageKeys": [],
+          "popupControls": 5,
+          "popupHeight": 159,
+          "popupWidth": 340,
+          "previewControls": 8,
+          "reopenMilliseconds": 181.114333,
+          "saveAndSettleMilliseconds": 484.612625,
+          "savedAnnotations": [
+            "甲区原稿续",
+            "乙区原稿"
+          ],
+          "turnCount": 1,
+          "usedReferencesList": false
+        }
+      },
+      {
+        "candidate": {
+          "baseline": false,
+          "caret": 4,
+          "coldWithoutAIPane": false,
+          "draft": "保留主草稿",
+          "keyboardNavigation": false,
+          "netLiveHeapBytes": 707408,
+          "pageKeys": [],
+          "popupControls": 5,
+          "popupHeight": 159,
+          "popupWidth": 340,
+          "previewControls": 8,
+          "reopenMilliseconds": 230.777542,
+          "saveAndSettleMilliseconds": 514.491334,
+          "savedAnnotations": [
+            "甲区原稿续",
+            "乙区原稿"
+          ],
+          "turnCount": 1,
+          "usedReferencesList": false
+        },
+        "baseline": {
+          "baseline": false,
+          "caret": 4,
+          "coldWithoutAIPane": false,
+          "draft": "保留主草稿",
+          "keyboardNavigation": false,
+          "netLiveHeapBytes": 1906864,
+          "pageKeys": [],
+          "popupControls": 8,
+          "popupHeight": 403,
+          "popupWidth": 446,
+          "previewControls": 8,
+          "reopenMilliseconds": 183.564792,
+          "saveAndSettleMilliseconds": 389.101667,
+          "savedAnnotations": [
+            "甲区原稿续",
+            "乙区原稿"
+          ],
+          "turnCount": 1,
+          "usedReferencesList": false
+        }
+      },
+      {
+        "baseline": {
+          "baseline": false,
+          "caret": 4,
+          "coldWithoutAIPane": false,
+          "draft": "保留主草稿",
+          "keyboardNavigation": false,
+          "netLiveHeapBytes": 1673312,
+          "pageKeys": [],
+          "popupControls": 8,
+          "popupHeight": 403,
+          "popupWidth": 446,
+          "previewControls": 8,
+          "reopenMilliseconds": 186.388167,
+          "saveAndSettleMilliseconds": 336.587292,
+          "savedAnnotations": [
+            "甲区原稿续",
+            "乙区原稿"
+          ],
+          "turnCount": 1,
+          "usedReferencesList": false
+        },
+        "candidate": {
+          "baseline": false,
+          "caret": 4,
+          "coldWithoutAIPane": false,
+          "draft": "保留主草稿",
+          "keyboardNavigation": false,
+          "netLiveHeapBytes": 689632,
+          "pageKeys": [],
+          "popupControls": 5,
+          "popupHeight": 159,
+          "popupWidth": 340,
+          "previewControls": 8,
+          "reopenMilliseconds": 140.005458,
+          "saveAndSettleMilliseconds": 349.277125,
+          "savedAnnotations": [
+            "甲区原稿续",
+            "乙区原稿"
+          ],
+          "turnCount": 1,
+          "usedReferencesList": false
+        }
+      }
+    ]
+  }
+}

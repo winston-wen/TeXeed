@@ -436,9 +436,6 @@ import AppKit
     private let pictures = NSStackView()
     private let deletionStatus = NSTextField(labelWithString: "")
     private weak var deleteButton: AIAnnotationDeleteButton?
-    private let quoteImage: NSImage?
-    private let formulaPreview = NSImageView()
-    private var formulaSummary: NSTextField?
     private let canDelete: Bool
     private let answerTheme: Palette?
     private let answerNumber: Int?
@@ -453,7 +450,6 @@ import AppKit
     init(detail: AIAnnotationDetail, answerTheme: Palette? = nil, answerNumber: Int? = nil) {
         reference = detail.reference
         images = detail.images
-        quoteImage = detail.pdfPreviewImage.flatMap { Data(base64Encoded: $0) }.flatMap(NSImage.init(data:))
         canDelete = !detail.reference.protected
         self.answerTheme = answerTheme
         self.answerNumber = answerNumber
@@ -463,10 +459,7 @@ import AppKit
     required init?(coder: NSCoder) { nil }
 
     override func loadView() {
-        let hasFormula = reference.answerAnchor?.previewKind == "formula"
         let isAnswer = reference.answerAnchor != nil
-        let height = (reference.summary.isEmpty ? 245.0 : 295.0) + (quoteImage == nil ? 0 : 82) + (hasFormula ? 55 : 0)
-        let base = AIAnnotationSurface(frame: NSRect(x: 0, y: 0, width: 420, height: height))
         let number = answerNumber ?? reference.readingNumber
         let title = NSTextField(labelWithString: (answerTheme != nil ? number.map { "#\($0) · " } ?? "" : "") + reference.title)
         title.font = .systemFont(ofSize: 13, weight: .semibold)
@@ -482,18 +475,11 @@ import AppKit
             else if deletionStatus.stringValue == AIAnnotationDeleteButton.hint { deletionStatus.stringValue = "" }
         }
         deleteButton = remove
-        if isAnswer { base.onPointerExit = { [weak remove] in remove?.resetConfirmation() } }
         remove.isEnabled = canDelete
         if !canDelete {
             remove.toolTip = "追问出处暂不可删除"
             remove.setAccessibilityLabel("追问出处暂不可删除")
         }
-        let summary = NSTextField(wrappingLabelWithString: reference.summary)
-        summary.maximumNumberOfLines = 3
-        summary.textColor = .secondaryLabelColor
-        summary.font = .systemFont(ofSize: 13)
-        let scroll = NSScrollView()
-        scroll.hasVerticalScroller = true
         editor.isRichText = false
         editor.allowsUndo = true
         editor.font = .monospacedSystemFont(ofSize: 14, weight: .regular)
@@ -506,66 +492,21 @@ import AppKit
         editor.pasteImage = { [weak self] data in self?.addImage(data) }
         editor.delegate = self
         editor.setAccessibilityLabel("批注文本")
-        if isAnswer, let answerTheme {
-            editor.keepsOpenOnEscape = true
-            pictures.orientation = .vertical
-            pictures.alignment = .leading
-            pictures.spacing = 5
-            let owned = AIAnswerAnnotationLayout(editor: editor, title: title, remove: remove, done: done,
-                                                  status: deletionStatus, pictures: pictures, theme: answerTheme)
-            answerLayout = owned
-            owned.onPreferredSize = { [weak self] in self?.onAnswerSize?() }
-            owned.onMove = { [weak self] delta in self?.onAnswerDrag?(delta) }
-            owned.onPointerExit = { [weak remove] in remove?.resetConfirmation() }
-            view = owned
-            updatePictures()
-            return
-        }
-        let header = NSStackView(views: [title, NSView(), remove, done])
-        header.orientation = .horizontal
-        header.alignment = .centerY
-        header.spacing = 8
-        scroll.documentView = editor
-        scroll.setContentHuggingPriority(.defaultLow, for: .vertical)
-        let layout = NSStackView()
-        layout.orientation = .vertical
-        layout.alignment = .leading
-        layout.spacing = 8
-        layout.edgeInsets = NSEdgeInsets(top: 10, left: 12, bottom: 9, right: 12)
-        addPinned(layout, to: base)
+        editor.keepsOpenOnEscape = true
         pictures.orientation = .vertical
         pictures.alignment = .leading
         pictures.spacing = 5
-        var rows: [NSView] = [header]
-        if !reference.summary.isEmpty { rows.append(summary) }
-        if hasFormula {
-            formulaSummary = summary
-            formulaPreview.imageScaling = .scaleProportionallyDown
-            formulaPreview.heightAnchor.constraint(equalToConstant: 54).isActive = true
-            formulaPreview.setAccessibilityLabel(reference.answerAnchor?.previewSource ?? "所选公式")
-            rows.append(formulaPreview)
+        let owned = AIAnswerAnnotationLayout(editor: editor, title: title, remove: remove, done: done,
+                                             status: deletionStatus, pictures: pictures,
+                                             theme: answerTheme ?? Palette(dark: false), source: !reference.sources.isEmpty)
+        answerLayout = owned
+        owned.onPreferredSize = { [weak self] in self?.onAnswerSize?() }
+        if isAnswer {
+            owned.onMove = { [weak self] delta in self?.onAnswerDrag?(delta) }
+            owned.onPointerExit = { [weak remove] in remove?.resetConfirmation() }
         }
-        if let quoteImage {
-            let preview = NSImageView(image: quoteImage)
-            preview.imageScaling = .scaleProportionallyDown
-            preview.heightAnchor.constraint(equalToConstant: 74).isActive = true
-            preview.setAccessibilityLabel("所选 PDF 区域")
-            rows.append(preview)
-        }
-        rows += [scroll, pictures, deletionStatus]
-        for row in rows {
-            layout.addArrangedSubview(row)
-            row.widthAnchor.constraint(equalTo: layout.widthAnchor, constant: -24).isActive = true
-        }
-        deletionStatus.font = .systemFont(ofSize: 11)
-        deletionStatus.textColor = .secondaryLabelColor
-        view = base
+        view = owned
         updatePictures()
-    }
-
-    func displayFormula(_ image: NSImage) {
-        formulaPreview.image = image
-        formulaSummary?.isHidden = true
     }
 
     override func viewDidAppear() {
@@ -643,22 +584,6 @@ import AppKit
         }
         answerLayout?.setPictureRows(pictures.arrangedSubviews.count)
     }
-}
-
-@MainActor private final class AIAnnotationSurface: NSView {
-    var onPointerExit: (() -> Void)?
-    private var pointerArea: NSTrackingArea?
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        guard pointerArea == nil, onPointerExit != nil else { return }
-        let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseEnteredAndExited],
-                                  owner: self, userInfo: nil)
-        addTrackingArea(area)
-        pointerArea = area
-    }
-
-    override func mouseExited(with event: NSEvent) { onPointerExit?() }
 }
 
 @MainActor private final class AIAnnotationDeleteButton: ActionButton {

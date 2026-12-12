@@ -7,6 +7,11 @@ import AppKit
     static let maximumTextHeight: CGFloat = 200
     static let border: CGFloat = 1.5
 
+    private let source: Bool
+    private var titleHeight: CGFloat = 17.29
+    private var headerHeight: CGFloat { max(28, titleHeight) }
+    private var statusHeight: CGFloat { source ? 18.75 : 17.29 }
+    private var doneWidth: CGFloat { source ? 58 : 54 }
     private let container = NSScrollView()
     private let content = Flipped()
     private let header = Header()
@@ -28,13 +33,14 @@ import AppKit
     var onPointerExit: (() -> Void)?
 
     var preferredSize: NSSize {
-        NSSize(width: Self.normalWidth, height: 2 * Self.padding + 28 + 8 + editorHeight + 4 + 17.29 + pictureHeight)
+        NSSize(width: Self.normalWidth, height: 2 * Self.padding + headerHeight + 8 + editorHeight + 4 + statusHeight + pictureHeight)
     }
     private var editorHeight: CGFloat { textHeight + 2 * Self.border }
     override var isFlipped: Bool { true }
 
     init(editor: AICommentTextView, title: NSTextField, remove: NSButton, done: NSButton,
-         status: NSTextField, pictures: NSStackView, theme: Palette) {
+         status: NSTextField, pictures: NSStackView, theme: Palette, source: Bool) {
+        self.source = source
         self.editor = editor
         self.title = title
         self.remove = remove
@@ -64,14 +70,13 @@ import AppKit
             header.addSubview(view)
         }
         content.addSubview(header)
-        title.font = .systemFont(ofSize: 13)
-        title.lineBreakMode = .byTruncatingTail
-        title.maximumNumberOfLines = 1
+        title.cell?.wraps = true
+        title.lineBreakMode = .byCharWrapping
+        title.maximumNumberOfLines = 0
         remove.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationDelete")
         done.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationDone")
         remove.isBordered = false
         done.isBordered = false
-        done.font = .systemFont(ofSize: 12, weight: .medium)
 
         field.wantsLayer = true
         field.layer?.borderWidth = Self.border
@@ -94,7 +99,6 @@ import AppKit
         content.addSubview(field)
         content.addSubview(status)
         content.addSubview(pictures)
-        status.font = .systemFont(ofSize: 13)
         status.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationImageStatus")
         editor.didChangeFocus = { [weak self] focused in self?.paintFocus(focused) }
         applyTheme(theme)
@@ -111,6 +115,11 @@ import AppKit
             : NSColor(srgbRed: 240 / 255, green: 242 / 255, blue: 245 / 255, alpha: 1)
         field.layer?.backgroundColor = paper.cgColor
         editor.font = AIComposerTypography.font(dark: theme.dark)
+        let caption = source ? editor.font : NSFont.systemFont(ofSize: 13)
+        title.font = caption
+        done.font = caption
+        status.font = caption
+        needsLayout = true
         editor.textColor = theme.practiceInk
         editor.insertionPointColor = theme.practiceInk
         editor.layoutManager?.usesFontLeading = false
@@ -171,14 +180,26 @@ import AppKit
         super.layout()
         container.frame = bounds.insetBy(dx: Self.padding, dy: Self.padding)
         let width = container.contentSize.width
+        let titleWidth = max(1, width - doneWidth - 30 - 8)
+        let style = NSMutableParagraphStyle()
+        style.minimumLineHeight = statusHeight
+        style.maximumLineHeight = statusHeight
+        style.lineBreakMode = .byCharWrapping
+        let label = NSAttributedString(string: title.stringValue, attributes: [.font: title.font!,
+            .foregroundColor: palette.practiceInk, .paragraphStyle: style])
+        if title.attributedStringValue != label { title.attributedStringValue = label }
+        let measured = label.boundingRect(with: NSSize(width: titleWidth, height: .greatestFiniteMagnitude),
+                                          options: [.usesLineFragmentOrigin]).height
+        let next = max(1, (measured / statusHeight).rounded()) * statusHeight
+        if titleHeight != next { titleHeight = next; onPreferredSize?() }
         content.frame = NSRect(x: 0, y: 0, width: width, height: preferredSize.height - 2 * Self.padding)
-        header.frame = NSRect(x: 0, y: 0, width: width, height: 28)
-        title.frame = NSRect(x: 0, y: 5.355, width: max(0, width - 94), height: 17.29)
-        remove.frame = NSRect(x: max(0, width - 84), y: 0, width: 28, height: 28)
-        done.frame = NSRect(x: max(0, width - 54), y: 0, width: 54, height: 28)
-        field.frame = NSRect(x: 0, y: 36, width: width, height: editorHeight)
+        header.frame = NSRect(x: 0, y: 0, width: width, height: headerHeight)
+        title.frame = NSRect(x: -2, y: (headerHeight - titleHeight) / 2, width: titleWidth + 4, height: titleHeight)
+        remove.frame = NSRect(x: max(0, width - doneWidth - 30), y: 0, width: 28, height: 28)
+        done.frame = NSRect(x: max(0, width - doneWidth), y: 0, width: doneWidth, height: 28)
+        field.frame = NSRect(x: 0, y: headerHeight + 8, width: width, height: editorHeight)
         scroll.frame = field.bounds.insetBy(dx: Self.border, dy: Self.border)
-        status.frame = NSRect(x: 0, y: field.frame.maxY + 4, width: width, height: 17.29)
+        status.frame = NSRect(x: 0, y: field.frame.maxY + 4, width: width, height: statusHeight)
         pictures.frame = NSRect(x: 0, y: status.frame.maxY, width: width, height: pictureHeight)
     }
 
@@ -200,6 +221,7 @@ import AppKit
         var onMove: ((NSPoint) -> Void)?
         private var prior: NSPoint?
         override func resetCursorRects() {
+            guard onMove != nil else { return }
             addCursorRect(NSRect(x: 0, y: 0, width: max(0, bounds.width - 84), height: bounds.height),
                           cursor: AIReadingPointer.move.cursor)
         }

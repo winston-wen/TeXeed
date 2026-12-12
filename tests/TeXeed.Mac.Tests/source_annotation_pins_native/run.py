@@ -45,7 +45,7 @@ def build(root, directory, geometry=False):
     return binary
 
 
-def seed(directory, bridge):
+def seed(directory, bridge, wrapped=False):
     project = directory / "project"
     (project / "parts").mkdir(parents=True)
     (project / "main.tex").write_bytes(MAIN.encode())
@@ -59,7 +59,7 @@ def seed(directory, bridge):
     quote = "First sentence."
     offset = len(MAIN[:MAIN.index(quote)].encode("utf-16-le")) // 2
     source = dict(File="main.tex", StartLine=3, EndLine=3, Offset=offset, Text=quote, Revision=sha256(MAIN.encode()).hexdigest().upper())
-    note = dict(Id="legacy-source", Number=1, Title="main.tex · 源码批注", Question="原批注甲", State="待提交",
+    note = dict(Id="legacy-source", Number=1, Title="annotation-probe.tex:3 · 源码批注" if wrapped else "main.tex · 源码批注", Question="原批注甲", State="待提交",
                 Selected=True, Sources=[source])
     conversation = dict(Id=CONVERSATION, Title="源码批注", Draft="保留主输入草稿", Permission=2, Turns=[], Entries=[note])
     notebook.write_text(json.dumps(dict(ActiveConversationId=CONVERSATION, Conversations=[conversation]), ensure_ascii=False))
@@ -77,6 +77,7 @@ def main():
     parser.add_argument("--candidate-probe", type=Path)
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--geometry", action="store_true")
+    parser.add_argument("--same-pin", action="store_true", help="Compare the same pin gesture in both builds")
     args = parser.parse_args()
     if not args.geometry and args.bridge is None:
         parser.error("--bridge is required for the complete workspace probe")
@@ -108,13 +109,20 @@ def main():
         for label, probe, bridge in binaries if index % 2 == 0 else list(reversed(binaries)):
             folder = run / f"{label}-{index}"
             env = seed(folder, bridge)
-            result = subprocess.run([probe, "--before" if label == "before" else "--native"],
+            result = subprocess.run([probe, "--before" if label == "before" and not args.same_pin else "--native"],
                                     capture_output=True, text=True, env=env, timeout=30)
             (folder / "appkit.log").write_text(result.stdout + result.stderr)
             if result.returncode:
                 raise RuntimeError(result.stderr or result.stdout)
             if index >= data["warmupPairs"]:
                 data[label].append(json.loads(result.stdout))
+    if args.same_pin:
+        env = seed(run / "wrapped", args.bridge.resolve(), wrapped=True)
+        result = subprocess.run([candidate, "--wrapped"], capture_output=True, text=True, env=env, timeout=30)
+        if result.returncode:
+            raise RuntimeError(result.stderr or result.stdout)
+        data["wrapped"] = json.loads(result.stdout)
+        assert abs(data["wrapped"]["popupHeight"] - 169.25) < 1
     (run / "native.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     print("PASS cold native source pin, real tab selection, focus, confirmation and original stored draft")
 

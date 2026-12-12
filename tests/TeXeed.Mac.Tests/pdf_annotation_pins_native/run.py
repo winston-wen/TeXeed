@@ -159,6 +159,7 @@ def main():
     parser.add_argument("--baseline-binary", type=Path)
     parser.add_argument("--pairs", type=int, default=7)
     parser.add_argument("--wait-file", type=Path)
+    parser.add_argument("--same-pin", action="store_true", help="Compare the same pin gesture in both builds")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="pins-"))
@@ -189,7 +190,7 @@ def main():
             for config in ((baseline, candidate) if index % 2 else (candidate, baseline)):
                 _, _, before = config
                 label = "baseline" if before else "candidate"
-                pair[label] = exercise(run / f"pair-{index}-{label}", *config, marking_menu=args.marking_menu,
+                pair[label] = exercise(run / f"pair-{index}-{label}", *config[:2], before and not args.same_pin, marking_menu=args.marking_menu,
                                        timing_only=args.marking_menu)
             if index:
                 samples["pairs"].append(pair)

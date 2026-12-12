@@ -107,7 +107,7 @@ import PDFKit
                 if baseline || preview.currentPageNumber != 1 || (index == 0 && firstRegionVisible == false) {
                     try check(local == nil, "unexpected PDF pending pin")
                 } else {
-                    try check(local != nil, "missing PDF pending pin")
+                    try check(local != nil, "missing PDF pending pin: \(phase), preview \(index), \(entry)")
                 }
                 try check(foreign == nil, "marker leaked into a different PDF preview")
                 row.append(entry)
@@ -154,7 +154,9 @@ import PDFKit
         try record("off-original-page")
         if keyboard { try sendKey(116, "\u{f72c}", in: viewers[0]) }
         else {
-            previews[0].restoreReadingState(.init(page: 1, zoom: previews[0].previewZoom, fitWidth: false, x: nil, y: nil))
+            // Restoring only the page centers the paper. Reopen the actual annotation region.
+            previews[0].restoreReadingState(.init(page: 1, zoom: Double(viewers[0].scaleFactor),
+                                                  fitWidth: false, x: points[0].x, y: points[0].y))
         }
         try await wait("return to first page (currently \(previews[0].currentPageNumber ?? 0))") { previews[0].currentPageNumber == 1 }
         try await Task.sleep(for: .milliseconds(120))
@@ -185,6 +187,34 @@ import PDFKit
         try await wait("annotation input has keyboard focus") { input() != nil }
         let reopenMilliseconds = milliseconds(reopenStart.duration(to: clock.now))
         let field = try require(input(), "missing active annotation field")
+        let popup = field.window
+        let popupWidth = popup?.frame.width ?? 0
+        let popupHeight = popup?.frame.height ?? 0
+        let popupControls = popup?.contentView.map { views($0).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count } ?? 0
+        if popup?.accessibilityIdentifier() == "TeXeed.AI.DocumentAnnotationPopup" {
+            try check(abs(popupWidth - 340) < 1 && abs(popupHeight - 158.29) < 1, "unexpected popup size \(popupWidth) × \(popupHeight)")
+            if let panel = popup, let surface = panel.contentView {
+                func local(_ control: NSView) -> NSRect {
+                    let r = panel.convertToScreen(control.convert(control.bounds, to:nil))
+                    return NSRect(x:r.minX-panel.frame.minX, y:panel.frame.maxY-r.maxY,width:r.width,height:r.height)
+                }
+                let scroll = field.enclosingScrollView!
+                let input = local(field)
+                try check(abs(input.minX-30.5) < 1.1 && abs(input.minY-50.5) < 1.1 &&
+                          abs(input.width-295) < 1.1 && abs(input.height-72) < 1.1,"input frame \(input), ruler \(String(describing:scroll.verticalRulerView?.frame)), text \(local(field)), bounds \(scroll.contentView.bounds)")
+                for (name,x,w) in [("Done",273.0,54.0),("Delete",243.0,28.0)] {
+                    guard let item = views(surface).first(where: { $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotation"+name })
+                         else { throw NSError(domain:"Missing "+name,code:1) }
+                    let r = local(item)
+                    try check(abs(r.minX-x) < 1 && abs(r.width-w) < 1 && abs(r.minY-13) < 1 && abs(r.height-28) < 1,"button \(name) \(r)")
+                }
+            }
+            let esc = NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:[],timestamp:0,
+                windowNumber:popup?.windowNumber ?? 0,context:nil,characters:"\u{1B}",charactersIgnoringModifiers:"\u{1B}",
+                isARepeat:false,keyCode:53)!
+            field.keyDown(with:esc)
+            try check(popup?.firstResponder === field && popup?.isVisible == true,"Esc dismissed the annotation")
+        }
         let caret = field.selectedRange()
         try check(field.string == notes[0] && caret == NSRange(location: (notes[0] as NSString).length, length: 0),
                   "annotation popup did not focus at the end of the correct saved comment")
@@ -206,7 +236,7 @@ import PDFKit
                   "local edit changed pending IDs, main draft or turn count")
         try check(front == NSWorkspace.shared.frontmostApplication?.processIdentifier && !NSApp.isActive,
                   "offscreen probe changed the foreground")
-        return ["baseline": baseline, "coldWithoutAIPane": cold, "keyboardNavigation": keyboard, "pageKeys": pageKeys, "rows": observations, "usedReferencesList": baseline, "caret": caret.location,
+        return ["baseline": baseline, "coldWithoutAIPane": cold, "keyboardNavigation": keyboard, "pageKeys": pageKeys, "rows": observations, "usedReferencesList": baseline, "caret": caret.location, "popupWidth": popupWidth, "popupHeight": popupHeight, "popupControls": popupControls,
                 "savedAnnotations": final.references.map(\.text), "draft": final.draft, "turnCount": final.turns.count,
                 "reopenMilliseconds": reopenMilliseconds, "saveAndSettleMilliseconds": saveAndSettleMilliseconds,
                 "netLiveHeapBytes": netLiveHeapBytes, "previewControls": previewControls]
