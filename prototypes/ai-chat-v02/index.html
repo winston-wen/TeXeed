@@ -1231,9 +1231,10 @@ function conversationModel(c=current()){return c.model||defaultModel();}
 function conversationEffort(c=current()){return c.effort ?? (conversationModel(c)===defaultModel()?defaultEffort():prototypeComposerModels.serverDefault);}
 let catalogProvider='responses';
 function renderComposerModelChoices(){
- const model=conversationModel(), models=prototypeModels(catalogProvider);
+ const model=catalogProvider?conversationModel():current().model||'', models=prototypeModels(catalogProvider);
  prototypeComposerModels.setOptions($('model'),models,model);
- prototypeComposerModels.setOptions($('effort'),prototypeComposerModels.effortOptions(model),conversationEffort());
+ const effort=catalogProvider?conversationEffort():current().effort||prototypeComposerModels.serverDefault;
+ prototypeComposerModels.setOptions($('effort'),prototypeComposerModels.effortOptions(catalogProvider?model:''),effort);
  prototypeComposerModels.renderUsage($('context-usage'),models.some(([id])=>id===model)?model:'',current().contextUsage);
 }
 function persist(){try{conversationStorage.save(state);return true;}catch{status('会话保存失败，请检查浏览器存储空间。');return false;}}
@@ -2703,7 +2704,7 @@ const playbackResponseMs=1700;
 const prototypeCommandGrants=new Set();
 function profileForPlayback(turn) {
  const profile = connections.active();
- if (!profile) {status('请先在 AI 设置中激活一个连接。');return null;}
+ if (!profile) {status('请在 AI 设置中激活已配置的连接。');return null;}
  if (turn?.request?.connectionProfileId && turn.request.connectionProfileId !== profile.id) {
   status('请在 AI 设置中重新激活本轮原先的连接后继续。');return null;
  }
@@ -2833,7 +2834,7 @@ function newConversation(){
  }
  let c=state.conversations.find(reusable);
  if(!c){
-  c={id:crypto.randomUUID(),title:'新对话',updatedAt:new Date().toISOString(),turns:[],entries:[],next:1,draft:'',permission:'完全访问',model:defaultModel(),effort:defaultEffort()};
+  c={id:crypto.randomUUID(),title:'新对话',updatedAt:new Date().toISOString(),turns:[],entries:[],next:1,draft:'',permission:'完全访问',...(catalogProvider?{model:defaultModel(),effort:defaultEffort()}:{})};
   state.conversations.push(c);record('new-conversation');
  }
  openConversation(c.id);$('composer').focus();

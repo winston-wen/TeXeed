@@ -1188,6 +1188,10 @@ enum ProjectFileRenameConflict: Error {
                 return
             }
         }
+        if queued == nil, retryID == nil, composerModels.disconnected {
+            view.showNotice("请在 AI 设置中激活已配置的连接。")
+            return
+        }
         if retryID == nil, let problem = composerModels.catalog?.problem(for: self.conversation) {
             view.showNotice(problem)
             return
@@ -1224,8 +1228,7 @@ enum ProjectFileRenameConflict: Error {
                 try await flushAnnotation()
                 let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
                 guard let profile = profiles.active else {
-                    settings()
-                    throw BridgeError(message: "请先在 AI 设置中启用一个连接。")
+                    throw BridgeError(message: "请在 AI 设置中激活已配置的连接。")
                 }
                 if let retryID, let retry = self.conversation?.turns.last, retry.id == retryID,
                    let target = retry.revisionReceiptTarget {
@@ -1706,8 +1709,9 @@ enum ProjectFileRenameConflict: Error {
         saveModel(nil, nil, root: root, conversation: conversation.id, initializeFor: catalog.profile.id)
     }
 
-    private func loadComposerCatalog(refresh: Bool, then action: @escaping (AIComposerCatalog) -> Void) {
+    private func loadComposerCatalog(refresh: Bool, disconnected: (() -> Void)? = nil, then action: @escaping (AIComposerCatalog) -> Void) {
         presentComposerChoices?.cancel()
+        if !refresh, composerModels.disconnected { disconnected?(); return }
         if !refresh, let catalog = composerModels.catalog { action(catalog); return }
         guard let root, let id = selectedID, sendTask == nil else { return }
         let load = composerModels.load(refresh: refresh)
@@ -1721,6 +1725,7 @@ enum ProjectFileRenameConflict: Error {
                       sendTask == nil, !Task.isCancelled else { return }
                 view.showNotice("")
                 if let catalog { action(catalog) }
+                else if let disconnected { disconnected() }
                 else { settings() }
                 advanceQueue()
             } catch is CancellationError {
@@ -2501,7 +2506,16 @@ enum ProjectFileRenameConflict: Error {
     private func chooseModel(_ kind: AIComposerChoiceKind, anchor: NSView, step: Int? = nil) {
         guard let root, let id = selectedID, sendTask == nil, queueTask == nil, composerPreferenceWrite == nil else { return }
         let openedFromMouse = (anchor as? AIComposerKeyboardButton)?.openedFromMouse == true
-        loadComposerCatalog(refresh: false) { [weak self, weak anchor] catalog in
+        loadComposerCatalog(refresh: false, disconnected: { [weak self, weak anchor] in
+            guard let self, let anchor, selectedID == id, self.root == root, step == nil else { return }
+            var choices: [AIComposerChoice] = kind == .effort ? [.init(id: "", label: "服务端默认")] : []
+            let selected = kind == .model ? conversation?.selectedModelId : conversation?.selectedReasoningEffort ?? ""
+            if let selected, !selected.isEmpty {
+                let label = kind == .model ? selected : AIComposerCatalog.label(selected, fallback: selected)
+                choices.append(.init(id: selected, label: label + "（当前不可用）", isAvailable: false))
+            }
+            view.showComposerMenu(choices, selected: selected, anchor: anchor, openedFromMouse: openedFromMouse) { _ in }
+        }) { [weak self, weak anchor] catalog in
             guard let self, let anchor, !anchor.isHiddenOrHasHiddenAncestor,
                   self.root == root, selectedID == id, sendTask == nil else { return }
             let options = catalog.choices(kind, for: conversation)

@@ -1353,6 +1353,7 @@ private extension NSAttributedString.Key {
         composer.autoresizingMask = [.width]
         composer.delegate = self
         composer.setAccessibilityLabel("AI 对话输入")
+        composer.toolTip = "Enter / Shift+Enter 换行；Ctrl+Enter 发送"
         input.attach(composer)
         composerLines.attach(to: composer, in: input)
         AIComposerFooterIcon.install(AIComposerFooterIcon.steer, on: steerButton)
@@ -1444,7 +1445,14 @@ private extension NSAttributedString.Key {
             if continuingPractice, let window, window.firstResponder === stopButton { _ = window.makeFirstResponder(window) }
             onStop?()
         }
-        sendButton.fire = { [weak self] in self?.send() }
+        sendButton.toolTip = "发送 · Ctrl+Enter"
+        referencesButton.toolTip = nil
+        attachmentsButton.toolTip = nil
+        sendButton.fire = { [weak self] in
+            guard let self else { return }
+            window?.makeFirstResponder(sendButton)
+            send()
+        }
         steerButton.fire = { [weak self] in self?.onSteer?() }
         steerButton.toolTip = "引导当前任务"
         steerButton.setAccessibilityLabel("引导当前任务")
@@ -6653,7 +6661,7 @@ private extension NSAttributedString.Key {
 
     func showComposerMenu(_ options: [AIComposerChoice], selected: String?, anchor: NSView, openedFromMouse: Bool = false,
                           select: @escaping (String) -> Void) {
-        guard !options.isEmpty, anchor.window != nil else { return }
+        guard (!options.isEmpty || anchor === modelButton), anchor.window != nil else { return }
         onDismissItems?()
         let list = composerChoicesPopup ?? AIComposerChoicesPopup()
         composerChoicesPopup = list
@@ -6677,10 +6685,13 @@ private extension NSAttributedString.Key {
         effortButton.isEnabled = canChoose && !preferencesBusy
         permissionButton.isEnabled = canChoose
         guard let catalog = composerCatalog else {
-            modelButton.title = current?.selectedModelId ?? "默认模型"
-            modelButton.toolTip = "选择当前会话的模型"
-            effortButton.title = AIComposerCatalog.label(current?.selectedReasoningEffort ?? "", fallback: "服务端默认")
-            effortButton.toolTip = "选择当前会话的推理强度"
+            let model = current?.selectedModelId ?? ""
+            let effort = current?.selectedReasoningEffort ?? ""
+            let label = AIComposerCatalog.label(effort, fallback: effort)
+            modelButton.title = model.isEmpty ? "" : model + "（当前不可用）"
+            modelButton.toolTip = model.isEmpty ? "选择当前会话的模型" : "当前会话选择的模型暂不可用，请刷新模型或选择其他模型。"
+            effortButton.title = effort.isEmpty ? "服务端默认" : label + "（当前不可用）"
+            effortButton.toolTip = effort.isEmpty ? "不发送 reasoning.effort，由服务端决定。模型目录未报告默认强度。" : "本次请求明确使用：" + label
             return
         }
         let shownModel = catalog.displayedChoice(.model, for: current)
@@ -8173,6 +8184,7 @@ private extension NSAttributedString.Key {
             if showEditMenu(at: point) { return }
         }
         if !hasMarkedText(), mentionKey?(event) == true { return }
+        if handleSendShortcut(event) { return }
         super.keyDown(with: event)
     }
 
@@ -8246,14 +8258,16 @@ private extension NSAttributedString.Key {
         return []
     }
 
+    private func handleSendShortcut(_ event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection([.control, .command, .shift, .option])
+        guard event.keyCode == 36 || event.keyCode == 76, flags == .command || flags == .control,
+              window?.firstResponder === self, !hasMarkedText() else { return false }
+        if !event.isARepeat { submit?() }
+        return true
+    }
+
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        if (event.keyCode == 36 || event.keyCode == 76), modifiers == .command,
-           window?.firstResponder === self {
-            submit?()
-            return true
-        }
-        return super.performKeyEquivalent(with: event)
+        handleSendShortcut(event) || super.performKeyEquivalent(with: event)
     }
 }
 

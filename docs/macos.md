@@ -283,6 +283,8 @@ AI 阅读区的代码与源码链接使用随应用和原型打包的 Cascadia M
 
 ### 模型、推理强度与权限
 
+主输入框按 Enter 或 Shift+Enter 换行，Ctrl+Enter 或 ⌘Return 发送。没有激活连接时，空白新会话的模型框为空，点开只显示上下边线；推理强度只有「服务端默认」。Esc 收起列表并回到选择框。点击发送时焦点落到发送按钮；快捷键提交时焦点和插入点留在输入框。空白提交提示输入问题或选择标注。已有草稿时提示激活连接，保留草稿和先前的对话。[KUMA 与 AppKit 复测](ui-layout-and-performance.md#未激活连接的会话)
+
 输入区的模型、推理强度和权限各自通过主键打开。两端使用同一个 A/B 模型目录，核对菜单顺序、切换到不兼容模型时恢复服务端默认、可兼容强度继续沿用，以及两栏各自的选择和草稿。实发给回环服务的默认强度请求省略了 `reasoning`。模型下线时已保存的值标为「当前不可用」，提交保留草稿；目录恢复后重新显示原来的模型与强度。连接尚无可用默认模型时，从返回的目录选首项给后续新会话，已有会话保留原选择。 [AppKit 复测](../tests/TeXeed.Mac.Tests/ai_composer_models_native/run.py)
 
 F4、Option+↑ 或 Option+↓ 可从已聚焦的控件打开列表。列表独立处理焦点、高亮及已保存值；Tab 移动行焦点，方向键同时移动高亮，Enter 提交高亮，Esc 保留选值。鼠标打开后点编辑栏，第一击只关闭列表；键盘打开后同一击也会放置编辑光标。列表左缘跟随按钮，需要时翻到上方；列表行高 27.29 点、文字左右各留 8 点，长列表只装入可见行和焦点行。Mac 控件使用系统字体，未把 Windows 选择器字体的字宽当作 Mac 的固定列宽。 [KUMA 实测](../tests/performance-baselines/windows-ai-composer-2235abb6/composer-selectors.md) · [原型复测](../prototypes/ai-chat-v02/composer-choices-browser.test.cjs)

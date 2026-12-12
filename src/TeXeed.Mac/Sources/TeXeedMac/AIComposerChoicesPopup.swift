@@ -145,7 +145,7 @@ import CoreText
               workspace: AIWorkspaceView, openedFromMouse: Bool, commandPoint: NSPoint? = nil,
               readingLayout: ReadingLayout? = nil, pickerStyle: PickerStyle? = nil, onCancel: (() -> Void)? = nil,
               select: @escaping (String) -> Void) {
-        guard !choices.isEmpty, let owner = anchor.window, owner.isVisible, !anchor.isHiddenOrHasHiddenAncestor else { return }
+        guard !choices.isEmpty || anchor is AIComposerKeyboardButton, let owner = anchor.window, owner.isVisible, !anchor.isHiddenOrHasHiddenAncestor else { return }
         if readingLayout == nil && isOpen && self.anchor === anchor { close(); return }
         close()
         build()
@@ -159,7 +159,7 @@ import CoreText
         self.readingLayout = readingLayout
         self.pickerStyle = pickerStyle
         // A reading menu can keep its owner key until a row takes focus.
-        panel.takesKeyboardFocus = pickerStyle == nil && !isBranchMenu && readingLayout?.takesFocusOnRow != true
+        panel.takesKeyboardFocus = !choices.isEmpty && pickerStyle == nil && !isBranchMenu && readingLayout?.takesFocusOnRow != true
         readingReturnFocus = isReadingMenu ? owner.firstResponder : nil
         panel.setAccessibilityIdentifier(isBranchMenu ? "TeXeed.AI.BranchChildrenPopup" :
             isChildMenu ? "TeXeed.AI.ReadingSubmenuPopup" : isReadingMenu ? "TeXeed.AI.ReadingMenuPopup" :
@@ -179,7 +179,7 @@ import CoreText
         commit = select
         cancel = onCancel
         selected = choices.firstIndex { $0.id == selectedID }
-        highlighted = isCommandMenu ? nil : selected ?? 0
+        highlighted = isCommandMenu || choices.isEmpty ? nil : selected ?? 0
         generation = UUID()
         if let readingLayout {
             idealWidth = readingLayout.width
@@ -595,6 +595,11 @@ import CoreText
             default: return false
             }
             return true
+        }
+        // The empty model picker has only its two border lines and no row to cycle through.
+        if entries.isEmpty {
+            close()
+            return event.keyCode != 48
         }
         let item = highlighted ?? 0
         let current = focused ?? item

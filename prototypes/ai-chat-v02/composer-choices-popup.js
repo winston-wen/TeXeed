@@ -29,7 +29,7 @@ class ComposerChoicesPopup {
   }
 
   open(anchor, mouse) {
-    if(anchor.disabled || !anchor.options.length)return;
+    if(anchor.disabled || (!anchor.options.length && anchor.id!=='model'))return;
     this.closeOtherPopups();
     this.anchor=anchor;
     this.mouse=mouse;
@@ -54,7 +54,8 @@ class ComposerChoicesPopup {
     anchor.setAttribute('aria-expanded','true');
     this.list.showPopover();
     this.position();
-    this.focus(this.focused,false);
+    if(anchor.options.length)this.focus(this.focused,false);
+    else anchor.focus({preventScroll:true});
     this.resize.observe(anchor);
   }
 
@@ -154,6 +155,7 @@ class ComposerChoicesPopup {
   key(event) {
     if(this.anchor){
       const index=this.focused, length=this.list.children.length;
+      if(!length){this.close();if(event.key!=='Tab'){event.preventDefault();event.stopImmediatePropagation();}return;}
       let action;
       if(event.key==='Escape')action=()=>this.close();
       else if(event.key==='Enter'||event.key==='F4'||(event.altKey&&['ArrowDown','ArrowUp'].includes(event.key)))

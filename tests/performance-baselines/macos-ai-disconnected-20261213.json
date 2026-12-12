@@ -1,0 +1,632 @@
+{
+  "KUMA": {
+    "commit": "300c159",
+    "dpi": 192,
+    "height": 727,
+    "widths": [
+      860,
+      520,
+      380
+    ],
+    "panelTop": [
+      606,
+      606,
+      580
+    ],
+    "toolbarTop": [
+      688,
+      688,
+      662
+    ],
+    "editorHeight": 81,
+    "textViewportHeight": 60,
+    "gutterWidth": 33,
+    "readingScrollTop": 39.29,
+    "sendX": [
+      810,
+      470,
+      330
+    ],
+    "sendY": 692,
+    "referencesVisibleWidthAt520": 46,
+    "attachmentsVisibleWidthAt520": 0,
+    "modelPopup": [
+      94,
+      2
+    ],
+    "effort": [
+      "服务端默认"
+    ],
+    "settingsOnSubmit": 0
+  },
+  "AppKit": {
+    "380": {
+      "AI 推理强度": [
+        241,
+        692,
+        81,
+        24
+      ],
+      "TeXeed.AI.ComposerEditor": [
+        21,
+        581,
+        344,
+        81
+      ],
+      "会话权限": [
+        64,
+        666,
+        68,
+        24
+      ],
+      "引导当前任务": [
+        330,
+        589,
+        24,
+        24
+      ],
+      "AI 对话模型": [
+        142,
+        692,
+        94,
+        24
+      ],
+      "添加圈点与对话操作": [
+        32,
+        666,
+        24,
+        24
+      ],
+      "发送": [
+        330,
+        692,
+        24,
+        24
+      ],
+      "排队作为下一轮": [
+        330,
+        620,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerFooter": [
+        21,
+        662,
+        344,
+        65
+      ],
+      "附件 · 0": [
+        197,
+        666,
+        53,
+        24
+      ],
+      "引用 · 0": [
+        138,
+        666,
+        53,
+        24
+      ],
+      "TeXeed.AI.ComposerPanel": [
+        0,
+        580,
+        380,
+        147
+      ],
+      "TeXeed.AI.ComposerBadgesViewport": [
+        138,
+        666,
+        216,
+        24
+      ],
+      "TeXeed.AI.ReadingHistoryScroll": [
+        8,
+        39.5,
+        372,
+        540.5
+      ],
+      "TeXeed.AIComposerLineNumbers": [
+        21,
+        593,
+        33,
+        60
+      ]
+    },
+    "860": {
+      "添加圈点与对话操作": [
+        32,
+        692,
+        24,
+        24
+      ],
+      "AI 对话模型": [
+        622,
+        692,
+        94,
+        24
+      ],
+      "附件 · 0": [
+        197,
+        692,
+        53,
+        24
+      ],
+      "排队作为下一轮": [
+        810,
+        646,
+        24,
+        24
+      ],
+      "TeXeed.AIComposerLineNumbers": [
+        21,
+        619,
+        33,
+        60
+      ],
+      "会话权限": [
+        64,
+        692,
+        68,
+        24
+      ],
+      "TeXeed.AI.ComposerBadgesViewport": [
+        138,
+        692,
+        386,
+        24
+      ],
+      "TeXeed.AI.ComposerEditor": [
+        21,
+        607,
+        824,
+        81
+      ],
+      "引导当前任务": [
+        810,
+        615,
+        24,
+        24
+      ],
+      "发送": [
+        810,
+        692,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerFooter": [
+        21,
+        688,
+        824,
+        39
+      ],
+      "TeXeed.AI.ReadingHistoryScroll": [
+        8,
+        39.5,
+        852,
+        566.5
+      ],
+      "TeXeed.AI.ComposerPanel": [
+        0,
+        606,
+        860,
+        121
+      ],
+      "引用 · 0": [
+        138,
+        692,
+        53,
+        24
+      ],
+      "AI 推理强度": [
+        721,
+        692,
+        81,
+        24
+      ]
+    },
+    "320": {
+      "添加圈点与对话操作": [
+        32,
+        666,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerPanel": [
+        0,
+        580,
+        320,
+        147
+      ],
+      "引导当前任务": [
+        270,
+        589,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerEditor": [
+        21,
+        581,
+        284,
+        81
+      ],
+      "排队作为下一轮": [
+        270,
+        620,
+        24,
+        24
+      ],
+      "会话权限": [
+        64,
+        666,
+        68,
+        24
+      ],
+      "TeXeed.AI.ReadingHistoryScroll": [
+        8,
+        39.5,
+        312,
+        540.5
+      ],
+      "附件 · 0": [
+        197,
+        666,
+        53,
+        24
+      ],
+      "TeXeed.AI.ComposerFooter": [
+        21,
+        662,
+        284,
+        65
+      ],
+      "TeXeed.AI.ComposerBadgesViewport": [
+        138,
+        666,
+        156,
+        24
+      ],
+      "引用 · 0": [
+        138,
+        666,
+        53,
+        24
+      ],
+      "AI 对话模型": [
+        82,
+        692,
+        94,
+        24
+      ],
+      "TeXeed.AIComposerLineNumbers": [
+        21,
+        593,
+        33,
+        60
+      ],
+      "AI 推理强度": [
+        181,
+        692,
+        81,
+        24
+      ],
+      "发送": [
+        270,
+        692,
+        24,
+        24
+      ]
+    },
+    "520": {
+      "TeXeed.AI.ComposerPanel": [
+        0,
+        606,
+        520,
+        121
+      ],
+      "AI 推理强度": [
+        381,
+        692,
+        81,
+        24
+      ],
+      "会话权限": [
+        64,
+        692,
+        68,
+        24
+      ],
+      "附件 · 0": [
+        197,
+        692,
+        53,
+        24
+      ],
+      "添加圈点与对话操作": [
+        32,
+        692,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerFooter": [
+        21,
+        688,
+        484,
+        39
+      ],
+      "排队作为下一轮": [
+        470,
+        646,
+        24,
+        24
+      ],
+      "发送": [
+        470,
+        692,
+        24,
+        24
+      ],
+      "AI 对话模型": [
+        282,
+        692,
+        94,
+        24
+      ],
+      "TeXeed.AI.ComposerBadgesViewport": [
+        138,
+        692,
+        46,
+        24
+      ],
+      "引用 · 0": [
+        138,
+        692,
+        53,
+        24
+      ],
+      "TeXeed.AI.ComposerEditor": [
+        21,
+        607,
+        484,
+        81
+      ],
+      "引导当前任务": [
+        470,
+        615,
+        24,
+        24
+      ],
+      "TeXeed.AIComposerLineNumbers": [
+        21,
+        619,
+        33,
+        60
+      ],
+      "TeXeed.AI.ReadingHistoryScroll": [
+        8,
+        39.5,
+        512,
+        566.5
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "before": {
+        "controls": 22,
+        "settledMs": 606.5933749923715,
+        "dispatchMs": 15.978374998667277,
+        "openMs": 456.9033333391417,
+        "netHeap": 4367904,
+        "settings": 1
+      },
+      "after": {
+        "openMs": 454.9012500065146,
+        "netHeap": 4311744,
+        "settings": 0,
+        "dispatchMs": 7.88220833055675,
+        "controls": 22,
+        "settledMs": 624.5080416701967
+      }
+    },
+    {
+      "after": {
+        "settledMs": 630.4850833403179,
+        "dispatchMs": 11.59854166326113,
+        "controls": 22,
+        "openMs": 458.38320834445767,
+        "netHeap": 4332176,
+        "settings": 0
+      },
+      "before": {
+        "netHeap": 4368064,
+        "openMs": 458.6730000009993,
+        "controls": 22,
+        "settledMs": 630.0901250069728,
+        "settings": 1,
+        "dispatchMs": 11.19933334121015
+      }
+    },
+    {
+      "before": {
+        "settledMs": 599.9401666776976,
+        "openMs": 463.05029166978784,
+        "netHeap": 4372544,
+        "settings": 1,
+        "controls": 22,
+        "dispatchMs": 11.509541669511236
+      },
+      "after": {
+        "dispatchMs": 9.56166666583158,
+        "settledMs": 598.0088749929564,
+        "openMs": 459.1950833273586,
+        "netHeap": 4276048,
+        "settings": 0,
+        "controls": 22
+      }
+    },
+    {
+      "after": {
+        "settings": 0,
+        "dispatchMs": 7.4726250022649765,
+        "netHeap": 4317200,
+        "controls": 22,
+        "settledMs": 598.0550833337475,
+        "openMs": 452.9742916638497
+      },
+      "before": {
+        "openMs": 454.23691665928345,
+        "netHeap": 4409520,
+        "settings": 1,
+        "controls": 22,
+        "dispatchMs": 12.96008333156351,
+        "settledMs": 617.1304583258461
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 12.224083344335668,
+        "netHeap": 4399216,
+        "settledMs": 629.8148750065593,
+        "controls": 22,
+        "openMs": 458.02854165958706,
+        "settings": 1
+      },
+      "after": {
+        "settledMs": 629.3429583311081,
+        "controls": 22,
+        "openMs": 454.46754166914616,
+        "netHeap": 4323632,
+        "settings": 0,
+        "dispatchMs": 13.253874989459291
+      }
+    },
+    {
+      "after": {
+        "netHeap": 4322272,
+        "settings": 0,
+        "controls": 22,
+        "openMs": 457.2907500114525,
+        "dispatchMs": 8.784708334133029,
+        "settledMs": 623.7179583404213
+      },
+      "before": {
+        "netHeap": 4372976,
+        "controls": 22,
+        "dispatchMs": 11.661249998724088,
+        "settings": 1,
+        "openMs": 459.50616666232236,
+        "settledMs": 600.489958334947
+      }
+    }
+  ],
+  "directWindow": [
+    {
+      "before": {
+        "dispatchMs": 6.549249999807216,
+        "netHeap": 4363728,
+        "settledMs": 625.2966250031022,
+        "settings": 1,
+        "controls": 22,
+        "openMs": 1021.9641250005225
+      },
+      "after": {
+        "settings": 0,
+        "controls": 22,
+        "dispatchMs": 7.919583324110135,
+        "settledMs": 591.0410416690866,
+        "netHeap": 4317728,
+        "openMs": 476.8619166716235
+      }
+    },
+    {
+      "after": {
+        "controls": 22,
+        "netHeap": 4279840,
+        "settledMs": 612.7064166648779,
+        "dispatchMs": 10.070958334836178,
+        "settings": 0,
+        "openMs": 448.7608749914216
+      },
+      "before": {
+        "openMs": 461.97316667530686,
+        "controls": 22,
+        "settledMs": 621.16349999269,
+        "dispatchMs": 10.012791666667908,
+        "netHeap": 4358880,
+        "settings": 1
+      }
+    },
+    {
+      "before": {
+        "settings": 1,
+        "netHeap": 4372352,
+        "dispatchMs": 5.945708340732381,
+        "settledMs": 591.3674166658893,
+        "openMs": 460.35049999773037,
+        "controls": 22
+      },
+      "after": {
+        "netHeap": 4289136,
+        "dispatchMs": 5.693666666047648,
+        "settings": 0,
+        "controls": 22,
+        "openMs": 463.8989999948535,
+        "settledMs": 593.8900833280059
+      }
+    },
+    {
+      "after": {
+        "settledMs": 605.8954583277227,
+        "netHeap": 4287696,
+        "openMs": 463.10645833727904,
+        "settings": 0,
+        "dispatchMs": 4.078166661201976,
+        "controls": 22
+      },
+      "before": {
+        "settledMs": 584.0712916688062,
+        "controls": 22,
+        "openMs": 449.7770000016317,
+        "settings": 1,
+        "netHeap": 4439296,
+        "dispatchMs": 3.9478333346778527
+      }
+    },
+    {
+      "before": {
+        "openMs": 479.5755833329167,
+        "netHeap": 4374144,
+        "controls": 22,
+        "settledMs": 623.1502500013448,
+        "settings": 1,
+        "dispatchMs": 4.404374994919635
+      },
+      "after": {
+        "controls": 22,
+        "settings": 0,
+        "settledMs": 601.8275416572578,
+        "netHeap": 4279632,
+        "openMs": 461.2462500081165,
+        "dispatchMs": 6.969333335291594
+      }
+    },
+    {
+      "after": {
+        "netHeap": 4307472,
+        "openMs": 438.9974166697357,
+        "dispatchMs": 11.64045833866112,
+        "controls": 22,
+        "settledMs": 606.3684166729217,
+        "settings": 0
+      },
+      "before": {
+        "controls": 22,
+        "openMs": 460.3804166690679,
+        "settledMs": 621.9444583257427,
+        "settings": 1,
+        "dispatchMs": 11.393749999115244,
+        "netHeap": 4375392
+      }
+    }
+  ]
+}
