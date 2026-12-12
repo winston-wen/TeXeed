@@ -801,13 +801,13 @@ function renderEntries(){
  const scroll=$('entries').scrollTop;
  $('entries-button').textContent='引用 · '+references.length;
  $('entries-disclosure').hidden=!references.length;
- $('entries-heading').textContent='引用与批注 · '+references.length;
+ $('entries-caption').textContent='引用与批注 · '+references.length;
  renderAttachments();
  $('entries').innerHTML=references.map(e=>{
   const id=esc(e.id),protect=running||protectedAnnotation(e);
   const removeLabel=branchOriginEntry(e)?'追问出处暂不可删除':'移除此引用';
   return '<section class="entry" data-entry="'+id+'"><div class="entry-head"><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+id+'" '+(e.selected?'checked':'')+(running?' disabled':'')+'><span class="entry-title" title="'+esc(e.title)+'">#'+e.number+' · '+esc(e.title)+'</span><button class="entry-remove" data-remove="'+id+'" aria-label="'+removeLabel+'" title="'+removeLabel+'" '+(protect?'disabled':'')+'>×</button></div>'+
-   '<button class="entry-context-preview" data-preview="'+id+'" aria-expanded="'+!!e.contextExpanded+'">查看上下文</button><div class="entry-context-body" '+(e.contextExpanded?'data-rendered="true">'+referenceContextHtml(e):'hidden>')+'</div>'+
+   '<button class="entry-context-preview" data-preview="'+id+'" aria-expanded="'+!!e.contextExpanded+'">'+$('entries-heading').firstElementChild.outerHTML+'查看上下文</button><div class="entry-context-body" '+(e.contextExpanded?'data-rendered="true">'+referenceContextHtml(e):'hidden>')+'</div>'+
    '<textarea class="entry-question" rows="1" data-inline-reference data-question="'+id+'" aria-label="圈点 '+e.number+' 的单独说明" '+(running?'disabled':'')+'>'+esc(e.question)+'</textarea>'+
    '<div class="entry-images">'+inlineCommentImages(e)+'</div></section>';
  }).join('');

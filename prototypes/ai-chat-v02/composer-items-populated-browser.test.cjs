@@ -32,6 +32,19 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const open=id=>page.locator('#'+id).evaluate(n=>n.matches(':popover-open'));
     await page.locator('#entries-button').click();
     assert.equal(await focus(),'entries-button');
+    const heading=page.locator('#entries-heading');
+    const arrow=heading.locator('path');
+    assert.equal(await arrow.getAttribute('d'),'M0 0L4 4L0 8');
+    await heading.click();
+    assert.equal(await focus(),'entries-heading');
+    assert.equal(await page.locator('#entries').isVisible(),false);
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Escape');
+    assert.equal(await focus(),'entries-heading');
+    assert.equal(await page.locator('#entries').isVisible(),true);
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(),'entries');
+    await page.locator('#entries-button').focus();
     await page.keyboard.press('Tab');
     assert.equal(await focus(),'attachments-button');
     await page.keyboard.press('Shift+Tab');
@@ -99,7 +112,8 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const request=await page.evaluate(()=>{
       const s=JSON.parse(localStorage.getItem('texeed-ai-baseline-v02-visual-test'));
       const c=s.conversations.find(x=>x.id===s.active);
-      return {files:c.turns.at(-1).request.prototypeAttachments?.map(x=>x.name),remaining:c.prototypeAttachments?.map(x=>x.name)};
+      const body=c.bodyKey?JSON.parse(localStorage.getItem(c.bodyKey)):c;
+      return {files:body.turns.at(-1).request.prototypeAttachments?.map(x=>x.name),remaining:c.prototypeAttachments?.map(x=>x.name)};
     });
     assert.deepEqual(request,{files:['参考资料/','thumb.png'],remaining:['sample.txt']});
     assert.deepEqual(errors,[]);

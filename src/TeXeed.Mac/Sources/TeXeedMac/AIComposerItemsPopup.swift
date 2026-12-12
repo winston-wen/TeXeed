@@ -221,10 +221,10 @@ import AppKit
             view = current.superview
         }
         mouseMonitor = NSEvent.addLocalMonitorForEvents(matching: [
-            .leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown, .otherMouseDown, .keyDown
+            .leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown, .otherMouseDown, .keyDown, .keyUp
         ]) { [weak self] event in
             guard let self else { return event }
-            let consumed = event.type == .keyDown ? routeKey(event) : routePointer(event)
+            let consumed = (event.type == .keyDown || event.type == .keyUp) ? routeKey(event) : routePointer(event)
             return consumed ? nil : event
         }
     }
@@ -243,10 +243,28 @@ import AppKit
 
     private func routeKey(_ event: NSEvent) -> Bool {
         guard let panel, let owner = panel.parent else { return false }
+        if event.window === panel, let header = panel.firstResponder as? AIItemsDisclosure,
+           event.keyCode == 49, event.modifierFlags.intersection([.command, .control, .option, .shift, .function]).isEmpty {
+            if event.type == .keyDown { header.keyDown(with: event) }
+            else { header.keyUp(with: event) }
+            return true
+        }
+        guard event.type == .keyDown else { return false }
+        // A nonactivating panel can have the editor responder while the owner still handles key equivalents.
+        if event.window === panel, let editor = panel.firstResponder as? AICommentTextView,
+           event.keyCode == 36 || event.keyCode == 76,
+           event.modifierFlags.intersection([.command, .control, .shift, .option]) == .control ||
+           event.modifierFlags.intersection([.command, .control, .shift, .option]) == .command {
+            return editor.performKeyEquivalent(with: event)
+        }
         if event.keyCode == 53, event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
             if event.window === panel { return true }
             if event.window === owner, let responder = owner.firstResponder as? NSView,
                responder is AIComposerItemButton || responder is AIComposerKeyboardButton { return true }
+        }
+        if event.keyCode == 48, event.window === panel,
+           event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty {
+            return content.moveDisclosureFocus(in: panel, reverse: event.modifierFlags.contains(.shift))
         }
         if event.keyCode == 48, event.window === owner, let workspace,
            event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty {

@@ -119,7 +119,7 @@ import AppKit
         let paneSnap = pane.draft
 
         // Close by Confirm using the inline editor; no model is called.
-        try key(36, characters: "\r", modifiers: .command, in: referencePanel)
+        try key(36, characters: "\r", modifiers: .control, in: referencePanel)
         try await until("Ctrl+Enter closed only the item popup") { panel() == nil && window.firstResponder === window }
         try check(pane.draft == paneSnap, "Inline confirmation changed main draft")
         attachments.performClick(nil)

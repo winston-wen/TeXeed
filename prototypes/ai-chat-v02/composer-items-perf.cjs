@@ -48,6 +48,7 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
             heapDelta:performance.memory.usedJSHeapSize-heap,
             controls:[...popup.querySelectorAll('button,input,textarea')].filter(el=>el.getClientRects().length).length,
             width:popup.getBoundingClientRect().width,height:popup.getBoundingClientRect().height};
+          if(!values[phase].width||!values[phase].controls)throw Error('Missing popup or controls: '+phase);
           by('close-'+name).click();
           await next();
         }

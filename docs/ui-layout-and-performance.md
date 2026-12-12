@@ -3042,3 +3042,15 @@ KUMA 上的 Windows 0.6.39 在甲可见时把源码或 PDF 批注送到乙，甲
 [配对样本](../tests/performance-baselines/macos-annotation-background-269.json)从源码菜单派发到编辑框获焦，含桥接存盘。268 与 269 交替预热一对后测五对，中位 257.53 → 313.98 ms，净堆增量 193520 → 200128 B。停止并行构建后复用同一对探针测九对，230.54 → 267.65 ms，221968 → 218928 B，源码区可见控件均为 3。堆增量未稳定复现，延迟增加可复现。268 仍显示甲的旧编号，269 额外切换编号并请求持久化当前接收会话，需继续核查重复写入成本。
 
 270 把接收会话和文稿批注放入同一次存盘，返回关系图及接收方正文。只有仍有标签切换写入时才追加顺序校正。[相同夹具配对](../tests/performance-baselines/macos-annotation-atomic-270.json)中，269 → 270 九对中位 301.89 → 180.69 ms，净堆增量 252240 → 248288 B。另与 268 各用对应版本桥接测五对，214.16 → 261.62 ms，108368 → 210992 B，可见控件均为 3。268 未切换接收方编号，不能据这两组数字认定已追平历史最佳。堆差异受异步加载完成时点影响，两组均保留原值。源码及 PDF 探针的 `--close-target` 在准备圈选后关闭乙，核对原区域仍在圈选、未打开编辑框及关闭提示。
+
+### macOS 引用与批注列表
+
+KUMA 的 0.6.39 在 860 × 727 DIP 面板中展开两条源码批注，弹层宽 480、高 266.24，收起高 86.58。标题按钮相对弹层为 (14, 47.29, 452, 25.29)，左侧折线由 (0,0) 经 (4,4) 到 (0,8)，描边 1.5，展开时绕自身布局中心旋转 90°。Mac 的[实际标题](../tests/performance-baselines/macos-reference-disclosure-271/heading.json)为 (14, 47.5, 452, 25)，窗口取整到 267 和 87 点。[内联批注的滚动区](../tests/performance-baselines/macos-reference-disclosure-271/rows.json)为 (14, 72.5, 452, 179.5)。AppKit 在透明测试窗口验证响应者、空格、Tab、Esc 和两条批注写回，系统级前台应用切换另测。
+
+以 270 为对照，运行 `ai_composer_items_native/run.py --populated`，850 × 650 点、两条源码批注和一个附件，优化编译，交替预热一对。[首次七对](../tests/performance-baselines/macos-reference-disclosure-271/initial.json)收起计入延迟布局的中位耗时 49.88 → 54.56 ms。[复测九对](../tests/performance-baselines/macos-reference-disclosure-271/repeated.json)打开、收起、展开分别为 142.34 → 141.14、51.65 → 51.01、121.39 → 121.03 ms，可见控件仍为 10、2、10，三步净堆增量中位数分别减少 152128、2304、38896 B。首次差异未稳定复现。
+
+[原型同场景七对](../tests/performance-baselines/macos-reference-disclosure-271/browser.json)以完整旧版目录加载，检测弹层尺寸和非空控件后计入样本。引用打开后两帧中位 8.4 → 11.1 ms，净堆增加 664 B，引用和附件分别保留 9、7 个控件。新增 SVG 路径及标题文本节点代替 CSS 旋转边框，弹层高度从 265.19 调到 266.19 px。
+
+以 [700 × 575 点内联编辑夹具](../tests/performance-baselines/macos-ai-inline-reference-20261207/README.md)复测 270 和 271，预热一对，交错七对，等待 130 ms。[先开引用](../tests/performance-baselines/macos-reference-disclosure-271/references-first.json)时，引用和附件中位耗时分别为 240.56 → 167.54、241.43 → 244.38 ms。与历史样本 161.44 和 241.59 ms 比仍有差距。净堆分别为 2648144 → 2490928、106416 → 210848 B，两步合计中位减少 45808 B。将 ai_inline_reference_native 探针测量循环中两个按钮的顺序对调，[先开附件](../tests/performance-baselines/macos-reference-disclosure-271/attachments-first.json)时附件减少 62768 B，引用减少 106912 B，耗时分别为 242.87 → 171.45、191.46 → 241.55 ms。两种顺序的引用与附件可见控件为 10 和 12。附件堆增量依赖前一步，两个入口复用同一弹层，不能当作独立常驻成本。同步点击时间在约 15～110 ms 间波动，保留两种顺序的样本，继续观察第二次打开延迟。
+
+标题响应者测试还导出收起和展开时的 AppKit 绘制记录，检查描边、路径、变换和文字指令，拒绝图像对象与内联位图。记录只覆盖被测标题。

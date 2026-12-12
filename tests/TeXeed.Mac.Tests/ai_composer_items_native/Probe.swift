@@ -31,10 +31,22 @@ import AppKit
         let fixture = Data("""
           {"activeConversationId":"scenario","conversations":[{"id":"scenario","title":"复测","draft":"保留草稿 Ag0","permission":"fullAccess","turns":[],"references":[],"attachments":[],"children":[]}]}
           """.utf8)
-        controller.show(root: CommandLine.arguments[1], snapshot: try JSONDecoder().decode(AINotebook.self, from: fixture))
+        let populated = CommandLine.arguments.contains("--populated")
+        var book = try JSONSerialization.jsonObject(with:fixture) as! [String:Any]
+        if populated {
+            var sessions = book["conversations"] as! [[String:Any]]
+            sessions[0]["references"] = [1,2].map { n -> [String:Any] in
+                ["id":"ref-\(n)", "title":"main.tex 第 \(n) 行", "text":"批注\(n)", "selected":true, "protected":false,
+                 "selectionLocked":false, "sources":[["file":"main.tex","startLine":n,"endLine":n,"offset":0,
+                 "text":"示例","revision":"1"]], "pdfBlocks":[], "imageCount":0]
+            }
+            sessions[0]["attachments"] = [["id":"file","name":"a.txt","kind":"upload","selected":true,"fileCount":1,"isFolder":false]]
+            book["conversations"] = sessions
+        }
+        controller.show(root: CommandLine.arguments[1], snapshot: try JSONDecoder().decode(AINotebook.self, from: JSONSerialization.data(withJSONObject:book)))
         pane.layoutSubtreeIfNeeded()
         guard let edit = descendants(pane).compactMap({$0 as? AIComposer}).first,
-              let refs = button(in: pane, "引用 · 0"), let attachments = button(in: pane, "附件 · 0") else {
+              let refs = button(in: pane, populated ? "引用 · 2" : "引用 · 0"), let attachments = button(in: pane, populated ? "附件 · 1" : "附件 · 0") else {
             throw Failure(errorDescription:"Missing composer or popup anchors")
         }
         pane.focusComposer()
@@ -75,7 +87,15 @@ import AppKit
                     : root.convert(view.bounds, from: view)
                 return [frame.minX,root.isFlipped ? frame.minY : root.bounds.maxY - frame.maxY,frame.width,frame.height]
             }
-            let state: [String:Any] = ["stage":label,"focus":name(window.firstResponder),"open":overlay != nil,
+            #if LEGACY_ITEMS
+            let heading: NSButton? = nil
+            let isExpanded = false
+            #else
+            let heading = children.compactMap { $0 as? AIItemsDisclosure }.first
+            let isExpanded = heading?.expanded ?? false
+            #endif
+            let labelView = heading?.subviews.compactMap { $0 as? NSTextField }.first
+            let state: [String:Any] = ["stage":label,"panelFocus":name(overlay?.firstResponder),"heading":rect(heading),"text":rect(labelView, alignment:true),"expanded":isExpanded,"focus":name(window.firstResponder),"open":overlay != nil,
                 "owned":overlay?.parent === window,"key":overlay?.isKeyWindow ?? false,
                 "frame":overlay.map {size($0.frame)} ?? [],"anchor":size(anchorFrame),
                 "done":rect(done),"title":rect(title, alignment: true),"panelWidth":pane.bounds.width,
@@ -116,6 +136,62 @@ import AppKit
             refs.performClick(nil)
         })
         let reference = report("references-open", anchor: refs)
+        if populated {
+            #if LEGACY_ITEMS
+            throw Failure(errorDescription:"Populated samples require inline references")
+            #else
+            guard let root = surface()?.contentView,
+                  let header = descendants(root).compactMap({ $0 as? AIItemsDisclosure }).first else {
+                throw Failure(errorDescription:"Missing references header")
+            }
+            let fold = try await measure(window) { try mouseClick(header) }
+            let folded = report("fold",anchor:refs)
+            let expand = try await measure(window) { try mouseClick(header) }
+            let opened = report("expand",anchor:refs)
+            guard let host = surface(), let esc = NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:[],timestamp:0,
+                windowNumber:host.windowNumber,context:nil,characters:"\u{1b}",charactersIgnoringModifiers:"\u{1b}",
+                isARepeat:false,keyCode:53) else { throw Failure(errorDescription:"No popup for Escape") }
+            NSApp.sendEvent(esc)
+            let escaped = report("escape",anchor:refs)
+            try check(folded["expanded"] as? Bool == false && opened["expanded"] as? Bool == true &&
+                      escaped["open"] as? Bool == true && edit.string == "保留草稿 Ag0", "Disclosure or draft changed")
+            if !recordOnly {
+                let hit = opened["heading"] as? [CGFloat] ?? []
+                let text = opened["text"] as? [CGFloat] ?? []
+                try check(hit.count == 4 && zip(hit,[14,47.29,452,25.29]).allSatisfy { abs($0-$1)<0.51 } &&
+                          text.count == 4 && zip(text,[35.06,51.29,422.94,17.29]).allSatisfy { abs($0-$1)<0.51 },
+                          "Heading geometry: \(opened)")
+                try check(host.firstResponder === header && !header.subviews.contains { $0 is NSImageView },
+                          "Lost heading focus or unexpected image")
+                try verifyGeometry(folded,width:480,height:86.58,attachment:false)
+                try verifyGeometry(opened,width:480,height:266.24,attachment:false)
+                func send(_ code: UInt16, _ text: String, up: Bool = false, shift: Bool = false) throws {
+                    guard let event = NSEvent.keyEvent(with:up ? .keyUp : .keyDown,location:.zero,
+                        modifierFlags:shift ? .shift : [],timestamp:0,windowNumber:host.windowNumber,context:nil,
+                        characters:text,charactersIgnoringModifiers:text,isARepeat:false,keyCode:code)
+                    else { throw Failure(errorDescription:"Missing header event") }
+                    NSApp.sendEvent(event)
+                }
+                for expanded in [false,true] {
+                    try send(49," ")
+                    try check(header.expanded != expanded, "Space changed state before key up")
+                    try send(49," ",up:true)
+                    try await Task.sleep(for:.milliseconds(40))
+                    try check(header.expanded == expanded && host.firstResponder === header,"Space or header focus")
+                    let file = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent(expanded ? "open.pdf" : "folded.pdf")
+                    try header.dataWithPDF(inside: header.bounds).write(to: file)
+                }
+                try send(48,"\t")
+                try check(host.firstResponder is NSStackView, "Tab did not focus the list")
+                try send(48,"\u{19}",shift:true)
+                try check(host.firstResponder === header, "Shift+Tab did not return to heading")
+            }
+            let data = try JSONSerialization.data(withJSONObject:["sequence":events,
+                "measurement":["open":referenceOpen,"fold":fold,"expand":expand]],options:[.sortedKeys])
+            FileHandle.standardOutput.write(data + Data([10]))
+            return
+            #endif
+        }
         if !recordOnly {
             try check(reference["focus"] as? String == "EntriesButton" && reference["owned"] as? Bool == true &&
                       reference["key"] as? Bool == false && reference["controls"] as? Int == 1, "Wrong reference opening: \(reference)")
@@ -223,10 +299,10 @@ import AppKit
         try check(!attachment || match(title,[13,46.29,width-26,17.29]), "Attachment heading differs: \(record)")
     }
 
-    static func measure(_ window: NSWindow, work: () -> Void) async throws -> [String:Double] {
+    static func measure(_ window: NSWindow, work: () throws -> Void) async throws -> [String:Double] {
         let before = heap()
         let start = ProcessInfo.processInfo.systemUptime
-        work()
+        try work()
         let dispatch = (ProcessInfo.processInfo.systemUptime - start)*1000
         try await Task.sleep(for: .milliseconds(36))
         window.contentView?.layoutSubtreeIfNeeded()

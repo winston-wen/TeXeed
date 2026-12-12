@@ -4,10 +4,20 @@ import AppKit
     private static let inset: CGFloat = 13
     private static let doneHeight: CGFloat = 33.29
     private static let titleHeight: CGFloat = 17.29
-    private let list = NSStackView()
+    private final class EntriesList: NSStackView {
+        override var acceptsFirstResponder: Bool { true }
+    }
+    private let list = EntriesList()
+    func moveDisclosureFocus(in panel: NSPanel, reverse: Bool) -> Bool {
+        guard referenceList && referencesExpanded else { return false }
+        if !reverse && panel.firstResponder === referenceHeading { return panel.makeFirstResponder(list) }
+        if reverse && panel.firstResponder === list { return panel.makeFirstResponder(referenceHeading) }
+        return false
+    }
     private let scroll = NSScrollView()
     private let attachmentTitle = NSTextField(labelWithString: "附件")
-    private let referenceHeading = AIItemsDisclosure("引用与批注", inset: 22.06)
+    private let referenceHeading = AIItemsDisclosure("引用与批注")
+    private lazy var referenceHeader = referenceHeading.header(bottom: 0)
     private let done = ActionButton("完成", fire: {})
     private var scrollHeight: NSLayoutConstraint!
     private var scrollInset: NSLayoutConstraint!
@@ -69,7 +79,7 @@ import AppKit
             referenceHeading.expanded = referencesExpanded
             onLayoutChange?()
         }
-        let shell = NSStackView(views: [doneRow, attachmentTitle, referenceHeading, scrollerRow])
+        let shell = NSStackView(views: [doneRow, attachmentTitle, referenceHeader, scrollerRow])
         shell.orientation = .vertical
         shell.alignment = .leading
         shell.spacing = 0
@@ -80,9 +90,8 @@ import AppKit
             shell.leadingAnchor.constraint(equalTo: base.leadingAnchor, constant: Self.inset),
             shell.trailingAnchor.constraint(equalTo: base.trailingAnchor, constant: -Self.inset),
             shell.topAnchor.constraint(equalTo: base.topAnchor, constant: Self.inset),
-            attachmentTitle.heightAnchor.constraint(equalToConstant: Self.titleHeight),
-            referenceHeading.heightAnchor.constraint(equalToConstant: Self.titleHeight + 9)
-        ] + [doneRow, attachmentTitle, referenceHeading, scrollerRow].map { $0.widthAnchor.constraint(equalTo: shell.widthAnchor) })
+            attachmentTitle.heightAnchor.constraint(equalToConstant: Self.titleHeight)
+        ] + [doneRow, attachmentTitle, referenceHeader, scrollerRow].map { $0.widthAnchor.constraint(equalTo: shell.widthAnchor) })
         scrollHeight = scroll.heightAnchor.constraint(equalToConstant: 0)
         scrollHeight.isActive = true
         let document = NSView()
@@ -118,7 +127,7 @@ import AppKit
         view.layoutSubtreeIfNeeded()
         let rows = scroll.superview?.isHidden == true ? 0 : min(limit, list.fittingSize.height)
         if scrollHeight.constant != rows { scrollHeight.constant = rows }
-        let heading = attachmentList ? Self.titleHeight + 6 : referenceList ? Self.titleHeight + 9 : 0
+        let heading = attachmentList ? Self.titleHeight + 6 : referenceList ? Self.titleHeight + 10 : 0
         return NSSize(width: width, height: Self.inset * 2 + Self.doneHeight + heading + rows)
     }
 
@@ -143,7 +152,7 @@ import AppKit
         attachmentList = references == nil
         referenceList = references?.isEmpty == false
         attachmentTitle.isHidden = !attachmentList
-        referenceHeading.isHidden = !referenceList
+        referenceHeader.isHidden = !referenceList
         referenceHeading.setLabel("引用与批注 · \(references?.count ?? 0)")
         scrollInset.constant = attachmentList ? 0 : 1
         scrollTrailingInset.constant = attachmentList ? 0 : -1

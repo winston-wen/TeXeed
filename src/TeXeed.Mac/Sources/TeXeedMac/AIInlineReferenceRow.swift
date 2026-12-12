@@ -17,7 +17,7 @@ import AppKit
     private let check = AICheckBox(label: "", selected: false, changed: nil)
     private let name = NSTextField(labelWithString: "")
     private let remove = ActionButton("×", fire: {})
-    private let detailsButton = AIItemsDisclosure("查看上下文", inset: 22.06)
+    private let detailsButton = AIItemsDisclosure("查看上下文")
     private let context = NSStackView()
     private let editor = AICommentTextView()
     private let textScroll = NSScrollView()
@@ -66,7 +66,7 @@ import AppKit
             remove.bottomAnchor.constraint(equalTo: header.bottomAnchor),
             remove.widthAnchor.constraint(equalToConstant: 22.89)
         ])
-        detailsButton.heightAnchor.constraint(equalToConstant: 27.29).isActive = true
+        let detailsHeader = detailsButton.header(bottom: 1)
         detailsButton.fire = { [weak self] in self?.toggleContext() }
         context.orientation = .vertical
         context.alignment = .leading
@@ -107,7 +107,7 @@ import AppKit
         images.alignment = .centerY
         images.spacing = 4
         images.isHidden = true
-        let stack = NSStackView(views: [header, detailsButton, context, textScroll, images])
+        let stack = NSStackView(views: [header, detailsHeader, context, textScroll, images])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 0
@@ -353,7 +353,18 @@ import AppKit
 /// Label geometry is independent of the platform button cell's padding.
 @MainActor final class AIItemsDisclosure: ActionButton {
     private let label = NSTextField(labelWithString: "")
-    private let arrow = NSImageView()
+    private var arrowColor = Palette(dark: true).muted
+    // WPF Theme.xaml Expander uses a stroked path with a miter join and flat ends.
+    private static let arrow: NSBezierPath = {
+        let path = NSBezierPath()
+        path.move(to: .zero)
+        path.line(to: NSPoint(x: 4, y: 4))
+        path.line(to: NSPoint(x: 0, y: 8))
+        path.lineWidth = 1.5
+        path.lineCapStyle = .butt
+        path.lineJoinStyle = .miter
+        return path
+    }()
     var expanded = false {
         didSet {
             guard expanded != oldValue else { return }
@@ -361,32 +372,43 @@ import AppKit
         }
     }
 
-    init(_ text: String, inset: CGFloat) {
+    // The 1 DIP expander border lies outside the toggle's hit area.
+    func header(bottom: CGFloat) -> NSView {
+        let box = NSView()
+        translatesAutoresizingMaskIntoConstraints = false
+        box.addSubview(self)
+        NSLayoutConstraint.activate([
+            leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 1),
+            trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -1),
+            topAnchor.constraint(equalTo: box.topAnchor, constant: 1),
+            heightAnchor.constraint(equalToConstant: 25.29),
+            bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -bottom)
+        ])
+        return box
+    }
+
+    init(_ text: String) {
         super.init(frame: .zero)
         isBordered = false
         target = self
         action = #selector(toggle)
         label.font = .systemFont(ofSize: 13)
         setLabel(text)
-        for child in [label, arrow] {
-            child.translatesAutoresizingMaskIntoConstraints = false
-            child.setAccessibilityElement(false)
-            addSubview(child)
-        }
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.setAccessibilityElement(false)
+        addSubview(label)
         NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: inset),
-            label.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -0.5),
-            label.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -9),
-            arrow.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
-            arrow.centerYAnchor.constraint(equalTo: centerYAnchor),
-            arrow.heightAnchor.constraint(equalToConstant: 9),
-            arrow.widthAnchor.constraint(equalToConstant: 9)
+            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 21.06),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor),
+            label.heightAnchor.constraint(equalToConstant: 17.29),
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8)
         ])
         updateIndicator()
     }
 
     required init?(coder: NSCoder) { nil }
     override var acceptsFirstResponder: Bool { isEnabled }
+    override var handlesKeyboardActivation: Bool { true }
     @objc private func toggle() { fire?() }
 
     func setLabel(_ text: String) {
@@ -396,11 +418,29 @@ import AppKit
 
     func applyTheme(_ palette: Palette) {
         label.textColor = palette.ink
-        arrow.contentTintColor = palette.muted
+        arrowColor = palette.muted
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let cg = NSGraphicsContext.current?.cgContext else { return }
+        cg.saveGState()
+        defer { cg.restoreGState() }
+        if !isFlipped {
+            cg.translateBy(x: 0, y: bounds.height)
+            cg.scaleBy(x: 1, y: -1)
+        }
+        let halfWidth = (4 + 0.75 * sqrt(2.0)) / 2
+        let halfHeight = (8 + 0.75 / sqrt(2.0)) / 2
+        cg.translateBy(x: 8 + halfWidth, y: bounds.midY)
+        if expanded { cg.rotate(by: .pi / 2) }
+        cg.translateBy(x: -halfWidth, y: -halfHeight)
+        arrowColor.setStroke()
+        Self.arrow.stroke()
     }
 
     private func updateIndicator() {
-        arrow.image = NSImage(systemSymbolName: expanded ? "chevron.down" : "chevron.right", accessibilityDescription: nil)
+        needsDisplay = true
         setAccessibilityExpanded(expanded)
     }
 }
