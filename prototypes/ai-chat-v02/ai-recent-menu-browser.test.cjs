@@ -82,6 +82,17 @@ async function verify(browser,theme){
  assert.equal(await page.locator('#ai-history-menu').isVisible(),false);
  assert.equal(await page.locator('#ai-menu').isVisible(),false);
  assert.equal(await body(page).inputValue(),'保留这份草稿');
+ const create=async()=>{await page.locator('#ai-menu-button').click();await page.locator('#ai-new').click();};
+ await create();
+ const blank=await page.evaluate(()=>state.active);
+ await create();
+ assert.equal(await page.evaluate(()=>state.active),blank);
+ assert.equal(await focus(page),'composer');
+ await body(page).fill('独立草稿');
+ await create();
+ assert.notEqual(await page.evaluate(()=>state.active),blank);
+ await page.evaluate(id=>{showHistory();openConversation(id);},blank);
+ assert.equal(await body(page).inputValue(),'独立草稿');
  assert.deepEqual(errors,[]);
  await page.close();return {theme,main:pos(main),recent:pos(recent),rows,tooltips:captures};
 }

@@ -116,6 +116,53 @@ import Darwin
         }
         let visible = { walk(host).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count }
         let before = heap(), time = DispatchTime.now().uptimeNanoseconds
+        if CommandLine.arguments.contains("--conversation") {
+            showTab(mainSource)
+            try check(workspace.baseTabLayout.focused == .left, "Source not focused")
+            let start = DispatchTime.now().uptimeNanoseconds
+            try send("aiConversation")
+            let dispatch = DispatchTime.now().uptimeNanoseconds
+            func conversation() -> String? {
+                workspace.activeBaseTab(in: workspace.baseTabLayout.focused).flatMap { $0.hasPrefix("texeed://ai/") ? $0 : nil }
+            }
+            try await until("first conversation") { conversation() != nil }
+            try await Task.sleep(for: .milliseconds(380))
+            workspace.layoutSubtreeIfNeeded()
+            let end = DispatchTime.now().uptimeNanoseconds
+            let first = try needed(conversation(), "Missing conversation")
+            let owner = workspace.baseTabLayout.group(owning: first)
+            if measure {
+                let data: [String: Any] = ["grid": description(owner), "elapsedMs": Double(dispatch - start) / 1e6,
+                    "settledMs": Double(end - start) / 1e6, "netHeapBytes": heap() - before, "controls": visible()]
+                print(String(decoding: try JSONSerialization.data(withJSONObject: data), as: UTF8.self))
+                return
+            }
+            try check(owner == .left, "New conversation left its initiating pane")
+            showTab(main)
+            try send("aiConversation")
+            try await until("distinct right conversation") { conversation() != nil && conversation() != first }
+            let second = try needed(conversation(), "Right conversation missing")
+            try check(workspace.baseTabLayout.group(owning: second) == .right, "Right pane did not receive new chat")
+            showTab(mainSource)
+            try send("aiConversation")
+            try await until("reuse only the left blank") { conversation() == first }
+            try send("openAIHistory")
+            try await until("history loaded") { workspace.activeBaseTab(in: .right) == history }
+            let panel = try needed(walk(host).compactMap { $0 as? AIHistoryView }.first, "Missing history")
+            panel.onOpenConversation?(String(first.dropFirst("texeed://ai/".count)))
+            try check(conversation() == first && workspace.baseTabLayout.focused == .left, "Existing history tab moved")
+            try check(workspace.onPreviewDock?(history, .edge(.bottom)) == true, "History split failed")
+            let group = try needed(docks.layoutState?.group(containing: history)?.id, "Missing history dock")
+            showTab(second)
+            try send("closeTab")
+            try await until("closed second conversation") { workspace.tabLocation(owning: second) == nil }
+            try await Task.sleep(for: .milliseconds(500))
+            showTab(history)
+            panel.onOpenConversation?(String(second.dropFirst("texeed://ai/".count)))
+            try await until("opened from detached history") { docks.layoutState?.group(id: group)?.active == second }
+            print("PASS conversation creation, scoped blank reuse, existing and detached history")
+            return
+        }
         try send("aiSettings")
         let dispatched = DispatchTime.now().uptimeNanoseconds
         try await Task.sleep(for: .milliseconds(50))

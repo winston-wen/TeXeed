@@ -1,5 +1,7 @@
 # AI 对话原型
 
+原型以单栏演示[会话标签](../../docs/ai-workspace.md#连接与会话)。当前会话仍为空白且符合复用条件时，点击新建直接聚焦输入框。输入草稿后再新建，原草稿留在原会话。运行 `node ai-recent-menu-browser.test.cjs` 检查深浅主题的最近会话、历史回源和输入焦点。跨栏行为由原生程序验证。
+
 需要现代浏览器。重建页面还需 Python 3、XeLaTeX（xeCJK、Microsoft YaHei 字体）和 dvisvgm；运行回归需要 Node.js。
 
 阅读区使用随原型提供的 IBM Plex Sans。冬青黑体简体中文 W3 不随项目分发；可将自行取得的 `Hiragino_Sans_GB.ttc` 放在 `fonts/local/`，或使用系统已安装的对应字体。未提供时浏览器使用后备字体。`fonts/local/` 由 Git 忽略，不会随源码提交。

@@ -63,6 +63,7 @@ def main():
     parser.add_argument("--build-only", action="store_true")
     parser.add_argument("--existing", type=Path)
     parser.add_argument("--pairs", type=int, default=7)
+    parser.add_argument("--conversation", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="grid-", dir=args.output.resolve()))
@@ -80,10 +81,16 @@ def main():
         binaries = {name: args.existing.resolve() / name / "probe" for name in snapshots}
     else:
         with ThreadPoolExecutor(max_workers=len(snapshots)) as pool:
-            jobs = {name: pool.submit(build, source, work / name, name == "baseline") for name, source in snapshots.items()}
+            jobs = {name: pool.submit(build, source, work / name, name == "baseline" and not args.conversation) for name, source in snapshots.items()}
             binaries = {name: task.result() for name, task in jobs.items()}
     if args.build_only:
         return
+    if args.conversation:
+        case = work / "conversation"
+        project, environment = fixture(case, args.bridge)
+        print(capture(binaries["candidate"], case, "open", project, environment, ["--large", "--conversation"]), end="")
+        if not args.before:
+            return
     if not args.before:
         for name, arguments in [("compact", []), ("large", ["--large"])]:
             case = work / name
@@ -99,7 +106,7 @@ def main():
         for name in order:
             case = work / f"{index:02d}-{name}"
             project, environment = fixture(case, args.bridge)
-            samples[name] = json.loads(capture(binaries[name], case, "layout", project, environment, ["--measure"]))
+            samples[name] = json.loads(capture(binaries[name], case, "layout", project, environment, ["--measure", "--large", "--conversation"] if args.conversation else ["--measure"]))
         results.append(samples)
         print(f"PASS native grid layout, pair {index}", flush=True)
     (work / "appkit.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")

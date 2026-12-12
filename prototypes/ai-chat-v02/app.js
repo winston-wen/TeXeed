@@ -1648,11 +1648,16 @@ function stopConversation(id=state.active){
 }
 function newConversation(){
  saveReading();
- let c=state.conversations.find(item=>item.title==='新对话'&&item.draft===''&&!item.turns.length&&!item.entries.length&&
+ const reusable=item=>item.title==='新对话'&&item.draft===''&&!item.turns.length&&!item.entries.length&&
   !item.bookmarks?.length&&!item.prototypeAttachments?.length&&!item.prototypeFollowUps?.length&&!item.lastSentAt&&!item.branchSource&&!item.inheritedContext&&!item.reading?.top&&
   !item.reading?.anchor&&item.permission==='完全访问'&&!item.modelPreferenceExplicit&&
   (!item.model||item.model===defaultModel())&&(!item.effort||item.effort===defaultEffort())&&
-  !requests.has(item.id)&&!state.conversations.some(child=>child.branchSource?.parentId===item.id));
+  !requests.has(item.id)&&!state.conversations.some(child=>child.branchSource?.parentId===item.id);
+ if(activeView===state.active&&reusable(current())){
+  $('composer').focus();
+  return;
+ }
+ let c=state.conversations.find(reusable);
  if(!c){
   c={id:crypto.randomUUID(),title:'新对话',updatedAt:new Date().toISOString(),turns:[],entries:[],next:1,draft:'',permission:'完全访问',model:defaultModel(),effort:defaultEffort()};
   state.conversations.push(c);record('new-conversation');

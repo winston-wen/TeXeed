@@ -421,7 +421,10 @@ import UniformTypeIdentifiers
             guard let self else { return [] }
             return Set(conversationOrder).union(retiringConversations.keys)
         }
-        aiHistoryPane.onOpenConversation = { [weak self] id in self?.openAIConversation(id) }
+        aiHistoryPane.onOpenConversation = { [weak self] id in
+            guard let self else { return }
+            openAIConversation(id, destination: workspace.tabLocation(owning: Self.aiHistoryTab) ?? focusedWorkspaceTabLocation)
+        }
         aiHistoryPane.onFocusAfterPaging = { [weak self] in self?.workspace.focusBaseDivider() ?? false }
         aiHistoryPane.beforeMutation = { [weak self] in
             guard let self, let root = state.entry?.project.root else { return }
@@ -2485,6 +2488,8 @@ import UniformTypeIdentifiers
 
     @objc private func aiConversation() {
         guard let root = state.entry?.project.root, !openingNewConversation else { return }
+        // Capture the initiating pane before the notebook request yields to another tab click.
+        let target = focusedWorkspaceTabLocation ?? .base(.left)
         openingNewConversation = true
         Task { [weak self] in
             guard let self else { return }
@@ -2493,10 +2498,14 @@ import UniformTypeIdentifiers
                 var request = BridgeRequest("aiNew")
                 request.root = root
                 request.reuseEmptyConversation = true
-                let busy = conversationOrder.filter { self.conversationTabs[$0]?.controller.preventsBlankReuse == true }
+                let busy = conversationOrder.filter { id in
+                    if self.conversationTabs[id]?.controller.preventsBlankReuse == true { return true }
+                    guard let owner = self.workspace.tabLocation(owning: Self.conversationKey(id)) else { return false }
+                    return owner != target
+                }
                 request.excludedConversationIds = busy + Array(retiringConversations.keys)
                 let book: AINotebook = try await Bridge.required(request)
-                if state.entry?.project.root == root { openAIConversation(book.activeConversationId, snapshot: book) }
+                if state.entry?.project.root == root { openAIConversation(book.activeConversationId, snapshot: book, destination: target) }
             } catch { present(error) }
         }
     }
@@ -2516,7 +2525,7 @@ import UniformTypeIdentifiers
 
     private func openAIConversation(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil,
                                     snapshot: AINotebook? = nil, focusWorkspace: Bool = false, preserveSelection: Bool = false,
-                                    focusTabHeader: Bool = false) {
+                                    focusTabHeader: Bool = false, destination: WorkspaceTabLocation? = nil) {
         guard let root = state.entry?.project.root else { return }
         guard retiringConversations[id] == nil else {
             state.updateStatus("该会话正在关闭并保存，请稍后再打开。")
@@ -2527,6 +2536,14 @@ import UniformTypeIdentifiers
         if snapshot?.activeConversationId == id && conversationFocusWrites[root] == nil { recentConversationID = id }
         else { rememberConversationFocus(id, root: root) }
         let key = Self.conversationKey(id)
+        if let destination, workspace.tabLocation(owning: key) == nil {
+            switch destination {
+            case .base(let group):
+                workspace.placeBaseTab(key, in: group, at: nil)
+            case .dock(let dock):
+                _ = workspace.additionalDocks.move(key, to: dock, at: nil)
+            }
+        }
         requestBaseSelection(key)
         update()
         if focusTabHeader {
@@ -2794,7 +2811,7 @@ import UniformTypeIdentifiers
     }
 
     @objc private func openRecentAIConversation(_ item: NSMenuItem) {
-        if let id = item.representedObject as? String { openAIConversation(id, focusWorkspace: true) }
+        if let id = item.representedObject as? String { openAIConversation(id, focusWorkspace: true, destination: focusedWorkspaceTabLocation) }
     }
 
     private var pendingMarkdownSave: Task<Void, Never>?
