@@ -55,6 +55,19 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await second.click();
     assert.equal(await input.inputValue(),'乙区原稿');
     assert.equal(await page.locator('#composer').inputValue(),'保留主草稿');
+    await page.keyboard.press('Control+Enter');
+    await page.evaluate(()=>{
+      const target={id:'background',title:'后台',draft:'另一份草稿',turns:[],entries:[{...current().entries[0],id:'other-note',question:'后台原稿',number:3}]};
+      state.conversations.push(target);openTabs.push(target.id);
+      openEditor('other-note',target);
+    });
+    await page.keyboard.insertText('续');
+    await page.keyboard.press('Control+Enter');
+    assert.equal(await first.count(),0);
+    await a.getByRole('button',{name:'编辑批注 3'}).click();
+    assert.equal(await input.inputValue(),'后台原稿续');
+    assert.deepEqual(await page.evaluate(()=>[current().id,current().draft,documentAnnotationTarget().id,documentAnnotationTarget().draft]),
+      ['pdf-pins','保留主草稿','background','另一份草稿']);
     console.log('PASS PDF preview pins follow the local page and zoom, reopening and saving the same draft.');
   } finally {
     await browser.close();

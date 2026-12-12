@@ -27,7 +27,8 @@ import Darwin
     }
 
     static func run(_ app: NSApplication) async throws -> [String: Any] {
-        let before = CommandLine.arguments.contains("--before")
+        let targetTest = CommandLine.arguments.contains("--target")
+        let before = CommandLine.arguments.contains("--before") && !targetTest
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let root = try need(ProcessInfo.processInfo.environment["TEXEED_SOURCE_PINS_PROJECT"], "Missing project")
         let main = root + "/main.tex", other = root + "/parts/other.tex"
@@ -77,6 +78,65 @@ import Darwin
             $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
         }.count
         let reader = try need(views(workspace.editor).compactMap { $0 as? NSTextView }.first, "Missing native editor")
+        if targetTest {
+            delegate.probeAnnotationPair()
+            _ = try await until("two conversation targets") {
+                workspace.editor.annotationDestinations?().map(\.id) == ["source-annotation-fixture","target"] &&
+                views(workspace).compactMap { $0 as? NSTextView }.contains { $0.string == draft } ? true : nil
+            }
+            let original = workspace.baseTabLayout.right.active
+            let range = (reader.string as NSString).range(of: "First sentence.")
+            reader.setSelectedRange(range)
+            let rect = reader.firstRect(forCharacterRange: range, actualRange: nil)
+            let mouse = try need(NSEvent.mouseEvent(with: .rightMouseDown,
+                location: window.convertPoint(fromScreen: NSPoint(x: rect.midX, y: rect.midY)), modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 2, clickCount: 1, pressure: 1), "source menu")
+            let menu = try need(reader.menu(for: mouse), "source annotation menu")
+            let index = try need(menu.items.firstIndex { ($0 as? AIAnnotationMenuItem)?.conversationID == "target" }, "target item")
+            let start = DispatchTime.now().uptimeNanoseconds
+            let heap = mallocBytes()
+            menu.performActionForItem(at: index)
+            func editor() -> NSTextView? {
+                NSApp.windows.flatMap { views($0.contentView) }.compactMap { $0 as? NSTextView }.first {
+                    $0.accessibilityLabel() == "批注文本" && $0.window?.isVisible == true && $0.window?.firstResponder === $0
+                }
+            }
+            let input: NSTextView = try await until("target editor") { editor() }
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds-start)/1e6
+            let bytes = mallocBytes() - heap
+            let first = workspace.editor.annotationDestinations?().first?.id
+            let pinVisible = pin() != nil
+            let sourceControls = views(workspace.editor).filter {
+                $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+            }.count
+            try check(workspace.baseTabLayout.right.active == original, "target replaced the foreground tab")
+            input.insertText("发给乙", replacementRange:input.selectedRange())
+            let key = try need(NSEvent.keyEvent(with: .keyDown, location:.zero,modifierFlags:.control,timestamp:0,
+                windowNumber:input.window?.windowNumber ?? 0,context:nil,characters:"\r",charactersIgnoringModifiers:"\r",
+                isARepeat:false,keyCode:36),"confirm")
+            try check(input.performKeyEquivalent(with:key), "target confirmation")
+            _ = try await until("target editor closed") { editor() == nil ? true : nil }
+            var request = BridgeRequest("aiNotebook")
+            request.root = root
+            let saved: AINotebook = try await Bridge.required(request)
+            let recipient = try need(saved.conversations.first { $0.id == "target" },"missing target")
+            let added = try need(recipient.references.last, "target did not receive source selection")
+            try check(added.text == "发给乙" && recipient.draft == "乙的草稿" &&
+                      saved.conversations.first { $0.id == "source-annotation-fixture" }?.draft == draft, "draft changed")
+            if !CommandLine.arguments.contains("--before") {
+                try check(first == "target" && !pinVisible && saved.activeConversationId == "target",
+                          "target=\(String(describing:first)) oldPin=\(pinVisible) active=\(saved.activeConversationId)")
+                let newPin: NSButton = try await until("target source pin") {
+                    views(workspace.editor).compactMap { $0 as? NSButton }.first {
+                        $0.accessibilityIdentifier() == "TeXeed.SourceAnnotation." + added.id && !$0.isHiddenOrHasHiddenAncestor
+                    }
+                }
+                try activate(newPin)
+                _ = try await until("reopened target comment") { editor()?.string == "发给乙" ? true : nil }
+            }
+            return ["ms":elapsed,"bytes":bytes,"first":first ?? "", "oldPin":pinVisible,"active":saved.activeConversationId,
+                    "controls":sourceControls]
+        }
         let sourceViewport = try need(reader.enclosingScrollView?.contentView, "Missing source editor viewport")
         let origin = sourceViewport.bounds.origin
         let initialFrame = target.map { $0.convert($0.bounds, to: nil) }

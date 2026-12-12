@@ -30,6 +30,10 @@ def build(root, directory, geometry=False):
 @MainActor extension AppDelegate {
     var probeSourcePinConversationID: String? { ai.currentConversationID }
     func probeOpenSourceForPin(_ path: String) { selectSource(path) }
+    func probeAnnotationPair() {
+        openAIConversation("target", destination: .base(.right))
+        openAIConversation("source-annotation-fixture", destination: .base(.right))
+    }
     func probeOpenPinConversation() { openAIConversation("source-annotation-fixture") }
 }
 '''
@@ -45,7 +49,7 @@ def build(root, directory, geometry=False):
     return binary
 
 
-def seed(directory, bridge, wrapped=False):
+def seed(directory, bridge, wrapped=False, target=False):
     project = directory / "project"
     (project / "parts").mkdir(parents=True)
     (project / "main.tex").write_bytes(MAIN.encode())
@@ -62,7 +66,10 @@ def seed(directory, bridge, wrapped=False):
     note = dict(Id="legacy-source", Number=1, Title="annotation-probe.tex:3 · 源码批注" if wrapped else "main.tex · 源码批注", Question="原批注甲", State="待提交",
                 Selected=True, Sources=[source])
     conversation = dict(Id=CONVERSATION, Title="源码批注", Draft="保留主输入草稿", Permission=2, Turns=[], Entries=[note])
-    notebook.write_text(json.dumps(dict(ActiveConversationId=CONVERSATION, Conversations=[conversation]), ensure_ascii=False))
+    sessions = [conversation]
+    if target:
+        sessions.append(dict(Id="target", Title="乙目标", Draft="乙的草稿", Permission=2, Turns=[], Entries=[]))
+    notebook.write_text(json.dumps(dict(ActiveConversationId=CONVERSATION, Conversations=sessions), ensure_ascii=False))
     return dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(core),
                 TEXEED_MAC_BRIDGE=str(bridge), TEXEED_SOURCE_PINS_PROJECT=str(project))
 
@@ -76,6 +83,7 @@ def main():
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/source-annotation-pins")
     parser.add_argument("--candidate-probe", type=Path)
     parser.add_argument("--before-probe", type=Path)
+    parser.add_argument("--target", action="store_true")
     parser.add_argument("--geometry", action="store_true")
     parser.add_argument("--same-pin", action="store_true", help="Compare the same pin gesture in both builds")
     args = parser.parse_args()
@@ -108,8 +116,8 @@ def main():
     for index in range(args.samples + data["warmupPairs"]):
         for label, probe, bridge in binaries if index % 2 == 0 else list(reversed(binaries)):
             folder = run / f"{label}-{index}"
-            env = seed(folder, bridge)
-            result = subprocess.run([probe, "--before" if label == "before" and not args.same_pin else "--native"],
+            env = seed(folder, bridge, target=args.target)
+            result = subprocess.run([probe, *(["--target"] if args.target else []), "--before" if label == "before" and not args.same_pin else "--native"],
                                     capture_output=True, text=True, env=env, timeout=30)
             (folder / "appkit.log").write_text(result.stdout + result.stderr)
             if result.returncode:

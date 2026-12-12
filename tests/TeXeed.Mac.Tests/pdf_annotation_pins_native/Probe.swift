@@ -132,6 +132,40 @@ import PDFKit
         try await Task.sleep(for: .milliseconds(100))
         try check(previews.allSatisfy { abs($0.previewZoom - 0.7) < 0.000_001 }, "incorrect initial PDF zoom")
         try record("at-original-pages")
+        if CommandLine.arguments.contains("--target") {
+            delegate.openPDFTargetPair(initial.activeConversationId)
+            let pdf = previews[0], viewer = viewers[0]
+            try await wait("both PDF annotation destinations") {
+                pdf.annotationDestinations?().map(\.id) == [initial.activeConversationId, "target"]
+            }
+            let active = delegate.selectedPDFConversationKey
+            try check(active == initial.activeConversationId, "original conversation not visible")
+            let page = try require(viewer.document?.page(at:0), "first PDF page")
+            viewer.currentSelection = page.selection(for: NSRange(location: 0, length: 6))
+            let menu = pdf.contextMenu(at: viewer.convert(viewer.convert(points[0], from:page),to:nil))
+            let index = try require(menu.items.firstIndex { ($0 as? AIAnnotationMenuItem)?.conversationID == "target" }, "PDF target item")
+            menu.performActionForItem(at:index)
+            try await wait("PDF annotation input") { input() != nil }
+            let field = try require(input(), "PDF annotation input")
+            try check(pdf.annotationDestinations?().first?.id == "target" && delegate.selectedPDFConversationKey == active,
+                      "PDF tab \(String(describing:active)) -> \(String(describing:delegate.selectedPDFConversationKey)), targets \(String(describing:pdf.annotationDestinations?().map(\.id)))")
+            field.insertText("发给乙", replacementRange:field.selectedRange())
+            let key = try require(NSEvent.keyEvent(with: .keyDown, location:.zero, modifierFlags:.control,timestamp:0,
+                windowNumber:field.window?.windowNumber ?? 0,context:nil,characters:"\r",charactersIgnoringModifiers:"\r",
+                isARepeat:false,keyCode:36),"confirmation key")
+            try check(field.performKeyEquivalent(with:key),"PDF confirm")
+            try await wait("PDF confirmation") { input() == nil }
+            let saved = try await book(root)
+            let target = try require(saved.conversations.first { $0.id == "target" }, "background destination")
+            let added = try require(target.references.last, "stored PDF annotation")
+            try check(saved.activeConversationId == "target" && added.text == "发给乙" && target.draft == "乙的草稿" &&
+                      saved.conversations.first { $0.id == initial.activeConversationId }?.draft == draft &&
+                      !added.pdfBlocks.isEmpty, "PDF entry or draft missing")
+            try await wait("new PDF annotation pin") { pin(added.id, in:pdf) != nil && pin(ids[0], in:pdf) == nil }
+            try click(try require(pin(added.id, in:pdf), "new pin"), in:window)
+            try await wait("reopened PDF annotation") { input()?.string == "发给乙" }
+            return ["pdfTarget":true, "reopened":true, "bothDrafts":true]
+        }
         previews[0].setPreviewZoom(automatic: false, ratio: 0.84)
         try await Task.sleep(for: .milliseconds(250))
         try record("after-zoom")

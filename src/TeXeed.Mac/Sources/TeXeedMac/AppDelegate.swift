@@ -35,6 +35,10 @@ import UniformTypeIdentifiers
         let task: Task<Void, Never>
     }
     private var conversationFocusWrites: [String: ConversationFocusWrite] = [:]
+    // A document selection may target a background conversation without switching the visible tab.
+    private var documentAnnotationTarget: AIWorkspaceController {
+        recentConversationID.flatMap { conversationTabs[$0]?.controller } ?? ai
+    }
     private var recentConversationID: String?
     private var openingNewConversation = false
     private var storedDocumentAnnotations: AIPendingDocumentAnnotations?
@@ -402,9 +406,12 @@ import UniformTypeIdentifiers
                 activateVisiblePreview(preview, entry: key, takingReadingFocus: insidePreview)
                 return
             }
+            if let id = Self.conversationID(for: key), recentConversationID != id {
+                rememberConversationFocus(id, root: root)
+                synchronizeDocumentAnnotationPins()
+            }
             guard key != focusedWorkspaceTab else { return }
             requestBaseSelection(key)
-            if let id = Self.conversationID(for: key) { rememberConversationFocus(id, root: root) }
             queueViewPersistence()
         }
         home.onOpen = { [weak self] in self?.openPanel() }
@@ -617,7 +624,7 @@ import UniformTypeIdentifiers
         editor.onAnnotationError = { [weak self] in self?.state.updateStatus($0) }
         editor.annotationDestinations = { [weak self] in
             guard let self else { return [] }
-            return annotationDestinations(preferred: ai)
+            return annotationDestinations(preferred: documentAnnotationTarget)
         }
         editor.onAnnotationModeChanged = { [weak self, weak editor] enabled in
             guard enabled, let self else { return }
@@ -665,8 +672,12 @@ import UniformTypeIdentifiers
     }
 
     private func annotationRecipient(_ id: String?) -> AIWorkspaceController? {
-        guard let id else { return ai }
-        return conversationTabs[id]?.controller
+        guard let id else { return documentAnnotationTarget }
+        guard let controller = conversationTabs[id]?.controller else {
+            state.updateStatus("批注目标会话已关闭。")
+            return nil
+        }
+        return controller
     }
 
     private func makeAIController(for view: AIWorkspaceView) -> AIWorkspaceController {
@@ -678,6 +689,13 @@ import UniformTypeIdentifiers
         controller.annotationController = { [weak self] in self?.conversationTabs[$0]?.controller }
         controller.annotationOwner = { [weak self] id in
             self?.conversationTabs.values.first { $0.controller.crossReferences.contains { $0.id == id } }?.controller
+        }
+        controller.onDocumentAnnotationAdded = { [weak self, weak controller] in
+            guard let self, let controller, let root = state.entry?.project.root, root == controller.projectRoot,
+                  let id = controller.currentConversationID, conversationTabs[id]?.controller === controller,
+                  recentConversationID != id else { return }
+            rememberConversationFocus(id, root: root)
+            synchronizeDocumentAnnotationPins()
         }
         controller.onPinsChanged = { [weak self] in self?.refreshCrossPins() }
         let viewportMoved = view.onReadingViewportMovement
@@ -710,7 +728,7 @@ import UniformTypeIdentifiers
         controller.onNotebookChange = { [weak self, weak controller] notebook in
             guard let self, let controller else { return }
             updateAIConversationTitles(notebook, from: controller)
-            if controller === ai { synchronizeDocumentAnnotationPins() }
+            if controller === documentAnnotationTarget { synchronizeDocumentAnnotationPins() }
         }
         view.onAnnotationModeChanged = { [weak self, weak view] in
             guard let self else { return }
@@ -1171,7 +1189,7 @@ import UniformTypeIdentifiers
         }
         preview.annotationDestinations = { [weak self] in
             guard let self else { return [] }
-            return annotationDestinations(preferred: ai)
+            return annotationDestinations(preferred: documentAnnotationTarget)
         }
         preview.onAnnotationModeChanged = { [weak self, weak preview] enabled in
             guard let self, let preview else { return }
@@ -1194,7 +1212,7 @@ import UniformTypeIdentifiers
     }
 
     private func synchronizeDocumentAnnotationPins() {
-        let controller = ai
+        let controller = documentAnnotationTarget
         let stored = storedDocumentAnnotations
         let pins = if controller.projectRoot == state.entry?.project.root && controller.hasLoadedConversation {
             controller.pendingPDFAnnotations
@@ -1240,7 +1258,7 @@ import UniformTypeIdentifiers
     }
 
     private func openSourceAnnotationPin(_ id: String, at pin: NSView) {
-        let controller = ai
+        let controller = documentAnnotationTarget
         guard let root = state.entry?.project.root else { return }
         if controller.projectRoot == root, controller.hasLoadedConversation {
             controller.editSourceAnnotation(id, at: pin)
@@ -1252,7 +1270,7 @@ import UniformTypeIdentifiers
     }
 
     private func openPDFAnnotationPin(_ id: String, at pin: NSView) {
-        let controller = ai
+        let controller = documentAnnotationTarget
         guard let root = state.entry?.project.root else { return }
         if controller.projectRoot == root, controller.hasLoadedConversation {
             controller.editPDFAnnotation(id, at: pin)

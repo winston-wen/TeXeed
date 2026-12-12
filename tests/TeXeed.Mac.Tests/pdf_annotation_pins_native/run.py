@@ -73,6 +73,13 @@ extension AppDelegate {
         else { update() }
     }
 
+    func openPDFTargetPair(_ id: String) {
+        openAIConversation("target")
+        openAIConversation(id)
+    }
+    var selectedPDFConversationKey: String? {
+        conversationTabs.first { !$0.value.view.isHiddenOrHasHiddenAncestor && $0.value.view.window != nil }?.key
+    }
     func pdfPinFixturePreview(_ entry: String) -> PDFPreview? { workspace.additionalDocks.preview(for: entry) }
 }
 """)
@@ -107,7 +114,7 @@ extension PDFPreview {
     return binary
 
 
-def seed(directory, bridge, *, marking_menu=False):
+def seed(directory, bridge, *, marking_menu=False, target=False):
     project = directory / "Project"
     project.mkdir(parents=True)
     home = directory / "core"
@@ -121,6 +128,8 @@ def seed(directory, bridge, *, marking_menu=False):
                         Turns=[dict(Id="turn", Prompt="说明", Question="说明", Answer="保留对话。",
                                     SentAt=stamp, CreatedAt=stamp, AnsweredAt=stamp, EndedAt=stamp)])
     notebook = dict(ActiveConversationId=ID, Conversations=[conversation])
+    if target:
+        notebook['Conversations'].append(dict(Id="target", Title="乙目标", Draft="乙的草稿", Permission=2, Turns=[], Entries=[]))
     path = project_records / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
     path.write_text(json.dumps(notebook, ensure_ascii=False))
 
@@ -151,6 +160,7 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/pdf-annotation-pins-native")
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--target", action="store_true")
     parser.add_argument("--context-change", action="store_true")
     parser.add_argument("--cold", action="store_true")
     parser.add_argument("--keyboard", action="store_true")
@@ -199,12 +209,14 @@ def main():
     else:
         binary = args.binary or build(args.source_dir, run / "build")
         print(json.dumps(exercise(run / "sample", binary, args.bridge, args.baseline,
-                                  context_change=args.context_change, cold=args.cold, keyboard=args.keyboard, marking_menu=args.marking_menu), ensure_ascii=False))
+                                  target=args.target, context_change=args.context_change, cold=args.cold, keyboard=args.keyboard, marking_menu=args.marking_menu), ensure_ascii=False))
 
 
-def exercise(directory, binary, bridge, baseline, cold=False, keyboard=False, marking_menu=False, timing_only=False, context_change=False):
-    project, env = seed(directory, bridge.resolve(), marking_menu=marking_menu)
+def exercise(directory, binary, bridge, baseline, cold=False, keyboard=False, marking_menu=False, timing_only=False, context_change=False, target=False):
+    project, env = seed(directory, bridge.resolve(), marking_menu=marking_menu, target=target)
     flags = ["--baseline"] if baseline else []
+    if target:
+        flags.append("--target")
     if context_change:
         flags.append("--context-change")
     if cold:

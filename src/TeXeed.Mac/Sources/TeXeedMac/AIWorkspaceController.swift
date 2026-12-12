@@ -86,6 +86,7 @@ enum ProjectFileRenameConflict: Error {
     var onNavigateFromToolbar: ((String, AIAnswerAnchor?, String?, Bool) -> Void)?
     var annotationController: ((String) -> AIWorkspaceController?)?
     var annotationOwner: ((String) -> AIWorkspaceController?)?
+    var onDocumentAnnotationAdded: (() -> Void)?
     var onPinsChanged: (() -> Void)?
     var crossReferences: [AIReference] {
         conversation?.references.filter { $0.answerAnchor != nil && $0.sourceConversationId != selectedID } ?? []
@@ -1757,6 +1758,7 @@ enum ProjectFileRenameConflict: Error {
                 guard root == projectRoot, selectedID == id else { return }
                 apply(result, selection: id, replaceDraft: false)
                 if let added = conversation?.references.last(where: { !prior.contains($0.id) }) {
+                    if input.kind == "source" || input.kind == "pdf" { onDocumentAnnotationAdded?() }
                     editAnnotation(added, anchor: anchor, position: position, isCurrentSource: isCurrentSource)
                 }
             } catch { alert(error) }
