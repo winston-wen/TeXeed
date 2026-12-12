@@ -1,0 +1,694 @@
+{
+  "automaticBuild": [
+    {
+      "build": 254,
+      "warmup": true,
+      "pair": 0,
+      "cost": {
+        "netHeapBytes": 6198448,
+        "settledMilliseconds": 93.602167,
+        "synchronousMilliseconds": 55.05875
+      },
+      "counts": {
+        "controls": 45,
+        "views": 157
+      },
+      "fit": [
+        0.9130157236930521,
+        1.1859965058459885,
+        1.0566456121489014
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489014,
+        0.490525467007102
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        334
+      ]
+    },
+    {
+      "build": 255,
+      "warmup": true,
+      "pair": 0,
+      "cost": {
+        "netHeapBytes": 6243440,
+        "settledMilliseconds": 92.22575,
+        "synchronousMilliseconds": 53.928084
+      },
+      "counts": {
+        "controls": 46,
+        "views": 158
+      },
+      "fit": [
+        0.9130157236930521,
+        0.9130157236930521,
+        1.0566456121489927
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489927,
+        1.0566456121489927
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        334
+      ]
+    },
+    {
+      "build": 255,
+      "warmup": false,
+      "pair": 1,
+      "cost": {
+        "netHeapBytes": 6188544,
+        "settledMilliseconds": 94.564583,
+        "synchronousMilliseconds": 52.319917
+      },
+      "counts": {
+        "controls": 46,
+        "views": 158
+      },
+      "fit": [
+        0.9130157236930521,
+        0.9130157236930521,
+        1.0566456121489927
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489927,
+        1.0566456121489927
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        334
+      ]
+    },
+    {
+      "build": 254,
+      "warmup": false,
+      "pair": 1,
+      "cost": {
+        "netHeapBytes": 6365072,
+        "settledMilliseconds": 89.647875,
+        "synchronousMilliseconds": 50.381208
+      },
+      "counts": {
+        "controls": 45,
+        "views": 157
+      },
+      "fit": [
+        0.9130157236930521,
+        1.1859965058459885,
+        1.0566456121489014
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489014,
+        0.490525467007102
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        334
+      ]
+    },
+    {
+      "build": 254,
+      "warmup": false,
+      "pair": 2,
+      "cost": {
+        "netHeapBytes": 6220736,
+        "settledMilliseconds": 93.350708,
+        "synchronousMilliseconds": 51.91825
+      },
+      "counts": {
+        "controls": 45,
+        "views": 157
+      },
+      "fit": [
+        0.9130157236930521,
+        1.1859965058459885,
+        1.0566456121489014
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489014,
+        0.490525467007102
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        334
+      ]
+    },
+    {
+      "build": 255,
+      "warmup": false,
+      "pair": 2,
+      "cost": {
+        "netHeapBytes": 6317376,
+        "settledMilliseconds": 95.607333,
+        "synchronousMilliseconds": 55.353333
+      },
+      "counts": {
+        "controls": 46,
+        "views": 158
+      },
+      "fit": [
+        0.9130157236930521,
+        0.9130157236930521,
+        1.0566456121489927
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489927,
+        1.0566456121489927
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        334
+      ]
+    },
+    {
+      "build": 255,
+      "warmup": false,
+      "pair": 3,
+      "cost": {
+        "netHeapBytes": 6222560,
+        "settledMilliseconds": 94.180833,
+        "synchronousMilliseconds": 54.236583
+      },
+      "counts": {
+        "controls": 46,
+        "views": 158
+      },
+      "fit": [
+        0.9130157236930521,
+        0.9130157236930521,
+        1.0566456121489927
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489927,
+        1.0566456121489927
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        334
+      ]
+    },
+    {
+      "build": 254,
+      "warmup": false,
+      "pair": 3,
+      "cost": {
+        "netHeapBytes": 6176192,
+        "settledMilliseconds": 91.114583,
+        "synchronousMilliseconds": 52.532875
+      },
+      "counts": {
+        "controls": 45,
+        "views": 157
+      },
+      "fit": [
+        0.9130157236930521,
+        1.1859965058459885,
+        1.0566456121489014
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489014,
+        0.490525467007102
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        334
+      ]
+    }
+  ],
+  "explicitBuild": [
+    {
+      "build": 254,
+      "warmup": true,
+      "pair": 0,
+      "controls": {
+        "ActionButton": 17,
+        "NSButtonTextField": 5,
+        "NSScroller": 4,
+        "NSTextField": 8,
+        "PageField": 2,
+        "PDFDockTab": 5,
+        "SidebarTable": 1,
+        "SourceOutputButton": 1,
+        "SourceStatusLabel": 2
+      },
+      "cost": {
+        "netHeapBytes": 6484672,
+        "settledMilliseconds": 100.345042,
+        "synchronousMilliseconds": 57.621083
+      },
+      "counts": {
+        "controls": 45,
+        "views": 157
+      },
+      "fit": [
+        0.9130157236930521,
+        1.1859965058459885,
+        1.0566456121489014
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489014,
+        0.490525467007102
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        671,
+        334
+      ]
+    },
+    {
+      "build": 255,
+      "warmup": true,
+      "pair": 0,
+      "controls": {
+        "ActionButton": 17,
+        "NSButtonTextField": 5,
+        "NSScroller": 5,
+        "NSTextField": 8,
+        "PageField": 2,
+        "PDFDockTab": 5,
+        "SidebarTable": 1,
+        "SourceOutputButton": 1,
+        "SourceStatusLabel": 2
+      },
+      "cost": {
+        "netHeapBytes": 6180848,
+        "settledMilliseconds": 94.965166,
+        "synchronousMilliseconds": 55.810208
+      },
+      "counts": {
+        "controls": 46,
+        "views": 158
+      },
+      "fit": [
+        0.9130157236930521,
+        0.9130157236930521,
+        1.0566456121489927
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489927,
+        1.0566456121489927
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        671,
+        334
+      ]
+    },
+    {
+      "build": 255,
+      "warmup": false,
+      "pair": 1,
+      "controls": {
+        "ActionButton": 17,
+        "NSButtonTextField": 5,
+        "NSScroller": 5,
+        "NSTextField": 8,
+        "PageField": 2,
+        "PDFDockTab": 5,
+        "SidebarTable": 1,
+        "SourceOutputButton": 1,
+        "SourceStatusLabel": 2
+      },
+      "cost": {
+        "netHeapBytes": 6182960,
+        "settledMilliseconds": 95.785166,
+        "synchronousMilliseconds": 56.530583
+      },
+      "counts": {
+        "controls": 46,
+        "views": 158
+      },
+      "fit": [
+        0.9130157236930521,
+        0.9130157236930521,
+        1.0566456121489927
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489927,
+        1.0566456121489927
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        671,
+        334
+      ]
+    },
+    {
+      "build": 254,
+      "warmup": false,
+      "pair": 1,
+      "controls": {
+        "ActionButton": 17,
+        "NSButtonTextField": 5,
+        "NSScroller": 4,
+        "NSTextField": 8,
+        "PageField": 2,
+        "PDFDockTab": 5,
+        "SidebarTable": 1,
+        "SourceOutputButton": 1,
+        "SourceStatusLabel": 2
+      },
+      "cost": {
+        "netHeapBytes": 6168880,
+        "settledMilliseconds": 96.499375,
+        "synchronousMilliseconds": 56.880583
+      },
+      "counts": {
+        "controls": 45,
+        "views": 157
+      },
+      "fit": [
+        0.9130157236930521,
+        1.1859965058459885,
+        1.0566456121489014
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489014,
+        0.490525467007102
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        671,
+        334
+      ]
+    },
+    {
+      "build": 254,
+      "warmup": false,
+      "pair": 2,
+      "controls": {
+        "ActionButton": 17,
+        "NSButtonTextField": 5,
+        "NSScroller": 4,
+        "NSTextField": 8,
+        "PageField": 2,
+        "PDFDockTab": 5,
+        "SidebarTable": 1,
+        "SourceOutputButton": 1,
+        "SourceStatusLabel": 2
+      },
+      "cost": {
+        "netHeapBytes": 6491712,
+        "settledMilliseconds": 98.449875,
+        "synchronousMilliseconds": 55.505667
+      },
+      "counts": {
+        "controls": 45,
+        "views": 157
+      },
+      "fit": [
+        0.9130157236930521,
+        1.1859965058459885,
+        1.0566456121489014
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489014,
+        0.490525467007102
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        671,
+        334
+      ]
+    },
+    {
+      "build": 255,
+      "warmup": false,
+      "pair": 2,
+      "controls": {
+        "ActionButton": 17,
+        "NSButtonTextField": 5,
+        "NSScroller": 5,
+        "NSTextField": 8,
+        "PageField": 2,
+        "PDFDockTab": 5,
+        "SidebarTable": 1,
+        "SourceOutputButton": 1,
+        "SourceStatusLabel": 2
+      },
+      "cost": {
+        "netHeapBytes": 6158432,
+        "settledMilliseconds": 98.056083,
+        "synchronousMilliseconds": 58.638083
+      },
+      "counts": {
+        "controls": 46,
+        "views": 158
+      },
+      "fit": [
+        0.9130157236930521,
+        0.9130157236930521,
+        1.0566456121489927
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489927,
+        1.0566456121489927
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        671,
+        334
+      ]
+    },
+    {
+      "build": 255,
+      "warmup": false,
+      "pair": 3,
+      "controls": {
+        "ActionButton": 17,
+        "NSButtonTextField": 5,
+        "NSScroller": 5,
+        "NSTextField": 8,
+        "PageField": 2,
+        "PDFDockTab": 5,
+        "SidebarTable": 1,
+        "SourceOutputButton": 1,
+        "SourceStatusLabel": 2
+      },
+      "cost": {
+        "netHeapBytes": 6203024,
+        "settledMilliseconds": 94.264875,
+        "synchronousMilliseconds": 56.564542
+      },
+      "counts": {
+        "controls": 46,
+        "views": 158
+      },
+      "fit": [
+        0.9130157236930521,
+        0.9130157236930521,
+        1.0566456121489927
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489927,
+        1.0566456121489927
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        671,
+        334
+      ]
+    },
+    {
+      "build": 254,
+      "warmup": false,
+      "pair": 3,
+      "controls": {
+        "ActionButton": 17,
+        "NSButtonTextField": 5,
+        "NSScroller": 4,
+        "NSTextField": 8,
+        "PageField": 2,
+        "PDFDockTab": 5,
+        "SidebarTable": 1,
+        "SourceOutputButton": 1,
+        "SourceStatusLabel": 2
+      },
+      "cost": {
+        "netHeapBytes": 6199904,
+        "settledMilliseconds": 94.479667,
+        "synchronousMilliseconds": 54.3355
+      },
+      "counts": {
+        "controls": 45,
+        "views": 157
+      },
+      "fit": [
+        0.9130157236930521,
+        1.1859965058459885,
+        1.0566456121489014
+      ],
+      "manual": [
+        1.8349333333333333,
+        1.8349333333333333
+      ],
+      "neighbor": [
+        1.0566456121489014,
+        0.490525467007102
+      ],
+      "pages": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "widths": [
+        748,
+        671,
+        334
+      ]
+    }
+  ]
+}

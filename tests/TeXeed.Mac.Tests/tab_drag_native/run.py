@@ -28,6 +28,8 @@ def main():
     parser.add_argument("--allow-old-overflow", action="store_true")
     parser.add_argument("--measure-close-range", action="store_true")
     parser.add_argument("--allow-old-close", action="store_true")
+    parser.add_argument("--drop-scale", action="store_true")
+    parser.add_argument("--before-drop-scale", action="store_true")
     parser.add_argument("--pdf-marking", action="store_true", help="Exercise annotation mode across three real PDF panes")
     parser.add_argument("--allow-old-pdf-marking", action="store_true", help="Measure a baseline that can fail the isolation checks")
     args = parser.parse_args()
@@ -48,7 +50,7 @@ def main():
             start = code.index("@main struct TeXeedMain")
             end = code.index("@MainActor final class AppDelegate")
             code = code[:start] + code[end:]
-            if args.pdf_marking:
+            if args.pdf_marking or args.drop_scale:
                 code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
             (source / original.name).write_text(code)
         else:
@@ -84,6 +86,11 @@ def main():
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(run / "core"),
                TEXEED_MAC_BRIDGE=str(bridge))
     print("Evidence:", run, flush=True)
+    if args.drop_scale:
+        flags = ["--before-drop-scale"] if args.before_drop_scale else []
+        subprocess.run([binary, "--probe", project, "--drop-scale", *flags], env=env, check=True, timeout=90)
+        print((project / "scale.json").read_text())
+        return
     if args.pdf_marking:
         extra = ["--pdf-marking"] + (["--allow-old-pdf-marking"] if args.allow_old_pdf_marking else [])
         result = subprocess.run([binary, "--probe", project, *extra], env=env, capture_output=True, text=True, timeout=180)

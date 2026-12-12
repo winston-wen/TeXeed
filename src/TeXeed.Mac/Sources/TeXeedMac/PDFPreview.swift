@@ -94,6 +94,8 @@ final class PDFPreview: NSView, ReadingDragSurface {
     private var compactDocument: PDFDocument?
     private var vectorCrop: PDFVerticalCrop?
     private var automaticWidth = true
+    // A drop changes the host width, but the next manual divider adjustment should fit again.
+    private var droppedFit: (width: CGFloat, scale: CGFloat)?
     private var widestPage: (index: Int, width: CGFloat)?
     private var cropAnalysis: Task<Void, Never>?
     private var cropAnalysisID: UUID?
@@ -220,6 +222,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
         let changed = self.autoCrop != autoCrop || (autoCrop && compressWhitespace != compress)
         compressWhitespace = compress
         guard changed else { return }
+        droppedFit = nil
         self.autoCrop = autoCrop
         viewer.maxScaleFactor = (autoCrop ? 8 : 3) * Self.previewPointsPerPDFPoint
         if autoCrop, let data = originalData {
@@ -346,6 +349,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
         clearHighlight()
         releaseViewportPadding()
         resetCropAnalysis()
+        droppedFit = nil
         displayedURL = key
         originalData = data
         sourceDocument = document
@@ -500,6 +504,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
     }
 
     private func clear(message: String) {
+        droppedFit = nil
         (window as? TeXeedWindow)?.cancelReadingDrag(for: self)
         if let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
         releaseViewportPadding()
@@ -701,7 +706,15 @@ final class PDFPreview: NSView, ReadingDragSurface {
         return (page, projected)
     }
 
+    func restoreAfterTabDrop(_ state: PDFReadingState) {
+        guard pageCount > 0, viewer.bounds.width > 65 else { return }
+        droppedFit = state.fitWidth ? (viewer.bounds.width, CGFloat(state.zoom)) : nil
+        restoreReadingState(state)
+        navigationFooter?.refreshPages()
+    }
+
     private func fitWidth() {
+        droppedFit = nil
         let anchor = captureViewportAnchor()
         noteUserNavigation()
         automaticWidth = true
@@ -711,6 +724,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
     private func setZoom(_ scale: CGFloat, at point: NSPoint? = nil) {
         let anchor = captureViewportAnchor(at: point)
         noteUserNavigation()
+        droppedFit = nil
         automaticWidth = false
         if viewer.minScaleFactor != Self.minimumManualScale { viewer.minScaleFactor = Self.minimumManualScale }
         applyScale(min(max(scale, Self.minimumManualScale), viewer.maxScaleFactor))
@@ -726,11 +740,13 @@ final class PDFPreview: NSView, ReadingDragSurface {
 
     func setMaximumAutomaticWidth(_ centimeters: Double) {
         guard centimeters.isFinite, (1...200).contains(centimeters), centimeters != maximumAutomaticWidth else { return }
+        droppedFit = nil
         maximumAutomaticWidth = centimeters
         if automaticWidth && viewer.document != nil { refreshAutomaticWidth(retaining: captureViewportAnchor()) }
     }
 
     @objc private func previewScreenChanged() {
+        droppedFit = nil
         if automaticWidth { refreshAutomaticWidth(retaining: captureViewportAnchor()) }
     }
 
@@ -756,6 +772,15 @@ final class PDFPreview: NSView, ReadingDragSurface {
     private func updateAutomaticScale() {
         guard automaticWidth, let document = viewer.document, let scroll = viewer.documentView?.enclosingScrollView,
               viewer.bounds.width > 42 else { return }
+        if let retained = droppedFit {
+            if abs(viewer.bounds.width - retained.width) <= 0.1 {
+                let minimum = min(retained.scale, Self.minimumManualScale)
+                if viewer.minScaleFactor != minimum { viewer.minScaleFactor = minimum }
+                applyScale(retained.scale)
+                return
+            }
+            droppedFit = nil
+        }
         guard let width = widestPaper(in: document)?.width else { return }
         let viewportWidth = viewer.convert(scroll.contentView.bounds, from: scroll.contentView).width
         let physicalLimit = pointsPerCentimeter * CGFloat(maximumAutomaticWidth)

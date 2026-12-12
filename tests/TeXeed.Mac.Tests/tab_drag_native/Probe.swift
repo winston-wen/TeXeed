@@ -33,10 +33,11 @@ private struct DockProbe {
 
     private static func run() async throws {
         let app = NSApplication.shared
+        if CommandLine.arguments.contains("--drop-scale") { UserDefaults.standard.set(false, forKey: "live") }
         let delegate = AppDelegate(displayPrefersCurrentGrid: { _ in false })
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let window = try need(app.windows.first { $0.title == "TeXeed" }, "The app did not open its window")
-        if CommandLine.arguments.contains("--pdf-marking") { window.setFrameOrigin(NSPoint(x: -3000, y: 40)) }
+        if CommandLine.arguments.contains("--pdf-marking") || CommandLine.arguments.contains("--drop-scale") { window.setFrameOrigin(NSPoint(x: -3000, y: 40)) }
         let projectURL = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
         let project = CommandLine.arguments.contains("--pdf-marking") ? projectURL.standardizedFileURL : projectURL
         let files = ["article-alpha", "article-beta", "article-gamma"].map { project.appendingPathComponent("\($0).tex").path }
@@ -80,13 +81,68 @@ private struct DockProbe {
             try Data().write(to: project.appendingPathComponent("reopened"))
             return
         }
+        let state = try need(Mirror(reflecting: delegate).descendant("state") as? Workspace, "Workspace model")
         for (index, path) in files.enumerated() {
             if path != a { workspace.onOpenAsEntry?(path) }
-            try await until("Opening \(path)") { (try? header(path, workspace)) != nil && window.representedURL?.path == path }
+            try await until("Opening \(path)") {
+                !state.opening && !state.building && (try? header(path, workspace)) != nil && window.representedURL?.path == path
+            }
             try click(header(path, workspace))
             workspace.onBuild?()
-            try await until("Compiling a fresh \(index + 1)-page PDF") { workspace.preview.pageCount == index + 1 }
+            try await until("Compiling a fresh \(index + 1)-page PDF") { !state.building && workspace.preview.pageCount == index + 1 }
             log("Compiled \(index + 1)-page \(URL(fileURLWithPath: path).lastPathComponent)")
+        }
+        if CommandLine.arguments.contains("--drop-scale") {
+            let baseline = CommandLine.arguments.contains("--before-drop-scale")
+            let paper = workspace.preview
+            try await Task.sleep(for: .milliseconds(380))
+            paper.setPreviewZoom(automatic: true, ratio: 1)
+            paper.jumpToPage(2)
+            let initial = try need(paper.readingState(), "initial")
+            try check(initial.fitWidth && initial.page == 2, "initial page and fit")
+            let drag = DockDrag(source: try header(c, workspace), point: edge(docks, x: 0.995, y: 0.5))
+            try check(docks.draggingEntered(drag) == .move, "Right edge failed")
+            let cost = try await measureLayout(in: workspace) { docks.performDragOperation(drag) }
+            let classes = Dictionary(grouping: walk(workspace).filter {
+                $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+            }, by: { String(describing: type(of: $0)) }).mapValues { $0.count }
+            let moved = try need(docks.preview(for: c), "missing moved PDF")
+            try await Task.sleep(for: .milliseconds(380))
+            let after = try need(moved.readingState(), "after")
+            let outer = try need(docks.subviews.compactMap { $0 as? NSSplitView }.first, "divider")
+            let width = moved.bounds.width
+            outer.setPosition(outer.bounds.width * 0.55, ofDividerAt: 0)
+            workspace.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(180))
+            let resizedWidth = moved.bounds.width
+            let resized = try need(moved.readingState(), "resized")
+            log("fit \(initial) → \(after) at \(width) → \(resized) at \(moved.bounds.width)")
+            if !baseline {
+                try check(after.fitWidth && after.page == 2 && abs(initial.zoom - after.zoom) < 0.0001, "Drop changed fit scale or page")
+                try check(resized.fitWidth && resized.page == 2 && abs(resized.zoom - after.zoom) > 0.001, "Divider did not restore fit")
+            }
+            try click(header(b, workspace))
+            try await until("second PDF mounted") { paper.pageCount == 2 }
+            try await Task.sleep(for: .milliseconds(300))
+            paper.setPreviewZoom(automatic: false, ratio: 1.3762)
+            paper.jumpToPage(2)
+            let manual = try need(paper.readingState(), "manual")
+            let neighbor = try need(moved.readingState(), "neighbor")
+            try drop(b, at: edge(docks, x: 0.005, y: 0.5), into: workspace)
+            try await Task.sleep(for: .milliseconds(380))
+            let manualAfter = try need(docks.preview(for: b)?.readingState(), "manual after")
+            let neighborAfter = try need(moved.readingState(), "neighbor after")
+            log("manual \(manual) → \(manualAfter), neighbor \(neighbor) → \(neighborAfter)")
+            if !baseline {
+                try check(!manualAfter.fitWidth && manualAfter.page == 2 && abs(manual.zoom-manualAfter.zoom) < 0.0001, "manual changed")
+                try check(neighborAfter.fitWidth && neighborAfter.page == 2 && abs(neighbor.zoom-neighborAfter.zoom) < 0.0001, "neighbor changed")
+            }
+            let result: [String: Any] = ["fit": [initial.zoom, after.zoom, resized.zoom], "widths": [width, resizedWidth, moved.bounds.width], "controls": classes,
+                "manual": [manual.zoom, manualAfter.zoom], "neighbor": [neighbor.zoom, neighborAfter.zoom],
+                "pages": [after.page, resized.page, manualAfter.page, neighborAfter.page],
+                "cost": cost.statistics, "counts": cost.counts]
+            try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys]).write(to: project.appendingPathComponent("scale.json"))
+            return
         }
         if CommandLine.arguments.contains("--pdf-marking") {
             try await checkPDFMarking(workspace: workspace, window: window, project: project, paths: files)

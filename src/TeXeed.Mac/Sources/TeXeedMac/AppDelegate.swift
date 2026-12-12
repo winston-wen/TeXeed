@@ -1446,6 +1446,14 @@ import UniformTypeIdentifiers
         let source = WorkspaceView.sourcePath(forTabKey: path)
         let previousEditor = source.map { _ in workspace.sourceEditor(in: current) }
         persistView()
+        // A split also resizes neighboring papers. Keep their pre-drop centers and scales by entry.
+        let readings = previewReadings
+        let resizing: Bool
+        switch (current, destination) {
+        case let (.base(old), .base(next, _, split)): resizing = split || old != next
+        case let (.dock(old), .dock(next, _)): resizing = old != next
+        default: resizing = true
+        }
         switch destination {
         case let .edge(edge):
             dockEdge = edge
@@ -1471,6 +1479,19 @@ import UniformTypeIdentifiers
         }
         if state.entries[path]?.project.isMarkdown == false { hiddenPreviews.remove(path) }
         if let source { selectSource(source) } else { selectPreview(path) }
+        if resizing && !readings.isEmpty {
+            workspace.layoutSubtreeIfNeeded()
+            for group in WorkspaceTabGroup.allCases {
+                guard let key = workspace.activeBaseTab(in: group), basePDFEntries[group] == key,
+                      let state = readings[key] else { continue }
+                workspace.pdfPreview(in: group).restoreAfterTabDrop(state)
+            }
+            for group in dock.layoutState?.groups ?? [] {
+                if let state = readings[group.active] {
+                    dock.preview(for: group.active)?.restoreAfterTabDrop(state)
+                }
+            }
+        }
         queueViewPersistence()
         return true
     }
@@ -2426,7 +2447,7 @@ import UniformTypeIdentifiers
         snapshot["dockLayout"] = try? JSONEncoder().encode(workspace.additionalDocks.layoutState)
         snapshot["baseTabs"] = try? JSONEncoder().encode(workspace.baseTabLayout)
         snapshot["focusedPDFDock"] = focusedPDFDockID
-        for (group, entry) in basePDFEntries {
+        for (group, entry) in basePDFEntries where workspace.tabLocation(owning: entry) == .base(group) {
             if let reading = workspace.pdfPreview(in: group).readingState() { previewReadings[entry] = reading }
         }
         for path in workspace.additionalDocks.paths {
