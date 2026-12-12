@@ -7,6 +7,7 @@ final class AdditionalPDFDocks: NSView {
 
     enum Destination: Equatable {
         case edge(Edge)
+        case local(WorkspaceTabLocation, Edge)
         case base(group: WorkspaceTabGroup, index: Int?, split: Bool)
         case dock(id: String, index: Int?)
     }
@@ -170,7 +171,7 @@ final class AdditionalPDFDocks: NSView {
             case let .split(axis, ratio, first, second):
                 let checkedFirst = first.validated(seen: &seen, hasWorkspace: &hasWorkspace, groups: &groups)
                 let checkedSecond = second.validated(seen: &seen, hasWorkspace: &hasWorkspace, groups: &groups)
-                return Self.join(axis, ratio.isFinite ? min(max(ratio, 0.1), 0.9) : 0.5, checkedFirst, checkedSecond)
+                return Self.join(axis, ratio > 0 && ratio < 1 ? ratio : 0.5, checkedFirst, checkedSecond)
             }
         }
 
@@ -193,9 +194,11 @@ final class AdditionalPDFDocks: NSView {
     var onDrop: ((String, Destination) -> Bool)?
     var onBaseReorder: ((String, WorkspaceTabGroup, Int) -> Bool)?
     var onBaseReorderFinished: ((WorkspaceTabGroup) -> Void)?
+    var dragModifiers: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
     var canDrag: ((String) -> Bool)?
     var baseTarget: ((CGPoint) -> (group: WorkspaceTabGroup, index: Int?, frame: CGRect)?)?
     var baseOwner: ((String) -> WorkspaceTabGroup?)?
+    var baseCount: ((WorkspaceTabGroup) -> Int)?
     var canSplitBase: (() -> Bool)?
 
     private(set) var layoutState: Layout?
@@ -536,54 +539,110 @@ final class AdditionalPDFDocks: NSView {
         let owner = layoutState?.group(containing: path)?.id
         let baseSource = baseOwner?(path)
         let canDock = canDrag?(path) == true
-        let isPDF = Self.isPDFKey(path)
         guard owner != nil || baseSource != nil else { return nil }
-        let base = baseTarget?(location)
-        if let base, let slot = base.index {
-            return (.base(group: base.group, index: slot, split: false), base.frame)
+        if Self.isPDFKey(path), dragModifiers().contains(.shift),
+           let edge = nearestEdge(point, in: bounds, band: 0.07) {
+            return (.edge(edge), half(bounds, at: edge))
         }
-        if canDock {
-            for (id, pane) in panes where !pane.isHiddenOrHasHiddenAncestor && pane.superview != nil {
-                if let index = pane.header.insertionIndex(at: location) {
-                    return (.dock(id: id, index: index), pane.header.insertionMarker(index, in: self))
+        if let base = baseTarget?(location) {
+            if let slot = base.index { return (.base(group: base.group, index: slot, split: false), base.frame) }
+            if canDock, let edge = nearestEdge(point, in: body(base.frame), band: 0.24) {
+                if baseSource == base.group && baseCount?(base.group) == 1 { return nil }
+                let cue = half(base.frame, at: edge)
+                if paths.isEmpty, canSplitBase?() == true, edge == .left || edge == .right {
+                    return (.base(group: edge == .left ? .left : .right, index: nil, split: true), cue)
                 }
+                return (.local(.base(base.group), edge), cue)
             }
+            return baseSource == base.group ? nil : (.base(group: base.group, index: nil, split: false), base.frame)
         }
-        let distances: [(Edge, CGFloat)] = [(.left, point.x - bounds.minX), (.right, bounds.maxX - point.x),
-                                            (.top, bounds.maxY - point.y), (.bottom, point.y - bounds.minY)]
-        let canSplit = canSplitBase?() == true
-        if let (edge, distance) = distances.min(by: { $0.1 < $1.1 }), distance < 52 {
-            if isPDF && canDock && (!paths.isEmpty || !canSplit || edge == .top || edge == .bottom) {
-                return (.edge(edge), cueBounds(for: edge))
+        guard canDock else { return nil }
+        for (id, pane) in panes where !pane.isHiddenOrHasHiddenAncestor && pane.superview != nil {
+            let frame = pane.convert(pane.bounds, to: self)
+            guard frame.contains(point) else { continue }
+            if let index = pane.header.insertionIndex(at: location) {
+                return (.dock(id: id, index: index), pane.header.insertionMarker(index, in: self))
             }
-        }
-        if canSplit {
-            if point.x - bounds.minX < 52 { return (.base(group: .left, index: nil, split: true), cueBounds(for: .left)) }
-            if bounds.maxX - point.x < 52 { return (.base(group: .right, index: nil, split: true), cueBounds(for: .right)) }
-        }
-        if canDock {
-            for (id, pane) in panes where !pane.isHiddenOrHasHiddenAncestor && pane.superview != nil {
-                let frame = pane.convert(pane.bounds, to: self)
-                guard frame.contains(point) else { continue }
-                if id == owner { return nil }
-                return (.dock(id: id, index: nil), frame)
+            if let edge = nearestEdge(point, in: body(frame), band: 0.24) {
+                if id == owner && layoutState?.group(id: id)?.tabs.count == 1 { return nil }
+                return (.local(.dock(id), edge), half(frame, at: edge))
             }
-        }
-        if let base, baseSource != base.group {
-            return (.base(group: base.group, index: base.index, split: false), base.frame)
+            return id == owner ? nil : (.dock(id: id, index: nil), frame)
         }
         return nil
     }
 
-    private func cueBounds(for edge: Edge) -> CGRect {
-        let width = bounds.width / 2
-        let height = bounds.height / 2
+    private func body(_ frame: CGRect) -> CGRect {
+        frame.divided(atDistance: WorkspaceView.baseTabHeight, from: .maxYEdge).remainder
+    }
+
+    // Compare proportions within the target body. At a tie the top or bottom wins.
+    private func nearestEdge(_ point: CGPoint, in box: CGRect, band: CGFloat) -> Edge? {
+        guard box.contains(point), box.width > 0, box.height > 0 else { return nil }
+        let x = (point.x - box.minX) / box.width, y = (point.y - box.minY) / box.height
+        let dx = min(x, 1 - x), dy = min(y, 1 - y)
+        guard min(dx, dy) <= band else { return nil }
+        return dx < dy ? (x < 0.5 ? .left : .right) : (y < 0.5 ? .bottom : .top)
+    }
+
+    private func half(_ frame: CGRect, at edge: Edge) -> CGRect {
         switch edge {
-        case .left: return CGRect(x: 0, y: 0, width: width, height: bounds.height)
-        case .right: return CGRect(x: width, y: 0, width: width, height: bounds.height)
-        case .top: return CGRect(x: 0, y: height, width: bounds.width, height: height)
-        case .bottom: return CGRect(x: 0, y: 0, width: bounds.width, height: height)
+        case .left: return frame.divided(atDistance: frame.width / 2, from: .minXEdge).slice
+        case .right: return frame.divided(atDistance: frame.width / 2, from: .maxXEdge).slice
+        case .top: return frame.divided(atDistance: frame.height / 2, from: .maxYEdge).slice
+        case .bottom: return frame.divided(atDistance: frame.height / 2, from: .minYEdge).slice
         }
+    }
+
+    // The original two columns share a workspace leaf. Promote the right column only
+    // when a local split needs to address them independently.
+    func splitTab(_ path: String, beside target: WorkspaceTabLocation, edge: Edge,
+                  workspace: WorkspaceView) {
+        let tabs = workspace.baseTabLayout
+        let promote = !tabs.left.tabs.isEmpty && !tabs.right.tabs.isEmpty
+        let rightID = UUID().uuidString
+        let added = Layout.group(Group(id: UUID().uuidString, tabs: [path], active: path))
+        func insert(_ node: Layout, at location: WorkspaceTabLocation) -> Layout {
+            location == target ? Self.split(node, with: added, at: edge) : node
+        }
+        func transform(_ node: Layout) -> Layout {
+            switch node {
+            case .workspace:
+                if promote, let active = tabs.right.active {
+                    let right = Group(id: rightID, tabs: tabs.right.tabs, active: active)
+                    return .split(axis: .columns, ratio: workspace.baseSplitLeftFraction,
+                                  first: insert(.workspace, at: .base(.left)),
+                                  second: insert(.group(right), at: .base(.right)))
+                }
+                return insert(.workspace, at: .base(tabs.left.tabs.isEmpty ? .right : .left))
+            case let .group(group): return insert(node, at: .dock(group.id))
+            case let .split(axis, ratio, first, second):
+                return .split(axis: axis, ratio: ratio, first: transform(first), second: transform(second))
+            case .pane: return node
+            }
+        }
+        // Remove only the old occurrence, so the new group survives even for a same-pane split.
+        func prune(_ node: Layout) -> Layout? {
+            switch node {
+            case let .split(axis, ratio, first, second):
+                let a = prune(first), b = prune(second)
+                guard let a, let b else { return a ?? b }
+                return .split(axis: axis, ratio: ratio, first: a, second: b)
+            default: return node == added ? node : node.removing(path)
+            }
+        }
+        guard let result = prune(transform(layoutState ?? .workspace)) else { return }
+        if promote {
+            for key in tabs.right.tabs where key != path {
+                if let file = WorkspaceView.sourcePath(forTabKey: key) {
+                    workspace.sourceEditor(in: .right).moveDocument(file, to: workspace.ensureDockSourceEditor(rightID))
+                }
+            }
+            workspace.forgetBaseTabs(Set(tabs.right.tabs))
+        }
+        workspace.forgetBaseTabs([path])
+        selectedPath = path
+        replaceLayout(result)
     }
 
     private func draggedPath(_ sender: any NSDraggingInfo) -> String? {
@@ -643,7 +702,7 @@ final class AdditionalPDFDocks: NSView {
             updatePane(group)
             return pane
         case let .split(axis, ratio, first, second):
-            let split = PDFDockSplit(frame: frame, axis: axis, ratio: ratio, line: palette.line)
+            let split = PDFDockSplit(frame: frame, axis: axis, ratio: ratio, line: palette.line, root: route.isEmpty)
             let frames = split.paneFrames()
             split.addArrangedSubview(makeView(first, frame: frames.0, route: route + [false]))
             split.addArrangedSubview(makeView(second, frame: frames.1, route: route + [true]))
@@ -670,7 +729,9 @@ final class AdditionalPDFDocks: NSView {
 
     private func updatePane(_ group: Group) {
         guard let pane = panes[group.id] else { return }
-        for path in group.tabs where Self.isPDFKey(path) && previews[path] == nil {
+        // Promoting an existing column must not create PDFKit trees for all of its inactive tabs.
+        let path = group.active
+        if Self.isPDFKey(path) && previews[path] == nil {
             let preview = PDFPreview(frame: .zero)
             wirePreview(preview, path: path)
             preview.setMaximumAutomaticWidth(maximumWidth)
@@ -712,10 +773,12 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
     private weak var collapsedBase: NSView?
 
     override var isFlipped: Bool { true }
-    override var dividerThickness: CGFloat { 4 }
+    private let primaryColumns: Bool
+    override var dividerThickness: CGFloat { primaryColumns ? 2 : 4 }
     override var dividerColor: NSColor { line }
 
-    init(frame: NSRect, axis: AdditionalPDFDocks.Axis, ratio: Double, line: NSColor) {
+    init(frame: NSRect, axis: AdditionalPDFDocks.Axis, ratio: Double, line: NSColor, root: Bool) {
+        primaryColumns = root && axis == .columns
         self.ratio = ratio
         self.line = line
         super.init(frame: frame)
@@ -727,7 +790,7 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
     required init?(coder: NSCoder) { nil }
 
     private var available: CGFloat { max(0, (isVertical ? bounds.width : bounds.height) - dividerThickness) }
-    private var minimum: CGFloat { available * 0.1 }
+    private var minimum: CGFloat { min(available / 2, primaryColumns ? 300 : 48) }
 
     func setBaseCollapsed(_ base: NSView, collapsed: Bool) {
         let next = collapsed ? base : nil
@@ -772,7 +835,7 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
         let expectedExtent = isVertical ? expectedFrame.width : expectedFrame.height
         // A temporary minimum-size clamp during window resize should not overwrite the divider preference.
         guard abs(actualExtent - expectedExtent) > 0.5 else { return }
-        let actual = min(max(Double(actualExtent / available), 0.1), 0.9)
+        let actual = min(max(Double(actualExtent / available), minimum / available), 1 - minimum / available)
         if abs(actual - ratio) >= 0.001 {
             ratio = actual
             onMove?(actual)
@@ -839,7 +902,7 @@ private final class AdditionalPDFPane: NSView {
 
     override func layout() {
         super.layout()
-        header.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 42)
+        header.frame = CGRect(x: 0, y: 0, width: bounds.width, height: WorkspaceView.baseTabHeight)
         strip.frame = CGRect(x: 0, y: 0, width: max(1, strip.fittingSize.width), height: header.contentSize.height)
         let footerHeight = pdfStatus.isHidden ? 0 : PDFPreviewStatusBar.rowHeight
         if let view = mountedContent, view.superview === self {

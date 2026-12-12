@@ -1,0 +1,156 @@
+{
+  "before": [
+    {
+      "cost": {
+        "netHeapBytes": 6218384,
+        "settledMilliseconds": 101.560542,
+        "synchronousMilliseconds": 61.44
+      },
+      "cue": [
+        1500,
+        367.5
+      ],
+      "counts": {
+        "controls": 49,
+        "views": 162
+      }
+    },
+    {
+      "counts": {
+        "views": 162,
+        "controls": 49
+      },
+      "cue": [
+        1500,
+        367.5
+      ],
+      "cost": {
+        "settledMilliseconds": 105.460542,
+        "netHeapBytes": 6501696,
+        "synchronousMilliseconds": 65.700958
+      }
+    },
+    {
+      "counts": {
+        "controls": 49,
+        "views": 162
+      },
+      "cost": {
+        "synchronousMilliseconds": 64.39525,
+        "settledMilliseconds": 103.739375,
+        "netHeapBytes": 6415200
+      },
+      "cue": [
+        1500,
+        367.5
+      ]
+    },
+    {
+      "cost": {
+        "synchronousMilliseconds": 63.62375,
+        "netHeapBytes": 6398704,
+        "settledMilliseconds": 103.742334
+      },
+      "counts": {
+        "views": 162,
+        "controls": 49
+      },
+      "cue": [
+        1500,
+        367.5
+      ]
+    },
+    {
+      "cost": {
+        "settledMilliseconds": 118.148042,
+        "netHeapBytes": 6207552,
+        "synchronousMilliseconds": 79.743583
+      },
+      "cue": [
+        1500,
+        367.5
+      ],
+      "counts": {
+        "views": 162,
+        "controls": 49
+      }
+    }
+  ],
+  "after": [
+    {
+      "cost": {
+        "synchronousMilliseconds": 58.860333,
+        "settledMilliseconds": 100.89675,
+        "netHeapBytes": 6703136
+      },
+      "cue": [
+        616.4102564102565,
+        367.5
+      ],
+      "counts": {
+        "views": 158,
+        "controls": 49
+      }
+    },
+    {
+      "counts": {
+        "views": 158,
+        "controls": 49
+      },
+      "cue": [
+        616.4102564102565,
+        367.5
+      ],
+      "cost": {
+        "netHeapBytes": 6758528,
+        "synchronousMilliseconds": 59.418834,
+        "settledMilliseconds": 97.052209
+      }
+    },
+    {
+      "cue": [
+        616.4102564102565,
+        367.5
+      ],
+      "counts": {
+        "views": 158,
+        "controls": 49
+      },
+      "cost": {
+        "netHeapBytes": 6860464,
+        "synchronousMilliseconds": 61.832625,
+        "settledMilliseconds": 102.377042
+      }
+    },
+    {
+      "cue": [
+        616.4102564102565,
+        367.5
+      ],
+      "counts": {
+        "controls": 49,
+        "views": 158
+      },
+      "cost": {
+        "synchronousMilliseconds": 68.811791,
+        "settledMilliseconds": 106.744666,
+        "netHeapBytes": 6736352
+      }
+    },
+    {
+      "counts": {
+        "controls": 49,
+        "views": 158
+      },
+      "cost": {
+        "synchronousMilliseconds": 64.309833,
+        "settledMilliseconds": 103.738416,
+        "netHeapBytes": 6715104
+      },
+      "cue": [
+        616.4102564102565,
+        367.5
+      ]
+    }
+  ]
+}

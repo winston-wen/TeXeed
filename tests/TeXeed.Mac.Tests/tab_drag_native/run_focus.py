@@ -37,6 +37,8 @@ def build(out, revision, tab_grip=False, tab_image=False):
         assert code.count(launch) == 1
         docks.write_text(code.replace(launch, "TabGripCapture.begin(self, item: item, event: next)"))
     fixture_flags = ("-D", "NATIVE_TAB_IMAGE_FIXTURE") if tab_image else ()
+    if "var dragModifiers:" in (path / "AdditionalPDFDocks.swift").read_text():
+        fixture_flags += ("-DLOCAL_SPLITS",)
     subprocess.run(["xcrun", "swiftc", "-O", "-j6", "-swift-version", "5", "-parse-as-library", *fixture_flags,
                     *sorted(path.glob("*.swift")), HERE / "DockDrag.swift", HERE / "FocusProbe.swift",
                     HERE / "DockEdgeProbe.swift", HERE / "DockLayoutProbe.swift", HERE / "MiddleClickProbe.swift", HERE / "TabGripProbe.swift", HERE / "TabContextFocusProbe.swift",

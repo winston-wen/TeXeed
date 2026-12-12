@@ -354,7 +354,11 @@ extension DockFocusProbe {
             $0.delegate?.splitView?($0, shouldHideDividerAt: 0) != true
         }
         try check(visibleDividers.count == splits, "An empty branch took space or a real divider was removed")
+        #if LOCAL_SPLITS
+        try check(liveSidebar(workspace), "The sidebar disappeared with the last base tab")
+        #else
         try check(liveSidebar(workspace) == baseMounted, "Wrong base workspace visibility")
+        #endif
         if !baseMounted, count == 1 {
             let group = try need(mounted.first { $0.accessibilityIdentifier() == "TeXeed.PreviewGroup" }, "Mounted group missing")
             try check(group.convert(group.bounds, to: docks) == docks.bounds, "Sole group does not occupy the available surface")

@@ -57,6 +57,15 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     assert.equal(after.anchor,before.anchor);
     assert(Math.abs(after.offset-before.offset)<2);
     assert.equal(await page.locator('#composer').inputValue(),'草稿2');
+    // A tab remains the owner of its unsent text when its container changes size.
+    await page.locator('#composer').fill('四格未发草稿');
+    await page.setViewportSize({width:586,height:368});
+    await page.locator('[data-tab="chat-0"] .tab-label').click();
+    assert.equal(await page.locator('#composer').inputValue(),'草稿0');
+    await page.locator('[data-tab="chat-2"] .tab-label').click();
+    assert.equal(await page.locator('#composer').inputValue(),'四格未发草稿');
+    await page.locator('#composer').fill('草稿2');
+    await page.setViewportSize({width:900,height:800});
     await page.evaluate(()=>{for(const id of [...openTabs])closeTab(id);});
     await page.reload(); await page.waitForFunction(()=>!document.getElementById('closed').hidden);
     assert.deepEqual(await page.evaluate(()=>reads.filter(k=>k.includes('/body/'))),[],await page.evaluate(()=>window.lastRead));

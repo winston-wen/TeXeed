@@ -28,6 +28,7 @@ def main():
     parser.add_argument("--allow-old-overflow", action="store_true")
     parser.add_argument("--measure-close-range", action="store_true")
     parser.add_argument("--allow-old-close", action="store_true")
+    parser.add_argument("--local-grid", action="store_true")
     parser.add_argument("--drop-scale", action="store_true")
     parser.add_argument("--before-drop-scale", action="store_true")
     parser.add_argument("--pdf-marking", action="store_true", help="Exercise annotation mode across three real PDF panes")
@@ -50,14 +51,16 @@ def main():
             start = code.index("@main struct TeXeedMain")
             end = code.index("@MainActor final class AppDelegate")
             code = code[:start] + code[end:]
-            if args.pdf_marking or args.drop_scale:
+            if args.pdf_marking or args.drop_scale or args.local_grid:
                 code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
             (source / original.name).write_text(code)
         else:
             shutil.copy2(original, source / original.name)
     binary = run / "TeXeedTabDragProbe"
     selected = "TabSwipeProbe.swift" if args.tab_swipe else "OverflowProbe.swift" if args.overflow else "Probe.swift"
-    switches = ["-O", "-j6"] if isolated_workspace else []
+    switches = ["-O", "-j6"] if isolated_workspace else ["-j6"]
+    if "var dragModifiers:" in (source / "AdditionalPDFDocks.swift").read_text():
+        switches += ["-DLOCAL_SPLITS"]
     if args.tab_swipe and not (args.legacy_tab_navigation or args.previous_tab_swipe):
         switches += ["-DTEXEED_TAB_NAVIGATION"]
     subprocess.run(["swiftc", *switches, "-swift-version", "5", "-parse-as-library", *map(str, source.glob("*.swift")),
@@ -86,6 +89,12 @@ def main():
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(run / "core"),
                TEXEED_MAC_BRIDGE=str(bridge))
     print("Evidence:", run, flush=True)
+    if args.local_grid:
+        subprocess.run([binary, "--probe", project, "--drop-scale", "--local-grid", *(["--before-drop-scale"] if args.before_drop_scale else [])], env=env, check=True, timeout=90)
+        if not args.before_drop_scale:
+            subprocess.run([binary, "--probe", project, "--drop-scale", "--local-reopen"], env=env, check=True, timeout=90)
+        print((project / "grid.json").read_text())
+        return
     if args.drop_scale:
         flags = ["--before-drop-scale"] if args.before_drop_scale else []
         subprocess.run([binary, "--probe", project, "--drop-scale", *flags], env=env, check=True, timeout=90)

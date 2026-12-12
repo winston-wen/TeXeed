@@ -55,7 +55,7 @@ Windows 开发会话逐项复核了 `2235abb` 的源码和实测记录。后续�
 | AI 输入区 | 行号取逻辑行首的实际字符矩形，并沿用输入文字的字体、字重和字号。空白从最后的输入位置按 20 DIP 继续排，折行续段不编号。滚动 20 DIP 时实测文字和行号都移动 20 DIP。 [行号源码](../src/TeXeed.App/Controls/TextBoxLineNumbers.cs) |
 | AI 底栏 | 对比权限、用量、模型和推理强度当前值的实际字形中线，0.6.20 实测组内差 0.28 DIP。加号和发送箭头的矢量路径分别是 16×16 和 14×14，居中放在 24 DIP 的控件内。验收图标时一起量有描边的实际图形。 [底栏源码](../src/TeXeed.App/Controls/AiPanel.xaml) |
 | 行内公式和气泡 | 公式各段按 TeX 盒的 SVG 指标恢复基线，并与所在文字行对齐。Windows 原版实测容差小于 0.5 DIP。追问气泡则对齐相邻正文字形的可见中线，原测试容差 1.25 DIP。 [公式指标](../src/TeXeed.App/Controls/ChatSvg.cs) [气泡定位](../src/TeXeed.App/Controls/MarkdownView.BranchLinks.cs) |
-| 侧栏和标签 | 侧栏折叠为 42 DIP 并收起分隔线，恢复时取折叠前的实际宽度。拖动标签按可见标签的中点提示插入位置，松手时换位。溢出时进入边缘 30 DIP 停留区，每 50 ms 滚动 24 DIP。工作区分栏热区宽 52 DIP，角落命中距离最近的一边。 [侧栏源码](../src/TeXeed.App/MainWindow.Navigation.cs) [标签排序](../src/TeXeed.App/Controls/EditorTabStrip.xaml.cs) [分栏落点](../src/TeXeed.App/MainWindow.Tabs.cs) |
+| 侧栏和标签 | 侧栏折叠为 42 DIP 并收起分隔线，恢复时取折叠前的实际宽度。拖动标签按可见标签的中点提示插入位置，松手时换位。溢出时进入边缘 30 DIP 停留区，每 50 ms 滚动 24 DIP。目标栏正文四边的分栏热区各占对应宽度或高度的 24%，角落按占比最近的边判断，占比相同时取上边或下边。 [侧栏源码](../src/TeXeed.App/MainWindow.Navigation.cs) [标签排序](../src/TeXeed.App/Controls/EditorTabStrip.xaml.cs) [分栏落点](../src/TeXeed.App/MainWindow.Tabs.cs) |
 | PDF 视口 | 缩放前保存指针下的页内坐标，窗口重排前保存阅读中心对应的页内坐标。重排后用文档点的屏幕位移补偿滚动，页间空隙吸附最近的页边。核对同一内容点的屏幕位置。 [PDF 锚点源码](../src/TeXeed.App/Controls/PdfPreview.cs) |
 
 | 场景 | Windows | macOS |
@@ -224,9 +224,9 @@ TeX 的「项目文件」在后台读取完整目录。首次打开时显示「�
 
 标签标题和标签内的留白均可起拖。单击留白会聚焦所在栏，保留该栏当前显示的标签。预览眼睛和关闭按钮各自响应点击。 [拖动起点复测](../tests/performance-baselines/macos-tab-padding-drag-20261206/)
 
-标签拖到另一个基础网格时，按目标标签半区插入或在正文区末尾追加。PDF 可以移到窗口边缘建立预览网格，拖回最后一个 PDF 时自动清理原网格。独立预览可同时保留各自的 PDF、页和缩放。几页同时可见时，输入页码或点上一页、下一页，选择的页会被用于保存阅读位置。源文件移到另一基础网格后保留该文档的未保存内容和编辑会话。 [原生拖放目标复测](../tests/TeXeed.Mac.Tests/tab_drag_native/run.py)
+源码、PDF 和会话标签拖到目标标题栏时按插入线排序，拖到另一栏正文中央时追加到末尾。拖到正文边缘时高亮目标栏的一半，松手后只拆分该栏。左右两栏分别向下拆可得到四格，侧栏保持原位。拖回最后一个标签时原网格收起。按住 Shift 拖动 PDF 到分栏区域外侧 7% 可拆出整行或整列。独立预览可同时保留各自的 PDF、页和缩放。几页同时可见时，输入页码或点上一页、下一页，选择的页会被用于保存阅读位置。源文件移到另一基础网格后保留该文档的未保存内容和编辑会话。 [原生拖放目标复测](../tests/TeXeed.Mac.Tests/tab_drag_native/run.py)
 
-工作区只剩一个 PDF 标签时，拖到用于新建独立网格的边缘仍显示半区提示，松手留在原网格。恢复第二个标签后，在同一位置松手可以建立独立网格。 [单标签边缘拖放复测](../tests/performance-baselines/macos-dock-single-tab-20261206/)
+原栏只剩一个标签时，拖到本栏正文边缘不拆分。工作区只剩一个 PDF 标签时，按住 Shift 拖到分栏区域外沿仍显示半区提示，松手留在原网格。恢复第二个标签后，在同一位置松手可以建立独立网格。 [单标签边缘拖放复测](../tests/performance-baselines/macos-dock-single-tab-20261206/)
 
 基础栏所有标签关闭后，独立 PDF 网格占用整个可用工作区。只显示 PDF 网格之间仍需要的分隔线。重新打开源码后，原基础栏位置及分隔比例恢复。单独打开这一工作区也会恢复保存的 PDF 网格。
 

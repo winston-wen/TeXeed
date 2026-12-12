@@ -1012,11 +1012,11 @@ import UniformTypeIdentifiers
         workspace.setPreviewTabs(previews, placingNewTabsIn: compact ? workspace.baseTabLayout.focused : nil,
                                  selection: { [weak self] path in self?.selectPreview(path) },
                                  close: { [weak self] path in self?.closePreview(path) })
-        for path in workspace.additionalDocks.pdfPaths {
-            showDockPDF(path, pdf: state.entries[path]?.pdfPath)
-        }
         if let pendingBaseSelection, activateWorkspaceTab(pendingBaseSelection) {
             self.pendingBaseSelection = nil
+        }
+        for path in workspace.additionalDocks.pdfPaths {
+            showDockPDF(path, pdf: state.entries[path]?.pdfPath)
         }
         workspace.showAI(showingAI, settings: showingAISettings)
         renderBaseTabs()
@@ -1455,6 +1455,8 @@ import UniformTypeIdentifiers
         default: resizing = true
         }
         switch destination {
+        case let .local(target, edge):
+            dock.splitTab(path, beside: target, edge: edge, workspace: workspace)
         case let .edge(edge):
             dockEdge = edge
             dock.add(path, at: edge)
@@ -1994,7 +1996,7 @@ import UniformTypeIdentifiers
             state.updateStatus("Markdown 文档在编辑区实时排版。"); return
         }
         hiddenPreviews.remove(main)
-        if workspace.additionalDocks.preview(for: main) == nil {
+        if !workspace.additionalDocks.paths.contains(main) {
             requestBaseSelection(main)
             loadPrimaryPDF(entry: main, pdf: state.entry?.pdfPath)
         }

@@ -55,6 +55,9 @@ import PDFKit
         delegate.application(app, open: [document])
         try await until("first source file") { window.representedURL?.path == path }
         let workspace = try need(walk(window.contentView).compactMap { $0 as? WorkspaceView }.first, "Workspace missing")
+        #if LOCAL_SPLITS
+        workspace.additionalDocks.dragModifiers = { [.shift] }
+        #endif
         let docks = workspace.additionalDocks
         let settings = "texeed://ai-settings"
 

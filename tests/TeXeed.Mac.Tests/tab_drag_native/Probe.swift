@@ -48,6 +48,23 @@ private struct DockProbe {
         let workspace = try need(walk(window.contentView).compactMap { $0 as? WorkspaceView }.first, "Workspace missing")
         window.setContentSize(NSSize(width: 1500, height: 960))
         let docks = workspace.additionalDocks
+        #if LOCAL_SPLITS
+        // Outer-edge scenarios exercise Shift; the four-cell scenario uses no modifier.
+        docks.dragModifiers = { CommandLine.arguments.contains("--local-grid") ? [] : [.shift] }
+        #endif
+        if CommandLine.arguments.contains("--local-reopen") {
+            let saved = try JSONDecoder().decode(AdditionalPDFDocks.Layout.self,
+                from: Data(contentsOf:project.appendingPathComponent("four.json")))
+            let ai = try need(saved.paths.first { $0.hasPrefix("texeed://ai/") }, "no conversation")
+            try await until("reopening four cells and draft") {
+                guard docks.layoutState == saved, let pane = conversationPane(ai, workspace: workspace),
+                      !pane.isHiddenOrHasHiddenAncestor, docks.preview(for: b)?.pageCount == 2,
+                      docks.preview(for: c)?.pageCount == 3 else { return false }
+                return (try? conversationComposer(pane).string) == "四格未发草稿"
+            }
+            log("PASS fresh process restored four cells, both PDFs and conversation draft")
+            return
+        }
         if CommandLine.arguments.contains("--reopen") {
             let fixture = try JSONDecoder().decode(PersistedFixture.self, from: Data(contentsOf: project.appendingPathComponent("dock-state.json")))
             do {
@@ -100,6 +117,74 @@ private struct DockProbe {
             paper.jumpToPage(2)
             let initial = try need(paper.readingState(), "initial")
             try check(initial.fitWidth && initial.page == 2, "initial page and fit")
+            if CommandLine.arguments.contains("--local-grid") {
+                let rail = try need(walk(workspace).first { $0.accessibilityIdentifier() == "TeXeed.SidebarRail" }, "rail")
+                let sidebar = rail.convert(rail.bounds, to: workspace)
+                let left = workspace.sourceEditor(in: .left)
+                let target = left.convert(CGPoint(x: left.bounds.midX, y: left.bounds.midY), to: docks)
+                let bottomLeft = docks.convert(CGPoint(x: target.x, y: 6), to: nil)
+                let drag = DockDrag(source: try header(c, workspace), point: bottomLeft)
+                let before = workspace.baseTabLayout
+                try check(docks.draggingEntered(drag) == .move, "left bottom")
+                let cue = try need(docks.destination(for: c, at: bottomLeft)?.frame, "no cue")
+                let baseline = CommandLine.arguments.contains("--before-drop-scale")
+                if !baseline {
+                    try check(abs(cue.width-left.bounds.width)<4 && abs(cue.height-docks.bounds.height/2)<2, "local cue: \(cue) vs \(left.bounds)")
+                    for (proportion, split) in [(0.239,true),(0.241,false)] {
+                        let location = docks.convert(CGPoint(x:target.x,y:(docks.bounds.height-42)*proportion),to:nil)
+                        let rectangle = try need(docks.destination(for:c,at:location)?.frame,"missing body target")
+                        try check((rectangle.height < docks.bounds.height*0.75) == split, "24% band")
+                    }
+                }
+                docks.draggingExited(drag)
+                try check(workspace.baseTabLayout == before && docks.paths.isEmpty, "cancel changed order")
+                try check(docks.draggingEntered(drag) == .move, "reentry")
+                let cost = try await measureLayout(in: workspace) { docks.performDragOperation(drag) }
+                let values: [String:Any] = ["counts":cost.counts,"cost":cost.statistics,"cue":[cue.width,cue.height]]
+                try JSONSerialization.data(withJSONObject: values).write(to:project.appendingPathComponent("grid.json"))
+                if baseline { return }
+                try await until("left bottom PDF") { docks.preview(for:c)?.pageCount == 3 }
+                let lower = try need(docks.preview(for:c), "lower")
+                let right = try need(docks.preview(for:b), "upper right")
+                let bottomRight = docks.convert(CGPoint(x:docks.bounds.width*0.78,y:8), to:nil)
+                try drop(b,at:bottomRight,into:workspace)
+                try await until("right split") { docks.preview(for:b)?.pageCount == 2 && docks.preview(for:a)?.pageCount == 1 }
+                let upper = try need(docks.preview(for:a), "upper")
+                let frames = [left, lower, upper, right].map { ($0 as NSView).convert($0.bounds,to:docks) }
+                log("four cells \(frames)")
+                try check(frames[0].minY > frames[1].midY && frames[2].minY > frames[3].midY && frames[3].minX > frames[1].midX, "wrong cells")
+                try check(rail.convert(rail.bounds,to:workspace) == sidebar, "rail moved")
+                try check(docks.destination(for:b,at:bottomRight) == nil, "split a lone tab")
+                let middle = upper.convert(CGPoint(x:upper.bounds.midX,y:upper.bounds.midY),to:nil)
+                try drop(b,at:middle,into:workspace)
+                try check(docks.layoutState?.groups.count == 2 && docks.layoutState?.group(containing:a)?.active == b, "merge")
+                log("PASS local four cells, 24% boundaries, cancellation, merge")
+                try trigger("AI", "AI 对话")
+                func activeAI() -> String? {
+                    let keys = workspace.baseTabLayout.left.tabs + workspace.baseTabLayout.right.tabs + docks.paths
+                    return keys.first { $0.hasPrefix("texeed://ai/") }
+                }
+                try await until("opening AI in merged pane") {
+                    guard let key = activeAI(), let pane = conversationPane(key, workspace: workspace) else { return false }
+                    return (try? conversationComposer(pane).isEditable) == true
+                }
+                let key = try need(activeAI(), "no AI key")
+                let ai = try need(conversationPane(key, workspace: workspace), "AI disappeared")
+                let text = try conversationComposer(ai)
+                text.insertText("四格未发草稿",replacementRange:NSRange(location:0,length:0))
+                try drop(key,at:bottomRight,into:workspace)
+                try await until("conversation in lower right") {
+                    docks.layoutState?.group(containing:key)?.active == key && !ai.isHiddenOrHasHiddenAncestor
+                        && ai.convert(ai.bounds,to:docks).midY < docks.bounds.midY && text.string == "四格未发草稿"
+                }
+                let saved = try need(docks.layoutState, "missing layout")
+                try check(saved.groups.count == 3, "unexpected extra group")
+                try JSONEncoder().encode(saved).write(to:project.appendingPathComponent("four.json"))
+                try await Task.sleep(for:.milliseconds(950))
+                UserDefaults.standard.synchronize()
+                log("PASS mixed PDF/source/AI local split")
+                return
+            }
             let drag = DockDrag(source: try header(c, workspace), point: edge(docks, x: 0.995, y: 0.5))
             try check(docks.draggingEntered(drag) == .move, "Right edge failed")
             let cost = try await measureLayout(in: workspace) { docks.performDragOperation(drag) }
@@ -155,8 +240,8 @@ private struct DockProbe {
         log("PASS three independent TeX builds created 1-, 2- and 3-page PDF previews and AI Settings opened in the tab strip")
 
         workspace.layoutSubtreeIfNeeded()
-        let roomyTop = CGPoint(x: docks.bounds.midX, y: docks.bounds.maxY - 51)
-        let belowTop = CGPoint(x: roomyTop.x, y: docks.bounds.maxY - 53)
+        let roomyTop = CGPoint(x: docks.bounds.midX, y: docks.bounds.maxY * 0.931)
+        let belowTop = CGPoint(x: roomyTop.x, y: docks.bounds.maxY * 0.929)
         try check(docks.destination(for: c, at: docks.convert(roomyTop, to: nil))?.destination == .edge(.top)
                   && docks.destination(for: c, at: docks.convert(belowTop, to: nil))?.destination != .edge(.top),
                   "Top split outside the title strip is unavailable")

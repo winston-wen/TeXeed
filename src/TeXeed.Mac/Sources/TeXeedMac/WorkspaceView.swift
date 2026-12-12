@@ -724,7 +724,7 @@ enum WorkspaceTabLocation: Hashable {
     private var logMountConstraints: [NSLayoutConstraint] = []
     private var logHeight: NSLayoutConstraint?
     private var visibleSourceGroups: Set<WorkspaceTabGroup> = []
-    private static let baseTabHeight: CGFloat = 42
+    static let baseTabHeight: CGFloat = 42
     private static let paneStatusHeight: CGFloat = 28
     private static let compileOutputHeight: CGFloat = 206
     private let logText = NSTextView()
@@ -803,7 +803,8 @@ enum WorkspaceTabLocation: Hashable {
         sidebarPane.translatesAutoresizingMaskIntoConstraints = false
         sidebarDivider.translatesAutoresizingMaskIntoConstraints = false
         split.translatesAutoresizingMaskIntoConstraints = false
-        addPinned(additionalDocks, to: self)
+        additionalDocks.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(additionalDocks)
         additionalDocks.setBaseWorkspace(baseWorkspace)
         additionalDocks.onDrop = { [weak self] path, target in self?.onPreviewDock?(path, target) ?? false }
         additionalDocks.onRemovedGroups = { [weak self] ids in
@@ -823,33 +824,38 @@ enum WorkspaceTabLocation: Hashable {
         }
         additionalDocks.baseTarget = { [weak self] location in self?.baseTabTarget(at: location) }
         additionalDocks.baseOwner = { [weak self] path in self?.baseTabLayout.group(owning: path) }
+        additionalDocks.baseCount = { [weak self] group in self?.baseTabLayout[group].tabs.count ?? 0 }
         additionalDocks.canSplitBase = { [weak self] in
             guard let self else { return false }
             return baseTabLayout.left.tabs.isEmpty || baseTabLayout.right.tabs.isEmpty
         }
-        baseWorkspace.addSubview(railHost)
-        baseWorkspace.addSubview(sidebarPane)
+        addSubview(railHost)
+        addSubview(sidebarPane)
         baseWorkspace.addSubview(split)
-        baseWorkspace.addSubview(sidebarDivider)
+        addSubview(sidebarDivider)
         sidebarWidthConstraint = sidebarPane.widthAnchor.constraint(equalToConstant: expandedSidebarWidth - Self.railWidth)
-        sidebarDividerSpacing = split.leadingAnchor.constraint(equalTo: sidebarPane.trailingAnchor,
+        sidebarDividerSpacing = additionalDocks.leadingAnchor.constraint(equalTo: sidebarPane.trailingAnchor,
                                                                constant: WorkspaceDivider.lineWidth)
         baseSplitMinimumWidth = split.widthAnchor.constraint(greaterThanOrEqualToConstant: split.minimumWidth)
         split.trailingAnchor.constraint(equalTo: baseWorkspace.trailingAnchor).priorityActivate(.defaultHigh)
         NSLayoutConstraint.activate([
-            railHost.leadingAnchor.constraint(equalTo: baseWorkspace.leadingAnchor),
-            railHost.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
-            railHost.bottomAnchor.constraint(equalTo: baseWorkspace.bottomAnchor),
+            railHost.leadingAnchor.constraint(equalTo: self.leadingAnchor),
+            railHost.topAnchor.constraint(equalTo: self.topAnchor),
+            railHost.bottomAnchor.constraint(equalTo: self.bottomAnchor),
             railHost.widthAnchor.constraint(equalToConstant: Self.railWidth),
             sidebarPane.leadingAnchor.constraint(equalTo: railHost.trailingAnchor),
-            sidebarPane.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
-            sidebarPane.bottomAnchor.constraint(equalTo: baseWorkspace.bottomAnchor),
+            sidebarPane.topAnchor.constraint(equalTo: self.topAnchor),
+            sidebarPane.bottomAnchor.constraint(equalTo: self.bottomAnchor),
             sidebarWidthConstraint,
             sidebarDivider.leadingAnchor.constraint(equalTo: sidebarPane.trailingAnchor, constant: -WorkspaceDivider.overlap),
-            sidebarDivider.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
-            sidebarDivider.bottomAnchor.constraint(equalTo: baseWorkspace.bottomAnchor),
+            sidebarDivider.topAnchor.constraint(equalTo: self.topAnchor),
+            sidebarDivider.bottomAnchor.constraint(equalTo: self.bottomAnchor),
             sidebarDivider.widthAnchor.constraint(equalToConstant: WorkspaceDivider.hitWidth),
             sidebarDividerSpacing,
+            additionalDocks.trailingAnchor.constraint(equalTo: trailingAnchor),
+            additionalDocks.topAnchor.constraint(equalTo: topAnchor),
+            additionalDocks.bottomAnchor.constraint(equalTo: bottomAnchor),
+            split.leadingAnchor.constraint(equalTo: baseWorkspace.leadingAnchor),
             baseSplitMinimumWidth,
             split.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
             split.bottomAnchor.constraint(equalTo: baseWorkspace.bottomAnchor)
