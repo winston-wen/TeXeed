@@ -1751,14 +1751,17 @@ enum ProjectFileRenameConflict: Error {
                 var request = BridgeRequest("aiAnnotationAdd")
                 request.root = projectRoot
                 request.conversationId = id
-                request.preserveActiveConversation = onOpenConversation != nil
+                // Document pins and their receiving conversation must survive the same save.
+                let document = input.kind == "source" || input.kind == "pdf"
+                request.preserveActiveConversation = !document && onOpenConversation != nil
+                request.selectedBodyOnly = document
                 request.annotation = input
                 let prior = Set(conversation?.references.map { $0.id } ?? [])
                 let result: AINotebook = try await Bridge.required(request)
                 guard root == projectRoot, selectedID == id else { return }
                 apply(result, selection: id, replaceDraft: false)
                 if let added = conversation?.references.last(where: { !prior.contains($0.id) }) {
-                    if input.kind == "source" || input.kind == "pdf" { onDocumentAnnotationAdded?() }
+                    if document { onDocumentAnnotationAdded?() }
                     editAnnotation(added, anchor: anchor, position: position, isCurrentSource: isCurrentSource)
                 }
             } catch { alert(error) }

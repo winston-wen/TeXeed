@@ -694,7 +694,13 @@ import UniformTypeIdentifiers
             guard let self, let controller, let root = state.entry?.project.root, root == controller.projectRoot,
                   let id = controller.currentConversationID, conversationTabs[id]?.controller === controller,
                   recentConversationID != id else { return }
-            rememberConversationFocus(id, root: root)
+            if conversationFocusWrites[root] != nil {
+                // Serialize behind an outstanding tab change that could overwrite the annotation save.
+                rememberConversationFocus(id, root: root)
+            } else {
+                recentConversationID = id
+                if aiHistoryOpen && !aiHistoryPane.isHiddenOrHasHiddenAncestor { aiHistoryPane.refresh() }
+            }
             synchronizeDocumentAnnotationPins()
         }
         controller.onPinsChanged = { [weak self] in self?.refreshCrossPins() }

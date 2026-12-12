@@ -141,10 +141,21 @@ import PDFKit
             let active = delegate.selectedPDFConversationKey
             try check(active == initial.activeConversationId, "original conversation not visible")
             let page = try require(viewer.document?.page(at:0), "first PDF page")
-            viewer.currentSelection = page.selection(for: NSRange(location: 0, length: 6))
+            let closing = CommandLine.arguments.contains("--close-target")
+            viewer.currentSelection = closing ? nil : page.selection(for: NSRange(location: 0, length: 6))
             let menu = pdf.contextMenu(at: viewer.convert(viewer.convert(points[0], from:page),to:nil))
             let index = try require(menu.items.firstIndex { ($0 as? AIAnnotationMenuItem)?.conversationID == "target" }, "PDF target item")
             menu.performActionForItem(at:index)
+            if closing {
+                try check(pdf.pdfPinFixtureIsMarking, "PDF not armed")
+                delegate.closeProbeTarget()
+                let doc = try require(viewer.documentView, "PDF document")
+                let box = CGRect(origin:points[0],size:CGSize(width:40,height:18))
+                pdf.finishProbeRegion(doc.convert(viewer.convert(box, from:page),from:viewer))
+                try await wait("PDF closed target") { delegate.probeStatus == "批注目标会话已关闭。" }
+                try check(pdf.pdfPinFixtureIsMarking && input() == nil, "PDF should stay armed")
+                return ["closedTarget":true, "stillMarking":true]
+            }
             try await wait("PDF annotation input") { input() != nil }
             let field = try require(input(), "PDF annotation input")
             try check(pdf.annotationDestinations?().first?.id == "target" && delegate.selectedPDFConversationKey == active,

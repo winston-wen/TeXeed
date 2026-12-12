@@ -86,7 +86,8 @@ import Darwin
             }
             let original = workspace.baseTabLayout.right.active
             let range = (reader.string as NSString).range(of: "First sentence.")
-            reader.setSelectedRange(range)
+            let closing = CommandLine.arguments.contains("--close-target")
+            reader.setSelectedRange(closing ? NSRange(location:range.location,length:0) : range)
             let rect = reader.firstRect(forCharacterRange: range, actualRange: nil)
             let mouse = try need(NSEvent.mouseEvent(with: .rightMouseDown,
                 location: window.convertPoint(fromScreen: NSPoint(x: rect.midX, y: rect.midY)), modifierFlags: [],
@@ -100,6 +101,15 @@ import Darwin
                 NSApp.windows.flatMap { views($0.contentView) }.compactMap { $0 as? NSTextView }.first {
                     $0.accessibilityLabel() == "批注文本" && $0.window?.isVisible == true && $0.window?.firstResponder === $0
                 }
+            }
+            if closing {
+                try check(workspace.editor.markingSource, "source not armed")
+                delegate.closeProbeTarget()
+                reader.setSelectedRange(range)
+                workspace.editor.beginAnnotation()
+                try check(delegate.probeStatus == "批注目标会话已关闭。" && workspace.editor.markingSource && editor() == nil,
+                          "source closed target: " + delegate.probeStatus)
+                return ["closedTarget":true, "stillMarking":true]
             }
             let input: NSTextView = try await until("target editor") { editor() }
             let elapsed = Double(DispatchTime.now().uptimeNanoseconds-start)/1e6

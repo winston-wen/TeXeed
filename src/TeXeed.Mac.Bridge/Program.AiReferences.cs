@@ -140,7 +140,7 @@ internal static partial class Program
             var rendered = request.PreserveActiveConversation == true ? request.ConversationId : conversation.Id;
             return NotebookSnapshot(book, rendered, branchConversationId: conversation.Id);
         }
-        return NotebookSnapshot(book, conversation.Id);
+        return NotebookSnapshot(book, conversation.Id, selectedBodyOnly: request.SelectedBodyOnly == true);
     }
 
     private static AiEntry FindReferenceEntry(AiConversation conversation, string? id) =>

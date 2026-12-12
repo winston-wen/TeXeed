@@ -30,6 +30,8 @@ def build(root, directory, geometry=False):
 @MainActor extension AppDelegate {
     var probeSourcePinConversationID: String? { ai.currentConversationID }
     func probeOpenSourceForPin(_ path: String) { selectSource(path) }
+    func closeProbeTarget() { closeWorkspaceTabs([Self.conversationKey("target")]) }
+    var probeStatus: String { state.status }
     func probeAnnotationPair() {
         openAIConversation("target", destination: .base(.right))
         openAIConversation("source-annotation-fixture", destination: .base(.right))
@@ -84,9 +86,12 @@ def main():
     parser.add_argument("--candidate-probe", type=Path)
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--target", action="store_true")
+    parser.add_argument("--close-target", action="store_true")
     parser.add_argument("--geometry", action="store_true")
     parser.add_argument("--same-pin", action="store_true", help="Compare the same pin gesture in both builds")
     args = parser.parse_args()
+    if args.close_target:
+        args.target = True
     if not args.geometry and args.bridge is None:
         parser.error("--bridge is required for the complete workspace probe")
     args.output.mkdir(parents=True, exist_ok=True)
@@ -117,7 +122,7 @@ def main():
         for label, probe, bridge in binaries if index % 2 == 0 else list(reversed(binaries)):
             folder = run / f"{label}-{index}"
             env = seed(folder, bridge, target=args.target)
-            result = subprocess.run([probe, *(["--target"] if args.target else []), "--before" if label == "before" and not args.same_pin else "--native"],
+            result = subprocess.run([probe, *(["--target"] if args.target else []), *(["--close-target"] if args.close_target else []), "--before" if label == "before" and not args.same_pin else "--native"],
                                     capture_output=True, text=True, env=env, timeout=30)
             (folder / "appkit.log").write_text(result.stdout + result.stderr)
             if result.returncode:

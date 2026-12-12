@@ -73,6 +73,8 @@ extension AppDelegate {
         else { update() }
     }
 
+    func closeProbeTarget() { closeWorkspaceTabs([Self.conversationKey("target")]) }
+    var probeStatus: String { state.status }
     func openPDFTargetPair(_ id: String) {
         openAIConversation("target")
         openAIConversation(id)
@@ -99,6 +101,7 @@ extension AIWorkspaceController {
     preview.write_text(preview.read_text() + """
 extension PDFPreview {
     var pdfPinFixtureIsMarking: Bool { marking }
+    func finishProbeRegion(_ bounds: CGRect) { captureAnnotation(bounds) }
 }
 """)
     dialogs = inputs / "AIConversationDialogs.swift"
@@ -161,6 +164,7 @@ def main():
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--target", action="store_true")
+    parser.add_argument("--close-target", action="store_true")
     parser.add_argument("--context-change", action="store_true")
     parser.add_argument("--cold", action="store_true")
     parser.add_argument("--keyboard", action="store_true")
@@ -172,6 +176,8 @@ def main():
     parser.add_argument("--wait-file", type=Path)
     parser.add_argument("--same-pin", action="store_true", help="Compare the same pin gesture in both builds")
     args = parser.parse_args()
+    if args.close_target:
+        args.target = True
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="pins-"))
     print(f"Evidence: {run}", flush=True)
@@ -209,14 +215,16 @@ def main():
     else:
         binary = args.binary or build(args.source_dir, run / "build")
         print(json.dumps(exercise(run / "sample", binary, args.bridge, args.baseline,
-                                  target=args.target, context_change=args.context_change, cold=args.cold, keyboard=args.keyboard, marking_menu=args.marking_menu), ensure_ascii=False))
+                                  close_target=args.close_target, target=args.target, context_change=args.context_change, cold=args.cold, keyboard=args.keyboard, marking_menu=args.marking_menu), ensure_ascii=False))
 
 
-def exercise(directory, binary, bridge, baseline, cold=False, keyboard=False, marking_menu=False, timing_only=False, context_change=False, target=False):
+def exercise(directory, binary, bridge, baseline, cold=False, keyboard=False, marking_menu=False, timing_only=False, context_change=False, target=False, close_target=False):
     project, env = seed(directory, bridge.resolve(), marking_menu=marking_menu, target=target)
     flags = ["--baseline"] if baseline else []
     if target:
         flags.append("--target")
+    if close_target:
+        flags.append("--close-target")
     if context_change:
         flags.append("--context-change")
     if cold:

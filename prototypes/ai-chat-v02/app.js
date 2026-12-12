@@ -50,7 +50,7 @@ let activeView=state.active,openTabs=(state.openTabs||[state.active]).filter(id=
  state.conversations.some(c=>c.id===(relationId(id)??id)));
 const branchNavigation=TeXeedBranchNavigation.mount({conversations:()=>state.conversations,current,
  open:openConversation,returnToSource:returnBranchOrigin,openGraph:showView});
-let annotationOwner=null,answerMarkTarget=null,documentTargetID=null;
+let annotationOwner=null,answerMarkTarget=null,documentTargetID=state.documentTargetID??null;
 let running=null,editing=null,context=null,searchQuery=null,matchIndex=0,matches=[];
 let composerItems=null;
 let composerChoices=null;
@@ -1337,7 +1337,7 @@ function openEditor(id,owner=current()){
  const e=owner.entries.find(e=>e.id===id);if(!e)return;
  commitAnnotation();annotationOwner=owner;deleteKeyboardAt=0;editing=id;annotationPosition=null;
  if((e.sources?.length||e.pdf?.length)&&!e.block&&owner!==documentAnnotationTarget()&&openTabs.includes(owner.id)){
-  documentTargetID=owner.id;renderPDFPins();refreshSourcePins?.();
+  state.documentTargetID=documentTargetID=owner.id;persist();renderPDFPins();refreshSourcePins?.();
  }
  annotationCanDrag=!!(e.block&&$(e.block)?.closest('.answer'));
  const popup=$('annotation-editor'),input=$('annotation-input');
@@ -1733,8 +1733,12 @@ function showView(id){
  if(id==='history')historyDialog.open();if(graph!=null)branchNavigation.renderGraph(graph);
  renderTabs();persist();
 }
-function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();documentTargetID=null;saveReading();if(state.active!==id){$('search-input').value='';searchQuery=null;matches=[];matchIndex=0;updateSearchCount();}state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
+function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();state.documentTargetID=documentTargetID=null;saveReading();if(state.active!==id){$('search-input').value='';searchQuery=null;matches=[];matchIndex=0;updateSearchCount();}state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
 function closeTab(id){if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();const graph=relationId(id);if(graph!=null)branchNavigation.closeGraph(graph);stopConversation(id);window.turnRevision?.closeConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(toolTab(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=$('relations-view').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();
+ if(documentTargetID===id){
+  if(annotationOwner?.id===id)commitAnnotation();
+  state.documentTargetID=documentTargetID=null;renderPDFPins();refreshSourcePins?.();
+ }
  const closed=state.conversations.find(c=>c.id===id);
  if(persist()&&closed&&!requests.has(id))conversationStorage.release(closed);
 }
