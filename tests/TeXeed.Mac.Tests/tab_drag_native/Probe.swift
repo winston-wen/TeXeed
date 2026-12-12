@@ -101,13 +101,9 @@ private struct DockProbe {
         workspace.layoutSubtreeIfNeeded()
         let roomyTop = CGPoint(x: docks.bounds.midX, y: docks.bounds.maxY - 51)
         let belowTop = CGPoint(x: roomyTop.x, y: docks.bounds.maxY - 53)
-        let leftCorner = CGPoint(x: 10, y: docks.bounds.maxY - 31)
-        let topCorner = CGPoint(x: 32, y: docks.bounds.maxY - 9)
         try check(docks.destination(for: c, at: docks.convert(roomyTop, to: nil))?.destination == .edge(.top)
-                  && docks.destination(for: c, at: docks.convert(belowTop, to: nil))?.destination != .edge(.top)
-                  && docks.destination(for: c, at: docks.convert(leftCorner, to: nil))?.destination == .edge(.left)
-                  && docks.destination(for: c, at: docks.convert(topCorner, to: nil))?.destination == .edge(.top),
-                  "Workspace perimeter does not use the 52-point nearest-edge rule")
+                  && docks.destination(for: c, at: docks.convert(belowTop, to: nil))?.destination != .edge(.top),
+                  "Top split outside the title strip is unavailable")
         try drop(c, at: docks.convert(roomyTop, to: nil), into: workspace)
         try check(docks.preview(for: c)?.pageCount == 3, "Top edge split failed to mount its own PDF")
         let topReturn = try need(workspace.preview.superview, "Missing base pane after top split")
@@ -142,7 +138,14 @@ private struct DockProbe {
         let pdfHover = DockDrag(source: draggedPDF, point: cTabRight)
         let previousBaseFocus = workspace.baseTabLayout.focused
         try check(docks.draggingEntered(pdfHover) == .move, "The PDF strip rejected its own tab")
-        try assertGroup(firstID, tabs: [a, c, b], active: c, in: docks)
+        try assertGroup(firstID, tabs: [a, b, c], active: c, in: docks)
+        let marker = try need(docks.destination(for: b, at: cTabRight)?.frame, "Missing insertion marker")
+        let strip = try need(cChip.enclosingScrollView, "Missing tab strip")
+        let stripFrame = strip.convert(strip.bounds, to: docks)
+        try check(marker.width == 3 && marker.minY == stripFrame.minY + 4 && marker.maxY == stripFrame.maxY - 4,
+                  "Insertion marker does not follow strip edges")
+        try check(walk(docks).contains { ($0 as? NSTextField)?.stringValue == draggedPDF.title && $0.superview?.superview === docks },
+                  "Missing native dragged title")
         let hoveredPDF = try header(b, workspace)
         try check(hoveredPDF === draggedPDF && draggedPDF.window === window,
                   "Hover replaced or detached the native drag source")
@@ -151,7 +154,7 @@ private struct DockProbe {
         try assertGroup(firstID, tabs: [a, c, b], active: c, in: docks)
         try check(docks.preview(for: b) === bPreview && bPreview.superview == nil && workspace.baseTabLayout.focused == previousBaseFocus,
                   "Same-strip reorder changed the active PDF or base focus")
-        log("PASS tab midpoint insertion, page-body append, live same-group reorder, unchanged native tab/active page and hidden background PDF")
+        log("PASS tab midpoint insertion, page-body append, release-only same-group reorder, unchanged native tab/active page and hidden background PDF")
 
         workspace.layoutSubtreeIfNeeded()
         let oldLayout = docks.layoutState
@@ -190,16 +193,19 @@ private struct DockProbe {
         let sourceHover = DockDrag(source: nativeSource, point: sourceChip.convert(
             NSPoint(x: sourceChip.bounds.midX + 1, y: sourceChip.bounds.midY), to: nil
         ))
-        try check(docks.draggingEntered(sourceHover) == .move && workspace.baseTabLayout.left.tabs.suffix(3) == [sourceA, sourceC, sourceB],
-                  "Source strip did not reorder before release")
+        try check(docks.draggingEntered(sourceHover) == .move && workspace.baseTabLayout.left.tabs.suffix(3) == [sourceA, sourceB, sourceC],
+                  "Source strip reordered before release")
         let hoveredSource = try header(sourceB, workspace)
         try check(hoveredSource === nativeSource && nativeSource.window === window && window.firstResponder === sourceResponder
                   && workspace.baseTabLayout.focused == .left && workspace.activeBaseTab(in: .left) == sourceA,
                   "Source-strip hover replaced its button or changed focus/selection")
         docks.draggingExited(sourceHover)
-        try check(workspace.baseTabLayout.left.tabs.suffix(3) == [sourceA, sourceC, sourceB],
-                  "Outside cancellation incorrectly rolled back WPF's completed live reorder")
-        log("PASS base strip reorders live while keeping the previous active document, and outside cancellation preserves the order without moving groups")
+        try check(workspace.baseTabLayout.left.tabs.suffix(3) == [sourceA, sourceB, sourceC],
+                  "Canceled drag changed source order")
+        try check(docks.draggingEntered(sourceHover) == .move && docks.performDragOperation(sourceHover) &&
+                  workspace.baseTabLayout.left.tabs.suffix(3) == [sourceA, sourceC, sourceB],
+                  "Release did not insert the source at the indicated slot")
+        log("PASS source strip preserves order until release and ignores canceled drags")
         try click(header(sourceC, workspace))
         let oldEditor = workspace.sourceEditor(in: .left)
         let input = try need(walk(oldEditor).compactMap { $0 as? NSTextView }.first { $0.isEditable && $0.string.contains("article-gamma") },
@@ -292,9 +298,15 @@ private struct DockProbe {
         let thirdPreview = try need(docks.preview(for: c), "Missing right PDF")
         try await until("Two independent PDFs remained present after nested splits") { secondPreview.pageCount == 2 && thirdPreview.pageCount == 3 }
         let extra = try need(secondPreview.superview, "The bottom PDF did not mount")
-        let rejected = DockDrag(source: try header(sourceC, workspace),
-                                point: extra.convert(NSPoint(x: extra.bounds.midX, y: extra.bounds.midY), to: nil))
-        try check(docks.draggingEntered(rejected).isEmpty && !docks.performDragOperation(rejected), "An extra PDF group accepted a source")
+        try drop(sourceC, at: extra.convert(NSPoint(x: extra.bounds.midX, y: extra.bounds.midY), to: nil), into: workspace)
+        try check(docks.layoutState?.group(containing: sourceC)?.active == sourceC &&
+                  docks.layoutState?.group(containing: b)?.tabs.contains(sourceC) == true,
+                  "Dropping a source over a PDF body did not merge the tabs")
+        workspace.layoutSubtreeIfNeeded()
+        try drop(sourceC, at: secondPane.convert(NSPoint(x: secondPane.bounds.midX, y: secondPane.bounds.midY), to: nil), into: workspace)
+        try check(workspace.activeBaseTab(in: .right) == sourceC && rightSource.text.hasPrefix(draft),
+                  "Moving a source through a PDF group lost its draft")
+        try click(header(secondConversation, workspace))
         try click(header(b, workspace))
         secondPreview.restoreReadingState(.init(page: 2, zoom: 1.17, fitWidth: false, x: nil, y: nil))
         thirdPreview.restoreReadingState(.init(page: 3, zoom: 1.28, fitWidth: false, x: nil, y: nil))

@@ -1436,7 +1436,9 @@ enum WorkspaceTabLocation: Hashable {
             let view = group == .left ? editorPane : primaryPreviewPane
             guard !view.isHiddenOrHasHiddenAncestor, view.bounds.contains(view.convert(location, from: nil)) else { continue }
             let scroll = group == .left ? leftTabsScroll : rightTabsScroll
-            return (group, scroll.insertionIndex(at: location), view.convert(view.bounds, to: additionalDocks))
+            let index = scroll.insertionIndex(at: location)
+            return (group, index, index.map { scroll.insertionMarker($0, in: additionalDocks) }
+                    ?? view.convert(view.bounds, to: additionalDocks))
         }
         return nil
     }

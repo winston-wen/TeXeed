@@ -129,6 +129,17 @@ final class WorkspaceTabStrip: NSScrollView {
         return items.arrangedSubviews.firstIndex { point.x < $0.frame.midX } ?? items.arrangedSubviews.count
     }
 
+    func insertionMarker(_ index: Int, in overlay: NSView) -> CGRect {
+        let tabs = items?.arrangedSubviews ?? []
+        let chip = index < tabs.count ? tabs[index] : tabs.last
+        let edge = chip.map { view in
+            let box = view.convert(view.bounds, to: self)
+            return index < tabs.count ? box.minX : box.maxX
+        } ?? bounds.minX
+        let x = max(bounds.minX, min(edge, bounds.maxX - 3))
+        return convert(CGRect(x: x, y: bounds.minY + 4, width: 3, height: max(0, bounds.height - 8)), to: overlay)
+    }
+
     func edgeStep(at windowPoint: CGPoint) -> CGFloat? {
         let point = convert(windowPoint, from: nil)
         guard bounds.contains(point) else { return nil }

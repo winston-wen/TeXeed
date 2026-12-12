@@ -79,7 +79,7 @@ private struct OverflowProbe {
         }
 
         func drag(_ key: String, in strip: NSScrollView, nearRightEdge: Bool,
-                  immediate: Bool = false) async throws -> [String: Any] {
+                  immediate: Bool = true) async throws -> [String: Any] {
             let from = strip.contentView.bounds.minX
             let local = CGPoint(x: nearRightEdge ? strip.bounds.maxX - 14 : strip.bounds.minX + 14, y: strip.bounds.midY)
             let location = strip.convert(local, to: nil)
@@ -109,7 +109,9 @@ private struct OverflowProbe {
             try await Task.sleep(for: .milliseconds(110))
             try check(strip.contentView.bounds.minX == after, "Edge scrolling persisted after cancellation")
             let placementUnchanged: Bool
-            if case let (.dock(first, _), .dock(second, _)) = (target, nextTarget) {
+            if case let (.base(first, _, false), .base(second, _, false)) = (target, nextTarget) {
+                placementUnchanged = first == second
+            } else if case let (.dock(first, _), .dock(second, _)) = (target, nextTarget) {
                 placementUnchanged = first == second
             } else {
                 placementUnchanged = target == nextTarget
@@ -124,7 +126,7 @@ private struct OverflowProbe {
                 let fractionalSteps = distance / 24
                 try check(distance >= 72 && abs(fractionalSteps.rounded() - fractionalSteps) < 0.01,
                           "Stationary drag did not scroll in 24-point steps: \(samples)")
-                try check(abs(arrival - from - (immediate ? 24 : 0)) < 0.01,
+                try check(abs(arrival - from - (immediate ? (nearRightEdge ? 24 : -24) : 0)) < 0.01,
                           "Unexpected initial step from \(from) to \(arrival)")
             }
             return ["start": from, "arrival": arrival, "samples": samples, "final": after, "dispatchMs": dispatchMS,
@@ -135,8 +137,8 @@ private struct OverflowProbe {
 
         setOffset(0, in: right)
         let rightDrag = try await drag(paths[0], in: right, nearRightEdge: true)
-        try check(workspace.baseTabLayout.right.tabs == (baseline ? paths : [paths[1], paths[0], paths[2]]),
-                  "The rightward scroll did not cross the next original tab")
+        try check(workspace.baseTabLayout.right.tabs == paths,
+                  "Edge scrolling committed a canceled drag")
         setOffset(min(limit, 272), in: right)
         let leftDrag = try await drag(paths[0], in: right, nearRightEdge: false)
         try check(workspace.baseTabLayout.right.tabs == paths, "The reverse scroll did not return the original tab order")
