@@ -309,6 +309,7 @@ enum ProjectFileRenameConflict: Error {
             closeAnnotationPresentation()
         }
         view.onReadingPositionChange = { [weak self] in self?.stageReadingPosition() }
+        documentAnnotationPopup.onDocumentContextChange = { [weak self] in self?.closeAnnotationPresentation() }
         answerAnnotationPopup.onOutsidePress = { [weak view] event in
             guard let view, let owner = view.window,
                   event.window !== owner || !view.containsReadingPoint(event.locationInWindow) else { return }

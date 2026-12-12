@@ -38,6 +38,13 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(popupBox.width,340);
     assert.equal((await page.locator('#send-annotation').boundingBox()).width,54);
     await page.keyboard.insertText('续');
+    await b.getByRole('button',{name:'放大'}).click();
+    assert(await input.isVisible());
+    assert.equal(await input.inputValue(),'甲区原稿续');
+    await a.getByRole('button',{name:'缩小'}).click();
+    assert(await input.isHidden());
+    await first.click();
+    assert.equal(await input.inputValue(),'甲区原稿续');
     await page.keyboard.press('Control+Enter');
     assert(await input.isHidden());
     assert.equal(await page.locator('#composer').inputValue(),'保留主草稿');

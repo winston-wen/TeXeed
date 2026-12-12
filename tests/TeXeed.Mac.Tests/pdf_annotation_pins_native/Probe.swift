@@ -221,6 +221,34 @@ import PDFKit
         field.insertText("续", replacementRange: caret)
         try check((composer == nil || composer?.string == draft) && field.string == notes[0] + "续",
                   "native input changed main draft or wrong annotation")
+        if CommandLine.arguments.contains("--context-change") {
+            func scroll(_ index: Int) throws {
+                let clip = try require(viewers[index].documentView?.enclosingScrollView?.contentView, "missing viewport")
+                let start = clip.bounds.origin
+                let target = clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: 12))
+                clip.scroll(to: target.origin)
+                try check(clip.bounds.origin != start, "scroll did not move")
+            }
+            try scroll(1)
+            try await Task.sleep(for: .milliseconds(100))
+            try check(input() === field && popup?.isVisible == true, "another PDF dismissed this annotation")
+            for operation in ["scroll", "move", "resize", "zoom"] {
+                let panel = try require(input()?.window, "missing popup before "+operation)
+                switch operation {
+                case "scroll": try scroll(0)
+                case "move": window.setFrameOrigin(NSPoint(x: window.frame.minX + 10, y: window.frame.minY))
+                case "resize": window.setContentSize(NSSize(width: 1360, height: 910))
+                default: previews[0].setPreviewZoom(automatic: false, ratio: previews[0].previewZoom * 1.025)
+                }
+                try await wait("close annotation on "+operation) { !panel.isVisible }
+                try await Task.sleep(for: .milliseconds(130))
+                let selected = try require(pin(ids[0], in: previews[0]), "no annotation pin after "+operation)
+                try click(selected, in: window)
+                try await wait("restore annotation after "+operation) { input()?.string == notes[0] + "续" }
+            }
+            try check(composer?.string == draft, "context changes overwrote composer")
+            return ["sameDraft": true, "otherPaneUnaffected": true, "closedOn": ["scroll", "move", "resize", "zoom"]]
+        }
         let confirm = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control,
             timestamp: 0, windowNumber: field.window?.windowNumber ?? 0, context: nil, characters: "\r",
             charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36), "no Ctrl+Enter event")

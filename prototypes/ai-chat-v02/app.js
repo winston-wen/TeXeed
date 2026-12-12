@@ -875,7 +875,7 @@ if(PDF_PIN_PREVIEW){
    if(pin){openEditor(pin.dataset.pdfPin);return;}
    const action=event.target.dataset.pdfAction;
    if(!action)return;
-   commitAnnotation();
+   if(pane.querySelector('[data-pdf-pin="'+CSS.escape(editing||'')+'"]'))commitAnnotation();
    if(action==='prev'||action==='next'){
     pdf.page=Math.min(3,Math.max(1,pdf.page+(action==='next'?1:-1)));
     pane.querySelector('.pdf-pin-viewport').scrollTop=0;

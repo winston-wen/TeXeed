@@ -151,6 +151,7 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/pdf-annotation-pins-native")
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--context-change", action="store_true")
     parser.add_argument("--cold", action="store_true")
     parser.add_argument("--keyboard", action="store_true")
     parser.add_argument("--marking-menu", action="store_true", help="Track PDF context menus and create annotations in their own panes")
@@ -198,12 +199,14 @@ def main():
     else:
         binary = args.binary or build(args.source_dir, run / "build")
         print(json.dumps(exercise(run / "sample", binary, args.bridge, args.baseline,
-                                  cold=args.cold, keyboard=args.keyboard, marking_menu=args.marking_menu), ensure_ascii=False))
+                                  context_change=args.context_change, cold=args.cold, keyboard=args.keyboard, marking_menu=args.marking_menu), ensure_ascii=False))
 
 
-def exercise(directory, binary, bridge, baseline, cold=False, keyboard=False, marking_menu=False, timing_only=False):
+def exercise(directory, binary, bridge, baseline, cold=False, keyboard=False, marking_menu=False, timing_only=False, context_change=False):
     project, env = seed(directory, bridge.resolve(), marking_menu=marking_menu)
     flags = ["--baseline"] if baseline else []
+    if context_change:
+        flags.append("--context-change")
     if cold:
         flags.append("--cold")
     if keyboard:

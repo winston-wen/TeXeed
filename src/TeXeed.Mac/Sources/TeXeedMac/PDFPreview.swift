@@ -52,6 +52,27 @@ final class PDFPreview: NSView, ReadingDragSurface {
         return (0..<document.pageCount).contains(index) ? index + 1 : nil
     }
 
+    // Watch only the page surface that owns the annotation. Adjacent PDF panes scroll independently.
+    func observeAnnotationContext(_ invalidate: @escaping @MainActor () -> Void) -> [NSObjectProtocol] {
+        let center = NotificationCenter.default
+        let initialZoom = previewZoom
+        var tokens = [center.addObserver(forName: .PDFViewScaleChanged, object: viewer, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                if self?.previewZoom != initialZoom { invalidate() }
+            }
+        }]
+        if let clip = viewer.documentView?.enclosingScrollView?.contentView {
+            let initialBounds = clip.bounds
+            clip.postsBoundsChangedNotifications = true
+            tokens.append(center.addObserver(forName: NSView.boundsDidChangeNotification, object: clip, queue: .main) { [weak clip] _ in
+                MainActor.assumeIsolated {
+                    if clip?.bounds != initialBounds { invalidate() }
+                }
+            })
+        }
+        return tokens
+    }
+
     private let viewer = SourcePDFView()
     private let annotationOverlay = PDFAnnotationOverlay()
     private let pendingAnnotationPins = PDFPendingAnnotationPins()

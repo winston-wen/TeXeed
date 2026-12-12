@@ -107,7 +107,7 @@ import Darwin
             }
             try activate(edit)
         }
-        let field: NSTextView = try await until("the original focused annotation editor") {
+        var field: NSTextView = try await until("the original focused annotation editor") {
             NSApp.windows.flatMap { views($0.contentView) }.compactMap { $0 as? NSTextView }.first {
                 $0.accessibilityLabel() == "批注文本" && $0.window?.firstResponder === $0
             }
@@ -147,6 +147,17 @@ import Darwin
         try check(field.string == "原批注甲" && caret == NSRange(location: 4, length: 0),
                   "The saved annotation did not receive focus at the end")
         field.insertText("乙", replacementRange: caret)
+        if longTitle {
+            window.setFrameOrigin(NSPoint(x: window.frame.minX + 12, y: window.frame.minY))
+            _ = try await until("source annotation to close after window movement") { popup?.isVisible != true ? true : nil }
+            let target = try need(pin(), "Missing source pin after window movement")
+            try activate(target)
+            field = try await until("reopen source draft after window movement") {
+                NSApp.windows.flatMap { views($0.contentView) }.compactMap { $0 as? NSTextView }.first {
+                    $0.window?.isVisible == true && $0.window?.firstResponder === $0 && $0.string == "原批注甲乙"
+                }
+            }
+        }
         let confirm = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control, timestamp: 0,
             windowNumber: field.window?.windowNumber ?? 0, context: nil, characters: "\r", charactersIgnoringModifiers: "\r",
             isARepeat: false, keyCode: 36), "Missing Ctrl+Enter")

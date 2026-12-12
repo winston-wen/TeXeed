@@ -15,6 +15,7 @@ import AppKit
     private var monitor: Any?
     private var layoutPending = false
     private var session = UUID()
+    var onDocumentContextChange: (() -> Void)?
     var onOutsidePress: ((NSEvent) -> Void)?
 
     var isOpen: Bool { panel?.parent != nil }
@@ -76,15 +77,23 @@ import AppKit
 
     private func observe(_ owner: NSWindow) {
         let center = NotificationCenter.default
+        let changed: @MainActor () -> Void = { [weak self] in
+            guard let self else { return }
+            if documentHost != nil { onDocumentContextChange?() }
+            else { scheduleLayout() }
+        }
+        if let preview = documentHost as? PDFPreview {
+            observers += preview.observeAnnotationContext(changed)
+        }
         for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification, NSWindow.didChangeScreenNotification] {
-            observers.append(center.addObserver(forName: name, object: owner, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.scheduleLayout() }
+            observers.append(center.addObserver(forName: name, object: owner, queue: .main) { _ in
+                MainActor.assumeIsolated { changed() }
             })
         }
         // A split divider can resize the Markdown host without resizing the window.
         if let host = (answerHost as NSView?) ?? documentHost {
-            observers.append(center.addObserver(forName: NSView.frameDidChangeNotification, object: host, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.scheduleLayout() }
+            observers.append(center.addObserver(forName: NSView.frameDidChangeNotification, object: host, queue: .main) { _ in
+                MainActor.assumeIsolated { changed() }
             })
         }
         observers.append(center.addObserver(forName: NSWindow.willCloseNotification, object: owner, queue: .main) { [weak self] _ in
