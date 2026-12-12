@@ -45,9 +45,10 @@ import AppKit
                         "idleControls": Double(controls(view))]
         let queueAction = button("排队作为下一轮", in: view)
         if let queueAction { try check(!queueAction.isEnabled, "Queue action was available before a request") }
-        write("initial run", to: composer, in: window)
+        let annotationOnly = CommandLine.arguments.contains("--annotation-only")
+        if !annotationOnly { write("initial run", to: composer, in: window) }
         let send = try require("send action", button("发送", in: view))
-        try check(send.isEnabled && composer.string == "initial run", "Initial draft was not typed")
+        try check(send.isEnabled && composer.string == (annotationOnly ? "" : "initial run"), "Initial draft was not typed")
         let sendStart = clock()
         send.performClick(nil)
         do {
@@ -62,6 +63,16 @@ import AppKit
         measures["firstAcceptedMs"] = clock() - sendStart
         measures["activeLiveBytes"] = Double(heap() - initialHeap)
         measures["activeControls"] = Double(controls(view))
+        if annotationOnly {
+            try await until("pending count cleared while the response is held") {
+                button("引用 · 0", in: view) != nil && button("停止", in: view) != nil
+            }
+            try Data().write(to: output.appendingPathComponent("release-0"))
+            try await until("annotation-only answer saved") { button("停止", in: view) == nil && transcript(view).contains("mock: 0") }
+            try store(measures, in: output)
+            window.orderOut(nil)
+            return
+        }
         if comparison, queueAction == nil {
             try Data().write(to: output.appendingPathComponent("release-0"))
             try await until("historical normal send persisted") { button("停止", in: view) == nil && transcript(view).contains("mock: 0") }

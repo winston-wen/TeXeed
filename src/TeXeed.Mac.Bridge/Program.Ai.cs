@@ -352,12 +352,7 @@ internal static partial class Program
                 if (revision is { Cancelled: false } && sendPermission == AiPermission.ReadOnly)
                     revisionNotice = "当前会话为只读。可以讨论改稿内容，原回答尚未写回。";
             }
-            batch = submitted.Select(item =>
-            {
-                var snapshot = item.Snapshot();
-                if (string.IsNullOrWhiteSpace(snapshot.Question)) snapshot.Question = "请结合统一问题分析此处。";
-                return snapshot;
-            }).ToList();
+            batch = submitted.Select(item => item.Snapshot()).ToList();
             if (text.Length > 0) batch.Insert(0, new AiEntry { Title = "统一问题", Question = text });
             if (retryingInPlace && retry is not null)
                 foreach (var steer in AiSteeringHistory.ForTurn(retry, steeringHistory))
@@ -365,9 +360,8 @@ internal static partial class Program
                     batch.Add(new AiEntry { Title = "先前引导", Question = steer.Prompt });
                     batch.AddRange(steer.Entries);
                 }
-            var question = text.Length > 0 ? text : string.Join("\n", submitted.Select(item => item.DisplayTitle + "：" + item.Question));
-            if (revision is not null)
-                question = string.Join("\n", batch.Select(item => item.Title == "统一问题" ? item.Question : item.DisplayTitle + "：" + item.Question));
+            var question = string.Join("\n", batch.Select(item => item.Title == "统一问题" ? item.Question :
+                item.DisplayTitle + "：" + (item.HasReference && string.IsNullOrWhiteSpace(item.Question) ? CitationSummary(item) : item.Question)));
             if (question.Length == 0 && forms.Count > 0) question = "提交填写的答案";
             var sentAt = DateTimeOffset.UtcNow;
             if (retryingInPlace && retry is not null)
@@ -418,7 +412,11 @@ internal static partial class Program
                 var references = sentQuestion is null ? null : pending.SentAnnotations
                     .Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference || item.entry.HasAttachments)
                     .Select(item => ReferenceSnapshot(book, conversation, item.entry, $"turn:{pending.Id}:{item.index}")).ToArray();
-                questionCheckpoint = new(QuestionText(pending), sentQuestion is not null, sentQuestion, references, pending.SentTime);
+                // Only direct sends consume the composer. Queue dispatch and retries use frozen entries.
+                var consumed = !replaying && queued is null && submitted.Count > 0 && !UsesRevisionTools(pending);
+                questionCheckpoint = new(QuestionText(pending), sentQuestion is not null, sentQuestion, references, pending.SentTime,
+                    consumed ? PendingReferences(book, conversation).ToArray() : null,
+                    consumed ? AttachmentSnapshot(conversation) : null);
                 // A plain question is already in the live reader. Update the full notebook here only
                 // when accepting the send also changes the visible pending entries or practice controls.
                 if (UsesRevisionTools(pending) && (submitted.Count > 0 || forms.Count > 0))
@@ -531,6 +529,13 @@ internal static partial class Program
     private static object ContextUsageSnapshot(AiContextUsage usage) =>
         new { usage.Model, usage.Display, usage.Description };
 
+    private static IEnumerable<object> PendingReferences(AiNotebook book, AiConversation conversation) =>
+        conversation.Entries.Select((entry, index) => (entry, number: index + 1))
+                .Where(item => item.entry.HasReference && AiSessionExcerptReferences.IsPendingReference(conversation, item.entry))
+                .Select(item => ReferenceSnapshot(book, conversation, item.entry,
+                    readingNumber: (item.entry.AnswerAnchor is not null || item.entry.PdfBlocks.Count > 0 || item.entry.Sources.Count > 0) &&
+                        item.entry.State is not ("已完成" or "提交中") ? item.number : null));
+
     private static object NotebookSnapshot(AiNotebook book, string? renderedConversationId = null,
         string? branchConversationId = null, string? attachmentNotice = null) => new
     {
@@ -548,11 +553,7 @@ internal static partial class Program
             ContextUsage = conversation.ContextUsage is { } usage ? ContextUsageSnapshot(usage) : null,
             PendingRevision = PendingRevisionClarification(conversation),
             Children = BranchLinks(book, conversation),
-            References = conversation.Entries.Select((entry, index) => (entry, number: index + 1))
-                .Where(item => item.entry.HasReference && AiSessionExcerptReferences.IsPendingReference(conversation, item.entry))
-                .Select(item => ReferenceSnapshot(book, conversation, item.entry,
-                    readingNumber: (item.entry.AnswerAnchor is not null || item.entry.PdfBlocks.Count > 0 || item.entry.Sources.Count > 0) &&
-                        item.entry.State is not ("已完成" or "提交中") ? item.number : null)),
+            References = PendingReferences(book, conversation),
             Attachments = AttachmentSnapshot(conversation),
             FollowUps = FollowUpSnapshot(conversation),
             Turns = conversation.Turns.Select(turn => TurnSnapshot(book, conversation, turn,

@@ -2579,21 +2579,29 @@ function setBusy(value){
  for(const id of ['permission','model','effort'])$(id).disabled=value;
  renderEntries();renderComposerFollowUps();
 }
+function hasAnnotationContent(e){return !!(e.question?.trim()||contextText(e).trim()||e.pdf?.length||e.isPoint);}
 function submitComposerFollowUp(mode){
  if(!running)return;
  const c=current(),draft=$('composer').value,prompt=draft.trim();
- if(!prompt){status('请输入要提交的后续消息。');return;}
+ if(editing)commitAnnotation();
+ const entries=c.entries,files=c.prototypeAttachments;
+ const selected=entries.filter(e=>e.selected&&pendingReference(c,e));
+ if(!prompt&&!selected.some(hasAnnotationContent)){status('请输入消息，或选择要发送的标注。');return;}
  const previous=c.prototypeFollowUps,previousPaused=c.prototypeQueuePaused,entry={id:crypto.randomUUID(),prompt};
+ entry.annotations=clone(selected);
+ entry.prototypeAttachments=clone((files||[]).filter(file=>file.selected!==false));
+ c.entries=entries.filter(e=>branchOriginEntry(e)||!selected.includes(e));
+ c.prototypeAttachments=(files||[]).filter(file=>file.selected===false);
  const records=running.turn.segments;
  if(mode==='queue'){c.prototypeFollowUps=[...(previous||[]),entry];c.prototypeQueuePaused??=false;}
  else {c.prototypeFollowUps=[...(previous||[]),stageComposerSteering(entry,running.turn)];records.push({kind:'activity',text:'已引导当前任务：'+prompt,time:new Date().toISOString()});}
  c.draft='';
  if(!persist()){
-  c.draft=draft;c.prototypeFollowUps=previous;c.prototypeQueuePaused=previousPaused;
+  c.draft=draft;c.entries=entries;c.prototypeAttachments=files;c.prototypeFollowUps=previous;c.prototypeQueuePaused=previousPaused;
   if(mode!=='queue')records.pop();
   return;
  }
- loadComposerDraft($('composer'),'');refreshEditors();renderComposerFollowUps();
+ loadComposerDraft($('composer'),'');refreshEditors();renderEntries();renderComposerFollowUps();
  if(mode==='steer')renderTurns();
  status(mode==='queue'?'消息已排队。':'引导已保存，等待当前任务交接。');
 }
@@ -2621,11 +2629,10 @@ function send(retryTurn=null,queued=null){
  if(running)return;
  const c=current();
  const prompt=retryTurn?(retryTurn.prompt??retryTurn.question):queued?.prompt??$('composer').value.trim();
- const selected=retryTurn?clone(retryTurn.request?.annotations||retryTurn.annotations||[]):queued?[]:c.entries.filter(e=>e.selected&&pendingReference(c,e));
- const attachments=retryTurn?clone(retryTurn.request?.prototypeAttachments||[]):queued?[]:clone((c.prototypeAttachments||[]).filter(file=>file.selected!==false));
+ const selected=retryTurn?clone(retryTurn.request?.annotations||retryTurn.annotations||[]):queued?clone(queued.annotations||[]):c.entries.filter(e=>e.selected&&pendingReference(c,e));
+ const attachments=retryTurn?clone(retryTurn.request?.prototypeAttachments||[]):queued?clone(queued.prototypeAttachments||[]):clone((c.prototypeAttachments||[]).filter(file=>file.selected!==false));
  if(editing)commitAnnotation();
- if(!selected.length&&!attachments.length&&!prompt){status('请输入问题，或填写并勾选条目。');return;}
- if(!prompt&&(attachments.length||selected.some(e=>!e.question.trim()))){status('请在编辑栏描述要问的问题。');$('composer').focus();return;}
+ if(!prompt&&!selected.some(hasAnnotationContent)){status('请输入问题，或选择要发送的标注。');return;}
  const profile=profileForPlayback(retryTurn);
  if(!profile)return;
  const model=profile.type==='agy'&&retryTurn?.request?.model||conversationModel(c);
@@ -2648,7 +2655,7 @@ function send(retryTurn=null,queued=null){
  }
  const outgoing=clone(selected).map((e,i)=>({...e,number:i+1}));
  closePopups(true);const beforeSend={entries:c.entries,draft:c.draft,title:c.title,updatedAt:c.updatedAt,lastSentAt:c.lastSentAt,
-  prototypeAttachments:c.prototypeAttachments,prototypeFollowUps:c.prototypeFollowUps};c.updatedAt=new Date().toISOString();const question=[prompt,...outgoing.map(e=>'#'+e.number+' · '+e.title+'：'+e.question)].filter(Boolean).join('\n');
+  prototypeAttachments:c.prototypeAttachments,prototypeFollowUps:c.prototypeFollowUps};c.updatedAt=new Date().toISOString();const question=[prompt,...outgoing.map(e=>'#'+e.number+' · '+e.title+'：'+(e.question?.trim()||summarizeSnapshot(e)))].filter(Boolean).join('\n');
  const annotations=outgoing.map(e=>({...e,summary:summarizeSnapshot(e),block:null}));
  const t={id:'sim-'+crypto.randomUUID(),question,prompt,annotations,request:{prompt,annotations:clone(outgoing),...(attachments.length?{prototypeAttachments:attachments}:{}),connectionProfileId:profile.id,model,effort,displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
  if(revision){
@@ -4086,7 +4093,7 @@ function jumpToEquation(b,{center=false}={}){const id=b.dataset.equationRef,turn
  if(!turn){if(!b.dataset.direct)previewEquation(b);return;}
  closeEquationPreview();cancelReadingRestore();
  if(b.dataset.qualified&&window.turnRevision?.leaveForEquation(turn)===false)return;
- const source=b.closest('.turn');
+ const source=b.closest?.('.turn');
  const focusedIndex=b===document.activeElement&&source?[...source.querySelectorAll('[data-equation-ref]')].indexOf(b):-1;
  function refresh(){
   renderTurns(true);

@@ -40,7 +40,7 @@ try {
     const send = page.locator('#send'), status = page.locator('#status');
     assert(await send.isEnabled() && await page.locator('#stop').isHidden());
     await send.click();
-    assert.equal(await status.textContent(), '请输入问题，或填写并勾选条目。');
+    assert.equal(await status.textContent(), '请输入问题，或选择要发送的标注。');
     assert.equal(await page.evaluate(() => current().turns.length), 0);
     await page.evaluate(() => {
       current().prototypeAttachments = [{ id: 'empty-submit-file', name: '样例.txt', size: 1, selected: true }];
@@ -48,8 +48,8 @@ try {
     });
     await page.reload();
     await send.click();
-    assert.equal(await status.textContent(), '请在编辑栏描述要问的问题。');
-    assert.equal(await focus(), 'composer');
+    assert.equal(await status.textContent(), '请输入问题，或选择要发送的标注。');
+    assert.equal(await focus(), 'send');
     await page.evaluate(() => { current().prototypeAttachments = []; persist(); });
     await page.reload();
 

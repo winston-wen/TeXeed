@@ -87,6 +87,8 @@ Mac 单次实测从发出打开请求到首次两页预览用时 1.75 秒，编�
 
 ## AI 会话跨平台实测
 
+[批注与排队](ai-annotations.md#批注生命周期)使用同一份发送快照。KUMA 上的 Windows 0.6.39（`300c159`）与 AppKit 均以本地回环服务验证仅发送标注原文。运行 `tests/TeXeed.Mac.Tests/ai_queue_native/run.py` 时传入桥接程序路径和 `--annotation-only`，在回复尚未放行时检查待发计数归零，再核对请求只有一份原文和重读的轮次快照。普通附件单独发送、排队及交接另由 `ai_follow_up_queue_bridge.py` 复测。
+
 完整会话面板的阅读区与搜索栏尺寸在 KUMA 上用正式版主窗口复测。Mac 的临时状态提示沿用 [AI 工作区的共用行为](ai-workspace.md#连接与会话)，以 11 点字绘制。安装匹配的 Windows UI 字体时，提示使用 Segoe UI 和微软雅黑 UI，字体缺失时使用系统后备。 [两端坐标与性能样本](../tests/performance-baselines/macos-ai-viewport-layout-20261208/)
 
 练习和跨轮 Tab 顺序在完整面板中复测。AppKit 用同一个键盘目标代表当前整条答复时间区域，覆盖时间文字、下方留白和分隔线。焦点进入时只滚到足以显示该区域的位置。锁定表格输入框的辅助窗用原生独立面板显示，几何核对按可见边框计算。 [KUMA 与 Mac 实测](../tests/performance-baselines/macos-ai-practice-full-20261208/)

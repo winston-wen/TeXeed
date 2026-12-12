@@ -536,7 +536,7 @@ import AppKit
         })
         try check(walk(notice).contains { view in
             let text = (view as? NSTextField)?.stringValue ?? view.accessibilityValue() as? String
-            return text == "请输入问题，或填写并勾选条目。" && !view.isHiddenOrHasHiddenAncestor
+            return text == "请输入问题，或选择要发送的标注。" && !view.isHiddenOrHasHiddenAncestor
         } && window.attachedSheet == nil, "empty Send did not validate locally")
     }
 

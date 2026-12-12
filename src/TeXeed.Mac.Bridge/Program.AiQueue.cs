@@ -56,7 +56,8 @@ internal static partial class Program
             throw new InvalidOperationException("草稿已改变，请确认后重新排队。");
         var prompt = ValidateDraft(draft).Trim();
         var entries = SnapshotSelectedEntries(root, conversation, ct);
-        if (prompt.Length == 0 && entries.Count == 0) throw new ArgumentException("请输入消息，或选择引用及附件。");
+        if (prompt.Length == 0 && !entries.Any(AiAnnotationSubmission.HasContent))
+            throw new ArgumentException("请输入消息，或选择要发送的标注。");
         ValidateSendBatch(prompt, entries, []);
         queue.Enqueue(targetTurnId is null ? "queue" : "steer", prompt, entries, targetTurnId);
         // The queue, consumed reference/attachment parts and cleared draft are saved as one notebook snapshot.
@@ -116,9 +117,8 @@ internal static partial class Program
     {
         if (submitted.Any(entry => entry.HasUnresolvedAttachmentMetadata))
             throw new InvalidOperationException("旧版附件元数据无法安全匹配。原数据已保留。");
-        if (!hasFormResponse && string.IsNullOrWhiteSpace(text) &&
-            (submitted.Count == 0 || submitted.Any(item => string.IsNullOrWhiteSpace(item.Question))))
-            throw new ArgumentException("请在编辑栏描述要问的问题。");
+        if (!hasFormResponse && string.IsNullOrWhiteSpace(text) && !submitted.Any(AiAnnotationSubmission.HasContent))
+            throw new ArgumentException("请输入问题，或选择要发送的标注。");
         if (submitted.Count > 20 || submitted.Sum(item => (long)item.Question.Length + (item.AnswerAnchor?.Quote.Length ?? 0) +
                 item.Sources.Sum(source => (long)source.Text.Length)) + text.Length + forms.Sum(form => (long)AiForms.Describe(form).Length + 100) > 80_000 ||
             submitted.Sum(item => item.PdfBlocks.Sum(block => (long)block.ImageBase64.Length)) > 24_000_000)

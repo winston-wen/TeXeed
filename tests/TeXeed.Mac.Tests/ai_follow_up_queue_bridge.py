@@ -168,6 +168,30 @@ def verify(directory, bridge):
         saved = json.loads(notebook.read_text())
         assert saved['Conversations'][1]['Draft'] == 'separate conversation' and QUEUE not in saved['Conversations'][1]
 
+        call('aiDraft', text='')
+        call('aiAttachmentAdd', attachments=[dict(kind='upload', path=str(upload))])
+        assert '选择要发送的标注' in call('aiSend', allowed=False, text='')
+        assert '选择要发送的标注' in call('aiQueue', allowed=False, queueAction='enqueue', text='')
+        for queued in (False, True):
+            call('aiAnnotationAdd', text='', annotation=dict(kind='source', sources=[dict(
+                file='main.tex', startLine=1, endLine=1, offset=0, text='changed source excerpt',
+                revision=sha256(source.read_bytes()).hexdigest())]))
+            if queued:
+                ident = enqueue('')
+                call('aiDraft', text='later draft')
+                sent = current(call('aiDispatchQueued', queueItemId=ident))
+                assert sent['draft'] == 'later draft' and ids(sent) == []
+            else:
+                sent = current(call('aiSend', text=''))
+                assert sent['turns'][-1]['attachmentNames'] == ['queue-upload.txt']
+            last = sent['turns'][-1]
+            refs = [ref for ref in last['references'] if ref['sources']]
+            assert not last['prompt'] and len(refs) == 1 and refs[0]['text'] == ''
+            assert refs[0]['sources'][0]['text'] == 'changed source excerpt'
+            request = json.dumps(seen[-1]['input'][-1], ensure_ascii=False)
+            assert 'changed source excerpt' in request and '请结合统一问题分析此处' not in request, request
+            assert not sent['references']
+
         kept = enqueue('next after interrupted response')
         failed_turn = current(call('aiSend', text='reject-current'))['turns'][-1]
         assert failed_turn['incomplete'] and update('list')['followUps']['paused']

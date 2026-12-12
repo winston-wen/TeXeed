@@ -238,6 +238,8 @@ struct AIQuestionCheckpoint: Decodable {
     let sentQuestion: AISentQuestion?
     let references: [AIReference]?
     let sentTime: String?
+    let pendingReferences: [AIReference]?
+    let pendingAttachments: [AIAttachment]?
 }
 
 struct BridgeProgress: Decodable {

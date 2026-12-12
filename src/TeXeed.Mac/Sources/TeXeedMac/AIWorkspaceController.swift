@@ -1161,19 +1161,9 @@ enum ProjectFileRenameConflict: Error {
         guard composerPreferenceWrite == nil, !renamingProjectFile, sendTask == nil, queueTask == nil, let root, let conversation = selectedID else { return }
         if retryID == nil, queued == nil, text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
            let session = self.conversation, !session.turns.contains(where: { $0.form?.canSubmit == true }) {
-            let references = session.references.filter(\.selected)
-            let attachments = session.attachments.filter { $0.selected && $0.badgeCount > 0 }
-            if references.isEmpty && attachments.isEmpty {
-                view.showNotice("请输入问题，或填写并勾选条目。")
-                return
-            }
-            let pendingEdits = inlineReferenceScope.flatMap { inlineDrafts[$0] }
-            let referenceIDs = Set(references.map(\.id))
-            if attachments.contains(where: { $0.formOrigin == nil && !referenceIDs.contains($0.id) }) || references.contains(where: {
-                (pendingEdits?[$0.id]?.text ?? $0.text).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            }) {
-                view.showNotice("请在编辑栏描述要问的问题。")
-                view.focusComposer()
+            if !session.references.contains(where: { $0.selected && $0.attachmentOnly != true }) &&
+                !session.attachments.contains(where: { $0.selected && $0.formOrigin != nil && $0.badgeCount > 0 }) {
+                view.showNotice("请输入问题，或选择要发送的标注。")
                 return
             }
         }
@@ -1276,6 +1266,12 @@ enum ProjectFileRenameConflict: Error {
                             draftEdit = nil
                         }
                         if let snapshot = event.notebook { apply(snapshot, selection: conversation, replaceDraft: false) }
+                        else if let pending = event.question?.pendingReferences, let files = event.question?.pendingAttachments,
+                                var updated = notebook, let index = updated.conversations.firstIndex(where: { $0.id == conversation }) {
+                            updated.conversations[index].references = pending
+                            updated.conversations[index].attachments = files
+                            apply(updated, selection: conversation, replaceDraft: false)
+                        }
                         let forms = event.practiceForms ?? [:]
                         if !forms.isEmpty, let index = notebook?.conversations.firstIndex(where: { $0.id == conversation }) {
                             notebook?.conversations[index].applyPracticeForms(forms)

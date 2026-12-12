@@ -38,7 +38,7 @@ def build(source_root, directory, optimize=False):
 
 
 def run(bridge, output, executable=None, measuring=False, expected_requests=3, steering=False, verify_steering_notice=True,
-        record_handoff=False):
+        record_handoff=False, annotation_only=False):
     output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix='run-', dir=output.resolve()))
     project = run / 'project'
@@ -56,8 +56,14 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3, s
     stamp = '2026-12-07T05:00:00Z'
     long_turn = dict(Id='reference-history', Question='长会话定位夹具', Answer=answer, CreatedAt=stamp, SentAt=stamp,
                      AnsweredAt=stamp, Segments=[dict(Id='history-answer', Kind='final', Text=answer, CreatedAt=stamp)])
+    entries = []
+    if annotation_only:
+        source = project / 'main.tex'
+        source.write_text('selected source only')
+        entries.append(dict(Id='selection', Title='main.tex', Selected=True, Question='', Sources=[dict(
+            File=source.name, StartLine=1, EndLine=1, Offset=0, Text=source.read_text(), Revision=sha256(source.read_bytes()).hexdigest())]))
     notebook.write_text(json.dumps(dict(ActiveConversationId='one', Conversations=[
-        dict(Id='one', Title='Queue fixture', Turns=[long_turn]),
+        dict(Id='one', Title='Queue fixture', Turns=[long_turn], Entries=entries),
         dict(Id='two', Title='Legacy fixture', Draft='second conversation draft', __texeed_followups_v1=legacy),
     ])))
     local_fonts = Path.home() / 'Library/Application Support/TeXeed/Fonts/WindowsUI'
@@ -125,6 +131,8 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3, s
     try:
         env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge.resolve()), CFFIXED_USER_HOME=str(home))
         args = [executable, project, run] + (['--measurement'] if measuring else ['--steering'] if steering else [])
+        if annotation_only:
+            args.append('--annotation-only')
         if steering and verify_steering_notice:
             args.append('--expect-handoff-notice')
         if record_handoff:
@@ -134,6 +142,13 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3, s
         conversation = json.loads(notebook.read_text())['Conversations'][0]
         assert conversation['Turns'][0]['Id'] == 'reference-history'
         turns = conversation['Turns'][1:]
+        if annotation_only:
+            assert len(turns) == 1 and not turns[0]['Prompt'] and not conversation.get('Entries')
+            snapshot, = turns[0]['SentAnnotations']
+            assert snapshot['Id'] == 'selection' and not snapshot['Question']
+            message = json.dumps(sent[0]['input'][-1], ensure_ascii=False)
+            assert message.count('selected source only') == 1 and '请结合统一问题分析此处' not in message
+            return json.loads((run / 'metrics.json').read_text())
         if steering:
             assert conversation['Draft'] == 'unsubmitted draft'
             assert [turn['Prompt'] for turn in turns] == ['request 0', 'request 1']
@@ -216,13 +231,16 @@ if __name__ == '__main__':
     parser.add_argument('--benchmark', metavar='BASELINE', help='Pair the same normal send with a historical source revision')
     parser.add_argument('--shared-bridge', action='store_true',
                         help='Use one verified-identical backend for both source revisions')
+    parser.add_argument('--annotation-only', action='store_true', help='Send just a selected source excerpt')
     parser.add_argument('--steering', action='store_true', help='Click real AppKit steer and convert controls against local SSE')
     parser.add_argument('--dotnet', default='dotnet')
     parser.add_argument('--rounds', type=int, default=5)
     args = parser.parse_args()
     if args.rounds < 1:
         parser.error('--rounds must be at least one')
-    if args.benchmark:
+    if args.annotation_only:
+        run(args.bridge, args.output, annotation_only=True, expected_requests=1)
+    elif args.benchmark:
         compare(args.bridge, args.output, args.benchmark, args.dotnet, args.rounds, args.shared_bridge, args.steering)
     else:
         run(args.bridge, args.output, steering=args.steering, expected_requests=4 if args.steering else 3)

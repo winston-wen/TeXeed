@@ -495,7 +495,7 @@ struct AIConversation: Decodable {
     let branchAnchor: AIAnswerAnchor?
     var branchTablePreview: AIAnswerSegment? = nil
     let lastSentAt: String?
-    let references: [AIReference]
+    var references: [AIReference]
     var attachments: [AIAttachment]
     let children: [AIBranchLink]
     var bookmarks: [AIBookmark]?

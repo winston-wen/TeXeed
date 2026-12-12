@@ -558,23 +558,7 @@ internal static partial class Program
         {
             var entry = conversation.Entries.FirstOrDefault(item => item.Id == snapshot.Id);
             if (entry is null) continue;
-            var reference = snapshot.SentReferencePart == true;
-            var attachment = snapshot.SentAttachmentPart == true;
-            if (reference && AiSessionExcerptReferences.IsBranchOrigin(conversation, entry))
-            {
-                entry.ReferenceSelected = false;
-                reference = false;
-            }
-            var keepReference = entry.HasReference && !reference;
-            var keepAttachment = entry.HasAttachments && !attachment;
-            if (!keepReference && !keepAttachment) { conversation.Entries.Remove(entry); continue; }
-            if (reference) RemoveReferencePart(conversation, entry);
-            if (attachment)
-            {
-                if (entry.HasAttachmentImages) entry.Images.Clear();
-                entry.Files.Clear();
-                entry.AttachmentSelected = false;
-            }
+            AiAnnotationSubmission.Consume(conversation, entry, snapshot.SentReferencePart == true, snapshot.SentAttachmentPart == true);
         }
     }
 }

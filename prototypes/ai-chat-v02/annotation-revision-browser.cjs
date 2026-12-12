@@ -141,10 +141,7 @@ module.exports=async function checkAnnotationRevision(page){
  await setup();await attach(source,'请把「d=b-a」改为「d=b+a」');
  await page.evaluate(()=>{current().prototypeAttachments=[{name:'local-upload.txt',selected:true},{name:'local-reference.txt',selected:true}];persist();});
  await page.locator('#send').click();
- assert.equal(await page.evaluate(()=>current().turns.length),15);
- assert.match(await page.locator('#status').innerText(),/请在编辑栏描述要问的问题/);
- await page.locator('#composer').fill('请处理公式批注。');
- await page.locator('#send').click();
+ assert.equal(await page.evaluate(()=>current().turns.at(-1).prompt),'');
  assert.equal(await receipt.locator('.sent-summary').count(),3);
  await page.reload();
  await receipt.locator('.sent-summary').filter({hasText:'local-upload.txt'}).click();

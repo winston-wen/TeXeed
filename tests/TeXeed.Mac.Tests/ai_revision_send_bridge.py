@@ -212,9 +212,9 @@ def exercise(bridge, folder, scenario, probe=None, baseline=False, attachment_ba
         try:
             require("aiConfigure", aiProfile={"id": "loopback", "name": "Mock", "baseUrl": f"http://127.0.0.1:{server.server_port}/v1",
                     "model": "fixture", "reasoningEffort": "", "kind": "responses"}, activateProfile=True)
-            if scenario == "mixed":
+            if scenario == "files":
                 blocked = call("aiSend", text="", profileId="loopback")
-                assert not blocked["ok"] and len(stored()["Entries"]) == 4 and not requests, blocked
+                assert not blocked["ok"] and len(stored()["Entries"]) == sent_count and not requests, blocked
             if probe:
                 command = [probe, project, scenario, PROMPT, *(["--baseline"] if baseline else [])]
                 def native(*extra):

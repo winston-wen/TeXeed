@@ -111,6 +111,21 @@ catch { console.log('SKIP composer queue browser: Playwright unavailable'); proc
     assert(await page.locator('#reader').evaluate(node=>node.scrollTop>600));
     assert(await page.locator('#composer-follow-ups').isHidden());
     assert.equal(await field.inputValue(),'不提交的独立草稿');
+    await page.evaluate(() => {
+      current().entries = ['first','second'].map((id,i)=>({id,number:i+1,title:id,question:'',selected:!i,
+        sources:[{file:'main.tex',startLine:1,endLine:1,text:'source '+id}]}));
+      renderEntries();
+    });
+    await enqueue('');
+    assert.deepEqual(await page.evaluate(()=>current().entries.map(e=>e.id)),['second']);
+    await field.fill('保留下一条草稿');
+    await page.clock.runFor(1800);
+    assert.deepEqual(await page.evaluate(()=>{
+      const c=current(), turn=c.turns.at(-1);
+      return [turn.prompt,turn.request.annotations.map(e=>[e.id,e.question,e.sources[0].text]),
+              c.entries.map(e=>e.id),c.prototypeFollowUps.length];
+    }),['',[['first','','source first']],['second'],0]);
+    assert.equal(await field.inputValue(),'保留下一条草稿');
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({one,two,paused}));
   } finally { await browser.close(); }
