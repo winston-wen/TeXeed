@@ -458,8 +458,9 @@ enum ProjectFileRenameConflict: Error {
         let generation = queueGeneration
         do {
             var request = BridgeRequest("aiNotebook")
+            request.selectedBodyOnly = true
             request.root = root
-            request.conversationId = id ?? (onOpenConversation != nil ? selectedID : nil)
+            request.conversationId = id ?? selectedID
             request.preserveActiveConversation = onOpenConversation != nil
             request.initializeConversationModel = onOpenConversation != nil
             var value: AINotebook = try await Bridge.required(request)
@@ -650,6 +651,7 @@ enum ProjectFileRenameConflict: Error {
 
     private static func draftRequest(_ draft: DraftEdit) -> BridgeRequest {
         var request = BridgeRequest("aiDraft")
+        request.selectedBodyOnly = true
         request.root = draft.root
         request.conversationId = draft.conversation
         request.text = draft.text
@@ -779,6 +781,7 @@ enum ProjectFileRenameConflict: Error {
                 }
                 if let scope, steering != scope {
                     var refresh = BridgeRequest("aiNotebook")
+                    refresh.selectedBodyOnly = true
                     refresh.root = root
                     refresh.conversationId = id
                     refresh.preserveActiveConversation = true
@@ -909,6 +912,7 @@ enum ProjectFileRenameConflict: Error {
             result = reply
         } else {
             var request = BridgeRequest("aiNotebook")
+            request.selectedBodyOnly = true
             request.root = root
             request.conversationId = conversation
             request.preserveActiveConversation = onOpenConversation != nil
@@ -1162,6 +1166,7 @@ enum ProjectFileRenameConflict: Error {
                 finishReadingPosition()
                 guard let root else { return }
                 var request = BridgeRequest("aiNotebook")
+                request.selectedBodyOnly = true
                 request.root = root
                 request.conversationId = id
                 let value: AINotebook = try await Bridge.required(request)
@@ -2527,6 +2532,7 @@ enum ProjectFileRenameConflict: Error {
             do {
                 try await flushDraft()
                 var request = BridgeRequest("aiPreference")
+                request.selectedBodyOnly = true
                 request.root = root
                 request.conversationId = conversation
                 request.preserveActiveConversation = onOpenConversation != nil

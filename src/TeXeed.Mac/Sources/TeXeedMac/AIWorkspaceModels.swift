@@ -542,6 +542,10 @@ enum AIFollowUpAction {
 struct AINotebook: Decodable {
     let activeConversationId: String
     var conversations: [AIConversation]
+    private let relations: [AIConversationRelation]?
+    var conversationRelations: [AIConversationRelation] {
+        relations ?? conversations.map(AIConversationRelation.init)
+    }
     let branchConversationId: String?
     let attachmentNotice: String?
 }

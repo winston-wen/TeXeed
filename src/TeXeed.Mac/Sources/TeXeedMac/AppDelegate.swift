@@ -735,7 +735,7 @@ import UniformTypeIdentifiers
 
     private func updateAIConversationTitles(_ notebook: AINotebook, from controller: AIWorkspaceController) {
         guard let project = state.entry?.project, controller.projectRoot == project.root else { return }
-        let metadata = notebook.conversations.map(AIConversationRelation.init)
+        let metadata = notebook.conversationRelations
         if let relationshipMetadata {
             if relationshipMetadata != metadata {
                 refreshRelationships(root: project.root)
@@ -756,7 +756,7 @@ import UniformTypeIdentifiers
             aiTabOpen = false
             changed = true
         }
-        for item in notebook.conversations where conversationTabs[item.id] != nil && conversationTabs[item.id]?.title != item.title {
+        for item in metadata where conversationTabs[item.id] != nil && conversationTabs[item.id]?.title != item.title {
             conversationTabs[item.id]?.title = item.title
             changed = true
         }
@@ -2565,6 +2565,7 @@ import UniformTypeIdentifiers
             defer { openingNewConversation = false }
             do {
                 var request = BridgeRequest("aiNew")
+                request.selectedBodyOnly = true
                 request.root = root
                 request.reuseEmptyConversation = true
                 let busy = conversationOrder.filter { id in
@@ -2677,7 +2678,7 @@ import UniformTypeIdentifiers
         guard let root = state.entry?.project.root, notebook.conversations.contains(where: { $0.id == id }) else { return }
         let key = Self.relationshipPrefix + id
         if !relationshipOrder.contains(key) { relationshipOrder.append(key) }
-        let metadata = notebook.conversations.map(AIConversationRelation.init)
+        let metadata = notebook.conversationRelations
         if let relationshipMetadata {
             if relationshipMetadata != metadata { refreshRelationships(root: root) }
         } else {

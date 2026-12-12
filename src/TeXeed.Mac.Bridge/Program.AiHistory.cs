@@ -8,6 +8,9 @@ internal static partial class Program
     private sealed record HistoryCatalog(string? ActiveConversationId, string[] AllIds, HistoryRow[] Matches, HistoryRow[] Recent);
     private sealed record HistoryMutation(string ActiveConversationId, HistoryRow? Renamed, string[] DeletedIds);
 
+    private static object[] ConversationRelations(AiNotebook book) =>
+        book.Conversations.Select(c => new { c.Id, c.Title, c.ParentConversationId }).ToArray();
+
     private static async Task<object> ExecuteAiHistoryAsync(BridgeRequest request, CancellationToken ct)
     {
         var root = Path.GetFullPath(Required(request.Root, "root"));
@@ -18,10 +21,7 @@ internal static partial class Program
         using var access = await OpenNotebookLockAsync(root, ct);
         var book = AiStorage.Load(root);
         if (request.Command == BridgeCommand.AiRelations)
-            return book.Conversations.Select(conversation => new
-            {
-                conversation.Id, conversation.Title, conversation.ParentConversationId
-            }).ToArray();
+            return ConversationRelations(book);
         if (request.Command == BridgeCommand.AiHistoryRename)
         {
             var title = Required(request.Text, "text").Trim();

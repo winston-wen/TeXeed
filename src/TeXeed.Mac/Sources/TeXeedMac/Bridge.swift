@@ -152,6 +152,7 @@ struct BridgeRequest: Encodable {
     var profileId: String?
     var activateProfile: Bool?
     var reuseEmptyConversation: Bool?
+    var selectedBodyOnly: Bool?
     var preserveActiveConversation: Bool?
     var initializeConversationModel: Bool?
     var syncActiveModelDefaults: Bool?

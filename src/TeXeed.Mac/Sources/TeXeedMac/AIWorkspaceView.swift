@@ -818,7 +818,7 @@ private extension NSAttributedString.Key {
         if replacingConversation { composer.resetDraftUndo() }
         composer.isEditable = next != nil && !savingFollowUps
         bookmarkShelf?.update(next, liveTurn: bookmarkableLiveTurn)
-        updateBranchNavigation(conversations.map(AIConversationRelation.init))
+        updateBranchNavigation(notebook?.conversationRelations ?? [])
         for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = next != nil && !savingFollowUps }
         relationButton.isEnabled = next != nil
         if transcriptChanged {

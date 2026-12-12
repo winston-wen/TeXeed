@@ -275,6 +275,7 @@ internal static partial class Program
         public string? ReasoningEffort { get; init; }
         public bool? ActivateProfile { get; init; }
         public bool? ReuseEmptyConversation { get; init; }
+        public bool? SelectedBodyOnly { get; init; }
         public bool? PreserveActiveConversation { get; init; }
         public bool? InitializeConversationModel { get; init; }
         public bool? SyncActiveModelDefaults { get; init; }

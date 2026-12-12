@@ -201,7 +201,9 @@ internal static partial class Program
         if (!existed || book.RequiresSave || request.Command != BridgeCommand.AiNotebook ||
             (request.ConversationId is not null && request.PreserveActiveConversation != true))
             AiStorage.Save(root, book);
-        return NotebookSnapshot(book, request.ConversationId);
+        // A single conversation already carries its own relationship metadata.
+        return NotebookSnapshot(book, request.ConversationId,
+            selectedBodyOnly: request.SelectedBodyOnly == true && book.Conversations.Count > 1);
     }
 
     private static bool InitializeComposerModel(AiConversation conversation, string? expectedProfile = null)
@@ -534,12 +536,15 @@ internal static partial class Program
                         item.entry.State is not ("已完成" or "提交中") ? item.number : null));
 
     private static object NotebookSnapshot(AiNotebook book, string? renderedConversationId = null,
-        string? branchConversationId = null, string? attachmentNotice = null) => new
+        string? branchConversationId = null, string? attachmentNotice = null, bool selectedBodyOnly = false) => new
     {
         book.ActiveConversationId,
         BranchConversationId = branchConversationId,
         AttachmentNotice = attachmentNotice,
-        Conversations = book.Conversations.Select(conversation => new
+        // A tab needs the whole relationship graph but only its own transcript and draft.
+        Relations = selectedBodyOnly ? ConversationRelations(book) : null,
+        Conversations = book.Conversations.Where(c => !selectedBodyOnly ||
+            c.Id == (renderedConversationId ?? book.ActiveConversationId)).Select(conversation => new
         {
             conversation.Id, conversation.Title, conversation.Draft, conversation.SelectedModelId, conversation.SelectedReasoningEffort,
             conversation.ModelPreferenceExplicit, conversation.Permission, conversation.ParentConversationId, conversation.BranchAnchor, conversation.LastSentAt,
