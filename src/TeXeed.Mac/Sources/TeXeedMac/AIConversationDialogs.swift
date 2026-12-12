@@ -595,6 +595,14 @@ import AppKit
     private var pointerArea: NSTrackingArea?
     private var caption: NSAttributedString?
     var deletes: Bool { false }
+    override var acceptsFirstResponder: Bool { isEnabled }
+    override var handlesKeyboardActivation: Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        guard isEnabled else { return }
+        window?.makeFirstResponder(self)
+        super.mouseDown(with: event)
+    }
     override var isFlipped: Bool { true }
 
     func apply(_ palette: Palette, source: Bool) {
@@ -720,8 +728,10 @@ import AppKit
     }
 
     private func handleKey(_ event: NSEvent) -> Bool {
+        // Ctrl+Enter belongs to the input only while it has focus. WPF handles
+        // Enter and Space on the focused trash button before the editor.
         guard isEnabled, [36, 49, 76].contains(event.keyCode),
-              event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty else { return false }
+              !event.modifierFlags.contains(.command) else { return false }
         if !event.isARepeat { activate(at: event.timestamp) }
         return true
     }

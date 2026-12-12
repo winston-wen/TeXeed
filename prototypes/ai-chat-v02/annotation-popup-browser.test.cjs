@@ -163,6 +163,22 @@ async function checkOpeningFocus(page) {
     const trash=await page.locator('#delete-annotation').boundingBox(),hint=await page.locator('#annotation-delete-hint').boundingBox();
     assert.ok(Math.abs(hint.x-trash.x)<1&&Math.abs(hint.y+hint.height-trash.y)<1&&hint.width===86&&hint.height===25);
     await page.waitForTimeout(900);await page.locator('#delete-annotation').click();assert.equal(await page.locator('#annotation-editor').isHidden(),true);assert.equal(await page.evaluate(()=>current().entries.some(e=>e.id==='blank')),false);assert.equal(await page.locator('#composer').inputValue(),'保留主草稿');
+    await create('keyboard-delete');
+    await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+    assert.equal(await page.locator('#annotation-input').inputValue(),'尚未发送\t\t');
+    for(const [key,expected] of [['Control+Tab','delete-annotation'],['Tab','send-annotation'],['Shift+Tab','delete-annotation'],['Shift+Tab','annotation-input']]){
+      await page.keyboard.press(key);
+      assert.equal(await page.evaluate(()=>document.activeElement.id),expected);
+    }
+    await page.locator('#delete-annotation').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'delete-annotation');
+    assert(await page.locator('#annotation-delete-hint').isVisible());
+    await page.locator('#delete-annotation').dispatchEvent('keydown',{key:'Enter',ctrlKey:true,repeat:true});
+    assert(await popup.isVisible());
+    await page.keyboard.press('Control+Enter');
+    assert.equal(await page.evaluate(()=>current().entries.some(e=>e.id==='keyboard-delete')),false);
+    assert.equal(await page.locator('#composer').inputValue(),'保留主草稿');
     await create('reopened-blank');await page.locator('#annotation-input').fill('');await page.locator('#send-annotation').click();await page.evaluate(()=>openEditor('reopened-blank'));await page.locator('#delete-annotation').click();
     await page.mouse.move(2,2);assert.equal(await page.locator('#annotation-delete-hint').isHidden(),true,'离开浮窗取消待确认');await page.locator('#delete-annotation').click();assert.equal(await page.evaluate(()=>current().entries.some(e=>e.id==='reopened-blank')),true);assert.equal(await page.locator('#annotation-delete-hint').isVisible(),true);await page.locator('#delete-annotation').click();assert.equal(await page.evaluate(()=>current().entries.some(e=>e.id==='reopened-blank')),false);
     await create('image');await page.evaluate(()=>{current().entries.find(e=>e.id==='image').images=['图片内容'];});await page.locator('#annotation-input').fill('');await page.locator('#delete-annotation').click();

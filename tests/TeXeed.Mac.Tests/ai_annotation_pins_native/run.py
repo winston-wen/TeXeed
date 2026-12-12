@@ -117,7 +117,7 @@ def main():
         subprocess.run([binaries[-1][1], project, "--multi"], env=env, timeout=30, check=True)
     if not args.compare_menus:
         project, env = seed(run / "narrow", args.bridge.resolve())
-        subprocess.run([binaries[-1][1], project, "--narrow"], env=env, timeout=40, check=True)
+        subprocess.run([binaries[-1][1], project, "--narrow", "--focus"], env=env, timeout=40, check=True)
     samples = {"beforeRevision": args.compare, "warmupPairs": int(bool(args.compare)),
                "before": [], "candidate": []}
     warmup = int(bool(args.compare))

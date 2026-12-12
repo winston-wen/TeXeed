@@ -37,6 +37,8 @@ import AppKit
         editor.onAnswerDeleteHint = { [weak self] text, control in self?.showHint(text, beside: control) }
         owner.addChildWindow(panel, ordered: .above)
         layout()
+        // Returning to the project window must not resume typing in its previous composer.
+        if answerHost != nil { _ = owner.makeFirstResponder(owner) }
         panel.orderFront(nil)
         if owner.isKeyWindow && NSApp.isActive { panel.makeKey() }
         editor.focusAnnotationText()
@@ -194,6 +196,17 @@ import AppKit
             animationBehavior = .none
             becomesKeyOnlyIfNeeded = true
         }
+        override func sendEvent(_ event: NSEvent) {
+            if event.type == .keyDown, event.keyCode == 48,
+               (contentView as? AIAnswerAnnotationLayout)?.handleTab(event) == true { return }
+            super.sendEvent(event)
+        }
+
+        override func performKeyEquivalent(with event: NSEvent) -> Bool {
+            if event.keyCode == 48, (contentView as? AIAnswerAnnotationLayout)?.handleTab(event) == true { return true }
+            return super.performKeyEquivalent(with: event)
+        }
+
         override var canBecomeKey: Bool { !ignoresMouseEvents }
         override var canBecomeMain: Bool { false }
     }

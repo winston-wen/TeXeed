@@ -111,6 +111,23 @@ import AppKit
 
     required init?(coder: NSCoder) { nil }
 
+    func handleTab(_ event: NSEvent) -> Bool {
+        guard event.keyCode == 48, let window, !editor.hasMarkedText(),
+              event.modifierFlags.intersection([.command, .option]).isEmpty else { return false }
+        let backwards = event.modifierFlags.contains(.shift)
+        let target: NSView
+        switch window.firstResponder {
+        case let current where current === editor:
+            // Ordinary Tab and Shift+Tab remain literal tabs in the comment.
+            guard event.modifierFlags.contains(.control) else { return false }
+            target = backwards || !remove.isEnabled ? done : remove
+        case let current where current === remove: target = backwards ? editor : done
+        case let current where current === done: target = backwards && remove.isEnabled ? remove : editor
+        default: return false
+        }
+        return window.makeFirstResponder(target)
+    }
+
     func applyTheme(_ theme: Palette) {
         palette = theme
         appearance = NSAppearance(named: theme.dark ? .darkAqua : .aqua)

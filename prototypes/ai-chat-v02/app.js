@@ -1392,6 +1392,12 @@ $('annotation-editor').addEventListener('pointerleave',resetAnnotationDelete);
 $('annotation-editor').addEventListener('focusout',()=>queueMicrotask(()=>{if(!$('annotation-editor').contains(document.activeElement))resetAnnotationDelete();}));
 $('annotation-editor').addEventListener('keydown',event=>{
  if(event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();}
+ if(event.key!=='Tab'||event.isComposing||event.metaKey||event.altKey)return;
+ const controls=[$('annotation-input'),$('delete-annotation'),$('send-annotation')].filter(control=>!control.disabled);
+ const i=controls.indexOf(event.target);
+ if(i<0||(!event.ctrlKey&&i===0))return;
+ event.preventDefault();event.stopPropagation();
+ controls[(i+controls.length+(event.shiftKey?-1:1))%controls.length].focus({preventScroll:true});
 });
 
 function hideReadingMenus(restore=true){
@@ -1863,6 +1869,11 @@ $('annotation-input').oninput=()=>{const e=annotationOwner?.entries.find(e=>e.id
 $('send-annotation').onclick=()=>confirmAnnotation(editing);
 let deleteKeyboardAt=0;
 $('delete-annotation').onclick=event=>{const e=annotationOwner?.entries.find(entry=>entry.id===editing);if(!e||protectedAnnotation(e))return;if(annotationCanDrag){if(annotationDeleteArmed)removeEntry(editing,annotationOwner);else{annotationDeleteArmed=true;$('annotation-delete-hint').hidden=false;positionAnnotationDeleteHint();}return;}if(event.detail!==0){deleteKeyboardAt=0;return;}const now=Date.now();if(now-deleteKeyboardAt<=500){deleteKeyboardAt=0;removeEntry(editing,annotationOwner);}else deleteKeyboardAt=now;};
+$('delete-annotation').onkeydown=event=>{
+ if(event.isComposing||event.metaKey||!['Enter',' '].includes(event.key))return;
+ event.preventDefault();event.stopPropagation();
+ if(!event.repeat)event.currentTarget.click();
+};
 $('delete-annotation').onblur=()=>{deleteKeyboardAt=0;};
 $('delete-annotation').ondblclick=()=>{if(annotationCanDrag)return;deleteKeyboardAt=0;removeEntry(editing,annotationOwner);};
 function canReferenceTurn(turn){
@@ -2444,6 +2455,7 @@ document.addEventListener('keydown',e=>{
  }
 },true);
 function cycleWorkspaceTab(e){
+ if($('annotation-editor').contains(e.target))return;
  if(e.key!=='Tab'||!e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog:modal'))return;
  e.preventDefault();
  e.stopPropagation();
@@ -2493,7 +2505,7 @@ function mountEditors(root){for(const field of root.querySelectorAll('textarea')
    event.preventDefault();event.stopPropagation();const id=field.dataset.question||editing;
    if(!event.repeat&&!event.isComposing&&id)confirmAnnotation(id);
   }else if(event.key==='Tab'&&!event.isComposing&&!(event.ctrlKey||event.metaKey||event.altKey)){
-   event.preventDefault();field.setRangeText(field.id==='composer'?'\t':'    ',field.selectionStart,field.selectionEnd,'end');
+   event.preventDefault();field.setRangeText((field.id==='composer'||field.id==='annotation-input')?'\t':'    ',field.selectionStart,field.selectionEnd,'end');
    field.dispatchEvent(new Event('input',{bubbles:true}));
   }
  });updateEditor(field);

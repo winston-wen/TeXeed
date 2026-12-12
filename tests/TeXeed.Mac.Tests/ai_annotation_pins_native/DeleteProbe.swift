@@ -158,6 +158,13 @@ import Darwin
         blank.button.keyDown(with: blank.key(at: 12))
         blank.button.keyDown(with: blank.key(at: 18))
         try require(blank.removed == 1, "Two deliberate answer activations did not delete")
+        let focused = try Fixture(kind: "answer", text: "待确认")
+        focused.window.makeFirstResponder(focused.button)
+        focused.button.performClick(nil)
+        try require(focused.button.performKeyEquivalent(with: focused.key(at: 19, repeating: true, modifiers: .control)) &&
+                    focused.showsHint && focused.removed == 0, "Held Ctrl+Enter confirmed a deletion")
+        try require(focused.button.performKeyEquivalent(with: focused.key(at: 19.5, modifiers: .control)) &&
+                    focused.removed == 1 && focused.saved.isEmpty, "Focused trash did not receive Ctrl+Enter")
         let keyboard = try Fixture(kind: "pdf", text: "保留")
         let interval = NSEvent.doubleClickInterval
         keyboard.button.keyDown(with: keyboard.key(at: 20))

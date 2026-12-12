@@ -300,7 +300,33 @@ import Darwin
                     let trash = try require(popupViews.compactMap { $0 as? NSButton }.first {
                         $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotationDelete"
                     }, "Missing trash control")
-                    trash.performClick(nil)
+                    if CommandLine.arguments.contains("--focus") {
+                        let done = try require(popupViews.first { $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotationDone" }, "Missing Done")
+                        func tab(_ flags: NSEvent.ModifierFlags, _ target: NSView) throws {
+                            let key = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                                timestamp: 1, windowNumber: popup.windowNumber, context: nil,
+                                characters: flags.contains(.shift) ? "\u{19}" : "\t", charactersIgnoringModifiers: "\t",
+                                isARepeat: false, keyCode: 48), "Missing Tab")
+                            popup.sendEvent(key)
+                            try check(popup.firstResponder === target && field.string == item.0, "Tab moved outside annotation or changed text")
+                        }
+                        try check(window.firstResponder === window, "Background composer retained input focus")
+                        try tab(.control, trash)
+                        try tab([], done)
+                        try tab(.shift, trash)
+                        try tab(.shift, field)
+                        try tab(.control, trash)
+                        try tab([], done)
+                        try tab([], field)
+                        field.setSelectedRange(caret)
+                        try click(at: trash.convert(NSPoint(x: 14, y: 14), to: nil), in: popup)
+                        observations["deleteTookFocus"] = popup.firstResponder === trash
+                        popup.sendEvent(escape)
+                        try check(popup.isVisible && popup.firstResponder === trash && field.string == item.0,
+                                  "Escape from the delete button moved focus or changed the comment")
+                    } else {
+                        trash.performClick(nil)
+                    }
                     let hint = try require(popup.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotationDeleteHint" },
                                            "First deletion did not open a separate hint")
                     let button = popup.convertToScreen(trash.convert(trash.bounds, to: nil))

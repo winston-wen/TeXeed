@@ -3,9 +3,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const app=fs.readFileSync(__dirname+'/app.js','utf8');
 const nodes=new Map(), node=id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id);};
 const c=vm.createContext({$:node,state:{active:'one',conversations:[{id:'one',draft:'未发送的输入',entries:[{question:'可继续修改'}]},{id:'two',draft:'另一份输入'}]},
+  window:{},relationId:()=>null,requests:new Map(),released:[],conversationStorage:{release(item){c.released.push(item.id);}},
   openTabs:['one','two'],activeView:'one',stopped:[],persisted:0,
   saveReading(){},historyDialog:{commit(){},refresh(){}},renderTabs(){},
-  stopConversation(id){c.stopped.push(id);},persist(){c.persisted++;},
+  stopConversation(id){c.stopped.push(id);},persist(){c.persisted++;return true;},
   openConversation(id){c.activeView=c.state.active=id;},showView(id){c.activeView=id;}});
 vm.runInContext(app.slice(app.indexOf('function closeTab(id){'),app.indexOf('function showSettings()'))+
   app.slice(app.indexOf("$('workspace-tabs').onmousedown="),app.indexOf("$('workspace-tabs').onkeydown=")),c);
@@ -21,6 +22,8 @@ assert.equal(c.state.conversations[0].draft,'未发送的输入');assert.equal(c
 assert(node('closed').hidden===false);assert.equal(c.persisted,2);assert.deepEqual(Array.from(c.stopped),['two','one']);
 console.log('Middle-click tabs: native close path, inactive/active tabs, non-middle/blank protection and retained conversation/input passed.');
 
+assert.deepEqual(Array.from(c.released),['two','one']);
+node('annotation-editor').contains=target=>target===node('annotation-input');
 let focus=null, modal=false;
 c.document={querySelector:()=>modal};
 c.openTabs=['one','settings','two'];c.activeView='one';c.state.active='one';
@@ -38,6 +41,7 @@ function cycle(shiftKey=false,options={}){
   preventDefault(){this.prevented=true;},stopPropagation(){this.stopped=true;},...options};
  c.cycleWorkspaceTab(input);assert.equal(input.stopped,input.prevented);return input.prevented;
 }
+assert(!cycle(false,{target:node('annotation-input')}));assert.equal(c.activeView,'one');
 assert(cycle());assert.equal(c.activeView,'settings');assert.equal(focus,'settings');
 assert(cycle());assert.equal(c.activeView,'two');assert.equal(focus,'two');
 assert(cycle());assert.equal(c.activeView,'one');assert.equal(focus,'one');
@@ -50,9 +54,10 @@ console.log('Workspace cycle: forward and backward wrapping, rebuilt title focus
 
 const blank={id:'blank',title:'新对话',draft:'',entries:[],turns:[],permission:'完全访问',model:'default',effort:'高'};
 let next=1;
-const newTab=vm.createContext({$:()=>({focus(){}}),state:{conversations:[blank]},requests:new Map(),
+const newTab=vm.createContext({$:()=>({focus(){}}),activeView:'history',catalogProvider:true,state:{conversations:[blank]},requests:new Map(),
+  current:()=>newTab.state.conversations.find(c=>c.id===newTab.state.active),
   defaultModel:()=> 'default',defaultEffort:()=> '高',crypto:{randomUUID:()=> 'fresh-'+next++},
-  saveReading(){},record(){},openConversation(id){newTab.state.active=id;}});
+  saveReading(){},record(){},openConversation(id){newTab.activeView=newTab.state.active=id;}});
 vm.runInContext(app.slice(app.indexOf('function newConversation(){'),app.indexOf('function search(){')),newTab);
 newTab.newConversation();assert.equal(newTab.state.active,'blank');assert.equal(newTab.state.conversations.length,1);
 blank.draft='尚未发送';newTab.newConversation();assert.equal(newTab.state.active,'fresh-1');assert.equal(blank.draft,'尚未发送');
