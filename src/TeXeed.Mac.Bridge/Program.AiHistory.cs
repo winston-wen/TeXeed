@@ -19,7 +19,7 @@ internal static partial class Program
             return await DeleteHistoryAsync(root, request, ct);
 
         using var access = await OpenNotebookLockAsync(root, ct);
-        var book = AiStorage.Load(root);
+        var book = AiStorage.Load(root, deferBodies: request.Command == BridgeCommand.AiRelations);
         if (request.Command == BridgeCommand.AiRelations)
             return ConversationRelations(book);
         if (request.Command == BridgeCommand.AiHistoryRename)

@@ -37,7 +37,7 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     });
     await page.reload(); await page.waitForFunction(()=>!restoring && document.fonts.status==='loaded');
     assert.deepEqual(await page.evaluate(()=>[...new Set(reads.filter(k=>k.includes('/body/')))].sort()),[bodyKeys[0],bodyKeys[2]].sort());
-    await page.evaluate(()=>{writes.length=0;});
+    await page.evaluate(()=>{reads.length=0; writes.length=0;});
     await page.locator('#reader').hover(); await page.mouse.wheel(0,-1450);
     await page.waitForFunction(()=>writes.length>0);
     const measure=()=>page.evaluate(()=>{
@@ -48,6 +48,7 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     const before=await measure();
     const saved=await page.evaluate(()=>({keys:[...writes],position:JSON.parse(localStorage.getItem(KEY+'/position/'+state.active))}));
     assert(saved.keys.length>0 && saved.keys.every(k=>k.endsWith('/position/chat-2')),JSON.stringify(saved.keys));
+    assert.deepEqual(await page.evaluate(()=>reads.filter(k=>k.includes('/body/'))),[]);
     assert.equal(saved.position.turnId,before.turnId);
     assert.equal(saved.position.turnOffset,before.turnOffset);
     assert(before.anchor);

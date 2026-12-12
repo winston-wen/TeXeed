@@ -93,7 +93,8 @@ internal static partial class Program
 
         using var access = await OpenNotebookLockAsync(root, ct);
         var existed = File.Exists(AiStorage.NotebookPath(root));
-        var book = AiStorage.Load(root);
+        var book = AiStorage.Load(root, deferBodies: request.Command == BridgeCommand.AiReadViewport ||
+            (request.Command == BridgeCommand.AiNotebook && request.SelectedBodyOnly == true));
         if (!existed)
         {
             var first = book.Active;
@@ -116,6 +117,7 @@ internal static partial class Program
             case BridgeCommand.AiNotebook:
             {
                 var conversation = request.ConversationId is { } selected ? FindConversation(book, selected) : book.Active;
+                conversation.LoadBody?.Invoke();
                 if (request.InitializeConversationModel == true && InitializeComposerModel(conversation))
                     book.RequiresSave = true;
                 if (request.ConversationId is not null && request.PreserveActiveConversation != true)
@@ -137,6 +139,7 @@ internal static partial class Program
             case BridgeCommand.AiReadViewport:
             {
                 var conversation = FindConversation(book, Required(request.ConversationId, "conversationId"));
+                conversation.LoadBody?.Invoke();
                 var position = Required(request.ReadingPosition, "readingPosition");
                 if (!double.IsFinite(position.Offset) || !double.IsFinite(position.TurnOffset) ||
                     position.Offset < 0 || position.TurnOffset < 0 ||

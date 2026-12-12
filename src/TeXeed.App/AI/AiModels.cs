@@ -275,13 +275,23 @@ public sealed class AiConversation
         }
     }
     public List<AiEntry> Entries { get; set; } = [];
+#if TEXEED_MAC_BRIDGE
+    internal Action? LoadBody { get; set; }
+    private List<AiTurn> turns = [], inheritedTurns = [];
+    public List<AiTurn> Turns { get { LoadBody?.Invoke(); return turns; } set => turns = value; }
+#else
     public List<AiTurn> Turns { get; set; } = [];
+#endif
     public string Draft { get; set; } = "";
     public string? ParentConversationId { get; set; }
     public AiAnswerAnchor? BranchAnchor { get; set; }
     public string? BranchContextBefore { get; set; }
     public string? BranchContextAfter { get; set; }
+#if TEXEED_MAC_BRIDGE
+    public List<AiTurn> InheritedTurns { get { LoadBody?.Invoke(); return inheritedTurns; } set => inheritedTurns = value; }
+#else
     public List<AiTurn> InheritedTurns { get; set; } = [];
+#endif
     public AiPermission Permission { get; set; } = AiPermission.FullAccess;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SelectedModelId { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SelectedReasoningEffort { get; set; }
@@ -424,7 +434,12 @@ internal static class AiStorage
     internal static string Home => Path.Combine(Environment.GetEnvironmentVariable("TEXEED_HOME") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TeXeed"), "ai");
     internal static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
     internal static string NotebookPath(string project) => Path.Combine(Home, "projects", Hash(Path.GetFullPath(project).ToUpperInvariant()) + ".json");
+#if TEXEED_MAC_BRIDGE
+    internal static AiNotebook Load(string project) => Load(project, false);
+    internal static AiNotebook Load(string project, bool deferBodies)
+#else
     internal static AiNotebook Load(string project)
+#endif
     {
         var path = NotebookPath(project);
         var text = AtomicFile.ReadTextIfPresent(path);
@@ -432,7 +447,11 @@ internal static class AiStorage
         var json = JsonNode.Parse(text)?.AsObject();
         if (json?.ContainsKey(nameof(AiNotebook.Conversations)) == true)
         {
+#if TEXEED_MAC_BRIDGE
+            var book = deferBodies ? MacNotebookReader.Read(json) : json.Deserialize<AiNotebook>() ?? new();
+#else
             var book = json.Deserialize<AiNotebook>() ?? new();
+#endif
             _ = book.Active;
             return Restore(book);
         }
@@ -448,16 +467,33 @@ internal static class AiStorage
             foreach (var conversation in book.Conversations)
             {
 #if TEXEED_MAC_BRIDGE
+                // Recover journals before restoring annotations and reading positions.
+                if (conversation.LoadBody is { } load)
+                {
+                    conversation.LoadBody = () => { load(); RestoreConversation(conversation); };
+                    continue;
+                }
+#endif
+                RestoreConversation(conversation);
+            }
+            return book;
+
+            void RestoreConversation(AiConversation conversation)
+            {
+#if TEXEED_MAC_BRIDGE
                 MacReadingPosition.Restore(project, conversation);
 #endif
                 if (conversation.ReconcileSentAnnotations()) book.RequiresSave = true;
                 if (AiTurnInput.Restore(conversation)) book.RequiresSave = true;
             }
-            return book;
         }
     }
     internal static void Save(string project, AiNotebook book)
     {
+#if TEXEED_MAC_BRIDGE
+        // Restore all entries before serializing any header, including on a model initialization save.
+        foreach (var item in book.Conversations) item.LoadBody?.Invoke();
+#endif
         var path = NotebookPath(project); Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
