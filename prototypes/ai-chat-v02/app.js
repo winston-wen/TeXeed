@@ -1897,7 +1897,6 @@ function showAnswerMenu(ctx,x,y,centered,target,fromPointer=false){
  $('annotate').disabled=!canReference;
  const sessions=annotationTargets();
  renderAnnotationTargets($('annotate'),sessions,chooseAnnotationTarget);
- $('answer-menu').classList.toggle('multi-target',sessions.length>1);
  for(const button of $('answer-menu').querySelectorAll('button[data-annotation-target]'))button.disabled=!canReference;
  $('branch-conversation').disabled=!canReference||!ctx.selected||!!running;
  $('copy-selection').disabled=!ctx.selected;

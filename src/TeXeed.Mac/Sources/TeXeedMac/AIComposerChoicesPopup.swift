@@ -718,9 +718,12 @@ import CoreText
         submenuRequest = nil
         let origin = NSPoint(x: side.maxX, y: side.maxY)
         let annotations = entries[index].label == "批注到会话"
+        let width: CGFloat = annotations
+            ? entries[index].subchoices.reduce(0) { max($0, AnnotationMenuMetrics.width($1.label)) }
+            : 128.59
         submenu.show(entries[index].subchoices, selectedID: nil, anchor: anchor, workspace: workspace,
                      openedFromMouse: false, commandPoint: origin,
-                     readingLayout: .init(width: annotations ? 134.48 : 128.59, captionHeight: 15.24, childAnchor: side,
+                     readingLayout: .init(width: width, captionHeight: 15.24, childAnchor: side,
                                           typography: annotations ? .applicationMenu : nil, takesFocusOnRow: annotations)) { [weak self] id in
             guard let self else { return }
             let perform = commit

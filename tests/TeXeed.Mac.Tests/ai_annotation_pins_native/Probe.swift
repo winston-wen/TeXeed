@@ -98,12 +98,54 @@ import Darwin
             let point = window.convertPoint(fromScreen: .init(x: glyph.midX, y: glyph.midY))
             let event = try require(NSEvent.mouseEvent(with: .rightMouseDown, location: point, modifierFlags: [],
                 timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "event")
+            let savedDestinations = pane.annotationDestinations
+            let cases = [("A","B",155.20),("123456","B",174.23),("甲乙丙丁戊己","B",199.05),
+                         ("🌱第五个会","B",203.52),("A","A",178.53),("123456","12345X",205.27),
+                         ("甲乙丙丁戊己","甲乙丙丁戊庚",230.08),("🌱第五个会","🌱第五个会话",234.56)]
+            var widths: [CGFloat] = []
+            for (first,second,expected) in cases {
+                pane.annotationDestinations = { [.init(id:"annotation-focus", title:first), .init(id:"target", title:second)] }
+                let sample = try require(reader.contextMenu?(event) as? AIReadingCommandMenu, "two targets")
+                widths.append(sample.commandWidth)
+                if !CommandLine.arguments.contains("--previous-menu") {
+                    try check(abs(sample.commandWidth - expected) < 0.01 && sample.items[0].toolTip == first,
+                              "menu width for \(first): \(sample.commandWidth) vs \(expected)")
+                }
+            }
+            pane.annotationDestinations = savedDestinations
+            let memory = mallocBytes()
+            let started = DispatchTime.now().uptimeNanoseconds
+            for _ in 0..<40 {
+                autoreleasepool { _ = reader.contextMenu?(event) }
+            }
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - started) / 1e6
+            let allocated = mallocBytes() - memory
             let menu = try require(reader.contextMenu?(event) as? AIReadingCommandMenu, "answer context")
             try check(menu.items.prefix(4).map(\.title) == ["批注到会话“源会话”","批注到会话“同一标题甲”（1）",
                 "批注到会话“同一标题甲”（2）","批注到会话"] && abs(menu.commandWidth - 230.08) < 0.01, "Wrong direct captions or width: \(menu.items.map { $0.title }) \(menu.commandWidth)")
             let more = try require(menu.items[3].submenu, "missing child menu")
             try check(more.items.map(\.title) == ["第四个会话","🌱第五个会"] && more.items.last?.toolTip == "🌱第五个会话", "Wrong child menu")
-            more.performActionForItem(at: 1)
+            try check(pane.showReadingMenu(menu, at: reader.convert(point,from:nil), in:reader, fromPointer:true),
+                      "could not open reading menu")
+            func row(_ id: String) -> NSView? {
+                for panel in window.childWindows ?? [] {
+                    guard let body = panel.contentView else { continue }
+                    body.layoutSubtreeIfNeeded()
+                    if let match = views(body).first(where: { $0.accessibilityIdentifier() == "TeXeed.AI.ReadingCommand." + id }) {
+                        return match
+                    }
+                }
+                return nil
+            }
+            let parent = try require(row("3"), "missing native parent")
+            try check(parent.accessibilityRole() == .menuItem && parent.accessibilityLabel() == "批注到会话", "submenu role")
+            let parentWidth = parent.window?.frame.width ?? 0
+            try check(abs(parentWidth-230.08)<1 && abs(parent.frame.height-25.24)<1, "parent geometry \(parentWidth) \(parent.frame)")
+            try check(parent.accessibilityPerformPress(), "parent did not open")
+            let child = try require(row("3.1"), "missing native child")
+            let childWidth = child.window?.frame.width ?? 0
+            try check(abs(childWidth-134.48)<1 && abs(child.frame.height-25.24)<1, "child geometry \(childWidth) \(child.frame)")
+            try check(child.accessibilityPerformPress(), "target did not activate")
             let field: NSTextView = try await wait("target annotation editor focus") {
                 NSApp.windows.compactMap(\.contentView).flatMap(views).compactMap { $0 as? NSTextView }
                     .first { $0.accessibilityLabel() == "批注文本" && $0.window?.isVisible == true && $0.window?.firstResponder === $0 }
@@ -165,7 +207,8 @@ import Darwin
             let pdfMore = try require(pdfMenu.items[4].submenu, "PDF submenu")
             pdfMore.performActionForItem(at: 1)
             _ = try await wait("asynchronous PDF destination") { captured == "target" ? true : nil }
-            return ["cross": true, "source": true, "pdf": true]
+            return ["cross": true, "source": true, "pdf": true, "widths": widths,
+                    "fortyMenusMs": duration, "netHeap": allocated, "menuItems": menu.items.count]
         }
         #endif
         observations["readerVisibleControls"] = visibleControls()

@@ -677,8 +677,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
   min-width:0; max-width:100vw; max-height:min(570px,100vh); overflow:auto; margin:0; padding:4px; border-radius:5px;
   color:var(--menu-ink); background:var(--menu-bg); border-color:var(--menu-edge); box-shadow:none }
 #answer-menu.reading-command-menu { width:155.2px }
-#answer-menu.multi-target { width:230.08px }
-#answer-menu .annotation-target-children { position:fixed; width:134.48px; max-height:100vh; overflow:auto; background:var(--menu-bg); padding:4px; border:1px solid var(--menu-edge); --menu-line:15.24px }
+#answer-menu .annotation-target-children { position:fixed; max-height:100vh; overflow:auto; background:var(--menu-bg); padding:4px; border:1px solid var(--menu-edge); --menu-line:15.24px }
 #answer-menu.reading-command-menu.reading-line-box { --menu-line:28.125px }
 #reply-footer-menu.reading-command-menu { width:149.07px }
 #composer-edit-menu.reading-command-menu { width:170.33px; padding:2px 3px; border-radius:0; --menu-bg:#f5f5f5;
@@ -957,6 +956,7 @@ dialog textarea { width:100%; height:220px }
 <script src="reader-drag-scroll.js"></script>
 <script src="history.js"></script>
 <script src="turn-decision.js"></script>
+<script>const annotationAdvances=[3.5508, 3.75, 5.2266, 7.6582, 7.0371, 10.6758, 10.4414, 3.0762, 4.0078, 4.0078, 5.4609, 8.9004, 2.8887, 5.1914, 2.8887, 5.127, 7.0371, 7.0371, 7.0371, 7.0371, 7.0371, 7.0371, 7.0371, 7.0371, 7.0371, 7.0371, 2.8887, 2.8887, 8.9004, 8.9004, 8.9004, 5.7949, 12.375, 8.4434, 7.5293, 8.0273, 9.1406, 6.5977, 6.375, 8.9238, 9.2813, 3.5273, 4.752, 7.6172, 6.1582, 11.7246, 9.7559, 9.7793, 7.3418, 9.7793, 7.834, 6.9258, 6.8789, 8.959, 8.1152, 12.2109, 7.7402, 7.2422, 7.4414, 4.0078, 4.9922, 4.0078, 8.9004, 5.3789, 3.5391, 6.6328, 7.6641, 6.0176, 7.6758, 6.8086, 4.1602, 7.6758, 7.3887, 3.1934, 3.2051, 6.5332, 3.1934, 11.2441, 7.3945, 7.6289, 7.6641, 7.6758, 4.582, 5.5547, 4.4707, 7.3945, 6.2988, 9.4746, 6.082, 6.3516, 5.9004, 4.0078, 3.2285, 4.0078, 8.9004];</script>
 <script src="annotation-target-menu.js"></script>
 <script src="turn-revision.js"></script>
 <script src="ai-revision-intent.js"></script>
@@ -3069,7 +3069,6 @@ function showAnswerMenu(ctx,x,y,centered,target,fromPointer=false){
  $('annotate').disabled=!canReference;
  const sessions=annotationTargets();
  renderAnnotationTargets($('annotate'),sessions,chooseAnnotationTarget);
- $('answer-menu').classList.toggle('multi-target',sessions.length>1);
  for(const button of $('answer-menu').querySelectorAll('button[data-annotation-target]'))button.disabled=!canReference;
  $('branch-conversation').disabled=!canReference||!ctx.selected||!!running;
  $('copy-selection').disabled=!ctx.selected;

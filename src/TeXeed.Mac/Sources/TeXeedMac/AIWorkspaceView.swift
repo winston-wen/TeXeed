@@ -5817,10 +5817,8 @@ private extension NSAttributedString.Key {
         AIAnnotationMenuItem.append(to: menu, fallback: "批注到当前会话", targets: destinations,
                                     enabled: canReference, target: self, action: #selector(contextAnnotateAnswer(_:)))
         if destinations.count > 1 {
-            // 70 DIP command gutters plus the longest measured WPF caption.
             for item in menu.items where item is AIAnnotationMenuItem {
-                let units = item.title.reduce(CGFloat.zero) { $0 + ($1.isASCII && $1.isNumber ? 7.12 : "“”".contains($1) ? 4.48 : 12) }
-                menu.commandWidth = max(menu.commandWidth, 70 + units)
+                menu.commandWidth = max(menu.commandWidth, AnnotationMenuMetrics.width(item.title))
             }
         }
         if reader.annotationMarking {

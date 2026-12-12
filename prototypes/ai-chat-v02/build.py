@@ -152,6 +152,12 @@ data['playback']['answerHeadingVersion'] = 1
 
 encoded = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
 template = (HERE / 'template.html').read_text(encoding='utf-8')
+menu_source = (HERE.parents[1] / 'src/TeXeed.Mac/Sources/TeXeedMac/AIAnnotationMenu.swift').read_text(encoding='utf-8')
+advances = menu_source.split('static let ascii: [CGFloat] = [', 1)[1].split(']', 1)[0]
+widths = [float(n) for n in advances.split(',') if n.strip()]
+if len(widths) != 95:
+    raise ValueError("Expected printable ASCII widths for annotation menus")
+template = template.replace('/*__MENU_ADVANCES__*/', json.dumps(widths))
 ordinal = (HERE.parents[1] / 'src/TeXeed.Mac/Sources/TeXeedMac/FilenameOrdinalData.swift').read_text(encoding='utf-8')
 ordinal_cases = re.findall(r'\(0x([0-9A-F]+), 0x([0-9A-F]+), ([0-9]+), (-?[0-9]+)\)', ordinal)
 ordinal_data = {

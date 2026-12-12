@@ -185,6 +185,18 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
   return ids;
  });
  await menu('#menu-origin-p1 p','single');
+ const widths=await page.evaluate(()=>{
+  const surface=document.createElement('div'),fallback=document.createElement('button');
+  surface.append(fallback); document.body.append(surface);
+  const actual=[['A','B'],['123456','B'],['甲乙丙丁戊己','B'],['🌱第五个会','B'],['A','A'],
+   ['123456','12345X'],['甲乙丙丁戊己','甲乙丙丁戊庚'],['🌱第五个会','🌱第五个会话']].map(names=>{
+    renderAnnotationTargets(fallback,names.map(title=>({title})),()=>{});
+    return parseFloat(surface.style.width);
+   });
+  surface.remove();return actual;
+ });
+ [155.2,174.23,199.05,203.52,178.53,205.27,230.08,234.56].forEach((w,i)=>assert.ok(Math.abs(widths[i]-w)<.01));
+ assert.ok(Math.abs((await page.locator('#answer-menu').boundingBox()).width-230.08)<.03);
  const direct=page.locator('#answer-menu > button[data-annotation-target]');
  assert.equal(await direct.count(),4);
  assert.deepEqual((await direct.allTextContents()).slice(1,3),['批注到会话“同一标题甲”（1）','批注到会话“同一标题甲”（2）']);
@@ -195,6 +207,7 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  assert.equal(await direct.last().getAttribute('aria-expanded'),'false');
  await direct.last().click();
  const children=page.locator('.annotation-target-children button');
+ assert.ok(Math.abs((await page.locator('.annotation-target-children').boundingBox()).width-134.48)<.03);
  assert.deepEqual(await children.allTextContents(),['第四个会话','🌱第五个会']);
  await children.last().click();
  await page.locator('#annotation-input').fill('另一会话的批注');

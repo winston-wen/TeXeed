@@ -86,6 +86,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", type=Path, required=True)
     parser.add_argument("--compare", metavar="REVISION")
+    parser.add_argument("--compare-menus", action="store_true", help="Measure creation of forty five-target menus")
     parser.add_argument("--same-popup", action="store_true")
     parser.add_argument("--same-pins", action="store_true", help="Compare the same reading pins against the previous popup presenter")
     parser.add_argument("--candidate-binary", type=Path, help="Reuse a matching probe for repeated measurements")
@@ -107,21 +108,24 @@ def main():
             checkout.mkdir()
             archive = subprocess.check_output(["git", "archive", args.compare, str(SOURCES)], cwd=REPO)
             subprocess.run(["tar", "-x", "-C", checkout], input=archive, check=True)
-            before = build(checkout, run / "before")
+            before = build(checkout, run / "before", multi=args.compare_menus)
         binaries.append(("before", before))
     binaries.append(("candidate", args.candidate_binary or build(REPO, run / "candidate", multi=True)))
-    project, env = seed(run / "multi", args.bridge.resolve(), multi=True)
-    subprocess.run([binaries[-1][1], project, "--multi"], env=env, timeout=30, check=True)
+    if not args.compare_menus:
+        project, env = seed(run / "multi", args.bridge.resolve(), multi=True)
+        subprocess.run([binaries[-1][1], project, "--multi"], env=env, timeout=30, check=True)
     samples = {"beforeRevision": args.compare, "warmupPairs": int(bool(args.compare)),
                "before": [], "candidate": []}
     warmup = int(bool(args.compare))
     for index in range(args.samples + warmup):
         for label, probe in binaries if index % 2 == 0 else reversed(binaries):
             folder = run / f"{label}-warmup" if index < warmup else run / f"{label}-{index + 1 - warmup}"
-            project, env = seed(folder, args.bridge.resolve())
+            project, env = seed(folder, args.bridge.resolve(), multi=args.compare_menus)
             flags = ["--presentation-before" if args.same_pins else "--before"] if label == "before" and not args.same_popup else []
             if label == "before" and args.same_popup:
                 flags.append("--before-resize-fix")
+            if args.compare_menus:
+                flags = ["--multi"] + (["--previous-menu"] if label == "before" else [])
             result = subprocess.run([probe, project, *flags], env=env, capture_output=True, text=True, timeout=30)
             (folder / "run.log").write_text(result.stdout + result.stderr)
             if result.returncode:
@@ -130,7 +134,7 @@ def main():
             if index >= warmup:
                 samples[label].append(sample)
     (run / "native.json").write_text(json.dumps(samples, indent=2, ensure_ascii=False) + "\n")
-    print("PASS direct annotation reopen, focus, shortcut, insertion at end and saved drafts")
+    print("PASS multiple annotation targets" if args.compare_menus else "PASS direct annotation reopen, focus, shortcut, insertion at end and saved drafts")
 
 
 if __name__ == "__main__":
