@@ -1,4 +1,5 @@
 import AppKit
+import PDFKit
 import Darwin
 
 @MainActor private final class ProbeWindow: TeXeedWindow {
@@ -80,6 +81,93 @@ import Darwin
                 ids.allSatisfy { pin($0) != nil } ? true : nil
             }
         }
+        #if MULTI_PINS
+        if CommandLine.arguments.contains("--multi") {
+            let target = AIWorkspaceController(view: AIWorkspaceView(frame: host.bounds), window: window)
+            target.show(root: root, selecting: "target")
+            target.onOpenConversation = { _,_,_,_ in }
+            controller.annotationController = { $0 == "target" ? target : nil }
+            controller.annotationOwner = { _ in target }
+            target.onPinsChanged = { [weak target] in pane.setExternalPins(target?.crossReferences ?? []) }
+            pane.annotationDestinations = {
+                [("annotation-focus","源会话"),("two","同一标题甲甲"),("three","同一标题甲乙"),
+                 ("four","第四个会话"),("target","🌱第五个会话")].map { .init(id: $0.0, title: $0.1) }
+            }
+            reader.setSelectedRange(firstSource)
+            let glyph = reader.firstRect(forCharacterRange: firstSource, actualRange: nil)
+            let point = window.convertPoint(fromScreen: .init(x: glyph.midX, y: glyph.midY))
+            let event = try require(NSEvent.mouseEvent(with: .rightMouseDown, location: point, modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "event")
+            let menu = try require(reader.contextMenu?(event) as? AIReadingCommandMenu, "answer context")
+            try check(menu.items.prefix(4).map(\.title) == ["批注到会话“源会话”","批注到会话“同一标题甲”（1）",
+                "批注到会话“同一标题甲”（2）","批注到会话"] && abs(menu.commandWidth - 230.08) < 0.01, "Wrong direct captions or width: \(menu.items.map { $0.title }) \(menu.commandWidth)")
+            let more = try require(menu.items[3].submenu, "missing child menu")
+            try check(more.items.map(\.title) == ["第四个会话","🌱第五个会"] && more.items.last?.toolTip == "🌱第五个会话", "Wrong child menu")
+            more.performActionForItem(at: 1)
+            let field: NSTextView = try await wait("target annotation editor focus") {
+                NSApp.windows.compactMap(\.contentView).flatMap(views).compactMap { $0 as? NSTextView }
+                    .first { $0.accessibilityLabel() == "批注文本" && $0.window?.isVisible == true && $0.window?.firstResponder === $0 }
+            }
+            let cross = try require(target.crossReferences.first, "missing target reference")
+            try check(cross.sourceConversationId == "annotation-focus" && pin(cross.id) != nil, "missing source pin")
+            field.insertText("跨栏批注", replacementRange: field.selectedRange())
+            let confirm = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control, timestamp: 0,
+                windowNumber: field.window?.windowNumber ?? 0, context: nil, characters: "\r", charactersIgnoringModifiers: "\r",
+                isARepeat: false, keyCode: 36), "missing return")
+            try check(field.performKeyEquivalent(with: confirm), "confirm failed")
+            _ = try await wait("target saved with both drafts") {
+                let book = try await notebook(root)
+                return book.activeConversationId == "annotation-focus" && book.conversations.first?.references.count == 2 &&
+                    book.conversations.last?.references.first?.text == "跨栏批注" && book.conversations.last?.draft == "另一份草稿" &&
+                    book.conversations.first?.draft == draft && composer.string == draft ? true : nil
+            }
+            let sourceEditor = SourceEditor(frame: host.bounds)
+            host.addSubview(sourceEditor)
+            sourceEditor.annotationDestinations = pane.annotationDestinations
+            sourceEditor.openDocument(path: root + "/main.tex", text: "sample selected text")
+            var sent: String?
+            sourceEditor.onAnnotateSelection = { [weak sourceEditor] quotes in
+                if quotes.first?.text == "sample" { sent = sourceEditor?.annotationDestinationID }
+            }
+            host.layoutSubtreeIfNeeded()
+            let input = try require(views(sourceEditor).compactMap { $0 as? NSTextView }
+                .first { $0.string.hasPrefix("sample") }, "source input")
+            let range = NSRange(location: 0, length: 6)
+            input.setSelectedRange(range)
+            let rect = input.firstRect(forCharacterRange: range, actualRange: nil)
+            let mouse = try require(NSEvent.mouseEvent(with: .rightMouseDown,
+                location: window.convertPoint(fromScreen: NSPoint(x: rect.midX, y: rect.midY)), modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 2, clickCount: 1, pressure: 1), "source event")
+            let choices = try require(input.menu(for: mouse)?.items[3].submenu, "source submenu")
+            choices.performActionForItem(at: 1)
+            try check(sent == "target", "Source selection destination")
+            sourceEditor.removeFromSuperview()
+            let pdf = PDFPreview(frame: host.bounds)
+            host.addSubview(pdf)
+            pdf.annotationDestinations = pane.annotationDestinations
+            let url = URL(fileURLWithPath: root).appendingPathComponent("fixture.pdf")
+            var media = CGRect(x: 0, y: 0, width: 400, height: 500)
+            let context = try require(CGContext(url as CFURL, mediaBox: &media, nil), "PDF context")
+            context.beginPDFPage(nil)
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+            ("selected" as NSString).draw(at: .init(x: 50, y: 100), withAttributes: [.font: NSFont.systemFont(ofSize: 16)])
+            NSGraphicsContext.restoreGraphicsState()
+            context.endPDFPage()
+            context.closePDF()
+            var captured: String?
+            pdf.onAnnotateSelection = { [weak pdf] _,_ in captured = pdf?.capturedDestinationID }
+            pdf.display(url)
+            host.layoutSubtreeIfNeeded()
+            let viewer = try require(views(pdf).compactMap { $0 as? PDFView }.first, "viewer")
+            viewer.currentSelection = viewer.document?.selectionForEntireDocument
+            let pdfMenu = pdf.contextMenu(at: viewer.convert(.init(x: 80, y: 100), to: nil))
+            let pdfMore = try require(pdfMenu.items[4].submenu, "PDF submenu")
+            pdfMore.performActionForItem(at: 1)
+            _ = try await wait("asynchronous PDF destination") { captured == "target" ? true : nil }
+            return ["cross": true, "source": true, "pdf": true]
+        }
+        #endif
         observations["readerVisibleControls"] = visibleControls()
         for (index, item) in candidates.enumerated() {
             let beforeY = clipView.bounds.minY
@@ -106,8 +194,12 @@ import Darwin
                 let viewport = window.convertToScreen(clipView.convert(clipView.bounds, to: nil))
                 try check(target.title == String(index + 1) && target.accessibilityLabel() == "编辑批注 \(index + 1)",
                           "The pin number does not match the reference order")
-                try check(abs(viewport.maxX - box.maxX - 2) < 1 && abs(box.maxY - glyph.maxY) < 8,
-                          "The numbered pin moved off its source line or right margin")
+                let offset = box.maxY - glyph.maxY
+                observations["pin\(index + 1)TopDelta"] = offset
+                // Record the pre-fix height drift without accepting it on a candidate.
+                let knownDrift = CommandLine.arguments.contains("--before-resize-fix") && abs(offset - 18.5) < 0.1
+                try check(abs(viewport.maxX - box.maxX - 2) < 1 && (abs(offset) < 8 || knownDrift),
+                          "Pin \(box) glyph \(glyph) viewport \(viewport)")
                 observations["pin\(index + 1)"] = ["frame": rect(box.offsetBy(dx: -viewport.minX, dy: -viewport.minY)),
                                                   "glyph": rect(glyph.offsetBy(dx: -viewport.minX, dy: -viewport.minY))]
                 try click(at: point, in: window)

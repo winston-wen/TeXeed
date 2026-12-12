@@ -25,6 +25,8 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var onUserInteraction: ((NSEvent?) -> Void)?
     var onSync: (() -> Void)?
     var onFormat: (() -> Void)?
+    var annotationDestinations: (() -> [AIAnnotationDestination])?
+    var annotationDestinationID: String? { activeDocument.textView.annotationDestinationID }
     var onAnnotateSelection: (([AISourceQuote]) -> Void)?
     var onAnnotationModeChanged: ((Bool) -> Void)?
     var onAnnotationError: ((String) -> Void)?
@@ -874,6 +876,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
             guard let self, document === activeDocument else { return }
             onUserInteraction?(event)
         }
+        document.textView.annotationDestinations = { [weak self] in self?.annotationDestinations?() ?? [] }
         document.textView.annotationAvailable = { [weak self, weak document] in
             guard let self, document === activeDocument else { return false }
             return activePath != nil && onAnnotateSelection != nil
@@ -1677,6 +1680,8 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     var sync: (() -> Void)?
     var tab: ((Bool) -> Bool)?
     var userInteraction: ((NSEvent?) -> Void)?
+    var annotationDestinationID: String?
+    var annotationDestinations: (() -> [AIAnnotationDestination])?
     var annotationAvailable: (() -> Bool)?
     var contextCommand: ((SourceContextCommand) -> Void)?
     var annotate: (([NSRange]) -> Void)?
@@ -1688,7 +1693,10 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     var revealMarkdownObject: ((NSPoint) -> Bool)?
     var compositionEnded: (() -> Void)?
     var isAnnotationMarking = false {
-        didSet { window?.invalidateCursorRects(for: self) }
+        didSet {
+            if !isAnnotationMarking { annotationDestinationID = nil }
+            window?.invalidateCursorRects(for: self)
+        }
     }
     var usesTeXCompletion = false
     var copiesMarkdownIndentOnReturn = false
@@ -1942,8 +1950,9 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             return result
         }
 
-        item("批注到当前会话", #selector(annotateFromMenu(_:)), enabled: annotationAvailable?() == true)
-            .representedObject = selection.map(NSValue.init(range:))
+        AIAnnotationMenuItem.append(to: menu, fallback: "批注到当前会话", targets: annotationDestinations?() ?? [],
+                                    enabled: annotationAvailable?() == true, target: self,
+                                    action: #selector(annotateFromMenu(_:)), selection: selection.map(NSValue.init(range:)))
         menu.addItem(.separator())
         item("撤销", #selector(undo(_:)), enabled: canUndoDocumentEdit, key: "z")
         item("重做", #selector(redo(_:)), enabled: canRedoDocumentEdit, key: "z", modifiers: [.command, .shift])
@@ -2022,6 +2031,10 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     @objc private func annotateFromMenu(_ item: NSMenuItem) {
+        let id = (item as? AIAnnotationMenuItem)?.conversationID
+        if let id, annotationDestinations?().contains(where: { $0.id == id }) != true { return }
+        annotationDestinationID = id
+        defer { if !isAnnotationMarking { annotationDestinationID = nil } }
         annotate?((item.representedObject as? [NSValue])?.map(\.rangeValue) ?? [])
     }
 

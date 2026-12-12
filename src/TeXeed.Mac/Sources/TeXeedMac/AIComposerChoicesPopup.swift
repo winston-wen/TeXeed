@@ -73,6 +73,7 @@ import CoreText
     private var readingLayout: ReadingLayout?
     private var isReadingMenu: Bool { readingLayout != nil }
     private var isBranchMenu: Bool { readingLayout?.branchNavigation == true }
+    private var isAnnotationChild: Bool { isChildMenu && readingLayout?.typography == .applicationMenu }
     private var isChildMenu: Bool { readingLayout?.childAnchor != nil }
     private var isLockedMenu: Bool { readingLayout?.locked == true }
     private var isStandardEditMenu: Bool { readingLayout?.standardEdit == true }
@@ -88,7 +89,7 @@ import CoreText
         return readingLayout.map { $0.captionHeight + ($0.locked ? 0 : 10) } ??
             (isCommandMenu ? 25.24 : pickerStyle?.rowHeight ?? Self.rowHeight)
     }
-    private var margin: CGFloat { isLockedMenu || isStandardEditMenu ? 2 : isChildMenu ? 3 : isCommandMenu ? 4 : 0 }
+    private var margin: CGFloat { isLockedMenu || isStandardEditMenu ? 2 : isChildMenu && !isAnnotationChild ? 3 : isCommandMenu ? 4 : 0 }
 
     var isOpen: Bool { panel?.parent != nil }
     var isShowingOptions: Bool { isOpen && isCommandMenu && !isReadingMenu }
@@ -711,9 +712,11 @@ import CoreText
         submenuRequest?.cancel()
         submenuRequest = nil
         let origin = NSPoint(x: side.maxX, y: side.maxY)
+        let annotations = entries[index].label == "批注到会话"
         submenu.show(entries[index].subchoices, selectedID: nil, anchor: anchor, workspace: workspace,
                      openedFromMouse: false, commandPoint: origin,
-                     readingLayout: .init(width: 128.59, captionHeight: 15.24, childAnchor: side)) { [weak self] id in
+                     readingLayout: .init(width: annotations ? 134.48 : 128.59, captionHeight: 15.24, childAnchor: side,
+                                          typography: annotations ? .applicationMenu : nil, takesFocusOnRow: annotations)) { [weak self] id in
             guard let self else { return }
             let perform = commit
             close()
@@ -733,7 +736,7 @@ import CoreText
 
     private func rowFrame(_ index: Int) -> NSRect {
         let left: CGFloat = isLockedMenu || isStandardEditMenu ? 3 : margin
-        let reserved: CGFloat = isLockedMenu ? 6 : isChildMenu ? 14 : 0
+        let reserved: CGFloat = isLockedMenu ? 6 : isChildMenu && !isAnnotationChild ? 14 : 0
         let right = isStandardEditMenu ? 3 : margin
         return NSRect(x: left, y: rowOffsets[index], width: max(0, list.bounds.width - left - right - reserved), height: rowHeight)
     }

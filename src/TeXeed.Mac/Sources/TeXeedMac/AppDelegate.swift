@@ -615,6 +615,10 @@ import UniformTypeIdentifiers
             sync()
         }
         editor.onAnnotationError = { [weak self] in self?.state.updateStatus($0) }
+        editor.annotationDestinations = { [weak self] in
+            guard let self else { return [] }
+            return annotationDestinations(preferred: ai)
+        }
         editor.onAnnotationModeChanged = { [weak self, weak editor] enabled in
             guard enabled, let self else { return }
             cancelSourceMarking(except: editor)
@@ -623,7 +627,7 @@ import UniformTypeIdentifiers
         }
         editor.onAnnotateSelection = { [weak self, weak editor] selection in
             guard let self, let editor, let path = editor.documentPath, let root = state.entry?.project.root else { return }
-            ai.createAnnotation(.init(kind: "source", sources: selection), root: root, anchor: editor,
+            annotationRecipient(editor.annotationDestinationID)?.createAnnotation(.init(kind: "source", sources: selection), root: root, anchor: editor,
                                 position: editor.annotationAnchor ?? NSRect(x: 12, y: editor.bounds.midY, width: 100, height: 17),
                                 isCurrentSource: { [weak editor] in editor?.documentPath == path })
         }
@@ -640,8 +644,48 @@ import UniformTypeIdentifiers
             .filter { seen.insert(ObjectIdentifier($0)).inserted }
     }
 
+    private func annotationDestinations(preferred: AIWorkspaceController) -> [AIAnnotationDestination] {
+        let locations = WorkspaceTabGroup.allCases.map(WorkspaceTabLocation.base) + workspace.dockTabLocations
+        var result: [AIAnnotationDestination] = []
+        for location in locations {
+            for key in workspace.tabs(in: location) {
+                guard let id = Self.conversationID(for: key), let tab = conversationTabs[id] else { continue }
+                let item = AIAnnotationDestination(id: id, title: tab.title)
+                if tab.controller === preferred { result.insert(item, at: 0) }
+                else { result.append(item) }
+            }
+        }
+        return result
+    }
+
+    private func refreshCrossPins() {
+        let pins = Dictionary(grouping: conversationOrder.flatMap { conversationTabs[$0]?.controller.crossReferences ?? [] },
+                              by: { $0.sourceConversationId })
+        for (id, tab) in conversationTabs { tab.view.setExternalPins(pins[id] ?? []) }
+    }
+
+    private func annotationRecipient(_ id: String?) -> AIWorkspaceController? {
+        guard let id else { return ai }
+        return conversationTabs[id]?.controller
+    }
+
     private func makeAIController(for view: AIWorkspaceView) -> AIWorkspaceController {
         let controller = AIWorkspaceController(view: view, window: window, composerModels: aiComposerModels)
+        view.annotationDestinations = { [weak self, weak controller] in
+            guard let self, let controller else { return [] }
+            return annotationDestinations(preferred: controller)
+        }
+        controller.annotationController = { [weak self] in self?.conversationTabs[$0]?.controller }
+        controller.annotationOwner = { [weak self] id in
+            self?.conversationTabs.values.first { $0.controller.crossReferences.contains { $0.id == id } }?.controller
+        }
+        controller.onPinsChanged = { [weak self] in self?.refreshCrossPins() }
+        let viewportMoved = view.onReadingViewportMovement
+        view.onReadingViewportMovement = { [weak self, weak view] in
+            viewportMoved?()
+            guard let self, let view else { return }
+            for tab in conversationTabs.values { tab.controller.closeAnswerPopup(in: view) }
+        }
         controller.onSettingsRequested = { [weak self] in self?.aiSettings() }
         controller.onRelationshipRequested = { [weak self] notebook, id in self?.showRelationships(notebook, id: id) }
         controller.onOpenConversation = { [weak self] id, anchor, owner, snapshot in
@@ -1125,6 +1169,10 @@ import UniformTypeIdentifiers
             guard let preview, let mainPath else { return }
             self?.activateVisiblePreview(preview, entry: mainPath, action: action)
         }
+        preview.annotationDestinations = { [weak self] in
+            guard let self else { return [] }
+            return annotationDestinations(preferred: ai)
+        }
         preview.onAnnotationModeChanged = { [weak self, weak preview] enabled in
             guard let self, let preview else { return }
             if enabled {
@@ -1140,7 +1188,7 @@ import UniformTypeIdentifiers
             guard let self, let preview, let root = state.entry?.project.root else { return }
             let pdfPath = mainPath.flatMap { self.state.entries[$0]?.pdfPath } ?? shownPreviewPath
             let input = AIAnnotationInput(kind: "pdf", pdfBlocks: blocks, pdfRevision: revision, pdfPath: pdfPath)
-            ai.createAnnotation(input, root: root, anchor: preview,
+            annotationRecipient(preview.capturedDestinationID)?.createAnnotation(input, root: root, anchor: preview,
                                 position: preview.annotationAnchor ?? NSRect(x: preview.bounds.midX, y: preview.bounds.midY, width: 60, height: 20),
                                 preferredEdge: .minY)
         }
@@ -2519,6 +2567,7 @@ import UniformTypeIdentifiers
         let tab = ConversationTab(view: view, controller: controller)
         conversationTabs[id] = tab
         conversationOrder.append(id)
+        refreshCrossPins()
         controller.show(root: root, selecting: id, snapshot: snapshot)
         return tab
     }
@@ -2582,6 +2631,8 @@ import UniformTypeIdentifiers
     private func closeAIConversation(_ id: String) {
         guard let tab = conversationTabs.removeValue(forKey: id) else { return }
         conversationOrder.removeAll { $0 == id }
+        for other in conversationTabs.values { other.controller.closeAnswerPopup(in: tab.view) }
+        refreshCrossPins()
         if recentConversationID == id { recentConversationID = conversationOrder.last }
         if pendingBaseSelection == Self.conversationKey(id) { pendingBaseSelection = nil }
         tab.controller.close()

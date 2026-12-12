@@ -176,7 +176,37 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  });
  await menu('#menu-rich-p0 td');await page.locator('#copy-selection').click();
  assert.equal(await page.evaluate(()=>window.copied),'甲\n乙\n丙\n一\n $x+2$ \n二\n');
- await menu('#menu-origin-p1 p');await page.locator('#annotate').click();
+ const more=await page.evaluate(()=>{
+  const ids=['同一标题甲一','同一标题甲二','第四个会话','🌱第五个会话','关闭的会话'].map((title,i)=>{
+   const id='target-'+i;
+   state.conversations.push({id,title,draft:'草稿'+i,entries:[],turns:[],next:1});return id;
+  });
+  openTabs=[current().id,...ids.slice(0,4)];
+  return ids;
+ });
+ await menu('#menu-origin-p1 p','single');
+ const direct=page.locator('#answer-menu > button[data-annotation-target]');
+ assert.equal(await direct.count(),4);
+ assert.deepEqual((await direct.allTextContents()).slice(1,3),['批注到会话“同一标题甲”（1）','批注到会话“同一标题甲”（2）']);
+ await direct.last().hover();
+ await page.keyboard.press('ArrowRight');
+ assert.equal(await page.evaluate(()=>document.activeElement.textContent),'第四个会话');
+ await page.keyboard.press('Escape');
+ assert.equal(await direct.last().getAttribute('aria-expanded'),'false');
+ await direct.last().click();
+ const children=page.locator('.annotation-target-children button');
+ assert.deepEqual(await children.allTextContents(),['第四个会话','🌱第五个会']);
+ await children.last().click();
+ await page.locator('#annotation-input').fill('另一会话的批注');
+ await page.locator('#annotation-input').press('Control+Enter');
+ assert.deepEqual(await page.evaluate(id=>{
+  const c=state.conversations.find(c=>c.id===id);
+  return [c.draft,c.entries[0].question,c.entries[0].sourceConversationId===current().id];
+ },more[3]),['草稿3','另一会话的批注',true]);
+ await page.locator('[data-annotation-owner="target-3"]').click();
+ assert.equal(await page.locator('#annotation-input').inputValue(),'另一会话的批注');
+ await page.locator('#annotation-input').press('Control+Enter');
+ await menu('#menu-origin-p1 p');await direct.first().click();
  await title.scrollIntoViewIfNeeded();
  const count=await page.evaluate(()=>current().entries.length);
  const row=await title.boundingBox(),text=await title.locator('.heading-label').boundingBox();

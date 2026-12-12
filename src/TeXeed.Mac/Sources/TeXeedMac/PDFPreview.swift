@@ -30,6 +30,9 @@ final class PDFPreview: NSView, ReadingDragSurface {
     }
     typealias ActivatedAction = (ActiveInput) -> Void
     var onActivate: ((ActivatedAction?) -> Void)?
+    var annotationDestinations: (() -> [AIAnnotationDestination])?
+    private var annotationDestinationID: String?
+    private(set) var capturedDestinationID: String?
     var onAnnotateSelection: (([AIPDFQuote], String) -> Void)?
     var onAnnotationModeChanged: ((Bool) -> Void)?
     var onAnnotationError: ((String) -> Void)?
@@ -288,6 +291,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
         annotationOverlay.clearSelection()
         guard marking else { return }
         marking = false
+        annotationDestinationID = nil
         annotationOverlay.updateCursor(marking: false)
         pendingAnnotationPins.isMarking = false
         if window?.firstResponder === annotationOverlay { window?.makeFirstResponder(viewer) }
@@ -1219,11 +1223,9 @@ final class PDFPreview: NSView, ReadingDragSurface {
         inverse.isEnabled = location != nil && onInverse != nil
         menu.addItem(inverse)
 
-        let annotate = NSMenuItem(title: "AI 圈点", action: #selector(markFromContext(_:)), keyEquivalent: "")
-        annotate.target = self
-        annotate.representedObject = viewer.document
-        annotate.isEnabled = canMark && (!marking || annotationOverlay.selectedRegion != nil)
-        menu.addItem(annotate)
+        AIAnnotationMenuItem.append(to: menu, fallback: "AI 圈点", targets: annotationDestinations?() ?? [],
+                                    enabled: canMark && (!marking || annotationOverlay.selectedRegion != nil),
+                                    target: self, action: #selector(markFromContext(_:)), selection: viewer.document)
         if marking {
             let finish = NSMenuItem(title: "结束 AI 圈点", action: #selector(endMarkingFromContext), keyEquivalent: "")
             finish.target = self
@@ -1239,6 +1241,10 @@ final class PDFPreview: NSView, ReadingDragSurface {
 
     @objc private func markFromContext(_ item: NSMenuItem) {
         guard let document = item.representedObject as? PDFDocument, viewer.document === document, canMark else { return }
+        let id = (item as? AIAnnotationMenuItem)?.conversationID
+        if let id, annotationDestinations?().contains(where: { $0.id == id }) != true { return }
+        annotationDestinationID = id
+        defer { if !marking { annotationDestinationID = nil } }
         if let region = annotationOverlay.selectedRegion {
             captureAnnotation(region)
             annotationOverlay.clearSelection()
@@ -1341,6 +1347,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
     }
 
     private func captureAnnotation(_ data: Data, regions: [PDFAnnotationRegion]) {
+        capturedDestinationID = annotationDestinationID
         annotationCapture = Task.detached(priority: .userInitiated) { [weak self] in
             let result = Result { try PDFAnnotationRender.capture(data: data, regions: regions) }
             if !Task.isCancelled { await self?.finishAnnotation(result) }

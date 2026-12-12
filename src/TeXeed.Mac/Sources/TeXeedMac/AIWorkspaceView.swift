@@ -121,6 +121,8 @@ private extension NSAttributedString.Key {
     var onReferences: ((NSView) -> Void)?
     var onItemsThemeChanged: (() -> Void)?
     var onDismissItems: (() -> Void)?
+    var annotationDestinations: (() -> [AIAnnotationDestination])?
+    private(set) var annotationDestinationID: String?
     var onAnswerAnnotation: ((AIAnswerSelection, NSRect) -> Void)?
     var onEditAnswerAnnotation: ((String, NSView) -> Void)?
     var onAnnotationModeChanged: (() -> Void)?
@@ -227,6 +229,22 @@ private extension NSAttributedString.Key {
         return available.indices.contains(destination) && window.makeFirstResponder(available[destination])
     }
     private var bodySpans: [BodySpan] = []
+    private var externalPins: [AnswerAnnotationTarget] = []
+
+    func setExternalPins(_ references: [AIReference]) {
+        let next = references.compactMap { item -> AnswerAnnotationTarget? in
+            guard !item.protected, let number = item.readingNumber, let anchor = item.answerAnchor else { return nil }
+            return .init(id: item.id, number: number, anchor: anchor)
+        }
+        guard next != externalPins else { return }
+        let old = Set(externalPins.map(\.id))
+        answerAnnotationTargets.removeAll { old.contains($0.id) }
+        externalPins = next
+        answerAnnotationTargets += next
+        resolveAnswerAnnotations()
+        updateFoldOverlay()
+    }
+
     private var answerAnnotationTargets: [AnswerAnnotationTarget] = []
     private var answerAnnotationLocations: [AnswerAnnotationLocation] = []
     private var answerAnnotationButtons: [String: ActionButton] = [:]
@@ -765,11 +783,11 @@ private extension NSAttributedString.Key {
             searchBar?.clear()
         }
         if searchBar != nil && (replacingConversation || searchQuery != nil) { updateSearchMatches() }
-        let annotationTargets = next?.references.compactMap { reference -> AnswerAnnotationTarget? in
+        let annotationTargets = (next?.references.compactMap { reference -> AnswerAnnotationTarget? in
             guard reference.sourceConversationId == next?.id, !reference.protected,
                   let number = reference.readingNumber, let anchor = reference.answerAnchor else { return nil }
             return AnswerAnnotationTarget(id: reference.id, number: number, anchor: anchor)
-        } ?? []
+        } ?? []) + externalPins
         let annotationsChanged = annotationTargets != answerAnnotationTargets
         answerAnnotationTargets = annotationTargets
         let bookmarkTargets = next?.bookmarks?.compactMap { bookmark -> BookmarkFlagTarget? in
@@ -1610,6 +1628,10 @@ private extension NSAttributedString.Key {
     }
 
     @objc private func readingSizeChanged() {
+        // Composer height changes can move the reader without changing its scroll origin.
+        if !foldOverlay.isHidden && foldOverlay.frame.size != reading.contentView.bounds.size {
+            updateFoldOverlay()
+        }
         scheduleReadingPositionRestore()
         if historyRevealPending { revealHistoryRow() }
         if let panel = focusedRevisionPanel, panel.editingRow != nil { scheduleRevisionResize(panel) }
@@ -5780,7 +5802,16 @@ private extension NSAttributedString.Key {
         }
         menu.autoenablesItems = false
         let canReference = canReferenceAnswer(turn)
-        addMenuItem(menu, "批注到当前会话", #selector(contextAnnotateAnswer), target: self, enabled: canReference)
+        let destinations = annotationDestinations?() ?? []
+        AIAnnotationMenuItem.append(to: menu, fallback: "批注到当前会话", targets: destinations,
+                                    enabled: canReference, target: self, action: #selector(contextAnnotateAnswer(_:)))
+        if destinations.count > 1 {
+            // 70 DIP command gutters plus the longest measured WPF caption.
+            for item in menu.items where item is AIAnnotationMenuItem {
+                let units = item.title.reduce(CGFloat.zero) { $0 + ($1.isASCII && $1.isNumber ? 7.12 : "“”".contains($1) ? 4.48 : 12) }
+                menu.commandWidth = max(menu.commandWidth, 70 + units)
+            }
+        }
         if reader.annotationMarking {
             addMenuItem(menu, "退出批注模式", #selector(stopAnswerAnnotation), target: self)
         }
@@ -6027,7 +6058,7 @@ private extension NSAttributedString.Key {
             : 0
         let takesFocusOnRow = defersFocus || menu.kind.takesFocusOnRow
         list.show(commands, selectedID: nil, anchor: anchor, workspace: self, openedFromMouse: false,
-                  commandPoint: screenPoint, readingLayout: .init(width: menu.kind.width + selectionWidth, captionHeight: lineHeight,
+                  commandPoint: screenPoint, readingLayout: .init(width: menu.commandWidth + selectionWidth, captionHeight: lineHeight,
                                                                   centered: centered, locked: menu.kind.isLocked,
                                                                   standardEdit: menu.kind == .composer,
                                                                   typography: menu.kind.typography,
@@ -6063,6 +6094,7 @@ private extension NSAttributedString.Key {
 
     func cancelAnnotation() {
         guard transcript.annotationMarking else { return }
+        annotationDestinationID = nil
         setReadingAnnotationPointer(false)
         if status.text == "拖动选择回答中的文字，按 Esc 退出批注模式。" {
             showNotice("")
@@ -6131,7 +6163,11 @@ private extension NSAttributedString.Key {
 
     @objc private func stopAnswerAnnotation() { cancelAnnotation() }
 
-    @objc private func contextAnnotateAnswer() {
+    @objc private func contextAnnotateAnswer(_ item: NSMenuItem) {
+        let id = (item as? AIAnnotationMenuItem)?.conversationID
+        if let id, annotationDestinations?().contains(where: { $0.id == id }) != true { return }
+        annotationDestinationID = id
+        defer { if !transcript.annotationMarking { annotationDestinationID = nil } }
         if readSelection(in: menuReader ?? transcript) == nil { beginAnnotation() }
         else { annotateAnswer() }
     }
@@ -7010,6 +7046,7 @@ private extension NSAttributedString.Key {
         }
     }
     let kind: Kind
+    lazy var commandWidth = kind.width
     var inheritsReadingLineHeight: (() -> Bool)?
 
     init(_ kind: Kind) {

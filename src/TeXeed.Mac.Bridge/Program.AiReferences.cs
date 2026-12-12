@@ -13,7 +13,7 @@ internal static partial class Program
     private sealed record MacSourceQuote(string File, int StartLine, int EndLine, int Offset, string Text, string Revision);
     private sealed record MacBookmarkPosition(double X, double Y);
     private sealed record MacAnnotation(string Kind, MacAnswerSelection? Answer, MacSourceQuote[]? Sources, AiPdfBlock[]? PdfBlocks,
-        string? PdfRevision, AiPastedImage[]? Images, string? PdfPath);
+        string? PdfRevision, AiPastedImage[]? Images, string? PdfPath, string? SourceConversationId = null);
     private sealed record MacInlineReferenceDraft(string Id, string Text, AiPastedImage[]? AddedImages, bool? Selected);
     private sealed record MacAnswerSegment(string Id, string Text, string Revision, Dictionary<string, int>? LinkOffsets = null,
         MacAnswerPresentation? Presentation = null, MacHiddenRange[]? Hidden = null,
@@ -78,7 +78,9 @@ internal static partial class Program
             {
                 if (conversation.Entries.Count >= 100) throw new ArgumentException("请先提交或整理待发送条目。");
                 var annotation = Required(request.Annotation, "annotation");
-                var entry = await CreateAnnotationAsync(root, conversation, annotation, ct);
+                var source = annotation.Kind == "answer" && annotation.SourceConversationId is { } sourceId
+                    ? FindConversation(book, sourceId) : conversation;
+                var entry = await CreateAnnotationAsync(root, source, annotation, ct);
                 entry.Question = ValidateDraft(request.Text ?? "");
                 conversation.Entries.Add(entry);
                 break;

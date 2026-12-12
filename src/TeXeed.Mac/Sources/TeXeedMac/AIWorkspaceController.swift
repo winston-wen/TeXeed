@@ -84,6 +84,15 @@ enum ProjectFileRenameConflict: Error {
     var onOpenConversation: ((String, AIAnswerAnchor?, String?, AINotebook?) -> Void)?
     var onOpenBranchConversation: ((String, AINotebook) -> Void)?
     var onNavigateFromToolbar: ((String, AIAnswerAnchor?, String?, Bool) -> Void)?
+    var annotationController: ((String) -> AIWorkspaceController?)?
+    var annotationOwner: ((String) -> AIWorkspaceController?)?
+    var onPinsChanged: (() -> Void)?
+    var crossReferences: [AIReference] {
+        conversation?.references.filter { $0.answerAnchor != nil && $0.sourceConversationId != selectedID } ?? []
+    }
+    func closeAnswerPopup(in source: AIWorkspaceView) {
+        if answerAnnotationPopup.isOpen && annotationAnchorView === source { closeAnnotationPresentation() }
+    }
     var onNotebookChange: ((AINotebook) -> Void)?
     var currentConversationID: String? { selectedID }
     var projectRoot: String? { root }
@@ -283,11 +292,17 @@ enum ProjectFileRenameConflict: Error {
         view.onReferences = { [weak self] in self?.showEntries("reference", anchor: $0) }
         view.onAnswerAnnotation = { [weak self] selection, position in
             guard let self, let root else { return }
-            createAnnotation(.init(kind: "answer", answer: selection), root: root, anchor: view, position: position)
+            guard let source = selectedID else { return }
+            let destination = view.annotationDestinationID ?? source
+            guard let recipient = destination == source ? self : annotationController?(destination) else { return }
+            recipient.createAnnotation(.init(sourceConversationId: source, kind: "answer", answer: selection),
+                                       root: root, anchor: view, position: position)
         }
         view.onEditAnswerAnnotation = { [weak self] id, pin in
-            guard let self, let reference = conversation?.references.first(where: { $0.id == id && !$0.protected }) else { return }
-            editAnnotation(reference, anchor: pin, position: pin.bounds, preferredEdge: .minX)
+            guard let self else { return }
+            let recipient = annotationOwner?(id) ?? self
+            guard let reference = recipient.conversation?.references.first(where: { $0.id == id && !$0.protected }) else { return }
+            recipient.editAnnotation(reference, anchor: view, position: view.convert(pin.bounds, from: pin), preferredEdge: .minX)
         }
         view.onReadingViewportMovement = { [weak self] in
             guard let self, answerAnnotationPopup.isOpen else { return }
@@ -506,6 +521,7 @@ enum ProjectFileRenameConflict: Error {
                         preserveSelection: queuedReveal.preserveSelection)
         }
         onNotebookChange?(value)
+        if previousReferences != conversation?.references { onPinsChanged?() }
     }
 
     private func stageReadingPosition() {
@@ -1772,10 +1788,11 @@ enum ProjectFileRenameConflict: Error {
                 annotationEditor = editor
                 annotationAnchorView = anchor
                 if answer, let owner = anchor.window {
-                    let fallback = view.convert(anchor.convert(position, to: nil), from: nil)
-                    answerAnnotationPopup.show(editor, in: owner) { [weak self, weak owner] in
-                        guard let self, let owner else { return nil }
-                        return owner.convertToScreen(view.answerAnnotationBounds(id: reference.id, fallback: fallback))
+                    let source = (anchor as? AIWorkspaceView) ?? view
+                    let fallback = source.convert(anchor.convert(position, to: nil), from: nil)
+                    answerAnnotationPopup.show(editor, in: owner) { [weak source, weak owner] in
+                        guard let source, let owner, source.window === owner else { return nil }
+                        return owner.convertToScreen(source.answerAnnotationBounds(id: reference.id, fallback: fallback))
                     }
                 } else {
                     annotationPopover.contentViewController = editor

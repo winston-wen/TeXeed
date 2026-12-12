@@ -21,7 +21,7 @@ FIRST = "我们选中"
 SECOND = "第二行也"
 
 
-def build(root, directory):
+def build(root, directory, multi=False):
     sources = directory / "sources"
     shutil.copytree(root / SOURCES, sources)
     delegate = sources / "AppDelegate.swift"
@@ -33,11 +33,11 @@ def build(root, directory):
     editor.write_text(text[:start] + "view.window?.alphaValue = 0\n        " + text[start:])
     binary = directory / "probe"
     subprocess.run(["swiftc", "-O", "-j", "6", "-swift-version", "5", "-parse-as-library",
-                    *sorted(sources.glob("*.swift")), HERE / "Probe.swift", "-o", binary], check=True, timeout=180)
+                    *(["-D", "MULTI_PINS"] if multi else []), *sorted(sources.glob("*.swift")), HERE / "Probe.swift", "-o", binary], check=True, timeout=180)
     return binary
 
 
-def seed(directory, bridge):
+def seed(directory, bridge, multi=False):
     project = directory / "Project"
     project.mkdir(parents=True)
     home = directory / "core"
@@ -56,7 +56,10 @@ def seed(directory, bridge):
                         Turns=[turn("pin-fixture", QUESTION, ANSWER), turn("scroll-witness", "滚动位置校验", context)])
     name = sha256(str(project).upper().encode()).hexdigest().upper() + ".json"
     notebook = notebooks / name
-    notebook.write_text(json.dumps(dict(ActiveConversationId=conversation_id, Conversations=[conversation]), ensure_ascii=False))
+    sessions = [conversation]
+    if multi:
+        sessions.append(dict(Id="target", Title="第五个会话", Draft="另一份草稿", Permission=2, Turns=[]))
+    notebook.write_text(json.dumps(dict(ActiveConversationId=conversation_id, Conversations=sessions), ensure_ascii=False))
     env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
 
     def call(command, **fields):
@@ -83,7 +86,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", type=Path, required=True)
     parser.add_argument("--compare", metavar="REVISION")
+    parser.add_argument("--same-popup", action="store_true")
     parser.add_argument("--same-pins", action="store_true", help="Compare the same reading pins against the previous popup presenter")
+    parser.add_argument("--candidate-binary", type=Path, help="Reuse a matching probe for repeated measurements")
     parser.add_argument("--baseline-binary", type=Path, help="Reuse a probe built for --compare")
     parser.add_argument("--samples", type=int, default=1)
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/annotation-pins")
@@ -104,7 +109,9 @@ def main():
             subprocess.run(["tar", "-x", "-C", checkout], input=archive, check=True)
             before = build(checkout, run / "before")
         binaries.append(("before", before))
-    binaries.append(("candidate", build(REPO, run / "candidate")))
+    binaries.append(("candidate", args.candidate_binary or build(REPO, run / "candidate", multi=True)))
+    project, env = seed(run / "multi", args.bridge.resolve(), multi=True)
+    subprocess.run([binaries[-1][1], project, "--multi"], env=env, timeout=30, check=True)
     samples = {"beforeRevision": args.compare, "warmupPairs": int(bool(args.compare)),
                "before": [], "candidate": []}
     warmup = int(bool(args.compare))
@@ -112,7 +119,9 @@ def main():
         for label, probe in binaries if index % 2 == 0 else reversed(binaries):
             folder = run / f"{label}-warmup" if index < warmup else run / f"{label}-{index + 1 - warmup}"
             project, env = seed(folder, args.bridge.resolve())
-            flags = ["--presentation-before" if args.same_pins else "--before"] if label == "before" else []
+            flags = ["--presentation-before" if args.same_pins else "--before"] if label == "before" and not args.same_popup else []
+            if label == "before" and args.same_popup:
+                flags.append("--before-resize-fix")
             result = subprocess.run([probe, project, *flags], env=env, capture_output=True, text=True, timeout=30)
             (folder / "run.log").write_text(result.stdout + result.stderr)
             if result.returncode:

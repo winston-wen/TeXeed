@@ -672,6 +672,8 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
   min-width:0; max-width:100vw; max-height:min(570px,100vh); overflow:auto; margin:0; padding:4px; border-radius:5px;
   color:var(--menu-ink); background:var(--menu-bg); border-color:var(--menu-edge); box-shadow:none }
 #answer-menu.reading-command-menu { width:155.2px }
+#answer-menu.multi-target { width:230.08px }
+#answer-menu .annotation-target-children { position:fixed; width:134.48px; max-height:100vh; overflow:auto; background:var(--menu-bg); padding:4px; border:1px solid var(--menu-edge); --menu-line:15.24px }
 #answer-menu.reading-command-menu.reading-line-box { --menu-line:28.125px }
 #reply-footer-menu.reading-command-menu { width:149.07px }
 #composer-edit-menu.reading-command-menu { width:170.33px; padding:2px 3px; border-radius:0; --menu-bg:#f5f5f5;
@@ -950,6 +952,7 @@ dialog textarea { width:100%; height:220px }
 <script src="reader-drag-scroll.js"></script>
 <script src="history.js"></script>
 <script src="turn-decision.js"></script>
+<script src="annotation-target-menu.js"></script>
 <script src="turn-revision.js"></script>
 <script src="ai-revision-intent.js"></script>
 <script src="connection-settings.js"></script>
@@ -1137,6 +1140,7 @@ let activeView=state.active,openTabs=(state.openTabs||[state.active]).filter(id=
  state.conversations.some(c=>c.id===(relationId(id)??id)));
 const branchNavigation=TeXeedBranchNavigation.mount({conversations:()=>state.conversations,current,
  open:openConversation,returnToSource:returnBranchOrigin,openGraph:showView});
+let annotationOwner=null,answerMarkTarget=null;
 let running=null,editing=null,context=null,searchQuery=null,matchIndex=0,matches=[];
 let composerItems=null;
 let composerChoices=null;
@@ -1902,14 +1906,15 @@ function renderEntries(){
 
 function renderBubbles(){
  document.querySelectorAll('.margin-notes').forEach(notes=>notes.replaceChildren());
- for(const entry of current().entries){
+ for(const owner of annotationTargets())for(const entry of owner.entries){
+  if((entry.sourceConversationId||owner.id)!==current().id)continue;
   if(!entry.block||entry.state==='已完成'||protectedAnnotation(entry))continue;
   let block=$(entry.block);
   if(block?.dataset.joinedInto)block=$(block.dataset.joinedInto);
   const notes=block?.querySelector('.margin-notes');
   if(!notes)continue;
   const button=document.createElement('button'),label='编辑批注 '+entry.number;
-  button.type='button';button.className='bubble';button.textContent=entry.number;button.dataset.bubble=entry.id;
+  button.type='button';button.className='bubble';button.textContent=entry.number;button.dataset.bubble=entry.id;button.dataset.annotationOwner=owner.id;
   button.title=label;button.setAttribute('aria-label',label);notes.append(button);
  }
  renderPDFPins();
@@ -1983,7 +1988,7 @@ function renderConversation(){
  $('permission').value=current().permission||'完全访问';renderComposerModelChoices();const version=++readingRestoreVersion;restoring=true;renderTurns();setBusy(!!running);restoreComposerHeight();refreshEditors();renderTabs();requestAnimationFrame(()=>restoreReading(current().reading,version));}
 
 function protectedAnnotation(e){return !!(e.sourceLocked||e.isBranchOrigin||e.state==='提交中');}
-function removeEntry(id){const e=current().entries.find(e=>e.id===id);if(!e||protectedAnnotation(e))return;current().entries=current().entries.filter(e=>e.id!==id);if(editing===id){editing=null;resetAnnotationDelete();annotationPosition=null;annotationDrag=null;annotationCanDrag=false;$('annotation-editor').hidden=true;}renderEntries();record('remove-entry',{number:e.number});}
+function removeEntry(id,owner=current()){const e=owner.entries.find(e=>e.id===id);if(!e||protectedAnnotation(e))return;owner.entries=owner.entries.filter(e=>e.id!==id);if(editing===id){editing=null;resetAnnotationDelete();annotationPosition=null;annotationDrag=null;annotationCanDrag=false;$('annotation-editor').hidden=true;}renderEntries();record('remove-entry',{number:e.number});}
 function serialize(node){if(node.nodeType===3)return node.nodeValue;if(node.nodeType!==1&&node.nodeType!==11)return '';if(node.nodeType===1){if(node.matches('.margin-notes,.equation-number,.heading-marker,.same-turn-link'))return '';if(node.matches('.math'))return node.dataset.display==='true'?'$$\n'+node.dataset.tex+'$$\n':' $'+node.dataset.tex+'$ ';if(node.matches('img'))return '[图片] '+node.alt;if(node.matches('svg'))return '';}let text=Array.from(node.childNodes).map(serialize).join('');if(node.nodeType===1&&node.matches('p,li,h1,h2,h3,h4,h5,h6,blockquote,.equation,.passage'))text+='\n';return text;}
 function wholeReadingFormulaRange(range){
  const formula=node=>(node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest('.math');
@@ -2172,9 +2177,12 @@ function targetContext(target,event,selectMedia=true){
  const equationId=media&&(!selected||quote.trim()===serialize(media).trim())?media.closest('.equation')?.id:undefined;
  return {block:startBlock,revisionBlock,equationId,tableObject:!selected&&selectMedia&&media?.matches('table'),quote,copyQuote,selected:selected||!!media&&selectMedia,turn:answer.dataset.turn,endBlock,endTextOffset,endMediaIndex,tableEndpoint,paragraph,preview,branchPreview,branchQuote};
 }
-function addAnnotation(ctx){if(!ctx?.selected||!ctx.quote.trim())return;const c=current();if(!canReferenceTurn(c.turns.find(turn=>turn.id===ctx.turn)))return;const e={id:crypto.randomUUID(),number:c.next++,title:'AI 回答批注',question:'',selected:true,state:'待提交',sources:[],pdf:[],block:ctx.block,endBlock:ctx.endBlock,endTextOffset:ctx.endTextOffset,endMediaIndex:ctx.endMediaIndex,quote:ctx.quote,preview:ctx.preview?.kind==='image'?ctx.preview:undefined,citation:window.turnRevision?.citationAt(ctx)};c.entries.push(e);renderEntries();record('add-answer-annotation',{number:e.number,quote:e.quote});openEditor(e.id);}
+function addAnnotation(ctx,c=answerMarkTarget||current()){
+ if(!ctx?.selected||!ctx.quote.trim()||!annotationTargets().includes(c))return;
+ if(!canReferenceTurn(current().turns.find(turn=>turn.id===ctx.turn)))return;const e={id:crypto.randomUUID(),number:c.next++,sourceConversationId:current().id,title:'AI 回答批注',question:'',selected:true,state:'待提交',sources:[],pdf:[],block:ctx.block,endBlock:ctx.endBlock,endTextOffset:ctx.endTextOffset,endMediaIndex:ctx.endMediaIndex,quote:ctx.quote,preview:ctx.preview?.kind==='image'?ctx.preview:undefined,citation:window.turnRevision?.citationAt(ctx)};c.entries.push(e);renderEntries();record('add-answer-annotation',{number:e.number,quote:e.quote});openEditor(e.id,c);}
 let answerMarking=false;
-function setAnswerMarking(active){
+function setAnswerMarking(active,target=current()){
+ answerMarkTarget=active?target:null;
  const was=answerMarking;answerMarking=active;$('thread').classList.toggle('answer-marking',active);
  if(active)status('回答批注模式：选择文字或内容区域；Esc 退出。');
  else if(was&&(!$('status').textContent||$('status').textContent==='回答批注模式：选择文字或内容区域；Esc 退出。')){
@@ -2410,10 +2418,10 @@ function sizeAnswerAnnotation(){
  input.style.height=height+'px';frame.style.height=(height+3)+'px';
  input.scrollTop=prior;
 }
-function updateAnnotationDeleteHint(){const e=current().entries.find(entry=>entry.id===editing),button=$('delete-annotation');if(!e)return;button.disabled=protectedAnnotation(e);button.title=button.disabled?'受保护的来源不能删除':annotationCanDrag?'删除批注':'双击删除此条批注';button.setAttribute('aria-label',button.title);}
-function openEditor(id){
- const e=current().entries.find(e=>e.id===id);if(!e)return;
- commitAnnotation();deleteKeyboardAt=0;editing=id;annotationPosition=null;
+function updateAnnotationDeleteHint(){const e=annotationOwner?.entries.find(entry=>entry.id===editing),button=$('delete-annotation');if(!e)return;button.disabled=protectedAnnotation(e);button.title=button.disabled?'受保护的来源不能删除':annotationCanDrag?'删除批注':'双击删除此条批注';button.setAttribute('aria-label',button.title);}
+function openEditor(id,owner=current()){
+ const e=owner.entries.find(e=>e.id===id);if(!e)return;
+ commitAnnotation();annotationOwner=owner;deleteKeyboardAt=0;editing=id;annotationPosition=null;
  annotationCanDrag=!!(e.block&&$(e.block)?.closest('.answer'));
  const popup=$('annotation-editor'),input=$('annotation-input');
  popup.querySelector('.annotation-header').dataset.draggable=String(annotationCanDrag);
@@ -2426,9 +2434,9 @@ function openEditor(id){
  annotationViewportRefit=null;
  recordAnnotationReadingGeometry();
 }
-function commitAnnotation(){if(!editing)return;const e=current().entries.find(e=>e.id===editing);if(e)e.question=$('annotation-input').value;record('commit-annotation',{id:editing});editing=null;resetAnnotationDelete();annotationPosition=null;annotationDrag=null;annotationCanDrag=false;$('annotation-editor').hidden=true;}
+function commitAnnotation(){if(!editing)return;const e=annotationOwner?.entries.find(e=>e.id===editing);if(e)e.question=$('annotation-input').value;record('commit-annotation',{id:editing});editing=null;resetAnnotationDelete();annotationPosition=null;annotationDrag=null;annotationCanDrag=false;$('annotation-editor').hidden=true;}
 function confirmAnnotation(id){
- const e=current().entries.find(e=>e.id===id);if(!e)return;
+ const e=(editing===id?annotationOwner:current()).entries.find(e=>e.id===id);if(!e)return;
  const fromPopup=editing===id;
  const answer=fromPopup&&annotationCanDrag;
  const focus=answer&&$('annotation-editor').contains(document.activeElement)?document.activeElement:null;
@@ -2446,7 +2454,7 @@ function confirmAnnotation(id){
 }
 function positionEditor(){
  if(!editing)return;
- const e=current().entries.find(e=>e.id===editing),box=$('annotation-editor');
+ const e=annotationOwner?.entries.find(e=>e.id===editing),box=$('annotation-editor');
  if(!e)return;
  const pinID=CSS.escape(editing);
  const documentPin=document.querySelector('[data-pdf-pin="'+pinID+'"],[data-source-pin="'+pinID+'"]');
@@ -2944,12 +2952,12 @@ function mdMath(text){return text.replace(/\\\[([\s\S]*?)\\\]/g,(_,s)=>'$$\n'+s.
 $('entries').addEventListener('input',e=>{const id=e.target.dataset.question;if(id){const n=current().entries.find(e=>e.id===id);n.question=e.target.value;if(editing===id)$('annotation-input').value=n.question;persist();}});
 $('entries').addEventListener('change',e=>{const id=e.target.dataset.select;if(id){current().entries.find(e=>e.id===id).selected=e.target.checked;record('select-entry',{id,selected:e.target.checked});}});
 $('entries').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(b)removeEntry(b.dataset.remove);});
-$('annotation-input').oninput=()=>{const e=current().entries.find(e=>e.id===editing);if(!e)return;e.question=$('annotation-input').value;const field=$('entries').querySelector('[data-question="'+e.id+'"]');if(field)field.value=e.question;if(annotationCanDrag){resetAnnotationDelete();sizeAnswerAnnotation();positionEditor();}updateAnnotationDeleteHint();persist();};
+$('annotation-input').oninput=()=>{const e=annotationOwner?.entries.find(e=>e.id===editing);if(!e)return;e.question=$('annotation-input').value;const field=$('entries').querySelector('[data-question="'+e.id+'"]');if(field)field.value=e.question;if(annotationCanDrag){resetAnnotationDelete();sizeAnswerAnnotation();positionEditor();}updateAnnotationDeleteHint();persist();};
 $('send-annotation').onclick=()=>confirmAnnotation(editing);
 let deleteKeyboardAt=0;
-$('delete-annotation').onclick=event=>{const e=current().entries.find(entry=>entry.id===editing);if(!e||protectedAnnotation(e))return;if(annotationCanDrag){if(annotationDeleteArmed)removeEntry(editing);else{annotationDeleteArmed=true;$('annotation-delete-hint').hidden=false;positionAnnotationDeleteHint();}return;}if(event.detail!==0){deleteKeyboardAt=0;return;}const now=Date.now();if(now-deleteKeyboardAt<=500){deleteKeyboardAt=0;removeEntry(editing);}else deleteKeyboardAt=now;};
+$('delete-annotation').onclick=event=>{const e=annotationOwner?.entries.find(entry=>entry.id===editing);if(!e||protectedAnnotation(e))return;if(annotationCanDrag){if(annotationDeleteArmed)removeEntry(editing,annotationOwner);else{annotationDeleteArmed=true;$('annotation-delete-hint').hidden=false;positionAnnotationDeleteHint();}return;}if(event.detail!==0){deleteKeyboardAt=0;return;}const now=Date.now();if(now-deleteKeyboardAt<=500){deleteKeyboardAt=0;removeEntry(editing,annotationOwner);}else deleteKeyboardAt=now;};
 $('delete-annotation').onblur=()=>{deleteKeyboardAt=0;};
-$('delete-annotation').ondblclick=()=>{if(annotationCanDrag)return;deleteKeyboardAt=0;removeEntry(editing);};
+$('delete-annotation').ondblclick=()=>{if(annotationCanDrag)return;deleteKeyboardAt=0;removeEntry(editing,annotationOwner);};
 function canReferenceTurn(turn){
  return !!turn&&running?.turn.id!==turn.id&&
   (!turnEnd(turn).incomplete||!!turn.endedAt&&['user','program'].includes(turn.endReason));
@@ -2983,6 +2991,10 @@ function showAnswerMenu(ctx,x,y,centered,target,fromPointer=false){
  for(const id of ['revision-menu-divider','revise-here','revision-ai','revision-history'])$(id).hidden=!revisable;
  const canReference=canReferenceTurn(turn);
  $('annotate').disabled=!canReference;
+ const sessions=annotationTargets();
+ renderAnnotationTargets($('annotate'),sessions,chooseAnnotationTarget);
+ $('answer-menu').classList.toggle('multi-target',sessions.length>1);
+ for(const button of $('answer-menu').querySelectorAll('button[data-annotation-target]'))button.disabled=!canReference;
  $('branch-conversation').disabled=!canReference||!ctx.selected||!!running;
  $('copy-selection').disabled=!ctx.selected;
  const menu=$('answer-menu');
@@ -3276,8 +3288,17 @@ $('reader').addEventListener('keydown',event=>{
  target.dispatchEvent(new ReadingKeyboardContextEvent('contextmenu',{bubbles:true,cancelable:true,
   clientX:(region.left+region.right)/2,clientY:(region.top+region.bottom)/2}));
 });
-$('thread').addEventListener('click',e=>{const b=e.target.closest('[data-bubble]');if(b)openEditor(b.dataset.bubble);});
-$('annotate').onclick=()=>{const ctx=context;closePopups();if(ctx?.selected)addAnnotation(ctx);else setAnswerMarking(true);};
+$('thread').addEventListener('click',e=>{const b=e.target.closest('[data-bubble]');if(b){const owner=annotationTargets().find(c=>c.id===b.dataset.annotationOwner);if(owner)openEditor(b.dataset.bubble,owner);}});
+function annotationTargets(){
+ const active=current(),byId=new Map(state.conversations.map(c=>[c.id,c]));
+ return [active,...openTabs.filter(id=>id!==active.id).map(id=>byId.get(id)).filter(Boolean)];
+}
+function chooseAnnotationTarget(target){
+ const ctx=context;closePopups();
+ if(!annotationTargets().includes(target))return;
+ if(ctx?.selected)addAnnotation(ctx,target);else setAnswerMarking(true,target);
+}
+$('annotate').onclick=()=>chooseAnnotationTarget(current());
 $('stop-answer-marking').onclick=()=>{closePopups();setAnswerMarking(false);};
 $('thread').addEventListener('pointerup',e=>{
  if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
@@ -3469,9 +3490,19 @@ for(const menu of document.querySelectorAll('.reading-command-menu')){
 document.addEventListener('keydown',e=>{
  const menu=document.querySelector('.reading-command-menu:not([hidden])');
  if(!menu)return;
- const rows=[...menu.querySelectorAll('button:not([hidden]):enabled')],index=rows.indexOf(document.activeElement);
+ const child=menu.querySelector('.annotation-target-children:not([hidden])');
+ const parent=menu.querySelector('[aria-haspopup="menu"][data-annotation-target]');
+ const scope=child?.contains(document.activeElement)?child:menu;
+ const rows=[...scope.querySelectorAll('button:not([hidden]):enabled')].filter(row=>row.getClientRects().length&&
+  (!parent||scope===child||!child?.contains(row))),index=rows.indexOf(document.activeElement);
  if(menu.routesKeysThroughSource&&index<0)return;
  const handled=()=>{e.preventDefault();e.stopImmediatePropagation();};
+ if(child&&(e.key==='Escape'||e.key==='ArrowLeft')){
+  handled();child.hidden=true;parent.setAttribute('aria-expanded','false');parent.focus({preventScroll:true});return;
+ }
+ if(parent&&document.activeElement===parent&&['ArrowRight','Enter'].includes(e.key)){
+  handled();parent.click();parent.nextElementSibling.querySelector('button:enabled')?.focus({preventScroll:true});return;
+ }
  if(e.key==='Escape'){handled();hideReadingMenus();return;}
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey){
   const row=rows.find(row=>row.dataset.gesture==='Ctrl+'+e.key.toUpperCase());
