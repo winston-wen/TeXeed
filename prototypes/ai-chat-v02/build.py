@@ -159,7 +159,7 @@ ordinal_data = {
     'cases': [[int(first, 16), int(last, 16), int(stride), int(delta)] for first, last, stride, delta in ordinal_cases],
 }
 ordinal_script = (HERE / 'ordinal-query.js').read_text(encoding='utf-8').replace('/*__ORDINAL_QUERY_DATA__*/', json.dumps(ordinal_data))
-script = '\n'.join([(HERE / 'reader-autoscroll.js').read_text(encoding='utf-8'), ordinal_script,
+script = '\n'.join([(HERE / 'conversation-storage.js').read_text(encoding='utf-8'), (HERE / 'reader-autoscroll.js').read_text(encoding='utf-8'), ordinal_script,
                     (HERE / 'app.js').read_text(encoding='utf-8').replace('/*__TRANSCRIPTS__*/', encoded)])
 (HERE / 'index.html').write_text(template.replace('/*__APP__*/', script), encoding='utf-8')
 print(f'Built index.html: {len(formulas)} unique TeX formulas, {serial} instances, {(HERE / "index.html").stat().st_size:,} bytes.')

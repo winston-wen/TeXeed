@@ -262,7 +262,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       assert.equal(await neighborEditor.evaluate((node,old)=>node===old,neighbor),true);
       const result=await page.evaluate(()=>{
         const reader=document.getElementById('reader'),target=document.getElementById('edit-origin-eq-1');
-        const disk=JSON.parse(localStorage.getItem(KEY)).conversations.find(c=>c.id===current().id);
+        const disk=JSON.parse(localStorage.getItem(JSON.parse(localStorage.getItem(KEY)).conversations.find(c=>c.id===current().id).bodyKey));
         return {
           y:target.getBoundingClientRect().top-reader.getBoundingClientRect().top,
           selection:getSelection().toString(),

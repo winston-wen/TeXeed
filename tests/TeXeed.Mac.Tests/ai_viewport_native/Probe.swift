@@ -172,13 +172,12 @@ private struct Probe {
         let active = ms(interaction)
         var durableMs: Double?
         if mode == "save", candidate {
-            let url = URL(fileURLWithPath: try need(env["TEXEED_VIEWPORT_STORE"], "isolated notebook path"))
+            let url = URL(fileURLWithPath: try need(env["TEXEED_VIEWPORT_POSITION"], "isolated notebook path"))
             try await until("wheel viewport was not durable before closing") {
                 guard let data = try? Data(contentsOf: url),
-                      let book = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-                      let conversation = (book["Conversations"] as? [[String: Any]])?.first else { return false }
-                return conversation["ReadingTurnId"] as? String == "turn-07"
-                    && abs((conversation["ReadingTurnOffset"] as? Double ?? 0) - 524) < 0.55
+                      let position = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return false }
+                return position["TurnId"] as? String == "turn-07"
+                    && abs((position["TurnOffset"] as? Double ?? 0) - 524) < 0.55
             }
             durableMs = ms(interaction)
         } else {

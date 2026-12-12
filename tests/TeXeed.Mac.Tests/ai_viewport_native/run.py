@@ -52,7 +52,7 @@ def build(run, sources, label, probe_source=HERE / "Probe.swift"):
         "CFBundlePackageType": "APPL",
     }))
     source = shutil.copy2(probe_source, run / label / "Probe.swift")
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *sorted(dest.glob("*.swift")),
+    subprocess.run(["swiftc", "-j", "6", "-swift-version", "5", "-parse-as-library", *sorted(dest.glob("*.swift")),
                     source, "-o", probe], check=True)
     return probe
 
@@ -75,14 +75,26 @@ def main():
     core = run / "core"
     store = core / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
     store.parent.mkdir(parents=True)
+    position = Path(str(store) + "." + sha256(b"root").hexdigest().upper() + ".position")
     home = run / "home"
     home.mkdir()
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge),
-               CFFIXED_USER_HOME=str(home), TEXEED_VIEWPORT_STORE=str(store))
+               CFFIXED_USER_HOME=str(home), TEXEED_VIEWPORT_STORE=str(store), TEXEED_VIEWPORT_POSITION=str(position))
     probe = args.probe.resolve() if args.probe else build(run, ROOT / SOURCE, "candidate")
 
+    def read_position():
+        # Exercise a fresh bridge read as well as the physical sidecar.
+        data = json.loads(store.read_text())["Conversations"][0]
+        result = subprocess.run([bridge], input=json.dumps(dict(command="aiNotebook", root=str(project))),
+                                capture_output=True, text=True, env=env, check=True, timeout=15)
+        pos = json.loads(result.stdout.splitlines()[-1])["result"]["conversations"][0]["readingPosition"]
+        for name in ("Offset", "TurnId", "TurnOffset"):
+            data["Reading" + name] = pos.get(name[0].lower() + name[1:])
+        return data
+
     def write(seed):
+        position.unlink(missing_ok=True)
         store.write_text(json.dumps(seed, ensure_ascii=False), encoding="UTF-8")
 
     def trial(bin, mode, width, argument, candidate=True):
@@ -116,7 +128,7 @@ def main():
                 write(legacy(offset))
                 result = trial(probe, "legacy-deep", width, offset, not args.record_legacy_offsets)
                 saved = json.loads(store.read_text())
-                conversation = saved["Conversations"][0]
+                conversation = read_position()
                 assert conversation["Draft"] == "保留未发送的文字" and conversation["FutureConversation"]["keep"]
                 assert [conversation["Turns"][i]["FoldGroup"] for i in (1, 2, 3)] == ["group-2-4"] * 3
                 result["seedOffset"] = offset
@@ -153,7 +165,7 @@ def main():
             verification[f"expanded-{width}-{clip}"] = trial(probe, "expanded", width, clip)
         write(fixture("turn-03", 496, 1089.705))
         verification[f"group-{width}"] = trial(probe, "group", width, 0)
-        normalized = json.loads(store.read_text())["Conversations"][0]
+        normalized = read_position()
         assert normalized["ReadingTurnId"] == "turn-02"
         relative = verification[f"group-{width}"]["lastRelativeY"]
         assert abs(normalized["ReadingTurnOffset"] - max(0, -relative)) < 0.05
@@ -164,7 +176,7 @@ def main():
     write(fixture(None, 0, 0))
     verification["native-scroll"] = trial(probe, "save", 876, 0)
     saved = json.loads(store.read_text())
-    first = saved["Conversations"][0]
+    first = read_position()
     measured = verification["native-scroll"]
     assert first["ReadingTurnId"] == "turn-07", first["ReadingTurnId"]
     assert abs(first["ReadingTurnOffset"] + measured["lastRelativeY"]) < 0.05, first["ReadingTurnOffset"]
@@ -176,10 +188,10 @@ def main():
     verification["new-width-reopen"] = trial(probe, "reopen", 520, first["ReadingTurnOffset"])
     request = {"command": "aiReadViewport", "root": str(project), "conversationId": "root",
                "readingPosition": {"turnId": "absent", "offset": 1, "turnOffset": 0}}
-    before = store.read_bytes()
+    before = store.read_bytes(), position.read_bytes()
     denied = subprocess.run([bridge], input=json.dumps(request), text=True, capture_output=True, env=env,
                             check=True, timeout=15)
-    assert not json.loads(denied.stdout)["ok"] and store.read_bytes() == before
+    assert not json.loads(denied.stdout)["ok"] and (store.read_bytes(), position.read_bytes()) == before
     print("PASS cold restore, WPF-shaped fields, live scrolling, legacy and compact group, and untouched draft/extension data", flush=True)
     report = {"verification": verification}
     if args.baseline:

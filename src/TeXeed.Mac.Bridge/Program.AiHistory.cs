@@ -75,6 +75,7 @@ internal static partial class Program
             if (book.Conversations.Count == 0) book.NewConversation().Permission = AiPermission.ReadOnly;
             var active = book.Active.Id;
             AiStorage.Save(root, book);
+            foreach (var id in ids) MacReadingPosition.Remove(root, id);
             return new HistoryMutation(active, null, ids.Order(StringComparer.Ordinal).ToArray());
         }
         finally

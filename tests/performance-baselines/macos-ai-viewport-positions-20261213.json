@@ -1,0 +1,592 @@
+{
+  "before": [
+    {
+      "ms": 103.14,
+      "peakRSS": 89014272,
+      "payloadBytes": 3168648
+    },
+    {
+      "ms": 105.26,
+      "peakRSS": 88506368,
+      "payloadBytes": 3168648
+    },
+    {
+      "ms": 105.92,
+      "peakRSS": 88457216,
+      "payloadBytes": 3168648
+    },
+    {
+      "ms": 108.32,
+      "peakRSS": 88621056,
+      "payloadBytes": 3168648
+    },
+    {
+      "ms": 107.98,
+      "peakRSS": 88784896,
+      "payloadBytes": 3168648
+    },
+    {
+      "ms": 127.45,
+      "peakRSS": 88391680,
+      "payloadBytes": 3168648
+    }
+  ],
+  "after": [
+    {
+      "ms": 85.78,
+      "peakRSS": 75939840,
+      "payloadBytes": 46
+    },
+    {
+      "ms": 84.01,
+      "peakRSS": 76005376,
+      "payloadBytes": 46
+    },
+    {
+      "ms": 90.67,
+      "peakRSS": 75939840,
+      "payloadBytes": 46
+    },
+    {
+      "ms": 87.2,
+      "peakRSS": 75907072,
+      "payloadBytes": 46
+    },
+    {
+      "ms": 86.07,
+      "peakRSS": 75759616,
+      "payloadBytes": 46
+    },
+    {
+      "ms": 84.88,
+      "peakRSS": 75857920,
+      "payloadBytes": 46
+    }
+  ],
+  "report": {
+    "verification": {
+      "expanded-876-16": {
+        "dispatchMs": 4.2e-05,
+        "initialRelativeY": 1452,
+        "lastOffset": 1468,
+        "lastRelativeY": -16,
+        "loadedMs": 844.652792,
+        "mode": "expanded",
+        "netHeapBytes": 5391760,
+        "settledMs": 1079.473625,
+        "settledRelativeY": -16,
+        "topLine": "[7]\t问题第07轮\n",
+        "visibleControls": 22,
+        "visibleViews": 61,
+        "width": 876
+      },
+      "expanded-876-496": {
+        "dispatchMs": 0.00025,
+        "initialRelativeY": 1452,
+        "lastOffset": 1948,
+        "lastRelativeY": -496,
+        "loadedMs": 311.072167,
+        "mode": "expanded",
+        "netHeapBytes": 5114480,
+        "settledMs": 542.74325,
+        "settledRelativeY": -496,
+        "topLine": "第 07 轮第 10 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+        "visibleControls": 21,
+        "visibleViews": 60,
+        "width": 876
+      },
+      "group-876": {
+        "dispatchMs": 4.2e-05,
+        "initialRelativeY": 663.875,
+        "lastOffset": 664,
+        "lastRelativeY": -0.125,
+        "loadedMs": 325.093459,
+        "mode": "group",
+        "netHeapBytes": 5320352,
+        "settledMs": 559.032542,
+        "settledRelativeY": -0.125,
+        "topLine": "[2 ~ 4]      展开\n",
+        "visibleControls": 24,
+        "visibleViews": 63,
+        "width": 876
+      },
+      "legacy-876": {
+        "dispatchMs": 0.000292,
+        "initialRelativeY": 1452,
+        "lastOffset": 280,
+        "lastRelativeY": 1172,
+        "loadedMs": 308.426916,
+        "mode": "legacy",
+        "netHeapBytes": 5280880,
+        "settledMs": 543.214916,
+        "settledRelativeY": 1172,
+        "topLine": "第 01 轮第 05 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+        "visibleControls": 24,
+        "visibleViews": 63,
+        "width": 876
+      },
+      "new-wheel-876": {
+        "dispatchMs": 0.000292,
+        "initialRelativeY": 1452,
+        "lastOffset": 40,
+        "lastRelativeY": 1412,
+        "loadedMs": 308.983292,
+        "mode": "race",
+        "netHeapBytes": 5166704,
+        "settledMs": 548.121917,
+        "settledRelativeY": 1412,
+        "topLine": "2026-12-07 (+0) 00:00:00 发送\n",
+        "visibleControls": 22,
+        "visibleViews": 61,
+        "width": 876
+      },
+      "expanded-520-16": {
+        "dispatchMs": 0.000208,
+        "initialRelativeY": 2127,
+        "lastOffset": 2143,
+        "lastRelativeY": -16,
+        "loadedMs": 320.094042,
+        "mode": "expanded",
+        "netHeapBytes": 5121616,
+        "settledMs": 543.054334,
+        "settledRelativeY": -16,
+        "topLine": "[7]\t问题第07轮\n",
+        "visibleControls": 22,
+        "visibleViews": 61,
+        "width": 520
+      },
+      "expanded-520-496": {
+        "dispatchMs": 8.4e-05,
+        "initialRelativeY": 2127,
+        "lastOffset": 2623,
+        "lastRelativeY": -496,
+        "loadedMs": 310.072959,
+        "mode": "expanded",
+        "netHeapBytes": 5186832,
+        "settledMs": 537.83575,
+        "settledRelativeY": -496,
+        "topLine": "第 07 轮第 06 段，文字用于辨识视口真正显示的",
+        "visibleControls": 21,
+        "visibleViews": 60,
+        "width": 520
+      },
+      "group-520": {
+        "dispatchMs": 0.00025,
+        "initialRelativeY": 1001.375,
+        "lastOffset": 1001.5,
+        "lastRelativeY": -0.125,
+        "loadedMs": 301.680834,
+        "mode": "group",
+        "netHeapBytes": 5302096,
+        "settledMs": 538.383459,
+        "settledRelativeY": -0.125,
+        "topLine": "[2 ~ 4]      展开\n",
+        "visibleControls": 24,
+        "visibleViews": 63,
+        "width": 520
+      },
+      "legacy-520": {
+        "dispatchMs": 4.2e-05,
+        "initialRelativeY": 2127,
+        "lastOffset": 280,
+        "lastRelativeY": 1847,
+        "loadedMs": 306.64125,
+        "mode": "legacy",
+        "netHeapBytes": 5016688,
+        "settledMs": 537.411625,
+        "settledRelativeY": 1847,
+        "topLine": "行；各栏宽独立换行。\n",
+        "visibleControls": 21,
+        "visibleViews": 60,
+        "width": 520
+      },
+      "new-wheel-520": {
+        "dispatchMs": 4.1e-05,
+        "initialRelativeY": 2127,
+        "lastOffset": 40,
+        "lastRelativeY": 2087,
+        "loadedMs": 306.701791,
+        "mode": "race",
+        "netHeapBytes": 4995328,
+        "settledMs": 533.824041,
+        "settledRelativeY": 2087,
+        "topLine": "2026-12-07 (+0) 00:00:00 发送\n",
+        "visibleControls": 22,
+        "visibleViews": 61,
+        "width": 520
+      },
+      "native-scroll": {
+        "dispatchMs": 0.509416,
+        "durableMs": 930.248583,
+        "initialRelativeY": 1452,
+        "lastOffset": 1976,
+        "lastRelativeY": -524,
+        "loadedMs": 305.524833,
+        "mode": "save",
+        "netHeapBytes": 5710080,
+        "settledMs": 531.299125,
+        "settledRelativeY": 1452,
+        "topLine": "\n",
+        "visibleControls": 22,
+        "visibleViews": 61,
+        "width": 876
+      },
+      "same-width-reopen": {
+        "dispatchMs": 0.00025,
+        "initialRelativeY": 1452,
+        "lastOffset": 1976,
+        "lastRelativeY": -524,
+        "loadedMs": 316.882375,
+        "mode": "reopen",
+        "netHeapBytes": 5200048,
+        "settledMs": 550.381792,
+        "settledRelativeY": -524,
+        "topLine": "\n",
+        "visibleControls": 21,
+        "visibleViews": 60,
+        "width": 876
+      },
+      "new-width-reopen": {
+        "dispatchMs": 4.2e-05,
+        "initialRelativeY": 2127,
+        "lastOffset": 2651,
+        "lastRelativeY": -524,
+        "loadedMs": 316.197917,
+        "mode": "reopen",
+        "netHeapBytes": 5026864,
+        "settledMs": 548.686167,
+        "settledRelativeY": -524,
+        "topLine": "行；各栏宽独立换行。\n",
+        "visibleControls": 21,
+        "visibleViews": 60,
+        "width": 520
+      }
+    }
+  },
+  "legacy": {
+    "verification": {
+      "bounds-876": {
+        "bottom": 6073,
+        "firstExtent": 2731,
+        "firstOffset": 0,
+        "groupTop": 663.875,
+        "height": 566.5,
+        "lastLineY": 6479.375,
+        "loadedMs": 321.211792,
+        "longTurnTop": 1452,
+        "netHeapBytes": 4980288,
+        "readings": [],
+        "savedOffset": 0,
+        "settledMs": 321.228,
+        "tailTop": 5953.25,
+        "visibleControls": 22,
+        "visibleViews": 59
+      },
+      "folded-876": {
+        "bottom": 6073,
+        "firstExtent": 2731,
+        "firstOffset": 0,
+        "groupTop": 663.875,
+        "height": 566.5,
+        "lastLineY": 5801.375,
+        "loadedMs": 313.191375,
+        "longTurnTop": 1452,
+        "netHeapBytes": 5840000,
+        "readings": [
+          {
+            "extent": 2731,
+            "offset": 0,
+            "topLine": "\n",
+            "topLineY": 0
+          },
+          {
+            "extent": 6639.5,
+            "offset": 678,
+            "topLine": "[2 ~ 4]      展开\n",
+            "topLineY": -14.125
+          },
+          {
+            "extent": 6639.5,
+            "offset": 678,
+            "topLine": "[2 ~ 4]      展开\n",
+            "topLineY": -14.125
+          }
+        ],
+        "restoredMs": 327.72375,
+        "savedOffset": 678,
+        "settledMs": 1874.638292,
+        "tailTop": 5953.25,
+        "visibleControls": 24,
+        "visibleViews": 63,
+        "seedOffset": 677.875,
+        "persisted": {
+          "ReadingTurnId": "turn-02",
+          "ReadingTurnOffset": 14.125,
+          "ReadingOffset": 678
+        }
+      },
+      "deep-876": {
+        "bottom": 6073,
+        "firstExtent": 2731,
+        "firstOffset": 0,
+        "groupTop": 663.875,
+        "height": 566.5,
+        "lastLineY": 4531.375,
+        "loadedMs": 317.3535,
+        "longTurnTop": 1452,
+        "netHeapBytes": 5966672,
+        "readings": [
+          {
+            "extent": 2731,
+            "offset": 0,
+            "topLine": "\n",
+            "topLineY": 0
+          },
+          {
+            "extent": 6639.5,
+            "offset": 1948,
+            "topLine": "第 07 轮第 10 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+            "topLineY": -8
+          },
+          {
+            "extent": 6639.5,
+            "offset": 1948,
+            "topLine": "第 07 轮第 10 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+            "topLineY": -8
+          }
+        ],
+        "restoredMs": 330.744333,
+        "savedOffset": 1948,
+        "settledMs": 1834.859958,
+        "tailTop": 5953.25,
+        "visibleControls": 21,
+        "visibleViews": 60,
+        "seedOffset": 1948,
+        "persisted": {
+          "ReadingTurnId": "turn-07",
+          "ReadingTurnOffset": 496,
+          "ReadingOffset": 1948
+        }
+      },
+      "bottom-876": {
+        "bottom": 6073,
+        "firstExtent": 2731,
+        "firstOffset": 0,
+        "groupTop": 663.875,
+        "height": 566.5,
+        "lastLineY": 405.875,
+        "loadedMs": 317.784292,
+        "longTurnTop": 1452,
+        "netHeapBytes": 5689280,
+        "readings": [
+          {
+            "extent": 2731,
+            "offset": 0,
+            "topLine": "\n",
+            "topLineY": 0
+          },
+          {
+            "extent": 6639.5,
+            "offset": 6073.5,
+            "topLine": "第 12 轮第 01 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+            "topLineY": -13.5
+          },
+          {
+            "extent": 6639.5,
+            "offset": 6073.5,
+            "topLine": "第 12 轮第 01 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+            "topLineY": -13.5
+          }
+        ],
+        "restoredMs": 349.982333,
+        "savedOffset": 6073.5,
+        "settledMs": 1916.469208,
+        "tailTop": 5953.25,
+        "visibleControls": 21,
+        "visibleViews": 60,
+        "seedOffset": 7073,
+        "persisted": {
+          "ReadingTurnId": "turn-12",
+          "ReadingTurnOffset": 120.25,
+          "ReadingOffset": 6073.5
+        }
+      },
+      "new-wheel-876": {
+        "dispatchMs": 0.000292,
+        "initialRelativeY": 1452,
+        "lastOffset": 40,
+        "lastRelativeY": 1412,
+        "loadedMs": 346.268417,
+        "mode": "race",
+        "netHeapBytes": 5216704,
+        "settledMs": 581.28875,
+        "settledRelativeY": 1412,
+        "topLine": "2026-12-07 (+0) 00:00:00 发送\n",
+        "visibleControls": 22,
+        "visibleViews": 61,
+        "width": 876
+      },
+      "bounds-520": {
+        "bottom": 9616.5,
+        "firstExtent": 3001,
+        "firstOffset": 0,
+        "groupTop": 1001.375,
+        "height": 566.5,
+        "lastLineY": 9995,
+        "loadedMs": 319.676375,
+        "longTurnTop": 2127,
+        "netHeapBytes": 4763648,
+        "readings": [],
+        "savedOffset": 0,
+        "settledMs": 319.68725,
+        "tailTop": 9159.5,
+        "visibleControls": 22,
+        "visibleViews": 59
+      },
+      "folded-520": {
+        "bottom": 9616.5,
+        "firstExtent": 777.5,
+        "firstOffset": 0,
+        "groupTop": 1001.375,
+        "height": 566.5,
+        "lastLineY": 8979.5,
+        "loadedMs": 308.843041,
+        "longTurnTop": 2127,
+        "netHeapBytes": 5779696,
+        "readings": [
+          {
+            "extent": 777.5,
+            "offset": 0,
+            "topLine": "\n",
+            "topLineY": 0
+          },
+          {
+            "extent": 10183,
+            "offset": 1015.5,
+            "topLine": "[2 ~ 4]      展开\n",
+            "topLineY": -14.125
+          },
+          {
+            "extent": 10183,
+            "offset": 1015.5,
+            "topLine": "[2 ~ 4]      展开\n",
+            "topLineY": -14.125
+          }
+        ],
+        "restoredMs": 326.965583,
+        "savedOffset": 1015.5,
+        "settledMs": 1912.10475,
+        "tailTop": 9159.5,
+        "visibleControls": 24,
+        "visibleViews": 63,
+        "seedOffset": 1015.375,
+        "persisted": {
+          "ReadingTurnId": "turn-02",
+          "ReadingTurnOffset": 14.125,
+          "ReadingOffset": 1015.5
+        }
+      },
+      "deep-520": {
+        "bottom": 9616.5,
+        "firstExtent": 3001,
+        "firstOffset": 0,
+        "groupTop": 1001.375,
+        "height": 566.5,
+        "lastLineY": 7372,
+        "loadedMs": 306.883417,
+        "longTurnTop": 2127,
+        "netHeapBytes": 5460464,
+        "readings": [
+          {
+            "extent": 3001,
+            "offset": 0,
+            "topLine": "\n",
+            "topLineY": 0
+          },
+          {
+            "extent": 10183,
+            "offset": 2623,
+            "topLine": "第 07 轮第 06 段，文字用于辨识视口真正显示的",
+            "topLineY": -19.875
+          },
+          {
+            "extent": 10183,
+            "offset": 2623,
+            "topLine": "第 07 轮第 06 段，文字用于辨识视口真正显示的",
+            "topLineY": -19.875
+          }
+        ],
+        "restoredMs": 321.273584,
+        "savedOffset": 2623,
+        "settledMs": 1879.235084,
+        "tailTop": 9159.5,
+        "visibleControls": 21,
+        "visibleViews": 60,
+        "seedOffset": 2623,
+        "persisted": {
+          "ReadingTurnId": "turn-07",
+          "ReadingTurnOffset": 496,
+          "ReadingOffset": 2623
+        }
+      },
+      "bottom-520": {
+        "bottom": 9616.5,
+        "firstExtent": 3001,
+        "firstOffset": 0,
+        "groupTop": 1001.375,
+        "height": 566.5,
+        "lastLineY": 378.5,
+        "loadedMs": 324.7355,
+        "longTurnTop": 2127,
+        "netHeapBytes": 5746464,
+        "readings": [
+          {
+            "extent": 3001,
+            "offset": 0,
+            "topLine": "\n",
+            "topLineY": 0
+          },
+          {
+            "extent": 10183,
+            "offset": 9616.5,
+            "topLine": "第 12 轮第 06 段，文字用于辨识视口真正显示的",
+            "topLineY": -19
+          },
+          {
+            "extent": 10183,
+            "offset": 9616.5,
+            "topLine": "第 12 轮第 06 段，文字用于辨识视口真正显示的",
+            "topLineY": -19
+          }
+        ],
+        "restoredMs": 366.008708,
+        "savedOffset": 9616.5,
+        "settledMs": 1921.844666,
+        "tailTop": 9159.5,
+        "visibleControls": 21,
+        "visibleViews": 60,
+        "seedOffset": 10616.5,
+        "persisted": {
+          "ReadingTurnId": "turn-12",
+          "ReadingTurnOffset": 457,
+          "ReadingOffset": 9616.5
+        }
+      },
+      "new-wheel-520": {
+        "dispatchMs": 4.2e-05,
+        "initialRelativeY": 2127,
+        "lastOffset": 40,
+        "lastRelativeY": 2087,
+        "loadedMs": 300.028334,
+        "mode": "race",
+        "netHeapBytes": 5238640,
+        "settledMs": 531.682625,
+        "settledRelativeY": 2087,
+        "topLine": "2026-12-07 (+0) 00:00:00 发送\n",
+        "visibleControls": 22,
+        "visibleViews": 61,
+        "width": 520
+      }
+    }
+  }
+}

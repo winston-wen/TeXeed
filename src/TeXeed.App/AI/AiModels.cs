@@ -447,6 +447,9 @@ internal static class AiStorage
             AiTurnCheckpoint.Recover(project, book);
             foreach (var conversation in book.Conversations)
             {
+#if TEXEED_MAC_BRIDGE
+                MacReadingPosition.Restore(project, conversation);
+#endif
                 if (conversation.ReconcileSentAnnotations()) book.RequiresSave = true;
                 if (AiTurnInput.Restore(conversation)) book.RequiresSave = true;
             }

@@ -1,10 +1,10 @@
 'use strict';
-function lastSend(c){return Math.max(0,...[c.lastSentAt,...c.turns.map(t=>t.sentAt||t.createdAt)].filter(Boolean).map(x=>Date.parse(x)||0));}
+function lastSend(c){const cached=typeof conversationStorage!=="undefined"?conversationStorage.cachedLastSend(c):undefined;if(cached!==undefined)return cached;return Math.max(0,...[c.lastSentAt,...c.turns.map(t=>t.sentAt||t.createdAt)].filter(Boolean).map(x=>Date.parse(x)||0));}
 function recentConversations(all){return all.filter(c=>lastSend(c)>0).sort((a,b)=>lastSend(b)-lastSend(a)).slice(0,5);}
 
 class HistoryPage {
  constructor(getConversations){this.getConversations=getConversations;this.selected=new Set();this.matches=[];this.first=0;this.capacity=1;}
- refresh(query='',reset=false){const anchor=reset?null:this.matches[this.first]?.id,q=query.trim().toLowerCase(),all=this.getConversations();this.matches=all.filter(c=>!q||c.title.toLowerCase().includes(q)||c.turns.some(t=>(t.question||'').toLowerCase().includes(q)||(t.answer||'').toLowerCase().includes(q))).sort((a,b)=>lastSend(b)-lastSend(a)||new Date(b.updatedAt||0)-new Date(a.updatedAt||0));this.selected=new Set([...this.selected].filter(id=>all.some(c=>c.id===id)));const index=this.matches.findIndex(c=>c.id===anchor);this.first=reset?0:Math.max(0,Math.min(index>=0?index:this.first,this.matches.length-1));}
+ refresh(query='',reset=false){const anchor=reset?null:this.matches[this.first]?.id,q=query.trim().toLowerCase(),all=this.getConversations();this.matches=all.filter(c=>!q||c.title.toLowerCase().includes(q)||(typeof conversationStorage==="undefined"?c.turns:conversationStorage.searchTurns(c)).some(t=>(t.question||'').toLowerCase().includes(q)||(t.answer||'').toLowerCase().includes(q))).sort((a,b)=>lastSend(b)-lastSend(a)||new Date(b.updatedAt||0)-new Date(a.updatedAt||0));this.selected=new Set([...this.selected].filter(id=>all.some(c=>c.id===id)));const index=this.matches.findIndex(c=>c.id===anchor);this.first=reset?0:Math.max(0,Math.min(index>=0?index:this.first,this.matches.length-1));}
  resize(capacity){this.capacity=Math.max(1,capacity);}
  scroll(first){this.first=Math.max(0,Math.min(first,this.matches.length-1));}
  get pages(){return Math.max(1,Math.ceil(this.matches.length/this.capacity));}

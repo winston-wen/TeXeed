@@ -145,10 +145,7 @@ internal static partial class Program
                 if (conversation.ReadingTurnId != position.TurnId || conversation.ReadingOffset != position.Offset ||
                     conversation.ReadingTurnOffset != position.TurnOffset)
                 {
-                    conversation.ReadingTurnId = position.TurnId;
-                    conversation.ReadingOffset = position.Offset;
-                    conversation.ReadingTurnOffset = position.TurnOffset;
-                    AiStorage.Save(root, book);
+                    new MacReadingPosition(position.Offset, position.TurnId, position.TurnOffset).Save(root, conversation.Id);
                 }
                 return true;
             }
