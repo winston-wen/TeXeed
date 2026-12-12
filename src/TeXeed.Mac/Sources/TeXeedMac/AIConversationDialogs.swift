@@ -463,9 +463,11 @@ import AppKit
         let number = answerNumber ?? reference.readingNumber
         let title = NSTextField(labelWithString: (answerTheme != nil ? number.map { "#\($0) · " } ?? "" : "") + reference.title)
         title.font = .systemFont(ofSize: 13, weight: .semibold)
-        let done = ActionButton("✓ 完成") { [weak self] in self?.finish() }
+        let done = AIAnnotationButton("✓ 完成") { [weak self] in self?.finish() }
         done.toolTip = "保存并关闭浮窗\nCtrl+Enter"
-        let remove = AIAnnotationDeleteButton("删除批注", symbol: "trash", fire: {})
+        done.setAccessibilityLabel("保存并关闭浮窗")
+        done.isAnswer = isAnswer
+        let remove = AIAnnotationDeleteButton("删除批注", fire: {})
         remove.configure(answer: isAnswer)
         remove.onDelete = { [weak self] in self?.onRemove?() }
         remove.onHint = { [weak self, weak remove] message in
@@ -586,11 +588,89 @@ import AppKit
     }
 }
 
-@MainActor private final class AIAnnotationDeleteButton: ActionButton {
+@MainActor class AIAnnotationButton: ActionButton {
+    var isAnswer = false
+    private var hoverColor = NSColor.clear
+    private var hovered = false
+    private var pointerArea: NSTrackingArea?
+    private var caption: NSAttributedString?
+    var deletes: Bool { false }
+    override var isFlipped: Bool { true }
+
+    func apply(_ palette: Palette, source: Bool) {
+        hoverColor = palette.composerChoiceHover
+        contentTintColor = palette.ink
+        if !deletes {
+            caption = source
+                ? NSAttributedString(string: "完成", attributes: [.font: AIComposerTypography.font(dark: palette.dark),
+                                                               .foregroundColor: palette.ink])
+                : AIBranchNavigationTypography.label("完成", size: 13, ink: palette.ink)
+        }
+        needsDisplay = true
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        guard pointerArea == nil else { return }
+        let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeInActiveApp, .mouseEnteredAndExited],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        pointerArea = area
+    }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: isAnswer ? .arrow : .pointingHand) }
+    override func mouseEntered(with event: NSEvent) { hovered = true; needsDisplay = true }
+    override func mouseExited(with event: NSEvent) { hovered = false; needsDisplay = true }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.setAlpha(!isEnabled ? 0.4 : cell?.isHighlighted == true ? 0.7 : 1)
+        if hovered && isEnabled {
+            hoverColor.setFill()
+            NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
+        }
+        let icon = iconPath
+        context.setStrokeColor((contentTintColor ?? NSColor.labelColor).cgColor)
+        context.setLineJoin(.round)
+        context.setLineCap(.round)
+        context.setLineWidth(1.5)
+        context.saveGState()
+        context.translateBy(x: iconOrigin.x, y: iconOrigin.y)
+        context.addPath(icon)
+        context.strokePath()
+        context.restoreGState()
+        if let caption {
+            caption.draw(at: NSPoint(x: 23, y: bounds.midY - caption.size().height / 2))
+        }
+    }
+
+    var iconPath: CGPath { deletes ? Self.trash : Self.check }
+    var iconOrigin: CGPoint {
+        CGPoint(x: deletes ? bounds.midX - 14.1875 / 2 : 5, y: bounds.midY - (deletes ? 8 : 10.875 / 2))
+    }
+
+    // Stretch the WPF centerlines uniformly inside the stroke inset.
+    private static func icon(_ parts: [[CGPoint]], scale: CGFloat) -> CGPath {
+        let path = CGMutablePath()
+        let transform = CGAffineTransform(a: scale, b: 0, c: 0, d: scale, tx: 0.75, ty: 0.75)
+        for part in parts { path.addLines(between: part, transform: transform) }
+        return path
+    }
+    private static let check = icon([[.init(x: 0, y: 5), .init(x: 4, y: 9), .init(x: 12, y: 0)]], scale: 12.5 / 12)
+    private static let trash = icon([
+        [.init(x: 0, y: 3), .init(x: 14, y: 3)],
+        [.init(x: 4, y: 3), .init(x: 4, y: 0), .init(x: 10, y: 0), .init(x: 10, y: 3)],
+        [.init(x: 2, y: 3), .init(x: 3, y: 16), .init(x: 11, y: 16), .init(x: 12, y: 3)],
+        [.init(x: 5, y: 6), .init(x: 5, y: 13)], [.init(x: 9, y: 6), .init(x: 9, y: 13)]
+    ], scale: 14.5 / 16)
+}
+
+@MainActor private final class AIAnnotationDeleteButton: AIAnnotationButton {
+    override var deletes: Bool { true }
     static let hint = "再点一下删除"
     var onDelete: (() -> Void)?
     var onHint: ((String?) -> Void)?
-    private var isAnswer = false
     private var armed = false
     private var keyActivation: TimeInterval?
     private var trackingMouse = false

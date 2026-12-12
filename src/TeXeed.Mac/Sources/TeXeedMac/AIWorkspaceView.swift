@@ -3818,6 +3818,9 @@ private extension NSAttributedString.Key {
                               historyOnly: historyOnly)
     }
 
+    // MarkdownView includes the 34-point trailing padding and both 5-point FlowDocument margins.
+    var answerAnnotationHostWidth: CGFloat { readingLanes.answerWidth + 34 + 2 * 5 }
+
     private var tableViewportWidth: CGFloat { readingLanes.answerWidth }
     private var draftTableViewportWidth: CGFloat { max(80, reading.contentSize.width - 46) }
 

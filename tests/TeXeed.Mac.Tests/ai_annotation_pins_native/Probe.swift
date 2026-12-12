@@ -319,6 +319,22 @@ import Darwin
                         return available.contains(popup.frame) && field.string.contains("批注第 12 行") &&
                             popup.firstResponder === field ? true : nil
                     }
+                    #if NARROW_HOST
+                    if CommandLine.arguments.contains("--narrow") {
+                        pane.autoresizingMask = []
+                        for (panelWidth, hostWidth, popupWidth) in [(433,364,340),(432,363,339),(410,341,317),
+                                                                    (360,291,267),(300,231,220),(250,181,220),(215,146,220)] {
+                            pane.setFrameSize(NSSize(width: CGFloat(panelWidth), height: host.bounds.height))
+                            _ = try await wait("answer host and popup at \(panelWidth)") {
+                                abs(pane.answerAnnotationHostWidth - CGFloat(hostWidth)) < 0.6 &&
+                                abs(popup.frame.width - CGFloat(popupWidth)) < 0.6 &&
+                                popup.firstResponder === field && field.string.contains("批注第 12 行") ? true : nil
+                            }
+                        }
+                        pane.frame = host.bounds
+                        pane.autoresizingMask = [.width, .height]
+                    }
+                    #endif
                     field.insertText(item.0, replacementRange: NSRange(location: 0, length: (field.string as NSString).length))
                     field.setSelectedRange(caret)
                     window.setContentSize(NSSize(width: 970, height: 870))

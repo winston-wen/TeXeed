@@ -37,10 +37,17 @@ import Darwin
             window.contentViewController = controller
             controller.view.layoutSubtreeIfNeeded()
             let views = AnnotationDeleteProbe.views(in: controller.view)
-            guard let button = views.compactMap({ $0 as? NSButton }).first(where: { $0.image != nil }),
+            guard let button = views.compactMap({ $0 as? NSButton }).first(where: { $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotationDelete" }),
                   let comment = views.compactMap({ $0 as? NSTextView }).first(where: { $0.accessibilityLabel() == "批注文本" }),
                   let done = views.compactMap({ $0 as? NSButton }).first(where: { $0.title == "✓ 完成" }) else {
                 throw Failure(errorDescription: "Missing annotation controls in \(kind)")
+            }
+            guard let trash = button as? AIAnnotationButton, let check = done as? AIAnnotationButton,
+                  trash.image == nil, check.image == nil,
+                  trash.iconPath.boundingBoxOfPath == CGRect(x: 0.75, y: 0.75, width: 12.6875, height: 14.5),
+                  check.iconPath.boundingBoxOfPath == CGRect(x: 0.75, y: 0.75, width: 12.5, height: 9.375),
+                  trash.iconOrigin == CGPoint(x: 6.90625, y: 6), check.iconOrigin == CGPoint(x: 5, y: 8.5625) else {
+                throw Failure(errorDescription: "Unexpected vector button geometry in \(kind)")
             }
             self.button = button
             self.comment = comment

@@ -7,6 +7,7 @@ import AppKit
     private var hint: Panel?
     private var editor: AIAnnotationEditor?
     private var anchor: (() -> NSRect?)?
+    private weak var answerHost: AIWorkspaceView?
     private weak var documentHost: NSView?
     private var manualTopLeft: NSPoint?
     private weak var hintControl: NSView?
@@ -18,12 +19,14 @@ import AppKit
 
     var isOpen: Bool { panel?.parent != nil }
 
-    func show(_ editor: AIAnnotationEditor, in owner: NSWindow, documentHost: NSView? = nil, anchor: @escaping () -> NSRect?) {
+    func show(_ editor: AIAnnotationEditor, in owner: NSWindow, answerHost: AIWorkspaceView? = nil,
+              documentHost: NSView? = nil, anchor: @escaping () -> NSRect?) {
         close()
         let panel = panel ?? Panel()
         self.panel = panel
         self.editor = editor
         self.anchor = anchor
+        self.answerHost = answerHost
         self.documentHost = documentHost
         session = UUID()
         panel.setAccessibilityIdentifier(documentHost == nil ? "TeXeed.AI.AnswerAnnotationPopup" : "TeXeed.AI.DocumentAnnotationPopup")
@@ -64,6 +67,7 @@ import AppKit
         editor?.onAnswerDeleteHint = nil
         editor = nil
         anchor = nil
+        answerHost = nil
         documentHost = nil
         manualTopLeft = nil
     }
@@ -72,6 +76,12 @@ import AppKit
         let center = NotificationCenter.default
         for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification, NSWindow.didChangeScreenNotification] {
             observers.append(center.addObserver(forName: name, object: owner, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.scheduleLayout() }
+            })
+        }
+        // A split divider can resize the Markdown host without resizing the window.
+        if let host = (answerHost as NSView?) ?? documentHost {
+            observers.append(center.addObserver(forName: NSView.frameDidChangeNotification, object: host, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.scheduleLayout() }
             })
         }
@@ -102,8 +112,10 @@ import AppKit
         let ownerFrame = owner.convertToScreen(content.convert(content.bounds, to: nil))
         let available = documentHost == nil ? ownerFrame.insetBy(dx: 8, dy: 8) : owner.screen?.visibleFrame ?? ownerFrame
         guard available.width > 0, available.height > 0 else { return }
+        answerHost?.layoutSubtreeIfNeeded()
         let ideal = editor.answerPreferredSize
-        let hostWidth = documentHost.map { max(220, $0.bounds.width - 24) } ?? ideal.width
+        let host = answerHost?.answerAnnotationHostWidth ?? documentHost?.bounds.width
+        let hostWidth = host.map { max(220, $0 - 24) } ?? ideal.width
         let width = min(ideal.width, hostWidth, available.width), height = min(ideal.height, available.height)
         let pin = anchor?()
         let origin = manualTopLeft ?? NSPoint(x: pin?.minX ?? available.maxX, y: (pin?.minY ?? available.maxY) - 4)

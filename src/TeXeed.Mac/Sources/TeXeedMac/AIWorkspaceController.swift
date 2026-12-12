@@ -1798,7 +1798,7 @@ enum ProjectFileRenameConflict: Error {
                 if answer, let owner = anchor.window {
                     let source = (anchor as? AIWorkspaceView) ?? view
                     let fallback = source.convert(anchor.convert(position, to: nil), from: nil)
-                    answerAnnotationPopup.show(editor, in: owner) { [weak source, weak owner] in
+                    answerAnnotationPopup.show(editor, in: owner, answerHost: source) { [weak source, weak owner] in
                         guard let source, let owner, source.window === owner else { return nil }
                         return owner.convertToScreen(source.answerAnnotationBounds(id: reference.id, fallback: fallback))
                     }

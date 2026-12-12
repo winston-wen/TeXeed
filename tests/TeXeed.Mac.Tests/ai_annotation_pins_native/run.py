@@ -33,7 +33,8 @@ def build(root, directory, multi=False):
     editor.write_text(text[:start] + "view.window?.alphaValue = 0\n        " + text[start:])
     binary = directory / "probe"
     subprocess.run(["swiftc", "-O", "-j", "6", "-swift-version", "5", "-parse-as-library",
-                    *(["-D", "MULTI_PINS"] if multi else []), *sorted(sources.glob("*.swift")), HERE / "Probe.swift", "-o", binary], check=True, timeout=180)
+                    *(["-D", "MULTI_PINS"] if multi else []),
+                    *(["-D", "NARROW_HOST"] if root == REPO else []), *sorted(sources.glob("*.swift")), HERE / "Probe.swift", "-o", binary], check=True, timeout=180)
     return binary
 
 
@@ -114,6 +115,9 @@ def main():
     if not args.compare_menus:
         project, env = seed(run / "multi", args.bridge.resolve(), multi=True)
         subprocess.run([binaries[-1][1], project, "--multi"], env=env, timeout=30, check=True)
+    if not args.compare_menus:
+        project, env = seed(run / "narrow", args.bridge.resolve())
+        subprocess.run([binaries[-1][1], project, "--narrow"], env=env, timeout=40, check=True)
     samples = {"beforeRevision": args.compare, "warmupPairs": int(bool(args.compare)),
                "before": [], "candidate": []}
     warmup = int(bool(args.compare))

@@ -1318,6 +1318,9 @@ function positionAnnotationDeleteHint(){
 }
 function sizeAnswerAnnotation(){
  const input=$('annotation-input'),frame=input.closest('.code-editor');
+ const entry=annotationOwner?.entries.find(e=>e.id===editing);
+ const host=annotationCanDrag&&entry&&$(entry.block)?.closest('.answer');
+ $('annotation-editor').style.width=host?Math.max(220,Math.min(340,host.getBoundingClientRect().width-24))+'px':'';
  if(!frame)return;
  const prior=input.scrollTop;
  input.style.height='0px';

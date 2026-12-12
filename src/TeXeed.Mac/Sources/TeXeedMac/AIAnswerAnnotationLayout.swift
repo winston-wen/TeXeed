@@ -20,8 +20,8 @@ import AppKit
     private let gutter: AIComposerLineNumbers
     private let editor: AICommentTextView
     private let title: NSTextField
-    private let remove: NSButton
-    private let done: NSButton
+    private let remove: AIAnnotationButton
+    private let done: AIAnnotationButton
     private let status: NSTextField
     private let pictures: NSStackView
     private var pictureHeight: CGFloat = 0
@@ -29,7 +29,12 @@ import AppKit
     private var palette: Palette
     private var tracking: NSTrackingArea?
     var onPreferredSize: (() -> Void)?
-    var onMove: ((NSPoint) -> Void)? { didSet { header.onMove = onMove } }
+    var onMove: ((NSPoint) -> Void)? {
+        didSet {
+            header.onMove = onMove
+            header.toolTip = onMove == nil ? nil : "按住拖动浮窗"
+        }
+    }
     var onPointerExit: (() -> Void)?
 
     var preferredSize: NSSize {
@@ -38,7 +43,7 @@ import AppKit
     private var editorHeight: CGFloat { textHeight + 2 * Self.border }
     override var isFlipped: Bool { true }
 
-    init(editor: AICommentTextView, title: NSTextField, remove: NSButton, done: NSButton,
+    init(editor: AICommentTextView, title: NSTextField, remove: AIAnnotationButton, done: AIAnnotationButton,
          status: NSTextField, pictures: NSStackView, theme: Palette, source: Bool) {
         self.source = source
         self.editor = editor
@@ -136,9 +141,19 @@ import AppKit
         gutter.labelFont = editor.font
         gutter.paper = paper
         gutter.ink = theme.practiceMuted
-        title.textColor = theme.practiceInk
-        remove.contentTintColor = theme.practiceInk
-        done.contentTintColor = theme.practiceInk
+        let style = NSMutableParagraphStyle()
+        style.minimumLineHeight = statusHeight
+        style.maximumLineHeight = statusHeight
+        style.lineBreakMode = .byCharWrapping
+        let label = source
+            ? NSAttributedString(string: title.stringValue, attributes: [.font: AIComposerTypography.font(dark: theme.dark),
+                                                                         .foregroundColor: theme.practiceInk])
+            : AIBranchNavigationTypography.label(title.stringValue, size: 13, ink: theme.practiceInk)
+        let heading = NSMutableAttributedString(attributedString: label)
+        heading.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: heading.length))
+        title.attributedStringValue = heading
+        remove.apply(theme, source: source)
+        done.apply(theme, source: source)
         status.textColor = theme.practiceMuted
         paintFocus(editor.window?.firstResponder === editor)
         updateEditorSize()
@@ -181,13 +196,7 @@ import AppKit
         container.frame = bounds.insetBy(dx: Self.padding, dy: Self.padding)
         let width = container.contentSize.width
         let titleWidth = max(1, width - doneWidth - 30 - 8)
-        let style = NSMutableParagraphStyle()
-        style.minimumLineHeight = statusHeight
-        style.maximumLineHeight = statusHeight
-        style.lineBreakMode = .byCharWrapping
-        let label = NSAttributedString(string: title.stringValue, attributes: [.font: title.font!,
-            .foregroundColor: palette.practiceInk, .paragraphStyle: style])
-        if title.attributedStringValue != label { title.attributedStringValue = label }
+        let label = title.attributedStringValue
         let measured = label.boundingRect(with: NSSize(width: titleWidth, height: .greatestFiniteMagnitude),
                                           options: [.usesLineFragmentOrigin]).height
         let next = max(1, (measured / statusHeight).rounded()) * statusHeight

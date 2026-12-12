@@ -1,0 +1,311 @@
+{
+  "beforeRevision": "b8dd54a9",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "readerControls": 27,
+      "edit1": {
+        "ms": 208.475292,
+        "heap": 1030880,
+        "controls": 6
+      },
+      "edit2": {
+        "ms": 205.590042,
+        "heap": 292880,
+        "controls": 6
+      }
+    },
+    {
+      "readerControls": 27,
+      "edit1": {
+        "ms": 207.825375,
+        "heap": 1035376,
+        "controls": 6
+      },
+      "edit2": {
+        "ms": 213.470708,
+        "heap": 315024,
+        "controls": 6
+      }
+    },
+    {
+      "readerControls": 27,
+      "edit1": {
+        "ms": 212.339292,
+        "heap": 1067920,
+        "controls": 6
+      },
+      "edit2": {
+        "ms": 218.601708,
+        "heap": 312192,
+        "controls": 6
+      }
+    },
+    {
+      "readerControls": 27,
+      "edit1": {
+        "ms": 202.728709,
+        "heap": 1065584,
+        "controls": 6
+      },
+      "edit2": {
+        "ms": 195.494833,
+        "heap": 272928,
+        "controls": 6
+      }
+    },
+    {
+      "readerControls": 27,
+      "edit1": {
+        "ms": 194.15125,
+        "heap": 781200,
+        "controls": 6
+      },
+      "edit2": {
+        "ms": 202.5415,
+        "heap": 314992,
+        "controls": 6
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "readerControls": 27,
+      "edit1": {
+        "ms": 211.907792,
+        "heap": 1150544,
+        "controls": 5
+      },
+      "edit2": {
+        "ms": 218.803542,
+        "heap": 301584,
+        "controls": 5
+      }
+    },
+    {
+      "readerControls": 27,
+      "edit1": {
+        "ms": 205.590792,
+        "heap": 1148960,
+        "controls": 5
+      },
+      "edit2": {
+        "ms": 199.219333,
+        "heap": 341904,
+        "controls": 5
+      }
+    },
+    {
+      "readerControls": 27,
+      "edit1": {
+        "ms": 250.64775,
+        "heap": 687824,
+        "controls": 5
+      },
+      "edit2": {
+        "ms": 225.001542,
+        "heap": 299408,
+        "controls": 5
+      }
+    },
+    {
+      "readerControls": 27,
+      "edit1": {
+        "ms": 195.232084,
+        "heap": 1162976,
+        "controls": 5
+      },
+      "edit2": {
+        "ms": 205.125458,
+        "heap": 301552,
+        "controls": 5
+      }
+    },
+    {
+      "readerControls": 27,
+      "edit1": {
+        "ms": 211.394333,
+        "heap": 1178768,
+        "controls": 5
+      },
+      "edit2": {
+        "ms": 198.907292,
+        "heap": 304320,
+        "controls": 5
+      }
+    }
+  ],
+  "KUMA_panel_host_popup": [
+    [
+      433,
+      364,
+      340
+    ],
+    [
+      432,
+      363,
+      339
+    ],
+    [
+      410,
+      341,
+      317
+    ],
+    [
+      360,
+      291,
+      267
+    ],
+    [
+      300,
+      231,
+      220
+    ],
+    [
+      250,
+      181,
+      220
+    ],
+    [
+      215,
+      146,
+      220
+    ]
+  ],
+  "repeat": {
+    "before": [
+      {
+        "readerControls": 27,
+        "edit1": {
+          "ms": 194.788333,
+          "heap": 786272,
+          "controls": 6
+        },
+        "edit2": {
+          "ms": 207.77725,
+          "heap": 312464,
+          "controls": 6
+        }
+      },
+      {
+        "readerControls": 27,
+        "edit1": {
+          "ms": 199.766542,
+          "heap": 1075104,
+          "controls": 6
+        },
+        "edit2": {
+          "ms": 204.328334,
+          "heap": 312160,
+          "controls": 6
+        }
+      },
+      {
+        "readerControls": 27,
+        "edit1": {
+          "ms": 205.51175,
+          "heap": 1034736,
+          "controls": 6
+        },
+        "edit2": {
+          "ms": 193.226708,
+          "heap": 312544,
+          "controls": 6
+        }
+      },
+      {
+        "readerControls": 27,
+        "edit1": {
+          "ms": 203.90975,
+          "heap": 1068912,
+          "controls": 6
+        },
+        "edit2": {
+          "ms": 188.002292,
+          "heap": 355056,
+          "controls": 6
+        }
+      },
+      {
+        "readerControls": 27,
+        "edit1": {
+          "ms": 197.878417,
+          "heap": 1041568,
+          "controls": 6
+        },
+        "edit2": {
+          "ms": 207.181042,
+          "heap": 279360,
+          "controls": 6
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "readerControls": 27,
+        "edit1": {
+          "ms": 202.925083,
+          "heap": 1191536,
+          "controls": 5
+        },
+        "edit2": {
+          "ms": 192.89875,
+          "heap": 341952,
+          "controls": 5
+        }
+      },
+      {
+        "readerControls": 27,
+        "edit1": {
+          "ms": 198.502584,
+          "heap": 1138272,
+          "controls": 5
+        },
+        "edit2": {
+          "ms": 209.759708,
+          "heap": 301920,
+          "controls": 5
+        }
+      },
+      {
+        "readerControls": 27,
+        "edit1": {
+          "ms": 197.242834,
+          "heap": 1157104,
+          "controls": 5
+        },
+        "edit2": {
+          "ms": 195.956917,
+          "heap": 301936,
+          "controls": 5
+        }
+      },
+      {
+        "readerControls": 27,
+        "edit1": {
+          "ms": 198.03825,
+          "heap": 1183072,
+          "controls": 5
+        },
+        "edit2": {
+          "ms": 194.798167,
+          "heap": 304560,
+          "controls": 5
+        }
+      },
+      {
+        "readerControls": 27,
+        "edit1": {
+          "ms": 198.2385,
+          "heap": 1168512,
+          "controls": 5
+        },
+        "edit2": {
+          "ms": 191.458583,
+          "heap": 335888,
+          "controls": 5
+        }
+      }
+    ]
+  }
+}

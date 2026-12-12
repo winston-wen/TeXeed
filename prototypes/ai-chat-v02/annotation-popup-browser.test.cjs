@@ -135,6 +135,14 @@ async function checkOpeningFocus(page) {
     }, id);
     await create('drag');
     const popup=page.locator('#annotation-editor'),header=page.locator('.annotation-header .popup-title');
+    const widths=await page.evaluate(()=>{
+      const host=document.querySelector('.answer .passage').closest('.answer'),old=host.style.width;
+      const samples=[364,363,341,291,231,181,146].map(w=>{
+        host.style.width=w+'px';sizeAnswerAnnotation();return $('annotation-editor').offsetWidth;
+      });
+      host.style.width=old;sizeAnswerAnnotation();positionEditor();return samples;
+    });
+    assert.deepEqual(widths,[340,339,317,267,220,220,220]);
     const original=await popup.boundingBox(),handle=await header.boundingBox();
     await page.mouse.move(handle.x+20,handle.y+handle.height/2);await page.mouse.down();await page.mouse.move(35,150,{steps:8});await page.mouse.up();
     const moved=await popup.boundingBox();assert.ok(Math.abs(moved.x-original.x)>30,'拖动标题栏应移动浮窗');
