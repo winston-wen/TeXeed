@@ -50,8 +50,18 @@ private struct DockProbe {
         let docks = workspace.additionalDocks
         #if LOCAL_SPLITS
         // Outer-edge scenarios exercise Shift; the four-cell scenario uses no modifier.
-        docks.dragModifiers = { CommandLine.arguments.contains("--local-grid") ? [] : [.shift] }
+        docks.dragModifiers = { CommandLine.arguments.contains("--local-grid") || CommandLine.arguments.contains("--corners") ? [] : [.shift] }
         #endif
+        if CommandLine.arguments.contains("--corner-reopen") {
+            let saved = try JSONDecoder().decode(AdditionalPDFDocks.Layout.self,
+                from: Data(contentsOf: project.appendingPathComponent("four.json")))
+            try await until("restoring corner grid") {
+                docks.layoutState == saved && docks.preview(for: a)?.pageCount == 1 &&
+                docks.preview(for: b)?.pageCount == 2 && docks.preview(for: c)?.pageCount == 3
+            }
+            log("PASS restored corner grid")
+            return
+        }
         if CommandLine.arguments.contains("--local-reopen") {
             let saved = try JSONDecoder().decode(AdditionalPDFDocks.Layout.self,
                 from: Data(contentsOf:project.appendingPathComponent("four.json")))
@@ -117,6 +127,90 @@ private struct DockProbe {
             paper.jumpToPage(2)
             let initial = try need(paper.readingState(), "initial")
             try check(initial.fitWidth && initial.page == 2, "initial page and fit")
+            if CommandLine.arguments.contains("--corners") {
+                let bottom = { (x: CGFloat) in workspace.convert(CGPoint(x: x, y: 11), to: nil) }
+                let end = bottom(workspace.bounds.maxX - 11)
+                if CommandLine.arguments.contains("--single") {
+                    let point = docks.convert(CGPoint(x: docks.bounds.width * 0.21, y: docks.bounds.midY), to: nil)
+                    for path in [a, b, c] { try drop(path, at: point, into: workspace) }
+                    try check(workspace.baseTabLayout.right.tabs.isEmpty, "failed to merge original column")
+                    try drop(c, at: end, into: workspace)
+                    try await until("single column to lower right") { docks.preview(for: c)?.pageCount == 3 }
+                    let root = try need(docks.subviews.compactMap { $0 as? NSSplitView }.first, "grid root")
+                    let right = try need(root.arrangedSubviews.last as? NSSplitView, "right split")
+                    try check(abs(root.arrangedSubviews[0].frame.height - docks.bounds.height) < 1 &&
+                              right.arrangedSubviews[0].isHidden && !right.arrangedSubviews[1].isHidden,
+                              "single column did not reserve the upper right")
+                    try drop(c, at: workspace.convert(CGPoint(x:workspace.bounds.width-11,y:workspace.bounds.height-2),to:nil), into:workspace)
+                    let swapped = try need(docks.subviews.compactMap { $0 as? NSSplitView }.first?.arrangedSubviews.last as? NSSplitView, "swapped split")
+                    try check(!swapped.arrangedSubviews[0].isHidden && swapped.arrangedSubviews[1].isHidden,
+                              "single corner move merged with the empty cell")
+                    log("PASS single column reserves the upper right and swaps rows")
+                    return
+                }
+                let drag = DockDrag(source: try header(c, workspace), point: end)
+                let before = workspace.baseTabLayout
+                try check(docks.draggingEntered(drag) == .move, "corner drag")
+                let cue = try need(docks.destination(for: c, at: end)?.frame, "corner cue")
+                try check(workspace.baseTabLayout == before && docks.paths.isEmpty, "hover mutated layout")
+                if !baseline {
+                    for x in [CGFloat(11),workspace.bounds.width-11] {
+                        // Long fixture titles cover the right strip at y=11. Above them the corner wins.
+                        for y in [CGFloat(11),workspace.bounds.height-2] {
+                            let pt = workspace.convert(CGPoint(x:x,y:y),to:nil)
+                            let frame = try need(docks.destination(for:c,at:pt)?.frame, "outer corner")
+                            try check(frame.width > 200 && frame.height < docks.bounds.height * 0.51 &&
+                                      (frame.midX > docks.bounds.midX) == (x > 11) && (frame.midY > docks.bounds.midY) == (y > 11),
+                                      "wrong quadrant \(x) \(y) \(frame)")
+                        }
+                    }
+                    try check(docks.destination(for:c,at:bottom(12)) == nil &&
+                              docks.destination(for:c,at:workspace.convert(CGPoint(x:11,y:12),to:nil)) == nil, "12 pt boundary")
+                }
+                let cost = try await measureLayout(in: workspace) { docks.performDragOperation(drag) }
+                let values: [String:Any] = ["counts":cost.counts,"cost":cost.statistics,"cue":[cue.width,cue.height]]
+                try JSONSerialization.data(withJSONObject: values).write(to: project.appendingPathComponent("grid.json"))
+                if baseline { return }
+                try await until("lower right PDF") { docks.preview(for:c)?.pageCount == 3 }
+                try drop(b, at: bottom(11), into: workspace)
+                try await until("lower left PDF") { docks.preview(for:b)?.pageCount == 2 && docks.preview(for:a)?.pageCount == 1 }
+                let frames = try [a,b,c].map { key in
+                    let pdf = try need(docks.preview(for: key), "PDF in corner")
+                    return pdf.convert(pdf.bounds, to:docks)
+                }
+                log("corner frames \(frames)")
+                try check(frames[0].minY > frames[2].midY && frames[1].maxX < frames[2].minX &&
+                          abs(frames[1].midY - frames[2].midY) < 1, "wrong corners")
+                let rootSplit = try need(docks.subviews.compactMap { $0 as? NSSplitView }.first, "root split")
+                let rows = rootSplit.arrangedSubviews.compactMap { $0 as? NSSplitView }
+                try check(rows.count == 2, "two row dividers")
+                for (i, delta) in [(0,52),(1,-27)] {
+                    let y = rows[i].arrangedSubviews[0].frame.height + CGFloat(delta)
+                    rows[i].setPosition(y, ofDividerAt: 0)
+                    workspace.layoutSubtreeIfNeeded()
+                    try await until("synchronized row divider") {
+                        rows.allSatisfy { abs($0.arrangedSubviews[0].frame.height - y) < 1 }
+                    }
+                }
+                func center(_ row: Int, _ col: Int) -> CGPoint {
+                    let view = rows[col].arrangedSubviews[row]
+                    return view.convert(CGPoint(x:view.bounds.midX,y:view.bounds.midY),to:nil)
+                }
+                let slot = center(0,1)
+                let lowerArea = rows[1].arrangedSubviews[1].frame
+                try drop(a, at:center(1,0), into:workspace)
+                try check(docks.layoutState?.groups.contains(where: { $0.tabs.isEmpty }) == true &&
+                    rows[1].arrangedSubviews[1].frame == lowerArea, "empty right cell collapsed")
+                try drop(a, at:slot, into:workspace)
+                try await until("refilling empty right cell") {
+                    docks.preview(for:a)?.pageCount == 1 && docks.layoutState?.group(containing:b)?.active == b
+                }
+                let saved = try need(docks.layoutState, "no grid")
+                try JSONEncoder().encode(saved).write(to:project.appendingPathComponent("four.json"))
+                try await Task.sleep(for:.milliseconds(950))
+                UserDefaults.standard.synchronize()
+                return
+            }
             if CommandLine.arguments.contains("--local-grid") {
                 let rail = try need(walk(workspace).first { $0.accessibilityIdentifier() == "TeXeed.SidebarRail" }, "rail")
                 let sidebar = rail.convert(rail.bounds, to: workspace)

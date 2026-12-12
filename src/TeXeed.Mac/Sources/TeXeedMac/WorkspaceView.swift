@@ -804,6 +804,7 @@ enum WorkspaceTabLocation: Hashable {
         sidebarDivider.translatesAutoresizingMaskIntoConstraints = false
         split.translatesAutoresizingMaskIntoConstraints = false
         additionalDocks.translatesAutoresizingMaskIntoConstraints = false
+        registerForDraggedTypes([AdditionalPDFDocks.dragType])
         addSubview(additionalDocks)
         additionalDocks.setBaseWorkspace(baseWorkspace)
         additionalDocks.onDrop = { [weak self] path, target in self?.onPreviewDock?(path, target) ?? false }
@@ -1438,6 +1439,13 @@ enum WorkspaceTabLocation: Hashable {
             break
         }
     }
+
+    // The outer left corners lie over the project sidebar.
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { additionalDocks.draggingEntered(sender) }
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation { additionalDocks.draggingUpdated(sender) }
+    override func draggingExited(_ sender: NSDraggingInfo?) { additionalDocks.draggingExited(sender) }
+    override func draggingEnded(_ sender: NSDraggingInfo) { additionalDocks.draggingEnded(sender) }
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool { additionalDocks.performDragOperation(sender) }
 
     private func baseTabTarget(at location: CGPoint) -> (group: WorkspaceTabGroup, index: Int?, frame: CGRect)? {
         for group in WorkspaceTabGroup.allCases where !baseTabLayout[group].tabs.isEmpty {

@@ -7,6 +7,7 @@ final class AdditionalPDFDocks: NSView {
 
     enum Destination: Equatable {
         case edge(Edge)
+        case corner(WorkspaceTabGroup, top: Bool)
         case local(WorkspaceTabLocation, Edge)
         case base(group: WorkspaceTabGroup, index: Int?, split: Bool)
         case dock(id: String, index: Int?)
@@ -16,6 +17,8 @@ final class AdditionalPDFDocks: NSView {
         let id: String
         var tabs: [String]
         var active: String
+        // Only the original right column may stay vacant opposite a corner preview.
+        var reservesCornerCell: Bool?
 
         mutating func close(_ paths: Set<String>) {
             let position = tabs.firstIndex(of: active) ?? 0
@@ -106,7 +109,7 @@ final class AdditionalPDFDocks: NSView {
             case let .pane(path): return targets.contains(path) ? nil : self
             case var .group(group):
                 group.close(targets)
-                return group.tabs.isEmpty ? nil : .group(group)
+                return group.tabs.isEmpty && group.reservesCornerCell != true ? nil : .group(group)
             case let .split(axis, ratio, first, second):
                 return Self.join(axis, ratio, first.closing(targets), second.closing(targets))
             }
@@ -130,6 +133,18 @@ final class AdditionalPDFDocks: NSView {
             case let .group(current): return current.id == updated.id ? .group(updated) : self
             case let .split(axis, ratio, first, second):
                 return .split(axis: axis, ratio: ratio, first: first.updating(updated), second: second.updating(updated))
+            default: return self
+            }
+        }
+
+        // Free-form splits no longer have a shared pair of grid rows.
+        func withoutCornerReservation() -> Layout? {
+            switch self {
+            case var .group(group):
+                group.reservesCornerCell = nil
+                return group.tabs.isEmpty ? nil : .group(group)
+            case let .split(axis, ratio, first, second):
+                return Self.join(axis, ratio, first.withoutCornerReservation(), second.withoutCornerReservation())
             default: return self
             }
         }
@@ -161,7 +176,11 @@ final class AdditionalPDFDocks: NSView {
                 return migrated.validated(seen: &seen, hasWorkspace: &hasWorkspace, groups: &groups)
             case var .group(group):
                 group.tabs = group.tabs.filter { !$0.isEmpty && seen.insert($0).inserted }
-                guard let first = group.tabs.first else { return nil }
+                guard let first = group.tabs.first else {
+                    guard group.reservesCornerCell == true, groups.insert(group.id).inserted else { return nil }
+                    group.active = ""
+                    return .group(group)
+                }
                 if !group.tabs.contains(group.active) { group.active = first }
                 if !groups.insert(group.id).inserted {
                     group = Group(id: UUID().uuidString, tabs: group.tabs, active: group.active)
@@ -263,7 +282,8 @@ final class AdditionalPDFDocks: NSView {
     private func updateBaseSplit() {
         guard let base else { return }
         if let split = base.superview as? PDFDockSplit {
-            split.setBaseCollapsed(base, collapsed: !baseHasTabs)
+            split.setBaseCollapsed(base, collapsed: !baseHasTabs && cornerGrid == nil)
+            if cornerGrid != nil { base.isHidden = !baseHasTabs }
         } else {
             base.isHidden = false
         }
@@ -271,7 +291,7 @@ final class AdditionalPDFDocks: NSView {
 
     func add(_ path: String, at edge: Edge = .right) {
         guard !path.isEmpty else { return }
-        let remaining = layoutState?.removing(path) ?? .workspace
+        let remaining = freeLayout.removing(path) ?? .workspace
         let added = Layout.group(Group(id: UUID().uuidString, tabs: [path], active: path))
         selectedPath = path
         replaceLayout(Self.split(remaining, with: added, at: edge))
@@ -535,11 +555,21 @@ final class AdditionalPDFDocks: NSView {
 
     func destination(for path: String, at location: CGPoint) -> (destination: Destination, frame: CGRect)? {
         let point = convert(location, from: nil)
-        guard bounds.contains(point) else { return nil }
         let owner = layoutState?.group(containing: path)?.id
         let baseSource = baseOwner?(path)
         let canDock = canDrag?(path) == true
         guard owner != nil || baseSource != nil else { return nil }
+        if canDock, Self.isPDFKey(path), let corner = cornerTarget(path, point: point) { return corner }
+        guard bounds.contains(point) else { return nil }
+        if let grid = cornerGrid {
+            if !baseHasTabs, let base, base.convert(base.bounds, to: self).contains(point) {
+                return (.base(group: .left, index: nil, split: false), base.convert(base.bounds, to: self))
+            }
+            if let vacant = grid.right.groups.first(where: { $0.tabs.isEmpty }), let pane = panes[vacant.id] {
+                let frame = pane.convert(pane.bounds, to: self)
+                if frame.contains(point) { return (.dock(id: vacant.id, index: nil), frame) }
+            }
+        }
         if Self.isPDFKey(path), dragModifiers().contains(.shift),
            let edge = nearestEdge(point, in: bounds, band: 0.07) {
             return (.edge(edge), half(bounds, at: edge))
@@ -570,6 +600,96 @@ final class AdditionalPDFDocks: NSView {
             return id == owner ? nil : (.dock(id: id, index: nil), frame)
         }
         return nil
+    }
+
+    private typealias Grid = (ratio: Double, left: Layout, right: Layout)
+    private var cornerGrid: Grid? {
+        guard case let .split(.columns, ratio, left, right) = layoutState,
+              right.groups.contains(where: { $0.reservesCornerCell == true }),
+              left.hasWorkspace else { return nil }
+        return (ratio, left, right)
+    }
+
+    private var freeLayout: Layout {
+        guard let layoutState else { return .workspace }
+        return cornerGrid == nil ? layoutState : layoutState.withoutCornerReservation() ?? .workspace
+    }
+
+    private func rowRatio(_ grid: Grid?) -> Double {
+        guard let grid else { return 0.5 }
+        for side in [grid.left, grid.right] {
+            if case let .split(.rows, ratio, _, _) = side { return ratio }
+        }
+        return 0.5
+    }
+
+    private func cornerTarget(_ path: String, point: CGPoint) -> (Destination, CGRect)? {
+        guard let workspace = superview as? WorkspaceView else { return nil }
+        let outer = convert(workspace.bounds, from: workspace)
+        guard outer.contains(point), min(point.x - outer.minX, outer.maxX - point.x) < 12,
+              min(point.y - outer.minY, outer.maxY - point.y) < 12,
+              bounds.width > 2, bounds.height > 4 else { return nil }
+        let grid = cornerGrid
+        guard layoutState == .workspace || grid != nil else { return nil }
+        let top = point.y > outer.midY
+        if top {
+            var hit = hitTest(workspace.convert(point, from: self))
+            while let view = hit, view !== self {
+                if let chip = view as? WorkspaceTabChip, let key = chip.workspaceTabKey,
+                   key != path || workspace.tabLocation(owning: key).map({ workspace.tabs(in: $0).count > 1 }) == true { return nil }
+                hit = view.superview
+            }
+        }
+        let right = point.x > outer.midX
+        let column: WorkspaceTabGroup = right ? .right : .left
+        let width = bounds.width - 2, height = bounds.height - 4
+        let minWidth = min(width / 2, 48), minHeight = min(height / 2, 52)
+        let x = min(width - minWidth, max(minWidth, (width * (grid?.ratio ?? workspace.baseSplitLeftFraction)).rounded()))
+        let y = min(height - minHeight, max(minHeight, (height * rowRatio(grid)).rounded()))
+        let frame = CGRect(x: right ? x + 2 : 0, y: top ? height + 4 - y : 0,
+                           width: right ? width - x : x, height: top ? y : height - y)
+        if let grid, case let .split(.rows, _, first, second) = right ? grid.right : grid.left {
+            // Moving a lone corner to the opposite end of its own column swaps
+            // the two rows, preserving every tab in the original base cell.
+            if case let .group(other) = top ? second : first, other.reservesCornerCell != true,
+               other.tabs == [path] { return (.corner(column, top: top), frame) }
+            let target = top ? first : second
+            if case .workspace = target { return (.base(group: .left, index: nil, split: false), frame) }
+            if case let .group(group) = target { return (.dock(id: group.id, index: nil), frame) }
+            return nil
+        }
+        return (.corner(column, top: top), frame)
+    }
+
+    func placeCorner(_ path: String, column: WorkspaceTabGroup, top: Bool, workspace: WorkspaceView) {
+        let grid = cornerGrid
+        let tabs = workspace.baseTabLayout.right
+        let id = UUID().uuidString
+        let baseRight = Group(id: id, tabs: tabs.tabs, active: tabs.active ?? "", reservesCornerCell: true)
+        let newCell = Layout.group(Group(id: UUID().uuidString, tabs: [path], active: path))
+        let ratio = rowRatio(grid)
+        func place(_ node: Layout, in side: WorkspaceTabGroup) -> Layout {
+            if side == column, case let .split(.rows, _, first, second) = node {
+                return .split(axis: .rows, ratio: ratio, first: second, second: first)
+            }
+            let rest = node.removing(path) ?? node
+            guard side == column else { return rest }
+            return .split(axis: .rows, ratio: ratio, first: top ? newCell : rest, second: top ? rest : newCell)
+        }
+        let next = Layout.split(axis: .columns, ratio: grid?.ratio ?? workspace.baseSplitLeftFraction,
+                                first: place(grid?.left ?? .workspace, in: .left),
+                                second: place(grid?.right ?? .group(baseRight), in: .right))
+        if grid == nil {
+            for key in tabs.tabs {
+                if let source = WorkspaceView.sourcePath(forTabKey: key) {
+                    workspace.sourceEditor(in: .right).moveDocument(source, to: workspace.ensureDockSourceEditor(id))
+                }
+            }
+            workspace.forgetBaseTabs(Set(tabs.tabs))
+        }
+        workspace.forgetBaseTabs([path])
+        selectedPath = path
+        replaceLayout(next)
     }
 
     private func body(_ frame: CGRect) -> CGRect {
@@ -631,7 +751,7 @@ final class AdditionalPDFDocks: NSView {
             default: return node == added ? node : node.removing(path)
             }
         }
-        guard let result = prune(transform(layoutState ?? .workspace)) else { return }
+        guard let result = prune(transform(freeLayout)) else { return }
         if promote {
             for key in tabs.right.tabs where key != path {
                 if let file = WorkspaceView.sourcePath(forTabKey: key) {
@@ -659,7 +779,14 @@ final class AdditionalPDFDocks: NSView {
         }
     }
 
-    private func replaceLayout(_ layout: Layout) {
+    private func replaceLayout(_ requested: Layout) {
+        let layout: Layout
+        if case let .split(.columns, _, .workspace, .group(right)) = requested,
+           right.reservesCornerCell == true, right.tabs.isEmpty {
+            layout = .workspace
+        } else {
+            layout = requested
+        }
         guard layout != layoutState || rootView == nil else { return }
         let keepsGeometry = rootView != nil && layoutState?.sharesGeometry(with: layout) == true
         let keep = Set(layout.paths)
@@ -702,7 +829,7 @@ final class AdditionalPDFDocks: NSView {
             updatePane(group)
             return pane
         case let .split(axis, ratio, first, second):
-            let split = PDFDockSplit(frame: frame, axis: axis, ratio: ratio, line: palette.line, root: route.isEmpty)
+            let split = PDFDockSplit(frame: frame, axis: axis, ratio: ratio, line: palette.line, root: route.isEmpty, corner: cornerGrid != nil)
             let frames = split.paneFrames()
             split.addArrangedSubview(makeView(first, frame: frames.0, route: route + [false]))
             split.addArrangedSubview(makeView(second, frame: frames.1, route: route + [true]))
@@ -710,6 +837,12 @@ final class AdditionalPDFDocks: NSView {
             split.onMove = { [weak self, weak split] ratio in
                 guard let self, let split, split.isDescendant(of: self), let layoutState else { return }
                 self.layoutState = layoutState.settingRatio(ratio, at: route[...])
+                if route.count == 1, !split.isVertical, self.cornerGrid != nil,
+                   let root = self.rootView as? PDFDockSplit, root.arrangedSubviews.count == 2,
+                   let peer = root.arrangedSubviews[route[0] ? 0 : 1] as? PDFDockSplit, !peer.isVertical {
+                    peer.synchronizeRow(ratio)
+                    self.layoutState = self.layoutState?.settingRatio(ratio, at: [!route[0]][...])
+                }
                 onLayoutChange?()
             }
             return split
@@ -730,6 +863,7 @@ final class AdditionalPDFDocks: NSView {
     private func updatePane(_ group: Group) {
         guard let pane = panes[group.id] else { return }
         // Promoting an existing column must not create PDFKit trees for all of its inactive tabs.
+        pane.isHidden = group.tabs.isEmpty
         let path = group.active
         if Self.isPDFKey(path) && previews[path] == nil {
             let preview = PDFPreview(frame: .zero)
@@ -774,11 +908,13 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
 
     override var isFlipped: Bool { true }
     private let primaryColumns: Bool
+    private let minimumExtent: CGFloat
     override var dividerThickness: CGFloat { primaryColumns ? 2 : 4 }
     override var dividerColor: NSColor { line }
 
-    init(frame: NSRect, axis: AdditionalPDFDocks.Axis, ratio: Double, line: NSColor, root: Bool) {
+    init(frame: NSRect, axis: AdditionalPDFDocks.Axis, ratio: Double, line: NSColor, root: Bool, corner: Bool) {
         primaryColumns = root && axis == .columns
+        minimumExtent = corner ? (axis == .rows ? 52 : 48) : (primaryColumns ? 300 : 48)
         self.ratio = ratio
         self.line = line
         super.init(frame: frame)
@@ -790,7 +926,7 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
     required init?(coder: NSCoder) { nil }
 
     private var available: CGFloat { max(0, (isVertical ? bounds.width : bounds.height) - dividerThickness) }
-    private var minimum: CGFloat { min(available / 2, primaryColumns ? 300 : 48) }
+    private var minimum: CGFloat { min(available / 2, minimumExtent) }
 
     func setBaseCollapsed(_ base: NSView, collapsed: Bool) {
         let next = collapsed ? base : nil
@@ -802,6 +938,11 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
         resizing = false
         reflow()
         needsDisplay = true
+    }
+
+    func synchronizeRow(_ value: Double) {
+        ratio = value
+        reflow()
     }
 
     func paneFrames() -> (CGRect, CGRect) {

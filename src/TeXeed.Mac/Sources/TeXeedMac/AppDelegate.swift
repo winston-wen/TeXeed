@@ -1454,6 +1454,8 @@ import UniformTypeIdentifiers
         default: resizing = true
         }
         switch destination {
+        case let .corner(column, top):
+            dock.placeCorner(path, column: column, top: top, workspace: workspace)
         case let .local(target, edge):
             dock.splitTab(path, beside: target, edge: edge, workspace: workspace)
         case let .edge(edge):

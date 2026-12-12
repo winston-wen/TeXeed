@@ -28,6 +28,7 @@ def main():
     parser.add_argument("--allow-old-overflow", action="store_true")
     parser.add_argument("--measure-close-range", action="store_true")
     parser.add_argument("--allow-old-close", action="store_true")
+    parser.add_argument("--corners", action="store_true")
     parser.add_argument("--local-grid", action="store_true")
     parser.add_argument("--drop-scale", action="store_true")
     parser.add_argument("--before-drop-scale", action="store_true")
@@ -51,7 +52,7 @@ def main():
             start = code.index("@main struct TeXeedMain")
             end = code.index("@MainActor final class AppDelegate")
             code = code[:start] + code[end:]
-            if args.pdf_marking or args.drop_scale or args.local_grid:
+            if args.pdf_marking or args.drop_scale or args.local_grid or args.corners:
                 code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
             (source / original.name).write_text(code)
         else:
@@ -89,6 +90,18 @@ def main():
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(run / "core"),
                TEXEED_MAC_BRIDGE=str(bridge))
     print("Evidence:", run, flush=True)
+    if args.corners:
+        subprocess.run([binary, "--probe", project, "--drop-scale", "--corners", *(["--before-drop-scale"] if args.before_drop_scale else [])], env=env, check=True, timeout=90)
+        if not args.before_drop_scale:
+            subprocess.run([binary, "--probe", project, "--drop-scale", "--corner-reopen"], env=env, check=True, timeout=90)
+            single = run / "Single"
+            single.mkdir()
+            for source_file in project.glob("*.tex"):
+                shutil.copy2(source_file, single)
+            isolated = dict(env, TEXEED_HOME=str(run / "single-core"))
+            subprocess.run([binary, "--probe", single, "--drop-scale", "--corners", "--single"], env=isolated, check=True, timeout=90)
+        print((project / "grid.json").read_text())
+        return
     if args.local_grid:
         subprocess.run([binary, "--probe", project, "--drop-scale", "--local-grid", *(["--before-drop-scale"] if args.before_drop_scale else [])], env=env, check=True, timeout=90)
         if not args.before_drop_scale:
