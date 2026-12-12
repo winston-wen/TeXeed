@@ -265,7 +265,9 @@ TeX 项目只剩独立 PDF 时，⌘S 仍保存项目并重新编译。新 PDF �
 
 会话关系的标题和说明位于顶部，图在下面的独立视口内滚动。节点各宽 260 点、高 54 点，长标题单行省略，鼠标移入节点时显示手形指针及完整标题提示。点节点获得图的键盘焦点，方向键取最小滚动量揭示目标，Return 打开选中的会话。点回原关系标签时，焦点在标签按钮，图保留选中的节点及滚动位置。 [KUMA 和 AppKit 坐标及矢量复测](../tests/performance-baselines/macos-ai-conversation-graph-20261208/)
 
-AI 输入区默认预留三行并显示行号。长行自动折行时只标记逻辑行的起始位置。滚动到末尾时，结尾换行所在的空行也保留行号。文字和行号共用 15 点等距更纱黑体 SC，深色优先 Light，浅色用 Regular。已导入匹配字面时优先使用 TeXeed 私有字库，否则使用系统可用的同族字体，也可读取 `~/Library/Fonts/Sarasa-SuperTTC.ttc`。缺少 Sarasa 时使用可用的 Cascadia Code、Consolas 或系统等宽字体。行号沿用输入文字的实际基线。 [原生输入区复测](../tests/TeXeed.Mac.Tests/AIComposerNative.swift)
+AI 输入区默认预留三行并显示行号。行号区宽 33 点，与输入框同高。默认高 81 点，上下各留 12、9 点，文字在中间 60 点内滚动。最上方 4 点是调高把手。单击行号保留原焦点，单击编辑框内边距只取得焦点，保留插入位置。滚动条沿编辑框右侧占满高度，点击轨道翻页保留键盘焦点。[KUMA 与 AppKit 单击复测](ui-layout-and-performance.md#主输入框内边距)
+
+长行自动折行时只标记逻辑行的起始位置。滚动到末尾时，结尾换行所在的空行也保留行号。文字和行号共用 15 点等距更纱黑体 SC，深色优先 Light，浅色用 Regular。已导入匹配字面时优先使用 TeXeed 私有字库，否则使用系统可用的同族字体，也可读取 `~/Library/Fonts/Sarasa-SuperTTC.ttc`。缺少 Sarasa 时使用可用的 Cascadia Code、Consolas 或系统等宽字体。行号沿用输入文字的实际基线。 [原生输入区复测](../tests/TeXeed.Mac.Tests/AIComposerNative.swift)
 
 [字体导入脚本](../scripts/import-macos-ai-fonts.py) 会复核 KUMA 字体原文件的 SHA-256，保存在 `~/Library/Application Support/TeXeed/Fonts/AIParity`。输入框和练习使用其中的等距更纱黑体 1.0.40，回答中的中文 TeX 使用思源宋体 1.001 的简体 Regular；不注册或替换系统字体。不存在该目录时沿用原有字体选择。 [字形和 TeX 盒对照](../tests/performance-baselines/macos-ai-reading-lexical-20261207/)
 

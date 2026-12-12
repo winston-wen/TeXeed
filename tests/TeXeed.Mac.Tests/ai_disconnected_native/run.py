@@ -46,7 +46,7 @@ def main():
             home = folder / "home"
             home.mkdir(parents=True)
             project = folder / "project"
-            draft = "一\n二\n三\n四\n五"
+            draft = "一二三四五\n甲乙丙丁戊\n三\n四\n五"
             path = storage["seed"](folder / "core", project, [storage["conversation"]("root", "离线", draft=draft)], "root")
             result = subprocess.run([programs[key], project] + (["--baseline"] if key == "before" else []),
                                     env=dict(os.environ, TEXEED_HOME=str(folder / "core"), CFFIXED_USER_HOME=str(home),

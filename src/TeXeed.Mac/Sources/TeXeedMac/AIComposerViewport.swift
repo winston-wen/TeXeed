@@ -46,7 +46,7 @@ import AppKit
 
     required init?(coder: NSCoder) { nil }
 
-    /// The track belongs to the full editor area, not the clipped text and ruler.
+    /// The track spans the full editor height alongside the text viewport.
     func attachRail(to editorArea: NSView) {
         rail.translatesAutoresizingMaskIntoConstraints = false
         editorArea.addSubview(rail, positioned: .above, relativeTo: self)
@@ -78,8 +78,45 @@ import AppKit
 
     func applyRailTheme(dark: Bool) { rail.applyTheme(dark: dark) }
 
+    // WPF routes a padding click to the enclosing TextBox, without placing a caret.
+    var textHitArea: NSRect {
+        let leading = verticalRulerView?.ruleThickness ?? 0
+        let railWidth = rail.isHidden ? 0 : AIStableScrollRail.width
+        let trailing = Self.rightInset + Self.fragmentInset + railWidth
+        return NSRect(x: leading, y: contentView.frame.minY, width: max(0, bounds.width - leading - trailing),
+                      height: contentView.frame.height)
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard let hit = super.hitTest(point) else { return nil }
+        let local = convert(point, from: superview)
+        let area = textHitArea
+        if local.x < area.minX { return nil }
+        if local.x > area.maxX || local.y < area.minY || local.y >= area.maxY { return self }
+        return hit
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard let editor = documentView as? AIComposer, editor.isEditable else { return }
+        window?.makeFirstResponder(editor)
+    }
+
     override func tile() {
+        let clip = contentView
+        let y = clip.bounds.minY
         super.tile()
+        // The gutter spans the editor. Only the text scrolls between the two padding bands.
+        let top = AIComposerLineNumbers.topPadding
+        let bottom = AIComposerLineNumbers.bottomPadding
+        let viewport = NSRect(x: 0, y: isFlipped ? top : bottom, width: bounds.width,
+                              height: max(0, bounds.height - top - bottom))
+        if clip.frame != viewport {
+            clip.frame = viewport
+            var proposed = clip.bounds
+            proposed.origin.y = y
+            let target = clip.constrainBoundsRect(proposed).origin
+            if target != clip.bounds.origin { clip.scroll(to: target) }
+        }
         updateTextWidth()
         updateRail(in: contentView)
     }
@@ -99,7 +136,10 @@ import AppKit
     private func updateRail(in clip: NSClipView) {
         let extent = scrollExtent
         let visible = extent > 0.01 && clip.bounds.height > 0
-        if rail.isHidden == visible { rail.isHidden = !visible }
+        if rail.isHidden == visible {
+            rail.isHidden = !visible
+            if let editor = documentView { window?.invalidateCursorRects(for: editor) }
+        }
         if rail.isEnabled != visible { rail.isEnabled = visible }
         let y = clip.bounds.minY
         let previous = lastScrollY

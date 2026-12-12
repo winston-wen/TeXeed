@@ -79,8 +79,9 @@ private struct ComposerProbe {
         }
         func viewportInsets() -> [CGFloat] {
             guard let area = scroll.superview else { return [] }
-            let top = area.isFlipped ? scroll.frame.minY - area.bounds.minY : area.bounds.maxY - scroll.frame.maxY
-            let bottom = area.bounds.height - top - scroll.frame.height
+            let viewport = area.convert(scroll.contentView.bounds, from: scroll.contentView)
+            let top = area.isFlipped ? viewport.minY - area.bounds.minY : area.bounds.maxY - viewport.maxY
+            let bottom = area.bounds.height - top - viewport.height
             return [top, scroll.contentView.bounds.height, bottom]
         }
         func snapshot() -> [String: Any] {
@@ -278,8 +279,11 @@ private struct ComposerProbe {
             try check(empty["viewport"] as? CGFloat == 308 && filled["viewport"] as? CGFloat == 308 &&
                       threeWithTrailingNewline == 308 && fourWithTrailingNewline == 294,
                       "Overflow did not use only the rows needed, including a trailing insertion row")
-            try check(filled["firstX"] as? [CGFloat] == [2, 9.5, 17] &&
-                      filled["bodyBaselines"] as? [CGFloat] == filled["rulerBaselines"] as? [CGFloat],
+            // Converting the full-height ruler back through the 12-point inset can round by one ULP.
+            let body = filled["bodyBaselines"] as? [CGFloat] ?? []
+            let gutter = filled["rulerBaselines"] as? [CGFloat] ?? []
+            try check(filled["firstX"] as? [CGFloat] == [2, 9.5, 17] && body.count == 3 && gutter.count == 3 &&
+                      zip(body, gutter).allSatisfy { abs($0 - $1) <= max($0.ulp, $1.ulp) },
                       "Numeric glyph leading or the shared text and gutter baseline changed")
             let expectedBaselines = [15.44, 35.44, 55.44]
             for measured in [empty["rulerBaselines"], filled["bodyBaselines"], cleared["rulerBaselines"]] {
@@ -497,9 +501,10 @@ private struct ComposerProbe {
         try check(empty.map(\.number) == [1, 2, 3] && composer.string.isEmpty, "Default labels did not reserve three blank rows")
         try check(zip(empty, empty.dropFirst()).allSatisfy { abs(abs($0.0.frame.midY - $0.1.frame.midY) - 20) < 0.5 },
                   "Blank labels did not align with the 20-point composition line grid")
-        try check(abs(scroll.bounds.height - 60) < 0.5 && abs((scroll.superview?.bounds.height ?? 0) - 81) < 0.5 &&
+        try check(abs(scroll.contentView.bounds.height - 60) < 0.5 && abs(scroll.bounds.height - 81) < 0.5 &&
+                  abs(ruler.bounds.height - 81) < 0.5 &&
                   abs(ruler.ruleThickness - 33) < 0.5, "Input or gutter dimensions differ from Windows")
-        guard let intro = all(view).compactMap({ $0 as? NSTextField }).first(where: { $0.stringValue == "从一个问题，或一处圈点开始。" }) else {
+        guard let intro = all(view).first(where: { $0.accessibilityIdentifier() == "TeXeed.AI.EmptyConversation" }) else {
             throw Failure(errorDescription: "Empty conversation help is missing")
         }
         try check(!intro.isHiddenOrHasHiddenAncestor, "Empty conversation help was hidden before the first send")
@@ -536,13 +541,13 @@ private struct ComposerProbe {
         }
         try drag(handle, by: 80, in: window)
         view.layoutSubtreeIfNeeded()
-        try check(abs(scroll.bounds.height - 140) < 0.5, "Dragging 80 points did not grow the editor and ruler")
+        try check(abs(scroll.contentView.bounds.height - 140) < 0.5, "Dragging 80 points did not grow the editor and ruler")
         try drag(handle, by: 1000, in: window)
         view.layoutSubtreeIfNeeded()
-        try check(abs(scroll.bounds.height + 21 - view.bounds.height * 0.65) < 0.5, "The native input could grow beyond 65% of the pane")
+        try check(abs(scroll.bounds.height - view.bounds.height * 0.65) < 0.5, "The native input could grow beyond 65% of the pane")
         try drag(handle, by: -1000, in: window)
         view.layoutSubtreeIfNeeded()
-        try check(abs(scroll.bounds.height - 20) < 0.5, "The native input could shrink below one row")
+        try check(abs(scroll.contentView.bounds.height - 20) < 0.5, "The native input could shrink below one row")
         try check(composer.string == wrapped + "\n" + remainder + "\n", "Resizing altered the draft")
         controller.close()
         await controller.finishCleanup()
@@ -556,7 +561,7 @@ private struct ComposerProbe {
         try await wait { restoredComposer.isEditable }
         reopened.layoutSubtreeIfNeeded()
         try check(restoredComposer.string == wrapped + "\n" + remainder + "\n", "Reopening lost the long draft or trailing newline")
-        try check(abs((restoredComposer.enclosingScrollView?.bounds.height ?? 0) - 60) < 0.5, "Reopening did not reset the editor height")
+        try check(abs((restoredComposer.enclosingScrollView?.contentView.bounds.height ?? 0) - 60) < 0.5, "Reopening did not reset the editor height")
         reloaded.close()
         await reloaded.finishCleanup()
         print("PASS native empty conversation, three-row editor, aligned wrap and scroll, resize limits and retained draft after reopen")

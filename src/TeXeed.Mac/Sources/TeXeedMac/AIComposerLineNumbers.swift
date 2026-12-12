@@ -118,6 +118,10 @@ import CoreText
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink]
         let direction: CGFloat = isFlipped ? -1 : 1
         context.saveGState()
+        if let scrollView = scrollView as? AIComposerViewport {
+            let clip = scrollView.contentView
+            context.clip(to: convert(clip.bounds, from: clip))
+        }
         context.scaleBy(x: 1, y: direction)
         context.textMatrix = .identity
         for label in visibleLabels() {

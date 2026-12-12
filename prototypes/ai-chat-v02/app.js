@@ -2258,6 +2258,23 @@ $('reader').onscroll=()=>{
 };
 window.addEventListener('pagehide',saveReading);
 const composerOnMac=/Mac|iPhone|iPad/.test(navigator.userAgentData?.platform||navigator.platform);
+// Padding takes focus without changing the existing selection or scroll offset.
+function composerPointerZone(field,event){
+ const box=field.getBoundingClientRect(), x=event.clientX-box.left, y=event.clientY-box.top;
+ const rail=field.scrollHeight>field.clientHeight?14:0;
+ if(rail&&x>=box.width-rail)return 'rail';
+ return y<12||y>=box.height-9||x>box.width-rail-14?'padding':'text';
+}
+$('composer').addEventListener('pointermove',function(event){
+ this.style.cursor=composerPointerZone(this,event)==='text'?'text':'default';
+});
+$('composer').addEventListener('mousedown',function(event){
+ if(event.button!==0||composerPointerZone(this,event)!=='padding')return;
+ event.preventDefault();
+ const top=this.scrollTop;
+ this.focus({preventScroll:true});
+ this.scrollTop=top;
+});
 $('composer').oninput=()=>{current().draft=$('composer').value;persist();};
 $('composer').onkeydown=e=>{
  const sendModifier=e.ctrlKey||(composerOnMac&&e.metaKey);

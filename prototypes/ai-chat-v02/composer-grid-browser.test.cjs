@@ -97,9 +97,9 @@ async function checkNumericWrap(page) {
   });
   await field.fill('');
   await size(320);
-  assert.deepEqual(await geometry(), [2, 308, 0, 12, 60, 9, 60]);
+  assert.deepEqual(await geometry(), [2, 308, 0, 12, 60, 9, 81]);
   await field.fill(draft);
-  assert.deepEqual(await geometry(), [2, 294, 40, 12, 60, 9, 60]);
+  assert.deepEqual(await geometry(), [2, 294, 40, 12, 60, 9, 81]);
   const tint = index => page.waitForFunction(alpha => getComputedStyle(
     document.querySelector('#composer'), '::-webkit-scrollbar-thumb').backgroundColor === `rgba(249, 204, 108, ${alpha})`, index);
   await field.evaluate(node => { node.scrollTop = 0; });
@@ -111,13 +111,23 @@ async function checkNumericWrap(page) {
   assert.deepEqual(rail, [40, 81, '14px', '24px']);
   await tint(0.35);
   await size(650);
-  assert.deepEqual(await geometry(), [2, 638, 0, 12, 60, 9, 60]);
+  assert.deepEqual(await geometry(), [2, 638, 0, 12, 60, 9, 81]);
   assert.equal(await field.inputValue(), draft);
   await size(320);
-  assert.deepEqual(await geometry(), [2, 294, 40, 12, 60, 9, 60]);
+  assert.deepEqual(await geometry(), [2, 294, 40, 12, 60, 9, 81]);
   await field.fill('');
-  assert.deepEqual(await geometry(), [2, 308, 0, 12, 60, 9, 60]);
+  assert.deepEqual(await geometry(), [2, 308, 0, 12, 60, 9, 81]);
   await size(0);
+  await field.fill('一二三四五\n甲乙丙丁戊\n三\n四\n五');
+  const box = await field.boundingBox();
+  for(const [x,y] of [[56,7],[56,77],[box.width-20,22]]){
+    await field.evaluate(node=>{node.setSelectionRange(8,8);node.scrollTop=0;});
+    await page.locator('#options-button').focus();
+    await page.mouse.click(box.x+x,box.y+y);
+    assert.deepEqual(await field.evaluate(node=>[node===document.activeElement,node.selectionStart,node.scrollTop,
+      getComputedStyle(node).cursor]),[true,8,0,'default']);
+  }
+  await field.fill('');
 }
 
 async function checkFooterIcons(page) {

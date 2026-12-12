@@ -1335,8 +1335,8 @@ private extension NSAttributedString.Key {
         input.translatesAutoresizingMaskIntoConstraints = false
         editorArea.addSubview(input)
         NSLayoutConstraint.activate([
-            input.topAnchor.constraint(equalTo: editorArea.topAnchor, constant: AIComposerLineNumbers.topPadding),
-            input.bottomAnchor.constraint(equalTo: editorArea.bottomAnchor, constant: -AIComposerLineNumbers.bottomPadding),
+            input.topAnchor.constraint(equalTo: editorArea.topAnchor),
+            input.bottomAnchor.constraint(equalTo: editorArea.bottomAnchor),
             input.leadingAnchor.constraint(equalTo: editorArea.leadingAnchor),
             input.trailingAnchor.constraint(equalTo: editorArea.trailingAnchor)
         ])
@@ -8107,6 +8107,12 @@ private extension NSAttributedString.Key {
 }
 
 @MainActor final class AIComposer: NSTextView, TeXeedPointerContextMenu {
+    override func resetCursorRects() {
+        guard let viewport = enclosingScrollView as? AIComposerViewport else { super.resetCursorRects(); return }
+        let text = convert(viewport.textHitArea, from: viewport).intersection(visibleRect)
+        if !text.isEmpty { addCursorRect(text, cursor: .iBeam) }
+    }
+
     static let attachmentDropTypes: [NSPasteboard.PasteboardType] = [.texeedProjectFile, .fileURL, .png, .tiff]
     var submit: (() -> Void)?
     var addAttachments: (([AIAttachmentInput]) -> Void)?

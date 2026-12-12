@@ -61,7 +61,7 @@ import AppKit
             let field = nodes(pane).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerNoticeText" && !$0.isHiddenOrHasHiddenAncestor }
             return field?.accessibilityValue() as? String ?? ""
         }
-        let draft = "一\n二\n三\n四\n五"
+        let draft = "一二三四五\n甲乙丙丁戊\n三\n四\n五"
         for _ in 0..<300 where editor.string != draft { try await Task.sleep(for: .milliseconds(10)) }
         try check(editor.string == draft, "draft missing")
         try await Task.sleep(for: .milliseconds(320))
@@ -110,6 +110,19 @@ import AppKit
                 let rect = pane.convert(node.bounds, from: node)
                 return [rect.minX, pane.isFlipped ? rect.minY : pane.bounds.height - rect.maxY, rect.width, rect.height]
             }
+            func click(_ x: CGFloat, _ y: CGFloat) throws {
+                let point = pane.convert(NSPoint(x: x, y: pane.isFlipped ? y : pane.bounds.height - y), to: nil)
+                func event(_ type: NSEvent.EventType) -> NSEvent {
+                    NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                        context: nil, eventNumber: 1, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)!
+                }
+                NSApp.postEvent(event(.leftMouseUp), atStart: true)
+                window.sendEvent(event(.leftMouseDown))
+                if let up = NSApp.nextEvent(matching: .leftMouseUp, until: .distantPast, inMode: .default, dequeue: true) {
+                    window.sendEvent(up)
+                }
+            }
             for width: CGFloat in [860, 520, 380, 320] {
                 widthConstraint.constant = width
                 host.layoutSubtreeIfNeeded()
@@ -132,6 +145,28 @@ import AppKit
                 try check(fields["发送"] == [width - 50, 692, 24, 24], "send")
                 try check(fields["引导当前任务"] == [width - 50, compact ? 589 : 615, 24, 24], "steer")
                 try check(fields["排队作为下一轮"] == [width - 50, compact ? 620 : 646, 24, 24], "queue")
+                if width == 860 {
+                    guard let viewport = editor.enclosingScrollView as? AIComposerViewport,
+                          let ruler = viewport.verticalRulerView as? AIComposerLineNumbers else { throw Failure(message: "input") }
+                    try check(frame(ruler) == [21,607,33,81] && frame(viewport.contentView) == [21,619,789,60], "gutter or clip")
+                    let plus = try button("添加圈点与对话操作")
+                    for (x,y) in [(35,609),(35,614),(35,629),(35,684),(110,609),(110,614),(110,629),(110,684),(782,629),(782.5,629),(790,629)] as [(CGFloat,CGFloat)] {
+                        editor.setSelectedRange(NSRange(location: 8, length: 0))
+                        viewport.contentView.scroll(to: NSPoint(x: viewport.contentView.bounds.minX,y:0))
+                        try check(window.makeFirstResponder(plus), "plus focus")
+                        try click(x,y)
+                        let text = y == 629 && x >= 54 && x <= 782
+                        let focus = y >= 611 && x >= 54
+                        try check(window.firstResponder === (focus ? editor as NSView : plus as NSView),
+                                  "focus at \(x) \(y) was \(String(describing: window.firstResponder))")
+                        try check(editor.selectedRange().location == (text ? (x == 110 ? 4 : 5) : 8),
+                                  "caret at \(x) \(y): \(editor.selectedRange())")
+                    }
+                    try check(window.makeFirstResponder(plus), "plus")
+                    try click(803,687.5)
+                    try check(abs(viewport.contentView.bounds.minY - 40) < 0.01 && window.firstResponder === plus &&
+                              ruler.visibleLabels().map(\.number) == [3,4,5], "rail page")
+                }
                 if width == 520 {
                     let files = try button("附件 · 0"), refs = try button("引用 · 0")
                     try check(files.visibleRect.intersection(files.bounds).isEmpty && abs(refs.visibleRect.intersection(refs.bounds).width - 46) < 0.5, "badge clipping refs=\(refs.visibleRect) files=\(files.visibleRect) frames=\(fields)")
