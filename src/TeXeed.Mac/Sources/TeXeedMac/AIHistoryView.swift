@@ -753,6 +753,20 @@ private final class AIHistoryRow: AIHistoryLayer {
 final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
     fileprivate var palette = Palette(dark: false)
     var conversationSearch = false
+    fileprivate var searchOffset: CGFloat = 0
+
+    func clearSearchQuery() {
+        stringValue = ""
+        searchOffset = 0
+    }
+
+    func selectSearchQuery() {
+        let offset = (currentEditor() as? ConversationSearchEditor)?.visibleRect.minX ?? searchOffset
+        window?.makeFirstResponder(self)
+        guard let editor = currentEditor() as? ConversationSearchEditor else { return }
+        editor.selectAll(nil)
+        editor.fit(in: self, restoring: offset)
+    }
     var inputPointSize: CGFloat = 13
     var maximumLength: Int?
 
@@ -787,6 +801,16 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
             editor.setSelectedRange(NSRange(location: limited.utf16.count, length: 0))
         }
         super.textDidChange(notification)
+        if conversationSearch {
+            (currentEditor() as? ConversationSearchEditor)?.fit(in: self)
+        }
+    }
+
+    override func layout() {
+        super.layout()
+        if conversationSearch {
+            (currentEditor() as? ConversationSearchEditor)?.fit(in: self)
+        }
     }
 
     func apply(_ palette: Palette) {
@@ -816,7 +840,9 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
         ctx.clip(to: rect)
         ctx.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
         if conversationSearch {
-            ctx.textPosition = NSPoint(x: rect.minX + ConversationSearchEditor.padding,
+            let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+            let offset = min(searchOffset, max(0, width + 2 * ConversationSearchEditor.padding - rect.width))
+            ctx.textPosition = NSPoint(x: rect.minX + ConversationSearchEditor.padding - offset,
                                        y: isFlipped ? rect.minY + ConversationSearchEditor.baseline : rect.maxY - ConversationSearchEditor.baseline)
         } else {
             ctx.textPosition = NSPoint(x: rect.minX, y: rect.midY+(font.ascender+font.descender)*(isFlipped ? 0.5 : -0.5))
@@ -831,6 +857,56 @@ private final class ConversationSearchEditor: NSTextView, @preconcurrency NSLayo
     static let padding: CGFloat = 2
     static let baseline: CGFloat = 12.547
     static let lineHeight: CGFloat = 16.25
+
+    // AppKit resets the clip to the full field when the result count changes width.
+    func fit(in field: AIHistoryField, restoring offset: CGFloat? = nil) {
+        guard let clip = superview as? NSClipView, clip.superview === field else { return }
+        let viewport = AIHistoryFieldCell.viewport(field.bounds)
+        if clip.automaticallyAdjustsContentInsets { clip.automaticallyAdjustsContentInsets = false }
+        if !NSEdgeInsetsEqual(clip.contentInsets, NSEdgeInsets()) { clip.contentInsets = NSEdgeInsets() }
+        if clip.frame != viewport { clip.frame = viewport }
+        if frame.origin != .zero { setFrameOrigin(.zero) }
+        var origin = clip.bounds.origin
+        origin.y = 0
+        let selection = selectedRange()
+        if let offset {
+            origin.x = max(0, min(offset, frame.width - viewport.width))
+        } else if selection.length == 0, selection.location == string.utf16.count,
+           let manager = layoutManager, let container = textContainer {
+            manager.ensureLayout(for: container)
+            let end = manager.usedRect(for: container).maxX + Self.padding
+            origin.x = max(0, end - viewport.width)
+        }
+        if selection.location == 0 && selection.length == 0 { origin.x = 0 }
+        if clip.bounds.origin != origin { clip.setBoundsOrigin(origin) }
+    }
+
+    override func readSelection(from board: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        guard let text = board.string(forType: .string),
+              let breakIndex = text.firstIndex(where: { $0.isNewline }) else {
+            return super.readSelection(from: board, type: type)
+        }
+        let first = String(text[..<breakIndex])
+        let target = selectedRange()
+        insertText(first, replacementRange: target)
+        setSelectedRange(NSRange(location: target.location, length: first.utf16.count))
+        return true
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if !hasMarkedText(), event.modifierFlags.intersection([.control, .command, .option]).isEmpty,
+           event.keyCode == 115 || event.keyCode == 119 {
+            let extend = event.modifierFlags.contains(.shift)
+            if event.keyCode == 115 {
+                if extend { moveToBeginningOfLineAndModifySelection(nil) } else { moveToBeginningOfLine(nil) }
+            } else {
+                if extend { moveToEndOfLineAndModifySelection(nil) } else { moveToEndOfLine(nil) }
+            }
+            if let field = superview?.superview as? AIHistoryField { fit(in: field) }
+            return
+        }
+        super.keyDown(with: event)
+    }
 
     func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect fragment: UnsafeMutablePointer<NSRect>,
                        lineFragmentUsedRect used: UnsafeMutablePointer<NSRect>, baselineOffset offset: UnsafeMutablePointer<CGFloat>,
@@ -886,7 +962,10 @@ private final class AIHistoryFieldCell: NSTextFieldCell {
     }
 
     override func endEditing(_ text: NSText) {
-        let field = (text as? NSTextView)?.delegate as? AIHistoryField
+        let field = controlView as? AIHistoryField
+        if let editor = text as? ConversationSearchEditor {
+            field?.searchOffset = max(0, editor.visibleRect.minX)
+        }
         super.endEditing(text)
         field?.needsDisplay = true
     }
@@ -896,6 +975,7 @@ private final class AIHistoryFieldCell: NSTextFieldCell {
         editor.drawsBackground = false
         editor.textContainerInset = .zero
         editor.textContainer?.lineFragmentPadding = field.conversationSearch ? ConversationSearchEditor.padding : 0
+        (editor as? ConversationSearchEditor)?.fit(in: field, restoring: field.searchOffset)
         editor.insertionPointColor = field.palette.chatInk
         editor.selectedTextAttributes = [.backgroundColor: field.palette.practiceSelection,
                                          .foregroundColor: field.palette.practiceSelectionInk]

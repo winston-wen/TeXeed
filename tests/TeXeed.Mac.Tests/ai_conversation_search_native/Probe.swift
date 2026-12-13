@@ -232,6 +232,40 @@ private struct ConversationSearchProbe {
             try click(next)
             report["miss"] = [count.stringValue, focused()]
             report["missY"] = try lineY("第三轮问题")
+            let longQuery = String(repeating: "0123456789", count: 13) + "尾"
+            func capture(_ stage: String) async throws {
+                try await Task.sleep(for: .milliseconds(60))
+                host.layoutSubtreeIfNeeded()
+                if let current = field.currentEditor() as? NSTextView {
+                    let range = current.selectedRange()
+                    report[stage] = [frame(current), frame(current.superview!), [current.visibleRect.minX,
+                        current.visibleRect.width, CGFloat(range.location), CGFloat(range.length)]]
+                }
+                try export(field, stage)
+            }
+            let begin = time(), heap = mallocBytes()
+            try enter(longQuery, into: field)
+            try await capture("typed")
+            try key(119, "\u{f72b}")
+            try await capture("end")
+            try click(next)
+            try await capture("blur")
+            _ = try search(left)
+            try await capture("selectAll")
+            try key(115, "\u{f729}")
+            try await capture("home")
+            try click(previous)
+            try await capture("blurHome")
+            _ = try search(left)
+            let privateBoard = NSPasteboard.withUniqueName()
+            defer { privateBoard.releaseGlobally() }
+            privateBoard.setString("abc\r\ndef", forType: .string)
+            let active = try get(field.currentEditor() as? NSTextView, "Paste editor")
+            try check(active.readSelection(from: privateBoard, type: .string), "Private paste")
+            try await Task.sleep(for: .milliseconds(60))
+            report["paste"] = active.string
+            report["pasteRange"] = [active.selectedRange().location, active.selectedRange().length]
+            report["longMetrics"] = [elapsed(since: begin), Double(mallocBytes() - heap), Double(visibleControls(left))]
             return report
         }
         if formal {

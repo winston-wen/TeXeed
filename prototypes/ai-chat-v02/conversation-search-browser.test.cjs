@@ -134,6 +134,32 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
   await page.keyboard.press('Escape');
   await page.waitForFunction(y => Math.abs(document.querySelector('#search-viewport-fixture').getBoundingClientRect().top - y) < 1, readingY, {timeout:3000});
   assert.equal(await page.locator('#search').isHidden(), true);
+  await page.setViewportSize({ width:380, height:727 });
+  await page.keyboard.press('Control+f');
+  await input.fill('0123456789'.repeat(13)+'尾');
+  const position = () => input.evaluate(async field => {
+   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+   return [field.scrollLeft,field.selectionStart,field.selectionEnd];
+  });
+  await page.keyboard.press('End');
+  const [offsetEnd] = await position();
+  assert.ok(offsetEnd > 0);
+  await next.click();
+  assert.equal((await position())[0], offsetEnd);
+  await page.keyboard.press('Control+f');
+  assert.deepEqual(await position(), [offsetEnd,0,131]);
+  await page.keyboard.press('Home');
+  assert.deepEqual(await position(), [0,0,0]);
+  await prev.click();
+  assert.equal((await position())[0], 0);
+  await page.keyboard.press('Control+f');
+  await input.evaluate(field => {
+   const clipboardData = new DataTransfer();
+   clipboardData.setData('text/plain','abc\r\ndef');
+   field.dispatchEvent(new ClipboardEvent('paste',{clipboardData,bubbles:true,cancelable:true}));
+  });
+  assert.equal(await input.inputValue(), 'abc');
+  assert.deepEqual(await position(), [0,0,3]);
   console.log('PASS ordinal search, wrapped navigation, saved revision and draft isolation');
  } finally {
   await browser.close();

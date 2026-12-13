@@ -2987,7 +2987,7 @@ function showView(id){
  if(id==='history')historyDialog.open();if(graph!=null)branchNavigation.renderGraph(graph);
  renderTabs();persist();
 }
-function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();state.documentTargetID=documentTargetID=null;saveReading();if(state.active!==id){$('search-input').value='';searchQuery=null;matches=[];matchIndex=0;updateSearchCount();}state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
+function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();state.documentTargetID=documentTargetID=null;saveReading();if(state.active!==id){$('search-input').value='';findOffset=0;searchQuery=null;matches=[];matchIndex=0;updateSearchCount();}state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
 function closeTab(id){if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();const graph=relationId(id);if(graph!=null)branchNavigation.closeGraph(graph);stopConversation(id);window.turnRevision?.closeConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(toolTab(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=$('relations-view').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();
  if(documentTargetID===id){
   if(annotationOwner?.id===id)commitAnnotation();
@@ -3635,7 +3635,24 @@ const composerToolbarSize=new ResizeObserver(sizeComposerToolbar);
 for(const element of [composerShell,$('permission'),$('model'),$('effort'),$('composer-workspace')])composerToolbarSize.observe(element);
 const composerToolbarContent=new MutationObserver(sizeComposerToolbar);
 for(const element of [composerBadges,$('composer-workspace')])composerToolbarContent.observe(element,{childList:true,subtree:true,characterData:true});
-$('search-input').oninput=search;
+const findField=$('search-input');
+let findOffset=0;
+findField.oninput=search;
+findField.addEventListener('blur',()=>{
+ const value=findField.value;
+ findOffset=findField.scrollLeft;
+ // Chromium resets a single-line input to the start after the blur handler.
+ requestAnimationFrame(()=>{
+  if(document.activeElement!==findField&&findField.value===value)findField.scrollLeft=findOffset;
+ });
+});
+findField.addEventListener('paste',event=>{
+ const text=event.clipboardData?.getData('text/plain');
+ if(!text||!/[\r\n]/.test(text))return;
+ event.preventDefault();
+ findField.setRangeText(text.split(/[\r\n]/,1)[0],findField.selectionStart,findField.selectionEnd,'select');
+ search();
+});
 $('search-prev').onclick=()=>{if(matches.length){matchIndex--;showMatch();}};
 $('search-next').onclick=()=>{if(matches.length){matchIndex++;showMatch();}};
 const composerTabOrder=['composer','composer-steer','composer-enqueue','options-button','permission','entries-button',
@@ -3745,7 +3762,9 @@ document.addEventListener('keydown',e=>{
   if(activeView==='history')$('history-search').focus();
   else if(!$('chat').hidden){
    cancelReadingRestore();
-   $('search').hidden=false;$('search-input').focus({preventScroll:true});$('search-input').select();
+   if(document.activeElement===findField)findOffset=findField.scrollLeft;
+   $('search').hidden=false;findField.focus({preventScroll:true});findField.select();
+   findField.scrollLeft=findOffset;
   }
  }
  if(e.altKey&&key==='a'){e.preventDefault();showAiMenu();return;}

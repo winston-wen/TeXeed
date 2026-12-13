@@ -1,15 +1,16 @@
 """Exercise the find field and its keyboard loop at the KUMA panel sizes."""
+import argparse
 import json
+import statistics
 from pathlib import Path
 import re
 import subprocess
-import sys
 import tempfile
 import zlib
 from run import FIXTURE, seed
 
 
-def sample(binary, bridge, narrow, light):
+def sample(binary, bridge, narrow, light, *, baseline=False):
     d = Path(tempfile.mkdtemp(dir=binary.parent))
     project, index, env = seed(d, False, False)
     book = json.loads(index.read_text())
@@ -57,8 +58,22 @@ def sample(binary, bridge, narrow, light):
         assert abs(result[key] - 85.54) < 0.5, (key, result[key])
     i = 12 if narrow else 9
     assert result["paragraphs"][i] <= 77.54 < result["paragraphs"][i+1]
-    for name, marker in {"editing": b"2 12.547 Tm", "counter": b"0 14.027 Tm",
-                         "idle": b"11 19.547 Tm", "next": b"9.493 cm", "previous": b"9.493 cm"}.items():
+    markers = {"editing": b"2 12.547 Tm", "counter": b"0 14.027 Tm",
+               "idle": b"11 19.547 Tm", "next": b"9.493 cm", "previous": b"9.493 cm"}
+    if not baseline:
+        assert result["paste"] == "abc" and result["pasteRange"] == [0, 3]
+        for stage, selected in [("typed", [131, 0]), ("end", [131, 0]),
+                                ("selectAll", [0, 131]), ("home", [0, 0])]:
+            editor, clip, visible = result[stage]
+            assert visible[2:] == selected
+            assert abs(editor[1] - 42.29) < 0.26
+            assert clip[0] == 29 and abs(clip[2] - (260.72 if narrow else 740.72)) < 0.26
+            offset = 0 if stage == "home" else (601.28 if narrow else 121.28)
+            assert abs(visible[0] - offset) < 0.26 and abs(editor[0] + offset - 29) < 0.26
+            markers[stage] = b"2 12.547 Tm"
+        markers["blur"] = b"-590.5 19.547 Tm" if narrow else b"-110.5 19.547 Tm"
+        markers["blurHome"] = b"11 19.547 Tm"
+    for name, marker in markers.items():
         data = (project / (name + ".pdf")).read_bytes()
         assert not re.search(rb"/Subtype\s*/Image", data)
         drawings = []
@@ -74,10 +89,39 @@ def sample(binary, bridge, narrow, light):
     return result
 
 
+def compare(candidate, baseline, bridge, count):
+    pairs = []
+    versions = {"baseline": baseline, "candidate": candidate}
+    for index in range(count + 1):
+        order = list(versions) if index % 2 == 0 else list(reversed(versions))
+        pair = {name: sample(versions[name], bridge, True, False, baseline=name == "baseline")["longMetrics"]
+                for name in order}
+        if index:
+            pairs.append(pair)
+    medians = {name: [statistics.median(p[name][i] for p in pairs) for i in range(3)] for name in versions}
+    medians["pairedDelta"] = [statistics.median(p["candidate"][i] - p["baseline"][i] for p in pairs)
+                              for i in range(3)]
+    metrics = {"fields": ["milliseconds", "netLiveMallocBytes", "visibleControls"],
+               "pairs": pairs, "medians": medians}
+    (candidate.parent / "long.json").write_text(json.dumps(metrics, indent=2) + "\n")
+    print(medians)
+
+
 if __name__ == "__main__":
-    binary, bridge = [Path(p).resolve() for p in sys.argv[1:]]
-    results = {}
-    for light in [False, True]:
-        for narrow in [False, True]:
-            results[f"{light}-{narrow}"] = sample(binary, bridge, narrow, light)
-    (binary.parent / "glyphs.json").write_text(json.dumps(results, ensure_ascii=False, indent=2)+"\n")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("candidate", type=Path)
+    parser.add_argument("bridge", type=Path)
+    parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--pairs", type=int, default=0)
+    args = parser.parse_args()
+    if args.pairs < 0 or (args.pairs and not args.baseline):
+        parser.error("paired comparison needs --baseline and a positive pair count")
+    for binary in (args.candidate, args.baseline):
+        if not binary:
+            continue
+        results = {f"{light}-{narrow}": sample(binary.resolve(), args.bridge.resolve(), narrow, light,
+                                              baseline=binary == args.baseline)
+                   for light in [False, True] for narrow in [False, True]}
+        (binary.parent / "glyphs.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
+    if args.pairs:
+        compare(args.candidate.resolve(), args.baseline.resolve(), args.bridge.resolve(), args.pairs)

@@ -62,11 +62,10 @@ import CoreText
     }
 
     func focus() {
-        window?.makeFirstResponder(query)
-        query.currentEditor()?.selectAll(nil)
+        query.selectSearchQuery()
     }
 
-    func clear() { query.stringValue = "" }
+    func clear() { query.clearSearchQuery() }
 
     func tabTarget(from responder: NSResponder, reverse: Bool, reader: NSView) -> NSView? {
         guard !isHidden else { return nil }
