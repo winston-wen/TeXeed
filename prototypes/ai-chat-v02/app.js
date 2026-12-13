@@ -2654,7 +2654,21 @@ document.addEventListener('click',event=>{
 },true);
 $('entries-button').onclick=()=>{renderEntries();openComposerItems('entries-dialog','entries-button');refreshEditors();};
 $('close-entries').onclick=()=>closeComposerItems('entries-dialog',true);
+function attachmentPath(name){
+ const end=/[\\/]$/.test(name)?name.slice(-1):'',stem=end?name.slice(0,-1):name;
+ const split=Math.max(stem.lastIndexOf('/'),stem.lastIndexOf('\\'));
+ const prefix=split>=0?stem.slice(0,split):end?'':stem;
+ const middle=split>=0?stem[split]:'',leaf=split>=0||end?stem.slice(split+1):'';
+ return '<span class="attachment-path" title="'+esc(name)+'"><i class="path-prefix">'+esc(prefix)+'</i><i>'+esc(middle)+'</i>'+
+  '<i class="path-leaf"><bdi>'+esc(leaf)+'</bdi></i><i>'+esc(end)+'</i></span>';
+}
+const attachmentLeafResize=new ResizeObserver(changes=>{
+ for(const {target,contentRect} of changes){
+  target.classList.toggle('clipped',target.firstChild.getBoundingClientRect().width>contentRect.width+.1);
+ }
+});
 function renderAttachments(opening=false){
+ attachmentLeafResize.disconnect();
  const files=current().prototypeAttachments||[];
  $('attachments-button').textContent='附件 · '+files.reduce((n,file)=>n+(file.pastedImages?.length||1),0);
  $('attachments-list').innerHTML=files.map((file,index)=>{
@@ -2665,10 +2679,11 @@ function renderAttachments(opening=false){
     (/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url)?'<img alt="粘贴的图片" src="'+esc(url)+'">':'图片无法显示')+'</div>').join('');
    return '<li>'+check+'<div class="attachment-pictures"><div tabindex="0" class="attachment-files"></div>粘贴的图片<div tabindex="0" class="attachment-images">'+rows+'</div></div></li>';
   }
-  return '<li>'+check+'<div class="attachment-files" tabindex="0">'+
+  return '<li>'+check+'<div class="attachment-files" tabindex="0" title="'+esc(file.name)+'">'+
    (/^data:image\/png;base64,/i.test(file.thumbnail||'')?'<img alt="图片附件：'+esc(file.name)+'" src="'+esc(file.thumbnail)+'">':'')+
-   '<span title="'+esc(file.name)+'">'+esc(file.name)+'</span><button type="button" data-remove-attachment="'+index+'" title="移除此附件" aria-label="移除 '+esc(file.name)+'">×</button></div></li>';
+   attachmentPath(file.name)+'<button type="button" data-remove-attachment="'+index+'" title="移除此附件" aria-label="移除 '+esc(file.name)+'">×</button></div></li>';
  }).join('');
+ for(const leaf of $('attachments-list').querySelectorAll('.path-leaf'))if(leaf.textContent)attachmentLeafResize.observe(leaf);
 }
 $('attachments-list').addEventListener('load',event=>{
  const img=event.target;

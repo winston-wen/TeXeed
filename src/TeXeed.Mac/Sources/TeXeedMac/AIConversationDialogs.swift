@@ -359,6 +359,7 @@ import AppKit
             remove.toolTip = "移除此附件"
             remove.setAccessibilityLabel("移除附件 " + file.path)
             let row = NSView()
+            row.toolTip = file.path
             label.translatesAutoresizingMaskIntoConstraints = false
             remove.translatesAutoresizingMaskIntoConstraints = false
             row.addSubview(label)
@@ -366,11 +367,12 @@ import AppKit
             let rowHeight = row.heightAnchor.constraint(equalToConstant: 19.29)
             NSLayoutConstraint.activate([
                 rowHeight,
-                label.trailingAnchor.constraint(lessThanOrEqualTo: remove.leadingAnchor, constant: -6),
-                label.centerYAnchor.constraint(equalTo: row.centerYAnchor),
-                remove.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -3),
+                label.trailingAnchor.constraint(lessThanOrEqualTo: remove.leadingAnchor, constant: -AIAttachmentPathLabel.removeMargin),
+                label.topAnchor.constraint(equalTo: row.topAnchor),
+                label.bottomAnchor.constraint(equalTo: row.bottomAnchor),
+                remove.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -AIAttachmentPathLabel.removeMargin),
                 remove.topAnchor.constraint(equalTo: row.topAnchor), remove.bottomAnchor.constraint(equalTo: row.bottomAnchor),
-                remove.widthAnchor.constraint(equalToConstant: 20.89)
+                remove.widthAnchor.constraint(equalToConstant: AIAttachmentPathLabel.removeWidth)
             ])
             if file.canPreview {
                 let (image, imageHeight) = thumbnail(for: file, reusing: previous[file.id])

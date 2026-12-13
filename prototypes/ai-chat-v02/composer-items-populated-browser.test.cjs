@@ -252,6 +252,37 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await page.locator('#attachments-button').textContent(),'附件 · 0');
     assert.equal(await open('attachments-dialog'),true);
     equalPosition([(await page.locator('#attachments-dialog').boundingBox()).height],[82.58]);
+    await page.evaluate(()=>{
+      const key='texeed-ai-baseline-v02-visual-test',state=JSON.parse(localStorage.getItem(key));
+      const c=state.conversations.find(value=>value.id===state.active);
+      c.prototypeAttachments=['image-84x52.png','capture_'+'long'.repeat(45)+'.txt',
+        'C:\\'+'long'.repeat(45)+'\\OK\\','prefixfolder/'+'开头Alpha🌱'.repeat(20)+'复核End/'].map(name=>({name}));
+      localStorage.setItem(key,JSON.stringify(state));
+    });
+    await page.reload();
+    await page.locator('#attachments-button').click();
+    for(const width of [860,380,860]){
+      await page.evaluate(width=>{
+        const chat=document.querySelector('#chat');
+        chat.style.width=width+'px';
+        chat.style.maxWidth=width+'px';
+        positionComposerItems();
+      },width);
+      await page.locator('.path-leaf.clipped').waitFor();
+      const paths=await page.locator('.attachment-path').evaluateAll(labels=>labels.map(label=>{
+        const [prefix,separator,leaf,end]=label.children,box=n=>n.getBoundingClientRect();
+        return {original:label.title,text:label.textContent,visible:box(label).width,prefix:box(prefix).width,
+         trimmed:prefix.scrollWidth>prefix.clientWidth,clipped:leaf.classList.contains('clipped'),separator:separator.textContent,
+         leaf:leaf.textContent,end:end.textContent,gap:box(end).left-box(leaf).right,edge:box(leaf).right-box(leaf.firstChild).right};
+      }));
+      assert(paths.every(p=>p.original===p.text));
+      assert(paths[1].trimmed&&!paths[1].clipped);
+      assert(paths[2].trimmed&&!paths[2].clipped&&paths[2].leaf==='OK'&&paths[2].end==='\\');
+      assert(paths[3].clipped&&paths[3].end==='/'&&paths[3].separator==='/');
+      equalPosition([paths[3].prefix,paths[3].gap,paths[3].edge,paths[3].visible],[34,0,0,width===860?403.11:279.11]);
+      await page.locator('.attachment-path').last().click();
+      assert.equal(await focus(),'attachments-list');
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS populated item geometry, built-in focus, direct switch, durable inline notes and selected attachments');
   } finally {await browser.close();}

@@ -568,7 +568,14 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 #attachments-list .comment-picture button { width:18.89px; height:19.29px; align-self:flex-start; margin:0 3px }
 .composer-items li button { margin-left:auto; width:20.89px; height:19.29px; padding:0; margin-right:3px }
 .composer-items li input,.entry-head input { margin:0 6px 0 0 }
-.composer-items li span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; align-self:center }
+#attachments-list .attachment-files button { flex:none; margin-left:auto }
+#attachments-list .attachment-files img { flex:none }
+.attachment-path { display:flex; flex:0 1 auto; margin-right:3px; min-width:0; align-self:stretch; align-items:center; white-space:pre; overflow:hidden; font:13px/17.29px var(--sans) }
+.attachment-path i { flex:none; font-style:normal }
+.attachment-path .path-prefix { flex:1 0 34px; max-width:max-content; min-width:0; overflow:hidden; text-overflow:ellipsis }
+.attachment-path .path-leaf { flex:0 1 auto; min-width:0; display:flex; justify-content:flex-end; overflow:hidden; position:relative }
+.path-leaf bdi { flex:none }
+.path-leaf.clipped::after { content:"…"; position:absolute; left:0; background:var(--panel) }
 .composer-items li:has(img) button { align-self:stretch; height:auto }
 .composer-items li img { width:36px; max-height:36px; align-self:center; object-fit:contain; margin-right:8px }
 .composer-items { --items-muted:#c3b7b8; background:#403838; color:#fff1f3; border-color:#5b5353 }

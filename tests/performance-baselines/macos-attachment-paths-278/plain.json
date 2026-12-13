@@ -1,0 +1,117 @@
+{
+  "substitution": "🌱 → X",
+  "pairs": [
+    {
+      "candidate": {
+        "controls": 13,
+        "liveBytes": 4701568,
+        "settledMs": 252.58520833449438,
+        "syncMs": 10.047041665529832,
+        "views": 40
+      },
+      "before": {
+        "controls": 17,
+        "liveBytes": 2051072,
+        "settledMs": 256.8896250013495,
+        "syncMs": 12.289749996853061,
+        "views": 48
+      }
+    },
+    {
+      "before": {
+        "controls": 17,
+        "liveBytes": 2015760,
+        "settledMs": 257.63033333350904,
+        "syncMs": 14.686916678328998,
+        "views": 48
+      },
+      "candidate": {
+        "controls": 13,
+        "liveBytes": 1901808,
+        "settledMs": 228.7229999928968,
+        "syncMs": 17.77470833621919,
+        "views": 40
+      }
+    },
+    {
+      "candidate": {
+        "controls": 13,
+        "liveBytes": 1882896,
+        "settledMs": 246.56370833690744,
+        "syncMs": 10.40074999036733,
+        "views": 40
+      },
+      "before": {
+        "controls": 17,
+        "liveBytes": 2038032,
+        "settledMs": 257.169916658313,
+        "syncMs": 11.648874991806224,
+        "views": 48
+      }
+    },
+    {
+      "before": {
+        "controls": 17,
+        "liveBytes": 2023664,
+        "settledMs": 260.83508333249483,
+        "syncMs": 12.079125008312985,
+        "views": 48
+      },
+      "candidate": {
+        "controls": 13,
+        "liveBytes": 1893648,
+        "settledMs": 243.36987499555107,
+        "syncMs": 9.978083340683952,
+        "views": 40
+      }
+    },
+    {
+      "candidate": {
+        "controls": 13,
+        "liveBytes": 1878736,
+        "settledMs": 260.88200000231154,
+        "syncMs": 11.186208328581415,
+        "views": 40
+      },
+      "before": {
+        "controls": 17,
+        "liveBytes": 4867920,
+        "settledMs": 261.21008333575446,
+        "syncMs": 11.841041676234454,
+        "views": 48
+      }
+    },
+    {
+      "before": {
+        "controls": 17,
+        "liveBytes": 4860400,
+        "settledMs": 264.0276666643331,
+        "syncMs": 11.970499996095896,
+        "views": 48
+      },
+      "candidate": {
+        "controls": 13,
+        "liveBytes": 1920512,
+        "settledMs": 262.7492916653864,
+        "syncMs": 12.54250000056345,
+        "views": 40
+      }
+    },
+    {
+      "candidate": {
+        "controls": 13,
+        "liveBytes": 1905264,
+        "settledMs": 229.46479165693745,
+        "syncMs": 17.54712499678135,
+        "views": 40
+      },
+      "before": {
+        "controls": 17,
+        "liveBytes": 4873504,
+        "settledMs": 249.33975000749342,
+        "syncMs": 12.226833336171694,
+        "views": 48
+      }
+    }
+  ]
+}

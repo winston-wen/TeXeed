@@ -568,7 +568,14 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 #attachments-list .comment-picture button { width:18.89px; height:19.29px; align-self:flex-start; margin:0 3px }
 .composer-items li button { margin-left:auto; width:20.89px; height:19.29px; padding:0; margin-right:3px }
 .composer-items li input,.entry-head input { margin:0 6px 0 0 }
-.composer-items li span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; align-self:center }
+#attachments-list .attachment-files button { flex:none; margin-left:auto }
+#attachments-list .attachment-files img { flex:none }
+.attachment-path { display:flex; flex:0 1 auto; margin-right:3px; min-width:0; align-self:stretch; align-items:center; white-space:pre; overflow:hidden; font:13px/17.29px var(--sans) }
+.attachment-path i { flex:none; font-style:normal }
+.attachment-path .path-prefix { flex:1 0 34px; max-width:max-content; min-width:0; overflow:hidden; text-overflow:ellipsis }
+.attachment-path .path-leaf { flex:0 1 auto; min-width:0; display:flex; justify-content:flex-end; overflow:hidden; position:relative }
+.path-leaf bdi { flex:none }
+.path-leaf.clipped::after { content:"…"; position:absolute; left:0; background:var(--panel) }
 .composer-items li:has(img) button { align-self:stretch; height:auto }
 .composer-items li img { width:36px; max-height:36px; align-self:center; object-fit:contain; margin-right:8px }
 .composer-items { --items-muted:#c3b7b8; background:#403838; color:#fff1f3; border-color:#5b5353 }
@@ -3850,7 +3857,21 @@ document.addEventListener('click',event=>{
 },true);
 $('entries-button').onclick=()=>{renderEntries();openComposerItems('entries-dialog','entries-button');refreshEditors();};
 $('close-entries').onclick=()=>closeComposerItems('entries-dialog',true);
+function attachmentPath(name){
+ const end=/[\\/]$/.test(name)?name.slice(-1):'',stem=end?name.slice(0,-1):name;
+ const split=Math.max(stem.lastIndexOf('/'),stem.lastIndexOf('\\'));
+ const prefix=split>=0?stem.slice(0,split):end?'':stem;
+ const middle=split>=0?stem[split]:'',leaf=split>=0||end?stem.slice(split+1):'';
+ return '<span class="attachment-path" title="'+esc(name)+'"><i class="path-prefix">'+esc(prefix)+'</i><i>'+esc(middle)+'</i>'+
+  '<i class="path-leaf"><bdi>'+esc(leaf)+'</bdi></i><i>'+esc(end)+'</i></span>';
+}
+const attachmentLeafResize=new ResizeObserver(changes=>{
+ for(const {target,contentRect} of changes){
+  target.classList.toggle('clipped',target.firstChild.getBoundingClientRect().width>contentRect.width+.1);
+ }
+});
 function renderAttachments(opening=false){
+ attachmentLeafResize.disconnect();
  const files=current().prototypeAttachments||[];
  $('attachments-button').textContent='附件 · '+files.reduce((n,file)=>n+(file.pastedImages?.length||1),0);
  $('attachments-list').innerHTML=files.map((file,index)=>{
@@ -3861,10 +3882,11 @@ function renderAttachments(opening=false){
     (/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url)?'<img alt="粘贴的图片" src="'+esc(url)+'">':'图片无法显示')+'</div>').join('');
    return '<li>'+check+'<div class="attachment-pictures"><div tabindex="0" class="attachment-files"></div>粘贴的图片<div tabindex="0" class="attachment-images">'+rows+'</div></div></li>';
   }
-  return '<li>'+check+'<div class="attachment-files" tabindex="0">'+
+  return '<li>'+check+'<div class="attachment-files" tabindex="0" title="'+esc(file.name)+'">'+
    (/^data:image\/png;base64,/i.test(file.thumbnail||'')?'<img alt="图片附件：'+esc(file.name)+'" src="'+esc(file.thumbnail)+'">':'')+
-   '<span title="'+esc(file.name)+'">'+esc(file.name)+'</span><button type="button" data-remove-attachment="'+index+'" title="移除此附件" aria-label="移除 '+esc(file.name)+'">×</button></div></li>';
+   attachmentPath(file.name)+'<button type="button" data-remove-attachment="'+index+'" title="移除此附件" aria-label="移除 '+esc(file.name)+'">×</button></div></li>';
  }).join('');
+ for(const leaf of $('attachments-list').querySelectorAll('.path-leaf'))if(leaf.textContent)attachmentLeafResize.observe(leaf);
 }
 $('attachments-list').addEventListener('load',event=>{
  const img=event.target;

@@ -45,9 +45,15 @@ import CoreText
         return NSFont(descriptor: font.fontDescriptor.addingAttributes([.cascadeList: [descriptor]]), size: font.pointSize) ?? font
     }
 
-    static func label(_ text: String, size: CGFloat, ink: NSColor) -> NSAttributedString {
+    static func label(_ text: String, size: CGFloat, ink: NSColor, emojiRole: AIReadingEmoji.Role? = nil) -> NSAttributedString {
         let latin = segoe.flatMap { NSFont(descriptor: $0, size: size) } ?? .systemFont(ofSize: size)
-        let label = NSMutableAttributedString(string: text, attributes: [.font: latin, .foregroundColor: ink])
+        let attributes: [NSAttributedString.Key: Any] = [.font: latin, .foregroundColor: ink]
+        let label: NSMutableAttributedString
+        if let emojiRole {
+            label = NSMutableAttributedString(attributedString: AIReadingEmoji.style(text, attributes: attributes, role: emojiRole))
+        } else {
+            label = NSMutableAttributedString(string: text, attributes: attributes)
+        }
         if let han = yaHei.flatMap({ NSFont(descriptor: $0, size: size) }) {
             var offset = 0
             for character in text {

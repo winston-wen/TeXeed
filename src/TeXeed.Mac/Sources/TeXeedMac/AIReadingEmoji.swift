@@ -5,7 +5,7 @@ import CoreText
 /// allowed here; the system's Apple Color Emoji face has bitmap glyphs.
 @MainActor enum AIReadingEmoji {
     enum Role {
-        case body, link, preview
+        case body, link, preview, attachmentPath
     }
 
     private struct Glyph {
@@ -98,6 +98,10 @@ import CoreText
                 inkAxis = 0.1875 * body.pointSize
             case .link:
                 pointSize = probeSize * body.pointSize / glyph.advance
+                inkAxis = axis(for: body)
+            case .attachmentPath:
+                // Segoe UI Emoji advances 17.849 DIP at the attachment row's 13 DIP.
+                pointSize = probeSize * body.pointSize * 1.373 / glyph.advance
                 inkAxis = axis(for: body)
             case .preview:
                 pointSize = probeSize * 0.845 * body.pointSize / glyph.inkHeight

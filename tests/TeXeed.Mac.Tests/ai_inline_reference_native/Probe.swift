@@ -41,7 +41,7 @@ import AppKit
         try await until("Notebook visible") { pane.draft == "主草稿不动" }
         pane.layoutSubtreeIfNeeded()
         let refs: NSButton = try need(all(pane).compactMap { $0 as? NSButton }.first { $0.title == "引用 · 2" }, "Reference anchor")
-        let badge = CommandLine.arguments.contains("--pasted") ? "附件 · 2" : "附件 · 3"
+        let badge = CommandLine.arguments.contains("--paths") ? "附件 · 4" : CommandLine.arguments.contains("--pasted") ? "附件 · 2" : "附件 · 3"
         let attachments: NSButton = try need(all(pane).compactMap { $0 as? NSButton }.first { $0.title == badge }, "Attachment anchor")
         func panel() -> NSWindow? { window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ItemsPopup" } }
         func node<T>(_ child: NSWindow, _ suffix: String) throws -> T {
@@ -53,6 +53,62 @@ import AppKit
             let converted = content.convert(view.bounds, from: view)
             return [converted.minX, content.isFlipped ? converted.minY : content.bounds.height - converted.maxY,
                 converted.width, converted.height]
+        }
+        if CommandLine.arguments.contains("--paths") {
+            let legacy = CommandLine.arguments.contains("--legacy")
+            var samples = [String:Any]()
+            window.setContentSize(NSSize(width:860,height:727))
+            pane.layoutSubtreeIfNeeded()
+            let start = ProcessInfo.processInfo.systemUptime
+            let initial = heap()
+            attachments.performClick(nil)
+            let dispatch = (ProcessInfo.processInfo.systemUptime-start)*1000
+            let popup = try need(panel(),"Attachment list")
+            let content = try need(popup.contentView,"Attachment surface")
+            try await until("Image file thumbnail") {
+                all(content).contains { ($0 as? NSImageView)?.image != nil && !$0.isHiddenOrHasHiddenAncestor }
+            }
+            for width in [860,380,860] {
+                let label = samples.isEmpty ? "initial" : width == 380 ? "narrow" : "restored"
+                let bytes = samples.isEmpty ? initial : heap()
+                let begin = samples.isEmpty ? start : ProcessInfo.processInfo.systemUptime
+                window.setContentSize(NSSize(width:CGFloat(width),height:727))
+                pane.layoutSubtreeIfNeeded()
+                let sync = samples.isEmpty ? dispatch : (ProcessInfo.processInfo.systemUptime-begin)*1000
+                try await Task.sleep(for:.milliseconds(130))
+                content.layoutSubtreeIfNeeded()
+                let views = all(content).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+                let settled = (ProcessInfo.processInfo.systemUptime-begin)*1000
+                let delta = heap()-bytes
+                let paths = views.compactMap { $0 as? AIAttachmentPathLabel }.sorted { box($0,in:popup)[1] < box($1,in:popup)[1] }
+                let buttons = views.compactMap { $0 as? NSButton }.filter { $0.title == "×" }.sorted { box($0,in:popup)[1] < box($1,in:popup)[1] }
+                try check(paths.count == 4 && buttons.count == 4,"Missing paths")
+                let widths = paths.map { Mirror(reflecting:$0).descendant("segmentWidths") as? [CGFloat] ?? [] }
+                samples[label] = ["syncMs":sync,"settledMs":settled,"liveBytes":delta,
+                    "controls":views.filter { $0 is NSControl }.count,"views":views.count,
+                    "window":[popup.frame.width,popup.frame.height],"paths":paths.map { box($0,in:popup) },
+                    "segments":widths,"text":paths.map(\.displayedPath),"buttons":buttons.map { box($0,in:popup) }] as [String:Any]
+                if !legacy {
+                    try check(paths.allSatisfy { $0.toolTip == $0.fullPath && $0.superview?.toolTip == $0.fullPath },"Tooltip lost path")
+                    try check(paths[1].displayedPath.hasSuffix("…") && paths[2].displayedPath.hasSuffix("\\OK\\") &&
+                        paths[3].displayedPath.hasSuffix("复核End\\") && paths[3].displayedPath.contains("\\…"),"Path clipping: \(paths.map(\.displayedPath))")
+                    try matches([widths[3][0]], [min(34, AIBranchNavigationTypography.advance("C:\\X",size:13))])
+                    try matches([box(paths[0],in:popup)[0]],[79])
+                    try matches([box(paths[1],in:popup)[2]],[width==860 ? 403.11 : 279.11])
+                    for i in paths.indices {
+                        let frame = box(paths[i],in:popup)
+                        let remove = box(buttons[i],in:popup)
+                        try matches([frame[1]+frame[3]/2],[remove[1]+remove[3]/2])
+                        try click(paths[i])
+                        try check(popup.firstResponder is NSStackView && panel() === popup,"Filename click left list")
+                        if label == "initial" {
+                            try paths[i].dataWithPDF(inside:paths[i].bounds).write(to:URL(fileURLWithPath:root).appendingPathComponent("path-\(i).pdf"))
+                        }
+                    }
+                }
+            }
+            FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject:samples,options:.sortedKeys)+Data([10]))
+            return
         }
         if CommandLine.arguments.contains("--pasted") {
             let narrow = CommandLine.arguments.contains("--narrow")
