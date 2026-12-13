@@ -20,7 +20,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       c.draft='主草稿不动';
       c.entries=[
         {id:'source',number:1,title:'main.tex · 源码批注',question:'源码批注',sources:[{file:'main.tex',text:'合成源文'}],selected:true},
-        {id:'pdf',number:2,title:'PDF 第 1 页',question:'PDF 批注',pdf:[2,2,1].map(page=>({page,image:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='})),selected:true}
+        {id:'pdf',number:2,title:'第十二章 🌱 Review notes — 混排检验：正文引文、术语与 figure captions，Appendix A.2 补录独立标题及边界确认—最终保存副本',question:'PDF 批注',pdf:[2,2,1].map(page=>({page,image:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='})),selected:true}
       ];
       const region=document.createElement('canvas');
       region.width=1600;region.height=1000;
@@ -47,6 +47,14 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await page.locator('#entries').isVisible(),true);
     await page.keyboard.press('Tab');
     assert.equal(await focus(),'entries');
+    for(const field of ['remove','select','preview','question']){
+      await page.keyboard.press('Tab');
+      assert(await page.locator('[data-'+field+'=source]').evaluate(n=>n===document.activeElement),field);
+    }
+    await page.locator('.entry-title').first().click();
+    assert.equal(await focus(),'entries');
+    assert(await page.locator('[data-select=source]').isChecked());
+    assert.equal(await page.locator('[data-preview=source]').getAttribute('aria-expanded'),'false');
     await page.locator('#entries-button').focus();
     await page.keyboard.press('Tab');
     assert.equal(await focus(),'attachments-button');
@@ -57,10 +65,14 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const r=await page.evaluate(()=>{
       const popup=document.querySelector('#entries-dialog').getBoundingClientRect();
       const rect=s=>{const t=document.querySelector(s).getBoundingClientRect();return [t.x-popup.x,t.y-popup.y,t.width,t.height];};
-      return {height:popup.height, checkbox:rect('[data-select=source]'), first:rect('[data-question=source]'),second:rect('[data-question=pdf]')};
+      return {height:popup.height, title:rect('.entry-title'), remove:rect('[data-remove=source]'), checkbox:rect('[data-select=source]'), first:rect('[data-question=source]'),second:rect('[data-question=pdf]')};
     });
     const equalPosition=(got,expected)=>assert(got.every((v,i)=>Math.abs(v-expected[i])<0.2),JSON.stringify({got,expected}));
     assert(Math.abs(r.height-266.24)<1.15,JSON.stringify(r));
+    equalPosition(r.title,[36,77.58,399.11,17.29]);
+    equalPosition(r.remove,[438.11,76.58,22.89,19.29]);
+    assert(await page.locator('.entry-title').last().evaluate(n=>
+      n.textContent==='#2 · '+n.title && n.scrollWidth>n.clientWidth && getComputedStyle(n).textOverflow==='ellipsis'));
     equalPosition(r.checkbox,[16,79.23,14,14]); // check glyph; the 20 px cell includes right spacing
     equalPosition(r.first,[16,123.16,448,30.25]);
     equalPosition(r.second,[16,212.99,448,30.25]);

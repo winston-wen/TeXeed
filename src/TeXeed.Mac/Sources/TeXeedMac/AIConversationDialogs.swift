@@ -37,6 +37,11 @@ import AppKit
             return true
         }
         guard referenceList && referencesExpanded else { return false }
+        let firstRow = list.arrangedSubviews.first as? AIInlineReferenceRow
+        if !reverse && panel.firstResponder === list, let firstRow {
+            return panel.makeFirstResponder(firstRow.firstStop)
+        }
+        if reverse, let firstRow, panel.firstResponder === firstRow.firstStop { return panel.makeFirstResponder(list) }
         if !reverse && panel.firstResponder === referenceHeading { return panel.makeFirstResponder(list) }
         if reverse && panel.firstResponder === list { return panel.makeFirstResponder(referenceHeading) }
         var target = panel.firstResponder as? NSView
@@ -51,7 +56,7 @@ import AppKit
     private let attachmentTitle = NSTextField(labelWithString: "附件")
     private let referenceHeading = AIItemsDisclosure("引用与批注")
     private lazy var referenceHeader = referenceHeading.header(bottom: 0)
-    private let done = AttachmentButton("完成", fire: {})
+    private let done = AIItemsButton("完成", fire: {})
     private var surfaceWidth: NSLayoutConstraint!
     private var scrollHeight: NSLayoutConstraint!
     private var scrollInset: NSLayoutConstraint!

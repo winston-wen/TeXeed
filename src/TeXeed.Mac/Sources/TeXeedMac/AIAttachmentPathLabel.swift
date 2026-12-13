@@ -15,7 +15,7 @@ import CoreText
 
         @MainActor init(_ text: String) {
             self.text = text
-            let label = AIBranchNavigationTypography.label(text, size: 13, ink: .labelColor, emojiRole: .attachmentPath)
+            let label = AIBranchNavigationTypography.label(text, size: 13, ink: .labelColor, emojiRole: .itemLabel)
             line = CTLineCreateWithAttributedString(label)
             width = ceil(CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) * 300) / 300
         }

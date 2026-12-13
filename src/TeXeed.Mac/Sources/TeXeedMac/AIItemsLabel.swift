@@ -1,0 +1,71 @@
+import AppKit
+import CoreText
+
+/// The popup uses a 17.29 DIP line with the baseline 14.027 DIP below its top.
+@MainActor private enum ItemText {
+    static func line(_ text: String, color: NSColor) -> CTLine {
+        CTLineCreateWithAttributedString(AIBranchNavigationTypography.label(
+            text, size: 13, ink: color, emojiRole: .itemLabel))
+    }
+
+    static func draw(_ line: CTLine, in view: NSView, centered: Bool = false) {
+        guard let cg = NSGraphicsContext.current?.cgContext else { return }
+        cg.saveGState()
+        defer { cg.restoreGState() }
+        cg.clip(to: view.bounds)
+        let direction: CGFloat = view.isFlipped ? -1 : 1
+        cg.textMatrix = CGAffineTransform(scaleX: 1, y: direction)
+        let x = centered ? view.bounds.midX - CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) / 2 : 0
+        cg.textPosition = CGPoint(x: x, y: view.bounds.midY + direction * (17.29 / 2 - 14.027))
+        CTLineDraw(line, cg)
+    }
+}
+
+@MainActor final class AIItemsLabel: NSTextField {
+    var isReferenceTitle = false
+    private(set) var visibleTitle = ""
+    private var line: CTLine?
+    private var width: CGFloat = -1
+    override var alignmentRectInsets: NSEdgeInsets { .init() }
+    override var intrinsicContentSize: NSSize { NSSize(width: NSView.noIntrinsicMetric, height: 17.29) }
+    override var stringValue: String {
+        didSet { if oldValue != stringValue { width = -1; needsDisplay = true } }
+    }
+    override var textColor: NSColor? {
+        didSet { if oldValue != textColor { width = -1; needsDisplay = true } }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        // Retain the unsnapped width between the checkbox and the two delete margins.
+        let available = isReferenceTitle ? (superview?.bounds.width ?? 0) - 20 - 22.89 - 6 : bounds.width
+        if width != available {
+            width = available
+            let color = textColor ?? .labelColor
+            let text = stringValue
+            let full = ItemText.line(text, color: color)
+            if CGFloat(CTLineGetTypographicBounds(full, nil, nil, nil)) > available {
+                let limit = available - AIBranchNavigationTypography.advance("…", size: 13)
+                let end = text.indices.first { index in
+                    let offset = text.index(after: index).utf16Offset(in: text)
+                    return CTLineGetOffsetForStringIndex(full, offset, nil) > limit
+                } ?? text.endIndex
+                visibleTitle = String(text[..<end]) + "…"
+                line = ItemText.line(visibleTitle, color: color)
+            } else {
+                visibleTitle = text
+                line = full
+            }
+        }
+        if let line { ItemText.draw(line, in: self) }
+    }
+}
+
+@MainActor final class AIItemsButton: ActionButton {
+    override var acceptsFirstResponder: Bool { isEnabled }
+    override var handlesKeyboardActivation: Bool { true }
+    override func draw(_ dirtyRect: NSRect) {
+        let color = contentTintColor ?? .labelColor
+        let ink = color.withAlphaComponent(isEnabled ? (isHighlighted ? 0.65 : 1) : 0.4)
+        ItemText.draw(ItemText.line(title, color: ink), in: self, centered: true)
+    }
+}

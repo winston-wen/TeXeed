@@ -17,8 +17,8 @@ import ImageIO
     }
 
     private let check = AICheckBox(label: "", selected: false, changed: nil)
-    private let name = NSTextField(labelWithString: "")
-    private let remove = ActionButton("×", fire: {})
+    private let name = AIItemsLabel(labelWithString: "")
+    private let remove = AIItemsButton("×", fire: {})
     private let detailsButton = AIItemsDisclosure("查看上下文")
     private let context = NSStackView()
     private let editor = AICommentTextView()
@@ -48,6 +48,7 @@ import ImageIO
         let header = NSView()
         check.controlSize = .small
         check.translatesAutoresizingMaskIntoConstraints = false
+        name.isReferenceTitle = true
         name.font = .systemFont(ofSize: 13)
         name.lineBreakMode = .byTruncatingTail
         name.maximumNumberOfLines = 1
@@ -64,7 +65,7 @@ import ImageIO
             check.heightAnchor.constraint(equalToConstant: 14),
             name.leadingAnchor.constraint(equalTo: check.trailingAnchor),
             name.centerYAnchor.constraint(equalTo: header.centerYAnchor),
-            name.trailingAnchor.constraint(lessThanOrEqualTo: remove.leadingAnchor, constant: -3),
+            name.trailingAnchor.constraint(equalTo: remove.leadingAnchor, constant: -3),
             remove.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -3),
             remove.topAnchor.constraint(equalTo: header.topAnchor),
             remove.bottomAnchor.constraint(equalTo: header.bottomAnchor),
@@ -268,15 +269,21 @@ import ImageIO
         return group
     }
 
+    var firstStop: NSView {
+        if remove.isEnabled { return remove }
+        return check.isEnabled ? check : detailsButton
+    }
+
     func moveFocus(in panel: NSPanel, reverse: Bool) -> Bool {
         guard !editor.hasMarkedText() else { return false }
         if panel.firstResponder === editor && !reverse {
             editor.insertText("\t", replacementRange: editor.selectedRange())
             return true
         }
-        guard !context.isHidden else { return false }
-        var stops: [NSView] = [detailsButton]
-        for group in context.arrangedSubviews.compactMap({ $0 as? Section }) {
+        // DockPanel declares the right-docked delete button before the checkbox.
+        var stops: [NSView] = [remove, check, detailsButton].filter { $0.isEnabled }
+        if reverse, panel.firstResponder === stops.first { return false }
+        for case let group as Section in context.arrangedSubviews where !context.isHidden {
             stops.append(group)
             for item in group.arrangedSubviews {
                 if let box = item as? SourceScroll { stops.append(box.text) }
@@ -292,7 +299,7 @@ import ImageIO
         let target = stops[next]
         if let field = target as? NSTextView, let box = field.enclosingScrollView {
             box.scrollToVisible(box.bounds)
-        } else if target === detailsButton || target is PDFSnapshot { target.scrollToVisible(target.bounds) }
+        } else if target is NSButton || target is PDFSnapshot { target.scrollToVisible(target.bounds) }
         return true
     }
 
@@ -696,7 +703,7 @@ import ImageIO
 
 /// Label geometry is independent of the platform button cell's padding.
 @MainActor final class AIItemsDisclosure: ActionButton {
-    private let label = NSTextField(labelWithString: "")
+    private let label = AIItemsLabel(labelWithString: "")
     private var arrowColor = Palette(dark: true).muted
     // WPF Theme.xaml Expander uses a stroked path with a miter join and flat ends.
     private static let arrow: NSBezierPath = {

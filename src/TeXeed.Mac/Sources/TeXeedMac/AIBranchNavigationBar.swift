@@ -58,7 +58,9 @@ import CoreText
             var offset = 0
             for character in text {
                 let length = String(character).utf16.count
-                if let code = character.unicodeScalars.first?.value, (0x3400...0x9FFF).contains(code) {
+                if let code = character.unicodeScalars.first?.value,
+                   (0x3400...0x9FFF).contains(code) ||
+                   (emojiRole == .itemLabel && ((0x3000...0x303F).contains(code) || (0xFF01...0xFF60).contains(code))) {
                     label.addAttribute(.font, value: han, range: NSRange(location: offset, length: length))
                 }
                 offset += length

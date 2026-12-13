@@ -54,6 +54,71 @@ import AppKit
             return [converted.minX, content.isFlipped ? converted.minY : content.bounds.height - converted.maxY,
                 converted.width, converted.height]
         }
+        if CommandLine.arguments.contains("--titles") {
+            let legacy = CommandLine.arguments.contains("--legacy")
+            var samples = [String:Any]()
+            window.setContentSize(NSSize(width:860,height:727))
+            pane.layoutSubtreeIfNeeded()
+            let start = ProcessInfo.processInfo.systemUptime
+            let initial = heap()
+            refs.performClick(nil)
+            let dispatch = (ProcessInfo.processInfo.systemUptime-start)*1000
+            let popup = try need(panel(),"Reference list")
+            let content = try need(popup.contentView,"Reference surface")
+            for width in [860,380,860] {
+                let label = samples.isEmpty ? "initial" : width == 380 ? "narrow" : "restored"
+                let bytes = samples.isEmpty ? initial : heap()
+                let begin = samples.isEmpty ? start : ProcessInfo.processInfo.systemUptime
+                window.setContentSize(NSSize(width:CGFloat(width),height:727))
+                pane.layoutSubtreeIfNeeded()
+                let sync = samples.isEmpty ? dispatch : (ProcessInfo.processInfo.systemUptime-begin)*1000
+                try await Task.sleep(for:.milliseconds(130))
+                content.layoutSubtreeIfNeeded()
+                let views = all(content).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+                let settled = (ProcessInfo.processInfo.systemUptime-begin)*1000
+                let delta = heap()-bytes
+                let names = views.compactMap { $0 as? NSTextField }.filter { $0.stringValue.hasPrefix("#") }
+                    .sorted { box($0,in:popup)[1] < box($1,in:popup)[1] }
+                let deletes = views.compactMap { $0 as? NSButton }.filter { $0.title == "×" }
+                    .sorted { box($0,in:popup)[1] < box($1,in:popup)[1] }
+                try check(names.count == 2 && deletes.count == 2,"Missing titles")
+                let done = try need(views.compactMap { $0 as? NSButton }.first { $0.title == "完成" },"Done")
+                let labels = views.compactMap { $0 as? NSTextField }
+                let heading = try need(labels.first { $0.stringValue == "引用与批注 · 2" },"Heading")
+                let detail = try need(labels.first { $0.stringValue == "查看上下文" },"Context label")
+                let captions: [NSView] = [done,heading,detail]
+                let texts = names.map { Mirror(reflecting:$0).descendant("visibleTitle") as? String ?? "" }
+                samples[label] = ["syncMs":sync,"settledMs":settled,"liveBytes":delta,
+                    "controls":views.filter { $0 is NSControl }.count,"views":views.count,
+                    "captions":captions.map { box($0,in:popup) },"titles":names.map { box($0,in:popup) },"text":texts,"buttons":deletes.map { box($0,in:popup) }] as [String:Any]
+                if !legacy {
+                    let editor: NSTextView = try node(popup,"ReferenceComment.ref-source")
+                    let toggle: NSButton = try node(popup,"ReferenceCheck.ref-source")
+                    let row: NSView = try node(popup,"ReferenceRow.ref-source")
+                    let disclosure = try need(all(row).compactMap { $0 as? AIItemsDisclosure }.first,"Context")
+                    try check(names.allSatisfy { $0.toolTip == String($0.stringValue.dropFirst(5)) },"Title tooltip")
+                    try check(popup.makeFirstResponder(editor),"Focus editor")
+                    try click(names[0])
+                    let list = try need(popup.firstResponder as? NSStackView,"Title should focus list")
+                    let stops: [NSView] = [list,deletes[0],toggle,disclosure,editor]
+                    for stop in stops.dropFirst() {
+                        try key(48,characters:"\t",in:popup)
+                        try check(popup.firstResponder === stop,"Forward Tab to \(stop)")
+                    }
+                    for stop in stops.dropLast().reversed() {
+                        try key(48,characters:"\t",modifiers:.shift,in:popup)
+                        try check(popup.firstResponder === stop,"Backward Tab to \(stop)")
+                    }
+                    if label == "initial" {
+                        for (i,item) in (names + deletes + captions).enumerated() {
+                            try item.dataWithPDF(inside:item.bounds).write(to:URL(fileURLWithPath:root).appendingPathComponent("title-\(i).pdf"))
+                        }
+                    }
+                }
+            }
+            FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject:samples,options:.sortedKeys)+Data([10]))
+            return
+        }
         if CommandLine.arguments.contains("--paths") {
             let legacy = CommandLine.arguments.contains("--legacy")
             var samples = [String:Any]()

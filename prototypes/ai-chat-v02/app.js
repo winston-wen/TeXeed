@@ -829,7 +829,7 @@ function renderEntries(){
  $('entries').innerHTML=references.map(e=>{
   const id=esc(e.id),protect=running||protectedAnnotation(e);
   const removeLabel=branchOriginEntry(e)?'追问出处暂不可删除':'移除此引用';
-  return '<section class="entry" data-entry="'+id+'"><div class="entry-head"><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+id+'" '+(e.selected?'checked':'')+(running?' disabled':'')+'><span class="entry-title" title="'+esc(e.title)+'">#'+e.number+' · '+esc(e.title)+'</span><button class="entry-remove" data-remove="'+id+'" aria-label="'+removeLabel+'" title="'+removeLabel+'" '+(protect?'disabled':'')+'>×</button></div>'+
+  return '<section class="entry" data-entry="'+id+'"><div class="entry-head"><button class="entry-remove" data-remove="'+id+'" aria-label="'+removeLabel+'" title="'+removeLabel+'" '+(protect?'disabled':'')+'>×</button><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+id+'" '+(e.selected?'checked':'')+(running?' disabled':'')+'><span class="entry-title" title="'+esc(e.title)+'">#'+e.number+' · '+esc(e.title)+'</span></div>'+
    '<button class="entry-context-preview" data-preview="'+id+'" aria-expanded="'+!!e.contextExpanded+'">'+$('entries-heading').firstElementChild.outerHTML+'查看上下文</button><div class="entry-context-body" '+(e.contextExpanded?'data-rendered="true">'+referenceContextHtml(e):'hidden>')+'</div>'+
    '<textarea class="entry-question" rows="1" data-inline-reference data-question="'+id+'" aria-label="圈点 '+e.number+' 的单独说明" '+(running?'disabled':'')+'>'+esc(e.question)+'</textarea>'+
    '<div class="entry-images">'+inlineCommentImages(e)+'</div></section>';
@@ -1898,7 +1898,11 @@ async function copy(text){try{await navigator.clipboard.writeText(text);}catch{$
 function mdMath(text){return text.replace(/\\\[([\s\S]*?)\\\]/g,(_,s)=>'$$\n'+s.trim()+'$$\n').replace(/\\\(([\s\S]*?)\\\)/g,(_,s)=>' $'+s.trim()+'$ ');}
 $('entries').addEventListener('input',e=>{const id=e.target.dataset.question;if(id){const n=current().entries.find(e=>e.id===id);n.question=e.target.value;if(editing===id)$('annotation-input').value=n.question;persist();}});
 $('entries').addEventListener('change',e=>{const id=e.target.dataset.select;if(id){current().entries.find(e=>e.id===id).selected=e.target.checked;record('select-entry',{id,selected:e.target.checked});}});
-$('entries').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(b)removeEntry(b.dataset.remove);});
+$('entries').addEventListener('click',e=>{
+ if(e.target.closest('.entry-title'))$('entries').focus({preventScroll:true});
+ const b=e.target.closest('[data-remove]');
+ if(b)removeEntry(b.dataset.remove);
+});
 $('annotation-input').oninput=()=>{const e=annotationOwner?.entries.find(e=>e.id===editing);if(!e)return;e.question=$('annotation-input').value;const field=$('entries').querySelector('[data-question="'+e.id+'"]');if(field)field.value=e.question;if(annotationCanDrag){resetAnnotationDelete();sizeAnswerAnnotation();positionEditor();}updateAnnotationDeleteHint();persist();};
 $('send-annotation').onclick=()=>confirmAnnotation(editing);
 let deleteKeyboardAt=0;
