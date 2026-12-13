@@ -23,6 +23,8 @@ def fixture():
 
 def verify_text(folder, sample, theme, width):
     glyphs = sample["glyphs"]
+    assert glyphs["reusedTitles"] == 5
+    assert glyphs["wheelOpened"] == ["fixture-3"] and glyphs["wheelFocus"] == "window"
     assert glyphs["buttonFocus"] == glyphs["afterPage"] == "搜索历史对话"
     assert glyphs["afterSearchButton"] == "搜索 AI 历史对话"
     assert glyphs["pageEnter"] == "历史页码"
@@ -68,6 +70,7 @@ def main():
     cli.add_argument("--baseline")
     cli.add_argument("--baseline-probe", type=Path)
     cli.add_argument("--raw", action="store_true")
+    cli.add_argument("--cycles", type=int, default=0, help="Repeat opening, canceling a rename, filtering and paging")
     args = cli.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="history-workspace-"))
@@ -84,9 +87,11 @@ def main():
             (home / faces).symlink_to(Path.home() / faces, target_is_directory=True)
         project = folder / "project"
         dest = storage["seed"](folder / "core", project, fixture(), "fixture-0")
-        call = subprocess.run([program, project, str(width), theme], text=True, capture_output=True, timeout=35,
+        original = dest.read_bytes() if args.cycles else None
+        call = subprocess.run([program, project, str(width), theme], text=True, capture_output=True, timeout=35 + 4 * args.cycles,
                               env=dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(folder / "core"),
                                        TEXEED_MAC_BRIDGE=str(args.bridge.resolve()),
+                                       **({"TEXEED_HISTORY_CYCLES": str(args.cycles)} if args.cycles else {}),
                                        **({"TEXEED_HISTORY_CAPTURE":str(folder)} if capture else {})))
         (folder / "native.log").write_text(call.stderr)
         if call.returncode:
@@ -95,12 +100,22 @@ def main():
         if capture and not args.raw:
             verify_text(folder, sample, theme, width)
         (folder / "native.json").write_text(json.dumps(sample, ensure_ascii=False, indent=2) + "\n")
+        if args.cycles:
+            assert original == dest.read_bytes(), "Canceled edits changed stored history"
+            assert len(sample["samples"]) == args.cycles
+            assert all(step["visibleControls"] == 45 for step in sample["samples"])
+            return sample
         saved = json.loads(dest.read_text())
         by_id = {c["Id"]:c for c in saved["Conversations"]}
         assert len(by_id) == 19 and "fixture-7" not in by_id
         assert by_id["fixture-6"]["Title"] == "07 renamed fixture" and by_id["fixture-0"]["Title"] == "01 正在打开"
         assert by_id["fixture-4"]["Draft"] == "needle42 draft-only" and saved["FutureNotebook"]["opaque"] == [1,2,3]
         return sample
+
+    if args.cycles:
+        sample = trial(binary, "lifecycle", 876, "dark")
+        print(sample["samples"][0], sample["samples"][-1])
+        return
 
     report = {"verification": {f"{theme}/{width}": trial(binary, f"{theme}-{width}", width, theme, capture=True)
                              for theme in ("dark", "light") for width in (876,450)}}

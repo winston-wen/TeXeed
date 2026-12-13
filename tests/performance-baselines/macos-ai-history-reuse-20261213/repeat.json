@@ -1,0 +1,3550 @@
+{
+  "verification": {
+    "dark/876": {
+      "commitFocus": "window",
+      "deleteFocus": "window",
+      "deleteMs": 281.203791,
+      "entryFocus": "搜索 AI 历史对话",
+      "entryMs": 145.02225,
+      "escapeFocus": "window",
+      "filterMs": 135.269542,
+      "frames": {
+        "checkbox": [
+          18,
+          131.17000000000002,
+          28,
+          14
+        ],
+        "count": [
+          89,
+          683.71,
+          109.69999999999999,
+          17.289999999999964
+        ],
+        "empty": [
+          30,
+          132.17000000000002,
+          828,
+          533.54
+        ],
+        "hint": [
+          18,
+          99.54,
+          840,
+          14.629999999999995
+        ],
+        "list": [
+          18,
+          120.17,
+          840,
+          545.5400000000001
+        ],
+        "openBadge": [
+          821,
+          130.85500000000002,
+          33,
+          14.629999999999995
+        ],
+        "rename": [
+          46,
+          266.17,
+          778,
+          32
+        ],
+        "row": [
+          18,
+          120.17,
+          840,
+          36.000000000000014
+        ],
+        "search": [
+          18,
+          18,
+          802,
+          30.25
+        ],
+        "selected": [
+          791.873,
+          66.25,
+          66.12699999999995,
+          17.289999999999992
+        ],
+        "submit": [
+          828,
+          264.17,
+          30,
+          36
+        ],
+        "title": [
+          46,
+          127.53,
+          767,
+          21.28
+        ],
+        "上一页": [
+          770.566,
+          675.71,
+          39.216999999999985,
+          33.289999999999964
+        ],
+        "下一页": [
+          815.783,
+          675.71,
+          39.216999999999985,
+          33.289999999999964
+        ],
+        "全选": [
+          81,
+          58.25,
+          54,
+          33.28999999999999
+        ],
+        "删除所选": [
+          227,
+          58.25,
+          80,
+          33.28999999999999
+        ],
+        "刷新": [
+          21,
+          58.25,
+          54,
+          33.28999999999999
+        ],
+        "历史页码": [
+          37,
+          675.71,
+          46,
+          33.289999999999964
+        ],
+        "取消选择": [
+          141,
+          58.25,
+          80,
+          33.28999999999999
+        ],
+        "搜索历史对话": [
+          828,
+          18,
+          30,
+          30.25
+        ],
+        "跳转页码": [
+          723.566,
+          675.71,
+          41,
+          33.289999999999964
+        ]
+      },
+      "glyphs": {
+        "afterPage": "搜索历史对话",
+        "afterSearchButton": "搜索 AI 历史对话",
+        "buttonFocus": "搜索历史对话",
+        "page": {
+          "baseline": 696.777,
+          "clip": [
+            46,
+            682.5,
+            28,
+            19.5
+          ],
+          "editor": [
+            46,
+            682.71,
+            28,
+            19.5
+          ],
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "selection": [
+            0,
+            0
+          ],
+          "x": 48
+        },
+        "pageEnter": "历史页码",
+        "rename": {
+          "baseline": 288.61,
+          "clip": [
+            55,
+            273,
+            760,
+            18
+          ],
+          "editor": [
+            55,
+            273.17,
+            760,
+            20.5
+          ],
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 20,
+          "selection": [
+            6,
+            0
+          ],
+          "x": 57
+        },
+        "renameStart": {
+          "baseline": 288.44,
+          "clip": [
+            55,
+            273,
+            760,
+            18
+          ],
+          "editor": [
+            55,
+            273,
+            760,
+            20.5
+          ],
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 20,
+          "selection": [
+            0,
+            6
+          ],
+          "x": 57
+        },
+        "renameTab": [
+          "AI 对话标题",
+          "提交标题",
+          "AI 对话标题"
+        ],
+        "reusedTitles": 5,
+        "search": {
+          "baseline": 37.547,
+          "clip": [
+            27,
+            25,
+            784,
+            16.5
+          ],
+          "editor": [
+            27,
+            25,
+            784,
+            16.5
+          ],
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "selection": [
+            8,
+            0
+          ],
+          "x": 29
+        },
+        "wheelFocus": "window",
+        "wheelOpened": [
+          "fixture-3"
+        ],
+        "pdfFonts": {
+          "count": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "selected": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "prefix": [
+            "MicrosoftYaHeiUI"
+          ],
+          "hint": [
+            "MicrosoftYaHeiUI"
+          ],
+          "open": [
+            "MicrosoftYaHeiUI"
+          ],
+          "title": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "idleSearch": [
+            "Sarasa-Mono-SC-Light"
+          ],
+          "idlePage": [
+            "Sarasa-Mono-SC-Light"
+          ],
+          "refresh": [
+            "MicrosoftYaHeiUI"
+          ],
+          "next": [
+            "SegoeUI"
+          ],
+          "accept": [
+            "SegoeUISymbol"
+          ],
+          "search": [
+            "Sarasa-Mono-SC-Light"
+          ],
+          "rename": [
+            "Sarasa-Mono-SC-Light"
+          ]
+        }
+      },
+      "netHeapBytes": 8459360,
+      "opened": [
+        "fixture-8"
+      ],
+      "otherWindows": 0,
+      "renameFocus": "AI 对话标题",
+      "renameSelectionLength": 6,
+      "reverse": [
+        "跳转页码",
+        "上一页",
+        "下一页"
+      ],
+      "selectedOutsideFilter": true,
+      "settledMs": 198.93575,
+      "tab": [
+        "刷新历史",
+        "全选",
+        "取消选择",
+        "TeXeed.AI.HistoryList",
+        "01 正在打开",
+        "选择对话：02 Needle42 标题命中",
+        "02 Needle42 标题命中"
+      ],
+      "visibleControls": 45,
+      "visibleTitles": 15
+    },
+    "dark/450": {
+      "commitFocus": "window",
+      "deleteFocus": "window",
+      "deleteMs": 275.536,
+      "entryFocus": "搜索 AI 历史对话",
+      "entryMs": 156.80725,
+      "escapeFocus": "window",
+      "filterMs": 136.510167,
+      "frames": {
+        "checkbox": [
+          18,
+          131.17000000000002,
+          28,
+          14
+        ],
+        "count": [
+          89,
+          683.71,
+          109.69999999999999,
+          17.289999999999964
+        ],
+        "empty": [
+          30,
+          132.17000000000002,
+          402,
+          533.54
+        ],
+        "hint": [
+          18,
+          99.54,
+          414,
+          14.629999999999995
+        ],
+        "list": [
+          18,
+          120.17,
+          414,
+          545.5400000000001
+        ],
+        "openBadge": [
+          395,
+          130.85500000000002,
+          33,
+          14.629999999999995
+        ],
+        "rename": [
+          46,
+          266.17,
+          352,
+          32
+        ],
+        "row": [
+          18,
+          120.17,
+          414,
+          36.000000000000014
+        ],
+        "search": [
+          18,
+          18,
+          376,
+          30.25
+        ],
+        "selected": [
+          365.873,
+          66.25,
+          66.12700000000001,
+          17.289999999999992
+        ],
+        "submit": [
+          402,
+          264.17,
+          30,
+          36
+        ],
+        "title": [
+          46,
+          127.53,
+          341,
+          21.28
+        ],
+        "上一页": [
+          344.56600000000003,
+          675.71,
+          39.216999999999985,
+          33.289999999999964
+        ],
+        "下一页": [
+          389.783,
+          675.71,
+          39.216999999999985,
+          33.289999999999964
+        ],
+        "全选": [
+          81,
+          58.25,
+          54,
+          33.28999999999999
+        ],
+        "删除所选": [
+          227,
+          58.25,
+          80,
+          33.28999999999999
+        ],
+        "刷新": [
+          21,
+          58.25,
+          54,
+          33.28999999999999
+        ],
+        "历史页码": [
+          37,
+          675.71,
+          46,
+          33.289999999999964
+        ],
+        "取消选择": [
+          141,
+          58.25,
+          80,
+          33.28999999999999
+        ],
+        "搜索历史对话": [
+          402,
+          18,
+          30,
+          30.25
+        ],
+        "跳转页码": [
+          297.56600000000003,
+          675.71,
+          41,
+          33.289999999999964
+        ]
+      },
+      "glyphs": {
+        "afterPage": "搜索历史对话",
+        "afterSearchButton": "搜索 AI 历史对话",
+        "buttonFocus": "搜索历史对话",
+        "page": {
+          "baseline": 696.777,
+          "clip": [
+            46,
+            682.5,
+            28,
+            19.5
+          ],
+          "editor": [
+            46,
+            682.71,
+            28,
+            19.5
+          ],
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "selection": [
+            0,
+            0
+          ],
+          "x": 48
+        },
+        "pageEnter": "历史页码",
+        "rename": {
+          "baseline": 288.61,
+          "clip": [
+            55,
+            273,
+            334,
+            18
+          ],
+          "editor": [
+            55,
+            273.17,
+            334,
+            20.5
+          ],
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 20,
+          "selection": [
+            6,
+            0
+          ],
+          "x": 57
+        },
+        "renameStart": {
+          "baseline": 288.44,
+          "clip": [
+            55,
+            273,
+            334,
+            18
+          ],
+          "editor": [
+            55,
+            273,
+            334,
+            20.5
+          ],
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 20,
+          "selection": [
+            0,
+            6
+          ],
+          "x": 57
+        },
+        "renameTab": [
+          "AI 对话标题",
+          "提交标题",
+          "AI 对话标题"
+        ],
+        "reusedTitles": 5,
+        "search": {
+          "baseline": 37.547,
+          "clip": [
+            27,
+            25,
+            358,
+            16.5
+          ],
+          "editor": [
+            27,
+            25,
+            358,
+            16.5
+          ],
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "selection": [
+            8,
+            0
+          ],
+          "x": 29
+        },
+        "wheelFocus": "window",
+        "wheelOpened": [
+          "fixture-3"
+        ],
+        "pdfFonts": {
+          "count": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "selected": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "prefix": [
+            "MicrosoftYaHeiUI"
+          ],
+          "hint": [
+            "MicrosoftYaHeiUI"
+          ],
+          "open": [
+            "MicrosoftYaHeiUI"
+          ],
+          "title": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "idleSearch": [
+            "Sarasa-Mono-SC-Light"
+          ],
+          "idlePage": [
+            "Sarasa-Mono-SC-Light"
+          ],
+          "refresh": [
+            "MicrosoftYaHeiUI"
+          ],
+          "next": [
+            "SegoeUI"
+          ],
+          "accept": [
+            "SegoeUISymbol"
+          ],
+          "search": [
+            "Sarasa-Mono-SC-Light"
+          ],
+          "rename": [
+            "Sarasa-Mono-SC-Light"
+          ]
+        }
+      },
+      "netHeapBytes": 8416368,
+      "opened": [
+        "fixture-8"
+      ],
+      "otherWindows": 0,
+      "renameFocus": "AI 对话标题",
+      "renameSelectionLength": 6,
+      "reverse": [
+        "跳转页码",
+        "上一页",
+        "下一页"
+      ],
+      "selectedOutsideFilter": true,
+      "settledMs": 203.078625,
+      "tab": [
+        "刷新历史",
+        "全选",
+        "取消选择",
+        "TeXeed.AI.HistoryList",
+        "01 正在打开",
+        "选择对话：02 Needle42 标题命中",
+        "02 Needle42 标题命中"
+      ],
+      "visibleControls": 45,
+      "visibleTitles": 15
+    },
+    "light/876": {
+      "commitFocus": "window",
+      "deleteFocus": "window",
+      "deleteMs": 289.171458,
+      "entryFocus": "搜索 AI 历史对话",
+      "entryMs": 143.673791,
+      "escapeFocus": "window",
+      "filterMs": 137.329667,
+      "frames": {
+        "checkbox": [
+          18,
+          131.17000000000002,
+          28,
+          14
+        ],
+        "count": [
+          89,
+          683.71,
+          109.69999999999999,
+          17.289999999999964
+        ],
+        "empty": [
+          30,
+          132.17000000000002,
+          828,
+          533.54
+        ],
+        "hint": [
+          18,
+          99.54,
+          840,
+          14.629999999999995
+        ],
+        "list": [
+          18,
+          120.17,
+          840,
+          545.5400000000001
+        ],
+        "openBadge": [
+          821,
+          130.85500000000002,
+          33,
+          14.629999999999995
+        ],
+        "rename": [
+          46,
+          266.17,
+          778,
+          32
+        ],
+        "row": [
+          18,
+          120.17,
+          840,
+          36.000000000000014
+        ],
+        "search": [
+          18,
+          18,
+          802,
+          30.25
+        ],
+        "selected": [
+          791.873,
+          66.25,
+          66.12699999999995,
+          17.289999999999992
+        ],
+        "submit": [
+          828,
+          264.17,
+          30,
+          36
+        ],
+        "title": [
+          46,
+          127.53,
+          767,
+          21.28
+        ],
+        "上一页": [
+          770.566,
+          675.71,
+          39.216999999999985,
+          33.289999999999964
+        ],
+        "下一页": [
+          815.783,
+          675.71,
+          39.216999999999985,
+          33.289999999999964
+        ],
+        "全选": [
+          81,
+          58.25,
+          54,
+          33.28999999999999
+        ],
+        "删除所选": [
+          227,
+          58.25,
+          80,
+          33.28999999999999
+        ],
+        "刷新": [
+          21,
+          58.25,
+          54,
+          33.28999999999999
+        ],
+        "历史页码": [
+          37,
+          675.71,
+          46,
+          33.289999999999964
+        ],
+        "取消选择": [
+          141,
+          58.25,
+          80,
+          33.28999999999999
+        ],
+        "搜索历史对话": [
+          828,
+          18,
+          30,
+          30.25
+        ],
+        "跳转页码": [
+          723.566,
+          675.71,
+          41,
+          33.289999999999964
+        ]
+      },
+      "glyphs": {
+        "afterPage": "搜索历史对话",
+        "afterSearchButton": "搜索 AI 历史对话",
+        "buttonFocus": "搜索历史对话",
+        "page": {
+          "baseline": 696.777,
+          "clip": [
+            46,
+            682.5,
+            28,
+            19.5
+          ],
+          "editor": [
+            46,
+            682.71,
+            28,
+            19.5
+          ],
+          "font": "Sarasa-Mono-SC-Regular",
+          "height": 16.25,
+          "selection": [
+            0,
+            0
+          ],
+          "x": 48
+        },
+        "pageEnter": "历史页码",
+        "rename": {
+          "baseline": 288.61,
+          "clip": [
+            55,
+            273,
+            760,
+            18
+          ],
+          "editor": [
+            55,
+            273.17,
+            760,
+            20.5
+          ],
+          "font": "Sarasa-Mono-SC-Regular",
+          "height": 20,
+          "selection": [
+            6,
+            0
+          ],
+          "x": 57
+        },
+        "renameStart": {
+          "baseline": 288.44,
+          "clip": [
+            55,
+            273,
+            760,
+            18
+          ],
+          "editor": [
+            55,
+            273,
+            760,
+            20.5
+          ],
+          "font": "Sarasa-Mono-SC-Regular",
+          "height": 20,
+          "selection": [
+            0,
+            6
+          ],
+          "x": 57
+        },
+        "renameTab": [
+          "AI 对话标题",
+          "提交标题",
+          "AI 对话标题"
+        ],
+        "reusedTitles": 5,
+        "search": {
+          "baseline": 37.547,
+          "clip": [
+            27,
+            25,
+            784,
+            16.5
+          ],
+          "editor": [
+            27,
+            25,
+            784,
+            16.5
+          ],
+          "font": "Sarasa-Mono-SC-Regular",
+          "height": 16.25,
+          "selection": [
+            8,
+            0
+          ],
+          "x": 29
+        },
+        "wheelFocus": "window",
+        "wheelOpened": [
+          "fixture-3"
+        ],
+        "pdfFonts": {
+          "count": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "selected": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "prefix": [
+            "MicrosoftYaHeiUI"
+          ],
+          "hint": [
+            "MicrosoftYaHeiUI"
+          ],
+          "open": [
+            "MicrosoftYaHeiUI"
+          ],
+          "title": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "idleSearch": [
+            "Sarasa-Mono-SC-Regular"
+          ],
+          "idlePage": [
+            "Sarasa-Mono-SC-Regular"
+          ],
+          "refresh": [
+            "MicrosoftYaHeiUI"
+          ],
+          "next": [
+            "SegoeUI"
+          ],
+          "accept": [
+            "SegoeUISymbol"
+          ],
+          "search": [
+            "Sarasa-Mono-SC-Regular"
+          ],
+          "rename": [
+            "Sarasa-Mono-SC-Regular"
+          ]
+        }
+      },
+      "netHeapBytes": 8452640,
+      "opened": [
+        "fixture-8"
+      ],
+      "otherWindows": 0,
+      "renameFocus": "AI 对话标题",
+      "renameSelectionLength": 6,
+      "reverse": [
+        "跳转页码",
+        "上一页",
+        "下一页"
+      ],
+      "selectedOutsideFilter": true,
+      "settledMs": 190.941416,
+      "tab": [
+        "刷新历史",
+        "全选",
+        "取消选择",
+        "TeXeed.AI.HistoryList",
+        "01 正在打开",
+        "选择对话：02 Needle42 标题命中",
+        "02 Needle42 标题命中"
+      ],
+      "visibleControls": 45,
+      "visibleTitles": 15
+    },
+    "light/450": {
+      "commitFocus": "window",
+      "deleteFocus": "window",
+      "deleteMs": 290.006958,
+      "entryFocus": "搜索 AI 历史对话",
+      "entryMs": 145.051542,
+      "escapeFocus": "window",
+      "filterMs": 139.219625,
+      "frames": {
+        "checkbox": [
+          18,
+          131.17000000000002,
+          28,
+          14
+        ],
+        "count": [
+          89,
+          683.71,
+          109.69999999999999,
+          17.289999999999964
+        ],
+        "empty": [
+          30,
+          132.17000000000002,
+          402,
+          533.54
+        ],
+        "hint": [
+          18,
+          99.54,
+          414,
+          14.629999999999995
+        ],
+        "list": [
+          18,
+          120.17,
+          414,
+          545.5400000000001
+        ],
+        "openBadge": [
+          395,
+          130.85500000000002,
+          33,
+          14.629999999999995
+        ],
+        "rename": [
+          46,
+          266.17,
+          352,
+          32
+        ],
+        "row": [
+          18,
+          120.17,
+          414,
+          36.000000000000014
+        ],
+        "search": [
+          18,
+          18,
+          376,
+          30.25
+        ],
+        "selected": [
+          365.873,
+          66.25,
+          66.12700000000001,
+          17.289999999999992
+        ],
+        "submit": [
+          402,
+          264.17,
+          30,
+          36
+        ],
+        "title": [
+          46,
+          127.53,
+          341,
+          21.28
+        ],
+        "上一页": [
+          344.56600000000003,
+          675.71,
+          39.216999999999985,
+          33.289999999999964
+        ],
+        "下一页": [
+          389.783,
+          675.71,
+          39.216999999999985,
+          33.289999999999964
+        ],
+        "全选": [
+          81,
+          58.25,
+          54,
+          33.28999999999999
+        ],
+        "删除所选": [
+          227,
+          58.25,
+          80,
+          33.28999999999999
+        ],
+        "刷新": [
+          21,
+          58.25,
+          54,
+          33.28999999999999
+        ],
+        "历史页码": [
+          37,
+          675.71,
+          46,
+          33.289999999999964
+        ],
+        "取消选择": [
+          141,
+          58.25,
+          80,
+          33.28999999999999
+        ],
+        "搜索历史对话": [
+          402,
+          18,
+          30,
+          30.25
+        ],
+        "跳转页码": [
+          297.56600000000003,
+          675.71,
+          41,
+          33.289999999999964
+        ]
+      },
+      "glyphs": {
+        "afterPage": "搜索历史对话",
+        "afterSearchButton": "搜索 AI 历史对话",
+        "buttonFocus": "搜索历史对话",
+        "page": {
+          "baseline": 696.777,
+          "clip": [
+            46,
+            682.5,
+            28,
+            19.5
+          ],
+          "editor": [
+            46,
+            682.71,
+            28,
+            19.5
+          ],
+          "font": "Sarasa-Mono-SC-Regular",
+          "height": 16.25,
+          "selection": [
+            0,
+            0
+          ],
+          "x": 48
+        },
+        "pageEnter": "历史页码",
+        "rename": {
+          "baseline": 288.61,
+          "clip": [
+            55,
+            273,
+            334,
+            18
+          ],
+          "editor": [
+            55,
+            273.17,
+            334,
+            20.5
+          ],
+          "font": "Sarasa-Mono-SC-Regular",
+          "height": 20,
+          "selection": [
+            6,
+            0
+          ],
+          "x": 57
+        },
+        "renameStart": {
+          "baseline": 288.44,
+          "clip": [
+            55,
+            273,
+            334,
+            18
+          ],
+          "editor": [
+            55,
+            273,
+            334,
+            20.5
+          ],
+          "font": "Sarasa-Mono-SC-Regular",
+          "height": 20,
+          "selection": [
+            0,
+            6
+          ],
+          "x": 57
+        },
+        "renameTab": [
+          "AI 对话标题",
+          "提交标题",
+          "AI 对话标题"
+        ],
+        "reusedTitles": 5,
+        "search": {
+          "baseline": 37.547,
+          "clip": [
+            27,
+            25,
+            358,
+            16.5
+          ],
+          "editor": [
+            27,
+            25,
+            358,
+            16.5
+          ],
+          "font": "Sarasa-Mono-SC-Regular",
+          "height": 16.25,
+          "selection": [
+            8,
+            0
+          ],
+          "x": 29
+        },
+        "wheelFocus": "window",
+        "wheelOpened": [
+          "fixture-3"
+        ],
+        "pdfFonts": {
+          "count": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "selected": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "prefix": [
+            "MicrosoftYaHeiUI"
+          ],
+          "hint": [
+            "MicrosoftYaHeiUI"
+          ],
+          "open": [
+            "MicrosoftYaHeiUI"
+          ],
+          "title": [
+            "MicrosoftYaHeiUI",
+            "SegoeUI"
+          ],
+          "idleSearch": [
+            "Sarasa-Mono-SC-Regular"
+          ],
+          "idlePage": [
+            "Sarasa-Mono-SC-Regular"
+          ],
+          "refresh": [
+            "MicrosoftYaHeiUI"
+          ],
+          "next": [
+            "SegoeUI"
+          ],
+          "accept": [
+            "SegoeUISymbol"
+          ],
+          "search": [
+            "Sarasa-Mono-SC-Regular"
+          ],
+          "rename": [
+            "Sarasa-Mono-SC-Regular"
+          ]
+        }
+      },
+      "netHeapBytes": 8371520,
+      "opened": [
+        "fixture-8"
+      ],
+      "otherWindows": 0,
+      "renameFocus": "AI 对话标题",
+      "renameSelectionLength": 6,
+      "reverse": [
+        "跳转页码",
+        "上一页",
+        "下一页"
+      ],
+      "selectedOutsideFilter": true,
+      "settledMs": 192.493125,
+      "tab": [
+        "刷新历史",
+        "全选",
+        "取消选择",
+        "TeXeed.AI.HistoryList",
+        "01 正在打开",
+        "选择对话：02 Needle42 标题命中",
+        "02 Needle42 标题命中"
+      ],
+      "visibleControls": 45,
+      "visibleTitles": 15
+    }
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 289.553375,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 148.268334,
+        "escapeFocus": "window",
+        "filterMs": 138.269125,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 6995328,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 193.441084,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      },
+      "before": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 299.573167,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 156.612583,
+        "escapeFocus": "window",
+        "filterMs": 140.394416,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 7150736,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 209.135833,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      }
+    },
+    {
+      "before": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 292.355542,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 144.583875,
+        "escapeFocus": "window",
+        "filterMs": 129.014542,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 7155472,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 199.685792,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      },
+      "candidate": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 288.706375,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 147.032167,
+        "escapeFocus": "window",
+        "filterMs": 133.510541,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 6964240,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 201.399833,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      }
+    },
+    {
+      "candidate": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 297.712875,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 147.183417,
+        "escapeFocus": "window",
+        "filterMs": 148.82,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 6909136,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 202.284125,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      },
+      "before": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 290.014042,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 146.01975,
+        "escapeFocus": "window",
+        "filterMs": 137.162458,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 7182320,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 195.286416,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      }
+    },
+    {
+      "before": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 293.906042,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 150.04825,
+        "escapeFocus": "window",
+        "filterMs": 123.560083,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 7178640,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 203.19925,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      },
+      "candidate": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 277.478125,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 148.783209,
+        "escapeFocus": "window",
+        "filterMs": 134.765125,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 6927664,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 203.869417,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      }
+    },
+    {
+      "candidate": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 295.687,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 146.164459,
+        "escapeFocus": "window",
+        "filterMs": 124.235458,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 6926544,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 196.332459,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      },
+      "before": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 293.008459,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 147.629,
+        "escapeFocus": "window",
+        "filterMs": 124.611125,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 7126544,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 200.716584,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      }
+    },
+    {
+      "before": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 294.653333,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 148.315667,
+        "escapeFocus": "window",
+        "filterMs": 148.702667,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 7125232,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 200.03975,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      },
+      "candidate": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 287.814625,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 151.72275,
+        "escapeFocus": "window",
+        "filterMs": 125.65,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 6957024,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 197.963666,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      }
+    },
+    {
+      "candidate": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 297.951708,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 152.384,
+        "escapeFocus": "window",
+        "filterMs": 138.185292,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 6949744,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 197.570417,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      },
+      "before": {
+        "commitFocus": "window",
+        "deleteFocus": "window",
+        "deleteMs": 287.399125,
+        "entryFocus": "搜索 AI 历史对话",
+        "entryMs": 146.718542,
+        "escapeFocus": "window",
+        "filterMs": 141.853625,
+        "frames": {
+          "checkbox": [
+            18,
+            131.17000000000002,
+            28,
+            14
+          ],
+          "count": [
+            89,
+            683.71,
+            109.69999999999999,
+            17.289999999999964
+          ],
+          "empty": [
+            30,
+            132.17000000000002,
+            828,
+            533.54
+          ],
+          "hint": [
+            18,
+            99.54,
+            840,
+            14.629999999999995
+          ],
+          "list": [
+            18,
+            120.17,
+            840,
+            545.5400000000001
+          ],
+          "openBadge": [
+            821,
+            130.85500000000002,
+            33,
+            14.629999999999995
+          ],
+          "rename": [
+            46,
+            266.17,
+            778,
+            32
+          ],
+          "row": [
+            18,
+            120.17,
+            840,
+            36.000000000000014
+          ],
+          "search": [
+            18,
+            18,
+            802,
+            30.25
+          ],
+          "selected": [
+            791.873,
+            66.25,
+            66.12699999999995,
+            17.289999999999992
+          ],
+          "submit": [
+            828,
+            264.17,
+            30,
+            36
+          ],
+          "title": [
+            46,
+            127.53,
+            767,
+            21.28
+          ],
+          "上一页": [
+            770.566,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "下一页": [
+            815.783,
+            675.71,
+            39.216999999999985,
+            33.289999999999964
+          ],
+          "全选": [
+            81,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "删除所选": [
+            227,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "刷新": [
+            21,
+            58.25,
+            54,
+            33.28999999999999
+          ],
+          "历史页码": [
+            37,
+            675.71,
+            46,
+            33.289999999999964
+          ],
+          "取消选择": [
+            141,
+            58.25,
+            80,
+            33.28999999999999
+          ],
+          "搜索历史对话": [
+            828,
+            18,
+            30,
+            30.25
+          ],
+          "跳转页码": [
+            723.566,
+            675.71,
+            41,
+            33.289999999999964
+          ]
+        },
+        "glyphs": {},
+        "netHeapBytes": 7145616,
+        "opened": [
+          "fixture-8"
+        ],
+        "otherWindows": 0,
+        "renameFocus": "AI 对话标题",
+        "renameSelectionLength": 6,
+        "reverse": [
+          "跳转页码",
+          "上一页",
+          "下一页"
+        ],
+        "selectedOutsideFilter": true,
+        "settledMs": 198.334042,
+        "tab": [
+          "刷新历史",
+          "全选",
+          "取消选择",
+          "TeXeed.AI.HistoryList",
+          "01 正在打开",
+          "选择对话：02 Needle42 标题命中",
+          "02 Needle42 标题命中"
+        ],
+        "visibleControls": 45,
+        "visibleTitles": 15
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "entryMs": 1.1636670000000038,
+    "settledMs": -0.7636250000000189,
+    "filterMs": -0.3756670000000071,
+    "deleteMs": -3.649167000000034,
+    "netHeapBytes": -195872,
+    "visibleControls": 0
+  }
+}

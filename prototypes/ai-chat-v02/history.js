@@ -22,16 +22,24 @@ function createHistoryManager({getConversations,getActive,isOpen,rename,remove,o
  function render(){
   if(editing)return;
   for(const id of model.selected)if(isOpen(id))model.selected.delete(id);
-  el('history-list').replaceChildren();
+  const list=el('history-list');
+  const reusable=[];
+  for(let row=list.firstElementChild;row;row=row.nextElementSibling){
+   if(row.classList.contains('history-row')&&!row.children[1].hidden&&!row.contains(document.activeElement))reusable.push(row);
+  }
+  list.replaceChildren();
   for(const c of model.visible){
-   const row=document.createElement('div');row.className='history-row'+(c.id===getActive()?' active':'');row.dataset.id=c.id;
-   const check=document.createElement('input');check.type='checkbox';check.disabled=isOpen(c.id);check.title=check.disabled?'会话窗口已打开，关闭后才能删除':'选择此会话';check.checked=model.selected.has(c.id);check.setAttribute('aria-label','选择对话：'+c.title);
+   const row=reusable.pop()||document.createElement('div');row.className='history-row'+(c.id===getActive()?' active':'');row.dataset.id=c.id;
+   const check=row.firstElementChild||document.createElement('input');check.type='checkbox';check.disabled=isOpen(c.id);check.title=check.disabled?'会话窗口已打开，关闭后才能删除':'选择此会话';check.checked=model.selected.has(c.id);check.setAttribute('aria-label','选择对话：'+c.title);
    check.onchange=()=>{clearTimeout(timer);if(check.checked)model.selected.add(c.id);else model.selected.delete(c.id);selection();};
-   const title=document.createElement('span');title.className='history-title';title.textContent=c.title;title.title=c.title;title.tabIndex=0;title.setAttribute('role','button');title.setAttribute('aria-label','打开对话：'+c.title);
+   const title=row.children[1]||document.createElement('span');title.className='history-title';title.textContent=c.title;title.title=c.title;title.tabIndex=0;title.setAttribute('role','button');title.setAttribute('aria-label','打开对话：'+c.title);
    title.onmousedown=e=>{if(e.button!==0)return;e.preventDefault();title.focus({preventScroll:true});clearTimeout(timer);if(e.detail===2)beginRename(c,row,title);else timer=setTimeout(()=>{if(!editing)open(c.id);},500);};
    title.onclick=e=>{if(!e.detail)open(c.id);};
    title.onkeydown=e=>{if(e.key==='F2'){e.preventDefault();beginRename(c,row,title);}else if(e.key==='Enter'){e.preventDefault();open(c.id);}};
-   row.append(check,title);if(isOpen(c.id)){const badge=document.createElement('span');badge.className='history-open-status';badge.textContent='已打开';badge.title='会话窗口已打开，关闭后才能删除';row.append(badge);}el('history-list').append(row);
+   if(!row.firstElementChild)row.append(check,title);
+   else if(row.children[2])row.children[2].remove();
+   if(isOpen(c.id)){const badge=document.createElement('span');badge.className='history-open-status';badge.textContent='已打开';badge.title='会话窗口已打开，关闭后才能删除';row.append(badge);}
+   list.append(row);
   }
   if(!model.matches.length){const empty=document.createElement('div');empty.className='history-empty';empty.textContent='没有匹配的对话';el('history-list').append(empty);}
   el('history-page').value=model.page;el('history-count').textContent='页，共 '+model.pages+' 页、'+model.matches.length+' 条';el('history-count').style.width=(109.7+(String(model.pages).length+String(model.matches.length).length-3)*7.1)+'px';selection();
@@ -46,7 +54,7 @@ function createHistoryManager({getConversations,getActive,isOpen,rename,remove,o
   field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit();}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel();}};
   accept.onclick=commit;field.focus();field.select();
  }
- function commit(){if(!editing)return true;const title=editing.field.value.trim();if(!title){editing.field.focus();return false;}rename(editing.c.id,title);editing=null;refresh();focusWorkspace();return true;}
+ function commit(){clearTimeout(timer);if(!editing)return true;const title=editing.field.value.trim();if(!title){editing.field.focus();return false;}rename(editing.c.id,title);editing=null;refresh();focusWorkspace();return true;}
  d.addEventListener('pointerdown',e=>{clearTimeout(timer);if(editing&&!editing.field.contains(e.target)&&!editing.accept.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();commit();}},true);
  el('history-search').oninput=()=>{clearTimeout(timer);if(commit())refresh(true);};
  el('history-search-button').onclick=()=>{if(commit())refresh(true);};
@@ -72,7 +80,7 @@ function createHistoryManager({getConversations,getActive,isOpen,rename,remove,o
  });
  el('history-go').onclick=()=>{clearTimeout(timer);const value=el('history-page').value.trim(),n=Number(value);if(/^[+-]?[0-9]+$/.test(value)&&n>=-2147483648&&n<=2147483647)model.goto(n);render();};
  el('history-page').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el('history-go').click();}};
- el('history-viewport').addEventListener('wheel',e=>{if(editing)return;e.preventDefault();clearTimeout(timer);model.goto(model.page+Math.sign(e.deltaY));render();},{passive:false});
+ el('history-viewport').addEventListener('wheel',e=>{if(editing)return;e.preventDefault();if(el('history-list').contains(document.activeElement))focusWorkspace();model.goto(model.page+Math.sign(e.deltaY));render();},{passive:false});
  el('history-prev').onclick=()=>{if(commit()){model.goto(model.page-1);render();}};
  el('history-next').onclick=()=>{if(commit()){model.goto(model.page+1);render();}};
  const capacity=()=>Math.max(1,Math.floor(el('history-viewport').clientHeight/36));

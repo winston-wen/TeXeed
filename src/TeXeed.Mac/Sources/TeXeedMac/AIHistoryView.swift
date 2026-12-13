@@ -47,6 +47,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
     private var queryTask: Task<Void, Never>?
     private var pendingQuery: (root: String, query: String, reset: Bool)?
     private var openTask: Task<Void, Never>?
+    private var pendingClickMonitor: Any?
     private var rootChange: Task<Void, Never>?
     private var edit: TitleEdit?
     private var editMonitor: Any?
@@ -70,12 +71,13 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         openTask?.cancel()
         rootChange?.cancel()
         if let editMonitor { NSEvent.removeMonitor(editMonitor) }
+        if let pendingClickMonitor { NSEvent.removeMonitor(pendingClickMonitor) }
     }
 
     func show(root requestedRoot: String) {
         rootChange?.cancel()
         if root == requestedRoot { refresh(); return }
-        openTask?.cancel()
+        cancelPendingClick()
         if edit != nil {
             rootChange = Task { [weak self] in
                 guard let self else { return }
@@ -173,7 +175,11 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
             control.toolTip = control === goButton ? "跳转到输入的页码" : label
         }
         for item in [next, previous, goButton, pagePrefix, pageNumber, pageStatus] { pagination.addSubview(item) }
-        viewport.onPage = { [weak self] delta in self?.pageBy(delta) }
+        viewport.onPage = { [weak self] delta in
+            guard let self else { return }
+            // A wheel event leaves the original title click pending until the double-click interval expires.
+            go(to: page + delta, cancelOpen: false)
+        }
         viewport.wantsLayer = true
         viewport.layer?.masksToBounds = true
         viewport.setAccessibilityIdentifier("TeXeed.AI.HistoryViewport")
@@ -223,7 +229,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         let visible = max(1, Int(listHeight / rowHeight))
         if visible != capacity {
             capacity = visible
-            openTask?.cancel()
+            cancelPendingClick()
             if edit == nil { render() }
         }
         layoutRows()
@@ -293,7 +299,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
 
     private func fetch(reset: Bool) {
         guard let root else { return }
-        openTask?.cancel()
+        cancelPendingClick()
         pendingQuery = (root, search.stringValue, reset)
         error = nil
         guard queryTask == nil else { return }
@@ -330,12 +336,17 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         selected.subtract(open)
         let entries = Array(matches.dropFirst(first).prefix(capacity))
         let visible = Set(entries.map(\.id))
+        // Rebind only rows leaving this viewport. Rows that stay visible keep their focus and identity.
+        var available: [AIHistoryRow] = []
         for id in rowViews.keys.filter({ !visible.contains($0) }) {
-            rowViews.removeValue(forKey: id)?.removeFromSuperview()
+            guard let row = rowViews.removeValue(forKey: id) else { continue }
+            let focused = (window?.firstResponder as? NSView)?.isDescendant(of: row) == true
+            row.removeFromSuperview()
+            if !focused && !row.check.isHighlighted { available.append(row) }
         }
         let palette = palette ?? Palette(dark: false)
         visibleRows = entries.map { entry in
-            let row = rowViews[entry.id] ?? makeRow(entry)
+            let row = rowViews[entry.id] ?? makeRow(entry, reusing: available.popLast())
             row.update(entry: entry, isOpen: open.contains(entry.id), isSelected: selected.contains(entry.id),
                        active: entry.id == activeID, busy: busy, palette: palette)
             return row
@@ -351,13 +362,15 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         updateStatus()
     }
 
-    private func makeRow(_ entry: AIHistoryEntry) -> AIHistoryRow {
-        let row = AIHistoryRow(entry)
+    private func makeRow(_ entry: AIHistoryEntry, reusing previous: AIHistoryRow?) -> AIHistoryRow {
+        let row = previous ?? AIHistoryRow()
+        row.bind(entry.id)
+        let id = entry.id
         row.check.target = self
         row.check.action = #selector(checkClicked(_:))
-        row.title.onClick = { [weak self] count in self?.chooseTitle(entry.id, clicks: count) }
-        row.title.onRename = { [weak self] in self?.beginRename(entry.id) }
-        row.title.onOpen = { [weak self] in self?.open(entry.id) }
+        row.title.onClick = { [weak self] count in self?.chooseTitle(id, clicks: count) }
+        row.title.onRename = { [weak self] in self?.beginRename(id) }
+        row.title.onOpen = { [weak self] in self?.open(id) }
         rows.addSubview(row)
         rowViews[entry.id] = row
         return row
@@ -405,20 +418,20 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
 
 
     @objc private func selectMatches() {
-        openTask?.cancel()
+        cancelPendingClick()
         let open = openConversationIDs?() ?? []
         selected.formUnion(matches.lazy.map(\.id).filter { !open.contains($0) })
         render()
     }
 
     @objc private func clearSelection() {
-        openTask?.cancel()
+        cancelPendingClick()
         selected.removeAll()
         render()
     }
 
     @objc private func checkClicked(_ sender: NSButton) {
-        openTask?.cancel()
+        cancelPendingClick()
         guard let id = sender.identifier?.rawValue else { return }
         if sender.state == .on { selected.insert(id) } else { selected.remove(id) }
         updateStatus()
@@ -426,7 +439,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
 
     @objc private func deleteSelected() {
         guard edit == nil, !busy, !loading, let root, !selected.isEmpty else { return }
-        openTask?.cancel()
+        cancelPendingClick()
         let ids = selected
         busy = true
         _ = window?.makeFirstResponder(window)
@@ -455,17 +468,33 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         } else { render() }
     }
     private func pageBy(_ delta: Int) { go(to: page + delta) }
-    private func go(to target: Int) {
+    private func go(to target: Int, cancelOpen: Bool = true) {
         guard edit == nil, !busy else { return }
-        openTask?.cancel()
+        if cancelOpen { cancelPendingClick() }
+        if let window, let view = window.firstResponder as? NSView, view.isDescendant(of: rows) {
+            window.makeFirstResponder(window)
+        }
         first = (min(max(1, target), pages) - 1) * capacity
         render()
     }
 
-    private func chooseTitle(_ id: String, clicks: Int) {
+    private func cancelPendingClick() {
         openTask?.cancel()
+        openTask = nil
+        if let pendingClickMonitor { NSEvent.removeMonitor(pendingClickMonitor) }
+        pendingClickMonitor = nil
+    }
+
+    private func chooseTitle(_ id: String, clicks: Int) {
+        cancelPendingClick()
         guard !busy, edit == nil else { return }
         if clicks > 1 { beginRename(id); return }
+        pendingClickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] event in
+            if let self, event.window === window, bounds.contains(convert(event.locationInWindow, from: nil)) {
+                cancelPendingClick()
+            }
+            return event
+        }
         openTask = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(NSEvent.doubleClickInterval)) }
             catch { return }
@@ -474,13 +503,13 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
     }
 
     private func open(_ id: String) {
-        openTask?.cancel()
+        cancelPendingClick()
         guard edit == nil, !busy, matches.contains(where: { $0.id == id }) else { return }
         onOpenConversation?(id)
     }
 
     private func beginRename(_ id: String) {
-        openTask?.cancel()
+        cancelPendingClick()
         guard edit == nil, !busy, let entry = matches.first(where: { $0.id == id }),
               let row = rowViews[id] else { return }
         let input = AIHistoryField(.title)
@@ -532,7 +561,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
     }
 
     private func saveWhenHidden() {
-        openTask?.cancel()
+        cancelPendingClick()
         guard edit != nil, !busy else { return }
         Task { [weak self] in
             guard let self else { return }
@@ -677,10 +706,10 @@ private final class AIHistoryTitleButton: NSButton {
     var onRename: (() -> Void)?
     var onOpen: (() -> Void)?
     private var shaped: CTLine?
-    private var ellipsis: CTLine?
+    private var ink = NSColor.labelColor
     private var fitted: (width: CGFloat, line: CTLine)?
 
-    init(_ title: String) {
+    init() {
         super.init(frame: .zero)
         isBordered = false
         alignment = .left
@@ -688,27 +717,30 @@ private final class AIHistoryTitleButton: NSButton {
         focusRingType = .none
         target = self
         action = #selector(activate)
-        self.title = title
     }
 
     func update(title: String, color: NSColor) {
         self.title = title
         toolTip = title
         setAccessibilityLabel(title)
-        let text = AIBranchNavigationTypography.label(title, size: 16, ink: color, emojiRole: .itemLabel)
-        attributedTitle = text
-        shaped = CTLineCreateWithAttributedString(text)
-        ellipsis = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label("…", size: 16, ink: color))
+        ink = color
+        shaped = nil
         fitted = nil
         needsDisplay = true
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        guard bounds.width > 0, let shaped, let ctx = NSGraphicsContext.current?.cgContext else { return }
+        guard bounds.width > 0, let ctx = NSGraphicsContext.current?.cgContext else { return }
         let line: CTLine
         if let fitted, fitted.width == bounds.width { line = fitted.line }
         else {
-            line = CTLineCreateTruncatedLine(shaped, Double(bounds.width), .end, ellipsis) ?? shaped
+            let full = shaped ?? CTLineCreateWithAttributedString(
+                AIBranchNavigationTypography.label(title, size: 16, ink: ink, emojiRole: .itemLabel))
+            shaped = full
+            if CTLineGetTypographicBounds(full, nil, nil, nil) > bounds.width {
+                let ellipsis = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label("…", size: 16, ink: ink))
+                line = CTLineCreateTruncatedLine(full, Double(bounds.width), .end, ellipsis) ?? full
+            } else { line = full }
             fitted = (bounds.width, line)
         }
         ctx.saveGState()
@@ -744,40 +776,50 @@ private final class AIHistoryTitleButton: NSButton {
 @MainActor
 private final class AIHistoryRow: AIHistoryLayer {
     let check = AIHistoryButton(title: "", kind: .check, target: nil, action: nil)
-    let title: AIHistoryTitleButton
-    let status = AIHistoryLabel(labelWithString: "已打开")
+    let title = AIHistoryTitleButton()
+    private var status: AIHistoryLabel?
     private var field: AIHistoryField?
     private var accept: AIHistoryButton?
     private var color: NSColor?
-    private var shownTitle: String
     private(set) var isOpen = false
 
-    init(_ entry: AIHistoryEntry) {
-        title = AIHistoryTitleButton(entry.title)
-        shownTitle = entry.title
+    init() {
         super.init(frame: .zero)
-        identifier = .init(entry.id)
-        check.identifier = .init(entry.id)
-        title.identifier = .init(entry.id)
-        status.font = .systemFont(ofSize: 11)
-        status.toolTip = "会话窗口已打开，关闭后才能删除"
-        for view in [check, title, status] { addSubview(view) }
+        addSubview(check)
+        addSubview(title)
     }
     required init?(coder: NSCoder) { nil }
+
+    func bind(_ id: String) {
+        identifier = .init(id)
+        check.identifier = identifier
+        title.identifier = identifier
+        check.resetHover()
+    }
 
     func update(entry: AIHistoryEntry, isOpen: Bool, isSelected: Bool, active: Bool, busy: Bool, palette: Palette) {
         self.isOpen = isOpen
         check.isEnabled = !busy && !isOpen
         check.state = isSelected ? .on : .off
-        check.toolTip = isOpen ? status.toolTip : "选择此会话"
+        check.toolTip = isOpen ? "会话窗口已打开，关闭后才能删除" : "选择此会话"
         check.setAccessibilityLabel("选择对话：" + entry.title)
         check.palette = palette
-        status.isHidden = !isOpen
-        status.textColor = palette.chatMuted
+        if isOpen {
+            if status == nil {
+                let label = AIHistoryLabel(labelWithString: "已打开")
+                label.font = .systemFont(ofSize: 11)
+                label.toolTip = check.toolTip
+                addSubview(label)
+                status = label
+            }
+            status?.textColor = palette.chatMuted
+        } else if let status {
+            status.removeFromSuperview()
+            self.status = nil
+        }
         let tint = active ? palette.accent : palette.chatInk
-        if shownTitle != entry.title || color != tint {
+        if title.title != entry.title || color != tint {
             title.update(title: entry.title, color: tint)
-            shownTitle = entry.title
             color = tint
         }
         needsLayout = true
@@ -807,7 +849,7 @@ private final class AIHistoryRow: AIHistoryLayer {
         let titleEnd = trailing-(isOpen ? 45 : 0)
         check.frame = NSRect(x: 0, y: 11, width: 28, height: 14)
         title.frame = NSRect(x: 28, y: 7.36, width: max(0,titleEnd-28), height: 21.28)
-        status.frame = NSRect(x: trailing-37, y: 10.685, width: 33, height: 14.63)
+        status?.frame = NSRect(x: trailing-37, y: 10.685, width: 33, height: 14.63)
         field?.frame = NSRect(x: 28, y: 2, width: max(0,titleEnd-32), height: 32)
         accept?.frame = NSRect(x: trailing, y: 0, width: 30, height: 36)
     }
@@ -1098,6 +1140,7 @@ private final class AIHistoryButton: NSButton {
         addTrackingArea(area)
         tracker = area
     }
+    func resetHover() { hover = false; needsDisplay = true }
     override func mouseEntered(with event: NSEvent) { hover = true; needsDisplay = true }
     override func mouseExited(with event: NSEvent) { hover = false; needsDisplay = true }
     override func mouseDown(with event: NSEvent) {

@@ -100,6 +100,49 @@ private struct HistoryWorkspaceProbe {
         try await Task.sleep(for: .milliseconds(45))
         let settled = ms(start)
         let search = try unwrap(control("搜索 AI 历史对话") as? NSTextField, "history search")
+        if let raw = ProcessInfo.processInfo.environment["TEXEED_HISTORY_CYCLES"], let count = Int(raw) {
+            let editors = NSHashTable<NSTextView>.weakObjects()
+            let titles = NSHashTable<NSButton>.weakObjects()
+            var samples: [[String: Any]] = []
+            let started = ContinuousClock.now
+            for index in 0..<count {
+                history.isHidden = true
+                history.isHidden = false
+                history.focusSearch()
+                let name = "fixture-\(index % 2 == 0 ? 6 : 9)"
+                let item = try unwrap(title(name), "missing rename row")
+                titles.add(item)
+                let original = item.title
+                let renameStart = ContinuousClock.now
+                try clickTitle(item, 2)
+                let field = try unwrap(control("AI 对话标题") as? NSTextField, "inline title")
+                let editor = try unwrap(field.currentEditor() as? NSTextView, "inline editor")
+                editors.add(editor)
+                guard editor.string == original, editor.selectedRange() == NSRange(location: 0, length: original.utf16.count)
+                    else { throw Failure("wrong initial selection") }
+                editor.insertText("临时标题 \(index)", replacementRange: editor.selectedRange())
+                key(53, chars: "\u{1b}")
+                try await until("escaped rename") { !history.hasTitleEdit && title(name)?.title == original }
+                let rename = ms(renameStart)
+                enterQuery("needle42", with: search)
+                try await until("filtered rows") { text("4 条") != nil && title(name) == nil }
+                let filtered = heap() - prior
+                enterQuery("", with: search)
+                try await until("clear filter") { text("20 条") != nil && title(name) != nil }
+                let pageStart = ContinuousClock.now
+                control("下一页")?.performClick(nil)
+                try await until("next page") { title("fixture-0") == nil }
+                control("上一页")?.performClick(nil)
+                try await until("previous page") { title("fixture-0") != nil }
+                let pages = ms(pageStart)
+                try await Task.sleep(for: .milliseconds(70))
+                let visible = all(history).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+                samples.append(["iteration": index, "elapsedMs": ms(started), "renameMs": rename, "pagingMs": pages,
+                                "visibleControls": visible, "netHeapBytes": heap() - prior, "filteredHeapBytes": filtered,
+                                "liveEditors": editors.allObjects.count, "liveTitles": titles.allObjects.count])
+            }
+            return ["samples": samples, "entryMs": entry, "settledMs": settled]
+        }
         let first = try unwrap(title("fixture-0"), "first title")
         let subject = try unwrap(title("fixture-6"), "rename title")
         let firstCheck = all(history).compactMap { $0 as? NSButton }.first {
@@ -232,6 +275,53 @@ private struct HistoryWorkspaceProbe {
         enterQuery("", with: search)
         try await until("clear search") { text("20 条") != nil }
         let next = try unwrap(control("下一页"), "next page")
+        if ProcessInfo.processInfo.environment["TEXEED_HISTORY_CAPTURE"] != nil {
+            func checkbox(_ id: String) throws -> NSButton {
+                try unwrap(all(history).compactMap { $0 as? NSButton }.first {
+                    $0.identifier?.rawValue == id && ($0.accessibilityLabel() ?? "").hasPrefix("选择对话：")
+                }, "missing checkbox " + id)
+            }
+            func assertState(_ condition: Bool, _ label: String) throws {
+                if !condition { throw Failure(label) }
+            }
+            let priorTitles = Set((0..<20).compactMap { title("fixture-\($0)") }.map(ObjectIdentifier.init))
+            try checkbox("fixture-1").performClick(nil)
+            try clickTitle(try unwrap(title("fixture-2"), "pending open"), 1)
+            next.performClick(nil)
+            try await Task.sleep(for: .seconds(NSEvent.doubleClickInterval + 0.08))
+            try assertState(opened.isEmpty, "page button left a pending open")
+            let after = (0..<20).compactMap { title("fixture-\($0)") }
+            glyphs["reusedTitles"] = after.filter { priorTitles.contains(ObjectIdentifier($0)) }.count
+            try assertState(after.count == 5 && text("已打开", exact: true)?.isHiddenOrHasHiddenAncestor != false, "second page badge")
+            let item = try unwrap(title("fixture-17"), "second page title")
+            try checkbox("fixture-17").performClick(nil)
+            try assertState(text("已选中 2 条") != nil, "second page selection")
+            for _ in 0..<2 {
+                try clickTitle(item, 2)
+                let rename = try unwrap(control("AI 对话标题") as? NSTextField, "second page rename")
+                try assertState(rename.stringValue == "18 普通合成会话", "canceled title leaked")
+                enterQuery("临时修改", with: rename)
+                key(53, chars: "\u{1b}")
+                try assertState(try checkbox("fixture-17").state == .on, "rename cleared selection")
+            }
+            control("上一页")?.performClick(nil)
+            try assertState(try checkbox("fixture-1").state == .on, "lost first page selection")
+            try assertState(try !checkbox("fixture-0").isEnabled, "open conversation unlocked")
+            control("全选")?.performClick(nil)
+            try assertState(text("已选中 19 条") != nil, "select all across pages")
+            control("取消选择")?.performClick(nil)
+            let viewport = try unwrap(all(history).first { $0.accessibilityIdentifier() == "TeXeed.AI.HistoryViewport" }, "viewport")
+            try clickTitle(try unwrap(title("fixture-3"), "wheel target"), 1)
+            let wheel = try unwrap(CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1,
+                                           wheel1: -1, wheel2: 0, wheel3: 0), "wheel")
+            viewport.scrollWheel(with: try unwrap(NSEvent(cgEvent: wheel), "scroll event"))
+            try assertState(title("fixture-17") != nil, "wheel did not page")
+            try await Task.sleep(for: .seconds(NSEvent.doubleClickInterval + 0.08))
+            glyphs["wheelFocus"] = focus()
+            glyphs["wheelOpened"] = opened
+            opened.removeAll()
+            control("上一页")?.performClick(nil)
+        }
         next.performClick(nil)
         try await until("second page") { title("fixture-0") == nil }
         control("上一页")?.performClick(nil)

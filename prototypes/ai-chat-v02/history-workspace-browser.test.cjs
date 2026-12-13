@@ -85,8 +85,22 @@ async function verify(browser,width,theme) {
   geometry.empty=(await frames(page)).empty;
   await page.locator('#history-clear').click();await waitSelected(page,0);
   await search(page).fill('');await waitCount(page,20);
+  await check(page,'fixture-1').check();
+  await title(page,'fixture-2').click();
   await page.locator('#history-next').click();assert.equal(await page.locator('#history-page').inputValue(),'2');
+  await page.waitForTimeout(550);
+  assert.equal(await focused(page),'下一页');
+  await check(page,'fixture-17').check();await waitSelected(page,2);
+  for(let i=0;i<2;i++){
+   await title(page,'fixture-17').dblclick();
+   assert.equal(await edit.inputValue(),'18 普通合成会话');
+   await edit.fill('临时修改');await edit.press('Escape');
+   assert.equal(await check(page,'fixture-17').isChecked(),true);
+  }
   await page.locator('#history-prev').click();assert.equal(await page.locator('#history-page').inputValue(),'1');
+  assert.equal(await check(page,'fixture-1').isChecked(),true);
+  await page.locator('#history-all').click();await waitSelected(page,19);
+  await page.locator('#history-clear').click();await waitSelected(page,0);
   await check(page,'fixture-7').check();
   const deleteBox=await page.locator('#history-delete').boundingBox();
   await page.mouse.move(deleteBox.x+deleteBox.width/2,deleteBox.y+deleteBox.height/2);await page.mouse.down();
@@ -104,6 +118,12 @@ async function verify(browser,width,theme) {
     if(['搜索历史对话','openBadge','selected','跳转页码','上一页','下一页','submit'].includes(name))t[0]+=delta;
     close(geometry[name],t,name);
   }
+  await page.evaluate(()=>showView("history"));
+  await title(page,'fixture-3').click();
+  await page.locator('#history-viewport').dispatchEvent('wheel',{deltaY:120});
+  assert(await appFocused());
+  assert.equal(await page.locator('#history-page').inputValue(),'2');
+  await page.waitForFunction(()=>state.active==='fixture-3',null,{timeout:2500});
   await page.close();return {width,theme,geometry,tab,reverse};
 }
 async function performanceSample(page){
