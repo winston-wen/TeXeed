@@ -118,12 +118,34 @@ async function verify(browser,width,theme) {
     if(['搜索历史对话','openBadge','selected','跳转页码','上一页','下一页','submit'].includes(name))t[0]+=delta;
     close(geometry[name],t,name);
   }
-  await page.evaluate(()=>showView("history"));
+  async function returnToHistory(number){
+    const tab=page.locator('#workspace-tabs [data-tab="history"]');
+    await tab.locator('.tab-label').click();
+    assert(await tab.evaluate(t=>document.activeElement===t));
+    assert.equal(await page.locator('#history-page').inputValue(),number);
+  }
+  assert(await appFocused());
+  await returnToHistory('1');
   await title(page,'fixture-3').click();
   await page.locator('#history-viewport').dispatchEvent('wheel',{deltaY:120});
   assert(await appFocused());
   assert.equal(await page.locator('#history-page').inputValue(),'2');
   await page.waitForFunction(()=>state.active==='fixture-3',null,{timeout:2500});
+  assert(await appFocused());
+  await returnToHistory('2');
+  await page.locator('#history-prev').click();
+  const original=title(page,'fixture-0');
+  await original.focus();
+  await original.press('Enter');
+  await page.waitForFunction(()=>state.active==='fixture-0',null,{timeout:2500});
+  assert(await appFocused());
+  assert.equal(await page.locator('#workspace-tabs [data-tab="fixture-0"]').count(),1);
+  const historyTab=page.locator('#workspace-tabs [data-tab="history"]');
+  await historyTab.press('Enter');
+  assert(await historyTab.evaluate(t=>t===document.activeElement));
+  assert.equal(await page.locator('#history-page').inputValue(),'1');
+  assert.equal(await page.evaluate(()=>state.conversations.find(c=>c.id==='fixture-4').draft),'needle42 draft-only');
+  assert.deepEqual(errors,[]);
   await page.close();return {width,theme,geometry,tab,reverse};
 }
 async function performanceSample(page){
@@ -140,7 +162,21 @@ async function performanceSample(page){
     const search=performance.now()-filter;
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     const count=[...document.querySelectorAll('#history button,#history input,#history .history-title')].filter(e=>e.getBoundingClientRect().height>0).length;
-    return {entryMs:entry,settledMs:settled,filterMs:search,visibleFilteredControls:count,netHeapBytes:performance.memory.usedJSHeapSize-before};
+    const filteredHeap=performance.memory.usedJSHeapSize;
+    const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const open=performance.now();
+    document.querySelector('#history [data-id="fixture-1"] .history-title').click();
+    await nextFrame();
+    const openMs=performance.now()-open,workspaceFocused=document.activeElement===document.querySelector('main.app');
+    const header=document.querySelector('#workspace-tabs [data-tab="history"]');
+    const back=performance.now();
+    header.click();
+    await nextFrame();
+    const returnMs=performance.now()-back,headerFocused=document.activeElement===header;
+    const controls=[...document.querySelectorAll('#history button,#history input,#history .history-title')].filter(e=>e.getBoundingClientRect().height>0).length;
+    return {entryMs:entry,settledMs:settled,filterMs:search,visibleFilteredControls:count,netHeapBytes:filteredHeap-before,
+            openMs,returnMs,workspaceFocused,headerFocused,returnControls:controls,roundTripBytes:performance.memory.usedJSHeapSize-filteredHeap};
+
   },before);
 }
 (async()=>{
@@ -159,6 +195,7 @@ async function performanceSample(page){
    for(let i=0;i<9;i++){
     const pair={};
     for(const k of i%2?['candidate','before']:['before','candidate'])pair[k]=await performanceSample(pages[k]);
+    assert(pair.candidate.workspaceFocused&&pair.candidate.headerFocused);
     if(i)pairs.push(pair);
    }
    fs.writeFileSync(process.env.TEXEED_HISTORY_WORKSPACE_REPORT,JSON.stringify({pairs},null,2)+'\n');

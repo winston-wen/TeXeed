@@ -430,7 +430,8 @@ import UniformTypeIdentifiers
         }
         aiHistoryPane.onOpenConversation = { [weak self] id in
             guard let self else { return }
-            openAIConversation(id, destination: workspace.tabLocation(owning: Self.aiHistoryTab) ?? focusedWorkspaceTabLocation)
+            openAIConversation(id, focusWorkspace: true,
+                               destination: workspace.tabLocation(owning: Self.aiHistoryTab) ?? focusedWorkspaceTabLocation)
         }
         aiHistoryPane.onFocusAfterPaging = { [weak self] in
             guard let self else { return false }
@@ -2055,7 +2056,7 @@ import UniformTypeIdentifiers
         if path == Self.aiTab { requestBaseSelection(path); update(); return }
         if let id = Self.conversationID(for: path) { openAIConversation(id, focusTabHeader: true); return }
         if path == Self.aiSettingsTab { aiSettings(); return }
-        if path == Self.aiHistoryTab { openAIHistory(); return }
+        if path == Self.aiHistoryTab { showAIHistory(fromHeader: true); return }
         if relationshipOrder.contains(path) {
             requestBaseSelection(path)
             update()
@@ -2624,6 +2625,22 @@ import UniformTypeIdentifiers
         return tab
     }
 
+    private func placeNewAITab(_ key: String, in destination: WorkspaceTabLocation?) {
+        if let destination, workspace.tabLocation(owning: key) == nil {
+            switch destination {
+            case .base(let group):
+                workspace.placeBaseTab(key, in: group, at: nil)
+            case .dock(let dock):
+                _ = workspace.additionalDocks.move(key, to: dock, at: nil)
+            }
+        }
+    }
+
+    private func focusAITabHeader(_ key: String) {
+        if case let .dock(dock) = workspace.tabLocation(owning: key) { workspace.additionalDocks.focusTitle(for: key, in: dock) }
+        else { workspace.focusBaseTabHeader(key) }
+    }
+
     private func openAIConversation(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil,
                                     snapshot: AINotebook? = nil, focusWorkspace: Bool = false, preserveSelection: Bool = false,
                                     focusTabHeader: Bool = false, destination: WorkspaceTabLocation? = nil) {
@@ -2637,19 +2654,11 @@ import UniformTypeIdentifiers
         if snapshot?.activeConversationId == id && conversationFocusWrites[root] == nil { recentConversationID = id }
         else { rememberConversationFocus(id, root: root) }
         let key = Self.conversationKey(id)
-        if let destination, workspace.tabLocation(owning: key) == nil {
-            switch destination {
-            case .base(let group):
-                workspace.placeBaseTab(key, in: group, at: nil)
-            case .dock(let dock):
-                _ = workspace.additionalDocks.move(key, to: dock, at: nil)
-            }
-        }
+        placeNewAITab(key, in: destination)
         requestBaseSelection(key)
         update()
         if focusTabHeader {
-            if case let .dock(dock) = workspace.tabLocation(owning: key) { workspace.additionalDocks.focusTitle(for: key, in: dock) }
-            else { workspace.focusBaseTabHeader(key) }
+            focusAITabHeader(key)
         } else {
             tab.controller.focusConversation(revealing: anchor, owner: owner, focusWorkspace: focusWorkspace, preserveSelection: preserveSelection)
         }
@@ -2788,14 +2797,21 @@ import UniformTypeIdentifiers
         aiSettingsPane.open()
     }
 
-    @objc private func openAIHistory() {
+    @objc private func openAIHistory() { showAIHistory(fromHeader: false) }
+
+    private func showAIHistory(fromHeader: Bool) {
         guard let root = state.entry?.project.root else { return }
-        if waitForMarkdownEdit({ $0.openAIHistory() }) { return }
+        if waitForMarkdownEdit({ $0.showAIHistory(fromHeader: fromHeader) }) { return }
         aiHistoryOpen = true
+        placeNewAITab(Self.aiHistoryTab, in: focusedWorkspaceTabLocation ?? .base(.left))
+        // Restoring the tab can synchronously unhide its search field before the header receives focus.
+        aiHistoryPane.activatingHeader = fromHeader
+        defer { aiHistoryPane.activatingHeader = false }
         requestBaseSelection(Self.aiHistoryTab)
         update()
         aiHistoryPane.show(root: root)
-        aiHistoryPane.focusSearch()
+        if fromHeader { focusAITabHeader(Self.aiHistoryTab) }
+        else { aiHistoryPane.focusSearch() }
         queueViewPersistence()
     }
 

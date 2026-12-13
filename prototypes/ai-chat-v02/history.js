@@ -86,5 +86,5 @@ function createHistoryManager({getConversations,getActive,isOpen,rename,remove,o
  const capacity=()=>Math.max(1,Math.floor(el('history-viewport').clientHeight/36));
  const observer=new ResizeObserver(()=>{if(d.hidden)return;const rows=capacity();if(rows!==model.capacity){model.resize(rows);render();}});
  observer.observe(el('history-viewport'));
- return {open(){model.resize(capacity());refresh();el('history-search').focus();},refresh,commit,model};
+ return {open(focusSearch=true){model.resize(capacity());refresh();if(focusSearch)el('history-search').focus();},refresh,commit,model};
 }

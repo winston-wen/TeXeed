@@ -136,8 +136,10 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         saveWhenHidden()
     }
 
+    var activatingHeader = false
+
     func focusSearch() {
-        guard !isHiddenOrHasHiddenAncestor, edit == nil else { return }
+        guard !activatingHeader, !isHiddenOrHasHiddenAncestor, edit == nil else { return }
         _ = window?.makeFirstResponder(search)
     }
 

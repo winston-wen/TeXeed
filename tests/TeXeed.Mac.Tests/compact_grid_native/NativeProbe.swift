@@ -147,8 +147,17 @@ import Darwin
             try send("aiConversation")
             try await until("reuse only the left blank") { conversation() == first }
             try send("openAIHistory")
-            try await until("history loaded") { workspace.activeBaseTab(in: .right) == history }
+            try await until("history in the initiating pane") { workspace.activeBaseTab(in: .left) == history }
             let panel = try needed(walk(host).compactMap { $0 as? AIHistoryView }.first, "Missing history")
+            showTab(main)
+            showTab(history)
+            try check(workspace.activeBaseTab(in: .right) == main, "Right chat was not in the background")
+            panel.onOpenConversation?(String(second.dropFirst("texeed://ai/".count)))
+            try check(workspace.activeBaseTab(in: .left) == history && workspace.activeBaseTab(in: .right) == second &&
+                      workspace.baseTabLayout.focused == .right && window.firstResponder === window,
+                      "Activating a background chat moved history or stole keyboard focus")
+            showTab(history)
+            try check((window.firstResponder as? PDFDockTab)?.tabKey == history, "History header lost focus")
             panel.onOpenConversation?(String(first.dropFirst("texeed://ai/".count)))
             try check(conversation() == first && workspace.baseTabLayout.focused == .left, "Existing history tab moved")
             try check(workspace.onPreviewDock?(history, .edge(.bottom)) == true, "History split failed")
