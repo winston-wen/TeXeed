@@ -148,7 +148,10 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .chat > .search { grid-row:2; display:flex; gap:6px; align-items:center; width:calc(100% - 34px);
   height:30.25px; margin:0 14px 8px 20px; padding-inline-end:3px; font:13px/17.29px var(--sans) }
 .chat > .search :is(input,button) { height:30.25px; box-sizing:border-box }
-.search input { order:-2; min-width:0; flex:1; padding:6px 8px; border-radius:0 }
+.search input { order:-2; min-width:0; flex:1; padding:6px 10px; border-radius:0;
+  font:13px/16.25px 'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); background:#211c1c; color:var(--chat-ink,#fff1f3) }
+:root[data-theme="light"] .search input { background:#f6f8fa; font-family:'TeXeed Sarasa Regular',var(--editor-font) }
+.search input:focus { border-color:#569de5; outline:none }
 .search span { order:-1; flex:none; margin-inline-end:3px; font-variant-numeric:tabular-nums }
 .search button { flex:0 0 18.1367px; padding:3px 0; border-color:var(--line); border-radius:4px }
 #search-next { order:1 }

@@ -752,6 +752,7 @@ private final class AIHistoryRow: AIHistoryLayer {
 @MainActor
 final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
     fileprivate var palette = Palette(dark: false)
+    var conversationSearch = false
     var inputPointSize: CGFloat = 13
     var maximumLength: Int?
 
@@ -814,14 +815,41 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
         ctx.saveGState()
         ctx.clip(to: rect)
         ctx.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
-        ctx.textPosition = NSPoint(x: rect.minX, y: rect.midY+(font.ascender+font.descender)*(isFlipped ? 0.5 : -0.5))
+        if conversationSearch {
+            ctx.textPosition = NSPoint(x: rect.minX + ConversationSearchEditor.padding,
+                                       y: isFlipped ? rect.minY + ConversationSearchEditor.baseline : rect.maxY - ConversationSearchEditor.baseline)
+        } else {
+            ctx.textPosition = NSPoint(x: rect.minX, y: rect.midY+(font.ascender+font.descender)*(isFlipped ? 0.5 : -0.5))
+        }
         CTLineDraw(line, ctx)
         ctx.restoreGState()
     }
 }
 
 @MainActor
+private final class ConversationSearchEditor: NSTextView, @preconcurrency NSLayoutManagerDelegate {
+    static let padding: CGFloat = 2
+    static let baseline: CGFloat = 12.547
+    static let lineHeight: CGFloat = 16.25
+
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect fragment: UnsafeMutablePointer<NSRect>,
+                       lineFragmentUsedRect used: UnsafeMutablePointer<NSRect>, baselineOffset offset: UnsafeMutablePointer<CGFloat>,
+                       in textContainer: NSTextContainer, forGlyphRange range: NSRange) -> Bool {
+        fragment.pointee.size.height = Self.lineHeight
+        used.pointee.size.height = Self.lineHeight
+        offset.pointee = Self.baseline
+        return true
+    }
+
+    override func drawInsertionPoint(in rect: NSRect, color: NSColor, turnedOn flag: Bool) {
+        let caret = NSRect(x: rect.minX - 0.5, y: 0, width: 1, height: Self.lineHeight)
+        super.drawInsertionPoint(in: caret, color: color, turnedOn: flag)
+    }
+}
+
+@MainActor
 private final class AIHistoryFieldCell: NSTextFieldCell {
+    private var searchEditor: ConversationSearchEditor?
     private static let editors = NSMapTable<NSWindow, NSTextView>(keyOptions: .weakMemory, valueOptions: .strongMemory)
 
     static func viewport(_ frame: NSRect) -> NSRect {
@@ -830,6 +858,15 @@ private final class AIHistoryFieldCell: NSTextFieldCell {
 
     override func fieldEditor(for controlView: NSView) -> NSTextView? {
         guard let window = controlView.window else { return nil }
+        if (controlView as? AIHistoryField)?.conversationSearch == true {
+            if let searchEditor { return searchEditor }
+            let editor = ConversationSearchEditor(frame: .zero)
+            editor.isFieldEditor = true
+            editor.isRichText = false
+            editor.layoutManager?.delegate = editor
+            searchEditor = editor
+            return editor
+        }
         if let editor = Self.editors.object(forKey: window) { return editor }
         let editor = NSTextView(frame: .zero)
         editor.isFieldEditor = true
@@ -858,7 +895,7 @@ private final class AIHistoryFieldCell: NSTextFieldCell {
         guard let editor = editor as? NSTextView, let field = view as? AIHistoryField else { return }
         editor.drawsBackground = false
         editor.textContainerInset = .zero
-        editor.textContainer?.lineFragmentPadding = 0
+        editor.textContainer?.lineFragmentPadding = field.conversationSearch ? ConversationSearchEditor.padding : 0
         editor.insertionPointColor = field.palette.chatInk
         editor.selectedTextAttributes = [.backgroundColor: field.palette.practiceSelection,
                                          .foregroundColor: field.palette.practiceSelectionInk]

@@ -6809,11 +6809,21 @@ private extension NSAttributedString.Key {
         followsLiveReply = false
         let id = searchMatches[searchIndex]
         changeTurnFold(.reveal, id: id)
-        guard let target = questionSpans.first(where: { $0.turn == id })?.range
-                ?? answerSpans.first(where: { $0.id == id })?.range,
-              let row = foldTextRect(target, line: true) else { return }
+        // Search reveals a whole turn, including its spacing. Keep a viewport already inside a long result.
+        guard let index = readingMarkers.firstIndex(where: { $0.id == id }) else { return }
+        func turnStart(_ marker: ReadingTurnMarker) -> Int {
+            marker.start.location - (marker.collapsed ? 0 : Self.questionTop.length)
+        }
+        let start = turnStart(readingMarkers[index])
+        let end = index + 1 < readingMarkers.count ? turnStart(readingMarkers[index + 1]) : transcript.string.utf16.count
+        guard start >= 0, end > start,
+              let first = foldTextRect(NSRange(location: start, length: 1), line: true),
+              let last = foldTextRect(NSRange(location: end - 1, length: 1), line: true) else { return }
         let clip = reading.contentView
-        let location = NSPoint(x: clip.bounds.minX, y: row.minY)
+        let delta = Self.practiceRevealDelta(from: first.minY - clip.bounds.minY,
+                                             to: last.maxY - clip.bounds.minY, length: clip.bounds.height)
+        guard delta != 0 else { return }
+        let location = NSPoint(x: clip.bounds.minX, y: clip.bounds.minY + delta)
         clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: location, size: clip.bounds.size)).origin)
         reading.reflectScrolledClipView(clip)
     }

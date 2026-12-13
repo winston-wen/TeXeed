@@ -15,6 +15,9 @@ import CoreText
 
     override init(frame: NSRect) {
         super.init(frame: frame)
+        query.conversationSearch = true
+        previous.textBaselineFromTop = 20.507
+        next.textBaselineFromTop = 20.507
         query.toolTip = "查找问题和回答"
         query.setAccessibilityLabel("查找当前 AI 对话")
         query.delegate = self
@@ -114,7 +117,7 @@ import CoreText
         guard let line, let context = NSGraphicsContext.current?.cgContext else { return }
         context.saveGState()
         context.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
-        let baseline: CGFloat = 13.52
+        let baseline: CGFloat = 14.027
         context.textPosition = NSPoint(x: bounds.minX, y: isFlipped ? bounds.minY + baseline : bounds.maxY - baseline)
         CTLineDraw(line, context)
         context.restoreGState()

@@ -122,6 +122,14 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
   const readingY = (await passage.boundingBox()).y;
   await page.keyboard.press('Control+f');
   await page.waitForFunction(y => Math.abs(document.querySelector('#search-viewport-fixture').getBoundingClientRect().top - y) < 1, readingY, {timeout:3000});
+  await input.fill('长会话第 1 段');
+  assert.equal(await status.textContent(), '1/1');
+  for (const key of ['Enter', 'Shift+Enter']) {
+   await page.keyboard.press(key);
+   assert.equal(await input.inputValue(), '长会话第 1 段');
+   assert.ok(Math.abs((await passage.boundingBox()).y - readingY) < 1);
+  }
+  assert.equal(await input.evaluate(node => getComputedStyle(node).paddingLeft), '10px');
   await page.locator('#reader').focus();
   await page.keyboard.press('Escape');
   await page.waitForFunction(y => Math.abs(document.querySelector('#search-viewport-fixture').getBoundingClientRect().top - y) < 1, readingY, {timeout:3000});

@@ -46,8 +46,9 @@ private struct ConversationSearchProbe {
     private static func run(root: String, fixture: Fixture, baseline: Bool, formal: Bool) async throws -> [String: Any] {
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let controls = CommandLine.arguments.contains("--controls")
-        let width: CGFloat = controls ? 780 : 620
-        let height: CGFloat = controls ? 700 : 760
+        let measureGlyphs = CommandLine.arguments.contains("--glyphs")
+        let width: CGFloat = measureGlyphs ? (CommandLine.arguments.contains("--narrow") ? 380 : 860) : controls ? 780 : 620
+        let height: CGFloat = measureGlyphs ? 727 : controls ? 700 : 760
         let window = TeXeedWindow(contentRect: NSRect(x: -4200, y: 20, width: width + 500, height: height),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.alphaValue = 0
@@ -73,7 +74,8 @@ private struct ConversationSearchProbe {
             $0.accessibilityLabel() == "AI 对话输入"
         }, "second composer")
         try await wait("two loaded conversations") { composer.string == fixture.initialDraft && otherComposer.string == fixture.otherDraft }
-        try check(reader.string.contains("撤稿旧词"), "Original transcript did not contain the saved answer")
+        let glyphTest = CommandLine.arguments.contains("--glyphs")
+        try check(reader.string.contains(glyphTest ? "第一轮问题" : "撤稿旧词"), "Original transcript did not contain the saved answer")
 
         func search(_ pane: AIWorkspaceView) throws -> (AIMessageSearchBar, NSTextField, NSTextField) {
             pane.showSearch()
@@ -115,6 +117,17 @@ private struct ConversationSearchProbe {
                       bar.isHidden && window.firstResponder === composer, "Escape did not return to its own composer")
         }
 
+        func click(_ button: NSButton) throws {
+            let point = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
+            func event(_ type: NSEvent.EventType) throws -> NSEvent {
+                try get(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "find button mouse event")
+            }
+            NSApp.postEvent(try event(.leftMouseUp), atStart: true)
+            window.sendEvent(try event(.leftMouseDown))
+        }
+        if glyphTest { composer.setSelectedRange(NSRange(location: 1, length: 3)) }
         let (bar, field, count) = try search(left)
         let previous = try get(views(bar).compactMap { $0 as? NSButton }.first {
             $0.accessibilityLabel() == "上一个匹配"
@@ -122,6 +135,105 @@ private struct ConversationSearchProbe {
         let next = try get(views(bar).compactMap { $0 as? NSButton }.first {
             $0.accessibilityLabel() == "下一个匹配"
         }, "next result button")
+        if glyphTest {
+            let dark = !CommandLine.arguments.contains("--light")
+            left.applyTheme(dark: dark)
+            let clip = try get(reader.enclosingScrollView?.contentView,"reading area")
+            func frame(_ item:NSView) -> [CGFloat] {
+                let rect = item.convert(item.bounds,to:left)
+                return [rect.minX,left.isFlipped ? rect.minY : left.bounds.height-rect.maxY,rect.width,rect.height]
+            }
+            func export(_ view:NSView,_ label:String) throws {
+                let url = URL(fileURLWithPath:root).appendingPathComponent(label+".pdf")
+                try view.dataWithPDF(inside:view.bounds).write(to:url)
+            }
+            func key(_ code:UInt16,_ chars:String,_ modifiers:NSEvent.ModifierFlags = []) throws {
+                let event = try get(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:modifiers,
+                    timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,
+                    characters:chars,charactersIgnoringModifiers:chars,isARepeat:false,keyCode:code),"Key")
+                window.sendEvent(event)
+            }
+            func focused() -> String {
+                if window.firstResponder === field.currentEditor() { return "query" }
+                if window.firstResponder === next { return "next" }
+                if window.firstResponder === previous { return "previous" }
+                if window.firstResponder === reader { return "reader" }
+                if window.firstResponder === composer { return "composer" }
+                return "other"
+            }
+            host.layoutSubtreeIfNeeded()
+            clip.scroll(to: NSPoint(x: 0, y: 220))
+            reader.enclosingScrollView?.reflectScrolledClipView(clip)
+            let initial = clip.bounds.minY
+            try check(state("a3")?.collapsed == true, "Expected folded last turn")
+            try enter("合成 abc",into:field)
+            try await Task.sleep(for:.milliseconds(100))
+            host.layoutSubtreeIfNeeded()
+            let editor = try get(field.currentEditor() as? NSTextView,"Query field editor")
+            let manager = try get(editor.layoutManager,"Editor layout")
+            manager.ensureLayout(for:editor.textContainer!)
+            let rect = manager.lineFragmentRect(forGlyphAt:0,effectiveRange:nil)
+            let glyph = manager.location(forGlyphAt:0)
+            let origin = editor.textContainerOrigin
+            let start = frame(editor)
+            let baseline = start[1]+origin.y+rect.minY+glyph.y
+            var report:[String:Any] = ["frames":[bar,field,count,previous,next,editor].map(frame),
+                "font":editor.font?.fontName ?? "", "first":[start[0]+origin.x+glyph.x,baseline],
+                "lineHeight":rect.height,"count":count.stringValue,"scroll":clip.bounds.minY]
+            try export(editor,"editing")
+            try export(count,"counter")
+            try export(previous,"previous")
+            try export(next,"next")
+            var order = [focused()]
+            for flags: NSEvent.ModifierFlags in [[],.shift] {
+                try key(36,"\r",flags)
+                order.append(focused())
+            }
+            _ = try search(left)
+            for reverse in [true,true,false,false,false] {
+                try key(48,"\t",reverse ? .shift : [])
+                order.append(focused())
+            }
+            report["initial"] = initial
+            report["order"] = order
+            report["afterKeys"] = [count.stringValue, field.stringValue]
+            func lineY(_ token: String) throws -> CGFloat {
+                let range = (reader.string as NSString).range(of: token)
+                try check(range.location != NSNotFound, token)
+                let layout = try get(reader.layoutManager, "reading layout")
+                layout.ensureLayout(forCharacterRange: range)
+                let glyph = layout.glyphIndexForCharacter(at: range.location)
+                let box = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                    .offsetBy(dx: 0, dy: reader.textContainerOrigin.y)
+                return left.bounds.height - reader.convert(box, to: nil).maxY + left.convert(left.bounds, to: nil).minY
+            }
+            _ = window.makeFirstResponder(previous)
+            try export(field,"idle")
+            for (step, button) in [("down", next), ("up", previous), ("again", next)] {
+                try click(button)
+                try await Task.sleep(for: .milliseconds(100))
+                report[step] = [count.stringValue, focused()]
+                report[step+"Y"] = try lineY("第三轮问题")
+                if step == "up" {
+                    report["paragraphs"] = try (1...16).map { try lineY(String(format: "第 1 轮段落 %02d", $0)) }
+                }
+            }
+            try key(53,"\u{1b}")
+            report["selection"] = [composer.selectedRange().location,composer.selectedRange().length]
+            report["escape"] = [String(bar.isHidden),focused()]
+            _ = try search(left)
+            report["selected"] = field.currentEditor()?.selectedRange.length ?? -1
+            report["draft"] = composer.string
+            try await Task.sleep(for: .milliseconds(100))
+            report["reopenY"] = try lineY("第三轮问题")
+            report["reopen"] = count.stringValue
+            try enter("∅没有这串字", into: field)
+            try key(36,"\r")
+            try click(next)
+            report["miss"] = [count.stringValue, focused()]
+            report["missY"] = try lineY("第三轮问题")
+            return report
+        }
         if formal {
             let controlsBefore = visibleControls(left)
             let before = mallocBytes()
@@ -145,16 +257,6 @@ private struct ConversationSearchProbe {
                         timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
                         characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53), "Esc key")
                     window.sendEvent(event)
-                }
-                func click(_ button: NSButton) throws {
-                    let point = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
-                    func event(_ type: NSEvent.EventType) throws -> NSEvent {
-                        try get(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
-                            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-                            context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "find button mouse event")
-                    }
-                    NSApp.postEvent(try event(.leftMouseUp), atStart: true)
-                    window.sendEvent(try event(.leftMouseDown))
                 }
                 func frame(_ view: NSView) -> [CGFloat] {
                     let rect = view.convert(view.bounds, to: left)
@@ -286,7 +388,10 @@ private struct ConversationSearchProbe {
         try await wait("in-place answer source editor") { revisionEditor()?.string.contains("撤稿旧词") == true }
         let editor = try get(revisionEditor(), "active revision editor")
         editor.insertText(fixture.revisedTerm, replacementRange: (editor.string as NSString).range(of: "撤稿旧词"))
-        first.commitAnswerIfEditing()
+        let save = try get(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control,
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+            characters: "s", charactersIgnoringModifiers: "s", isARepeat: false, keyCode: 1), "Save revision")
+        window.sendEvent(save)
         try await wait("saved revision snapshot") { !first.isEditingAnswer && state("a4")?.answer.contains(fixture.revisedTerm) == true }
         let afterSave = matches(left)
         try check(count.stringValue == (baseline ? "1/1" : "0") && afterSave == (baseline ? ["a4"] : []),

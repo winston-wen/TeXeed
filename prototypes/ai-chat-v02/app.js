@@ -1751,7 +1751,7 @@ function showMatch(){
  if(!matches.length)return;
  matchIndex=(matchIndex+matches.length)%matches.length;
  updateSearchCount();
- const turn=matches[matchIndex];if(revealFoldedTurn(turn))renderTurns();scrollToReadingTarget($(turn.id),'start');saveReading();
+ const turn=matches[matchIndex];if(revealFoldedTurn(turn))renderTurns();scrollToReadingTarget($(turn.id),'nearest');saveReading();
 }
 const tabTitleSegments = new Intl.Segmenter('zh',{granularity:'grapheme'});
 function titleCharacters(title){return [...tabTitleSegments.segment(title)].map(part=>part.segment);}
