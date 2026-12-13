@@ -47,7 +47,18 @@ async function verify(browser,width,theme) {
   const tab=[];
   for(let i=0;i<7;i++){await page.keyboard.press('Tab');tab.push((await focused(page)).replace(/^打开对话：/,''));}
   assert.deepEqual(tab,ref.tabFromSearch);
-  await page.locator('#history-page').focus();
+  const pageBox=page.locator('#history-page');
+  await page.locator('#history-go').focus();
+  await page.keyboard.press('Tab');
+  assert.deepEqual(await pageBox.evaluate(e=>[e.selectionStart,e.selectionEnd]),[0,0]);
+  await page.keyboard.press('Tab');
+  assert.equal(await focused(page),'搜索历史对话');
+  await page.keyboard.press('Tab');
+  assert.equal(await focused(page),'搜索 AI 历史对话');
+  await pageBox.fill('2');await pageBox.press('Enter');
+  assert.equal(await focused(page),'历史页码');
+  assert.equal(await pageBox.inputValue(),'2');
+  await pageBox.fill('1');await pageBox.press('Enter');
   const reverse=[];
   for(let i=0;i<2;i++){await page.keyboard.press('Shift+Tab');reverse.push(await focused(page));}
   assert.deepEqual(reverse,ref.backTabFromPage);
@@ -56,6 +67,11 @@ async function verify(browser,width,theme) {
   await title(page,'fixture-6').dblclick();
   const edit=page.getByRole('textbox',{name:'修改历史标题'});await edit.waitFor();
   await edit.evaluate(el=>{if(document.activeElement!==el||el.selectionStart!==0||el.selectionEnd!==el.value.length)throw Error('selection');});
+  for(const field of [edit,search(page),pageBox]){
+   assert.equal(await field.evaluate(el=>getComputedStyle(el).paddingLeft),'10px');
+  }
+  await page.keyboard.press('Tab');assert.equal(await focused(page),'提交标题');
+  await page.keyboard.press('Shift+Tab');assert.equal(await focused(page),'修改历史标题');
   const during=await frames(page);geometry.rename=during.rename;geometry.submit=during.submit;
   await page.keyboard.press('Escape');
   const appFocused=()=>page.evaluate(()=>document.activeElement===document.querySelector('main.app'));
@@ -119,7 +135,8 @@ async function performanceSample(page){
    const pages={before:await browser.newPage({viewport:{width:876,height:777}}),candidate:await browser.newPage({viewport:{width:876,height:777}})};
    await pages.before.goto(pathToFileURL(path.resolve(before)).href+'?test=1');await pages.candidate.goto(url);
    const pairs=[];
-   for(let i=0;i<8;i++){
+   // Balance runs in the first and second animation frame slots after warm-up.
+   for(let i=0;i<9;i++){
     const pair={};
     for(const k of i%2?['candidate','before']:['before','candidate'])pair[k]=await performanceSample(pages[k]);
     if(i)pairs.push(pair);

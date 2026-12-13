@@ -417,6 +417,9 @@ class TeXeedWindow: NSWindow {
                         if history.handleNavigation(event) { return }
                         break
                     }
+                    if let workspace = view as? WorkspaceView, let source = firstResponder as? NSView,
+                       event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
+                       workspace.advanceHistoryFocus(from: source) { return }
                     target = view.superview
                 }
             }

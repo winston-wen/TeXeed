@@ -10,14 +10,14 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
 
     var onFocusAfterPaging: (() -> Bool)?
     private let rowHeight: CGFloat = 36
-    private let search = AIHistoryField()
-    private let selectedCount = NSTextField(labelWithString: "")
-    private let pageNumber = AIHistoryField()
-    private let pageStatus = NSTextField(labelWithString: "")
-    private let pagePrefix = NSTextField(labelWithString: "第")
-    private let hint = NSTextField(wrappingLabelWithString: "单击标题打开，双击标题改名；已打开的会话须先关闭窗口才能删除")
+    private let search = AIHistoryField(.search)
+    private let selectedCount = AIHistoryLabel(labelWithString: "")
+    private let pageNumber = AIHistoryField(.page)
+    private let pageStatus = AIHistoryLabel(labelWithString: "")
+    private let pagePrefix = AIHistoryLabel(labelWithString: "第")
+    private let hint = AIHistoryLabel(wrappingLabelWithString: "单击标题打开，双击标题改名；已打开的会话须先关闭窗口才能删除")
     private let emptyState = AIHistoryLayer()
-    private let empty = NSTextField(labelWithString: "没有匹配的对话")
+    private let empty = AIHistoryLabel(labelWithString: "没有匹配的对话")
     private let body = AIHistoryLayer()
     private let searchRow = AIHistoryLayer()
     private let toolbar = AIHistoryLayer()
@@ -170,7 +170,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         pageNumber.setAccessibilityLabel("历史页码")
         for (control, label) in [(goButton, "跳转页码"), (previous, "上一页"), (next, "下一页")] {
             control.setAccessibilityLabel(label)
-            control.toolTip = label
+            control.toolTip = control === goButton ? "跳转到输入的页码" : label
         }
         for item in [next, previous, goButton, pagePrefix, pageNumber, pageStatus] { pagination.addSubview(item) }
         viewport.onPage = { [weak self] delta in self?.pageBy(delta) }
@@ -202,7 +202,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         }
         placeStatus()
         let hintY: CGFloat = 81.54
-        let hintHeight = max(14.63, w < 278 ? hint.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: w, height: 100)).height ?? 14.63 : 14.63)
+        let hintHeight = hint.wrappedHeight(width: w)
         hint.frame = NSRect(x: 0, y: hintY, width: w, height: hintHeight)
         let top = hintY+hintHeight+6
         let listHeight = max(0, h-top-43.29)
@@ -249,20 +249,29 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
     }
 
     func handleNavigation(_ event: NSEvent) -> Bool {
-        guard event.keyCode == 48, edit == nil, !busy, !isHiddenOrHasHiddenAncestor, let window else { return false }
+        guard event.keyCode == 48, !busy, !isHiddenOrHasHiddenAncestor, let window else { return false }
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         guard flags.subtracting(.shift).isEmpty else { return false }
         var target = window.firstResponder as? NSView
         if let editor = target as? NSTextView, editor.isFieldEditor { target = editor.delegate as? NSView }
-        let chain: [NSView] = [search, refreshButton, selectButton, clearButton, deleteButton, rows]
+        let step = flags.contains(.shift) ? -1 : 1
+        if let edit {
+            if target === edit.input && step > 0 { return window.makeFirstResponder(edit.accept) }
+            if target === edit.accept && step < 0 { return window.makeFirstResponder(edit.input) }
+            return false
+        }
+        let chain: [NSView] = [searchButton, search, refreshButton, selectButton, clearButton, deleteButton, rows]
             + visibleRows.flatMap { [$0.check, $0.title] }
             + [next, previous, goButton, pageNumber]
         let enabled = chain.filter { !($0 is NSControl) || ($0 as? NSControl)?.isEnabled == true }
         guard let index = enabled.firstIndex(where: { $0 === target }) else { return false }
-        let step = flags.contains(.shift) ? -1 : 1
-        if enabled.indices.contains(index+step) { return window.makeFirstResponder(enabled[index+step]) }
-        if step > 0 { return onFocusAfterPaging?() ?? false }
-        return false
+        if target === pageNumber && step > 0 && onFocusAfterPaging?() == true { return true }
+        let destination = enabled[(index + step + enabled.count) % enabled.count]
+        guard window.makeFirstResponder(destination) else { return false }
+        if destination === pageNumber {
+            (pageNumber.currentEditor() as? NSTextView)?.setSelectedRange(NSRange(location: 0, length: 0))
+        }
+        return true
     }
 
     private func reset(to newRoot: String) {
@@ -276,7 +285,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         activeID = nil
         selected = []
         first = 0
-        search.stringValue = ""
+        search.clearSearchQuery()
         loading = true
         render()
         fetch(reset: true)
@@ -441,7 +450,9 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
     @objc private func previousPage() { pageBy(-1) }
     @objc private func nextPage() { pageBy(1) }
     @objc private func goToPage() {
-        if let target = Int(pageNumber.stringValue) { go(to: target) }
+        if let target = Int32(pageNumber.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)) {
+            go(to: Int(target))
+        } else { render() }
     }
     private func pageBy(_ delta: Int) { go(to: page + delta) }
     private func go(to target: Int) {
@@ -472,8 +483,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         openTask?.cancel()
         guard edit == nil, !busy, let entry = matches.first(where: { $0.id == id }),
               let row = rowViews[id] else { return }
-        let input = AIHistoryField()
-        input.inputPointSize = 16
+        let input = AIHistoryField(.title)
         input.maximumLength = 200
         input.stringValue = entry.title
         input.delegate = self
@@ -511,6 +521,10 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
     }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        if control === pageNumber, selector == #selector(NSResponder.insertNewline(_:)) {
+            goToPage()
+            return true
+        }
         guard control === edit?.input, !busy else { return false }
         if selector == #selector(NSResponder.cancelOperation(_:)) { cancelRename(); return true }
         if selector == #selector(NSResponder.insertNewline(_:)) { saveRename(); return true }
@@ -603,6 +617,61 @@ private final class AIHistoryViewport: AIHistoryLayer {
 }
 
 @MainActor
+private final class AIHistoryLabel: NSTextField {
+    private var lines: [CTLine] = []
+    private var fittedWidth: CGFloat = -1
+    private var leading: CGFloat { font?.pointSize == 11 ? 14.63 : 17.29 }
+
+    override var stringValue: String {
+        didSet { if stringValue != oldValue { fittedWidth = -1 } }
+    }
+    override var textColor: NSColor? {
+        didSet { if textColor != oldValue { fittedWidth = -1 } }
+    }
+
+    func wrappedHeight(width: CGFloat) -> CGFloat {
+        fit(width)
+        return CGFloat(max(1, lines.count)) * leading
+    }
+
+    private func fit(_ width: CGFloat) {
+        guard fittedWidth != width else { return }
+        fittedWidth = width
+        lines.removeAll(keepingCapacity: true)
+        guard width > 0, !stringValue.isEmpty else { return }
+        let text = AIBranchNavigationTypography.label(stringValue, size: font?.pointSize ?? 13,
+                                                      ink: textColor ?? .labelColor, emojiRole: .itemLabel)
+        let line = CTLineCreateWithAttributedString(text)
+        guard cell?.wraps == true, CTLineGetTypographicBounds(line, nil, nil, nil) > width else {
+            lines.append(line)
+            return
+        }
+        let setter = CTTypesetterCreateWithAttributedString(text)
+        var start = 0
+        while start < text.length {
+            let length = max(1, CTTypesetterSuggestLineBreak(setter, start, width))
+            lines.append(CTTypesetterCreateLine(setter, CFRange(location: start, length: length)))
+            start += length
+        }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
+        fit(bounds.width)
+        let baseline: CGFloat = font?.pointSize == 11 ? 11.869 : 14.027
+        ctx.saveGState()
+        ctx.clip(to: bounds)
+        ctx.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
+        for (row, line) in lines.enumerated() {
+            let y = baseline + CGFloat(row) * leading
+            ctx.textPosition = NSPoint(x: 0, y: isFlipped ? y : bounds.height - y)
+            CTLineDraw(line, ctx)
+        }
+        ctx.restoreGState()
+    }
+}
+
+@MainActor
 private final class AIHistoryTitleButton: NSButton {
     var onClick: ((Int) -> Void)?
     var onRename: (() -> Void)?
@@ -619,20 +688,17 @@ private final class AIHistoryTitleButton: NSButton {
         focusRingType = .none
         target = self
         action = #selector(activate)
-        update(title: title, color: .labelColor)
+        self.title = title
     }
 
     func update(title: String, color: NSColor) {
         self.title = title
         toolTip = title
         setAccessibilityLabel(title)
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 16), .foregroundColor: color
-        ]
-        let text = AIReadingEmoji.style(title, attributes: attributes)
+        let text = AIBranchNavigationTypography.label(title, size: 16, ink: color, emojiRole: .itemLabel)
         attributedTitle = text
         shaped = CTLineCreateWithAttributedString(text)
-        ellipsis = CTLineCreateWithAttributedString(NSAttributedString(string: "…", attributes: attributes))
+        ellipsis = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label("…", size: 16, ink: color))
         fitted = nil
         needsDisplay = true
     }
@@ -647,10 +713,8 @@ private final class AIHistoryTitleButton: NSButton {
         }
         ctx.saveGState()
         ctx.clip(to: bounds)
-        var ascent: CGFloat = 0, descent: CGFloat = 0
-        CTLineGetTypographicBounds(line, &ascent, &descent, nil)
         ctx.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
-        ctx.textPosition = NSPoint(x: 0, y: bounds.midY+(ascent-descent)*(isFlipped ? 0.5 : -0.5))
+        ctx.textPosition = NSPoint(x: 0, y: isFlipped ? 17.264 : bounds.height - 17.264)
         CTLineDraw(line, ctx)
         ctx.restoreGState()
         if window?.firstResponder === self { AIHistoryButton.drawFocus(bounds, color: .secondaryLabelColor) }
@@ -681,10 +745,10 @@ private final class AIHistoryTitleButton: NSButton {
 private final class AIHistoryRow: AIHistoryLayer {
     let check = AIHistoryButton(title: "", kind: .check, target: nil, action: nil)
     let title: AIHistoryTitleButton
-    let status = NSTextField(labelWithString: "已打开")
+    let status = AIHistoryLabel(labelWithString: "已打开")
     private var field: AIHistoryField?
     private var accept: AIHistoryButton?
-    private var color = NSColor.labelColor
+    private var color: NSColor?
     private var shownTitle: String
     private(set) var isOpen = false
 
@@ -752,25 +816,36 @@ private final class AIHistoryRow: AIHistoryLayer {
 @MainActor
 final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
     fileprivate var palette = Palette(dark: false)
-    var conversationSearch = false
-    fileprivate var searchOffset: CGFloat = 0
+    enum Role { case prompt, search, title, page }
+    fileprivate let role: Role
+    fileprivate var usesEditorMetrics: Bool { role != .prompt }
+    fileprivate var inputPointSize: CGFloat { role == .title ? 16 : 13 }
+    fileprivate var baseline: CGFloat { role == .title ? 15.44 : 12.547 }
+    fileprivate var lineHeight: CGFloat { inputPointSize * 1.25 }
+    fileprivate var verticalInset: CGFloat { role == .page ? max(0, (bounds.height - 14 - lineHeight) / 2) : 0 }
+    fileprivate func viewport(_ frame: NSRect) -> NSRect {
+        // The history tab can receive focus before the first layout gives the search row a width.
+        return NSRect(x: frame.minX + 9, y: frame.minY + 7,
+                      width: max(1, frame.width - 18), height: max(1, frame.height - 14))
+    }
+    fileprivate var horizontalOffset: CGFloat = 0
 
     func clearSearchQuery() {
         stringValue = ""
-        searchOffset = 0
+        horizontalOffset = 0
     }
 
     func selectSearchQuery() {
-        let offset = (currentEditor() as? ConversationSearchEditor)?.visibleRect.minX ?? searchOffset
+        let offset = (currentEditor() as? AIHistoryEditor)?.visibleRect.minX ?? horizontalOffset
         window?.makeFirstResponder(self)
-        guard let editor = currentEditor() as? ConversationSearchEditor else { return }
+        guard let editor = currentEditor() as? AIHistoryEditor else { return }
         editor.selectAll(nil)
         editor.fit(in: self, restoring: offset)
     }
-    var inputPointSize: CGFloat = 13
     var maximumLength: Int?
 
-    init() {
+    init(_ role: Role = .prompt) {
+        self.role = role
         super.init(frame: .zero)
         cell = AIHistoryFieldCell(textCell: "")
         isBordered = false
@@ -801,15 +876,15 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
             editor.setSelectedRange(NSRange(location: limited.utf16.count, length: 0))
         }
         super.textDidChange(notification)
-        if conversationSearch {
-            (currentEditor() as? ConversationSearchEditor)?.fit(in: self)
+        if usesEditorMetrics {
+            (currentEditor() as? AIHistoryEditor)?.fit(in: self)
         }
     }
 
     override func layout() {
         super.layout()
-        if conversationSearch {
-            (currentEditor() as? ConversationSearchEditor)?.fit(in: self)
+        if usesEditorMetrics {
+            (currentEditor() as? AIHistoryEditor)?.fit(in: self)
         }
     }
 
@@ -835,15 +910,15 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
         guard !focused, !stringValue.isEmpty, let font, let ctx = NSGraphicsContext.current?.cgContext else { return }
         let line = CTLineCreateWithAttributedString(AIReadingEmoji.style(stringValue,
             attributes: [.font: font, .foregroundColor: palette.chatInk]))
-        let rect = AIHistoryFieldCell.viewport(bounds)
+        let rect = viewport(bounds)
         ctx.saveGState()
         ctx.clip(to: rect)
         ctx.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
-        if conversationSearch {
+        if usesEditorMetrics {
             let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-            let offset = min(searchOffset, max(0, width + 2 * ConversationSearchEditor.padding - rect.width))
-            ctx.textPosition = NSPoint(x: rect.minX + ConversationSearchEditor.padding - offset,
-                                       y: isFlipped ? rect.minY + ConversationSearchEditor.baseline : rect.maxY - ConversationSearchEditor.baseline)
+            let offset = min(horizontalOffset, max(0, width + 2 * AIHistoryEditor.padding - rect.width))
+            ctx.textPosition = NSPoint(x: rect.minX + AIHistoryEditor.padding - offset,
+                                       y: isFlipped ? rect.minY + verticalInset + baseline : rect.maxY - verticalInset - baseline)
         } else {
             ctx.textPosition = NSPoint(x: rect.minX, y: rect.midY+(font.ascender+font.descender)*(isFlipped ? 0.5 : -0.5))
         }
@@ -853,15 +928,20 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
 }
 
 @MainActor
-private final class ConversationSearchEditor: NSTextView, @preconcurrency NSLayoutManagerDelegate {
+private final class AIHistoryEditor: NSTextView, @preconcurrency NSLayoutManagerDelegate {
     static let padding: CGFloat = 2
-    static let baseline: CGFloat = 12.547
-    static let lineHeight: CGFloat = 16.25
+    var baseline: CGFloat = 12.547
+    var lineHeight: CGFloat = 16.25
+
+    // Preserve fractional centering of the page digit in its taller text viewport.
+    override var textContainerOrigin: NSPoint {
+        NSPoint(x: super.textContainerOrigin.x, y: textContainerInset.height)
+    }
 
     // AppKit resets the clip to the full field when the result count changes width.
     func fit(in field: AIHistoryField, restoring offset: CGFloat? = nil) {
         guard let clip = superview as? NSClipView, clip.superview === field else { return }
-        let viewport = AIHistoryFieldCell.viewport(field.bounds)
+        let viewport = field.viewport(field.bounds)
         if clip.automaticallyAdjustsContentInsets { clip.automaticallyAdjustsContentInsets = false }
         if !NSEdgeInsetsEqual(clip.contentInsets, NSEdgeInsets()) { clip.contentInsets = NSEdgeInsets() }
         if clip.frame != viewport { clip.frame = viewport }
@@ -889,7 +969,8 @@ private final class ConversationSearchEditor: NSTextView, @preconcurrency NSLayo
         let first = String(text[..<breakIndex])
         let target = selectedRange()
         insertText(first, replacementRange: target)
-        setSelectedRange(NSRange(location: target.location, length: first.utf16.count))
+        setSelectedRange(NSIntersectionRange(NSRange(location: target.location, length: first.utf16.count),
+                                             NSRange(location: 0, length: string.utf16.count)))
         return true
     }
 
@@ -911,36 +992,34 @@ private final class ConversationSearchEditor: NSTextView, @preconcurrency NSLayo
     func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect fragment: UnsafeMutablePointer<NSRect>,
                        lineFragmentUsedRect used: UnsafeMutablePointer<NSRect>, baselineOffset offset: UnsafeMutablePointer<CGFloat>,
                        in textContainer: NSTextContainer, forGlyphRange range: NSRange) -> Bool {
-        fragment.pointee.size.height = Self.lineHeight
-        used.pointee.size.height = Self.lineHeight
-        offset.pointee = Self.baseline
+        fragment.pointee.size.height = lineHeight
+        used.pointee.size.height = lineHeight
+        offset.pointee = baseline
         return true
     }
 
     override func drawInsertionPoint(in rect: NSRect, color: NSColor, turnedOn flag: Bool) {
-        let caret = NSRect(x: rect.minX - 0.5, y: 0, width: 1, height: Self.lineHeight)
+        let caret = NSRect(x: rect.minX - 0.5, y: textContainerOrigin.y, width: 1, height: lineHeight)
         super.drawInsertionPoint(in: caret, color: color, turnedOn: flag)
     }
 }
 
 @MainActor
 private final class AIHistoryFieldCell: NSTextFieldCell {
-    private var searchEditor: ConversationSearchEditor?
+    private var historyEditor: AIHistoryEditor?
     private static let editors = NSMapTable<NSWindow, NSTextView>(keyOptions: .weakMemory, valueOptions: .strongMemory)
-
-    static func viewport(_ frame: NSRect) -> NSRect {
-        NSRect(x: frame.minX+9, y: frame.minY+7, width: max(1,frame.width-18), height: max(1,frame.height-14))
-    }
 
     override func fieldEditor(for controlView: NSView) -> NSTextView? {
         guard let window = controlView.window else { return nil }
-        if (controlView as? AIHistoryField)?.conversationSearch == true {
-            if let searchEditor { return searchEditor }
-            let editor = ConversationSearchEditor(frame: .zero)
+        if let field = controlView as? AIHistoryField, field.usesEditorMetrics {
+            if let historyEditor { return historyEditor }
+            let editor = AIHistoryEditor(frame: .zero)
             editor.isFieldEditor = true
             editor.isRichText = false
+            editor.baseline = field.baseline
+            editor.lineHeight = field.lineHeight
             editor.layoutManager?.delegate = editor
-            searchEditor = editor
+            historyEditor = editor
             return editor
         }
         if let editor = Self.editors.object(forKey: window) { return editor }
@@ -952,19 +1031,19 @@ private final class AIHistoryFieldCell: NSTextFieldCell {
     }
 
     override func edit(withFrame frame: NSRect, in view: NSView, editor: NSText, delegate: Any?, event: NSEvent?) {
-        super.edit(withFrame: Self.viewport(frame), in: view, editor: editor, delegate: delegate, event: event)
+        super.edit(withFrame: (view as? AIHistoryField)?.viewport(frame) ?? frame, in: view, editor: editor, delegate: delegate, event: event)
         prepare(editor, in: view)
     }
 
     override func select(withFrame frame: NSRect, in view: NSView, editor: NSText, delegate: Any?, start: Int, length: Int) {
-        super.select(withFrame: Self.viewport(frame), in: view, editor: editor, delegate: delegate, start: start, length: length)
+        super.select(withFrame: (view as? AIHistoryField)?.viewport(frame) ?? frame, in: view, editor: editor, delegate: delegate, start: start, length: length)
         prepare(editor, in: view)
     }
 
     override func endEditing(_ text: NSText) {
         let field = controlView as? AIHistoryField
-        if let editor = text as? ConversationSearchEditor {
-            field?.searchOffset = max(0, editor.visibleRect.minX)
+        if let editor = text as? AIHistoryEditor {
+            field?.horizontalOffset = max(0, editor.visibleRect.minX)
         }
         super.endEditing(text)
         field?.needsDisplay = true
@@ -973,9 +1052,9 @@ private final class AIHistoryFieldCell: NSTextFieldCell {
     private func prepare(_ editor: NSText, in view: NSView) {
         guard let editor = editor as? NSTextView, let field = view as? AIHistoryField else { return }
         editor.drawsBackground = false
-        editor.textContainerInset = .zero
-        editor.textContainer?.lineFragmentPadding = field.conversationSearch ? ConversationSearchEditor.padding : 0
-        (editor as? ConversationSearchEditor)?.fit(in: field, restoring: field.searchOffset)
+        editor.textContainerInset = NSSize(width: 0, height: field.verticalInset)
+        editor.textContainer?.lineFragmentPadding = field.usesEditorMetrics ? AIHistoryEditor.padding : 0
+        (editor as? AIHistoryEditor)?.fit(in: field, restoring: field.horizontalOffset)
         editor.insertionPointColor = field.palette.chatInk
         editor.selectedTextAttributes = [.backgroundColor: field.palette.practiceSelection,
                                          .foregroundColor: field.palette.practiceSelectionInk]
@@ -1058,14 +1137,21 @@ private final class AIHistoryButton: NSButton {
                 tick.stroke()
             }
         } else {
-            let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: palette.chatInk]
-            let label = NSAttributedString(string: title, attributes: attributes)
-            let size = label.size()
+            let label: NSAttributedString
+            if (title == "✓" || title == "➜"), let symbol = AIBranchNavigationTypography.symbolFont(size: 13) {
+                label = NSAttributedString(string: title, attributes: [.font: symbol, .foregroundColor: palette.chatInk])
+            } else {
+                label = AIBranchNavigationTypography.label(title, size: 13, ink: palette.chatInk)
+            }
+            let line = CTLineCreateWithAttributedString(label)
+            let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
             if title == "✓" {
                 // Ordinary 13-point horizontal button padding leaves a two-point content slot.
                 ctx.clip(to: NSRect(x:14,y:0,width:max(0,bounds.width-28),height:bounds.height))
             }
-            label.draw(at: NSPoint(x: (bounds.width-size.width)/2, y: (bounds.height-size.height)/2))
+            ctx.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
+            ctx.textPosition = NSPoint(x: bounds.midX - width / 2, y: bounds.midY + (isFlipped ? 5.382 : -5.382))
+            CTLineDraw(line, ctx)
         }
         if window?.firstResponder === self { Self.drawFocus(chrome, color: palette.muted) }
     }

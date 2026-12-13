@@ -8,14 +8,13 @@ import CoreText
     var onStep: ((Int) -> Void)?
     var onClose: (() -> Void)?
 
-    private let query = AIHistoryField()
+    private let query = AIHistoryField(.search)
     private let matches = MatchCount(labelWithString: "0")
     private let previous = MatchButton("↑") {}
     private let next = MatchButton("↓") {}
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        query.conversationSearch = true
         previous.textBaselineFromTop = 20.507
         next.textBaselineFromTop = 20.507
         query.toolTip = "查找问题和回答"

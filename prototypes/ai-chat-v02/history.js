@@ -55,16 +55,22 @@ function createHistoryManager({getConversations,getActive,isOpen,rename,remove,o
  el('history-clear').onclick=()=>{clearTimeout(timer);model.selected.clear();render();};
  el('history-delete').onclick=()=>{clearTimeout(timer);try{remove([...model.selected]);refresh();focusWorkspace();}catch(error){el('history-selected').textContent=error.message;}};
  d.addEventListener('keydown',e=>{
-  if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey||editing)return;
+  if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(editing){
+   const submit=d.querySelector('.history-accept');
+   if(e.target===editing.field&&!e.shiftKey){e.preventDefault();submit.focus();}
+   else if(e.target===submit&&e.shiftKey){e.preventDefault();editing.field.focus();}
+   return;
+  }
   const list=el('history-list');
-  const chain=[el('history-search'),el('history-refresh'),el('history-all'),el('history-clear'),el('history-delete'),
+  const chain=[el('history-search-button'),el('history-search'),el('history-refresh'),el('history-all'),el('history-clear'),el('history-delete'),
     list,...list.querySelectorAll('.history-row input, .history-title'),el('history-next'),el('history-prev'),el('history-go'),el('history-page')].filter(x=>!x.disabled&&!x.hidden);
   const index=chain.indexOf(e.target);
   if(index<0)return;
-  const next=chain[index+(e.shiftKey?-1:1)];
-  if(next){e.preventDefault();next.focus({preventScroll:true});}
+  const next=chain[(index+(e.shiftKey?-1:1)+chain.length)%chain.length];
+  if(next){e.preventDefault();next.focus({preventScroll:true});if(next===el('history-page'))next.setSelectionRange(0,0);}
  });
- el('history-go').onclick=()=>{clearTimeout(timer);const n=Number(el('history-page').value);if(Number.isInteger(n))model.goto(n);render();};
+ el('history-go').onclick=()=>{clearTimeout(timer);const value=el('history-page').value.trim(),n=Number(value);if(/^[+-]?[0-9]+$/.test(value)&&n>=-2147483648&&n<=2147483647)model.goto(n);render();};
  el('history-page').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el('history-go').click();}};
  el('history-viewport').addEventListener('wheel',e=>{if(editing)return;e.preventDefault();clearTimeout(timer);model.goto(model.page+Math.sign(e.deltaY));render();},{passive:false});
  el('history-prev').onclick=()=>{if(commit()){model.goto(model.page-1);render();}};

@@ -1494,9 +1494,35 @@ enum WorkspaceTabLocation: Hashable {
 
     func restoreBaseSplitLeftFraction(_ saved: Double?) { split.restoreLeftFraction(saved) }
 
-    func focusBaseDivider() -> Bool {
+    // WPF traverses the right tab headers before the two splitters. Close buttons are not Tab stops.
+    func advanceHistoryFocus(from source: NSView) -> Bool {
+        guard let window else { return false }
+        let startsHere = source is AIHistoryView
+        guard startsHere || source === sidebarDivider || source === split.grip ||
+              source.isDescendant(of: rightTabs) else { return false }
+        let left = editorBody.subviews.contains { $0 is AIHistoryView && !$0.isHiddenOrHasHiddenAncestor }
+        guard startsHere || left || previewBody.subviews.contains(where: {
+            $0 is AIHistoryView && !$0.isHiddenOrHasHiddenAncestor
+        }) else { return false }
+        if left && (startsHere || source.isDescendant(of: rightTabs)) {
+            var found = startsHere
+            for case let chip as WorkspaceTabChip in rightTabs.arrangedSubviews where !chip.isHiddenOrHasHiddenAncestor {
+                for case let stop as NSButton in chip.arrangedSubviews.dropLast() where stop.isEnabled && !stop.isHidden {
+                    if found {
+                        guard window.makeFirstResponder(stop) else { return false }
+                        rightTabsScroll.revealAfterLayout(chip)
+                        return true
+                    }
+                    if stop === source { found = true }
+                }
+            }
+            if !found { return false }
+        }
+        if source !== sidebarDivider && source !== split.grip && !sidebarDivider.isHiddenOrHasHiddenAncestor {
+            return window.makeFirstResponder(sidebarDivider)
+        }
         guard !split.grip.isHiddenOrHasHiddenAncestor else { return false }
-        return window?.makeFirstResponder(split.grip) == true
+        return source === split.grip || window.makeFirstResponder(split.grip)
     }
 
 

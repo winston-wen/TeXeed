@@ -4,7 +4,7 @@ import AppKit
 private struct HistoryWorkspaceProbe {
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        app.setActivationPolicy(.prohibited)
         Task { @MainActor in
             do {
                 let data = try JSONSerialization.data(withJSONObject: try await run(), options: [.sortedKeys])
@@ -21,12 +21,18 @@ private struct HistoryWorkspaceProbe {
     private static func run() async throws -> [String: Any] {
         let args = CommandLine.arguments
         let width = CGFloat(Double(args[2])!)
-        NSApp.activate(ignoringOtherApps: true)
         let window = TeXeedWindow(contentRect: NSRect(x: -2700, y: 90, width: width, height: 727),
                                  styleMask: [.titled,.resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        window.orderFrontRegardless()
-        window.makeKey()
+        window.alphaValue = 0
+        window.orderBack(nil)
+        if ProcessInfo.processInfo.environment["TEXEED_HISTORY_WARM_FONTS"] == "1" {
+            // Separate first-use font caches from the cost of entering history in an existing workspace.
+            for (text, size) in [("已打开", 11.0), ("已选中 0 条", 13.0), ("01 正在打开", 16.0)] {
+                _ = AIBranchNavigationTypography.advance(text, size: size)
+            }
+            _ = AIBranchNavigationTypography.symbolFont(size: 13)
+        }
         let prior = heap(), start = ContinuousClock.now
         let history = AIHistoryView(frame: window.contentView!.bounds)
         history.applyAppearance(Palette(dark: args[3] == "dark"))
@@ -113,15 +119,60 @@ private struct HistoryWorkspaceProbe {
         let entryFocus = focus()
         snapshot("entry", history)
 
+        var glyphs: [String: Any] = [:]
+        func capture(_ name: String, _ control: NSView?) throws {
+            guard let folder = ProcessInfo.processInfo.environment["TEXEED_HISTORY_CAPTURE"],
+                  let control else { return }
+            let path = URL(fileURLWithPath: folder).appendingPathComponent(name + ".pdf")
+            try control.dataWithPDF(inside: control.bounds).write(to: path)
+            if let field = control as? NSTextField, let editor = field.currentEditor() as? NSTextView,
+               let layout = editor.layoutManager, let container = editor.textContainer, !editor.string.isEmpty {
+                layout.ensureLayout(for: container)
+                let frame = bounds(editor)
+                let line = layout.lineFragmentRect(forGlyphAt: 0, effectiveRange: nil)
+                let glyph = layout.location(forGlyphAt: 0)
+                let selection = editor.selectedRange()
+                glyphs[name] = ["font": editor.font?.fontName ?? "", "editor": frame, "clip": bounds(editor.superview),
+                                "selection": [selection.location, selection.length], "height": line.height,
+                                "x": frame[0] + editor.textContainerOrigin.x + glyph.x,
+                                "baseline": frame[1] + editor.textContainerOrigin.y + line.minY + glyph.y] as [String: Any]
+            }
+        }
+        try capture("hint", text("单击标题打开"))
+        try capture("selected", text("已选中"))
+        try capture("count", text("20 条"))
+        try capture("prefix", text("第", exact: true))
+        try capture("refresh", control("刷新"))
+        try capture("next", control("下一页"))
+        try capture("title", first)
+        try capture("open", text("已打开", exact: true))
+        try capture("idlePage", control("历史页码"))
         var tab: [String] = []
         for _ in 0..<7 { key(48, chars: "\t"); tab.append(focus()) }
         var reverse: [String] = []
-        if let page = control("历史页码") {
+        if let page = control("历史页码") as? NSTextField {
+            if ProcessInfo.processInfo.environment["TEXEED_HISTORY_CAPTURE"] != nil {
+                _ = window.makeFirstResponder(control("跳转页码"))
+                key(48, chars: "\t")
+                try capture("page", page)
+                key(48, chars: "\t")
+                glyphs["afterPage"] = focus()
+                key(48, chars: "\t")
+                glyphs["afterSearchButton"] = focus()
+                enterQuery("2", with: page)
+                key(36, chars: "\r")
+                glyphs["pageEnter"] = focus()
+                try await until("page two from Return") { title("fixture-0") == nil }
+                enterQuery("1", with: page)
+                key(36, chars: "\r")
+                try await until("page one from Return") { title("fixture-0") != nil }
+            }
             _ = window.makeFirstResponder(page)
             for _ in 0..<3 { key(48, chars: "\t", flags: .shift); reverse.append(focus()) }
         }
-        try clickTitle(subject, 1)
-        try clickTitle(subject, 2)
+        let currentTitle = title("fixture-6") ?? subject
+        try clickTitle(currentTitle, 1)
+        try clickTitle(currentTitle, 2)
         try await until("inline rename editor") { control("AI 对话标题") != nil }
         let edit = try unwrap(control("AI 对话标题") as? NSTextField, "edit field")
         history.layoutSubtreeIfNeeded()
@@ -129,6 +180,17 @@ private struct HistoryWorkspaceProbe {
         let selection = (edit.currentEditor() as? NSTextView)?.selectedRange()
         let renameFocus = focus()
         snapshot("rename", history)
+        if ProcessInfo.processInfo.environment["TEXEED_HISTORY_CAPTURE"] != nil {
+            try capture("renameStart", edit)
+            enterQuery("合成 abc", with: edit)
+            try capture("rename", edit)
+            try capture("accept", control("提交标题"))
+            let previous = focus()
+            key(48, chars: "\t")
+            let submit = focus()
+            key(48, chars: "\t", flags: .shift)
+            glyphs["renameTab"] = [previous, submit, focus()]
+        }
         key(53, chars: "\u{1b}")
         try await until("escape") { control("AI 对话标题") == nil }
         let escapeFocus = focus()
@@ -146,6 +208,19 @@ private struct HistoryWorkspaceProbe {
         enterQuery("needle42", with: search)
         try await until("title, question and answer matches") { text("4 条") != nil }
         let filter = ms(searchStart)
+        try capture("search", search)
+        if ProcessInfo.processInfo.environment["TEXEED_HISTORY_CAPTURE"] != nil {
+            let button = try unwrap(control("搜索历史对话"), "search button")
+            let point = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
+            for type in [NSEvent.EventType.leftMouseUp, .leftMouseDown] {
+                let event = try unwrap(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 1, clickCount: 1, pressure: 1), "search click")
+                if type == .leftMouseUp { NSApp.postEvent(event, atStart: true) } else { window.sendEvent(event) }
+            }
+            glyphs["buttonFocus"] = focus()
+            try capture("idleSearch", search)
+        }
         control("全选")?.performClick(nil)
         try await until("only closed rows selected") { text("已选中 3 条") != nil }
         enterQuery("draft-only", with: search)
@@ -175,7 +250,7 @@ private struct HistoryWorkspaceProbe {
         let deletion = ms(deleteStart)
         let activeWindows = NSApp.windows.filter { $0.isVisible && $0 !== window }.count
         let memory = heap() - prior
-        return ["frames":frames,"tab":tab,"reverse":reverse,"entryFocus":entryFocus,"renameFocus":renameFocus,
+        return ["glyphs":glyphs,"frames":frames,"tab":tab,"reverse":reverse,"entryFocus":entryFocus,"renameFocus":renameFocus,
                 "escapeFocus":escapeFocus,"commitFocus":commitFocus,"deleteFocus":focus(),"otherWindows":activeWindows,
                 "renameSelectionLength":selection?.length ?? -1,"opened":opened,"selectedOutsideFilter":selectedOutsideFilter,
                 "entryMs":entry,"settledMs":settled,"filterMs":filter,"deleteMs":deletion,"netHeapBytes":memory,

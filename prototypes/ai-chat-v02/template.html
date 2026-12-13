@@ -751,7 +751,8 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .history { --history-bg:#2c2525; --history-line:#403838; --history-input:#211c1c; --history-ink:#fff1f3;
   --history-muted:#c3b7b8; --history-accent:#f9cc6c; --history-hover:#4b4242; color:var(--history-ink); background:var(--history-bg); min-height:0; display:grid; grid-template-rows:30.25px 33.29px auto minmax(0,1fr) 33.29px; padding:18px; overflow:hidden }
 .history-search-row { display:flex; gap:8px; margin-bottom:10px; height:30.25px }
-.history input:not([type=checkbox]) { min-width:0; margin:0; border:1px solid var(--history-line); border-radius:0; font:13px var(--code-font); color:var(--history-ink); background:var(--history-input); padding:6px 8px; box-sizing:border-box }
+.history input:not([type=checkbox]) { min-width:0; margin:0; border:1px solid var(--history-line); border-radius:0; font:13px/16.25px 'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); color:var(--history-ink); background:var(--history-input); padding:6px 10px; box-sizing:border-box }
+[data-theme="light"] .history input:not([type=checkbox]) { font-family:'TeXeed Sarasa Regular',var(--editor-font) }
 .history input:not([type=checkbox]):focus { outline:0; border-color:#569de5 }
 .history-search-row input { flex:1 }
 .history button { display:flex; align-items:center; justify-content:center; font:13px/17.29px var(--sans);
@@ -780,7 +781,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
   top:2px; left:2px; transform:rotate(-45deg); border:solid currentColor; border-width:0 0 2px 2px }
 .history-row input[type=checkbox]:disabled { opacity:.4 }
 .history-title { grid-column:2; font:16px/21.28px var(--sans); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; min-width:0 }
-.history .history-title-editor { grid-column:2; grid-row:1; align-self:start; height:32px; min-height:0; font-size:16px!important; margin:2px 4px 2px 0!important }
+.history .history-title-editor { grid-column:2; grid-row:1; align-self:start; height:32px; min-height:0; font-size:16px!important; line-height:20px!important; margin:2px 4px 2px 0!important }
 .history button.history-accept { grid-column:4; grid-row:1; width:30px; height:36px; margin:0; padding:0 13px; overflow:hidden }
 .history-accept span { width:2px; display:flex; justify-content:center; overflow:hidden; flex:none }
 .history-open-status { grid-column:3; grid-row:1; width:33px; margin:0 4px 0 8px; font:11px/14.63px var(--sans); color:var(--history-muted); white-space:nowrap }

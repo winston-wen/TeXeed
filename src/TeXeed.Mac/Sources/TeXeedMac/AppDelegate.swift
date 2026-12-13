@@ -432,7 +432,10 @@ import UniformTypeIdentifiers
             guard let self else { return }
             openAIConversation(id, destination: workspace.tabLocation(owning: Self.aiHistoryTab) ?? focusedWorkspaceTabLocation)
         }
-        aiHistoryPane.onFocusAfterPaging = { [weak self] in self?.workspace.focusBaseDivider() ?? false }
+        aiHistoryPane.onFocusAfterPaging = { [weak self] in
+            guard let self else { return false }
+            return workspace.advanceHistoryFocus(from: aiHistoryPane)
+        }
         aiHistoryPane.beforeMutation = { [weak self] in
             guard let self, let root = state.entry?.project.root else { return }
             try await flushAIHistoryWrites(root: root)
