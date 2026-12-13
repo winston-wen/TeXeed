@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 @MainActor private final class FixtureWindow: TeXeedWindow {
     override var isKeyWindow: Bool { CommandLine.arguments.contains("--foreground-preview") ? super.isKeyWindow : true }
@@ -41,7 +42,7 @@ import AppKit
         try await until("Notebook visible") { pane.draft == "主草稿不动" }
         pane.layoutSubtreeIfNeeded()
         let refs: NSButton = try need(all(pane).compactMap { $0 as? NSButton }.first { $0.title == "引用 · 2" }, "Reference anchor")
-        let badge = CommandLine.arguments.contains("--paths") ? "附件 · 4" : CommandLine.arguments.contains("--pasted") ? "附件 · 2" : "附件 · 3"
+        let badge = CommandLine.arguments.contains("--mixed") ? "附件 · 1" : CommandLine.arguments.contains("--paths") ? "附件 · 4" : CommandLine.arguments.contains("--pasted") ? "附件 · 2" : "附件 · 3"
         let attachments: NSButton = try need(all(pane).compactMap { $0 as? NSButton }.first { $0.title == badge }, "Attachment anchor")
         func panel() -> NSWindow? { window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ItemsPopup" } }
         func node<T>(_ child: NSWindow, _ suffix: String) throws -> T {
@@ -53,6 +54,102 @@ import AppKit
             let converted = content.convert(view.bounds, from: view)
             return [converted.minX, content.isFlipped ? converted.minY : content.bounds.height - converted.maxY,
                 converted.width, converted.height]
+        }
+        if CommandLine.arguments.contains("--mixed") {
+            window.setContentSize(NSSize(width:860,height:727))
+            pane.layoutSubtreeIfNeeded()
+            func names(_ popup: NSWindow) -> [String] {
+                all(popup.contentView!).compactMap { $0 as? NSTextField }.filter { $0.stringValue.hasPrefix("#") }
+                    .sorted { box($0,in:popup)[1] < box($1,in:popup)[1] }.map(\.stringValue)
+            }
+            func removeFirst(_ popup: NSWindow) throws {
+                let deletes = all(popup.contentView!).compactMap { $0 as? NSButton }.filter { $0.title == "×" }
+                    .sorted { box($0,in:popup)[1] < box($1,in:popup)[1] }
+                try click(try need(deletes.first,"Delete button"))
+            }
+            refs.performClick(nil)
+            let initial = try need(panel(),"Initial references")
+            let start = names(initial)
+            try check(start == ["#1 · main.tex · 源码批注","#3 · PDF 第 3 页 · 区域"],"Mixed titles \(start)")
+            refs.performClick(nil)
+            attachments.performClick(nil)
+            let files = try need(panel(),"Attachments")
+            try removeFirst(files)
+            try await until("Attachment deletion") { attachments.title == "附件 · 0" }
+            try check(panel() === files && files.firstResponder === files,"Attachment deletion focus")
+            attachments.performClick(nil)
+            refs.performClick(nil)
+            let list = try need(panel(),"References after attachment deletion")
+            let refresh = names(list)
+            try check(refresh == [start[0],"#2 · PDF 第 3 页 · 区域"],"Attachment renumbering \(refresh)")
+            try removeFirst(list)
+            try await until("Reference deletion") { refs.title == "引用 · 1" }
+            try await Task.sleep(for:.milliseconds(130))
+            let final = names(list)
+            try check(final == ["#1 · PDF 第 3 页 · 区域"] && panel() === list && list.firstResponder === list,
+                "Reference deletion \(final), focus \(String(describing:list.firstResponder))")
+            let outer: NSScrollView = try node(list,"ItemsScroll")
+            try matches([outer.contentSize.width,outer.contentSize.height,outer.contentView.bounds.minY],[452,89.83,0])
+            refs.performClick(nil)
+            refs.performClick(nil)
+            try check(names(try need(panel(),"Reopen")) == final,"Reopened numbers")
+            let saved = try await stored(root)
+            try check(saved.references.count == 1 && saved.references[0].text == "PDF 批注" && pane.draft == "主草稿不动","Surviving draft")
+            FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject:[start,refresh,final])+Data([10]))
+            return
+        }
+        if CommandLine.arguments.contains("--answer") {
+            let narrow = CommandLine.arguments.contains("--narrow")
+            let measure = CommandLine.arguments.contains("--measure")
+            window.setContentSize(NSSize(width:narrow ? 380 : 860,height:727))
+            pane.layoutSubtreeIfNeeded()
+            refs.performClick(nil)
+            let popup = try need(panel(),"Reference list")
+            let row: NSView = try node(popup,"ReferenceRow.ref-source")
+            let disclosure = try need(all(row).compactMap { $0 as? AIItemsDisclosure }.first,"Context")
+            try await Task.sleep(for:.milliseconds(130))
+            let before = heap(), start = ProcessInfo.processInfo.systemUptime
+            disclosure.performClick(nil)
+            let sync = (ProcessInfo.processInfo.systemUptime-start)*1000
+            if CommandLine.arguments.contains("--formula") {
+                try await until("Formula preview") { all(row).contains { $0.accessibilityLabel() == "所选公式" } }
+            }
+            try await Task.sleep(for:.milliseconds(160))
+            popup.contentView?.layoutSubtreeIfNeeded()
+            let settled = (ProcessInfo.processInfo.systemUptime-start)*1000
+            let delta = heap()-before
+            let outer: NSScrollView = try node(popup,"ItemsScroll")
+            outer.contentView.scroll(to:.zero)
+            let state = try need(all(row).compactMap { $0 as? NSTextField }.first { $0.stringValue == "待提交" },"State")
+            let target = try need(all(row).first { item in
+                if item.isHiddenOrHasHiddenAncestor { return false }
+                if item.accessibilityLabel() == "所选公式" { return true }
+                return item is NSTextField && String(describing:type(of:item)) == "ContextLabel"
+            },"Answer preview")
+            let lines = Mirror(reflecting:target).descendant("lines") as? [CTLine] ?? []
+            let ends = lines.map { line in
+                let range = CTLineGetStringRange(line)
+                return range.location + range.length
+            }
+            let labels = all(popup.contentView!).compactMap { $0 as? NSTextField }.filter { $0.stringValue.hasPrefix("#") }
+            var report: [String:Any] = ["state":box(state,in:popup),"syncMs":sync,"settledMs":settled,"liveBytes":delta,
+                "controls":all(popup.contentView!).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count,
+                "frame":box(target,in:popup),"ends":ends,"popup":[popup.frame.width,popup.frame.height],
+                "titles":labels.map(\.stringValue),"text":(target as? NSTextField)?.stringValue ?? target.toolTip ?? ""]
+            if let image = (target as? NSImageView)?.image { report["size"] = [image.size.width,image.size.height] }
+            if !measure {
+                try target.dataWithPDF(inside:target.bounds).write(to:URL(fileURLWithPath:root).appendingPathComponent("answer.pdf"))
+                try check(popup.makeFirstResponder(disclosure),"Focus disclosure")
+                try click(target)
+                try check(popup.firstResponder === outer.documentView?.subviews.first,"Answer click should focus list")
+                try check(popup.makeFirstResponder(disclosure),"Focus disclosure")
+                for _ in 0..<2 {
+                    try key(48,characters:"\t",in:popup)
+                    try check(popup.firstResponder is NSStackView,"Container Tab")
+                }
+            }
+            FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject:report,options:.sortedKeys)+Data([10]))
+            return
         }
         if CommandLine.arguments.contains("--fields") {
             let width = CommandLine.arguments.contains("--narrow") ? 380 : 860

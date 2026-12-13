@@ -1,5 +1,6 @@
 import AppKit
 import ImageIO
+import CoreText
 
 /// One reference owns its editor, selection and disclosure for the lifetime of the list.
 @MainActor final class AIInlineReferenceRow: NSView, NSTextViewDelegate, @preconcurrency NSLayoutManagerDelegate {
@@ -36,7 +37,7 @@ import ImageIO
     private var detailGeneration = UUID()
     private var appearanceDark: Bool?
     private var sourceBoxes = [SourceScroll]()
-    private var contextPreviews: [NSTextField] = []
+    private var contextPreviews: [ContextLabel] = []
     private weak var originFormulaFallback: NSTextField?
     private weak var originState: NSTextField?
     private var thumbnails = [CommentPicture]()
@@ -218,7 +219,7 @@ import ImageIO
         editor.insertionPointColor = palette.ink
         textScroll.layer?.borderColor = palette.line.cgColor
         rule.layer?.backgroundColor = palette.line.cgColor
-        for label in contextPreviews { formatContextText(label, color: palette.ink) }
+        for label in contextPreviews { label.setInk(palette.ink) }
         for box in sourceBoxes { box.theme(palette) }
         for row in thumbnails { row.theme(palette) }
         originState?.textColor = palette.muted
@@ -227,9 +228,6 @@ import ImageIO
     override func layout() {
         super.layout()
         updateTextHeight()
-        for preview in contextPreviews where preview.preferredMaxLayoutWidth != context.bounds.width - 2 {
-            preview.preferredMaxLayoutWidth = max(1, context.bounds.width - 2)
-        }
     }
 
     // WPF aligns the two TextBox faces to different baselines inside the same 7-point inset.
@@ -474,35 +472,78 @@ import ImageIO
         }
     }
 
-    private final class ContextLabel: NSTextField {
+    /// WPF wraps the excerpt at the full section width, then clips at 140 DIP.
+    /// Shape only the lines that intersect the clip. The original quote stays intact.
+    final class ContextLabel: NSTextField {
+        var limited = false
+        private var typesetter: CTTypesetter?
+        private var lines: [CTLine] = []
+        private var measuredWidth: CGFloat = 0
+        override var alignmentRectInsets: NSEdgeInsets { .init() }
         override var intrinsicContentSize: NSSize {
-            var size = super.intrinsicContentSize
-            if size.height > 0 { size.height = max(1, (size.height / 17.29).rounded()) * 17.29 }
-            return size
+            let h = CGFloat(max(1,lines.count)) * 17.29
+            return NSSize(width: NSView.noIntrinsicMetric, height: limited ? min(140,h) : h)
+        }
+
+        func setInk(_ color: NSColor) {
+            textColor = color
+            typesetter = CTTypesetterCreateWithAttributedString(AIBranchNavigationTypography.label(
+                stringValue, size: 13, ink: color, emojiRole: .itemLabel))
+            let width = measuredWidth
+            measuredWidth = 0
+            fit(width)
+        }
+
+        override func layout() {
+            super.layout()
+            // The outer scroll rail can reduce the column after the initial measurement.
+            fit(bounds.width)
+        }
+
+        func fit(_ width: CGFloat) {
+            guard width > 0, width != measuredWidth, let typesetter else { return }
+            measuredWidth = width
+            let oldHeight = intrinsicContentSize.height
+            lines.removeAll(keepingCapacity: true)
+            var start = 0
+            let length = stringValue.utf16.count
+            while start < length && (!limited || CGFloat(lines.count) * 17.29 < 140) {
+                let count = CTTypesetterSuggestLineBreak(typesetter, start, Double(width))
+                guard count > 0 else { break }
+                lines.append(CTTypesetterCreateLine(typesetter, CFRange(location: start, length: count)))
+                start += count
+            }
+            if intrinsicContentSize.height != oldHeight { invalidateIntrinsicContentSize() }
+            needsDisplay = true
+        }
+
+        override func draw(_ dirtyRect: NSRect) {
+            guard let cg = NSGraphicsContext.current?.cgContext else { return }
+            cg.saveGState()
+            defer { cg.restoreGState() }
+            cg.clip(to: bounds)
+            cg.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
+            for (index,line) in lines.enumerated() {
+                let y = 14.027 + CGFloat(index) * 17.29
+                cg.textPosition = CGPoint(x: 0, y: isFlipped ? y : bounds.height-y)
+                CTLineDraw(line, cg)
+            }
         }
     }
 
     @discardableResult
     private func addContextText(_ text: String, in group: Section, limited: Bool = false) -> NSTextField {
-        let label = ContextLabel(wrappingLabelWithString: text)
-        label.font = .systemFont(ofSize: 13)
-        label.heightAnchor.constraint(greaterThanOrEqualToConstant: 17.29).isActive = true
-        if limited { label.heightAnchor.constraint(lessThanOrEqualToConstant: 140).isActive = true }
-        formatContextText(label, color: Palette(dark: appearanceDark ?? true).ink)
+        let label = ContextLabel(labelWithString: text)
+        label.limited = limited
+        label.setInk(Palette(dark: appearanceDark ?? true).ink)
+        label.fit(context.bounds.width - 2)
         contextPreviews.append(label)
         group.addArrangedSubview(label)
         label.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
         return label
     }
 
-    private func formatContextText(_ label: NSTextField, color: NSColor) {
-        let style = NSMutableParagraphStyle()
-        style.minimumLineHeight = 17.29
-        style.maximumLineHeight = 17.29
-        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13),
-            .foregroundColor: color, .paragraphStyle: style]
-        label.attributedStringValue = AIReadingTypography.chatText(label.stringValue, attributes: attributes, emojiRole: .preview)
-    }
+    final class FormulaPreview: NSImageView {}
 
     private final class SnapshotFrame: NSView {}
 
@@ -544,7 +585,8 @@ import ImageIO
     }
 
     private func addFormula(_ image: NSImage, in group: Section) {
-        let control = NSImageView(image: image)
+        let control = FormulaPreview(image: image)
+        control.toolTip = model?.reference.answerAnchor?.previewSource
         control.setAccessibilityLabel("所选公式")
         control.imageScaling = .scaleProportionallyUpOrDown
         group.insertArrangedSubview(control, at: 0)

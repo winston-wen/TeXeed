@@ -1,0 +1,1480 @@
+{
+  "mixed": [
+    [
+      "#1 · main.tex · 源码批注",
+      "#3 · PDF 第 3 页 · 区域"
+    ],
+    [
+      "#1 · main.tex · 源码批注",
+      "#2 · PDF 第 3 页 · 区域"
+    ],
+    [
+      "#1 · PDF 第 3 页 · 区域"
+    ]
+  ],
+  "short860": {
+    "controls": 15,
+    "ends": [
+      12
+    ],
+    "frame": [
+      17,
+      122,
+      446,
+      17.5
+    ],
+    "liveBytes": 183808,
+    "popup": [
+      480,
+      301
+    ],
+    "settledMs": 279.8061250068713,
+    "state": [
+      17,
+      139.5,
+      446,
+      17
+    ],
+    "syncMs": 108.90254168771207,
+    "text": "合成答复 abc 012",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "multi860": {
+    "controls": 16,
+    "ends": [
+      13,
+      76,
+      138,
+      182,
+      192
+    ],
+    "frame": [
+      17,
+      122,
+      432,
+      86.5
+    ],
+    "liveBytes": 263072,
+    "popup": [
+      480,
+      342
+    ],
+    "settledMs": 269.70987499225885,
+    "state": [
+      17,
+      208.5,
+      432,
+      17.5
+    ],
+    "syncMs": 109.0517500124406,
+    "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "long860": {
+    "controls": 16,
+    "ends": [
+      13,
+      76,
+      138,
+      182,
+      193,
+      206,
+      269,
+      331,
+      375
+    ],
+    "frame": [
+      17,
+      122,
+      432,
+      140
+    ],
+    "liveBytes": 312304,
+    "popup": [
+      480,
+      342
+    ],
+    "settledMs": 280.37345834309235,
+    "state": [
+      17,
+      262,
+      432,
+      17.5
+    ],
+    "syncMs": 109.46412500925362,
+    "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "image860": {
+    "controls": 15,
+    "ends": [
+      14
+    ],
+    "frame": [
+      17,
+      122,
+      446,
+      17.5
+    ],
+    "liveBytes": 190960,
+    "popup": [
+      480,
+      301
+    ],
+    "settledMs": 273.0290833278559,
+    "state": [
+      17,
+      139.5,
+      446,
+      17
+    ],
+    "syncMs": 109.27483331761323,
+    "text": "合成插图说明 abc 012",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "imageEmpty860": {
+    "controls": 15,
+    "ends": [
+      9
+    ],
+    "frame": [
+      17,
+      122,
+      446,
+      17.5
+    ],
+    "liveBytes": 213008,
+    "popup": [
+      480,
+      301
+    ],
+    "settledMs": 270.87258332176134,
+    "state": [
+      17,
+      139.5,
+      446,
+      17
+    ],
+    "syncMs": 109.59391665528528,
+    "text": "图片（无文字说明）",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "imageAround860": {
+    "controls": 15,
+    "ends": [
+      11
+    ],
+    "frame": [
+      17,
+      122,
+      446,
+      17.5
+    ],
+    "liveBytes": 174256,
+    "popup": [
+      480,
+      301
+    ],
+    "settledMs": 279.41945832571946,
+    "state": [
+      17,
+      139.5,
+      446,
+      17
+    ],
+    "syncMs": 108.51950000505894,
+    "text": "前文介绍 … 后文说明",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "wide860": {
+    "controls": 15,
+    "ends": [
+      7
+    ],
+    "frame": [
+      17,
+      122,
+      446,
+      17.5
+    ],
+    "liveBytes": 200832,
+    "popup": [
+      480,
+      301
+    ],
+    "settledMs": 279.29750000475906,
+    "state": [
+      17,
+      139.5,
+      446,
+      17
+    ],
+    "syncMs": 108.53662501904182,
+    "text": "公式 (12)",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "formula860": {
+    "controls": 15,
+    "ends": [],
+    "frame": [
+      17,
+      122,
+      446,
+      18.5
+    ],
+    "liveBytes": 370928,
+    "popup": [
+      480,
+      303
+    ],
+    "settledMs": 744.4671250123065,
+    "size": [
+      49.305623749999995,
+      18.577683708125
+    ],
+    "state": [
+      17,
+      140.5,
+      446,
+      17.5
+    ],
+    "syncMs": 106.9360833207611,
+    "text": "x^2+1",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "short380": {
+    "controls": 15,
+    "ends": [
+      12
+    ],
+    "frame": [
+      17,
+      122,
+      322,
+      17.5
+    ],
+    "liveBytes": 193168,
+    "popup": [
+      356,
+      301
+    ],
+    "settledMs": 279.6280833426863,
+    "state": [
+      17,
+      139.5,
+      322,
+      17
+    ],
+    "syncMs": 108.84558333782479,
+    "text": "合成答复 abc 012",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "multi380": {
+    "controls": 16,
+    "ends": [
+      13,
+      56,
+      101,
+      147,
+      182,
+      192
+    ],
+    "frame": [
+      17,
+      122,
+      308,
+      104
+    ],
+    "liveBytes": 282384,
+    "popup": [
+      356,
+      342
+    ],
+    "settledMs": 275.523999996949,
+    "state": [
+      17,
+      226,
+      308,
+      17
+    ],
+    "syncMs": 106.7322916642297,
+    "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "long380": {
+    "controls": 16,
+    "ends": [
+      13,
+      56,
+      101,
+      147,
+      182,
+      193,
+      206,
+      249,
+      294
+    ],
+    "frame": [
+      17,
+      122,
+      308,
+      140
+    ],
+    "liveBytes": 309184,
+    "popup": [
+      356,
+      342
+    ],
+    "settledMs": 275.88841668330133,
+    "state": [
+      17,
+      262,
+      308,
+      17.5
+    ],
+    "syncMs": 107.47266668477096,
+    "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "image380": {
+    "controls": 15,
+    "ends": [
+      14
+    ],
+    "frame": [
+      17,
+      122,
+      322,
+      17.5
+    ],
+    "liveBytes": 175824,
+    "popup": [
+      356,
+      301
+    ],
+    "settledMs": 272.9895416414365,
+    "state": [
+      17,
+      139.5,
+      322,
+      17
+    ],
+    "syncMs": 109.79945832514204,
+    "text": "合成插图说明 abc 012",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "imageEmpty380": {
+    "controls": 15,
+    "ends": [
+      9
+    ],
+    "frame": [
+      17,
+      122,
+      322,
+      17.5
+    ],
+    "liveBytes": 212640,
+    "popup": [
+      356,
+      301
+    ],
+    "settledMs": 280.84799999487586,
+    "state": [
+      17,
+      139.5,
+      322,
+      17
+    ],
+    "syncMs": 109.9651666590944,
+    "text": "图片（无文字说明）",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "imageAround380": {
+    "controls": 15,
+    "ends": [
+      11
+    ],
+    "frame": [
+      17,
+      122,
+      322,
+      17.5
+    ],
+    "liveBytes": 207712,
+    "popup": [
+      356,
+      301
+    ],
+    "settledMs": 277.58879167959094,
+    "state": [
+      17,
+      139.5,
+      322,
+      17
+    ],
+    "syncMs": 106.72029168927111,
+    "text": "前文介绍 … 后文说明",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "wide380": {
+    "controls": 15,
+    "ends": [
+      7
+    ],
+    "frame": [
+      17,
+      122,
+      322,
+      17.5
+    ],
+    "liveBytes": 175424,
+    "popup": [
+      356,
+      301
+    ],
+    "settledMs": 278.9432083372958,
+    "state": [
+      17,
+      139.5,
+      322,
+      17
+    ],
+    "syncMs": 108.18745833239518,
+    "text": "公式 (12)",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "formula380": {
+    "controls": 15,
+    "ends": [],
+    "frame": [
+      17,
+      122,
+      322,
+      18.5
+    ],
+    "liveBytes": 374336,
+    "popup": [
+      356,
+      303
+    ],
+    "settledMs": 733.0185000027996,
+    "size": [
+      49.305623749999995,
+      18.577683708125
+    ],
+    "state": [
+      17,
+      140.5,
+      322,
+      17.5
+    ],
+    "syncMs": 109.69683335861191,
+    "text": "x^2+1",
+    "titles": [
+      "#1 · AI 回答批注",
+      "#3 · PDF 第 1 页"
+    ]
+  },
+  "widePairs": [
+    {
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          436,
+          140
+        ],
+        "liveBytes": 367760,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 276.1631666799076,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 107.31862499960698,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      },
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          76,
+          138,
+          182,
+          193,
+          206,
+          269,
+          331,
+          375
+        ],
+        "frame": [
+          17,
+          122,
+          432,
+          140
+        ],
+        "liveBytes": 345856,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 271.4748333382886,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 108.72183335595764,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          76,
+          138,
+          182,
+          193,
+          206,
+          269,
+          331,
+          375
+        ],
+        "frame": [
+          17,
+          122,
+          432,
+          140
+        ],
+        "liveBytes": 345728,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 277.0216249919031,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 106.1314583348576,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      },
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          436,
+          140
+        ],
+        "liveBytes": 373728,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 271.64216665551066,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 109.35949999839067,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          436,
+          140
+        ],
+        "liveBytes": 334320,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 280.4803333419841,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 109.63125000125729,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      },
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          76,
+          138,
+          182,
+          193,
+          206,
+          269,
+          331,
+          375
+        ],
+        "frame": [
+          17,
+          122,
+          432,
+          140
+        ],
+        "liveBytes": 346256,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 278.62741667195223,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 107.82987499260344,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          76,
+          138,
+          182,
+          193,
+          206,
+          269,
+          331,
+          375
+        ],
+        "frame": [
+          17,
+          122,
+          432,
+          140
+        ],
+        "liveBytes": 300880,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 277.31149998726323,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 106.42845832626335,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      },
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          436,
+          140
+        ],
+        "liveBytes": 365328,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 275.7163333299104,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 108.90029167057946,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          436,
+          140
+        ],
+        "liveBytes": 333584,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 277.964000008069,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 108.61008334904909,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      },
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          76,
+          138,
+          182,
+          193,
+          206,
+          269,
+          331,
+          375
+        ],
+        "frame": [
+          17,
+          122,
+          432,
+          140
+        ],
+        "liveBytes": 352688,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 277.02466666232795,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 110.20441667642444,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          76,
+          138,
+          182,
+          193,
+          206,
+          269,
+          331,
+          375
+        ],
+        "frame": [
+          17,
+          122,
+          432,
+          140
+        ],
+        "liveBytes": 315264,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 269.6462500025518,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 109.15308332187124,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      },
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          436,
+          140
+        ],
+        "liveBytes": 362880,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 277.3703333514277,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 106.75087501294911,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          436,
+          140
+        ],
+        "liveBytes": 366464,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 277.50483332783915,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 106.66799999307841,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      },
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          76,
+          138,
+          182,
+          193,
+          206,
+          269,
+          331,
+          375
+        ],
+        "frame": [
+          17,
+          122,
+          432,
+          140
+        ],
+        "liveBytes": 341456,
+        "popup": [
+          480,
+          342
+        ],
+        "settledMs": 278.2100833428558,
+        "state": [
+          17,
+          262,
+          432,
+          17.5
+        ],
+        "syncMs": 107.31741666677408,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          312,
+          140
+        ],
+        "liveBytes": 365248,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 280.31383332563564,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 109.4018750009127,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      },
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          56,
+          101,
+          147,
+          182,
+          193,
+          206,
+          249,
+          294
+        ],
+        "frame": [
+          17,
+          122,
+          308,
+          140
+        ],
+        "liveBytes": 308304,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 277.1092083421536,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 108.29391665174626,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          56,
+          101,
+          147,
+          182,
+          193,
+          206,
+          249,
+          294
+        ],
+        "frame": [
+          17,
+          122,
+          308,
+          140
+        ],
+        "liveBytes": 315424,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 272.4729166657198,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 110.00608332687989,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      },
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          312,
+          140
+        ],
+        "liveBytes": 365392,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 275.2161666576285,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 109.79429166764021,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          312,
+          140
+        ],
+        "liveBytes": 358848,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 274.3047083495185,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 110.15841667540371,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      },
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          56,
+          101,
+          147,
+          182,
+          193,
+          206,
+          249,
+          294
+        ],
+        "frame": [
+          17,
+          122,
+          308,
+          140
+        ],
+        "liveBytes": 308160,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 277.10770833073184,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 109.94554165517911,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          56,
+          101,
+          147,
+          182,
+          193,
+          206,
+          249,
+          294
+        ],
+        "frame": [
+          17,
+          122,
+          308,
+          140
+        ],
+        "liveBytes": 351824,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 276.11604167032056,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 108.66783335222863,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      },
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          312,
+          140
+        ],
+        "liveBytes": 359248,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 275.9751249977853,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 108.91995835117996,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          312,
+          140
+        ],
+        "liveBytes": 327984,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 270.3277499822434,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 109.75979166687466,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      },
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          56,
+          101,
+          147,
+          182,
+          193,
+          206,
+          249,
+          294
+        ],
+        "frame": [
+          17,
+          122,
+          308,
+          140
+        ],
+        "liveBytes": 340528,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 268.3934166561812,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 107.10954165551811,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          56,
+          101,
+          147,
+          182,
+          193,
+          206,
+          249,
+          294
+        ],
+        "frame": [
+          17,
+          122,
+          308,
+          140
+        ],
+        "liveBytes": 340096,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 273.2345833501313,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 106.10887501388788,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      },
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          312,
+          140
+        ],
+        "liveBytes": 364768,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 277.23291667643934,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 108.65800001192838,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      }
+    },
+    {
+      "before": {
+        "controls": 16,
+        "ends": [],
+        "frame": [
+          15,
+          122,
+          312,
+          140
+        ],
+        "liveBytes": 364848,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 278.3554583147634,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 109.50687498552725,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#2 · PDF 第 1 页"
+        ]
+      },
+      "candidate": {
+        "controls": 16,
+        "ends": [
+          13,
+          56,
+          101,
+          147,
+          182,
+          193,
+          206,
+          249,
+          294
+        ],
+        "frame": [
+          17,
+          122,
+          308,
+          140
+        ],
+        "liveBytes": 343840,
+        "popup": [
+          356,
+          342
+        ],
+        "settledMs": 278.82779168430716,
+        "state": [
+          17,
+          262,
+          308,
+          17.5
+        ],
+        "syncMs": 110.1452500151936,
+        "text": "合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345\n合成源文 abc 012\n回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n末行 End 345",
+        "titles": [
+          "#1 · AI 回答批注",
+          "#3 · PDF 第 1 页"
+        ]
+      }
+    }
+  ]
+}

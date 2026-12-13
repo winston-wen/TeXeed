@@ -513,7 +513,7 @@ internal static partial class Program
     };
 
     private static object ReferenceSnapshot(AiNotebook book, AiConversation conversation, AiEntry entry, string? ownerId = null,
-        bool includeHistory = false, int? readingNumber = null)
+        bool includeHistory = false, int? readingNumber = null, int? entryNumber = null)
     {
         AiSessionExcerptReferences.TryResolve(book, entry, out var source, out _, out _);
         var origin = AiSessionExcerptReferences.IsBranchOrigin(conversation, entry);
@@ -526,7 +526,7 @@ internal static partial class Program
         {
             entry.Id, entry.Title, entry.State, Text = entry.Question, Selected = entry.ReferenceSelected, Protected = origin,
             AttachmentOnly = !entry.HasReference && entry.HasAttachments,
-            OwnerId = ownerId, ReadingNumber = readingNumber,
+            OwnerId = ownerId, ReadingNumber = readingNumber, EntryNumber = entryNumber,
             SelectionLocked = false, SourceConversationId = source?.Id,
             entry.AnswerAnchor, CitationHistory = citationHistory, entry.Sources, PdfPath = pdfPath,
             PdfRevision = entry.PdfBlocks.Count > 0 ? entry.PdfRevision : null,

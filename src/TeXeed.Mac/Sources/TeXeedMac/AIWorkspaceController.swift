@@ -1572,7 +1572,8 @@ enum ProjectFileRenameConflict: Error {
                         self?.view.previewFormula(anchor) { image in if let image { display(image) } }
                     }
                 } else { formula = nil }
-                return .init(reference: reference, number: index + 1,
+                // Rebind assigns numbers before filtering attachment-only entries.
+                return .init(reference: reference, number: reference.entryNumber ?? reference.readingNumber ?? index + 1,
                     text: inlineDrafts[scope]?[reference.id]?.text ?? reference.text, toggle: toggle, remove: remove,
                     pendingImages: inlineDrafts[scope]?[reference.id]?.images ?? [],
                     report: { [weak self] message in self?.view.showNotice(message) },

@@ -535,6 +535,7 @@ internal static partial class Program
         conversation.Entries.Select((entry, index) => (entry, number: index + 1))
                 .Where(item => item.entry.HasReference && AiSessionExcerptReferences.IsPendingReference(conversation, item.entry))
                 .Select(item => ReferenceSnapshot(book, conversation, item.entry,
+                    entryNumber: item.number,
                     readingNumber: (item.entry.AnswerAnchor is not null || item.entry.PdfBlocks.Count > 0 || item.entry.Sources.Count > 0) &&
                         item.entry.State is not ("已完成" or "提交中") ? item.number : null));
 

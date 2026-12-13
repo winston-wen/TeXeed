@@ -348,6 +348,7 @@ import AppKit
                     return true
                 }
                 if (target as? AIItemsLabel)?.isReferenceTitle == true ||
+                    target is AIInlineReferenceRow.ContextLabel || target is AIInlineReferenceRow.FormulaPreview ||
                     target is AIInlineReferenceRow.PictureView || target is AIInlineReferenceRow.PDFSnapshot || content.isAttachmentContent(target) && (target is NSImageView || target is AIAttachmentPathLabel) {
                     pressedSnapshot = target as? AIInlineReferenceRow.PDFSnapshot
                     holdsOpeningCapture = false

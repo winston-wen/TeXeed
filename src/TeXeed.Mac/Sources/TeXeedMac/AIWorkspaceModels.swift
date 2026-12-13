@@ -391,6 +391,7 @@ struct AIReference: Decodable, Equatable {
     let imageCount: Int
     let ownerId: String?
     let citationHistory: AICitationHistory?
+    var entryNumber: Int?
     var readingNumber: Int?
 
     var summary: String {

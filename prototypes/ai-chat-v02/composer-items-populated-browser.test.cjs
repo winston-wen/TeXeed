@@ -326,6 +326,38 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       await page.locator('.attachment-path').last().click();
       assert.equal(await focus(),'attachments-list');
     }
+    await page.locator('#close-attachments').click();
+    await page.evaluate(()=>{
+      const c=current();
+      c.entries=[{id:'one',title:'源码',quote:'合成答复 abc 012',question:'源码批注',selected:true}];
+      c.prototypeAttachments=[];
+      appendAttachments(c,[{name:'sample.txt',size:1}]);
+      c.entries.push({id:'three',number:c.next++,title:'PDF',question:'保留草稿',selected:true});
+      renderEntries();
+      persist();
+    });
+    await page.reload();
+    await page.locator('#entries-button').click();
+    const titles=()=>page.locator('.entry-title').allTextContents();
+    assert.deepEqual(await titles(),['#1 · 源码','#3 · PDF']);
+    await page.locator('[data-preview=one]').click();
+    const excerpt=page.locator('[data-entry=one] .branch-reference-excerpt');
+    await excerpt.click();
+    assert.equal(await focus(),'entries');
+    assert.equal(await excerpt.evaluate(n=>getComputedStyle(n).userSelect),'none');
+    await page.locator('#close-entries').click();
+    await page.locator('#attachments-button').click();
+    await page.locator('[data-remove-attachment]').first().click();
+    assert(await open('attachments-dialog'));
+    await page.locator('#close-attachments').click();
+    await page.locator('#entries-button').click();
+    assert.deepEqual(await titles(),['#1 · 源码','#2 · PDF']);
+    await page.locator('[data-remove=one]').click();
+    assert.deepEqual(await titles(),['#1 · PDF']);
+    await page.reload();
+    await page.locator('#entries-button').click();
+    assert.deepEqual(await titles(),['#1 · PDF']);
+    assert.equal(await page.locator('[data-question=three]').inputValue(),'保留草稿');
     assert.deepEqual(errors,[]);
     console.log('PASS populated item geometry, built-in focus, direct switch, durable inline notes and selected attachments');
   } finally {await browser.close();}

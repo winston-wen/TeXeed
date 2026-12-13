@@ -799,8 +799,8 @@ function referenceContextHtml(entry){
  const content=preview?.kind==='formula'&&preview.tex
   ?'<div class="reference-formula" data-fallback="'+esc(fallback)+'">'+renderRevisionFormula({tex:preview.tex,display:true,raw:'$$'+preview.tex+'$$'})+'</div>'
   :'<div class="branch-reference-excerpt">'+esc(preview?.kind==='image'?contextText(entry):entry.quote||'')+'</div>';
- const sources=(entry.sources||[]).map(source=>'<div>'+esc(source.file)+'</div><div class="reference-original" role="textbox" aria-readonly="true" tabindex="0">'+esc(source.text)+'</div>').join('');
- const pages=(entry.pdf||[]).map(p=>'<div>PDF 第 '+esc(p.page)+' 页</div>'+(p.image?'<img class="zoomable-image pdf-region" role="button" tabindex="0" draggable="false" aria-haspopup="dialog" aria-label="查看图片 · PDF 第 '+esc(p.page)+' 页圈选区域" alt="PDF 第 '+esc(p.page)+' 页圈选区域" src="data:image/png;base64,'+esc(p.image)+'">':'')).join('');
+ const sources=(entry.sources||[]).map(source=>'<div class="reference-caption">'+esc(source.file)+'</div><div class="reference-original" role="textbox" aria-readonly="true" tabindex="0">'+esc(source.text)+'</div>').join('');
+ const pages=(entry.pdf||[]).map(p=>'<div class="reference-caption">PDF 第 '+esc(p.page)+' 页</div>'+(p.image?'<img class="zoomable-image pdf-region" role="button" tabindex="0" draggable="false" aria-haspopup="dialog" aria-label="查看图片 · PDF 第 '+esc(p.page)+' 页圈选区域" alt="PDF 第 '+esc(p.page)+' 页圈选区域" src="data:image/png;base64,'+esc(p.image)+'">':'')).join('');
  return [content,sources,pages].map(html=>'<div tabindex="0">'+html+'</div>').join('')+
   '<div class="branch-reference-state">'+esc(entry.state||'待提交')+'</div>';
 }
@@ -809,16 +809,40 @@ function fitReferenceFormulas(root){
   const formula=box.querySelector('.math');
   if(!formula?.getClientRects().length)continue;
   const size=formula.getBoundingClientRect();
+  box.title=formula.dataset.tex||'';
   if(size.width>360||size.height>64||formula.querySelector('.render-fallback')){
    box.textContent=box.dataset.fallback;
    box.className='branch-reference-excerpt';
   }
  }
 }
+// WPF numbers the shared pending list before filtering out attachment-only items.
+// Older drafts lack attachment positions, so their existing reference numbers come first.
+function numberPending(c){
+ const files=c.prototypeAttachments||[];
+ if(!files.length){
+  c.entries.forEach((e,i)=>e.number=i+1);
+ }else{
+  const pending=[...c.entries,...files];
+  pending.sort((a,b)=>(a.number??Infinity)-(b.number??Infinity));
+  pending.forEach((item,i)=>item.number=i+1);
+ }
+ c.next=c.entries.length+files.length+1;
+}
+function appendAttachments(c,files){
+ const previous=c.prototypeAttachments;
+ numberPending(c);
+ c.prototypeAttachments=[...(previous||[]),...files];
+ numberPending(c);
+ if(persist())return true;
+ c.prototypeAttachments=previous;
+ numberPending(c);
+ return false;
+}
 let entriesOwner;
 function renderEntries(){
  const c=current(),references=c.entries.filter(e=>pendingReference(c,e));
- c.entries.forEach((e,i)=>e.number=i+1);c.next=c.entries.length+1;
+ numberPending(c);
  const changed=entriesOwner!==c.id;
  if(changed){entriesOwner=c.id;for(const entry of references)delete entry.contextExpanded;}
  const scroll=changed?0:$('entries').scrollTop;
@@ -1117,7 +1141,7 @@ function targetContext(target,event,selectMedia=true){
 }
 function addAnnotation(ctx,c=answerMarkTarget||current()){
  if(!ctx?.selected||!ctx.quote.trim()||!annotationTargets().includes(c))return;
- if(!canReferenceTurn(current().turns.find(turn=>turn.id===ctx.turn)))return;const e={id:crypto.randomUUID(),number:c.next++,sourceConversationId:current().id,title:'AI 回答批注',question:'',selected:true,state:'待提交',sources:[],pdf:[],block:ctx.block,endBlock:ctx.endBlock,endTextOffset:ctx.endTextOffset,endMediaIndex:ctx.endMediaIndex,quote:ctx.quote,preview:ctx.preview?.kind==='image'?ctx.preview:undefined,citation:window.turnRevision?.citationAt(ctx)};c.entries.push(e);renderEntries();record('add-answer-annotation',{number:e.number,quote:e.quote});openEditor(e.id,c);}
+ if(!canReferenceTurn(current().turns.find(turn=>turn.id===ctx.turn)))return;const e={id:crypto.randomUUID(),number:c.next++,sourceConversationId:current().id,title:'AI 回答批注',question:'',selected:true,state:'待提交',sources:[],pdf:[],block:ctx.block,endBlock:ctx.endBlock,endTextOffset:ctx.endTextOffset,endMediaIndex:ctx.endMediaIndex,quote:ctx.quote,preview:['image','formula'].includes(ctx.preview?.kind)?ctx.preview:undefined,citation:window.turnRevision?.citationAt(ctx)};c.entries.push(e);renderEntries();record('add-answer-annotation',{number:e.number,quote:e.quote});openEditor(e.id,c);}
 let answerMarking=false;
 function setAnswerMarking(active,target=current()){
  answerMarkTarget=active?target:null;
@@ -2629,7 +2653,7 @@ document.addEventListener('pointerdown',event=>{
  composerItemsFocusOnly=null;
  if(!composerItems||$('image-viewer').open)return;
  if(composerItems.popup.contains(hit)){
-  if(event.button===0&&hit.matches('.pdf-region')){
+  if(event.button===0&&hit.closest('.pdf-region,.branch-reference-excerpt,.reference-formula,.reference-caption')){
    composerItems.openingCapture=false;
    $('entries').focus({preventScroll:true});
    event.preventDefault();
@@ -2714,9 +2738,7 @@ $('composer').addEventListener('paste',event=>{
  if(image.size>8*1024*1024){status('单张图片最多 8 MB。');return;}
  const c=current(),reader=new FileReader();
  reader.onload=()=>{
-  const previous=c.prototypeAttachments;
-  c.prototypeAttachments=[...(previous||[]),{name:'粘贴的图片',size:image.size,pastedImages:[reader.result]}];
-  if(!persist()){c.prototypeAttachments=previous;return;}
+  if(!appendAttachments(c,[{name:'粘贴的图片',size:image.size,pastedImages:[reader.result]}]))return;
   if(c===current())renderAttachments();
  };
  reader.readAsDataURL(image);
@@ -2749,9 +2771,7 @@ function prototypeAttachmentDestination(input){
 }
 function storePrototypeAttachmentPaths(c,paths){
  if(!paths.length)return;
- const previous=c.prototypeAttachments;
- c.prototypeAttachments=[...(previous||[]),...paths];
- if(!persist()){c.prototypeAttachments=previous;return;}
+ if(!appendAttachments(c,paths))return;
  renderAttachments();
  status(paths[0]?.kind==='reference'?'文件路径已添加到附件列表。':'附件已添加到附件列表。');
  $('composer').focus({preventScroll:true});
@@ -2778,8 +2798,7 @@ $('prototype-attachments').onchange=({target})=>{
  if(!c){target.value='';return;}
  const previous=c.prototypeAttachments;
  const uploads=Array.from(target.files,file=>({file,item:{name:file.name,size:file.size}}));
- c.prototypeAttachments=[...(previous||[]),...uploads.map(upload=>upload.item)];
- if(!persist())c.prototypeAttachments=previous;
+ appendAttachments(c,uploads.map(upload=>upload.item));
  target.value='';renderAttachments();
  if(fromMenu&&uploads.length&&c.prototypeAttachments!==previous){status('附件已添加到附件列表。');$('composer').focus({preventScroll:true});}
  for(const {file,item} of uploads)if(/^image\/(?:png|jpeg|webp|gif)$/i.test(file.type)&&file.size<=8_000_000){
@@ -2815,7 +2834,9 @@ $('attachments-list').onclick=event=>{
    {...item,pastedImages:item.pastedImages.filter((_,n)=>n!==Number(image))});
  }else c.prototypeAttachments=previous.filter((_,i)=>i!==Number(index));
  if(!persist())c.prototypeAttachments=previous;
+ numberPending(c);
  renderAttachments();
+ renderBubbles();
 };
 $('entries').addEventListener('click',event=>{
  const button=event.target.closest('[data-preview]');

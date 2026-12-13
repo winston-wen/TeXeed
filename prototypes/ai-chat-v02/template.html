@@ -647,6 +647,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .reference-formula .math { width:max-content; font-size:15px }
 .reference-formula .katex-display { margin:0 }
 .branch-reference-excerpt { max-height:140px; overflow:hidden; white-space:pre-wrap }
+.entry-context-body :is(.reference-formula,.branch-reference-excerpt,.reference-caption) { user-select:none; cursor:default }
 .branch-reference-state { color:var(--muted) }
 .entry-question { width:100%; min-height:30.25px; max-height:140px; field-sizing:content; padding:6px 10px; display:block; font:13px/16.25px 'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); background:var(--sidebar); border:1px solid var(--line); scrollbar-width:none }
 .comment-picture { display:flex; flex-direction:row-reverse; align-items:flex-start; justify-content:space-between; padding-top:6px }
