@@ -27,13 +27,15 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
     return [r.x-pane.x,r.y-pane.y,r.width,r.height];
    };
    return {bar:box('branch-toolbar'),menu:box('branch-relations'),up:box('branch-upstream'),
-           down:box('branch-downstream'),reader:box('reader')};
+           down:box('branch-downstream'),reader:box('reader'),shell:box('reading-shell'),find:box('search'),query:box('search-input')};
   });
   const before=await geometry(),close=(a,b)=>Math.abs(a-b)<.07;
   for(const [key,expected] of Object.entries({
    bar:[20,7,842,25.29],menu:[789,7,70,25.29],up:[23,7,79.70,25.29],down:[111.70,7,79.70,25.29]
   }))assert.ok(before[key].every((x,i)=>close(x,expected[i])),JSON.stringify(before));
-  assert.ok(close(before.reader[1],39.29),JSON.stringify(before));
+  assert.ok([8,35.29,868].every((v,i)=>close(before.shell[i],v)),JSON.stringify(before));
+  assert.ok([8,39.29,868].every((v,i)=>close(before.reader[i],v)),JSON.stringify(before));
+  assert.equal(await page.locator('#reader').evaluate(node=>node.clientWidth),854);
   assert.ok(await upstream.isDisabled()&&await downstream.isDisabled()&&await map.isEnabled());
   await page.evaluate(()=>openConversation('root'));
   assert.ok(await upstream.isDisabled()&&await downstream.isEnabled());
@@ -68,14 +70,19 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   await page.keyboard.press('Control+f');
   const open=await geometry();
   assert.deepEqual(open.bar,before.bar);
+  assert.ok([20,35.29,842,30.25].every((v,i)=>close(open.find[i],v)),JSON.stringify(open));
+  assert.ok(close(open.query[0],20)&&close(open.query[1],35.29)&&close(open.query[3],30.25));
   assert.ok(close(open.reader[1]-branch.reader[1],38.25));
+  assert.ok(close(branch.reader[3]-open.reader[3],38.25));
   assert.equal(await focus(),'search-input');
   await page.keyboard.press('Escape');assert.deepEqual(await geometry(),branch);assert.equal(await focus(),'composer');
   assert.equal(await page.locator('#composer').inputValue(),'保留 末级分支');
   await page.locator('#chat').evaluate(node=>{node.style.width='240px';});
+  await page.waitForSelector('.composer-toolbar[data-compact]');
   const narrow=await geometry();
   assert.ok(narrow.down[0]+narrow.down[2]<=narrow.menu[0]-8.5,JSON.stringify(narrow));
   await page.locator('#chat').evaluate(node=>{node.style.removeProperty('width');});
+  await page.waitForSelector('.composer-toolbar:not([data-compact])');
   assert.deepEqual(await geometry(),branch);
   const cyclic=await page.evaluate(()=>TeXeedBranchNavigation.layout([
    {id:'a',title:'甲',branchSource:{parentId:'b'}},{id:'b',title:'乙',branchSource:{parentId:'a'}},

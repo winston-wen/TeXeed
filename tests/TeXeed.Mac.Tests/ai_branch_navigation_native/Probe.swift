@@ -50,7 +50,7 @@ import Darwin
         let toolbar = try need(views(pane).first { $0.accessibilityIdentifier() == "TeXeed.AIBranchToolbar" }, "missing toolbar")
         let dock = views(toolbar).first { $0.accessibilityIdentifier() == "TeXeed.AI.BranchNavigationDock" } ?? toolbar
         func frame(_ view: NSView) -> [CGFloat] {
-            let rect = view.convert(view.bounds, to: pane)
+            let rect = view.convert(view === scroll.contentView ? view.visibleRect : view.bounds, to: pane)
             return [rect.minX, pane.isFlipped ? rect.minY : pane.bounds.height - rect.maxY, rect.width, rect.height]
         }
         func frame(_ popup: NSWindow) -> [CGFloat] {
@@ -117,14 +117,14 @@ import Darwin
         states.append(snapshot("root"))
         try check(!up.isEnabled && down.isEnabled && map.isEnabled, "wrong root controls")
         if !control {
-            try near(frame(dock), [20, 7, 842, 25.29], "navigation dock")
-            try near(frame(up), [23, 7, 79.70, 25.29], "up")
-            try near(frame(down), [111.70, 7, 79.70, 25.29], "down")
-            try near(frame(map), [789, 7, 70, 25.29], "map")
+            try near(frame(dock), [20, 7, 842, 25.29], "navigation dock", tolerance: 0.005)
+            try near(frame(up), [23, 7, 79.70, 25.29], "up", tolerance: 0.005)
+            try near(frame(down), [111.70, 7, 79.70, 25.29], "down", tolerance: 0.005)
+            try near(frame(map), [789, 7, 70, 25.29], "map", tolerance: 0.005)
             // The reader and its parent both extend to the pane edge since Windows 0.6.27.
-            try near(frame(scroll.contentView), [8, 39.29, 854, 566.71], "reading clip")
+            try near(frame(scroll.contentView), [8, 39.29, 854, 566.71], "reading clip", tolerance: 0.005)
             let rail = try need(scroll.verticalScroller, "missing reading rail")
-            try near(frame(rail), [862, 39.29, 14, 566.71], "reading rail")
+            try near(frame(rail), [862, 39.29, 14, 566.71], "reading rail", tolerance: 0.005)
             try check(hit(down, center: true) && !hit(down, center: false) && !hit(up, center: true),
                       "rounded or disabled button has the wrong pointer bounds")
             try check(dock.subviews.compactMap { ($0 as? NSButton)?.title } == ["会话关系", "↑ 上游会话", "↓ 下游会话"],
@@ -206,10 +206,13 @@ import Darwin
             $0.accessibilityLabel() == "查找当前 AI 对话"
         }, "missing search field")
         if !control {
+            try near(frame(search), [0, 35.29, 876, 38.25], "search host", tolerance: 0.005)
+            try near(Array(frame(query).prefix(2)), [20, 35.29], "query origin", tolerance: 0.005)
+            try near([frame(query)[3]], [30.25], "query height", tolerance: 0.005)
             try near(frame(toolbar), beforeToolbar, "search changed the branch toolbar")
-            try near(opened, [8, 77.54, 854, 528.46], "reading clip with search")
+            try near(opened, [8, 77.54, 854, 528.46], "reading clip with search", tolerance: 0.005)
             let rail = try need(scroll.verticalScroller, "missing reading rail during search")
-            try near(frame(rail), [862, 77.54, 14, 528.46], "reading rail with search")
+            try near(frame(rail), [862, 77.54, 14, 528.46], "reading rail with search", tolerance: 0.005)
             try check(query.currentEditor() === window.firstResponder, "search did not get the actual field editor")
         }
         search.onClose?()

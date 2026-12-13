@@ -48,12 +48,12 @@ def sample(binary, bridge, narrow, light, *, baseline=False):
     assert result["selection"] == [1, 3] and result["selected"] == 6 and result["reopen"] == "2/2"
     assert result["font"] == "Sarasa-Mono-SC-" + ("Regular" if light else "Light")
     x, y = result["first"]
-    assert x == 31 and abs(y - 54.837) < 0.26 and result["lineHeight"] == 16.25
+    assert x == 31 and abs(y - 54.837) < (0.26 if baseline else 0.005) and result["lineHeight"] == 16.25
     shift = 480 if narrow else 0
     expected = [[20, 35.29, 746.65-shift, 30.25], [772.65-shift, 41.77, 19.08, 17.29],
                 [800.73-shift, 35.29, 18.14, 30.25], [824.86-shift, 35.29, 18.14, 30.25]]
     for frame, target in zip(result["frames"][1:5], expected):
-        assert max(abs(v-t) for v, t in zip(frame, target)) < 0.4, frame
+        assert max(abs(v-t) for v, t in zip(frame, target)) < (0.4 if baseline else 0.006), frame
     for key in ("downY", "againY", "reopenY", "missY"):
         assert abs(result[key] - 85.54) < 0.5, (key, result[key])
     i = 12 if narrow else 9
@@ -61,17 +61,20 @@ def sample(binary, bridge, narrow, light, *, baseline=False):
     markers = {"editing": b"2 12.547 Tm", "counter": b"0 14.027 Tm",
                "idle": b"11 19.547 Tm", "next": b"9.493 cm", "previous": b"9.493 cm"}
     if not baseline:
+        markers.update(editing=b"3 13.547 Tm", next=b"9.743 cm", previous=b"9.743 cm")
         assert result["paste"] == "abc" and result["pasteRange"] == [0, 3]
         for stage, selected in [("typed", [131, 0]), ("end", [131, 0]),
                                 ("selectAll", [0, 131]), ("home", [0, 0])]:
             editor, clip, visible = result[stage]
             assert visible[2:] == selected
-            assert abs(editor[1] - 42.29) < 0.26
-            assert clip[0] == 29 and abs(clip[2] - (260.72 if narrow else 740.72)) < 0.26
+            assert abs(editor[1] - 41.29) < 0.26
+            assert clip[0] == 28 and abs(clip[2] - (262.72 if narrow else 742.72)) < 0.26
             offset = 0 if stage == "home" else (601.28 if narrow else 121.28)
-            assert abs(visible[0] - offset) < 0.26 and abs(editor[0] + offset - 29) < 0.26
-            markers[stage] = b"2 12.547 Tm"
-        markers["blur"] = b"-590.5 19.547 Tm" if narrow else b"-110.5 19.547 Tm"
+            assert abs(visible[0] - offset) < 0.26 and abs(editor[0] + offset - 28) < 0.26
+            x, y = result[stage + "Text"]
+            assert abs(x - (31 - offset)) < 0.005 and abs(y - 42.29) < 0.005, (stage, x, y)
+            markers[stage] = b" 13.547 Tm"
+        markers["blur"] = b"-590.2812 19.547 Tm" if narrow else b"-110.2812 19.547 Tm"
         markers["blurHome"] = b"11 19.547 Tm"
     for name, marker in markers.items():
         data = (project / (name + ".pdf")).read_bytes()
@@ -86,6 +89,9 @@ def sample(binary, bridge, narrow, light, *, baseline=False):
                 assert b" BI " not in drawing
                 drawings.append(drawing)
         assert any(marker in drawing and b"BT " in drawing for drawing in drawings), name
+        if name in ("typed", "end", "selectAll", "home"):
+            viewport = b"9 7 260.7188 16.25 re W" if narrow else b"9 7 740.7188 16.25 re W"
+            assert any(viewport in drawing for drawing in drawings), name
     return result
 
 

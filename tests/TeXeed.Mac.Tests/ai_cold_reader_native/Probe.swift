@@ -179,7 +179,8 @@ private struct ColdReaderProbe {
         }
         let initial = try sample("cold bottom")
         try check(initial.turn >= 8, "did not start among late turns: \(initial)")
-        try check((measuringOldBuild || abs(viewport().width - 832) <= 1) && abs(viewport().height - 566.71) <= 1,
+        try check(measuringOldBuild ? abs(viewport().height - 566.71) <= 1 :
+                  abs(viewport().width - 854) < 0.005 && abs(viewport().height - 566.71) < 0.005,
                   "Win/Mac reader viewport differs: \(viewport().size)")
         if mode != "live" {
             var previous = initial

@@ -234,7 +234,7 @@ import AppKit
         let travel = axis == .horizontal ? rail.width - knob.width : rail.height - knob.height
         guard travel > 0, let document = owner.documentView else { return }
         let clip = owner.contentView
-        let extent = axis == .horizontal ? document.frame.width - clip.bounds.width : document.frame.height - clip.bounds.height
+        let extent = axis == .horizontal ? document.frame.width - clip.bounds.width : document.frame.height - owner.contentSize.height
         guard extent > 0 else { return }
         let start = event.locationInWindow
         let pointInRail = convert(start, from: nil)
@@ -268,7 +268,7 @@ import AppKit
             let clip = owner.contentView
             var target = clip.bounds.origin
             if axis == .horizontal { target.x += direction * clip.bounds.width }
-            else { target.y += direction * clip.bounds.height * (clip.isFlipped ? 1 : -1) }
+            else { target.y += direction * owner.contentSize.height * (clip.isFlipped ? 1 : -1) }
             scroll(owner, to: target)
             noteMovement()
         }

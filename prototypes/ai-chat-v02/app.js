@@ -2418,7 +2418,9 @@ function sizeComposerToolbar(){
  const connection=$('composer-workspace'),limit=Math.min(118,Math.max(0,width-model-effort-114));
  const labelWidth=Math.min(limit,connection.scrollWidth),newLimit=limit+'px';
  if(connection.style.maxWidth!==newLimit)connection.style.maxWidth=newLimit;
- const wrapBadges=width<32+permission+6+composerBadges.scrollWidth+58;
+ // Wrapped badges fill the row. Measure the buttons so widening can restore a single row.
+ const badgesWidth=$('entries-button').getBoundingClientRect().width+6+$('attachments-button').getBoundingClientRect().width;
+ const wrapBadges=width<32+permission+6+badgesWidth+58;
  composerToolbar.toggleAttribute('data-wrap-badges',wrapBadges);
  composerToolbar.toggleAttribute('data-compact',wrapBadges||width<permission+model+effort+labelWidth+175);
 }

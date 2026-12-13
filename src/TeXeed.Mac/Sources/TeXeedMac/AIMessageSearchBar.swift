@@ -3,12 +3,14 @@ import CoreText
 
 @MainActor final class AIMessageSearchBar: NSView, NSTextFieldDelegate {
     private static let fieldHeight: CGFloat = 30.25
+    static let height = fieldHeight + 8
+    override var isFlipped: Bool { true }
     private static let arrowWidth: CGFloat = 18.1367
     var onQuery: ((String) -> Void)?
     var onStep: ((Int) -> Void)?
     var onClose: (() -> Void)?
 
-    private let query = AIHistoryField(.search)
+    private let query = AIHistoryField(.preciseSearch)
     private let matches = MatchCount(labelWithString: "0")
     private let previous = MatchButton("↑") {}
     private let next = MatchButton("↓") {}
@@ -27,28 +29,19 @@ import CoreText
         next.toolTip = nil
         previous.fire = { [weak self] in self?.onStep?(-1) }
         next.fire = { [weak self] in self?.onStep?(1) }
-        let items: [NSControl] = [next, previous, matches, query]
-        for item in items {
-            item.translatesAutoresizingMaskIntoConstraints = false
-            addSubview(item)
-        }
-        // The Windows dock reserves 6 points at each side of the counter and 3 at each side of both buttons.
-        let fieldInsets = query.alignmentRectInsets
-        NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: Self.fieldHeight + 8),
-            query.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20 + fieldInsets.left),
-            query.trailingAnchor.constraint(equalTo: matches.leadingAnchor, constant: -6 - fieldInsets.right),
-            matches.trailingAnchor.constraint(equalTo: previous.leadingAnchor, constant: -9),
-            matches.centerYAnchor.constraint(equalTo: query.centerYAnchor),
-            previous.trailingAnchor.constraint(equalTo: next.leadingAnchor, constant: -6),
-            next.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -17),
-            previous.widthAnchor.constraint(equalToConstant: Self.arrowWidth),
-            next.widthAnchor.constraint(equalToConstant: Self.arrowWidth),
-        ] + items.filter { $0 !== matches }.flatMap { control in
-            [control.topAnchor.constraint(equalTo: topAnchor), control.heightAnchor.constraint(equalToConstant: Self.fieldHeight)]
-        })
-        matches.setContentHuggingPriority(.required, for: .horizontal)
-        matches.setContentCompressionResistancePriority(.required, for: .horizontal)
+        for item in [next, previous, matches, query] as [NSControl] { addSubview(item) }
+    }
+
+    override func layout() {
+        super.layout()
+        let h = Self.fieldHeight
+        let w = Self.arrowWidth
+        next.frame = NSRect(x: bounds.width - 17 - w, y: 0, width: w, height: h)
+        previous.frame = next.frame.offsetBy(dx: -6 - w, dy: 0)
+        let size = matches.intrinsicContentSize
+        matches.frame = NSRect(x: previous.frame.minX - 9 - size.width, y: (h - size.height) / 2,
+                               width: size.width, height: size.height)
+        query.frame = NSRect(x: 20, y: 0, width: max(0, matches.frame.minX - 26), height: h)
     }
 
     required init?(coder: NSCoder) { nil }
@@ -106,7 +99,7 @@ import CoreText
         let width = CGFloat(CTLineGetTypographicBounds(next, nil, nil, nil))
         if measuredWidth != width {
             measuredWidth = width
-            invalidateIntrinsicContentSize()
+            superview?.needsLayout = true
         }
         needsDisplay = true
     }

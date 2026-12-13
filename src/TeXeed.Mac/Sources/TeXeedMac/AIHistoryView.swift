@@ -873,10 +873,10 @@ private final class AIHistoryRow: AIHistoryLayer {
 @MainActor
 final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
     fileprivate var palette = Palette(dark: false)
-    enum Role { case prompt, search, title, page, bookmark }
+    enum Role { case prompt, search, title, page, preciseSearch }
     fileprivate let role: Role
-    // The draggable bookmark panel can land between backing pixels on either axis.
-    fileprivate var editorInsetX: CGFloat { role == .bookmark ? 1 : 0 }
+    // Search fields can land between backing pixels on either axis.
+    fileprivate var editorInsetX: CGFloat { role == .preciseSearch ? 1 : 0 }
     fileprivate var inputPointSize: CGFloat { role == .title ? 16 : 13 }
     fileprivate var baseline: CGFloat { role == .title ? 15.44 : 12.547 }
     fileprivate var lineHeight: CGFloat { inputPointSize * 1.25 }
@@ -986,7 +986,7 @@ private final class AIHistoryEditor: NSTextView, @preconcurrency NSLayoutManager
     // NSClipView snaps to backing pixels. Keep the prompt line inside a slightly larger
     // host and clip the text at the exact, fractional field coordinates.
     private var promptViewport: NSRect? {
-        guard let field = superview?.superview as? AIHistoryField, field.role == .prompt || field.role == .bookmark else { return nil }
+        guard let field = superview?.superview as? AIHistoryField, field.role == .prompt || field.role == .preciseSearch else { return nil }
         return convert(field.viewport(field.bounds), from: field)
     }
 
@@ -998,9 +998,20 @@ private final class AIHistoryEditor: NSTextView, @preconcurrency NSLayoutManager
         NSGraphicsContext.restoreGraphicsState()
     }
 
-    // Preserve fractional centering of the page digit in its taller text viewport.
+    // At the right edge the clip rounds the scroll offset to a backing pixel.
+    // Keep the text and insertion point at the same position as the inactive field.
     override var textContainerOrigin: NSPoint {
-        NSPoint(x: super.textContainerOrigin.x, y: promptViewport?.minY ?? textContainerInset.height)
+        var origin = super.textContainerOrigin
+        guard let viewport = promptViewport else { return origin }
+        origin.y = viewport.minY
+        if let clip = superview as? NSClipView, let field = clip.superview as? AIHistoryField,
+           field.role == .preciseSearch {
+            // A floating bookmark panel can also shift the host horizontally by a fraction.
+            let limit = max(0, frame.width - viewport.width - 2 * field.editorInsetX)
+            let atEnd = clip.bounds.minX > 0 && clip.bounds.maxX >= frame.width - 0.001
+            origin.x = viewport.minX - (atEnd ? limit : clip.bounds.minX)
+        }
+        return origin
     }
 
     // AppKit resets the clip to the full field when the result count changes width.
@@ -1009,7 +1020,7 @@ private final class AIHistoryEditor: NSTextView, @preconcurrency NSLayoutManager
         let viewport = field.viewport(field.bounds)
         if clip.automaticallyAdjustsContentInsets { clip.automaticallyAdjustsContentInsets = false }
         if !NSEdgeInsetsEqual(clip.contentInsets, NSEdgeInsets()) { clip.contentInsets = NSEdgeInsets() }
-        let host = field.role == .prompt || field.role == .bookmark ? viewport.insetBy(dx: -field.editorInsetX, dy: -1) : viewport
+        let host = field.role == .prompt || field.role == .preciseSearch ? viewport.insetBy(dx: -field.editorInsetX, dy: -1) : viewport
         if clip.frame != host { clip.frame = host }
         if frame.origin != .zero { setFrameOrigin(.zero) }
         var origin = clip.bounds.origin

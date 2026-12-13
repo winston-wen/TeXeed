@@ -90,9 +90,9 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .app-tab button { width:20px; height:22px; padding:0; border:0; display:grid; place-items:center; color:var(--quiet); flex:none }
 .app-tab button:hover { color:var(--ink); background:#cf8fa021 }
 .app-tab button svg { width:14px; height:14px }
-.chat { --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; display:grid; grid-template-rows:35.29px auto minmax(0,1fr) auto auto }
-.branch-toolbar { grid-row:1; display:flex; align-items:center; margin:7px 14px 3px 20px; height:25.29px }
-.branch-toolbar button { flex:none; height:25.29px; box-sizing:border-box; padding:0 8px; border:1px solid var(--line);
+.chat { --branch-height:25.29px; --find-height:30.25px; --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; display:grid; grid-template-rows:calc(7px + var(--branch-height) + 3px) auto minmax(0,1fr) auto auto }
+.branch-toolbar { grid-row:1; display:flex; align-items:center; margin:7px 14px 3px 20px; height:var(--branch-height) }
+.branch-toolbar button { flex:none; height:var(--branch-height); box-sizing:border-box; padding:0 8px; border:1px solid var(--line);
   border-radius:4px; color:var(--ink); font:13px var(--sans); line-height:1; white-space:nowrap; cursor:pointer }
 .branch-toolbar button:disabled { opacity:.4; cursor:default }
 .branch-toolbar button:active:not(:disabled) { opacity:.7 }
@@ -161,8 +161,8 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .bookmark-row .bookmark-remove:active { opacity:.7 }
 .bookmark-panel-list:has(.bookmark-empty) { border:0; padding-top:6px }
 .chat > .search { grid-row:2; display:flex; gap:6px; align-items:center; width:calc(100% - 34px);
-  height:30.25px; margin:0 14px 8px 20px; padding-inline-end:3px; font:13px/17.29px var(--sans) }
-.chat > .search :is(input,button) { height:30.25px; box-sizing:border-box }
+  height:var(--find-height); margin:0 14px 8px 20px; padding-inline-end:3px; font:13px/17.29px var(--sans) }
+.chat > .search :is(input,button) { height:var(--find-height); box-sizing:border-box }
 .search input { order:-2; min-width:0; flex:1; padding:6px 10px; border-radius:0;
   font:13px/16.25px 'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); background:#211c1c; color:var(--chat-ink,#fff1f3) }
 :root[data-theme="light"] .search input { background:#f6f8fa; font-family:'TeXeed Sarasa Regular',var(--editor-font) }

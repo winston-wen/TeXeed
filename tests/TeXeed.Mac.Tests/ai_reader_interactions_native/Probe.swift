@@ -184,7 +184,7 @@ private struct ReaderProbe {
                 window.makeFirstResponder(composer)
                 composer.insertText(question, replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
                 let sendButton = views(pane).compactMap { $0 as? NSButton }.first {
-                    ($0.accessibilityLabel() == "发送" || $0.toolTip?.contains("发送") == true) &&
+                    ($0.accessibilityLabel() == "发送" || $0.toolTip?.hasPrefix("发送 · ") == true) &&
                         !$0.isHiddenOrHasHiddenAncestor && $0.isEnabled
                 }
                 try click(try require(sendButton, "send button"))
@@ -548,7 +548,7 @@ private struct ReaderProbe {
         window.makeFirstResponder(composer)
         composer.insertText("保存练习。", replacementRange: composer.selectedRange())
         try click(try require(views(pane).compactMap { $0 as? NSButton }.first {
-            ($0.accessibilityLabel() == "发送" || $0.toolTip?.contains("发送") == true) &&
+            ($0.accessibilityLabel() == "发送" || $0.toolTip?.hasPrefix("发送 · ") == true) &&
                 !$0.isHiddenOrHasHiddenAncestor && $0.isEnabled
         }, "send button"))
         try await until("saved and locked exercise appears in the reader") {

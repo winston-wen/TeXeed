@@ -238,6 +238,9 @@ private struct ConversationSearchProbe {
                 host.layoutSubtreeIfNeeded()
                 if let current = field.currentEditor() as? NSTextView {
                     let range = current.selectedRange()
+                    let box = frame(current)
+                    report[stage + "Text"] = [box[0] + current.textContainerOrigin.x + 2,
+                                              box[1] + current.textContainerOrigin.y]
                     report[stage] = [frame(current), frame(current.superview!), [current.visibleRect.minX,
                         current.visibleRect.width, CGFloat(range.location), CGFloat(range.length)]]
                 }
@@ -344,7 +347,8 @@ private struct ConversationSearchProbe {
                 try await Task.sleep(for: .milliseconds(160))
                 let closedY = anchorY()
                 outcomes["anchorY"] = [originalY, openedY, closedY]
-                try check(abs(openedY - originalY) < 1 && abs(closedY - originalY) < 1, "The same reading line moved when toggling search: \(outcomes)")
+                let tolerance: CGFloat = beforeControls ? 1 : 0.005
+                try check(abs(openedY - originalY) < tolerance && abs(closedY - originalY) < tolerance, "The same reading line moved when toggling search: \(outcomes)")
                 outcomes["elapsedMilliseconds"] = elapsed(since: start)
                 outcomes["netLiveMallocBytes"] = mallocBytes() - heap
                 outcomes["visibleControls"] = visibleControls(left)

@@ -172,43 +172,37 @@ import CoreText
     static let controlHeight: CGFloat = 25.29
     static let height: CGFloat = 35.29
 
+    private let dock = NSView()
+    private let map, upstream, downstream: AIBranchNavigationButton
+    override var isFlipped: Bool { true }
+
     init(map: AIBranchNavigationButton, upstream: AIBranchNavigationButton, downstream: AIBranchNavigationButton) {
+        self.map = map
+        self.upstream = upstream
+        self.downstream = downstream
         super.init(frame: .zero)
         setAccessibilityIdentifier("TeXeed.AIBranchToolbar")
-        let dock = NSView()
         dock.setAccessibilityIdentifier("TeXeed.AI.BranchNavigationDock")
-        dock.translatesAutoresizingMaskIntoConstraints = false
         addSubview(dock)
         map.horizontalInkOffset = -0.18
-        // The logical first element docks to the right; upstream and downstream dock to the left.
         for (button, id) in [(map, "Relations"), (upstream, "Upstream"), (downstream, "Downstream")] {
             button.setAccessibilityIdentifier("TeXeed.AI.Branch" + id)
-            button.translatesAutoresizingMaskIntoConstraints = false
             dock.addSubview(button)
         }
-        let downstreamWidth = downstream.widthAnchor.constraint(equalToConstant: 79.6967)
-        downstreamWidth.priority = .defaultHigh
-        NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: Self.height),
-            dock.topAnchor.constraint(equalTo: topAnchor, constant: 7),
-            dock.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
-            dock.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
-            dock.heightAnchor.constraint(equalToConstant: Self.controlHeight),
-            map.topAnchor.constraint(equalTo: dock.topAnchor),
-            map.bottomAnchor.constraint(equalTo: dock.bottomAnchor),
-            map.trailingAnchor.constraint(equalTo: dock.trailingAnchor, constant: -3),
-            map.widthAnchor.constraint(equalToConstant: 70),
-            upstream.topAnchor.constraint(equalTo: dock.topAnchor),
-            upstream.bottomAnchor.constraint(equalTo: dock.bottomAnchor),
-            upstream.leadingAnchor.constraint(equalTo: dock.leadingAnchor, constant: 3),
-            upstream.widthAnchor.constraint(equalToConstant: 79.6967),
-            downstream.topAnchor.constraint(equalTo: dock.topAnchor),
-            downstream.bottomAnchor.constraint(equalTo: dock.bottomAnchor),
-            downstream.leadingAnchor.constraint(equalTo: upstream.trailingAnchor, constant: 9),
-            downstream.trailingAnchor.constraint(lessThanOrEqualTo: map.leadingAnchor, constant: -9),
-            downstreamWidth
-        ])
     }
 
     required init?(coder: NSCoder) { nil }
+
+    override func layout() {
+        super.layout()
+        dock.frame = NSRect(x: 20, y: 7, width: max(0, bounds.width - 34), height: Self.controlHeight)
+        // Reserve the right command first, then fit the left commands in document order.
+        func button(_ x: CGFloat, _ width: CGFloat) -> NSRect {
+            NSRect(x: x, y: 0, width: max(0, width), height: Self.controlHeight)
+        }
+        map.frame = button(max(0, dock.bounds.width - 73), min(70, dock.bounds.width - 6))
+        upstream.frame = button(3, min(79.6967, map.frame.minX - 12))
+        let start = upstream.frame.maxX + 9
+        downstream.frame = button(start, min(79.6967, map.frame.minX - 9 - start))
+    }
 }

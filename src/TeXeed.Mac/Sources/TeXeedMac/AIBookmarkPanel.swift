@@ -9,7 +9,7 @@ import AppKit
     override var isFlipped: Bool { true }
     private let heading = AIHistoryLabel(labelWithString: "书签")
     private let queryRow = NSView()
-    private let search = AIHistoryField(.bookmark)
+    private let search = AIHistoryField(.preciseSearch)
     private let hint = AIHistoryLabel(labelWithString: "跳转到书签 · ⌘G")
     private let sortRow = NSView()
     private let list = NSView()

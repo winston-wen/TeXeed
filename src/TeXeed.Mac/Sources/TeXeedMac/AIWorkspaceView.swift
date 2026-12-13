@@ -151,7 +151,7 @@ private extension NSAttributedString.Key {
         static let left: CGFloat = 8
         static let rail: CGFloat = 14
     }
-    private weak var readingStack: NSStackView?
+    private weak var readingArea: ReadingArea?
     private var searchBar: AIMessageSearchBar?
     private var searchQuery: WindowsOrdinalQuery?
     private var searchMatches: [String] = []
@@ -595,7 +595,7 @@ private extension NSAttributedString.Key {
         if event.window === window { location = event.locationInWindow }
         else if event.window == nil, window.isKeyWindow { location = window.convertPoint(fromScreen: event.locationInWindow) }
         else { return false }
-        guard reading.contentView.bounds.contains(reading.contentView.convert(location, from: nil)) else { return false }
+        guard reading.contentView.visibleRect.contains(reading.contentView.convert(location, from: nil)) else { return false }
         if formulaScroller(at: location) != nil { return false }
         var target = content.hitTest(content.superview?.convert(location, from: nil) ?? location)
         // Inspect the actual hit path so links and nested controls keep their own input.
@@ -1140,15 +1140,62 @@ private extension NSAttributedString.Key {
         composerLines.textChanged()
     }
 
+    // The top bars share fractional edges. The surrounding stack still owns the composer and notices.
+    private final class ReadingArea: NSView {
+        let navigation: AIBranchNavigationBar
+        let surface: NSView
+        let region = NSView()
+        let scroll: NSScrollView
+        var search: AIMessageSearchBar?
+        override var isFlipped: Bool { true }
+
+        init(navigation: AIBranchNavigationBar, surface: NSView, scroll: NSScrollView) {
+            self.navigation = navigation
+            self.surface = surface
+            self.scroll = scroll
+            super.init(frame: .zero)
+            addSubview(navigation)
+            addSubview(surface)
+            surface.addSubview(region)
+            region.setAccessibilityIdentifier("TeXeed.AI.ReadingRegion")
+            region.addSubview(scroll)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        func install(_ bar: AIMessageSearchBar) {
+            search = bar
+            addSubview(bar, positioned: .below, relativeTo: surface)
+        }
+
+        override func layout() {
+            super.layout()
+            navigation.frame = NSRect(x: 0, y: 0, width: bounds.width, height: AIBranchNavigationBar.height)
+            var top = navigation.frame.maxY
+            if let search, !search.isHidden {
+                search.frame = NSRect(x: 0, y: top, width: bounds.width, height: AIMessageSearchBar.height)
+                top = search.frame.maxY
+            }
+            surface.frame = NSRect(x: 0, y: top, width: bounds.width, height: max(0, bounds.height - top))
+            region.frame = NSRect(x: ReadingRegion.left, y: 0, width: max(0, surface.bounds.width - ReadingRegion.left),
+                                  height: surface.bounds.height)
+            scroll.frame = NSRect(x: 0, y: 0, width: region.bounds.width, height: max(0, region.bounds.height - 4))
+        }
+    }
+
     private func build() {
         let root = NSStackView()
         root.orientation = .vertical
         root.alignment = .leading
         root.spacing = 0
         addPinned(root, to: self)
-        readingStack = root
         if !historyOnly {
-            attach(AIBranchNavigationBar(map: relationButton, upstream: sourceButton, downstream: downstreamButton), to: root)
+            let navigation = AIBranchNavigationBar(map: relationButton, upstream: sourceButton, downstream: downstreamButton)
+            let area = ReadingArea(navigation: navigation, surface: readerSurface, scroll: reading)
+            attach(area, to: root)
+            readingArea = area
+            reading.clipsToBounds = true
+            reading.contentView = ReadingClip()
             relationButton.nextKeyView = sourceButton
             sourceButton.nextKeyView = downstreamButton
             downstreamButton.nextKeyView = transcript
@@ -1250,8 +1297,8 @@ private extension NSAttributedString.Key {
         reading.documentView = transcript
         reading.setContentHuggingPriority(.defaultLow, for: .vertical)
         readerSurface.setContentHuggingPriority(.defaultLow, for: .vertical)
-        attach(readerSurface, to: root)
         if historyOnly {
+            attach(readerSurface, to: root)
             reading.translatesAutoresizingMaskIntoConstraints = false
             readerSurface.addSubview(reading)
             let trailing = reading.trailingAnchor.constraint(equalTo: readerSurface.trailingAnchor)
@@ -1262,25 +1309,10 @@ private extension NSAttributedString.Key {
             ])
             historyScrollTrailing = trailing
         } else {
-            let region = NSView()
-            region.setAccessibilityIdentifier("TeXeed.AI.ReadingRegion")
             reading.setAccessibilityIdentifier("TeXeed.AI.ReadingHistoryScroll")
             reading.scrollerStyle = .legacy
             reading.fixedVerticalRailWidth = ReadingRegion.rail
             reading.reservesVerticalRail = true
-            for (child, parent, insets) in [
-                (region, readerSurface, (leading: ReadingRegion.left, top: CGFloat.zero)),
-                (reading as NSView, region, (leading: 0, top: 4))
-            ] {
-                child.translatesAutoresizingMaskIntoConstraints = false
-                parent.addSubview(child)
-                NSLayoutConstraint.activate([
-                    child.topAnchor.constraint(equalTo: parent.topAnchor, constant: insets.top),
-                    child.bottomAnchor.constraint(equalTo: parent.bottomAnchor),
-                    child.leadingAnchor.constraint(equalTo: parent.leadingAnchor, constant: insets.leading),
-                    child.trailingAnchor.constraint(equalTo: parent.trailingAnchor)
-                ])
-            }
         }
         foldOverlay.isHidden = true
         foldOverlay.drawRules = { [weak self] rect in self?.drawTurnFoldLines(in: rect) }
@@ -1638,7 +1670,7 @@ private extension NSAttributedString.Key {
 
     @objc private func readingSizeChanged() {
         // Composer height changes can move the reader without changing its scroll origin.
-        if !foldOverlay.isHidden && foldOverlay.frame.size != reading.contentView.bounds.size {
+        if !foldOverlay.isHidden && foldOverlay.frame.size != reading.contentSize {
             updateFoldOverlay()
         }
         scheduleReadingPositionRestore()
@@ -2749,7 +2781,7 @@ private extension NSAttributedString.Key {
         if foldOverlay.isHidden != hidden { foldOverlay.isHidden = hidden }
         guard !hidden else { removeFoldSurfaces(keeping: []); return }
         let clip = reading.contentView
-        let frame = clip.convert(clip.bounds, to: readerSurface)
+        let frame = clip.convert(clip.visibleRect, to: readerSurface)
         if foldOverlay.frame != frame { foldOverlay.frame = frame }
         placeFoldFocusSurfaces()
         if !answerAnnotationLocations.isEmpty || !answerAnnotationButtons.isEmpty { placeAnswerAnnotations() }
@@ -3235,7 +3267,7 @@ private extension NSAttributedString.Key {
         // A saved position can be beyond the part TextKit has already laid out.
         // Establish the intended viewport before clamping to the document edge.
         ensureReadingExtent(through: NSRect(x: clip.bounds.minX, y: destination,
-                                           width: clip.bounds.width, height: clip.bounds.height))
+                                           width: clip.bounds.width, height: reading.contentSize.height))
         scrollReading(to: destination, clip: clip)
     }
 
@@ -6578,7 +6610,7 @@ private extension NSAttributedString.Key {
         if destination !== transcript, let table = tablePlacements.first(where: { $0.view.textView === destination }) {
             if table.view.superview == nil, let frame = placementRectangle(table.offset, in: transcript) {
                 let y = max(0, frame.minY - (qualified ? originInset : 0))
-                ensureReadingExtent(through: NSRect(x: clip.bounds.minX, y: y, width: clip.bounds.width, height: clip.bounds.height))
+                ensureReadingExtent(through: NSRect(x: clip.bounds.minX, y: y, width: clip.bounds.width, height: reading.contentSize.height))
                 scrollReading(to: y, clip: clip)
             }
             placeReadingOverlays()
@@ -6588,7 +6620,7 @@ private extension NSAttributedString.Key {
         // supplies the destination glyph in document coordinates before the scroll.
         guard let glyph = placementRectangle(range.location, in: destination), !glyph.isEmpty else { return }
         let local = transcript.convert(glyph, from: destination)
-        let bounds = clip.bounds
+        let bounds = reading.documentVisibleRect
         let start = local.minY - bounds.minY, end = local.maxY - bounds.minY
         let height = bounds.height
         let delta: CGFloat
@@ -6736,7 +6768,7 @@ private extension NSAttributedString.Key {
     }
 
     func showSearch() {
-        guard current != nil, let readingStack else { return }
+        guard current != nil, let readingArea else { return }
         if searchBar == nil {
             let bar = AIMessageSearchBar(frame: .zero)
             bar.applyTheme(palette)
@@ -6750,8 +6782,7 @@ private extension NSAttributedString.Key {
             bar.onStep = { [weak self] in self?.moveSearch(by: $0) }
             bar.onClose = { [weak self] in _ = self?.closeSearchIfVisible() }
             bar.isHidden = true
-            readingStack.insertArrangedSubview(bar, at: 1)
-            bar.widthAnchor.constraint(equalTo: readingStack.widthAnchor).isActive = true
+            readingArea.install(bar)
             searchBar = bar
         }
         setSearchVisible(true)
@@ -6770,17 +6801,16 @@ private extension NSAttributedString.Key {
         guard let searchBar, searchBar.isHidden == visible else { return }
         cancelWidthReadingRestore()
         let clip = reading.contentView
-        func topInWindow() -> CGFloat {
-            let top = clip.isFlipped ? clip.bounds.minY : clip.bounds.maxY
-            return clip.convert(NSPoint(x: clip.bounds.minX, y: top), to: nil).y
-        }
-        let top = topInWindow()
-        let origin = clip.bounds.origin
+        let top = transcript.convert(NSPoint.zero, to: nil).y
+        let scrolled = clip.bounds.minY > 0
         searchBar.isHidden = !visible
+        readingArea?.needsLayout = true
         layoutSubtreeIfNeeded()
-        guard !followsLiveReply, origin.y > 0 else { return }
-        let desired = NSPoint(x: origin.x, y: origin.y + top - topInWindow())
-        clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: desired, size: clip.bounds.size)).origin)
+        guard !followsLiveReply, scrolled else { return }
+        // Both the backing clip and the document can shift when the toolbar changes height.
+        var desired = clip.bounds
+        desired.origin.y += top - transcript.convert(NSPoint.zero, to: nil).y
+        clip.scroll(to: clip.constrainBoundsRect(desired).origin)
         reading.reflectScrolledClipView(clip)
     }
 
@@ -6821,7 +6851,7 @@ private extension NSAttributedString.Key {
               let last = foldTextRect(NSRange(location: end - 1, length: 1), line: true) else { return }
         let clip = reading.contentView
         let delta = Self.practiceRevealDelta(from: first.minY - clip.bounds.minY,
-                                             to: last.maxY - clip.bounds.minY, length: clip.bounds.height)
+                                             to: last.maxY - clip.bounds.minY, length: reading.contentSize.height)
         guard delta != 0 else { return }
         let location = NSPoint(x: clip.bounds.minX, y: clip.bounds.minY + delta)
         clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: location, size: clip.bounds.size)).origin)
@@ -7082,9 +7112,30 @@ private extension NSAttributedString.Key {
     required init(coder: NSCoder) { fatalError("Reading menus are built from live selections") }
 }
 
+// Only the main conversation has a fractional header. AppKit aligns NSClipView to backing pixels.
+// Keep document coordinates relative to the visible scroll mask, including at either end of the text.
+@MainActor private final class ReadingClip: NSClipView {
+    override var documentVisibleRect: NSRect {
+        NSRect(origin: bounds.origin, size: NSSize(width: bounds.width, height: superview?.bounds.height ?? bounds.height))
+    }
+
+    override func constrainBoundsRect(_ proposed: NSRect) -> NSRect {
+        var result = proposed
+        let height = superview?.bounds.height ?? proposed.height
+        let limit = max(0, (documentView?.frame.height ?? 0) - height)
+        result.origin = NSPoint(x: 0, y: min(limit, max(0, proposed.minY)))
+        return result
+    }
+}
+
 @MainActor private final class AIWorkspaceReadingScrollView: NSScrollView {
     var fixedVerticalRailWidth: CGFloat?
     var reservesVerticalRail = false
+    override var contentSize: NSSize {
+        var size = super.contentSize
+        if reservesVerticalRail { size.height = bounds.height }
+        return size
+    }
     var beforeClipWidthChange: (() -> Void)?
     private var lastWheelOrigin: CGFloat?
     private var wheelRemainder: CGFloat = 0
@@ -7149,16 +7200,32 @@ private extension NSAttributedString.Key {
     override func reflectScrolledClipView(_ clipView: NSClipView) {
         super.reflectScrolledClipView(clipView)
         if clipView === contentView {
+            if reservesVerticalRail, let rail = verticalScroller, let documentView {
+                let extent = documentView.frame.height
+                let range = max(0, extent - bounds.height)
+                rail.isEnabled = range > 0
+                rail.knobProportion = extent > 0 ? min(1, bounds.height / extent) : 1
+                rail.doubleValue = range > 0 ? clipView.bounds.minY / range : 0
+            }
             (verticalScroller as? AIReadingScrollbar)?.reflectOrigin(clipView.bounds.origin)
         }
     }
 
     private func tileVerticalRail(_ rail: NSScroller, width railWidth: CGFloat) {
         let width = max(0, bounds.width - railWidth)
-        let clipFrame = NSRect(x: 0, y: 0, width: width, height: bounds.height)
+        var clipFrame = NSRect(x: 0, y: 0, width: width, height: bounds.height)
+        if reservesVerticalRail {
+            let outer = backingAlignedRect(clipFrame, options: .alignAllEdgesOutward)
+            clipFrame.origin.y = outer.minY
+            clipFrame.size.height = outer.height
+        }
         if contentView.frame != clipFrame {
             if contentView.frame.width != clipFrame.width { beforeClipWidthChange?() }
             contentView.frame = clipFrame
+        }
+        if reservesVerticalRail, let documentView {
+            let origin = NSPoint(x: 0, y: -contentView.frame.minY)
+            if documentView.frame.origin != origin { documentView.setFrameOrigin(origin) }
         }
         let railFrame = NSRect(x: width, y: 0, width: min(railWidth, bounds.width), height: bounds.height)
         if rail.frame != railFrame { rail.frame = railFrame }
