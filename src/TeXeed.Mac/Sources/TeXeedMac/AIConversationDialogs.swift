@@ -7,9 +7,35 @@ import AppKit
     private final class EntriesList: NSStackView {
         override var acceptsFirstResponder: Bool { true }
     }
+    private final class AttachmentButton: ActionButton {
+        override var acceptsFirstResponder: Bool { true }
+        override var handlesKeyboardActivation: Bool { true }
+    }
     private let list = EntriesList()
     var listFocusTarget: NSView { list }
+    func isAttachmentContent(_ view: NSView) -> Bool {
+        attachmentList && view.isDescendant(of: list)
+    }
     func moveDisclosureFocus(in panel: NSPanel, reverse: Bool) -> Bool {
+        if attachmentList {
+            var stops: [NSView] = [done]
+            if !attachmentGroups.isEmpty { stops.append(list) }
+            for id in attachmentOrder {
+                guard let group = attachmentGroups[id] else { continue }
+                stops.append(group.check)
+                stops.append(group.fileList)
+                stops.append(contentsOf: group.fileButtons)
+                if let pictures = group.pictures {
+                    stops.append(pictures)
+                    stops.append(contentsOf: pictures.arrangedSubviews.compactMap { ($0 as? AIInlineReferenceRow.CommentPicture)?.remove })
+                }
+            }
+            let index = stops.firstIndex { $0 === panel.firstResponder } ?? (reverse ? 0 : -1)
+            let target = stops[(index + (reverse ? -1 : 1) + stops.count) % stops.count]
+            guard panel.makeFirstResponder(target) else { return false }
+            if target !== list && target !== done { target.scrollToVisible(target.bounds) }
+            return true
+        }
         guard referenceList && referencesExpanded else { return false }
         if !reverse && panel.firstResponder === referenceHeading { return panel.makeFirstResponder(list) }
         if reverse && panel.firstResponder === list { return panel.makeFirstResponder(referenceHeading) }
@@ -25,7 +51,7 @@ import AppKit
     private let attachmentTitle = NSTextField(labelWithString: "附件")
     private let referenceHeading = AIItemsDisclosure("引用与批注")
     private lazy var referenceHeader = referenceHeading.header(bottom: 0)
-    private let done = ActionButton("完成", fire: {})
+    private let done = AttachmentButton("完成", fire: {})
     private var surfaceWidth: NSLayoutConstraint!
     private var scrollHeight: NSLayoutConstraint!
     private var scrollInset: NSLayoutConstraint!
@@ -34,6 +60,7 @@ import AppKit
     private var referenceList = false
     private var referencesExpanded = true
     private var referenceRows: [String: AIInlineReferenceRow] = [:]
+    private var attachmentOrder = [String]()
     private var attachmentGroups: [String: AttachmentGroup] = [:]
     private var listScope: AIAttachmentThumbnailScope?
     private var thumbnails: [String: NSImageView] = [:]
@@ -129,7 +156,12 @@ import AppKit
         scroll.tintRail(dark: dark)
         done.contentTintColor = palette.ink
         for row in referenceRows.values { row.applyTheme(dark: dark) }
-        for group in attachmentGroups.values { group.rule.layer?.backgroundColor = palette.line.cgColor }
+        for group in attachmentGroups.values {
+            group.rule.layer?.backgroundColor = palette.line.cgColor
+            for case let picture as AIInlineReferenceRow.CommentPicture in group.pictures?.arrangedSubviews ?? [] {
+                picture.theme(palette)
+            }
+        }
     }
 
     func fit(to workspace: NSSize) -> NSSize {
@@ -138,8 +170,13 @@ import AppKit
         if surfaceWidth.constant != width { surfaceWidth.constant = width }
         if view.frame.width != width { view.setFrameSize(NSSize(width: width, height: view.frame.height)) }
         let limit = min(260, max(40, workspace.height * 0.35))
+        // Aspect-constrained pictures need the available width. An unconstrained
+        // fittingSize can shrink wide images to the height of their remove button.
+        let hasPictures = attachmentList && attachmentGroups.values.contains { $0.pictures != nil }
+        if hasPictures { scrollHeight.constant = limit }
         view.layoutSubtreeIfNeeded()
-        let rows = scroll.superview?.isHidden == true ? 0 : min(limit, list.fittingSize.height)
+        let contentHeight = hasPictures ? list.frame.height : list.fittingSize.height
+        let rows = scroll.superview?.isHidden == true ? 0 : min(limit, contentHeight)
         if scrollHeight.constant != rows { scrollHeight.constant = rows }
         let heading = attachmentList ? Self.titleHeight + 6 : referenceList ? Self.titleHeight + 10 : 0
         return NSSize(width: width, height: Self.inset * 2 + Self.doneHeight + heading + rows)
@@ -164,6 +201,7 @@ import AppKit
         self.thumbnailScope = loadingScope
         thumbnails.removeAll(keepingCapacity: true)
         thumbnailOrder.removeAll(keepingCapacity: true)
+        attachmentOrder = attachments.map(\.id)
         attachmentList = references == nil
         referenceList = references?.isEmpty == false
         attachmentTitle.isHidden = !attachmentList
@@ -204,15 +242,16 @@ import AppKit
             }
         } else {
             referenceRows.removeAll()
-            let retained = Set(attachments.map(\.id))
+            let retained = Set(attachmentOrder)
             attachmentGroups = attachmentGroups.filter { retained.contains($0.key) }
             next = attachments.map { entry in
-                let structure = [entry.detail] + entry.attachmentRows.map { "\($0.id):\($0.path):\($0.canPreview):\($0.isFolder)" }
+                let structure = [entry.detail] + entry.pasted.map(\.id) + entry.attachmentRows.map { "\($0.id):\($0.path):\($0.canPreview):\($0.isFolder)" }
                 if let existing = attachmentGroups[entry.id], existing.structure == structure {
                     for (id, image) in existing.previews {
                         thumbnails[id] = image
                         thumbnailOrder.append(id)
                     }
+                    thumbnailOrder += entry.pasted.map(\.id)
                     existing.check.state = entry.selected ? .on : .off
                     existing.check.changed = entry.toggle
                     return existing.view
@@ -257,6 +296,13 @@ import AppKit
         for row in referenceRows.values { row.stopPresenting() }
         thumbnailLoading?.cancel()
         thumbnailLoading = nil
+        for group in attachmentGroups.values {
+            guard let pictures = group.pictures else { continue }
+            for row in pictures.arrangedSubviews {
+                pictures.removeArrangedSubview(row)
+                row.removeFromSuperview()
+            }
+        }
         for (id, thumbnail) in thumbnails {
             thumbnail.image = nil
             thumbnail.isHidden = true
@@ -276,20 +322,39 @@ import AppKit
         check.isEnabled = entry.toggle != nil
         check.widthAnchor.constraint(equalToConstant: 20).isActive = true
         check.heightAnchor.constraint(equalToConstant: 14).isActive = true
-        let files = NSStackView()
+        let files = EntriesList()
         files.orientation = .vertical
         files.alignment = .leading
-        files.spacing = 4
+        files.spacing = 0
         if !entry.detail.isEmpty {
             let origin = NSTextField(wrappingLabelWithString: entry.detail)
             origin.textColor = .secondaryLabelColor
             files.addArrangedSubview(origin)
+            files.setCustomSpacing(4, after: origin)
             origin.widthAnchor.constraint(equalTo: files.widthAnchor).isActive = true
         }
+        let fileList: EntriesList
+        if entry.pasted.isEmpty && entry.detail.isEmpty {
+            fileList = files
+        } else {
+            fileList = EntriesList()
+            fileList.orientation = .vertical
+            fileList.alignment = .leading
+            fileList.spacing = 0
+            files.addArrangedSubview(fileList)
+            fileList.widthAnchor.constraint(equalTo: files.widthAnchor).isActive = true
+            if entry.attachmentRows.isEmpty { fileList.heightAnchor.constraint(equalToConstant: 0).isActive = true }
+        }
+        var fileButtons = [NSButton]()
         var previews: [(String, NSImageView)] = []
         for file in entry.attachmentRows {
             let label = AIAttachmentPathLabel(file.path, isDirectory: file.isFolder)
-            let remove = ActionButton("×", fire: file.remove)
+            let remove = AttachmentButton("×", fire: file.remove)
+            remove.fire = { [weak remove] in
+                remove?.window?.makeFirstResponder(nil)
+                file.remove()
+            }
+            fileButtons.append(remove)
             remove.font = .systemFont(ofSize: 13)
             remove.toolTip = "移除此附件"
             remove.setAccessibilityLabel("移除附件 " + file.path)
@@ -326,8 +391,35 @@ import AppKit
             } else {
                 label.leadingAnchor.constraint(equalTo: row.leadingAnchor).isActive = true
             }
-            files.addArrangedSubview(row)
-            row.widthAnchor.constraint(equalTo: files.widthAnchor).isActive = true
+            fileList.addArrangedSubview(row)
+            row.widthAnchor.constraint(equalTo: fileList.widthAnchor).isActive = true
+        }
+        var pictures: EntriesList?
+        if !entry.pasted.isEmpty {
+            let title = NSTextField(labelWithString: "粘贴的图片")
+            title.font = .systemFont(ofSize: 13)
+            files.addArrangedSubview(title)
+            title.widthAnchor.constraint(equalTo: files.widthAnchor).isActive = true
+            title.heightAnchor.constraint(equalToConstant: Self.titleHeight).isActive = true
+            let stack = EntriesList()
+            stack.orientation = .vertical
+            stack.alignment = .leading
+            stack.spacing = 0
+            files.addArrangedSubview(stack)
+            stack.widthAnchor.constraint(equalTo: files.widthAnchor).isActive = true
+            // Keep surviving rows mounted through a deletion, including their aspect constraints.
+            if let old = attachmentGroups[entry.id], let container = old.pictures {
+                let rows = Dictionary(uniqueKeysWithValues: zip(old.pasted.map(\.id), container.arrangedSubviews))
+                for item in entry.pasted {
+                    guard let row = rows[item.id] else { break }
+                    container.removeArrangedSubview(row)
+                    row.removeFromSuperview()
+                    stack.addArrangedSubview(row)
+                    row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+                }
+            }
+            pictures = stack
+            thumbnailOrder += entry.pasted.map(\.id)
         }
         let group = NSView()
         for child in [check, files] {
@@ -350,7 +442,7 @@ import AppKit
             rule.leadingAnchor.constraint(equalTo: group.leadingAnchor), rule.trailingAnchor.constraint(equalTo: group.trailingAnchor),
             rule.bottomAnchor.constraint(equalTo: group.bottomAnchor), rule.heightAnchor.constraint(equalToConstant: 1)
         ])
-        return AttachmentGroup(view: group, check: check, structure: structure, previews: previews, rule: rule)
+        return AttachmentGroup(view: group, check: check, structure: structure, previews: previews, rule: rule, fileList: fileList, fileButtons: fileButtons, pictures: pictures, pasted: entry.pasted)
     }
 
     private func thumbnail(for file: AttachmentRow, reusing existing: NSImageView?) -> (NSImageView, NSLayoutConstraint) {
@@ -378,7 +470,10 @@ import AppKit
         thumbnailLoading?.cancel()
         thumbnailLoading = nil
         guard isOpen, let scope = thumbnailScope else { return }
-        let keys = thumbnailOrder.filter { thumbnails[$0]?.image == nil }
+        let loaded = Set(attachmentGroups.values.flatMap { group in
+            group.pasted.prefix(group.pictures?.arrangedSubviews.count ?? 0).map(\.id)
+        })
+        let keys = thumbnailOrder.filter { thumbnails[$0]?.image == nil && !loaded.contains($0) }
         guard !keys.isEmpty else { return }
         thumbnailLoading = Task { [weak self] in
             for start in stride(from: 0, to: keys.count, by: 4) {
@@ -389,8 +484,24 @@ import AppKit
                     request.conversationId = scope.conversationId
                     request.attachmentPreviewIds = Array(keys[start..<min(start + 4, keys.count)])
                     let sources: [AIAttachmentThumbnailSource] = try await Bridge.required(request)
-                    let images = await AIAttachmentThumbnailSource.decode(sources)
                     guard !Task.isCancelled, let self, isOpen, thumbnailScope == scope else { return }
+                    let images = await AIAttachmentThumbnailSource.decode(sources.filter { self.thumbnails[$0.id] != nil })
+                    guard !Task.isCancelled, isOpen, thumbnailScope == scope else { return }
+                    // Sources can arrive in a different order from the saved rows.
+                    for group in attachmentGroups.values {
+                        guard let stack = group.pictures else { continue }
+                        for item in group.pasted.dropFirst(stack.arrangedSubviews.count) {
+                            guard let source = sources.first(where: { $0.id == item.id }) else { break }
+                            let row = AIInlineReferenceRow.CommentPicture(.init(imageBase64: source.base64 ?? ""),
+                                palette: Palette(dark: currentTheme ?? true), label: "粘贴的图片")
+                            row.remove.fire = { [weak row] in
+                                row?.window?.makeFirstResponder(nil)
+                                item.remove()
+                            }
+                            stack.addArrangedSubview(row)
+                            row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+                        }
+                    }
                     for (id, image) in images where thumbnails[id] != nil {
                         thumbnails[id]?.image = NSImage(cgImage: image, size: .zero)
                         thumbnails[id]?.isHidden = false
@@ -414,6 +525,12 @@ import AppKit
         let selected: Bool
         let toggle: ((Bool) -> Void)?
         var attachmentRows: [AttachmentRow] = []
+        var pasted: [PastedAttachment] = []
+    }
+
+    struct PastedAttachment {
+        let id: String
+        let remove: () -> Void
     }
 
     struct AttachmentRow {
@@ -430,6 +547,10 @@ import AppKit
         let structure: [String]
         let previews: [(String, NSImageView)]
         let rule: NSView
+        let fileList: EntriesList
+        let fileButtons: [NSButton]
+        let pictures: EntriesList?
+        let pasted: [PastedAttachment]
     }
 
     private struct ThumbnailLayout {

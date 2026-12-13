@@ -2604,6 +2604,7 @@ function closeComposerItems(id,clearFocus=false){
  composerItemsResize.disconnect();
  anchor.setAttribute('aria-expanded','false');
  popup.hidePopover();
+ if(popup.id==='attachments-dialog')popup.querySelectorAll('.attachment-images').forEach(group=>group.replaceChildren());
  if(clearFocus)document.activeElement?.blur();
 }
 function openComposerItems(id,anchorId){
@@ -2653,14 +2654,55 @@ document.addEventListener('click',event=>{
 },true);
 $('entries-button').onclick=()=>{renderEntries();openComposerItems('entries-dialog','entries-button');refreshEditors();};
 $('close-entries').onclick=()=>closeComposerItems('entries-dialog',true);
-function renderAttachments(){
+function renderAttachments(opening=false){
  const files=current().prototypeAttachments||[];
- $('attachments-button').textContent='附件 · '+files.length;
- $('attachments-list').innerHTML=files.map((file,index)=>'<li><input type="checkbox" data-attachment-selection="'+index+'" aria-label="选择 '+esc(file.name)+'" '+(file.selected!==false?'checked':'')+'>'+
-  (/^data:image\/png;base64,/i.test(file.thumbnail||'')?'<img alt="图片附件：'+esc(file.name)+'" src="'+esc(file.thumbnail)+'">':'')+
-  '<span title="'+esc(file.name)+'">'+esc(file.name)+'</span><button type="button" data-remove-attachment="'+index+'" aria-label="移除 '+esc(file.name)+'">×</button></li>').join('');
+ $('attachments-button').textContent='附件 · '+files.reduce((n,file)=>n+(file.pastedImages?.length||1),0);
+ $('attachments-list').innerHTML=files.map((file,index)=>{
+  const check='<input type="checkbox" data-attachment-selection="'+index+'" aria-label="选择 '+esc(file.name)+'" '+(file.selected!==false?'checked':'')+'>';
+  if(file.pastedImages?.length){
+   if(!opening&&!$('attachments-dialog').matches(':popover-open'))return '<li>'+check+'粘贴的图片</li>';
+   const rows=file.pastedImages.map((url,n)=>'<div class="comment-picture"><button type="button" data-remove-attachment="'+index+'" data-image="'+n+'" title="移除此图片" aria-label="移除此图片">×</button>'+
+    (/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url)?'<img alt="粘贴的图片" src="'+esc(url)+'">':'图片无法显示')+'</div>').join('');
+   return '<li>'+check+'<div class="attachment-pictures"><div tabindex="0" class="attachment-files"></div>粘贴的图片<div tabindex="0" class="attachment-images">'+rows+'</div></div></li>';
+  }
+  return '<li>'+check+'<div class="attachment-files" tabindex="0">'+
+   (/^data:image\/png;base64,/i.test(file.thumbnail||'')?'<img alt="图片附件：'+esc(file.name)+'" src="'+esc(file.thumbnail)+'">':'')+
+   '<span title="'+esc(file.name)+'">'+esc(file.name)+'</span><button type="button" data-remove-attachment="'+index+'" title="移除此附件" aria-label="移除 '+esc(file.name)+'">×</button></div></li>';
+ }).join('');
 }
-$('attachments-button').onclick=()=>{renderAttachments();openComposerItems('attachments-dialog','attachments-button');};
+$('attachments-list').addEventListener('load',event=>{
+ const img=event.target;
+ if(img.matches('.comment-picture img')&&img.naturalHeight)img.style.maxWidth=(140*img.naturalWidth/img.naturalHeight)+'px';
+},true);
+$('attachments-list').addEventListener('pointerdown',event=>{
+ if(event.button!==0||event.target.closest('input,button'))return;
+ if(event.target.closest('li')){
+  event.preventDefault();
+  $('attachments-list').focus({preventScroll:true});
+ }
+});
+$('attachments-dialog').addEventListener('keydown',event=>{
+ if(event.key!=='Tab'||event.altKey||event.ctrlKey||event.metaKey)return;
+ const stops=[...event.currentTarget.querySelectorAll('button,input,[tabindex="0"]')].filter(el=>el.id!=='attachments-list'||el.childElementCount);
+ const i=stops.indexOf(document.activeElement);
+ event.preventDefault();
+ stops[(i+stops.length+(event.shiftKey?-1:1))%stops.length].focus();
+});
+$('composer').addEventListener('paste',event=>{
+ const image=[...event.clipboardData.items].find(item=>/^image\/(?:png|jpeg|webp|gif)$/i.test(item.type))?.getAsFile();
+ if(!image)return;
+ event.preventDefault();
+ if(image.size>8*1024*1024){status('单张图片最多 8 MB。');return;}
+ const c=current(),reader=new FileReader();
+ reader.onload=()=>{
+  const previous=c.prototypeAttachments;
+  c.prototypeAttachments=[...(previous||[]),{name:'粘贴的图片',size:image.size,pastedImages:[reader.result]}];
+  if(!persist()){c.prototypeAttachments=previous;return;}
+  if(c===current())renderAttachments();
+ };
+ reader.readAsDataURL(image);
+});
+$('attachments-button').onclick=()=>{renderAttachments(true);openComposerItems('attachments-dialog','attachments-button');};
 $('close-attachments').onclick=()=>closeComposerItems('attachments-dialog',true);
 const prototypeAttachmentInputs={upload:'prototype-attachments',reference:'prototype-attachment-references',directory:'prototype-directory-reference'};
 const attachmentDestinations=new WeakMap();
@@ -2748,9 +2790,13 @@ $('attachments-list').onchange=event=>{
 $('attachments-list').onclick=event=>{
  const index=event.target.dataset.removeAttachment;if(index===undefined)return;
  const c=current(), previous=c.prototypeAttachments;
- c.prototypeAttachments=previous.filter((_,i)=>i!==Number(index));
+ const file=previous[Number(index)],image=event.target.dataset.image;
+ if(image!==undefined&&file.pastedImages.length>1){
+  c.prototypeAttachments=previous.map((item,i)=>i!==Number(index)?item:
+   {...item,pastedImages:item.pastedImages.filter((_,n)=>n!==Number(image))});
+ }else c.prototypeAttachments=previous.filter((_,i)=>i!==Number(index));
  if(!persist())c.prototypeAttachments=previous;
- renderAttachments();$('close-attachments').focus();
+ renderAttachments();
 };
 $('entries').addEventListener('click',event=>{
  const button=event.target.closest('[data-preview]');

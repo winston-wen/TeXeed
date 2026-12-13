@@ -41,7 +41,8 @@ import AppKit
         try await until("Notebook visible") { pane.draft == "主草稿不动" }
         pane.layoutSubtreeIfNeeded()
         let refs: NSButton = try need(all(pane).compactMap { $0 as? NSButton }.first { $0.title == "引用 · 2" }, "Reference anchor")
-        let attachments: NSButton = try need(all(pane).compactMap { $0 as? NSButton }.first { $0.title == "附件 · 3" }, "Attachment anchor")
+        let badge = CommandLine.arguments.contains("--pasted") ? "附件 · 2" : "附件 · 3"
+        let attachments: NSButton = try need(all(pane).compactMap { $0 as? NSButton }.first { $0.title == badge }, "Attachment anchor")
         func panel() -> NSWindow? { window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ItemsPopup" } }
         func node<T>(_ child: NSWindow, _ suffix: String) throws -> T {
             try need(child.contentView.map(all)?.first { $0.accessibilityIdentifier().hasSuffix(suffix) } as? T,
@@ -52,6 +53,94 @@ import AppKit
             let converted = content.convert(view.bounds, from: view)
             return [converted.minX, content.isFlipped ? converted.minY : content.bounds.height - converted.maxY,
                 converted.width, converted.height]
+        }
+        if CommandLine.arguments.contains("--pasted") {
+            let narrow = CommandLine.arguments.contains("--narrow")
+            let grouped = CommandLine.arguments.contains("--grouped")
+            let previous = CommandLine.arguments.contains("--legacy")
+            window.setContentSize(NSSize(width:narrow ? 380 : 860,height:727))
+            pane.layoutSubtreeIfNeeded()
+            let bytes = heap()
+            let start = ProcessInfo.processInfo.systemUptime
+            attachments.performClick(nil)
+            let sync = (ProcessInfo.processInfo.systemUptime-start)*1000
+            let popup = try need(panel(),"Attachment window")
+            let body = try need(popup.contentView,"Attachment content")
+            func pictures() -> [NSImageView] {
+                all(body).compactMap { $0 as? NSImageView }.filter { $0.accessibilityLabel() == "粘贴的图片" }
+                    .sorted { box($0,in:popup)[1] < box($1,in:popup)[1] }
+            }
+            func buttons() -> [NSButton] {
+                all(body).compactMap { $0 as? NSButton }.filter { $0.title == "×" }
+                    .sorted { box($0,in:popup)[1] < box($1,in:popup)[1] }
+            }
+            if !previous { try await until("Two pasted images") { pictures().count == 2 } }
+            try await Task.sleep(for:.milliseconds(130))
+            body.layoutSubtreeIfNeeded()
+            let views = all(body).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let settled = (ProcessInfo.processInfo.systemUptime-start)*1000
+            let cost = heap()-bytes
+            let frames = pictures().map { box($0,in:popup) }
+            let removes = buttons().map { box($0,in:popup) }
+            let output:[String:Any] = ["syncMs":sync,"settledMs":settled,"liveBytes":cost,
+                "controls":views.filter { $0 is NSControl }.count,"views":views.count,
+                "window":[popup.frame.width,popup.frame.height],"pictures":frames,"remove":removes]
+            if !previous {
+                let clip: NSScrollView = try node(popup, "ItemsScroll")
+                try matches([clip.contentView.bounds.width],[narrow ? 330 : 454])
+                let survivor = pictures()[1]
+                let checkBox: NSButton = try node(popup,"AttachmentCheck.pasted-0")
+                let done = try need(all(body).compactMap { $0 as? NSButton }.first { $0.title == "完成" },"Done")
+                try matches(box(checkBox,in:popup),[15,73.58,20,14])
+                try matches(frames[0],[35,96.87,226.15,140])
+                try matches(removes[0],[narrow ? 319.11 : 443.11,96.87,18.89,19.29])
+                let nextY:CGFloat = grouped ? 242.87 : 273.16
+                try matches(frames[1],[35,nextY,narrow ? 281.11 : 405.11,narrow ? 28.11 : 40.51],tolerance:1.1)
+                try matches(removes[1],[narrow ? 319.11 : 443.11,nextY,18.89,19.29],tolerance:1.1)
+                if !grouped { try matches([popup.frame.height],[narrow ? 323.27 : 335.67],tolerance:1.5) }
+                try click(pictures()[0])
+                try check(popup.firstResponder is NSStackView && NSApp.modalWindow == nil,"Picture took focus")
+                try check(popup.makeFirstResponder(done),"Completion focus")
+                var focus = [NSResponder?]()
+                for _ in 0..<(grouped ? 7 : 10) {
+                    try key(48,characters:"\t",in:popup)
+                    focus.append(popup.firstResponder)
+                }
+                try check(focus[0] is NSStackView && focus[1] === checkBox && focus[2] is NSStackView &&
+                          focus[3] is NSStackView && focus[4] === buttons()[0] && focus[focus.count-2] === buttons()[1] &&
+                          focus.last! === done,"Attachment tab stops")
+                if narrow {
+                    try click(checkBox)
+                    try await until("Uncheck persisted") { try await stored(root).attachments.first?.selected == false }
+                }
+                try click(buttons()[0])
+                try await until("First picture removed") { attachments.title == "附件 · 1" && pictures().count == 1 }
+                try await Task.sleep(for:.milliseconds(130))
+                try matches(box(pictures()[0],in:popup),[35,96.87,narrow ? 281.11 : 405.11,narrow ? 28.11 : 40.51])
+                try check(pictures()[0] === survivor,"Surviving image was reloaded")
+                let saved = try await stored(root)
+                try check(saved.attachments.first?.selected == !(narrow && grouped) && popup.firstResponder === popup,"Selection or focus changed")
+                try click(buttons()[0])
+                try await until("Empty list") { attachments.title == "附件 · 0" && abs(popup.frame.height - 82.58) < 1 }
+                let empty = try await stored(root)
+                try check(empty.attachments.isEmpty && pane.draft == "主草稿不动" && panel() === popup && popup.firstResponder === popup,"Lost draft or popup")
+                if grouped && !narrow {
+                    try click(done)
+                    let board = NSPasteboard.withUniqueName()
+                    defer { board.releaseGlobally() }
+                    let bytes = try Data(contentsOf: URL(fileURLWithPath: root).appendingPathComponent("comment.png"))
+                    let composer = try need(all(pane).compactMap { $0 as? AIComposer }.first,"Composer")
+                    try check(board.setData(bytes,forType:.png) && composer.acceptPastedAttachments(board),"PNG paste failed")
+                    try await until("Clipboard badge") { attachments.title == "附件 · 1" }
+                    attachments.performClick(nil)
+                    try await until("Clipboard picture") {
+                        panel()?.contentView.map(all)?.contains { $0 is NSImageView && $0.accessibilityLabel() == "粘贴的图片" } == true
+                    }
+                    try check(pane.draft == "主草稿不动","Paste changed draft")
+                }
+            }
+            FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject:output,options:.sortedKeys) + Data([10]))
+            return
         }
         if CommandLine.arguments.contains("--measure-only") {
             var values: [String:[String:Double]] = [:]

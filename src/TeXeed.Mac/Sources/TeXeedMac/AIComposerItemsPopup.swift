@@ -347,7 +347,7 @@ import AppKit
                     button.highlight(true)
                     return true
                 }
-                if target is AIInlineReferenceRow.PictureView || target is AIInlineReferenceRow.PDFSnapshot {
+                if target is AIInlineReferenceRow.PictureView || target is AIInlineReferenceRow.PDFSnapshot || content.isAttachmentContent(target) && (target is NSImageView || target is AIAttachmentPathLabel) {
                     pressedSnapshot = target as? AIInlineReferenceRow.PDFSnapshot
                     holdsOpeningCapture = false
                     focusInPanel(content.listFocusTarget, panel: panel)

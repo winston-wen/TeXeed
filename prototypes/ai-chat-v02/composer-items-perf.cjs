@@ -16,8 +16,8 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
     const page=await browser.newPage({viewport:{width:900,height:700},deviceScaleFactor:2});
     try {
       await page.goto(pathToFileURL(file).href+'?preview=visual&test=1');
-      if(fixture==='populated'){
-        await page.addInitScript(()=>{
+      if(fixture==='populated'||fixture==='pasted'){
+        await page.addInitScript(fixture=>{
           const key='texeed-ai-baseline-v02-visual-test',state=JSON.parse(localStorage.getItem(key));
           const c=state.conversations.find(value=>value.id===state.active);
           c.draft='主草稿不动';
@@ -31,8 +31,12 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
           const canvas=document.createElement('canvas');canvas.width=36;canvas.height=16;
           canvas.getContext('2d').fillRect(0,0,36,16);
           c.prototypeAttachments=[{name:'sample.txt',size:6},{name:'参考资料/',size:0},{name:'thumb.png',size:18,thumbnail:canvas.toDataURL()}];
+          if(fixture==='pasted')c.prototypeAttachments=[[84,52],[800,80]].map(([width,height])=>{
+            canvas.width=width;canvas.height=height;
+            return {name:'粘贴的图片',pastedImages:[canvas.toDataURL()]};
+          });
           localStorage.setItem(key,JSON.stringify(state));
-        });
+        },fixture);
         await page.reload();
       }
       await page.evaluate(()=>document.fonts.ready);
@@ -46,6 +50,7 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
           const heap=performance.memory.usedJSHeapSize,start=performance.now();
           anchor.click();
           const dispatchMs=performance.now()-start;
+          if(fixture==='pasted')await Promise.all([...popup.querySelectorAll('img')].map(img=>img.decode()));
           await next();
           values[phase]={dispatchMs,settledMs:performance.now()-start,
             heapDelta:performance.memory.usedJSHeapSize-heap,

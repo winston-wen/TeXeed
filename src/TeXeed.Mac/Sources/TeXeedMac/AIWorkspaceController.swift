@@ -1537,12 +1537,20 @@ enum ProjectFileRenameConflict: Error {
                         }
                     }
                 }
+                let pictures = (item.pastedImageIds ?? []).map { id in
+                    AIEntriesController.PastedAttachment(id: id) { [weak self] in
+                        self?.changeEntries("aiAttachmentRemove") { request in
+                            request.attachmentId = item.id
+                            request.attachmentItemId = id
+                        }
+                    }
+                }
                 let fallback = AIEntriesController.AttachmentRow(id: item.id, path: item.name, isFolder: item.isFolder, canPreview: false) { [weak self] in
                     self?.changeEntries("aiAttachmentRemove") { $0.attachmentId = item.id }
                 }
                 return .init(id: item.id, name: item.name, detail: item.formOrigin ?? "", selected: item.selected, toggle: { [weak self] checked in
                     self?.changeEntries("aiAttachmentSelect") { $0.attachmentId = item.id; $0.attachmentSelected = checked }
-                }, attachmentRows: rows.isEmpty ? [fallback] : rows)
+                }, attachmentRows: rows.isEmpty && pictures.isEmpty ? [fallback] : rows, pasted: pictures)
             })
         } else {
             entriesController.display(scope: listScope, references: conversation.references.enumerated().map { index, reference in

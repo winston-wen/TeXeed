@@ -193,6 +193,30 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const confirm=page.locator('[data-question=pdf]');
     await confirm.press('Control+Enter');
     assert.equal(await open('entries-dialog'),false);
+    await page.locator('#composer').evaluate(async el=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=84;canvas.height=52;
+      const data=new DataTransfer();
+      data.items.add(new File([await new Promise(resolve=>canvas.toBlob(resolve))],'picture.png',{type:'image/png'}));
+      el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+    });
+    await page.getByText('附件 · 4',{exact:true}).waitFor();
+    await page.reload();
+    await page.locator('#attachments-button').click();
+    const picture=page.locator('#attachments-list .comment-picture img');
+    await picture.evaluate(n=>n.decode());
+    const frame=await picture.boundingBox();
+    equalPosition([frame.width,frame.height],[226.15,140]);
+    await picture.click();
+    assert.equal(await focus(),'attachments-list');
+    await page.locator('#close-attachments').focus();
+    for(let i=0;i<14;i++)await page.keyboard.press('Tab');
+    assert(await page.locator('#attachments-list [data-image]').evaluate(n=>document.activeElement===n));
+    await page.keyboard.press('Space');
+    assert.equal(await open('attachments-dialog'),true);
+    assert.equal(await picture.count(),0);
+    assert.equal(await page.locator('#composer').inputValue(),'主草稿不动');
+    await page.locator('#close-attachments').click();
     await page.locator('#send').click();
     const request=await page.evaluate(()=>{
       const s=JSON.parse(localStorage.getItem('texeed-ai-baseline-v02-visual-test'));
@@ -201,6 +225,33 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       return {files:body.turns.at(-1).request.prototypeAttachments?.map(x=>x.name),remaining:c.prototypeAttachments?.map(x=>x.name)};
     });
     assert.deepEqual(request,{files:['参考资料/','thumb.png'],remaining:['sample.txt']});
+    await page.evaluate(()=>{
+      const key='texeed-ai-baseline-v02-visual-test',state=JSON.parse(localStorage.getItem(key));
+      const c=state.conversations.find(value=>value.id===state.active);
+      const pastedImages=[[84,52],[800,80]].map(([width,height])=>{
+        const canvas=document.createElement('canvas');
+        canvas.width=width;canvas.height=height;
+        return canvas.toDataURL();
+      });
+      c.prototypeAttachments=[{name:'粘贴的图片',pastedImages,selected:false}];
+      localStorage.setItem(key,JSON.stringify(state));
+    });
+    await page.reload();
+    await page.locator('#attachments-button').click();
+    assert.equal(await page.locator('#attachments-button').textContent(),'附件 · 2');
+    await picture.evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+    const y=()=>picture.last().evaluate(img=>img.getBoundingClientRect().top-document.querySelector('#attachments-dialog').getBoundingClientRect().top);
+    const before=await y();
+    const remove=page.locator('#attachments-list [data-image]');
+    await remove.first().click();
+    await picture.evaluate(n=>n.decode());
+    equalPosition([before,await y()],[242.87,96.87]);
+    assert.equal(await page.locator('#attachments-button').textContent(),'附件 · 1');
+    assert.equal(await page.locator('[data-attachment-selection]').isChecked(),false);
+    await remove.click();
+    assert.equal(await page.locator('#attachments-button').textContent(),'附件 · 0');
+    assert.equal(await open('attachments-dialog'),true);
+    equalPosition([(await page.locator('#attachments-dialog').boundingBox()).height],[82.58]);
     assert.deepEqual(errors,[]);
     console.log('PASS populated item geometry, built-in focus, direct switch, durable inline notes and selected attachments');
   } finally {await browser.close();}

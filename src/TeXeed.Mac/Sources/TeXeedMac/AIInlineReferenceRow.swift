@@ -547,7 +547,7 @@ import ImageIO
         override var acceptsFirstResponder: Bool { false }
     }
 
-    private final class RemovePicture: ActionButton {
+    final class RemovePicture: ActionButton {
         private var tracking: NSTrackingArea?
         var hoverColor: NSColor = .clear
         private var hovered = false
@@ -578,12 +578,12 @@ import ImageIO
         }
     }
 
-    private final class CommentPicture: NSView {
+    final class CommentPicture: NSView {
         let source: AIPastedQuoteImage
         let remove = RemovePicture("×", fire: {})
         private let error = NSTextField(labelWithString: "图片无法显示")
 
-        init(_ item: AIPastedQuoteImage, palette: Palette) {
+        init(_ item: AIPastedQuoteImage, palette: Palette, label: String = "批注图片") {
             source = item
             super.init(frame: .zero)
             remove.toolTip = "移除此图片"
@@ -602,7 +602,7 @@ import ImageIO
             if let data = Data(base64Encoded: item.imageBase64), let image = NSImage(data: data),
                image.size.width > 0, image.size.height > 0 {
                 let picture = PictureView(image: image)
-                picture.setAccessibilityLabel("批注图片")
+                picture.setAccessibilityLabel(label)
                 picture.imageScaling = .scaleProportionallyUpOrDown
                 picture.heightAnchor.constraint(equalTo: picture.widthAnchor,
                     multiplier: image.size.height / image.size.width).isActive = true

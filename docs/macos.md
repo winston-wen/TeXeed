@@ -111,6 +111,10 @@ AI 写回原轮后会复核同一会话里沿用被改公式、定义或结论�
 
 批注保存等单次请求通过临时文件接收桥接程序的输出。进程退出后再读取完整结果，取消时也等待子进程结束再清理文件。逐行接收的模型回复继续通过管道传输。运行 `python3 tests/TeXeed.Mac.Tests/bridge_exit_native/run.py` 检查分段输出、错误信息、取消和并发请求。[批注保存计时](ui-layout-and-performance.md#macos-批注保存与桥接程序退出)
 
+在 AI 主输入框粘贴独立图片后，打开「附件」可在「粘贴的图片」下查看。每张图上方留 6 点，左对齐，等比缩放到可用宽度和 140 点限高内。图片文件随文件名显示 36 × 36 点以内的缩略图。单击图片或文件名聚焦列表，右上角「×」移除对应项。旧会话中同一条目的多张图共用勾选框，逐张计数。删除后保留其余图片、勾选状态和主草稿，最后一张删完后空列表仍打开。
+
+从「完成」按 Tab 进入附件列表，依次经过每条的勾选框、文件列表及各文件的删除按钮。含粘贴图片时继续经过图片容器及各图的删除按钮，末尾回到「完成」。没有文件的图片条目也保留文件列表的 Tab 位置。从主输入区的「附件」按钮按 Tab 进入模型选择框。[附件图片与焦点复测](ui-layout-and-performance.md#macos-附件列表中直接粘贴的图片)
+
 向主编辑框一次拖入、粘贴或上传多个文件时，有效项仍按原顺序加入同一批附件。状态区列出跳过的空文件或无法读取的文件。全部无法读取时会显示原因。重开会话可继续使用已保存的附件快照和草稿。 [夹具与复测](../tests/performance-baselines/macos-ai-mixed-attachment-batch-20261206/)
 
 等待提交的回答批注在原文行右侧显示编号，超出阅读区边界的部分随视口裁切。点击编号可直接重开已有批注，光标停在原有批注文字末尾。用 ⌘Return、Ctrl+Enter 或「✓ 完成」保存并关闭浮窗，主输入框草稿继续保留。完成后可立即点击另一条批注继续编辑。两端用同一份两段回答实测了点击各自编号、立即续写、保存，以及缩窄窗口和滚回原文后的编号。保存后批注仍是原来的两个条目，原文和主草稿逐字保留。 [Windows 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/windows.json) · [Mac 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/native.json) · [底边裁切复测](../tests/performance-baselines/macos-answer-annotation-pins-20261206/viewport-clip.json)

@@ -86,7 +86,9 @@ internal static partial class Program
             if (entry.State == "提交中") throw new InvalidOperationException("此附件正在发送。");
             var hasReference = entry.HasReference;
             var row = request.AttachmentItemId is { } itemId ? AttachmentRows(entry).FirstOrDefault(item => item.Id == itemId) : null;
-            if (request.AttachmentItemId is not null && row is null) return;
+            var picture = row is null && request.AttachmentItemId is { } pictureId
+                ? PastedPictures(entry).FirstOrDefault(item => item.Id == pictureId) : null;
+            if (request.AttachmentItemId is not null && row is null && picture is null) return;
             if (AiFormAttachmentOrigins.TryGet(entry, out var origin) && origin!.ConversationId == conversation.Id &&
                 conversation.Turns.FirstOrDefault(turn => turn.Id == origin.TurnId) is { } source)
                 AiFormGrading.InvalidateField(source, "file", origin.FieldId);
@@ -95,9 +97,11 @@ internal static partial class Program
                 entry.AttachmentSelected = request.AttachmentSelected ?? throw new ArgumentException("缺少字段 attachmentSelected。");
                 return;
             }
-            if (row is not null)
+            if (row is not null || picture is not null)
             {
-                foreach (var file in row.Item.Files) entry.Files.Remove(file);
+                if (picture is not null) entry.Images.RemoveAt(picture.Index);
+                else if (row is not null)
+                    foreach (var file in row.Item.Files) entry.Files.Remove(file);
                 if (entry.HasAttachments)
                 {
                     if (!entry.HasReference)
@@ -193,6 +197,7 @@ internal static partial class Program
             return (object)new
             {
                 entry.Id, Name = name, Kind = kind, Selected = entry.AttachmentSelected, FileCount = fileCount,
+                PastedImageIds = entry.HasAttachmentImages ? PastedPictures(entry).Select(item => item.Id).ToArray() : null,
                 PastedImageCount = entry.HasAttachmentImages ? entry.Images.Count : 0, FormOrigin = entry.AttachmentFormOrigin,
                 IsFolder = isFolder,
                 Rows = rows.Select(row => new {
@@ -223,21 +228,44 @@ internal static partial class Program
         return rows;
     }
 
+    private sealed record PastedPicture(string Id, int Index, string Base64);
+
+    // A stale remove must not consume the next image, even when two snapshots are identical.
+    private static IEnumerable<PastedPicture> PastedPictures(AiEntry entry)
+    {
+        if (!entry.HasAttachmentImages) yield break;
+        var hashes = entry.Images.Select(image =>
+            Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(image.ImageBase64.AsSpan())))).ToArray();
+        var counts = hashes.CountBy(hash => hash).ToDictionary();
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (var i = 0; i < hashes.Length; i++)
+        {
+            var hash = hashes[i];
+            seen[hash] = seen.GetValueOrDefault(hash) + 1;
+            yield return new($"{entry.Id}:paste:{hash}:{counts[hash]}:{seen[hash]}", i, entry.Images[i].ImageBase64);
+        }
+    }
+
     private sealed record AttachmentThumbnail(string Id, string? Path = null, string? Base64 = null);
 
     private static async Task<AttachmentThumbnail[]> AttachmentThumbnailsAsync(string root, string conversationId, string[] ids, CancellationToken ct)
     {
         if (ids.Length > 4) throw new ArgumentException("每次最多读取四张附件缩略图。");
         var wanted = ids.ToHashSet(StringComparer.Ordinal);
+        var sources = new List<AttachmentThumbnail>(ids.Length);
         (string Id, AiAttachedFile File)[] requested;
         using (await OpenNotebookLockAsync(root, ct))
         {
             var conversation = FindConversation(AiStorage.Load(root), conversationId);
+            foreach (var entry in conversation.Entries.Where(entry => entry.HasAttachmentImages &&
+                         ids.Any(id => id.StartsWith(entry.Id + ":paste:", StringComparison.Ordinal))))
+                foreach (var picture in PastedPictures(entry))
+                    if (wanted.Contains(picture.Id)) sources.Add(new(picture.Id, Base64: picture.Base64));
             requested = conversation.Entries.Where(entry => entry.HasAttachments)
                 .SelectMany(AttachmentRows).Where(row => row.CanPreview && wanted.Contains(row.Id))
                 .Select(row => (row.Id, row.Item.Files[0])).ToArray();
         }
-        var sources = new List<AttachmentThumbnail>(requested.Length);
+
         foreach (var (id, file) in requested)
         {
             ct.ThrowIfCancellationRequested();

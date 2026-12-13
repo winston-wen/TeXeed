@@ -561,7 +561,11 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-items .entries-scroll { max-height:var(--items-scroll-limit,260px); overflow:auto; margin:0; padding:0; display:flow-root }
 .composer-items ol { list-style:none }
 .composer-items li { display:flex; min-height:28.29px; align-items:flex-start; border-bottom:1px solid var(--line); margin-bottom:4px; padding:4px 2px }
-.composer-items li:has(img) { min-height:45px }
+.attachment-files,.attachment-pictures { flex:1; min-width:0 }
+.attachment-files { display:flex; align-items:center }
+.attachment-files:has(img) { min-height:36px }
+#attachments-list .comment-picture img { width:calc(100% - 24.89px); max-height:140px; align-self:flex-start; margin:0 }
+#attachments-list .comment-picture button { width:18.89px; height:19.29px; align-self:flex-start; margin:0 3px }
 .composer-items li button { margin-left:auto; width:20.89px; height:19.29px; padding:0; margin-right:3px }
 .composer-items li input,.entry-head input { margin:0 6px 0 0 }
 .composer-items li span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; align-self:center }
@@ -961,7 +965,7 @@ dialog textarea { width:100%; height:220px }
  <button type="button" id="image-caption-close" tabindex="-1" aria-label="关闭图片窗口"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m1.5 1.5 9 9m0-9-9 9"/></svg></button>
  </div></div><div class="image-viewer-tools"><button id="image-zoom-out" aria-label="缩小图片">−</button><output id="image-scale" aria-live="polite">100%</output><button id="image-zoom-in" aria-label="放大图片">+</button><button id="image-fit" aria-label="适应窗口">适应</button><button id="image-actual" aria-label="原尺寸">100%</button><button id="image-close" aria-label="关闭图片预览">关闭</button></div><div id="image-viewport" tabindex="0" aria-label="图片浏览区域"><img id="image-preview" alt=""></div></dialog>
 <dialog id="lab"><div class="row"><h2>实现基线 · 原型试验台</h2><span class="spacer"></span><button id="close-lab">关闭</button></div><p>按 Ctrl+Alt+T 打开试验台，选择预编回放结果或导出本次交互记录。</p><div class="lab-row"><label>发送回放 <select id="playback-mode"><option value="normal">成功</option><option value="repair">校对后成功</option><option value="decision">正文内等待答案</option><option value="project-decision">询问任务方向</option><option value="command-approval">询问执行命令</option><option value="failure">持续网络故障</option><option value="program-failure">程序中止</option></select></label><button id="restore">恢复示例状态</button><button id="export">导出本次 transcript</button></div><p id="provenance"></p><details><summary>合成示例 / 预编续答</summary><pre id="lab-transcripts"></pre></details><details><summary>本次交互记录</summary><pre id="lab-events"></pre></details></dialog>
-<section id="attachments-dialog" class="composer-items" popover="manual" role="dialog" aria-labelledby="attachments-heading"><div class="items-done"><button id="close-attachments">完成</button></div><h2 id="attachments-heading" class="items-title">附件</h2><ol class="entries-scroll" id="attachments-list"></ol></section>
+<section id="attachments-dialog" class="composer-items" popover="manual" role="dialog" aria-labelledby="attachments-heading"><div class="items-done"><button id="close-attachments">完成</button></div><h2 id="attachments-heading" class="items-title">附件</h2><ol class="entries-scroll" id="attachments-list" tabindex="0"></ol></section>
 <input id="prototype-attachments" type="file" multiple hidden>
 <input id="prototype-attachment-references" type="file" multiple hidden>
 <input id="prototype-directory-reference" type="file" webkitdirectory hidden>

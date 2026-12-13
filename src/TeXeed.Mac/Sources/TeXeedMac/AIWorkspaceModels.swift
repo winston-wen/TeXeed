@@ -359,6 +359,7 @@ struct AIAttachment: Decodable, Equatable {
     let isFolder: Bool
     let rows: [Row]?
     let pastedImageCount: Int?
+    var pastedImageIds: [String]?
     let formOrigin: String?
 
     var badgeCount: Int { rows.map { $0.count + (pastedImageCount ?? 0) } ?? fileCount }
