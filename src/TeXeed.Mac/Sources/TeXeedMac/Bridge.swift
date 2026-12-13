@@ -267,7 +267,7 @@ enum Bridge {
         let input = try JSONEncoder().encode(request)
         let call = ProcessCall()
         let task = Task.detached(priority: .userInitiated) {
-            try call.run(input: input)
+            try await call.run(input: input)
         }
         let output = try await withTaskCancellationHandler(operation: {
             try await task.value
@@ -341,7 +341,7 @@ private final class ProcessCall: @unchecked Sendable {
         if let active, active.isRunning { active.terminate() }
     }
 
-    func run(input: Data) throws -> Data {
+    func run(input: Data) async throws -> Data {
         let location = try executable()
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("TeXeed-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
@@ -364,16 +364,21 @@ private final class ProcessCall: @unchecked Sendable {
         process.standardInput = stdin
         process.standardOutput = outputHandle
         process.standardError = errorHandle
+        // The detached task owns the files until the child exits, even when its caller cancels.
+        // Finish also covers an exit before the worker starts waiting, without running a polling loop.
+        let (exitEvents, completion) = AsyncStream<Void>.makeStream()
+        process.terminationHandler = { _ in completion.finish() }
+        var exit = exitEvents.makeAsyncIterator()
         try begin(process)
         do {
             try stdin.fileHandleForWriting.write(contentsOf: input)
             try stdin.fileHandleForWriting.close()
         } catch {
             cancel()
-            process.waitUntilExit()
+            _ = await exit.next()
             throw error
         }
-        process.waitUntilExit()
+        _ = await exit.next()
         let data = try Data(contentsOf: stdout)
         if !data.isEmpty { return data }
         let details = (try? String(contentsOf: stderr, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
