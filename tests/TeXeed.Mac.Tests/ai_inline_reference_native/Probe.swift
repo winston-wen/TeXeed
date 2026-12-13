@@ -54,6 +54,83 @@ import AppKit
             return [converted.minX, content.isFlipped ? converted.minY : content.bounds.height - converted.maxY,
                 converted.width, converted.height]
         }
+        if CommandLine.arguments.contains("--fields") {
+            let width = CommandLine.arguments.contains("--narrow") ? 380 : 860
+            window.setContentSize(NSSize(width:CGFloat(width),height:727))
+            pane.layoutSubtreeIfNeeded()
+            refs.performClick(nil)
+            let popup = try need(panel(),"Reference list")
+            let row: NSView = try node(popup,"ReferenceRow.ref-source")
+            let editor: NSTextView = try node(popup,"ReferenceComment.ref-source")
+            let disclosure = try need(all(row).compactMap { $0 as? AIItemsDisclosure }.first,"Context")
+            let before = heap(), start = ProcessInfo.processInfo.systemUptime
+            disclosure.performClick(nil)
+            let sync = (ProcessInfo.processInfo.systemUptime-start)*1000
+            try await Task.sleep(for:.milliseconds(150))
+            popup.contentView?.layoutSubtreeIfNeeded()
+            let settled = (ProcessInfo.processInfo.systemUptime-start)*1000
+            let delta = heap()-before
+            let source = try need(all(row).compactMap { $0 as? NSTextView }.first { !$0.isEditable },"Source")
+            let state = try need(all(row).compactMap { $0 as? NSTextField }.first { $0.stringValue == "待提交" },"State")
+            let outer: NSScrollView = try node(popup,"ItemsScroll")
+            outer.contentView.scroll(to:.zero)
+            var report: [String:Any] = ["state":box(state,in:popup),"syncMs":sync,"settledMs":settled,"liveBytes":delta,
+                "controls":all(popup.contentView!).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+            for (name, field) in [("source",source),("note",editor)] {
+                let manager = field.layoutManager!, container = field.textContainer!
+                manager.ensureLayout(for:container)
+                var lines = [String](), baselines = [CGFloat]()
+                manager.enumerateLineFragments(forGlyphRange:NSRange(location:0,length:manager.numberOfGlyphs)) { rect,_,_,range,_ in
+                    let chars = manager.characterRange(forGlyphRange:range,actualGlyphRange:nil)
+                    lines.append((field.string as NSString).substring(with:chars))
+                    baselines.append(rect.minY+manager.location(forGlyphAt:range.location).y+field.textContainerOrigin.y)
+                }
+                let x = field.textContainerOrigin.x+manager.location(forGlyphAt:0).x
+                report[name] = ["frame":box(field.enclosingScrollView!,in:popup),"x":x,"width":field.frame.width,"lines":lines,"y":baselines,
+                    "font":field.font?.fontName ?? ""] as [String:Any]
+                if !CommandLine.arguments.contains("--legacy") {
+                    try field.dataWithPDF(inside:field.bounds).write(to:URL(fileURLWithPath:root).appendingPathComponent(name+".pdf"))
+                }
+            }
+            if !CommandLine.arguments.contains("--legacy") {
+                try state.dataWithPDF(inside:state.bounds).write(to:URL(fileURLWithPath:root).appendingPathComponent("state.pdf"))
+                for field in [source, editor] {
+                    let value = field.string
+                    let manager = field.layoutManager!
+                    func point(_ index: Int) -> NSPoint {
+                        let glyph = manager.glyphIndexForCharacter(at:index)
+                        let rect = manager.lineFragmentRect(forGlyphAt:glyph,effectiveRange:nil)
+                        let x = field.textContainerOrigin.x + manager.location(forGlyphAt:glyph).x
+                        return field.convert(NSPoint(x:x+0.1,y:field.textContainerOrigin.y+rect.midY),to:nil)
+                    }
+                    let end = value.contains("\n") ? (width == 380 ? 56 : field === source ? 76 : 71) : 9
+                    field.scrollRangeToVisible(NSRange(location:0,length:end))
+                    for (a,b) in [(6,6),(1,end)] {
+                        try check(popup.makeFirstResponder(disclosure),"Disclosure focus")
+                        NSApp.postEvent(try event(.leftMouseUp,in:popup,point:point(b)),atStart:true)
+                        if a != b { NSApp.postEvent(try event(.leftMouseDragged,in:popup,point:point(b)),atStart:true) }
+                        let down = try event(.leftMouseDown,in:popup,point:point(a))
+                        NSApp.sendEvent(down)
+                        try check(popup.firstResponder === field && field.selectedRange() == NSRange(location:a,length:b-a)
+                            && field.string == value,"Selection \(field.selectedRange()), expected \(a)..<\(b), source \(field === source)")
+                    }
+                }
+                try check(popup.makeFirstResponder(source),"Source focus")
+                try key(48,characters:"\t",modifiers:.shift,in:popup)
+                try check(popup.firstResponder is NSStackView,"Shift Tab from source")
+                try check(popup.makeFirstResponder(editor),"Note focus")
+                for flags: NSEvent.ModifierFlags in [[],.shift] {
+                    // Materialize the expectation before AppKit mutates the bridged text storage.
+                    let expected = (editor.string as NSString).replacingCharacters(in:NSRange(location:6,length:0),with:"\t")
+                    editor.setSelectedRange(NSRange(location:6,length:0))
+                    try key(48,characters:"\t",modifiers:flags,in:popup)
+                    try check(popup.firstResponder === editor && editor.string == expected,
+                        "Tab \(flags.rawValue), focus \(popup.firstResponder === editor), actual \(editor.string.debugDescription), expected \(expected.debugDescription)")
+                }
+            }
+            FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject:report,options:.sortedKeys)+Data([10]))
+            return
+        }
         if CommandLine.arguments.contains("--titles") {
             let legacy = CommandLine.arguments.contains("--legacy")
             var samples = [String:Any]()
@@ -105,7 +182,8 @@ import AppKit
                         try key(48,characters:"\t",in:popup)
                         try check(popup.firstResponder === stop,"Forward Tab to \(stop)")
                     }
-                    for stop in stops.dropLast().reversed() {
+                    try check(popup.makeFirstResponder(disclosure),"Focus disclosure")
+                    for stop in stops.dropLast(2).reversed() {
                         try key(48,characters:"\t",modifiers:.shift,in:popup)
                         try check(popup.firstResponder === stop,"Backward Tab to \(stop)")
                     }
@@ -588,7 +666,7 @@ import AppKit
         if CommandLine.arguments.contains("--long") {
             let original = try need(all(firstRow).compactMap { $0 as? NSTextView }.first { !$0.isEditable && $0.string.contains("第20行") }, "Long source")
             let inner = try need(original.enclosingScrollView, "Long clip")
-            try matches([inner.bounds.height],[140])
+            try matches([inner.bounds.height,inner.contentView.bounds.minY],[140,0])
             try check(original.bounds.height > 340 && inner.verticalScroller?.isHidden == false, "Missing source overflow: \(original.bounds)")
             let cg = try need(CGEvent(scrollWheelEvent2Source:nil, units:.pixel, wheelCount:1, wheel1:-48, wheel2:0, wheel3:0), "Wheel")
             let wheel = try need(NSEvent(cgEvent:cg), "Native wheel")

@@ -104,6 +104,37 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       }
       if(i===5)assert.equal(await focus(),'source');
     }
+    const activeNote=page.locator('[data-question=source]');
+    for(const field of [original,activeNote]){
+      assert.deepEqual(await field.evaluate(n=>{
+        const style=getComputedStyle(n);
+        return [style.paddingLeft,style.paddingRight,style.paddingTop,style.borderLeftWidth];
+      }),['10px','10px','6px','1px']);
+    }
+    const start=await original.evaluate(n=>{
+      const range=document.createRange();
+      range.setStart(n.firstChild,1);
+      range.setEnd(n.firstChild,3);
+      const r=range.getBoundingClientRect();
+      return [r.left,r.right,r.y+r.height/2];
+    });
+    await page.mouse.move(start[0]+1,start[2]);
+    await page.mouse.down();
+    await page.mouse.move(start[1]-1,start[2],{steps:5});
+    await page.mouse.up();
+    assert.equal(await page.evaluate(()=>getSelection().toString()),'成源');
+    assert(await original.evaluate(n=>document.activeElement===n));
+    await page.keyboard.press('Shift+Tab');
+    assert(await original.evaluate(n=>n.parentElement===document.activeElement));
+    await activeNote.click({position:{x:24,y:14}});
+    assert.equal(await activeNote.evaluate(n=>n.selectionStart),1);
+    for(const key of ['Tab','Shift+Tab']){
+      await activeNote.evaluate(n=>n.setSelectionRange(1,2));
+      await page.keyboard.press(key);
+      assert.equal(await activeNote.inputValue(),'源\t批注');
+      assert.equal(await focus(),'source');
+      await activeNote.fill('源码批注');
+    }
     await page.locator('[data-preview=pdf]').click();
     const pages=page.locator('[data-entry=pdf] .entry-context-body');
     assert.deepEqual(await pages.locator('div:nth-child(3) > div').allTextContents(),['PDF 第 2 页','PDF 第 2 页','PDF 第 1 页']);

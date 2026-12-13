@@ -2,7 +2,7 @@ import AppKit
 import ImageIO
 
 /// One reference owns its editor, selection and disclosure for the lifetime of the list.
-@MainActor final class AIInlineReferenceRow: NSView, NSTextViewDelegate {
+@MainActor final class AIInlineReferenceRow: NSView, NSTextViewDelegate, @preconcurrency NSLayoutManagerDelegate {
     struct Model {
         let reference: AIReference
         let number: Int
@@ -96,7 +96,8 @@ import ImageIO
         editor.defaultParagraphStyle = style
         editor.typingAttributes[.paragraphStyle] = style
         editor.textContainerInset = NSSize(width: 9, height: 7)
-        editor.textContainer?.lineFragmentPadding = 0
+        editor.textContainer?.lineFragmentPadding = 2
+        editor.layoutManager?.delegate = self
         editor.toolTip = "对此处的单独说明，可粘贴图片"
         editor.minSize = .zero
         editor.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
@@ -231,6 +232,14 @@ import ImageIO
         }
     }
 
+    // WPF aligns the two TextBox faces to different baselines inside the same 7-point inset.
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect fragment: UnsafeMutablePointer<NSRect>,
+                       lineFragmentUsedRect used: UnsafeMutablePointer<NSRect>, baselineOffset offset: UnsafeMutablePointer<CGFloat>,
+                       in textContainer: NSTextContainer, forGlyphRange range: NSRange) -> Bool {
+        offset.pointee = layoutManager === editor.layoutManager ? 12.547 : 14.027
+        return true
+    }
+
     func textDidChange(_ notification: Notification) {
         model?.change(editor.string, nil, false)
         updateTextHeight()
@@ -276,7 +285,7 @@ import ImageIO
 
     func moveFocus(in panel: NSPanel, reverse: Bool) -> Bool {
         guard !editor.hasMarkedText() else { return false }
-        if panel.firstResponder === editor && !reverse {
+        if panel.firstResponder === editor {
             editor.insertText("\t", replacementRange: editor.selectedRange())
             return true
         }
@@ -324,6 +333,7 @@ import ImageIO
                 addContextText(source.file, in: sources)
                 let box = SourceScroll()
                 box.changed = { [weak self] in self?.onGeometryChange?() }
+                box.text.layoutManager?.delegate = self
                 box.configure(source.text, palette: Palette(dark: appearanceDark ?? true))
                 sources.addArrangedSubview(box)
                 box.widthAnchor.constraint(equalTo: sources.widthAnchor).isActive = true
@@ -331,11 +341,12 @@ import ImageIO
             }
             let pages = section()
             for region in ref.pdfBlocks { addContextText("PDF 第 \(region.page) 页", in: pages) }
-            let state = NSTextField(labelWithString: ref.state ?? "待提交")
+            let state = AIItemsLabel(labelWithString: ref.state ?? "待提交")
             state.font = .systemFont(ofSize: 13)
             state.textColor = Palette(dark: appearanceDark ?? true).muted
             state.heightAnchor.constraint(equalToConstant: 17.29).isActive = true
             context.addArrangedSubview(state)
+            state.widthAnchor.constraint(equalTo: context.widthAnchor, constant: -2).isActive = true
             originState = state
         }
         if !context.isHidden {
@@ -359,15 +370,21 @@ import ImageIO
             text.isSelectable = true
             text.isRichText = false
             text.textContainerInset = NSSize(width: 9, height: 7)
-            text.textContainer?.lineFragmentPadding = 0
+            text.textContainer?.lineFragmentPadding = 2
             text.textContainer?.widthTracksTextView = true
-            text.isVerticallyResizable = true
+            // A rounded-up NSTextView height can expose a spurious rail and steal 14 points.
+            // Keep the document exactly as tall as its viewport until the 140-point cap.
+            text.isVerticallyResizable = false
+            text.textContainer?.heightTracksTextView = false
+            text.textContainer?.containerSize = NSSize(width: 1, height: CGFloat.greatestFiniteMagnitude)
             text.autoresizingMask = [.width]
             let style = NSMutableParagraphStyle()
             style.minimumLineHeight = 17.29
             style.maximumLineHeight = 17.29
-            text.textStorage?.setAttributedString(NSAttributedString(string: source,
-                attributes: [.font: NSFont.systemFont(ofSize: 13), .paragraphStyle: style]))
+            let content = NSMutableAttributedString(attributedString: AIBranchNavigationTypography.label(
+                source, size: 13, ink: palette.ink, emojiRole: .itemLabel))
+            content.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: content.length))
+            text.textStorage?.setAttributedString(content)
             documentView = text
             theme(palette)
             height.isActive = true
@@ -392,7 +409,14 @@ import ImageIO
             guard bounds.width > 0, let manager = text.layoutManager, let container = text.textContainer else { return false }
             if text.frame.width != contentSize.width { text.setFrameSize(NSSize(width: contentSize.width, height: text.frame.height)) }
             manager.ensureLayout(for: container)
-            let measured = min(140, max(31.29, manager.usedRect(for: container).height + 14))
+            let required = max(31.29, manager.usedRect(for: container).height + 14)
+            let measured = min(140, required)
+            let documentHeight = required > 140 ? required : contentSize.height
+            if text.frame.height != documentHeight {
+                let position = contentView.bounds.origin
+                text.setFrameSize(NSSize(width: contentSize.width, height: documentHeight))
+                if position != contentView.bounds.origin { contentView.scroll(to: position) }
+            }
             guard height.constant != measured else { return false }
             height.constant = measured
             return true

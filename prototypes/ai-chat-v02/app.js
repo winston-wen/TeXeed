@@ -2835,7 +2835,8 @@ $('entries').addEventListener('keydown',event=>{
  if(event.key==='Enter'&&(event.ctrlKey||composerOnMac&&event.metaKey)&&!event.shiftKey&&!event.altKey){
   event.preventDefault();event.stopPropagation();
   if(!event.repeat&&!event.isComposing)confirmAnnotation(id);
- }else if(event.key==='Tab'){
+ }else if(event.key==='Tab'&&!event.isComposing&&!event.metaKey&&!event.ctrlKey&&!event.altKey){
+  // AcceptsTab includes Shift+Tab inside the editable question.
   event.preventDefault();field.setRangeText('	',field.selectionStart,field.selectionEnd,'end');
   field.dispatchEvent(new Event('input',{bubbles:true}));
  }

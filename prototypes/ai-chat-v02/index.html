@@ -639,7 +639,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .entry-context-preview { display:block; position:relative; width:calc(100% - 2px); margin:1px; cursor:default; text-align:left; height:25.29px; border:0; padding:0 8px 0 21.06px; background:transparent; font:inherit }
 .entry-context-preview[aria-expanded=true] { margin-bottom:0 }
 .entry-context-body { padding:0 1px 1px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/17.29px var(--sans) }
-.reference-original { min-height:31.29px; max-height:140px; overflow:auto; padding:6px 8px; border:1px solid var(--line); border-radius:4px; user-select:text; cursor:text }
+.reference-original { min-height:31.29px; max-height:140px; overflow:auto; padding:6px 10px; border:1px solid var(--line); border-radius:4px; user-select:text; cursor:text }
 #entries::-webkit-scrollbar,.reference-original::-webkit-scrollbar { width:14px }
 #entries::-webkit-scrollbar-thumb,.reference-original::-webkit-scrollbar-thumb { background:var(--muted); border:4px solid transparent; background-clip:padding-box }
 .entry-context-body .pdf-region { margin-inline:auto; cursor:pointer }
@@ -648,7 +648,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .reference-formula .katex-display { margin:0 }
 .branch-reference-excerpt { max-height:140px; overflow:hidden; white-space:pre-wrap }
 .branch-reference-state { color:var(--muted) }
-.entry-question { width:100%; min-height:30.25px; max-height:140px; field-sizing:content; padding:6px 8px; display:block; font:13px/16.25px 'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); background:var(--sidebar); border:1px solid var(--line); scrollbar-width:none }
+.entry-question { width:100%; min-height:30.25px; max-height:140px; field-sizing:content; padding:6px 10px; display:block; font:13px/16.25px 'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); background:var(--sidebar); border:1px solid var(--line); scrollbar-width:none }
 .comment-picture { display:flex; flex-direction:row-reverse; align-items:flex-start; justify-content:space-between; padding-top:6px }
 .comment-picture button { cursor:pointer; flex:0 0 18.89px; height:19.29px; margin:0 3px; padding:0 4px }
 .comment-picture button:hover { background:#4b4242 }
@@ -4038,7 +4038,8 @@ $('entries').addEventListener('keydown',event=>{
  if(event.key==='Enter'&&(event.ctrlKey||composerOnMac&&event.metaKey)&&!event.shiftKey&&!event.altKey){
   event.preventDefault();event.stopPropagation();
   if(!event.repeat&&!event.isComposing)confirmAnnotation(id);
- }else if(event.key==='Tab'){
+ }else if(event.key==='Tab'&&!event.isComposing&&!event.metaKey&&!event.ctrlKey&&!event.altKey){
+  // AcceptsTab includes Shift+Tab inside the editable question.
   event.preventDefault();field.setRangeText('	',field.selectionStart,field.selectionEnd,'end');
   field.dispatchEvent(new Event('input',{bubbles:true}));
  }

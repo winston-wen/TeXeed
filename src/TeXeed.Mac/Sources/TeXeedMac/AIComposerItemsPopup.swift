@@ -357,7 +357,10 @@ import AppKit
                 if let editor = target as? NSTextView, editor.isSelectable {
                     holdsOpeningCapture = false
                     focusInPanel(editor, panel: panel)
-                    return false
+                    // The nonactivating panel may consume the first press for focus.
+                    // Give the original press and its drag sequence to the text system once.
+                    editor.mouseDown(with: event)
+                    return true
                 }
                 if target === view { break }
                 hit = target.superview

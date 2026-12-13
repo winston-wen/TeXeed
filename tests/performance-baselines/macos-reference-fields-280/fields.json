@@ -1,0 +1,2154 @@
+{
+  "short860": {
+    "controls": 15,
+    "liveBytes": 3427776,
+    "note": {
+      "font": "Sarasa-Mono-SC-Light",
+      "frame": [
+        16,
+        189,
+        448,
+        30.5
+      ],
+      "lines": [
+        "合成源文 abc 012"
+      ],
+      "width": 448,
+      "x": 11,
+      "y": [
+        19.547
+      ]
+    },
+    "settledMs": 158.82095831329934,
+    "source": {
+      "font": "MicrosoftYaHeiUI",
+      "frame": [
+        17,
+        139.5,
+        446,
+        31
+      ],
+      "lines": [
+        "合成源文 abc 012"
+      ],
+      "width": 446,
+      "x": 11,
+      "y": [
+        21.027
+      ]
+    },
+    "state": [
+      17,
+      170.5,
+      446,
+      17.5
+    ],
+    "syncMs": 1.8801666737999767,
+    "stateBaseline": 184.632
+  },
+  "multi860": {
+    "controls": 16,
+    "liveBytes": 162640,
+    "note": {
+      "font": "Sarasa-Mono-SC-Light",
+      "frame": [
+        16,
+        258,
+        434,
+        111.5
+      ],
+      "lines": [
+        "合成源文 abc 012\n",
+        "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+        "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+        "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+        "Z.\n",
+        "末行 End 345"
+      ],
+      "width": 434,
+      "x": 11,
+      "y": [
+        19.547,
+        35.797,
+        52.047,
+        68.297,
+        84.547,
+        100.797
+      ]
+    },
+    "settledMs": 162.31166667421348,
+    "source": {
+      "font": "MicrosoftYaHeiUI",
+      "frame": [
+        17,
+        139.5,
+        432,
+        100.5
+      ],
+      "lines": [
+        "合成源文 abc 012\n",
+        "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta ",
+        "012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta ",
+        "012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n",
+        "末行 End 345"
+      ],
+      "width": 432,
+      "x": 11,
+      "y": [
+        21.027,
+        38.317,
+        55.607,
+        72.89699999999999,
+        90.187
+      ]
+    },
+    "state": [
+      17,
+      240,
+      432,
+      17
+    ],
+    "syncMs": 2.233208331745118,
+    "stateBaseline": 253.882
+  },
+  "short380": {
+    "controls": 15,
+    "liveBytes": 3131232,
+    "note": {
+      "font": "Sarasa-Mono-SC-Light",
+      "frame": [
+        16,
+        189,
+        324,
+        30.5
+      ],
+      "lines": [
+        "合成源文 abc 012"
+      ],
+      "width": 324,
+      "x": 11,
+      "y": [
+        19.547
+      ]
+    },
+    "settledMs": 162.0377500075847,
+    "source": {
+      "font": "MicrosoftYaHeiUI",
+      "frame": [
+        17,
+        139.5,
+        322,
+        31
+      ],
+      "lines": [
+        "合成源文 abc 012"
+      ],
+      "width": 322,
+      "x": 11,
+      "y": [
+        21.027
+      ]
+    },
+    "state": [
+      17,
+      170.5,
+      322,
+      17.5
+    ],
+    "syncMs": 1.938583329319954,
+    "stateBaseline": 184.632
+  },
+  "multi380": {
+    "controls": 16,
+    "liveBytes": 3159712,
+    "note": {
+      "font": "Sarasa-Mono-SC-Light",
+      "frame": [
+        16,
+        293,
+        310,
+        127.5
+      ],
+      "lines": [
+        "合成源文 abc 012\n",
+        "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+        "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+        "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+        "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+        "012 收束 Z.\n",
+        "末行 End 345"
+      ],
+      "width": 310,
+      "x": 11,
+      "y": [
+        19.547,
+        35.797,
+        52.047,
+        68.297,
+        84.547,
+        100.797,
+        117.047
+      ]
+    },
+    "settledMs": 152.66866664751433,
+    "source": {
+      "font": "MicrosoftYaHeiUI",
+      "frame": [
+        17,
+        139.5,
+        308,
+        135
+      ],
+      "lines": [
+        "合成源文 abc 012\n",
+        "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+        "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+        "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+        "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+        "012 收束 Z.\n",
+        "末行 End 345"
+      ],
+      "width": 308,
+      "x": 11,
+      "y": [
+        21.027,
+        38.317,
+        55.607,
+        72.89699999999999,
+        90.187,
+        107.47699999999999,
+        124.76699999999998
+      ]
+    },
+    "state": [
+      17,
+      274.5,
+      308,
+      17.5
+    ],
+    "syncMs": 2.1038333361502737,
+    "stateBaseline": 288.632
+  },
+  "widePairs": [
+    {
+      "before": {
+        "controls": 17,
+        "liveBytes": 838976,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            275.5,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5
+          ]
+        },
+        "settledMs": 161.619916674681,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            432,
+            117.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收",
+            "束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 418,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998
+          ]
+        },
+        "state": [
+          15,
+          257,
+          43,
+          17.5
+        ],
+        "syncMs": 1.501374994404614
+      },
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 3490624,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            258,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797
+          ]
+        },
+        "settledMs": 160.35479167476296,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            432,
+            100.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta ",
+            "012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 432,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187
+          ]
+        },
+        "state": [
+          17,
+          240,
+          432,
+          17
+        ],
+        "syncMs": 2.2700833214912564
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 3473008,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            258,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797
+          ]
+        },
+        "settledMs": 162.39083334221505,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            432,
+            100.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta ",
+            "012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 432,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187
+          ]
+        },
+        "state": [
+          17,
+          240,
+          432,
+          17
+        ],
+        "syncMs": 2.284041664097458
+      },
+      "before": {
+        "controls": 17,
+        "liveBytes": 829520,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            275.5,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5
+          ]
+        },
+        "settledMs": 161.7075416725129,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            432,
+            117.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收",
+            "束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 418,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998
+          ]
+        },
+        "state": [
+          15,
+          257,
+          43,
+          17.5
+        ],
+        "syncMs": 1.5812499914318323
+      }
+    },
+    {
+      "before": {
+        "controls": 17,
+        "liveBytes": 853424,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            275.5,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5
+          ]
+        },
+        "settledMs": 152.14000002015382,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            432,
+            117.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收",
+            "束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 418,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998
+          ]
+        },
+        "state": [
+          15,
+          257,
+          43,
+          17.5
+        ],
+        "syncMs": 1.4763333310838789
+      },
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 3460528,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            258,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797
+          ]
+        },
+        "settledMs": 160.60516666038893,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            432,
+            100.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta ",
+            "012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 432,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187
+          ]
+        },
+        "state": [
+          17,
+          240,
+          432,
+          17
+        ],
+        "syncMs": 2.11816665250808
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 3468880,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            258,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797
+          ]
+        },
+        "settledMs": 162.1573749871459,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            432,
+            100.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta ",
+            "012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 432,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187
+          ]
+        },
+        "state": [
+          17,
+          240,
+          432,
+          17
+        ],
+        "syncMs": 2.0636666449718177
+      },
+      "before": {
+        "controls": 17,
+        "liveBytes": 433008,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            275.5,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5
+          ]
+        },
+        "settledMs": 161.75779167679138,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            432,
+            117.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收",
+            "束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 418,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998
+          ]
+        },
+        "state": [
+          15,
+          257,
+          43,
+          17.5
+        ],
+        "syncMs": 1.644375006435439
+      }
+    },
+    {
+      "before": {
+        "controls": 17,
+        "liveBytes": 401248,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            275.5,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5
+          ]
+        },
+        "settledMs": 157.2627083514817,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            432,
+            117.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收",
+            "束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 418,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998
+          ]
+        },
+        "state": [
+          15,
+          257,
+          43,
+          17.5
+        ],
+        "syncMs": 1.635291671846062
+      },
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 598496,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            258,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797
+          ]
+        },
+        "settledMs": 162.4055833381135,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            432,
+            100.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta ",
+            "012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 432,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187
+          ]
+        },
+        "state": [
+          17,
+          240,
+          432,
+          17
+        ],
+        "syncMs": 2.2814583498984575
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 656928,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            258,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797
+          ]
+        },
+        "settledMs": 162.25500000291504,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            432,
+            100.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta ",
+            "012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 432,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187
+          ]
+        },
+        "state": [
+          17,
+          240,
+          432,
+          17
+        ],
+        "syncMs": 2.131291665136814
+      },
+      "before": {
+        "controls": 17,
+        "liveBytes": 852304,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            275.5,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5
+          ]
+        },
+        "settledMs": 161.75729167298414,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            432,
+            117.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收",
+            "束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 418,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998
+          ]
+        },
+        "state": [
+          15,
+          257,
+          43,
+          17.5
+        ],
+        "syncMs": 1.6308333142660558
+      }
+    },
+    {
+      "before": {
+        "controls": 17,
+        "liveBytes": 424464,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            275.5,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5
+          ]
+        },
+        "settledMs": 155.16166665474884,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            432,
+            117.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收",
+            "束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 418,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998
+          ]
+        },
+        "state": [
+          15,
+          257,
+          43,
+          17.5
+        ],
+        "syncMs": 1.5884583117440343
+      },
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 604736,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            258,
+            434,
+            111.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha ",
+            "beta 012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 ",
+            "Alpha beta 012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 ",
+            "Z.\n",
+            "末行 End 345"
+          ],
+          "width": 434,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797
+          ]
+        },
+        "settledMs": 162.26670832838863,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            432,
+            100.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta 012 折行03 Alpha beta ",
+            "012 折行04 Alpha beta 012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 432,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187
+          ]
+        },
+        "state": [
+          17,
+          240,
+          432,
+          17
+        ],
+        "syncMs": 2.153250010451302
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "before": {
+        "controls": 17,
+        "liveBytes": 805136,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5,
+            117.75
+          ]
+        },
+        "settledMs": 161.5348333143629,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha ",
+            "beta 012 折行03 Alpha beta 012 折行04 ",
+            "Alpha beta 012 折行05 Alpha beta 012 折行",
+            "06 Alpha beta 012 折行07 Alpha beta 012 折",
+            "行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 294,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998,
+            125.02999999999997
+          ]
+        },
+        "state": [
+          15,
+          274.5,
+          43,
+          17.5
+        ],
+        "syncMs": 1.451499992981553
+      },
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 595088,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797,
+            117.047
+          ]
+        },
+        "settledMs": 155.98095834138803,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 308,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187,
+            107.47699999999999,
+            124.76699999999998
+          ]
+        },
+        "state": [
+          17,
+          274.5,
+          308,
+          17.5
+        ],
+        "syncMs": 2.4225416709668934
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 3168208,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797,
+            117.047
+          ]
+        },
+        "settledMs": 162.42379165487364,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 308,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187,
+            107.47699999999999,
+            124.76699999999998
+          ]
+        },
+        "state": [
+          17,
+          274.5,
+          308,
+          17.5
+        ],
+        "syncMs": 2.3023749818094075
+      },
+      "before": {
+        "controls": 17,
+        "liveBytes": 805744,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5,
+            117.75
+          ]
+        },
+        "settledMs": 157.80912502668798,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha ",
+            "beta 012 折行03 Alpha beta 012 折行04 ",
+            "Alpha beta 012 折行05 Alpha beta 012 折行",
+            "06 Alpha beta 012 折行07 Alpha beta 012 折",
+            "行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 294,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998,
+            125.02999999999997
+          ]
+        },
+        "state": [
+          15,
+          274.5,
+          43,
+          17.5
+        ],
+        "syncMs": 1.5265000110957772
+      }
+    },
+    {
+      "before": {
+        "controls": 17,
+        "liveBytes": 819744,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5,
+            117.75
+          ]
+        },
+        "settledMs": 161.72783335787244,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha ",
+            "beta 012 折行03 Alpha beta 012 折行04 ",
+            "Alpha beta 012 折行05 Alpha beta 012 折行",
+            "06 Alpha beta 012 折行07 Alpha beta 012 折",
+            "行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 294,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998,
+            125.02999999999997
+          ]
+        },
+        "state": [
+          15,
+          274.5,
+          43,
+          17.5
+        ],
+        "syncMs": 1.625208358746022
+      },
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 3168736,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797,
+            117.047
+          ]
+        },
+        "settledMs": 162.63908331166022,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 308,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187,
+            107.47699999999999,
+            124.76699999999998
+          ]
+        },
+        "state": [
+          17,
+          274.5,
+          308,
+          17.5
+        ],
+        "syncMs": 2.5447499938309193
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 607152,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797,
+            117.047
+          ]
+        },
+        "settledMs": 162.5693750102073,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 308,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187,
+            107.47699999999999,
+            124.76699999999998
+          ]
+        },
+        "state": [
+          17,
+          274.5,
+          308,
+          17.5
+        ],
+        "syncMs": 2.449083316605538
+      },
+      "before": {
+        "controls": 17,
+        "liveBytes": 829952,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5,
+            117.75
+          ]
+        },
+        "settledMs": 161.54883333365433,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha ",
+            "beta 012 折行03 Alpha beta 012 折行04 ",
+            "Alpha beta 012 折行05 Alpha beta 012 折行",
+            "06 Alpha beta 012 折行07 Alpha beta 012 折",
+            "行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 294,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998,
+            125.02999999999997
+          ]
+        },
+        "state": [
+          15,
+          274.5,
+          43,
+          17.5
+        ],
+        "syncMs": 1.4643750037066638
+      }
+    },
+    {
+      "before": {
+        "controls": 17,
+        "liveBytes": 806304,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5,
+            117.75
+          ]
+        },
+        "settledMs": 154.4431666843593,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha ",
+            "beta 012 折行03 Alpha beta 012 折行04 ",
+            "Alpha beta 012 折行05 Alpha beta 012 折行",
+            "06 Alpha beta 012 折行07 Alpha beta 012 折",
+            "行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 294,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998,
+            125.02999999999997
+          ]
+        },
+        "state": [
+          15,
+          274.5,
+          43,
+          17.5
+        ],
+        "syncMs": 1.55387501581572
+      },
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 578384,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797,
+            117.047
+          ]
+        },
+        "settledMs": 162.3001249972731,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 308,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187,
+            107.47699999999999,
+            124.76699999999998
+          ]
+        },
+        "state": [
+          17,
+          274.5,
+          308,
+          17.5
+        ],
+        "syncMs": 2.1937083220109344
+      }
+    },
+    {
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 557392,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797,
+            117.047
+          ]
+        },
+        "settledMs": 162.33570832991973,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 308,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187,
+            107.47699999999999,
+            124.76699999999998
+          ]
+        },
+        "state": [
+          17,
+          274.5,
+          308,
+          17.5
+        ],
+        "syncMs": 2.210958336945623
+      },
+      "before": {
+        "controls": 17,
+        "liveBytes": 800768,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5,
+            117.75
+          ]
+        },
+        "settledMs": 154.6904583228752,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha ",
+            "beta 012 折行03 Alpha beta 012 折行04 ",
+            "Alpha beta 012 折行05 Alpha beta 012 折行",
+            "06 Alpha beta 012 折行07 Alpha beta 012 折",
+            "行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 294,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998,
+            125.02999999999997
+          ]
+        },
+        "state": [
+          15,
+          274.5,
+          43,
+          17.5
+        ],
+        "syncMs": 1.5168333484325558
+      }
+    },
+    {
+      "before": {
+        "controls": 17,
+        "liveBytes": 853120,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 9,
+          "y": [
+            20.25,
+            36.5,
+            52.75,
+            69,
+            85.25,
+            101.5,
+            117.75
+          ]
+        },
+        "settledMs": 157.58837497560307,
+        "source": {
+          "font": ".PingFangUITextSC-Regular",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha ",
+            "beta 012 折行03 Alpha beta 012 折行04 ",
+            "Alpha beta 012 折行05 Alpha beta 012 折行",
+            "06 Alpha beta 012 折行07 Alpha beta 012 折",
+            "行08 Alpha beta 012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 294,
+          "x": 9,
+          "y": [
+            21.29,
+            38.58,
+            55.87,
+            73.16,
+            90.44999999999999,
+            107.73999999999998,
+            125.02999999999997
+          ]
+        },
+        "state": [
+          15,
+          274.5,
+          43,
+          17.5
+        ],
+        "syncMs": 1.564291655085981
+      },
+      "candidate": {
+        "controls": 16,
+        "liveBytes": 567600,
+        "note": {
+          "font": "Sarasa-Mono-SC-Light",
+          "frame": [
+            16,
+            293,
+            310,
+            127.5
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 310,
+          "x": 11,
+          "y": [
+            19.547,
+            35.797,
+            52.047,
+            68.297,
+            84.547,
+            100.797,
+            117.047
+          ]
+        },
+        "settledMs": 162.27829168201424,
+        "source": {
+          "font": "MicrosoftYaHeiUI",
+          "frame": [
+            17,
+            139.5,
+            308,
+            135
+          ],
+          "lines": [
+            "合成源文 abc 012\n",
+            "回合 折行01 Alpha beta 012 折行02 Alpha beta ",
+            "012 折行03 Alpha beta 012 折行04 Alpha beta ",
+            "012 折行05 Alpha beta 012 折行06 Alpha beta ",
+            "012 折行07 Alpha beta 012 折行08 Alpha beta ",
+            "012 收束 Z.\n",
+            "末行 End 345"
+          ],
+          "width": 308,
+          "x": 11,
+          "y": [
+            21.027,
+            38.317,
+            55.607,
+            72.89699999999999,
+            90.187,
+            107.47699999999999,
+            124.76699999999998
+          ]
+        },
+        "state": [
+          17,
+          274.5,
+          308,
+          17.5
+        ],
+        "syncMs": 2.2105416865088046
+      }
+    }
+  ]
+}
