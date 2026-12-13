@@ -649,6 +649,7 @@ private final class AIHistoryViewport: AIHistoryLayer {
 
 @MainActor
 final class AIHistoryLabel: NSTextField {
+    var truncatesTail = false
     var ignoresMouse = false
     override func hitTest(_ point: NSPoint) -> NSView? {
         ignoresMouse ? nil : super.hitTest(point)
@@ -678,6 +679,13 @@ final class AIHistoryLabel: NSTextField {
         let text = AIBranchNavigationTypography.label(stringValue, size: font?.pointSize ?? 13,
                                                       ink: textColor ?? .labelColor, emojiRole: .itemLabel)
         let line = CTLineCreateWithAttributedString(text)
+        if truncatesTail, CTLineGetTypographicBounds(line, nil, nil, nil) > width {
+            let dots = AIBranchNavigationTypography.label("…", size: font?.pointSize ?? 13, ink: textColor ?? .labelColor)
+            if let shortened = CTLineCreateTruncatedLine(line, width, .end, CTLineCreateWithAttributedString(dots)) {
+                lines.append(shortened)
+            }
+            return
+        }
         guard cell?.wraps == true, CTLineGetTypographicBounds(line, nil, nil, nil) > width else {
             lines.append(line)
             return

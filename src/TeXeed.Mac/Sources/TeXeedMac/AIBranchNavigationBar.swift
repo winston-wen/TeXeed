@@ -83,6 +83,7 @@ import CoreText
     private var tracking: NSTrackingArea?
     private var hovering = false
     private var palette = Palette(dark: true)
+    var drawsBorder = true
     var horizontalInkOffset: CGFloat = 0.333
     var attributedLabel: ((NSColor) -> NSAttributedString)?
     var textBaselineFromTop: CGFloat?
@@ -132,16 +133,19 @@ import CoreText
 
     override func draw(_ dirtyRect: NSRect) {
         let opacity: CGFloat = !isEnabled ? 0.4 : isHighlighted ? 0.7 : 1
-        let box = bounds.insetBy(dx: 0.5, dy: 0.5)
-        let outline = NSBezierPath(roundedRect: box, xRadius: 3.5, yRadius: 3.5)
+        let inset: CGFloat = drawsBorder ? 0.5 : 0
+        let box = bounds.insetBy(dx: inset, dy: inset)
+        let outline = NSBezierPath(roundedRect: box, xRadius: 4 - inset, yRadius: 4 - inset)
         if hovering && isEnabled {
             palette.composerChoiceHover.withAlphaComponent(opacity).setFill()
             outline.fill()
         }
-        palette.line.withAlphaComponent(opacity).setStroke()
-        outline.lineWidth = 1
-        outline.stroke()
-        let foreground = palette.ink.withAlphaComponent(opacity)
+        if drawsBorder {
+            palette.line.withAlphaComponent(opacity).setStroke()
+            outline.lineWidth = 1
+            outline.stroke()
+        }
+        let foreground = (drawsBorder ? palette.ink : palette.chatInk).withAlphaComponent(opacity)
         let label = attributedLabel?(foreground) ?? AIBranchNavigationTypography.label(title, size: 13, ink: foreground)
         guard let drawing = NSGraphicsContext.current?.cgContext else { return }
         let line = CTLineCreateWithAttributedString(label)

@@ -148,10 +148,17 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .bookmark-sort-options button { width:100%; min-height:26px; padding:5px 8px; border:0; border-radius:0; text-align:left; font-size:12px }
 .bookmark-sort-options [aria-selected=true] { color:var(--accent) }
 .bookmark-sort-options button:is(:focus,:hover) { background:var(--hover) }
-.bookmark-row { display:flex; align-items:center; min-width:0; height:39.29px; padding:8px 10px }
-.bookmark-row .bookmark-target { flex:1; min-width:0; text-align:left; padding:3px 2px; border:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.bookmark-row .bookmark-target[aria-selected=true] { color:var(--accent); background:var(--hover) }
-.bookmark-row .bookmark-remove { flex:none; color:var(--quiet); border:0; padding:4px 7px }
+.bookmark-row { display:flex; min-width:0; height:39.29px; padding:8px 10px; color:var(--chat-ink,#fff1f3) }
+.bookmark-row > button { font:13px/17.29px var(--sans); color:inherit; background:transparent; border:0; min-height:0 }
+.bookmark-row .bookmark-target { flex:1; min-width:0; text-align:left; margin:3px 2px; padding:0; overflow:hidden; text-overflow:ellipsis; white-space:pre; cursor:default }
+.bookmark-row .bookmark-remove { flex:none; margin:0 3px; padding:0 5px; border-radius:4px }
+.bookmark-row:hover { background:#26a0da1f }
+.bookmark-row:has(.bookmark-target[aria-selected=true]) { background:#dadada3d }
+.bookmark-panel-list:focus-within .bookmark-row:has(.bookmark-target[aria-selected=true]) { background:#26a0da3d }
+.bookmark-row .bookmark-target:is(:hover,:focus) { background:transparent; color:inherit }
+.bookmark-row .bookmark-remove:hover { background:#4b4242 }
+[data-theme="light"] .bookmark-row .bookmark-remove:hover { background:#ddf4ff }
+.bookmark-row .bookmark-remove:active { opacity:.7 }
 .bookmark-panel-list:has(.bookmark-empty) { border:0; padding-top:6px }
 .chat > .search { grid-row:2; display:flex; gap:6px; align-items:center; width:calc(100% - 34px);
   height:30.25px; margin:0 14px 8px 20px; padding-inline-end:3px; font:13px/17.29px var(--sans) }

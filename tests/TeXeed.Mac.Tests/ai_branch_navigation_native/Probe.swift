@@ -103,8 +103,11 @@ import Darwin
             let manager = try need(reader.layoutManager, "missing layout manager")
             let container = try need(reader.textContainer, "missing text container")
             let r = manager.glyphRange(forCharacterRange: glyph, actualCharacterRange: nil)
-            let bounds = manager.boundingRect(forGlyphRange: r, in: container).offsetBy(dx: 0, dy: reader.textContainerOrigin.y)
-            return bounds.midY - scroll.documentVisibleRect.minY
+            manager.ensureLayout(for: container)
+            let line = manager.lineFragmentRect(forGlyphAt: r.location, effectiveRange: nil)
+            let baseline = reader.textContainerOrigin.y + line.minY + manager.location(forGlyphAt: r.location).y
+            // KUMA centers the forward insertion rectangle, measured 18.45 DIP above the baseline.
+            return baseline - 18.45 - scroll.documentVisibleRect.minY
         }
         var states: [[String: Any]] = []
         try await load("isolated", "孤立根")
@@ -118,7 +121,10 @@ import Darwin
             try near(frame(up), [23, 7, 79.70, 25.29], "up")
             try near(frame(down), [111.70, 7, 79.70, 25.29], "down")
             try near(frame(map), [789, 7, 70, 25.29], "map")
-            try near(frame(scroll.contentView), [8, 39.29, 832, 566.71], "reading clip")
+            // The reader and its parent both extend to the pane edge since Windows 0.6.27.
+            try near(frame(scroll.contentView), [8, 39.29, 854, 566.71], "reading clip")
+            let rail = try need(scroll.verticalScroller, "missing reading rail")
+            try near(frame(rail), [862, 39.29, 14, 566.71], "reading rail")
             try check(hit(down, center: true) && !hit(down, center: false) && !hit(up, center: true),
                       "rounded or disabled button has the wrong pointer bounds")
             try check(dock.subviews.compactMap { ($0 as? NSButton)?.title } == ["会话关系", "↑ 上游会话", "↓ 下游会话"],
@@ -185,7 +191,7 @@ import Darwin
         if !control {
             try check(window.firstResponder === window, "upstream reveal did not restore project focus")
             try check(abs(source - scroll.documentVisibleRect.height / 2) < 1,
-                      "upstream glyph fell at \(source) instead of the visible center")
+                      "upstream insertion edge fell at \(source) instead of the visible center")
         }
 
         pane.focusComposer()
@@ -201,7 +207,9 @@ import Darwin
         }, "missing search field")
         if !control {
             try near(frame(toolbar), beforeToolbar, "search changed the branch toolbar")
-            try check(abs(opened[1] - beforeSearch[1] - 38.25) < 0.55, "search occupied the wrong height")
+            try near(opened, [8, 77.54, 854, 528.46], "reading clip with search")
+            let rail = try need(scroll.verticalScroller, "missing reading rail during search")
+            try near(frame(rail), [862, 77.54, 14, 528.46], "reading rail with search")
             try check(query.currentEditor() === window.firstResponder, "search did not get the actual field editor")
         }
         search.onClose?()

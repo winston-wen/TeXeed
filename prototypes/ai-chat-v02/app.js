@@ -34,11 +34,7 @@ function fresh(){
 let state;try{state=JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
 const conversationStorage=createConversationStorage(KEY,localStorage,body=>JSON.stringify(body,function(key,value){return key==='processCollapsed'?undefined:key==='answerHtml'&&[...BUNDLED_TURNS,DATA.playback].some(t=>t.answer===this.answer)?undefined:value;}));
 conversationStorage.restore(state);
-if(state?.conversations?.length){
- for(const conversation of state.conversations.filter(c=>conversationStorage.loaded(c)))for(const turn of conversation.turns||[]){
-  if(turn.answer && turn.answerHtml?.includes('<span data-inline-number="'))turn.answerHtml=restoreCachedFormulaMarkup(turn.answerHtml,turn.answer);
- }
-}else state=fresh();
+if(!state?.conversations?.length)state=fresh();
 if(REVIEW_PREVIEW&&!state.reviewDemoVersion){const prefix='一次修改可以保留 ',old='AI 回答的原文',added='AI 原始回答',suffix='，同时让新的表述更准确。',answer=prefix+old+suffix+'\n\n这份历史修改稿只读；可以选择文字添加评论，并回复已有评论。';const turn={id:'review-demo-turn',question:'如何在 AI 回答中保留我的修改和评论？',answer,sentAt:'2026-11-06T10:00:00+08:00',answeredAt:'2026-11-06T10:00:12+08:00',segments:[],reviewDraft:{blocks:{'review-demo-turn-p0':{original:prefix+old+suffix,runs:[{kind:'ai',text:prefix},{kind:'deleted',text:old},{kind:'user',text:added},{kind:'ai',text:suffix}]}},comments:[{id:'review-demo-comment',turn:'review-demo-turn',block:'review-demo-turn-p0',start:prefix.length,end:prefix.length+added.length,quote:added,text:'这里的说法是否更准确？',replies:['可以，这样更容易看出原件会被保留。'],resolved:false}]}};const c={id:'review-demo',title:'回答与评论示例',turns:[turn],entries:[],next:1,draft:'',permission:'完全访问'};state={sampleHistoryVersion:1,visualMediaVersion:1,reviewDemoVersion:1,active:c.id,conversations:[c],events:[]};}
 // Add sample history once to existing browser storage.
 if(!state.sampleHistoryVersion){for(const c of DATA.sampleConversations)if(!state.conversations.some(existing=>existing.id===c.id))state.conversations.push(clone(c));state.sampleHistoryVersion=1;}
@@ -94,6 +90,8 @@ function scrollEnd(){
  requestAnimationFrame(()=>{align();requestAnimationFrame(()=>{align();if(readingEnd===intent&&!running)readingEnd=null;});});
 }
 function svgHtml(turn){
+ // Lazy conversation bodies become available when their saved answer is first displayed.
+ if(turn.answer && turn.answerHtml?.includes('<span data-inline-number="'))turn.answerHtml=restoreCachedFormulaMarkup(turn.answerHtml,turn.answer);
  if(answerHasContainers(turn.answer)&&turn.answerColumnVersion!==1){
   turn.answerHeadingVersion=1;turn.answerColumnVersion=1;
   return turn.answerHtml=renderSavedAnswer(turn.answer,turn.id+(turn.id.startsWith('sim-')?'-playback':''));

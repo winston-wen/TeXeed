@@ -139,6 +139,7 @@ async function inspectMath(page, file, selector, light = false) {
       const theme = { '--bg': '#fffdf9', '--side': '#f1ede7', '--panel': '#ebe5dc', '--question': '#eee7df',
         '--ink': '#211c1b', '--muted': '#605957', '--quiet': '#776d68', '--line': '#ddd4cb', '--guide': '#b8a99d' };
       for (const [key, value] of Object.entries(theme)) document.documentElement.style.setProperty(key, value);
+      document.documentElement.dataset.theme = 'light';
       document.documentElement.style.colorScheme = 'light';
     });
     await inspectMath(page, 'reading-axis-light.png', formulas, true);

@@ -21,7 +21,7 @@ import AppKit
     ]
     private let empty = AIHistoryLabel(labelWithString: "没有匹配的书签")
     private let table = AIBookmarkTable()
-    private let scroll = NSScrollView()
+    private let scroll = BookmarkListScroll()
     private let document = BookmarkListDocument()
     private let rail = AIStableScrollRail()
     private var lastListOffset: CGFloat = 0
@@ -92,10 +92,15 @@ import AppKit
         table.setAccessibilityLabel("用户标签")
         table.setAccessibilityIdentifier("TeXeed.AIBookmarkList")
         document.addSubview(table)
+        scroll.contentView = BookmarkClip()
         scroll.documentView = document
         scroll.automaticallyAdjustsContentInsets = false
         scroll.scrollerStyle = .legacy
-        scroll.verticalScroller = rail
+        scroll.clipsToBounds = true
+        scroll.rail = rail
+        scroll.table = table
+        rail.setAccessibilityIdentifier("TeXeed.AIBookmarkRail")
+        rail.isEnabled = true
         scroll.hasVerticalScroller = false
         scroll.drawsBackground = false
         scroll.autohidesScrollers = false
@@ -113,6 +118,7 @@ import AppKit
         }
         empty.font = .systemFont(ofSize: 12)
         list.addSubview(scroll)
+        list.addSubview(rail)
         list.addSubview(empty)
         for row in [heading, queryRow, sortRow, list] { addSubview(row) }
     }
@@ -130,16 +136,20 @@ import AppKit
         sortRow.frame = NSRect(x: Self.inset, y: queryRow.frame.maxY + 16, width: width, height: Self.orderHeight)
         order.frame = NSRect(x: max(0, width - 120), y: 0, width: min(width, 120), height: Self.orderHeight)
         list.frame = NSRect(x: Self.inset, y: sortRow.frame.maxY + 4, width: width, height: listHeight)
-        scroll.frame = NSRect(x: 1, y: 1, width: max(0, width - 2), height: listHeight - 2)
+        let railWidth = rail.isHidden ? 0 : AIStableScrollRail.width
+        scroll.frame = NSRect(x: 1, y: 1, width: max(0, width - 2 - railWidth), height: listHeight - 2)
+        rail.frame = NSRect(x: scroll.frame.maxX, y: 1, width: railWidth, height: scroll.frame.height)
         empty.frame = NSRect(x: 0, y: 0, width: width, height: 15.96)
         scroll.layoutSubtreeIfNeeded()
-        let clip = scroll.contentView.bounds.size
+        scroll.tile()
+        let clip = scroll.bounds.size
         let height = table.rowTop(matches.count)
         let remainder = clip.height - table.rowTop(table.rowsPerPage)
-        let documentSize = NSSize(width: clip.width, height: max(clip.height, height + max(0, remainder)))
+        let documentSize = NSSize(width: clip.width + 2, height: max(clip.height, height + max(0, remainder)) + 2)
         let tableSize = NSSize(width: clip.width, height: height)
         if document.frame.size != documentSize { document.setFrameSize(documentSize) }
         if table.frame.size != tableSize { table.setFrameSize(tableSize) }
+        scroll.reflectScrolledClipView(scroll.contentView)
     }
 
     func applyTheme(_ palette: Palette) {
@@ -247,7 +257,7 @@ import AppKit
         scroll.isHidden = matches.isEmpty
         let height = CGFloat(matches.count) * AIBookmarkTable.logicalRowHeight + 2
         listHeight = matches.isEmpty ? 21.96 : min(Self.listMaxHeight, height)
-        scroll.hasVerticalScroller = height > Self.listMaxHeight
+        rail.isHidden = height <= Self.listMaxHeight
         needsLayout = true
         onLayoutChange?()
         layoutSubtreeIfNeeded()
@@ -300,8 +310,11 @@ import AppKit
 
     func numberOfRows(in tableView: NSTableView) -> Int { matches.count }
 
-    func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
-        table.rowTop(row + 1) - table.rowTop(row)
+    func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        let id = NSUserInterfaceItemIdentifier("bookmarkBackground")
+        let view = tableView.makeView(withIdentifier: id, owner: nil) as? BookmarkRow ?? BookmarkRow()
+        view.identifier = id
+        return view
     }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
@@ -313,8 +326,86 @@ import AppKit
     }
 }
 
+@MainActor private final class BookmarkClip: NSClipView {
+    // A backing-pixel correction must never change the logical first item.
+    override func constrainBoundsRect(_ proposedBounds: NSRect) -> NSRect {
+        var result = proposedBounds
+        let step = AIBookmarkTable.logicalRowHeight
+        let last = max(0, ((documentRect.height - result.height) / step).rounded())
+        result.origin = NSPoint(x: 0, y: min(last, max(0, (result.minY / step).rounded())) * step)
+        return result
+    }
+}
+
+@MainActor private final class BookmarkListScroll: NSScrollView {
+    weak var rail: AIStableScrollRail?
+    weak var table: AIBookmarkTable?
+    private var wheelRemainder: CGFloat = 0
+
+    override func scrollWheel(with event: NSEvent) {
+        guard let table, table.lastPageStart > 0 else { return }
+        let steps: Int
+        if event.hasPreciseScrollingDeltas {
+            if event.phase == .began { wheelRemainder = 0 }
+            wheelRemainder -= event.scrollingDeltaY
+            steps = Int(wheelRemainder / AIBookmarkTable.logicalRowHeight)
+            wheelRemainder -= CGFloat(steps) * AIBookmarkTable.logicalRowHeight
+        } else {
+            steps = -3 * Int(event.deltaY.rounded(.awayFromZero))
+        }
+        if steps != 0 { table.showPage(start: table.pageStart + steps) }
+    }
+
+    override func tile() {
+        // Let the pixel-aligned clip extend slightly beyond the exact scroll view mask.
+        let host = bounds.insetBy(dx: -1, dy: -1)
+        if contentView.frame.size != host.size { contentView.frame = host }
+    }
+
+    override func reflectScrolledClipView(_ clip: NSClipView) {
+        super.reflectScrolledClipView(clip)
+        guard let table else { return }
+        let corner = convert(bounds.origin, to: documentView)
+        let origin = NSPoint(x: corner.x, y: corner.y - table.rowTop(table.pageStart))
+        if table.frame.origin != origin { table.setFrameOrigin(origin) }
+        guard let rail, !rail.isHidden, table.numberOfRows > 0 else { return }
+        // VirtualizingStackPanel measures the track in complete rows, including the last page.
+        rail.knobProportion = min(1, CGFloat(table.rowsPerPage) / CGFloat(table.numberOfRows))
+        rail.doubleValue = Double(table.pageStart) / Double(max(1, table.lastPageStart))
+    }
+}
+
 @MainActor private final class BookmarkListDocument: NSView {
     override var isFlipped: Bool { true }
+}
+
+@MainActor private final class BookmarkRow: NSTableRowView {
+    private var hover = false { didSet { if hover != oldValue { needsDisplay = true } } }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if !trackingAreas.contains(where: { $0.owner === self }) {
+            addTrackingArea(NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeInKeyWindow, .mouseEnteredAndExited],
+                                           owner: self, userInfo: nil))
+        }
+        hover = window.map { visibleRect.contains(convert($0.mouseLocationOutsideOfEventStream, from: nil)) } ?? false
+    }
+
+    override func mouseEntered(with event: NSEvent) { hover = true }
+    override func mouseExited(with event: NSEvent) { hover = false }
+
+    override func drawBackground(in dirtyRect: NSRect) {
+        guard hover && !isSelected else { return }
+        NSColor(srgbRed: 38/255, green: 160/255, blue: 218/255, alpha: 31/255).setFill()
+        bounds.fill()
+    }
+
+    override func drawSelection(in dirtyRect: NSRect) {
+        let focused = window?.firstResponder === superview
+        NSColor(srgbRed: focused ? 38/255 : 218/255, green: focused ? 160/255 : 218/255,
+                blue: 218/255, alpha: 61/255).setFill()
+        bounds.fill()
+    }
 }
 
 @MainActor private final class AIBookmarkTable: NSTableView {
@@ -322,18 +413,20 @@ import AppKit
     var openSelectedRow: ((Int) -> Void)?
     var onBacktab: (() -> Void)?
 
-    var rowsPerPage: Int { max(1, Int((enclosingScrollView?.contentSize.height ?? 0) / Self.logicalRowHeight)) }
+    var rowsPerPage: Int { max(1, Int((enclosingScrollView?.bounds.height ?? 0) / Self.logicalRowHeight)) }
     var lastPageStart: Int { max(0, numberOfRows - rowsPerPage) }
     var pageStart: Int {
         let top = enclosingScrollView?.contentView.bounds.minY ?? 0
         return min(lastPageStart, max(0, Int(((top + 0.51) / Self.logicalRowHeight).rounded(.down))))
     }
 
-    // Snap row boundaries to keep accumulated offsets stable at any backing scale.
-    func rowTop(_ row: Int) -> CGFloat {
-        let scale = window?.backingScaleFactor ?? 1
-        return (CGFloat(row) * Self.logicalRowHeight * scale).rounded() / scale
+    func rowTop(_ row: Int) -> CGFloat { CGFloat(row) * Self.logicalRowHeight }
+
+    override func rect(ofRow row: Int) -> NSRect {
+        NSRect(x: 0, y: rowTop(row), width: bounds.width, height: Self.logicalRowHeight)
     }
+
+    override func frameOfCell(atColumn column: Int, row: Int) -> NSRect { rect(ofRow: row) }
 
     func showPage(start: Int) {
         guard let scroll = enclosingScrollView else { return }
@@ -385,28 +478,37 @@ import AppKit
 }
 
 @MainActor private final class AIBookmarkCell: NSTableCellView {
-    private let label = NSTextField(labelWithString: "")
-    private let remove = ActionButton("×", fire: {})
+    private final class Dock: NSView {
+        override var isFlipped: Bool { true }
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            let hit = super.hitTest(point)
+            return hit === self ? nil : hit
+        }
+    }
+    private let dock = Dock()
+    private let label = AIHistoryLabel(labelWithString: "")
+    private let remove = AIBranchNavigationButton("×", fire: {})
+    private static let removeWidth = 10 + AIBranchNavigationTypography.advance("×", size: 13)
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         label.font = .systemFont(ofSize: 13)
-        label.lineBreakMode = .byTruncatingTail
-        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        remove.setContentHuggingPriority(.required, for: .horizontal)
+        label.truncatesTail = true
+        label.ignoresMouse = true
         remove.toolTip = "删除标签"
-        for view in [label, remove] {
-            view.translatesAutoresizingMaskIntoConstraints = false
-            addSubview(view)
-        }
-        NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
-            label.centerYAnchor.constraint(equalTo: centerYAnchor),
-            label.trailingAnchor.constraint(lessThanOrEqualTo: remove.leadingAnchor, constant: -2),
-            remove.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
-            remove.centerYAnchor.constraint(equalTo: centerYAnchor),
-            remove.widthAnchor.constraint(greaterThanOrEqualToConstant: 17)
-        ])
+        remove.drawsBorder = false
+        remove.textBaselineFromTop = 17.027
+        addSubview(dock)
+        dock.addSubview(remove)
+        dock.addSubview(label)
+    }
+
+    override func layout() {
+        super.layout()
+        dock.frame = bounds.insetBy(dx: 10, dy: 8)
+        let x = max(0, dock.bounds.width - Self.removeWidth - 3)
+        remove.frame = NSRect(x: x, y: 0, width: Self.removeWidth, height: dock.bounds.height)
+        label.frame = NSRect(x: 2, y: 3, width: max(0, x - 7), height: 17.29)
     }
 
     required init?(coder: NSCoder) { nil }
@@ -414,9 +516,8 @@ import AppKit
     func update(_ bookmark: AIBookmark, palette: Palette, onRemove: ((String) -> Void)?) {
         let quote = bookmark.anchor?.quote ?? ""
         label.stringValue = quote.isEmpty ? bookmark.label : bookmark.label + "  " + quote
-        label.toolTip = quote.isEmpty ? nil : quote
-        label.textColor = palette.ink
-        remove.contentTintColor = palette.muted
+        label.textColor = palette.chatInk
+        remove.apply(palette)
         remove.setAccessibilityLabel("删除标签 " + bookmark.label)
         remove.fire = { onRemove?(bookmark.id) }
     }

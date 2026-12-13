@@ -55,6 +55,8 @@ def fixture(directory):
 
     old = []
     for i, (label, quote) in enumerate(ITEMS):
+        if i == 1:
+            label = os.getenv("BOOKMARK_LONG", label)
         is_question = i < 3
         source = QUESTION if is_question else ANSWER
         start = source.index(quote)
@@ -77,16 +79,14 @@ def fixture(directory):
     return project, user, home, records / (key + ".json")
 
 
-def check_query_clip(pdf):
-    # Quartz may snap the editable clip even when the field reports the correct logical frame.
+def pdf_commands(pdf):
     for start in re.finditer(rb"\bstream\r?\n", pdf):
         try:
             commands = zlib.decompress(pdf[start.end():]).split()
         except zlib.error:
             continue
-        if b"9 7 316 16.25 re W" in b" ".join(commands):
-            return
-    raise AssertionError("unexpected bookmark text clip")
+        if b" Tm " in b" ".join(commands):
+            yield b" ".join(commands)
 
 
 def exercise(directory, binary, bridge, baseline, keyboard_parity=False):
@@ -107,6 +107,10 @@ def exercise(directory, binary, bridge, baseline, keyboard_parity=False):
         close(value["geometry"]["heading"], [13, 13, 334, 19.95])
         close(value["geometry"]["query"], [13, 40.95, 334, 30.25])
         close(value["geometry"]["order"], [227, 87.2, 120, 21.96])
+        close(value["geometry"]["clip"], [14, 114.16, 318, 116])
+        close(value["geometry"]["row0"], [14, 114.16, 318, 39.29])
+        close(value["geometry"]["row1"], [14, 153.45, 318, 39.29])
+        close([item[1] for item in value["pages"]], [0, 0, 78.58, 157.16, 157.16])
         close(value["hint"], [22, 48.095, 321, 15.96])
         close(value["empty"], [13, 119.16, 334, 15.96])
         close(value["emptyPanel"][2:], [360, 148.12])
@@ -116,11 +120,33 @@ def exercise(directory, binary, bridge, baseline, keyboard_parity=False):
         if environment.get("BOOKMARK_CAPTURE"):
             assert value["home"] == [0, 0] and value["end"] == [131, 546], value["end"]
             assert value["paste"] == "a首行d" and value["pasteSelection"] == [1, 2]
-            for label in ("heading", "hint", "empty", "query"):
+            close(value["rail"], [332, 114.16, 14, 116])
+            close([value["thumb"]], [.25])
+            close(value["wheel"], [117.87, 43.5, 29])
+            for row, offset in (("firstRow", 0), ("secondRow", 39.29), ("fifthRow", 0), ("wheelRow", 0)):
+                boxes = value[row]
+                close(boxes["row"], [14, 114.16 + offset, 318, 39.29])
+                close(boxes["label"][:2], [26, 125.16 + offset])
+                close([boxes["label"][3]], [17.29])
+                close([boxes["remove"][1], boxes["remove"][3]], [122.16 + offset, 23.29])
+                # Segoe UI may be absent. Keep its measured advance plus both five-point insets.
+                x, _, width, _ = boxes["remove"]
+                close([x + width, boxes["label"][2] + 26 + 5], [319, x])
+            for label in ("heading", "hint", "empty", "query", "active", "inactive", "hover"):
                 pdf = (Path(environment["BOOKMARK_CAPTURE"]) / (label + ".pdf")).read_bytes()
                 assert b"/Font" in pdf and b"/Subtype /Image" not in pdf, label
+                commands = b" ".join(pdf_commands(pdf))
                 if label == "query":
-                    check_query_clip(pdf)
+                    # Check the painted clip independently of the logical control bounds.
+                    assert b"9 7 316 16.25 re W" in commands
+                if label in ("active", "hover"):
+                    assert b"0.1490196 0.6274510 0.8549020 sc" in commands
+                if label == "inactive":
+                    assert b"0.8549020 0.8549020 0.8549020 sc" in commands
+                if label == "hover":
+                    light = environment.get("BOOKMARK_THEME") == "light"
+                    fill = b"0.8666667 0.9568627 1 sc" if light else b"0.2941176 0.2588235 0.2588235 sc"
+                    assert fill in commands
     saved = json.loads(path.read_text())["Conversations"][0]
     assert saved["Draft"] == "保留主输入草稿" and len(saved["Turns"]) == 2
     assert saved["FutureSentinel"] == {"receipt": "keep"}

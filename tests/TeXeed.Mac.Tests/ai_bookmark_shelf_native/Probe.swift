@@ -108,7 +108,8 @@ import AppKit
         let order = try need(find("TeXeed.AIBookmarkOrder", in: pane, as: NSPopUpButton.self), "missing sorter")
         pane.layoutSubtreeIfNeeded()
         let documentOrder = labels(table)
-        let expected = ["Zulu", "B 书签", "第2问", "Gamma", "Alpha", "公式", "表格", "末节"]
+        let secondTitle = ProcessInfo.processInfo.environment["BOOKMARK_LONG"] ?? "B 书签"
+        let expected = ["Zulu", secondTitle, "第2问", "Gamma", "Alpha", "公式", "表格", "末节"]
         try check(documentOrder == expected, "wrong document order: \(documentOrder)")
         evidence["openPanelMs"] = ms(openStarted.duration(to: clock.now))
         evidence["panelNetHeap"] = heapInUse() - prePanelHeap
@@ -116,11 +117,14 @@ import AppKit
         evidence["sorter"] = rect(frame(order, in: panel))
         let heading = find("TeXeed.AIBookmarkHeading", in: panel, as: NSView.self)
         let clip = try need(table.enclosingScrollView?.contentView, "missing list clip")
+        let viewport = try need(table.enclosingScrollView, "missing list viewport")
+        let logicalClip: NSView = viewport.verticalScroller == nil ? viewport : clip
+        let listRail = viewport.verticalScroller ?? find("TeXeed.AIBookmarkRail", in: panel, as: NSScroller.self)
         let geometry = [
             "heading": heading.map { rect(frame($0, in: panel)) } ?? [],
             "query": rect(frame(search, in: panel)),
             "order": rect(frame(order, in: panel)),
-            "clip": rect(frame(clip, in: panel)),
+            "clip": rect(frame(logicalClip, in: panel)),
             "row0": rect(frame(try need(table.view(atColumn: 0, row: 0, makeIfNecessary: true), "missing first row"), in: panel)),
             "row1": rect(frame(try need(table.view(atColumn: 0, row: 1, makeIfNecessary: true), "missing second row"), in: panel))
         ]
@@ -139,6 +143,39 @@ import AppKit
         try await Task.sleep(for: .milliseconds(60))
         evidence["openSettledMs"] = ms(openStarted.duration(to: clock.now))
         evidence["openSettledHeap"] = heapInUse() - prePanelHeap
+        func rowBoxes(_ index: Int) throws -> [String: [CGFloat]] {
+            let cell = try need(table.view(atColumn: 0, row: index, makeIfNecessary: false), "no visible row")
+            cell.layoutSubtreeIfNeeded()
+            let label = try need(views(cell).compactMap { $0 as? NSTextField }.first, "row text")
+            let button = try need(views(cell).compactMap { $0 as? NSButton }.first, "row deletion")
+            let scroll = try need(table.enclosingScrollView, "scroll")
+            return ["scroll": rect(frame(scroll, in: panel)), "clip": rect(frame(logicalClip, in: panel)),
+                    "frame": rect(clip.frame), "bounds": rect(clip.bounds),
+                    "row": rect(frame(cell, in: panel)), "label": rect(frame(label, in: panel)),
+                    "remove": rect(frame(button, in: panel))]
+        }
+        if capture != nil {
+            evidence["firstRow"] = try rowBoxes(0)
+            evidence["secondRow"] = try rowBoxes(1)
+            let second = try need(table.rowView(atRow: 1, makeIfNecessary: false), "missing hover target")
+            let button = try need(views(second).compactMap { $0 as? NSButton }.first, "missing hover button")
+            let location = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
+            try check(pane.hitTest(pane.convert(location, from: nil)) === button, "remove click intercepted")
+            func crossing(_ type: NSEvent.EventType) throws -> NSEvent {
+                try need(NSEvent.enterExitEvent(with: type, location: location, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 0, trackingNumber: 0, userData: nil), "hover event")
+            }
+            second.mouseEntered(with: try crossing(.mouseEntered))
+            button.mouseEntered(with: try crossing(.mouseEntered))
+            try export(second, "hover")
+            button.mouseExited(with: try crossing(.mouseExited))
+            second.mouseExited(with: try crossing(.mouseExited))
+            if let rail = listRail {
+                evidence["rail"] = rect(frame(rail, in: panel))
+                evidence["thumb"] = rail.knobProportion
+            }
+        }
         try export(panel, "opened")
         if let heading { try export(heading, "heading") }
         let hint = views(panel).compactMap { $0 as? NSTextField }.first { $0.stringValue.contains("跳转到书签") }
@@ -282,13 +319,39 @@ import AppKit
         window.makeFirstResponder(table)
         table.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false)
         table.keyDown(with: try key(115, "\u{f729}", modifiers: .function, in: window))
+        let pageHeap = heapInUse(), pageStart = clock.now
         var pages = [[CGFloat(table.selectedRow), clip.bounds.minY]]
         for code in [UInt16(121), 121, 121, 116] {
             let character = code == 121 ? "\u{f72d}" : "\u{f72c}"
             table.keyDown(with: try key(code, character, modifiers: .function, in: window))
             pages.append([CGFloat(table.selectedRow), clip.bounds.minY])
         }
+        evidence["pageMs"] = ms(pageStart.duration(to: clock.now))
+        try await Task.sleep(for: .milliseconds(60))
+        evidence["pageSettledMs"] = ms(pageStart.duration(to: clock.now))
+        evidence["pageHeap"] = heapInUse() - pageHeap
+        evidence["pageControls"] = controls(pane)
         evidence["pages"] = pages
+        if capture != nil {
+            evidence["fifthRow"] = try rowBoxes(4)
+            try export(panel, "paged")
+            let row = try need(table.view(atColumn: 0, row: 4, makeIfNecessary: false), "no selected row")
+            try export(row, "selected")
+            let selectedRow = try need(table.rowView(atRow: 4, makeIfNecessary: false), "missing selected background")
+            try export(selectedRow, "active")
+            window.makeFirstResponder(search)
+            try export(selectedRow, "inactive")
+            let scroll = try need(table.enclosingScrollView, "list viewport")
+            scroll.contentView.scroll(to: .zero)
+            scroll.reflectScrolledClipView(scroll.contentView)
+            let cg = try need(CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1,
+                                      wheel1: -1, wheel2: 0, wheel3: 0), "wheel notch")
+            scroll.scrollWheel(with: try need(NSEvent(cgEvent: cg), "wheel event"))
+            let rail = try need(listRail, "list rail")
+            evidence["wheel"] = [clip.bounds.minY, rail.rect(for: .knob).minY, rail.rect(for: .knob).height]
+            evidence["wheelRow"] = try rowBoxes(3)
+            try check(window.firstResponder === search.currentEditor(), "wheel moved focus")
+        }
         if parity {
             try check(pages.map { $0[0] } == [0, 1, 3, 5, 4] &&
                       zip(pages.map { $0[1] }, [0.0, 0.0, 78.58, 157.16, 157.16]).allSatisfy { abs($0 - $1) < 0.6 },
@@ -337,7 +400,7 @@ import AppKit
         let alphabetical = labels(table)
         try check(alphabetical.count == expected.count && alphabetical.firstIndex(of: "Alpha")! < alphabetical.firstIndex(of: "Gamma")!,
                   "alphabetical sort did not reorder the names")
-        let windowsAlphabetical = ["表格", "第2问", "公式", "末节", "Alpha", "B 书签", "Gamma", "Zulu"]
+        let windowsAlphabetical = ["表格", "第2问", "公式", "末节", "Alpha", secondTitle, "Gamma", "Zulu"]
         if Locale.current.language.languageCode?.identifier == "zh" {
             try check(alphabetical == windowsAlphabetical, "different dictionary order from the Chinese Windows build")
         }

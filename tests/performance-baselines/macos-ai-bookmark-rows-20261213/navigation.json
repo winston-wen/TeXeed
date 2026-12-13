@@ -1,0 +1,230 @@
+{
+  "candidate": {
+    "anchorY": 283.25,
+    "matchedFaces": [
+      "SegoeUI",
+      "MicrosoftYaHeiUI"
+    ],
+    "measurement": {
+      "mountMs": 40.299125,
+      "mountNetHeap": 10196928,
+      "searchNetHeap": 517776,
+      "searchRoundTripMs": 157.162,
+      "visibleControls": 21
+    },
+    "menus": [
+      {
+        "first": [
+          5,
+          5,
+          108,
+          25.240000000000002
+        ],
+        "outer": [
+          111,
+          32,
+          118,
+          61
+        ]
+      },
+      {
+        "outer": [
+          111,
+          32,
+          118,
+          36
+        ]
+      }
+    ],
+    "search": [
+      [
+        8,
+        39.5,
+        854,
+        566.5
+      ],
+      [
+        8,
+        77.5,
+        854,
+        528.5
+      ],
+      [
+        8,
+        39.5,
+        854,
+        566.5
+      ]
+    ],
+    "states": [
+      {
+        "centerHits": [
+          false,
+          false,
+          true
+        ],
+        "cornerHits": [
+          false,
+          false,
+          false
+        ],
+        "dock": [
+          20,
+          7,
+          842,
+          25.5
+        ],
+        "down": [
+          111.5,
+          7,
+          80,
+          25.5
+        ],
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "mainFocus": false,
+        "map": [
+          789,
+          7,
+          70,
+          25.5
+        ],
+        "phase": "isolated",
+        "tab": "isolated",
+        "toolbar": [
+          0,
+          0,
+          876,
+          35.5
+        ],
+        "up": [
+          23,
+          7,
+          79.5,
+          25.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          854,
+          566.5
+        ]
+      },
+      {
+        "centerHits": [
+          false,
+          true,
+          true
+        ],
+        "cornerHits": [
+          false,
+          false,
+          false
+        ],
+        "dock": [
+          20,
+          7,
+          842,
+          25.5
+        ],
+        "down": [
+          111.5,
+          7,
+          80,
+          25.5
+        ],
+        "enabled": [
+          false,
+          true,
+          true
+        ],
+        "mainFocus": false,
+        "map": [
+          789,
+          7,
+          70,
+          25.5
+        ],
+        "phase": "root",
+        "tab": "root",
+        "toolbar": [
+          0,
+          0,
+          876,
+          35.5
+        ],
+        "up": [
+          23,
+          7,
+          79.5,
+          25.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          854,
+          566.5
+        ]
+      },
+      {
+        "centerHits": [
+          true,
+          true,
+          true
+        ],
+        "cornerHits": [
+          false,
+          false,
+          false
+        ],
+        "dock": [
+          20,
+          7,
+          842,
+          25.5
+        ],
+        "down": [
+          111.5,
+          7,
+          80,
+          25.5
+        ],
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "mainFocus": true,
+        "map": [
+          789,
+          7,
+          70,
+          25.5
+        ],
+        "phase": "middle-from-menu",
+        "tab": "middle",
+        "toolbar": [
+          0,
+          0,
+          876,
+          35.5
+        ],
+        "up": [
+          23,
+          7,
+          79.5,
+          25.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          854,
+          566.5
+        ]
+      }
+    ]
+  }
+}

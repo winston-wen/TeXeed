@@ -71,7 +71,15 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  const rows=page.locator('.bookmark-target');
  await search.fill('第 2 项');await page.keyboard.press('ArrowDown');await page.keyboard.press('Tab');
  await page.keyboard.press('Meta+g');
- assert.equal(await page.locator('.bookmark-target[aria-selected=true]').innerText(),'第 2 项');
+ assert.equal(await page.locator('.bookmark-target[aria-selected=true]').textContent(),'第 2 项  第一处选择内容');
+ await search.focus();
+ const list=page.locator('#bookmark-list');
+ await list.evaluate(node=>{
+  node.scrollTop=0;
+  node.dispatchEvent(new WheelEvent('wheel',{deltaMode:WheelEvent.DOM_DELTA_LINE,deltaY:1,cancelable:true}));
+ });
+ assert.equal(await list.evaluate(node=>Math.round(node.scrollTop/39.29)),3);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'bookmark-search');
  await rows.first().focus();await page.keyboard.press('Home');
  const pages=[];
  for(const key of ['PageDown','PageDown','PageDown','PageUp']){

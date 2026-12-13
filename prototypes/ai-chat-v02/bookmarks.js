@@ -81,7 +81,7 @@
   if(current().bookmarkSort==='dictionary')items.sort((a,b)=>a.name.localeCompare(b.name,'zh',{sensitivity:'base'}));
   const row=(b,i)=>'<div class="bookmark-row"><button type="button" class="bookmark-target" data-bookmark="'+i+
     '" aria-selected="'+(selected===i)+'" title="'+esc(b.description||b.quote||b.name)+'">'+esc(b.name)+
-    (b.description?' · '+esc(b.description):'')+'</button><button class="bookmark-remove" type="button" data-remove-bookmark="'+
+    ((b.description||b.quote||'').trim()?'  '+esc(b.description||b.quote):'')+'</button><button class="bookmark-remove" type="button" data-remove-bookmark="'+
     esc(b.id)+'" aria-label="删除标签 '+esc(b.name)+'">×</button></div>';
   list.innerHTML=items.map(row).join('')||'<div class="bookmark-empty">没有匹配的书签</div>';
   const choice=current().bookmarkSort||'document';
@@ -321,6 +321,13 @@
   }else return;
   event.preventDefault();
  });
+ list.addEventListener('wheel',event=>{
+  if(!items.length||event.ctrlKey||event.deltaMode!==WheelEvent.DOM_DELTA_LINE)return;
+  const {height,count,first}=listPage();
+  if(items.length<=count)return;
+  event.preventDefault();
+  list.scrollTop=clamp(first+3*Math.sign(event.deltaY),0,items.length-count)*height;
+ },{passive:false});
  list.addEventListener('keydown',event=>{
   const row=event.target.closest('[data-bookmark]');
   if(!row)return;
@@ -344,7 +351,7 @@
   }
   event.preventDefault();selectResult(next,true);
  });
- list.addEventListener('click',event=>{const target=event.target.closest('[data-bookmark]'),remove=event.target.closest('[data-remove-bookmark]');if(target){const item=items[Number(target.dataset.bookmark)];if(item)destination(item);}else if(remove){current().bookmarks=(current().bookmarks||[]).filter(b=>b.id!==remove.dataset.removeBookmark);selected=-1;persist();refresh();window.refreshUserBookmarkMarkers();}});
+ list.addEventListener('click',event=>{const remove=event.target.closest('[data-remove-bookmark]'),target=!remove&&event.target.closest('.bookmark-row')?.querySelector('[data-bookmark]');if(target){const item=items[Number(target.dataset.bookmark)];if(item)destination(item);}else if(remove){current().bookmarks=(current().bookmarks||[]).filter(b=>b.id!==remove.dataset.removeBookmark);selected=-1;persist();refresh();window.refreshUserBookmarkMarkers();}});
  order.addEventListener('click',()=>{if(orderOptions.hidden)openOrder();else closeOrder(true);});
  orderOptions.addEventListener('click',event=>{const row=event.target.closest('[data-order]');if(row)commitOrder(row);});
  order.parentElement.addEventListener('keydown',event=>{

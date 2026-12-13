@@ -148,10 +148,17 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .bookmark-sort-options button { width:100%; min-height:26px; padding:5px 8px; border:0; border-radius:0; text-align:left; font-size:12px }
 .bookmark-sort-options [aria-selected=true] { color:var(--accent) }
 .bookmark-sort-options button:is(:focus,:hover) { background:var(--hover) }
-.bookmark-row { display:flex; align-items:center; min-width:0; height:39.29px; padding:8px 10px }
-.bookmark-row .bookmark-target { flex:1; min-width:0; text-align:left; padding:3px 2px; border:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.bookmark-row .bookmark-target[aria-selected=true] { color:var(--accent); background:var(--hover) }
-.bookmark-row .bookmark-remove { flex:none; color:var(--quiet); border:0; padding:4px 7px }
+.bookmark-row { display:flex; min-width:0; height:39.29px; padding:8px 10px; color:var(--chat-ink,#fff1f3) }
+.bookmark-row > button { font:13px/17.29px var(--sans); color:inherit; background:transparent; border:0; min-height:0 }
+.bookmark-row .bookmark-target { flex:1; min-width:0; text-align:left; margin:3px 2px; padding:0; overflow:hidden; text-overflow:ellipsis; white-space:pre; cursor:default }
+.bookmark-row .bookmark-remove { flex:none; margin:0 3px; padding:0 5px; border-radius:4px }
+.bookmark-row:hover { background:#26a0da1f }
+.bookmark-row:has(.bookmark-target[aria-selected=true]) { background:#dadada3d }
+.bookmark-panel-list:focus-within .bookmark-row:has(.bookmark-target[aria-selected=true]) { background:#26a0da3d }
+.bookmark-row .bookmark-target:is(:hover,:focus) { background:transparent; color:inherit }
+.bookmark-row .bookmark-remove:hover { background:#4b4242 }
+[data-theme="light"] .bookmark-row .bookmark-remove:hover { background:#ddf4ff }
+.bookmark-row .bookmark-remove:active { opacity:.7 }
 .bookmark-panel-list:has(.bookmark-empty) { border:0; padding-top:6px }
 .chat > .search { grid-row:2; display:flex; gap:6px; align-items:center; width:calc(100% - 34px);
   height:30.25px; margin:0 14px 8px 20px; padding-inline-end:3px; font:13px/17.29px var(--sans) }
@@ -1261,11 +1268,7 @@ function fresh(){
 let state;try{state=JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
 const conversationStorage=createConversationStorage(KEY,localStorage,body=>JSON.stringify(body,function(key,value){return key==='processCollapsed'?undefined:key==='answerHtml'&&[...BUNDLED_TURNS,DATA.playback].some(t=>t.answer===this.answer)?undefined:value;}));
 conversationStorage.restore(state);
-if(state?.conversations?.length){
- for(const conversation of state.conversations.filter(c=>conversationStorage.loaded(c)))for(const turn of conversation.turns||[]){
-  if(turn.answer && turn.answerHtml?.includes('<span data-inline-number="'))turn.answerHtml=restoreCachedFormulaMarkup(turn.answerHtml,turn.answer);
- }
-}else state=fresh();
+if(!state?.conversations?.length)state=fresh();
 if(REVIEW_PREVIEW&&!state.reviewDemoVersion){const prefix='一次修改可以保留 ',old='AI 回答的原文',added='AI 原始回答',suffix='，同时让新的表述更准确。',answer=prefix+old+suffix+'\n\n这份历史修改稿只读；可以选择文字添加评论，并回复已有评论。';const turn={id:'review-demo-turn',question:'如何在 AI 回答中保留我的修改和评论？',answer,sentAt:'2026-11-06T10:00:00+08:00',answeredAt:'2026-11-06T10:00:12+08:00',segments:[],reviewDraft:{blocks:{'review-demo-turn-p0':{original:prefix+old+suffix,runs:[{kind:'ai',text:prefix},{kind:'deleted',text:old},{kind:'user',text:added},{kind:'ai',text:suffix}]}},comments:[{id:'review-demo-comment',turn:'review-demo-turn',block:'review-demo-turn-p0',start:prefix.length,end:prefix.length+added.length,quote:added,text:'这里的说法是否更准确？',replies:['可以，这样更容易看出原件会被保留。'],resolved:false}]}};const c={id:'review-demo',title:'回答与评论示例',turns:[turn],entries:[],next:1,draft:'',permission:'完全访问'};state={sampleHistoryVersion:1,visualMediaVersion:1,reviewDemoVersion:1,active:c.id,conversations:[c],events:[]};}
 // Add sample history once to existing browser storage.
 if(!state.sampleHistoryVersion){for(const c of DATA.sampleConversations)if(!state.conversations.some(existing=>existing.id===c.id))state.conversations.push(clone(c));state.sampleHistoryVersion=1;}
@@ -1321,6 +1324,8 @@ function scrollEnd(){
  requestAnimationFrame(()=>{align();requestAnimationFrame(()=>{align();if(readingEnd===intent&&!running)readingEnd=null;});});
 }
 function svgHtml(turn){
+ // Lazy conversation bodies become available when their saved answer is first displayed.
+ if(turn.answer && turn.answerHtml?.includes('<span data-inline-number="'))turn.answerHtml=restoreCachedFormulaMarkup(turn.answerHtml,turn.answer);
  if(answerHasContainers(turn.answer)&&turn.answerColumnVersion!==1){
   turn.answerHeadingVersion=1;turn.answerColumnVersion=1;
   return turn.answerHtml=renderSavedAnswer(turn.answer,turn.id+(turn.id.startsWith('sim-')?'-playback':''));
