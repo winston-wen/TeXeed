@@ -97,27 +97,36 @@ import CoreText
             stack.addSubview(label)
             return label
         }
+        // Keep fractional WPF line boxes while only rounding the outer window to device pixels.
+        let inputHeight: CGFloat = 13 * 1.25 + 2 * (6 + 1)
+        let labelHeight: CGFloat = 17.29
+        let actionGap: CGFloat = 12
         switch form {
         case .rename(let title):
-            width = 320; margin = 20; buttonY = 62.5; buttonHeight = 33; gap = 6; sidePadding = 13
+            width = 320; margin = 20; gap = 6; sidePadding = 13
+            buttonY = margin + inputHeight + actionGap
+            buttonHeight = labelHeight + 2 * (7 + 1)
             actionCaption = "确定"
             let entry = AIHistoryField()
             entry.maximumLength = 200
             entry.stringValue = title
             entry.setAccessibilityLabel("AI 对话标题")
-            entry.frame = NSRect(x: 0, y: 0, width: width - 2 * margin, height: 30.5)
+            entry.frame = NSRect(x: 0, y: 0, width: width - 2 * margin, height: inputHeight)
             field = entry
         case .bookmark(let seed):
-            width = 367; margin = 18; buttonY = 85.5; buttonHeight = 27.5; gap = 11; sidePadding = 14
+            width = 367; margin = 18; gap = 11; sidePadding = 14
+            let inputY = labelHeight + 8
+            buttonY = margin + inputY + inputHeight + actionGap
+            buttonHeight = labelHeight + 2 * (4 + 1)
             actionCaption = "添加"
             darkCaption = false
             let heading = label("标签名称", muted: false, role: "Label")
-            heading.frame = NSRect(x: 0, y: 0, width: width - 2 * margin, height: 17.5)
+            heading.frame = NSRect(x: 0, y: 0, width: width - 2 * margin, height: labelHeight)
             let entry = AIHistoryField()
             entry.maximumLength = 120
             entry.stringValue = String(String.UnicodeScalarView(seed.trimmingCharacters(in: .whitespacesAndNewlines).unicodeScalars.prefix(40)))
             entry.setAccessibilityLabel("标签名称")
-            entry.frame = NSRect(x: 0, y: 25.5, width: width - 2 * margin, height: 30)
+            entry.frame = NSRect(x: 0, y: inputY, width: width - 2 * margin, height: inputHeight)
             field = entry
         case .deleteConnection(let name, let provider, let detail):
             width = 370; margin = 20; buttonHeight = 33; gap = 6; sidePadding = 13
@@ -157,7 +166,7 @@ import CoreText
         client.ink = palette.editor
 
         let outer = NSRect(x: 0, y: 0, width: width + AIToolWindowFrame.horizontalInset,
-                          height: panelHeight + AIToolWindowFrame.verticalInset)
+                          height: ceil(panelHeight * 2) / 2 + AIToolWindowFrame.verticalInset)
         window = TeXeedWindow(contentRect: outer, styleMask: [.titled, .closable, .fullSizeContentView],
                               backing: .buffered, defer: false)
         super.init()

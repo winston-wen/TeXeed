@@ -14,7 +14,17 @@ import zlib
 HERE = Path(__file__).resolve().parent
 view = runpy.run_path(str(HERE.parent / "ai_viewport_native/run.py"))
 storage = runpy.run_path(str(HERE.parent / "ai_history_bridge.py"))
-ROOT, SOURCE, build = (view[k] for k in ("ROOT", "SOURCE", "build"))
+ROOT, SOURCE = view["ROOT"], view["SOURCE"]
+
+
+def build(run, sources, label, probe):
+    # Run as a command-line AppKit probe. An inactive .app can consume the first
+    # injected mouse press before the search button receives it.
+    program = run / label
+    files = sorted(path for path in sources.glob("*.swift") if path.name != "AppDelegate.swift")
+    subprocess.run(["swiftc", "-O", "-whole-module-optimization", "-swift-version", "5",
+                    "-parse-as-library", *files, probe, "-o", program], check=True, timeout=220)
+    return program
 
 
 def fixture():

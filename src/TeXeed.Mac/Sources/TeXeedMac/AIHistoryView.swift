@@ -862,7 +862,6 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
     fileprivate var palette = Palette(dark: false)
     enum Role { case prompt, search, title, page }
     fileprivate let role: Role
-    fileprivate var usesEditorMetrics: Bool { role != .prompt }
     fileprivate var inputPointSize: CGFloat { role == .title ? 16 : 13 }
     fileprivate var baseline: CGFloat { role == .title ? 15.44 : 12.547 }
     fileprivate var lineHeight: CGFloat { inputPointSize * 1.25 }
@@ -920,16 +919,12 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
             editor.setSelectedRange(NSRange(location: limited.utf16.count, length: 0))
         }
         super.textDidChange(notification)
-        if usesEditorMetrics {
-            (currentEditor() as? AIHistoryEditor)?.fit(in: self)
-        }
+        (currentEditor() as? AIHistoryEditor)?.fit(in: self)
     }
 
     override func layout() {
         super.layout()
-        if usesEditorMetrics {
-            (currentEditor() as? AIHistoryEditor)?.fit(in: self)
-        }
+        (currentEditor() as? AIHistoryEditor)?.fit(in: self)
     }
 
     func apply(_ palette: Palette) {
@@ -958,14 +953,10 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
         ctx.saveGState()
         ctx.clip(to: rect)
         ctx.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
-        if usesEditorMetrics {
-            let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-            let offset = min(horizontalOffset, max(0, width + 2 * AIHistoryEditor.padding - rect.width))
-            ctx.textPosition = NSPoint(x: rect.minX + AIHistoryEditor.padding - offset,
-                                       y: isFlipped ? rect.minY + verticalInset + baseline : rect.maxY - verticalInset - baseline)
-        } else {
-            ctx.textPosition = NSPoint(x: rect.minX, y: rect.midY+(font.ascender+font.descender)*(isFlipped ? 0.5 : -0.5))
-        }
+        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        let offset = min(horizontalOffset, max(0, width + 2 * AIHistoryEditor.padding - rect.width))
+        ctx.textPosition = NSPoint(x: rect.minX + AIHistoryEditor.padding - offset,
+                                   y: isFlipped ? rect.minY + verticalInset + baseline : rect.maxY - verticalInset - baseline)
         CTLineDraw(line, ctx)
         ctx.restoreGState()
     }
@@ -977,9 +968,24 @@ private final class AIHistoryEditor: NSTextView, @preconcurrency NSLayoutManager
     var baseline: CGFloat = 12.547
     var lineHeight: CGFloat = 16.25
 
+    // NSClipView snaps to backing pixels. Keep the prompt line inside a slightly taller
+    // host and clip the text at the exact, fractional field coordinates.
+    private var promptViewport: NSRect? {
+        guard let field = superview?.superview as? AIHistoryField, field.role == .prompt else { return nil }
+        return convert(field.viewport(field.bounds), from: field)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let promptViewport else { super.draw(dirtyRect); return }
+        NSGraphicsContext.saveGraphicsState()
+        promptViewport.clip()
+        super.draw(dirtyRect.intersection(promptViewport))
+        NSGraphicsContext.restoreGraphicsState()
+    }
+
     // Preserve fractional centering of the page digit in its taller text viewport.
     override var textContainerOrigin: NSPoint {
-        NSPoint(x: super.textContainerOrigin.x, y: textContainerInset.height)
+        NSPoint(x: super.textContainerOrigin.x, y: promptViewport?.minY ?? textContainerInset.height)
     }
 
     // AppKit resets the clip to the full field when the result count changes width.
@@ -988,7 +994,8 @@ private final class AIHistoryEditor: NSTextView, @preconcurrency NSLayoutManager
         let viewport = field.viewport(field.bounds)
         if clip.automaticallyAdjustsContentInsets { clip.automaticallyAdjustsContentInsets = false }
         if !NSEdgeInsetsEqual(clip.contentInsets, NSEdgeInsets()) { clip.contentInsets = NSEdgeInsets() }
-        if clip.frame != viewport { clip.frame = viewport }
+        let host = field.role == .prompt ? viewport.insetBy(dx: 0, dy: -1) : viewport
+        if clip.frame != host { clip.frame = host }
         if frame.origin != .zero { setFrameOrigin(.zero) }
         var origin = clip.bounds.origin
         origin.y = 0
@@ -1051,26 +1058,17 @@ private final class AIHistoryEditor: NSTextView, @preconcurrency NSLayoutManager
 @MainActor
 private final class AIHistoryFieldCell: NSTextFieldCell {
     private var historyEditor: AIHistoryEditor?
-    private static let editors = NSMapTable<NSWindow, NSTextView>(keyOptions: .weakMemory, valueOptions: .strongMemory)
 
     override func fieldEditor(for controlView: NSView) -> NSTextView? {
-        guard let window = controlView.window else { return nil }
-        if let field = controlView as? AIHistoryField, field.usesEditorMetrics {
-            if let historyEditor { return historyEditor }
-            let editor = AIHistoryEditor(frame: .zero)
-            editor.isFieldEditor = true
-            editor.isRichText = false
-            editor.baseline = field.baseline
-            editor.lineHeight = field.lineHeight
-            editor.layoutManager?.delegate = editor
-            historyEditor = editor
-            return editor
-        }
-        if let editor = Self.editors.object(forKey: window) { return editor }
-        let editor = NSTextView(frame: .zero)
+        guard controlView.window != nil, let field = controlView as? AIHistoryField else { return nil }
+        if let historyEditor { return historyEditor }
+        let editor = AIHistoryEditor(frame: .zero)
         editor.isFieldEditor = true
         editor.isRichText = false
-        Self.editors.setObject(editor, forKey: window)
+        editor.baseline = field.baseline
+        editor.lineHeight = field.lineHeight
+        editor.layoutManager?.delegate = editor
+        historyEditor = editor
         return editor
     }
 
@@ -1097,7 +1095,7 @@ private final class AIHistoryFieldCell: NSTextFieldCell {
         guard let editor = editor as? NSTextView, let field = view as? AIHistoryField else { return }
         editor.drawsBackground = false
         editor.textContainerInset = NSSize(width: 0, height: field.verticalInset)
-        editor.textContainer?.lineFragmentPadding = field.usesEditorMetrics ? AIHistoryEditor.padding : 0
+        editor.textContainer?.lineFragmentPadding = AIHistoryEditor.padding
         (editor as? AIHistoryEditor)?.fit(in: field, restoring: field.horizontalOffset)
         editor.insertionPointColor = field.palette.chatInk
         editor.selectedTextAttributes = [.backgroundColor: field.palette.practiceSelection,

@@ -9,6 +9,17 @@ for (const dialog of document.querySelectorAll('dialog.fixed-prompt')) {
   close.innerHTML='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9m0-9-9 9"/></svg>';
   close.onclick=()=>dialog.close();
   caption.append(icon,name,close);dialog.prepend(caption);
+  const field=dialog.querySelector('form input');
+  field?.addEventListener('paste',event=>{
+    const text=event.clipboardData?.getData('text/plain');
+    if(!text||!/[\r\n]/.test(text))return;
+    event.preventDefault();
+    const start=field.selectionStart,end=field.selectionEnd;
+    const space=Math.max(0,field.maxLength-field.value.length+end-start);
+    const first=text.split(/[\r\n]/,1)[0].slice(0,space).replace(/[\uD800-\uDBFF]$/,'');
+    field.setRangeText(first,start,end,'select');
+    field.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertFromPaste',data:first}));
+  });
   dialog.addEventListener('keydown',event=>{
     if(event.isComposing||event.metaKey||event.ctrlKey||event.altKey)return;
     if(event.key==='Tab'){

@@ -139,8 +139,18 @@ import AppKit
                         timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
                         context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36),
                         "Missing bookmark Enter"))
-                    try check(search.isHiddenOrHasHiddenAncestor && window.firstResponder === reader && composer.string == independentDraft,
-                              "Selecting the live bookmark did not return to the question and retain the draft")
+                    // Closing the bookmark list leaves keyboard focus on the project window.
+                    // Verify the visible quote independently of the keyboard responder.
+                    try await wait("Bookmark closed with window focus") {
+                        search.isHiddenOrHasHiddenAncestor && window.firstResponder === window
+                    }
+                    try await Task.sleep(for: .milliseconds(120))
+                    let range = (reader.string as NSString).range(of: quote, options: .backwards)
+                    try check(range.location != NSNotFound, "The bookmarked words disappeared")
+                    let screen = reader.firstRect(forCharacterRange: range, actualRange: nil)
+                    let visible = reader.convert(reader.visibleRect, to: nil)
+                    try check(visible.contains(window.convertFromScreen(screen)) && composer.string == independentDraft &&
+                              window.firstResponder === window, "The live bookmark lost its visible quote, draft or window focus")
                 }
             }
             try Data().write(to: folder.appendingPathComponent("release-\(index)"))

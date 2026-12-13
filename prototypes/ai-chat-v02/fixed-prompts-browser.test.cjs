@@ -15,6 +15,40 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
   },quote);
   const active=()=>page.evaluate(()=>document.activeElement?.id||'');
   const width=async selector=>(await page.locator(selector).boundingBox()).width;
+  async function verifyInput(field){
+    const layout=await field.evaluate(node=>{
+      const form=node.closest('form'),origin=form.getBoundingClientRect();
+      return [...form.querySelectorAll('label,input,.fixed-prompt-actions button')].map(control=>{
+        const r=control.getBoundingClientRect();
+        return [r.x-origin.x,r.y-origin.y,r.width,r.height];
+      });
+    });
+    const reference=require('../../tests/performance-baselines/macos-ai-name-dialogs-20261213/kuma.json').forms;
+    const expected=Object.values((await field.getAttribute('id')==='rename-title'?reference.rename:reference.bookmark).roles);
+    assert.equal(layout.length,expected.length);
+    for(let i=0;i<layout.length;i++)for(let j=0;j<4;j++){
+      assert(Math.abs(layout[i][j]-expected[i][j])<.03,JSON.stringify({layout,expected}));
+    }
+    const metrics=await field.evaluate(node=>{
+      const style=getComputedStyle(node);
+      return [node.getBoundingClientRect().height,style.paddingLeft,style.paddingTop,style.lineHeight,style.fontSize];
+    });
+    assert.deepEqual(metrics,[30.25,'10px','6px','16.25px','13px']);
+    await field.fill('abcd');
+    await field.evaluate(node=>{
+      node.setSelectionRange(1,3);
+      const data=new DataTransfer();data.setData('text/plain','首行\r\n次行');
+      node.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,cancelable:true,bubbles:true}));
+    });
+    assert.equal(await field.inputValue(),'a首行d');
+    assert.deepEqual(await field.evaluate(node=>[node.selectionStart,node.selectionEnd]),[1,3]);
+    await field.fill('0123456789'.repeat(11)+'尾');
+    assert.equal((await field.boundingBox()).width,await field.getAttribute('id')==='rename-title'?750:331);
+    await field.press('Home');
+    assert.equal(await field.evaluate(node=>node.selectionStart),0);
+    await field.press('End');
+    assert.equal(await field.evaluate(node=>node.selectionStart),111);
+  }
   async function openBookmark(){
     await page.evaluate(()=>{
       const passage=document.querySelector('#prompt-fixture .answer .passage');
@@ -35,6 +69,7 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
   await page.keyboard.press('Tab');assert.equal(await active(),'bookmark-save');
   await page.keyboard.press('Shift+Tab');assert.equal(await active(),'bookmark-cancel');
   await page.keyboard.press('Shift+Tab');assert.equal(await active(),'bookmark-name');
+  await verifyInput(label);
   await label.fill('   ');assert.equal(await bookmark.locator('#bookmark-save').isEnabled(),true);
   await page.keyboard.press('Enter');assert.equal(await bookmark.isVisible(),true);
   await page.keyboard.press('Escape');await bookmark.waitFor({state:'hidden'});
@@ -43,6 +78,7 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
   assert.deepEqual(await page.evaluate(()=>current().bookmarks.map(b=>[b.name,b.quote])),[['春雨标签',quote]]);
   const rename=page.locator('#rename-dialog'), title=rename.locator('#rename-title');
   await page.locator('#workspace-tabs [data-tab][aria-selected="true"] .tab-label').dblclick();
+  await verifyInput(title);
   await title.fill('x'.repeat(80));assert.equal(await width('#rename-dialog'),595);
   await title.fill('春'.repeat(80));assert.equal(await width('#rename-dialog'),1115);
   await title.fill('春雨对话');assert.equal(await width('#rename-dialog'),333);

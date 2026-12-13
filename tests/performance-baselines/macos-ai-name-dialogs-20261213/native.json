@@ -1,0 +1,2100 @@
+{
+  "verification": {
+    "after": {
+      "dark": {
+        "bookmark": {
+          "client": [
+            6.5,
+            29,
+            367,
+            131.5
+          ],
+          "roles": [
+            {
+              "box": [
+                18,
+                18,
+                331,
+                94.82999999999998
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                18,
+                18,
+                331,
+                17.29
+              ],
+              "role": "Label"
+            },
+            {
+              "box": [
+                18,
+                18,
+                331,
+                17.29
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                18,
+                43.29,
+                331,
+                30.249999999999993
+              ],
+              "role": "Input"
+            },
+            {
+              "box": [
+                27,
+                49.50000000000001,
+                313,
+                18.499999999999993
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.50000000000001,
+                313,
+                18.499999999999993
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                223,
+                85.53999999999999,
+                126,
+                27.289999999999992
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                223,
+                85.53999999999999,
+                56,
+                27.289999999999992
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                290,
+                85.53999999999999,
+                56,
+                27.289999999999992
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            380,
+            167
+          ]
+        },
+        "delete": {
+          "client": [
+            6.5,
+            29,
+            370,
+            147.5
+          ],
+          "roles": [
+            {
+              "box": [
+                20,
+                20,
+                330,
+                107
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                20,
+                20,
+                330,
+                17.5
+              ],
+              "role": "Label"
+            },
+            {
+              "box": [
+                20,
+                20,
+                330,
+                17.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                20,
+                43.5,
+                330,
+                34.5
+              ],
+              "role": "Detail"
+            },
+            {
+              "box": [
+                20,
+                43.5,
+                330,
+                34.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                230,
+                94,
+                120,
+                33
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                233,
+                94,
+                54,
+                33
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                293,
+                94,
+                54,
+                33
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            383,
+            183
+          ]
+        },
+        "foreground": false,
+        "metrics": {
+          "bookmark": {
+            "baseline": 19.547,
+            "clip": [
+              9,
+              6.210000000000008,
+              313,
+              18.5
+            ],
+            "controls": 7,
+            "editMs": 1.482416,
+            "editSettledMs": 64.5425,
+            "end": [
+              111,
+              419
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "height": 16.25,
+            "home": [
+              0,
+              0
+            ],
+            "longWidth": 331,
+            "netHeapBytes": 1549664,
+            "openAndTabMs": 21.567833,
+            "paste": "a首行d",
+            "return": [
+              111,
+              419
+            ],
+            "selection": [
+              1,
+              2
+            ],
+            "settledMs": 87.439,
+            "x": 11,
+            "drawClip": [
+              9,
+              7,
+              313,
+              16.25
+            ]
+          },
+          "rename": {
+            "baseline": 19.547,
+            "clip": [
+              9,
+              6,
+              262,
+              18.5
+            ],
+            "controls": 6,
+            "editMs": 4.917833,
+            "editSettledMs": 74.981625,
+            "end": [
+              111,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "height": 16.25,
+            "home": [
+              0,
+              0
+            ],
+            "longWidth": 750,
+            "netHeapBytes": 4746400,
+            "openAndTabMs": 62.494292,
+            "paste": "a首行d",
+            "return": [
+              111,
+              0
+            ],
+            "selection": [
+              1,
+              2
+            ],
+            "settledMs": 125.435875,
+            "x": 11,
+            "drawClip": [
+              9,
+              7,
+              262,
+              16.25
+            ]
+          }
+        },
+        "rename": {
+          "client": [
+            6.5,
+            29,
+            320,
+            116.5
+          ],
+          "roles": [
+            {
+              "box": [
+                20,
+                20,
+                280,
+                75.53999999999999
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                20,
+                20,
+                280,
+                30.25
+              ],
+              "role": "Input"
+            },
+            {
+              "box": [
+                29,
+                26,
+                262,
+                18.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26,
+                262,
+                18.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                180,
+                62.25,
+                120,
+                33.28999999999999
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                183,
+                62.25,
+                54,
+                33.28999999999999
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                243,
+                62.25,
+                54,
+                33.28999999999999
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            333,
+            152
+          ]
+        }
+      },
+      "light": {
+        "bookmark": {
+          "client": [
+            6.5,
+            29,
+            367,
+            131.5
+          ],
+          "roles": [
+            {
+              "box": [
+                18,
+                18,
+                331,
+                94.82999999999998
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                18,
+                18,
+                331,
+                17.29
+              ],
+              "role": "Label"
+            },
+            {
+              "box": [
+                18,
+                18,
+                331,
+                17.29
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                18,
+                43.29,
+                331,
+                30.249999999999993
+              ],
+              "role": "Input"
+            },
+            {
+              "box": [
+                27,
+                49.50000000000001,
+                313,
+                18.499999999999993
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.50000000000001,
+                313,
+                18.499999999999993
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                223,
+                85.53999999999999,
+                126,
+                27.289999999999992
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                223,
+                85.53999999999999,
+                56,
+                27.289999999999992
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                290,
+                85.53999999999999,
+                56,
+                27.289999999999992
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            380,
+            167
+          ]
+        },
+        "delete": {
+          "client": [
+            6.5,
+            29,
+            370,
+            147.5
+          ],
+          "roles": [
+            {
+              "box": [
+                20,
+                20,
+                330,
+                107
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                20,
+                20,
+                330,
+                17.5
+              ],
+              "role": "Label"
+            },
+            {
+              "box": [
+                20,
+                20,
+                330,
+                17.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                20,
+                43.5,
+                330,
+                34.5
+              ],
+              "role": "Detail"
+            },
+            {
+              "box": [
+                20,
+                43.5,
+                330,
+                34.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                230,
+                94,
+                120,
+                33
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                233,
+                94,
+                54,
+                33
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                293,
+                94,
+                54,
+                33
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            383,
+            183
+          ]
+        },
+        "foreground": false,
+        "metrics": {
+          "bookmark": {
+            "baseline": 19.547,
+            "clip": [
+              9,
+              6.210000000000008,
+              313,
+              18.5
+            ],
+            "controls": 7,
+            "editMs": 1.832166,
+            "editSettledMs": 70.417041,
+            "end": [
+              111,
+              419
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "height": 16.25,
+            "home": [
+              0,
+              0
+            ],
+            "longWidth": 331,
+            "netHeapBytes": 1533920,
+            "openAndTabMs": 23.054709,
+            "paste": "a首行d",
+            "return": [
+              111,
+              419
+            ],
+            "selection": [
+              1,
+              2
+            ],
+            "settledMs": 83.215584,
+            "x": 11,
+            "drawClip": [
+              9,
+              7,
+              313,
+              16.25
+            ]
+          },
+          "rename": {
+            "baseline": 19.547,
+            "clip": [
+              9,
+              6,
+              262,
+              18.5
+            ],
+            "controls": 6,
+            "editMs": 5.088834,
+            "editSettledMs": 67.223584,
+            "end": [
+              111,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "height": 16.25,
+            "home": [
+              0,
+              0
+            ],
+            "longWidth": 750,
+            "netHeapBytes": 4765104,
+            "openAndTabMs": 63.721875,
+            "paste": "a首行d",
+            "return": [
+              111,
+              0
+            ],
+            "selection": [
+              1,
+              2
+            ],
+            "settledMs": 131.5585,
+            "x": 11,
+            "drawClip": [
+              9,
+              7,
+              262,
+              16.25
+            ]
+          }
+        },
+        "rename": {
+          "client": [
+            6.5,
+            29,
+            320,
+            116.5
+          ],
+          "roles": [
+            {
+              "box": [
+                20,
+                20,
+                280,
+                75.53999999999999
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                20,
+                20,
+                280,
+                30.25
+              ],
+              "role": "Input"
+            },
+            {
+              "box": [
+                29,
+                26,
+                262,
+                18.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26,
+                262,
+                18.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                180,
+                62.25,
+                120,
+                33.28999999999999
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                183,
+                62.25,
+                54,
+                33.28999999999999
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                243,
+                62.25,
+                54,
+                33.28999999999999
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            333,
+            152
+          ]
+        }
+      }
+    },
+    "before": {
+      "dark": {
+        "bookmark": {
+          "client": [
+            6.5,
+            29,
+            367,
+            131.5
+          ],
+          "roles": [
+            {
+              "box": [
+                18,
+                18,
+                331,
+                95
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                18,
+                18,
+                331,
+                17.5
+              ],
+              "role": "Label"
+            },
+            {
+              "box": [
+                18,
+                18,
+                331,
+                17.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                18,
+                43.5,
+                331,
+                30
+              ],
+              "role": "Input"
+            },
+            {
+              "box": [
+                24.5,
+                48.5,
+                317,
+                22
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.5,
+                313,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.5,
+                313,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.5,
+                305.5,
+                16.91009521484375
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.5,
+                313,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.5,
+                313,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                14,
+                44.5,
+                351,
+                26
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                223,
+                85.5,
+                126,
+                27.5
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                223,
+                85.5,
+                56,
+                27.5
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                290,
+                85.5,
+                56,
+                27.5
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            380,
+            167
+          ]
+        },
+        "delete": {
+          "client": [
+            6.5,
+            29,
+            370,
+            147.5
+          ],
+          "roles": [
+            {
+              "box": [
+                20,
+                20,
+                330,
+                107
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                20,
+                20,
+                330,
+                17.5
+              ],
+              "role": "Label"
+            },
+            {
+              "box": [
+                20,
+                20,
+                330,
+                17.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                20,
+                43.5,
+                330,
+                34.5
+              ],
+              "role": "Detail"
+            },
+            {
+              "box": [
+                20,
+                43.5,
+                330,
+                34.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                230,
+                94,
+                120,
+                33
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                233,
+                94,
+                54,
+                33
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                293,
+                94,
+                54,
+                33
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            383,
+            183
+          ]
+        },
+        "foreground": false,
+        "metrics": {
+          "bookmark": {
+            "baseline": 20,
+            "clip": [
+              6.5,
+              5,
+              317,
+              22
+            ],
+            "controls": 7,
+            "editMs": 4.018917,
+            "editSettledMs": 71.938042,
+            "end": [
+              111,
+              412
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "height": 16,
+            "home": [
+              111,
+              -2
+            ],
+            "longWidth": 331,
+            "netHeapBytes": 1146448,
+            "openAndTabMs": 25.376208,
+            "paste": "a首行  次行d",
+            "return": [
+              111,
+              0
+            ],
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 91.730917,
+            "x": 9
+          },
+          "rename": {
+            "baseline": 13,
+            "clip": [
+              -2.5,
+              -2,
+              284,
+              23
+            ],
+            "controls": 6,
+            "editMs": 5.532417,
+            "editSettledMs": 74.948125,
+            "end": [
+              111,
+              -2
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "height": 16,
+            "home": [
+              111,
+              -2
+            ],
+            "longWidth": 750,
+            "netHeapBytes": 4702256,
+            "openAndTabMs": 63.073125,
+            "paste": "a首行  次行d",
+            "return": [
+              111,
+              -2
+            ],
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 133.177375,
+            "x": 0
+          }
+        },
+        "rename": {
+          "client": [
+            6.5,
+            29,
+            320,
+            115.5
+          ],
+          "roles": [
+            {
+              "box": [
+                20,
+                20,
+                280,
+                75.5
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                20,
+                20,
+                280,
+                30.5
+              ],
+              "role": "Input"
+            },
+            {
+              "box": [
+                26.5,
+                25,
+                266,
+                22.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26.5,
+                262,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26.5,
+                262,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26.5,
+                52,
+                16.91009521484375
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26.5,
+                262,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26.5,
+                262,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                16,
+                21.5,
+                91,
+                26
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                180,
+                62.5,
+                120,
+                33
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                183,
+                62.5,
+                54,
+                33
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                243,
+                62.5,
+                54,
+                33
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            333,
+            151
+          ]
+        }
+      },
+      "light": {
+        "bookmark": {
+          "client": [
+            6.5,
+            29,
+            367,
+            131.5
+          ],
+          "roles": [
+            {
+              "box": [
+                18,
+                18,
+                331,
+                95
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                18,
+                18,
+                331,
+                17.5
+              ],
+              "role": "Label"
+            },
+            {
+              "box": [
+                18,
+                18,
+                331,
+                17.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                18,
+                43.5,
+                331,
+                30
+              ],
+              "role": "Input"
+            },
+            {
+              "box": [
+                24.5,
+                48.5,
+                317,
+                22
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.5,
+                313,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.5,
+                313,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.5,
+                305.5,
+                16.91009521484375
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.5,
+                313,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                27,
+                49.5,
+                313,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                13,
+                44.5,
+                352,
+                26
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                223,
+                85.5,
+                126,
+                27.5
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                223,
+                85.5,
+                56,
+                27.5
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                290,
+                85.5,
+                56,
+                27.5
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            380,
+            167
+          ]
+        },
+        "delete": {
+          "client": [
+            6.5,
+            29,
+            370,
+            147.5
+          ],
+          "roles": [
+            {
+              "box": [
+                20,
+                20,
+                330,
+                107
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                20,
+                20,
+                330,
+                17.5
+              ],
+              "role": "Label"
+            },
+            {
+              "box": [
+                20,
+                20,
+                330,
+                17.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                20,
+                43.5,
+                330,
+                34.5
+              ],
+              "role": "Detail"
+            },
+            {
+              "box": [
+                20,
+                43.5,
+                330,
+                34.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                230,
+                94,
+                120,
+                33
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                233,
+                94,
+                54,
+                33
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                293,
+                94,
+                54,
+                33
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            383,
+            183
+          ]
+        },
+        "foreground": false,
+        "metrics": {
+          "bookmark": {
+            "baseline": 20,
+            "clip": [
+              6.5,
+              5,
+              317,
+              22
+            ],
+            "controls": 7,
+            "editMs": 4.583625,
+            "editSettledMs": 74.66025,
+            "end": [
+              111,
+              412
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "height": 16,
+            "home": [
+              111,
+              -2
+            ],
+            "longWidth": 331,
+            "netHeapBytes": 1104992,
+            "openAndTabMs": 26.126708,
+            "paste": "a首行  次行d",
+            "return": [
+              111,
+              0
+            ],
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 87.903166,
+            "x": 9
+          },
+          "rename": {
+            "baseline": 13,
+            "clip": [
+              -2.5,
+              -2,
+              284,
+              23
+            ],
+            "controls": 6,
+            "editMs": 5.669375,
+            "editSettledMs": 75.7655,
+            "end": [
+              111,
+              -2
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "height": 16,
+            "home": [
+              111,
+              -2
+            ],
+            "longWidth": 750,
+            "netHeapBytes": 4684720,
+            "openAndTabMs": 65.117417,
+            "paste": "a首行  次行d",
+            "return": [
+              111,
+              -2
+            ],
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 135.172708,
+            "x": 0
+          }
+        },
+        "rename": {
+          "client": [
+            6.5,
+            29,
+            320,
+            115.5
+          ],
+          "roles": [
+            {
+              "box": [
+                20,
+                20,
+                280,
+                75.5
+              ],
+              "role": "Stack"
+            },
+            {
+              "box": [
+                20,
+                20,
+                280,
+                30.5
+              ],
+              "role": "Input"
+            },
+            {
+              "box": [
+                26.5,
+                25,
+                266,
+                22.5
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26.5,
+                262,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26.5,
+                262,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26.5,
+                52,
+                16.91009521484375
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26.5,
+                262,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                29,
+                26.5,
+                262,
+                17
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                15,
+                21.5,
+                92,
+                26
+              ],
+              "role": ""
+            },
+            {
+              "box": [
+                180,
+                62.5,
+                120,
+                33
+              ],
+              "role": "Actions"
+            },
+            {
+              "box": [
+                183,
+                62.5,
+                54,
+                33
+              ],
+              "role": "Cancel"
+            },
+            {
+              "box": [
+                243,
+                62.5,
+                54,
+                33
+              ],
+              "role": "Accept"
+            }
+          ],
+          "window": [
+            333,
+            151
+          ]
+        }
+      }
+    }
+  },
+  "pairs": [
+    {
+      "after": {
+        "bookmark": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6.210000000000008,
+            313,
+            18.5
+          ],
+          "controls": 7,
+          "editMs": 2.658792,
+          "editSettledMs": 72.766875,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 1647136,
+          "openAndTabMs": 23.749,
+          "settledMs": 86.033,
+          "x": 11
+        },
+        "rename": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6,
+            262,
+            18.5
+          ],
+          "controls": 6,
+          "editMs": 4.832834,
+          "editSettledMs": 74.919167,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 4703264,
+          "openAndTabMs": 57.447333,
+          "settledMs": 123.2015,
+          "x": 11
+        }
+      },
+      "before": {
+        "bookmark": {
+          "baseline": 20,
+          "clip": [
+            6.5,
+            5,
+            317,
+            22
+          ],
+          "controls": 7,
+          "editMs": 6.225333,
+          "editSettledMs": 69.409166,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 1535456,
+          "openAndTabMs": 25.1435,
+          "settledMs": 95.313,
+          "x": 9
+        },
+        "rename": {
+          "baseline": 13,
+          "clip": [
+            -2.5,
+            -2,
+            284,
+            23
+          ],
+          "controls": 6,
+          "editMs": 5.584917,
+          "editSettledMs": 75.68975,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 4709840,
+          "openAndTabMs": 68.567917,
+          "settledMs": 138.615542,
+          "x": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "bookmark": {
+          "baseline": 20,
+          "clip": [
+            6.5,
+            5,
+            317,
+            22
+          ],
+          "controls": 7,
+          "editMs": 4.523042,
+          "editSettledMs": 73.353584,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 1532720,
+          "openAndTabMs": 27.8525,
+          "settledMs": 88.226375,
+          "x": 9
+        },
+        "rename": {
+          "baseline": 13,
+          "clip": [
+            -2.5,
+            -2,
+            284,
+            23
+          ],
+          "controls": 6,
+          "editMs": 5.617959,
+          "editSettledMs": 75.71525,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 4669024,
+          "openAndTabMs": 65.38775,
+          "settledMs": 135.432667,
+          "x": 0
+        }
+      },
+      "after": {
+        "bookmark": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6.210000000000008,
+            313,
+            18.5
+          ],
+          "controls": 7,
+          "editMs": 1.869833,
+          "editSettledMs": 70.5645,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 1583824,
+          "openAndTabMs": 22.96525,
+          "settledMs": 88.888541,
+          "x": 11
+        },
+        "rename": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6,
+            262,
+            18.5
+          ],
+          "controls": 6,
+          "editMs": 4.19075,
+          "editSettledMs": 67.670333,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 4714176,
+          "openAndTabMs": 65.515333,
+          "settledMs": 126.03925,
+          "x": 11
+        }
+      }
+    },
+    {
+      "after": {
+        "bookmark": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6.210000000000008,
+            313,
+            18.5
+          ],
+          "controls": 7,
+          "editMs": 2.670583,
+          "editSettledMs": 72.776166,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 1556224,
+          "openAndTabMs": 23.908667,
+          "settledMs": 94.054208,
+          "x": 11
+        },
+        "rename": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6,
+            262,
+            18.5
+          ],
+          "controls": 6,
+          "editMs": 4.4455,
+          "editSettledMs": 70.326542,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 4718368,
+          "openAndTabMs": 62.180958,
+          "settledMs": 129.582125,
+          "x": 11
+        }
+      },
+      "before": {
+        "bookmark": {
+          "baseline": 20,
+          "clip": [
+            6.5,
+            5,
+            317,
+            22
+          ],
+          "controls": 7,
+          "editMs": 5.103625,
+          "editSettledMs": 70.936333,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 1552864,
+          "openAndTabMs": 29.783708,
+          "settledMs": 94.201833,
+          "x": 9
+        },
+        "rename": {
+          "baseline": 13,
+          "clip": [
+            -2.5,
+            -2,
+            284,
+            23
+          ],
+          "controls": 6,
+          "editMs": 5.477041,
+          "editSettledMs": 75.573,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 4670208,
+          "openAndTabMs": 64.919166,
+          "settledMs": 126.6195,
+          "x": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "bookmark": {
+          "baseline": 20,
+          "clip": [
+            6.5,
+            5,
+            317,
+            22
+          ],
+          "controls": 7,
+          "editMs": 5.418791,
+          "editSettledMs": 68.84525,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 1535440,
+          "openAndTabMs": 26.319792,
+          "settledMs": 96.263167,
+          "x": 9
+        },
+        "rename": {
+          "baseline": 13,
+          "clip": [
+            -2.5,
+            -2,
+            284,
+            23
+          ],
+          "controls": 6,
+          "editMs": 5.415416,
+          "editSettledMs": 75.477583,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 4689360,
+          "openAndTabMs": 63.861958,
+          "settledMs": 124.971166,
+          "x": 0
+        }
+      },
+      "after": {
+        "bookmark": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6.210000000000008,
+            313,
+            18.5
+          ],
+          "controls": 7,
+          "editMs": 2.37025,
+          "editSettledMs": 67.855,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 1552224,
+          "openAndTabMs": 24.436,
+          "settledMs": 94.517417,
+          "x": 11
+        },
+        "rename": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6,
+            262,
+            18.5
+          ],
+          "controls": 6,
+          "editMs": 4.184583,
+          "editSettledMs": 68.636083,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 4747456,
+          "openAndTabMs": 62.710084,
+          "settledMs": 132.867209,
+          "x": 11
+        }
+      }
+    },
+    {
+      "after": {
+        "bookmark": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6.210000000000008,
+            313,
+            18.5
+          ],
+          "controls": 7,
+          "editMs": 2.59375,
+          "editSettledMs": 71.503666,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 1557728,
+          "openAndTabMs": 27.57375,
+          "settledMs": 91.743333,
+          "x": 11
+        },
+        "rename": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6,
+            262,
+            18.5
+          ],
+          "controls": 6,
+          "editMs": 4.490208,
+          "editSettledMs": 74.569708,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 4727392,
+          "openAndTabMs": 60.552917,
+          "settledMs": 130.595167,
+          "x": 11
+        }
+      },
+      "before": {
+        "bookmark": {
+          "baseline": 20,
+          "clip": [
+            6.5,
+            5,
+            317,
+            22
+          ],
+          "controls": 7,
+          "editMs": 4.429375,
+          "editSettledMs": 72.255083,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 1537024,
+          "openAndTabMs": 23.097334,
+          "settledMs": 88.9915,
+          "x": 9
+        },
+        "rename": {
+          "baseline": 13,
+          "clip": [
+            -2.5,
+            -2,
+            284,
+            23
+          ],
+          "controls": 6,
+          "editMs": 5.53675,
+          "editSettledMs": 68.585417,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 4672672,
+          "openAndTabMs": 66.524083,
+          "settledMs": 134.752583,
+          "x": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "bookmark": {
+          "baseline": 20,
+          "clip": [
+            6.5,
+            5,
+            317,
+            22
+          ],
+          "controls": 7,
+          "editMs": 6.179333,
+          "editSettledMs": 68.993125,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 1558640,
+          "openAndTabMs": 31.015125,
+          "settledMs": 99.038584,
+          "x": 9
+        },
+        "rename": {
+          "baseline": 13,
+          "clip": [
+            -2.5,
+            -2,
+            284,
+            23
+          ],
+          "controls": 6,
+          "editMs": 4.647125,
+          "editSettledMs": 65.346834,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 4678512,
+          "openAndTabMs": 65.815167,
+          "settledMs": 131.112709,
+          "x": 0
+        }
+      },
+      "after": {
+        "bookmark": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6.210000000000008,
+            313,
+            18.5
+          ],
+          "controls": 7,
+          "editMs": 2.311625,
+          "editSettledMs": 72.437875,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 1575120,
+          "openAndTabMs": 25.1565,
+          "settledMs": 90.6015,
+          "x": 11
+        },
+        "rename": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6,
+            262,
+            18.5
+          ],
+          "controls": 6,
+          "editMs": 3.997584,
+          "editSettledMs": 68.482917,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 4717264,
+          "openAndTabMs": 63.140833,
+          "settledMs": 133.206166,
+          "x": 11
+        }
+      }
+    },
+    {
+      "after": {
+        "bookmark": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6.210000000000008,
+            313,
+            18.5
+          ],
+          "controls": 7,
+          "editMs": 3.098833,
+          "editSettledMs": 73.180875,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 1584768,
+          "openAndTabMs": 28.777291,
+          "settledMs": 96.95425,
+          "x": 11
+        },
+        "rename": {
+          "baseline": 19.547,
+          "clip": [
+            9,
+            6,
+            262,
+            18.5
+          ],
+          "controls": 6,
+          "editMs": 4.720375,
+          "editSettledMs": 74.843958,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16.25,
+          "netHeapBytes": 4737920,
+          "openAndTabMs": 62.76,
+          "settledMs": 122.972959,
+          "x": 11
+        }
+      },
+      "before": {
+        "bookmark": {
+          "baseline": 20,
+          "clip": [
+            6.5,
+            5,
+            317,
+            22
+          ],
+          "controls": 7,
+          "editMs": 6.566459,
+          "editSettledMs": 70.707792,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 1543152,
+          "openAndTabMs": 30.645459,
+          "settledMs": 100.434667,
+          "x": 9
+        },
+        "rename": {
+          "baseline": 13,
+          "clip": [
+            -2.5,
+            -2,
+            284,
+            23
+          ],
+          "controls": 6,
+          "editMs": 5.095042,
+          "editSettledMs": 75.195709,
+          "font": "Sarasa-Mono-SC-Light",
+          "height": 16,
+          "netHeapBytes": 4651040,
+          "openAndTabMs": 64.634625,
+          "settledMs": 134.682291,
+          "x": 0
+        }
+      }
+    }
+  ]
+}

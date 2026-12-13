@@ -29,7 +29,7 @@ import AppKit
         let foreground = ProcessInfo.processInfo.environment["TEXEED_FIXED_PROMPT_FOREGROUND"] == "1"
         let owner = TeXeedWindow(contentRect: NSRect(x: -3400, y: -1800, width: 880, height: 660),
                                  styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        owner.appearance = NSAppearance(named: .darkAqua)
+        owner.appearance = NSAppearance(named: ProcessInfo.processInfo.environment["PROMPT_THEME"] == "light" ? .aqua : .darkAqua)
         let source = ActionButton("原控件", fire: {})
         source.frame = NSRect(x: 12, y: 15, width: 130, height: 30)
         owner.contentView?.addSubview(source)
@@ -101,8 +101,76 @@ import AppKit
             try key(dialog,48,"\u{19}",.shift); try check(dialog.firstResponder === field.currentEditor(), "Reverse Tab did not reach field")
         }
 
+        var metrics: [String: Any] = [:]
+        func heap() -> Int {
+            var stats = malloc_statistics_t()
+            malloc_zone_statistics(nil, &stats)
+            return stats.size_in_use
+        }
+        func elapsed(_ start: UInt64) -> Double {
+            Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
+        }
+        func measure(_ name: String, _ dialog: NSWindow, _ field: NSTextField, _ start: UInt64, _ prior: Int) async throws {
+            dialog.contentView?.layoutSubtreeIfNeeded()
+            let entry = elapsed(start)
+            try await Task.sleep(for: .milliseconds(60))
+            let settled = elapsed(start)
+            let editing = DispatchTime.now().uptimeNanoseconds
+            for index in 0..<10 {
+                _ = try replace(field, "合成 abc 012" + String(repeating: "春", count: index % 2 == 0 ? 30 : 0))
+                dialog.contentView?.layoutSubtreeIfNeeded()
+            }
+            let edit = elapsed(editing)
+            try await Task.sleep(for: .milliseconds(60))
+            let end = elapsed(editing), delta = heap() - prior
+            let editor = try need(field.currentEditor() as? NSTextView, "missing editor")
+            let layout = try need(editor.layoutManager, "missing layout")
+            layout.ensureLayout(for: try need(editor.textContainer, "missing container"))
+            let clip = try need(editor.superview, "missing clip").frame
+            let frame = editor.convert(editor.bounds, to: field)
+            let line = layout.lineFragmentRect(forGlyphAt: 0, effectiveRange: nil)
+            let glyph = layout.location(forGlyphAt: 0)
+            let controls = views(try need(dialog.contentView, "content")).filter {
+                $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+            }.count
+            var sample: [String:Any] = ["openAndTabMs":entry, "settledMs":settled, "editMs":edit, "editSettledMs":end,
+                "netHeapBytes":delta, "controls":controls, "font":editor.font?.fontName ?? "",
+                "clip":[clip.minX,clip.minY,clip.width,clip.height], "height":line.height,
+                "x":frame.minX + editor.textContainerOrigin.x + glyph.x,
+                "baseline":frame.minY + editor.textContainerOrigin.y + line.minY + glyph.y]
+            if let output = ProcessInfo.processInfo.environment["PROMPT_CAPTURE"] {
+                func capture(_ suffix: String) throws {
+                    let file = URL(fileURLWithPath: output).appendingPathComponent(name + suffix + ".pdf")
+                    try field.dataWithPDF(inside: field.bounds).write(to: file)
+                }
+                try capture("-editing")
+                try key(dialog,48,"\t")
+                try capture("-idle")
+                try key(dialog,48,"\u{19}",.shift)
+                let long = try replace(field, String(repeating: "0123456789", count: 11) + "尾")
+                sample["longWidth"] = field.frame.width
+                try key(dialog,115,"\u{f729}")
+                sample["home"] = [long.selectedRange().location, Int(long.visibleRect.minX)]
+                try key(dialog,119,"\u{f72b}")
+                sample["end"] = [long.selectedRange().location, Int(long.visibleRect.minX)]
+                try key(dialog,48,"\t")
+                try key(dialog,48,"\u{19}",.shift)
+                sample["return"] = [long.selectedRange().location, Int(long.visibleRect.minX)]
+                let paste = try replace(field, "abcd")
+                paste.setSelectedRange(NSRange(location: 1, length: 2))
+                let board = NSPasteboard.withUniqueName()
+                defer { board.releaseGlobally() }
+                board.setString("首行\r\n次行", forType: .string)
+                try check(paste.readSelection(from: board, type: .string), "paste failed")
+                sample["paste"] = paste.string
+                sample["selection"] = [paste.selectedRange().location,paste.selectedRange().length]
+            }
+            metrics[name] = sample
+        }
+
         var renamed: [String] = []
         var saveStarted = false
+        let renameHeap = heap(), renameStart = DispatchTime.now().uptimeNanoseconds
         let rename = try await open("RenameConversation") {
             AIFixedPrompt.rename("原题会话", over: owner) { text in
                 saveStarted = true
@@ -114,10 +182,11 @@ import AppKit
         let (_, renameField, renameCancel, renameAccept) = try children(rename)
         let title = try need(renameField, "no title")
         try editKeys(rename, field: title, cancel: renameCancel, accept: renameAccept, initial: "原题会话")
+        try await measure("rename", rename, title, renameStart, renameHeap)
         _ = try replace(title, "  ")
         try check(!renameAccept.isEnabled, "Whitespace did not disable rename")
         try key(rename,36,"\r")
-        try check(NSApp.modalWindow === rename && renamed.isEmpty, "Whitespace renamed")
+        try check(rename.firstResponder === title.currentEditor() && NSApp.modalWindow === rename && renamed.isEmpty, "Whitespace renamed")
         _ = try replace(title, String(repeating: "x", count: 80))
         try check(title.frame.width == 542, "Expected 542 points for 80 ASCII: \(title.frame.width)")
         _ = try replace(title, String(repeating: "春", count: 80))
@@ -136,15 +205,17 @@ import AppKit
         let quote = "标签选取样本：Alpha beta gamma delta epsilon zeta eta theta。"
         var labels: [String] = []
         func showBookmark() { AIFixedPrompt.bookmark(quote, over: owner) { labels.append($0) } }
+        let bookHeap = heap(), bookStart = DispatchTime.now().uptimeNanoseconds
         let bookmark = try await open("AddBookmark", action: showBookmark)
         let bookmarkGeometry = try geometry(bookmark)
         let (_, bookField, bookCancel, bookAccept) = try children(bookmark)
         let label = try need(bookField, "no label")
         try editKeys(bookmark, field: label, cancel: bookCancel, accept: bookAccept, initial: "标签选取样本：Alpha beta gamma delta epsilon ze")
+        try await measure("bookmark", bookmark, label, bookStart, bookHeap)
         _ = try replace(label, "  ")
         try check(bookAccept.isEnabled, "Empty bookmark disabled the Add button")
         try key(bookmark,36,"\r")
-        try check(NSApp.modalWindow === bookmark && labels.isEmpty, "Empty bookmark closed")
+        try check(bookmark.firstResponder === label.currentEditor() && NSApp.modalWindow === bookmark && labels.isEmpty, "Empty bookmark closed")
         let longLabel = try replace(label, String(repeating: "段", count: 121))
         try check(longLabel.string.utf16.count == 120, "Bookmark field did not enforce 120 UTF-16 units")
         try key(bookmark,53,"\u{1b}")
@@ -183,7 +254,7 @@ import AppKit
 
         try check(foreground || NSWorkspace.shared.frontmostApplication?.processIdentifier == previous?.processIdentifier,
                   "Probe unexpectedly activated")
-        return ["foreground": foreground, "rename": renameGeometry, "bookmark": bookmarkGeometry, "delete": deleteGeometry]
+        return ["metrics": metrics, "foreground": foreground, "rename": renameGeometry, "bookmark": bookmarkGeometry, "delete": deleteGeometry]
     }
 
     static func until(_ stage: String, _ result: () -> Bool) async throws {

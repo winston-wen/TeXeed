@@ -1,0 +1,175 @@
+{
+  "warmup": {
+    "base": {
+      "dialogControls": 6,
+      "netHeapBytes": 813184,
+      "openedSheet": true,
+      "returnedMilliseconds": 8.364625,
+      "settledMilliseconds": 33.9495,
+      "workspaceControls": 70
+    },
+    "candidate": {
+      "dialogControls": 6,
+      "netHeapBytes": 1297264,
+      "openedSheet": true,
+      "returnedMilliseconds": 5.25625,
+      "settledMilliseconds": 29.256208,
+      "workspaceControls": 70
+    }
+  },
+  "samples": [
+    {
+      "candidate": {
+        "dialogControls": 6,
+        "netHeapBytes": 1236752,
+        "openedSheet": true,
+        "returnedMilliseconds": 7.08525,
+        "settledMilliseconds": 26.680875,
+        "workspaceControls": 70
+      },
+      "base": {
+        "dialogControls": 6,
+        "netHeapBytes": 834432,
+        "openedSheet": true,
+        "returnedMilliseconds": 6.533041,
+        "settledMilliseconds": 28.58925,
+        "workspaceControls": 70
+      }
+    },
+    {
+      "base": {
+        "dialogControls": 6,
+        "netHeapBytes": 792512,
+        "openedSheet": true,
+        "returnedMilliseconds": 8.662334,
+        "settledMilliseconds": 28.040459,
+        "workspaceControls": 70
+      },
+      "candidate": {
+        "dialogControls": 6,
+        "netHeapBytes": 1256224,
+        "openedSheet": true,
+        "returnedMilliseconds": 5.80575,
+        "settledMilliseconds": 22.015416,
+        "workspaceControls": 70
+      }
+    },
+    {
+      "candidate": {
+        "dialogControls": 6,
+        "netHeapBytes": 1235232,
+        "openedSheet": true,
+        "returnedMilliseconds": 6.124833,
+        "settledMilliseconds": 24.975583,
+        "workspaceControls": 70
+      },
+      "base": {
+        "dialogControls": 6,
+        "netHeapBytes": 837744,
+        "openedSheet": true,
+        "returnedMilliseconds": 6.498458,
+        "settledMilliseconds": 28.023125,
+        "workspaceControls": 70
+      }
+    },
+    {
+      "base": {
+        "dialogControls": 6,
+        "netHeapBytes": 825088,
+        "openedSheet": true,
+        "returnedMilliseconds": 6.418333,
+        "settledMilliseconds": 24.235958,
+        "workspaceControls": 70
+      },
+      "candidate": {
+        "dialogControls": 6,
+        "netHeapBytes": 1284032,
+        "openedSheet": true,
+        "returnedMilliseconds": 4.983625,
+        "settledMilliseconds": 24.271209,
+        "workspaceControls": 70
+      }
+    },
+    {
+      "candidate": {
+        "dialogControls": 6,
+        "netHeapBytes": 1275504,
+        "openedSheet": true,
+        "returnedMilliseconds": 5.403709,
+        "settledMilliseconds": 24.650834,
+        "workspaceControls": 70
+      },
+      "base": {
+        "dialogControls": 6,
+        "netHeapBytes": 850848,
+        "openedSheet": true,
+        "returnedMilliseconds": 5.547125,
+        "settledMilliseconds": 22.178042,
+        "workspaceControls": 70
+      }
+    },
+    {
+      "base": {
+        "dialogControls": 6,
+        "netHeapBytes": 804768,
+        "openedSheet": true,
+        "returnedMilliseconds": 5.707416,
+        "settledMilliseconds": 22.055041,
+        "workspaceControls": 70
+      },
+      "candidate": {
+        "dialogControls": 6,
+        "netHeapBytes": 1306176,
+        "openedSheet": true,
+        "returnedMilliseconds": 4.984041,
+        "settledMilliseconds": 22.141541,
+        "workspaceControls": 70
+      }
+    },
+    {
+      "candidate": {
+        "dialogControls": 6,
+        "netHeapBytes": 1280720,
+        "openedSheet": true,
+        "returnedMilliseconds": 7.554625,
+        "settledMilliseconds": 26.207084,
+        "workspaceControls": 70
+      },
+      "base": {
+        "dialogControls": 6,
+        "netHeapBytes": 796592,
+        "openedSheet": true,
+        "returnedMilliseconds": 4.779959,
+        "settledMilliseconds": 19.854709,
+        "workspaceControls": 70
+      }
+    }
+  ],
+  "medians": {
+    "returnedMilliseconds": {
+      "base": 6.418333,
+      "candidate": 5.80575,
+      "pairedDifference": -0.37362500000000054
+    },
+    "settledMilliseconds": {
+      "base": 24.235958,
+      "candidate": 24.650834,
+      "pairedDifference": 0.03525099999999881
+    },
+    "netHeapBytes": {
+      "base": 825088,
+      "candidate": 1275504,
+      "pairedDifference": 458944
+    },
+    "workspaceControls": {
+      "base": 70,
+      "candidate": 70,
+      "pairedDifference": 0
+    },
+    "dialogControls": {
+      "base": 6,
+      "candidate": 6,
+      "pairedDifference": 0
+    }
+  }
+}
