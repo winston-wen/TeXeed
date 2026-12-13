@@ -626,9 +626,15 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .entry-title { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .entry-remove { width:22.89px; height:19.29px; padding:0; margin:0 3px; color:var(--muted) }
 .entry-context-preview { display:block; position:relative; width:calc(100% - 2px); margin:1px; cursor:default; text-align:left; height:25.29px; border:0; padding:0 8px 0 21.06px; background:transparent; font:inherit }
-.entry-context-body { padding:0 3px 4px; white-space:pre-wrap; overflow:auto; max-height:180px }
-.entry-context-body img { max-width:100%; max-height:140px; object-fit:contain }
-.branch-reference-excerpt { max-height:140px; overflow:auto; white-space:pre-wrap }
+.entry-context-preview[aria-expanded=true] { margin-bottom:0 }
+.entry-context-body { padding:0 1px 1px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/17.29px var(--sans) }
+.reference-original { min-height:31.29px; max-height:140px; overflow:auto; padding:6px 8px; border:1px solid var(--line); border-radius:4px; user-select:text; cursor:text }
+#entries::-webkit-scrollbar,.reference-original::-webkit-scrollbar { width:14px }
+#entries::-webkit-scrollbar-thumb,.reference-original::-webkit-scrollbar-thumb { background:var(--muted); border:4px solid transparent; background-clip:padding-box }
+.entry-context-body img { display:block; width:100%; height:auto; max-height:140px; object-fit:contain }
+.reference-formula .math { width:max-content; font-size:15px }
+.reference-formula .katex-display { margin:0 }
+.branch-reference-excerpt { max-height:140px; overflow:hidden; white-space:pre-wrap }
 .branch-reference-state { color:var(--muted) }
 .entry-question { width:100%; min-height:30.25px; max-height:140px; field-sizing:content; padding:5px 5px; display:block; font:13px/18px var(--sans) }
 .entry-images { display:flex; flex-wrap:wrap; gap:4px }
@@ -1967,17 +1973,35 @@ function contextText(e){if(e.preview?.kind==='image')return e.preview.alt||e.pre
 function branchOriginEntry(entry){return !!(entry.sourceLocked||entry.isBranchOrigin);}
 function pendingReference(conversation,entry){return !branchOriginEntry(entry)||!(conversation.lastSentAt||conversation.turns.length);}
 function referenceContextHtml(entry){
- if(!branchOriginEntry(entry))return snapshotHtml(entry);
- const anchor=current().branchSource,preview=anchor?.preview;
- const content=preview?.kind==='formula'
-  ?renderRevisionFormula({tex:preview.tex,display:true,raw:'$$'+preview.tex+'$$'})
-  :'<div class="branch-reference-excerpt">'+esc(contextText(entry))+'</div>';
- return content+'<div class="branch-reference-state">'+esc(entry.state||'待提交')+'</div>';
+ const preview=branchOriginEntry(entry)?current().branchSource?.preview:entry.preview;
+ const number=String(preview?.number||'').trim();
+ const fallback=number?'公式 '+(number.startsWith('(')?number:'('+number+')'):preview?.surrounding||entry.quote;
+ const content=preview?.kind==='formula'&&preview.tex
+  ?'<div class="reference-formula" data-fallback="'+esc(fallback)+'">'+renderRevisionFormula({tex:preview.tex,display:true,raw:'$$'+preview.tex+'$$'})+'</div>'
+  :'<div class="branch-reference-excerpt">'+esc(preview?.kind==='image'?contextText(entry):entry.quote||'')+'</div>';
+ const sources=(entry.sources||[]).map(source=>'<div>'+esc(source.file)+'</div><div class="reference-original" role="textbox" aria-readonly="true" tabindex="0">'+esc(source.text)+'</div>').join('');
+ const pages=(entry.pdf||[]).map(p=>'<div>PDF 第 '+esc(p.page)+' 页</div>'+(p.image?'<img alt="所选 PDF 区域" src="data:image/png;base64,'+esc(p.image)+'">':'')).join('');
+ return [content,sources,pages].map(html=>'<div tabindex="0">'+html+'</div>').join('')+
+  '<div class="branch-reference-state">'+esc(entry.state||'待提交')+'</div>';
 }
+function fitReferenceFormulas(root){
+ for(const box of root.querySelectorAll('.reference-formula')){
+  const formula=box.querySelector('.math');
+  if(!formula?.getClientRects().length)continue;
+  const size=formula.getBoundingClientRect();
+  if(size.width>360||size.height>64||formula.querySelector('.render-fallback')){
+   box.textContent=box.dataset.fallback;
+   box.className='branch-reference-excerpt';
+  }
+ }
+}
+let entriesOwner;
 function renderEntries(){
  const c=current(),references=c.entries.filter(e=>pendingReference(c,e));
  c.entries.forEach((e,i)=>e.number=i+1);c.next=c.entries.length+1;
- const scroll=$('entries').scrollTop;
+ const changed=entriesOwner!==c.id;
+ if(changed){entriesOwner=c.id;for(const entry of references)delete entry.contextExpanded;}
+ const scroll=changed?0:$('entries').scrollTop;
  $('entries-button').textContent='引用 · '+references.length;
  $('entries-disclosure').hidden=!references.length;
  $('entries-caption').textContent='引用与批注 · '+references.length;
@@ -3747,6 +3771,7 @@ function positionComposerItems(){
  const width=Math.min(innerWidth,480,Math.max(230,area.width-24));
  popup.style.width=width+'px';
  popup.style.setProperty('--items-scroll-limit',Math.min(260,Math.max(40,area.height*.35))+'px');
+ if(popup.id==='entries-dialog')fitReferenceFormulas(popup);
  const height=popup.getBoundingClientRect().height,above=r.top-height;
  popup.style.left=Math.max(0,Math.min(r.left,innerWidth-width))+'px';
  popup.style.top=(above>=0?above:r.bottom+height<=innerHeight?r.bottom:Math.max(0,Math.min(r.top,innerHeight-height)))+'px';
@@ -3910,6 +3935,7 @@ $('entries').addEventListener('click',event=>{
  button.setAttribute('aria-expanded',String(entry.contextExpanded));
  body.hidden=!entry.contextExpanded;
  if(entry.contextExpanded&&!body.dataset.rendered){body.innerHTML=referenceContextHtml(entry);body.dataset.rendered='true';}
+ if(entry.contextExpanded)fitReferenceFormulas(body);
  persist();
 });
 $('entries').addEventListener('keydown',event=>{

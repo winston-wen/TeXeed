@@ -684,4 +684,5 @@ struct AIAnnotationDetail: Decodable {
     let reference: AIReference
     let images: [AIPastedQuoteImage]
     let pdfPreviewImage: String?
+    var additionalPdfPreviews: [String?]? = nil
 }

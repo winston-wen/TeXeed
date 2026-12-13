@@ -342,6 +342,7 @@ enum ProjectFileRenameConflict: Error {
         if root == newRoot, id == nil || id == selectedID { return }
         if root != nil { retireActiveWork() }
         queuedReveal = nil
+        entriesController.resetContext()
         root = newRoot
         view.setProjectRoot(newRoot)
         selectedID = id
@@ -487,6 +488,7 @@ enum ProjectFileRenameConflict: Error {
         var projected = value
         let nextID = selection ?? value.activeConversationId
         if selectedID != nextID {
+            entriesController.resetContext()
             foldEdits.removeAll(keepingCapacity: true)
             headingEdits.removeAll(keepingCapacity: true)
         }
@@ -1566,9 +1568,6 @@ enum ProjectFileRenameConflict: Error {
                     text: inlineDrafts[scope]?[reference.id]?.text ?? reference.text, toggle: toggle, remove: remove,
                     change: { [weak self] text, image, confirm in
                         self?.stageInlineReference(scope, id: reference.id, text: text, image: image, confirm: confirm)
-                    }, openSource: { [weak self] in
-                        self?.itemsPopover.close()
-                        self?.openReference(reference)
                     }, loadDetail: {
                         var request = BridgeRequest("aiAnnotationDetail")
                         request.root = scope.root

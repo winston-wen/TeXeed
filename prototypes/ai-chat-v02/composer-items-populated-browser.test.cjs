@@ -20,7 +20,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       c.draft='主草稿不动';
       c.entries=[
         {id:'source',number:1,title:'main.tex · 源码批注',question:'源码批注',sources:[{file:'main.tex',text:'合成源文'}],selected:true},
-        {id:'pdf',number:2,title:'PDF 第 1 页',question:'PDF 批注',selected:true}
+        {id:'pdf',number:2,title:'PDF 第 1 页',question:'PDF 批注',pdf:[2,2,1].map(page=>({page,image:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='})),selected:true}
       ];
       const canvas=document.createElement('canvas');canvas.width=36;canvas.height=16;
       canvas.getContext('2d').fillRect(0,0,36,16);
@@ -68,6 +68,32 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await focus(),'source');
     await page.locator('[data-preview=source]').click();
     assert.match(await page.locator('[data-entry=source] .entry-context-body').innerText(), /合成源文/);
+    const formulas=await page.evaluate(()=>{
+      const fixture=document.createElement('div');
+      document.body.append(fixture);
+      fixture.innerHTML=['x','x+'.repeat(100)+'x'].map(tex=>referenceContextHtml({preview:{kind:'formula',tex,number:'3'}})).join('');
+      fitReferenceFormulas(fixture);
+      const result=[fixture.querySelectorAll('.reference-formula .math').length,fixture.querySelector('.branch-reference-excerpt')?.textContent];
+      fixture.remove();
+      return result;
+    });
+    assert.deepEqual(formulas,[1,'公式 (3)']);
+    const original=page.locator('.reference-original');
+    assert.ok(Math.abs((await original.boundingBox()).height-31.29)<0.1);
+    assert.equal(await page.locator('[data-entry=source] .branch-reference-state').innerText(),'待提交');
+    for(let i=1;i<=5;i++){
+      await page.keyboard.press('Tab');
+      if(i===3){
+        await page.keyboard.press('Escape');
+        assert.ok(await original.evaluate(el=>el===document.activeElement));
+      }
+      if(i===5)assert.equal(await focus(),'source');
+    }
+    await page.locator('[data-preview=pdf]').click();
+    const pages=page.locator('[data-entry=pdf] .entry-context-body');
+    assert.deepEqual(await pages.locator('div:nth-child(3) > div').allTextContents(),['PDF 第 2 页','PDF 第 2 页','PDF 第 1 页']);
+    assert.equal(await pages.locator('img').count(),3);
+    await page.locator('[data-preview=pdf]').click();
     await page.locator('[data-preview=source]').click();
     await page.locator('[data-question=source]').fill('源码批注甲');
     await page.locator('[data-question=pdf]').fill('PDF 批注乙');

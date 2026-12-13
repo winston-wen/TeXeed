@@ -24,7 +24,7 @@ def png():
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", bitmap) + chunk(b"IEND", b"")
 
 
-def seed(project, home):
+def seed(project, home, long_source=False):
     project.mkdir(parents=True)
     (project / "main.tex").write_text("合成源文")
     thumb = png()
@@ -34,7 +34,7 @@ def seed(project, home):
         {"Id":"ref-source","EntryKind":"reference","Title":"main.tex · 源码批注","Question":"源码批注","Number":1,
          "Sources":[{"File":"main.tex","StartLine":1,"EndLine":1,"Offset":0,"Text":"合成源文","Revision":"0"*64}]},
         {"Id":"ref-pdf","EntryKind":"reference","Title":"PDF 第 1 页","Question":"PDF 批注","Number":2,
-         "PdfBlocks":[{"Page":1,"X":3,"Y":4,"Width":36,"Height":16,"ImageBase64":base}]},
+         "PdfBlocks":[{"Page":page,"X":3,"Y":4,"Width":36,"Height":16,"ImageBase64":base} for page in (2,2,1)]},
         {"Id":"att-file","EntryKind":"attachment","Title":"sample.txt","Number":3,
          "Files":[{"Name":"sample.txt","MimeType":"text/plain","Base64":"ZGF0YQ=="}]},
         {"Id":"att-folder","EntryKind":"attachment","Title":"参考资料","Number":4,
@@ -42,6 +42,8 @@ def seed(project, home):
         {"Id":"att-image","EntryKind":"attachment","Title":"thumb.png","Number":5,
          "Files":[{"Name":"thumb.png","MimeType":"image/png","Base64":base}]}
     ]
+    if long_source:
+        raw[0]["Sources"][0].update(EndLine=20,Text="\n".join(f"第{i}行" for i in range(1,21)))
     index = home / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
     index.parent.mkdir(parents=True)
     index.write_text(json.dumps({"ActiveConversationId":"scenario","Conversations":[
@@ -55,12 +57,12 @@ def compile_probe(sources, binary):
                     HERE/"Probe.swift","-o",binary], check=True, timeout=180)
 
 
-def sample(binary, folder, bridge, measure):
+def sample(binary, folder, bridge, measure, long_source=False):
     folder.mkdir(exist_ok=True)
     project, home = folder/"project", folder/"home"
-    seed(project, home)
+    seed(project, home, long_source)
     env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
-    result = subprocess.run([binary, project, *(["--measure-only"] if measure else [])], env=env,
+    result = subprocess.run([binary, project, *(["--measure-only"] if measure else []), *(["--long"] if long_source else [])], env=env,
                             capture_output=True, text=True, timeout=30)
     (folder/"probe.log").write_text(result.stderr)
     (folder/"geometry.json").write_text(result.stdout)
@@ -119,6 +121,7 @@ def main():
         for build in builds:
             build.result()
     print(json.dumps(sample(binary, work, args.bridge.resolve(), False)))
+    print(json.dumps(sample(binary, work/"long", args.bridge.resolve(), False, True)))
     verify_atomic_bridge(args.bridge.resolve(), work/"atomic")
     if args.baseline:
         variants={"before":work/"baseline","candidate":binary}

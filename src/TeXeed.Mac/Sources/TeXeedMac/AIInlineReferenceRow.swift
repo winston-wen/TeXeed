@@ -9,7 +9,6 @@ import AppKit
         let toggle: ((Bool) -> Void)?
         let remove: (() -> Void)?
         let change: (String, AIPastedQuoteImage?, Bool) -> Void
-        let openSource: () -> Void
         let loadDetail: () async throws -> AIAnnotationDetail
         let formula: ((@escaping (NSImage) -> Void) -> Void)?
     }
@@ -33,6 +32,7 @@ import AppKit
     private var detailLoad: Task<Void, Never>?
     private var detailGeneration = UUID()
     private var appearanceDark: Bool?
+    private var sourceBoxes = [SourceScroll]()
     private var contextPreviews: [NSTextField] = []
     private weak var originFormulaFallback: NSTextField?
     private weak var originState: NSTextField?
@@ -70,7 +70,8 @@ import AppKit
         detailsButton.fire = { [weak self] in self?.toggleContext() }
         context.orientation = .vertical
         context.alignment = .leading
-        context.spacing = 4
+        context.spacing = 0
+        context.edgeInsets = NSEdgeInsets(top: 0, left: 1, bottom: 1, right: 1)
         context.isHidden = true
         textScroll.hasVerticalScroller = true
         textScroll.autohidesScrollers = true
@@ -131,6 +132,7 @@ import AppKit
 
     func display(_ value: Model, dark: Bool) {
         let ref = value.reference
+        originState?.stringValue = ref.state ?? "待提交"
         let previousImageCount = model?.reference.imageCount
         model = value
         setAccessibilityIdentifier("TeXeed.AI.ReferenceRow." + ref.id)
@@ -162,7 +164,10 @@ import AppKit
         guard !showing else { return }
         showing = true
         if model?.reference.imageCount ?? 0 > 0 { requestDetails() }
-        if !context.isHidden { requestDetails(); loadFormula() }
+        if !context.isHidden {
+            if model?.reference.pdfBlocks.isEmpty == false { requestDetails() }
+            loadFormula()
+        }
     }
 
     func stopPresenting() {
@@ -175,9 +180,11 @@ import AppKit
         detailLoad = nil
         contextLoaded = false
         originFormulaFallback?.isHidden = false
-        for item in context.arrangedSubviews where item is NSImageView {
-            context.removeArrangedSubview(item)
-            item.removeFromSuperview()
+        for group in context.arrangedSubviews.compactMap({ $0 as? Section }) {
+            for item in group.arrangedSubviews where item is NSImageView || item is SnapshotFrame {
+                group.removeArrangedSubview(item)
+                item.removeFromSuperview()
+            }
         }
         for thumb in thumbnails { images.removeArrangedSubview(thumb); thumb.removeFromSuperview() }
         thumbnails.removeAll(keepingCapacity: true)
@@ -197,14 +204,15 @@ import AppKit
         textScroll.layer?.borderColor = palette.practiceGuide.cgColor
         rule.layer?.backgroundColor = palette.line.cgColor
         for label in contextPreviews { formatContextText(label, color: palette.ink) }
+        for box in sourceBoxes { box.theme(palette) }
         originState?.textColor = palette.muted
     }
 
     override func layout() {
         super.layout()
         updateTextHeight()
-        for preview in contextPreviews where preview.preferredMaxLayoutWidth != context.bounds.width {
-            preview.preferredMaxLayoutWidth = context.bounds.width
+        for preview in contextPreviews where preview.preferredMaxLayoutWidth != context.bounds.width - 2 {
+            preview.preferredMaxLayoutWidth = max(1, context.bounds.width - 2)
         }
     }
 
@@ -222,41 +230,146 @@ import AppKit
         onGeometryChange?()
     }
 
+    private final class Section: NSStackView {
+        override var acceptsFirstResponder: Bool { true }
+    }
+
+    // WPF keeps the answer, source list and PDF list in the Tab order even when empty.
+    private func section() -> Section {
+        let group = Section()
+        group.orientation = .vertical
+        group.alignment = .leading
+        group.spacing = 0
+        context.addArrangedSubview(group)
+        group.widthAnchor.constraint(equalTo: context.widthAnchor, constant: -2).isActive = true
+        return group
+    }
+
+    func moveFocus(in panel: NSPanel, reverse: Bool) -> Bool {
+        guard !editor.hasMarkedText() else { return false }
+        if panel.firstResponder === editor && !reverse {
+            editor.insertText("\t", replacementRange: editor.selectedRange())
+            return true
+        }
+        guard !context.isHidden else { return false }
+        var stops: [NSView] = [detailsButton]
+        for group in context.arrangedSubviews.compactMap({ $0 as? Section }) {
+            stops.append(group)
+            stops.append(contentsOf: group.arrangedSubviews.compactMap { ($0 as? SourceScroll)?.text })
+        }
+        stops.append(editor)
+        guard let index = stops.firstIndex(where: { panel.firstResponder === $0 }) else { return false }
+        let next = index + (reverse ? -1 : 1)
+        guard stops.indices.contains(next), panel.makeFirstResponder(stops[next]) else { return false }
+        let target = stops[next]
+        if let field = target as? NSTextView, let box = field.enclosingScrollView {
+            box.scrollToVisible(box.bounds)
+        } else if target === detailsButton { target.scrollToVisible(target.bounds) }
+        return true
+    }
+
     private func toggleContext() {
         context.isHidden.toggle()
         detailsButton.expanded = !context.isHidden
-        if !context.isHidden, context.arrangedSubviews.isEmpty, let model {
-            let ref = model.reference
-            if ref.sources.isEmpty && !ref.summary.isEmpty {
-                if ref.protected, let anchor = ref.answerAnchor, anchor.previewKind == "formula" {
+        detailsButton.bottomBorder?.constant = context.isHidden ? -1 : 0
+        if !context.isHidden, context.arrangedSubviews.isEmpty, let ref = model?.reference {
+            let answer = section()
+            if let anchor = ref.answerAnchor {
+                if anchor.previewKind == "formula" {
                     let around = [anchor.previewBefore, anchor.previewAfter].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
                         .filter { !$0.isEmpty }.joined(separator: " … ")
-                    let fallback = anchor.previewNumber.map { "公式 (" + $0 + ")" } ?? (around.isEmpty ? anchor.quote : around)
-                    originFormulaFallback = addContextText(fallback)
+                    let fallback = anchor.previewNumber.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : "公式 (" + $0 + ")" }
+                    originFormulaFallback = addContextText(fallback ?? (around.isEmpty ? anchor.quote : around), in: answer, limited: true)
                 } else {
-                    addContextText(ref.summary)
+                    addContextText(ref.summary, in: answer, limited: true)
                 }
             }
+            let sources = section()
             for source in ref.sources {
-                addContextText(source.file)
-                addContextText(source.text)
+                addContextText(source.file, in: sources)
+                let box = SourceScroll()
+                box.changed = { [weak self] in self?.onGeometryChange?() }
+                box.configure(source.text, palette: Palette(dark: appearanceDark ?? true))
+                sources.addArrangedSubview(box)
+                box.widthAnchor.constraint(equalTo: sources.widthAnchor).isActive = true
+                sourceBoxes.append(box)
             }
-            for region in ref.pdfBlocks { addContextText("PDF 第 \(region.page) 页") }
-            if ref.protected {
-                let state = NSTextField(labelWithString: ref.state ?? "待提交")
-                state.font = .systemFont(ofSize: 13)
-                state.textColor = Palette(dark: appearanceDark ?? true).muted
-                context.addArrangedSubview(state)
-                originState = state
-            } else {
-                context.addArrangedSubview(ActionButton("回到出处", fire: model.openSource))
-            }
+            let pages = section()
+            for region in ref.pdfBlocks { addContextText("PDF 第 \(region.page) 页", in: pages) }
+            let state = NSTextField(labelWithString: ref.state ?? "待提交")
+            state.font = .systemFont(ofSize: 13)
+            state.textColor = Palette(dark: appearanceDark ?? true).muted
+            state.heightAnchor.constraint(equalToConstant: 17.29).isActive = true
+            context.addArrangedSubview(state)
+            originState = state
         }
         if !context.isHidden {
-            if !contextLoaded { requestDetails() }
+            if !contextLoaded && model?.reference.pdfBlocks.isEmpty == false { requestDetails() }
             loadFormula()
         }
         onGeometryChange?()
+    }
+
+    private final class SourceScroll: AIReferenceScroll {
+        let text = NSTextView()
+        private lazy var height = heightAnchor.constraint(equalToConstant: 31.29)
+        func configure(_ source: String, palette: Palette) {
+            borderType = .noBorder
+            installRail()
+            wantsLayer = true
+            layer?.borderWidth = 1
+            layer?.cornerRadius = 4
+            layer?.masksToBounds = true
+            text.isEditable = false
+            text.isSelectable = true
+            text.isRichText = false
+            text.textContainerInset = NSSize(width: 9, height: 7)
+            text.textContainer?.lineFragmentPadding = 0
+            text.textContainer?.widthTracksTextView = true
+            text.isVerticallyResizable = true
+            text.autoresizingMask = [.width]
+            let style = NSMutableParagraphStyle()
+            style.minimumLineHeight = 17.29
+            style.maximumLineHeight = 17.29
+            text.textStorage?.setAttributedString(NSAttributedString(string: source,
+                attributes: [.font: NSFont.systemFont(ofSize: 13), .paragraphStyle: style]))
+            documentView = text
+            theme(palette)
+            height.isActive = true
+        }
+
+        func theme(_ palette: Palette) {
+            tintRail(dark: palette.dark)
+            backgroundColor = palette.editor
+            text.backgroundColor = palette.editor
+            text.textColor = palette.ink
+            layer?.borderColor = palette.practiceGuide.cgColor
+        }
+
+        var changed: (() -> Void)?
+
+        override func layout() {
+            super.layout()
+            if updateHeight() { changed?() }
+        }
+
+        private func updateHeight() -> Bool {
+            guard bounds.width > 0, let manager = text.layoutManager, let container = text.textContainer else { return false }
+            if text.frame.width != contentSize.width { text.setFrameSize(NSSize(width: contentSize.width, height: text.frame.height)) }
+            manager.ensureLayout(for: container)
+            let measured = min(140, max(31.29, manager.usedRect(for: container).height + 14))
+            guard height.constant != measured else { return false }
+            height.constant = measured
+            return true
+        }
+
+        override func scrollWheel(with event: NSEvent) {
+            let y = contentView.bounds.minY
+            if (event.scrollingDeltaY > 0 && y <= 0) ||
+                (event.scrollingDeltaY < 0 && contentView.bounds.maxY >= text.bounds.height) {
+                nextResponder?.scrollWheel(with: event)
+            } else { super.scrollWheel(with: event) }
+        }
     }
 
     private func loadFormula() {
@@ -267,11 +380,9 @@ import AppKit
             guard let self, showing, presentationGeneration == generation else { return }
             formulaLoading = false
             formulaVisible = true
-            if model?.reference.protected == true {
-                originFormulaFallback?.isHidden = true
-                addContextImage(image, label: "所选公式", first: true)
-            } else {
-                addContextImage(image, label: "所选公式")
+            originFormulaFallback?.isHidden = true
+            if let answer = context.arrangedSubviews.first as? Section {
+                addContextImage(image, label: "所选公式", in: answer, at: 0)
             }
         }
     }
@@ -287,8 +398,14 @@ import AppKit
                 detailLoad = nil
                 if !context.isHidden && !contextLoaded {
                     contextLoaded = true
-                    if let base64 = detail.pdfPreviewImage, let data = Data(base64Encoded: base64), let image = NSImage(data: data) {
-                        addContextImage(image, label: "所选 PDF 区域")
+                    let previews = [detail.pdfPreviewImage] + (detail.additionalPdfPreviews ?? [])
+                    if let pages = context.arrangedSubviews.compactMap({ $0 as? Section }).last {
+                        // Insert backwards so missing snapshots never shift a later page onto the wrong caption.
+                        for (index, value) in previews.enumerated().reversed() {
+                            guard index < pages.arrangedSubviews.count, let value,
+                                  let data = Data(base64Encoded: value), let image = NSImage(data: data) else { continue }
+                            addContextImage(image, label: "所选 PDF 区域", in: pages, at: index + 1)
+                        }
                     }
                 }
                 if detail.images.count == self.model?.reference.imageCount && detail.images.count != thumbnails.count {
@@ -303,38 +420,70 @@ import AppKit
                 guard let self, detailGeneration == generation else { return }
                 detailLoad = nil
                 if !Task.isCancelled && !context.isHidden {
-                    addContextText(error.localizedDescription)
+                    if let answer = context.arrangedSubviews.first as? Section { addContextText(error.localizedDescription, in: answer) }
                 }
             }
         }
     }
 
+    private final class ContextLabel: NSTextField {
+        override var intrinsicContentSize: NSSize {
+            var size = super.intrinsicContentSize
+            if size.height > 0 { size.height = max(1, (size.height / 17.29).rounded()) * 17.29 }
+            return size
+        }
+    }
+
     @discardableResult
-    private func addContextText(_ text: String) -> NSTextField {
-        let label = NSTextField(wrappingLabelWithString: text)
+    private func addContextText(_ text: String, in group: Section, limited: Bool = false) -> NSTextField {
+        let label = ContextLabel(wrappingLabelWithString: text)
         label.font = .systemFont(ofSize: 13)
-        label.isSelectable = true
-        label.maximumNumberOfLines = 8
+        label.heightAnchor.constraint(greaterThanOrEqualToConstant: 17.29).isActive = true
+        if limited { label.heightAnchor.constraint(lessThanOrEqualToConstant: 140).isActive = true }
         formatContextText(label, color: Palette(dark: appearanceDark ?? true).ink)
         contextPreviews.append(label)
-        context.addArrangedSubview(label)
-        label.widthAnchor.constraint(equalTo: context.widthAnchor).isActive = true
+        group.addArrangedSubview(label)
+        label.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
         return label
     }
 
     private func formatContextText(_ label: NSTextField, color: NSColor) {
-        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: color]
+        let style = NSMutableParagraphStyle()
+        style.minimumLineHeight = 17.29
+        style.maximumLineHeight = 17.29
+        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13),
+            .foregroundColor: color, .paragraphStyle: style]
         label.attributedStringValue = AIReadingTypography.chatText(label.stringValue, attributes: attributes, emojiRole: .preview)
     }
 
-    private func addContextImage(_ image: NSImage, label: String, first: Bool = false) {
+    private final class SnapshotFrame: NSView {}
+
+    private func addContextImage(_ image: NSImage, label: String, in group: Section, at index: Int) {
         let control = NSImageView(image: image)
-        control.imageScaling = .scaleProportionallyDown
         control.setAccessibilityLabel(label)
-        if first { context.insertArrangedSubview(control, at: 0) }
-        else { context.addArrangedSubview(control) }
-        control.heightAnchor.constraint(equalToConstant: min(140, max(1, image.size.height))).isActive = true
-        control.widthAnchor.constraint(equalTo: context.widthAnchor).isActive = true
+        control.imageScaling = .scaleProportionallyUpOrDown
+        if group === context.arrangedSubviews.first {
+            group.insertArrangedSubview(control, at: index)
+            control.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
+            control.heightAnchor.constraint(equalToConstant: image.size.height).isActive = true
+            control.imageAlignment = .alignLeft
+        } else {
+            let frame = SnapshotFrame()
+            group.insertArrangedSubview(frame, at: index)
+            frame.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
+            control.translatesAutoresizingMaskIntoConstraints = false
+            frame.addSubview(control)
+            control.centerXAnchor.constraint(equalTo: frame.centerXAnchor).isActive = true
+            control.topAnchor.constraint(equalTo: frame.topAnchor).isActive = true
+            control.bottomAnchor.constraint(equalTo: frame.bottomAnchor).isActive = true
+            let ratio = image.size.height / max(1, image.size.width)
+            control.heightAnchor.constraint(equalTo: control.widthAnchor, multiplier: ratio).isActive = true
+            control.widthAnchor.constraint(lessThanOrEqualTo: group.widthAnchor).isActive = true
+            let scaled = control.widthAnchor.constraint(equalTo: group.widthAnchor)
+            scaled.priority = .defaultHigh
+            scaled.isActive = true
+            control.heightAnchor.constraint(lessThanOrEqualToConstant: 140).isActive = true
+        }
         onGeometryChange?()
     }
 
@@ -373,16 +522,19 @@ import AppKit
     }
 
     // The 1 DIP expander border lies outside the toggle's hit area.
+    private(set) var bottomBorder: NSLayoutConstraint?
     func header(bottom: CGFloat) -> NSView {
         let box = NSView()
         translatesAutoresizingMaskIntoConstraints = false
         box.addSubview(self)
+        let border = bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -bottom)
+        bottomBorder = border
         NSLayoutConstraint.activate([
             leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 1),
             trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -1),
             topAnchor.constraint(equalTo: box.topAnchor, constant: 1),
             heightAnchor.constraint(equalToConstant: 25.29),
-            bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -bottom)
+            border
         ])
         return box
     }
@@ -442,5 +594,41 @@ import AppKit
     private func updateIndicator() {
         needsDisplay = true
         setAccessibilityExpanded(expanded)
+    }
+}
+
+/// The list and its read-only source boxes share the 14 DIP track. AppKit manages the clip.
+@MainActor class AIReferenceScroll: NSScrollView {
+    private let rail = AIStableScrollRail()
+
+    func installRail() {
+        scrollerStyle = .legacy
+        verticalScroller = rail
+        hasVerticalScroller = true
+        autohidesScrollers = true
+        rail.onDragTo = { [weak self] fraction in
+            guard let self, let documentView else { return }
+            move(to: fraction * max(0, documentView.bounds.height - contentView.bounds.height))
+        }
+        rail.onPage = { [weak self] direction in
+            guard let self else { return }
+            move(to: contentView.bounds.minY + CGFloat(direction) * contentView.bounds.height)
+        }
+    }
+
+    func tintRail(dark: Bool) { rail.applyTheme(dark: dark) }
+
+    private func move(to y: CGFloat) {
+        let clip = contentView
+        var target = clip.bounds
+        target.origin.y = y
+        clip.scroll(to: clip.constrainBoundsRect(target).origin)
+        reflectScrolledClipView(clip)
+    }
+
+    override func reflectScrolledClipView(_ clip: NSClipView) {
+        let previous = rail.doubleValue
+        super.reflectScrolledClipView(clip)
+        if rail.doubleValue != previous { rail.noteMovement() }
     }
 }

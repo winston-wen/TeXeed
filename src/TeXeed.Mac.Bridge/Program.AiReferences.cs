@@ -31,7 +31,8 @@ internal static partial class Program
                 var entry = FindReferenceEntry(conversation, request.ReferenceId);
                 return new { Reference = ReferenceSnapshot(book, conversation, entry),
                     Images = entry.HasAttachmentImages ? [] : entry.Images.ToArray(),
-                    PdfPreviewImage = entry.PdfBlocks.FirstOrDefault()?.ImageBase64 };
+                    PdfPreviewImage = entry.PdfBlocks.FirstOrDefault()?.ImageBase64,
+                    AdditionalPdfPreviews = entry.PdfBlocks.Skip(1).Select(block => block.ImageBase64).ToArray() };
             }
             case BridgeCommand.AiBranch:
                 conversation = CreateAiBranch(root, book, conversation, Required(request.AnswerSelection, "answerSelection"));

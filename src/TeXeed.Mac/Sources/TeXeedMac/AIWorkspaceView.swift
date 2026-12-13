@@ -6529,11 +6529,11 @@ private extension NSAttributedString.Key {
 
     func previewFormula(_ anchor: AIAnswerAnchor, ready: @escaping (NSImage?) -> Void) {
         guard anchor.previewKind == "formula", let source = anchor.previewSource else { ready(nil); return }
-        let display = anchor.previewNumber != nil || anchor.quote.hasPrefix("$$") || anchor.quote.hasPrefix("\\[")
-        let spec = AIMathSpec(source: source, display: display)
+        let spec = AIMathSpec(source: source, display: true)
         formulaAssets.preview(spec) { [weak self] image in
             guard let self, image != nil else { ready(nil); return }
-            ready(formulaAssets.attachment(spec, color: palette.chatInk, maximumWidth: 340).image)
+            let preview = formulaAssets.attachment(spec, color: palette.chatInk, fontSize: 15).image
+            ready(preview.flatMap { $0.size.width <= 360 && $0.size.height <= 64 ? $0 : nil })
         }
     }
 

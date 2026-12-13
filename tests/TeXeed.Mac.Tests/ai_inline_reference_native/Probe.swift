@@ -63,6 +63,24 @@ import AppKit
                 }
                 values[name] = ["syncMs":synchronous,"settledMs":(ProcessInfo.processInfo.systemUptime-start)*1000,
                     "liveBytes":Double(heap()-bytes),"controls":Double(controls.count)]
+                if name == "references" {
+                    let row: NSView = try node(floating, "ReferenceRow.ref-source")
+                    let toggle = try need(all(row).compactMap { $0 as? AIItemsDisclosure }.first, "Context")
+                    let initial = heap()
+                    let begin = ProcessInfo.processInfo.systemUptime
+                    toggle.performClick(nil)
+                    let delay = (ProcessInfo.processInfo.systemUptime - begin) * 1000
+                    try await Task.sleep(for: .milliseconds(130))
+                    floating.contentView?.layoutSubtreeIfNeeded()
+                    let count = all(floating.contentView!).filter { node in
+                        guard node is NSControl, !node.isHiddenOrHasHiddenAncestor, !node.visibleRect.isEmpty else { return false }
+                        var parent = node.superview
+                        while let view = parent { if view is NSControl { return false }; parent = view.superview }
+                        return true
+                    }.count
+                    values["expand"] = ["syncMs":delay,"settledMs":(ProcessInfo.processInfo.systemUptime-begin)*1000,
+                        "liveBytes":Double(heap()-initial),"controls":Double(count)]
+                }
                 try need(views.compactMap { $0 as? NSButton }.first { $0.title == "完成" }, "Completion").performClick(nil)
             }
             let data = try JSONSerialization.data(withJSONObject: values, options: [.sortedKeys])
@@ -99,6 +117,68 @@ import AppKit
         try matches(box(comment1,in:referencePanel), [16,123.16,448,30.25])
         try matches(box(comment2,in:referencePanel), [16,212.99,448,30.25])
         try matches([referencePanel.frame.height], [266.24], tolerance: 1.1)
+        let toggle = try need(all(firstRow).compactMap { $0 as? AIItemsDisclosure }.first, "Source disclosure")
+        try click(toggle)
+        try await Task.sleep(for: .milliseconds(150))
+        referencePanel.contentView?.layoutSubtreeIfNeeded()
+        if CommandLine.arguments.contains("--long") {
+            let original = try need(all(firstRow).compactMap { $0 as? NSTextView }.first { !$0.isEditable && $0.string.contains("第20行") }, "Long source")
+            let inner = try need(original.enclosingScrollView, "Long clip")
+            try matches([inner.bounds.height],[140])
+            try check(original.bounds.height > 340 && inner.verticalScroller?.isHidden == false, "Missing source overflow: \(original.bounds)")
+            let cg = try need(CGEvent(scrollWheelEvent2Source:nil, units:.pixel, wheelCount:1, wheel1:-48, wheel2:0, wheel3:0), "Wheel")
+            let wheel = try need(NSEvent(cgEvent:cg), "Native wheel")
+            inner.scrollWheel(with:wheel)
+            try await Task.sleep(for:.milliseconds(100))
+            try matches([inner.contentView.bounds.minY,scroll.contentView.bounds.minY],[48,0])
+            inner.contentView.scroll(to:NSPoint(x:0,y:original.bounds.height-inner.contentView.bounds.height))
+            inner.scrollWheel(with:wheel)
+            try await Task.sleep(for:.milliseconds(100))
+            try matches([scroll.contentView.bounds.minY],[48])
+            inner.contentView.scroll(to: NSPoint(x:0,y:48))
+            scroll.contentView.scroll(to: NSPoint(x:0,y:36))
+            refs.performClick(nil)
+            try check(panel() == nil,"Dismiss for reopen")
+            refs.performClick(nil)
+            try await Task.sleep(for:.milliseconds(150))
+            try check(toggle.expanded && panel() === referencePanel, "Expansion lost")
+            try matches([inner.contentView.bounds.minY,scroll.contentView.bounds.minY],[48,36])
+            print("{\"sourceHeight\":\(original.bounds.height),\"inner\":48,\"outer\":36}")
+            return
+        }
+        let source = try need(all(firstRow).compactMap { $0 as? NSTextView }.first { !$0.isEditable && $0.string == "合成源文" }, "Read-only source")
+        let state = try need(all(firstRow).compactMap { $0 as? NSTextField }.first { $0.stringValue == "待提交" }, "Reference state")
+        let sourceBox = try need(source.enclosingScrollView,"Source box")
+        geometry["context"] = [box(sourceBox,in:referencePanel),box(state,in:referencePanel),box(comment1,in:referencePanel)]
+        try matches(box(sourceBox,in:referencePanel),[17,139.45,432,31.29],tolerance:1.1)
+        try matches([box(state,in:referencePanel)[0] + state.alignmentRectInsets.left,box(state,in:referencePanel)[1]],[17,170.74],tolerance:1.1)
+        try matches(box(comment1,in:referencePanel),[16,189.03,434,30.25],tolerance:1.1)
+        for step in 1...5 {
+            try key(48, characters:"\t", in:referencePanel)
+            if step == 3 {
+                try key(53,characters:"\u{1b}",in:referencePanel)
+                try check(referencePanel.firstResponder === source && toggle.expanded, "Escape on source")
+            } else if step == 5 {
+                try check(referencePanel.firstResponder === first, "Tab to comment")
+            } else { try check(referencePanel.firstResponder is NSStackView, "Tab to container") }
+        }
+        toggle.performClick(nil)
+        let pdf = try need(all(secondRow).compactMap { $0 as? AIItemsDisclosure }.first, "PDF disclosure")
+        pdf.performClick(nil)
+        try await until("Three selected regions") {
+            all(secondRow).compactMap { $0 as? NSImageView }.filter { $0.accessibilityLabel() == "所选 PDF 区域" }.count == 3
+        }
+        try await Task.sleep(for: .milliseconds(130))
+        let captions = all(secondRow).compactMap { $0 as? NSTextField }.filter { $0.stringValue.hasPrefix("PDF 第") }
+            .sorted { box($0,in:referencePanel)[1] < box($1,in:referencePanel)[1] }
+        try check(captions.map(\.stringValue) == ["PDF 第 2 页","PDF 第 2 页","PDF 第 1 页"], "PDF captions")
+        let pictures = all(secondRow).compactMap { $0 as? NSImageView }.filter { $0.accessibilityLabel() == "所选 PDF 区域" }
+            .sorted { box($0,in:referencePanel)[1] < box($1,in:referencePanel)[1] }
+        for (caption,picture) in zip(captions,pictures) {
+            try matches([box(picture,in:referencePanel)[1] - box(caption,in:referencePanel)[1],picture.bounds.height,picture.bounds.width,box(picture,in:referencePanel)[0]],[17.29,140,315,75.5],tolerance:1)
+        }
+        pdf.performClick(nil)
+        try await Task.sleep(for:.milliseconds(120))
         try click(checkBox)
         try check(referencePanel.firstResponder === checkBox && checkBox.state == .off, "Click did not focus and change reference checkbox")
         try key(53, characters: "\u{1b}", in: referencePanel)

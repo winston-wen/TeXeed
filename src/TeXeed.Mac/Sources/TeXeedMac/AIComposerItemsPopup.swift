@@ -311,7 +311,7 @@ import AppKit
                     button.highlight(true)
                     return true
                 }
-                if let editor = target as? NSTextView, editor.isEditable {
+                if let editor = target as? NSTextView, editor.isSelectable {
                     holdsOpeningCapture = false
                     focusInPanel(editor, panel: panel)
                     return false

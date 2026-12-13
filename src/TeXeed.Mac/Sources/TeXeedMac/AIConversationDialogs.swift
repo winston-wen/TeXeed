@@ -12,13 +12,20 @@ import AppKit
         guard referenceList && referencesExpanded else { return false }
         if !reverse && panel.firstResponder === referenceHeading { return panel.makeFirstResponder(list) }
         if reverse && panel.firstResponder === list { return panel.makeFirstResponder(referenceHeading) }
+        var target = panel.firstResponder as? NSView
+        while let view = target {
+            if let row = view as? AIInlineReferenceRow { return row.moveFocus(in: panel, reverse: reverse) }
+            target = view.superview
+        }
         return false
     }
-    private let scroll = NSScrollView()
+    private final class ListDocument: NSView { override var isFlipped: Bool { true } }
+    private let scroll = AIReferenceScroll()
     private let attachmentTitle = NSTextField(labelWithString: "附件")
     private let referenceHeading = AIItemsDisclosure("引用与批注")
     private lazy var referenceHeader = referenceHeading.header(bottom: 0)
     private let done = ActionButton("完成", fire: {})
+    private var surfaceWidth: NSLayoutConstraint!
     private var scrollHeight: NSLayoutConstraint!
     private var scrollInset: NSLayoutConstraint!
     private var scrollTrailingInset: NSLayoutConstraint!
@@ -46,8 +53,7 @@ import AppKit
         base.layer?.masksToBounds = true
         base.setAccessibilityIdentifier("TeXeed.AI.ItemsSurface")
         scroll.drawsBackground = false
-        scroll.hasVerticalScroller = true
-        scroll.autohidesScrollers = true
+        scroll.installRail()
         scroll.setAccessibilityIdentifier("TeXeed.AI.ItemsScroll")
         attachmentTitle.font = .systemFont(ofSize: 13)
         done.font = .systemFont(ofSize: 13)
@@ -94,7 +100,7 @@ import AppKit
         ] + [doneRow, attachmentTitle, referenceHeader, scrollerRow].map { $0.widthAnchor.constraint(equalTo: shell.widthAnchor) })
         scrollHeight = scroll.heightAnchor.constraint(equalToConstant: 0)
         scrollHeight.isActive = true
-        let document = NSView()
+        let document = ListDocument()
         scroll.documentView = document
         document.translatesAutoresizingMaskIntoConstraints = false
         document.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor).isActive = true
@@ -103,6 +109,9 @@ import AppKit
         list.spacing = 4
         list.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 4, right: 0)
         addPinned(list, to: document)
+        // A snapshot's preferred aspect ratio must not resize its owning panel.
+        surfaceWidth = base.widthAnchor.constraint(equalToConstant: base.frame.width)
+        surfaceWidth.isActive = true
         view = base
     }
 
@@ -115,6 +124,7 @@ import AppKit
         view.layer?.borderColor = palette.practiceGuide.cgColor
         attachmentTitle.textColor = palette.ink
         referenceHeading.applyTheme(palette)
+        scroll.tintRail(dark: dark)
         done.contentTintColor = palette.ink
         for row in referenceRows.values { row.applyTheme(dark: dark) }
         for group in attachmentGroups.values { group.rule.layer?.backgroundColor = palette.line.cgColor }
@@ -122,6 +132,8 @@ import AppKit
 
     func fit(to workspace: NSSize) -> NSSize {
         let width = min(480, max(230, workspace.width - 24))
+        _ = view
+        if surfaceWidth.constant != width { surfaceWidth.constant = width }
         if view.frame.width != width { view.setFrameSize(NSSize(width: width, height: view.frame.height)) }
         let limit = min(260, max(40, workspace.height * 0.35))
         view.layoutSubtreeIfNeeded()
@@ -136,6 +148,7 @@ import AppKit
         if listScope != scope {
             referencesExpanded = true
             referenceHeading.expanded = true
+            scroll.contentView.scroll(to: .zero)
             referenceRows.removeAll()
             attachmentGroups.removeAll()
             listScope = scope
@@ -223,6 +236,11 @@ import AppKit
             }
             list.insertArrangedSubview(child, at: index)
         }
+    }
+
+    func resetContext() {
+        listScope = nil
+        referenceRows.removeAll()
     }
 
     func open() {

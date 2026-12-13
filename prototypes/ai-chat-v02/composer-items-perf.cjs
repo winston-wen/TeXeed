@@ -33,7 +33,7 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
         await page.reload();
       }
       await page.evaluate(()=>document.fonts.ready);
-      return await page.evaluate(async phases=>{
+      return await page.evaluate(async ({phases,fixture})=>{
         const by = id=>document.getElementById(id);
         const next = ()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         const values={};
@@ -49,11 +49,20 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
             controls:[...popup.querySelectorAll('button,input,textarea')].filter(el=>el.getClientRects().length).length,
             width:popup.getBoundingClientRect().width,height:popup.getBoundingClientRect().height};
           if(!values[phase].width||!values[phase].controls)throw Error('Missing popup or controls: '+phase);
+          if(phase==='references'&&fixture==='populated'){
+            const button=popup.querySelector('[data-preview=source]');
+            const base=performance.memory.usedJSHeapSize,begin=performance.now();
+            button.click();
+            const delay=performance.now()-begin;
+            await next();
+            values.expand={dispatchMs:delay,settledMs:performance.now()-begin,heapDelta:performance.memory.usedJSHeapSize-base,
+              controls:[...popup.querySelectorAll('button,input,textarea,[role=textbox]')].filter(el=>el.getClientRects().length).length};
+          }
           by('close-'+name).click();
           await next();
         }
         return values;
-      },phases);
+      },{phases,fixture});
     } finally {await page.close();}
   };
   try {

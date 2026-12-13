@@ -788,17 +788,35 @@ function contextText(e){if(e.preview?.kind==='image')return e.preview.alt||e.pre
 function branchOriginEntry(entry){return !!(entry.sourceLocked||entry.isBranchOrigin);}
 function pendingReference(conversation,entry){return !branchOriginEntry(entry)||!(conversation.lastSentAt||conversation.turns.length);}
 function referenceContextHtml(entry){
- if(!branchOriginEntry(entry))return snapshotHtml(entry);
- const anchor=current().branchSource,preview=anchor?.preview;
- const content=preview?.kind==='formula'
-  ?renderRevisionFormula({tex:preview.tex,display:true,raw:'$$'+preview.tex+'$$'})
-  :'<div class="branch-reference-excerpt">'+esc(contextText(entry))+'</div>';
- return content+'<div class="branch-reference-state">'+esc(entry.state||'待提交')+'</div>';
+ const preview=branchOriginEntry(entry)?current().branchSource?.preview:entry.preview;
+ const number=String(preview?.number||'').trim();
+ const fallback=number?'公式 '+(number.startsWith('(')?number:'('+number+')'):preview?.surrounding||entry.quote;
+ const content=preview?.kind==='formula'&&preview.tex
+  ?'<div class="reference-formula" data-fallback="'+esc(fallback)+'">'+renderRevisionFormula({tex:preview.tex,display:true,raw:'$$'+preview.tex+'$$'})+'</div>'
+  :'<div class="branch-reference-excerpt">'+esc(preview?.kind==='image'?contextText(entry):entry.quote||'')+'</div>';
+ const sources=(entry.sources||[]).map(source=>'<div>'+esc(source.file)+'</div><div class="reference-original" role="textbox" aria-readonly="true" tabindex="0">'+esc(source.text)+'</div>').join('');
+ const pages=(entry.pdf||[]).map(p=>'<div>PDF 第 '+esc(p.page)+' 页</div>'+(p.image?'<img alt="所选 PDF 区域" src="data:image/png;base64,'+esc(p.image)+'">':'')).join('');
+ return [content,sources,pages].map(html=>'<div tabindex="0">'+html+'</div>').join('')+
+  '<div class="branch-reference-state">'+esc(entry.state||'待提交')+'</div>';
 }
+function fitReferenceFormulas(root){
+ for(const box of root.querySelectorAll('.reference-formula')){
+  const formula=box.querySelector('.math');
+  if(!formula?.getClientRects().length)continue;
+  const size=formula.getBoundingClientRect();
+  if(size.width>360||size.height>64||formula.querySelector('.render-fallback')){
+   box.textContent=box.dataset.fallback;
+   box.className='branch-reference-excerpt';
+  }
+ }
+}
+let entriesOwner;
 function renderEntries(){
  const c=current(),references=c.entries.filter(e=>pendingReference(c,e));
  c.entries.forEach((e,i)=>e.number=i+1);c.next=c.entries.length+1;
- const scroll=$('entries').scrollTop;
+ const changed=entriesOwner!==c.id;
+ if(changed){entriesOwner=c.id;for(const entry of references)delete entry.contextExpanded;}
+ const scroll=changed?0:$('entries').scrollTop;
  $('entries-button').textContent='引用 · '+references.length;
  $('entries-disclosure').hidden=!references.length;
  $('entries-caption').textContent='引用与批注 · '+references.length;
@@ -2568,6 +2586,7 @@ function positionComposerItems(){
  const width=Math.min(innerWidth,480,Math.max(230,area.width-24));
  popup.style.width=width+'px';
  popup.style.setProperty('--items-scroll-limit',Math.min(260,Math.max(40,area.height*.35))+'px');
+ if(popup.id==='entries-dialog')fitReferenceFormulas(popup);
  const height=popup.getBoundingClientRect().height,above=r.top-height;
  popup.style.left=Math.max(0,Math.min(r.left,innerWidth-width))+'px';
  popup.style.top=(above>=0?above:r.bottom+height<=innerHeight?r.bottom:Math.max(0,Math.min(r.top,innerHeight-height)))+'px';
@@ -2731,6 +2750,7 @@ $('entries').addEventListener('click',event=>{
  button.setAttribute('aria-expanded',String(entry.contextExpanded));
  body.hidden=!entry.contextExpanded;
  if(entry.contextExpanded&&!body.dataset.rendered){body.innerHTML=referenceContextHtml(entry);body.dataset.rendered='true';}
+ if(entry.contextExpanded)fitReferenceFormulas(body);
  persist();
 });
 $('entries').addEventListener('keydown',event=>{
