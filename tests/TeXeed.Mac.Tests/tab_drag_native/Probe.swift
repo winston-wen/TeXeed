@@ -52,6 +52,20 @@ private struct DockProbe {
         // Outer-edge scenarios exercise Shift; the four-cell scenario uses no modifier.
         docks.dragModifiers = { CommandLine.arguments.contains("--local-grid") || CommandLine.arguments.contains("--corners") ? [] : [.shift] }
         #endif
+        if CommandLine.arguments.contains("--outer-reopen") {
+            let saved = try JSONDecoder().decode(AdditionalPDFDocks.Layout.self,
+                from: Data(contentsOf:project.appendingPathComponent("outer.json")))
+            try await until("reopen edge and corner docks") {
+                docks.layoutState == saved && docks.preview(for: b)?.pageCount == 2 &&
+                    docks.preview(for: c)?.pageCount == 3 && docks.preview(for: a)?.pageCount == 1
+            }
+            workspace.layoutSubtreeIfNeeded()
+            let rail = try need(walk(workspace).first { $0.accessibilityIdentifier() == "TeXeed.SidebarRail" }, "rail")
+            let frame = rail.convert(rail.bounds, to:docks)
+            try check(abs(frame.minX - (docks.bounds.width+4)/2) < 1 && abs(frame.height - (docks.bounds.height-4)/2) < 1, "restored rail \(frame)")
+            log("PASS reopened outer layout with sidebar and corner")
+            return
+        }
         if CommandLine.arguments.contains("--corner-reopen") {
             let saved = try JSONDecoder().decode(AdditionalPDFDocks.Layout.self,
                 from: Data(contentsOf: project.appendingPathComponent("four.json")))
@@ -127,22 +141,91 @@ private struct DockProbe {
             paper.jumpToPage(2)
             let initial = try need(paper.readingState(), "initial")
             try check(initial.fitWidth && initial.page == 2, "initial page and fit")
+            if CommandLine.arguments.contains("--outer") {
+                let rail = try need(walk(workspace).first { $0.accessibilityIdentifier() == "TeXeed.SidebarRail" }, "rail")
+                let box = workspace.bounds, w = box.width, h = box.height
+                func at(_ x: CGFloat, _ y: CGFloat) -> NSPoint { workspace.convert(NSPoint(x:x,y:y),to:nil) }
+                func sidebar() -> NSRect { rail.convert(rail.bounds,to:workspace) }
+                let halfW = (w-4)/2, halfH = (h-4)/2
+                let edges: [(AdditionalPDFDocks.Edge,NSPoint,NSPoint,NSRect)] = [
+                    (.left, at(w*0.069,h/2), at(w*0.071,h/2), NSRect(x:0,y:0,width:halfW,height:h)),
+                    (.right, at(w*0.931,h/2), at(w*0.929,h/2), NSRect(x:w-halfW,y:0,width:halfW,height:h)),
+                    (.top, at(w/2,h*0.931), at(w/2,h*0.929), NSRect(x:0,y:h-halfH,width:w,height:halfH)),
+                    (.bottom, at(w/2,h*0.069), at(w/2,h*0.071), NSRect(x:0,y:0,width:w,height:halfH))]
+                let title = try header(b,workspace)
+                let overTab = title.convert(NSPoint(x:title.bounds.midX,y:title.bounds.midY),to:nil)
+                try check(docks.destination(for:c,at:overTab)?.destination == .edge(.top), "Shift versus title")
+                setShift(false, in:workspace)
+                guard case .base(_, .some, false) = docks.destination(for:c,at:overTab)?.destination else {
+                    throw Failure("Title insertion missing")
+                }
+                setShift(true, in:workspace)
+                for x in [CGFloat(11), w-11] {
+                    guard case .corner = docks.destination(for:c,at:at(x,11))?.destination else {
+                        throw Failure("Outer corner priority")
+                    }
+                    try check(docks.destination(for:c,at:at(x,12))?.destination == .edge(x == 11 ? .left : .right),
+                              "12 point edge")
+                }
+                for (side,point,outside,expected) in edges {
+                    let result = try need(docks.destination(for:c,at:point),"missing edge \(side)")
+                    try check(result.destination == .edge(side) && result.frame == expected &&
+                              docks.destination(for:c,at:outside)?.destination != .edge(side), "7% band \(side) \(result)")
+                    let event = DockDrag(source:try header(c,workspace), point:point)
+                    try check(docks.draggingEntered(event) == .move, "hover")
+                    let cue = try need(Mirror(reflecting:docks).descendant("cue") as? NSView, "cue")
+                    try check(cue.frame == expected.insetBy(dx:3,dy:3) && !cue.isHidden, "cue \(cue.frame)")
+                    docks.draggingExited(event)
+                    try check(cue.isHidden && docks.paths.isEmpty, "cancel changed layout")
+                    try drop(c, at:point, into:workspace)
+                    try await until("edge preview") { docks.preview(for:c)?.pageCount == 3 }
+                    let pane = try need(docks.preview(for:c)?.superview, "edge pane")
+                    let actual = pane.convert(pane.bounds,to:workspace)
+                    let bar = sidebar()
+                    log("edge \(side) pane \(actual), sidebar \(bar)")
+                    try check(abs(actual.width-expected.width)<1 && abs(actual.height-expected.height)<1 &&
+                        abs(actual.minX-expected.minX)<1 && abs(actual.minY-expected.minY)<1 &&
+                        !bar.intersects(actual) && abs(bar.minX-(side == .left ? halfW+4 : 0))<1 &&
+                        abs(bar.height-(side == .top || side == .bottom ? halfH : h))<1, "outer geometry")
+                    setShift(false, in: workspace)
+                    let back = workspace.preview
+                    try drop(c,at:back.convert(CGPoint(x:back.bounds.midX,y:back.bounds.midY),to:nil),into:workspace)
+                    setShift(true, in: workspace)
+                    try await until("restored base after edge") { docks.paths.isEmpty && workspace.preview.pageCount == 3 }
+                }
+                try drop(c,at:at(w/2,4),into:workspace)
+                try drop(b,at:at(4,h/2),into:workspace)
+                let old = try need(docks.preview(for:c)?.superview,"nested bottom")
+                let frame = old.convert(old.bounds,to:workspace)
+                try check(abs(frame.minX-halfW-4)<1 && abs(frame.height-halfH)<1 && abs(sidebar().minX-halfW-4)<1,"nested edges")
+                try drop(a,at:at(w-11,11),into:workspace)
+                try await until("corner inside outer docks") { docks.preview(for:a)?.pageCount == 1 }
+                let corner = try need(docks.preview(for:a)?.superview,"corner PDF")
+                let nested = corner.convert(corner.bounds,to:workspace)
+                try check(nested.minY > frame.maxY && nested.width < halfW/2 && sidebar().height < h/2, "nested corner \(nested)")
+                let saved = try need(docks.layoutState,"layout")
+                try JSONEncoder().encode(saved).write(to:project.appendingPathComponent("outer.json"))
+                try await Task.sleep(for:.milliseconds(950))
+                UserDefaults.standard.synchronize()
+                return
+            }
             if CommandLine.arguments.contains("--corners") {
                 let bottom = { (x: CGFloat) in workspace.convert(CGPoint(x: x, y: 11), to: nil) }
                 let end = bottom(workspace.bounds.maxX - 11)
                 if CommandLine.arguments.contains("--single") {
-                    let point = docks.convert(CGPoint(x: docks.bounds.width * 0.21, y: docks.bounds.midY), to: nil)
+                    let left = workspace.sourceEditor(in: .left)
+                    let point = left.convert(CGPoint(x: left.bounds.midX, y: left.bounds.midY), to: nil)
                     for path in [a, b, c] { try drop(path, at: point, into: workspace) }
                     try check(workspace.baseTabLayout.right.tabs.isEmpty, "failed to merge original column")
                     try drop(c, at: end, into: workspace)
                     try await until("single column to lower right") { docks.preview(for: c)?.pageCount == 3 }
-                    let root = try need(docks.subviews.compactMap { $0 as? NSSplitView }.first, "grid root")
+                    let root = try need(walk(docks).compactMap { $0 as? NSSplitView }.first, "grid root")
                     let right = try need(root.arrangedSubviews.last as? NSSplitView, "right split")
                     try check(abs(root.arrangedSubviews[0].frame.height - docks.bounds.height) < 1 &&
                               right.arrangedSubviews[0].isHidden && !right.arrangedSubviews[1].isHidden,
                               "single column did not reserve the upper right")
                     try drop(c, at: workspace.convert(CGPoint(x:workspace.bounds.width-11,y:workspace.bounds.height-2),to:nil), into:workspace)
-                    let swapped = try need(docks.subviews.compactMap { $0 as? NSSplitView }.first?.arrangedSubviews.last as? NSSplitView, "swapped split")
+                    let swapped = try need(walk(docks).compactMap { $0 as? NSSplitView }.first?.arrangedSubviews.last as? NSSplitView, "swapped split")
                     try check(!swapped.arrangedSubviews[0].isHidden && swapped.arrangedSubviews[1].isHidden,
                               "single corner move merged with the empty cell")
                     log("PASS single column reserves the upper right and swaps rows")
@@ -181,7 +264,7 @@ private struct DockProbe {
                 log("corner frames \(frames)")
                 try check(frames[0].minY > frames[2].midY && frames[1].maxX < frames[2].minX &&
                           abs(frames[1].midY - frames[2].midY) < 1, "wrong corners")
-                let rootSplit = try need(docks.subviews.compactMap { $0 as? NSSplitView }.first, "root split")
+                let rootSplit = try need(walk(docks).compactMap { $0 as? NSSplitView }.first, "root split")
                 let rows = rootSplit.arrangedSubviews.compactMap { $0 as? NSSplitView }
                 try check(rows.count == 2, "two row dividers")
                 for (i, delta) in [(0,52),(1,-27)] {
@@ -223,7 +306,7 @@ private struct DockProbe {
                 let cue = try need(docks.destination(for: c, at: bottomLeft)?.frame, "no cue")
                 let baseline = CommandLine.arguments.contains("--before-drop-scale")
                 if !baseline {
-                    try check(abs(cue.width-left.bounds.width)<4 && abs(cue.height-docks.bounds.height/2)<2, "local cue: \(cue) vs \(left.bounds)")
+                    try check(abs(cue.width-left.bounds.width)<4 && abs(cue.height-(docks.bounds.height-4)/2)<0.51, "local cue: \(cue) vs \(left.bounds)")
                     for (proportion, split) in [(0.239,true),(0.241,false)] {
                         let location = docks.convert(CGPoint(x:target.x,y:(docks.bounds.height-42)*proportion),to:nil)
                         let rectangle = try need(docks.destination(for:c,at:location)?.frame,"missing body target")
@@ -288,7 +371,7 @@ private struct DockProbe {
             let moved = try need(docks.preview(for: c), "missing moved PDF")
             try await Task.sleep(for: .milliseconds(380))
             let after = try need(moved.readingState(), "after")
-            let outer = try need(docks.subviews.compactMap { $0 as? NSSplitView }.first, "divider")
+            let outer = try need(walk(docks).compactMap { $0 as? NSSplitView }.first, "divider")
             let width = moved.bounds.width
             outer.setPosition(outer.bounds.width * 0.55, ofDividerAt: 0)
             workspace.layoutSubtreeIfNeeded()
@@ -307,7 +390,7 @@ private struct DockProbe {
             paper.jumpToPage(2)
             let manual = try need(paper.readingState(), "manual")
             let neighbor = try need(moved.readingState(), "neighbor")
-            try drop(b, at: edge(docks, x: 0.005, y: 0.5), into: workspace)
+            try dropOuter(b, at: edge(docks, x: 0.005, y: 0.5), into: workspace)
             try await Task.sleep(for: .milliseconds(380))
             let manualAfter = try need(docks.preview(for: b)?.readingState(), "manual after")
             let neighborAfter = try need(moved.readingState(), "neighbor after")
@@ -341,10 +424,11 @@ private struct DockProbe {
                   "Top split outside the title strip is unavailable")
         try drop(c, at: docks.convert(roomyTop, to: nil), into: workspace)
         try check(docks.preview(for: c)?.pageCount == 3, "Top edge split failed to mount its own PDF")
+        setShift(false, in: workspace)
         let topReturn = try need(workspace.preview.superview, "Missing base pane after top split")
         try drop(c, at: topReturn.convert(NSPoint(x: topReturn.bounds.midX, y: topReturn.bounds.midY), to: nil), into: workspace)
         try check(docks.paths.isEmpty, "Returning the only tab from the top left an empty pane")
-        try drop(b, at: edge(docks, x: 0.7, y: 0.005), into: workspace)
+        try dropOuter(b, at: edge(docks, x: 0.7, y: 0.005), into: workspace)
         try await until("B creates an independent bottom group") { docks.preview(for: b)?.pageCount == 2 }
         let firstID = try need(docks.layoutState?.group(containing: b)?.id, "No group for B")
         let bPreview = try need(docks.preview(for: b), "No native 2-page view")
@@ -396,7 +480,7 @@ private struct DockProbe {
         let away = DockDrag(source: try header(b, workspace), point: docks.convert(NSPoint(x: -10, y: 20), to: nil))
         try check(docks.draggingUpdated(away).isEmpty && !docks.performDragOperation(away) && oldLayout == docks.layoutState,
                   "Dropping beyond the workspace changed the layout")
-        try drop(b, at: edge(docks, x: 0.005, y: 0.35), into: workspace)
+        try dropOuter(b, at: edge(docks, x: 0.005, y: 0.35), into: workspace)
         let secondID = try need(docks.layoutState?.group(containing: b)?.id, "No outer left group for B")
         try check(secondID != firstID && docks.preview(for: b) === bPreview, "Global left edge failed to split outside the existing bottom group")
         try assertGroup(firstID, tabs: [a, c], active: c, in: docks)
@@ -527,8 +611,8 @@ private struct DockProbe {
                   "Opening a second conversation overwrote a draft or editor")
         log("PASS blank tab reuse and side-by-side conversation tabs preserve independent native drafts")
 
-        try drop(b, at: edge(docks, x: 0.7, y: 0.005), into: workspace)
-        try drop(c, at: edge(docks, x: 0.995, y: 0.55), into: workspace)
+        try dropOuter(b, at: edge(docks, x: 0.7, y: 0.005), into: workspace)
+        try dropOuter(c, at: edge(docks, x: 0.995, y: 0.55), into: workspace)
         let secondPreview = try need(docks.preview(for: b), "Missing bottom PDF")
         let thirdPreview = try need(docks.preview(for: c), "Missing right PDF")
         try await until("Two independent PDFs remained present after nested splits") { secondPreview.pageCount == 2 && thirdPreview.pageCount == 3 }
@@ -545,7 +629,7 @@ private struct DockProbe {
         try click(header(b, workspace))
         secondPreview.restoreReadingState(.init(page: 2, zoom: 1.17, fitWidth: false, x: nil, y: nil))
         thirdPreview.restoreReadingState(.init(page: 3, zoom: 1.28, fitWidth: false, x: nil, y: nil))
-        let outer = try need(docks.subviews.compactMap { $0 as? NSSplitView }.first, "No outer divider")
+        let outer = try need(walk(docks).compactMap { $0 as? NSSplitView }.first, "No outer divider")
         let extent = outer.isVertical ? outer.bounds.width : outer.bounds.height
         outer.setPosition(extent * 0.64, ofDividerAt: 0)
         try await until("Moving the outer divider did not update persisted geometry") { abs((docks.layoutState?.outerRatio ?? 0) - 0.64) < 0.03 }
@@ -743,7 +827,7 @@ private struct DockProbe {
         let leftTarget = leftHost.convert(NSPoint(x: leftHost.bounds.midX, y: leftHost.bounds.midY), to: nil)
         try drop(paths[0], at: leftTarget, into: workspace)
         try click(header(paths[1], workspace))
-        try drop(paths[2], at: edge(docks, x: 0.72, y: 0.004), into: workspace)
+        try dropOuter(paths[2], at: edge(docks, x: 0.72, y: 0.004), into: workspace)
         let left = workspace.pdfPreview(in: .left)
         let right = workspace.pdfPreview(in: .right)
         let dock = try need(docks.preview(for: paths[2]), "Missing third docked PDF")
@@ -895,6 +979,18 @@ private struct DockProbe {
 
     private static func edge(_ docks: AdditionalPDFDocks, x: Double, y: Double) -> CGPoint {
         docks.convert(CGPoint(x: docks.bounds.width * x, y: docks.bounds.height * y), to: nil)
+    }
+
+    private static func setShift(_ pressed: Bool, in workspace: WorkspaceView) {
+        #if LOCAL_SPLITS
+        workspace.additionalDocks.dragModifiers = { pressed ? [.shift] : [] }
+        #endif
+    }
+
+    private static func dropOuter(_ path: String, at location: CGPoint, into workspace: WorkspaceView) throws {
+        setShift(true, in: workspace)
+        defer { setShift(false, in: workspace) }
+        try drop(path, at: location, into: workspace)
     }
 
     private static func drop(_ path: String, at location: CGPoint, into workspace: WorkspaceView) throws {

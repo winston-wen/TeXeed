@@ -30,6 +30,10 @@ def build(out, revision, tab_grip=False, tab_image=False):
     end = code.index("@MainActor final class AppDelegate")
     code = (code[:start] + code[end:]).replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
     delegate.write_text(code)
+    popup = path / "AIAnswerAnnotationPopup.swift"
+    if popup.exists():
+        popup.write_text(popup.read_text().replace("        panel.orderFront(nil)",
+            "        panel.alphaValue = owner.alphaValue\n        panel.orderFront(nil)", 1))
     if tab_grip:
         docks = path / "AdditionalPDFDocks.swift"
         code = docks.read_text()
@@ -37,6 +41,8 @@ def build(out, revision, tab_grip=False, tab_image=False):
         assert code.count(launch) == 1
         docks.write_text(code.replace(launch, "TabGripCapture.begin(self, item: item, event: next)"))
     fixture_flags = ("-D", "NATIVE_TAB_IMAGE_FIXTURE") if tab_image else ()
+    if "var outerDock:" in (path / "AdditionalPDFDocks.swift").read_text():
+        fixture_flags += ("-DOUTER_DOCKS",)
     if "var dragModifiers:" in (path / "AdditionalPDFDocks.swift").read_text():
         fixture_flags += ("-DLOCAL_SPLITS",)
     subprocess.run(["xcrun", "swiftc", "-O", "-j6", "-swift-version", "5", "-parse-as-library", *fixture_flags,

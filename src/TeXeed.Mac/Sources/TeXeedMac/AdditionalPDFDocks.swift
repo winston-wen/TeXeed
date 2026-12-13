@@ -1,5 +1,24 @@
 import AppKit
 
+// Ordinary splits divide only the tab area. Outer PDF docks wrap this entire view.
+@MainActor final class DockWorkspace: NSView {
+    var sidebarWidth: CGFloat = 0 { didSet { if sidebarWidth != oldValue { arrange() } } }
+    weak var content: NSView?
+    var tabArea: CGRect { bounds.divided(atDistance: min(bounds.width, sidebarWidth), from: .minXEdge).remainder }
+
+    func mount(_ view: NSView) {
+        content = view
+        addSubview(view, positioned: .below, relativeTo: nil)
+        arrange()
+    }
+
+    override func resizeSubviews(withOldSize oldSize: NSSize) { arrange() }
+
+    private func arrange() {
+        if let content, content.frame != tabArea { content.frame = tabArea }
+    }
+}
+
 @MainActor
 final class AdditionalPDFDocks: NSView {
     enum Axis: String, Codable { case columns, rows }
@@ -19,6 +38,7 @@ final class AdditionalPDFDocks: NSView {
         var active: String
         // Only the original right column may stay vacant opposite a corner preview.
         var reservesCornerCell: Bool?
+        var outerDock: Bool?
 
         mutating func close(_ paths: Set<String>) {
             let position = tabs.firstIndex(of: active) ?? 0
@@ -41,6 +61,25 @@ final class AdditionalPDFDocks: NSView {
         case pane(path: String)
         case group(Group)
         case split(axis: Axis, ratio: Double, first: Layout, second: Layout)
+
+        var outerChild: Bool? {
+            guard case let .split(_, _, first, second) = self else { return nil }
+            if case let .group(node) = first, node.outerDock == true { return false }
+            if case let .group(node) = second, node.outerDock == true { return true }
+            return nil
+        }
+
+        var insideEdges: Layout {
+            guard let last = outerChild, case let .split(_, _, first, second) = self else { return self }
+            return (last ? first : second).insideEdges
+        }
+
+        func replacingInsideEdges(with inner: Layout) -> Layout {
+            guard let last = outerChild, case let .split(axis, ratio, first, second) = self else { return inner }
+            return .split(axis: axis, ratio: ratio,
+                          first: last ? first.replacingInsideEdges(with: inner) : first,
+                          second: last ? second : second.replacingInsideEdges(with: inner))
+        }
 
         var paths: [String] {
             switch self {
@@ -75,7 +114,7 @@ final class AdditionalPDFDocks: NSView {
         func sharesGeometry(with other: Layout) -> Bool {
             switch (self, other) {
             case (.workspace, .workspace): return true
-            case let (.group(a), .group(b)): return a.id == b.id
+            case let (.group(a), .group(b)): return a.id == b.id && a.outerDock == b.outerDock
             case let (.split(axis, ratio, first, second), .split(otherAxis, otherRatio, otherFirst, otherSecond)):
                 return axis == otherAxis && ratio == otherRatio
                     && first.sharesGeometry(with: otherFirst) && second.sharesGeometry(with: otherSecond)
@@ -142,6 +181,7 @@ final class AdditionalPDFDocks: NSView {
             switch self {
             case var .group(group):
                 group.reservesCornerCell = nil
+                group.outerDock = nil
                 return group.tabs.isEmpty ? nil : .group(group)
             case let .split(axis, ratio, first, second):
                 return Self.join(axis, ratio, first.withoutCornerReservation(), second.withoutCornerReservation())
@@ -229,6 +269,7 @@ final class AdditionalPDFDocks: NSView {
 
     private var panes: [String: AdditionalPDFPane] = [:]
     private var previews: [String: PDFPreview] = [:]
+    private var host: DockWorkspace?
     private var base: NSView?
     private var baseHasTabs = false
     private var rootView: NSView?
@@ -268,7 +309,8 @@ final class AdditionalPDFDocks: NSView {
         if !bounds.isEmpty { rootView?.frame = bounds }
     }
 
-    func setBaseWorkspace(_ view: NSView) {
+    func setBaseWorkspace(_ view: NSView, host: DockWorkspace) {
+        self.host = host
         base = view
         replaceLayout(layoutState ?? .workspace)
     }
@@ -281,7 +323,10 @@ final class AdditionalPDFDocks: NSView {
 
     private func updateBaseSplit() {
         guard let base else { return }
-        if let split = base.superview as? PDFDockSplit {
+        if let host, host.content === base, let split = host.superview as? PDFDockSplit {
+            split.setBaseCollapsed(host, collapsed: !baseHasTabs)
+            base.isHidden = false
+        } else if let split = base.superview as? PDFDockSplit {
             split.setBaseCollapsed(base, collapsed: !baseHasTabs && cornerGrid == nil)
             if cornerGrid != nil { base.isHidden = !baseHasTabs }
         } else {
@@ -291,8 +336,10 @@ final class AdditionalPDFDocks: NSView {
 
     func add(_ path: String, at edge: Edge = .right) {
         guard !path.isEmpty else { return }
-        let remaining = freeLayout.removing(path) ?? .workspace
-        let added = Layout.group(Group(id: UUID().uuidString, tabs: [path], active: path))
+        let layout = layoutState ?? .workspace
+        let outer = layout.insideEdges == .workspace || cornerGrid != nil
+        let remaining = layout.removing(path) ?? .workspace
+        let added = Layout.group(Group(id: UUID().uuidString, tabs: [path], active: path, outerDock: outer ? true : nil))
         selectedPath = path
         replaceLayout(Self.split(remaining, with: added, at: edge))
     }
@@ -561,6 +608,10 @@ final class AdditionalPDFDocks: NSView {
         guard owner != nil || baseSource != nil else { return nil }
         if canDock, Self.isPDFKey(path), let corner = cornerTarget(path, point: point) { return corner }
         guard bounds.contains(point) else { return nil }
+        if Self.isPDFKey(path), dragModifiers().contains(.shift),
+           let edge = nearestEdge(point, in: bounds, band: 0.07) {
+            return (.edge(edge), half(bounds, at: edge))
+        }
         if let grid = cornerGrid {
             if !baseHasTabs, let base, base.convert(base.bounds, to: self).contains(point) {
                 return (.base(group: .left, index: nil, split: false), base.convert(base.bounds, to: self))
@@ -569,10 +620,6 @@ final class AdditionalPDFDocks: NSView {
                 let frame = pane.convert(pane.bounds, to: self)
                 if frame.contains(point) { return (.dock(id: vacant.id, index: nil), frame) }
             }
-        }
-        if Self.isPDFKey(path), dragModifiers().contains(.shift),
-           let edge = nearestEdge(point, in: bounds, band: 0.07) {
-            return (.edge(edge), half(bounds, at: edge))
         }
         if let base = baseTarget?(location) {
             if let slot = base.index { return (.base(group: base.group, index: slot, split: false), base.frame) }
@@ -604,7 +651,7 @@ final class AdditionalPDFDocks: NSView {
 
     private typealias Grid = (ratio: Double, left: Layout, right: Layout)
     private var cornerGrid: Grid? {
-        guard case let .split(.columns, ratio, left, right) = layoutState,
+        guard case let .split(.columns, ratio, left, right) = layoutState?.insideEdges,
               right.groups.contains(where: { $0.reservesCornerCell == true }),
               left.hasWorkspace else { return nil }
         return (ratio, left, right)
@@ -612,7 +659,7 @@ final class AdditionalPDFDocks: NSView {
 
     private var freeLayout: Layout {
         guard let layoutState else { return .workspace }
-        return cornerGrid == nil ? layoutState : layoutState.withoutCornerReservation() ?? .workspace
+        return layoutState.withoutCornerReservation() ?? .workspace
     }
 
     private func rowRatio(_ grid: Grid?) -> Double {
@@ -623,6 +670,19 @@ final class AdditionalPDFDocks: NSView {
         return 0.5
     }
 
+    private func cornerArea(removing path: String) -> CGRect {
+        var area = bounds
+        var node = layoutState?.removing(path)
+        while let last = node?.outerChild, case let .split(axis, ratio, first, second) = node {
+            let columns = axis == .columns
+            let size = max(0, (columns ? area.width : area.height) - 4)
+            let edge: CGRectEdge = columns ? (last ? .minXEdge : .maxXEdge) : (last ? .maxYEdge : .minYEdge)
+            area = area.divided(atDistance: size * (last ? ratio : 1 - ratio), from: edge).slice
+            node = last ? first : second
+        }
+        return area.divided(atDistance: min(area.width, host?.sidebarWidth ?? 0), from: .minXEdge).remainder
+    }
+
     private func cornerTarget(_ path: String, point: CGPoint) -> (Destination, CGRect)? {
         guard let workspace = superview as? WorkspaceView else { return nil }
         let outer = convert(workspace.bounds, from: workspace)
@@ -630,7 +690,7 @@ final class AdditionalPDFDocks: NSView {
               min(point.y - outer.minY, outer.maxY - point.y) < 12,
               bounds.width > 2, bounds.height > 4 else { return nil }
         let grid = cornerGrid
-        guard layoutState == .workspace || grid != nil else { return nil }
+        guard layoutState?.insideEdges == .workspace || grid != nil else { return nil }
         let top = point.y > outer.midY
         if top {
             var hit = hitTest(workspace.convert(point, from: self))
@@ -642,11 +702,13 @@ final class AdditionalPDFDocks: NSView {
         }
         let right = point.x > outer.midX
         let column: WorkspaceTabGroup = right ? .right : .left
-        let width = bounds.width - 2, height = bounds.height - 4
+        let area = cornerArea(removing: path)
+        guard area.width >= 8, area.height >= 8 else { return nil }
+        let width = area.width - 2, height = area.height - 4
         let minWidth = min(width / 2, 48), minHeight = min(height / 2, 52)
         let x = min(width - minWidth, max(minWidth, (width * (grid?.ratio ?? workspace.baseSplitLeftFraction)).rounded()))
         let y = min(height - minHeight, max(minHeight, (height * rowRatio(grid)).rounded()))
-        let frame = CGRect(x: right ? x + 2 : 0, y: top ? height + 4 - y : 0,
+        let frame = CGRect(x: area.minX + (right ? x + 2 : 0), y: area.minY + (top ? height + 4 - y : 0),
                            width: right ? width - x : x, height: top ? y : height - y)
         if let grid, case let .split(.rows, _, first, second) = right ? grid.right : grid.left {
             // Moving a lone corner to the opposite end of its own column swaps
@@ -689,7 +751,7 @@ final class AdditionalPDFDocks: NSView {
         }
         workspace.forgetBaseTabs([path])
         selectedPath = path
-        replaceLayout(next)
+        replaceLayout(layoutState?.removing(path)?.replacingInsideEdges(with: next) ?? next)
     }
 
     private func body(_ frame: CGRect) -> CGRect {
@@ -707,10 +769,10 @@ final class AdditionalPDFDocks: NSView {
 
     private func half(_ frame: CGRect, at edge: Edge) -> CGRect {
         switch edge {
-        case .left: return frame.divided(atDistance: frame.width / 2, from: .minXEdge).slice
-        case .right: return frame.divided(atDistance: frame.width / 2, from: .maxXEdge).slice
-        case .top: return frame.divided(atDistance: frame.height / 2, from: .maxYEdge).slice
-        case .bottom: return frame.divided(atDistance: frame.height / 2, from: .minYEdge).slice
+        case .left: return frame.divided(atDistance: max(0, frame.width - 4) / 2, from: .minXEdge).slice
+        case .right: return frame.divided(atDistance: max(0, frame.width - 4) / 2, from: .maxXEdge).slice
+        case .top: return frame.divided(atDistance: max(0, frame.height - 4) / 2, from: .maxYEdge).slice
+        case .bottom: return frame.divided(atDistance: max(0, frame.height - 4) / 2, from: .minYEdge).slice
         }
     }
 
@@ -781,9 +843,9 @@ final class AdditionalPDFDocks: NSView {
 
     private func replaceLayout(_ requested: Layout) {
         let layout: Layout
-        if case let .split(.columns, _, .workspace, .group(right)) = requested,
+        if case let .split(.columns, _, .workspace, .group(right)) = requested.insideEdges,
            right.reservesCornerCell == true, right.tabs.isEmpty {
-            layout = .workspace
+            layout = requested.replacingInsideEdges(with: .workspace)
         } else {
             layout = requested
         }
@@ -802,20 +864,30 @@ final class AdditionalPDFDocks: NSView {
             for group in layout.groups { updatePane(group) }
             return
         }
+        // Detach the previous root before reusing its panes in a new split.
         rootView?.removeFromSuperview()
+        host?.content?.removeFromSuperview()
+        host?.content = nil
+        host?.removeFromSuperview()
+        host?.isHidden = false
         base?.removeFromSuperview()
         for pane in panes.values { pane.removeFromSuperview() }
         let removed = Set(panes.keys).subtracting(layout.groups.map(\.id))
         for id in removed { panes.removeValue(forKey: id) }
         let initial = bounds.isEmpty ? NSRect(x: 0, y: 0, width: 420, height: 420) : bounds
-        let content = makeView(layout, frame: initial, route: [])
+        let content = makeView(layout, frame: initial, route: [], wrap: true)
         addSubview(content, positioned: .below, relativeTo: cue)
         rootView = content
         updateBaseSplit()
         if !removed.isEmpty { onRemovedGroups?(removed) }
     }
 
-    private func makeView(_ layout: Layout, frame: NSRect, route: [Bool]) -> NSView {
+    private func makeView(_ layout: Layout, frame: NSRect, route: [Bool], wrap: Bool = false, tabRoot: Bool = false) -> NSView {
+        if wrap, layout.outerChild == nil, let host {
+            host.frame = frame
+            host.mount(makeView(layout, frame: host.tabArea, route: route, tabRoot: true))
+            return host
+        }
         switch layout {
         case .workspace:
             let view = base ?? NSView()
@@ -829,19 +901,20 @@ final class AdditionalPDFDocks: NSView {
             updatePane(group)
             return pane
         case let .split(axis, ratio, first, second):
-            let split = PDFDockSplit(frame: frame, axis: axis, ratio: ratio, line: palette.line, root: route.isEmpty, corner: cornerGrid != nil)
+            let split = PDFDockSplit(frame: frame, axis: axis, ratio: ratio, line: palette.line,
+                                     root: tabRoot, corner: !wrap && cornerGrid != nil)
             let frames = split.paneFrames()
-            split.addArrangedSubview(makeView(first, frame: frames.0, route: route + [false]))
-            split.addArrangedSubview(makeView(second, frame: frames.1, route: route + [true]))
+            split.addArrangedSubview(makeView(first, frame: frames.0, route: route + [false], wrap: wrap && layout.outerChild == true))
+            split.addArrangedSubview(makeView(second, frame: frames.1, route: route + [true], wrap: wrap && layout.outerChild == false))
             split.reflow()
             split.onMove = { [weak self, weak split] ratio in
                 guard let self, let split, split.isDescendant(of: self), let layoutState else { return }
                 self.layoutState = layoutState.settingRatio(ratio, at: route[...])
-                if route.count == 1, !split.isVertical, self.cornerGrid != nil,
-                   let root = self.rootView as? PDFDockSplit, root.arrangedSubviews.count == 2,
-                   let peer = root.arrangedSubviews[route[0] ? 0 : 1] as? PDFDockSplit, !peer.isVertical {
+                if let last = route.last, !split.isVertical, self.cornerGrid != nil,
+                   let root = self.host?.content as? PDFDockSplit, split.superview === root, root.arrangedSubviews.count == 2,
+                   let peer = root.arrangedSubviews[last ? 0 : 1] as? PDFDockSplit, !peer.isVertical {
                     peer.synchronizeRow(ratio)
-                    self.layoutState = self.layoutState?.settingRatio(ratio, at: [!route[0]][...])
+                    self.layoutState = self.layoutState?.settingRatio(ratio, at: (route.dropLast() + [!last])[...])
                 }
                 onLayoutChange?()
             }
@@ -885,6 +958,7 @@ final class AdditionalPDFDocks: NSView {
     }
 
     private func updateDividers(in view: NSView) {
+        if let host = view as? DockWorkspace, let content = host.content { updateDividers(in: content) }
         if let split = view as? PDFDockSplit {
             split.line = palette.line
             split.needsDisplay = true
@@ -959,6 +1033,10 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
     }
 
     func reflow() {
+        if arrangedSubviews.count == 1 {
+            arrangedSubviews[0].frame = bounds
+            return
+        }
         guard arrangedSubviews.count == 2 else { return }
         let frames = paneFrames()
         resizing = true
@@ -970,7 +1048,7 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
     func splitView(_ splitView: NSSplitView, resizeSubviewsWithOldSize oldSize: NSSize) { reflow() }
 
     func splitViewDidResizeSubviews(_ notification: Notification) {
-        guard !resizing, collapsedBase == nil, available > 0, let first = arrangedSubviews.first else { return }
+        guard arrangedSubviews.count == 2, !resizing, collapsedBase == nil, available > 0, let first = arrangedSubviews.first else { return }
         let expectedFrame = paneFrames().0
         let actualExtent = isVertical ? first.frame.width : first.frame.height
         let expectedExtent = isVertical ? expectedFrame.width : expectedFrame.height

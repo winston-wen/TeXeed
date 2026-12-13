@@ -46,7 +46,8 @@ import PDFKit
         let original = try Data(contentsOf: document)
         let mtime = try document.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
         let arguments = CommandLine.arguments
-        if arguments.contains("--tab-context-focus") {
+        let needsWindow = arguments.contains("--tab-context-focus") || arguments.contains("--layout-marking")
+        if needsWindow {
             window.alphaValue = 0
             window.allowsBackgroundOrdering = true
             window.setFrameOrigin(NSPoint(x: -30000, y: 40))
@@ -175,7 +176,7 @@ import PDFKit
             try check(content == original && modified == mtime, "Source bytes or timestamp changed")
         }
         let finalForeground = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        let transparentOffscreen = arguments.contains("--tab-context-focus") && window.alphaValue == 0 &&
+        let transparentOffscreen = needsWindow && window.alphaValue == 0 &&
             NSScreen.screens.allSatisfy { !$0.frame.intersects(window.frame) }
         try check(!app.isActive && (!window.isVisible || transparentOffscreen) &&
                   finalForeground != ProcessInfo.processInfo.processIdentifier, "Probe took over the foreground")
@@ -301,6 +302,12 @@ import PDFKit
         workspace.layoutSubtreeIfNeeded()
         let docks = workspace.additionalDocks
         let drag = DockDrag(source: try tab(path, in: workspace), point: point)
+        #if LOCAL_SPLITS
+        let savedModifiers = docks.dragModifiers
+        defer { docks.dragModifiers = savedModifiers }
+        if case .edge = destination { docks.dragModifiers = { [.shift] } }
+        else { docks.dragModifiers = { [] } }
+        #endif
         let actual = docks.destination(for: path, at: drag.draggingLocation)?.destination
         try check(actual == destination, "Expected \(destination), saw \(String(describing: actual))")
         try check(docks.draggingEntered(drag) == .move && docks.performDragOperation(drag), "Registered destination rejected the tab")

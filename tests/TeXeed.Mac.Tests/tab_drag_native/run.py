@@ -28,6 +28,7 @@ def main():
     parser.add_argument("--allow-old-overflow", action="store_true")
     parser.add_argument("--measure-close-range", action="store_true")
     parser.add_argument("--allow-old-close", action="store_true")
+    parser.add_argument("--outer", action="store_true")
     parser.add_argument("--corners", action="store_true")
     parser.add_argument("--local-grid", action="store_true")
     parser.add_argument("--drop-scale", action="store_true")
@@ -52,7 +53,7 @@ def main():
             start = code.index("@main struct TeXeedMain")
             end = code.index("@MainActor final class AppDelegate")
             code = code[:start] + code[end:]
-            if args.pdf_marking or args.drop_scale or args.local_grid or args.corners:
+            if args.pdf_marking or args.drop_scale or args.local_grid or args.corners or args.outer:
                 code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
             (source / original.name).write_text(code)
         else:
@@ -90,6 +91,10 @@ def main():
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(run / "core"),
                TEXEED_MAC_BRIDGE=str(bridge))
     print("Evidence:", run, flush=True)
+    if args.outer:
+        for stage in ["--outer", "--outer-reopen"]:
+            subprocess.run([binary, "--probe", project, "--drop-scale", stage], env=env, check=True, timeout=90)
+        return
     if args.corners:
         subprocess.run([binary, "--probe", project, "--drop-scale", "--corners", *(["--before-drop-scale"] if args.before_drop_scale else [])], env=env, check=True, timeout=90)
         if not args.before_drop_scale:

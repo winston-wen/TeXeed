@@ -665,7 +665,7 @@ enum WorkspaceTabLocation: Hashable {
     private let railHost = SidebarRail()
     private let sidebarDivider = WorkspaceDivider()
     private var sidebarWidthConstraint: NSLayoutConstraint!
-    private var sidebarDividerSpacing: NSLayoutConstraint!
+    private let dockWorkspace = DockWorkspace()
     private var baseSplitMinimumWidth: NSLayoutConstraint!
     private let rail = NSStackView()
     private let sidebarPane = NSView(frame: NSRect(x: 42, y: 0, width: 252, height: 767))
@@ -806,7 +806,7 @@ enum WorkspaceTabLocation: Hashable {
         additionalDocks.translatesAutoresizingMaskIntoConstraints = false
         registerForDraggedTypes([AdditionalPDFDocks.dragType])
         addSubview(additionalDocks)
-        additionalDocks.setBaseWorkspace(baseWorkspace)
+        additionalDocks.setBaseWorkspace(baseWorkspace, host: dockWorkspace)
         additionalDocks.onDrop = { [weak self] path, target in self?.onPreviewDock?(path, target) ?? false }
         additionalDocks.onRemovedGroups = { [weak self] ids in
             guard let self else { return }
@@ -830,29 +830,28 @@ enum WorkspaceTabLocation: Hashable {
             guard let self else { return false }
             return baseTabLayout.left.tabs.isEmpty || baseTabLayout.right.tabs.isEmpty
         }
-        addSubview(railHost)
-        addSubview(sidebarPane)
+        dockWorkspace.addSubview(railHost)
+        dockWorkspace.addSubview(sidebarPane)
         baseWorkspace.addSubview(split)
-        addSubview(sidebarDivider)
+        dockWorkspace.addSubview(sidebarDivider)
         sidebarWidthConstraint = sidebarPane.widthAnchor.constraint(equalToConstant: expandedSidebarWidth - Self.railWidth)
-        sidebarDividerSpacing = additionalDocks.leadingAnchor.constraint(equalTo: sidebarPane.trailingAnchor,
-                                                               constant: WorkspaceDivider.lineWidth)
+        applySidebarWidth()
         baseSplitMinimumWidth = split.widthAnchor.constraint(greaterThanOrEqualToConstant: split.minimumWidth)
         split.trailingAnchor.constraint(equalTo: baseWorkspace.trailingAnchor).priorityActivate(.defaultHigh)
         NSLayoutConstraint.activate([
-            railHost.leadingAnchor.constraint(equalTo: self.leadingAnchor),
-            railHost.topAnchor.constraint(equalTo: self.topAnchor),
-            railHost.bottomAnchor.constraint(equalTo: self.bottomAnchor),
+            railHost.leadingAnchor.constraint(equalTo: dockWorkspace.leadingAnchor),
+            railHost.topAnchor.constraint(equalTo: dockWorkspace.topAnchor),
+            railHost.bottomAnchor.constraint(equalTo: dockWorkspace.bottomAnchor),
             railHost.widthAnchor.constraint(equalToConstant: Self.railWidth),
             sidebarPane.leadingAnchor.constraint(equalTo: railHost.trailingAnchor),
-            sidebarPane.topAnchor.constraint(equalTo: self.topAnchor),
-            sidebarPane.bottomAnchor.constraint(equalTo: self.bottomAnchor),
+            sidebarPane.topAnchor.constraint(equalTo: dockWorkspace.topAnchor),
+            sidebarPane.bottomAnchor.constraint(equalTo: dockWorkspace.bottomAnchor),
             sidebarWidthConstraint,
             sidebarDivider.leadingAnchor.constraint(equalTo: sidebarPane.trailingAnchor, constant: -WorkspaceDivider.overlap),
-            sidebarDivider.topAnchor.constraint(equalTo: self.topAnchor),
-            sidebarDivider.bottomAnchor.constraint(equalTo: self.bottomAnchor),
+            sidebarDivider.topAnchor.constraint(equalTo: dockWorkspace.topAnchor),
+            sidebarDivider.bottomAnchor.constraint(equalTo: dockWorkspace.bottomAnchor),
             sidebarDivider.widthAnchor.constraint(equalToConstant: WorkspaceDivider.hitWidth),
-            sidebarDividerSpacing,
+            additionalDocks.leadingAnchor.constraint(equalTo: leadingAnchor),
             additionalDocks.trailingAnchor.constraint(equalTo: trailingAnchor),
             additionalDocks.topAnchor.constraint(equalTo: topAnchor),
             additionalDocks.bottomAnchor.constraint(equalTo: bottomAnchor),
@@ -1543,6 +1542,7 @@ enum WorkspaceTabLocation: Hashable {
     }
 
     private func applySidebarWidth() {
+        dockWorkspace.sidebarWidth = showsSidebar ? expandedSidebarWidth + WorkspaceDivider.lineWidth : Self.railWidth
         sidebarWidthConstraint.constant = showsSidebar ? expandedSidebarWidth - Self.railWidth : 0
     }
 
@@ -1576,7 +1576,6 @@ enum WorkspaceTabLocation: Hashable {
         showsSidebar = visible
         sidebarPane.isHidden = !visible
         sidebarDivider.isHidden = !visible
-        sidebarDividerSpacing.constant = visible ? WorkspaceDivider.lineWidth : 0
         applySidebarWidth()
         if !visible, focusWasInPanel {
             let preferred = editor

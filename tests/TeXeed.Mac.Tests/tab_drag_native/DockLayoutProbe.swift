@@ -62,7 +62,7 @@ extension DockFocusProbe {
             try await until("second active PDF in the same group") { docks.preview(for: beta)?.pageCount == 2 }
         }
         workspace.layoutSubtreeIfNeeded()
-        let outer = try need(docks.subviews.compactMap { $0 as? NSSplitView }.first, "Original divider missing")
+        let outer = try need(walk(docks).compactMap { $0 as? NSSplitView }.first, "Original divider missing")
         if !mixed { outer.setPosition((outer.isVertical ? outer.bounds.width : outer.bounds.height) * 0.61, ofDividerAt: 0) }
         if mixed || grouped {
             try tab(sourceB, in: workspace).performClick(nil)
@@ -354,7 +354,10 @@ extension DockFocusProbe {
             $0.delegate?.splitView?($0, shouldHideDividerAt: 0) != true
         }
         try check(visibleDividers.count == splits, "An empty branch took space or a real divider was removed")
-        #if LOCAL_SPLITS
+        #if OUTER_DOCKS
+        let wrapsSidebar = docks.layoutState?.outerChild != nil
+        try check(liveSidebar(workspace) == (baseMounted || !wrapsSidebar), "Wrong sidebar visibility")
+        #elseif LOCAL_SPLITS
         try check(liveSidebar(workspace), "The sidebar disappeared with the last base tab")
         #else
         try check(liveSidebar(workspace) == baseMounted, "Wrong base workspace visibility")
