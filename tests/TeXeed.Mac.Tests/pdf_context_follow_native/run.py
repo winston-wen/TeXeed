@@ -72,6 +72,7 @@ extension AppDelegate {
     func probeStopFollowing() { state.followMode = 0; syncTask?.cancel(); isPDFReadingManually = false }
     func probeWaitForPersistence() async { await persistenceTask?.value }
     func probeFollowMode(_ mode: Int) { state.followMode = mode }
+    func probeOpenChat() { aiConversation() }
     func probeShowSource(_ path: String) { selectSource(path) }
     func probeShowPDF(_ path: String) { selectPreview(path) }
     func probePoint(_ path: String, line: Int) async throws -> PDFPoint? {
@@ -96,6 +97,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--pairs", type=int, default=0, help="After the functional pair, run an even-order series")
     parser.add_argument("--reuse", type=Path, help="Reuse the baseline/candidate from a matching functional run")
+    parser.add_argument("--tab-reading", action="store_true")
     parser.add_argument("--bidirectional", action="store_true")
     args = parser.parse_args()
     if args.pairs < 0:
@@ -103,6 +105,9 @@ def main():
     bridge = args.bridge.resolve(strict=True)
     baseline = subprocess.check_output(["git", "rev-parse", args.baseline + "^{commit}"], cwd=ROOT, text=True).strip()
     fixture = FIXTURE.read_bytes()
+    if args.tab_reading:
+        pages = "".join(r"\newpage Page %d.\par\vspace{12cm} Bottom %d.\par" % (n, n) for n in range(4, 15))
+        fixture = fixture.replace(rb"\end{document}", pages.encode() + rb"\end{document}")
     if args.bidirectional:
         # Keep the same three rendered pages, but give each source target
         # enough context to reach the center of the editor independently.
@@ -141,6 +146,8 @@ def main():
         flags = ["--expect-parity"] if version == "candidate" else []
         if args.bidirectional:
             flags.append("--bidirectional")
+        if args.tab_reading:
+            flags.append("--tab-reading")
         process = subprocess.run([build / version / "probe", tex, *flags], env=environment,
                                  capture_output=True, text=True, timeout=45)
         (directory / "probe.log").write_text(process.stdout + process.stderr)
@@ -158,9 +165,11 @@ def main():
         rows = {v: execute(v, f"pair-{index + 1}") for v in order}
         pairs.append(rows)
         print(f"Pair {index + 1}/{args.pairs}: {', '.join(order)}", flush=True)
+    metrics = ("dispatchMS", "settledMS", "settledLiveBytes", "visibleControls") if args.tab_reading else METRICS
+    cases = ("ordinary", "hiddenReset", "manualZoom") if args.tab_reading else (("twoWay",) if args.bidirectional else ("paper", "blank"))
     summary = {case: {key: statistics.median(
-        pair["candidate"][case][key] - pair["baseline"][case][key] for pair in pairs) for key in METRICS}
-        for case in (("twoWay",) if args.bidirectional else ("paper", "blank"))} if pairs else {}
+        pair["candidate"][case][key] - pair["baseline"][case][key] for pair in pairs) for key in metrics}
+        for case in cases} if pairs else {}
     payload = {key: snapshot[key] for key in ("baseline", "fixtureSHA256", "bridgeSHA256", "probeSHA256")}
     payload["environment"] = {"os": platform.mac_ver()[0], "machine": platform.machine(),
         "build": subprocess.check_output(["sw_vers", "-buildVersion"], text=True).strip(),
@@ -171,6 +180,8 @@ def main():
             "Optimized native AppKit and PDFKit in a hidden isolated window. The two input trials dispatch actual local NSEvent "
             "through NSApplication. Only the final visible NSMenu popup is replaced with recording. Real B.tex compile and first-page "
             "SyncTeX complete before the held result is released between down/up. The original two-second highlight cleanup is included.")}
+    if args.tab_reading:
+        payload["environment"]["conditions"] = "Isolated AppKit, 14-page TeX, real conversation tab. Hidden reset uses PDFKit goToFirstPage. Includes 350 ms settle."
     payload.update(warmup=functional, paired=pairs, pairedMedianDelta=summary)
     (run / "native.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
     if summary:

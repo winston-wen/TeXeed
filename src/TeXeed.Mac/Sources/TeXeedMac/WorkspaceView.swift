@@ -1279,6 +1279,7 @@ enum WorkspaceTabLocation: Hashable {
     func showBaseTab(in group: WorkspaceTabGroup, view: NSView?) {
         let footer = (group == .left ? leftPreviewFooter : previewFooter) as? PDFPreviewStatusBar
         footer?.bind(view as? PDFPreview)
+        if view !== pdfPreview(in: group) { pdfPreview(in: group).suspendTabReading() }
         let host = group == .left ? editorBody : (view is SourceEditor ? rightSourceBody : previewBody)
         for child in host.subviews where child !== view && child !== noTab &&
             !(group == .right && child is PDFPreview) {
@@ -1301,6 +1302,7 @@ enum WorkspaceTabLocation: Hashable {
         if source { visibleSourceGroups.insert(group) }
         else { visibleSourceGroups.remove(group) }
         updateOutputVisibility()
+        (view as? PDFPreview)?.resumeTabReading()
         let pdf = view is PDFPreview
         if group == .left {
             noTab.isHidden = view != nil

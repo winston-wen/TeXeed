@@ -1155,6 +1155,7 @@ private final class AdditionalPDFPane: NSView {
         pdfStatus.bind(view as? PDFPreview)
         if mountedContent !== view {
             if let mountedContent, mountedContent.superview === self {
+                (mountedContent as? PDFPreview)?.suspendTabReading()
                 mountedContent.isHidden = true
                 mountedContent.removeFromSuperview()
             }
@@ -1176,7 +1177,10 @@ private final class AdditionalPDFPane: NSView {
             pdfStatus.isHidden = hidesPDFStatus
             needsLayout = true
         }
-        if let pdf { updatePDFStatus(pdf) }
+        if let pdf {
+            pdf.resumeTabReading()
+            updatePDFStatus(pdf)
+        }
     }
 
     func updatePDFStatus(_ preview: PDFPreview) {

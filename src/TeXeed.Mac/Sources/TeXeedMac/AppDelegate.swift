@@ -1142,12 +1142,14 @@ import UniformTypeIdentifiers
         let preview = workspace.pdfPreview(in: group)
         let previous = basePDFEntries[group]
         let previousFile = basePDFFiles[group]
-        guard force || previous != entry || previousFile != pdf else { return }
-        if let previous, let reading = preview.readingState() {
+        let switching = previous != entry || previousFile != pdf
+        guard force || switching else { return }
+        if switching, let previous, let reading = preview.readingState() {
             previewReadings[previous] = reading
         }
         preview.display(pdf.map { URL(fileURLWithPath: $0) })
-        if pdf != nil, let saved = previewReadings[entry] {
+        // A same-file refresh is already handled by PDFPreview.display, even after recompilation.
+        if switching, pdf != nil, let saved = previewReadings[entry] {
             preview.restoreReadingState(saved)
         }
         wirePDFAnnotations(preview, for: entry)

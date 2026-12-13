@@ -1,0 +1,32 @@
+{
+  "hiddenReset" : {
+    "delta" : 3.6450773090749405e-12,
+    "dispatchMS" : 9.7672910000000002,
+    "hidden" : 9,
+    "page" : 9,
+    "settledLiveBytes" : 131136,
+    "settledMS" : 390.87658299999998,
+    "visible" : true,
+    "visibleControls" : 29
+  },
+  "manualZoom" : {
+    "delta" : 6.4243123307028887e-12,
+    "dispatchMS" : 7.8793749999999996,
+    "hidden" : 9,
+    "page" : 9,
+    "settledLiveBytes" : 89216,
+    "settledMS" : 387.6275,
+    "visible" : true,
+    "visibleControls" : 28
+  },
+  "ordinary" : {
+    "delta" : 5.0035125888519785e-12,
+    "dispatchMS" : 5.6159999999999997,
+    "hidden" : 9,
+    "page" : 9,
+    "settledLiveBytes" : 271616,
+    "settledMS" : 384.46358300000003,
+    "visible" : true,
+    "visibleControls" : 29
+  }
+}

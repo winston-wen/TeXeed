@@ -56,7 +56,7 @@ import PDFKit
         let file = URL(fileURLWithPath: CommandLine.arguments[1]).standardizedFileURL
         let suite = try need(ProcessInfo.processInfo.environment["TEXEED_KEY_PROBE_DEFAULTS"], "Missing isolated defaults suite")
         let defaults = try need(UserDefaults(suiteName: suite), "Cannot open isolated defaults")
-        defaults.setVolatileDomain(["live": false, "crop": false], forName: UserDefaults.argumentDomain)
+        defaults.setVolatileDomain(["live": false, "crop": CommandLine.arguments.contains("--tab-reading")], forName: UserDefaults.argumentDomain)
         let frame = NSRect(x: -30000, y: -30000, width: 1270, height: 760)
         let window = TeXeedWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
         let delegate = AppDelegate(window: window)
@@ -81,6 +81,70 @@ import PDFKit
         let tab = try need(views(workspace).compactMap { $0 as? PDFDockTab }.first { $0.tabKey == file.path }, "Compiled PDF has no native tab")
         let select = try need(tab.action, "Missing native PDF tab action")
         try expect(app.sendAction(select, to: tab.target, from: tab), "Could not activate the compiled PDF tab")
+        if CommandLine.arguments.contains("--tab-reading") {
+            let checking = CommandLine.arguments.contains("--expect-parity")
+            let sourceKey = WorkspaceView.sourceTabKey(file.path)
+            let group = try need(workspace.baseTabLayout.group(owning: sourceKey), "Missing source grid")
+            if workspace.activeBaseTab(in: group) != file.path {
+                try expect(workspace.onPreviewDock?(file.path, .base(group: group, index: nil, split: false)) == true, "Dock PDF")
+                delegate.probeShowPDF(file.path)
+            }
+            let preview = workspace.pdfPreview(in: group)
+            try await wait("Load long PDF") { preview.pageCount == 14 && !preview.isHiddenOrHasHiddenAncestor }
+            root.layoutSubtreeIfNeeded()
+            let pdf = try need(views(preview).compactMap { $0 as? PDFView }.first, "Missing PDFKit")
+            delegate.probeOpenChat()
+            try await wait("Open real conversation in PDF grid") {
+                workspace.activeBaseTab(in: group)?.hasPrefix("texeed://ai/") == true && preview.isHiddenOrHasHiddenAncestor
+            }
+            let chat = try need(workspace.activeBaseTab(in: group), "Conversation key")
+            func selectTab(_ key: String) throws {
+                let target = try need(views(workspace).compactMap { $0 as? PDFDockTab }.first {
+                    $0.tabKey == key && !$0.isHiddenOrHasHiddenAncestor
+                }, "Missing tab " + key)
+                let action = try need(target.action, "Tab action")
+                try expect(app.sendAction(action, to: target.target, from: target), "Select tab")
+                root.layoutSubtreeIfNeeded()
+                try expect(workspace.activeBaseTab(in: group) == key, "Tab was not activated")
+            }
+            try selectTab(file.path)
+            try await Task.sleep(for: .milliseconds(950))
+            var results = [String: Any]()
+            for (i, name) in ["ordinary", "hiddenReset", "manualZoom"].enumerated() {
+                if i == 2 { preview.setPreviewZoom(automatic: false, ratio: 1.35) }
+                preview.jumpToPage(9)
+                try await Task.sleep(for: .milliseconds(100))
+                let initial = try need(preview.readingState(), "No reading")
+                try expect(initial.page == 9, "Could not reach page nine")
+                let before = heap(), start = DispatchTime.now().uptimeNanoseconds
+                try selectTab(chat)
+                try expect(preview.isHiddenOrHasHiddenAncestor, "PDF still in foreground")
+                // Reproduce a background reset independently of PDFKit's layout timing.
+                if i != 0 { pdf.goToFirstPage(nil) }
+                let hidden = preview.readingState()?.page ?? 0
+                let t = DispatchTime.now().uptimeNanoseconds
+                try selectTab(file.path)
+                let dispatch = Double(DispatchTime.now().uptimeNanoseconds - t) / 1e6
+                try await Task.sleep(for: .milliseconds(350))
+                let now = try need(preview.readingState(), "Lost reading")
+                let error = hypot((now.x ?? -1) - (initial.x ?? -1), (now.y ?? -1) - (initial.y ?? -1))
+                let page = try need(pdf.document?.page(at: 8), "Missing page nine")
+                let visible = pdf.visiblePages.contains(page)
+                let duration = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
+                let retained = heap() - before
+                let controls = views(root).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+                results[name] = ["hidden": hidden, "page": now.page, "visible": visible, "delta": error,
+                                 "dispatchMS": dispatch, "settledMS": duration, "settledLiveBytes": retained, "visibleControls": controls]
+                if checking || i == 0 {
+                    try expect(visible && now.page == 9 && error < 0.5 && abs(initial.zoom - now.zoom) < 0.001 &&
+                               now.fitWidth == initial.fitWidth, "Lost page, center or zoom: \(initial) → \(now)")
+                }
+                preview.jumpToPage(11)
+                try await Task.sleep(for: .milliseconds(320))
+                try expect(preview.visiblePageNumber == 11, "Return overrode later navigation")
+            }
+            return results
+        }
         try expect(workspace.onPreviewDock?(file.path, .edge(.right)) == true, "Could not move PDF to a separate visible pane")
         let preview = try need(workspace.additionalDocks.preview(for: file.path), "Missing docked PDF preview")
         try await wait("Cannot load the three-page PDF in its actual pane") { preview.pageCount == 3 }

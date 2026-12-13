@@ -125,6 +125,9 @@ final class PDFPreview: NSView, ReadingDragSurface {
     private var pageLayouts: [PDFPageLayout] = []
     private var positions: [URL: PDFReadingState] = [:]
     private var pendingReadingState: PDFReadingState?
+    // PDFKit can reposition an offscreen document during layout or detachment.
+    // Only the foreground tab owns the persisted reading position.
+    private var suspendedReading: PDFReadingState?
     private var presentingInitialCrop = false
     private var annotationCapture: Task<Void, Never>?
     private var marking = false
@@ -322,7 +325,24 @@ final class PDFPreview: NSView, ReadingDragSurface {
         onAnnotationModeChanged?(false)
     }
 
+    func suspendTabReading() {
+        guard suspendedReading == nil, displayedURL != nil else { return }
+        suspendedReading = pendingReadingState ?? readingState()
+    }
+
+    func resumeTabReading() {
+        guard let saved = suspendedReading else { return }
+        suspendedReading = nil
+        // Keep a stationary document untouched, including selections and momentum.
+        if let current = readingState(), current.page == saved.page, current.fitWidth == saved.fitWidth,
+           saved.fitWidth || abs(current.zoom - saved.zoom) < 0.0001,
+           let x = current.x, let y = current.y, let sx = saved.x, let sy = saved.y,
+           hypot(x - sx, y - sy) * current.zoom < 0.5 { return }
+        restoreReadingState(saved)
+    }
+
     func readingState() -> PDFReadingState? {
+        if let suspendedReading { return suspendedReading }
         guard let number = currentPageNumber else { return nil }
         let zoom = Double(viewer.scaleFactor)
         guard zoom.isFinite, zoom > 0 else { return nil }
@@ -335,6 +355,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
 
     func restoreReadingState(_ state: PDFReadingState) {
         guard state.page > 0, state.zoom.isFinite, state.zoom > 0 else { return }
+        suspendedReading = nil
         presentingInitialCrop = false
         pendingReadingState = pageCount == 0 || cropAnalysis != nil ? state : nil
         if pageCount > 0 { restore(state) }
@@ -371,6 +392,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
         releaseViewportPadding()
         resetCropAnalysis()
         droppedFit = nil
+        suspendedReading = nil
         displayedURL = key
         originalData = data
         sourceDocument = document
@@ -533,6 +555,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
         clearHighlight()
         resetCropAnalysis()
         pendingReadingState = nil
+        suspendedReading = nil
         displayedURL = nil
         originalData = nil
         sourceDocument = nil
