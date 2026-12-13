@@ -23,9 +23,11 @@ import CoreText
               let size = nativeSize(of: image) else { return }
         let previousFocus = owner.firstResponder
         let preview = AIImagePreview(image: image, alternative: alternative, size: size, owner: owner, dark: dark)
-        let screen = owner.screen?.visibleFrame
+        let host = owner.parent ?? owner
+        let screen = host.screen?.visibleFrame
+        preview.window.alphaValue = owner.alphaValue
         let frame = preview.window.frame
-        var origin = NSPoint(x: owner.frame.midX - frame.width / 2, y: owner.frame.midY - frame.height / 2)
+        var origin = NSPoint(x: host.frame.midX - frame.width / 2, y: host.frame.midY - frame.height / 2)
         if let screen {
             origin.x = min(max(origin.x, screen.minX), screen.maxX - frame.width)
             origin.y = min(max(origin.y, screen.minY), screen.maxY - frame.height)
@@ -191,7 +193,7 @@ import CoreText
             scaleText.attributedStringValue = AIBranchNavigationTypography.imagePreviewLabel(percentage, ink: palette.ink)
         }
         let scaled = NSSize(width: nativeSize.width * scale, height: nativeSize.height * scale)
-        scroll.adjustRails(to: scaled)
+        scroll.adjustRails(to: scaled, preserveOverflow: !fitting)
         let viewport = scroll.contentView.frame.size
         let document = NSSize(width: max(viewport.width, scaled.width), height: max(viewport.height, scaled.height))
         canvas.setFrameSize(document)

@@ -1,7 +1,7 @@
 import AppKit
 
 @MainActor private final class FixtureWindow: TeXeedWindow {
-    override var isKeyWindow: Bool { true }
+    override var isKeyWindow: Bool { CommandLine.arguments.contains("--foreground-preview") ? super.isKeyWindow : true }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
@@ -9,7 +9,7 @@ import AppKit
     struct Failure: LocalizedError { let errorDescription: String? }
 
     static func main() {
-        NSApplication.shared.setActivationPolicy(.prohibited)
+        NSApplication.shared.setActivationPolicy(CommandLine.arguments.contains("--foreground-preview") ? .regular : .prohibited)
         Task {
             do { try await run(); exit(0) }
             catch { fputs(error.localizedDescription + "\n", stderr); exit(1) }
@@ -23,8 +23,18 @@ import AppKit
             styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: window.contentView!.bounds)
         window.contentView = pane
-        window.alphaValue = 0
-        window.orderBack(nil)
+        let foreground = CommandLine.arguments.contains("--foreground-preview")
+        let previous = NSWorkspace.shared.frontmostApplication
+        defer { if foreground && previous?.processIdentifier != getpid() { previous?.activate() } }
+        if foreground {
+            window.center()
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps:true)
+            try await until("Activate isolated project") { window.isKeyWindow && NSApp.isActive }
+        } else {
+            window.alphaValue = 0
+            window.orderBack(nil)
+        }
         let controller = AIWorkspaceController(view: pane, window: window)
         defer { controller.close(); window.close() }
         controller.show(root: root)
@@ -85,6 +95,54 @@ import AppKit
                         values[phase] = ["syncMs":delay,"settledMs":(ProcessInfo.processInfo.systemUptime-begin)*1000,
                             "liveBytes":Double(heap()-initial),"controls":Double(count)]
                     }
+                    let pdfRow: NSView = try node(floating,"ReferenceRow.ref-pdf")
+                    let pdfToggle = try need(all(pdfRow).compactMap { $0 as? AIItemsDisclosure }.first,"PDF context")
+                    let outer: NSScrollView = try node(floating,"ItemsScroll")
+                    let startPDF = ProcessInfo.processInfo.systemUptime
+                    let initialPDF = heap()
+                    pdfToggle.performClick(nil)
+                    let syncPDF = (ProcessInfo.processInfo.systemUptime - startPDF)*1000
+                    func snapshots() -> [NSImageView] {
+                        all(pdfRow).compactMap { $0 as? NSImageView }.filter {
+                            $0.accessibilityLabel() == "所选 PDF 区域" || $0.accessibilityLabel()?.hasPrefix("查看图片 · PDF 第") == true
+                        }.sorted { box($0,in:floating)[1] < box($1,in:floating)[1] }
+                    }
+                    try await until("four PDF pictures mounted") { snapshots().count == 4 }
+                    try await Task.sleep(for:.milliseconds(130))
+                    outer.contentView.scroll(to:NSPoint(x:0,y:174))
+                    floating.contentView?.layoutSubtreeIfNeeded()
+                    let picture = try need(snapshots().first,"Large picture")
+                    func visible(_ root:NSView) -> Double {
+                        Double(all(root).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count)
+                    }
+                    let shown = visible(floating.contentView!)
+                    values["pdf"] = ["syncMs":syncPDF,"settledMs":(ProcessInfo.processInfo.systemUptime-startPDF)*1000,
+                        "liveBytes":Double(heap()-initialPDF),"controls":shown]
+                    let startClick = ProcessInfo.processInfo.systemUptime
+                    let clickBytes = heap()
+                    var modalControls = 0.0, openTime = 0.0, openHeap = 0
+                    let timer = Timer(timeInterval:0,repeats:false) { _ in
+                        MainActor.assumeIsolated {
+                            guard let modal = NSApp.modalWindow else { return }
+                            openTime = (ProcessInfo.processInfo.systemUptime-startClick)*1000
+                            openHeap = heap()-clickBytes
+                            modalControls = visible(modal.contentView!)
+                            modal.performClose(nil)
+                        }
+                    }
+                    RunLoop.main.add(timer,forMode:.modalPanel)
+                    try click(picture)
+                    timer.invalidate()
+                    let supportsPreview = picture.accessibilityLabel() != "所选 PDF 区域"
+                    try check((modalControls > 0) == supportsPreview,"Missing PDF preview")
+                    let syncClick = (ProcessInfo.processInfo.systemUptime-startClick)*1000
+                    try await Task.sleep(for:.milliseconds(130))
+                    try check(panel() === floating && outer.contentView.bounds.minY == 174,"Preview moved the popup")
+                    values["preview"] = ["syncMs":syncClick,"settledMs":(ProcessInfo.processInfo.systemUptime-startClick)*1000,
+                        "liveBytes":Double(heap()-clickBytes),"controls":modalControls,"openMs":openTime,"openBytes":Double(openHeap)]
+                    outer.contentView.scroll(to:.zero)
+                    pdfToggle.performClick(nil)
+                    try await Task.sleep(for:.milliseconds(130))
                     try await measure("expand") { toggle.performClick(nil) }
                     toggle.performClick(nil)
                     try await Task.sleep(for:.milliseconds(130))
@@ -132,6 +190,97 @@ import AppKit
         try matches(box(comment1,in:referencePanel), [16,123.16,448,30.25])
         try matches(box(comment2,in:referencePanel), [16,212.99,448,30.25])
         try matches([referencePanel.frame.height], [266.24], tolerance: 1.1)
+        func verifySnapshots() async throws {
+            let pdf = try need(all(secondRow).compactMap { $0 as? AIItemsDisclosure }.first, "PDF disclosure")
+            pdf.performClick(nil)
+            try await until("Four selected regions") {
+                all(secondRow).compactMap { $0 as? NSImageView }.filter { $0.accessibilityLabel()?.hasPrefix("查看图片 · PDF 第") == true }.count == 4
+            }
+            try await Task.sleep(for: .milliseconds(130))
+            let captions = all(secondRow).compactMap { $0 as? NSTextField }.filter { $0.stringValue.hasPrefix("PDF 第") }
+                .sorted { box($0,in:referencePanel)[1] < box($1,in:referencePanel)[1] }
+            try check(captions.map(\.stringValue) == ["PDF 第 3 页","PDF 第 2 页","PDF 第 2 页","PDF 第 1 页"], "PDF captions")
+            let pictures = all(secondRow).compactMap { $0 as? NSImageView }.filter { $0.accessibilityLabel()?.hasPrefix("查看图片 · PDF 第") == true }
+                .sorted { box($0,in:referencePanel)[1] < box($1,in:referencePanel)[1] }
+            for (caption,picture) in zip(captions,pictures).dropFirst() {
+                try matches([box(picture,in:referencePanel)[1] - box(caption,in:referencePanel)[1],picture.bounds.height,picture.bounds.width,box(picture,in:referencePanel)[0]],[17.29,140,315,75.5],tolerance:1)
+            }
+            let pdfImage = pictures[0]
+            try matches([pdfImage.bounds.width,pdfImage.bounds.height],[224.36,140],tolerance:0.45)
+            geometry["thumbnail"] = box(pdfImage,in:referencePanel)
+            let title = "PDF 第 3 页圈选区域"
+            try check(pdfImage.accessibilityLabel() == "查看图片 · " + title && pdfImage.toolTip == nil, "Snapshot label")
+            scroll.contentView.scroll(to: NSPoint(x:0,y:174))
+            let point = pdfImage.convert(NSPoint(x:pdfImage.bounds.midX,y:pdfImage.bounds.midY),to:nil)
+            try check(pdfImage.visibleRect.contains(pdfImage.convert(point,from:nil)), "Snapshot not visible")
+            if foreground { referencePanel.makeKey() }
+            _ = referencePanel.makeFirstResponder(first)
+            NSApp.sendEvent(try event(.leftMouseDown,in:referencePanel,point:point))
+            try check(NSApp.modalWindow == nil && referencePanel.firstResponder is NSStackView, "Mouse down did not focus list")
+            func verifyModal(_ launch: () throws -> Void) throws {
+                var result: Result<Void, Error>?
+                let timer = Timer(timeInterval:0.03,repeats:false) { _ in
+                    MainActor.assumeIsolated {
+                        result = Result {
+                            let modal = try need(NSApp.modalWindow,"Missing preview")
+                            if foreground {
+                                try check(modal.isKeyWindow && !window.isKeyWindow && !referencePanel.isKeyWindow, "Preview must own key focus")
+                                geometry["modalKey"] = modal.isKeyWindow
+                            }
+                            try check(modal.parent === referencePanel && modal.title == title, "Wrong snapshot owner or title")
+                            try check((modal.firstResponder as? NSButton)?.title == "关闭","Wrong initial focus")
+                            let nodes = all(try need(modal.contentView,"Preview surface"))
+                            let viewport = try need(nodes.compactMap { $0 as? NSScrollView }.first,"Snapshot viewport")
+                            let full = try need(viewport.documentView?.subviews.compactMap { $0 as? NSImageView }.first,"Full image")
+                            let toolbar = try need(nodes.first { $0.accessibilityIdentifier() == "TeXeed.AI.ImagePreview.Toolbar" },"Toolbar")
+                            let buttons = toolbar.subviews.compactMap { $0 as? NSButton }
+                            let percent = try need(toolbar.subviews.compactMap { $0 as? NSTextField }.first,"Scale")
+                            try check(buttons.map(\.title) == ["−","+","适应","100%","关闭"],"Toolbar order")
+                            let fit = full.frame.size
+                            geometry["pdfImage"] = ["toolbar":box(toolbar,in:modal),"viewport":box(viewport,in:modal),
+                                "fit":[fit.width,fit.height],"window":[modal.frame.width,modal.frame.height]]
+                            try matches([modal.frame.width,modal.frame.height],[1000,720])
+                            try matches([viewport.bounds.width,viewport.bounds.height],[955,603.26])
+                            try matches([fit.width,fit.height],[953,595.63])
+                            try check(percent.stringValue == "60%" && !viewport.hasVerticalScroller && !viewport.hasHorizontalScroller,"Initial fit")
+                            buttons[1].performClick(nil)
+                            try matches([viewport.contentView.frame.width,viewport.contentView.frame.height,full.frame.width],[941,591.26,1191.25])
+                            buttons[0].performClick(nil)
+                            try check(percent.stringValue == "60%" && viewport.hasVerticalScroller && viewport.hasHorizontalScroller,"Manual zoom rails")
+                            buttons[2].performClick(nil)
+                            try check(!viewport.hasVerticalScroller && !viewport.hasHorizontalScroller,"Fit retained rails")
+                            buttons[3].performClick(nil)
+                            try matches([full.frame.width,full.frame.height],[1600,1000])
+                            try key(53,characters:"\u{1b}",in:modal)
+                        }
+                        if case .failure = result { NSApp.stopModal() }
+                    }
+                }
+                RunLoop.main.add(timer,forMode:.modalPanel)
+                defer { timer.invalidate() }
+                try launch()
+                try need(result,"Snapshot never opened").get()
+                try check(NSApp.modalWindow == nil && referencePanel.firstResponder === pdfImage,"Esc did not return focus")
+            }
+            try verifyModal { NSApp.sendEvent(try event(.leftMouseUp,in:referencePanel,point:point)) }
+            try await Task.sleep(for:.milliseconds(850))
+            try check(panel() === referencePanel && pdf.expanded && referencePanel.firstResponder === pdfImage,"Lost popup or snapshot focus")
+            try matches([scroll.contentView.bounds.minY],[174])
+            if foreground {
+                try check(referencePanel.isKeyWindow && NSApp.keyWindow === referencePanel, "Missing panel key focus after Escape")
+                geometry["returnedKey"] = referencePanel.isKeyWindow
+                geometry["offsetAfterEscape"] = scroll.contentView.bounds.minY
+            }
+            try verifyModal { try key(49,characters:" ",in:referencePanel) }
+            try matches([scroll.contentView.bounds.minY],[174])
+        }
+        if foreground {
+            geometry["ownerKey"] = window.isKeyWindow
+            try await verifySnapshots()
+            let json = try JSONSerialization.data(withJSONObject: geometry, options: [.sortedKeys])
+            FileHandle.standardOutput.write(json + Data([10]))
+            return
+        }
         let comment = try need(first as? AICommentTextView, "Inline comment")
         try focusEditor(comment, in:referencePanel)
         var heights = [CGFloat]()
@@ -268,21 +417,9 @@ import AppKit
             } else { try check(referencePanel.firstResponder is NSStackView, "Tab to container") }
         }
         toggle.performClick(nil)
-        let pdf = try need(all(secondRow).compactMap { $0 as? AIItemsDisclosure }.first, "PDF disclosure")
-        pdf.performClick(nil)
-        try await until("Three selected regions") {
-            all(secondRow).compactMap { $0 as? NSImageView }.filter { $0.accessibilityLabel() == "所选 PDF 区域" }.count == 3
-        }
-        try await Task.sleep(for: .milliseconds(130))
-        let captions = all(secondRow).compactMap { $0 as? NSTextField }.filter { $0.stringValue.hasPrefix("PDF 第") }
-            .sorted { box($0,in:referencePanel)[1] < box($1,in:referencePanel)[1] }
-        try check(captions.map(\.stringValue) == ["PDF 第 2 页","PDF 第 2 页","PDF 第 1 页"], "PDF captions")
-        let pictures = all(secondRow).compactMap { $0 as? NSImageView }.filter { $0.accessibilityLabel() == "所选 PDF 区域" }
-            .sorted { box($0,in:referencePanel)[1] < box($1,in:referencePanel)[1] }
-        for (caption,picture) in zip(captions,pictures) {
-            try matches([box(picture,in:referencePanel)[1] - box(caption,in:referencePanel)[1],picture.bounds.height,picture.bounds.width,box(picture,in:referencePanel)[0]],[17.29,140,315,75.5],tolerance:1)
-        }
-        pdf.performClick(nil)
+        try await verifySnapshots()
+        scroll.contentView.scroll(to:.zero)
+        try need(all(secondRow).compactMap { $0 as? AIItemsDisclosure }.first, "PDF disclosure").performClick(nil)
         try await Task.sleep(for:.milliseconds(120))
         try click(checkBox)
         try check(referencePanel.firstResponder === checkBox && checkBox.state == .off, "Click did not focus and change reference checkbox")

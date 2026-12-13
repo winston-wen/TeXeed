@@ -25,6 +25,9 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
             {id:'source',number:1,title:'main.tex · 源码批注',question:'源码批注',sources:[{file:'main.tex',text:'合成源文'}],selected:true},
             {id:'pdf',number:2,title:'PDF 第 1 页',question:'PDF 批注',selected:true}
           ];
+          const region=document.createElement('canvas');
+          region.width=1600;region.height=1000;
+          c.entries[1].pdf=[{page:3,image:region.toDataURL().split(',')[1]}];
           const canvas=document.createElement('canvas');canvas.width=36;canvas.height=16;
           canvas.getContext('2d').fillRect(0,0,36,16);
           c.prototypeAttachments=[{name:'sample.txt',size:6},{name:'参考资料/',size:0},{name:'thumb.png',size:18,thumbnail:canvas.toDataURL()}];
@@ -50,6 +53,30 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
             width:popup.getBoundingClientRect().width,height:popup.getBoundingClientRect().height};
           if(!values[phase].width||!values[phase].controls)throw Error('Missing popup or controls: '+phase);
           if(phase==='references'&&fixture==='populated'){
+            const pdf=popup.querySelector('[data-preview=pdf]');
+            const initialPDF=performance.memory.usedJSHeapSize,startPDF=performance.now();
+            pdf.click();
+            const dispatchPDF=performance.now()-startPDF;
+            const region=popup.querySelector('.entry-context-body img');
+            await region.decode();
+            region.scrollIntoView({block:'center'});
+            await next();
+            const countVisible=root=>[...root.querySelectorAll('button,input,textarea,[role=button]')].filter(el=>el.getClientRects().length).length;
+            values.pdf={dispatchMs:dispatchPDF,settledMs:performance.now()-startPDF,
+              heapDelta:performance.memory.usedJSHeapSize-initialPDF,controls:countVisible(popup)};
+            const initialPreview=performance.memory.usedJSHeapSize,startPreview=performance.now();
+            region.click();
+            const dispatchPreview=performance.now()-startPreview;
+            const modal=by('image-viewer');
+            if(modal.open)await by('image-preview').decode();
+            await next();
+            values.preview={dispatchMs:dispatchPreview,settledMs:performance.now()-startPreview,
+              heapDelta:performance.memory.usedJSHeapSize-initialPreview,controls:countVisible(modal)};
+            if(modal.open)by('image-close').click();
+            await next();
+            pdf.click();
+            by('entries').scrollTop=0;
+            await next();
             const button=popup.querySelector('[data-preview=source]');
             const base=performance.memory.usedJSHeapSize,begin=performance.now();
             button.click();

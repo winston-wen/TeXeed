@@ -129,6 +129,8 @@ import AppKit
     private var mouseMonitor: Any?
     private var showingGeneration = UUID()
     private weak var pressedButton: NSButton?
+    private weak var pressedSnapshot: AIInlineReferenceRow.PDFSnapshot?
+    private var previewing = false
     private var holdsOpeningCapture = false
     private var suppressFocusOnlyRelease = false
     private var geometryPending = false
@@ -139,6 +141,7 @@ import AppKit
 
     init(content: AIEntriesController) {
         self.content = content
+        content.onSnapshot = { [weak self] snapshot in self?.openSnapshot(snapshot) }
         content.onDone = { [weak self] in self?.close(clearFocus: true) }
         content.onLayoutChange = { [weak self] in self?.scheduleLayout() }
     }
@@ -178,6 +181,7 @@ import AppKit
         mouseMonitor = nil
         for monitor in monitors { NotificationCenter.default.removeObserver(monitor) }
         monitors.removeAll(keepingCapacity: true)
+        pressedSnapshot = nil
         pressedButton?.highlight(false)
         pressedButton = nil
         holdsOpeningCapture = false
@@ -198,7 +202,7 @@ import AppKit
             MainActor.assumeIsolated { self?.close() }
         })
         monitors.append(center.addObserver(forName: NSApplication.didResignActiveNotification, object: NSApp, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.close() }
+            MainActor.assumeIsolated { if self?.previewing == false { self?.close() } }
         })
         for observed in [owner, panel].compactMap({ $0 }) {
             monitors.append(center.addObserver(forName: NSWindow.didResignKeyNotification, object: observed, queue: .main) { [weak self] _ in
@@ -223,13 +227,24 @@ import AppKit
         mouseMonitor = NSEvent.addLocalMonitorForEvents(matching: [
             .leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown, .otherMouseDown, .keyDown, .keyUp
         ]) { [weak self] event in
-            guard let self else { return event }
+            guard let self, !previewing else { return event }
             let consumed = (event.type == .keyDown || event.type == .keyUp) ? routeKey(event) : routePointer(event)
             return consumed ? nil : event
         }
     }
 
+    private func openSnapshot(_ source: AIInlineReferenceRow.PDFSnapshot) {
+        guard !previewing, let panel, panel.parent != nil, source.window === panel, let workspace,
+              let image = NSImage(data: source.original) else { return }
+        previewing = true
+        // Ignore deferred key changes from the modal handoff, including callbacks already queued.
+        showingGeneration = UUID()
+        defer { previewing = false }
+        AIImagePreview.present(image: image, alternative: source.title, from: source, dark: workspace.darkReadingTheme)
+    }
+
     private func checkKeyTransfer() {
+        guard !previewing else { return }
         let generation = showingGeneration
         Task { @MainActor [weak self] in
             guard let self, generation == showingGeneration, let panel, let owner = panel.parent else { return }
@@ -243,6 +258,11 @@ import AppKit
 
     private func routeKey(_ event: NSEvent) -> Bool {
         guard let panel, let owner = panel.parent else { return false }
+        if event.window === panel, let snapshot = panel.firstResponder as? AIInlineReferenceRow.PDFSnapshot,
+           [36, 49, 76].contains(event.keyCode) {
+            if event.type == .keyDown && !event.isARepeat { openSnapshot(snapshot) }
+            return true
+        }
         if event.window === panel, let header = panel.firstResponder as? AIItemsDisclosure,
            event.keyCode == 49, event.modifierFlags.intersection([.command, .control, .option, .shift, .function]).isEmpty {
             if event.type == .keyDown { header.keyDown(with: event) }
@@ -296,6 +316,15 @@ import AppKit
             }
             if event.type == .leftMouseDragged { return true }
         }
+        if let snapshot = pressedSnapshot, event.type == .leftMouseDragged || event.type == .leftMouseUp {
+            if event.type == .leftMouseUp {
+                pressedSnapshot = nil
+                if event.window === panel, snapshot.visibleRect.contains(snapshot.convert(event.locationInWindow, from: nil)) {
+                    openSnapshot(snapshot)
+                }
+            }
+            return true
+        }
         if let pressed = pressedButton, event.type == .leftMouseDragged || event.type == .leftMouseUp {
             let inside = event.window === panel && pressed.bounds.contains(pressed.convert(event.locationInWindow, from: nil))
             if event.type == .leftMouseUp {
@@ -318,7 +347,8 @@ import AppKit
                     button.highlight(true)
                     return true
                 }
-                if target is AIInlineReferenceRow.PictureView {
+                if target is AIInlineReferenceRow.PictureView || target is AIInlineReferenceRow.PDFSnapshot {
+                    pressedSnapshot = target as? AIInlineReferenceRow.PDFSnapshot
                     holdsOpeningCapture = false
                     focusInPanel(content.listFocusTarget, panel: panel)
                     return true

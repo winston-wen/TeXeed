@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 
 /// One reference owns its editor, selection and disclosure for the lifetime of the list.
 @MainActor final class AIInlineReferenceRow: NSView, NSTextViewDelegate {
@@ -40,6 +41,7 @@ import AppKit
     private weak var originState: NSTextField?
     private var thumbnails = [CommentPicture]()
     var onGeometryChange: (() -> Void)?
+    var onSnapshot: ((PDFSnapshot) -> Void)?
 
     init() {
         super.init(frame: .zero)
@@ -276,7 +278,12 @@ import AppKit
         var stops: [NSView] = [detailsButton]
         for group in context.arrangedSubviews.compactMap({ $0 as? Section }) {
             stops.append(group)
-            stops.append(contentsOf: group.arrangedSubviews.compactMap { ($0 as? SourceScroll)?.text })
+            for item in group.arrangedSubviews {
+                if let box = item as? SourceScroll { stops.append(box.text) }
+                if let frame = item as? SnapshotFrame, let snapshot = frame.subviews.first as? PDFSnapshot {
+                    stops.append(snapshot)
+                }
+            }
         }
         stops.append(editor)
         guard let index = stops.firstIndex(where: { panel.firstResponder === $0 }) else { return false }
@@ -285,7 +292,7 @@ import AppKit
         let target = stops[next]
         if let field = target as? NSTextView, let box = field.enclosingScrollView {
             box.scrollToVisible(box.bounds)
-        } else if target === detailsButton { target.scrollToVisible(target.bounds) }
+        } else if target === detailsButton || target is PDFSnapshot { target.scrollToVisible(target.bounds) }
         return true
     }
 
@@ -396,7 +403,7 @@ import AppKit
             formulaVisible = true
             originFormulaFallback?.isHidden = true
             if let answer = context.arrangedSubviews.first as? Section {
-                addContextImage(image, label: "所选公式", in: answer, at: 0)
+                addFormula(image, in: answer)
             }
         }
     }
@@ -416,9 +423,11 @@ import AppKit
                     if let pages = context.arrangedSubviews.compactMap({ $0 as? Section }).last {
                         // Insert backwards so missing snapshots never shift a later page onto the wrong caption.
                         for (index, value) in previews.enumerated().reversed() {
-                            guard index < pages.arrangedSubviews.count, let value,
-                                  let data = Data(base64Encoded: value), let image = NSImage(data: data) else { continue }
-                            addContextImage(image, label: "所选 PDF 区域", in: pages, at: index + 1)
+                            guard index < pages.arrangedSubviews.count, let blocks = self.model?.reference.pdfBlocks,
+                                  blocks.indices.contains(index), let value, let data = Data(base64Encoded: value),
+                                  let snapshot = PDFSnapshot(data: data, page: blocks[index].page) else { continue }
+                            snapshot.open = { [weak self] view in self?.onSnapshot?(view) }
+                            insertSnapshot(snapshot, in: pages, at: index + 1)
                         }
                     }
                 }
@@ -466,33 +475,71 @@ import AppKit
 
     private final class SnapshotFrame: NSView {}
 
-    private func addContextImage(_ image: NSImage, label: String, in group: Section, at index: Int) {
-        let control = NSImageView(image: image)
-        control.setAccessibilityLabel(label)
-        control.imageScaling = .scaleProportionallyUpOrDown
-        if group === context.arrangedSubviews.first {
-            group.insertArrangedSubview(control, at: index)
-            control.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
-            control.heightAnchor.constraint(equalToConstant: image.size.height).isActive = true
-            control.imageAlignment = .alignLeft
-        } else {
-            let frame = SnapshotFrame()
-            group.insertArrangedSubview(frame, at: index)
-            frame.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
-            control.translatesAutoresizingMaskIntoConstraints = false
-            frame.addSubview(control)
-            control.centerXAnchor.constraint(equalTo: frame.centerXAnchor).isActive = true
-            control.topAnchor.constraint(equalTo: frame.topAnchor).isActive = true
-            control.bottomAnchor.constraint(equalTo: frame.bottomAnchor).isActive = true
-            let ratio = image.size.height / max(1, image.size.width)
-            control.heightAnchor.constraint(equalTo: control.widthAnchor, multiplier: ratio).isActive = true
-            control.widthAnchor.constraint(lessThanOrEqualTo: group.widthAnchor).isActive = true
-            let scaled = control.widthAnchor.constraint(equalTo: group.widthAnchor)
-            scaled.priority = .defaultHigh
-            scaled.isActive = true
-            control.heightAnchor.constraint(lessThanOrEqualToConstant: 140).isActive = true
+    final class PDFSnapshot: NSImageView {
+        let title: String
+        let original: Data
+        var open: ((PDFSnapshot) -> Void)?
+
+        init?(data: Data, page: Int) {
+            guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+                  let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString:Any],
+                  let width = properties[kCGImagePropertyPixelWidth] as? Int,
+                  let height = properties[kCGImagePropertyPixelHeight] as? Int, width > 0, height > 0 else { return nil }
+            // Keep the stored region intact for 100% zoom. Only decode a reduced copy for the list.
+            let longest = max(width, height)
+            let edge = min(longest, max(500, Int(500.0 * Double(height) / Double(width))))
+            let options = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                           kCGImageSourceThumbnailMaxPixelSize: edge] as CFDictionary
+            guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else { return nil }
+            original = data
+            title = "PDF 第 \(page) 页圈选区域"
+            super.init(frame: .zero)
+            // WPF computes the other axis of its 500-pixel decode in integral pixels.
+            let displaySize = width > 500 ? NSSize(width: 500, height: max(1, (500 * CGFloat(height) / CGFloat(width)).rounded(.toNearestOrEven))) : .zero
+            image = NSImage(cgImage: thumbnail, size: displaySize)
+            imageScaling = .scaleProportionallyUpOrDown
+            setAccessibilityLabel("查看图片 · " + title)
+            setAccessibilityRole(.button)
         }
+
+        required init?(coder: NSCoder) { nil }
+        override var acceptsFirstResponder: Bool { true }
+        override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
+        override func accessibilityPerformPress() -> Bool {
+            guard let open, window != nil else { return false }
+            open(self)
+            return true
+        }
+    }
+
+    private func addFormula(_ image: NSImage, in group: Section) {
+        let control = NSImageView(image: image)
+        control.setAccessibilityLabel("所选公式")
+        control.imageScaling = .scaleProportionallyUpOrDown
+        group.insertArrangedSubview(control, at: 0)
+        control.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
+        control.heightAnchor.constraint(equalToConstant: image.size.height).isActive = true
+        control.imageAlignment = .alignLeft
         onGeometryChange?()
+    }
+
+    private func insertSnapshot(_ control: PDFSnapshot, in group: Section, at index: Int) {
+        guard let image = control.image else { return }
+        let frame = SnapshotFrame()
+        group.insertArrangedSubview(frame, at: index)
+        frame.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
+        control.translatesAutoresizingMaskIntoConstraints = false
+        frame.addSubview(control)
+        control.centerXAnchor.constraint(equalTo: frame.centerXAnchor).isActive = true
+        control.topAnchor.constraint(equalTo: frame.topAnchor).isActive = true
+        control.bottomAnchor.constraint(equalTo: frame.bottomAnchor).isActive = true
+        let ratio = image.size.height / max(1, image.size.width)
+        control.heightAnchor.constraint(equalTo: control.widthAnchor, multiplier: ratio).isActive = true
+        control.widthAnchor.constraint(lessThanOrEqualTo: group.widthAnchor).isActive = true
+        let scaled = control.widthAnchor.constraint(equalTo: group.widthAnchor)
+        scaled.priority = .defaultHigh
+        scaled.isActive = true
+        control.heightAnchor.constraint(lessThanOrEqualToConstant: 140).isActive = true
     }
 
     final class PictureView: NSImageView {

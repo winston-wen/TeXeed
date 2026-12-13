@@ -1,0 +1,664 @@
+{
+  "baseline": "901a9c33",
+  "settleMs": 130,
+  "pairs": [
+    {
+      "candidate": {
+        "attachments": {
+          "controls": 12,
+          "liveBytes": -280272,
+          "settledMs": 150.447833337239,
+          "syncMs": 10.302499998942949
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 1092752,
+          "settledMs": 241.85779166873544,
+          "syncMs": 101.68233333388343
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 298528,
+          "settledMs": 287.46808333380613,
+          "syncMs": 1.1858749930979684
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 1089440,
+          "settledMs": 346.7595416732365,
+          "syncMs": 100.66225001355633
+        },
+        "preview": {
+          "controls": 12,
+          "liveBytes": 382880,
+          "openBytes": 1411536,
+          "openMs": 21.206416669883765,
+          "settledMs": 186.95283333363477,
+          "syncMs": 48.894333333009854
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3368800,
+          "settledMs": 160.63104166823905,
+          "syncMs": 23.685125008341856
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 294000,
+          "settledMs": 279.23045834177174,
+          "syncMs": 0.7115416665328667
+        }
+      },
+      "before": {
+        "attachments": {
+          "controls": 11,
+          "liveBytes": -265616,
+          "settledMs": 149.7125833266182,
+          "syncMs": 9.549041671562009
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 669504,
+          "settledMs": 240.50766667642165,
+          "syncMs": 110.1747916691238
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 336048,
+          "settledMs": 260.0908750027884,
+          "syncMs": 1.18283333722502
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 407920,
+          "settledMs": 356.1712499940768,
+          "syncMs": 104.80429166636895
+        },
+        "preview": {
+          "controls": 0,
+          "liveBytes": 10096,
+          "openBytes": 0,
+          "openMs": 0,
+          "settledMs": 140.54162500542589,
+          "syncMs": 0.4378333396743983
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3400656,
+          "settledMs": 248.13854166131932,
+          "syncMs": 107.88141666853335
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 410720,
+          "settledMs": 292.99158333742525,
+          "syncMs": 0.6402916624210775
+        }
+      }
+    },
+    {
+      "before": {
+        "attachments": {
+          "controls": 12,
+          "liveBytes": -231648,
+          "settledMs": 150.28200000233483,
+          "syncMs": 11.670499996398576
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 673808,
+          "settledMs": 249.3829583399929,
+          "syncMs": 109.20729166537058
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 382624,
+          "settledMs": 298.6804166721413,
+          "syncMs": 0.9185000089928508
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 411440,
+          "settledMs": 357.8257083281642,
+          "syncMs": 105.74533333419822
+        },
+        "preview": {
+          "controls": 0,
+          "liveBytes": 13392,
+          "openBytes": 0,
+          "openMs": 0,
+          "settledMs": 140.59154166898225,
+          "syncMs": 0.46008333447389305
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3391856,
+          "settledMs": 238.3091250085272,
+          "syncMs": 107.3328750062501
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 355376,
+          "settledMs": 267.3976666701492,
+          "syncMs": 0.6595833401661366
+        }
+      },
+      "candidate": {
+        "attachments": {
+          "controls": 11,
+          "liveBytes": -312640,
+          "settledMs": 150.3379166679224,
+          "syncMs": 10.180541663430631
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 654128,
+          "settledMs": 231.23616666998714,
+          "syncMs": 100.78341666667257
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 332848,
+          "settledMs": 291.32291667337995,
+          "syncMs": 1.20170833542943
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 1068800,
+          "settledMs": 358.8671249890467,
+          "syncMs": 107.45324999152217
+        },
+        "preview": {
+          "controls": 12,
+          "liveBytes": 381888,
+          "openBytes": 1405216,
+          "openMs": 21.851500001503155,
+          "settledMs": 189.65966666291934,
+          "syncMs": 49.52654166845605
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3393344,
+          "settledMs": 242.214416663046,
+          "syncMs": 108.7638749886537
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 263856,
+          "settledMs": 301.05149999144487,
+          "syncMs": 0.5647916696034372
+        }
+      }
+    },
+    {
+      "candidate": {
+        "attachments": {
+          "controls": 11,
+          "liveBytes": -315472,
+          "settledMs": 149.6038749901345,
+          "syncMs": 9.4226249930216
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 653232,
+          "settledMs": 249.73612499888986,
+          "syncMs": 109.56233332399279
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 332848,
+          "settledMs": 291.125916672172,
+          "syncMs": 1.3250416668597609
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 1083968,
+          "settledMs": 337.05625000584405,
+          "syncMs": 100.37695833307225
+        },
+        "preview": {
+          "controls": 12,
+          "liveBytes": 404864,
+          "openBytes": 1375152,
+          "openMs": 34.80308334110305,
+          "settledMs": 200.55045833578333,
+          "syncMs": 68.56316667108331
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3389728,
+          "settledMs": 247.32362499344163,
+          "syncMs": 107.07945833564736
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 299120,
+          "settledMs": 300.89208333811257,
+          "syncMs": 0.6431250076275319
+        }
+      },
+      "before": {
+        "attachments": {
+          "controls": 12,
+          "liveBytes": -233616,
+          "settledMs": 148.32937500614207,
+          "syncMs": 8.188833337044343
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 673904,
+          "settledMs": 242.05004166287836,
+          "syncMs": 107.52908332506195
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 431776,
+          "settledMs": 284.2816666670842,
+          "syncMs": 1.1038749944418669
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 414272,
+          "settledMs": 358.706416664063,
+          "syncMs": 106.95049999048933
+        },
+        "preview": {
+          "controls": 0,
+          "liveBytes": 22256,
+          "openBytes": 0,
+          "openMs": 0,
+          "settledMs": 134.97795833973214,
+          "syncMs": 0.47087500570341945
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3394736,
+          "settledMs": 249.3160833400907,
+          "syncMs": 109.05816666490864
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 315920,
+          "settledMs": 239.42737499601208,
+          "syncMs": 0.6489583320217207
+        }
+      }
+    },
+    {
+      "before": {
+        "attachments": {
+          "controls": 12,
+          "liveBytes": -232096,
+          "settledMs": 149.43849999690428,
+          "syncMs": 9.432999999262393
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 1103968,
+          "settledMs": 246.9297083298443,
+          "syncMs": 106.79187499044929
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 231456,
+          "settledMs": 281.0763750021579,
+          "syncMs": 0.8006249991012737
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 419152,
+          "settledMs": 343.24108333385084,
+          "syncMs": 107.96470833884086
+        },
+        "preview": {
+          "controls": 0,
+          "liveBytes": 9632,
+          "openBytes": 0,
+          "openMs": 0,
+          "settledMs": 139.4831250072457,
+          "syncMs": 0.37616667395923287
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3373024,
+          "settledMs": 163.02195833122823,
+          "syncMs": 22.893291665241122
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 281168,
+          "settledMs": 227.28879166243132,
+          "syncMs": 0.5520833365153521
+        }
+      },
+      "candidate": {
+        "attachments": {
+          "controls": 11,
+          "liveBytes": -290096,
+          "settledMs": 140.6625416711904,
+          "syncMs": 9.931666674674489
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 654688,
+          "settledMs": 242.61570832459256,
+          "syncMs": 102.44620832963847
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 299120,
+          "settledMs": 248.63137499778531,
+          "syncMs": 1.1847499990835786
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 1079360,
+          "settledMs": 348.82195832324214,
+          "syncMs": 108.51191666733939
+        },
+        "preview": {
+          "controls": 12,
+          "liveBytes": 398192,
+          "openBytes": 1434144,
+          "openMs": 23.24399999633897,
+          "settledMs": 194.23629165976308,
+          "syncMs": 54.112583326059394
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3390752,
+          "settledMs": 250.38266666524578,
+          "syncMs": 110.12283332820516
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 316240,
+          "settledMs": 277.8791250020731,
+          "syncMs": 0.6861250003566965
+        }
+      }
+    },
+    {
+      "candidate": {
+        "attachments": {
+          "controls": 12,
+          "liveBytes": -317728,
+          "settledMs": 150.67454167001415,
+          "syncMs": 10.536375004448928
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 657632,
+          "settledMs": 235.94112499267794,
+          "syncMs": 101.72195833001751
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 298624,
+          "settledMs": 290.1629583357135,
+          "syncMs": 1.0462083300808445
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 1073728,
+          "settledMs": 360.8489583275514,
+          "syncMs": 110.0928749947343
+        },
+        "preview": {
+          "controls": 12,
+          "liveBytes": 398912,
+          "openBytes": 1404768,
+          "openMs": 23.45170832995791,
+          "settledMs": 188.08145834191237,
+          "syncMs": 47.99700000148732
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3401456,
+          "settledMs": 249.1802500007907,
+          "syncMs": 108.95904166682158
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 306752,
+          "settledMs": 296.9688750017667,
+          "syncMs": 0.7087499980116263
+        }
+      },
+      "before": {
+        "attachments": {
+          "controls": 11,
+          "liveBytes": -282144,
+          "settledMs": 140.40079167170916,
+          "syncMs": 9.426083342987113
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 1102256,
+          "settledMs": 241.61075000301935,
+          "syncMs": 109.80416667007376
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 331024,
+          "settledMs": 281.5381249965867,
+          "syncMs": 0.9665416582720354
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 429280,
+          "settledMs": 338.60195834131446,
+          "syncMs": 100.79950001090765
+        },
+        "preview": {
+          "controls": 0,
+          "liveBytes": 9776,
+          "openBytes": 0,
+          "openMs": 0,
+          "settledMs": 140.5712083360413,
+          "syncMs": 0.4742083401652053
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3368432,
+          "settledMs": 162.3332083254354,
+          "syncMs": 22.090291662607342
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 372624,
+          "settledMs": 283.50449999561533,
+          "syncMs": 1.035791661706753
+        }
+      }
+    },
+    {
+      "before": {
+        "attachments": {
+          "controls": 12,
+          "liveBytes": -238544,
+          "settledMs": 150.7662500080187,
+          "syncMs": 10.599166678730398
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 1045376,
+          "settledMs": 243.27358334267046,
+          "syncMs": 106.43454166711308
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 341952,
+          "settledMs": 252.8664166602539,
+          "syncMs": 1.1799583298852667
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 402512,
+          "settledMs": 347.1119583264226,
+          "syncMs": 105.25191666965839
+        },
+        "preview": {
+          "controls": 0,
+          "liveBytes": 10096,
+          "openBytes": 0,
+          "openMs": 0,
+          "settledMs": 132.5008333369624,
+          "syncMs": 0.44025000534020364
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3398784,
+          "settledMs": 248.81458333402406,
+          "syncMs": 108.54883333377074
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 414384,
+          "settledMs": 285.952708334662,
+          "syncMs": 0.6624166708206758
+        }
+      },
+      "candidate": {
+        "attachments": {
+          "controls": 11,
+          "liveBytes": -317712,
+          "settledMs": 152.91183334193192,
+          "syncMs": 13.178583336411975
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 659536,
+          "settledMs": 239.40799999400042,
+          "syncMs": 101.86454166250769
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 332848,
+          "settledMs": 287.35004166082945,
+          "syncMs": 1.2685416731983423
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 1065552,
+          "settledMs": 361.1640416638693,
+          "syncMs": 108.96887500712182
+        },
+        "preview": {
+          "controls": 12,
+          "liveBytes": 388448,
+          "openBytes": 1342592,
+          "openMs": 21.97412500390783,
+          "settledMs": 188.02074999257457,
+          "syncMs": 47.89541666104924
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3404416,
+          "settledMs": 249.3126250046771,
+          "syncMs": 109.0600416646339
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 273232,
+          "settledMs": 300.40387499320786,
+          "syncMs": 0.8104166627163067
+        }
+      }
+    },
+    {
+      "candidate": {
+        "attachments": {
+          "controls": 11,
+          "liveBytes": -309248,
+          "settledMs": 151.77641666377895,
+          "syncMs": 11.5232083335286
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 659584,
+          "settledMs": 241.652291661012,
+          "syncMs": 101.46624999470077
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 331904,
+          "settledMs": 292.3168749985052,
+          "syncMs": 1.1818333296105266
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 1079040,
+          "settledMs": 346.87962499447167,
+          "syncMs": 103.06154166755732
+        },
+        "preview": {
+          "controls": 12,
+          "liveBytes": 405136,
+          "openBytes": 1449712,
+          "openMs": 22.58587499090936,
+          "settledMs": 189.84054165775888,
+          "syncMs": 49.71879166259896
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3396048,
+          "settledMs": 244.64845833426807,
+          "syncMs": 107.04312499728985
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 262832,
+          "settledMs": 295.56041667819954,
+          "syncMs": 0.8687916706549004
+        }
+      },
+      "before": {
+        "attachments": {
+          "controls": 12,
+          "liveBytes": -225792,
+          "settledMs": 140.78695833450183,
+          "syncMs": 10.062166678835638
+        },
+        "expand": {
+          "controls": 14,
+          "liveBytes": 668000,
+          "settledMs": 249.73475000297185,
+          "syncMs": 109.56516666919924
+        },
+        "paste": {
+          "controls": 13,
+          "liveBytes": 433664,
+          "settledMs": 289.6212916675722,
+          "syncMs": 1.3289166672620922
+        },
+        "pdf": {
+          "controls": 26,
+          "liveBytes": 400592,
+          "settledMs": 356.92604166979436,
+          "syncMs": 104.6959166706074
+        },
+        "preview": {
+          "controls": 0,
+          "liveBytes": 13200,
+          "openBytes": 0,
+          "openMs": 0,
+          "settledMs": 140.60549999703653,
+          "syncMs": 0.4973333270754665
+        },
+        "references": {
+          "controls": 10,
+          "liveBytes": 3394128,
+          "settledMs": 247.61404166929424,
+          "syncMs": 107.33199999958742
+        },
+        "twoLines": {
+          "controls": 10,
+          "liveBytes": 313904,
+          "settledMs": 255.33487500797492,
+          "syncMs": 0.6251666782191023
+        }
+      }
+    }
+  ]
+}

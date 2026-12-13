@@ -308,9 +308,11 @@ import AppKit
         (verticalScroller as? AIReadingScrollbar)?.applyTheme(dark: dark)
     }
 
-    func adjustRails(to document: NSSize) {
-        var horizontal = document.width > bounds.width
-        var vertical = document.height > bounds.height
+    func adjustRails(to document: NSSize, preserveOverflow: Bool = false) {
+        // At manual zoom both rails may still be needed in the reduced viewport.
+        // Fit starts with the unobstructed viewport so both can disappear together.
+        var horizontal = document.width > bounds.width - (preserveOverflow && hasVerticalScroller ? AIReadingScrollbar.verticalWidth : 0)
+        var vertical = document.height > bounds.height - (preserveOverflow && hasHorizontalScroller ? AIReadingScrollbar.horizontalHeight : 0)
         horizontal = horizontal || vertical && document.width > bounds.width - AIReadingScrollbar.verticalWidth
         vertical = vertical || horizontal && document.height > bounds.height - AIReadingScrollbar.horizontalHeight
         if horizontal, horizontalScroller !== xRail { horizontalScroller = xRail; xRail.applyTheme(dark: dark) }

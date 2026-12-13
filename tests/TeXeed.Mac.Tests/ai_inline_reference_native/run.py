@@ -37,7 +37,7 @@ def seed(project, home, long_source=False):
         {"Id":"ref-source","EntryKind":"reference","Title":"main.tex · 源码批注","Question":"源码批注","Number":1,
          "Sources":[{"File":"main.tex","StartLine":1,"EndLine":1,"Offset":0,"Text":"合成源文","Revision":"0"*64}]},
         {"Id":"ref-pdf","EntryKind":"reference","Title":"PDF 第 1 页","Question":"PDF 批注","Number":2,
-         "PdfBlocks":[{"Page":page,"X":3,"Y":4,"Width":36,"Height":16,"ImageBase64":base} for page in (2,2,1)]},
+         "PdfBlocks":[{"Page":page,"X":3,"Y":4,"Width":36,"Height":16,"ImageBase64":base if page!=3 else base64.b64encode(png(1600,1000)).decode()} for page in (3,2,2,1)]},
         {"Id":"att-file","EntryKind":"attachment","Title":"sample.txt","Number":3,
          "Files":[{"Name":"sample.txt","MimeType":"text/plain","Base64":"ZGF0YQ=="}]},
         {"Id":"att-folder","EntryKind":"attachment","Title":"参考资料","Number":4,
@@ -60,18 +60,18 @@ def compile_probe(sources, binary):
                     HERE/"Probe.swift","-o",binary], check=True, timeout=180)
 
 
-def sample(binary, folder, bridge, measure, long_source=False):
+def sample(binary, folder, bridge, measure, long_source=False, foreground=False):
     folder.mkdir(exist_ok=True)
     project, home = folder/"project", folder/"home"
     seed(project, home, long_source)
     env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
-    result = subprocess.run([binary, project, *(["--measure-only"] if measure else []), *(["--long"] if long_source else [])], env=env,
+    result = subprocess.run([binary, project, *(["--measure-only"] if measure else []), *(["--long"] if long_source else []), *(["--foreground-preview"] if foreground else [])], env=env,
                             capture_output=True, text=True, timeout=30)
     (folder/"probe.log").write_text(result.stderr)
     (folder/"geometry.json").write_text(result.stdout)
     if result.returncode or "Unable to simultaneously satisfy constraints" in result.stderr:
         raise RuntimeError(result.stderr)
-    if not measure and not long_source:
+    if not measure and not long_source and not foreground:
         for name in ("editor", "remove"):
             pdf = (project / f"{name}.pdf").read_bytes()
             assert not re.search(rb"/Subtype\s*/Image\b", pdf), name
@@ -154,6 +154,7 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-inline-reference")
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--baseline")
+    parser.add_argument("--foreground-preview",action="store_true",help="Activate a temporary project and check real modal key transfers")
     parser.add_argument("--pairs",type=int,default=7)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -173,6 +174,12 @@ def main():
             builds.append(pool.submit(compile_probe, older / source, work / "baseline"))
         for build in builds:
             build.result()
+    if args.foreground_preview:
+        hid = subprocess.check_output(["/usr/sbin/ioreg","-r","-c","IOHIDSystem","-d","1"], text=True)
+        idle = re.search(r'"HIDIdleTime"\s*=\s*(\d+)',hid)
+        assert idle and int(idle.group(1)) >= 8_000_000_000, "Active input, skipping foreground check"
+        print(json.dumps(sample(binary,work,args.bridge.resolve(),False,foreground=True)))
+        return
     print(json.dumps(sample(binary, work, args.bridge.resolve(), False)))
     print(json.dumps(sample(binary, work/"long", args.bridge.resolve(), False, True)))
     verify_atomic_bridge(args.bridge.resolve(), work/"atomic")

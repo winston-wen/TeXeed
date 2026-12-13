@@ -631,6 +631,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .reference-original { min-height:31.29px; max-height:140px; overflow:auto; padding:6px 8px; border:1px solid var(--line); border-radius:4px; user-select:text; cursor:text }
 #entries::-webkit-scrollbar,.reference-original::-webkit-scrollbar { width:14px }
 #entries::-webkit-scrollbar-thumb,.reference-original::-webkit-scrollbar-thumb { background:var(--muted); border:4px solid transparent; background-clip:padding-box }
+.entry-context-body .pdf-region { margin-inline:auto; cursor:pointer }
 .entry-context-body img { display:block; width:100%; height:auto; max-height:140px; object-fit:contain }
 .reference-formula .math { width:max-content; font-size:15px }
 .reference-formula .katex-display { margin:0 }
@@ -811,6 +812,8 @@ dialog textarea { width:100%; height:220px }
 .image-viewer-tools button:active { opacity:.7 }
 #image-scale { display:inline-block; width:50px; text-align:center }
 #image-viewport { display:grid; align-content:safe center; justify-content:safe center; min-height:0; margin:16px; overflow:auto; overscroll-behavior:contain }
+#image-viewport::-webkit-scrollbar { width:14px; height:12px }
+#image-viewport::-webkit-scrollbar-thumb { background:var(--muted); background-clip:padding-box; border:3px solid transparent }
 #image-preview { display:block; max-width:none; max-height:none }
 .lab-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 }
 

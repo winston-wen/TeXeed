@@ -22,6 +22,9 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
         {id:'source',number:1,title:'main.tex · 源码批注',question:'源码批注',sources:[{file:'main.tex',text:'合成源文'}],selected:true},
         {id:'pdf',number:2,title:'PDF 第 1 页',question:'PDF 批注',pdf:[2,2,1].map(page=>({page,image:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='})),selected:true}
       ];
+      const region=document.createElement('canvas');
+      region.width=1600;region.height=1000;
+      c.entries[1].pdf[0].image=region.toDataURL().split(',')[1];
       const canvas=document.createElement('canvas');canvas.width=36;canvas.height=16;
       canvas.getContext('2d').fillRect(0,0,36,16);
       c.prototypeAttachments=[{name:'sample.txt',size:6},{name:'参考资料/',size:0},{name:'thumb.png',size:18,thumbnail:canvas.toDataURL()}];
@@ -93,6 +96,33 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const pages=page.locator('[data-entry=pdf] .entry-context-body');
     assert.deepEqual(await pages.locator('div:nth-child(3) > div').allTextContents(),['PDF 第 2 页','PDF 第 2 页','PDF 第 1 页']);
     assert.equal(await pages.locator('img').count(),3);
+    const region=pages.getByRole('button',{name:'查看图片 · PDF 第 2 页圈选区域'}).first();
+    await region.evaluate(image=>image.decode());
+    await region.scrollIntoViewIfNeeded();
+    const center=await region.boundingBox();
+    const offset=await page.locator('#entries').evaluate(n=>n.scrollTop);
+    assert.ok(offset>0);
+    await page.mouse.move(center.x+center.width/2,center.y+center.height/2);
+    await page.mouse.down();
+    assert.equal(await focus(),'entries');
+    assert.equal(await page.locator('#image-viewer').isVisible(),false);
+    await page.mouse.up();
+    await page.locator('#image-viewer').waitFor({state:'visible'});
+    assert.equal(await focus(),'image-close');
+    assert.equal(await page.locator('#image-title').textContent(),'PDF 第 2 页圈选区域');
+    await page.locator('#image-actual').click();
+    assert.equal((await page.locator('#image-preview').boundingBox()).width,1600);
+    await page.locator('#image-fit').click();
+    await page.keyboard.press('Escape');
+    await page.locator('#image-viewer').waitFor({state:'hidden'});
+    assert.ok(await open('entries-dialog'));
+    assert.ok(await region.evaluate(n=>document.activeElement===n));
+    assert.equal(await page.locator('#entries').evaluate(n=>n.scrollTop),offset);
+    await page.keyboard.press('Space');
+    await page.locator('#image-viewer').waitFor({state:'visible'});
+    await page.locator('#image-close').click();
+    await page.locator('#image-viewer').waitFor({state:'hidden'});
+    assert.ok(await open('entries-dialog'));
     await page.locator('[data-preview=pdf]').click();
     await page.locator('[data-preview=source]').click();
     const note=page.locator('[data-question=source]');

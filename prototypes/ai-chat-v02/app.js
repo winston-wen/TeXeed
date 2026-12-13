@@ -254,7 +254,12 @@ function installImageViewer(){
   zoom=fitting?value:Math.max(.05,Math.min(8,value));preview.style.width=preview.naturalWidth*zoom+'px';preview.style.height=preview.naturalHeight*zoom+'px';
   $('image-scale').textContent=Math.round(zoom*100)+'%';
  }
- function fit(){if(!viewport.clientWidth||!viewport.clientHeight)return;scale(Math.min(1,Math.max(1,viewport.clientWidth-2)/preview.naturalWidth,Math.max(1,viewport.clientHeight-2)/preview.naturalHeight),true);}
+ function fit(){
+  if(!viewport.clientWidth||!viewport.clientHeight)return;
+  const box=viewport.getBoundingClientRect?.();
+  const width=box?.width||viewport.clientWidth,height=box?.height||viewport.clientHeight;
+  scale(Math.min(1,Math.max(1,width-2)/preview.naturalWidth,Math.max(1,height-2)/preview.naturalHeight),true);
+ }
  function restoreMinimizedReading(){
   dialog.removeAttribute('data-minimized');minimize.setAttribute('aria-label','最小化');
   if(fitMode)fit();
@@ -795,7 +800,7 @@ function referenceContextHtml(entry){
   ?'<div class="reference-formula" data-fallback="'+esc(fallback)+'">'+renderRevisionFormula({tex:preview.tex,display:true,raw:'$$'+preview.tex+'$$'})+'</div>'
   :'<div class="branch-reference-excerpt">'+esc(preview?.kind==='image'?contextText(entry):entry.quote||'')+'</div>';
  const sources=(entry.sources||[]).map(source=>'<div>'+esc(source.file)+'</div><div class="reference-original" role="textbox" aria-readonly="true" tabindex="0">'+esc(source.text)+'</div>').join('');
- const pages=(entry.pdf||[]).map(p=>'<div>PDF 第 '+esc(p.page)+' 页</div>'+(p.image?'<img alt="所选 PDF 区域" src="data:image/png;base64,'+esc(p.image)+'">':'')).join('');
+ const pages=(entry.pdf||[]).map(p=>'<div>PDF 第 '+esc(p.page)+' 页</div>'+(p.image?'<img class="zoomable-image pdf-region" role="button" tabindex="0" draggable="false" aria-haspopup="dialog" aria-label="查看图片 · PDF 第 '+esc(p.page)+' 页圈选区域" alt="PDF 第 '+esc(p.page)+' 页圈选区域" src="data:image/png;base64,'+esc(p.image)+'">':'')).join('');
  return [content,sources,pages].map(html=>'<div tabindex="0">'+html+'</div>').join('')+
   '<div class="branch-reference-state">'+esc(entry.state||'待提交')+'</div>';
 }
@@ -2617,8 +2622,14 @@ window.addEventListener('resize',positionComposerItems);
 document.addEventListener('pointerdown',event=>{
  const hit=event.target;
  composerItemsFocusOnly=null;
- if(!composerItems)return;
+ if(!composerItems||$('image-viewer').open)return;
  if(composerItems.popup.contains(hit)){
+  if(event.button===0&&hit.matches('.pdf-region')){
+   composerItems.openingCapture=false;
+   $('entries').focus({preventScroll:true});
+   event.preventDefault();
+   return;
+  }
   if(event.button===0&&hit.closest('button,input,textarea,summary'))composerItems.openingCapture=false;
   return;
  }
@@ -2766,7 +2777,7 @@ $('entries').addEventListener('keydown',event=>{
 });
 $('entries').addEventListener('load',event=>{
  const image=event.target;
- if(image.matches('.comment-picture img')&&image.naturalHeight)image.style.maxWidth=(140*image.naturalWidth/image.naturalHeight)+'px';
+ if(image.matches('.comment-picture img,.pdf-region')&&image.naturalHeight)image.style.maxWidth=(140*image.naturalWidth/image.naturalHeight)+'px';
 },true);
 $('entries').addEventListener('contextmenu',event=>{
  if(event.target.matches('.comment-picture img'))event.preventDefault();

@@ -42,6 +42,7 @@ import AppKit
     private var thumbnailLoading: Task<Void, Never>?
     private var isOpen = false
     private var currentTheme: Bool?
+    var onSnapshot: ((AIInlineReferenceRow.PDFSnapshot) -> Void)?
     var onDone: (() -> Void)?
     var onLayoutChange: (() -> Void)?
     func isCompletionButton(_ button: NSButton) -> Bool { button === done }
@@ -195,6 +196,7 @@ import AppKit
             next = references.map { model in
                 let row = referenceRows[model.reference.id] ?? AIInlineReferenceRow()
                 referenceRows[model.reference.id] = row
+                row.onSnapshot = onSnapshot
                 row.onGeometryChange = { [weak self] in self?.onLayoutChange?() }
                 row.display(model, dark: currentTheme ?? true)
                 if isOpen { row.startPresenting() }
