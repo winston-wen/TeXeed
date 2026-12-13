@@ -56,6 +56,14 @@ function createConversationStorage(key, storage, serialize) {
  }
  function savePosition(c){storage.setItem(positionKey(c.id),JSON.stringify(c.reading));}
  return {restore,save,savePosition,loaded(c){return !entries.has(c)||!!entries.get(c).body;},
+  savedTurn(id,turnId){
+   // Read the committed snapshot. The active in-memory body can already contain the next question.
+   const saved=JSON.parse(storage.getItem(key));
+   const header=saved?.conversations?.find(c=>c.id===id);
+   if(!header)return;
+   const body=saved.conversationStorage===1?JSON.parse(storage.getItem(header.bodyKey)):header;
+   return body?.turns?.find(turn=>turn.id===turnId);
+  },
   searchTurns(c){
    const info=entries.get(c);
    return info&&!info.body?JSON.parse(storage.getItem(info.key)).turns:c.turns;

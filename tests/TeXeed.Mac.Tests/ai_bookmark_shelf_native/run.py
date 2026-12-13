@@ -6,9 +6,11 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tarfile
 import tempfile
+import zlib
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -68,7 +70,23 @@ def fixture(directory):
                                                       ensure_ascii=False))
     user = directory / "user"
     user.mkdir()
+    faces = Path("Library/Application Support/TeXeed/Fonts/WindowsUI")
+    if (Path.home() / faces).is_dir():
+        (user / faces).parent.mkdir(parents=True, exist_ok=True)
+        (user / faces).symlink_to(Path.home() / faces, target_is_directory=True)
     return project, user, home, records / (key + ".json")
+
+
+def check_query_clip(pdf):
+    # Quartz may snap the editable clip even when the field reports the correct logical frame.
+    for start in re.finditer(rb"\bstream\r?\n", pdf):
+        try:
+            commands = zlib.decompress(pdf[start.end():]).split()
+        except zlib.error:
+            continue
+        if b"9 7 316 16.25 re W" in b" ".join(commands):
+            return
+    raise AssertionError("unexpected bookmark text clip")
 
 
 def exercise(directory, binary, bridge, baseline, keyboard_parity=False):
@@ -82,6 +100,27 @@ def exercise(directory, binary, bridge, baseline, keyboard_parity=False):
     if proc.returncode:
         raise RuntimeError(proc.stdout + proc.stderr)
     value = json.loads(proc.stdout.splitlines()[-1])
+    if keyboard_parity:
+        def close(actual, expected):
+            assert len(actual) == len(expected) and all(abs(a - b) < .001 for a, b in zip(actual, expected)), actual
+
+        close(value["geometry"]["heading"], [13, 13, 334, 19.95])
+        close(value["geometry"]["query"], [13, 40.95, 334, 30.25])
+        close(value["geometry"]["order"], [227, 87.2, 120, 21.96])
+        close(value["hint"], [22, 48.095, 321, 15.96])
+        close(value["empty"], [13, 119.16, 334, 15.96])
+        close(value["emptyPanel"][2:], [360, 148.12])
+        close(value["text"], [11, 19.547, 16.25])
+        assert value["hintHidden"] and value["selectedAfterReopen"] == 3
+        assert value["completion"] == [5, 0]
+        if environment.get("BOOKMARK_CAPTURE"):
+            assert value["home"] == [0, 0] and value["end"] == [131, 546], value["end"]
+            assert value["paste"] == "a首行d" and value["pasteSelection"] == [1, 2]
+            for label in ("heading", "hint", "empty", "query"):
+                pdf = (Path(environment["BOOKMARK_CAPTURE"]) / (label + ".pdf")).read_bytes()
+                assert b"/Font" in pdf and b"/Subtype /Image" not in pdf, label
+                if label == "query":
+                    check_query_clip(pdf)
     saved = json.loads(path.read_text())["Conversations"][0]
     assert saved["Draft"] == "保留主输入草稿" and len(saved["Turns"]) == 2
     assert saved["FutureSentinel"] == {"receipt": "keep"}

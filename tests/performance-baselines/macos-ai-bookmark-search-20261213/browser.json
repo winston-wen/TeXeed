@@ -1,0 +1,220 @@
+{
+  "browser": "151.0.7922.34",
+  "viewport": {
+    "width": 1000,
+    "height": 820
+  },
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "after": {
+        "open": {
+          "syncMs": 6.300000011920929,
+          "settledMs": 12.200000017881393
+        },
+        "reopen": {
+          "syncMs": 0.699999988079071,
+          "settledMs": 15.699999988079071
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 35188
+      },
+      "before": {
+        "open": {
+          "syncMs": 6,
+          "settledMs": 11.400000005960464
+        },
+        "reopen": {
+          "syncMs": 0.7999999821186066,
+          "settledMs": 15.799999982118607
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 45484
+      }
+    },
+    {
+      "before": {
+        "open": {
+          "syncMs": 5.899999976158142,
+          "settledMs": 11.799999982118607
+        },
+        "reopen": {
+          "syncMs": 0.800000011920929,
+          "settledMs": 15.800000011920929
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 45484
+      },
+      "after": {
+        "open": {
+          "syncMs": 6.5,
+          "settledMs": 16.399999976158142
+        },
+        "reopen": {
+          "syncMs": 0.9000000059604645,
+          "settledMs": 15.700000017881393
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 45756
+      }
+    },
+    {
+      "after": {
+        "open": {
+          "syncMs": 6.399999976158142,
+          "settledMs": 16.399999976158142
+        },
+        "reopen": {
+          "syncMs": 0.800000011920929,
+          "settledMs": 15.700000017881393
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 45860
+      },
+      "before": {
+        "open": {
+          "syncMs": 5.800000011920929,
+          "settledMs": 11.700000017881393
+        },
+        "reopen": {
+          "syncMs": 0.7000000178813934,
+          "settledMs": 15.800000011920929
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 34836
+      }
+    },
+    {
+      "before": {
+        "open": {
+          "syncMs": 5.9000000059604645,
+          "settledMs": 11.800000011920929
+        },
+        "reopen": {
+          "syncMs": 0.699999988079071,
+          "settledMs": 15.699999988079071
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 45484
+      },
+      "after": {
+        "open": {
+          "syncMs": 6.399999976158142,
+          "settledMs": 12.399999976158142
+        },
+        "reopen": {
+          "syncMs": 0.800000011920929,
+          "settledMs": 15.700000017881393
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 35188
+      }
+    },
+    {
+      "after": {
+        "open": {
+          "syncMs": 6.300000011920929,
+          "settledMs": 11.200000017881393
+        },
+        "reopen": {
+          "syncMs": 0.7999999821186066,
+          "settledMs": 15.699999988079071
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 45860
+      },
+      "before": {
+        "open": {
+          "syncMs": 5.9000000059604645,
+          "settledMs": 11
+        },
+        "reopen": {
+          "syncMs": 0.7999999821186066,
+          "settledMs": 15.799999982118607
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 45588
+      }
+    },
+    {
+      "before": {
+        "open": {
+          "syncMs": 5.5999999940395355,
+          "settledMs": 12.199999988079071
+        },
+        "reopen": {
+          "syncMs": 0.7000000178813934,
+          "settledMs": 15.700000017881393
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 34916
+      },
+      "after": {
+        "open": {
+          "syncMs": 6.300000011920929,
+          "settledMs": 12.100000023841858
+        },
+        "reopen": {
+          "syncMs": 0.800000011920929,
+          "settledMs": 15.800000011920929
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 35188
+      }
+    },
+    {
+      "after": {
+        "open": {
+          "syncMs": 6.5,
+          "settledMs": 11.900000005960464
+        },
+        "reopen": {
+          "syncMs": 0.800000011920929,
+          "settledMs": 15.699999988079071
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 45756
+      },
+      "before": {
+        "open": {
+          "syncMs": 5.699999988079071,
+          "settledMs": 13.199999988079071
+        },
+        "reopen": {
+          "syncMs": 0.800000011920929,
+          "settledMs": 15.800000011920929
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 34812
+      }
+    }
+  ]
+}

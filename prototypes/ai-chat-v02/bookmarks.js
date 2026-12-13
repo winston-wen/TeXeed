@@ -93,7 +93,12 @@
  function open(focus){
   if(!active())return;
   closeOrder();
+  const prior=panel.hidden?null:items[selected];
   search.value='';selected=-1;panel.hidden=false;ball.setAttribute('aria-expanded','true');refresh();
+  if(prior){
+   const index=items.findIndex(item=>item.id===prior.id);
+   if(index>=0)selectResult(index);
+  }
   if(focus){search.focus();search.select();}
  }
  function close(){closeOrder();panel.hidden=true;ball.setAttribute('aria-expanded','false');}
@@ -179,7 +184,23 @@
   prefix.selectNodeContents(root);prefix.setEnd(range.startContainer,range.startOffset);
   return {turn:turn.id,block:block.id,endBlock:endBlock.id,scope,quote:raw.trim(),offset:bookmarkRangeText(prefix).length+raw.length-raw.trimStart().length,offsetVersion:3};
  }
- function unavailable(){const selection=window.getSelection();if(!running?.turn||!selection?.rangeCount||selection.isCollapsed)return '';const range=selection.getRangeAt(0),turn=$(running.turn.id);if(!turn)return '';if([...turn.querySelectorAll('.streaming-answer,.answer')].some(node=>range.intersectsNode(node)))return '回答生成结束后可添加标签。';const question=turn.querySelector('.question');if(question&&range.intersectsNode(question)){if((running.turn.annotations||[]).length)return '带圈点的实时提问请在本轮结束后添加标签。';try{const saved=JSON.parse(localStorage.getItem(KEY)||'null'),conversation=saved?.conversations?.find(c=>c.id===current().id),stored=conversation?.turns?.find(t=>t.id===running.turn.id);if(!stored)return '提问正在保存，请稍后添加标签。';if((stored.prompt??stored.question)!==(running.turn.prompt??running.turn.question))return '当前实时提问在本轮结束后可添加标签。';}catch{return '提问正在保存，请稍后添加标签。';}}return '';}
+ function unavailable(){
+  const selection=window.getSelection();
+  if(!running?.turn||!selection?.rangeCount||selection.isCollapsed)return '';
+  const range=selection.getRangeAt(0),turn=$(running.turn.id);
+  if(!turn)return '';
+  if([...turn.querySelectorAll('.streaming-answer,.answer')].some(node=>range.intersectsNode(node)))return '回答生成结束后可添加标签。';
+  const question=turn.querySelector('.question');
+  if(!question||!range.intersectsNode(question))return '';
+  if((running.turn.annotations||[]).length)return '带圈点的实时提问请在本轮结束后添加标签。';
+  const pending='提问正在保存，请稍后添加标签。';
+  try{
+   const stored=conversationStorage.savedTurn(current().id,running.turn.id);
+   if(!stored)return pending;
+   if((stored.prompt??stored.question)!==(running.turn.prompt??running.turn.question))return '当前实时提问在本轮结束后可添加标签。';
+  }catch{return pending;}
+  return '';
+ }
  function clippedCitationRange(scope,range){
   if(!range||range.collapsed||!range.intersectsNode(scope))return null;
   const clip=range.cloneRange();
@@ -271,6 +292,14 @@
  ball.addEventListener('pointerup',event=>{if(!drag||drag.id!==event.pointerId)return;const moved=drag.moved;drag=null;if(moved)persist();else toggle();});
  ball.addEventListener('pointercancel',()=>{drag=null;});
  ball.addEventListener('click',event=>{if(event.detail===0)toggle();});
+ search.addEventListener('paste',event=>{
+  if(!event.clipboardData)return;
+  const text=event.clipboardData.getData('text/plain');
+  if(!text)return;
+  event.preventDefault();
+  search.setRangeText(text.split(/[\r\n]/,1)[0],search.selectionStart,search.selectionEnd,'select');
+  search.dispatchEvent(new Event('input',{bubbles:true}));
+ });
  search.addEventListener('input',()=>{selected=-1;refresh();});
  search.addEventListener('keydown',event=>{
   if(event.isComposing)return;
@@ -284,9 +313,11 @@
    selectResult(selected<0?(down?0:items.length-1):selected+(down?1:-1));
   }else if(event.key==='Enter')destination(items[Math.max(0,selected)]);
   else if(event.key==='Tab'){
+   const prior=items[selected];
    search.value=items[Math.max(0,selected)].name;
    search.setSelectionRange(search.value.length,search.value.length);
    selected=-1;refresh();
+   if(prior)selectResult(items.indexOf(prior));
   }else return;
   event.preventDefault();
  });

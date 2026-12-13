@@ -6,20 +6,26 @@ import AppKit
     private static let searchHeight: CGFloat = 30.25
     private static let orderHeight: CGFloat = 21.96
     private static let listMaxHeight: CGFloat = 118
-    private let search = NSTextField()
+    override var isFlipped: Bool { true }
+    private let heading = AIHistoryLabel(labelWithString: "书签")
+    private let queryRow = NSView()
+    private let search = AIHistoryField(.bookmark)
+    private let hint = AIHistoryLabel(labelWithString: "跳转到书签 · ⌘G")
+    private let sortRow = NSView()
+    private let list = NSView()
     private let order = AIChoicePicker(frame: .zero, pullsDown: false)
     private var orderPopup: AIComposerChoicesPopup?
     private static let orders = [
         AIComposerChoice(id: "document", label: "按行文顺序"),
         AIComposerChoice(id: "alphabetical", label: "按字典序")
     ]
-    private let empty = NSTextField(labelWithString: "没有匹配的书签")
+    private let empty = AIHistoryLabel(labelWithString: "没有匹配的书签")
     private let table = AIBookmarkTable()
     private let scroll = NSScrollView()
     private let document = BookmarkListDocument()
     private let rail = AIStableScrollRail()
     private var lastListOffset: CGFloat = 0
-    private var listHeight: NSLayoutConstraint?
+    private var listHeight: CGFloat = 21.96
     private var bookmarks: [AIBookmark] = []
     private var matches: [AIBookmark] = []
     private var palette = Palette(dark: true)
@@ -30,7 +36,7 @@ import AppKit
     var onEscape: (() -> Void)?
 
     var contentHeight: CGFloat {
-        2 * Self.inset + 8 + 16 + 4 + Self.headingHeight + Self.searchHeight + Self.orderHeight + (listHeight?.constant ?? 21.96)
+        2 * Self.inset + 8 + 16 + 4 + Self.headingHeight + Self.searchHeight + Self.orderHeight + listHeight
     }
 
     override init(frame frameRect: NSRect) {
@@ -41,12 +47,13 @@ import AppKit
         layer?.borderWidth = 1
         layer?.masksToBounds = true
 
-        let heading = NSView()
         heading.setAccessibilityIdentifier("TeXeed.AIBookmarkHeading")
-        let caption = NSTextField(labelWithString: "书签")
-        caption.font = .systemFont(ofSize: 15)
-        addPinned(caption, to: heading)
-        search.placeholderString = "跳转到书签 · ⌘G"
+        heading.font = .systemFont(ofSize: 15)
+        hint.font = .systemFont(ofSize: 12)
+        hint.ignoresMouse = true
+        hint.setAccessibilityElement(false)
+        queryRow.addSubview(search)
+        queryRow.addSubview(hint)
         search.setAccessibilityLabel("跳转到书签")
         search.setAccessibilityIdentifier("TeXeed.AIBookmarkSearch")
         search.toolTip = "输入书签名称；↑↓ 选择，Tab 补全，Enter 跳转"
@@ -64,9 +71,7 @@ import AppKit
             guard let self else { return }
             selectOrder(at: order.indexOfSelectedItem + step)
         }
-        let sortRow = NSStackView(views: [NSView(), order])
-        sortRow.orientation = .horizontal
-        sortRow.alignment = .centerY
+        sortRow.addSubview(order)
 
         table.addTableColumn(NSTableColumn(identifier: .init("bookmark")))
         table.headerView = nil
@@ -107,48 +112,26 @@ import AppKit
             table.showPage(start: table.pageStart + step * table.rowsPerPage)
         }
         empty.font = .systemFont(ofSize: 12)
-        let list = NSView()
-        scroll.translatesAutoresizingMaskIntoConstraints = false
-        empty.translatesAutoresizingMaskIntoConstraints = false
         list.addSubview(scroll)
         list.addSubview(empty)
-        let content = NSStackView(views: [heading, search, sortRow, list])
-        content.orientation = .vertical
-        content.alignment = .leading
-        content.spacing = 8
-        content.setCustomSpacing(16, after: search)
-        content.setCustomSpacing(4, after: sortRow)
-        content.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(content)
-        let listHeight = list.heightAnchor.constraint(equalToConstant: 21.96)
-        self.listHeight = listHeight
-        NSLayoutConstraint.activate([
-            content.topAnchor.constraint(equalTo: topAnchor, constant: Self.inset),
-            content.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.inset),
-            content.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.inset),
-            heading.heightAnchor.constraint(equalToConstant: Self.headingHeight),
-            heading.widthAnchor.constraint(equalTo: content.widthAnchor),
-            search.heightAnchor.constraint(equalToConstant: Self.searchHeight),
-            sortRow.heightAnchor.constraint(equalToConstant: Self.orderHeight),
-            order.widthAnchor.constraint(equalToConstant: 120),
-            order.heightAnchor.constraint(equalTo: sortRow.heightAnchor),
-            search.widthAnchor.constraint(equalTo: content.widthAnchor),
-            sortRow.widthAnchor.constraint(equalTo: content.widthAnchor),
-            list.widthAnchor.constraint(equalTo: content.widthAnchor),
-            listHeight,
-            scroll.leadingAnchor.constraint(equalTo: list.leadingAnchor, constant: 1),
-            scroll.trailingAnchor.constraint(equalTo: list.trailingAnchor, constant: -1),
-            scroll.topAnchor.constraint(equalTo: list.topAnchor, constant: 1),
-            scroll.bottomAnchor.constraint(equalTo: list.bottomAnchor, constant: -1),
-            empty.leadingAnchor.constraint(equalTo: list.leadingAnchor),
-            empty.topAnchor.constraint(equalTo: list.topAnchor, constant: 6)
-        ])
+        for row in [heading, queryRow, sortRow, list] { addSubview(row) }
     }
 
     required init?(coder: NSCoder) { nil }
 
     override func layout() {
         super.layout()
+        // Carry fractional row edges through the whole stack, including the 16 DIP gap below search.
+        let width = max(0, bounds.width - 2 * Self.inset)
+        heading.frame = NSRect(x: Self.inset, y: Self.inset, width: width, height: Self.headingHeight)
+        queryRow.frame = NSRect(x: Self.inset, y: heading.frame.maxY + 8, width: width, height: Self.searchHeight)
+        search.frame = queryRow.bounds
+        hint.frame = NSRect(x: 9, y: (Self.searchHeight - 15.96) / 2, width: max(0, width - 13), height: 15.96)
+        sortRow.frame = NSRect(x: Self.inset, y: queryRow.frame.maxY + 16, width: width, height: Self.orderHeight)
+        order.frame = NSRect(x: max(0, width - 120), y: 0, width: min(width, 120), height: Self.orderHeight)
+        list.frame = NSRect(x: Self.inset, y: sortRow.frame.maxY + 4, width: width, height: listHeight)
+        scroll.frame = NSRect(x: 1, y: 1, width: max(0, width - 2), height: listHeight - 2)
+        empty.frame = NSRect(x: 0, y: 0, width: width, height: 15.96)
         scroll.layoutSubtreeIfNeeded()
         let clip = scroll.contentView.bounds.size
         let height = table.rowTop(matches.count)
@@ -163,6 +146,9 @@ import AppKit
         self.palette = palette
         layer?.backgroundColor = palette.panel.cgColor
         layer?.borderColor = palette.guide.cgColor
+        heading.textColor = palette.chatInk
+        hint.textColor = palette.chatMuted
+        search.apply(palette)
         empty.textColor = palette.chatMuted
         order.palette = palette
         orderPopup?.updateTheme(dark: palette.dark)
@@ -179,7 +165,8 @@ import AppKit
     }
 
     func clearSearch() {
-        search.stringValue = ""
+        search.clearSearchQuery()
+        hint.isHidden = false
         search.currentEditor()?.string = ""
     }
 
@@ -241,6 +228,7 @@ import AppKit
 
     private func filter() {
         let selected = matches.indices.contains(table.selectedRow) ? matches[table.selectedRow].id : nil
+        hint.isHidden = !search.stringValue.isEmpty
         let query = search.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
         let bracketed = query.hasPrefix("[") && query.dropFirst().first?.isNumber == true
         let number = bracketed ? String(query.dropFirst()).trimmingCharacters(in: CharacterSet(charactersIn: "]")) : query
@@ -258,7 +246,7 @@ import AppKit
         empty.isHidden = !matches.isEmpty
         scroll.isHidden = matches.isEmpty
         let height = CGFloat(matches.count) * AIBookmarkTable.logicalRowHeight + 2
-        listHeight?.constant = matches.isEmpty ? 21.96 : min(Self.listMaxHeight, height)
+        listHeight = matches.isEmpty ? 21.96 : min(Self.listMaxHeight, height)
         scroll.hasVerticalScroller = height > Self.listMaxHeight
         needsLayout = true
         onLayoutChange?()

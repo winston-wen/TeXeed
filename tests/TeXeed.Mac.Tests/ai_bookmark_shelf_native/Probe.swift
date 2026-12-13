@@ -27,6 +27,8 @@ import AppKit
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let window = BookmarkWindow(contentRect: NSRect(x: -4200, y: 50, width: 820, height: 700),
                                     styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let light = ProcessInfo.processInfo.environment["BOOKMARK_THEME"] == "light"
+        window.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
         window.alphaValue = 0
         let delegate = AppDelegate(window: window)
         defer { withExtendedLifetime(delegate) {} }
@@ -66,7 +68,27 @@ import AppKit
         try check(abs(originalFrame.width - 36) < 0.25 && abs(originalFrame.height - 36) < 0.25, "ball should be 36 × 36")
         try check(abs(originalFrame.minX / (pane.bounds.width - 36) - 0.98) < 0.01 &&
                   abs(originalFrame.minY / (pane.bounds.height - 36) - 0.45) < 0.01, "wrong default ball position")
-        let settledScroll = reader.enclosingScrollView?.documentVisibleRect.origin
+        // TeX can finish above the viewport during filtering. Track visible words across that reflow.
+        func tailPosition() throws -> [CGFloat] {
+            let manager = try need(reader.layoutManager, "no reading layout")
+            let container = try need(reader.textContainer, "no reading container")
+            return try ["尾段 28.", "尾段 29.", "尾段 30."].map { text in
+                let range = (reader.string as NSString).range(of: text)
+                try check(range.location != NSNotFound, "missing " + text)
+                let glyphs = manager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+                let rect = manager.boundingRect(forGlyphRange: glyphs, in: container)
+                    .offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+                try check(reader.visibleRect.intersects(rect), "outside viewport: " + text)
+                return reader.convert(rect, to: nil).minY
+            }
+        }
+        let settled = try tailPosition()
+        func stationary() throws -> Bool {
+            let current = try tailPosition()
+            return zip(settled, current).allSatisfy { abs($0 - $1) < 0.01 }
+        }
+        evidence["tailBefore"] = settled
+        evidence["scrollBefore"] = reader.visibleRect.minY
         let composer = try need(views(pane).compactMap { $0 as? NSTextView }.first { $0.string == "保留主输入草稿" },
                                 "missing composer")
         window.makeFirstResponder(composer)
@@ -76,7 +98,7 @@ import AppKit
         window.sendEvent(g)
         let search = try need(find("TeXeed.AIBookmarkSearch", in: pane, as: NSTextField.self), "search field did not open")
         let field = try need(search.currentEditor() as? NSTextView, "shortcut did not focus the search field")
-        try check(window.firstResponder === field && reader.enclosingScrollView?.documentVisibleRect.origin == settledScroll,
+        try check(try stationary() && window.firstResponder === field,
                   "opening bookmarks moved the main reading view or missed focus")
         let panel = try need(find("TeXeed.AIBookmarkPanel", in: pane, as: NSView.self), "missing panel")
         let panelFrame = frame(panel, in: pane)
@@ -104,16 +126,101 @@ import AppKit
         ]
         evidence["geometry"] = geometry
 
+        let capture = ProcessInfo.processInfo.environment["BOOKMARK_CAPTURE"]
+        func export(_ view: NSView, _ name: String) throws {
+            guard let capture else { return }
+            let file = URL(fileURLWithPath: capture).appendingPathComponent(name + ".pdf")
+            try view.dataWithPDF(inside: view.bounds).write(to: file)
+        }
+        func replace(_ text: String) {
+            field.insertText(text, replacementRange: NSRange(location: 0, length: field.string.utf16.count))
+            pane.layoutSubtreeIfNeeded()
+        }
+        try await Task.sleep(for: .milliseconds(60))
+        evidence["openSettledMs"] = ms(openStarted.duration(to: clock.now))
+        evidence["openSettledHeap"] = heapInUse() - prePanelHeap
+        try export(panel, "opened")
+        if let heading { try export(heading, "heading") }
+        let hint = views(panel).compactMap { $0 as? NSTextField }.first { $0.stringValue.contains("跳转到书签") }
+        if let hint {
+            evidence["hint"] = rect(frame(hint, in: panel))
+            try export(hint, "hint")
+        }
+        let preEdit = heapInUse(), editStarted = clock.now
+        for _ in 0..<4 {
+            replace("回答")
+            replace("合成 abc 012")
+        }
+        evidence["filterMs"] = ms(editStarted.duration(to: clock.now))
+        try await Task.sleep(for: .milliseconds(60))
+        evidence["filterSettledMs"] = ms(editStarted.duration(to: clock.now))
+        evidence["filterHeap"] = heapInUse() - preEdit
+        if ProcessInfo.processInfo.environment["BOOKMARK_REPEAT"] != nil {
+            let start = heapInUse()
+            var deltas: [Int] = []
+            for _ in 0..<8 {
+                for _ in 0..<4 {
+                    replace("回答")
+                    replace("合成 abc 012")
+                }
+                try await Task.sleep(for: .milliseconds(60))
+                deltas.append(Int(heapInUse() - start))
+                try check(try stationary(), "visible text moved during repeated filtering")
+            }
+            evidence["repeatHeap"] = deltas
+        }
+        evidence["hintHidden"] = hint?.isHidden
+        evidence["emptyControls"] = controls(pane)
+        try check(table.numberOfRows == 0 && window.firstResponder === field, "empty query result lost focus")
+        let empty = try need(views(panel).compactMap { $0 as? NSTextField }.first {
+            $0.stringValue == "没有匹配的书签" && !$0.isHiddenOrHasHiddenAncestor
+        }, "missing empty message")
+        evidence["empty"] = rect(frame(empty, in: panel))
+        evidence["emptyPanel"] = rect(frame(panel, in: pane))
+        try export(empty, "empty")
+        try export(search, "query")
+        let manager = try need(field.layoutManager, "no search layout")
+        manager.ensureLayout(for: try need(field.textContainer, "no search container"))
+        let line = manager.lineFragmentRect(forGlyphAt: 0, effectiveRange: nil)
+        let origin = frame(field, in: search).origin
+        let first = manager.location(forGlyphAt: 0)
+        evidence["font"] = field.font?.fontName
+        evidence["text"] = [origin.x + field.textContainerOrigin.x + first.x,
+                            origin.y + field.textContainerOrigin.y + line.minY + first.y, line.height]
+        if capture != nil {
+            replace(String(repeating: "0123456789", count: 13) + "尾")
+            field.keyDown(with: try key(115, "\u{f729}", in: window))
+            evidence["home"] = [field.selectedRange().location, Int(field.visibleRect.minX)]
+            field.keyDown(with: try key(119, "\u{f72b}", in: window))
+            evidence["end"] = [field.selectedRange().location, Int(field.visibleRect.minX)]
+            replace("abcd")
+            field.setSelectedRange(NSRange(location: 1, length: 2))
+            let board = NSPasteboard.withUniqueName()
+            defer { board.releaseGlobally() }
+            board.setString("首行\r\n次行", forType: .string)
+            try check(field.readSelection(from: board, type: .string), "paste")
+            evidence["paste"] = field.string
+            evidence["pasteSelection"] = [field.selectedRange().location, field.selectedRange().length]
+        }
+        window.sendEvent(g)
+        try check(field.string.isEmpty, "query not cleared")
+        try check(table.numberOfRows == expected.count, "rows missing after clear")
+        evidence["tailAfter"] = try tailPosition()
+        evidence["scrollAfter"] = reader.visibleRect.minY
+        try check(try stationary(), "clearing changed reader")
         field.insertText("Gamma", replacementRange: field.selectedRange())
+        field.keyDown(with: try key(125, "\u{f701}", in: window))
         let preReopenHeap = heapInUse()
         let reopenStarted = clock.now
         window.sendEvent(g)
+        evidence["selectedAfterReopen"] = table.selectedRow
         let resetQuery = field.string.isEmpty && table.numberOfRows == expected.count && window.firstResponder === field
         evidence["reopenFilteredMs"] = ms(reopenStarted.duration(to: clock.now))
         evidence["reopenFilteredNetHeap"] = heapInUse() - preReopenHeap
         field.setSelectedRange(NSRange(location: 0, length: field.string.utf16.count))
         field.insertText("回答标记乙", replacementRange: field.selectedRange())
         field.keyDown(with: try key(48, "\u{19}", modifiers: .shift, in: window))
+        evidence["completion"] = [field.selectedRange().location, field.selectedRange().length]
         let backtabCompletes = field.string == "Alpha" && window.firstResponder === field
 
         let point = ball.convert(NSPoint(x: ball.bounds.midX, y: ball.bounds.midY), to: nil)
@@ -122,7 +229,7 @@ import AppKit
         NSApp.postEvent(escape, atStart: true)
         try await Task.sleep(for: .milliseconds(35))
         let escapeFocusBall = panel.isHidden && window.firstResponder === ball
-        let escapeKeepsScroll = settledScroll == reader.enclosingScrollView?.documentVisibleRect.origin
+        let escapeKeepsScroll = try stationary()
         if !panel.isHidden { ball.performClick(nil) }
         window.makeFirstResponder(composer)
         NSApp.postEvent(try mouse(.leftMouseUp, at: point, in: window), atStart: true)
@@ -336,6 +443,7 @@ import AppKit
         func mount() -> (AIWorkspaceView, AIWorkspaceController) {
             let view = AIWorkspaceView(frame: window.contentLayoutRect)
             window.contentView = view
+            view.applyTheme(dark: !light)
             let controller = AIWorkspaceController(view: view, window: window)
             controller.show(root: root, selecting: "root")
             return (view, controller)

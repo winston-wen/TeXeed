@@ -13,6 +13,26 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  await page.keyboard.press('Meta+g');
  const search=page.locator('#bookmark-search');
  assert.equal(await search.evaluate(node=>document.activeElement===node),true,'⌘G focuses the bookmark search');
+ const hint=page.locator('.bookmark-query span');
+ assert(await hint.isVisible());
+ const checkBox=async(node,x,y,width,height)=>{
+  const panel=await page.locator('#bookmark-panel').boundingBox(),box=await node.boundingBox();
+  const actual=[box.x-panel.x,box.y-panel.y,box.width,box.height];
+  assert(actual.every((n,i)=>Math.abs(n-[x,y,width,height][i])<.06),JSON.stringify(actual));
+ };
+ await checkBox(search,13,40.95,334,30.25);
+ await checkBox(hint,22,48.095,321,15.96);
+ await search.fill('abcd');
+ await search.evaluate(node=>{
+  node.setSelectionRange(1,3);
+  const data=new DataTransfer();data.setData('text/plain','首行\r\n次行');
+  node.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,cancelable:true}));
+ });
+ assert.deepEqual(await search.evaluate(node=>[node.value,node.selectionStart,node.selectionEnd]),['a首行d',1,3]);
+ assert(await hint.isHidden());
+ await checkBox(page.locator('.bookmark-empty'),13,119.16,334,15.96);
+ await page.keyboard.press('Tab');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'bookmark-sort');
  await search.fill('第一处选择');
  assert.equal(await page.locator('.bookmark-target:visible').count(),1,'search uses the actual excerpt');
  await page.keyboard.press('Meta+g');
@@ -49,6 +69,9 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  });
  await composer.focus();await page.keyboard.press('Meta+g');
  const rows=page.locator('.bookmark-target');
+ await search.fill('第 2 项');await page.keyboard.press('ArrowDown');await page.keyboard.press('Tab');
+ await page.keyboard.press('Meta+g');
+ assert.equal(await page.locator('.bookmark-target[aria-selected=true]').innerText(),'第 2 项');
  await rows.first().focus();await page.keyboard.press('Home');
  const pages=[];
  for(const key of ['PageDown','PageDown','PageDown','PageUp']){

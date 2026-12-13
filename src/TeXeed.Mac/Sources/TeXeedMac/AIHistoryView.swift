@@ -648,10 +648,15 @@ private final class AIHistoryViewport: AIHistoryLayer {
 }
 
 @MainActor
-private final class AIHistoryLabel: NSTextField {
+final class AIHistoryLabel: NSTextField {
+    var ignoresMouse = false
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        ignoresMouse ? nil : super.hitTest(point)
+    }
+
     private var lines: [CTLine] = []
     private var fittedWidth: CGFloat = -1
-    private var leading: CGFloat { font?.pointSize == 11 ? 14.63 : 17.29 }
+    private var leading: CGFloat { (font?.pointSize ?? 13) * 1.33 }
 
     override var stringValue: String {
         didSet { if stringValue != oldValue { fittedWidth = -1 } }
@@ -689,7 +694,7 @@ private final class AIHistoryLabel: NSTextField {
     override func draw(_ dirtyRect: NSRect) {
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
         fit(bounds.width)
-        let baseline: CGFloat = font?.pointSize == 11 ? 11.869 : 14.027
+        let baseline: CGFloat = (font?.pointSize ?? 13) * 1.079
         ctx.saveGState()
         ctx.clip(to: bounds)
         ctx.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
@@ -860,8 +865,10 @@ private final class AIHistoryRow: AIHistoryLayer {
 @MainActor
 final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
     fileprivate var palette = Palette(dark: false)
-    enum Role { case prompt, search, title, page }
+    enum Role { case prompt, search, title, page, bookmark }
     fileprivate let role: Role
+    // The draggable bookmark panel can land between backing pixels on either axis.
+    fileprivate var editorInsetX: CGFloat { role == .bookmark ? 1 : 0 }
     fileprivate var inputPointSize: CGFloat { role == .title ? 16 : 13 }
     fileprivate var baseline: CGFloat { role == .title ? 15.44 : 12.547 }
     fileprivate var lineHeight: CGFloat { inputPointSize * 1.25 }
@@ -968,10 +975,10 @@ private final class AIHistoryEditor: NSTextView, @preconcurrency NSLayoutManager
     var baseline: CGFloat = 12.547
     var lineHeight: CGFloat = 16.25
 
-    // NSClipView snaps to backing pixels. Keep the prompt line inside a slightly taller
+    // NSClipView snaps to backing pixels. Keep the prompt line inside a slightly larger
     // host and clip the text at the exact, fractional field coordinates.
     private var promptViewport: NSRect? {
-        guard let field = superview?.superview as? AIHistoryField, field.role == .prompt else { return nil }
+        guard let field = superview?.superview as? AIHistoryField, field.role == .prompt || field.role == .bookmark else { return nil }
         return convert(field.viewport(field.bounds), from: field)
     }
 
@@ -994,14 +1001,14 @@ private final class AIHistoryEditor: NSTextView, @preconcurrency NSLayoutManager
         let viewport = field.viewport(field.bounds)
         if clip.automaticallyAdjustsContentInsets { clip.automaticallyAdjustsContentInsets = false }
         if !NSEdgeInsetsEqual(clip.contentInsets, NSEdgeInsets()) { clip.contentInsets = NSEdgeInsets() }
-        let host = field.role == .prompt ? viewport.insetBy(dx: 0, dy: -1) : viewport
+        let host = field.role == .prompt || field.role == .bookmark ? viewport.insetBy(dx: -field.editorInsetX, dy: -1) : viewport
         if clip.frame != host { clip.frame = host }
         if frame.origin != .zero { setFrameOrigin(.zero) }
         var origin = clip.bounds.origin
         origin.y = 0
         let selection = selectedRange()
         if let offset {
-            origin.x = max(0, min(offset, frame.width - viewport.width))
+            origin.x = max(0, min(offset, frame.width - host.width))
         } else if selection.length == 0, selection.location == string.utf16.count,
            let manager = layoutManager, let container = textContainer {
             manager.ensureLayout(for: container)
@@ -1094,7 +1101,7 @@ private final class AIHistoryFieldCell: NSTextFieldCell {
     private func prepare(_ editor: NSText, in view: NSView) {
         guard let editor = editor as? NSTextView, let field = view as? AIHistoryField else { return }
         editor.drawsBackground = false
-        editor.textContainerInset = NSSize(width: 0, height: field.verticalInset)
+        editor.textContainerInset = NSSize(width: field.editorInsetX, height: field.verticalInset)
         editor.textContainer?.lineFragmentPadding = AIHistoryEditor.padding
         (editor as? AIHistoryEditor)?.fit(in: field, restoring: field.horizontalOffset)
         editor.insertionPointColor = field.palette.chatInk
