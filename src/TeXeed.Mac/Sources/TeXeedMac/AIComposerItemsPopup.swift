@@ -250,6 +250,13 @@ import AppKit
             return true
         }
         guard event.type == .keyDown else { return false }
+        if event.window === panel, let editor = panel.firstResponder as? AICommentTextView,
+           event.charactersIgnoringModifiers?.lowercased() == "v",
+           event.modifierFlags.intersection([.command, .control, .shift, .option]) == .control,
+           editor.isEditable, !editor.hasMarkedText() {
+            editor.paste(nil)
+            return true
+        }
         // A nonactivating panel can have the editor responder while the owner still handles key equivalents.
         if event.window === panel, let editor = panel.firstResponder as? AICommentTextView,
            event.keyCode == 36 || event.keyCode == 76,
@@ -309,6 +316,11 @@ import AppKit
                     if !content.isCompletionButton(button) { focusInPanel(button, panel: panel) }
                     pressedButton = button
                     button.highlight(true)
+                    return true
+                }
+                if target is AIInlineReferenceRow.PictureView {
+                    holdsOpeningCapture = false
+                    focusInPanel(content.listFocusTarget, panel: panel)
                     return true
                 }
                 if let editor = target as? NSTextView, editor.isSelectable {

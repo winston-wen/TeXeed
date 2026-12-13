@@ -8,6 +8,7 @@ import AppKit
         override var acceptsFirstResponder: Bool { true }
     }
     private let list = EntriesList()
+    var listFocusTarget: NSView { list }
     func moveDisclosureFocus(in panel: NSPanel, reverse: Bool) -> Bool {
         guard referenceList && referencesExpanded else { return false }
         if !reverse && panel.firstResponder === referenceHeading { return panel.makeFirstResponder(list) }
@@ -569,8 +570,8 @@ import AppKit
     private func addImage(_ data: Data) {
         deleteButton?.resetConfirmation()
         let existing = images.reduce(0) { $0 + $1.imageBase64.utf8.count }
-        guard data.count <= 8_000_000, images.count < 12, existing + ((data.count + 2) / 3 * 4) <= 16_000_000 else {
-            deletionStatus.stringValue = "单张图片最多 8 MB，每条批注的图片合计最多 12 MB。"
+        guard data.count <= 8 * 1024 * 1024, existing + data.count * 4 / 3 <= 16 * 1024 * 1024 else {
+            deletionStatus.stringValue = "单张图片最多 8 MB，一条批注的图片合计最多约 12 MB。"
             return
         }
         images.append(.init(imageBase64: data.base64EncodedString()))

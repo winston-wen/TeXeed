@@ -95,6 +95,35 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await pages.locator('img').count(),3);
     await page.locator('[data-preview=pdf]').click();
     await page.locator('[data-preview=source]').click();
+    const note=page.locator('[data-question=source]');
+    for(const [lines,height] of [[2,46.50],[10,140],[1,30.25]]){
+      await note.fill(Array(lines).fill('行').join('\n'));
+      assert.ok(Math.abs((await note.boundingBox()).height-height)<0.1);
+    }
+    const pasted=page.locator('.comment-picture img');
+    for(const [width,height] of [[84,52],[360,240],[800,80]]){
+      await note.evaluate(async (el,[width,height])=>{
+        const canvas=document.createElement('canvas');
+        canvas.width=width;canvas.height=height;
+        const blob=await new Promise(ok=>canvas.toBlob(ok));
+        const data=new DataTransfer();
+        data.items.add(new File([blob],'comment.png',{type:'image/png'}));
+        el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+      },[width,height]);
+      await pasted.nth([84,360,800].indexOf(width)).waitFor();
+    }
+    await pasted.evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
+    const frames=await pasted.evaluateAll(images=>images.map(i=>i.getBoundingClientRect().toJSON()));
+    assert.ok(Math.abs(frames[0].width-226.15)<0.1&&Math.abs(frames[1].width-210)<0.1);
+    assert.ok(Math.abs(frames[1].y-frames[0].y-146)<0.1);
+    await pasted.first().click();
+    assert.equal(await focus(),'entries');
+    for(const count of [2,1,0]){
+      await page.locator('[data-remove-picture]').first().click();
+      assert.equal(await pasted.count(),count);
+      assert.equal(await open('entries-dialog'),true);
+    }
+    assert.equal(await note.inputValue(),'行');
     await page.locator('[data-question=source]').fill('源码批注甲');
     await page.locator('[data-question=pdf]').fill('PDF 批注乙');
     await page.keyboard.press('Escape');

@@ -2764,18 +2764,45 @@ $('entries').addEventListener('keydown',event=>{
   field.dispatchEvent(new Event('input',{bubbles:true}));
  }
 });
+$('entries').addEventListener('load',event=>{
+ const image=event.target;
+ if(image.matches('.comment-picture img')&&image.naturalHeight)image.style.maxWidth=(140*image.naturalWidth/image.naturalHeight)+'px';
+},true);
+$('entries').addEventListener('contextmenu',event=>{
+ if(event.target.matches('.comment-picture img'))event.preventDefault();
+});
 function inlineCommentImages(entry){
- return (entry.commentImages||[]).filter(url=>/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url))
-  .map((url,index)=>'<img class="zoomable-image" tabindex="0" role="button" aria-haspopup="dialog" alt="批注图片 '+(index+1)+'" src="'+esc(url)+'">').join('');
+ return (entry.commentImages||[]).map((url,index)=>{
+  const image=/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url)
+   ?'<img draggable="false" alt="批注图片" src="'+esc(url)+'">':'<span>图片无法显示</span>';
+  return '<div class="comment-picture"><button data-remove-picture="'+index+'" title="移除此图片" aria-label="移除此图片">×</button>'+image+'</div>';
+ }).join('');
 }
+$('entries').addEventListener('click',event=>{
+ if(event.target.matches('.comment-picture img')){$('entries').focus({preventScroll:true});return;}
+ const button=event.target.closest('[data-remove-picture]');
+ if(!button)return;
+ const owner=button.closest('[data-entry]'),entry=current().entries.find(item=>item.id===owner.dataset.entry);
+ const index=Number(button.dataset.removePicture);
+ if(!entry?.commentImages?.[index])return;
+ const [saved]=entry.commentImages.splice(index,1);
+ if(!persist()){entry.commentImages.splice(index,0,saved);return;}
+ button.closest('.comment-picture').remove();
+ owner.querySelectorAll('[data-remove-picture]').forEach((node,i)=>node.dataset.removePicture=i);
+});
 $('entries').addEventListener('paste',event=>{
  const id=event.target.dataset.question,entry=current().entries.find(item=>item.id===id);
  const blob=[...event.clipboardData.items].find(item=>/^image\/(?:png|jpeg|webp|gif)$/i.test(item.type))?.getAsFile();
- if(!entry||!blob||blob.size>8_000_000||(entry.commentImages?.length||0)>=12)return;
+ if(!entry||!blob)return;
  event.preventDefault();
+ const limit='单张图片最多 8 MB，一条批注的图片合计最多约 12 MB。';
+ if(blob.size>8*1024*1024){status(limit);return;}
  const reader=new FileReader();
  reader.onload=()=>{
-  (entry.commentImages||=[]).push(reader.result);persist();
+  const used=(entry.commentImages||[]).reduce((total,url)=>total+(url.split(',')[1]?.length||0),0);
+  if(used+Math.floor(blob.size*4/3)>16*1024*1024){status(limit);return;}
+  (entry.commentImages||=[]).push(reader.result);
+  if(!persist()){entry.commentImages.pop();return;}
   const images=$('entries').querySelector('[data-entry="'+CSS.escape(id)+'"] .entry-images');
   if(images)images.innerHTML=inlineCommentImages(entry);
  };

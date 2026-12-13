@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
 import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -16,11 +17,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 
 
-def png():
+def png(width=36, height=16):
     def chunk(kind, contents):
         return struct.pack(">I", len(contents)) + kind + contents + struct.pack(">I", zlib.crc32(kind + contents))
-    header = struct.pack(">IIBBBBB", 36, 16, 8, 2, 0, 0, 0)
-    bitmap = zlib.compress((b"\0" + b"\x33\x66\xcc" * 36) * 16)
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    bitmap = zlib.compress((b"\0" + b"\x33\x66\xcc" * width) * height)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", bitmap) + chunk(b"IEND", b"")
 
 
@@ -29,6 +30,8 @@ def seed(project, home, long_source=False):
     (project / "main.tex").write_text("合成源文")
     thumb = png()
     (project / "thumb.png").write_bytes(thumb)
+    (project / "wide.png").write_bytes(png(800,80))
+    (project / "comment.png").write_bytes(png(84,52))
     base = base64.b64encode(thumb).decode()
     raw = [
         {"Id":"ref-source","EntryKind":"reference","Title":"main.tex · 源码批注","Question":"源码批注","Number":1,
@@ -68,6 +71,18 @@ def sample(binary, folder, bridge, measure, long_source=False):
     (folder/"geometry.json").write_text(result.stdout)
     if result.returncode or "Unable to simultaneously satisfy constraints" in result.stderr:
         raise RuntimeError(result.stderr)
+    if not measure and not long_source:
+        for name in ("editor", "remove"):
+            pdf = (project / f"{name}.pdf").read_bytes()
+            assert not re.search(rb"/Subtype\s*/Image\b", pdf), name
+            streams=[]
+            for stream in re.findall(rb"stream\r?\n(.*?)\r?\nendstream",pdf,re.S):
+                try:
+                    streams.append(zlib.decompress(stream))
+                except zlib.error:
+                    continue
+            assert any(b"BT" in data and b"Tf" in data for data in streams), name
+            assert not any(re.search(rb"(?:^|\s)BI\s", data) for data in streams), name
     return json.loads(result.stdout)
 
 
@@ -92,6 +107,44 @@ def verify_atomic_bridge(bridge, root):
         assert request("aiAnnotationUpdate",referenceDrafts=[{"id":"ref-source","text":text,"addedImages":[image]}])["ok"]
     assert request("aiAnnotationUpdate",referenceDrafts=[{"id":"ref-source","text":"只改文字","addedImages":[]}])["ok"]
     assert source()["text"] == "只改文字" and source()["imageCount"] == 2
+    failed = request("aiAnnotationUpdate",referenceDrafts=[{"id":"ref-source","text":"冲突",
+        "imageEdits":[{"removeIndex":0,"expectedHash":"00"}]}])
+    assert not failed["ok"] and source()["imageCount"] == 2 and source()["text"] == "只改文字"
+    digest=sha256(image["imageBase64"].encode()).hexdigest().upper()
+    assert request("aiAnnotationUpdate",referenceDrafts=[{"id":"ref-source","text":"连续编辑",
+        "imageEdits":[{"add":image}]*12+[{"removeIndex":1,"expectedHash":digest}]}])["ok"]
+    assert source()["imageCount"] == 13
+    legacy_project, legacy_home = root/"legacy", root/"legacy-home"
+    seed(legacy_project, legacy_home)
+    index = next((legacy_home/"ai/projects").glob("*.json"))
+    book = json.loads(index.read_text())
+    book["Conversations"][0]["Entries"][0].update(EntryKind="attachment", Images=[{"ImageBase64":image["imageBase64"]}], AttachmentSelection=False)
+    index.write_text(json.dumps(book))
+    project = legacy_project
+    env["TEXEED_HOME"] = str(legacy_home)
+    added = {"imageBase64":base64.b64encode(png(84,52)).decode()}
+    result = request("aiAnnotationUpdate",referenceDrafts=[{"id":"ref-source","text":"混合引用","imageEdits":[{"add":added}]}])
+    assert result["ok"], result
+    entries=json.loads(index.read_text())["Conversations"][0]["Entries"]
+    assert entries[0]["EntryKind"] == "reference" and entries[0]["Images"][0]["ImageBase64"] == added["imageBase64"]
+    assert entries[1]["EntryKind"] == "attachment" and entries[1]["Images"][0]["ImageBase64"] == image["imageBase64"]
+    assert entries[1]["AttachmentSelection"] is False
+    # A valid ancillary text chunk varies file size independently of image dimensions.
+    def sized_picture(size):
+        raw = png()
+        chunk = b"tEXtNote\0" + b"X" * (size - len(raw) - 17)
+        picture = raw[:-12] + struct.pack(">I", len(chunk) - 4) + chunk + struct.pack(">I", zlib.crc32(chunk)) + raw[-12:]
+        assert len(picture) == size
+        return {"imageBase64":base64.b64encode(picture).decode()}
+
+    def append(size):
+        return request("aiAnnotationUpdate",referenceDrafts=[{
+            "id":"ref-pdf","text":"临界大小","imageEdits":[{"add":sized_picture(size)}]}])["ok"]
+
+    assert not append(8 * 1024 * 1024 + 1)
+    assert append(8 * 1024 * 1024)
+    assert not append(4 * 1024 * 1024 + 1)
+    assert append(4 * 1024 * 1024 - 1)
     print("PASS invalid multi-row batch is atomic; appending and text-only edits preserve saved images")
 
 

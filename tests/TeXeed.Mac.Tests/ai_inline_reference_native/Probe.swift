@@ -66,20 +66,35 @@ import AppKit
                 if name == "references" {
                     let row: NSView = try node(floating, "ReferenceRow.ref-source")
                     let toggle = try need(all(row).compactMap { $0 as? AIItemsDisclosure }.first, "Context")
-                    let initial = heap()
-                    let begin = ProcessInfo.processInfo.systemUptime
+                    let comment: AICommentTextView = try node(floating, "ReferenceComment.ref-source")
+                    let png = try Data(contentsOf: URL(fileURLWithPath:root).appendingPathComponent("comment.png"))
+                    func measure(_ phase:String, save:Bool = false, _ action:() -> Void) async throws {
+                        let initial = heap()
+                        let begin = ProcessInfo.processInfo.systemUptime
+                        action()
+                        let delay = (ProcessInfo.processInfo.systemUptime - begin) * 1000
+                        if save { try await controller.flushForHistory() }
+                        try await Task.sleep(for: .milliseconds(130))
+                        floating.contentView?.layoutSubtreeIfNeeded()
+                        let count = all(floating.contentView!).filter { node in
+                            guard node is NSControl, !node.isHiddenOrHasHiddenAncestor, !node.visibleRect.isEmpty else { return false }
+                            var parent = node.superview
+                            while let view = parent { if view is NSControl { return false }; parent = view.superview }
+                            return true
+                        }.count
+                        values[phase] = ["syncMs":delay,"settledMs":(ProcessInfo.processInfo.systemUptime-begin)*1000,
+                            "liveBytes":Double(heap()-initial),"controls":Double(count)]
+                    }
+                    try await measure("expand") { toggle.performClick(nil) }
                     toggle.performClick(nil)
-                    let delay = (ProcessInfo.processInfo.systemUptime - begin) * 1000
-                    try await Task.sleep(for: .milliseconds(130))
-                    floating.contentView?.layoutSubtreeIfNeeded()
-                    let count = all(floating.contentView!).filter { node in
-                        guard node is NSControl, !node.isHiddenOrHasHiddenAncestor, !node.visibleRect.isEmpty else { return false }
-                        var parent = node.superview
-                        while let view = parent { if view is NSControl { return false }; parent = view.superview }
-                        return true
-                    }.count
-                    values["expand"] = ["syncMs":delay,"settledMs":(ProcessInfo.processInfo.systemUptime-begin)*1000,
-                        "liveBytes":Double(heap()-initial),"controls":Double(count)]
+                    try await Task.sleep(for:.milliseconds(130))
+                    try focusEditor(comment,in:floating)
+                    try await measure("twoLines",save:true) {
+                        comment.insertText("\n第二行", replacementRange:NSRange(location:(comment.string as NSString).length,length:0))
+                    }
+                    try await measure("paste",save:true) { comment.pasteImage?(png) }
+                    let saved = try await stored(root)
+                    try check(saved.references.first?.imageCount == 1,"Missing persisted picture")
                 }
                 try need(views.compactMap { $0 as? NSButton }.first { $0.title == "完成" }, "Completion").performClick(nil)
             }
@@ -117,6 +132,96 @@ import AppKit
         try matches(box(comment1,in:referencePanel), [16,123.16,448,30.25])
         try matches(box(comment2,in:referencePanel), [16,212.99,448,30.25])
         try matches([referencePanel.frame.height], [266.24], tolerance: 1.1)
+        let comment = try need(first as? AICommentTextView, "Inline comment")
+        try focusEditor(comment, in:referencePanel)
+        var heights = [CGFloat]()
+        for (lines, expected) in [(2,46.50),(10,140.0),(1,30.25)] {
+            let input = lines == 1 ? "源码批注" : Array(repeating:"行",count:lines).joined(separator:"\n")
+            comment.insertText(input,replacementRange:NSRange(location:0,length:(comment.string as NSString).length))
+            try await Task.sleep(for:.milliseconds(90))
+            if lines == 10 {
+                window.setContentSize(NSSize(width:860,height:727))
+                try await Task.sleep(for:.milliseconds(160))
+                try check(!comment1.hasVerticalScroller, "Comment scrollbar should be hidden")
+                scroll.contentView.scroll(to:.zero)
+                comment1.contentView.scroll(to:.zero)
+                let wheel = try need(CGEvent(scrollWheelEvent2Source:nil, units:.pixel, wheelCount:1, wheel1:-48, wheel2:0, wheel3:0), "Comment wheel")
+                let event = try need(NSEvent(cgEvent:wheel), "Comment wheel event")
+                comment1.scrollWheel(with:event)
+                try await Task.sleep(for:.milliseconds(90))
+                let offset = comment1.contentView.bounds.minY
+                try matches([offset,scroll.contentView.bounds.minY],[36.5,0],tolerance:1)
+                comment1.scrollWheel(with:event)
+                try await Task.sleep(for:.milliseconds(90))
+                try matches([scroll.contentView.bounds.minY],[34.96],tolerance:1.1)
+                geometry["commentScroll"] = [offset, scroll.contentView.bounds.minY]
+                window.setContentSize(NSSize(width:700,height:575))
+                try await Task.sleep(for:.milliseconds(140))
+                scroll.contentView.scroll(to:.zero)
+            }
+            heights.append(comment1.bounds.height)
+            try matches([comment1.bounds.height],[expected])
+        }
+        geometry["heights"] = heights
+        let commentData = try Data(contentsOf: URL(fileURLWithPath: root).appendingPathComponent("comment.png"))
+        let other = try Data(contentsOf: URL(fileURLWithPath: root).appendingPathComponent("thumb.png"))
+        let selection = comment.selectedRange()
+        comment.pasteImage?(commentData)
+        comment.pasteImage?(other)
+        try await controller.flushForHistory()
+        try await Task.sleep(for:.milliseconds(130))
+        func pictures() -> [NSImageView] {
+            all(firstRow).compactMap { $0 as? NSImageView }.filter { $0.accessibilityLabel() == "批注图片" }
+                .sorted { box($0,in:referencePanel)[1] < box($1,in:referencePanel)[1] }
+        }
+        func removals() -> [NSButton] {
+            all(firstRow).compactMap { $0 as? NSButton }.filter { $0.toolTip == "移除此图片" }
+                .sorted { box($0,in:referencePanel)[1] < box($1,in:referencePanel)[1] }
+        }
+        try check(pictures().count == 2 && removals().count == 2, "Missing comment pictures")
+        for (name, view) in [("editor", comment as NSView), ("remove", removals()[0] as NSView)] {
+            try view.dataWithPDF(inside:view.bounds).write(to:URL(fileURLWithPath:root).appendingPathComponent(name + ".pdf"))
+        }
+        try check(referencePanel.firstResponder === comment && comment.selectedRange() == selection,"Paste moved focus or caret")
+        geometry["pictures"] = (pictures() as [NSView] + removals()).map { box($0,in:referencePanel) }
+        try matches(box(pictures()[0],in:referencePanel),[16,159.41,226.15,140])
+        try matches(box(pictures()[1],in:referencePanel),[16,305.41,315,140])
+        try matches(box(removals()[0],in:referencePanel),[428.11,159.41,18.89,19.29])
+        try click(pictures()[0])
+        try check(referencePanel.firstResponder is NSStackView && panel() === referencePanel, "Picture should focus outer list")
+        try click(removals()[0])
+        try check(referencePanel.firstResponder === referencePanel, "Removal must clear keyboard focus")
+        try await controller.flushForHistory()
+        try await Task.sleep(for:.milliseconds(120))
+        try check(panel() === referencePanel, "Single removal dismissed popup")
+        try check(pictures().count == 1, "After first deletion: \(pictures().count) pictures")
+        try matches(box(pictures()[0],in:referencePanel),[16,159.41,315,140])
+        refs.performClick(nil)
+        refs.performClick(nil)
+        try await until("Reloaded one comment picture") { pictures().count == 1 }
+        try await Task.sleep(for:.milliseconds(130))
+        try matches(box(pictures()[0],in:referencePanel),[16,159.41,315,140])
+        try click(removals()[0])
+        try await controller.flushForHistory()
+        try await Task.sleep(for:.milliseconds(110))
+        let wide = try Data(contentsOf: URL(fileURLWithPath:root).appendingPathComponent("wide.png"))
+        comment.pasteImage?(wide)
+        try await controller.flushForHistory()
+        try await Task.sleep(for:.milliseconds(130))
+        let beforeResize = try need(pictures().first,"Wide image")
+        try matches(box(beforeResize,in:referencePanel),[16,159.41,409.11,40.91])
+        geometry["wide"] = box(beforeResize,in:referencePanel)
+        window.setContentSize(NSSize(width:380,height:575))
+        try await Task.sleep(for:.milliseconds(180))
+        geometry["narrow"] = box(beforeResize,in:referencePanel)
+        try matches(box(beforeResize,in:referencePanel),[16,159.41,285.11,28.51])
+        try click(removals()[0])
+        window.setContentSize(NSSize(width:700,height:575))
+        try await controller.flushForHistory()
+        try await Task.sleep(for:.milliseconds(130))
+        let cleared = try await stored(root)
+        try check(cleared.references[0].imageCount == 0 && cleared.references[0].text == "源码批注" && pane.draft == "主草稿不动","Removing pictures changed draft")
+        try matches(box(comment2,in:referencePanel),[16,212.99,448,30.25])
         let toggle = try need(all(firstRow).compactMap { $0 as? AIItemsDisclosure }.first, "Source disclosure")
         try click(toggle)
         try await Task.sleep(for: .milliseconds(150))

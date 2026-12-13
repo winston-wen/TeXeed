@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 enum AIConversationPermission: String, Codable, CaseIterable {
     case fullAccess, askBeforeShell, readOnly
@@ -79,10 +80,25 @@ struct AIPastedQuoteImage: Codable, Equatable {
     let imageBase64: String
 }
 
+struct AIInlineImageEdit: Encodable {
+    let add: AIPastedQuoteImage?
+    let removeIndex: Int?
+    let expectedHash: String?
+
+    static func append(_ image: AIPastedQuoteImage) -> Self {
+        .init(add: image, removeIndex: nil, expectedHash: nil)
+    }
+
+    static func remove(_ image: AIPastedQuoteImage, at index: Int) -> Self {
+        let digest = SHA256.hash(data: Data(image.imageBase64.utf8))
+        return .init(add: nil, removeIndex: index, expectedHash: digest.map { String(format: "%02X", $0) }.joined())
+    }
+}
+
 struct AIInlineReferenceDraftInput: Encodable {
     let id: String
     let text: String
-    let addedImages: [AIPastedQuoteImage]
+    let imageEdits: [AIInlineImageEdit]
     let selected: Bool?
 }
 

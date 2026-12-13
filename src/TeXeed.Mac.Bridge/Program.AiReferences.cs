@@ -14,7 +14,9 @@ internal static partial class Program
     private sealed record MacBookmarkPosition(double X, double Y);
     private sealed record MacAnnotation(string Kind, MacAnswerSelection? Answer, MacSourceQuote[]? Sources, AiPdfBlock[]? PdfBlocks,
         string? PdfRevision, AiPastedImage[]? Images, string? PdfPath, string? SourceConversationId = null, bool MarkedSource = false);
-    private sealed record MacInlineReferenceDraft(string Id, string Text, AiPastedImage[]? AddedImages, bool? Selected);
+    private sealed record MacImageEdit(AiPastedImage? Add, int? RemoveIndex, string? ExpectedHash);
+    private sealed record MacInlineReferenceDraft(string Id, string Text, AiPastedImage[]? AddedImages, bool? Selected,
+        MacImageEdit[]? ImageEdits);
     private sealed record MacAnswerSegment(string Id, string Text, string Revision, Dictionary<string, int>? LinkOffsets = null,
         MacAnswerPresentation? Presentation = null, MacHiddenRange[]? Hidden = null,
         [property: System.Text.Json.Serialization.JsonIgnore] bool IsRevision = false, string Kind = "final");
@@ -97,17 +99,49 @@ internal static partial class Program
                     {
                         var target = FindReferenceEntry(conversation, draft.Id);
                         AiPastedImage[]? images = null;
-                        if (draft.AddedImages is { Length: > 0 } added)
+                        if (draft.AddedImages is { Length: > 0 } || draft.ImageEdits is { Length: > 0 })
                         {
-                            if (target.HasAttachmentImages) throw new ArgumentException("请在附件列表中管理独立图片。");
-                            images = ValidateReferenceImages([.. target.Images, .. added]);
+                            var next = target.HasAttachmentImages ? new List<AiPastedImage>() : target.Images.ToList();
+                            if (draft.AddedImages is { } added) next.AddRange(added);
+                            foreach (var change in draft.ImageEdits ?? [])
+                            {
+                                if (change.RemoveIndex is { } index)
+                                {
+                                    if (change.Add is not null || index < 0 || index >= next.Count ||
+                                        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                                            System.Text.Encoding.UTF8.GetBytes(next[index].ImageBase64))) != change.ExpectedHash)
+                                        throw new ArgumentException("批注图片已经变化，请重新打开引用列表。");
+                                    next.RemoveAt(index);
+                                }
+                                else next.Add(change.Add ?? throw new ArgumentException("缺少批注图片。"));
+                            }
+                            images = ValidateReferenceImages([.. next]);
                         }
                         return (Target: target, Text: ValidateDraft(draft.Text), Images: images, draft.Selected);
                     }).ToArray();
                     foreach (var edit in edits)
                     {
                         edit.Target.Question = edit.Text;
-                        if (edit.Images is not null) edit.Target.Images = new(edit.Images);
+                        if (edit.Images is not null)
+                        {
+                            // Legacy references can also own independent attachments. Keep their selection and order.
+                            if (edit.Target.HasAttachmentImages && edit.Images.Length > 0)
+                            {
+                                var original = edit.Target;
+                                var attachment = new AiEntry
+                                {
+                                    Title = original.Title, EntryKind = "attachment", Selected = original.Selected,
+                                    AttachmentSelection = original.AttachmentSelection,
+                                    Images = new(original.Images), Files = [.. original.Files],
+                                    AdditionalData = original.AdditionalData is null ? null : new(original.AdditionalData)
+                                };
+                                conversation.Entries.Insert(conversation.Entries.IndexOf(original) + 1, attachment);
+                                original.Files.Clear();
+                                original.EntryKind = "reference";
+                                original.AttachmentSelection = false;
+                            }
+                            if (!edit.Target.HasAttachmentImages) edit.Target.Images = new(edit.Images);
+                        }
                         if (edit.Selected is { } selection) edit.Target.ReferenceSelected = selection;
                     }
                     break;
@@ -238,12 +272,13 @@ internal static partial class Program
 
     private static AiPastedImage[] ValidateReferenceImages(AiPastedImage[] images)
     {
-        if (images.Length > 12) throw new ArgumentException("一条批注最多可附 12 张图片。");
-        long total = 0;
+        long encoded = 0;
         foreach (var image in images)
         {
-            total += PngLength(image.ImageBase64, MaximumReferenceImageBytes);
-            if (total > 12_000_000) throw new ArgumentException("一条批注的图片总大小不能超过 12 MB。");
+            var bytes = PngLength(image.ImageBase64, 8 * 1024 * 1024);
+            if (encoded + bytes * 4 / 3 > 16 * 1024 * 1024)
+                throw new ArgumentException("单张图片最多 8 MB，一条批注的图片合计最多约 12 MB。");
+            encoded += image.ImageBase64.Length;
         }
         return images;
     }

@@ -57,6 +57,26 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
             await next();
             values.expand={dispatchMs:delay,settledMs:performance.now()-begin,heapDelta:performance.memory.usedJSHeapSize-base,
               controls:[...popup.querySelectorAll('button,input,textarea,[role=textbox]')].filter(el=>el.getClientRects().length).length};
+            button.click();
+            await next();
+            const note=popup.querySelector('[data-question=source]');
+            note.focus();
+            const canvas=document.createElement('canvas');
+            canvas.width=84;canvas.height=52;
+            const blob=await new Promise(ok=>canvas.toBlob(ok));
+            const clipboardData=new DataTransfer();
+            clipboardData.items.add(new File([blob],'comment.png',{type:'image/png'}));
+            const initial=performance.memory.usedJSHeapSize,started=performance.now();
+            note.dispatchEvent(new ClipboardEvent('paste',{clipboardData,bubbles:true,cancelable:true}));
+            const sync=performance.now()-started;
+            await next();
+            const image=popup.querySelector('.entry-images img');
+            if(!image)throw Error('Picture not mounted');
+            await image.decode();
+            const box=image.getBoundingClientRect();
+            values.paste={dispatchMs:sync,settledMs:performance.now()-started,heapDelta:performance.memory.usedJSHeapSize-initial,
+              controls:[...popup.querySelectorAll('button,input,textarea,[role=button]')].filter(el=>el.getClientRects().length).length,
+              width:box.width,height:box.height};
           }
           by('close-'+name).click();
           await next();

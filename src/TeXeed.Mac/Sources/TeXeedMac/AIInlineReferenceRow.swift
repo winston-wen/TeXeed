@@ -8,7 +8,9 @@ import AppKit
         let text: String
         let toggle: ((Bool) -> Void)?
         let remove: (() -> Void)?
-        let change: (String, AIPastedQuoteImage?, Bool) -> Void
+        var pendingImages: [AIInlineImageEdit]
+        let report: (String) -> Void
+        let change: (String, AIInlineImageEdit?, Bool) -> Void
         let loadDetail: () async throws -> AIAnnotationDetail
         let formula: ((@escaping (NSImage) -> Void) -> Void)?
     }
@@ -19,7 +21,7 @@ import AppKit
     private let detailsButton = AIItemsDisclosure("查看上下文")
     private let context = NSStackView()
     private let editor = AICommentTextView()
-    private let textScroll = NSScrollView()
+    private let textScroll = AIReferenceScroll()
     private let rule = NSView()
     private let images = NSStackView()
     private var textHeight: NSLayoutConstraint!
@@ -36,7 +38,7 @@ import AppKit
     private var contextPreviews: [NSTextField] = []
     private weak var originFormulaFallback: NSTextField?
     private weak var originState: NSTextField?
-    private var thumbnails = [NSImageView]()
+    private var thumbnails = [CommentPicture]()
     var onGeometryChange: (() -> Void)?
 
     init() {
@@ -73,7 +75,8 @@ import AppKit
         context.spacing = 0
         context.edgeInsets = NSEdgeInsets(top: 0, left: 1, bottom: 1, right: 1)
         context.isHidden = true
-        textScroll.hasVerticalScroller = true
+        textScroll.verticalScrollElasticity = .none
+        textScroll.hasVerticalScroller = false
         textScroll.autohidesScrollers = true
         textScroll.borderType = .noBorder
         textScroll.drawsBackground = false
@@ -83,8 +86,15 @@ import AppKit
         textScroll.layer?.masksToBounds = true
         editor.isRichText = false
         editor.allowsUndo = true
-        editor.font = .systemFont(ofSize: 13)
-        editor.textContainerInset = NSSize(width: 2, height: 5)
+        let style = NSMutableParagraphStyle()
+        style.minimumLineHeight = 16.25
+        style.maximumLineHeight = 16.25
+        editor.layoutManager?.usesFontLeading = false
+        editor.defaultParagraphStyle = style
+        editor.typingAttributes[.paragraphStyle] = style
+        editor.textContainerInset = NSSize(width: 9, height: 7)
+        editor.textContainer?.lineFragmentPadding = 0
+        editor.toolTip = "对此处的单独说明，可粘贴图片"
         editor.minSize = .zero
         editor.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         editor.isVerticallyResizable = true
@@ -96,17 +106,13 @@ import AppKit
             guard let self else { return }
             model?.change(editor.string, nil, true)
         }
-        editor.pasteImage = { [weak self] data in
-            guard let self, data.count <= 8_000_000 else { return }
-            model?.change(editor.string, .init(imageBase64: data.base64EncodedString()), false)
-            if let image = NSImage(data: data) { appendThumbnail(image) }
-        }
+        editor.pasteImage = { [weak self] data in self?.pastePicture(data) }
         textScroll.documentView = editor
         textHeight = textScroll.heightAnchor.constraint(equalToConstant: 30.25)
         textHeight.isActive = true
-        images.orientation = .horizontal
-        images.alignment = .centerY
-        images.spacing = 4
+        images.orientation = .vertical
+        images.alignment = .leading
+        images.spacing = 0
         images.isHidden = true
         let stack = NSStackView(views: [header, detailsHeader, context, textScroll, images])
         stack.orientation = .vertical
@@ -151,6 +157,9 @@ import AppKit
         if editor.string != value.text {
             let at = min(editor.selectedRange().location, (value.text as NSString).length)
             editor.string = value.text
+            if let storage = editor.textStorage, let style = editor.defaultParagraphStyle {
+                storage.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: storage.length))
+            }
             editor.setSelectedRange(NSRange(location: at, length: 0))
         }
         applyTheme(dark: dark)
@@ -164,6 +173,7 @@ import AppKit
         guard !showing else { return }
         showing = true
         if model?.reference.imageCount ?? 0 > 0 { requestDetails() }
+        else if model?.pendingImages.isEmpty == false { showPictures([]) }
         if !context.isHidden {
             if model?.reference.pdfBlocks.isEmpty == false { requestDetails() }
             loadFormula()
@@ -198,13 +208,15 @@ import AppKit
         detailsButton.applyTheme(palette)
         name.textColor = palette.ink
         remove.contentTintColor = palette.muted
-        editor.backgroundColor = palette.editor
+        editor.font = AIComposerTypography.sarasaFont(dark: dark, pointSize: 13) ?? .monospacedSystemFont(ofSize: 13, weight: .regular)
+        editor.backgroundColor = palette.sidebar
         editor.textColor = palette.ink
         editor.insertionPointColor = palette.ink
-        textScroll.layer?.borderColor = palette.practiceGuide.cgColor
+        textScroll.layer?.borderColor = palette.line.cgColor
         rule.layer?.backgroundColor = palette.line.cgColor
         for label in contextPreviews { formatContextText(label, color: palette.ink) }
         for box in sourceBoxes { box.theme(palette) }
+        for row in thumbnails { row.theme(palette) }
         originState?.textColor = palette.muted
     }
 
@@ -222,9 +234,18 @@ import AppKit
     }
 
     private func updateTextHeight() {
-        guard let layout = editor.layoutManager, let container = editor.textContainer, textScroll.bounds.width > 0 else { return }
-        layout.ensureLayout(for: container)
-        let height = min(140, max(30.25, ceil(layout.usedRect(for: container).height + editor.textContainerInset.height * 2)))
+        guard let layout = editor.layoutManager, textScroll.bounds.width > 0 else { return }
+        // Count display lines including the empty line after Return, before rounding to backing pixels.
+        var glyph = 0, lines = 0
+        while glyph < layout.numberOfGlyphs && lines < 8 {
+            var range = NSRange()
+            _ = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &range)
+            guard NSMaxRange(range) > glyph else { break }
+            glyph = NSMaxRange(range)
+            lines += 1
+        }
+        if editor.string.hasSuffix("\n") { lines += 1 }
+        let height = min(140, 14 + 16.25 * CGFloat(max(1, lines)))
         guard height != textHeight.constant else { return }
         textHeight.constant = height
         onGeometryChange?()
@@ -363,13 +384,6 @@ import AppKit
             return true
         }
 
-        override func scrollWheel(with event: NSEvent) {
-            let y = contentView.bounds.minY
-            if (event.scrollingDeltaY > 0 && y <= 0) ||
-                (event.scrollingDeltaY < 0 && contentView.bounds.maxY >= text.bounds.height) {
-                nextResponder?.scrollWheel(with: event)
-            } else { super.scrollWheel(with: event) }
-        }
     }
 
     private func loadFormula() {
@@ -408,13 +422,7 @@ import AppKit
                         }
                     }
                 }
-                if detail.images.count == self.model?.reference.imageCount && detail.images.count != thumbnails.count {
-                    for thumb in thumbnails { images.removeArrangedSubview(thumb); thumb.removeFromSuperview() }
-                    thumbnails.removeAll(keepingCapacity: true)
-                    for source in detail.images {
-                        if let data = Data(base64Encoded: source.imageBase64), let image = NSImage(data: data) { appendThumbnail(image) }
-                    }
-                }
+                showPictures(detail.images)
                 onGeometryChange?()
             } catch {
                 guard let self, detailGeneration == generation else { return }
@@ -487,16 +495,156 @@ import AppKit
         onGeometryChange?()
     }
 
-    private func appendThumbnail(_ image: NSImage) {
-        let thumbnail = NSImageView(image: image)
-        thumbnail.imageScaling = .scaleProportionallyDown
-        thumbnail.widthAnchor.constraint(equalToConstant: 36).isActive = true
-        thumbnail.heightAnchor.constraint(equalToConstant: 36).isActive = true
-        thumbnails.append(thumbnail)
-        images.addArrangedSubview(thumbnail)
-        images.isHidden = false
+    final class PictureView: NSImageView {
+        override func menu(for event: NSEvent) -> NSMenu? { nil }
+        override var acceptsFirstResponder: Bool { false }
+    }
+
+    private final class RemovePicture: ActionButton {
+        private var tracking: NSTrackingArea?
+        var hoverColor: NSColor = .clear
+        private var hovered = false
+        override var acceptsFirstResponder: Bool { true }
+        override var handlesKeyboardActivation: Bool { true }
+
+        override func resetCursorRects() {
+            addCursorRect(bounds, cursor: .pointingHand)
+        }
+
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            if let tracking { removeTrackingArea(tracking) }
+            let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeAlways, .mouseEnteredAndExited], owner: self)
+            addTrackingArea(area)
+            tracking = area
+        }
+
+        override func mouseEntered(with event: NSEvent) { hovered = true; needsDisplay = true }
+        override func mouseExited(with event: NSEvent) { hovered = false; needsDisplay = true }
+
+        override func draw(_ dirtyRect: NSRect) {
+            if hovered {
+                hoverColor.setFill()
+                NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
+            }
+            super.draw(dirtyRect)
+        }
+    }
+
+    private final class CommentPicture: NSView {
+        let source: AIPastedQuoteImage
+        let remove = RemovePicture("×", fire: {})
+        private let error = NSTextField(labelWithString: "图片无法显示")
+
+        init(_ item: AIPastedQuoteImage, palette: Palette) {
+            source = item
+            super.init(frame: .zero)
+            remove.toolTip = "移除此图片"
+            remove.setAccessibilityLabel(remove.toolTip)
+            remove.font = .systemFont(ofSize: 13)
+            remove.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(remove)
+            NSLayoutConstraint.activate([
+                remove.topAnchor.constraint(equalTo: topAnchor, constant: 6),
+                remove.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -3),
+                remove.widthAnchor.constraint(equalToConstant: 18.89),
+                remove.heightAnchor.constraint(equalToConstant: 19.29),
+                bottomAnchor.constraint(greaterThanOrEqualTo: remove.bottomAnchor)
+            ])
+            let content: NSView
+            if let data = Data(base64Encoded: item.imageBase64), let image = NSImage(data: data),
+               image.size.width > 0, image.size.height > 0 {
+                let picture = PictureView(image: image)
+                picture.setAccessibilityLabel("批注图片")
+                picture.imageScaling = .scaleProportionallyUpOrDown
+                picture.heightAnchor.constraint(equalTo: picture.widthAnchor,
+                    multiplier: image.size.height / image.size.width).isActive = true
+                picture.heightAnchor.constraint(lessThanOrEqualToConstant: 140).isActive = true
+                content = picture
+            } else {
+                error.font = .systemFont(ofSize: 13)
+                error.heightAnchor.constraint(equalToConstant: 17.29).isActive = true
+                content = error
+            }
+            content.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(content)
+            let fill = content.trailingAnchor.constraint(equalTo: remove.leadingAnchor, constant: -3)
+            fill.priority = .init(751)
+            let fit = bottomAnchor.constraint(equalTo: content.bottomAnchor)
+            fit.priority = .defaultHigh
+            NSLayoutConstraint.activate([
+                content.leadingAnchor.constraint(equalTo: leadingAnchor),
+                content.topAnchor.constraint(equalTo: topAnchor, constant: 6),
+                content.trailingAnchor.constraint(lessThanOrEqualTo: remove.leadingAnchor, constant: -3),
+                bottomAnchor.constraint(greaterThanOrEqualTo: content.bottomAnchor), fill, fit
+            ])
+            theme(palette)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        func theme(_ palette: Palette) {
+            remove.hoverColor = palette.composerChoiceHover
+            remove.contentTintColor = palette.ink
+            error.textColor = palette.ink
+        }
+    }
+
+    private func pastePicture(_ data: Data) {
+        guard var value = model else { return }
+        let existing = thumbnails.reduce(0) { $0 + $1.source.imageBase64.utf8.count }
+        guard data.count <= 8 * 1024 * 1024, existing + data.count * 4 / 3 <= 16 * 1024 * 1024 else {
+            value.report("单张图片最多 8 MB，一条批注的图片合计最多约 12 MB。")
+            return
+        }
+        let item = AIPastedQuoteImage(imageBase64: data.base64EncodedString())
+        let edit = AIInlineImageEdit.append(item)
+        value.pendingImages.append(edit)
+        model = value
+        appendPicture(item)
+        value.change(editor.string, edit, false)
         onGeometryChange?()
     }
+
+    private func appendPicture(_ item: AIPastedQuoteImage) {
+        let row = CommentPicture(item, palette: Palette(dark: appearanceDark ?? true))
+        row.remove.fire = { [weak self, weak row] in
+            guard let self, let row, var value = model, let index = thumbnails.firstIndex(where: { $0 === row }) else { return }
+            let edit = AIInlineImageEdit.remove(row.source, at: index)
+            value.pendingImages.append(edit)
+            model = value
+            _ = window?.makeFirstResponder(nil)
+            thumbnails.remove(at: index)
+            images.removeArrangedSubview(row)
+            row.removeFromSuperview()
+            images.isHidden = thumbnails.isEmpty
+            value.change(editor.string, edit, false)
+            onGeometryChange?()
+        }
+        images.addArrangedSubview(row)
+        row.widthAnchor.constraint(equalTo: images.widthAnchor).isActive = true
+        thumbnails.append(row)
+        images.isHidden = false
+    }
+
+    // Reopening while a write is pending must include edits that have not reached the notebook yet.
+    private func showPictures(_ stored: [AIPastedQuoteImage]) {
+        guard let model, stored.count == model.reference.imageCount else { return }
+        var pictures = stored
+        for edit in model.pendingImages {
+            if let image = edit.add { pictures.append(image) }
+            if let index = edit.removeIndex, pictures.indices.contains(index) {
+                guard AIInlineImageEdit.remove(pictures[index], at: index).expectedHash == edit.expectedHash else { return }
+                pictures.remove(at: index)
+            }
+        }
+        guard thumbnails.map(\.source) != pictures else { return }
+        for row in thumbnails { images.removeArrangedSubview(row); row.removeFromSuperview() }
+        thumbnails.removeAll(keepingCapacity: true)
+        images.isHidden = pictures.isEmpty
+        for source in pictures { appendPicture(source) }
+    }
+
 }
 
 /// Label geometry is independent of the platform button cell's padding.
@@ -624,6 +772,21 @@ import AppKit
         target.origin.y = y
         clip.scroll(to: clip.constrainBoundsRect(target).origin)
         reflectScrolledClipView(clip)
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        guard let documentView, enclosingScrollView != nil, event.scrollingDeltaY != 0 else {
+            super.scrollWheel(with: event)
+            return
+        }
+        let y = contentView.bounds.minY
+        let limit = max(0, documentView.bounds.height - contentView.bounds.height)
+        let delta = event.scrollingDeltaY * (event.hasPreciseScrollingDeltas ? 1 : 48)
+        if (delta > 0 && y <= 0) || (delta < 0 && y >= limit) {
+            nextResponder?.scrollWheel(with: event)
+        } else {
+            move(to: min(limit, max(0, y - delta)))
+        }
     }
 
     override func reflectScrolledClipView(_ clip: NSClipView) {

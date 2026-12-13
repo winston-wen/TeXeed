@@ -636,9 +636,13 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .reference-formula .katex-display { margin:0 }
 .branch-reference-excerpt { max-height:140px; overflow:hidden; white-space:pre-wrap }
 .branch-reference-state { color:var(--muted) }
-.entry-question { width:100%; min-height:30.25px; max-height:140px; field-sizing:content; padding:5px 5px; display:block; font:13px/18px var(--sans) }
-.entry-images { display:flex; flex-wrap:wrap; gap:4px }
-.entry-images img { width:36px; height:36px; object-fit:contain }
+.entry-question { width:100%; min-height:30.25px; max-height:140px; field-sizing:content; padding:6px 8px; display:block; font:13px/16.25px 'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); background:var(--sidebar); border:1px solid var(--line); scrollbar-width:none }
+.comment-picture { display:flex; flex-direction:row-reverse; align-items:flex-start; justify-content:space-between; padding-top:6px }
+.comment-picture button { cursor:pointer; flex:0 0 18.89px; height:19.29px; margin:0 3px; padding:0 4px }
+.comment-picture button:hover { background:#4b4242 }
+:root[data-theme="light"] .comment-picture button:hover { background:#ddf4ff }
+:root[data-theme="light"] .entry-question { font-family:'TeXeed Sarasa Regular',var(--editor-font) }
+.comment-picture img { width:calc(100% - 24.89px); height:auto; max-height:140px; object-fit:contain; object-position:left top }
 .context-body { font-size:12px; line-height:1.6; padding:6px 0; margin-bottom:8px }
 .context-body pre { max-height:140px; overflow:auto; white-space:pre-wrap; background:var(--sidebar); padding:8px; margin:4px 0 }
 .context-body img { max-width:100%; max-height:220px; display:block; margin:4px 0; object-fit:contain }

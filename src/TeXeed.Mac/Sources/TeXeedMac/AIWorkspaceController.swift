@@ -168,7 +168,7 @@ enum ProjectFileRenameConflict: Error {
 
     private struct InlineReferenceEdit {
         var text: String
-        var images: [AIPastedQuoteImage] = []
+        var images: [AIInlineImageEdit] = []
         var selected: Bool?
         var revision = UUID()
     }
@@ -1566,6 +1566,8 @@ enum ProjectFileRenameConflict: Error {
                 } else { formula = nil }
                 return .init(reference: reference, number: index + 1,
                     text: inlineDrafts[scope]?[reference.id]?.text ?? reference.text, toggle: toggle, remove: remove,
+                    pendingImages: inlineDrafts[scope]?[reference.id]?.images ?? [],
+                    report: { [weak self] message in self?.view.showNotice(message) },
                     change: { [weak self] text, image, confirm in
                         self?.stageInlineReference(scope, id: reference.id, text: text, image: image, confirm: confirm)
                     }, loadDetail: {
@@ -1580,7 +1582,7 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func stageInlineReference(_ scope: InlineReferenceScope, id: String, text: String,
-                                      image: AIPastedQuoteImage?, confirm: Bool) {
+                                      image: AIInlineImageEdit?, confirm: Bool) {
         guard inlineReferenceScope == scope else { return }
         var draft = inlineDrafts[scope]?[id] ?? InlineReferenceEdit(text: text)
         draft.text = text
@@ -1592,7 +1594,7 @@ enum ProjectFileRenameConflict: Error {
         inlineDelay = Task { [weak self] in
             guard let self else { return }
             do {
-                if !confirm { try await Task.sleep(for: .milliseconds(330)) }
+                if !confirm && image == nil { try await Task.sleep(for: .milliseconds(330)) }
                 try await flushInlineReferences(scope)
                 if confirm, inlineReferenceScope == scope, entriesKind == "reference" { itemsPopover.close(clearFocus: true) }
             } catch is CancellationError { return }
@@ -1613,7 +1615,7 @@ enum ProjectFileRenameConflict: Error {
             request.conversationId = scope.conversation
             request.preserveActiveConversation = scope.preserveActive
             request.referenceDrafts = drafts.sorted { $0.key < $1.key }.map {
-                .init(id: $0.key, text: $0.value.text, addedImages: $0.value.images, selected: $0.value.selected)
+                .init(id: $0.key, text: $0.value.text, imageEdits: $0.value.images, selected: $0.value.selected)
             }
             let write = writeComposer(request)
             let saving = Task<Void, Error> { [self] in
