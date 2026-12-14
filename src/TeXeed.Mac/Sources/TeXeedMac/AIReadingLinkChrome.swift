@@ -50,8 +50,9 @@ final class AIReadingLinkChrome: NSLayoutManager {
                 path.addRect(row)
                 return
             }
+            let startsWithCode = storage.attribute(.texeedAnswerInlineCode, at: first, effectiveRange: nil) != nil
             guard let font = storage.attribute(.font, at: first, effectiveRange: nil) as? NSFont,
-                  font.pointSize == AIReadingTypography.bodySize else {
+                  startsWithCode || font.pointSize == AIReadingTypography.bodySize else {
                 path.addRect(rect)
                 return
             }
@@ -91,9 +92,16 @@ final class AIReadingLinkChrome: NSLayoutManager {
                 let gap = lineFragmentRect(forGlyphAt: glyphIndexForCharacter(at: first-1), effectiveRange: nil,
                                            withoutAdditionalLayout: true)
                 top = origin.y + gap.minY
-                bottom = origin.y + line.maxY
+                // Only a soft wrap connects the natural line to the next row.
+                if !naturalHeight || ![10, 13, 0x2028].contains(storage.mutableString.character(at: NSMaxRange(characters)-1)) {
+                    bottom = origin.y + line.maxY
+                }
             }
-            if naturalHeight, NSLocationInRange(NSMaxRange(range), characters) {
+            if startsWithCode, NSLocationInRange(range.location, characters) {
+                let edge = origin.x + line.minX + location(forGlyphAt: glyphIndexForCharacter(at: range.location)).x
+                if abs(selectionLeft - edge) < 1 { selectionLeft = edge }
+            }
+            if naturalHeight || startsWithCode, NSLocationInRange(NSMaxRange(range), characters) {
                 let limit = glyphIndexForCharacter(at: NSMaxRange(range))
                 let edge = origin.x + line.minX + location(forGlyphAt: limit).x
                 if abs(selectionRight - edge) < 1 { selectionRight = edge }

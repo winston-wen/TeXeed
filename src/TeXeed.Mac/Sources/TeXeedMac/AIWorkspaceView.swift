@@ -4932,7 +4932,7 @@ private extension NSAttributedString.Key {
                                      fields: standaloneFields, inlinePracticeOffsets: inlinePracticeOffsets,
                                      headings: headingStarts, formulas: formulaStarts,
                                      formulaLinkStarts: formulaLinkStarts,
-                                     listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
+                                     listJoins: projectedListJoins, listMath: listMath,
                                      hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists,
                                      hasThematicRules: hasThematicRules, hasInlineStyling: hasInlineStyling, alignMixedLines: alignMixedLines,
                                      hasLexicalProjection: !textHidden.isEmpty, revisionSourceOffset: revisionSourceOffset,
@@ -7131,7 +7131,7 @@ private extension NSAttributedString.Key {
     static let texeedFoldSpacer = Self("TeXeed.AIFoldSpacer")
 }
 
-private extension NSAttributedString.Key {
+extension NSAttributedString.Key {
     static let texeedAnswerInlineCode = Self("TeXeed.AIAnswerInlineCode")
     static let texeedAnswerCodePadding = Self("TeXeed.AIAnswerCodePadding")
 }

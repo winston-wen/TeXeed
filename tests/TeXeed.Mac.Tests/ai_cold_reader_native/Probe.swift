@@ -68,28 +68,29 @@ private struct ColdReaderProbe {
         let initialHeap = heap()
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall","math-selection","math-multiline"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall","math-selection","math-multiline","code-selection"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
         try await Task.sleep(for: .milliseconds(220))
-        if ["math-wrap", "math-bold", "math-tall","math-selection","math-multiline"].contains(mode) {
+        if ["math-wrap", "math-bold", "math-tall","math-selection","math-multiline","code-selection"].contains(mode) {
             scroll.contentView.scroll(to:.zero)
             scroll.reflectScrolledClipView(scroll.contentView)
             pane.layoutSubtreeIfNeeded()
             try await Task.sleep(for:.milliseconds(850))
             let multiline = mode == "math-multiline"
-            if mode == "math-tall" || mode == "math-selection" || multiline {
+            let codeSelection = mode == "code-selection"
+            if mode == "math-tall" || mode == "math-selection" || multiline || codeSelection {
                 try await until("inline math rendered") {
                     var count = 0
                     storage.enumerateAttribute(.texeedFormulaGroup, in:NSRange(location:0,length:storage.length)) { value, _, _ in
                         if let group = value as? AIFormulaGroup, group.isResolved { count += 1 }
                     }
-                    return count >= (multiline ? 3 : 9)
+                    return count >= (codeSelection ? 1 : multiline ? 3 : 9)
                 }
                 try await Task.sleep(for:.milliseconds(160))
             }
-            if mode == "math-selection" || multiline {
+            if mode == "math-selection" || multiline || codeSelection {
                 window.makeKey()
                 window.makeFirstResponder(reader)
                 try await until("selection focus") { window.isKeyWindow && window.firstResponder === reader }
@@ -110,7 +111,18 @@ private struct ColdReaderProbe {
                     let row = text.lineRange(for:NSRange(location:cursor,length:1))
                     let whole = NSRange(location:cursor,length:row.length-1)
                     var samples = [whole]
-                    if (2...5).contains(n) {
+                    if codeSelection {
+                        if n == 8 {
+                            for token in ["foo_bar.txt","main.tex","a+b"] {
+                                let body = text.range(of:token)
+                                try check(body.location != NSNotFound,"missing inline code")
+                                samples.append(body)
+                                if token != "a+b" { samples.append(NSRange(location:NSMaxRange(body)+1,length:2)) }
+                            }
+                            let start = text.range(of:"前文").location+2
+                            samples.append(NSRange(location:start,length:cursor+3-start))
+                        }
+                    } else if (2...5).contains(n) {
                         samples.append(NSRange(location:cursor+1,length:2))
                         samples.append(NSRange(location:cursor,length:1))
                     }
@@ -129,7 +141,7 @@ private struct ColdReaderProbe {
                         reader.cacheDisplay(in:visible,to:bitmap)
                         sync += milliseconds(since:press)
                         let box = ProbeSelection.last?.boundingBoxOfPath ?? .null
-                        if multiline { fragments.append(ProbeSelection.rectangles()) }
+                        if multiline || codeSelection { fragments.append(ProbeSelection.rectangles()) }
                         try check(!box.isNull,"no selection path, paragraph \(n), key=\(window.isKeyWindow)")
                         try check(abs(viewport().minY) < 0.01, "selection scrolled")
                         boxes.append([box.minX,box.minY,box.width,box.height])

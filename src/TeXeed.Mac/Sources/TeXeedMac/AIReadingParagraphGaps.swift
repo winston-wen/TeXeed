@@ -64,7 +64,7 @@ extension NSAttributedString.Key {
     static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [(offset: Int, singleLine: Bool)],
                       inlinePracticeOffsets: [Int], headings: [Int],
                       formulas: [Int], formulaLinkStarts: Set<Int>,
-                      listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int],
+                      listJoins: [Int: Bool], listMath: [Int],
                       hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool, hasThematicRules: Bool, hasInlineStyling: Bool,
                       alignMixedLines: Bool, hasLexicalProjection: Bool, revisionSourceOffset: Int?, proseGap: CGFloat) {
         let blocks = headings + formulas
@@ -93,12 +93,11 @@ extension NSAttributedString.Key {
         // inline code have different ascenders but do not own the body row.
         let formulaLines = Set(listMath.compactMap { line(at: $0)?.location })
         if alignMixedLines && !hasLists {
-            let joinedLines = Set(listLines.keys).union(codeInlines.compactMap { line(at: $0)?.location })
             let ordinaryBaseline: CGFloat = AIReadingTypography.lineHeight - 2
             let mathLift: CGFloat = 22.175 - 18.45
-            for start in joinedLines {
+            for start in listLines.keys {
                 guard let row = line(at: start) else { continue }
-                let baseline = ordinaryBaseline - (listLines[start] != nil && formulaLines.contains(start) ? mathLift : 0)
+                let baseline = ordinaryBaseline - (formulaLines.contains(start) ? mathLift : 0)
                 content.addAttribute(.texeedReadingJoinBaseline, value: baseline, range: row)
             }
         }

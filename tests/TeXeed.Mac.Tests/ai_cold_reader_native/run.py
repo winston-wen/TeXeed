@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric", "math-selection", "math-multiline")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric", "math-selection", "math-multiline", "code-selection", "code-plain")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -140,6 +140,15 @@ def verify_selection(result, long):
 
 def math_reference():
     return json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-math-lines-20261214/kuma.json").read_text())
+
+
+def verify_code_selection(result):
+    base = ROOT / "tests/performance-baselines/macos-ai-reader-code-selection-20261214"
+    expected = json.loads((base / "kuma.json").read_text())
+    for actual, reference in zip(result["fragments"], expected, strict=True):
+        for box, ref in zip(actual, reference, strict=True):
+            assert all(abs(x-y) < .01 for x,y in zip(box, ref, strict=True)), (box, ref)
+    assert result["copies"] == json.loads((base / "copies.json").read_text())
 
 
 def verify_multiline(result):
@@ -357,10 +366,13 @@ def main():
             paragraphs = turn["Answer"].split("\n\n")
             paragraphs[:4] = json.loads(samples.read_text())
             turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
-        if args.mode == "math-selection":
-            samples = ROOT / "tests/performance-baselines/macos-ai-reader-math-selection-20261214/paragraphs.json"
+        if args.mode in ("math-selection", "code-selection", "code-plain"):
+            sample = "code-selection" if args.mode == "code-plain" else args.mode
+            samples = ROOT / f"tests/performance-baselines/macos-ai-reader-{sample}-20261214/paragraphs.json"
             paragraphs = turn["Answer"].split("\n\n")
             paragraphs[:8] = json.loads(samples.read_text())
+            if args.mode == "code-plain":
+                paragraphs[0] = paragraphs[0].replace("**", "")
             turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
         if args.mode in ("math-asymmetric", "math-tall"):
             samples = ROOT / "tests/performance-baselines/macos-ai-reader-math-height-20261214/paragraphs.json"
@@ -408,7 +420,7 @@ def main():
         old = args.baseline_executable.resolve() if args.baseline_executable else build(args.baseline_sources, run / "baseline")
         probes.insert(0, ("baseline", old))
     measurements = []
-    mode = "math-tall" if args.mode == "math-asymmetric" else args.mode
+    mode = {"math-asymmetric": "math-tall", "code-plain": "code-selection"}.get(args.mode, args.mode)
     for sample in range(args.measure + 1):
         pair = {}
         for name, probe in probes[::(-1 if sample % 2 else 1)]:
@@ -418,6 +430,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if mode == "code-selection" and name == "candidate":
+                verify_code_selection(json.loads(result.stdout))
             if mode == "math-multiline" and name == "candidate":
                 verify_multiline(json.loads(result.stdout))
             if mode == "math-selection" and name == "candidate":

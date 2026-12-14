@@ -2105,26 +2105,38 @@ function selectedLinePath(p,range,leading,trailing){
   }
   if(selected){row.left=Math.min(row.left,rect.left);row.right=Math.max(row.right,rect.right);}
  };
- for(const node of root.childNodes){
-  const selected=range.intersectsNode(node);
-  if(node.nodeType===Node.TEXT_NODE){
-   if(!selected)continue;
-   const part=document.createRange();part.selectNodeContents(node);
-   if(range.startContainer===node)part.setStart(node,range.startOffset);
-   if(range.endContainer===node)part.setEnd(node,range.endOffset);
-   for(const rect of part.getClientRects())if(rect.width)add(rect,rect.top+18,false,true);
-  }else{
-   if(!node.matches?.('.math[data-display=false]:not(.wrapped-math)'))return '';
-   const strut=node.querySelector('.katex-html > .base > .strut');
-   if(!strut)return '';
-   add(node.getBoundingClientRect(),strut.getBoundingClientRect().bottom+
-       (parseFloat(getComputedStyle(strut).verticalAlign)||0),true,selected);
+ function visit(parent,code=null){
+  for(const node of parent.childNodes){
+   const selected=range.intersectsNode(node);
+   if(node.nodeType===Node.TEXT_NODE){
+    if(!selected)continue;
+    const part=document.createRange();part.selectNodeContents(node);
+    if(range.startContainer===node)part.setStart(node,range.startOffset);
+    if(range.endContainer===node)part.setEnd(node,range.endOffset);
+    for(const rect of part.getClientRects())if(rect.width){
+     // The outer code box owns the padding, the copied text excludes it.
+     const edges=code&&Array.from(code.getClientRects()).find(r=>r.top<=rect.top&&r.bottom>=rect.bottom);
+     const left=edges&&!code.contains(range.startContainer)?edges.left:rect.left;
+     const right=edges&&!code.contains(range.endContainer)?edges.right:rect.right;
+     add({left,right},rect.top+(code?13:18),false,true);
+    }
+   }else if(node.matches?.('strong,em,s,code,button.file-link')){
+    if(!visit(node,node.matches('code')?node:code))return false;
+   }else{
+    if(!node.matches?.('.math[data-display=false]:not(.wrapped-math)'))return false;
+    const strut=node.querySelector('.katex-html > .base > .strut');
+    if(!strut)return false;
+    add(node.getBoundingClientRect(),strut.getBoundingClientRect().bottom+
+        (parseFloat(getComputedStyle(strut).verticalAlign)||0),true,selected);
+   }
   }
+  return true;
  }
+ if(!visit(root))return '';
  if(leading&&rows.length){
   const row=rows[0];
   row.top-=10;
-  row.bottom=Math.max(row.bottom,row.top+38.125);
+  if(!hasMath||rows.length>1)row.bottom=Math.max(row.bottom,row.top+38.125);
  }
  if(trailing&&rows.length)rows.at(-1).right+=9;
  return rows.filter(row=>row.right>row.left).map(row=>
@@ -2133,9 +2145,9 @@ function selectedLinePath(p,range,leading,trailing){
 }
 function updateSelectedLines(range){
  const paths=new Map();
- const paragraph=node=>(node?.nodeType===Node.ELEMENT_NODE?node:node?.parentElement)?.closest('.answer.has-inline-math .passage-body > p');
+ const paragraph=node=>(node?.nodeType===Node.ELEMENT_NODE?node:node?.parentElement)?.closest('.answer:is(.has-inline-math,.has-inline-code) .passage-body > p');
  const first=paragraph(range?.startContainer),last=paragraph(range?.endContainer);
- if(first&&last&&(first!==last||first.querySelector('.math'))){
+ if(first&&last&&(first!==last||first.querySelector('.math')||first.closest('.has-inline-code'))){
   const end=last.closest('.passage');
   for(let passage=first.closest('.passage');passage;passage=passage.nextElementSibling){
    const p=passage.querySelector(':scope > .passage-body > p');
@@ -3770,6 +3782,7 @@ function prepareReadingLayout(answer){
  prepareReadingLists(answer);
  if(answer.querySelector('.passage-body hr'))answer.classList.add('with-thematic-rule');
  if(answer.querySelector('.passage-body :is(hr,em,strong,s)'))alignStructuredReadingProse(answer);
+ answer.classList.toggle('has-inline-code',!!answer.querySelector('.passage-body > p code'));
  answer.classList.toggle('has-inline-math',!!answer.querySelector('.passage-body > p .math[data-display="false"]'));
  for(const paragraph of answer.querySelectorAll('.passage-body blockquote > p')){
   if(paragraph.firstElementChild?.classList.contains('quote-ink'))continue;

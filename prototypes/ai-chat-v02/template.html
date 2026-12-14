@@ -371,7 +371,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .answer :is(.quote-ink,.reading-list-prose-ink) { position:relative; top:2.177px }
 .answer .reading-list-prose-ink.with-inline-formula { top:-1.55px }
 /* Keep the same paragraph baselines without wrapping every plain text run. */
-.answer.has-inline-math > .passage > .passage-body > p:not(:has(> .reading-list-prose-ink)) { position:relative; top:2.177px }
+.answer:is(.has-inline-math,.has-inline-code) > .passage > .passage-body > p:not(:has(> .reading-list-prose-ink)) { position:relative; top:2.177px }
 .answer.has-inline-math > .passage > .passage-body > p:not(:has(> .reading-list-prose-ink)):has(.math[data-display="false"]) { top:-1.55px }
 .answer .passage-body blockquote > :is(ol,ul) + p { margin-top:var(--answer-paragraph-gap) }
 .answer .passage-body blockquote > blockquote { margin-bottom:14px }
