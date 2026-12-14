@@ -2311,8 +2311,12 @@ $('reader').addEventListener('wheel',event=>{
  cancelReadingRestore();
 },{passive:true});
 $('reader').addEventListener('pointerdown',event=>{if(event.isTrusted&&event.button!==1){annotationViewportRefit=null;cancelReadingRestore();}},{passive:true});
+let readingColumn=null;
+$('reader').addEventListener('pointerdown',()=>{readingColumn=null;});
 $('reader').addEventListener('keydown',e=>{
  const area=e.currentTarget;
+ const vertical=e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&['ArrowDown','ArrowUp'].includes(e.key);
+ if(!vertical&&e.key!=='Shift')readingColumn=null;
  if(e.defaultPrevented||e.altKey||e.isComposing)return;
  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='a'){
   if(e.target===area){e.preventDefault();return;}
@@ -2346,13 +2350,33 @@ $('reader').addEventListener('keydown',e=>{
   if(textArrow&&e.shiftKey){
    const forward=e.key==='ArrowRight'||e.key==='ArrowDown';
    const node=selection.focusNode,offset=selection.focusOffset;
-   if(horizontal&&e.ctrlKey&&node.nodeType===Node.TEXT_NODE&&(forward?offset<node.length:offset>0)){
+   const neighbor=horizontal&&node.nodeType===Node.TEXT_NODE&&
+    (forward?offset===node.length&&node.nextSibling:offset===0&&node.previousSibling);
+   if(neighbor?.matches?.('.math')){
+    const after=forward?neighbor.nextSibling:neighbor.previousSibling;
+    if(after?.nodeType===Node.TEXT_NODE)selection.extend(after,forward?0:after.length);
+    else selection.extend(neighbor.parentNode,Array.prototype.indexOf.call(neighbor.parentNode.childNodes,neighbor)+(forward?1:0));
+   }else if(horizontal&&e.ctrlKey&&node.nodeType===Node.TEXT_NODE&&(forward?offset<node.length:offset>0)){
     selection.extend(node,composerWordTarget(node.data,offset,!forward,false));
    }else{
     const unit=horizontal?'character':e.ctrlKey?'paragraphboundary':'line';
     const anchor=selection.anchorNode,start=selection.anchorOffset;
-    selection.collapse(node,offset);
+    const prior=vertical&&readingColumn?.node===node&&readingColumn.offset===offset?readingColumn:null;
+    if(prior)selection.collapse(prior.visual,prior.index);
+    else selection.collapse(node,offset);
+    const x=vertical?(prior?.x??selection.getRangeAt(0).getBoundingClientRect().left):0;
     selection.modify('move',forward?'forward':'backward',unit);
+    if(vertical&&e.target.contains(selection.focusNode)){
+     const rect=selection.getRangeAt(0).getBoundingClientRect();
+     const hit=document.caretPositionFromPoint(x,rect.top+rect.height/2);
+     if(hit&&e.target.contains(hit.offsetNode))selection.collapse(hit.offsetNode,hit.offset);
+     const visual=selection.focusNode,index=selection.focusOffset;
+     if(forward&&visual.nodeType===Node.TEXT_NODE&&index===visual.length&&!visual.nextSibling&&
+        selection.getRangeAt(0).getBoundingClientRect().left+1<x){
+      selection.modify('move','forward','character');
+     }
+     readingColumn={node:selection.focusNode,offset:selection.focusOffset,visual,index,x};
+    }
     if(unit==='paragraphboundary'){
      if(forward)selection.modify('move','forward','character');
      else if(selection.focusNode===node&&selection.focusOffset===offset){

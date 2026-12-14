@@ -44,7 +44,8 @@ private struct ColdReaderProbe {
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
-        window.orderFront(nil)
+        if ["wrap","modifiers","carets"].contains(mode) { window.makeKeyAndOrderFront(nil) }
+        else { window.orderFront(nil) }
         let controller = AIWorkspaceController(view: pane, window: window)
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "reader")
         let scroll = try require(reader.enclosingScrollView, "scroll view")
@@ -60,7 +61,7 @@ private struct ColdReaderProbe {
         }
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
@@ -135,7 +136,7 @@ private struct ColdReaderProbe {
             print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
             return
         }
-        if mode == "carets" || mode == "modifiers" {
+        if ["carets","modifiers","wrap"].contains(mode) {
             let slow = ProcessInfo.processInfo.environment["TEXEED_KEY_METRICS"] != "1"
             func scrollTo(_ y: CGFloat) {
                 scroll.contentView.scroll(to:NSPoint(x:0,y:y))
@@ -155,16 +156,20 @@ private struct ColdReaderProbe {
                     context:nil,eventNumber:1,clickCount:1,pressure:1)!
             }
             var trace = [[String:Any]]()
-            let first = try point("阅读段落 027",after:1)
-            let last = try point("阅读段落 028",after:5)
+            let marker = mode == "wrap" ? "甲乙丙丁" : "阅读段落 027"
+            let first = try point(marker,after:mode == "wrap" ? 7 : 1)
+            let last = try point(mode == "wrap" ? "壹贰叁" : "阅读段落 028",after:5)
             let question = try point("核对阅读",after:1)
             let focus = { window.firstResponder === reader ? "text" : window.firstResponder === scroll ? "viewport" : "other" }
             var sync = 0.0, elapsed = 0.0, bytes = 0
             func observe(_ name:String) throws {
                 // Read the current glyph position after each delayed layout pass.
-                let line = try point("阅读段落 027",after:1)
+                let line = try point(marker,after:1)
                 let range = reader.selectedRange()
                 let raw = storage.mutableString.substring(with:range)
+                if mode == "wrap", let copied = reader.formattedSelectionForClipboard() {
+                    trace.append(["copy":copied])
+                }
                 trace.append(["step":name,"range":[range.location,range.length],"text":raw,
                               "focus":focus(),"affinity":reader.selectionAffinity.rawValue,
                               "offset":viewport().minY,"line27":line.y-viewport().minY])
@@ -177,7 +182,9 @@ private struct ColdReaderProbe {
                 let memory = heap(), t = ContinuousClock.now
                 NSApp.postEvent(mouse(.leftMouseUp,end ?? start),atStart:true)
                 if let end { NSApp.postEvent(mouse(.leftMouseDragged,end),atStart:true) }
-                window.sendEvent(mouse(.leftMouseDown,start))
+                let down = mouse(.leftMouseDown,start)
+                if window.isKeyWindow { window.sendEvent(down) }
+                else { reader.mouseDown(with: down) }
                 sync += milliseconds(since:t)
                 try await Task.sleep(for:.milliseconds(85))
                 elapsed += milliseconds(since:t)
@@ -200,7 +207,18 @@ private struct ColdReaderProbe {
                 bytes += heap()-memory
                 try observe(name)
             }
-            if mode == "modifiers" {
+            if mode == "wrap" {
+                try await press("start",first)
+                for _ in 0..<5 { try await key("down",125,0xf701,shift:true) }
+                for _ in 0..<5 { try await key("up",126,0xf700,shift:true) }
+                try await press("reset",first)
+                try await key("down",125,0xf701,shift:true)
+                try await key("left",123,0xf702,shift:true)
+                try await key("down",125,0xf701,shift:true)
+                try await press("formula",point("前",after:0))
+                for _ in 0..<3 { try await key("right",124,0xf703,shift:true) }
+                for _ in 0..<3 { try await key("left",123,0xf702,shift:true) }
+            } else if mode == "modifiers" {
                 let keys: [(String,UInt16,Int,Bool,Bool)] = [
                     ("shiftRight",124,0xf703,false,true), ("shiftDown",125,0xf701,false,true),
                     ("ctrlRight",124,0xf703,true,false), ("ctrlDown",125,0xf701,true,false),

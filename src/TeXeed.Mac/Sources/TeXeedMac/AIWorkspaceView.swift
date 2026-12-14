@@ -5492,6 +5492,7 @@ private extension NSAttributedString.Key {
             guard !changed.isEmpty else { continue }
             let mapper = AIReadingRangeMap(changed.map { .init(range: $0.0, length: $0.1.length) })
             let selection = reader.selectedRange()
+            let affinity = reader.selectionAffinity
             let origin = reader === transcript ? reading.contentView.bounds.origin : nil
             let viewport: (Int, CGFloat)? = origin.flatMap { point in
                 guard manager.numberOfGlyphs > 0 else { return nil }
@@ -5528,7 +5529,9 @@ private extension NSAttributedString.Key {
             }
             storage.endEditing()
             remapReaderOffsets(reader, using: mapper.range)
-            if selection.location != NSNotFound { reader.setSelectedRange(mapper.range(selection)) }
+            if selection.location != NSNotFound {
+                reader.setSelectedRange(mapper.range(selection), affinity: affinity, stillSelecting: false)
+            }
             changingReadingStorage = wasChangingReadingStorage
             if reader === transcript, followsLiveReply {
                 scrollToReadingTail()
@@ -7889,14 +7892,19 @@ private extension NSAttributedString.Key {
         return super.performKeyEquivalent(with: event)
     }
 
+    // A short paragraph can include its break in the selection while the
+    // visual caret still belongs to that paragraph for the next vertical step.
+    private var readingColumn: (anchor: Int, end: Int, visual: Int, x: CGFloat)?
+
     // Paragraph spacing in the transcript occupies its own layout fragment.
     // Move between visible lines at the insertion point's horizontal position.
-    private func adjacentReadingLine(_ offset: Int, forward: Bool, scope: NSRange, text: NSString) -> Int {
+    private func adjacentReadingLine(_ offset: Int, anchor: Int, forward: Bool, scope: NSRange, text: NSString) -> Int {
         guard let layout = layoutManager else { return offset }
         var line = NSRange()
-        let glyph = layout.glyphIndexForCharacter(at: min(offset, scope.upperBound - 1))
+        let column = readingColumn.flatMap { $0.anchor == anchor && $0.end == offset ? $0 : nil }
+        let glyph = layout.glyphIndexForCharacter(at: min(column?.visual ?? offset, scope.upperBound - 1))
         let row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
-        let x = row.minX + layout.location(forGlyphAt: glyph).x
+        let x = column?.x ?? (row.minX + layout.location(forGlyphAt: glyph).x)
         while true {
             let next = forward ? line.upperBound : line.location - 1
             guard next >= 0, next < layout.numberOfGlyphs else { break }
@@ -7904,7 +7912,14 @@ private extension NSAttributedString.Key {
             guard NSLocationInRange(index, scope) else { break }
             let rect = layout.lineFragmentRect(forGlyphAt: next, effectiveRange: &line)
             if text.character(at: layout.characterIndexForGlyph(at: line.location)) == 10 { continue }
-            return characterIndexForInsertion(at: NSPoint(x: x + textContainerOrigin.x, y: rect.midY + textContainerOrigin.y))
+            let visual = characterIndexForInsertion(at: NSPoint(x: x + textContainerOrigin.x, y: rect.midY + textContainerOrigin.y))
+            var end = visual
+            if forward, end < scope.upperBound, text.character(at: end) == 10,
+               x > layout.lineFragmentUsedRect(forGlyphAt: next, effectiveRange: nil).maxX {
+                end = readingStep(end, forward: true, word: false, scope: scope, text: text)
+            }
+            readingColumn = (anchor, end, visual, x)
+            return end
         }
         return forward ? scope.upperBound : scope.location
     }
@@ -7920,7 +7935,7 @@ private extension NSAttributedString.Key {
         let target: Int
         if code == 125 || code == 126 {
             target = control ? readingParagraphEdge(active, forward: forward, scope: scope, text: text)
-                : adjacentReadingLine(active, forward: forward, scope: scope, text: text)
+                : adjacentReadingLine(active, anchor: anchor, forward: forward, scope: scope, text: text)
         } else {
             target = readingStep(active, forward: forward, word: control, scope: scope, text: text)
         }
@@ -7933,6 +7948,10 @@ private extension NSAttributedString.Key {
     private func readingStep(_ offset: Int, forward: Bool, word: Bool, scope: NSRange, text: NSString) -> Int {
         let index = forward ? offset : offset - 1
         guard NSLocationInRange(index, scope) else { return offset }
+        if let storage = textStorage, storage.attribute(.texeedFormulaGroup, at: index, effectiveRange: nil) != nil {
+            let group = formula(at: index, in: storage).range
+            return forward ? group.upperBound : group.location
+        }
         if text.character(at: index) == 10 {
             var end = index
             while NSLocationInRange(end, scope), text.character(at: end) == 10 { end += forward ? 1 : -1 }
@@ -8000,6 +8019,7 @@ private extension NSAttributedString.Key {
         // Read-only questions and answers own their caret. Only the outer viewport
         // responds to page commands when the user focuses the gutter.
         let flags = event.modifierFlags.intersection([.control, .shift, .command, .option])
+        if flags != .shift || (event.keyCode != 125 && event.keyCode != 126) { readingColumn = nil }
         let arrow = (123...126).contains(event.keyCode) && flags.isDisjoint(with: [.command, .option])
         if !isEditable, !annotationMarking, onVerticalNavigation != nil,
            (arrow || flags.isEmpty && [115,119,116,121,49].contains(event.keyCode)
@@ -8175,6 +8195,7 @@ private extension NSAttributedString.Key {
     }
 
     override func mouseDown(with event: NSEvent) {
+        readingColumn = nil
         onReadingPointerPress?()
         pendingPointerMenu = nil
         releaseHeading = nil

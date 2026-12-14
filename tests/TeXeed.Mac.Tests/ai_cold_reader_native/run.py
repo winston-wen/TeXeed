@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -132,6 +132,28 @@ def verify_selection(result, long):
         assert len({(r["location"], r["length"], round(r["lineY"] + r["offset"], 4)) for r in same}) == 1
 
 
+def verify_wrap(result):
+    ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-wrap-20261214/kuma.json").read_text())
+    starts = [300, 312, 315, 327, 426]
+    rows = []
+    copied = None
+    for row in result["trace"]:
+        if "copy" in row:
+            copied = row["copy"]
+        else:
+            rows.append((row, copied if copied is not None else row["text"]))
+            copied = None
+    assert len(rows) == len(ref["positions"])
+    for i, ((row, clipboard), (paragraph, index)) in enumerate(zip(rows, ref["positions"])):
+        anchor = 307 if i < 15 else 426
+        end = starts[paragraph - 27] + index
+        assert row["range"] == [anchor, end - anchor], (row, end)
+        assert row["focus"] == "text" and abs(row["offset"] - ref["offset"]) < .26, row
+        assert abs(row["line27"] - rows[0][0]["line27"]) < .26, row
+        if i >= 15:
+            assert clipboard == ref["clipboard"][i - 15], (row, clipboard)
+
+
 def verify_modifiers(result):
     ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-modifiers-20261214/kuma.json").read_text())
     rows = iter(result["trace"])
@@ -203,6 +225,10 @@ def main():
         turn["Question"] = "核对阅读"
         turn.pop("RevisionHistory", None)
         turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(f"阅读段落 {i:03}" for i in range(1, 201))
+        if args.mode == "wrap":
+            paragraphs = turn["Answer"].split("\n\n")
+            paragraphs[26:31] = ["甲乙丙丁戊己庚辛壬癸", "短", "壹贰叁肆伍陆柒捌玖拾", "始" + "字"*95 + "终", "前$x^2$后文"]
+            turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
         if args.mode == "select":
             chat["Turns"] = []
             for i, (q, a) in enumerate([("第一问 abc", "甲段 first\n\n乙段 second"), ("第二问 def", "丙段 third\n\n丁段 fourth")], 1):
@@ -231,6 +257,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if args.mode == "wrap" and name == "candidate":
+                verify_wrap(json.loads(result.stdout))
             if args.mode == "modifiers" and name == "candidate":
                 verify_modifiers(json.loads(result.stdout))
             if args.mode == "carets" and name == "candidate":
