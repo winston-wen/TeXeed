@@ -324,7 +324,7 @@ import CoreText
     func display(_ title: String, heading: Bool, ink: NSColor) {
         stringValue = title
         let size: CGFloat = heading ? 12 : 13
-        line = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label(title, size: size, ink: ink))
+        line = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label(title, size: size, ink: ink, emojiRole: .itemLabel))
         ellipsis = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label("…", size: size, ink: ink))
         baselineCorrection = heading ? Self.headingCenter : Self.messageCenter
         needsDisplay = true

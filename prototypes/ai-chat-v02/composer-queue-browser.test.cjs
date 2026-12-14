@@ -65,6 +65,7 @@ catch { console.log('SKIP composer queue browser: Playwright unavailable'); proc
       },theme);
       assert.deepEqual(colors,[ink,ink,muted]);
     }
+    assert.match(await label.first().evaluate(n=>getComputedStyle(n).fontFamily),/TeXeed Noto Emoji.*TeXeed Twemoji/);
     const first = rows.first(), second = rows.nth(1);
     const actions = first.locator('button');
     assert.deepEqual(await actions.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).lineHeight)),Array(5).fill('17.29px'));

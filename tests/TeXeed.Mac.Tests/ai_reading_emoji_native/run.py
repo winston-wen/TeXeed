@@ -31,7 +31,13 @@ def main():
     args = parser.parse_args()
     binary = args.output / "probe"
     binary.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["xcrun", "swiftc", "-parse-as-library", "-O", SOURCE / "AIReadingEmoji.swift",
+    # The reader now shares font fallback with branch navigation. Include the
+    # production typography declarations without linking the workspace controls.
+    typography = args.output / "NavigationTypography.swift"
+    definitions, marker, _ = (SOURCE / "AIBranchNavigationBar.swift").read_text().partition("@MainActor class AIBranchNavigationButton:")
+    assert marker and "enum AIBranchNavigationTypography" in definitions
+    typography.write_text(definitions)
+    subprocess.run(["xcrun", "swiftc", "-parse-as-library", "-O", typography, SOURCE / "AIReadingEmoji.swift",
                     SOURCE / "AIReadingTypography.swift", HERE / "Probe.swift", "-o", binary], check=True)
     for fallback in (False, True):
         name = "Fallback" if fallback else "Primary"

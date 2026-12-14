@@ -30,7 +30,7 @@
   font-family: 'TeXeed Noto Emoji';
   src: url('fonts/Noto-COLRv1.ttf') format('truetype');
   size-adjust: 80.31372549%;
-  unicode-range: U+1F000-1FAFF,U+2300-23FF,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+200D,U+20E3,U+E0020-E007F;
+  unicode-range: U+1F000-1F1E5,U+1F200-1FAFF,U+2300-23FF,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+200D,U+20E3,U+E0020-E007F;
 }
 
 @font-face {

@@ -18,6 +18,8 @@ def streams(file):
 
 
 def check(folder):
+    assert any(b" BT" in s for s in streams(folder / "emoji.pdf"))
+    assert b"TeXeedTwemojiVector" in (folder / "emoji.pdf").read_bytes()
     for dark, ordinary, muted in [('true','fff1f3','c3b7b8'),('false','1f2328','656d76')]:
         for width in [824,344]:
             for name in ['heading','message','button']:

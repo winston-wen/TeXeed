@@ -78,6 +78,14 @@ import AppKit
         dock.finishEdit("q0")
         try await measure("overflow") { dock.display(many,reset:false) }
         if verify {
+            let emoji = AIFollowUpItem(id:"q0",kind:"queue",prompt:"🌱 中文 👩‍💻 🇨🇳 1️⃣ ✨",
+                state:"pending",entryCount:0,error:nil,targetTurnId:nil)
+            dock.display(AIFollowUpState(paused:false,pauseReason:nil,canDispatch:false,items:[emoji],error:nil),reset:true)
+            layout()
+            let label = message(0)
+            precondition(label.stringValue.hasSuffix(emoji.prompt) && label.toolTip == emoji.prompt)
+            try label.dataWithPDF(inside:label.bounds).write(to:evidence.appendingPathComponent("emoji.pdf"))
+            dock.display(many,reset:true)
             for width in [824,344] {
                 dock.setFrameSize(NSSize(width:CGFloat(width),height:dock.frame.height))
                 for dark in [false,true] {

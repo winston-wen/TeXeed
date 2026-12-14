@@ -131,8 +131,15 @@ import CoreText
             metrics.removeAll(keepingCapacity: true)
             unsupported.removeAll(keepingCapacity: true)
         }
-        let found = preview ? monochrome.flatMap { shape(spelling, in: $0) }
-            : primary.flatMap { shape(spelling, in: $0) } ?? secondary.flatMap { shape(spelling, in: $0) }
+        let found: Glyph?
+        if preview {
+            found = monochrome.flatMap { shape(spelling, in: $0) }
+        } else if spelling.unicodeScalars.count == 2 && spelling.unicodeScalars.allSatisfy({ (0x1F1E6...0x1F1FF).contains($0.value) }) {
+            // Quartz flattens the Noto regional flags into images when drawing a PDF.
+            found = secondary.flatMap { shape(spelling, in: $0) } ?? monochrome.flatMap { shape(spelling, in: $0) }
+        } else {
+            found = primary.flatMap { shape(spelling, in: $0) } ?? secondary.flatMap { shape(spelling, in: $0) }
+        }
         if let found {
             metrics[key] = found
             return found

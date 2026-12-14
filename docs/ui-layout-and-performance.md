@@ -3565,3 +3565,7 @@ Ctrl+PageUp、Ctrl+PageDown 在只读来源中滚动一个正文视口。普通�
 ### macOS 0.6.42 build 352 对齐队列各行文字与操作按钮基线
 
 12 DIP 标题基线距顶端 12.948，13 DIP 消息距顶端 14.027。行内按钮在同一基线上按文字排版宽度居中。[测量与回归](../tests/performance-baselines/macos-ai-queue-baselines-20261215/)
+
+### macOS 0.6.42 build 353 修复队列 emoji 和国旗的位图回退
+
+消息标签使用会话矢量字形。区域旗帜在 Quartz 下使用 Twemoji 矢量字体，保留原始字符。[测量与回归](../tests/performance-baselines/macos-ai-queue-vector-emoji-20261215/)
