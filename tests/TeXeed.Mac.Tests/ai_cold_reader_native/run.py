@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -132,6 +132,30 @@ def verify_selection(result, long):
         assert len({(r["location"], r["length"], round(r["lineY"] + r["offset"], 4)) for r in same}) == 1
 
 
+def verify_modifiers(result):
+    ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-modifiers-20261214/kuma.json").read_text())
+    rows = iter(result["trace"])
+    text = "\n\n".join(f"阅读段落 {i:03}" for i in range(26, 30))
+
+    def verify(row, anchor, end):
+        start, stop = sorted((anchor, end))
+        assert row["focus"] == "text" and abs(row["offset"] - ref["offset"]) < .26, row
+        assert row["range"] == [start, stop - start], (row, end)
+        assert row["text"] == text[start-290:stop-290], row
+        if start != stop:
+            assert row["affinity"] == int(end > anchor), row
+
+    for name, anchor, active in [("caret",301,301), ("forward",301,315), ("reverse",315,301),
+                                 ("first",301,301), ("last",315,315)]:
+        for i, end in enumerate(ref[name]):
+            if not i or name not in ("first", "last"):
+                initial = next(rows)
+                assert initial["step"] == name
+                verify(initial, anchor, active)
+            verify(next(rows), anchor, end)
+    assert next(rows, None) is None
+
+
 def verify_carets(result):
     ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-caret-20261214/kuma.json").read_text())
     trace = iter(result["trace"])
@@ -207,6 +231,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if args.mode == "modifiers" and name == "candidate":
+                verify_modifiers(json.loads(result.stdout))
             if args.mode == "carets" and name == "candidate":
                 verify_carets(json.loads(result.stdout))
             if args.mode in ("select", "long-select") and name == "candidate":

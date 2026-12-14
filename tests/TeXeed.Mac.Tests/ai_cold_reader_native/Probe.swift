@@ -60,7 +60,7 @@ private struct ColdReaderProbe {
         }
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
@@ -135,7 +135,7 @@ private struct ColdReaderProbe {
             print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
             return
         }
-        if mode == "carets" {
+        if mode == "carets" || mode == "modifiers" {
             let slow = ProcessInfo.processInfo.environment["TEXEED_KEY_METRICS"] != "1"
             func scrollTo(_ y: CGFloat) {
                 scroll.contentView.scroll(to:NSPoint(x:0,y:y))
@@ -184,10 +184,12 @@ private struct ColdReaderProbe {
                 bytes += heap()-memory
                 try observe(name)
             }
-            func key(_ name:String,_ code:UInt16,_ scalar:Int, from y:CGFloat? = nil, control:Bool = false) async throws {
+            func key(_ name:String,_ code:UInt16,_ scalar:Int, from y:CGFloat? = nil, control:Bool = false, shift:Bool = false) async throws {
                 if let y { scrollTo(y) }
                 let key = String(Unicode.Scalar(scalar)!)
-                let event = NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:control ? .control : [],
+                var flags:NSEvent.ModifierFlags = control ? .control : []
+                if shift { flags.insert(.shift) }
+                let event = NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:flags,
                     timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,
                     characters:key,charactersIgnoringModifiers:key,isARepeat:false,keyCode:code)!
                 let memory = heap(), start = ContinuousClock.now
@@ -198,23 +200,49 @@ private struct ColdReaderProbe {
                 bytes += heap()-memory
                 try observe(name)
             }
-            for reverse in [true,false] {
-                try await press(reverse ? "reverse" : "forward",reverse ? last : first,reverse ? first : last)
-                try await key("pageDown",121,0xf72d,from:3000)
-                try await key("up",126,0xf700,from:0)
-            }
-            try await press("caret",first)
-            try await key("pageUp",116,0xf72c,from:3000)
-            try await key("down",125,0xf701,from:0)
-            try await press("question",question)
-            try await key("down",125,0xf701)
-            try await key("pageDown",121,0xf72d)
-            try await key("end",119,0xf72b)
-            try await key("ctrlEnd",119,0xf72b,control:true)
-            try await key("pageUp",116,0xf72c,from:1000)
-            for x: CGFloat in [4,25] {
-                try await press("gutter",NSPoint(x:x,y:question.y))
+            if mode == "modifiers" {
+                let keys: [(String,UInt16,Int,Bool,Bool)] = [
+                    ("shiftRight",124,0xf703,false,true), ("shiftDown",125,0xf701,false,true),
+                    ("ctrlRight",124,0xf703,true,false), ("ctrlDown",125,0xf701,true,false),
+                    ("ctrlShiftRight",124,0xf703,true,true), ("left",123,0xf702,false,false),
+                    ("right",124,0xf703,false,false), ("home",115,0xf729,false,false), ("end",119,0xf72b,false,false)
+                ]
+                for drag in [false,true] {
+                    for (name,code,scalar,control,shift) in keys {
+                        try await press(drag ? "forward" : "caret",first,drag ? last : nil)
+                        try await key(name,code,scalar,control:control,shift:shift)
+                    }
+                }
+                for (name,code,scalar) in [("left",123,0xf702),("right",124,0xf703),("up",126,0xf700),("down",125,0xf701)] {
+                    for (control,shift) in [(false,true),(true,false),(true,true)] {
+                        try await press("reverse",last,first)
+                        try await key((control ? "ctrl-" : "") + (shift ? "shift-" : "") + name,
+                                      UInt16(code),scalar,control:control,shift:shift)
+                    }
+                }
+                try await press("first",first)
+                for _ in 0..<7 { try await key("extendRight",124,0xf703,control:true,shift:true) }
+                try await press("last",last)
+                for _ in 0..<6 { try await key("extendLeft",123,0xf702,control:true,shift:true) }
+            } else {
+                for reverse in [true,false] {
+                    try await press(reverse ? "reverse" : "forward",reverse ? last : first,reverse ? first : last)
+                    try await key("pageDown",121,0xf72d,from:3000)
+                    try await key("up",126,0xf700,from:0)
+                }
+                try await press("caret",first)
+                try await key("pageUp",116,0xf72c,from:3000)
+                try await key("down",125,0xf701,from:0)
+                try await press("question",question)
+                try await key("down",125,0xf701)
                 try await key("pageDown",121,0xf72d)
+                try await key("end",119,0xf72b)
+                try await key("ctrlEnd",119,0xf72b,control:true)
+                try await key("pageUp",116,0xf72c,from:1000)
+                for x: CGFloat in [4,25] {
+                    try await press("gutter",NSPoint(x:x,y:question.y))
+                    try await key("pageDown",121,0xf72d)
+                }
             }
             let visible = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
             let data:[String:Any] = ["trace":trace,"metrics":[sync,elapsed,Double(bytes),Double(visible.count),Double(visible.filter { $0 is NSControl }.count)]]

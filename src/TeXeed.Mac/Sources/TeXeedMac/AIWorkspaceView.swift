@@ -7889,6 +7889,74 @@ private extension NSAttributedString.Key {
         return super.performKeyEquivalent(with: event)
     }
 
+    // Paragraph spacing in the transcript occupies its own layout fragment.
+    // Move between visible lines at the insertion point's horizontal position.
+    private func adjacentReadingLine(_ offset: Int, forward: Bool, scope: NSRange, text: NSString) -> Int {
+        guard let layout = layoutManager else { return offset }
+        var line = NSRange()
+        let glyph = layout.glyphIndexForCharacter(at: min(offset, scope.upperBound - 1))
+        let row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
+        let x = row.minX + layout.location(forGlyphAt: glyph).x
+        while true {
+            let next = forward ? line.upperBound : line.location - 1
+            guard next >= 0, next < layout.numberOfGlyphs else { break }
+            let index = layout.characterIndexForGlyph(at: next)
+            guard NSLocationInRange(index, scope) else { break }
+            let rect = layout.lineFragmentRect(forGlyphAt: next, effectiveRange: &line)
+            if text.character(at: layout.characterIndexForGlyph(at: line.location)) == 10 { continue }
+            return characterIndexForInsertion(at: NSPoint(x: x + textContainerOrigin.x, y: rect.midY + textContainerOrigin.y))
+        }
+        return forward ? scope.upperBound : scope.location
+    }
+
+    private func extendReadingSelection(_ code: UInt16, control: Bool) {
+        let selected = selectedRange()
+        guard let scope = readingSelectionScope?(selected.location), let text = textStorage?.mutableString,
+              scope.length > 0, selected.upperBound <= scope.upperBound else { return }
+        let reverse = selectionAffinity == .upstream
+        let anchor = reverse ? selected.upperBound : selected.location
+        let active = reverse ? selected.location : selected.upperBound
+        let forward = code == 124 || code == 125
+        let target: Int
+        if code == 125 || code == 126 {
+            target = control ? readingParagraphEdge(active, forward: forward, scope: scope, text: text)
+                : adjacentReadingLine(active, forward: forward, scope: scope, text: text)
+        } else {
+            target = readingStep(active, forward: forward, word: control, scope: scope, text: text)
+        }
+        let end = min(scope.upperBound, max(scope.location, target))
+        guard end != active else { return }
+        setSelectedRange(NSRange(location: min(anchor, end), length: abs(end - anchor)),
+                         affinity: end < anchor ? .upstream : .downstream, stillSelecting: false)
+    }
+
+    private func readingStep(_ offset: Int, forward: Bool, word: Bool, scope: NSRange, text: NSString) -> Int {
+        let index = forward ? offset : offset - 1
+        guard NSLocationInRange(index, scope) else { return offset }
+        if text.character(at: index) == 10 {
+            var end = index
+            while NSLocationInRange(end, scope), text.character(at: end) == 10 { end += forward ? 1 : -1 }
+            return forward ? end : end + 1
+        }
+        if word {
+            return AIComposerWords.destination(in: text, from: offset, backward: !forward, includeCurrent: false)
+        }
+        let range = text.rangeOfComposedCharacterSequence(at: index)
+        return forward ? range.upperBound : range.location
+    }
+
+    private func readingParagraphEdge(_ offset: Int, forward: Bool, scope: NSRange, text: NSString) -> Int {
+        var end = offset
+        if forward {
+            while end < scope.upperBound && text.character(at: end) != 10 { end += 1 }
+            while end < scope.upperBound && text.character(at: end) == 10 { end += 1 }
+        } else {
+            while end > scope.location && text.character(at: end - 1) == 10 { end -= 1 }
+            while end > scope.location && text.character(at: end - 1) != 10 { end -= 1 }
+        }
+        return end
+    }
+
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 48, !annotationMarking {
             let modifiers = event.modifierFlags.intersection([.control, .shift, .command, .option])
@@ -7932,12 +8000,16 @@ private extension NSAttributedString.Key {
         // Read-only questions and answers own their caret. Only the outer viewport
         // responds to page commands when the user focuses the gutter.
         let flags = event.modifierFlags.intersection([.control, .shift, .command, .option])
+        let arrow = (123...126).contains(event.keyCode) && flags.isDisjoint(with: [.command, .option])
         if !isEditable, !annotationMarking, onVerticalNavigation != nil,
-           (flags.isEmpty && [123,124,125,126,115,119,116,121,49].contains(event.keyCode)
+           (arrow || flags.isEmpty && [115,119,116,121,49].contains(event.keyCode)
             || flags == .control && [115,119].contains(event.keyCode)
             || flags == .shift && event.keyCode == 49),
            (delegate as? AIWorkspaceView)?.isReadingText(selectedRange().location) == true {
             onVerticalNavigation?(false)
+            if arrow && flags.contains(.shift) {
+                extendReadingSelection(event.keyCode, control: flags.contains(.control))
+            }
             if event.keyCode != 49 { (delegate as? AIWorkspaceView)?.revealReadingSelectionEnd() }
             onVerticalNavigation?(true)
             return

@@ -405,6 +405,8 @@ Windows 会话的分栏书签与批注可在 Mac 宽窄布局中恢复到原段�
 
 在提问或回答中拖选文字后，按方向键或翻页键会让拖动结束的一端回到视口，已选文字不变。只点击正文而未拖选时，同样的按键会显示最后点击的插入位置。该位置已经可见时，正文保持原位。[正反向拖选和单击复测](../tests/performance-baselines/macos-ai-reader-caret-20261214/)
 
+在只读正文中，Ctrl 加方向键保留当前选区。Shift 加左右键逐字扩选，加上下键在相邻可见行之间扩选，跳过段间留白。Ctrl+Shift 加左右键按词扩选，汉字逐字停靠，连续数字按组停靠。Ctrl+Shift 加上下键移到段落边界。反向拖选后仍以按下鼠标的位置为固定端。[按键和选区对照](../tests/performance-baselines/macos-ai-reader-modifiers-20261214/)
+
 点击普通回答文字或同一行正文右侧空白时，焦点留在回答。要用键盘翻页，点击正文左侧空白或提问左侧的轮次编号，让外层阅读区取得焦点。此时上下方向键每次滚动 16 点，PageUp 和 PageDown 每次滚动一屏，Ctrl+Home 和 Ctrl+End 到达开头和末尾。Home、End 和空格不改变纵向位置。[两端焦点及末尾分隔线复测](../tests/performance-baselines/macos-ai-reader-keys-20261214/)
 
 ### 书签与跳转

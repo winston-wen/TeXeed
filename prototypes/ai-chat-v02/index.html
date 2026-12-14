@@ -3568,7 +3568,8 @@ $('reader').addEventListener('keydown',e=>{
  }
  if(e.metaKey||e.target!==area&&!e.target.matches('.answer,.question'))return;
  const edge=e.key==='Home'||e.key==='End';
- if(e.ctrlKey&&!edge||e.shiftKey&&e.key!==' ')return;
+ const textArrow=e.target!==area&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key);
+ if(!textArrow&&(e.ctrlKey&&!edge||e.shiftKey&&e.key!==' '))return;
  const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
  if(horizontal&&e.target===area)return;
  if(!edge&&!horizontal&&!['ArrowUp','ArrowDown','PageUp','PageDown',' '].includes(e.key))return;
@@ -3580,6 +3581,27 @@ $('reader').addEventListener('keydown',e=>{
  if(e.target!==area){
   const selection=getSelection();
   if(!selection.rangeCount||!e.target.contains(selection.focusNode))return;
+  if(textArrow&&e.shiftKey){
+   const forward=e.key==='ArrowRight'||e.key==='ArrowDown';
+   const node=selection.focusNode,offset=selection.focusOffset;
+   if(horizontal&&e.ctrlKey&&node.nodeType===Node.TEXT_NODE&&(forward?offset<node.length:offset>0)){
+    selection.extend(node,composerWordTarget(node.data,offset,!forward,false));
+   }else{
+    const unit=horizontal?'character':e.ctrlKey?'paragraphboundary':'line';
+    const anchor=selection.anchorNode,start=selection.anchorOffset;
+    selection.collapse(node,offset);
+    selection.modify('move',forward?'forward':'backward',unit);
+    if(unit==='paragraphboundary'){
+     if(forward)selection.modify('move','forward','character');
+     else if(selection.focusNode===node&&selection.focusOffset===offset){
+      selection.modify('move','backward','character');
+      selection.modify('move','backward','paragraphboundary');
+     }
+    }
+    if(e.target.contains(selection.focusNode))selection.setBaseAndExtent(anchor,start,selection.focusNode,selection.focusOffset);
+    else selection.setBaseAndExtent(anchor,start,node,offset);
+   }
+  }
   const caret=document.createRange();
   caret.setStart(selection.focusNode,selection.focusOffset);caret.collapse(true);
   const box=selection.focusNode===e.target?e.target.getBoundingClientRect():caret.getBoundingClientRect();
