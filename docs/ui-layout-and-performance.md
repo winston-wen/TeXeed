@@ -3561,3 +3561,7 @@ Ctrl+PageUp、Ctrl+PageDown 在只读来源中滚动一个正文视口。普通�
 ### macOS 0.6.42 build 351 统一排队消息区的主题文字颜色
 
 标题取会话灰色，排队、引导、操作按钮与编辑框取会话文字色。[测量与回归](../tests/performance-baselines/macos-ai-queue-colors-20261215/)
+
+### macOS 0.6.42 build 352 对齐队列各行文字与操作按钮基线
+
+12 DIP 标题基线距顶端 12.948，13 DIP 消息距顶端 14.027。行内按钮在同一基线上按文字排版宽度居中。[测量与回归](../tests/performance-baselines/macos-ai-queue-baselines-20261215/)

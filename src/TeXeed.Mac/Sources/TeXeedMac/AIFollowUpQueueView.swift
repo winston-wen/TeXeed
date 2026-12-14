@@ -304,6 +304,7 @@ import CoreText
         var right = bounds.maxX
         for item in buttons {
             let x = right - (isHeader ? item.margin : 0) - item.width
+            item.view.textBaselineFromTop = 14.027 + (bounds.height - 17.29) / 2
             item.view.frame = NSRect(x: x, y: 0, width: item.width, height: bounds.height)
             right = x - item.margin
         }
@@ -316,13 +317,9 @@ import CoreText
     private var line: CTLine?
     private var ellipsis: CTLine?
     private var baselineCorrection: CGFloat = 0
-    private static let headingCenter = inkCenter("待处理消息", size: 12) + 0.81
-    private static let messageCenter = inkCenter("排", size: 13) + 0.94
-
-    private static func inkCenter(_ reference: String, size: CGFloat) -> CGFloat {
-        let line = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label(reference, size: size, ink: .black))
-        return CTLineGetBoundsWithOptions(line, .useGlyphPathBounds).midY
-    }
+    // Same baseline for Han, Latin and symbols, independent of visible glyph bounds.
+    private static let headingCenter: CGFloat = 12.948 - 15.96 / 2
+    private static let messageCenter: CGFloat = 14.027 - 17.29 / 2
 
     func display(_ title: String, heading: Bool, ink: NSColor) {
         stringValue = title
@@ -461,6 +458,7 @@ import CoreText
     override func layout() {
         super.layout()
         scroll.frame = NSRect(x: 0, y: 0, width: bounds.width, height: fieldHeight)
+        commit.textBaselineFromTop = 22.027
         commit.frame = NSRect(x: max(0, bounds.width - 57), y: fieldHeight, width: 54, height: 33.29)
         measure()
     }

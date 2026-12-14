@@ -55,7 +55,13 @@ import AppKit
             let sync = ProcessInfo.processInfo.systemUptime-start
             try await Task.sleep(for:.milliseconds(60))
             layout()
-            let controls = all(dock).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let controls = all(dock).filter { view in
+                guard view is NSControl, !view.isHiddenOrHasHiddenAncestor, !view.visibleRect.isEmpty else { return false }
+                if let clip = view.enclosingScrollView?.contentView, view.isDescendant(of:clip) {
+                    return clip.bounds.intersects(clip.convert(view.bounds,from:view))
+                }
+                return dock.bounds.intersects(dock.convert(view.bounds,from:view))
+            }
             report[stage] = ["syncMs":sync*1000,"settledMs":(ProcessInfo.processInfo.systemUptime-start)*1000,
                              "liveBytes":Double(heap()-before),"controls":Double(controls.count)]
         }
