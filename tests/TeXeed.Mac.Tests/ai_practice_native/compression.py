@@ -7,10 +7,12 @@ from run import check, build_probe, bundled_bridge, repository
 
 def verify(width, sample):
     """Compare AppKit frames to the WPF continuation on KUMA."""
-    retry = {300: (214.10, 79.5, 102.93, 62.90),
+    retry = {299: (214.10, 79.5, 102.93, 62.90),
+             300: (214.10, 79.5, 102.93, 62.90),
              420: (333.95, 53, 202.17, 36.40),
              876: (493.12, 26.5, 536.12, 9.90)}
-    expected = [(225.65, 26.5, 268.65, 9.90), retry[width], (91.67, 26.5, 134.67, 9.41)]
+    first = (205.65, 53, 63, 36.40) if width == 299 else (225.65, 26.5, 268.65, 9.90)
+    expected = [first, retry[width], (91.67, 26.5, 134.67, 9.41)]
     assert sample["activeLights"] == 1 and sample["outerDelta"] == 0
     assert len(sample["phases"]) == len(expected)
     top = sample["phases"][0]["row"][1]
@@ -36,7 +38,7 @@ def main():
     apps = [("current", current)]
     if args.baseline:
         apps.append(("baseline", args.baseline))
-    for width, flag in [(420, "--compression-narrow"), (300, "--wrapped"), (876, None)]:
+    for width, flag in [(420, "--compression-narrow"), (300, "--wrapped"), (876, None), (299, "--lamp-wrap")]:
         pairs = []
         for index in range(8 if width == 420 and args.baseline else 1):
             pair = {}

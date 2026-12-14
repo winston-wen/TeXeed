@@ -28,7 +28,11 @@ import CoreText
     @MainActor static func run() async throws {
         trace("start native form host")
         let flags = Set(CommandLine.arguments.dropFirst(5))
-        let width: CGFloat = flags.contains("--wrapped") ? 300 : flags.contains("--compression-narrow") ? 420 : flags.contains("--narrow") ? 479 : 876
+        let width: CGFloat
+        if flags.contains("--lamp-wrap") { width = 299 }
+        else if flags.contains("--wrapped") { width = 300 }
+        else if flags.contains("--compression-narrow") { width = 420 }
+        else { width = flags.contains("--narrow") ? 479 : 876 }
         let window = PracticeProbeWindow(contentRect: NSRect(x: -2200, y: -1000, width: width, height: 727),
                                          styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -40,7 +44,7 @@ import CoreText
         }
         let path = CommandLine.arguments[1]
         func mount(_ view: AIWorkspaceView) {
-            if width != 300 {
+            if width > 300 {
                 window.contentView = view
                 return
             }
@@ -455,7 +459,7 @@ import CoreText
                   near(ruleBox[1] - rowBox[1] - rowBox[3], 16), ruleBox[3] == 1 else {
                 throw BridgeError(message: "Stopped footer: size \(resumed.bounds), row \(String(describing: rowBox)), stamp \(String(describing: stampBox)), rule \(String(describing: ruleBox)), retry \(retryBox), hit \(footer.hitTest(target) === retry), focus \(window.firstResponder === window).")
             }
-            let aligned = width == 300
+            let aligned = width <= 300
                 ? near(retryBox[0], rowBox[0] + 12) && near(retryBox[1], rowBox[1] + stampBox[3]) && near(rowBox[3], 43.4)
                 : near(retryBox[0], stampBox[0] + stampBox[2] + 12) && near(retryBox[1], rowBox[1] + 4.8) && near(rowBox[3], 26.5)
             guard aligned else { throw BridgeError(message: "Retry geometry differs from KUMA: \(rowBox), \(stampBox), \(retryBox)") }

@@ -79,7 +79,7 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 ::selection { background:#cf8fa04d; color:var(--ink) }
 
 /* Workspace and shared reading origin. */
-.app { height:100dvh; display:grid; grid-template-rows:50px minmax(0,1fr) }
+.app { height:100dvh; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:50px minmax(0,1fr) }
 .tabs { display:flex; align-items:center; padding:8px 16px; background:var(--sidebar); border-bottom:1px solid var(--line); gap:8px; overflow:hidden }
 .tabs>button { flex:none; color:var(--muted); font-size:13px }
 #workspace-tabs { display:flex; align-items:center; gap:6px; min-width:0; overflow:auto; scrollbar-width:thin }
@@ -90,7 +90,7 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .app-tab button { width:20px; height:22px; padding:0; border:0; display:grid; place-items:center; color:var(--quiet); flex:none }
 .app-tab button:hover { color:var(--ink); background:#cf8fa021 }
 .app-tab button svg { width:14px; height:14px }
-.chat { --branch-height:25.29px; --find-height:30.25px; --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; display:grid; grid-template-rows:calc(7px + var(--branch-height) + 3px) auto minmax(0,1fr) auto auto }
+.chat { --branch-height:25.29px; --find-height:30.25px; --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:calc(7px + var(--branch-height) + 3px) auto minmax(0,1fr) auto auto }
 .branch-toolbar { grid-row:1; display:flex; align-items:center; margin:7px 14px 3px 20px; height:var(--branch-height) }
 .branch-toolbar button { flex:none; height:var(--branch-height); box-sizing:border-box; padding:0 8px; border:1px solid var(--line);
   border-radius:4px; color:var(--ink); font:13px var(--sans); line-height:1; white-space:nowrap; cursor:pointer }

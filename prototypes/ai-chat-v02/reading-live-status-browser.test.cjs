@@ -34,15 +34,18 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
   assert.equal((await read()).text,'1 秒后重试');
   await page.emulateMedia({reducedMotion:'no-preference'});
   assert.equal((await read()).animation,'thinking-breathe');
-  await page.setViewportSize({width:420,height:777});
-  for(const [text,left,height] of [
-   ['正在压缩工作上下文（已完成 1/3）',268.65,43.5],
-   ['正在压缩工作上下文（已完成 0/3） · 第 2 段：网络连接中断，1 秒后重试 · 第 1 次',202.17,70]
+  const short='正在压缩工作上下文（已完成 1/3）';
+  const retry='正在压缩工作上下文（已完成 0/3） · 第 2 段：网络连接中断，1 秒后重试 · 第 1 次';
+  for(const [width,text,left,height] of [
+   [300,short,268.65,43.5],[299,short,63,70],[290,short,63,70],[280,short,63,70],
+   [300,retry,102.93,96.5],[420,retry,202.17,70],[560,retry,63,70],[420,short,268.65,43.5]
   ]){
+   await page.setViewportSize({width,height:777});
    await page.evaluate(text=>setPendingStatus(running,text),text);
    const box=await read();
-   assert.ok(box.same&&box.x===56&&box.width===346&&box.height===height,JSON.stringify(box));
-   assert.ok(Math.abs(box.dot[0]-left)<.15&&Math.abs(box.dot[1]-box.y-height+33.6)<.5,JSON.stringify(box.dot));
+   assert.ok(box.same&&box.x===56&&box.width===width-74&&box.height===height,JSON.stringify(box));
+   assert.ok(Math.abs(box.dot[0]-left)<.1&&Math.abs(box.dot[1]-box.y-height+33.6)<.1,JSON.stringify(box.dot));
+   assert.deepEqual(box.dot.slice(2),[13,13]);
   }
   await page.setViewportSize({width:876,height:777});
   await page.evaluate(()=>{

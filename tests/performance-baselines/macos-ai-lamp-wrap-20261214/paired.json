@@ -1,0 +1,156 @@
+[
+  {
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 1.099292,
+      "compressionNetHeap": 307232,
+      "edgeBytes": -1808,
+      "edgeMs": 794.450459,
+      "phaseNetHeap": 44224,
+      "settledMs": 905.738,
+      "syncPhaseMs": 0.388333
+    },
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 1.278251,
+      "compressionNetHeap": 296752,
+      "edgeBytes": 944,
+      "edgeMs": 801.374542,
+      "phaseNetHeap": 49488,
+      "settledMs": 917.612875,
+      "syncPhaseMs": 0.415541
+    }
+  },
+  {
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 1.296084,
+      "compressionNetHeap": 300784,
+      "edgeBytes": -7424,
+      "edgeMs": 805.001917,
+      "phaseNetHeap": 49664,
+      "settledMs": 908.983125,
+      "syncPhaseMs": 0.413292
+    },
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 1.122457,
+      "compressionNetHeap": 311776,
+      "edgeBytes": -9632,
+      "edgeMs": 805.648625,
+      "phaseNetHeap": 44064,
+      "settledMs": 894.865792,
+      "syncPhaseMs": 0.382
+    }
+  },
+  {
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 1.173456,
+      "compressionNetHeap": 302208,
+      "edgeBytes": -3792,
+      "edgeMs": 819.017292,
+      "phaseNetHeap": 43872,
+      "settledMs": 916.70675,
+      "syncPhaseMs": 0.387916
+    },
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 1.339042,
+      "compressionNetHeap": 292336,
+      "edgeBytes": 1888,
+      "edgeMs": 808.611541,
+      "phaseNetHeap": 49536,
+      "settledMs": 909.348083,
+      "syncPhaseMs": 0.429459
+    }
+  },
+  {
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 1.9232079999999998,
+      "compressionNetHeap": 299024,
+      "edgeBytes": -9552,
+      "edgeMs": 812.988042,
+      "phaseNetHeap": 48384,
+      "settledMs": 921.510333,
+      "syncPhaseMs": 0.489291
+    },
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 1.652123,
+      "compressionNetHeap": 318896,
+      "edgeBytes": -13120,
+      "edgeMs": 813.313541,
+      "phaseNetHeap": 54336,
+      "settledMs": 916.711291,
+      "syncPhaseMs": 0.416084
+    }
+  },
+  {
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 1.7687929999999998,
+      "compressionNetHeap": 309248,
+      "edgeBytes": -4144,
+      "edgeMs": 805.053958,
+      "phaseNetHeap": 44368,
+      "settledMs": 921.876167,
+      "syncPhaseMs": 0.456708
+    },
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 1.946459,
+      "compressionNetHeap": 296224,
+      "edgeBytes": 64,
+      "edgeMs": 806.530209,
+      "phaseNetHeap": 40720,
+      "settledMs": 914.378875,
+      "syncPhaseMs": 0.572292
+    }
+  },
+  {
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 2.001167,
+      "compressionNetHeap": 299312,
+      "edgeBytes": 6336,
+      "edgeMs": 811.138583,
+      "phaseNetHeap": 49408,
+      "settledMs": 922.258333,
+      "syncPhaseMs": 0.505291
+    },
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 1.596125,
+      "compressionNetHeap": 301824,
+      "edgeBytes": -5744,
+      "edgeMs": 807.607458,
+      "phaseNetHeap": 61312,
+      "settledMs": 923.521709,
+      "syncPhaseMs": 0.44275
+    }
+  },
+  {
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 1.6227099999999999,
+      "compressionNetHeap": 316496,
+      "edgeBytes": -11008,
+      "edgeMs": 808.86,
+      "phaseNetHeap": 43968,
+      "settledMs": 926.38725,
+      "syncPhaseMs": 0.465916
+    },
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 1.918709,
+      "compressionNetHeap": 297024,
+      "edgeBytes": -7296,
+      "edgeMs": 806.586291,
+      "phaseNetHeap": 59232,
+      "settledMs": 918.984542,
+      "syncPhaseMs": 0.686541
+    }
+  }
+]

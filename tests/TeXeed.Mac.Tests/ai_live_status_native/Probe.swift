@@ -25,8 +25,10 @@ import Darwin
         let window = LiveWindow(contentRect: NSRect(x: -4000, y: 90, width: 876, height: 727),
                                 styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.alphaValue = 0
-        let view = AIWorkspaceView(frame: .zero)
-        window.contentView = view
+        let surface = NSView(frame: NSRect(x: 0, y: 0, width: 876, height: 727))
+        let view = AIWorkspaceView(frame: surface.bounds)
+        window.contentView = surface
+        surface.addSubview(view)
         window.orderBack(nil)
         defer { window.orderOut(nil) }
         let notebook = try JSONDecoder().decode(AINotebook.self, from: Data("""
@@ -98,7 +100,7 @@ import Darwin
         }
         let afterText = status().map(rect)
         let activeControls = all(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
-        window.setContentSize(NSSize(width: 420, height: 727))
+        view.setFrameSize(NSSize(width: 420, height: 727))
         try await settle()
         let original = reader.string
         let phases = ["正在压缩较早会话（1/1）", "正在压缩工作上下文（已完成 0/3）",
@@ -130,12 +132,34 @@ import Darwin
             }
         }
         let elapsed = ms(started), compressionHeap = heap() - initial
+        var edges = [[[CGFloat]]]()
+        let edgeStart = ContinuousClock.now, edgeHeap = heap()
+        let cases: [(CGFloat, Int, CGFloat, CGFloat)] = [
+            (300, 3, 268.65, 43.5), (299, 3, 63, 70), (290, 3, 63, 70), (280, 3, 63, 70),
+            (300, 2, 102.93, 96.5), (420, 2, 202.17, 70), (560, 2, 63, 70)
+        ]
+        for (width, index, left, height) in cases {
+            view.setFrameSize(NSSize(width: width, height: 727))
+            phase(phases[index])
+            try await settle()
+            let footer = try need(status(), "edge status")
+            let box = rect(footer), dot = rect(try need(lamp, "edge lamp"))
+            edges.append([box, dot])
+            if !control {
+                try check(abs(box[0] - 56) < 0.1 && abs(box[2] - width + 74) < 0.1 &&
+                          abs(box[3] - height) < 0.1 && abs(dot[0] - left) < 0.1 &&
+                          abs(dot[1] - box[1] - height + 33.6) < 0.1 && dot.suffix(2) == [13, 13],
+                          "Wrong lamp wrap at \(width): \(box) \(dot)")
+            }
+            try check(footer === waiting && reader.string == original, "Resize replaced the live turn")
+        }
+        let edgeTime = ms(edgeStart), edgeBytes = heap() - edgeHeap
         view.setActivity("", sending: false)
         try await settle()
         try check(status() == nil || control, "Completed status left a lamp in the reading area")
-        return ["compression": compression, "idleClip": idleClip, "waitingClip": waitingClip, "waiting": waitingBox as Any? ?? NSNull(),
+        return ["edges": edges, "compression": compression, "idleClip": idleClip, "waitingClip": waitingClip, "waiting": waitingBox as Any? ?? NSNull(),
                 "lamp": waitingLamp as Any? ?? NSNull(), "afterText": afterText as Any? ?? NSNull(),
-                "measurement": ["syncPhaseMs": sync, "phaseNetHeap": net,
+                "measurement": ["edgeMs": edgeTime, "edgeBytes": edgeBytes, "syncPhaseMs": sync, "phaseNetHeap": net,
                                 "activeViews": activeControls, "compressionMs": dispatch,
                                 "settledMs": elapsed, "compressionNetHeap": compressionHeap]]
     }

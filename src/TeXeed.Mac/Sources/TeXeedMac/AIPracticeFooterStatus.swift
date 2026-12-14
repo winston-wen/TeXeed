@@ -4,15 +4,12 @@ import QuartzCore
 
 @MainActor final class AIPracticeFooterStatus: NSView {
     var onStampClick: ((NSEvent) -> Void)?
-    private let gap: CGFloat = 7
-    private var lines: [CTLine] = []
-    private var inkMidY: CGFloat = 0
+    private var caption = AIReplyCaption()
     private var lamp: AIPracticeLamp?
     private(set) var text = ""
     private var progress = false
     private var palette = Palette(dark: true)
     private var fitWidth: CGFloat?
-    private var size = NSSize.zero
 
     override var isFlipped: Bool { true }
 
@@ -43,63 +40,21 @@ import QuartzCore
     }
 
     func measure(in width: CGFloat) -> NSSize {
-        guard fitWidth != width else { return size }
+        guard fitWidth != width else { return caption.size }
         fitWidth = width
-        lines.removeAll(keepingCapacity: true)
-        let reserve = progress ? gap + AIPracticeLamp.diameter : 0
-        let value = AIReadingTypography.timestampText(text, color: palette.muted)
-        let room = max(1, width - reserve)
-        if value.length == 0 {
-            size = .zero
-            return size
-        }
-        let single = CTLineCreateWithAttributedString(value)
-        // WPF aligns the lamp using the entire caption, even on a short final line.
-        if progress { inkMidY = CTLineGetBoundsWithOptions(single, .useGlyphPathBounds).midY }
-        let singleWidth = CGFloat(CTLineGetTypographicBounds(single, nil, nil, nil))
-        if singleWidth <= room {
-            lines.append(single)
-            size = NSSize(width: min(width, singleWidth + reserve), height: AILiveReplyStatus.lineHeight)
-            needsLayout = true
-            needsDisplay = true
-            return size
-        }
-        let typesetter = CTTypesetterCreateWithAttributedString(value)
-        var advance: CGFloat = 0
-        var start = 0
-        while start < value.length {
-            let count = AILiveReplyStatus.lineLength(typesetter, start: start, length: value.length, width: width, room: room)
-            let line = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: count))
-            lines.append(line)
-            start += count
-            let extra = start == value.length ? reserve : -CGFloat(CTLineGetTrailingWhitespaceWidth(line))
-            advance = max(advance, CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) + extra)
-        }
-        size = NSSize(width: min(width, advance), height: CGFloat(lines.count) * AILiveReplyStatus.lineHeight)
+        caption = AIReplyCaption(text, width: width, progress: progress, palette: palette)
         needsLayout = true
         needsDisplay = true
-        return size
+        return caption.size
     }
 
     override func layout() {
         super.layout()
-        guard let line = lines.last, let lamp, !lamp.isHidden else { return }
-        let baseline = AILiveReplyStatus.baseline + CGFloat(lines.count - 1) * AILiveReplyStatus.lineHeight
-        let advance = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-        let diameter = AIPracticeLamp.diameter
-        lamp.frame = NSRect(x: advance + gap, y: baseline - inkMidY - diameter / 2, width: diameter, height: diameter)
+        if progress { lamp?.frame = caption.lampFrame }
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        guard let context = NSGraphicsContext.current?.cgContext else { return }
-        context.saveGState()
-        context.clip(to: bounds)
-        context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
-        for (index, line) in lines.enumerated() {
-            context.textPosition = CGPoint(x: 0, y: AILiveReplyStatus.baseline + CGFloat(index) * AILiveReplyStatus.lineHeight)
-            CTLineDraw(line, context)
-        }
-        context.restoreGState()
+        caption.draw(in: bounds)
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
