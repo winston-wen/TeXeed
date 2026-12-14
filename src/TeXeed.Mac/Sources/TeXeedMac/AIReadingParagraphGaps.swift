@@ -275,7 +275,7 @@ extension NSAttributedString.Key {
                 let emptyLine: CGFloat = 0.001
                 setSeparator(current, height: max(emptyLine, desiredGap(previous, following) - emptyLine * CGFloat(count - 1)))
                 if last > cursor { setSeparator(NSRange(location: cursor, length: last - cursor), height: emptyLine) }
-                if isRule(previous) || isRule(following) || ((hasInlineStyling || hasLexicalProjection) && isProse(previous) && isProse(following))
+                if isRule(previous) || isRule(following) || (isProse(previous) && isProse(following))
                     || headingLines.contains(previous.location) || headingLines.contains(following.location) {
                     content.addAttribute(.texeedReadingStructuralSeparator, value: true,
                                          range: NSRange(location: current.location, length: last - current.location))

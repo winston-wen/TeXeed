@@ -3551,16 +3551,43 @@ $('reader').addEventListener('wheel',event=>{
 $('reader').addEventListener('pointerdown',event=>{if(event.isTrusted&&event.button!==1){annotationViewportRefit=null;cancelReadingRestore();}},{passive:true});
 $('reader').addEventListener('keydown',e=>{
  const area=e.currentTarget;
- if(e.defaultPrevented||e.altKey||e.metaKey||e.isComposing)return;
- if(e.target!==area&&!e.target.matches('.answer'))return;
+ if(e.defaultPrevented||e.altKey||e.isComposing)return;
+ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='a'){
+  if(e.target===area){e.preventDefault();return;}
+  if(!e.target.matches('.answer,.question'))return;
+  const owner=e.target.matches('.answer')?e.target:e.target.querySelector('.question-text');
+  if(!owner)return;
+  e.preventDefault();
+  const selection=getSelection();
+  if(selection.anchorNode===owner&&selection.anchorOffset===0&&
+     selection.focusNode===owner&&selection.focusOffset===owner.childNodes.length)return;
+  const range=document.createRange();
+  range.selectNodeContents(owner);
+  selection.removeAllRanges();selection.addRange(range);
+  return;
+ }
+ if(e.metaKey||e.target!==area&&!e.target.matches('.answer'))return;
  const edge=e.key==='Home'||e.key==='End';
  if(e.ctrlKey&&!edge||e.shiftKey&&e.key!==' ')return;
- if(!edge&&!['ArrowUp','ArrowDown','PageUp','PageDown',' '].includes(e.key))return;
+ const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
+ if(horizontal&&e.target===area)return;
+ if(!edge&&!horizontal&&!['ArrowUp','ArrowDown','PageUp','PageDown',' '].includes(e.key))return;
  e.preventDefault();
  annotationViewportRefit=null;
  cancelReadingRestore();
  // A focused Markdown answer keeps the selection. The gutter focuses the scroll viewer.
- if(e.target!==area||e.key===' ')return;
+ if(e.key===' ')return;
+ if(e.target!==area){
+  const selection=getSelection();
+  if(selection.isCollapsed||!e.target.contains(selection.focusNode))return;
+  const caret=document.createRange();
+  caret.setStart(selection.focusNode,selection.focusOffset);caret.collapse(true);
+  const box=selection.focusNode===e.target?e.target.getBoundingClientRect():caret.getBoundingClientRect();
+  const clip=area.getBoundingClientRect();
+  if(box.bottom>clip.bottom)area.scrollTop+=box.bottom-clip.bottom;
+  else if(box.top<clip.top&&selection.focusNode!==e.target)area.scrollTop+=box.top-clip.top;
+  return;
+ }
  if(edge){
   if(e.ctrlKey)area.scrollTop=e.key==='Home'?0:area.scrollHeight;
   return;
@@ -3997,7 +4024,14 @@ document.addEventListener('keydown',e=>{
   }
  }
 });
-document.addEventListener('copy',e=>{if(e.target.closest('textarea,input'))return;const sel=window.getSelection();if(!sel?.rangeCount||sel.isCollapsed)return;const r=sel.getRangeAt(0),start=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;if(!start.closest('.answer'))return;e.clipboardData.setData('text/plain',readingClipboardRange(wholeReadingFormulaRange(r)));e.preventDefault();});
+document.addEventListener('copy',e=>{if(e.target.closest('textarea,input'))return;const sel=window.getSelection();if(!sel?.rangeCount||sel.isCollapsed)return;const r=sel.getRangeAt(0),start=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;const owner=readingSelectionOwner(start);
+ if(owner?.matches('.question-text,.answer')&&r.startContainer===owner&&r.endContainer===owner&&r.startOffset===0&&r.endOffset===owner.childNodes.length){
+  const text=serializeReadingClipboard(r.cloneContents(),true,false,true);
+  e.clipboardData.setData('text/plain',text&&!text.endsWith('\n')?text+'\n':text);
+ }else if(start.closest('.answer'))e.clipboardData.setData('text/plain',readingClipboardRange(wholeReadingFormulaRange(r)));
+ else return;
+ e.preventDefault();
+});
 $('restore').onclick=()=>{for(const id of [...requests.keys()])stopConversation(id);state=fresh();openTabs=[state.active];migrateSnapshots();persist();$('lab').close();showChat();renderConversation();requestAnimationFrame(()=>$('entries').scrollTop=$('entries').scrollHeight);};
 $('close-lab').onclick=()=>$('lab').close();$('close-copy').onclick=()=>$('copy-dialog').close();
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({basis:DATA.basis,provenance:DATA.provenance,scripted:DATA.playback,...state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='texeed-baseline-transcript.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};

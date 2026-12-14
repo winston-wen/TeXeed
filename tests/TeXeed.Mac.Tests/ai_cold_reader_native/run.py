@@ -108,6 +108,29 @@ def verify_keys(result):
     assert next(trace, None) is None
 
 
+def verify_selection(result, long):
+    rows = result["trace"]
+    assert len(rows) == (17 if long else 12)
+    samples = {"第一问": "第一问 abc\n", "第二问": "第二问 def\n",
+               "甲段": "甲段 first\n乙段 second\n", "丙段": "丙段 third\n丁段 fourth\n"}
+    complete = "".join(f"阅读段落 {i:03}\n" for i in range(1, 201))
+    for row in rows:
+        action = row["action"]
+        if long:
+            if action == "partial":
+                text, y = "读段落 027\n阅读段落 ", 1110.046667
+            else:
+                text = complete
+                y = 1000 if action in ("ctrl", "space", "shiftSpace") else 7125.523333
+        else:
+            text, y = samples[row["target"]], 0
+        assert row["focus"] and row["text"] == text, (row["target"], action, row["text"][:40])
+        assert abs(row["offset"] - y) < .26, (action, row["offset"], y)
+    for i in range(0, len(rows), 3) if not long else [0]:
+        same = rows[i:i+3] if not long else rows[:-1]
+        assert len({(r["location"], r["length"], round(r["lineY"] + r["offset"], 4)) for r in same}) == 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", required=True, type=Path)
@@ -120,7 +143,7 @@ def main():
     baseline.add_argument("--baseline-executable", type=Path)
     parser.add_argument("--with-practice", action="store_true")
     parser.add_argument("--ordinary-first-turn", action="store_true")
-    parser.add_argument("--mode", default="all", choices=("all", "motion", "live", "geometry", "keys"))
+    parser.add_argument("--mode", default="all", choices=("all", "motion", "live", "geometry", "keys", "select", "long-select"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
@@ -129,7 +152,7 @@ def main():
     project.mkdir()
     home.mkdir()
     store = seed(project, core, args.with_practice, args.ordinary_first_turn)
-    if args.mode == "keys":
+    if args.mode in ("keys", "select", "long-select"):
         fixture = json.loads(store.read_text())
         chat = fixture["Conversations"][0]
         chat["Turns"] = chat["Turns"][:1]
@@ -138,10 +161,15 @@ def main():
         turn["Question"] = "核对阅读"
         turn.pop("RevisionHistory", None)
         turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(f"阅读段落 {i:03}" for i in range(1, 201))
+        if args.mode == "select":
+            chat["Turns"] = []
+            for i, (q, a) in enumerate([("第一问 abc", "甲段 first\n\n乙段 second"), ("第二问 def", "丙段 third\n\n丁段 fourth")], 1):
+                chat["Turns"].append(dict(turn, Id=f"cold-{i}", Question=q, Answer=a,
+                    Segments=[{"Id": "answer", "Kind": "final", "Text": a, "CreatedAt": STAMP}]))
         store.write_text(json.dumps(fixture, ensure_ascii=False))
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
-    if args.mode == "keys" and args.measure:
+    if args.mode in ("keys", "select", "long-select") and args.measure:
         env["TEXEED_KEY_METRICS"] = "1"
     if args.with_practice:
         env["TEXEED_TEST_COLD_PRACTICE"] = "1"
@@ -156,11 +184,13 @@ def main():
         pair = {}
         for name, probe in probes[::(-1 if sample % 2 else 1)]:
             trace = run / f"{name}-frames-{sample}.json"
-            result = subprocess.run([probe, project, store, trace, "measure" if args.measure and args.mode != "keys" else args.mode],
+            result = subprocess.run([probe, project, store, trace, "measure" if args.measure and args.mode not in ("keys", "select", "long-select") else args.mode],
                                     env=dict(env, TEXEED_RECORD_COLD_BASELINE="1" if name == "baseline" else "0"),
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if args.mode in ("select", "long-select") and name == "candidate":
+                verify_selection(json.loads(result.stdout), args.mode == "long-select")
             if args.mode == "keys" and name == "candidate":
                 verify_keys(json.loads(result.stdout))
             if not args.measure and args.mode == "geometry":

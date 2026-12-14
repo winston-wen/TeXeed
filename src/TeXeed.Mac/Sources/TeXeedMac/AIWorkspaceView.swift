@@ -1227,7 +1227,14 @@ private extension NSAttributedString.Key {
             guard let self else { return false }
             return openReadingContextMenu(in: transcript)
         }
-        transcript.questionSelectionScope = { [weak self] offset in self?.questionRange(at: offset) }
+        transcript.readingSelectionScope = { [weak self] offset in
+            guard let self else { return nil }
+            if let span = readingSelectionSpan(at: offset) {
+                if case .references = span.owner { return questionRange(at: offset) ?? span.range }
+                return span.range
+            }
+            return questionRange(at: offset)
+        }
         transcript.onRevisionCommand = { [weak self] command in
             guard let panel = self?.focusedRevisionPanel else { return false }
             if command == "z" { _ = panel.undo() }
@@ -6196,6 +6203,22 @@ private extension NSAttributedString.Key {
         return false
     }
 
+    fileprivate func revealReadingSelectionEnd() {
+        let selection = transcript.selectedRange()
+        guard selection.length > 0 else { return }
+        let forward = transcript.selectionAffinity == .downstream
+        let index = forward ? NSMaxRange(selection) - 1 : selection.location
+        guard var row = foldTextRect(NSRange(location: index, length: 1), line: true) else { return }
+        // The document-end pointer uses the last line box. An insertion
+        // point inside a paragraph uses its natural character rectangle.
+        if readingSelectionSpan(at: index)?.range.upperBound != index + 1,
+           let top = forwardProseEdge(at: index, in: transcript) {
+            row.origin.y = top
+            row.size.height = AIReadingTypography.naturalLineHeight
+        }
+        revealFocusRect(row)
+    }
+
     private func saveReadingSelection() {
         guard !changingReadingStorage, let text = transcript.textStorage?.mutableString else { return }
         let selected = transcript.selectedRange()
@@ -7324,7 +7347,7 @@ private extension NSAttributedString.Key {
     var onFormulaScroll: ((NSEvent) -> Bool)?
     var contextMenu: ((NSEvent) -> NSMenu?)?
     var contextMenuKey: (() -> Bool)?
-    var questionSelectionScope: ((Int) -> NSRange?)?
+    var readingSelectionScope: ((Int) -> NSRange?)?
     var annotationSelected: (() -> Void)?
     var annotationCancelled: (() -> Void)?
     var onLayout: (() -> Void)?
@@ -7874,6 +7897,12 @@ private extension NSAttributedString.Key {
             copy(nil)
             return
         }
+        if readingSelectionScope != nil,
+           event.modifierFlags.intersection([.control, .shift, .command, .option]) == .control,
+           event.charactersIgnoringModifiers?.lowercased() == "a" {
+            selectAll(nil)
+            return
+        }
         if !annotationMarking, [36, 76].contains(event.keyCode), !event.isARepeat {
             let modifiers = event.modifierFlags.intersection([.control, .shift, .command, .option])
             if (modifiers.isEmpty || modifiers == .shift), onRevisionLockedInsert?(modifiers == .shift) == true { return }
@@ -7897,11 +7926,12 @@ private extension NSAttributedString.Key {
         // responds to page commands when the user focuses the gutter.
         let flags = event.modifierFlags.intersection([.control, .shift, .command, .option])
         if !isEditable, !annotationMarking, onVerticalNavigation != nil,
-           (flags.isEmpty && [125,126,115,119,116,121,49].contains(event.keyCode)
+           (flags.isEmpty && [123,124,125,126,115,119,116,121,49].contains(event.keyCode)
             || flags == .control && [115,119].contains(event.keyCode)
             || flags == .shift && event.keyCode == 49),
            (delegate as? AIWorkspaceView)?.isAnswerText(selectedRange().location) == true {
             onVerticalNavigation?(false)
+            if event.keyCode != 49 { (delegate as? AIWorkspaceView)?.revealReadingSelectionEnd() }
             onVerticalNavigation?(true)
             return
         }
@@ -8249,8 +8279,11 @@ private extension NSAttributedString.Key {
     }
 
     override func selectAll(_ sender: Any?) {
-        if let scope = questionSelectionScope?(selectedRange().location) { setSelectedRange(scope) }
-        else { super.selectAll(sender) }
+        guard let readingSelectionScope else { super.selectAll(sender); return }
+        guard let scope = readingSelectionScope(selectedRange().location), scope != selectedRange() else { return }
+        // Each MarkdownView owns its selection. Selecting it does not scroll
+        // until a navigation key asks to reveal its active end.
+        setSelectedRange(scope, affinity: .downstream, stillSelecting: false)
     }
 
     override var writablePasteboardTypes: [NSPasteboard.PasteboardType] { [.string] }

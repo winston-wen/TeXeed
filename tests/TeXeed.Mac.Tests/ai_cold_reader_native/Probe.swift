@@ -60,11 +60,81 @@ private struct ColdReaderProbe {
         }
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "keys" ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : mode == "keys" || mode == "long-select" ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
         try await Task.sleep(for: .milliseconds(220))
+        if mode == "select" || mode == "long-select" {
+            let board = NSPasteboard.withUniqueName()
+            defer { board.releaseGlobally() }
+            let long = mode == "long-select"
+            let targets = long ? ["阅读段落 027"] : ["第一问", "甲段", "第二问", "丙段"]
+            var rows = [[String:Any]]()
+            var sync = 0.0, elapsed = 0.0
+            var allocation = 0
+            for target in targets {
+                let index = (reader.string as NSString).range(of:target).location
+                try check(index != NSNotFound, "missing target")
+                let rect = manager.lineFragmentUsedRect(forGlyphAt:manager.glyphIndexForCharacter(at:index), effectiveRange:nil)
+                scroll.contentView.scroll(to:NSPoint(x:0,y:long ? 1000 : 0))
+                scroll.reflectScrolledClipView(scroll.contentView)
+                try await Task.sleep(for:.milliseconds(80))
+                let origin = reader.textContainerOrigin
+                let point = NSPoint(x:68,y:rect.midY+origin.y)
+                try check(viewport().contains(point), "click offscreen")
+                func mouse(_ type:NSEvent.EventType) -> NSEvent {
+                    NSEvent.mouseEvent(with:type,location:reader.convert(point,to:nil),modifierFlags:[],
+                        timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,
+                        context:nil,eventNumber:1,clickCount:1,pressure:1)!
+                }
+                NSApp.postEvent(mouse(.leftMouseUp),atStart:true)
+                window.sendEvent(mouse(.leftMouseDown))
+                try await Task.sleep(for:.milliseconds(80))
+                try check(window.firstResponder === reader,"click failed")
+                let actions = long ? ["ctrl","ctrl","page","escape","menu","up","down","left","right",
+                    "pageUp","home","end","ctrlHome","ctrlEnd","space","shiftSpace","partial"] : ["ctrl","ctrl","menu"]
+                let codes: [String:(UInt16,Int)] = ["up":(126,0xf700), "down":(125,0xf701),
+                    "left":(123,0xf702),"right":(124,0xf703),"page":(121,0xf72d),"pageUp":(116,0xf72c),
+                    "partial":(116,0xf72c),"home":(115,0xf729),"end":(119,0xf72b),"ctrlHome":(115,0xf729),
+                    "ctrlEnd":(119,0xf72b),"space":(49,32),"shiftSpace":(49,32),"escape":(53,27)]
+                let delay = ProcessInfo.processInfo.environment["TEXEED_KEY_METRICS"] == "1" ? 20 : 180
+                for (i,action) in actions.enumerated() {
+                    if long && i >= 5 {
+                        if action == "partial" {
+                            let range = (reader.string as NSString).range(of:"读段落 027\n\n阅读段落 ")
+                            try check(range.location != NSNotFound, "partial range")
+                            reader.setSelectedRange(range, affinity:.downstream, stillSelecting:false)
+                        }
+                        scroll.contentView.scroll(to:NSPoint(x:0,y:action == "partial" ? 3000 : 1000))
+                        scroll.reflectScrolledClipView(scroll.contentView)
+                    }
+                    let (code,scalar) = codes[action] ?? (0,97)
+                    let key = String(Unicode.Scalar(scalar)!)
+                    let flags: NSEvent.ModifierFlags = action.hasPrefix("ctrl") ? .control : action == "shiftSpace" ? .shift : []
+                    let event = NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:flags,
+                        timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,
+                        characters:key,charactersIgnoringModifiers:key,isARepeat:false,keyCode:code)!
+                    let before = heap(), start = ContinuousClock.now
+                    if action == "menu" { reader.selectAll(nil) }
+                    else { window.sendEvent(event) }
+                    sync += milliseconds(since:start)
+                    try await Task.sleep(for:.milliseconds(delay))
+                    elapsed += milliseconds(since:start)
+                    allocation += heap()-before
+                    let range = reader.selectedRange()
+                    board.clearContents()
+                    let copied = reader.writeSelection(to:board,types:[.string]) ? board.string(forType:.string) ?? "" : ""
+                    rows.append(["target":target,"action":action,"location":range.location,"length":range.length,
+                        "text":copied,"offset":viewport().minY,"lineY":rect.minY+origin.y-viewport().minY,
+                        "focus":window.firstResponder === reader])
+                }
+            }
+            let visible = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let data: [String:Any] = ["trace":rows,"metrics":[sync,elapsed,Double(allocation),Double(visible.count),Double(visible.filter { $0 is NSControl }.count)]]
+            print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
+            return
+        }
         if mode == "keys" {
             let rows = try (1...200).map { n -> NSRect in
                 let index = (reader.string as NSString).range(of: String(format: "阅读段落 %03d", n)).location

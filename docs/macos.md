@@ -401,6 +401,8 @@ Windows 会话的分栏书签与批注可在 Mac 宽窄布局中恢复到原段�
 
 ### AI 回答的键盘焦点
 
+在普通提问或回答中按 Ctrl+A、⌘A 或使用「编辑 → 全选」，只选中当前提问或当前回答控件。再次全选仍保持相同范围。复制时保留末尾换行，普通段落之间只换行一次。长回答全选后暂时保留阅读位置。此时按方向键、PageUp、PageDown、Home 或 End，阅读区以最小位移显示选区活动端。空格不触发定位。[长短问答的选区和复制](../tests/performance-baselines/macos-ai-reader-select-all-20261214/)
+
 点击普通回答文字或同一行正文右侧空白时，焦点留在回答。要用键盘翻页，点击正文左侧空白，让外层阅读区取得焦点。此时上下方向键每次滚动 16 点，PageUp 和 PageDown 每次滚动一屏，Ctrl+Home 和 Ctrl+End 到达开头和末尾。Home、End 和空格不改变纵向位置。[两端焦点及末尾分隔线复测](../tests/performance-baselines/macos-ai-reader-keys-20261214/)
 
 ### 书签与跳转
