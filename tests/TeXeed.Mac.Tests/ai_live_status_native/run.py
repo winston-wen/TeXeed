@@ -21,14 +21,16 @@ def main():
     cli.add_argument("--executable", type=Path)
     cli.add_argument("--debug", action="store_true")
     cli.add_argument("--pairs", type=int, default=0)
+    cli.add_argument("--retry", action="store_true", help="exercise the stopped reply footer")
     args = cli.parse_args()
+    source = "Retry.swift" if args.retry else "Probe.swift"
     args.output.mkdir(parents=True, exist_ok=True)
     here = Path(tempfile.mkdtemp(prefix="reply-foot-", dir=args.output.resolve()))
     print("Evidence:", here, flush=True)
     build = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
     build.__globals__["HERE"] = HERE
     flags = ("-Onone", "-j", "8") if args.debug else ("-O", "-j", "5")
-    apps = {"candidate": args.executable or build(ROOT, here/"candidate", "Probe.swift", flags, foreground=False)}
+    apps = {"candidate": args.executable or build(ROOT, here/"candidate", source, flags, foreground=False)}
     if args.baseline_executable:
         apps["baseline"] = args.baseline_executable
     elif args.baseline:
@@ -36,7 +38,7 @@ def main():
         ref.mkdir()
         data = subprocess.check_output(["git", "archive", args.baseline, SOURCE], cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", ref], input=data, check=True)
-        apps["baseline"] = build(ref, here/"baseline", "Probe.swift", flags, foreground=False)
+        apps["baseline"] = build(ref, here/"baseline", source, flags, foreground=False)
     for exe in apps.values():
         fonts = exe.parent.parent/"Resources/Assets/Fonts"
         fonts.mkdir(parents=True, exist_ok=True)
@@ -50,7 +52,9 @@ def main():
             home = here/f"{i}-{label}"
             home.mkdir()
             env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(home/"core"))
-            command = [exe.resolve(), *(["--record"] if label == "baseline" else [])]
+            # Validate the candidate during warmup, then time the same sampling path on both sides.
+            record = label == "baseline" or (args.retry and i > 0)
+            command = [exe.resolve(), *(["--record"] if record else [])]
             value = subprocess.run(command, env=env, capture_output=True, text=True, timeout=25)
             (home/"run.log").write_text(value.stderr)
             if value.returncode:

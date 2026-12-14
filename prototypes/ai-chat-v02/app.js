@@ -675,7 +675,20 @@ function alignPendingIndicator(){
   dot.style.transform='translateY('+(previous+baseline+(metrics.actualBoundingBoxDescent-metrics.actualBoundingBoxAscent)/2-box.top-box.height/2)+'px)';
  }
 }
+// The retry row wraps the entire timestamp as one item, sized to its longest line.
+function fitRetryStamps(scope){
+ for(const retry of scope.querySelectorAll('.answer-time > .retry-turn')){
+  const stamp=retry.previousElementSibling;
+  if(!stamp?.matches('.reply-stamp'))continue;
+  stamp.style.removeProperty('width');
+  if(stamp.getBoundingClientRect().height<=26.5)continue;
+  const range=document.createRange();
+  range.selectNodeContents(stamp);
+  stamp.style.width=range.getBoundingClientRect().width+'px';
+ }
+}
 function alignReadingInk(headingsChanged=true,scope=document){
+ fitRetryStamps(scope);
  const questions=[...scope.querySelectorAll('.question')],headings=headingsChanged?[...scope.querySelectorAll('.heading-label')]:[];
  if(!questions.length&&!headings.length)return;
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');

@@ -113,7 +113,25 @@ import AppKit
                           near(rule[1]-row[1]-row[3],16) && near(rule[3],1),
                           "Footer hierarchy does not match KUMA: \(geometry)")
                 expectedFocus = footer
+                let space = !recording && ProcessInfo.processInfo.environment["TEXEED_RETRY_SPACE"] == "1"
+                let down = try needed(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    characters: " ", charactersIgnoringModifiers: " ", isARepeat: false, keyCode: 49), "Space down")
+                let up = try needed(NSEvent.keyEvent(with: .keyUp, location: .zero, modifierFlags: [],
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    characters: " ", charactersIgnoringModifiers: " ", isARepeat: false, keyCode: 49), "Space up")
+                if space {
+                    try check(window.makeFirstResponder(retry), "Cannot focus retry")
+                    retry.keyDown(with: down)
+                    try check(retry.isHighlighted && Self.button("停止", view) == nil, "Retry sent on key-down")
+                    _ = window.makeFirstResponder(footer)
+                    _ = window.makeFirstResponder(retry)
+                    retry.keyUp(with: up)
+                    try check(!retry.isHighlighted && Self.button("停止", view) == nil, "Blur did not cancel Space")
+                    retry.keyDown(with: down)
+                }
                 invoke = {
+                    if space { retry.keyUp(with: up); return }
                     if index == 0 { retry.performClick(nil); return }
                     _ = window.makeFirstResponder(retry)
                     if let enter = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],

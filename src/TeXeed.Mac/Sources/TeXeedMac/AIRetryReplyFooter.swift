@@ -153,7 +153,7 @@ import CoreText
 
     func apply(_ palette: Palette) {
         self.palette = palette
-        line = CTLineCreateWithAttributedString(AIConversationIntroText.label(title, size: 13, color: palette.practiceGrade))
+        line = CTLineCreateWithAttributedString(AIConversationIntroText.label(title, size: 13, color: palette.chatHeading))
         needsDisplay = true
     }
 
@@ -174,29 +174,33 @@ import CoreText
         let modifiers = event.modifierFlags
         if event.keyCode == 48, modifiers.intersection([.command, .option, .control]).isEmpty,
            traverse?(modifiers.contains(.shift)) == true { return }
-        if modifiers.intersection([.command, .option, .shift, .control]).isEmpty,
-           [36, 49, 76].contains(event.keyCode) {
-            if !event.isARepeat { fire?() }
-        } else {
-            super.keyDown(with: event)
+        // WPF activates on each Enter key-down while the retry command is still available.
+        if [36, 76].contains(event.keyCode),
+           modifiers.intersection([.command, .option, .control, .shift]).isEmpty {
+            if isEnabled && !isHiddenOrHasHiddenAncestor { fire?() }
+            return
         }
+        // ActionButton releases Space on key-up and cancels it on focus loss.
+        super.keyDown(with: event)
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        let opacity: CGFloat = isHighlighted ? 0.7 : 1
+        guard let line, let cg = NSGraphicsContext.current?.cgContext else { return }
+        cg.saveGState()
+        if isHighlighted {
+            cg.setAlpha(0.7)
+            cg.beginTransparencyLayer(auxiliaryInfo: nil)
+        }
         if hover {
-            palette.composerChoiceHover.withAlphaComponent(opacity).setFill()
+            palette.composerChoiceHover.setFill()
             NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
         }
-        let activeLine = hover ? CTLineCreateWithAttributedString(
-            AIConversationIntroText.label(title, size: 13, color: palette.ink.withAlphaComponent(opacity))) : line
-        guard let activeLine, let cg = NSGraphicsContext.current?.cgContext else { return }
-        cg.saveGState()
         cg.clip(to: bounds)
         cg.textMatrix = isFlipped ? CGAffineTransform(scaleX: 1, y: -1) : .identity
         let rise: CGFloat = 13.326
         cg.textPosition = CGPoint(x: 4, y: isFlipped ? rise : bounds.height - rise)
-        CTLineDraw(activeLine, cg)
+        CTLineDraw(line, cg)
+        if isHighlighted { cg.endTransparencyLayer() }
         cg.restoreGState()
     }
 }

@@ -266,7 +266,8 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .turn-time:has(>.retry-turn) { display:flex; flex-wrap:wrap; align-items:center }
 .retry-turn { flex:none; font:var(--meta-font)/16.9px var(--reading-face,var(--sans)); min-height:0; color:#d8c09b; background:transparent; border:0; padding:0 4px; margin:0 0 0 12px; border-radius:4px; white-space:pre; cursor:pointer }
 :root[data-theme="light"] .retry-turn { color:#8b6428 }
-.retry-turn:hover { color:var(--ink); background:var(--hover) }
+.retry-turn:hover { background:#4b4242 }
+:root[data-theme="light"] .retry-turn:hover { background:#ddf4ff }
 .retry-turn:active { opacity:.7 }
 .answer { --answer-paragraph-gap:10px }
 .answer>.passage:not(:last-child) { margin-bottom:var(--answer-paragraph-gap) }
