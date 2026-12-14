@@ -58,6 +58,13 @@ catch { console.log('SKIP composer queue browser: Playwright unavailable'); proc
     const two = await expectDock(2,false);
     near(two.editor.y,one.editor.y);
 
+    for(const [theme,ink,muted] of [['light','rgb(31, 35, 40)','rgb(101, 109, 118)'],['dark','rgb(255, 241, 243)','rgb(195, 183, 184)']]){
+      const colors=await page.evaluate(theme=>{
+        document.documentElement.dataset.theme=theme;
+        return ['.composer-queue-row .composer-queue-label','.composer-queue-row button','#composer-queue-heading'].map(s=>getComputedStyle(document.querySelector(s)).color);
+      },theme);
+      assert.deepEqual(colors,[ink,ink,muted]);
+    }
     const first = rows.first(), second = rows.nth(1);
     const actions = first.locator('button');
     assert.deepEqual(await actions.allTextContents(), ['×','转为引导','↓','↑','编辑']);

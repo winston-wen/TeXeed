@@ -290,7 +290,7 @@ import CoreText
     }
 
     func apply(_ palette: Palette) {
-        label.display(title, heading: isHeader, ink: isHeader ? palette.muted : palette.ink)
+        label.display(title, heading: isHeader, ink: isHeader ? palette.chatMuted : palette.chatInk)
         for item in buttons { item.view.apply(palette) }
         needsLayout = true
     }
@@ -379,6 +379,7 @@ import CoreText
 }
 
 @MainActor private final class AIQueueCommand: AIBranchNavigationButton {
+    override func titleColor(_ palette: Palette) -> NSColor { palette.chatInk }
     var tab: ((Bool) -> Bool)?
     override var acceptsFirstResponder: Bool { isEnabled }
 
@@ -446,9 +447,9 @@ import CoreText
         self.palette = palette
         input.font = NSFont(descriptor: AIComposerTypography.font(dark: palette.dark).fontDescriptor, size: 13)
         scroll.layer?.borderColor = palette.line.cgColor
-        input.textColor = palette.ink
+        input.textColor = palette.chatInk
         input.backgroundColor = palette.sidebar
-        input.insertionPointColor = palette.ink
+        input.insertionPointColor = palette.chatInk
         commit.apply(palette)
     }
 

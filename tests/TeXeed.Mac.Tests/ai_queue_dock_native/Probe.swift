@@ -1,0 +1,89 @@
+import AppKit
+
+@main @MainActor struct QueueDockProbe {
+    static func all(_ view:NSView) -> [NSView] { [view] + view.subviews.flatMap(all) }
+
+    static func heap() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil,&stats)
+        return Int(stats.size_in_use)
+    }
+
+    static func main() {
+        _ = NSApplication.shared
+        NSApp.setActivationPolicy(.prohibited)
+        Task { @MainActor in
+            do { try await run(); exit(0) }
+            catch { FileHandle.standardError.write(Data("\(error)\n".utf8)); exit(1) }
+        }
+        NSApp.run()
+    }
+
+    static func run() async throws {
+        let args = CommandLine.arguments
+        let evidence = URL(fileURLWithPath: args[1])
+        let verify = args.contains("--verify")
+        let window = NSWindow(contentRect:NSRect(x:0,y:0,width:860,height:727), styleMask:.borderless,
+                              backing:.buffered,defer:false)
+        window.alphaValue = 0
+        let dock = AIFollowUpQueueView(frame:NSRect(x:0,y:0,width:824,height:120))
+        window.contentView!.addSubview(dock)
+        window.orderFront(nil)
+        func layout() {
+            dock.setFrameSize(NSSize(width:dock.frame.width,height:dock.intrinsicContentSize.height))
+            window.contentView?.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+        }
+        func buttons() -> [NSButton] { all(dock).compactMap { $0 as? NSButton } }
+        func button(_ title:String) -> NSButton { buttons().first { $0.title == title }! }
+        func field() -> NSTextView { all(dock).compactMap { $0 as? NSTextView }.first! }
+        func row(_ i:Int) -> NSView { all(dock).first { $0.accessibilityIdentifier() == "TeXeed.AI.FollowUp.q\(i)" }! }
+        func message(_ i:Int) -> NSTextField { all(row(i)).compactMap { $0 as? NSTextField }.first! }
+        func state(_ n:Int, paused:Bool = true) -> AIFollowUpState {
+            let items = (0..<n).map { i in
+                AIFollowUpItem(id:"q\(i)",kind:i == 2 ? "steer":"queue",
+                    prompt:i == 1 ? String(repeating:"长消息 alpha 123 ", count:12) : "第 \(i+1) 条消息",
+                    state:i == 2 ? "dispatching":"pending",entryCount:i == 1 ? 2:0,error:nil,targetTurnId:nil)
+            }
+            return AIFollowUpState(paused:paused,pauseReason:paused ? "暂停测试":nil,canDispatch:false,items:items,error:nil)
+        }
+        var report = [String:[String:Double]]()
+        func measure(_ stage:String, _ action:()->Void) async throws {
+            let before = heap(), start = ProcessInfo.processInfo.systemUptime
+            action()
+            layout()
+            let sync = ProcessInfo.processInfo.systemUptime-start
+            try await Task.sleep(for:.milliseconds(60))
+            layout()
+            let controls = all(dock).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            report[stage] = ["syncMs":sync*1000,"settledMs":(ProcessInfo.processInfo.systemUptime-start)*1000,
+                             "liveBytes":Double(heap()-before),"controls":Double(controls.count)]
+        }
+        let three = state(3), many = state(12)
+        dock.setSteering(available:true,dispatching:[],accepted:[])
+        try await measure("show") { dock.display(three,reset:true) }
+        try await measure("light") { dock.applyTheme(Palette(dark:false)) }
+        try await measure("edit") {
+            let edit = button("编辑")
+            _ = edit.sendAction(edit.action,to:edit.target)
+        }
+        precondition(field().string == "第 1 条消息")
+        if verify { precondition(field().textColor == Palette(dark:false).chatInk) }
+        dock.finishEdit("q0")
+        try await measure("overflow") { dock.display(many,reset:false) }
+        if verify {
+            for width in [824,344] {
+                dock.setFrameSize(NSSize(width:CGFloat(width),height:dock.frame.height))
+                for dark in [false,true] {
+                    dock.applyTheme(Palette(dark:dark))
+                    layout()
+                    let heading = all(dock).compactMap { $0 as? NSTextField }.first { $0.stringValue.hasPrefix("待处理消息") }!
+                    for (name,view) in [("heading",heading as NSView),("message",message(0)),("button",button("编辑"))] {
+                        try view.dataWithPDF(inside:view.bounds).write(to:evidence.appendingPathComponent("\(name)-\(width)-\(dark).pdf"))
+                    }
+                }
+            }
+        }
+        FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject:report,options:.sortedKeys))
+    }
+}

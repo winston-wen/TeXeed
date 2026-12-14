@@ -83,6 +83,7 @@ import CoreText
     private var tracking: NSTrackingArea?
     private var hovering = false
     private var palette = Palette(dark: true)
+    func titleColor(_ palette: Palette) -> NSColor { drawsBorder ? palette.ink : palette.chatInk }
     var drawsBorder = true
     var horizontalInkOffset: CGFloat = 0.333
     var attributedLabel: ((NSColor) -> NSAttributedString)?
@@ -145,7 +146,7 @@ import CoreText
             outline.lineWidth = 1
             outline.stroke()
         }
-        let foreground = (drawsBorder ? palette.ink : palette.chatInk).withAlphaComponent(opacity)
+        let foreground = titleColor(palette).withAlphaComponent(opacity)
         let label = attributedLabel?(foreground) ?? AIBranchNavigationTypography.label(title, size: 13, ink: foreground)
         guard let drawing = NSGraphicsContext.current?.cgContext else { return }
         let line = CTLineCreateWithAttributedString(label)

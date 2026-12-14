@@ -3557,3 +3557,7 @@ Ctrl+PageUp、Ctrl+PageDown 在只读来源中滚动一个正文视口。普通�
 ### macOS 0.6.42 build 350 对齐引用与附件滚动条的活动状态和停滚计时
 
 弹层尚未获得键盘焦点时也跟踪滑块悬停。正文实际移动才刷新 500 ms 倒计时，释放指针不延长计时。[测量与回归](../tests/performance-baselines/macos-ai-source-scroll-state-20261215/)
+
+### macOS 0.6.42 build 351 统一排队消息区的主题文字颜色
+
+标题取会话灰色，排队、引导、操作按钮与编辑框取会话文字色。[测量与回归](../tests/performance-baselines/macos-ai-queue-colors-20261215/)
