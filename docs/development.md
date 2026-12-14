@@ -23,6 +23,32 @@ dotnet run --project src/TeXeed.App -c Release --no-build
 
 ## 验证
 
+### Windows build
+
+在可交互的 Windows 桌面使用 PowerShell 7.2 或更高版本。完整运行需要 .NET 10 SDK、Node.js 24、npm、7-Zip 和 Windows 自带的 curl、tar。首次运行要联网。WPF 测试会移动鼠标、使用剪贴板和切换窗口。
+
+```powershell
+pwsh -NoProfile -File ./scripts/test-windows.ps1
+pwsh -NoProfile -File ./scripts/test-windows.ps1 -Suite Formula
+```
+
+第一条命令依次运行全部分组，第二条只复测公式组。GitHub Actions 在独立的 Windows 环境并行调用同一入口。
+
+| 分组 | 覆盖范围 |
+| --- | --- |
+| Core | 锁定依赖还原、解决方案构建、核心、编辑器、PDF 和发布脚本 |
+| Reading | 设置、上下文压缩、编译、滚动、公式布局、焦点及重试 |
+| Workspace | 标签、分栏、追问、改稿、表格、表单与恢复 |
+| Formula | 实际生成公式矢量图，验证批注生命周期与异步排版 |
+| Browser | 原型启动、编辑、折叠、批注、压缩进度及长会话加载 |
+| Full | 完整 WPF 集成回归 |
+
+`scripts/setup-test-tex.ps1` 为文档编译准备 Tectonic。公式组使用独立的 TinyTeX、AMS 和 dvisvgm，把 LaTeX 生成的 DVI 转成 SVG。工具放在 `.tools/`，按固定 SHA-256 校验，仅在测试进程内调整搜索路径。公式组在 Actions 缓存下载包，逐次校验再解压。浏览器组在本地目录安装固定版本的 Playwright，优先使用 Chrome，没有时安装 Chromium。
+
+单项失败会保留退出状态并继续同组其余测试。还原、构建或依赖安装失败会停止所依赖的分组。每次使用新的 `artifacts/windows-tests/<组名>-<随机标识>/<测试名>/`，其中 `test.log` 记录进程输出。Actions 失败时上传该组日志和截图。按失败清单复测，不能复用此前已生成的公式或会话状态替代冷启动。
+
+### 单独运行测试项目
+
 ```powershell
 dotnet run --project tests/TeXeed.Tests -c Release --no-build
 dotnet run --project tests/TeXeed.EditorTests -c Release --no-build
@@ -75,7 +101,7 @@ dotnet run --project tests/TeXeed.AppTests -c Release --no-build
 
 发布前核对版本号、构建、测试和产物，提交源码快照。源码包含主题、锁文件和许可证；发布二进制、个人配置与测试输出放在忽略目录中。组件许可证见 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)。
 
-推送到 `main` 后，GitHub Actions 在 Windows 上还原锁文件、构建，运行核心、编辑器、PDF、发布脚本及应用专项测试，并生成共享运行时 ZIP 和 SHA-256 文件。GitHub Release 等待这些检查及完整 WPF 集成回归通过，再以 `v<版本>` 创建。完整回归失败时，可在该次 Actions 运行的 `TeXeed-full-ui-diagnostics` 制品查看日志和截图。验证 PDF 跟随时对照实际 SyncTeX 目标和渲染可见页，窗口高度和缩放只用于计算目标位置。
+推送到 `main` 后，GitHub Actions 由 `build` 生成对应提交的共享运行时 ZIP 和 SHA-256 文件。`build`、`checks` 的全部四组及 `full-ui-regression` 均通过后才能创建 `v<版本>` 的 GitHub Release。完整回归失败时，可在该次 Actions 运行的 `TeXeed-full-ui-diagnostics` 制品查看日志和截图。验证 PDF 跟随时对照实际 SyncTeX 目标和渲染可见页，窗口高度和缩放只用于计算目标位置。
 
 更改版本号后通过正常提交和推送触发发布。预发布版本标记为 prerelease。同名标签必须指向同一提交。PR 和手动运行只构建、执行测试和上传 Actions 制品。
 

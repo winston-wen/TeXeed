@@ -65,7 +65,7 @@ import Darwin
             let frame = try need(waitingBox, "in-turn live reply status")
             let glow = try need(waitingLamp, "real vector lamp")
             try check(frame[0] == 56 && abs(frame[1] - 109.913) < 0.9 &&
-                      abs(frame[2] - 780) < 0.55 && abs(frame[3] - 43.5) < 0.1, "Wrong status frame \(frame)")
+                      abs(frame[2] - 802) < 0.55 && abs(frame[3] - 43.5) < 0.1, "Wrong status frame \(frame)")
             try check(abs(glow[0] - 134.667) < 0.2 && abs(glow[1] - frame[1] - 9.407) < 0.2 &&
                       glow[2] == 13 && glow[3] == 13, "Lamp is off the actual ink axis: \(glow)")
             try check(waiting?.superview === reader && waitingClip == idleClip, "Waiting displaced the reader or lived outside it")
@@ -98,13 +98,46 @@ import Darwin
         }
         let afterText = status().map(rect)
         let activeControls = all(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        window.setContentSize(NSSize(width: 420, height: 727))
+        try await settle()
+        let original = reader.string
+        let phases = ["正在压缩较早会话（1/1）", "正在压缩工作上下文（已完成 0/3）",
+                      "正在压缩工作上下文（已完成 0/3） · 第 2 段：网络连接中断，1 秒后重试 · 第 1 次",
+                      "正在压缩工作上下文（已完成 1/3）", "正在压缩工作上下文（已完成 2/3）",
+                      "正在合并分段摘要（1/1）", "等待 AI 响应", "正在生成回复"]
+        var compression = [[[CGFloat]]]()
+        let started = ContinuousClock.now, initial = heap()
+        var dispatch = 0.0
+        for (i, text) in phases.enumerated() {
+            let eventStart = ContinuousClock.now
+            phase(text)
+            dispatch += ms(eventStart)
+            try await settle()
+            let footer = try need(status(), "compression progress")
+            let box = rect(footer), light = rect(try need(lamp, "compression lamp"))
+            compression.append([box, light])
+            if !control {
+                try check(footer === waiting && footer.superview === reader && reader.string == original &&
+                          footer.accessibilityValue() as? String == text, "Compression changed the transcript")
+                let referenceX: [Int: CGFloat] = [1: 268.65, 2: 202.17, 3: 268.65, 4: 268.65, 6: 134.67]
+                if let left = referenceX[i] {
+                    try check(abs(light[0] - left) < 0.2, "Compression lamp position at \(i): \(light)")
+                }
+                try check(abs(box[0] - 56) < 0.5 && abs(box[2] - 346) < 0.5 && abs(box[3] - (i == 2 ? 70 : 43.5)) < 0.5 &&
+                          light[0] + light[2] <= box[0] + box[2] + 0.5 &&
+                          abs(light[1] - box[1] - (i == 2 ? 26.5 : 0) - 9.407) < 2,
+                          "Wrong compression footer or lamp at \(i): \(box) \(light)")
+            }
+        }
+        let elapsed = ms(started), compressionHeap = heap() - initial
         view.setActivity("", sending: false)
         try await settle()
         try check(status() == nil || control, "Completed status left a lamp in the reading area")
-        return ["idleClip": idleClip, "waitingClip": waitingClip, "waiting": waitingBox as Any? ?? NSNull(),
+        return ["compression": compression, "idleClip": idleClip, "waitingClip": waitingClip, "waiting": waitingBox as Any? ?? NSNull(),
                 "lamp": waitingLamp as Any? ?? NSNull(), "afterText": afterText as Any? ?? NSNull(),
                 "measurement": ["syncPhaseMs": sync, "phaseNetHeap": net,
-                                "activeViews": activeControls]]
+                                "activeViews": activeControls, "compressionMs": dispatch,
+                                "settledMs": elapsed, "compressionNetHeap": compressionHeap]]
     }
 
     static func need<T>(_ value: T?, _ name: String) throws -> T {

@@ -75,6 +75,13 @@ internal static partial class Program
             throw new InvalidOperationException("UI tests require an isolated AI credentials directory.");
         Console.WriteLine("Isolated test AI home: " + expectedAiHome);
         File.WriteAllText(Path.Combine(config, "settings.json"), JsonSerializer.Serialize(new AppSettings { LivePreview = false }));
+        if (args.Contains("--ai-context-compression-only"))
+        {
+            CheckAiCompressionAsync().GetAwaiter().GetResult();
+            CheckAiFormContextAsync().GetAwaiter().GetResult();
+            CheckAiHistoricalAttachmentsAsync().GetAwaiter().GetResult();
+            return 0;
+        }
         if (args.Contains("--ai-steering-only"))
         {
             CheckAiSteeringAsync().GetAwaiter().GetResult();

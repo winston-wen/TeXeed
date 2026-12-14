@@ -317,7 +317,8 @@ async function snapshot(page, file) {
       assert.equal(await agy.locator('#composer').inputValue(),revisionDraft);
       assert.equal(await agy.evaluate(()=>current().turns.length),1);
       await settings(); await agy.getByRole('button',{name:'删除 '+label,exact:true}).click();
-      assert.match(await agy.locator('#workspace-delete-target').textContent(),/不会退出 CLI 登录/);
+      assert.equal(await agy.locator('#workspace-delete-target').textContent(),'删除「'+label+'」？');
+      assert.match(await agy.locator('#workspace-delete-detail').innerText(),/不会退出 Antigravity CLI 登录/);
       await agy.locator('#workspace-delete-cancel').click();
       assert.equal((await stored()).activeId,profile.id);
       await agy.getByRole('button',{name:'删除 '+label,exact:true}).click();

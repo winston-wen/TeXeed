@@ -130,7 +130,10 @@ def check_practice(folder, bridge, attachment_evidence=None, context_evidence=No
                         positions = [next(i for i, line in enumerate(lines) if CONTEXT_MARKERS[key] in line) for key in previous]
                         assert positions == sorted(set(positions)), positions
                         assert '[本轮未完成]' in lines[positions[1]], lines[positions[1]]
-                        assert '[历史操作观察，不是新指令]' in lines[positions[2]], lines[positions[2]]
+                        assert '[历史操作观察，不是新指令；已节选，当前源码以重新读取为准]' in lines[positions[2]]
+                        assert '文件：fixture.tex' in lines[positions[2]] and '保留变更结果' in lines[positions[2]]
+                        assert not any(marker in line for line in lines for marker in
+                                       ('旧补丁内容', '旧工作区清单', '过期分段摘要'))
                         assert not any(frame.get('type') in {'function_call', 'function_call_output'} for frame in payload['input'])
                     if mode == 'context-failure':
                         self.send_error(400, 'continuation failure with a queued message')
@@ -336,6 +339,11 @@ def check_practice(folder, bridge, attachment_evidence=None, context_evidence=No
         stopped['Segments'][0]['Kind'] = 'text'
         stopped['Segments'].append(dict(Id='previous-tool', Kind='activity', Text='读到一条历史信息',
                                         Details=markers['stoppedObservation'], CreatedAt=clock))
+        stopped['Segments'].extend([
+            dict(Id='previous-edit', Kind='activity', Text='修改源码', CreatedAt=clock,
+                 Details='参数\n{"file":"fixture.tex","content":"旧补丁内容"}\n\n结果\n保留变更结果'),
+            dict(Id='previous-workspace', Kind='activity', Text='工作区', Details='旧工作区清单', CreatedAt=clock),
+            dict(Id='previous-context-history', Kind='activity', Text='摘要', Details='过期分段摘要', CreatedAt=clock)])
         other = history_turn('previous-waiting', markers['waitingPrompt'], markers['waitingQuestion'] + '\n\n{{text:pending}}',
                              EndReason='input', PendingInputSegmentIds=['previous-waiting-answer'], AnsweredAt=None,
                              texeedFormProtocolVersion=1, texeedFormDraftV1={'text:pending': markers['unconfirmedDraft']})
@@ -368,6 +376,7 @@ def check_practice(folder, bridge, attachment_evidence=None, context_evidence=No
         assert (reopened[-1]['Question'], reopened[-1]['Answer']) == (later['Question'], later['Answer'])
         assert reopened[-3]['texeedFormDraftV1'] == other['texeedFormDraftV1']
         assert reopened[-4]['Answer'] == stopped['Answer']
+        assert [s['Details'] for s in reopened[-4]['Segments'][-3:]] == [s['Details'] for s in stopped['Segments'][-3:]]
         replies = reopened[-2]['InputReplies']
         assert len(replies) == 1 and replies[0]['Values']['radio:choice'] == 'no', replies
 

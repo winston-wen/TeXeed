@@ -31,9 +31,8 @@ function fresh(){
  }
  return {sampleHistoryVersion:1,visualMediaVersion:1,active:conversations[0].id,conversations,events:[]};
 }
-let state;try{state=JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
 const conversationStorage=createConversationStorage(KEY,localStorage,body=>JSON.stringify(body,function(key,value){return key==='processCollapsed'?undefined:key==='answerHtml'&&[...BUNDLED_TURNS,DATA.playback].some(t=>t.answer===this.answer)?undefined:value;}));
-conversationStorage.restore(state);
+let state=conversationStorage.restore();
 if(!state?.conversations?.length)state=fresh();
 if(REVIEW_PREVIEW&&!state.reviewDemoVersion){const prefix='一次修改可以保留 ',old='AI 回答的原文',added='AI 原始回答',suffix='，同时让新的表述更准确。',answer=prefix+old+suffix+'\n\n这份历史修改稿只读；可以选择文字添加评论，并回复已有评论。';const turn={id:'review-demo-turn',question:'如何在 AI 回答中保留我的修改和评论？',answer,sentAt:'2026-11-06T10:00:00+08:00',answeredAt:'2026-11-06T10:00:12+08:00',segments:[],reviewDraft:{blocks:{'review-demo-turn-p0':{original:prefix+old+suffix,runs:[{kind:'ai',text:prefix},{kind:'deleted',text:old},{kind:'user',text:added},{kind:'ai',text:suffix}]}},comments:[{id:'review-demo-comment',turn:'review-demo-turn',block:'review-demo-turn-p0',start:prefix.length,end:prefix.length+added.length,quote:added,text:'这里的说法是否更准确？',replies:['可以，这样更容易看出原件会被保留。'],resolved:false}]}};const c={id:'review-demo',title:'回答与评论示例',turns:[turn],entries:[],next:1,draft:'',permission:'完全访问'};state={sampleHistoryVersion:1,visualMediaVersion:1,reviewDemoVersion:1,active:c.id,conversations:[c],events:[]};}
 // Add sample history once to existing browser storage.
@@ -66,7 +65,13 @@ function renderComposerModelChoices(){
  prototypeComposerModels.setOptions($('effort'),prototypeComposerModels.effortOptions(catalogProvider?model:''),effort);
  prototypeComposerModels.renderUsage($('context-usage'),models.some(([id])=>id===model)?model:'',current().contextUsage);
 }
-function persist(){try{conversationStorage.save(state);return true;}catch{status('会话保存失败，请检查浏览器存储空间。');return false;}}
+function persist(changedConversation){
+ try{
+  if(conversationStorage.save(state,changedConversation))return true;
+  status(conversationStorage.unreadable?'会话目录无法读取，已停止保存。请保留本地数据和草稿。':'其他页面已更新会话，本页修改未保存。请先复制本页草稿，再刷新页面。');
+ }catch{status('会话保存失败，请检查浏览器存储空间。');}
+ return false;
+}
 function record(action,detail={}){state.events.push({at:new Date().toISOString(),action,...detail});state.events=state.events.slice(-250);persist();}
 let answerMarkingStatusTimer=null;
 function status(text){
@@ -733,7 +738,7 @@ function toggleTurn(t,control){
   if(upper&&lower&&upper!==lower)
    for(let i=index+1;turns[i]?.collapsed&&turns[i].foldGroup===lower;i++)turns[i].foldGroup=upper;
   while(t.foldGroup&&turns[first-1]?.collapsed&&turns[first-1].foldGroup===t.foldGroup)first--;
-  persist();
+  persist(current());
  }
  cancelReadingRestore();renderTurns();
  const anchor=expanding?$(t.id+'-question'):$(turns[first].id+'-divider');
@@ -753,7 +758,7 @@ function revealFoldedTurn(turn,turns=current().turns){
   for(let i=first;i<=last;i++)delete turns[i].foldGroup;
  }
  turn.collapsed=false;
- persist();
+ persist(turns===current().turns?current():undefined);
  return true;
 }
 function changeFoldRun(control,restoreFocus){
@@ -764,7 +769,6 @@ function changeFoldRun(control,restoreFocus){
  const row=control.closest('.fold-line'),y=row.getBoundingClientRect().top;
  const reader=$('reader'),pos=reader.scrollTop;
  for(let i=first;i<=last;i++){if(compact)turns[i].foldGroup=group;else delete turns[i].foldGroup;}
- persist();
  const rows=transcriptRows(turns);
  const changed=rows.find(item=>item.index===first);
  const start=changed.first,end=changed.last;
@@ -778,7 +782,7 @@ function changeFoldRun(control,restoreFocus){
  reader.scrollTop=pos;
  reader.scrollTop+=replacement.getBoundingClientRect().top-y;
  if(restoreFocus)(replacement.querySelector('.fold-run-hint')||replacement.querySelector('.fold-number'))?.focus({preventScroll:true});
- saveReading();
+ persist(current());saveReading();
 }
 
 function parseSourceReference(label){
@@ -1283,7 +1287,7 @@ function restoreBranchSelection(){
 function returnBranchOrigin(){
  const child=current(),source=child.branchSource,parent=source&&state.conversations.find(c=>c.id===source.parentId),turn=parent?.turns.find(t=>t.id===source.turn);if(!parent||!turn){status('原会话或来源已不存在。');return;}
  revealFoldedTurn(turn,parent.turns);openConversation(parent.id);cancelReadingRestore();const marker=()=>document.querySelector('[data-revision-ref="'+CSS.escape('branch:'+child.id)+'"]'),owner=()=>marker()?.closest('.passage')||$(source.block);
- if(revealHeadingAncestors(turn,marker()||branchQuoteRange(source)?.startContainer||owner()))renderTurns();
+ if(revealHeadingAncestors(turn,marker()||branchQuoteRange(source)?.startContainer||owner())){persist(current());renderTurns();}
  let pendingCenter=false;
  if(!revealRevisedTableEndpoint(turn,source,marker()?.closest('.passage')||$(source.endBlock)||owner())){
   const media=branchSourceMedia(source,owner()?.querySelector('.passage-body'));
@@ -1329,6 +1333,11 @@ function branchQuoteRange(source){
  }
  return null;
 }
+function expandSections(turn,parents){
+ let changed=false;
+ for(const item of parents)if(turn.sections?.[item.id]){turn.sections[item.id]=false;changed=true;}
+ return changed;
+}
 function revealHeadingAncestors(turn,target){
  const node=target?.nodeType===Node.TEXT_NODE?target.parentElement:target;
  const passage=node?.closest('.passage'),answer=passage?.closest('.answer');
@@ -1351,9 +1360,7 @@ function revealHeadingAncestors(turn,target){
    if(!reached)ancestors.push({level,id:block.id});
   }
   if(reached){
-   const closed=ancestors.filter(ancestor=>turn.sections[ancestor.id]);
-   closed.forEach(ancestor=>{turn.sections[ancestor.id]=false;});
-   return closed.length>0;
+   return expandSections(turn,ancestors);
   }
  }
  return false;
@@ -1710,6 +1717,24 @@ function send(retryTurn=null,queued=null){
   if(visible&&!t.incomplete&&!t.decision)dispatchComposerQueue();
  };
  if(mode==='repair')job.timers.push(setTimeout(()=>{if(requests.get(c.id)===job){t.segments.push({kind:'activity',text:'正在校对公式 · 第 1 次自动修正',details:'现编回放：公式定界符未闭合，已请求修正。',time:new Date().toISOString()});if(state.active===c.id)renderTurns();}},900));
+ if(mode==='compression'){
+  // The lab replays a three-part run. Only the completion belongs to the saved turn.
+  const phases=['正在压缩工作上下文（已完成 0/3）','正在压缩工作上下文（已完成 1/3）','正在压缩工作上下文（已完成 2/3）','正在合并分段摘要（1/1）'];
+  const advance=index=>{
+   if(requests.get(c.id)!==job)return;
+   if(index===phases.length){
+    t.segments.push({kind:'activity',text:'已压缩工作上下文 · 继续当前任务',time:new Date().toISOString()});
+    setPendingStatus(job,'等待 AI 响应');
+    if(state.active===c.id)renderTurns();
+    job.timers.push(setTimeout(finish,playbackResponseMs));
+    return;
+   }
+   setPendingStatus(job,phases[index]);
+   job.timers.push(setTimeout(()=>advance(index+1),1100));
+  };
+  advance(0);
+  return;
+ }
  job.timers.push(setTimeout(finish,mode==='repair'?3200:playbackResponseMs));
 }
 function stopConversation(id=state.active){
@@ -3713,7 +3738,7 @@ function toggleHeadingLink(link){
  const answer=link.closest('.answer'),turn=current().turns.find(t=>t.id===answer?.dataset.turn),p=$(link.dataset.section);
  if(!turn||!p)return;
  const id=p.id,offset=p.getBoundingClientRect().top;
- link.focus({preventScroll:true});turn.sections||={};turn.sections[id]=!turn.sections[id];persist();renderTurns();
+ link.focus({preventScroll:true});turn.sections||={};turn.sections[id]=!turn.sections[id];persist(current());renderTurns();
  $('reader').scrollTop+=$(id).getBoundingClientRect().top-offset;saveReading();
 }
 $('thread').addEventListener('click',event=>{
@@ -4032,7 +4057,7 @@ function jumpToEquation(b,{center=false}={}){const id=b.dataset.equationRef,turn
  }
  if(revealFoldedTurn(turn))refresh();
  const target=$(id);if(!target?.closest('.answer'))return;
- if(revealHeadingAncestors(turn,target))refresh();
+ if(revealHeadingAncestors(turn,target)){persist(current());refresh();}
  queueReadingNavigation(()=>{const target=$(id);if(!target)return;
   if(center){scrollToReadingTarget(target,'center');saveReading();return;}
   const reader=$('reader'),view=reader.getBoundingClientRect(),rect=target.getBoundingClientRect();

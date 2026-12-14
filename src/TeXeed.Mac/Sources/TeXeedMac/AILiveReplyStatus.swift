@@ -44,7 +44,13 @@ import CoreText
             lines.removeAll(keepingCapacity: true)
             var offset = 0
             while offset < value.length {
-                let span = max(1, CTTypesetterSuggestLineBreak(typesetter, offset, Double(room)))
+                // WPF places the lamp inline after the final word. Earlier
+                // lines can use the full width of the status container.
+                var span = max(1, CTTypesetterSuggestLineBreak(typesetter, offset, Double(room)))
+                if offset + span < value.length {
+                    let full = CTTypesetterSuggestLineBreak(typesetter, offset, Double(width))
+                    if offset + full < value.length { span = max(span, full) }
+                }
                 lines.append(CTTypesetterCreateLine(typesetter, CFRange(location: offset, length: span)))
                 offset += span
             }

@@ -16,7 +16,14 @@ assert.match(prompts.answer,/不得跳过上级/);
 assert.match(prompts.answer,/不要添加包裹全文的统一一级标题/);
 assert.match(prompts.answer,/无需分节的简短回答不必添加标题/);
 data.visualPreview=JSON.parse(fs.readFileSync(__dirname+'/visual-preview.json','utf8'));
-const source=fs.readFileSync(__dirname+'/app.js','utf8').split('const requests=')[0].replace('/*__TRANSCRIPTS__*/',JSON.stringify(data));
+// Run the shipped startup code with its real dependencies in build order.
+const inline=index.lastIndexOf('<script>',start),ready=index.indexOf('const requests=',end);
+assert.ok(inline>=0 && ready>end && ready<index.indexOf('</script>',end));
+const source=index.slice(inline+'<script>'.length,ready);
+for(const file of ['conversation-storage.js','app.js']){
+ const js=fs.readFileSync(__dirname+'/'+file,'utf8').replace(/\r\n/g,'\n');
+ assert.ok(index.includes(js.replace('/*__TRANSCRIPTS__*/',()=>index.slice(start,end))),file+' differs from the built prototype');
+}
 const normalKey='texeed-ai-baseline-v02';
 const saved={sampleHistoryVersion:1,active:'personal',conversations:[{id:'personal',title:'已有会话',draft:'保留这份草稿',turns:[{id:'old',answer:'## 已编号旧标题',request:{displayInstructions:'原有用户自定义提示词'}}],entries:[]}],events:[]};
 const store=new Map([[normalKey,JSON.stringify(saved)]]);
@@ -43,4 +50,8 @@ assert.equal(open('?preview=visual').state.conversations.some(c=>c.id==='visual-
 const customMedia={id:'visual-media',title:'已有图表会话',draft:'保留修改',turns:[],entries:[]};
 store.set(preview.key,JSON.stringify({...oldPreview,conversations:[...oldPreview.conversations,customMedia]}));
 assert.deepEqual(open('?preview=visual').state.conversations.find(c=>c.id==='visual-media'),customMedia);
+const damaged=vm.createContext({URLSearchParams,location:{search:''},localStorage:{getItem:()=>'{bad json'}});
+vm.runInContext(source,damaged);
+assert.equal(vm.runInContext('conversationStorage.unreadable',damaged),true);
+assert.equal(vm.runInContext('conversationStorage.save(state)',damaged),false);
 console.log('PASS: isolated preview storage, retained drafts/folds and one-time media samples preserve existing and removed conversations.');

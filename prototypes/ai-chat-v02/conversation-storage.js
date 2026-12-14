@@ -1,6 +1,6 @@
 function createConversationStorage(key, storage, serialize) {
  const entries=new WeakMap(), prefix=key+'/body/', positionKey=id=>key+'/position/'+id;
- let committed=new Map();
+ let committed=new Map(),catalog=null,unreadable=false;
  function attach(c, info) {
   entries.set(c,info);
   for(const field of ['turns','inheritedContext']){
@@ -17,8 +17,10 @@ function createConversationStorage(key, storage, serialize) {
   }
   return info.body;
  }
- function restore(state) {
-  if(state?.conversationStorage!==1)return;
+ function restore() {
+  let state;
+  try{catalog=storage.getItem(key);state=JSON.parse(catalog||'null');}catch{unreadable=true;return null;}
+  if(state?.conversationStorage!==1)return state;
   for(const c of state.conversations){
    const info={key:c.bodyKey,lastSend:c.bodyLastSend,review:c.bodyReview};delete c.bodyKey;delete c.bodyLastSend;delete c.bodyReview;
    attach(c,info);committed.set(c.id,info.key);
@@ -27,8 +29,12 @@ function createConversationStorage(key, storage, serialize) {
     try{const reading=JSON.parse(pos);if(Number.isFinite(reading?.top))c.reading=reading;}catch{}
    }
   }
+  return state;
  }
- function save(state) {
+ function save(state, changedConversation) {
+  if(unreadable)return false;
+  // A stale page must not relink an obsolete body or remove another page's draft.
+  if(storage.getItem(key)!==catalog)return false;
   const created=[],updates=[],next=new Map();
   try {
    const conversations=state.conversations.map(c=>{
@@ -37,7 +43,8 @@ function createConversationStorage(key, storage, serialize) {
     const header={};
     for(const k of Object.keys(c))if(!['turns','inheritedContext','reading'].includes(k))header[k]=c[k];
     let bodyKey=info.key,last=info.lastSend,review=info.review;
-    if(info.body){
+    // A fold only changes one transcript. New or legacy bodies still need an initial key.
+    if(info.body&&(!changedConversation||changedConversation===c||!bodyKey)){
      const raw=serialize(info.body);
      if(raw!==info.raw){
       bodyKey=prefix+crypto.randomUUID();storage.setItem(bodyKey,raw);created.push(bodyKey);
@@ -48,14 +55,21 @@ function createConversationStorage(key, storage, serialize) {
     if(c.reading&&!storage.getItem(positionKey(c.id)))savePosition(c);
     next.set(c.id,bodyKey);return {...header,bodyKey,bodyLastSend:last,bodyReview:review};
    });
-   storage.setItem(key,JSON.stringify({...state,conversationStorage:1,conversations}));
+   const nextCatalog=JSON.stringify({...state,conversationStorage:1,conversations});
+   if(storage.getItem(key)!==catalog){
+    for(const k of created)storage.removeItem(k);
+    return false;
+   }
+   storage.setItem(key,nextCatalog);
+   catalog=nextCatalog;
   }catch(error){for(const k of created)storage.removeItem(k);throw error;}
   for(const update of updates)Object.assign(update.info,{raw:update.raw,key:update.key,lastSend:update.lastSend,review:update.review});
   for(const [id,k] of committed){if(next.get(id)!==k)storage.removeItem(k);if(!next.has(id))storage.removeItem(positionKey(id));}
   committed=next;
+  return true;
  }
  function savePosition(c){storage.setItem(positionKey(c.id),JSON.stringify(c.reading));}
- return {restore,save,savePosition,loaded(c){return !entries.has(c)||!!entries.get(c).body;},
+ return {restore,save,savePosition,get unreadable(){return unreadable;},loaded(c){return !entries.has(c)||!!entries.get(c).body;},
   savedTurn(id,turnId){
    // Read the committed snapshot. The active in-memory body can already contain the next question.
    const saved=JSON.parse(storage.getItem(key));

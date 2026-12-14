@@ -19,7 +19,9 @@ internal static partial class Program
         void Check(bool value, string message) { if (!value) throw new Exception(message); checks++; }
         var folder = Path.Combine(output, "shell project 中文"); Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, "main.tex"), "\\documentclass{article}\n\\begin{document}\nOriginal.\n\\end{document}\n");
-        File.WriteAllText(Path.Combine(folder, "install-fonts.ps1"), "# 历史安装脚本\nWrite-Output 'FONT_HISTORY_MARKER'\n");
+        // The retrieved file, added to a half-full measured window, must cross
+        // the working limit and be larger than the verbatim recent-round reserve.
+        File.WriteAllText(Path.Combine(folder, "install-fonts.ps1"), "# 历史安装脚本" + new string('x', 9000) + "\nWrite-Output 'FONT_HISTORY_MARKER'\n");
         var setup = await AiShell.ExecuteAsync(folder, "git init -q; git -c user.name=Fixture -c user.email=fixture@example.invalid add -- main.tex install-fonts.ps1; git -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit -qm 'add font installer'; git rm -q -- install-fonts.ps1; git -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit -qm 'remove installer'", "", 30, CancellationToken.None);
         Check(setup.Contains("退出码：0"), "Could not create Git history fixture: " + setup);
         await CallAsync(window, "OpenAsync", Path.Combine(folder, "main.tex")); Invoke(window, "OpenAiTab");
@@ -97,7 +99,7 @@ internal static partial class Program
         AiContextUsage? actualUsage = null;
         var stream = new AiStreamBuffer();
         await new AiResponses(connection).RunAsync("fixture", [new() { Question = "Git 历史里有安装脚本，找出它。" }], [], [], _ => { }, _ => { }, CancellationToken.None,
-            toolRunner: runner, activity: stream.Add, usage: measured => actualUsage = measured, contextWindow: 1000);
+            toolRunner: runner, activity: stream.Add, usage: measured => actualUsage = measured, contextWindow: 8000);
         Check(handler.WorkspaceRequests == 2 && handler.ReadHistory, "Responses loop failed to execute shell and return its result");
         Check(handler.SummaryRequests == 1 && stream.Snapshot().Any(s => s.Text == "已压缩工作上下文 · 继续当前任务"), "Shell output did not pass through working-context compaction");
         Check(actualUsage?.Display == "10.5%" && stream.Snapshot().Any(s => s.Text.Contains("FONT_HISTORY_MARKER") && s.Kind == "final"), "Usage/final answer did not reach the stream");
@@ -166,7 +168,7 @@ internal static partial class Program
                     output.Add(new JsonObject { ["type"] = "message", ["role"] = "assistant", ["content"] = new JsonArray(new JsonObject { ["type"] = "output_text", ["text"] = "已找到历史脚本：FONT_HISTORY_MARKER。" }) });
                 }
             }
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("data: " + new JsonObject { ["type"] = "response.completed", ["response"] = new JsonObject { ["output"] = output, ["usage"] = new JsonObject { ["input_tokens"] = summary ? 7 : 100, ["output_tokens"] = summary ? 3 : 5 } } }.ToJsonString() + "\n\n", Encoding.UTF8, "text/event-stream") };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("data: " + new JsonObject { ["type"] = "response.completed", ["response"] = new JsonObject { ["output"] = output, ["usage"] = new JsonObject { ["input_tokens"] = summary ? 7 : WorkspaceRequests == 1 ? 4000 : 800, ["output_tokens"] = summary ? 3 : 40 } } }.ToJsonString() + "\n\n", Encoding.UTF8, "text/event-stream") };
         }
     }
 }

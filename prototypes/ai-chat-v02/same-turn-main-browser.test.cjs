@@ -4,7 +4,9 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.TEXEED_BROWSER_PATH?{executablePath:process.env.TEXEED_BROWSER_PATH}:{})});try{
  const page=await browser.newPage({viewport:{width:1000,height:800}}),errors=[];page.setDefaultTimeout(5000);page.on('pageerror',e=>errors.push(e.message));
  await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?test=1');
- await page.evaluate(()=>{const c=current();state.reviewPinnedTurns=[];state.reviewTemporaryTurns=[];state.reviewAutoSeen={};c.draft='尚未发送的草稿';c.entries=[];c.turns=[{id:'origin-main',question:'原问题',answer:'第一处与第二处需要解释。\n\n公式 $x+y$ 在这里。\n\n![示例图](assets/flight-comparison.svg)\n\n| 甲 | 乙 |\n|---|---|\n| 一 | 二 |',segments:[],reviewDraft:{blocks:{},comments:[{id:'old-comment',turn:'origin-main',block:'origin-main-p0',start:7,end:11,quote:'需要解释',text:'原有评论',replies:[],resolved:false}]}}];c.bookmarks=[{id:'old-bookmark',kind:'user',name:'原有书签',turn:'origin-main',block:'origin-main-p0',scope:'block',quote:'需要解释',offset:7,offsetVersion:3}];renderConversation()});
+ // Use an inline-size SVG so the image drawn upwards from the third
+ // paragraph's baseline leaves the preceding links available to the mouse.
+ await page.evaluate(()=>{const c=current();state.reviewPinnedTurns=[];state.reviewTemporaryTurns=[];state.reviewAutoSeen={};c.draft='尚未发送的草稿';c.entries=[];c.turns=[{id:'origin-main',question:'原问题',answer:'第一处与第二处需要解释。\n\n公式 $x+y$ 在这里。\n\n![示例图](assets/branch-math-1.svg)\n\n| 甲 | 乙 |\n|---|---|\n| 一 | 二 |',segments:[],reviewDraft:{blocks:{},comments:[{id:'old-comment',turn:'origin-main',block:'origin-main-p0',start:7,end:11,quote:'需要解释',text:'原有评论',replies:[],resolved:false}]}}];c.bookmarks=[{id:'old-bookmark',kind:'user',name:'原有书签',turn:'origin-main',block:'origin-main-p0',scope:'block',quote:'需要解释',offset:7,offsetVersion:3}];renderConversation()});
  await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
  const annotate=async(selector,start,end,comment)=>{
   await page.evaluate(({selector,start,end})=>{const el=document.querySelector(selector),node=el.firstChild,range=document.createRange();range.setStart(node,start);range.setEnd(node,end);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);const rect=range.getBoundingClientRect();el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2}));},{selector,start,end});
@@ -36,6 +38,10 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  const newComment=await page.evaluate(()=>current().turns[0].reviewDraft.comments.find(comment=>comment.text==='新评论'));assert.equal(newComment.quote,'第一处与第二处需要解释。');assert.equal(newComment.start,0);assert.equal(newComment.end,'第一处与第二处需要解释。'.length);
  await page.locator('#composer').fill('发送后保留的新草稿');await page.reload();await page.waitForSelector('.same-turn-link');
  assert.equal(await page.locator('.same-turn-link').count(),6);assert.equal(await page.locator('#origin-main-p0 .same-turn-link').count(),2);assert.equal(await page.locator('#composer').inputValue(),'发送后保留的新草稿');
+ await page.waitForFunction(()=>!restoring);
+ await page.locator('#reader').hover();
+ await page.mouse.wheel(0,-3000);
+ await page.waitForFunction(()=>$('reader').scrollTop===0);
  await page.evaluate(()=>{window.sourceBeforeNavigation=document.querySelector('#origin-main-p0');});
  await page.locator('#origin-main-p0 .same-turn-link').first().click();await page.waitForTimeout(100);
  assert.equal(await page.locator('.turn').last().evaluate(el=>el.getBoundingClientRect().top<innerHeight),true);

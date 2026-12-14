@@ -7,7 +7,8 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
 async function run() {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.TEXEED_BROWSER_PATH });
   try {
-    const page = await browser.newPage({ viewport: { width: 830, height: 740 } });
+    const context = await browser.newContext({ viewport: { width: 830, height: 740 } });
+    const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href + '?test=1');
@@ -98,6 +99,10 @@ async function run() {
       'Following a reference into a compacted group opens the target and restores its folded neighbors');
     assert.equal(await page.locator('#fold-6 .question').count(), 1);
     if (screenshot) await page.screenshot({ path: path.join(screenshot, 'peek.png') });
+    await page.reload();
+    await page.locator('#fold-6 .question').waitFor();
+    assert.deepEqual((await states()).slice(4, 8), [[true, false], [true, false], [false, false], [true, false]],
+      'The turn reached through the reference must stay expanded on reopening');
     await page.evaluate(() => {
       const turns = current().turns;
       for (const i of [4, 5, 6, 7, 8]) { turns[i].collapsed = true; delete turns[i].foldGroup; }
@@ -150,6 +155,36 @@ async function run() {
         assert.deepEqual((await states()).slice(1,8), [[true,false],[false,false],[true,false],[true,false],[true,true],[true,true],[true,true]]);
       }
     }
+    // The second page changes another conversation while this page still has the old catalog.
+    const other = await context.newPage();
+    await other.goto(page.url());
+    await other.evaluate(() => {
+      state.reviewPinnedTurns=[];state.reviewTemporaryTurns=[];state.reviewAutoSeen={};
+      newConversation();
+    });
+    await other.locator('#composer').fill('另一页面新增的提问');
+    await other.locator('#send').click();
+    await other.waitForFunction(() => !running);
+    assert.equal(await other.evaluate(() => current().turns.at(-1)?.question), '另一页面新增的提问');
+    await other.locator('#composer').fill('另一页面还未发送的草稿');
+    const catalog = await other.evaluate(() => localStorage.getItem(KEY));
+    await page.waitForFunction(value => localStorage.getItem(KEY) === value, catalog);
+    await page.locator('#edge-4-divider .fold-run-hint').dblclick();
+    assert.equal(await page.evaluate(() => localStorage.getItem(KEY)), catalog, 'A stale fold overwrote a newer catalog');
+    assert.match(await page.locator('#status').innerText(), /其他页面.*未保存/);
+    await page.locator('#composer').fill('旧页面未保存的草稿');
+    assert.equal(await page.evaluate(() => localStorage.getItem(KEY)), catalog, 'A later save bypassed the fold conflict');
+    await other.reload();
+    assert.equal(await other.locator('#composer').inputValue(), '另一页面还未发送的草稿');
+    assert.equal(await other.evaluate(() => current().turns.at(-1).question), '另一页面新增的提问');
+    await page.reload();
+    await other.locator('#composer').fill('另一页面又一次更新');
+    const newer = await other.evaluate(() => localStorage.getItem(KEY));
+    await page.waitForFunction(value => localStorage.getItem(KEY) === value, newer);
+    await page.locator('#composer').fill('直接输入不应覆盖其他页面');
+    assert.equal(await page.evaluate(() => localStorage.getItem(KEY)), newer, 'An ordinary draft save overwrote a newer catalog');
+    assert.match(await page.locator('#status').innerText(), /其他页面.*未保存/);
+    await other.close();
     assert.deepEqual(errors, []);
     console.log('PASS: three folding states, nearby start/end hints, absorption and merge, double-click and keyboard, peek, viewport, persistence and navigation.');
   } finally {

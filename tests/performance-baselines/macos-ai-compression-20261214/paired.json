@@ -1,0 +1,128 @@
+[
+  {
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 1.2973740000000002,
+      "compressionNetHeap": 306656,
+      "phaseNetHeap": 154384,
+      "settledMs": 919.055208,
+      "syncPhaseMs": 0.395291
+    },
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 2.718874,
+      "compressionNetHeap": 322880,
+      "phaseNetHeap": 146864,
+      "settledMs": 916.331208,
+      "syncPhaseMs": 0.503791
+    }
+  },
+  {
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 1.5312099999999997,
+      "compressionNetHeap": 313536,
+      "phaseNetHeap": 156032,
+      "settledMs": 914.957125,
+      "syncPhaseMs": 0.451834
+    },
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 1.583209,
+      "compressionNetHeap": 296864,
+      "phaseNetHeap": 154080,
+      "settledMs": 914.871833,
+      "syncPhaseMs": 0.442708
+    }
+  },
+  {
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 1.699335,
+      "compressionNetHeap": 299760,
+      "phaseNetHeap": 154256,
+      "settledMs": 929.155417,
+      "syncPhaseMs": 0.396
+    },
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 2.951832,
+      "compressionNetHeap": 326768,
+      "phaseNetHeap": 155792,
+      "settledMs": 932.978916,
+      "syncPhaseMs": 0.449917
+    }
+  },
+  {
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 2.095625,
+      "compressionNetHeap": 619888,
+      "phaseNetHeap": 148656,
+      "settledMs": 929.235375,
+      "syncPhaseMs": 0.663167
+    },
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 4.749292,
+      "compressionNetHeap": 299712,
+      "phaseNetHeap": 154432,
+      "settledMs": 936.542375,
+      "syncPhaseMs": 0.701042
+    }
+  },
+  {
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 3.0281239999999996,
+      "compressionNetHeap": 300640,
+      "phaseNetHeap": 154048,
+      "settledMs": 927.652208,
+      "syncPhaseMs": 0.673542
+    },
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 3.485332,
+      "compressionNetHeap": 312992,
+      "phaseNetHeap": 158240,
+      "settledMs": 926.048458,
+      "syncPhaseMs": 0.704083
+    }
+  },
+  {
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 3.0246259999999996,
+      "compressionNetHeap": 324208,
+      "phaseNetHeap": 151920,
+      "settledMs": 939.345625,
+      "syncPhaseMs": 0.677792
+    },
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 2.4411259999999997,
+      "compressionNetHeap": 334672,
+      "phaseNetHeap": 153920,
+      "settledMs": 914.549958,
+      "syncPhaseMs": 0.654791
+    }
+  },
+  {
+    "baseline": {
+      "activeViews": 7,
+      "compressionMs": 4.685333999999999,
+      "compressionNetHeap": 302880,
+      "phaseNetHeap": 154384,
+      "settledMs": 935.478125,
+      "syncPhaseMs": 0.634166
+    },
+    "candidate": {
+      "activeViews": 7,
+      "compressionMs": 3.352707,
+      "compressionNetHeap": 487040,
+      "phaseNetHeap": 153456,
+      "settledMs": 927.326792,
+      "syncPhaseMs": 0.765959
+    }
+  }
+]

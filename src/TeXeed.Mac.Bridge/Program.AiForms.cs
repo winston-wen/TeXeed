@@ -419,7 +419,12 @@ internal static partial class Program
             else
                 await RunAiResponseWithAttachmentsAsync(root, profile, bearer, pending, batch, history, Observe,
                     context, ct, retrying, waitForInput: () => waiting = true, gradingAvailable: sources => grading = sources,
-                    projectTools: projectTools, steering: steering?.Controller, usage: ObserveUsage, compacted: summary => memory = summary,
+                    projectTools: projectTools, steering: steering?.Controller, usage: ObserveUsage, compacted: summary =>
+                    {
+                        // Resuming a form appends to the current turn, invalidating a summary that includes it.
+                        if (summary.TurnIds.Length < history.Count || history.LastOrDefault()?.Id != pending.Id)
+                            memory = summary;
+                    },
                     revisionTools: revisionTools, revisionNotice: revisionNotice, sendPermission: sendPermission);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { reason = "user"; failure = "已停止。"; }

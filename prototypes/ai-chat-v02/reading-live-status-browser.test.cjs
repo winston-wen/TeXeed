@@ -34,6 +34,17 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
   assert.equal((await read()).text,'1 秒后重试');
   await page.emulateMedia({reducedMotion:'no-preference'});
   assert.equal((await read()).animation,'thinking-breathe');
+  await page.setViewportSize({width:420,height:777});
+  for(const [text,left,height] of [
+   ['正在压缩工作上下文（已完成 1/3）',268.65,43.5],
+   ['正在压缩工作上下文（已完成 0/3） · 第 2 段：网络连接中断，1 秒后重试 · 第 1 次',202.17,70]
+  ]){
+   await page.evaluate(text=>setPendingStatus(running,text),text);
+   const box=await read();
+   assert.ok(box.same&&box.x===56&&box.width===346&&box.height===height,JSON.stringify(box));
+   assert.ok(Math.abs(box.dot[0]-left)<.15&&Math.abs(box.dot[1]-box.y-height+33.6)<.5,JSON.stringify(box.dot));
+  }
+  await page.setViewportSize({width:876,height:777});
   await page.evaluate(()=>{
    const t=running.turn;t.answer='已完成。';t.answeredAt='2026-12-07T05:01:00Z';running=null;renderTurns();
   });

@@ -76,11 +76,11 @@ import Darwin
                 let empty = try need(find("TeXeed.AI.EmptyConversation"), "reading empty container")
                 let stack = try need(find("TeXeed.AI.EmptyPrompt"), "empty prompt container")
                 let delta = (876-width) / 2
-                try near(box(empty), [8,39.29,width-44,188.5], "empty container")
-                try near(box(stack), [32,84.29,width-80,108.5], "prompt container")
-                try near(box(title), [386.878-delta,84.29,86.243,33.8], "title")
-                try near(box(caption), [339-delta,130.09,182,16.9], "caption")
-                try near(box(hint), [250-delta,158.99,360,33.8], "help")
+                try near(box(empty), [8,39.29,width-22,188.5], "empty container")
+                try near(box(stack), [32,84.29,width-58,108.5], "prompt container")
+                try near(box(title), [397.878-delta,84.29,86.243,33.8], "title")
+                try near(box(caption), [350-delta,130.09,182,16.9], "caption")
+                try near(box(hint), [261-delta,158.99,360,33.8], "help")
                 try check(title.superview === stack && stack.superview === empty && empty.superview === reader,
                           "intro is not recursively contained in the scroll document")
                 result["container"] = box(empty)
@@ -114,8 +114,8 @@ import Darwin
             let returnButton = try need(find("TeXeed.AI.DraftOrigin.Return") as? NSButton, "source return button")
             let captionView = try need(find("TeXeed.AI.DraftOrigin.Caption"), "source caption")
             header = box(headerView); button = box(returnButton); caption = box(captionView)
-            try near(header, [32,51.29,796,22.9], "draft source dock")
-            try near(button, [759,51.29,66,22.9], "return button")
+            try near(header, [32,51.29,818,22.9], "draft source dock")
+            try near(button, [781,51.29,66,22.9], "return button")
             try near(caption, [32,54.29,52,16.9], "draft source caption")
             try near([body[0],bodyLine[1]], [32,84.19], "literal source origin", tolerance: 0.85)
             try check(headerView.superview === reader && returnButton.superview === headerView,
@@ -123,7 +123,7 @@ import Darwin
             let p = returnButton.convert(NSPoint(x:0.5,y:0.5), to: headerView)
             try check(returnButton.hitTest(p) == nil, "rounded source button corner was hit")
             try await resize(520)
-            try near(box(returnButton), [403,51.29,66,22.9], "narrow return")
+            try near(box(returnButton), [425,51.29,66,22.9], "narrow return")
             try await resize(876)
             let references = try need(views(pane).compactMap { $0 as? NSButton }.first { $0.title == "引用 · 1" }, "source reference list trigger")
             references.performClick(nil)
@@ -164,9 +164,15 @@ import Darwin
         if !baseline {
             try check(window.firstResponder === window, "source return did not focus the workspace")
             let range = (reader.string as NSString).range(of: mark)
-            let r = try sourceFrame(range)
+            // KUMA centers the forward insertion rect. The first glyph's
+            // baseline is 18.45 DIP below that edge, not at the line midpoint.
+            let line = try sourceFrame(range, line: true)
+            let manager = try need(reader.layoutManager, "source layout")
+            let glyph = manager.glyphIndexForCharacter(at: range.location)
+            let baselineY = line[1] + manager.location(forGlyphAt: glyph).y
             let visible = box(clip)
-            try check(abs((r[1]+r[3]/2) - (visible[1]+visible[3]/2)) < 2, "source return did not center its anchor")
+            let delta = baselineY - (visible[1]+visible[3]/2)
+            try check(abs(delta - 18.45) < 1, "source baseline relative to center: \(delta)")
         }
         try await select("text-branch") { reader.string.contains(mark) && composer.string == "branch-text-retained" }
         if !baseline {

@@ -136,15 +136,17 @@
   const turn=current().turns.find(t=>t.id===item.turn);
   if(!turn)return status('书签所在轮次已不存在。');
   if(revealFoldedTurn(turn))renderTurns();
+  let changed=false;
   const old=$(item.block),answer=old?.closest('.answer')||$(item.endBlock)?.closest('.answer');
   if(answer&&old){
    let stack=[];
    for(const p of answer.querySelectorAll(':scope>.passage')){
     const h=p.querySelector('h1,h2,h3,h4,h5,h6');
     if(h){const level=Number(h.tagName.slice(1));stack=stack.filter(x=>x.level<level);stack.push({level,id:p.id});}
-    if(turn.sections&&(p===old||p.id===item.endBlock))for(const h of stack)turn.sections[h.id]=false;
+    if(turn.sections&&(p===old||p.id===item.endBlock))changed=expandSections(turn,stack)||changed;
    }
   }
+  if(changed)persist(current());
   renderTurns();
   queueReadingNavigation(()=>{
    const passage=readingAnchor(item.block);

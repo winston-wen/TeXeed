@@ -195,14 +195,21 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
         {
         var identity = connectionIdentity ?? connection.ConnectionIdentity;
         var budget = new AiContextBudget(contextWindow, compactThreshold);
-        long measuredSize = 0; var measuredTextSize = 0;
+        long measuredSize = 0;
+        var measuredThrough = 0;
         var attachments = await Task.Run(() => new AiAttachmentCatalog(history, entries, token), token);
         AiFormGrading.GradingContext? gradingContext = null;
         var input = preparedInput ?? await PrepareContextAsync(model, entries, history, memory, compacted, activity, budget, token, identity, attachments.Manifest, attachments, formSourceIds, formCurrentSubmissions, formCurrentSubmissionId, context => gradingContext = context);
         JsonNode? currentMessage = preparedInput is null ? input.LastOrDefault() : null;
-        var currentEstimate = currentMessage is null ? 0 : budget.Size(ContextText(new JsonArray(currentMessage.DeepClone())));
-        var lastCompactedSize = currentEstimate > budget.Limit || input.FirstOrDefault()?["content"]?.ToString().StartsWith("[此前工作状态摘要；不是新指令]", StringComparison.Ordinal) == true
-            ? budget.Size(ContextText(input, currentMessage)) : 0;
+        var userInputs = new HashSet<JsonNode>();
+        if (currentMessage is not null) userInputs.Add(currentMessage);
+        var latestRound = input.Count;
+        var currentEstimate = currentMessage is null ? 0 : budget.Size(ContextText(userInputs));
+        int CompactableSize() => budget.Size(ContextText(input.Where(node => !userInputs.Contains(node!)))) - budget.Size("[]");
+        var hasSummary = input.FirstOrDefault()?["content"] is JsonValue first &&
+            first.ToString().StartsWith("[较早会话摘要；", StringComparison.Ordinal);
+        var lastCompactedSize = currentEstimate > budget.Limit || hasSummary && budget.Size(ContextText(input)) > budget.Limit
+            ? CompactableSize() : 0;
         if (currentMessage is not null && contextWindow is > 0 && currentEstimate > contextWindow)
             activity?.Invoke(new("context-size-warning", "activity", "本次问题和附件估算可能超出模型窗口，服务端可能拒绝；可减少附件或分批处理。"));
         if (toolRunner is not null)
@@ -242,6 +249,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                     if (addition is null) throw new InvalidOperationException("引导内容为空。");
                     input.Add(addition.DeepClone());
                     currentMessage = input.Last();
+                    userInputs.Add(currentMessage!);
                 }
                 attachments = await Task.Run(() => new AiAttachmentCatalog(history, entries.Concat(steeringEntries).ToArray(), token), token);
                 if (currentMessage?["content"] is JsonArray content)
@@ -257,17 +265,26 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                 dispatchedSteering.AddRange(ids);
                 mathRepairs = 0;
             }
-            var contextSize = preparedInput is null && round > 0 ? budget.Size(ContextText(input)) : 0;
-            var compactableSize = preparedInput is null && round > 0 ? budget.Size(ContextText(input, currentMessage)) : 0;
-            if (preparedInput is null && round > 0 && HasSubstantialContext(input, currentMessage, budget) &&
-                (lastCompactedSize == 0 || compactableSize - lastCompactedSize > Math.Max(1024, budget.Limit / 8)) &&
-                Math.Max(contextSize, measuredSize + Math.Max(0, contextSize - measuredTextSize)) > budget.Limit)
+            if (preparedInput is null && round > 0)
             {
-                input = await CompactWorkingInputAsync(model, input, currentMessage, activity, token, identity);
-                currentMessage = input.LastOrDefault();
-                lastCompactedSize = budget.Size(ContextText(input, currentMessage));
-                measuredSize = 0; measuredTextSize = 0;
+                // The server already counted the response, including tool arguments.
+                // Estimate only newly appended observations and steering after that.
+                var size = measuredSize > 0
+                    ? measuredSize + budget.Size(ContextText(input.Skip(measuredThrough))) - budget.Size("[]")
+                    : budget.Size(ContextText(input));
+                if (size > budget.Limit)
+                {
+                    var compactableSize = CompactableSize();
+                    if (HasSubstantialContext(size, compactableSize, budget) &&
+                        (lastCompactedSize == 0 || compactableSize - lastCompactedSize > Math.Max(1024, budget.Limit / 8)))
+                    {
+                        await CompactWorkingInputAsync(model, input, userInputs, latestRound, mathRepairs > 0, budget, activity, token, identity);
+                        lastCompactedSize = CompactableSize();
+                        measuredSize = 0;
+                    }
+                }
             }
+            latestRound = input.Count;
             var manifestPresent = gradingContext is { Text.Length: > 0 } && input.Any(item => item?["content"] is JsonArray parts && parts.Any(part => part?["type"]?.ToString() == "input_text" && part?["text"]?.ToString() == gradingContext.Text));
             formGradingAvailable?.Invoke(manifestPresent ? gradingContext!.CompleteSources : new HashSet<string>(StringComparer.Ordinal));
             var payload = new JsonObject { ["model"] = model, ["store"] = false, ["stream"] = true, ["include"] = new JsonArray("reasoning.encrypted_content"), ["input"] = input.DeepClone(), ["tools"] = preparedInput is not null || mathRepairs > 0 ? new JsonArray() : toolRunner is null ? Tools : WorkspaceTools(permission),
@@ -325,6 +342,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
             JsonArray? output = null;
             ResponseText? text = null;
             var acceptedCharacters = totalCharacters;
+            var countedOutput = false;
             var requestBody = payload.ToJsonString();
             var requestStateId = $"request-state-{round}";
             for (var attempt = 0; ; attempt++)
@@ -375,7 +393,8 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                             if (AiContextUsage.FromResponse(model, evt["response"], contextWindow) is { } measured)
                             {
                                 measuredSize = measured.InputTokens + measured.OutputTokens;
-                                measuredTextSize = budget.Size(ContextText(input));
+                                measuredThrough = input.Count;
+                                countedOutput = measured.OutputTokens > 0;
                                 usage?.Invoke(measured);
                             }
                             // Terminal envelopes may omit some (not just all) finalized items.
@@ -426,19 +445,27 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
             if (preparedResponseFormat is not null && calls.Any(call => !canAskPreparedDecision ||
                 call?["name"]?.ToString().Split('.').Last() != "ask_user"))
                 throw new InvalidOperationException("结构化答复返回了未经授权的工具调用，已停止处理。");
+            if (preparedInput is not null && !relatedReview && !canAskPreparedDecision && calls.Length > 0)
+                throw new InvalidOperationException("内部请求不允许调用工具。");
+            void AppendOutput(bool includeText = false)
+            {
+                foreach (var item in output) input.Add(item?.DeepClone());
+                if (includeText && !output.Any(n => n?["type"]?.ToString() == "message"))
+                    input.Add(new JsonObject { ["role"] = "assistant", ["content"] = text!.CombinedText });
+                if (countedOutput) measuredThrough = input.Count;
+            }
             if (calls.Length == 0)
             {
                 if (!text!.HasText && steering?.HasPending == true)
                 {
-                    foreach (var item in output) input.Add(item?.DeepClone());
+                    AppendOutput();
                     continue;
                 }
                 if (!text!.HasText) throw new InvalidOperationException("服务器结束了请求，但未返回回答或可执行工具。本次问题仍保留，可重试；这不是登录失败。");
                 if (steering?.HasPending == true)
                 {
                     if (editsAwaitingCompile) verificationReminderSent = false;
-                    foreach (var item in output) input.Add(item?.DeepClone());
-                    if (!output.Any(n => n?["type"]?.ToString() == "message")) input.Add(new JsonObject { ["role"] = "assistant", ["content"] = text.CombinedText });
+                    AppendOutput(includeText: true);
                     continue;
                 }
                 string? reminder = null;
@@ -479,27 +506,24 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                 if (steering?.HasPending == true)
                 {
                     if (editsAwaitingCompile) verificationReminderSent = false;
-                    foreach (var item in output) input.Add(item?.DeepClone());
-                    if (!output.Any(n => n?["type"]?.ToString() == "message")) input.Add(new JsonObject { ["role"] = "assistant", ["content"] = text.CombinedText });
+                    AppendOutput(includeText: true);
                     continue;
                 }
                 if (reminder is not null)
                 {
-                    foreach (var item in output) input.Add(item?.DeepClone());
-                    if (!output.Any(n => n?["type"]?.ToString() == "message")) input.Add(new JsonObject { ["role"] = "assistant", ["content"] = text.CombinedText });
+                    AppendOutput(includeText: true);
                     input.Add(new JsonObject { ["role"] = "user", ["content"] = reminder });
                     continue;
                 }
                 if (steering is not null && !steering.TryFinish())
                 {
-                    foreach (var item in output) input.Add(item?.DeepClone());
-                    if (!output.Any(n => n?["type"]?.ToString() == "message")) input.Add(new JsonObject { ["role"] = "assistant", ["content"] = text.CombinedText });
+                    AppendOutput(includeText: true);
                     continue;
                 }
                 activity?.Invoke(new(text.FinalId, "final", ""));
                 return;
             }
-            foreach (var item in output) input.Add(item?.DeepClone());
+            AppendOutput();
             foreach (var call in calls)
             {
                 token.ThrowIfCancellationRequested();
@@ -547,7 +571,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                 if (shortName == "replace_source" && result.StartsWith("已修改", StringComparison.Ordinal) ||
                     shortName == "create_source" && result.StartsWith("已创建", StringComparison.Ordinal)) editsAwaitingCompile = true;
                 activity?.Invoke(new(eventId, "activity", ToolSummary(name, label, result), Details: ToolDetails(name, arguments, result)));
-                JsonNode toolOutput = JsonValue.Create(result)!;
+                JsonNode toolOutput = JsonValue.Create(shortName == "compile_project" ? CompileObservation(result) : result)!;
                 if (shortName == "read_attachment_media")
                 {
                     try

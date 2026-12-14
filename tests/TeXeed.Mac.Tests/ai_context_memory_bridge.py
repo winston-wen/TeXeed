@@ -5,6 +5,7 @@ from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -44,7 +45,8 @@ def verify(bridge, folder):
             payload = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
             if payload['instructions'].startswith('你是会话状态整理器'):
                 summaries.append(payload)
-                text = '本地回环生成的较早历史摘要'
+                part = re.search(r'第 (\d+)/(\d+) 段', payload['input'][0]['content'])
+                text = '早期摘要' + part[1]
             else:
                 requests.append(payload)
                 text = '本地回环对当前问题的答复'
@@ -56,11 +58,14 @@ def verify(bridge, folder):
             self.end_headers()
             self.wfile.write(frame)
 
+    events = []
+
     def call(command, **values):
         request = dict(command=command, root=str(project), preserveActiveConversation=True) | values
         result = subprocess.run([bridge], input=json.dumps(request, ensure_ascii=False).encode(), env=env,
                                 capture_output=True, timeout=25, check=True)
-        response = json.loads(result.stdout)
+        events[:] = [json.loads(line) for line in result.stdout.splitlines()]
+        response = events.pop()
         assert response['ok'], response
         return response['result']
 
@@ -68,7 +73,7 @@ def verify(bridge, folder):
         return json.dumps(payload['input'], ensure_ascii=False)
 
     def send(conversation, prompt):
-        reply = call('aiSend', conversationId=conversation, text=prompt, modelContextWindows={'fixture': 4200})
+        reply = call('aiSend', stream=True, conversationId=conversation, text=prompt, modelContextWindows={'fixture': 4200})
         turn = next(item for item in reply['conversations'] if item['id'] == conversation)['turns'][-1]
         assert turn['answer'] == '本地回环对当前问题的答复' and not turn['incomplete']
 
@@ -85,15 +90,24 @@ def verify(bridge, folder):
             book = json.loads(notebook.read_text())
             memory = main_record(book)['ContextMemory']
             assert memory['TurnIds'] == ['old'] and len(memory['Fingerprint']) == 64
-            assert memory['Summary'] == '本地回环生成的较早历史摘要'
+            count = len(summaries)
+            assert count > 1
+            assert memory['Summary'] == '\n\n'.join(f'早期摘要{i+1}' for i in range(count))
+            progress = [e['text'] for e in events if e['event'] == 'status' and '正在压缩较早会话' in e['text']]
+            # Concurrent requests can report a retry on the same completed count.
+            counts = [re.match(r'正在压缩较早会话（已完成 (\d+)/(\d+)）', text).groups() for text in progress]
+            expected = [(str(i), str(count)) for i in range(count)]
+            assert [item for i, item in enumerate(counts) if not i or item != counts[i-1]] == expected, progress
+            assert '正在压缩较早会话' not in json.dumps(main_record(book), ensure_ascii=False)
+            assert any(e.get('text', '').startswith('已压缩 1 轮历史') for e in events)
             assert main_record(book)['Turns'][0]['Answer'] == history[0]['Answer']
-            assert old_marker in input_text(summaries[0]) and old_marker not in input_text(requests[0])
+            assert any(old_marker in input_text(s) for s in summaries) and old_marker not in input_text(requests[0])
             assert recent_marker in input_text(requests[0]) and '新问题一：请继续' in input_text(requests[0])
             prior_summaries = len(summaries)
 
             send('main', '新问题二：继续使用现有约束')
             assert len(summaries) == prior_summaries, 'The second bridge process summarized the same history again'
-            assert memory['Summary'] in input_text(requests[-1]) and recent_marker in input_text(requests[-1])
+            assert json.dumps(memory['Summary'], ensure_ascii=False)[1:-1] in input_text(requests[-1]) and recent_marker in input_text(requests[-1])
             assert old_marker not in input_text(requests[-1]) and '新问题二：继续使用现有约束' in input_text(requests[-1])
 
             book = json.loads(notebook.read_text())
@@ -102,7 +116,7 @@ def verify(bridge, folder):
             notebook.write_text(json.dumps(book, ensure_ascii=False))
             send('main', '按当前的旧答继续')
             fresh = main_record(json.loads(notebook.read_text()))['ContextMemory']
-            assert len(summaries) > prior_summaries and revised_marker in input_text(summaries[prior_summaries])
+            assert len(summaries) > prior_summaries and any(revised_marker in input_text(s) for s in summaries[prior_summaries:])
             assert fresh['Fingerprint'] != memory['Fingerprint']
             assert '按当前的旧答继续' in input_text(requests[-1])
 
