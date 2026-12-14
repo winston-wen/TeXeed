@@ -138,6 +138,7 @@ private struct ColdReaderProbe {
                         let press = ContinuousClock.now
                         reader.setSelectedRange(selection)
                         ProbeSelection.last = nil
+                        ProbeSelection.papers.removeAll(keepingCapacity:true)
                         reader.cacheDisplay(in:visible,to:bitmap)
                         sync += milliseconds(since:press)
                         let box = ProbeSelection.last?.boundingBoxOfPath ?? .null
@@ -182,7 +183,7 @@ private struct ColdReaderProbe {
                     }
                 }
                 let controls = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
-                let data:[String:Any] = ["fragments":fragments,"boxes":boxes,"copies":copies,"metrics":[sync,elapsed,Double(bytes),Double(controls.count),Double(controls.filter { $0 is NSControl }.count)]]
+                let data:[String:Any] = ["papers":ProbeSelection.papers,"fragments":fragments,"boxes":boxes,"copies":copies,"metrics":[sync,elapsed,Double(bytes),Double(controls.count),Double(controls.filter { $0 is NSControl }.count)]]
                 print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
                 return
             }
@@ -923,6 +924,7 @@ private struct ColdReaderProbe {
 }
 
 @MainActor enum ProbeSelection {
+    static var papers = [[CGFloat]]()
     static var last: CGPath?
     static func rectangles() -> [[CGFloat]] {
         var rows = [[CGFloat]]()

@@ -28,7 +28,7 @@ async function layouts(page){
     if(characters[pos]==='\n')continue;
     walker.setStart(t,pos);walker.setEnd(t,pos+1);
     const r=walker.getBoundingClientRect(),prev=lines[lines.length-1];
-    if(!prev||Math.abs(r.y-prev.y)>.1)lines.push({y:r.y,text:'',x:r.x});
+    if(!prev||Math.abs(r.y-prev.y)>.1)lines.push({y:r.y,text:'',x:r.x,start:pos});
     lines[lines.length-1].text+=characters[pos];
    }
    const context=document.createElement('canvas').getContext('2d');
@@ -51,15 +51,17 @@ async function verify(browser,theme,width){
  const rows=await layouts(page);
  assert.equal(rows.length,3);
  if(!process.env.TEXEED_CODE_RAW){
+  const guide=require('../../tests/performance-baselines/macos-ai-reader-code-wrap-20261214/fences.json').layout[width];
   for(const [i,row] of rows.entries()){
    assert.equal(row.pt,'14px');assert.equal(row.lh,'23px');assert.equal(row.pad,'14px');assert.equal(row.radius,'8px');
    assert.equal(row.bg,theme==='dark'?'rgb(64, 56, 56)':'rgb(234, 238, 242)');
    assert(Math.abs(row.codeX-row.x-14)<.05);
    assert(Math.abs(row.before-10)<.1);assert(Math.abs(row.after-14)<.1);assert(Math.abs(row.localBaseline-26.987)<.15);
    assert.equal(row.scroll[0],row.scroll[1]);assert.equal(row.copied.trimEnd(),merged[i]);
-   assert.equal(row.w,width-135);
+   assert.equal(row.w,guide.surface);
   }
-  assert.deepEqual(rows.map(r=>r.h),[51,166,width===876?120:258]);
+  assert.deepEqual(rows.map(r=>r.h),guide.heights.map(Math.round));
+  assert.deepEqual(rows[2].lines.map(l=>l.start),guide.starts);
   assert.deepEqual(rows[1].lines.map(l=>l.y),[0,23,69,115]);
  }
  const code=page.locator('#fenced .answer pre').last();

@@ -591,6 +591,10 @@ function enhanceAnswers(scope=document){
  scope.querySelectorAll('.math').forEach(m=>m.removeAttribute('tabindex'));
  scope.querySelectorAll('.answer code').forEach(code=>{
   if(code.closest('pre'))return;
+  if(code.closest('.passage-body > p')&&!code.parentElement.matches('.code-flow')){
+   const flow=document.createElement('span');flow.className='code-flow';
+   code.replaceWith(flow);flow.append(code);
+  }
   const turn=current().turns.find(t=>t.id===code.closest('.answer').dataset.turn);
   if(!turn)return;
   const text=code.textContent,reference=parseSourceReference(text);
@@ -2113,13 +2117,27 @@ function selectedLinePath(p,range,leading,trailing){
     const part=document.createRange();part.selectNodeContents(node);
     if(range.startContainer===node)part.setStart(node,range.startOffset);
     if(range.endContainer===node)part.setEnd(node,range.endOffset);
-    for(const rect of part.getClientRects())if(rect.width){
-     // The outer code box owns the padding, the copied text excludes it.
-     const edges=code&&Array.from(code.getClientRects()).find(r=>r.top<=rect.top&&r.bottom>=rect.bottom);
-     const left=edges&&!code.contains(range.startContainer)?edges.left:rect.left;
-     const right=edges&&!code.contains(range.endContainer)?edges.right:rect.right;
-     add({left,right},rect.top+(code?13:18),false,true);
+    for(const rect of part.getClientRects())if(rect.width)add(rect,rect.top+(code?13:18),false,true);
+   }else if(node.matches?.('.code-flow')){
+    if(!selected)continue;
+    // A wrapped background extends past the text. Only the two outer
+    // spaces participate in selection, even when a space wraps by itself.
+    const startsInside=node.contains(range.startContainer),endsInside=node.contains(range.endContainer);
+    if(startsInside&&endsInside){
+     if(!visit(node))return false;
+     continue;
     }
+    const lines=node.getClientRects();
+    if(!lines.length)continue;
+    if(!startsInside&&!endsInside){
+     for(const rect of lines)if(rect.width)add(rect,rect.top+13,false,true);
+     continue;
+    }
+    const first=lines[0],last=lines[lines.length-1];
+    const padding=parseFloat(getComputedStyle(node.firstElementChild).paddingLeft);
+    if(!startsInside)add({left:first.left,right:first.left+padding},first.top+13,false,true);
+    if(!visit(node))return false;
+    if(!endsInside)add({left:last.right-padding,right:last.right},last.top+13,false,true);
    }else if(node.matches?.('strong,em,s,code,button.file-link')){
     if(!visit(node,node.matches('code')?node:code))return false;
    }else{
@@ -2498,12 +2516,23 @@ $('reader').addEventListener('mousedown',event=>{
  if(!hit)return;
  // The prototype draws the code padding in CSS, with no character to copy.
  if(event.detail===2&&paragraph){
-  const code=event.target.closest('code')||hit.node.nextSibling;
+  const flow=event.target.closest('.code-flow')||hit.node.parentElement.closest('.code-flow');
+  const code=flow?.firstElementChild||event.target.closest('code')||hit.node.nextSibling;
   if(code?.matches?.('code')){
-   const box=code.getBoundingClientRect();
+   const boxes=(flow||code).getClientRects();
+   const box=boxes[0],last=boxes[boxes.length-1];
    const pad=parseFloat(getComputedStyle(code).paddingLeft);
+   const next=flow?.nextSibling;
+   if(next?.nodeType===Node.TEXT_NODE&&event.clientY>=last.top&&event.clientX>=last.right-pad&&event.clientX<=last.right){
+    const spaces=next.data.match(/^[ \t]+/);
+    if(spaces){
+     event.preventDefault();
+     getSelection().setBaseAndExtent(next,0,next,spaces[0].length);
+     return;
+    }
+   }
    const before=event.clientX<box.left&&hit.offset===hit.node.length;
-   if(before||event.clientX>=box.left&&event.clientX<box.left+pad/2){
+   if(event.clientY<=box.bottom&&(before||event.clientX>=box.left&&event.clientX<box.left+pad/2)){
     event.preventDefault();
     getSelection().collapse(code,0);
     return;

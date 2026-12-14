@@ -7,10 +7,11 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
 (async()=>{
  const browser=await chromium.launch();
  try{
-  const ref=require('../../tests/performance-baselines/macos-ai-reader-code-selection-20261214/kuma.json');
-  const samples=require('../../tests/performance-baselines/macos-ai-reader-code-selection-20261214/paragraphs.json');
-  for(const first of [samples,['前文粗体后文',...samples.slice(1)]]){
-
+  for(const mode of ['selection','plain','wrap']){
+   const base='../../tests/performance-baselines/macos-ai-reader-code-'+(mode==='wrap'?'wrap':'selection')+'-20261214/';
+   const ref=require(base+'kuma.json');
+   const samples=require(base+'paragraphs.json');
+   const first=mode==='plain'?['前文粗体后文',...samples.slice(1)]:samples;
    const page=await browser.newPage({viewport:{width:876,height:727}});
    await page.addInitScript(first=>{
     const paragraphs=Array.from({length:200},(_,i)=>'阅读段落 '+String(i+1).padStart(3,'0'));
@@ -24,6 +25,17 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
    await page.locator('#long-turn .answer p').first().waitFor();
    await page.evaluate(()=>document.fonts.ready);
    await page.waitForTimeout(400);
+   const offsets=await page.locator('#long-turn .answer p').evaluateAll(ps=>ps.slice(0,8).map(p=>
+    p.getBoundingClientRect().top-ps[0].getBoundingClientRect().top));
+   if(mode==='wrap'){
+    const papers=await page.locator('#long-turn .answer p code').evaluateAll(codes=>{
+     const origin=codes[0].closest('.answer').querySelector('p').getBoundingClientRect();
+     return codes.flatMap(c=>[...c.getClientRects()].map(r=>[r.left-origin.left+48,r.top-origin.top+76.9,r.width,r.height]));
+    });
+    const boxes=require(base+'papers.json');
+    assert.equal(papers.length,boxes.length);
+    papers.forEach((r,i)=>r.forEach((v,k)=>assert.ok(Math.abs(v-boxes[i][k])<.06,[i,k,v,boxes[i][k]])));
+   }
    const rows=await page.locator('#long-turn .answer p').evaluateAll(async ps=>{
     ps=ps.map(p=>p.querySelector(":scope > .reading-list-prose-ink")||p);
     const [a,b,c,d]=ps;
@@ -52,17 +64,34 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
     }
     return rows;
    });
-   const expected=require('../../tests/performance-baselines/macos-ai-reader-code-selection-20261214/copies.json');
+   const expected=require(base+'copies.json');
    for(const [i,[paths,copy]] of rows.filter((r,i)=>!(i%2)).entries()){
     assert.equal(copy,expected[i]);
-    const rects=paths.flatMap(path=>[...path.matchAll(/M([\d.-]+) ([\d.-]+)h([\d.-]+)v([\d.-]+)/g)]);
+    const rects=paths.flatMap((path,n)=>[...path.matchAll(/M([\d.-]+) ([\d.-]+)h([\d.-]+)v([\d.-]+)/g)].map(m=>[n,...m.slice(1)]));
     assert.equal(rects.length,ref[i].length);
-    rects.forEach(([,x,y,w,h],j)=>{
-     const [left,,width,height]=ref[i][j];
-     // With no strong span the paragraph itself carries the baseline offset.
-     const shift=first===samples?0:(i===5||j===5?-1.55:2.177);
-     assert.ok(Math.abs(+y+shift-(j?4:14))<.05&&Math.abs(+x+48-left)<.05,[i,j,x,y]);
+    rects.forEach(([n,x,y,w,h],j)=>{
+     const [left,top,width,height]=ref[i][j];
+     const origin=mode==='plain'?76.9+2.177:76.9;
+     assert.ok(Math.abs(+y-14+offsets[n]+origin-top)<.06&&Math.abs(+x+48-left)<.05,[i,j,x,y,offsets[n],top]);
      assert.ok(Math.abs(+w-width)<1&&Math.abs(+h-height)<.05,[i,j,w,h]);
+    });
+   }
+   if(mode==='wrap'){
+    const pieces=await page.locator('#long-turn .answer p').nth(4).evaluate(async p=>{
+     const root=p.querySelector('.reading-list-prose-ink'),text=root.querySelector('code').firstChild;
+     const parts=[];
+     for(const points of [[root,0,text,95],[text,91,root.lastChild,2],[text,91,text,95]]){
+      getSelection().setBaseAndExtent(...points);
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const path=p.style.getPropertyValue('--line-path');
+      parts.push([...path.matchAll(/h([\d.]+)v/g)].map(m=>+m[1]));
+     }
+     return parts;
+    });
+    const expectedWidths=[[4.3667,762.91,16.4067],[16.4067,261.8567],[16.4067,16.4067]];
+    pieces.forEach((widths,i)=>{
+     assert.equal(widths.length,expectedWidths[i].length);
+     widths.forEach((w,j)=>assert.ok(Math.abs(w-expectedWidths[i][j])<.05,[i,j,w]));
     });
    }
    for(let i=0;i<rows.length;i+=2)assert.deepEqual(rows[i],rows[i+1]);

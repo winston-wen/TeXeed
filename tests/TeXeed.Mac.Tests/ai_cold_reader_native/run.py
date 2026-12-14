@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric", "math-selection", "math-multiline", "code-selection", "code-plain")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric", "math-selection", "math-multiline", "code-selection", "code-plain", "code-wrap")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -70,6 +70,10 @@ def build(sources, run):
     chrome = snapshot / "AIReadingLinkChrome.swift"
     chrome.write_text(chrome.read_text().replace("        context.addPath(path)",
         "        ProbeSelection.last = path.copy()\n        context.addPath(path)", 1))
+    workspace = snapshot / "AIWorkspaceView.swift"
+    marker = "                NSBezierPath(roundedRect: background, xRadius: 4, yRadius: 4).fill()"
+    workspace.write_text(workspace.read_text().replace(marker,
+        "                ProbeSelection.papers.append([background.minX,background.minY,background.width,background.height])\n" + marker, 1))
     delegate = snapshot / "AppDelegate.swift"
     delegate.write_text(delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1))
     probe = run / "TeXeedColdReaderProbe.app/Contents/MacOS/TeXeedColdReaderProbe"
@@ -142,12 +146,21 @@ def math_reference():
     return json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-math-lines-20261214/kuma.json").read_text())
 
 
-def verify_code_selection(result):
-    base = ROOT / "tests/performance-baselines/macos-ai-reader-code-selection-20261214"
+def verify_code_selection(result, wrapped=False):
+    sample = "code-wrap" if wrapped else "code-selection"
+    base = ROOT / f"tests/performance-baselines/macos-ai-reader-{sample}-20261214"
+    tolerance = .025 if wrapped else .01
+    if wrapped:
+        # The view can paint the same surfaces again while settling focus.
+        papers = json.loads((base / "papers.json").read_text())
+        assert result["papers"] and len(result["papers"]) % len(papers) == 0
+        for i, box in enumerate(result["papers"]):
+            ref = papers[i % len(papers)]
+            assert all(abs(x-y) < tolerance for x,y in zip(box, ref, strict=True)), (box, ref)
     expected = json.loads((base / "kuma.json").read_text())
     for actual, reference in zip(result["fragments"], expected, strict=True):
         for box, ref in zip(actual, reference, strict=True):
-            assert all(abs(x-y) < .01 for x,y in zip(box, ref, strict=True)), (box, ref)
+            assert all(abs(x-y) < tolerance for x,y in zip(box, ref, strict=True)), (box, ref)
     assert result["copies"] == json.loads((base / "copies.json").read_text())
 
 
@@ -366,7 +379,7 @@ def main():
             paragraphs = turn["Answer"].split("\n\n")
             paragraphs[:4] = json.loads(samples.read_text())
             turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
-        if args.mode in ("math-selection", "code-selection", "code-plain"):
+        if args.mode in ("math-selection", "code-selection", "code-plain", "code-wrap"):
             sample = "code-selection" if args.mode == "code-plain" else args.mode
             samples = ROOT / f"tests/performance-baselines/macos-ai-reader-{sample}-20261214/paragraphs.json"
             paragraphs = turn["Answer"].split("\n\n")
@@ -420,7 +433,7 @@ def main():
         old = args.baseline_executable.resolve() if args.baseline_executable else build(args.baseline_sources, run / "baseline")
         probes.insert(0, ("baseline", old))
     measurements = []
-    mode = {"math-asymmetric": "math-tall", "code-plain": "code-selection"}.get(args.mode, args.mode)
+    mode = {"math-asymmetric": "math-tall", "code-plain": "code-selection", "code-wrap": "code-selection"}.get(args.mode, args.mode)
     for sample in range(args.measure + 1):
         pair = {}
         for name, probe in probes[::(-1 if sample % 2 else 1)]:
@@ -431,7 +444,7 @@ def main():
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
             if mode == "code-selection" and name == "candidate":
-                verify_code_selection(json.loads(result.stdout))
+                verify_code_selection(json.loads(result.stdout), args.mode == "code-wrap")
             if mode == "math-multiline" and name == "candidate":
                 verify_multiline(json.loads(result.stdout))
             if mode == "math-selection" and name == "candidate":

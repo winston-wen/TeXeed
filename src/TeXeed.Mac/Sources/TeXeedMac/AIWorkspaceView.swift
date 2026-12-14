@@ -7655,12 +7655,20 @@ extension NSAttributedString.Key {
         let halfHeight = AIReadingTypography.lineHeight / 2
         storage.enumerateAttribute(.texeedAnswerInlineCode, in: visible) { value, range, _ in
             guard let paper = value as? NSColor else { return }
-            let code = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            // WPF paints each line of code with two margins. A decorative
+            // space may wrap onto its own line and has no surface of its own.
+            var start = range.location
+            var end = NSMaxRange(range)
+            if storage.attribute(.texeedAnswerCodePadding, at: start, effectiveRange: nil) != nil { start += 1 }
+            if storage.attribute(.texeedAnswerCodePadding, at: end - 1, effectiveRange: nil) != nil { end -= 1 }
+            guard start < end else { return }
+            let code = layout.glyphRange(forCharacterRange: NSRange(location: start, length: end - start), actualCharacterRange: nil)
             paper.setFill()
             layout.enumerateLineFragments(forGlyphRange: code) { fragment, _, _, line, _ in
                 let glyphs = NSIntersectionRange(line, code)
                 guard glyphs.length > 0 else { return }
                 let sides = layout.boundingRect(forGlyphRange: glyphs, in: container)
+                    .insetBy(dx: -AIReadingTypography.inlineCodeSidePadding, dy: 0)
                 let baseline = fragment.minY + layout.location(forGlyphAt: glyphs.location).y
                 // Center on the code face's typographic box, not on TextKit's
                 // taller body run. The rounded surface does not change hit ranges.

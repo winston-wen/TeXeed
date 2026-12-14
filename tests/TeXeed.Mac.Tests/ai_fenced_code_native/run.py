@@ -60,9 +60,10 @@ def main():
     report={"verification":{theme:trial(probe,theme,theme,verify=not args.raw) for theme in ("dark","light")}}
     if not args.raw:
         ref=json.loads((ROOT/"tests/performance-baselines/macos-ai-fenced-code-20261207/kuma.json").read_bytes())
+        geometry=json.loads((ROOT/"tests/performance-baselines/macos-ai-reader-code-wrap-20261214/fences.json").read_bytes())
         for theme,sample in report["verification"].items():
             for cap in sample["captures"]:
-                guide=ref["layout"][str(cap["pane"])]
+                guide=geometry["layout"][str(cap["pane"])]
                 assert not cap["hasHorizontalRail"] and cap["portX"] == 0
                 assert len(cap["blocks"]) == 3
                 landmarks=cap["landmarks"]
@@ -71,6 +72,9 @@ def main():
                     lines=b["lines"]
                     first,last=lines[0],lines[-1]
                     assert len(lines)==guide["lines"][i]
+                    if i==2:
+                        starts=[sum(len(row["text"]) for row in lines[:j]) for j in range(len(lines))]
+                        assert starts==guide["starts"], (theme,starts)
                     assert b["copy"].rstrip("\n")==b["sourceDisplay"].rstrip("\n"),(theme,i,b["copy"])
                     assert b["contextCopy"]==b["sourceDisplay"].removesuffix("\n"), (theme,i,b["contextCopy"])
                     assert abs(last["y"]+last["h"]-first["y"]-guide["heights"][i])<.06
