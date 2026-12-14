@@ -143,7 +143,7 @@ import CoreText
     }
 }
 
-@MainActor private final class AIRetryReplyButton: AIReplyActionButton {
+@MainActor private final class AIRetryReplyButton: AIChatTextButton {
     private var palette = Palette(dark: true)
     private var line: CTLine?
     var traverse: ((Bool) -> Bool)?

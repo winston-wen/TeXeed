@@ -103,7 +103,10 @@ import CoreText
         let titles = titleButtons.map(\.title) + [connection.stringValue, usage.stringValue]
         if titles != measuredText {
             measuredText = titles
-            measuredWidths = titles.dropLast().map { AIBranchNavigationTypography.advance($0, size: 13) }
+            measuredWidths = titleButtons.map { button in
+                (button as? AIComposerCountButton)?.advance ?? AIBranchNavigationTypography.advance(button.title, size: 13)
+            }
+            measuredWidths.append(AIBranchNavigationTypography.advance(connection.stringValue, size: 13))
             usageWidth.constant = AIBranchNavigationTypography.advance(usage.stringValue, size: 11)
             for (offset, width) in countWidths.enumerated() {
                 width.constant = measuredWidths[3 + offset] + 10
@@ -185,6 +188,41 @@ import CoreText
         context.textPosition = NSPoint(x: bounds.minX, y: isFlipped ? bounds.minY + baseline : bounds.maxY - baseline)
         CTLineDraw(visible, context)
         context.restoreGState()
+    }
+}
+
+/// Measure and paint the same shaped line, including when a count gains digits.
+@MainActor final class AIComposerCountButton: AIChatTextButton {
+    private var palette = Palette(dark: true)
+    private var cached: (title: String, line: CTLine, width: CGFloat)?
+    override var isFlipped: Bool { true }
+
+    private var caption: (title: String, line: CTLine, width: CGFloat) {
+        let text = title
+        if let cached, cached.title == text { return cached }
+        let line = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label(text, size: 13, ink: palette.chatMuted))
+        let shaped = (text, line, CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)))
+        cached = shaped
+        return shaped
+    }
+
+    var advance: CGFloat { caption.width }
+
+    func style(_ palette: Palette) {
+        guard self.palette.dark != palette.dark else { return }
+        self.palette = palette
+        cached = nil
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        let text = caption
+        drawButton(context, palette: palette) {
+            context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
+            context.textPosition = NSPoint(x: bounds.midX - text.width / 2, y: bounds.midY - 17.29 / 2 + 13.52)
+            CTLineDraw(text.line, context)
+        }
     }
 }
 

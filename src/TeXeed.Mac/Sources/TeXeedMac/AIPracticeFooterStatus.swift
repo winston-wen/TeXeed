@@ -189,25 +189,7 @@ import QuartzCore
     }
 }
 
-@MainActor class AIReplyActionButton: AIChatActionButton {
-    func drawButton(_ context: CGContext, palette: Palette, content: () -> Void) {
-        context.saveGState()
-        let opacity: CGFloat = !available ? 0.4 : isHighlighted ? 0.7 : 1
-        if opacity < 1 {
-            context.setAlpha(opacity)
-            context.beginTransparencyLayer(auxiliaryInfo: nil)
-        }
-        if available && hover {
-            palette.composerChoiceHover.setFill()
-            NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
-        }
-        content()
-        if opacity < 1 { context.endTransparencyLayer() }
-        context.restoreGState()
-    }
-}
-
-@MainActor final class AIPracticeActionButton: AIReplyActionButton {
+@MainActor final class AIPracticeActionButton: AIChatTextButton {
     private var palette = Palette(dark: true)
     private var ink: CTLine?
     private var accent = false

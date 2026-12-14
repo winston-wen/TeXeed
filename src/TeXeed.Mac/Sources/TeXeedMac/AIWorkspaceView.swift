@@ -197,8 +197,8 @@ private extension NSAttributedString.Key {
     private let queueButton = AIComposerIconButton("排队作为下一轮", fire: {})
     private let stopButton = AIComposerIconButton("停止", fire: {})
     private let addAttachment = AIComposerOptionsButton("添加附件", fire: {})
-    private let attachmentsButton = AIComposerItemButton("附件", fire: {})
-    private let referencesButton = AIComposerItemButton("引用", fire: {})
+    private let attachmentsButton = AIComposerCountButton("附件", fire: {})
+    private let referencesButton = AIComposerCountButton("引用", fire: {})
     private lazy var bookmarkShelf: AIBookmarkShelf? = {
         guard !historyOnly else { return nil }
         let shelf = AIBookmarkShelf()
@@ -722,13 +722,14 @@ private extension NSAttributedString.Key {
         composerLines.paper = paper
         composerLines.needsDisplay = true
         status.ink = palette.chatMuted
-        for label in [contextUsage, connectionName] { label.textColor = palette.muted }
+        for label in [contextUsage, connectionName] { label.textColor = palette.chatMuted }
         for button in [relationButton, sourceButton, downstreamButton] { button.apply(palette) }
         for button in [sendButton, steerButton, queueButton, stopButton, addAttachment] { button.style(palette) }
-        for button in [modelButton, effortButton, attachmentsButton, referencesButton, permissionButton] {
-            button.contentTintColor = palette.muted
+        for button in [referencesButton, attachmentsButton] { button.style(palette) }
+        for choice in [permissionButton, modelButton, effortButton] {
+            choice.contentTintColor = palette.chatMuted
+            choice.hoverColor = palette.composerChoiceHover
         }
-        for choice in [permissionButton, modelButton, effortButton] { choice.hoverColor = palette.composerChoiceHover }
         onItemsThemeChanged?()
         if composerChoicesPopup?.isOpen == true { composerChoicesPopup?.updateTheme(dark: dark) }
         renderTranscript(scrollToEnd: false)

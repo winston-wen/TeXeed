@@ -672,11 +672,12 @@ import Darwin
                       editor.selectedRange() == selected, "Queued message panel lost the pending draft or selection")
             if !baseline { try checkFocusBoundary(notebook) }
         }
+        let toolbar = timing ? [] : try checkToolbar(baseline: baseline)
         let icons = timing ? [] : try checkIcons(view, window: window, baseline: baseline)
         let titleWidths = timing ? [] : try checkColdTitles(directory, baseline: baseline, capture: capture)
         try check(!NSApp.isActive, "The native probe activated itself")
         let output = try JSONSerialization.data(withJSONObject: ["samples": samples, "measurements": measurements, "geometry": geometry,
-            "icons": icons, "titleWidths": titleWidths,
+            "toolbar": toolbar, "icons": icons, "titleWidths": titleWidths,
             "foregroundUnchanged": NSWorkspace.shared.frontmostApplication?.processIdentifier == foreground], options: [.sortedKeys])
         FileHandle.standardOutput.write(output + Data([10]))
         window.close()
@@ -726,15 +727,15 @@ import Darwin
                 let visible = badges.flatMap {
                     control.isDescendant(of: $0) ? frame.intersection(rasterFrame($0, in: footer)) : nil
                 } ?? frame
-                let textWidth = (control.title as NSString).size(withAttributes: [.font: control.font!]).width
+                let textWidth = AIBranchNavigationTypography.advance(control.title, size: 13)
                 let painted = ink(in: frame, image: image, scale: scale)
-                // Render the same cell with ample room to compare the actual label ink, not just the AX value.
+                // Use an unclipped footer caption with the same typefaces as an independent ink reference.
                 let reference: NSButton
                 let extended = NSRect(x: 0, y: 0, width: 220, height: control.bounds.height)
-                if control is AIComposerKeyboardButton {
+                if control is AIComposerKeyboardButton || !baseline {
                     reference = AIComposerKeyboardButton(control.title, fire: {})
                     reference.frame = extended
-                    reference.contentTintColor = control.contentTintColor
+                    reference.contentTintColor = control.contentTintColor ?? Palette(dark: true).chatMuted
                     reference.layoutSubtreeIfNeeded()
                 } else {
                     reference = NSButton(frame: extended)
@@ -745,7 +746,7 @@ import Darwin
                 if !baseline && allowsBadgeClip && visible.width < frame.width - 0.25 {
                     try check(badges?.clipsToBounds == true, "\(stage) has no clipping viewport for the counts")
                     if !visible.isEmpty {
-                        let crop = CGRect(x: (reference.bounds.width - frame.width) / 2 + visible.minX - frame.minX, y: 0,
+                        let crop = CGRect(x: 8 - (frame.width - textWidth) / 2 + visible.minX - frame.minX, y: 0,
                                           width: visible.width, height: visible.height)
                         let expectedWidth = ink(in: crop, image: referenceImage, scale: 4)?.width ?? 0
                         let actualWidth = ink(in: visible, image: image, scale: scale)?.width ?? 0
@@ -837,6 +838,106 @@ import Darwin
         window.resignKey()
         try check(divider.layer?.backgroundColor == start && editor.string == notebook.conversations[0].draft,
                   "Inactive window kept the focus border or changed its draft")
+    }
+
+    private static func checkToolbar(baseline: Bool) throws -> [[String: Any]] {
+        let window = FooterTestWindow(contentRect: CGRect(x: -2600, y: 50, width: 876, height: 727),
+                                      styleMask: [.titled], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: window.contentView!.bounds)
+        window.contentView = pane
+        window.alphaValue = 0
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        let notebook = try JSONDecoder().decode(AINotebook.self, from: Data("""
+          {"activeConversationId":"bar","conversations":[{"id":"bar","title":"底栏","draft":"","turns":[],"selectedModelId":"demo","selectedReasoningEffort":"","contextUsage":{"model":"demo","display":"6.6%","description":"fixture"},"permission":"fullAccess","references":[],"attachments":[],"children":[]}]}
+          """.utf8))
+        let models = try JSONDecoder().decode([AIModelChoice].self, from: Data("""
+          [{"id":"demo","name":"测试模型","reasoningEfforts":[],"effortChoices":[{"value":"","name":"服务端默认"}],"contextWindow":1000}]
+          """.utf8))
+        pane.showComposerConnection("个人账户")
+        pane.showComposerCatalog(.init(profile: AIProfile(id:"demo", name:"个人账户", baseUrl:"", model:"demo",
+                                                      reasoningEffort:"", kind:"responses"), models:models))
+        pane.show(notebook)
+        let footer = try require(descendants(pane).compactMap { $0 as? AIComposerFooter }.first, "Missing footer")
+        let samples: [(String, [CGFloat])] = [
+            ("会话权限",[64,692,68,24]), ("引用 · 0",[138,692,52.95,24]), ("附件 · 0",[196.95,692,52.95,24]),
+            ("上下文使用百分比",[548.75,696.68,23.25,14.63]), ("当前工作区",[579,695.36,52,17.29]),
+            ("AI 对话模型",[638,692,94,24]), ("AI 推理强度",[737,692,81,24])
+        ]
+        var data: [[String: Any]] = []
+        for dark in [true, false] {
+            pane.applyTheme(dark: dark)
+            pane.layoutSubtreeIfNeeded()
+            let pointer = try require(NSEvent.enterExitEvent(with: .mouseEntered, location: .zero, modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 0, trackingNumber: 0, userData: nil), "pointer")
+            for (label, expected) in samples {
+                let control = try require(descendants(footer).compactMap { $0 as? NSControl }.first {
+                    ($0.accessibilityLabel() ?? ($0 as? NSButton)?.title) == label
+                }, label)
+                let box = dimensions(rasterFrame(control, in: pane))
+                let image = try snapshot(control)
+                let glyph = try require(ink(in: control.bounds, image: image, scale: 4), "Missing ink \(label)")
+                func peak(_ image: NSBitmapImageRep) -> NSColor {
+                    var best = NSColor.clear
+                    _ = pixels(in: control.bounds, image: image, scale: 4) { _, color in
+                        if color.alphaComponent > best.alphaComponent { best = color }
+                        return false
+                    }
+                    return best.usingColorSpace(.sRGB)!
+                }
+                func rgb(_ color: NSColor) -> [Int] {
+                    [color.redComponent, color.greenComponent, color.blueComponent].map { Int(($0 * 255).rounded()) }
+                }
+                let color = rgb(peak(image))
+                var row: [String: Any] = ["dark":dark,"name":label,"frame":box,"rgb":color,"ink":dimensions(glyph)]
+                if let button = control as? ActionButton {
+                    button.mouseEntered(with: pointer)
+                    let hover = try snapshot(button)
+                    let background = rgb(hover.colorAt(x: 8, y: 48)!.usingColorSpace(.sRGB)!)
+                    row["hover"] = background
+                    if !baseline {
+                        let target = dark ? [75,66,66] : [221,244,255]
+                        try check(zip(background,target).allSatisfy { abs($0 - $1) <= 3 }, "Hover \(row)")
+                    }
+                    button.mouseExited(with: pointer)
+                    if !(button is AIComposerKeyboardButton) {
+                        let original = button.fire
+                        defer { button.fire = original }
+                        var count = 0, hits: [Int] = []
+                        button.fire = { count += 1 }
+                        for (code, up, repeated) in [(49,false,false),(49,false,true),(49,true,false),(36,false,false),(36,false,true)] {
+                            let text = code == 49 ? " " : "\r"
+                            let event = try require(NSEvent.keyEvent(with: up ? .keyUp : .keyDown, location: .zero,
+                                modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                characters: text, charactersIgnoringModifiers: text, isARepeat: repeated, keyCode: UInt16(code)), label)
+                            if up { button.keyUp(with: event) } else { button.keyDown(with: event) }
+                            hits.append(count)
+                            if code == 49 && !up {
+                                let alpha = peak(try snapshot(button)).alphaComponent
+                                row["pressed"] = alpha
+                                if !baseline { try check(abs(alpha - 0.7) < 0.04, "Press \(row)") }
+                            }
+                        }
+                        row["hits"] = hits
+                        if !baseline { try check(hits == [0,0,1,2,3], "Key activation \(row)") }
+                    }
+                    button.isEnabled = false
+                    let alpha = peak(try snapshot(button)).alphaComponent
+                    button.isEnabled = true
+                    row["disabled"] = alpha
+                    if !baseline { try check(abs(alpha - (button is AIComposerKeyboardButton ? 0.45 : 0.4)) < 0.04, "Disabled \(row)") }
+                }
+                if !baseline {
+                    let target = dark ? [195,183,184] : [101,109,118]
+                    try check(zip(color,target).allSatisfy { abs($0 - $1) <= 4 }, "Ink \(row)")
+                    if CommandLine.arguments.contains("--windows-fonts") {
+                        try check(zip(box,expected).allSatisfy { abs($0 - $1) < 0.51 }, "Geometry \(row)")
+                    }
+                }
+                data.append(row)
+            }
+        }
+        return data
     }
 
     private static func checkIcons(_ pane: AIWorkspaceView, window: NSWindow, baseline: Bool) throws -> [[String: Any]] {

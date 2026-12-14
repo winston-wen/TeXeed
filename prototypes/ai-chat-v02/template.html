@@ -512,7 +512,8 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-shell:focus-within { border-top-color:var(--composer-focus) }
 .composer-input::placeholder { color:var(--quiet); opacity:1 }
 .composer-shell > .review-pinned-summary { width:100% }
-.composer-toolbar { padding:4px 11px 11px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center }
+.composer-toolbar { --toolbar-ink:#c3b7b8; --toolbar-hover:#4b4242; padding:4px 11px 11px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center }
+:root[data-theme="light"] .composer-toolbar { --toolbar-ink:#656d76; --toolbar-hover:#ddf4ff }
 .composer-primary,.composer-secondary,.models { display:flex; align-items:center; min-width:0 }
 .composer-primary { gap:2px 6px }
 .composer-badges { display:flex; gap:6px; min-width:0; overflow:hidden }
@@ -522,10 +523,11 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-toolbar[data-wrap-badges] .composer-primary { flex-wrap:wrap }
 .composer-toolbar[data-wrap-badges] .composer-badges { flex-basis:100% }
 .models { gap:7px }
-.composer-toolbar button,.composer-toolbar select { height:var(--control-size); min-height:var(--control-size); margin:0; padding-block:0; border-radius:5px; font:13px/18px var(--sans) }
+.composer-toolbar button,.composer-toolbar select { height:var(--control-size); min-height:var(--control-size); margin:0; padding-block:0; border-radius:5px; font:13px/17.29px var(--sans) }
 .composer-toolbar button { display:inline-flex; align-items:center; justify-content:center }
-.composer-toolbar select { appearance:none; field-sizing:content; flex:none; background:transparent; border-color:transparent; padding-inline:8px; color:var(--muted); text-overflow:ellipsis }
-.composer-toolbar select:hover { background:var(--hover); color:var(--ink) }
+.composer-toolbar select { appearance:none; field-sizing:content; flex:none; background:transparent; border:0; padding-inline:8px; color:var(--toolbar-ink); cursor:default; text-overflow:ellipsis }
+.composer-toolbar select:enabled:hover { background:var(--toolbar-hover) }
+.composer-toolbar select:disabled { opacity:.45 }
 .composer-toolbar .permission { min-width:65px; max-width:122px }
 .composer-toolbar #model { min-width:94px; max-width:190px }
 .composer-toolbar[data-narrow-model] #model { max-width:134px }
@@ -537,7 +539,10 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-choice-row[aria-selected=true] { color:var(--accent) }
 .composer-choice-row.choice-hot { background:#4b4242 }
 .composer-choices::-webkit-scrollbar { width:14px }
-#entries-button,#attachments-button { flex:none; color:var(--muted); border:0; white-space:nowrap; padding-inline:5px }
+#entries-button,#attachments-button { flex:none; color:var(--toolbar-ink); background:transparent; border:0; border-radius:4px; white-space:nowrap; padding-inline:5px; cursor:pointer }
+:is(#entries-button,#attachments-button):enabled:hover { background:var(--toolbar-hover) }
+.composer-badges button:enabled:active { opacity:.7 }
+.composer-badges button:disabled { opacity:.4 }
 .composer-shell .icon-button { background:transparent; color:#c3b7b8; cursor:pointer; display:inline-grid; place-items:center; width:var(--control-size); min-width:var(--control-size); height:var(--control-size); padding:0; border:0 }
 .composer-shell .icon-button svg { width:16px; height:16px; stroke-width:1.6 }
 .composer-output { width:var(--control-size); display:grid; place-items:center; flex:none }
@@ -549,8 +554,8 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-shell .icon-button:enabled:active { opacity:.6 }
 .composer-shell .icon-button:disabled { opacity:.4 }
 .composer-toolbar .send svg { width:14px; height:14px }
-.usage { font:11px/18px var(--sans); color:var(--quiet); font-variant-numeric:tabular-nums; white-space:nowrap; margin-left:8px }
-.composer-workspace { min-width:0; max-width:118px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font:13px/18px var(--sans) }
+.usage { font:11px/14.63px var(--sans); color:var(--toolbar-ink); white-space:nowrap; margin-left:8px }
+.composer-workspace { min-width:0; max-width:118px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--toolbar-ink); font:13px/17.29px var(--sans) }
 .composer-follow-ups { border-bottom:1px solid var(--line); padding:5px 0; font:13px/17.29px var(--sans) }
 .composer-queue-header,.composer-queue-row { display:flex; flex-direction:row-reverse; align-items:center; min-width:0 }
 .composer-queue-header { min-height:15.96px; font-size:12px; line-height:15.96px; color:var(--muted) }

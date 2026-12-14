@@ -29,7 +29,7 @@ def trial(binary, folder, flags):
     folder.mkdir()
     home = folder / "home"
     home.mkdir()
-    if "--viewport-layout" in flags:
+    if "--viewport-layout" in flags or "--windows-fonts" in flags:
         local_fonts = Path.home() / "Library/Application Support/TeXeed/Fonts/WindowsUI"
         if local_fonts.is_dir():
             fonts = home / "Library/Application Support/TeXeed/Fonts/WindowsUI"
@@ -48,6 +48,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", default="8dd4d54e")
     parser.add_argument("--samples", type=int, default=7)
+    parser.add_argument("--windows-fonts", action="store_true", help="verify the 876-point KUMA fixture with local Windows UI fonts")
     parser.add_argument("--before-binary", type=Path)
     parser.add_argument("--candidate-binary", type=Path)
     mode = parser.add_mutually_exclusive_group()
@@ -55,6 +56,10 @@ def main():
     mode.add_argument("--keyboard-order", action="store_true")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-composer-footer")
     args = parser.parse_args()
+    if args.windows_fonts:
+        fonts = Path.home() / "Library/Application Support/TeXeed/Fonts/WindowsUI"
+        if not all((fonts / name).is_file() for name in ("segoeui.ttf", "msyh.ttc")):
+            parser.error("--windows-fonts requires local Segoe UI and Microsoft YaHei UI")
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="native-"))
     print("Evidence:", run, flush=True)
@@ -87,6 +92,8 @@ def main():
         pair = {}
         for variant in order:
             flags = ["--record-baseline"] if variant == "before" else []
+            if args.windows_fonts:
+                flags.append("--windows-fonts")
             if args.keyboard_order:
                 flags.append("--keyboard-order")
                 if variant == "candidate":

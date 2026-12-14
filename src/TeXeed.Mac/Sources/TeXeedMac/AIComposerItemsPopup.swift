@@ -44,7 +44,24 @@ import AppKit
         // Space activates on release and is cancelled when focus moves away.
         super.keyDown(with: event)
     }
+}
 
+@MainActor class AIChatTextButton: AIChatActionButton {
+    func drawButton(_ context: CGContext, palette: Palette, content: () -> Void) {
+        context.saveGState()
+        let opacity: CGFloat = !available ? 0.4 : isHighlighted ? 0.7 : 1
+        if opacity < 1 {
+            context.setAlpha(opacity)
+            context.beginTransparencyLayer(auxiliaryInfo: nil)
+        }
+        if available && hover {
+            palette.composerChoiceHover.setFill()
+            NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
+        }
+        content()
+        if opacity < 1 { context.endTransparencyLayer() }
+        context.restoreGState()
+    }
 }
 
 @MainActor final class AIComposerOptionsButton: AIComposerIconButton {
