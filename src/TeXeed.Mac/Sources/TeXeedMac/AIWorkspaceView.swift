@@ -918,7 +918,10 @@ private extension NSAttributedString.Key {
             if let turn = retryingTurn, continuingPractice, isSending {
                 guard let phase = progress.text, !phase.isEmpty, practiceProgress != phase else { return }
                 practiceProgress = phase
-                practicePanels[turn]?.setReplyProgress(phase, palette: palette)
+                guard let panel = practicePanels[turn] else { return }
+                panel.setReplyProgress(phase, palette: palette)
+                let width = readingLanes.footerWidth
+                resizeReplyFooter(panel, width: width, height: panel.fitFooter(width: width))
             } else if liveReplyText != nil, isSending {
                 if let phase = progress.text, !phase.isEmpty { updateLiveReplyStatus(phase) }
             } else {
@@ -964,7 +967,10 @@ private extension NSAttributedString.Key {
         liveReplyText = value
         guard let value, let status = liveReplyStatus else { return }
         let width = readingLanes.footerWidth
-        let height = status.fit(value, width: width, palette: palette)
+        resizeReplyFooter(status, width: width, height: status.fit(value, width: width, palette: palette))
+    }
+
+    private func resizeReplyFooter(_ status: NSView, width: CGFloat, height: CGFloat) {
         guard let index = practicePlacements.firstIndex(where: { $0.view === status }),
               abs(practicePlacements[index].size.height - height) >= 0.25,
               let storage = transcript.textStorage else { return }

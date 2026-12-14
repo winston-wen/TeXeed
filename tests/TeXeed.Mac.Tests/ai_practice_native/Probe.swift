@@ -28,7 +28,7 @@ import CoreText
     @MainActor static func run() async throws {
         trace("start native form host")
         let flags = Set(CommandLine.arguments.dropFirst(5))
-        let width: CGFloat = flags.contains("--wrapped") ? 300 : flags.contains("--narrow") ? 479 : 876
+        let width: CGFloat = flags.contains("--wrapped") ? 300 : flags.contains("--compression-narrow") ? 420 : flags.contains("--narrow") ? 479 : 876
         let window = PracticeProbeWindow(contentRect: NSRect(x: -2200, y: -1000, width: width, height: 727),
                                          styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -313,6 +313,37 @@ import CoreText
             var sample: [String: Any] = ["inputMs": inputMs, "settledMs": settledMs, "liveHeapDeltaBytes": Double(bytes),
                           "visibleReaderControls": Double(visibleControls), "activeLights": Double(dots.count), "outerDelta": drift]
             if recordsFocus { sample["confirmationFocus"] = confirmationFocus; sample["scrollBefore"] = before }
+            if flags.contains("--compression") {
+                let phases = ["正在压缩工作上下文（已完成 1/3）",
+                              "正在压缩工作上下文（已完成 0/3） · 第 2 段：网络连接中断，1 秒后重试 · 第 1 次",
+                              "等待 AI 响应"]
+                let original = reader.string
+                var measurements: [[String: Any]] = []
+                let epoch = ContinuousClock.now, memory = heapBytes()
+                var sync = 0.0
+                for phase in phases {
+                    let start = ProcessInfo.processInfo.systemUptime
+                    resumed.receive(.init(event: "status", id: nil, text: phase, append: nil, reset: nil))
+                    sync += (ProcessInfo.processInfo.systemUptime - start) * 1000
+                    try await Task.sleep(for: .milliseconds(110))
+                    resumed.layoutSubtreeIfNeeded()
+                    guard let row = frame("TeXeed.AI.PracticeReplyRow"),
+                          let stamp = frame("TeXeed.AI.PracticeReplyStamp"),
+                          let line = frame("TeXeed.AI.PracticeReplyRule"), let dot = dots.first,
+                          labels(phase, in: reader).first === pending.first, reader.string == original else {
+                        throw BridgeError(message: "Missing original continuation controls")
+                    }
+                    let lamp = dot.convert(dot.bounds, to: resumed)
+                    measurements.append(["row":row, "stamp":stamp, "rule":line,
+                        "lamp":[lamp.minX,resumed.bounds.height-lamp.maxY,lamp.width,lamp.height],
+                        "focus":window.firstResponder === window, "offset":outer.bounds.minY-before])
+                }
+                let elapsed = epoch.duration(to: .now).components
+                sample["phases"] = measurements
+                sample["sync"] = sync
+                sample["elapsed"] = Double(elapsed.seconds)*1000 + Double(elapsed.attoseconds)/1e15
+                sample["heap"] = heapBytes() - memory
+            }
             let formatted = try JSONSerialization.data(withJSONObject: sample, options: .sortedKeys)
             print(String(decoding: formatted, as: UTF8.self))
             FileManager.default.createFile(atPath: release, contents: Data())

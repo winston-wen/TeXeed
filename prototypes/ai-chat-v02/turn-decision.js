@@ -115,7 +115,7 @@ window.turnDecision=(()=>{
     const continuation={history:requestHistory(conversation,conversation.turns.indexOf(turn)+1),question:question.question,answer:question.draft};
     const job={turn,timers:[],continuation};
     requests.set(conversation.id,job);
-    job.timers.push(setTimeout(()=>{
+    const complete=()=>{
       if(requests.get(conversation.id)!==job)return;
       requests.delete(conversation.id);
       // Off-screen revision playback needs its own conversation's rendered passages.
@@ -136,7 +136,9 @@ window.turnDecision=(()=>{
       delete turn.answerHtml;
       if(!persist()){undo();turn.answer=previous;turn.answerHtml=previousHtml;}
       if(visible)renderTurns(true);
-    },playbackResponseMs));
+    };
+    if($('playback-mode').value==='compression')replayCompression(conversation,job,complete);
+    else job.timers.push(setTimeout(complete,playbackResponseMs));
     return job;
   }
   function restore(conversation){

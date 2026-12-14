@@ -6,6 +6,7 @@ import QuartzCore
     var onStampClick: ((NSEvent) -> Void)?
     private let gap: CGFloat = 7
     private var lines: [CTLine] = []
+    private var inkMidY: CGFloat = 0
     private var lamp: AIPracticeLamp?
     private(set) var text = ""
     private var progress = false
@@ -53,6 +54,8 @@ import QuartzCore
             return size
         }
         let single = CTLineCreateWithAttributedString(value)
+        // WPF aligns the lamp using the entire caption, even on a short final line.
+        if progress { inkMidY = CTLineGetBoundsWithOptions(single, .useGlyphPathBounds).midY }
         let singleWidth = CGFloat(CTLineGetTypographicBounds(single, nil, nil, nil))
         if singleWidth <= room {
             lines.append(single)
@@ -65,13 +68,14 @@ import QuartzCore
         var advance: CGFloat = 0
         var start = 0
         while start < value.length {
-            let count = max(1, CTTypesetterSuggestLineBreak(typesetter, start, room))
+            let count = AILiveReplyStatus.lineLength(typesetter, start: start, length: value.length, width: width, room: room)
             let line = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: count))
             lines.append(line)
-            advance = max(advance, CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)))
             start += count
+            let extra = start == value.length ? reserve : -CGFloat(CTLineGetTrailingWhitespaceWidth(line))
+            advance = max(advance, CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) + extra)
         }
-        size = NSSize(width: min(width, advance + reserve), height: CGFloat(lines.count) * AILiveReplyStatus.lineHeight)
+        size = NSSize(width: min(width, advance), height: CGFloat(lines.count) * AILiveReplyStatus.lineHeight)
         needsLayout = true
         needsDisplay = true
         return size
@@ -81,10 +85,9 @@ import QuartzCore
         super.layout()
         guard let line = lines.last, let lamp, !lamp.isHidden else { return }
         let baseline = AILiveReplyStatus.baseline + CGFloat(lines.count - 1) * AILiveReplyStatus.lineHeight
-        let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         let advance = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
         let diameter = AIPracticeLamp.diameter
-        lamp.frame = NSRect(x: advance + gap, y: baseline - ink.midY - diameter / 2, width: diameter, height: diameter)
+        lamp.frame = NSRect(x: advance + gap, y: baseline - inkMidY - diameter / 2, width: diameter, height: diameter)
     }
 
     override func draw(_ dirtyRect: NSRect) {

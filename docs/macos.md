@@ -597,6 +597,8 @@ AI 阅读区的鼠标拖动沿用[共同说明](ai-workspace.md)。双键捕获�
 
 「等待你确认答案」在当前轮页脚，同一行依次显示确认和结束按钮。确认后焦点回工作区，同一页脚切换为等待或生成状态，题目和其他草稿不换位置。[KUMA 坐标及原生回环复测](../tests/performance-baselines/macos-ai-practice-footer-20261207/)
 
+练习确认后，分段压缩、网络重试和等待响应共用原轮的进度栏。每次状态变化都按当前栏宽重排文字，绿灯跟在末行。只有行数改变时才更新正文中的占位高度。焦点留在窗口，向前阅读时保持正文位置。[KUMA、AppKit 与原型复测](../tests/performance-baselines/macos-ai-practice-compression-20261214/)
+
 同轮续答中止后，原轮页脚显示中止时间与「↻ 重试」。重试沿用本轮已确认的答案，既往过程记录和下一条草稿随会话保存。较早轮次的题目也可在其原处重试。 [KUMA 和 AppKit 中止及重试复测](../tests/performance-baselines/macos-ai-continuation-retry-20261208/)
 
 独立的单选和复选行使用控件自身的行高。末行选项下面直接连接等待、续答或重试页脚。整理模式中右击锁定表格及行间公式，可从编辑菜单复制原文。 [选项行坐标与菜单复测](../tests/performance-baselines/macos-ai-practice-and-revision-20261208/)

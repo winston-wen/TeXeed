@@ -18,6 +18,15 @@ import CoreText
     var fittedHeight: CGFloat { CGFloat(max(1, lines.count)) * Self.lineHeight + Self.ruleGap + 1 }
     override var isFlipped: Bool { true }
 
+    // Only the last line shares its width with the inline lamp.
+    static func lineLength(_ typesetter: CTTypesetter, start: Int, length: Int,
+                           width: CGFloat, room: CGFloat) -> Int {
+        let span = max(1, CTTypesetterSuggestLineBreak(typesetter, start, room))
+        guard start + span < length, width > room else { return span }
+        let full = CTTypesetterSuggestLineBreak(typesetter, start, width)
+        return start + full < length ? max(span, full) : span
+    }
+
     init() {
         super.init(frame: .zero)
         setAccessibilityElement(true)
@@ -44,13 +53,7 @@ import CoreText
             lines.removeAll(keepingCapacity: true)
             var offset = 0
             while offset < value.length {
-                // WPF places the lamp inline after the final word. Earlier
-                // lines can use the full width of the status container.
-                var span = max(1, CTTypesetterSuggestLineBreak(typesetter, offset, Double(room)))
-                if offset + span < value.length {
-                    let full = CTTypesetterSuggestLineBreak(typesetter, offset, Double(width))
-                    if offset + full < value.length { span = max(span, full) }
-                }
+                let span = Self.lineLength(typesetter, start: offset, length: value.length, width: width, room: room)
                 lines.append(CTTypesetterCreateLine(typesetter, CFRange(location: offset, length: span)))
                 offset += span
             }

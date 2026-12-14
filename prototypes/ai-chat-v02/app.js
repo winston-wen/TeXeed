@@ -1717,15 +1717,19 @@ function send(retryTurn=null,queued=null){
   if(visible&&!t.incomplete&&!t.decision)dispatchComposerQueue();
  };
  if(mode==='repair')job.timers.push(setTimeout(()=>{if(requests.get(c.id)===job){t.segments.push({kind:'activity',text:'正在校对公式 · 第 1 次自动修正',details:'现编回放：公式定界符未闭合，已请求修正。',time:new Date().toISOString()});if(state.active===c.id)renderTurns();}},900));
- if(mode==='compression'){
+ if(mode==='compression')return replayCompression(c,job,finish);
+ job.timers.push(setTimeout(finish,mode==='repair'?3200:playbackResponseMs));
+}
+function replayCompression(c,job,finish){
   // The lab replays a three-part run. Only the completion belongs to the saved turn.
   const phases=['正在压缩工作上下文（已完成 0/3）','正在压缩工作上下文（已完成 1/3）','正在压缩工作上下文（已完成 2/3）','正在合并分段摘要（1/1）'];
+  if(job.continuation)phases.splice(1,0,phases[0]+' · 第 2 段：网络连接中断，1 秒后重试 · 第 1 次');
   const advance=index=>{
    if(requests.get(c.id)!==job)return;
    if(index===phases.length){
-    t.segments.push({kind:'activity',text:'已压缩工作上下文 · 继续当前任务',time:new Date().toISOString()});
+    (job.turn.segments??=[]).push({kind:'activity',text:'已压缩工作上下文 · 继续当前任务',time:new Date().toISOString()});
     setPendingStatus(job,'等待 AI 响应');
-    if(state.active===c.id)renderTurns();
+    if(!job.continuation&&state.active===c.id)renderTurns();
     job.timers.push(setTimeout(finish,playbackResponseMs));
     return;
    }
@@ -1733,9 +1737,6 @@ function send(retryTurn=null,queued=null){
    job.timers.push(setTimeout(()=>advance(index+1),1100));
   };
   advance(0);
-  return;
- }
- job.timers.push(setTimeout(finish,mode==='repair'?3200:playbackResponseMs));
 }
 function stopConversation(id=state.active){
  const job=requests.get(id);if(!job)return;
