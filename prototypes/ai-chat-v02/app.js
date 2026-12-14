@@ -812,6 +812,7 @@ $('thread').addEventListener('click',event=>{
  if(hint&&event.detail===0)changeFoldRun(hint,true);
 });
 $('thread').addEventListener('keydown',event=>{
+ if(event.key===' '&&event.target.closest('[data-retry-turn]')){event.preventDefault();return;}
  if(event.key!=='Enter'&&event.key!==' ')return;
  const hint=event.target.closest('[data-fold-run]'),id=event.target.dataset.toggleTurn;
  if(!hint&&!id)return;

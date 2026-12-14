@@ -31,7 +31,14 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
         if (!batch.length) await page.locator('#composer').fill('纯文字问题');
         await page.locator('#send').click();
       } else {
-        await page.locator('[data-retry-turn]').click();
+        const retry = page.locator('[data-retry-turn]');
+        await retry.focus();
+        await page.keyboard.down('Space');
+        await page.keyboard.down('Space');
+        await page.keyboard.up('Space');
+        assert.equal(await page.evaluate(() => Boolean(running)), false);
+        assert.equal(await retry.isVisible(), true);
+        await retry.click();
       }
       const summary = page.locator('.turn').last().locator('.sent-summary');
       assert.equal(await page.locator('#stop').isVisible(), true,

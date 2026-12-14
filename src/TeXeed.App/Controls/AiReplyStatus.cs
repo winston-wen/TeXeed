@@ -74,6 +74,13 @@ public sealed class AiReplyStatus : StackPanel
                 _retry = new Button { Content = "↻  重试", FontSize = AiChatTypography.MetadataFontSize, Padding = new Thickness(4, 0, 4, 0), Margin = new Thickness(12, 0, 0, 0), BorderThickness = new Thickness(0), Background = Brushes.Transparent, VerticalAlignment = VerticalAlignment.Center };
                 _retry.SetResourceReference(Control.ForegroundProperty, "ChatHeading");
                 System.Windows.Automation.AutomationProperties.SetName(_retry, "重试本轮");
+                // Consume Space before ButtonBase can arm a retry or the turn can fold.
+                static void IgnoreSpace(object sender, System.Windows.Input.KeyEventArgs e)
+                {
+                    if (e.Key == System.Windows.Input.Key.Space) e.Handled = true;
+                }
+                _retry.PreviewKeyDown += IgnoreSpace;
+                _retry.PreviewKeyUp += IgnoreSpace;
                 _retry.Click += (_, e) => { e.Handled = true; RetryRequested?.Invoke(); };
                 _row.Children.Add(_retry);
             }
