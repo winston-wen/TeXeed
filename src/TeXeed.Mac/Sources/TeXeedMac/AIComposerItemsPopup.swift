@@ -327,9 +327,13 @@ import AppKit
         if event.window === panel, event.type == .keyDown,
            let source = panel.firstResponder as? AIInlineReferenceRow.SourceText {
             let modifiers = event.modifierFlags.intersection([.control,.command,.option,.shift])
-            if event.charactersIgnoringModifiers?.lowercased() == "a", modifiers == .control || modifiers == .command {
-                source.selectAll(nil)
-                return true
+            if modifiers == .control || modifiers == .command {
+                switch event.charactersIgnoringModifiers?.lowercased() {
+                case "a": source.selectAll(nil); return true
+                case "c": source.copySelection(to: .general); return true
+                case "x", "v": return true
+                default: break
+                }
             }
             // WPF keeps the read-only caret fixed. Only Ctrl+Page moves the inner viewport.
             if modifiers.isEmpty || modifiers == .control {
@@ -339,7 +343,7 @@ import AppKit
                         box.turnPage(event.keyCode == 121 ? 1 : -1)
                     }
                     return true
-                case 115, 119: return true
+                case 36, 76, 115, 119: return true
                 default: break
                 }
             }

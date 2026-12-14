@@ -3549,3 +3549,7 @@ Ctrl+A 和 Command+A 在只读框内全选，失焦后保留范围并清除底�
 ### macOS 0.6.42 build 348 对齐只读引用的键盘翻页和光标保持
 
 Ctrl+PageUp、Ctrl+PageDown 在只读来源中滚动一个正文视口。普通翻页键、Home 和 End 保留原位置。[测量与回归](../tests/performance-baselines/macos-ai-source-paging-20261215/)
+
+### macOS 0.6.42 build 349 限定只读来源的复制范围并保护选区
+
+只复制选中的来源纯文本，空选区不改剪贴板，剪切、粘贴和回车不改变文字或选区。[测量与回归](../tests/performance-baselines/macos-ai-source-copy-20261215/)

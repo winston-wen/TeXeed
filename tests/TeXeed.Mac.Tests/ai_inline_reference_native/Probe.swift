@@ -845,7 +845,22 @@ import CoreText
             try matches([inner.contentView.bounds.minY,scroll.contentView.bounds.minY],[126,0])
             try check(referencePanel.makeFirstResponder(original), "Source page focus")
             let selected = NSRange(location:141,length:3)
+            let sourceText = try need(original as? AIInlineReferenceRow.SourceText,"Source view")
+            let board = NSPasteboard.withUniqueName()
+            defer { board.releaseGlobally() }
+            board.setString("原内容",forType:.string)
+            original.setSelectedRange(NSRange(location:2,length:0))
+            sourceText.copySelection(to:board)
+            try check(board.string(forType:.string) == "原内容","Empty copy cleared clipboard")
             original.setSelectedRange(selected)
+            let before = original.string
+            sourceText.copySelection(to:board)
+            try check(board.string(forType:.string) == (before as NSString).substring(with:selected),"Copy included other text")
+            for (code,chars) in [(7,"x"),(9,"v"),(36,"\r"),(53,"\u{1b}")] {
+                try key(UInt16(code),characters:chars,modifiers:code < 10 ? .control : [],in:referencePanel)
+                try check(original.string == before && original.selectedRange() == selected &&
+                          referencePanel.firstResponder === original && panel() === referencePanel, "Read-only key \(code)")
+            }
             inner.contentView.scroll(to:NSPoint(x:0,y:304))
             scroll.contentView.scroll(to:NSPoint(x:0,y:48))
             for (code,control,y) in [(115,false,304),(119,false,304),(116,false,304),(121,false,304),

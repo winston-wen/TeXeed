@@ -828,7 +828,16 @@ $('entries').addEventListener('keydown',event=>{
   }
   return;
  }
- if(!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='a')return;
+ if(event.key==='Enter'){event.preventDefault();return;}
+ if(!(event.ctrlKey||event.metaKey))return;
+ const key=event.key.toLowerCase();
+ if(key==='x'||key==='v'){event.preventDefault();return;}
+ if(key==='c'){
+  const selection=getSelection();
+  if(selection.isCollapsed||!source.contains(selection.anchorNode)||!source.contains(selection.focusNode))event.preventDefault();
+  return;
+ }
+ if(key!=='a')return;
  event.preventDefault();
  getSelection().selectAllChildren(source);
 });

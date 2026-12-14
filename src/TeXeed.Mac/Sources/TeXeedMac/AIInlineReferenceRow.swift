@@ -387,6 +387,14 @@ import CoreText
     }
 
     final class SourceText: NSTextView {
+        func copySelection(to board: NSPasteboard) {
+            let range = selectedRange()
+            guard range.length > 0 else { return }
+            let value = (string as NSString).substring(with: range)
+            board.clearContents()
+            board.setString(value, forType: .string)
+        }
+
         var selectionTheme = Palette(dark:true) {
             didSet { updateSelection(active: window?.firstResponder === self) }
         }
