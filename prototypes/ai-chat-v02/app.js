@@ -2323,7 +2323,7 @@ $('reader').onscroll=()=>{
  if(!restoring){clearTimeout(scrollTimer);scrollTimer=setTimeout(saveReading,700);}
 };
 window.addEventListener('pagehide',saveReading);
-const composerOnMac=/Mac|iPhone|iPad/.test(navigator.userAgentData?.platform||navigator.platform);
+const composerOnMac=/Mac|iPhone|iPad/i.test(navigator.userAgentData?.platform||navigator.platform);
 // Padding takes focus without changing the existing selection or scroll offset.
 function composerPointerZone(field,event){
  const box=field.getBoundingClientRect(), x=event.clientX-box.left, y=event.clientY-box.top;
@@ -2343,6 +2343,35 @@ $('composer').addEventListener('mousedown',function(event){
 });
 $('composer').oninput=()=>{current().draft=$('composer').value;persist();};
 $('composer').onkeydown=e=>{
+ if(!e.isComposing&&!e.altKey&&!e.metaKey&&!e.defaultPrevented){
+  const field=e.currentTarget;
+  if(e.ctrlKey&&!e.shiftKey){
+   const key=e.key.toLowerCase();
+   if(key==='a'){
+    e.preventDefault();
+    const top=field.scrollTop;
+    field.select();
+    field.scrollTop=top;
+    return;
+   }
+   if(key==='z'||key==='y'){
+    e.preventDefault();
+    document.execCommand(key==='z'?'undo':'redo');
+    return;
+   }
+  }
+  if(composerOnMac&&(e.key==='Home'||e.key==='End')){
+   // Use the browser's displayed lines so soft wraps and composed characters stay intact.
+   const selection=window.getSelection();
+   if(selection?.modify){
+    e.preventDefault();
+    const end=e.key==='End';
+    selection.modify(e.shiftKey?'extend':'move',end?'forward':'backward',e.ctrlKey?'documentboundary':'lineboundary');
+    if(e.ctrlKey)field.scrollTop=end?field.scrollHeight:0;
+    return;
+   }
+  }
+ }
  const sendModifier=e.ctrlKey||(composerOnMac&&e.metaKey);
  if(e.key==='Enter'&&sendModifier&&!e.shiftKey&&!e.altKey&&!e.isComposing){
   e.preventDefault();e.stopPropagation();if(!e.repeat)send();
@@ -2602,7 +2631,42 @@ function mountEditors(root){for(const field of root.querySelectorAll('textarea')
   }
  });updateEditor(field);
  }}
-function updateEditor(field){const box=field.closest('.code-editor');if(!box||!field.clientWidth)return;const style=getComputedStyle(field),measure=document.createElement('div');measure.className='editor-measure';measure.style.font=style.font;measure.style.lineHeight=style.lineHeight;measure.style.width=(field.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))+'px';measure.style.tabSize=style.tabSize;box.append(measure);const lineHeight=parseFloat(style.lineHeight)||24,lines=field.value.split('\n');if(field.id==='composer')while(lines.length<3)lines.push('');const heights=lines.map(line=>{measure.textContent=line||' ';return Math.max(lineHeight,measure.getBoundingClientRect().height);});measure.remove();if(field.id==='annotation-input')box.querySelector('.line-numbers').style.width='calc('+String(heights.length).length+'ch + 8px)';box.querySelector('.line-numbers>div').innerHTML=heights.map((height,i)=>'<span style="height:'+height+'px">'+(i+1)+'</span>').join('');box.querySelector('.line-numbers>div').style.transform='translateY(-'+field.scrollTop+'px)';}
+function updateEditor(field){
+ const box=field.closest('.code-editor');
+ if(!box||!field.clientWidth)return;
+ const style=getComputedStyle(field),measure=document.createElement('div');
+ measure.className='editor-measure';
+ measure.style.font=style.font;
+ measure.style.lineHeight=style.lineHeight;
+ measure.style.tabSize=style.tabSize;
+ box.append(measure);
+ const lineHeight=parseFloat(style.lineHeight)||24,lines=field.value.split('\n');
+ if(field.id==='composer'){
+  // Overlay scrollbars take no layout space. Test the full-width draft first
+  // so deleting text can also release the rail and reclaim its width.
+  if(field.offsetWidth){
+   const height=field.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+   let reserve=false;
+   if(field.offsetWidth===field.clientWidth&&field.scrollHeight>field.clientHeight){
+    reserve=lines.length*lineHeight>height;
+    if(!reserve){
+     measure.style.width=Math.max(1,field.offsetWidth-16)+'px';
+     measure.textContent=field.value+'\u200b';
+     reserve=measure.getBoundingClientRect().height>height;
+    }
+   }
+   field.toggleAttribute('data-overlay-rail',reserve);
+  }
+  while(lines.length<3)lines.push('');
+ }
+ measure.style.width=(field.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))+'px';
+ const heights=lines.map(line=>{measure.textContent=line||' ';return Math.max(lineHeight,measure.getBoundingClientRect().height);});
+ measure.remove();
+ if(field.id==='annotation-input')box.querySelector('.line-numbers').style.width='calc('+String(heights.length).length+'ch + 8px)';
+ const labels=box.querySelector('.line-numbers>div');
+ labels.innerHTML=heights.map((height,i)=>'<span style="height:'+height+'px">'+(i+1)+'</span>').join('');
+ labels.style.transform='translateY(-'+field.scrollTop+'px)';
+}
 function restoreComposerHeight(){const editor=$('composer').closest('.code-editor');editor.style.height=Math.max(41,Math.min(composerHeights.get(current().id)||81,Math.max(41,$('chat').clientHeight*.65)))+'px';}
 function resizeComposer(height){composerHeights.set(current().id,height);restoreComposerHeight();updateEditor($('composer'));}
 function installComposerResize(){const grip=document.createElement('div');grip.className='composer-resize';grip.setAttribute('role','separator');grip.setAttribute('aria-orientation','horizontal');grip.setAttribute('aria-label','调整编辑栏高度');grip.tabIndex=0;const editor=$('composer').closest('.code-editor');editor.prepend(grip);let start;

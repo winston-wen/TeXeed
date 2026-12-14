@@ -108,6 +108,114 @@ import Darwin
             if !handled { window.sendEvent(event) }
             return handled
         }
+        if CommandLine.arguments.contains("--navigation") {
+            window.setContentSize(NSSize(width:1120, height:727))
+            leftPane.frame = NSRect(x:0, y:0, width:560, height:727)
+            rightPane.frame = NSRect(x:560, y:0, width:560, height:727)
+            host.layoutSubtreeIfNeeded()
+            try await write(letters:"甲", to:left, expecting:"左栏原稿甲")
+            try await write(letters:"乙", to:right, expecting:"右栏原稿乙")
+            try await until("two drafts saved") {
+                guard let drafts = try? disk() else { return false }
+                return drafts["conversation-a"] == "左栏原稿甲" && drafts["conversation-b"] == "右栏原稿乙"
+            }
+            try check(window.makeFirstResponder(left), "Cannot focus left")
+            left.setSelectedRange(NSRange(location:5,length:0))
+            let scroll = try require(left.enclosingScrollView, "composer scroll view")
+            let layout = try require(left.layoutManager, "composer layout")
+            let container = try require(left.textContainer, "composer container")
+            var rows = [[String:Any]]()
+            // Compare the same AppKit work on an older build that ignores the Windows keys.
+            let direct = CommandLine.arguments.contains("--attribution") && CommandLine.arguments.contains("--baseline")
+            func action(_ label:String, _ code:CGKeyCode, _ flags:NSEvent.ModifierFlags = []) async throws {
+                let characters: [CGKeyCode:String] = [0:"a",6:"z",16:"y",115:"\u{f729}",119:"\u{f72b}",123:"\u{f702}",124:"\u{f703}"]
+                let text = try require(characters[code], "Unknown test key")
+                let event = try require(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:flags,
+                    timestamp: ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,
+                    characters:text,charactersIgnoringModifiers:text,isARepeat:false,keyCode:code),"Key event")
+                let before = heapBytes(), start = DispatchTime.now().uptimeNanoseconds
+                if direct {
+                    switch label {
+                    case "undo": left.undoManager?.undo()
+                    case "redo": left.undoManager?.redo()
+                    case "select", "all": left.selectAll(nil)
+                    case "home", "wrapHome": left.moveToBeginningOfLine(nil)
+                    case "extendEnd", "wrapEnd": left.moveToEndOfLineAndModifySelection(nil)
+                    case "start": left.moveToBeginningOfDocument(nil)
+                    case "extendAll": left.moveToEndOfDocumentAndModifySelection(nil)
+                    case "end": left.moveToEndOfDocument(nil)
+                    default: _ = dispatch(event)
+                    }
+                } else {
+                    _ = dispatch(event)
+                }
+                let sync = DispatchTime.now().uptimeNanoseconds
+                try await Task.sleep(for:.milliseconds(80))
+                if label == "undo" || label == "redo" {
+                    try await until("left draft saved") { (try? disk()["conversation-a"]) == left.string }
+                }
+                host.layoutSubtreeIfNeeded()
+                layout.ensureLayout(for:container)
+                let elapsed = Double(DispatchTime.now().uptimeNanoseconds-start)/1e6
+                let bytes = heapBytes()-before
+                var lines = [[CGFloat]]()
+                layout.enumerateLineFragments(forGlyphRange:NSRange(location:0,length:layout.numberOfGlyphs)) { rect, _, _, glyphs, _ in
+                    let r = layout.characterRange(forGlyphRange:glyphs,actualGlyphRange:nil)
+                    lines.append([CGFloat(r.location),CGFloat(r.length),rect.minY,rect.height])
+                }
+                let clip = scroll.contentView.bounds
+                var row: [String:Any] = ["key":label, "range":[left.selectedRange().location,left.selectedRange().length],
+                    "textWidth":container.containerSize.width - 2 * container.lineFragmentPadding,
+                    "clip":[clip.minY,clip.width,clip.height], "lines":lines, "focus":window.firstResponder === left,
+                    "metrics":[Double(sync-start)/1e6,elapsed,Double(bytes),Double(views(host).filter {
+                        ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+                    }.count)]]
+                try check(right.string == "右栏原稿乙" && right.selectedRange() == NSRange(location:5, length:0),
+                          "Navigation changed the other draft or selection")
+                if rows.count < 3 { row["drafts"] = [left.string,right.string] }
+                rows.append(row)
+            }
+            try await action("undo",6,.control)
+            try await action("redo",16,.control)
+            try await action("select",0,.control)
+            func replace(_ text:String) async throws {
+                left.insertText(text, replacementRange:NSRange(location:0,length:left.string.utf16.count))
+                try await until("saved replacement") { (try? disk()["conversation-a"]) == text }
+                try await Task.sleep(for:.milliseconds(90))
+            }
+            try await replace((1...12).map { String(format:"第%02d行 abc",$0) }.joined(separator:"\n"))
+            try await action("home",115)
+            try await action("extendEnd",119,.shift)
+            try await action("start",115,.control)
+            try await action("extendAll",119,[.control,.shift])
+            try await action("left",123)
+            try await action("end",119,.control)
+            try await action("all",0,.control)
+            try await action("right",124)
+            try await replace(String(repeating:"0123456789",count:16))
+            try await action("wrapHome",115)
+            try await action("wrapEnd",119,.shift)
+            try check((try? disk()["conversation-b"]) == "右栏原稿乙", "Right draft was mutated")
+            var wrap: [[CGFloat]] = []
+            for digits in [160, 320] {
+                if digits == 320 { try await replace(String(repeating:"0123456789", count:32)) }
+                for width in 560...568 {
+                    leftPane.setFrameSize(NSSize(width:width, height:727))
+                    host.layoutSubtreeIfNeeded()
+                    try await Task.sleep(for: .milliseconds(50))
+                    layout.ensureLayout(for:container)
+                    var glyphs = NSRange()
+                    let fragment = layout.lineFragmentUsedRect(forGlyphAt:0, effectiveRange:&glyphs)
+                    let line = layout.characterRange(forGlyphRange:glyphs, actualGlyphRange:nil)
+                    let start = left.convert(left.textContainerOrigin, to:leftPane).x
+                    wrap.append([CGFloat(digits),CGFloat(width),CGFloat(line.length),
+                                 start + layout.location(forGlyphAt:0).x,
+                                 start + fragment.maxX - container.lineFragmentPadding,
+                                 container.containerSize.width - 2 * container.lineFragmentPadding])
+                }
+            }
+            return ["navigation":rows, "wrap":wrap]
+        }
         let baseline = CommandLine.arguments.contains("--baseline")
         let formal = CommandLine.arguments.contains("--formal")
         let attribution = CommandLine.arguments.contains("--attribution")

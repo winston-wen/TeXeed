@@ -175,7 +175,9 @@ import AppKit
         guard !updatingWidth, let ruler = verticalRulerView,
               let editor = documentView as? NSTextView, let storage = editor.textStorage,
               let container = editor.textContainer else { return }
-        let width = bounds.width - ruler.ruleThickness - Self.rightInset + Self.fragmentInset
+        // WPF reserves 12 points outside the text presenter. TextKit already
+        // subtracts the 2-point fragment padding at both ends of that presenter.
+        let width = bounds.width - ruler.ruleThickness - Self.rightInset
         let visibleHeight = contentView.bounds.height
         guard width > Self.fragmentInset * 2, visibleHeight > 0 else { return }
         let fitSize = CGSize(width: width, height: visibleHeight)

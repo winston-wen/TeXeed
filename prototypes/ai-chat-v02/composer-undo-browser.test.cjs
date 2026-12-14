@@ -46,6 +46,46 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       renderConversation();
       persist();
     });
+    await page.setViewportSize({width:560,height:727});
+    await append('x');
+    await composer.press('Control+z');
+    assert.equal(await composer.inputValue(),'左栏原稿');
+    await composer.press('Control+y');
+    assert.equal(await composer.inputValue(),'左栏原稿x');
+    await composer.press('Control+a');
+    assert.deepEqual(await composer.evaluate(t=>[t.selectionStart,t.selectionEnd]),[0,5]);
+    await composer.fill(Array.from({length:12},(_,i)=>'第'+String(i+1).padStart(2,'0')+'行 abc').join('\n'));
+    await composer.evaluate(t=>{t.scrollTop=t.scrollHeight;});
+    async function checkKey(key,start,end,top){
+      await composer.press(key);
+      const actual=await composer.evaluate(async t=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        return [t.selectionStart,t.selectionEnd,t.scrollTop,t===document.activeElement];
+      });
+      assert.deepEqual(actual,[start,end,top,true],key);
+    }
+    await checkKey('Home',99,99,180);
+    await checkKey('Shift+End',99,107,180);
+    await checkKey('Control+Home',0,0,0);
+    await checkKey('Control+Shift+End',0,107,180);
+    await checkKey('ArrowLeft',0,0,0);
+    await checkKey('Control+End',107,107,180);
+    await checkKey('Control+a',0,107,180);
+    await checkKey('ArrowRight',107,107,180);
+    await composer.fill('0123456789'.repeat(16));
+    await checkKey('Home',116,116,0);
+    await checkKey('Shift+End',116,160,0);
+    assert.equal(await page.evaluate(()=>state.conversations[1].draft),'左栏原稿ab');
+    for(const n of [320,160]){
+      await composer.fill('0123456789'.repeat(n/10));
+      for(let width=560;width<=568;width++){
+        await page.setViewportSize({width,height:727});
+        await composer.press('Control+Home');
+        await checkKey('Shift+End',0,Math.floor((width-(n===160?120:134))/7.5),0);
+      }
+    }
+    await composer.fill('左栏原稿');
+    await page.setViewportSize({width:1000,height:800});
     await append('ab');
     await page.evaluate(() => renderConversation());
     await page.keyboard.press(undo);

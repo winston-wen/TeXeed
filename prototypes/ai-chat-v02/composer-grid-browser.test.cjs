@@ -84,7 +84,7 @@ async function checkLineNumbers(page) {
 async function checkNumericWrap(page) {
   const field = page.locator('#composer');
   const draft = '123 '.repeat(38);
-  const size = width => field.evaluate((node, width) => { node.style.width = width ? width + 'px' : ''; }, width);
+  const size = width => field.evaluate((node, width) => { node.style.width = width ? width + 'px' : ''; updateEditor(node); }, width);
   const geometry = () => field.evaluate(node => {
     const style = getComputedStyle(node);
     const editor = node.closest('.code-editor');
@@ -97,9 +97,9 @@ async function checkNumericWrap(page) {
   });
   await field.fill('');
   await size(320);
-  assert.deepEqual(await geometry(), [2, 308, 0, 12, 60, 9, 81]);
+  assert.deepEqual(await geometry(), [2, 306, 0, 12, 60, 9, 81]);
   await field.fill(draft);
-  assert.deepEqual(await geometry(), [2, 294, 40, 12, 60, 9, 81]);
+  assert.deepEqual(await geometry(), [2, 292, 40, 12, 60, 9, 81]);
   const tint = index => page.waitForFunction(alpha => getComputedStyle(
     document.querySelector('#composer'), '::-webkit-scrollbar-thumb').backgroundColor === `rgba(249, 204, 108, ${alpha})`, index);
   await field.evaluate(node => { node.scrollTop = 0; });
@@ -111,12 +111,12 @@ async function checkNumericWrap(page) {
   assert.deepEqual(rail, [40, 81, '14px', '24px']);
   await tint(0.35);
   await size(650);
-  assert.deepEqual(await geometry(), [2, 638, 0, 12, 60, 9, 81]);
+  assert.deepEqual(await geometry(), [2, 636, 0, 12, 60, 9, 81]);
   assert.equal(await field.inputValue(), draft);
   await size(320);
-  assert.deepEqual(await geometry(), [2, 294, 40, 12, 60, 9, 81]);
+  assert.deepEqual(await geometry(), [2, 292, 40, 12, 60, 9, 81]);
   await field.fill('');
-  assert.deepEqual(await geometry(), [2, 308, 0, 12, 60, 9, 81]);
+  assert.deepEqual(await geometry(), [2, 306, 0, 12, 60, 9, 81]);
   await size(0);
   await field.fill('一二三四五\n甲乙丙丁戊\n三\n四\n五');
   const box = await field.boundingBox();

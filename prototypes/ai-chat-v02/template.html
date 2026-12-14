@@ -561,7 +561,8 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .editor-action svg { width:18px; height:18px }
 .editor-measure { position:absolute; visibility:hidden; pointer-events:none; white-space:pre-wrap; overflow-wrap:break-word; top:0; left:0 }
 .composer-shell>.code-editor { --composer-face:'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); border:0; border-radius:0; background:transparent; margin:0; width:100%; height:81px; padding-block:12px 9px; grid-template-columns:33px minmax(0,1fr) 35px; grid-template-rows:minmax(0,1fr) }
-.composer-shell>.code-editor textarea { height:auto; align-self:stretch; min-height:0; max-height:none; margin-block:-12px -9px; padding:12px 12px 9px 2px; font:15px/20px var(--composer-face) }
+.composer-shell>.code-editor textarea { height:auto; align-self:stretch; min-height:0; max-height:none; margin-block:-12px -9px; padding:12px 14px 9px 2px; font:15px/20px var(--composer-face) }
+.composer-shell>.code-editor textarea[data-overlay-rail] { padding-right:28px }
 /* Keep the text inset fixed while the scrollbar spans the textarea's border box. */
 .composer-shell>.code-editor::before,.composer-shell>.code-editor::after { content:""; position:absolute; left:33px; right:49px; pointer-events:none; z-index:1; background:var(--composer-paper) }
 .composer-shell>.code-editor::before { top:0; height:12px }

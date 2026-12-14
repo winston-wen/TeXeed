@@ -8285,7 +8285,7 @@ private extension NSAttributedString.Key {
             if showEditMenu(at: point) { return }
         }
         if !hasMarkedText(), mentionKey?(event) == true { return }
-        if handleSendShortcut(event) { return }
+        if handleDraftNavigation(event) || handleSendShortcut(event) { return }
         super.keyDown(with: event)
     }
 
@@ -8357,6 +8357,33 @@ private extension NSAttributedString.Key {
         }
         if let png = aiPNG(from: board) { return [.init(kind: "image", mimeType: "image/png", base64: png.base64EncodedString())] }
         return []
+    }
+
+    private func handleDraftNavigation(_ event: NSEvent) -> Bool {
+        guard window?.firstResponder === self, !hasMarkedText() else { return false }
+        let flags = event.modifierFlags.intersection([.control, .command, .shift, .option])
+        if flags == .control {
+            switch event.charactersIgnoringModifiers?.lowercased() {
+            case "a": selectAll(nil); return true
+            case "z": undo(nil); return true
+            case "y": redo(nil); return true
+            default: break
+            }
+        }
+        guard flags.isDisjoint(with: [.command, .option]), event.keyCode == 115 || event.keyCode == 119 else { return false }
+        let extend = flags.contains(.shift)
+        // Line navigation follows the displayed fragments, including soft wraps.
+        switch (event.keyCode == 115, flags.contains(.control)) {
+        case (true, false):
+            if extend { moveToBeginningOfLineAndModifySelection(nil) } else { moveToBeginningOfLine(nil) }
+        case (false, false):
+            if extend { moveToEndOfLineAndModifySelection(nil) } else { moveToEndOfLine(nil) }
+        case (true, true):
+            if extend { moveToBeginningOfDocumentAndModifySelection(nil) } else { moveToBeginningOfDocument(nil) }
+        case (false, true):
+            if extend { moveToEndOfDocumentAndModifySelection(nil) } else { moveToEndOfDocument(nil) }
+        }
+        return true
     }
 
     private func handleSendShortcut(_ event: NSEvent) -> Bool {

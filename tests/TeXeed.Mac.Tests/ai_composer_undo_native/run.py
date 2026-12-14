@@ -17,12 +17,12 @@ SOURCE = Path("src/TeXeed.Mac/Sources/TeXeedMac")
 BASELINE = "68ab991"
 
 
-def build(binary, baseline):
+def build(binary, baseline, revision=BASELINE):
     sources = binary.parent / "sources"
     if baseline:
         snapshot = binary.parent / "snapshot"
         snapshot.mkdir()
-        archive = subprocess.check_output(["git", "archive", BASELINE, SOURCE.as_posix()], cwd=ROOT)
+        archive = subprocess.check_output(["git", "archive", revision, SOURCE.as_posix()], cwd=ROOT)
         subprocess.run(["tar", "-x", "-C", snapshot], input=archive, check=True)
         shutil.copytree(snapshot / SOURCE, sources)
     else:
@@ -40,7 +40,7 @@ def build(binary, baseline):
                        stdout=output, stderr=output, check=True, timeout=180)
 
 
-def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=False):
+def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=False, navigation=False):
     project = folder / "Project"
     home = folder / "Home"
     project.mkdir(parents=True)
@@ -60,12 +60,15 @@ def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=F
     env = dict(os.environ, TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
     flags = (["--baseline"] if baseline else []) + (["--formal"] if formal else []) + (["--attribution"] if attribution else [])
 
+    if navigation:
+        flags.append("--navigation")
+
     def appkit():
         with (folder / "events.json").open("w") as output, (folder / "native.log").open("w") as log:
             subprocess.run([binary, project, index, *flags], env=env, stdout=output,
                            stderr=log, check=True, timeout=35)
 
-    if baseline or formal:
+    if baseline or formal or navigation:
         appkit()
     else:
         class Responses(BaseHTTPRequestHandler):
@@ -108,7 +111,39 @@ def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=F
         assert len(by_id["conversation-a"]["Turns"]) == 2
         assert by_id["conversation-b"]["Draft"] == "右栏原稿xy" and len(by_id["conversation-b"]["Turns"]) == 1
         assert by_id["conversation-c"]["Draft"] == "ab"
-    return json.loads((folder / "events.json").read_text())
+    result = json.loads((folder / "events.json").read_text())
+    if navigation and not baseline:
+        verify_navigation(result["navigation"])
+        for (size, w), row in zip(((n, w) for n in (160, 320) for w in range(560, 569)), result["wrap"], strict=True):
+            width = w - (120 if size == 160 else 134)
+            count = int(width / 7.5)
+            assert row == [size, w, count, 56, 56 + 7.5 * count, width], row
+    return result
+
+
+def verify_navigation(rows):
+    # KUMA uses CRLF. The native fixture uses one LF between the same twelve lines.
+    expected = [
+        ("undo", 4, 0, 0), ("redo", 5, 0, 0), ("select", 0, 5, 0),
+        ("home", 99, 0, 180), ("extendEnd", 99, 8, 180), ("start", 0, 0, 0),
+        ("extendAll", 0, 107, 180), ("left", 0, 0, 0), ("end", 107, 0, 180),
+        ("all", 0, 107, 180), ("right", 107, 0, 180),
+        ("wrapHome", 116, 0, 0), ("wrapEnd", 116, 44, 0),
+    ]
+    for row, (key, start, length, top) in zip(rows, expected, strict=True):
+        assert row["key"] == key and row["focus"], row
+        assert row["range"] == [start, length], row
+        y, _, height = row["clip"]
+        assert y == top and height == 60, row
+        if "drafts" in row:
+            assert row["drafts"] == ["左栏原稿" if key == "undo" else "左栏原稿甲", "右栏原稿乙"], row
+            continue
+        wrapped = key.startswith("wrap")
+        assert row["textWidth"] == (440 if wrapped else 426), row
+        lines = row["lines"]
+        assert [line[1] for line in lines] == ([58, 58, 44] if wrapped else [9] * 11 + [8]), row
+        visible = [i for i, (_, _, pos, h) in enumerate(lines) if pos + h > y and pos < y + height]
+        assert visible == ([9, 10, 11] if top else [0, 1, 2]), row
 
 
 def main():
@@ -117,7 +152,8 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-ai-composer-undo")
     parser.add_argument("--reuse-binaries", type=Path)
     parser.add_argument("--pairs", type=int, default=0)
-    parser.add_argument("--attribution", action="store_true", help="Undo the same focused right draft on both builds")
+    parser.add_argument("--attribution", action="store_true", help="Compare equivalent edits on both builds, calling native actions on the older navigation baseline")
+    parser.add_argument("--navigation", action="store_true")
     parser.add_argument("--build-only", action="store_true")
     args = parser.parse_args()
     if args.attribution and not args.pairs:
@@ -130,17 +166,17 @@ def main():
         binary = binaries / revision / "probe"
         if not args.reuse_binaries:
             binary.parent.mkdir()
-            build(binary, revision == "baseline")
+            build(binary, revision == "baseline", "86e68d2f" if args.navigation else BASELINE)
     if args.build_only:
         return
     if not args.pairs:
         for revision in ("baseline", "candidate"):
-            trial(binaries / revision / "probe", evidence / revision, args.bridge, baseline=revision == "baseline")
+            trial(binaries / revision / "probe", evidence / revision, args.bridge, baseline=revision == "baseline", navigation=args.navigation)
         return
 
     def sample(revision, label):
         return trial(binaries / revision / "probe", evidence / label, args.bridge,
-                     baseline=revision == "baseline", formal=True, attribution=args.attribution)
+                     baseline=revision == "baseline", formal=True, attribution=args.attribution, navigation=args.navigation)
 
     for revision in ("baseline", "candidate"):
         sample(revision, f"warmup-{revision}")

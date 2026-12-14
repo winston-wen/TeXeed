@@ -3,11 +3,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const app=fs.readFileSync(__dirname+'/app.js','utf8');
 const c={draft:'统一问题仍在编辑',turns:[],entries:[{id:'one',question:'旧内容',selected:false},{id:'two',question:'其他圈点',selected:false}]};
 const elements={
- 'annotation-input':{value:'新批注'},'annotation-editor':{hidden:false},'annotation-delete-hint':{hidden:false}
+ 'annotation-input':{value:'新批注'},'annotation-editor':{hidden:false,contains:element=>element===elements['annotation-input']},'annotation-delete-hint':{hidden:false}
 };
 let sent=0, focusedPin=0;
 const pinElement={getClientRects:()=>[{}],focus:()=>focusedPin++};
-const ctx=vm.createContext({composerOnMac:false,current:()=>c,editing:'one',$:id=>elements[id],record:()=>{},renderEntries:()=>{},updateEditor:()=>{},send:()=>sent++,ICON_SEND:'↑',CSS:{escape:id=>id},document:{querySelector:selector=>selector.includes('[data-bubble="one"]')?pinElement:null,createElement:()=>({dataset:{},classList:{},children:[],setAttribute(){},append(...children){this.children.push(...children);},firstElementChild:{style:{}}})}});
+const ctx=vm.createContext({composerOnMac:false,annotationOwner:c,current:()=>c,editing:'one',$:id=>elements[id],record:()=>{},renderEntries:()=>{},updateEditor:()=>{},send:()=>sent++,ICON_SEND:'↑',CSS:{escape:id=>id},document:{querySelector:selector=>selector.includes('[data-bubble="one"]')?pinElement:null,createElement:()=>({dataset:{},classList:{},children:[],setAttribute(){},append(...children){this.children.push(...children);},firstElementChild:{style:{}}})}});
+ctx.document.activeElement=elements['annotation-input'];
+elements['annotation-input'].blur=()=>{ctx.document.activeElement=null;};
 ctx.closeComposerItems=id=>assert.equal(id,'entries-dialog');
 vm.runInContext(app.slice(app.indexOf('let annotationPosition='),app.indexOf('function updateAnnotationDeleteHint()')),ctx);
 vm.runInContext(app.slice(app.indexOf('function commitAnnotation(){'),app.indexOf('function positionEditor(){')),ctx);
@@ -19,7 +21,7 @@ function input(id,dataset={}){
 function key(field,extra={}){const event={key:'Enter',ctrlKey:true,shiftKey:false,altKey:false,repeat:false,isComposing:false,preventDefault(){this.prevented=true;},stopPropagation(){this.stopped=true;},...extra};field.listeners.keydown(event);return event;}
 const pin=input('annotation-input');
 for(const extra of [{ctrlKey:false},{shiftKey:true},{altKey:true},{repeat:true},{isComposing:true}]){key(pin,extra);assert.equal(ctx.editing,'one');assert.equal(sent,0);}
-const event=key(pin);assert.ok(event.prevented&&event.stopped);assert.equal(ctx.editing,null);assert.equal(elements['annotation-editor'].hidden,true);assert.equal(focusedPin,1);
+const event=key(pin);assert.ok(event.prevented&&event.stopped);assert.equal(ctx.editing,null);assert.equal(elements['annotation-editor'].hidden,true);assert.equal(focusedPin,0);assert.equal(ctx.document.activeElement,null);
 assert.equal(c.entries[0].question,'新批注');assert.equal(c.entries[0].selected,true);assert.equal(c.entries[1].selected,false);assert.equal(c.entries.length,2);assert.equal(c.turns.length,0);assert.equal(c.draft,'统一问题仍在编辑');assert.equal(sent,0);
 ctx.editing='one';elements['annotation-input'].value='继续改同一条';elements['annotation-editor'].hidden=false;
 vm.runInContext(app.match(/\$\('send-annotation'\)\.onclick=([^;]+);/)[1],ctx)();
