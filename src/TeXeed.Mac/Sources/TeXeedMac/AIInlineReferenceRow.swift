@@ -916,7 +916,7 @@ import CoreText
 
 /// The list and its read-only source boxes share the 14 DIP track. AppKit manages the clip.
 @MainActor class AIReferenceScroll: AIListScroll {
-    private let rail = AIStableScrollRail()
+    private lazy var rail = AIStableScrollRail()
     var pageInset: CGFloat { 0 }
     var pageHeight: CGFloat { max(0, contentView.bounds.height - pageInset) }
 
@@ -948,7 +948,7 @@ import CoreText
         }
         if clip === contentView, clip.bounds.minY != lastScrollY {
             lastScrollY = clip.bounds.minY
-            rail.noteMovement()
+            (verticalScroller as? AIStableScrollRail)?.noteMovement()
         }
     }
 }

@@ -154,6 +154,13 @@ catch { console.log('SKIP composer queue browser: Playwright unavailable'); proc
         return list.scrollTop;
       });
     }),[48,48,0]);
+    await rows.nth(0).locator('[data-action=edit]').click();
+    await rows.nth(0).locator('textarea').fill('保留第一条草稿');
+    await rows.nth(1).locator('[data-action=edit]').click();
+    await rows.nth(1).locator('textarea').fill('只保存第二条');
+    await rows.nth(1).getByRole('button',{name:'保存消息文字'}).click();
+    assert.equal(await rows.nth(0).locator('textarea').inputValue(),'保留第一条草稿');
+    assert.deepEqual(await page.evaluate(()=>current().prototypeFollowUps.slice(0,2).map(m=>m.prompt)),['消息','只保存第二条']);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({one,two,paused}));
   } finally { await browser.close(); }

@@ -100,6 +100,23 @@ import AppKit
                 precondition(input.textContainerInset.height == (height == 45 ? 14.375 : 7))
             }
         }
+        if verify {
+            let first = field()
+            first.string = "保留一"
+            let edit = button("编辑")
+            _ = edit.sendAction(edit.action,to:edit.target)
+            layout()
+            let second = window.firstResponder as! NSTextView
+            precondition(second !== first && first.window === window)
+            second.string = "保留二"
+            dock.setSaving(true)
+            dock.setSaving(false)
+            dock.finishEdit("q0")
+            layout()
+            precondition(field() === second && second.string == "保留二")
+            dock.finishEdit("q1")
+            precondition(all(dock).compactMap { $0 as? NSTextView }.isEmpty)
+        }
         dock.finishEdit("q0")
         try await measure("overflow") { dock.display(many,reset:false) }
         if verify {

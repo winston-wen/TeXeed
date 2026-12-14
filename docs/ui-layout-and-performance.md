@@ -3581,3 +3581,7 @@ Ctrl+PageUp、Ctrl+PageDown 在只读来源中滚动一个正文视口。普通�
 ### macOS 0.6.42 build 356 对齐排队编辑框悬停焦点和选区
 
 排队编辑和引用框共用独立的单点描边，聚焦优先于悬停，深浅色选区均使用不透明前景和背景。[测量与回归](../tests/performance-baselines/macos-ai-queue-field-state-20261215/)
+
+### macOS 0.6.42 build 357 保留同时编辑的多条排队消息草稿
+
+可同时展开多条排队消息编辑框，保存其中一条时其余待处理行保持草稿。KUMA 0.6.42 保存时会清空其他编辑框，Mac 和原型按保留草稿的要求处理。[测量与回归](../tests/performance-baselines/macos-ai-queue-multi-edit-20261215/)

@@ -1570,7 +1570,8 @@ function renderComposerFollowUps(){
  const retained=new Map([...list.children].map(row=>[row.dataset.id,row]));
  const rows=pending.map(entry=>{
   let row=retained.get(entry.id);
-  if(row?.dataset.editing==='true'&&row.dataset.conversation===conversation.id)return row;
+  if(row?.dataset.editing==='true'&&row.dataset.conversation===conversation.id&&
+     (entry.state||'pending')==='pending')return row;
   const phase=entry.state==='dispatching'&&!running?'unknown':entry.state||'pending',kind=entry.kind||'queue',canSteer=!!running&&kind==='queue'&&phase==='pending';
   const stamp=JSON.stringify([entry.prompt,phase,kind,canSteer]);
   if(row?.dataset.stamp===stamp)return row;

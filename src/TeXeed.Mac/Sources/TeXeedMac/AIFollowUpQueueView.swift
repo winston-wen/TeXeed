@@ -9,7 +9,7 @@ import CoreText
     private let scroll = AIQueueScroll()
     private var state: AIFollowUpState?
     private var delivered: Set<String> = []
-    private var editing: (id: String, input: AIQueueTextArea, panel: AIQueueEditor)?
+    private var editors: [String: AIQueueEditor] = [:]
     private var rendered: [String: Entry] = [:]
     private var rowOrder: [NSView] = []
     private var isSaving = false
@@ -56,7 +56,7 @@ import CoreText
         header.apply(palette)
         resume.apply(palette)
         for entry in rendered.values { entry.row.apply(palette) }
-        editing?.panel.apply(palette)
+        for panel in editors.values { panel.apply(palette) }
         scroll.applyTheme(palette)
         needsDisplay = true
     }
@@ -93,11 +93,13 @@ import CoreText
     func display(_ next: AIFollowUpState?, reset: Bool) {
         if reset {
             delivered.removeAll()
-            editing = nil
+            editors.removeAll()
         }
         guard reset || next != state else { return }
         delivered.formIntersection(next?.items.map(\.id) ?? [])
-        if let editing, next?.items.contains(where: { $0.id == editing.id && $0.state == "pending" }) != true { self.editing = nil }
+        if !editors.isEmpty {
+            editors = editors.filter { id, _ in next?.items.contains { $0.id == id && $0.state == "pending" } == true }
+        }
         state = next
         render()
     }
@@ -117,7 +119,7 @@ import CoreText
     func setSaving(_ saving: Bool) {
         isSaving = saving
         header.setSaving(saving)
-        editing?.panel.setSaving(saving)
+        for panel in editors.values { panel.setSaving(saving) }
     }
 
     private func render() {
@@ -134,7 +136,7 @@ import CoreText
         let previousOrder = rowOrder.map(ObjectIdentifier.init)
         var next: [String: Entry] = [:]
         rowOrder = items.map { item in
-            if let editing, editing.id == item.id { return editing.panel }
+            if let panel = editors[item.id] { return panel }
             let converting = item.kind == "steer" && item.state == "pending" && dispatchingSteers.contains(item.id)
             let allowsSteering = canSteer && item.kind == "queue" && item.state == "pending"
             if let retained = rendered[item.id], retained.item == item,
@@ -237,19 +239,19 @@ import CoreText
     private func beginEdit(_ item: AIFollowUpItem) {
         let input = AIQueueTextArea()
         let panel = AIQueueEditor(input: input, text: item.prompt, palette: palette)
-        panel.save = { [weak self] in
-            guard let self, let editing, editing.id == item.id else { return }
-            onChange?(.edit(item.id, editing.input.string))
+        panel.save = { [weak self, weak panel, id = item.id] in
+            guard let self, let panel, editors[id] === panel else { return }
+            onChange?(.edit(id, input.string))
         }
         panel.onHeightChanged = { [weak self] in self?.recalculate() }
-        editing = (item.id, input, panel)
+        editors[item.id] = panel
         render()
         layoutSubtreeIfNeeded()
         window?.makeFirstResponder(input)
     }
 
     func finishEdit(_ id: String) {
-        if editing?.id == id { editing = nil; render() }
+        if editors.removeValue(forKey: id) != nil { render() }
     }
 }
 
