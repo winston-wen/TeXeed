@@ -25,6 +25,13 @@ class ComposerChoicesPopup {
     document.addEventListener('keydown',event=>this.key(event),true);
     window.addEventListener('resize',()=>this.position());
     window.addEventListener('blur',()=>this.close(false));
+    this.list.addEventListener('wheel',event=>{
+      if(!event.deltaY||event.ctrlKey||this.list.children.length<=this.pageSize)return;
+      const line=event.deltaMode===WheelEvent.DOM_DELTA_LINE;
+      if(!line&&(event.deltaMode!==WheelEvent.DOM_DELTA_PIXEL||Math.abs(event.deltaY)!==120))return;
+      event.preventDefault();
+      this.scrollToRow(this.firstRow()+Math.sign(event.deltaY)*(line?Math.abs(event.deltaY):3));
+    },{passive:false});
     this.resize=new ResizeObserver(()=>this.position());
   }
 
@@ -54,6 +61,7 @@ class ComposerChoicesPopup {
     anchor.setAttribute('aria-expanded','true');
     this.list.showPopover();
     this.position();
+    this.scrollToRow(this.focused);
     if(anchor.options.length)this.focus(this.focused,false);
     else anchor.focus({preventScroll:true});
     this.resize.observe(anchor);
@@ -69,6 +77,11 @@ class ComposerChoicesPopup {
     this.list.style.height=height+'px';
     this.list.style.minWidth=Math.min(innerWidth,a.width)+'px';
     this.list.style.maxWidth=innerWidth+'px';
+    this.step=this.list.firstElementChild?.getBoundingClientRect().height||27.29;
+    this.pageSize=Math.max(1,Math.floor((height-2)/this.step));
+    // A partial row can be seen below a full page but never counts as a navigation stop.
+    const extra=this.list.children.length>this.pageSize?height-2-this.step*this.pageSize:0;
+    this.list.style.setProperty('--tail',Math.max(0,extra)+'px');
     const width=this.list.offsetWidth;
     this.list.style.left=Math.max(0,Math.min(a.left,innerWidth-width))+'px';
     this.list.style.top=(down?a.bottom:a.top-height)+'px';
@@ -92,6 +105,25 @@ class ComposerChoicesPopup {
     this.list.children[index]?.classList.add('choice-hot');
   }
 
+  firstRow() { return Math.round(this.list.scrollTop/this.step); }
+
+  scrollToRow(index) {
+    const last=Math.max(0,this.list.children.length-this.pageSize);
+    this.list.scrollTop=Math.max(0,Math.min(index,last))*this.step;
+  }
+
+  reveal(index) {
+    const first=this.firstRow();
+    if(index<first)this.scrollToRow(index);
+    else if(index>=first+this.pageSize)this.scrollToRow(index-this.pageSize+1);
+  }
+
+  page(direction) {
+    const first=this.firstRow();
+    const edge=direction>0?Math.min(this.list.children.length-1,first+this.pageSize-1):first;
+    this.focus(this.focused===edge?edge+direction*this.pageSize:edge);
+  }
+
   focus(index, updateHighlight=true) {
     const items=this.list.children;
     const i=Math.max(0,Math.min(items.length-1,index)), row=items[i];
@@ -99,10 +131,7 @@ class ComposerChoicesPopup {
     this.focused=i;
     if(updateHighlight)this.highlight(i);
     row.focus({preventScroll:true});
-    const y=row.offsetTop;
-    if(y<this.list.scrollTop)this.list.scrollTop=y;
-    else if(y+row.offsetHeight>this.list.scrollTop+this.list.clientHeight)
-      this.list.scrollTop=y+row.offsetHeight-this.list.clientHeight;
+    this.reveal(i);
   }
 
   choose(anchor,index) {
@@ -162,7 +191,8 @@ class ComposerChoicesPopup {
         action=()=>{if(!event.repeat)this.accept(this.hot);};
       else if(event.key===' ')action=()=>{};
       else if(event.key==='Tab')action=()=>this.focus((index+(event.shiftKey?-1:1)+length)%length,false);
-      else if(['ArrowUp','ArrowDown'].includes(event.key))action=()=>this.focus(index+(event.key==='ArrowDown'?1:-1));
+      else if(['ArrowUp','ArrowDown'].includes(event.key))action=()=>{this.reveal(index);this.focus(index+(event.key==='ArrowDown'?1:-1));};
+      else if(event.key==='PageDown'||event.key==='PageUp')action=()=>this.page(event.key==='PageDown'?1:-1);
       else if(event.key==='Home'||event.key==='End')action=()=>this.focus(event.key==='Home'?0:length-1);
       if(action){event.preventDefault();event.stopImmediatePropagation();action();}
       return;

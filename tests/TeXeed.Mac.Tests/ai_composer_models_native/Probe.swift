@@ -43,12 +43,136 @@ import AppKit
 
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        let picker = CommandLine.arguments.contains("--picker")
+        app.setActivationPolicy(picker ? .prohibited : .accessory)
         Task {
-            do { try await run(); print("PASS native model, reasoning, permission, independent drafts and loopback send"); exit(0) }
+            do { if picker { try await pickerProbe(); exit(0) }; try await run(); print("PASS native model, reasoning, permission, independent drafts and loopback send"); exit(0) }
             catch { FileHandle.standardError.write(Data("\(error.localizedDescription)\n".utf8)); exit(1) }
         }
         app.run()
+    }
+
+    /// Exercise the real owned popup without changing the active desktop application.
+    static func pickerProbe() async throws {
+        let window = NSWindow(contentRect: NSRect(x: -3000, y: 30, width: 876, height: 727),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        let pane = AIWorkspaceView(frame: window.contentView!.bounds)
+        window.contentView = pane
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        let anchor = AIComposerKeyboardButton("测试模型", fire: {})
+        anchor.frame = NSRect(x: 400, y: 300, width: 94, height: 24)
+        pane.addSubview(anchor)
+        pane.layoutSubtreeIfNeeded()
+        let choices: [AIComposerChoice] = (0..<24).map { (i: Int) -> AIComposerChoice in
+            AIComposerChoice(id: String(i), label: i == 2 ? "English Long Model Name 2026 中文测试模型超长名称 ABCDEFGHIJ"
+                : i == 0 ? "中文" : i == 1 ? "Mini" : "Model " + String(i))
+        }
+        let checkResult = !CommandLine.arguments.contains("--record")
+        var records: [[String:Any]] = []
+        func open(_ index: Int) throws -> (NSWindow, NSView, NSScrollView) {
+            pane.showComposerMenu(choices, selected: String(index), anchor: anchor) { _ in }
+            let popup = try require("popup", choicesWindow(window))
+            let list = try list(in: popup)
+            popup.contentView?.layoutSubtreeIfNeeded()
+            return (popup, list, try require("scroll", list.enclosingScrollView))
+        }
+        func rgb(_ color: NSColor?) -> [Int] {
+            guard let c = color?.usingColorSpace(.sRGB) else { return [] }
+            return [c.redComponent,c.greenComponent,c.blueComponent].map {Int(($0*255).rounded())}
+        }
+        try autoreleasepool { () throws -> Void in
+            for dark in [true,false] {
+                pane.applyTheme(dark: dark)
+                let (popup, table, scroll) = try open(0)
+                let first = rows(table)[0], second = rows(table)[1]
+                let label = try require("caption", first.subviews.compactMap { $0 as? NSTextField }.first)
+                let other = try require("second", second.subviews.compactMap { $0 as? NSTextField }.first)
+                let normal = rgb(other.textColor), selected = rgb(label.textColor)
+                let hover = rgb(first.layer?.backgroundColor.flatMap { NSColor(cgColor:$0) })
+                let rail = try require("rail",scroll.verticalScroller)
+                let frame = window.convertToScreen(anchor.convert(anchor.bounds,to:nil))
+                var stops = [[Double]]()
+                @MainActor func sample() {
+                    let id = (popup.firstResponder as? NSView)?.accessibilityIdentifier() ?? ""
+                    let hot = rows(table).first { $0.layer?.backgroundColor?.alpha == 1 }
+                    let index = Double(id.split(separator:".").last ?? "") ?? -1
+                    let active = Double(hot?.accessibilityIdentifier().split(separator:".").last ?? "") ?? -1
+                    stops.append([index,active,scroll.contentView.bounds.minY/27.29,Double(rows(table).count)])
+                }
+                sample()
+                for code: UInt16 in [121,121,121,116,116,115,119,115] {
+                    try key(popup,code,"x")
+                    sample()
+                }
+                let glyphFrame = label.convert(label.bounds,to:first)
+                let fraction = rail.knobProportion
+                let wheel = try require("wheel",CGEvent(scrollWheelEvent2Source:nil, units:.line, wheelCount:1,
+                                                        wheel1:-1,wheel2:0,wheel3:0).flatMap(NSEvent.init(cgEvent:)))
+                scroll.scrollWheel(with:wheel)
+                sample()
+                try key(popup,125,"x")
+                sample()
+                for _ in 2...11 { try key(popup,125,"x"); sample() }
+                try key(popup,53,"\u{1b}")
+                let restored = window.firstResponder === anchor
+                var offsets: [Double] = []
+                for index in [1,5,10,11,12,13,16,23] {
+                    let (again, _, secondScroll) = try open(index)
+                    let offset = secondScroll.contentView.bounds.minY/27.29
+                    offsets.append(offset)
+                    if checkResult { try check(abs(offset-Double(min(index,13))) < 0.01, "Opening \(index) at \(offset)") }
+                    try key(again,53,"\u{1b}")
+                }
+                let longFrame = popup.frame
+                var small: [[CGFloat]] = []
+                for count in [2,3] {
+                    pane.showComposerMenu(Array(choices.prefix(count)), selected: choices[0].id, anchor: anchor) { _ in }
+                    let short = try require("short menu", choicesWindow(window))
+                    small.append([short.frame.width,short.frame.height])
+                    try key(short,53,"\u{1b}")
+                }
+                let row: [String:Any] = ["dark":dark,"width":longFrame.width,"height":longFrame.height,"small":small,
+                    "xDelta":longFrame.minX-frame.minX,"rail":rail.frame.width,"normal":normal,"selected":selected,
+                    "hover":hover,"stops":stops,"fraction":fraction,"textX":glyphFrame.minX,"initialOffsets":offsets,"restored":restored]
+                records.append(row)
+                if checkResult {
+                    let targets = [(0,0),(10,0),(21,11),(23,13),(13,13),(2,2),(0,0),(23,13),(0,0),(0,3)] + (1...11).map { ($0, $0 == 11 ? 1 : 0) }
+                    for (state,target) in zip(stops,targets) {
+                        try check(state[0] == Double(target.0) && state[1] == state[0] &&
+                                  abs(state[2]-Double(target.1)) < 0.01 && state[3] <= 13, "Navigation \(row)")
+                    }
+                    try check(abs(fraction-11.0/24) < 0.001 && abs(glyphFrame.minX-8) < 0.01, "Item geometry \(row)")
+                    try check(normal == (dark ? [255,241,243] : [31,35,40]) &&
+                              selected == (dark ? [249,204,108] : [9,105,218]) &&
+                              hover == (dark ? [75,66,66] : [221,244,255]), "Theme \(row)")
+                    if CommandLine.arguments.contains("--windows-fonts") {
+                        try check(abs(longFrame.width-424.31) <= 1 && abs(small[1][0]-410.31) <= 1, "Mixed-language width \(row)")
+                    }
+                    try check(restored && abs(longFrame.minX-frame.minX) <= 0.5 && abs(longFrame.height-320) <= 0.5 &&
+                        abs(small[0][0]-94) <= 0.5 && abs(small[0][1]-56.58) <= 1 && abs(small[1][1]-83.87) <= 1 &&
+                        abs(rail.frame.width-14) <= 0.5, "Popup layout or focus \(row)")
+                }
+            }
+        }
+        let startBytes = heap(), start = clock()
+        var visible = 0
+        for _ in 0..<5 {
+            let (popup, table, _) = try open(0)
+            for code: UInt16 in [121,121,121,116,116,115,119,115] {
+                try key(popup,code,"x")
+                popup.contentView?.layoutSubtreeIfNeeded()
+                visible = max(visible,rows(table).count)
+            }
+            try key(popup,53,"\u{1b}")
+        }
+        let sync = clock() - start
+        let immediate = heap() - startBytes
+        try await Task.sleep(for: .milliseconds(80))
+        let metrics: [String:Any] = ["sync":sync,"settled":clock()-start,"heap":heap()-startBytes,
+                                    "immediateHeap":immediate,"rows":visible]
+        FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject:["records":records,"metrics":metrics],options:.sortedKeys))
     }
 
     static func run() async throws {

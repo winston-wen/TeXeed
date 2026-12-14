@@ -36,8 +36,10 @@ import CoreText
     nonisolated static let rowHeight: CGFloat = 27.29
     private static let maxHeight: CGFloat = 320
     private let font = NSFont.systemFont(ofSize: 13)
+    private var measuredLabels: [String] = []
+    private var measuredWidth: CGFloat = 0
     private let list = ChoiceList()
-    private let scroll = NSScrollView()
+    private let scroll = ChoiceScrollView()
     private let surface = NSView()
     private var standardChrome: CALayer?
     private var standardRail: CAGradientLayer?
@@ -69,6 +71,8 @@ import CoreText
     private var openedFromMouse = false
     private var isCommandMenu = false
     private var pickerStyle: PickerStyle?
+    private var composerPicker: Bool { !isCommandMenu && pickerStyle == nil && readingLayout == nil }
+    private var logicalRows: Bool { composerPicker || historyVersionPicker }
     private var historyVersionPicker: Bool { pickerStyle == .historyVersion }
     private var readingLayout: ReadingLayout?
     private var isReadingMenu: Bool { readingLayout != nil }
@@ -126,14 +130,20 @@ import CoreText
         scroll.verticalScrollElasticity = .none
         scroll.horizontalScrollElasticity = .none
         scroll.contentView.postsBoundsChangedNotifications = true
+        scroll.moveRows = { [weak self] count in
+            guard let self else { return }
+            scrollToRow(firstRow + count)
+        }
         rail.onDragTo = { [weak self] fraction in
             guard let self else { return }
             let extent = max(0, list.frame.height - scroll.contentView.bounds.height)
-            scrollTo(extent * fraction)
+            if composerPicker { scrollToRow(Int((extent * fraction / rowHeight).rounded())) }
+            else { scrollTo(extent * fraction) }
         }
         rail.onPage = { [weak self] direction in
             guard let self else { return }
-            scrollTo(scroll.contentView.bounds.minY + CGFloat(direction) * scroll.contentView.bounds.height)
+            if composerPicker { scrollToRow(firstRow + direction * rowsPerPage) }
+            else { scrollTo(scroll.contentView.bounds.minY + CGFloat(direction) * scroll.contentView.bounds.height) }
         }
         list.setAccessibilityIdentifier("TeXeed.AI.ChoicesList")
         list.setAccessibilityRole(.list)
@@ -183,6 +193,12 @@ import CoreText
         generation = UUID()
         if let readingLayout {
             idealWidth = readingLayout.width
+        } else if composerPicker {
+            if !measuredLabels.elementsEqual(choices, by: { $0 == $1.label }) {
+                measuredLabels = choices.map(\.label)
+                measuredWidth = measuredLabels.reduce(CGFloat.zero) { max($0, AIBranchNavigationTypography.advance($1, size: 13)) }
+            }
+            idealWidth = measuredWidth + 18
         } else {
             idealWidth = isCommandMenu ? 154 : choices.reduce(CGFloat.zero) { widest, item in
                 max(widest, (item.label as NSString).size(withAttributes: [.font: font]).width)
@@ -191,7 +207,7 @@ import CoreText
         panel.alphaValue = owner.alphaValue
         updateTheme(dark: workspace.darkReadingTheme)
         position(panel: panel, owner: owner, anchor: anchor)
-        if historyVersionPicker { scrollHistory(toRow: selected ?? 0) }
+        if logicalRows { scrollToRow(selected ?? 0) }
         else { scrollTo(0) }
         if !isReadingMenu { owner.makeFirstResponder(anchor) }
         owner.addChildWindow(panel, ordered: .above)
@@ -349,7 +365,8 @@ import CoreText
         }
         surface.layoutSubtreeIfNeeded()
         let viewport = scroll.contentView.bounds
-        let partialRowHeight = historyVersionPicker && overflows ? max(0, viewport.height - CGFloat(historyRowsPerPage) * rowHeight) : 0
+        scroll.logicalFraction = composerPicker && overflows ? CGFloat(rowsPerPage) / CGFloat(max(1, entries.count)) : nil
+        let partialRowHeight = logicalRows && overflows ? max(0, viewport.height - CGFloat(rowsPerPage) * rowHeight) : 0
         list.frame = NSRect(x: 0, y: 0, width: viewport.width, height: documentHeight + partialRowHeight)
         layoutRows()
     }
@@ -615,10 +632,24 @@ import CoreText
             focusRow((current + step + entries.count) % entries.count, scrollIntoView: true, updateHighlight: false)
         case 125, 126:
             if flags == .option { accept(item) }
-            else { focusRow(current + (event.keyCode == 125 ? 1 : -1), scrollIntoView: true) }
+            else {
+                // A wheel can leave the focused item offscreen. Reveal it before stepping.
+                if composerPicker && (current < firstRow || current >= firstRow + rowsPerPage) {
+                    revealComposerRow(current)
+                }
+                focusRow(current + (event.keyCode == 125 ? 1 : -1), scrollIntoView: true)
+            }
         case 115, 119: focusRow(event.keyCode == 115 ? 0 : entries.count - 1, scrollIntoView: true)
         case 116, 121:
-            let page = historyVersionPicker ? max(1, historyRowsPerPage - 1) :
+            if composerPicker {
+                // Page keys first reach the fully visible edge, then move by one viewport.
+                let forward = event.keyCode == 121
+                let edge = forward ? min(entries.count - 1, firstRow + rowsPerPage - 1) : firstRow
+                focusRow(current == edge ? edge + (forward ? rowsPerPage : -rowsPerPage) : edge,
+                         scrollIntoView: true)
+                return true
+            }
+            let page = historyVersionPicker ? max(1, rowsPerPage - 1) :
                 max(1, Int(scroll.contentView.bounds.height / Self.rowHeight))
             focusRow(current + (event.keyCode == 121 ? page : -page), scrollIntoView: true)
         case 118: accept(item)
@@ -636,11 +667,17 @@ import CoreText
         layoutRows()
     }
 
-    private var historyRowsPerPage: Int { max(1, Int(scroll.contentView.bounds.height / rowHeight)) }
+    private var firstRow: Int { max(0, Int((scroll.contentView.bounds.minY / rowHeight).rounded())) }
+    private var rowsPerPage: Int { max(1, Int(scroll.contentView.bounds.height / rowHeight)) }
 
-    private func scrollHistory(toRow row: Int) {
-        let lastStart = max(0, entries.count - historyRowsPerPage)
+    private func scrollToRow(_ row: Int) {
+        let lastStart = max(0, entries.count - rowsPerPage)
         scrollTo(CGFloat(min(max(0, row), lastStart)) * rowHeight)
+    }
+
+    private func revealComposerRow(_ row: Int) {
+        if row < firstRow { scrollToRow(row) }
+        else if row >= firstRow + rowsPerPage { scrollToRow(row - rowsPerPage + 1) }
     }
 
     private func highlight(_ index: Int) {
@@ -664,9 +701,11 @@ import CoreText
         if scrollIntoView {
             let view = scroll.contentView.bounds
             let target = rowFrame(row)
-            if historyVersionPicker {
-                if target.minY < view.minY - 0.01 { scrollHistory(toRow: row) }
-                else if target.maxY > view.maxY + 0.01 { scrollHistory(toRow: row - historyRowsPerPage + 1) }
+            if composerPicker {
+                revealComposerRow(row)
+            } else if historyVersionPicker {
+                if target.minY < view.minY - 0.01 { scrollToRow(row) }
+                else if target.maxY > view.maxY + 0.01 { scrollToRow(row - rowsPerPage + 1) }
             } else if target.minY < view.minY { scrollTo(target.minY) }
             else if target.maxY > view.maxY { scrollTo(target.maxY - view.height) }
         }
@@ -753,7 +792,7 @@ import CoreText
         guard !entries.isEmpty else { return }
         let view = scroll.contentView.bounds
         let first = isCommandMenu ? entries.indices.first { rowFrame($0).maxY > view.minY } ?? entries.count
-            : min(entries.count, max(0, Int(floor(view.minY / rowHeight))))
+            : min(entries.count, max(0, Int(floor((view.minY + 0.001) / rowHeight))))
         let end = isCommandMenu ? entries.indices.first { rowFrame($0).minY >= view.maxY } ?? entries.count
             : min(entries.count, max(first, Int(ceil(view.maxY / rowHeight))))
         let range = first..<end
@@ -796,6 +835,25 @@ import CoreText
                    standardEdit: isStandardEditMenu, typography: readingLayout?.typography,
                    pickerStyle: pickerStyle, pickerFocus: pickerStyle != nil && focused == row,
                    branchNavigation: isBranchMenu)
+    }
+
+    private final class ChoiceScrollView: NSScrollView {
+        var moveRows: ((Int) -> Void)?
+        var logicalFraction: CGFloat?
+
+        override func reflectScrolledClipView(_ clip: NSClipView) {
+            super.reflectScrolledClipView(clip)
+            if let logicalFraction { verticalScroller?.knobProportion = logicalFraction }
+        }
+
+        override func scrollWheel(with event: NSEvent) {
+            guard logicalFraction != nil, !event.hasPreciseScrollingDeltas, event.deltaY != 0 else {
+                super.scrollWheel(with: event)
+                return
+            }
+            let ticks = max(1, Int(abs(event.deltaY).rounded()))
+            moveRows?((event.deltaY < 0 ? 3 : -3) * ticks)
+        }
     }
 
     private final class ChoiceList: NSView {
@@ -889,7 +947,8 @@ import CoreText
                 }
                 setAccessibilityRole(isCommand ? .menuItem : .row)
             }
-            let baseline = typography?.baselineFromRowTop(captionHeight: readingCaptionHeight ?? 15.24)
+            let composer = !isCommand && readingCaptionHeight == nil && pickerStyle == nil
+            let baseline = composer ? 19.02 : typography?.baselineFromRowTop(captionHeight: readingCaptionHeight ?? 15.24)
             caption.menuBaselineFromRowTop = baseline
             leading.constant = isLocked || standardEdit ? 35 : isCommand ? 28 : 8
             height.constant = readingCaptionHeight ?? pickerStyle.map { $0.rowHeight - 10 } ?? (isCommand ? 15.24 : 17.29)
@@ -940,8 +999,14 @@ import CoreText
                 symbol.needsDisplay = true
             }
             setAccessibilitySelected(selected || item.checked)
-            caption.textColor = systemColors ? lockedInk(item.isAvailable, palette: palette)
-                : selected ? palette.accent : readingCaptionHeight == nil && pickerStyle == nil ? palette.ink : palette.practiceInk
+            let ink = systemColors ? lockedInk(item.isAvailable, palette: palette)
+                : selected ? palette.accent : isCommand && readingCaptionHeight == nil ? palette.ink : palette.practiceInk
+            if composer {
+                caption.setComposerCaption(label, ink: ink)
+            } else {
+                caption.clearComposerCaption()
+                caption.textColor = ink
+            }
             caption.isHidden = branchNavigation
             branchCaption = branchNavigation ? AIBranchNavigationTypography.label(label, size: 12, ink: palette.ink) : nil
             let hover = systemColors ? NSColor(srgbRed: 0.85, green: 0.92, blue: 0.98, alpha: 1) : palette.composerChoiceHover
@@ -1020,6 +1085,21 @@ import CoreText
     }
 
     private final class MenuLabel: NSTextField {
+        private var shaped: (text: String, ink: NSColor, line: CTLine)?
+        override var alignmentRectInsets: NSEdgeInsets { shaped == nil ? super.alignmentRectInsets : NSEdgeInsets() }
+
+        func setComposerCaption(_ text: String, ink: NSColor) {
+            guard shaped?.text != text || shaped?.ink != ink else { return }
+            textColor = ink
+            let label = AIBranchNavigationTypography.label(text, size: 13, ink: ink)
+            shaped = (text, ink, CTLineCreateWithAttributedString(label))
+            needsDisplay = true
+        }
+
+        func clearComposerCaption() {
+            if shaped != nil { shaped = nil; needsDisplay = true }
+        }
+
         static let commandFont = AIBranchNavigationTypography.microsoftYaHei(size: 12, ui: true)
         var menuBaselineFromRowTop: CGFloat? {
             didSet { if oldValue != menuBaselineFromRowTop { needsDisplay = true } }
@@ -1037,7 +1117,7 @@ import CoreText
                 super.draw(dirtyRect)
                 return
             }
-            let line = CTLineCreateWithAttributedString(attributedStringValue)
+            let line = shaped?.line ?? CTLineCreateWithAttributedString(attributedStringValue)
             let left = bounds.minX + alignmentRectInsets.left
             let baseline = isFlipped ? bounds.minY + firstBaselineOffsetFromTop : bounds.maxY - firstBaselineOffsetFromTop
             context.saveGState()

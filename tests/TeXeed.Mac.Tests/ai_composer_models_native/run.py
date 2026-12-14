@@ -28,7 +28,7 @@ def build(source, output, historical=False):
         CFBundleExecutable='ComposerModelsProbe', CFBundlePackageType='APPL')))
     sources = sorted((source / 'src/TeXeed.Mac/Sources/TeXeedMac').glob('*.swift'))
     flags = [] if historical else ['-D', 'TEXEED_MODEL_CANDIDATE']
-    subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', '-O', *flags,
+    subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', '-O', '-j', '4', *flags,
                     *[str(file) for file in sources if file.name != 'AppDelegate.swift'],
                     str(HERE / 'Probe.swift'), '-o', binary], check=True)
     return binary

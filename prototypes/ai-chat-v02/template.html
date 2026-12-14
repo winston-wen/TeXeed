@@ -533,10 +533,14 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-toolbar[data-narrow-model] #model { max-width:134px }
 .composer-toolbar .effort { min-width:48px; max-width:112px; margin-left:-2px }
 .composer-choices { position:fixed; inset:auto; width:max-content; margin:0; padding:0;
-  border:1px solid var(--line); border-radius:5px; background:var(--bg); color:var(--ink);
-  overflow-x:hidden; overflow-y:auto; font:13px/17.29px var(--sans) }
+  border:1px solid #403838; border-radius:5px; background:#2c2525; color:#fff1f3;
+  overflow-x:hidden; overflow-y:auto; font:13px/17.29px "Segoe UI","Microsoft YaHei UI",var(--sans) }
+.composer-choices::after { content:""; display:block; height:var(--tail,0px) }
+:root[data-theme="light"] .composer-choices { border-color:#d0d7de; background:#fff; color:#1f2328 }
+:root[data-theme="light"] .composer-choice-row[aria-selected=true] { color:#0969da }
+:root[data-theme="light"] .composer-choice-row.choice-hot { background:#ddf4ff }
 .composer-choice-row { height:27.29px; padding:5px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; outline:none }
-.composer-choice-row[aria-selected=true] { color:var(--accent) }
+.composer-choice-row[aria-selected=true] { color:#f9cc6c }
 .composer-choice-row.choice-hot { background:#4b4242 }
 .composer-choices::-webkit-scrollbar { width:14px }
 #entries-button,#attachments-button { flex:none; color:var(--toolbar-ink); background:transparent; border:0; border-radius:4px; white-space:nowrap; padding-inline:5px; cursor:pointer }

@@ -122,6 +122,45 @@ try {
       return r.x >= 0 && r.right <= innerWidth + 0.05;
     });
     await press('Escape');
+    await page.setViewportSize({width:876,height:727});
+    await model.evaluate(select=>{
+      select.replaceChildren(...Array.from({length:24},(_,i)=>new Option(i===2?
+        'English Long Model Name 2026 中文测试模型超长名称 ABCDEFGHIJ':'Model '+i,String(i))));
+    });
+    const inspect=()=>list.evaluate(node=>{
+      const h=node.firstElementChild.getBoundingClientRect().height;
+      return [Number(document.activeElement.dataset.index),Number(node.querySelector('.choice-hot').dataset.index),
+        Math.round(node.scrollTop/h),Number(node.querySelector('[aria-selected=true]').dataset.index)];
+    });
+    for(const light of [false,true]){
+      await page.evaluate(light=>document.documentElement.dataset.theme=light?'light':'dark',light);
+      await model.evaluate(s=>s.selectedIndex=0);
+      await model.focus();
+      await press('F4');
+      assert.deepEqual(await inspect(),[0,0,0,0]);
+      const colors=await list.evaluate(node=>[getComputedStyle(node).backgroundColor,getComputedStyle(node).borderTopColor,
+        getComputedStyle(node.children[0]).color,getComputedStyle(node.children[0]).backgroundColor,getComputedStyle(node.children[1]).color]);
+      assert.deepEqual(colors,light?['rgb(255, 255, 255)','rgb(208, 215, 222)','rgb(9, 105, 218)','rgb(221, 244, 255)','rgb(31, 35, 40)']:
+        ['rgb(44, 37, 37)','rgb(64, 56, 56)','rgb(249, 204, 108)','rgb(75, 66, 66)','rgb(255, 241, 243)']);
+      for(const [key,index,top] of [['PageDown',10,0],['PageDown',21,11],['PageDown',23,13],['PageUp',13,13],
+                                      ['PageUp',2,2],['Home',0,0],['End',23,13],['Home',0,0]]){
+        await press(key);
+        assert.deepEqual(await inspect(),[index,index,top,0],key);
+      }
+      await list.dispatchEvent('wheel',{deltaY:120,cancelable:true});
+      assert.deepEqual(await inspect(),[0,0,3,0]);
+      for(let index=1;index<=11;index++){
+        await press('ArrowDown');
+        assert.deepEqual(await inspect(),[index,index,index===11?1:0,0]);
+      }
+      await press('Escape');
+      for(const index of [1,5,10,11,12,13,16,23]){
+        await model.evaluate((s,i)=>s.selectedIndex=i,index);
+        await press('F4');
+        assert.deepEqual(await inspect(),[index,index,Math.min(index,13),index]);
+        await press('Escape');
+      }
+    }
     await page.reload();
     assert.equal(await permission.inputValue(), '执行前询问');
     assert.equal(await field.inputValue(), '这份草稿要保留。ABCDEFGHIJKLMNOPQRSTUVWXYZ');
