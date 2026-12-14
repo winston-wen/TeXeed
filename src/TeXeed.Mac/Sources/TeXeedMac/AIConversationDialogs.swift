@@ -162,6 +162,7 @@ import AppKit
         for row in referenceRows.values { row.applyTheme(dark: dark) }
         for group in attachmentGroups.values {
             group.rule.layer?.backgroundColor = palette.line.cgColor
+            group.origin?.setInk(palette.chatMuted)
             group.pastedTitle?.textColor = palette.chatInk
             for button in group.fileButtons { button.applyTheme(palette) }
             for case let picture as AIInlineReferenceRow.CommentPicture in group.pictures?.arrangedSubviews ?? [] {
@@ -347,9 +348,12 @@ import AppKit
         files.orientation = .vertical
         files.alignment = .leading
         files.spacing = 0
+        var formOrigin: AIInlineReferenceRow.ContextLabel?
         if !entry.detail.isEmpty {
-            let origin = NSTextField(wrappingLabelWithString: entry.detail)
-            origin.textColor = .secondaryLabelColor
+            let origin = AIInlineReferenceRow.ContextLabel(labelWithString: entry.detail)
+            origin.setInk(Palette(dark: currentTheme ?? true).chatMuted)
+            origin.fit(surfaceWidth.constant - 2 * Self.inset - 24)
+            formOrigin = origin
             files.addArrangedSubview(origin)
             files.setCustomSpacing(4, after: origin)
             origin.widthAnchor.constraint(equalTo: files.widthAnchor).isActive = true
@@ -468,7 +472,7 @@ import AppKit
             rule.leadingAnchor.constraint(equalTo: group.leadingAnchor), rule.trailingAnchor.constraint(equalTo: group.trailingAnchor),
             rule.bottomAnchor.constraint(equalTo: group.bottomAnchor), rule.heightAnchor.constraint(equalToConstant: 1)
         ])
-        return AttachmentGroup(view: group, check: check, structure: structure, previews: previews, rule: rule, fileList: fileList, fileButtons: fileButtons, pastedTitle: pastedTitle, pictures: pictures, pasted: entry.pasted)
+        return AttachmentGroup(view: group, check: check, structure: structure, previews: previews, rule: rule, fileList: fileList, fileButtons: fileButtons, origin: formOrigin, pastedTitle: pastedTitle, pictures: pictures, pasted: entry.pasted)
     }
 
     private func thumbnail(for file: AttachmentRow, reusing existing: NSImageView?) -> (NSImageView, NSLayoutConstraint) {
@@ -575,6 +579,7 @@ import AppKit
         let rule: NSView
         let fileList: EntriesList
         let fileButtons: [AIItemsButton]
+        let origin: AIInlineReferenceRow.ContextLabel?
         let pastedTitle: AIItemsLabel?
         let pictures: EntriesList?
         let pasted: [PastedAttachment]

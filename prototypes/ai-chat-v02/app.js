@@ -3589,15 +3589,16 @@ function renderAttachments(opening=false){
  $('attachments-button').textContent='附件 · '+files.reduce((n,file)=>n+(file.pastedImages?.length||1),0);
  $('attachments-list').innerHTML=files.map((file,index)=>{
   const check='<input type="checkbox" data-attachment-selection="'+index+'" aria-label="选择 '+esc(file.name)+'" '+(file.selected!==false?'checked':'')+'>'+itemCheckMark();
+  const origin=file.formOrigin?'<div class="attachment-origin">'+esc(file.formOrigin)+'</div>':'';
   if(file.pastedImages?.length){
    if(!opening&&!$('attachments-dialog').matches(':popover-open'))return '<li>'+check+'粘贴的图片</li>';
    const rows=file.pastedImages.map((url,n)=>'<div class="comment-picture"><button type="button" data-remove-attachment="'+index+'" data-image="'+n+'" title="移除此图片" aria-label="移除此图片">×</button>'+
     (/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url)?'<img alt="粘贴的图片" src="'+esc(url)+'">':'图片无法显示')+'</div>').join('');
-   return '<li>'+check+'<div class="attachment-pictures"><div tabindex="0" class="attachment-files"></div><div class="attachment-picture-title">粘贴的图片</div><div tabindex="0" class="attachment-images">'+rows+'</div></div></li>';
+   return '<li>'+check+'<div class="attachment-pictures">'+origin+'<div tabindex="0" class="attachment-files"></div><div class="attachment-picture-title">粘贴的图片</div><div tabindex="0" class="attachment-images">'+rows+'</div></div></li>';
   }
-  return '<li>'+check+'<div class="attachment-files" tabindex="0" title="'+esc(file.name)+'">'+
+  return '<li>'+check+(origin?'<div class="attachment-with-origin">'+origin:'')+'<div class="attachment-files" tabindex="0" title="'+esc(file.name)+'">'+
    (/^data:image\/png;base64,/i.test(file.thumbnail||'')?'<img alt="图片附件：'+esc(file.name)+'" src="'+esc(file.thumbnail)+'">':'')+
-   attachmentPath(file.name)+'<button type="button" data-remove-attachment="'+index+'" title="移除此附件" aria-label="移除 '+esc(file.name)+'">×</button></div></li>';
+   attachmentPath(file.name)+'<button type="button" data-remove-attachment="'+index+'" title="移除此附件" aria-label="移除 '+esc(file.name)+'">×</button></div>'+(origin?'</div>':'')+'</li>';
  }).join('');
  for(const leaf of $('attachments-list').querySelectorAll('.path-leaf'))if(leaf.textContent)attachmentLeafResize.observe(leaf);
 }

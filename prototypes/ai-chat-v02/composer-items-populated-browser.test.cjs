@@ -351,6 +351,16 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.evaluate(()=>{
       const key='texeed-ai-baseline-v02-visual-test',state=JSON.parse(localStorage.getItem(key));
       const c=state.conversations.find(value=>value.id===state.active);
+      c.prototypeAttachments=[{name:'答案.tex',formOrigin:'来自 AI 表单 · 练习 · 第 3 轮 · file1\n用途：提交答案'}];
+      localStorage.setItem(key,JSON.stringify(state));
+    });
+    await page.reload();
+    await page.locator('#attachments-button').click();
+    const origin=await page.locator('.attachment-origin').boundingBox();
+    equalPosition([origin.height,(await page.locator('.attachment-files').boundingBox()).y-origin.y],[34.58,38.58]);
+    await page.evaluate(()=>{
+      const key='texeed-ai-baseline-v02-visual-test',state=JSON.parse(localStorage.getItem(key));
+      const c=state.conversations.find(value=>value.id===state.active);
       c.prototypeAttachments=['image-84x52.png','capture_'+'long'.repeat(45)+'.txt',
         'C:\\'+'long'.repeat(45)+'\\OK\\','prefixfolder/'+'开头Alpha🌱'.repeat(20)+'复核End/'].map(name=>({name}));
       localStorage.setItem(key,JSON.stringify(state));

@@ -617,7 +617,9 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-items ol { list-style:none }
 .composer-items li { display:flex; min-height:28.29px; align-items:flex-start; border-bottom:1px solid var(--line); margin-bottom:4px; padding:4px 2px }
 .attachment-picture-title { color:inherit; font-size:13px; line-height:17.29px; white-space:nowrap; overflow:hidden }
-.attachment-files,.attachment-pictures { flex:1; min-width:0 }
+.attachment-origin { color:#c3b7b8; font-size:13px; line-height:17.29px; white-space:pre-wrap; overflow-wrap:anywhere; margin-bottom:4px }
+[data-theme="light"] .attachment-origin { color:#656d76 }
+.attachment-files,.attachment-pictures,.attachment-with-origin { flex:1; min-width:0 }
 .attachment-files { display:flex; align-items:center }
 .attachment-files:has(img) { min-height:36px }
 #attachments-list .comment-picture img { width:calc(100% - 24.89px); max-height:140px; align-self:flex-start; margin:0 }

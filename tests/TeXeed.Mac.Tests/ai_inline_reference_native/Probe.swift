@@ -394,6 +394,19 @@ import CoreText
             let output:[String:Any] = ["syncMs":sync,"settledMs":settled,"liveBytes":cost,
                 "controls":views.filter { $0 is NSControl }.count,"views":views.count,
                 "window":[popup.frame.width,popup.frame.height],"pictures":frames,"remove":removes]
+            if CommandLine.arguments.contains("--origin") {
+                let labels = all(body).compactMap { $0 as? AIInlineReferenceRow.ContextLabel }
+                let origin = try need(labels.first { $0.stringValue.contains("file1") }, "Exercise source")
+                for dark in [false,true] {
+                    pane.applyTheme(dark:dark)
+                    try await Task.sleep(for:.milliseconds(50))
+                    try check(origin.textColor == Palette(dark:dark).chatMuted, "Exercise origin color")
+                    try matches(box(origin,in:popup), [35,73.58,narrow ? 306 : 430,34.58])
+                    try matches(removes[0],[narrow ? 317.11 : 441.11,112.16,20.89,19.29])
+                    try origin.dataWithPDF(inside:origin.bounds).write(to:URL(fileURLWithPath:root)
+                        .appendingPathComponent("origin-\(dark).pdf"))
+                }
+            }
             if !previous {
                 let clip: NSScrollView = try node(popup, "ItemsScroll")
                 try matches([clip.contentView.bounds.width],[narrow ? 330 : 454])

@@ -3497,3 +3497,7 @@ Chrome 560 × 780 下，三次进度更新各等两帧，四批各取七样本�
 ### macOS 0.6.42 build 335 图片附件标题
 
 标题与文件名共用界面字形和主题色。图片顶边距标题底边 6 DIP。[测量与回归](../tests/performance-baselines/macos-ai-item-titles-20261215/)
+
+### macOS 0.6.42 build 336 按练习来源和用途排版附件说明
+
+来源以灰色界面字形排在文件名上方，末行下留 4 DIP，标题和用途之间保留换行。[测量与回归](../tests/performance-baselines/macos-ai-form-origin-20261215/)

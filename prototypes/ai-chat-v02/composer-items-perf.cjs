@@ -16,7 +16,7 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
     const page=await browser.newPage({viewport:{width:900,height:700},deviceScaleFactor:2});
     try {
       await page.goto(pathToFileURL(file).href+'?preview=visual&test=1');
-      if(['populated','pasted','paths','wheel'].includes(fixture)){
+      if(['populated','pasted','paths','wheel','origin'].includes(fixture)){
         await page.addInitScript(fixture=>{
           const key='texeed-ai-baseline-v02-visual-test',state=JSON.parse(localStorage.getItem(key));
           const c=state.conversations.find(value=>value.id===state.active);
@@ -37,6 +37,7 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
           }
           if(fixture==='paths')c.prototypeAttachments=['image-84x52.png','capture_'+'long'.repeat(45)+'.txt',
             'C:/'+ 'long'.repeat(45)+'/OK/','prefixfolder/'+'开头Alpha🌱'.repeat(20)+'复核End/'].map(name=>({name}));
+          if(fixture==='origin')c.prototypeAttachments=[{name:'答案.tex',formOrigin:'来自 AI 表单 · 练习 · 第 3 轮 · file1\n用途：提交答案'}];
           if(fixture==='pasted')c.prototypeAttachments=[[84,52],[800,80]].map(([width,height])=>{
             canvas.width=width;canvas.height=height;
             return {name:'粘贴的图片',pastedImages:[canvas.toDataURL()]};

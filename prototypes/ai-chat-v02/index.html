@@ -617,7 +617,9 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-items ol { list-style:none }
 .composer-items li { display:flex; min-height:28.29px; align-items:flex-start; border-bottom:1px solid var(--line); margin-bottom:4px; padding:4px 2px }
 .attachment-picture-title { color:inherit; font-size:13px; line-height:17.29px; white-space:nowrap; overflow:hidden }
-.attachment-files,.attachment-pictures { flex:1; min-width:0 }
+.attachment-origin { color:#c3b7b8; font-size:13px; line-height:17.29px; white-space:pre-wrap; overflow-wrap:anywhere; margin-bottom:4px }
+[data-theme="light"] .attachment-origin { color:#656d76 }
+.attachment-files,.attachment-pictures,.attachment-with-origin { flex:1; min-width:0 }
 .attachment-files { display:flex; align-items:center }
 .attachment-files:has(img) { min-height:36px }
 #attachments-list .comment-picture img { width:calc(100% - 24.89px); max-height:140px; align-self:flex-start; margin:0 }
@@ -4891,15 +4893,16 @@ function renderAttachments(opening=false){
  $('attachments-button').textContent='附件 · '+files.reduce((n,file)=>n+(file.pastedImages?.length||1),0);
  $('attachments-list').innerHTML=files.map((file,index)=>{
   const check='<input type="checkbox" data-attachment-selection="'+index+'" aria-label="选择 '+esc(file.name)+'" '+(file.selected!==false?'checked':'')+'>'+itemCheckMark();
+  const origin=file.formOrigin?'<div class="attachment-origin">'+esc(file.formOrigin)+'</div>':'';
   if(file.pastedImages?.length){
    if(!opening&&!$('attachments-dialog').matches(':popover-open'))return '<li>'+check+'粘贴的图片</li>';
    const rows=file.pastedImages.map((url,n)=>'<div class="comment-picture"><button type="button" data-remove-attachment="'+index+'" data-image="'+n+'" title="移除此图片" aria-label="移除此图片">×</button>'+
     (/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url)?'<img alt="粘贴的图片" src="'+esc(url)+'">':'图片无法显示')+'</div>').join('');
-   return '<li>'+check+'<div class="attachment-pictures"><div tabindex="0" class="attachment-files"></div><div class="attachment-picture-title">粘贴的图片</div><div tabindex="0" class="attachment-images">'+rows+'</div></div></li>';
+   return '<li>'+check+'<div class="attachment-pictures">'+origin+'<div tabindex="0" class="attachment-files"></div><div class="attachment-picture-title">粘贴的图片</div><div tabindex="0" class="attachment-images">'+rows+'</div></div></li>';
   }
-  return '<li>'+check+'<div class="attachment-files" tabindex="0" title="'+esc(file.name)+'">'+
+  return '<li>'+check+(origin?'<div class="attachment-with-origin">'+origin:'')+'<div class="attachment-files" tabindex="0" title="'+esc(file.name)+'">'+
    (/^data:image\/png;base64,/i.test(file.thumbnail||'')?'<img alt="图片附件：'+esc(file.name)+'" src="'+esc(file.thumbnail)+'">':'')+
-   attachmentPath(file.name)+'<button type="button" data-remove-attachment="'+index+'" title="移除此附件" aria-label="移除 '+esc(file.name)+'">×</button></div></li>';
+   attachmentPath(file.name)+'<button type="button" data-remove-attachment="'+index+'" title="移除此附件" aria-label="移除 '+esc(file.name)+'">×</button></div>'+(origin?'</div>':'')+'</li>';
  }).join('');
  for(const leaf of $('attachments-list').querySelectorAll('.path-leaf'))if(leaf.textContent)attachmentLeafResize.observe(leaf);
 }
