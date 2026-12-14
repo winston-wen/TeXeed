@@ -1048,6 +1048,13 @@ function readingClipboardRange(range,fragment=range.cloneContents()){
  const lastProse=el(range.endContainer)?.closest('.answer .passage-body > :is(p,pre)');
  const crossesProse=firstProse&&lastProse&&firstProse!==lastProse&&
   firstProse.closest('.answer')===lastProse.closest('.answer')&&!fragment.querySelector('.equation,table,blockquote,ol,ul');
+ if(crossesProse&&fragment.querySelector('pre')){
+  // Ignore a leading paragraph separator, but retain a break after selected text.
+  if(firstProse.matches('pre')&&range.startContainer.nodeType===Node.TEXT_NODE&&
+     range.startContainer.data.slice(range.startOffset)==='\n')fragment.querySelector('pre')?.remove();
+  const endsAtStart=range.endOffset===0&&range.endContainer===sourceTextNodes(lastProse)[0];
+  return serializeReadingClipboard(fragment,true,!endsAtStart,true);
+ }
  const lexical=!!fragment.querySelector('[data-reading-lexical]')||
   !!(range.commonAncestorContainer.parentElement?.closest('[data-reading-lexical]'));
  return serializeReadingClipboard(fragment,true,!wholeColumnGroup&&(hasColumns||sameQuote||sameList||crossesRule||(crossesInlineStyle||lexical||crossesProse)&&!crossesHeading),
@@ -2641,6 +2648,43 @@ document.addEventListener('mouseup',event=>{
  readingSweep=null;
 });
 
+function extendFenceKey(selection,forward,horizontal,control){
+ const node=selection.focusNode,offset=selection.focusOffset;
+ if(node.nodeType!==Node.TEXT_NODE)return false;
+ if(!horizontal&&!control)return false;
+ const fence=node.parentElement.closest('pre');
+ if(horizontal&&!fence)return false;
+ const end=n=>n.length-(n.parentElement.closest('pre')&&n.data.endsWith('\n')?1:0);
+ const limit=end(node);
+ // Look up the adjacent passage only when moving across the boundary.
+ if(!horizontal||(forward?offset>=limit:!offset)){
+  if(!horizontal&&!forward&&offset){
+   if(!fence)return false;
+   selection.extend(node,0);
+   return true;
+  }
+  const passage=node.parentElement.closest('.passage');
+  const adjacent=forward?passage?.nextElementSibling:passage?.previousElementSibling;
+  const next=adjacent?.querySelector(':scope > .passage-body > :is(p,pre)');
+  if(!next||!fence&&!next.matches('pre'))return false;
+  const previousEnd=horizontal&&!forward;
+  const target=sourceTextNodes(next).at(previousEnd?-1:0);
+  if(!target)return false;
+  selection.extend(target,previousEnd?end(target):0);
+  return true;
+ }
+ if(control){
+  let to=composerWordTarget(node.data,offset,!forward,false);
+  if(forward&&node.data[offset]==='\n'){
+   while(to<limit&&/[ \n]/.test(node.data[to]))to++;
+  }else if(!forward&&node.data[to]==='\n'){
+   while(to>0&&node.data[to-1]==='\n')to--;
+  }
+  selection.extend(node,Math.min(to,limit));
+  return true;
+ }
+ return false;
+}
 let readingColumn=null;
 $('reader').addEventListener('pointerdown',()=>{readingColumn=null;});
 $('reader').addEventListener('keydown',e=>{
@@ -2732,7 +2776,9 @@ $('reader').addEventListener('keydown',e=>{
    const node=selection.focusNode,offset=selection.focusOffset;
    const neighbor=horizontal&&node.nodeType===Node.TEXT_NODE&&
     (forward?offset===node.length&&node.nextSibling:offset===0&&node.previousSibling);
-   if(neighbor?.matches?.('.math')){
+   if(extendFenceKey(selection,forward,horizontal,e.ctrlKey)){
+    readingColumn=null;
+   }else if(neighbor?.matches?.('.math')){
     const after=forward?neighbor.nextSibling:neighbor.previousSibling;
     if(after?.nodeType===Node.TEXT_NODE)selection.extend(after,forward?0:after.length);
     else selection.extend(neighbor.parentNode,Array.prototype.indexOf.call(neighbor.parentNode.childNodes,neighbor)+(forward?1:0));
@@ -2751,7 +2797,16 @@ $('reader').addEventListener('keydown',e=>{
      const hit=document.caretPositionFromPoint(x,rect.top+rect.height/2);
      if(hit&&e.target.contains(hit.offsetNode))selection.collapse(hit.offsetNode,hit.offset);
      const visual=selection.focusNode,index=selection.focusOffset;
-     if(forward&&visual.nodeType===Node.TEXT_NODE&&index===visual.length&&!visual.nextSibling&&
+     if(forward&&visual.nodeType===Node.TEXT_NODE&&visual.parentElement.closest('pre')&&
+        visual.data[index]==='\n'&&selection.getRangeAt(0).getBoundingClientRect().left+1<x){
+      // Retain the visual row when selecting a break past the end of a short line.
+      if(index+1<visual.length)selection.collapse(visual,index+1);
+      else{
+       const next=visual.parentElement.closest('.passage')?.nextElementSibling;
+       const first=next&&sourceTextNodes(next)[0];
+       if(first&&e.target.contains(first))selection.collapse(first,0);
+      }
+     }else if(forward&&visual.nodeType===Node.TEXT_NODE&&index===visual.length&&!visual.nextSibling&&
         selection.getRangeAt(0).getBoundingClientRect().left+1<x){
       selection.modify('move','forward','character');
      }

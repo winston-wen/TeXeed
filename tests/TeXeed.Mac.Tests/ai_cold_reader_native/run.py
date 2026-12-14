@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric", "math-selection", "math-multiline", "code-selection", "code-plain", "code-wrap", "fence-selection", "fence-narrow", "fence-clicks")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric", "math-selection", "math-multiline", "code-selection", "code-plain", "code-wrap", "fence-selection", "fence-narrow", "fence-clicks", "fence-keys")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -144,6 +144,14 @@ def verify_selection(result, long):
 
 def math_reference():
     return json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-math-lines-20261214/kuma.json").read_text())
+
+
+def verify_fence_keys(result):
+    base = ROOT / "tests/performance-baselines/macos-ai-fence-keys-20261214"
+    ref = json.loads((base / "kuma.json").read_text())
+    for i, (row, expected) in enumerate(zip(result["trace"], ref, strict=True)):
+        assert row["focus"] and row["offset"] == 0, (i, row)
+        assert row["range"] == expected["range"] and row["copy"] == expected["copy"], (i, row, expected)
 
 
 def verify_fence_clicks(result):
@@ -433,7 +441,7 @@ def main():
             paragraphs = turn["Answer"].split("\n\n")
             paragraphs[26:31] = ["甲乙丙丁戊己庚辛壬癸", "短", "壹贰叁肆伍陆柒捌玖拾", "始" + "字"*95 + "终", "前$x^2$后文"]
             turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
-        if args.mode in ("fence-selection", "fence-narrow", "fence-clicks"):
+        if args.mode in ("fence-selection", "fence-narrow", "fence-clicks", "fence-keys"):
             turn["Question"] = "验证围栏"
             fence_file = ROOT / "tests/TeXeed.Mac.Tests/ai_fenced_code_native/fixture.md"
             turn["Answer"] = turn["Segments"][0]["Text"] = fence_file.read_text().rstrip("\n")
@@ -466,6 +474,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if mode == "fence-keys" and name == "candidate":
+                verify_fence_keys(json.loads(result.stdout))
             if mode == "fence-clicks" and name == "candidate":
                 verify_fence_clicks(json.loads(result.stdout))
             if mode in ("fence-selection", "fence-narrow") and name == "candidate":

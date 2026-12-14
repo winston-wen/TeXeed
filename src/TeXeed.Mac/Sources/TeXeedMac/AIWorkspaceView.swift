@@ -7921,7 +7921,16 @@ extension NSAttributedString.Key {
             let index = layout.characterIndexForGlyph(at: next)
             guard NSLocationInRange(index, scope) else { break }
             let rect = layout.lineFragmentRect(forGlyphAt: next, effectiveRange: &line)
-            if text.character(at: layout.characterIndexForGlyph(at: line.location)) == 10 { continue }
+            let first = layout.characterIndexForGlyph(at: line.location)
+            if text.character(at: first) == 10 {
+                guard textStorage?.attribute(.texeedAnswerCodeBlock, at: first, effectiveRange: nil) != nil else { continue }
+                // A blank source row is a caret stop. Keep the visual column
+                // even when the active end has moved past its line break.
+                let left = rect.minX + layout.location(forGlyphAt: line.location).x
+                let end = forward && x > left ? first + 1 : first
+                readingColumn = (anchor, end, first, x)
+                return end
+            }
             let visual = characterIndexForInsertion(at: NSPoint(x: x + textContainerOrigin.x, y: rect.midY + textContainerOrigin.y))
             var end = visual
             if forward, end < scope.upperBound, text.character(at: end) == 10,
@@ -7999,6 +8008,16 @@ extension NSAttributedString.Key {
             let group = formula(at: index, in: storage).range
             return forward ? group.upperBound : group.location
         }
+        if let storage = textStorage,
+           storage.attribute(.texeedAnswerCodeBlock, at: index, effectiveRange: nil) != nil,
+           (text.character(at: index) == 10 || word && text.character(at: index) == 32),
+           let block = contextParagraph(at: index), index < block.upperBound {
+            // LF inside a fence occupies a single character. Word navigation
+            // joins consecutive breaks with the indentation on the next line.
+            if !word { return forward ? index + 1 : index }
+            let run = fenceWord(at: index, in: block, text: text)
+            return forward ? run.upperBound : run.location
+        }
         if text.character(at: index) == 10 {
             var end = index
             while NSLocationInRange(end, scope), text.character(at: end) == 10 { end += forward ? 1 : -1 }
@@ -8013,11 +8032,20 @@ extension NSAttributedString.Key {
 
     private func readingParagraphEdge(_ offset: Int, forward: Bool, scope: NSRange, text: NSString) -> Int {
         var end = offset
+        if offset < scope.upperBound,
+           textStorage?.attribute(.texeedAnswerCodeBlock, at: offset, effectiveRange: nil) != nil,
+           let block = contextParagraph(at: offset) {
+            if forward { end = block.upperBound }
+            else if offset > block.location { return block.location }
+        }
         if forward {
             while end < scope.upperBound && text.character(at: end) != 10 { end += 1 }
             while end < scope.upperBound && text.character(at: end) == 10 { end += 1 }
         } else {
             while end > scope.location && text.character(at: end - 1) == 10 { end -= 1 }
+            if end > scope.location,
+               textStorage?.attribute(.texeedAnswerCodeBlock, at: end - 1, effectiveRange: nil) != nil,
+               let block = contextParagraph(at: end - 1) { return block.location }
             while end > scope.location && text.character(at: end - 1) != 10 { end -= 1 }
         }
         return end
@@ -8522,6 +8550,17 @@ extension NSAttributedString.Key {
             if selection.location == extent.location, NSMaxRange(selection) >= end {
                 output.endParagraph()
                 customized = true
+            }
+        }
+        // A paragraph break at the start of a selection carries no text.
+        // Internal LF characters (including empty code lines) remain literal.
+        if output.text.first == "\n", selection.location + 1 < storage.length, characters.character(at: 0) == 10 {
+            var gap = NSRange()
+            if storage.attribute(.texeedReadingStructuralSeparator, at: selection.location + 1,
+                                 longestEffectiveRange: &gap, in: NSRange(location: 0, length: storage.length)) != nil,
+               storage.attribute(.texeedAnswerCodeBlock, at: selection.location, effectiveRange: nil) != nil ||
+               (gap.upperBound < storage.length && storage.attribute(.texeedAnswerCodeBlock, at: gap.upperBound, effectiveRange: nil) != nil) {
+                return String(output.text.dropFirst())
             }
         }
         return customized || includingLiteral ? output.text : nil

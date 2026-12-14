@@ -69,7 +69,7 @@ private struct ColdReaderProbe {
         let initialHeap = heap()
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        let fences = narrowFence || mode == "fence-selection" || mode == "fence-clicks"
+        let fences = narrowFence || mode == "fence-selection" || mode == "fence-clicks" || mode == "fence-keys"
         try await until("conversation loaded") { reader.string.contains(fences ? "合成夹具到此结束" : mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall","math-selection","math-multiline","code-selection"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
@@ -108,6 +108,51 @@ private struct ColdReaderProbe {
                 let bitmap = try require(reader.bitmapImageRepForCachingDisplay(in:visible),"drawing surface")
                 let memory = heap(), begin = ContinuousClock.now
                 var sync = 0.0
+                if mode == "fence-keys" {
+                    let python = text.range(of:"def total").location
+                    let following = text.range(of:"丙段位于").location
+                    let longBlock = text.range(of:"0123456789ABCDEF").location
+                    // AppKit retains Markdown layout separators. WPF uses one CRLF per boundary.
+                    func relative(_ position: Int) -> Int {
+                        if position >= longBlock { return 78 + position - longBlock }
+                        if position >= following { return 63 + position - following }
+                        return position - python
+                    }
+                    let cases: [(Int,UInt16,Bool,Int)] = [
+                        (23,126,true,2),(23,125,true,2),(35,124,false,4),(37,123,false,4),
+                        (35,124,true,3),(41,123,true,3),(61,124,false,2),(0,123,false,2),
+                        (36,126,true,1),(36,125,true,1),
+                        (23,125,false,4),(43,126,false,3),(35,125,false,2),(36,126,false,1),
+                        (16,124,true,2),(21,123,true,2),(61,124,true,2),(0,123,true,2)
+                    ]
+                    var rows = [[String:Any]]()
+                    for (offset, code, control, repeatCount) in cases {
+                        reader.setSelectedRange(NSRange(location:python+offset,length:0), affinity:.downstream, stillSelecting:false)
+                        let key = String(Unicode.Scalar([123:0xf702,124:0xf703,125:0xf701,126:0xf700][code]!)!)
+                        for _ in 0..<repeatCount {
+                            let event = NSEvent.keyEvent(with:.keyDown,location:.zero,
+                                modifierFlags:control ? [.shift,.control] : [.shift],
+                                timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,
+                                context:nil,characters:key,charactersIgnoringModifiers:key,isARepeat:false,keyCode:code)!
+                            let press = ContinuousClock.now
+                            window.sendEvent(event)
+                            sync += milliseconds(since:press)
+                            try await Task.sleep(for:.milliseconds(30))
+                            let selected = reader.selectedRange()
+                            let reverse = reader.selectionAffinity == .upstream
+                            board.clearContents()
+                            let copy = reader.writeSelection(to:board,types:[.string]) ? board.string(forType:.string) ?? "" : ""
+                            let start = relative(selected.location), end = relative(NSMaxRange(selected))
+                            rows.append(["range":reverse ? [end,start] : [start,end],"copy":copy,
+                                         "offset":viewport().minY,"focus":window.firstResponder === reader])
+                        }
+                    }
+                    let elapsed = milliseconds(since:begin), bytes = heap()-memory
+                    let controls = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+                    let data:[String:Any] = ["trace":rows,"metrics":[sync,elapsed,Double(bytes),Double(controls.count),Double(controls.filter { $0 is NSControl }.count)]]
+                    print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
+                    return
+                }
                 if mode == "fence-clicks" {
                     let python = text.range(of:"def total").location
                     let long = text.range(of:"0123456789ABCDEF").location
