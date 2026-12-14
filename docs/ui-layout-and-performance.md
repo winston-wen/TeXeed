@@ -3573,3 +3573,7 @@ Ctrl+PageUp、Ctrl+PageDown 在只读来源中滚动一个正文视口。普通�
 ### macOS 0.6.42 build 354 对齐排队列表滚轮步长和同帧合并
 
 排队和引用列表共用滚动逻辑，普通滚轮每格移动 48 DIP，同一轮布局合并同向事件，触控板沿用精细位移。[测量与回归](../tests/performance-baselines/macos-ai-queue-wheel-20261215/)
+
+### macOS 0.6.42 build 355 对齐排队编辑框的单行居中和多行高度
+
+文字从横向 11 DIP 处开始。最小高度 45，按实际行数每行 16.25 加上下 14，空尾行计入。[测量与回归](../tests/performance-baselines/macos-ai-queue-edit-geometry-20261215/)

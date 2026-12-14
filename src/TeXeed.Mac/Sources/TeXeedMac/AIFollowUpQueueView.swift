@@ -420,10 +420,16 @@ import CoreText
         input.isRichText = false
         input.isVerticallyResizable = true
         input.textContainer?.widthTracksTextView = true
-        input.textContainerInset = NSSize(width: 8, height: 6)
+        input.textContainer?.lineFragmentPadding = 2
+        input.textContainerInset = NSSize(width: 9, height: 7)
+        let style = NSMutableParagraphStyle()
+        style.minimumLineHeight = 16.25
+        style.maximumLineHeight = 16.25
+        input.defaultParagraphStyle = style
         input.autoresizingMask = [.width]
         input.font = NSFont(descriptor: AIComposerTypography.font(dark: palette.dark).fontDescriptor, size: 13)
         input.string = text
+        input.textStorage?.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: input.string.utf16.count))
         input.setAccessibilityLabel("编辑排队消息")
         input.contentHeightChanged = { [weak self] in self?.measure() }
         scroll.borderType = .noBorder
@@ -467,7 +473,10 @@ import CoreText
         guard let layout = input.layoutManager, let container = input.textContainer else { return }
         layout.ensureLayout(for: container)
         let used = max(layout.usedRect(for: container).maxY, layout.extraLineFragmentRect.maxY)
-        let next = max(45, ceil(used + 2 * input.textContainerInset.height))
+        let lines = max(1, (used / 16.25).rounded())
+        let next = max(45, 14 + lines * 16.25)
+        let inset = NSSize(width: 9, height: (next - lines * 16.25) / 2)
+        if input.textContainerInset != inset { input.textContainerInset = inset }
         if fieldHeight != next {
             fieldHeight = next
             needsLayout = true

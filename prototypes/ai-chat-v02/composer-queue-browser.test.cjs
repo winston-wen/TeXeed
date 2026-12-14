@@ -91,6 +91,10 @@ catch { console.log('SKIP composer queue browser: Playwright unavailable'); proc
     const inline = page.getByRole('textbox',{name:'编辑排队消息'});
     near((await inline.boundingBox()).height,45);
     assert(await inline.evaluate(node => node === document.activeElement));
+    for(const [value,height] of [['a\nb',46.5],['a\nb\n',62.75],['1\n2\n3\n4\n5',95.25],['abc',45]]){
+      await inline.fill(value);
+      near((await inline.boundingBox()).height,height);
+    }
     await inline.fill('第二条已编辑');
     await page.getByRole('button',{name:'保存消息文字'}).click();
     assert.deepEqual(await label.allTextContents(), ['排队 · 等待  第一条队列消息','排队 · 等待  第二条已编辑']);

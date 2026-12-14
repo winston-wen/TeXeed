@@ -75,6 +75,18 @@ import AppKit
         }
         precondition(field().string == "第 1 条消息")
         if verify { precondition(field().textColor == Palette(dark:false).chatInk) }
+        if verify {
+            let input = field()
+            for (text, height) in [("中英文 abc",45.0),("a\nb",46.5),("a\nb\n",62.75),("1\n2\n3\n4\n5",95.25),("abc",45.0)] {
+                input.string = text
+                input.didChangeText()
+                layout()
+                let box = input.enclosingScrollView!
+                precondition(abs(box.frame.height - height) < 0.01, "height \(box.frame.height) expected \(height)")
+                precondition(input.textContainerOrigin.x + input.textContainer!.lineFragmentPadding == 11)
+                precondition(input.textContainerInset.height == (height == 45 ? 14.375 : 7))
+            }
+        }
         dock.finishEdit("q0")
         try await measure("overflow") { dock.display(many,reset:false) }
         if verify {
