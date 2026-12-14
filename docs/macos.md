@@ -379,7 +379,7 @@ F4、Option+↑ 或 Option+↓ 可从已聚焦的控件打开列表。列表独�
 
 ### 加号与附件选取
 
-「+」以独立命令列表显示三个附件入口、三项圈点操作、刷新模型和 AI 设置。菜单行保留 20 点图标列及两条分隔线。Shift+F10、主键或副键可打开；移入一行后，方向键和 Tab 移动高亮，Enter 执行、Esc 回到「+」。点编辑栏可直接放置插入点；从「+」切换到相邻列表时，先点一次转移焦点，再点一次打开。 [KUMA 事件和逐行尺寸](../tests/performance-baselines/windows-ai-composer-2235abb6/add-menu-and-pickers.md)
+「+」以独立命令列表显示三个附件入口、三项圈点操作、刷新模型和 AI 设置。菜单行保留 20 点图标列及两条分隔线，文字从菜单左缘内 33 点开始。切换主题保留当前高亮和键盘焦点。Shift+F10、主键或副键可打开；移入一行后，方向键和 Tab 移动高亮，Enter 执行、Esc 回到「+」。点编辑栏可直接放置插入点；从「+」切换到相邻列表时，先点一次转移焦点，再点一次打开。 [KUMA 事件和逐行尺寸](../tests/performance-baselines/windows-ai-composer-2235abb6/add-menu-and-pickers.md)
 
 上传文件添加内容快照，引用文件和文件夹只保存路径。文件可多选，目录只选一个，空目录也有效。使用原生 AppKit 的所属窗口选取器；取消回到「+」，保留草稿，成功添加后选中附件并聚焦编辑栏。浏览器原型仅模拟路径项，不能获得操作系统绝对路径或持久化本机文件授权。 [Mac 选取器复测](../tests/TeXeed.Mac.Tests/ai_composer_attachment_picker_native/Probe.swift) · [原型复测](../prototypes/ai-chat-v02/composer-attachment-options-browser.test.cjs)
 

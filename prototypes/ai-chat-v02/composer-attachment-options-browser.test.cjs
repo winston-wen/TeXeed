@@ -47,6 +47,18 @@ catch { console.log('SKIP attachment commands browser: Playwright unavailable');
       assert(Math.abs(row.y-frame.y-y)<0.08&&Math.abs(row.height-25.24)<0.05&&row.width===144);
     }
     await options.nth(3).hover();
+    for (const [theme,fill,border,ink,hover] of [
+      ['light','#ffffff','#d8dee4','#1f2328','#ddf4ff'],
+      ['dark','#2c2525','#5b5353','#fff1f3','#4b4242']
+    ]) {
+      const colors=await menu.evaluate((el,theme)=>{
+        document.documentElement.dataset.theme=theme;
+        const box=getComputedStyle(el), hot=getComputedStyle(el.querySelector('.command-hot'));
+        return [box.backgroundColor,box.borderTopColor,hot.color,hot.backgroundColor];
+      }, theme);
+      assert.deepEqual(colors, [fill,border,ink,hover].map(hex=>
+        'rgb('+hex.slice(1).match(/../g).map(x=>parseInt(x,16)).join(', ')+')'));
+    }
     await page.keyboard.press('Shift+Tab');
     assert.equal(await menu.locator('.command-hot').textContent(),'引用文件夹');
     await page.keyboard.press('ArrowDown');

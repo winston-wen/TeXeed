@@ -572,6 +572,22 @@ import AppKit
         }
         try key(popup, 125, "\u{f701}")
         try check(popup.firstResponder === entries[0], "Down did not focus the first command")
+        let originalTheme = pane.view.darkReadingTheme
+        for dark in [false, true, originalTheme] {
+            pane.view.applyTheme(dark: dark)
+            popup.contentView?.layoutSubtreeIfNeeded()
+            let theme = Palette(dark: dark)
+            try check(entries[0].layer?.backgroundColor == theme.composerChoiceHover.cgColor &&
+                      popup.firstResponder === entries[0], "Theme change lost option highlight or focus")
+            for entry in entries {
+                let label = try require("option label", entry.subviews.compactMap { $0 as? NSTextField }.first)
+                let box = label.convert(label.bounds, to: entry)
+                let top = entry.isFlipped ? box.minY : entry.bounds.height - box.maxY
+                try check(label.textColor == theme.chatInk && abs(box.minX - 28) < 0.01 &&
+                          abs(top + label.firstBaselineOffsetFromTop - 17.1867) < 0.01,
+                          "Option text or baseline mismatch: \(box), \(label.firstBaselineOffsetFromTop)")
+            }
+        }
         try key(popup, 48, "\t")
         try check(popup.firstResponder === entries[1] && entries[1].layer?.backgroundColor?.alpha == 1,
                   "Tab did not move both highlight and command focus")

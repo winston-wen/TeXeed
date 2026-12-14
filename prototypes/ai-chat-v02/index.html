@@ -795,8 +795,11 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 #options { inset:auto; margin:0; width:154px; min-width:0; max-width:100vw; padding:4px; border-radius:5px;
   background:#2c2525; border-color:#5b5353; box-shadow:none; overflow:auto; max-height:100vh }
 #options button { height:25.24px; padding:5px 8px 5px 28px; font:12px/15.24px var(--sans);
-  border:0; border-radius:0; background:transparent; color:var(--ink); outline:none }
+  border:0; border-radius:0; background:transparent; color:#fff1f3; outline:none }
 #options button.command-hot { background:#4b4242 }
+[data-theme="light"] #options { background:#fff; border-color:#d8dee4 }
+[data-theme="light"] #options button { color:#1f2328 }
+[data-theme="light"] #options button.command-hot { background:#ddf4ff }
 #options hr { height:1px; margin:2px 0 2px 30px; border:0; background:#d7d7d7 }
 [data-theme="light"] .history { --history-bg:#fff; --history-line:#d0d7de; --history-input:#f6f8fa; --history-ink:#1f2328;
   --history-muted:#656d76; --history-accent:#0969da; --history-hover:#ddf4ff }

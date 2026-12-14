@@ -3461,3 +3461,7 @@ Chrome 560 × 780 下，三次进度更新各等两帧，四批各取七样本�
 ### macOS 0.6.42 build 326 主编辑框下拉菜单
 
 模型、推理强度和权限菜单按 KUMA 实测的整项位置展开和翻页。原生探针分别检查焦点、高亮、已选项及顶行，并记录键盘与滚轮交替操作后的可见行数。对照 [菜单几何、键盘序列和性能样本](../tests/performance-baselines/macos-ai-composer-picker-20261214/)。
+
+### macOS 0.6.42 build 327 加号菜单
+
+主编辑框加号菜单按 12 点混排中英文，关闭后释放命令行的文字排版结果。两种主题下核对八行基线、颜色和键盘焦点。[几何与性能对照](../tests/performance-baselines/macos-ai-composer-options-20261214/)

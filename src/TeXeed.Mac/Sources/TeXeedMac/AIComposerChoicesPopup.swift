@@ -824,6 +824,7 @@ import CoreText
 
     private func recycle(_ row: ChoiceRow) {
         row.removeFromSuperview()
+        row.releaseCommandCaption()
         row.activate = nil
         recycled.append(row)
     }
@@ -928,6 +929,11 @@ import CoreText
         required init?(coder: NSCoder) { nil }
         override var acceptsFirstResponder: Bool { true }
 
+        // Command rows are pooled after dismissal. Keep scrolling picker rows warm.
+        func releaseCommandCaption() {
+            if command { caption.clearComposerCaption() }
+        }
+
         func apply(_ item: AIComposerChoice, selected: Bool, highlighted: Bool, palette: Palette,
                    isCommand: Bool, readingCaptionHeight: CGFloat?, isLocked: Bool, standardEdit: Bool,
                    typography: MenuTypography?, pickerStyle: PickerStyle?, pickerFocus: Bool,
@@ -948,7 +954,9 @@ import CoreText
                 setAccessibilityRole(isCommand ? .menuItem : .row)
             }
             let composer = !isCommand && readingCaptionHeight == nil && pickerStyle == nil
-            let baseline = composer ? 19.02 : typography?.baselineFromRowTop(captionHeight: readingCaptionHeight ?? 15.24)
+            let options = isCommand && readingCaptionHeight == nil
+            let face = options ? MenuTypography.applicationMenu : typography
+            let baseline = composer ? 19.02 : face?.baselineFromRowTop(captionHeight: readingCaptionHeight ?? 15.24)
             caption.menuBaselineFromRowTop = baseline
             leading.constant = isLocked || standardEdit ? 35 : isCommand ? 28 : 8
             height.constant = readingCaptionHeight ?? pickerStyle.map { $0.rowHeight - 10 } ?? (isCommand ? 15.24 : 17.29)
@@ -1000,9 +1008,9 @@ import CoreText
             }
             setAccessibilitySelected(selected || item.checked)
             let ink = systemColors ? lockedInk(item.isAvailable, palette: palette)
-                : selected ? palette.accent : isCommand && readingCaptionHeight == nil ? palette.ink : palette.practiceInk
-            if composer {
-                caption.setComposerCaption(label, ink: ink)
+                : selected ? palette.accent : palette.practiceInk
+            if composer || options {
+                caption.setComposerCaption(label, size: options ? 12 : 13, ink: ink)
             } else {
                 caption.clearComposerCaption()
                 caption.textColor = ink
@@ -1085,14 +1093,14 @@ import CoreText
     }
 
     private final class MenuLabel: NSTextField {
-        private var shaped: (text: String, ink: NSColor, line: CTLine)?
+        private var shaped: (text: String, size: CGFloat, ink: NSColor, line: CTLine)?
         override var alignmentRectInsets: NSEdgeInsets { shaped == nil ? super.alignmentRectInsets : NSEdgeInsets() }
 
-        func setComposerCaption(_ text: String, ink: NSColor) {
-            guard shaped?.text != text || shaped?.ink != ink else { return }
+        func setComposerCaption(_ text: String, size: CGFloat, ink: NSColor) {
+            guard shaped?.text != text || shaped?.size != size || shaped?.ink != ink else { return }
             textColor = ink
-            let label = AIBranchNavigationTypography.label(text, size: 13, ink: ink)
-            shaped = (text, ink, CTLineCreateWithAttributedString(label))
+            let label = AIBranchNavigationTypography.label(text, size: size, ink: ink)
+            shaped = (text, size, ink, CTLineCreateWithAttributedString(label))
             needsDisplay = true
         }
 
