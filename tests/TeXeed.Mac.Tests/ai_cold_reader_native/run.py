@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric", "math-selection")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric", "math-selection", "math-multiline")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -69,7 +69,7 @@ def build(sources, run):
     # Observe the final vector path at the draw call, including TextKit clipping.
     chrome = snapshot / "AIReadingLinkChrome.swift"
     chrome.write_text(chrome.read_text().replace("        context.addPath(path)",
-        "        ProbeSelection.last = path.boundingBoxOfPath\n        context.addPath(path)", 1))
+        "        ProbeSelection.last = path.copy()\n        context.addPath(path)", 1))
     delegate = snapshot / "AppDelegate.swift"
     delegate.write_text(delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1))
     probe = run / "TeXeedColdReaderProbe.app/Contents/MacOS/TeXeedColdReaderProbe"
@@ -140,6 +140,20 @@ def verify_selection(result, long):
 
 def math_reference():
     return json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-math-lines-20261214/kuma.json").read_text())
+
+
+def verify_multiline(result):
+    base = ROOT / "tests/performance-baselines/macos-ai-reader-math-multiline-20261214"
+    expected = json.loads((base / "kuma.json").read_text())
+    for actual, reference in zip(result["fragments"], expected, strict=True):
+        for box, ref in zip(actual, reference, strict=True):
+            assert all(abs(x-y) < .005 for x,y in zip(box, ref, strict=True)), (box, ref)
+    fraction = r" $\dfrac{1}{2}$ "
+    subscript = r" $x_{\dfrac{1}{2}}$ "
+    full = "乙"*50 + fraction + "丙"*70
+    assert result["copies"] == [
+        full, "乙"*12+fraction+"丙"*38, fraction+"丙"*38, "乙"*12+fraction,
+        " $x^2$ 后文\n"+full+"\n"+subscript+"后", "丙"*37+"\n"+subscript+"后文\n阅读段"]
 
 
 def verify_math_selection(result):
@@ -338,6 +352,11 @@ def main():
         turn["Question"] = "核对阅读"
         turn.pop("RevisionHistory", None)
         turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(f"阅读段落 {i:03}" for i in range(1, 201))
+        if args.mode == "math-multiline":
+            samples = ROOT / "tests/performance-baselines/macos-ai-reader-math-multiline-20261214/paragraphs.json"
+            paragraphs = turn["Answer"].split("\n\n")
+            paragraphs[:4] = json.loads(samples.read_text())
+            turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
         if args.mode == "math-selection":
             samples = ROOT / "tests/performance-baselines/macos-ai-reader-math-selection-20261214/paragraphs.json"
             paragraphs = turn["Answer"].split("\n\n")
@@ -399,6 +418,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if mode == "math-multiline" and name == "candidate":
+                verify_multiline(json.loads(result.stdout))
             if mode == "math-selection" and name == "candidate":
                 verify_math_selection(json.loads(result.stdout))
             if mode == "math-tall" and name == "candidate":

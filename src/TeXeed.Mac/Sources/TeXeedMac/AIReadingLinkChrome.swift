@@ -39,23 +39,21 @@ final class AIReadingLinkChrome: NSLayoutManager {
         let range = view.selectedRange()
         let origin = view.textContainerOrigin
         let path = CGMutablePath()
-        for rect in selectionRects {
-            let point = NSPoint(x: rect.midX - origin.x, y: rect.midY - origin.y)
-            let glyph = glyphIndex(for: point, in: container)
-            var lineGlyphs = NSRange()
-            let line = lineFragmentRect(forGlyphAt: glyph, effectiveRange: &lineGlyphs, withoutAdditionalLayout: true)
+        func appendLine(_ rect: NSRect, glyph: Int, line: NSRect, lineGlyphs: NSRange) {
             let characters = characterRange(forGlyphRange: lineGlyphs, actualGlyphRange: nil)
-            guard characters.length > 0, NSMaxRange(characters) <= storage.length else { continue }
+            guard characters.length > 0, NSMaxRange(characters) <= storage.length else { return }
             let first = characters.location
+            guard NSIntersectionRange(characters, range).length > 0,
+                  storage.attribute(.texeedReadingStructuralSeparator, at: first, effectiveRange: nil) == nil else { return }
             if NSLocationInRange(first, range),
                let row = displaySelectionRect(at: first, in: view) {
                 path.addRect(row)
-                continue
+                return
             }
             guard let font = storage.attribute(.font, at: first, effectiveRange: nil) as? NSFont,
                   font.pointSize == AIReadingTypography.bodySize else {
                 path.addRect(rect)
-                continue
+                return
             }
             var baseline = origin.y + line.minY + location(forGlyphAt: lineGlyphs.location).y
             // TextKit positions an attachment at its bottom edge. A leading
@@ -87,6 +85,19 @@ final class AIReadingLinkChrome: NSLayoutManager {
                     if NSMaxRange(span) == NSMaxRange(range) && abs(selectionRight - edge) < 1 { selectionRight = edge }
                 }
             }
+            // WPF includes the paragraph's leading space when the selection
+            // continues into it, but not for a selection starting on this line.
+            if first > range.location, storage.attribute(.texeedReadingStructuralSeparator, at: first-1, effectiveRange: nil) != nil {
+                let gap = lineFragmentRect(forGlyphAt: glyphIndexForCharacter(at: first-1), effectiveRange: nil,
+                                           withoutAdditionalLayout: true)
+                top = origin.y + gap.minY
+                bottom = origin.y + line.maxY
+            }
+            if naturalHeight, NSLocationInRange(NSMaxRange(range), characters) {
+                let limit = glyphIndexForCharacter(at: NSMaxRange(range))
+                let edge = origin.x + line.minX + location(forGlyphAt: limit).x
+                if abs(selectionRight - edge) < 1 { selectionRight = edge }
+            }
             let used = lineFragmentUsedRect(forGlyphAt: glyph, effectiveRange: nil, withoutAdditionalLayout: true)
             var left = origin.x + used.minX
             var right = origin.x + used.maxX
@@ -105,6 +116,28 @@ final class AIReadingLinkChrome: NSLayoutManager {
             let endX = min(selectionRight, right)
             if startX < endX {
                 path.addRect(NSRect(x: startX, y: top, width: endX - startX, height: bottom - top))
+            }
+        }
+        // TextKit coalesces consecutive fully selected lines into one
+        // rectangle. Intersect each visible line with that rectangle separately.
+        let visible = view.visibleRect
+        for rect in selectionRects {
+            let clip = rect.intersection(visible)
+            guard !clip.isEmpty else { continue }
+            var y = clip.minY
+            while y < clip.maxY {
+                let point = NSPoint(x: rect.midX - origin.x, y: min(y + 1, (y + clip.maxY)/2) - origin.y)
+                let glyph = glyphIndex(for: point, in: container)
+                var glyphs = NSRange()
+                let line = lineFragmentRect(forGlyphAt: glyph, effectiveRange: &glyphs, withoutAdditionalLayout: true)
+                let end = origin.y + line.maxY
+                guard end > y, glyphs.length > 0 else { break }
+                if min(end, clip.maxY) - max(origin.y + line.minY, y) > 1 {
+                    let segment = rect.intersection(NSRect(x:rect.minX, y:origin.y + line.minY,
+                                                           width:rect.width, height:line.height))
+                    appendLine(segment, glyph:glyph, line:line, lineGlyphs:glyphs)
+                }
+                y = end
             }
         }
         context.saveGState()

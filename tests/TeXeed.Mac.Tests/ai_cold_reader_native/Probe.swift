@@ -44,7 +44,7 @@ private struct ColdReaderProbe {
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
-        if ["math-selection","wrap","modifiers","carets","mixed","clicks","edges","keys","select","long-select"].contains(mode) { window.makeKeyAndOrderFront(nil) }
+        if ["math-multiline","math-selection","wrap","modifiers","carets","mixed","clicks","edges","keys","select","long-select"].contains(mode) { window.makeKeyAndOrderFront(nil) }
         else { window.orderFront(nil) }
         let controller = AIWorkspaceController(view: pane, window: window)
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "reader")
@@ -68,27 +68,28 @@ private struct ColdReaderProbe {
         let initialHeap = heap()
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall","math-selection"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall","math-selection","math-multiline"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
         try await Task.sleep(for: .milliseconds(220))
-        if ["math-wrap", "math-bold", "math-tall","math-selection"].contains(mode) {
+        if ["math-wrap", "math-bold", "math-tall","math-selection","math-multiline"].contains(mode) {
             scroll.contentView.scroll(to:.zero)
             scroll.reflectScrolledClipView(scroll.contentView)
             pane.layoutSubtreeIfNeeded()
             try await Task.sleep(for:.milliseconds(850))
-            if mode == "math-tall" || mode == "math-selection" {
+            let multiline = mode == "math-multiline"
+            if mode == "math-tall" || mode == "math-selection" || multiline {
                 try await until("inline math rendered") {
                     var count = 0
                     storage.enumerateAttribute(.texeedFormulaGroup, in:NSRange(location:0,length:storage.length)) { value, _, _ in
                         if let group = value as? AIFormulaGroup, group.isResolved { count += 1 }
                     }
-                    return count >= 9
+                    return count >= (multiline ? 3 : 9)
                 }
                 try await Task.sleep(for:.milliseconds(160))
             }
-            if mode == "math-selection" {
+            if mode == "math-selection" || multiline {
                 window.makeKey()
                 window.makeFirstResponder(reader)
                 try await until("selection focus") { window.isKeyWindow && window.firstResponder === reader }
@@ -104,7 +105,8 @@ private struct ColdReaderProbe {
                 let bitmap = try require(reader.bitmapImageRepForCachingDisplay(in:visible),"drawing surface")
                 let memory = heap(), begin = ContinuousClock.now
                 var sync = 0.0
-                for n in 1...8 {
+                var fragments = [[[CGFloat]]]()
+                for n in 1...(multiline ? 1 : 8) {
                     let row = text.lineRange(for:NSRange(location:cursor,length:1))
                     let whole = NSRange(location:cursor,length:row.length-1)
                     var samples = [whole]
@@ -112,13 +114,22 @@ private struct ColdReaderProbe {
                         samples.append(NSRange(location:cursor+1,length:2))
                         samples.append(NSRange(location:cursor,length:1))
                     }
+                    if multiline {
+                        let second = text.range(of:"乙乙").location
+                        let third = text.range(of:"\u{fffc}后文",options:[],range:NSRange(location:second,length:text.length-second)).location
+                        let fourth = text.range(of:"阅读段落 004").location
+                        samples = [(second,second+121),(second+38,second+89),(second+50,second+89),
+                                   (second+38,second+51),(cursor+2,third+2),(second+84,fourth+3)]
+                            .map { NSRange(location:$0.0,length:$0.1-$0.0) }
+                    }
                     for selection in samples {
                         let press = ContinuousClock.now
                         reader.setSelectedRange(selection)
-                        ProbeSelection.last = .null
+                        ProbeSelection.last = nil
                         reader.cacheDisplay(in:visible,to:bitmap)
                         sync += milliseconds(since:press)
-                        let box = ProbeSelection.last
+                        let box = ProbeSelection.last?.boundingBoxOfPath ?? .null
+                        if multiline { fragments.append(ProbeSelection.rectangles()) }
                         try check(!box.isNull,"no selection path, paragraph \(n), key=\(window.isKeyWindow)")
                         try check(abs(viewport().minY) < 0.01, "selection scrolled")
                         boxes.append([box.minX,box.minY,box.width,box.height])
@@ -129,8 +140,37 @@ private struct ColdReaderProbe {
                     cursor = NSMaxRange(row)+1
                 }
                 let elapsed = milliseconds(since:begin), bytes = heap()-memory
+                if multiline && ProcessInfo.processInfo.environment["TEXEED_KEY_METRICS"] != "1" {
+                    let second = text.range(of:"乙乙").location
+                    func spot(_ offset: Int) -> NSPoint {
+                        let glyph = manager.glyphIndexForCharacter(at:second+offset)
+                        let line = manager.lineFragmentRect(forGlyphAt:glyph,effectiveRange:nil)
+                        return NSPoint(x:reader.textContainerOrigin.x+line.minX+manager.location(forGlyphAt:glyph).x+1,
+                                       y:reader.textContainerOrigin.y+line.midY)
+                    }
+                    func event(_ type: NSEvent.EventType, _ p: NSPoint) -> NSEvent {
+                        NSEvent.mouseEvent(with:type, location:reader.convert(p,to:nil), modifierFlags:[],
+                                           timestamp:ProcessInfo.processInfo.systemUptime, windowNumber:window.windowNumber,
+                                           context:nil,eventNumber:1,clickCount:1,pressure:1)!
+                    }
+                    for reverse in [false,true] {
+                        reader.setSelectedRange(NSRange(location:0,length:0))
+                        let a = spot(reverse ? 89 : 38), b = spot(reverse ? 38 : 89)
+                        NSApp.postEvent(event(.leftMouseUp,b),atStart:true)
+                        for step in (1...8).reversed() {
+                            let t = CGFloat(step)/8
+                            NSApp.postEvent(event(.leftMouseDragged, NSPoint(x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t)),atStart:true)
+                        }
+                        sendPress(event(.leftMouseDown,a))
+                        try await Task.sleep(for:.milliseconds(100))
+                        try check(reader.selectedRange() == NSRange(location:second+38,length:51),"drag range")
+                        ProbeSelection.last = nil
+                        reader.cacheDisplay(in:visible,to:bitmap)
+                        try check(ProbeSelection.rectangles() == fragments[1], "drag geometry")
+                    }
+                }
                 let controls = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
-                let data:[String:Any] = ["boxes":boxes,"copies":copies,"metrics":[sync,elapsed,Double(bytes),Double(controls.count),Double(controls.filter { $0 is NSControl }.count)]]
+                let data:[String:Any] = ["fragments":fragments,"boxes":boxes,"copies":copies,"metrics":[sync,elapsed,Double(bytes),Double(controls.count),Double(controls.filter { $0 is NSControl }.count)]]
                 print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
                 return
             }
@@ -870,4 +910,21 @@ private struct ColdReaderProbe {
     }
 }
 
-@MainActor enum ProbeSelection { static var last = CGRect.null }
+@MainActor enum ProbeSelection {
+    static var last: CGPath?
+    static func rectangles() -> [[CGFloat]] {
+        var rows = [[CGFloat]]()
+        var rect = CGRect.null
+        last?.applyWithBlock { item in
+            switch item.pointee.type {
+            case .moveToPoint, .addLineToPoint:
+                rect = rect.union(CGRect(origin:item.pointee.points[0],size:.zero))
+            case .closeSubpath:
+                rows.append([rect.minX,rect.minY,rect.width,rect.height])
+                rect = .null
+            default: break
+            }
+        }
+        return rows
+    }
+}

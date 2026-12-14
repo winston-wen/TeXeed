@@ -1040,10 +1040,14 @@ function readingClipboardRange(range,fragment=range.cloneContents()){
  const crossesRule=!!fragment.querySelector('hr');
  const crossesHeading=!!fragment.querySelector('h1,h2,h3,h4,h5,h6');
  const crossesInlineStyle=!!fragment.querySelector('em,strong,s');
+ const firstProse=el(range.startContainer)?.closest('.answer .passage-body > p');
+ const lastProse=el(range.endContainer)?.closest('.answer .passage-body > p');
+ const crossesProse=firstProse&&lastProse&&firstProse!==lastProse&&
+  firstProse.closest('.answer')===lastProse.closest('.answer')&&!fragment.querySelector('.equation,table,pre,blockquote,ol,ul');
  const lexical=!!fragment.querySelector('[data-reading-lexical]')||
   !!(range.commonAncestorContainer.parentElement?.closest('[data-reading-lexical]'));
- return serializeReadingClipboard(fragment,true,!wholeColumnGroup&&(hasColumns||sameQuote||sameList||crossesRule||(crossesInlineStyle||lexical)&&!crossesHeading),
-                                   hasColumns||crossesRule||crossesHeading||crossesInlineStyle||lexical);
+ return serializeReadingClipboard(fragment,true,!wholeColumnGroup&&(hasColumns||sameQuote||sameList||crossesRule||(crossesInlineStyle||lexical||crossesProse)&&!crossesHeading),
+                                   hasColumns||crossesRule||crossesHeading||crossesInlineStyle||lexical||crossesProse);
 }
 function showWholeFormulaSelection(target,selectObject=false){
  const selection=window.getSelection();
@@ -2082,8 +2086,76 @@ function rememberReadingSelection(){
  if(selection.isCollapsed)scopedReadingSelections.delete(owner);
  else scopedReadingSelections.set(owner,[anchor,selection.anchorOffset,focus,selection.focusOffset]);
 }
-// A selection beside an inline formula spans the same natural line as the
-// formula itself. Keep the browser's own fragments for multiline selections.
+// Measure each visual line only in selected prose. Inline TeX contributes
+// its full box to the line even when only adjacent text is selected.
+const multilineSelection=new Set();
+function selectedLinePath(p,range,leading,trailing){
+ const bounds=p.getBoundingClientRect(),rows=[];
+ const root=p.querySelector(':scope > .reading-list-prose-ink')||p;
+ const hasMath=!!root.querySelector('.math');
+ const add=(rect,y,formula,selected)=>{
+  let row=rows.at(-1);
+  if(!row||Math.abs(row.y-y)>1){
+   const top=y-(hasMath?18.45:22.177);
+   rows.push(row={y,top,bottom:top+(hasMath?23.4:28.125),left:Infinity,right:-Infinity});
+  }
+  if(formula){
+   row.top=Math.min(row.top,rect.top);
+   row.bottom=Math.max(row.bottom,rect.bottom);
+  }
+  if(selected){row.left=Math.min(row.left,rect.left);row.right=Math.max(row.right,rect.right);}
+ };
+ for(const node of root.childNodes){
+  const selected=range.intersectsNode(node);
+  if(node.nodeType===Node.TEXT_NODE){
+   if(!selected)continue;
+   const part=document.createRange();part.selectNodeContents(node);
+   if(range.startContainer===node)part.setStart(node,range.startOffset);
+   if(range.endContainer===node)part.setEnd(node,range.endOffset);
+   for(const rect of part.getClientRects())if(rect.width)add(rect,rect.top+18,false,true);
+  }else{
+   if(!node.matches?.('.math[data-display=false]:not(.wrapped-math)'))return '';
+   const strut=node.querySelector('.katex-html > .base > .strut');
+   if(!strut)return '';
+   add(node.getBoundingClientRect(),strut.getBoundingClientRect().bottom+
+       (parseFloat(getComputedStyle(strut).verticalAlign)||0),true,selected);
+  }
+ }
+ if(leading&&rows.length){
+  const row=rows[0];
+  row.top-=10;
+  row.bottom=Math.max(row.bottom,row.top+38.125);
+ }
+ if(trailing&&rows.length)rows.at(-1).right+=9;
+ return rows.filter(row=>row.right>row.left).map(row=>
+  'M'+(row.left-bounds.left)+' '+(row.top-bounds.top+14)+'h'+(row.right-row.left)+'v'+(row.bottom-row.top)+'H'+(row.left-bounds.left)+'Z'
+ ).join('');
+}
+function updateSelectedLines(range){
+ const paths=new Map();
+ const paragraph=node=>(node?.nodeType===Node.ELEMENT_NODE?node:node?.parentElement)?.closest('.answer.has-inline-math .passage-body > p');
+ const first=paragraph(range?.startContainer),last=paragraph(range?.endContainer);
+ if(first&&last&&(first!==last||first.querySelector('.math'))){
+  const end=last.closest('.passage');
+  for(let passage=first.closest('.passage');passage;passage=passage.nextElementSibling){
+   const p=passage.querySelector(':scope > .passage-body > p');
+   if(p&&range.intersectsNode(p)){
+    const path=selectedLinePath(p,range,p!==first,p!==last);
+    if(path)paths.set(p,path);
+   }
+   if(passage===end)break;
+  }
+ }
+ for(const p of multilineSelection)if(!paths.has(p)){
+  p.classList.remove('line-selection');p.style.removeProperty('--line-path');
+  multilineSelection.delete(p);
+ }
+ for(const [p,path] of paths){
+  p.classList.add('line-selection');p.style.setProperty('--line-path','path("'+path+'")');
+  multilineSelection.add(p);
+ }
+}
+
 let selectedMathParagraph=null;
 function updateMathSelection(range){
  const ancestor=range?.commonAncestorContainer;
@@ -2112,6 +2184,7 @@ function updateMathSelection(range){
    }
   }
  }
+ if(!box||multilineSelection.size)updateSelectedLines(box?null:range);
  if(selectedMathParagraph&&(!box||selectedMathParagraph!==paragraph)){
   selectedMathParagraph.classList.remove('math-selection');
   for(const key of ['left','top','width','height'])selectedMathParagraph.style.removeProperty('--selection-'+key);
@@ -3891,7 +3964,7 @@ const readingViewport=$('reader');
 let lastReaderBounds=null,readerRounding=0,chromeScrollOffset=null;
 let lastReadingColumnsWide=null;
 new ResizeObserver(()=>{
- if(selectedMathParagraph){
+ if(selectedMathParagraph||multilineSelection.size){
   const selection=getSelection();
   updateMathSelection(selection.rangeCount&&!selection.isCollapsed?selection.getRangeAt(0):null);
  }

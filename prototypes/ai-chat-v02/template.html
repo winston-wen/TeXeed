@@ -425,7 +425,11 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .answer .equation { gap:12px; margin:0; padding:6px 22px 6px calc(4 * var(--reading-font)) }
 .answer .equation > .equation-number { padding:0 }
 .answer .equation .katex-display { margin:0 }
-.answer p.math-selection,.answer .equation.reading-selected { position:relative }
+.answer p.line-selection,.answer p.math-selection,.answer .equation.reading-selected { position:relative }
+.answer p.line-selection::after {
+  content:''; position:absolute; inset:-14px -9px -14px 0; pointer-events:none;
+  clip-path:var(--line-path); background:color-mix(in srgb,var(--reading-selection) 35%,transparent)
+}
 .answer p.math-selection::after {
   content:''; position:absolute; pointer-events:none;
   left:var(--selection-left); top:var(--selection-top);
@@ -436,8 +440,8 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
   content:''; position:absolute; inset:0 22px 0 0; pointer-events:none;
   background:color-mix(in srgb,var(--reading-selection) 35%,transparent)
 }
-#thread p.math-selection::selection,#thread p.math-selection ::selection,#thread .equation.reading-selected ::selection { background:transparent; color:inherit }
-body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer:focus) :is(p.math-selection,.equation.reading-selected)::after {
+#thread :is(p.math-selection,p.line-selection)::selection,#thread :is(p.math-selection,p.line-selection) ::selection,#thread .equation.reading-selected ::selection { background:transparent; color:inherit }
+body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer:focus) :is(p.math-selection,p.line-selection,.equation.reading-selected)::after {
   display:none
 }
 .equation-number { flex-shrink:0; font:normal 400 13px/1.5 "Times New Roman",serif; color:var(--heading-fold-ink,#c3b7b8); margin-left:auto; padding:1px 0 1px 16px; white-space:nowrap }
