@@ -16,19 +16,28 @@ async function seed(page){
  await page.waitForTimeout(400);
  await page.locator("#reader").evaluate(t=>t.scrollTop=0);await page.waitForTimeout(80);
 }
-async function measure(page){
+async function measure(page,direction=false){
  const answer=page.locator('#fenced .answer');
  const cases=[[23,'Up',true,2],[23,'Down',true,2],[35,'Right',false,4],[37,'Left',false,4],
   [35,'Right',true,3],[41,'Left',true,3],[61,'Right',false,2],[0,'Left',false,2],[36,'Up',true,1],[36,'Down',true,1],
   [23,'Down',false,4],[43,'Up',false,3],[35,'Down',false,2],[36,'Up',false,1],
   [16,'Right',true,2],[21,'Left',true,2],[61,'Right',true,2],[0,'Left',true,2]];
+ const trials=cases.map(([start,key,ctrl,count])=>[start,ctrl,Array(count).fill(key)]);
+ if(direction){
+  trials.length=0;
+  for(const start of [0,4,16,17,21,23,35,36,37,41,43,54,55,56,61])
+   for(const key of ['Up','Down'])trials.push([start,false,[key]]);
+  for(const start of [17,36,37,55,56])
+   for(const delta of [-1,1])
+    for(const key of ['Up','Down'])trials.push([start+delta,false,[delta<0?'Right':'Left',key]]);
+ }
  const trace=[];
- for(const [start,key,control,count] of cases){
+ for(const [start,control,keys] of trials){
   await answer.evaluate((a,start)=>{
    a.focus({preventScroll:true});
    getSelection().collapse(a.querySelectorAll('pre code')[1].firstChild,start);
   },start);
-  for(let step=0;step<count;step++){
+  for(const key of keys){
    await page.keyboard.press((control?'Control+':'')+'Shift+Arrow'+key);
    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
    trace.push(await answer.evaluate(a=>{
@@ -55,14 +64,20 @@ async function measure(page){
  try{
   const page=await browser.newPage({viewport:{width:876,height:839}});
   await seed(page);
-  const ref=require('../../tests/performance-baselines/macos-ai-fence-keys-20261214/kuma.json');
-  const trace=await measure(page);
-  assert.equal(trace.length,ref.length);
-  trace.forEach(({range,copy,offset,focus},i)=>{
-   assert.deepEqual({range,copy},ref[i],'key '+i);
-   assert.equal(offset,0);
-   assert.ok(focus);
-  });
+  for(const direction of [false,true]){
+   // The DOM exposes only one collapsed caret per hard break. Exercise
+   // the other visual position with a real Shift+Right selection.
+   const ref=direction
+    ?require('../../tests/performance-baselines/macos-ai-fence-direction-20261214/kuma.json').filter((_,i)=>i>=60||i%4<2)
+    :require('../../tests/performance-baselines/macos-ai-fence-keys-20261214/kuma.json');
+   const trace=await measure(page,direction);
+   assert.equal(trace.length,ref.length);
+   trace.forEach(({range,copy,offset,focus},i)=>{
+    assert.deepEqual({range,copy},ref[i],'key '+i);
+    assert.equal(offset,0);
+    assert.ok(focus);
+   });
+  }
   assert.equal(await page.locator('#composer').inputValue(),'保留草稿');
  }finally{await browser.close();}
 })();

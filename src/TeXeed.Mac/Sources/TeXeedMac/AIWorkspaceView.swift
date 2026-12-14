@@ -7912,7 +7912,13 @@ extension NSAttributedString.Key {
         guard let layout = layoutManager else { return offset }
         var line = NSRange()
         let column = readingColumn.flatMap { $0.anchor == anchor && $0.end == offset ? $0 : nil }
-        let glyph = layout.glyphIndexForCharacter(at: min(column?.visual ?? offset, scope.upperBound - 1))
+        // Affinity on a nonempty NSTextView selection identifies its moving
+        // end. Only a collapsed upstream caret belongs to the preceding row.
+        let upstream = column == nil && anchor == offset && upstreamCaret == offset &&
+            offset > scope.location && text.character(at: offset - 1) == 10 &&
+            textStorage?.attribute(.texeedAnswerCodeBlock, at: offset - 1, effectiveRange: nil) != nil
+        let visualOffset = column?.visual ?? (upstream ? offset - 1 : offset)
+        let glyph = layout.glyphIndexForCharacter(at: min(visualOffset, scope.upperBound - 1))
         let row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
         let x = column?.x ?? (row.minX + layout.location(forGlyphAt: glyph).x)
         while true {
@@ -7997,6 +8003,16 @@ extension NSAttributedString.Key {
         }
         let end = min(scope.upperBound, max(scope.location, target))
         guard end != active else { return }
+        if code == 124, !control, end == active + 1, text.character(at: active) == 10,
+           let storage = textStorage, storage.attribute(.texeedAnswerCodeBlock, at: active, effectiveRange: nil) != nil,
+           let font = storage.attribute(.font, at: active, effectiveRange: nil) as? NSFont, let layout = layoutManager {
+            // Shift+Right selects the break on its source row. The next
+            // vertical key starts at the trailing edge of that selection.
+            let glyph = layout.glyphIndexForCharacter(at: active)
+            let row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            let x = row.minX + layout.location(forGlyphAt: glyph).x + font.pointSize / 2
+            readingColumn = (anchor, end, active, x)
+        }
         setSelectedRange(NSRange(location: min(anchor, end), length: abs(end - anchor)),
                          affinity: end < anchor ? .upstream : .downstream, stillSelecting: false)
     }
@@ -8237,9 +8253,19 @@ extension NSAttributedString.Key {
         return result
     }
 
+    // AppKit normalizes the affinity of a collapsed hard break. Remember
+    // the requested side until the next selection replaces the caret.
+    private var upstreamCaret: Int?
+
+    override func setSelectedRange(_ charRange: NSRange, affinity: NSSelectionAffinity, stillSelecting flag: Bool) {
+        super.setSelectedRange(charRange, affinity: affinity, stillSelecting: flag)
+        upstreamCaret = charRange.length == 0 && affinity == .upstream ? charRange.location : nil
+    }
+
     override func setSelectedRange(_ charRange: NSRange) {
         let previous = selectedRange()
         super.setSelectedRange(atomicSelection(charRange))
+        upstreamCaret = nil
         invalidateDisplaySelection(from: previous)
     }
 
@@ -8247,6 +8273,8 @@ extension NSAttributedString.Key {
         let previous = selectedRange()
         super.setSelectedRanges(ranges.map { NSValue(range: atomicSelection($0.rangeValue)) },
                                 affinity: affinity, stillSelecting: flag)
+        let caret = ranges.first?.rangeValue
+        upstreamCaret = caret?.length == 0 && affinity == .upstream ? caret?.location : nil
         invalidateDisplaySelection(from: previous)
     }
 

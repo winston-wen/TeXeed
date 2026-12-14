@@ -469,6 +469,8 @@ Mac 的行内和行间公式、公式引用预览直接按主题色绘制 TeX �
 
 在代码块内，Shift+左右键逐个选中换行，Ctrl+Shift+左右键按词扩选，连续换行和下一行缩进一起选中。Shift+上下键可停在空行，继续时沿用原来的目标列。Ctrl+Shift+上下键按整块移动。单独选择代码和正文之间的段落分隔符时，复制结果为空。若选区从该分隔符开始，复制略去开头的分隔符。选区内已有正文时，后面的段落分隔符复制为一个换行。[键盘扩选与复制](../tests/performance-baselines/macos-ai-fence-keys-20261214/)
 
+代码块内按住 Shift，向右选中换行后再按上下键，从换行所在行继续扩选。从右边向左到达同一位置时，从下一行行首继续扩选。空行也可作为起点。[换行两侧的扩选与复制](../tests/performance-baselines/macos-ai-fence-direction-20261214/)
+
 回答普通换行和显式硬换行均另起一行。转义文字和 Markdown 引用定义沿用 Windows 的显示及复制规则；合法引用显示标签，定义留在原文而不占阅读行。行间公式前后的同行文字各自排成正文段。显示和复制不改动已保存的 Markdown。 [深浅主题与折行复测](../tests/performance-baselines/macos-ai-reading-lexical-20261207/)
 
 #### AI 回答的引用段

@@ -2685,6 +2685,14 @@ function extendFenceKey(selection,forward,horizontal,control){
  }
  return false;
 }
+// A collapsed DOM range on an empty code line has no client rect.
+function readingCaretRect(selection){
+ const r=selection.getRangeAt(0),box=r.getBoundingClientRect();
+ if(box.height||r.startContainer.nodeType!==Node.TEXT_NODE||r.startContainer.data[r.startOffset]!=='\n')return box;
+ const line=r.cloneRange();
+ line.setEnd(r.startContainer,r.startOffset+1);
+ return line.getBoundingClientRect();
+}
 let readingColumn=null;
 $('reader').addEventListener('pointerdown',()=>{readingColumn=null;});
 $('reader').addEventListener('keydown',e=>{
@@ -2790,15 +2798,21 @@ $('reader').addEventListener('keydown',e=>{
     const prior=vertical&&readingColumn?.node===node&&readingColumn.offset===offset?readingColumn:null;
     if(prior)selection.collapse(prior.visual,prior.index);
     else selection.collapse(node,offset);
-    const x=vertical?(prior?.x??selection.getRangeAt(0).getBoundingClientRect().left):0;
+    const selectedBreak=horizontal&&forward&&!e.ctrlKey&&node.nodeType===Node.TEXT_NODE&&
+     node.data[offset]==='\n'&&node.parentElement.closest('pre');
+    const x=vertical?(prior?.x??readingCaretRect(selection).left):0;
+    if(selectedBreak){
+     const right=readingCaretRect(selection).left+parseFloat(getComputedStyle(selectedBreak).fontSize)/2;
+     readingColumn={node,offset:offset+1,visual:node,index:offset,x:right};
+    }
     selection.modify('move',forward?'forward':'backward',unit);
     if(vertical&&e.target.contains(selection.focusNode)){
-     const rect=selection.getRangeAt(0).getBoundingClientRect();
+     const rect=readingCaretRect(selection);
      const hit=document.caretPositionFromPoint(x,rect.top+rect.height/2);
      if(hit&&e.target.contains(hit.offsetNode))selection.collapse(hit.offsetNode,hit.offset);
      const visual=selection.focusNode,index=selection.focusOffset;
      if(forward&&visual.nodeType===Node.TEXT_NODE&&visual.parentElement.closest('pre')&&
-        visual.data[index]==='\n'&&selection.getRangeAt(0).getBoundingClientRect().left+1<x){
+        visual.data[index]==='\n'&&readingCaretRect(selection).left+1<x){
       // Retain the visual row when selecting a break past the end of a short line.
       if(index+1<visual.length)selection.collapse(visual,index+1);
       else{
