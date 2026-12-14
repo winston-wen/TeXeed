@@ -60,12 +60,21 @@ import CoreText
     }
 }
 
-@MainActor final class AIItemsButton: ActionButton {
-    override var acceptsFirstResponder: Bool { isEnabled }
-    override var handlesKeyboardActivation: Bool { true }
+@MainActor final class AIItemsButton: AIChatTextButton {
+    // The popup is visible while the workspace still owns keyboard focus.
+    override var hoverActivation: NSTrackingArea.Options { .activeInActiveApp }
+    private var palette = Palette(dark: true)
+
+    func applyTheme(_ palette: Palette) {
+        self.palette = palette
+        contentTintColor = palette.chatInk
+        needsDisplay = true
+    }
+
     override func draw(_ dirtyRect: NSRect) {
-        let color = contentTintColor ?? .labelColor
-        let ink = color.withAlphaComponent(isEnabled ? (isHighlighted ? 0.65 : 1) : 0.4)
-        ItemText.draw(ItemText.line(title, color: ink), in: self, centered: true)
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        drawButton(context, palette: palette) {
+            ItemText.draw(ItemText.line(title, color: palette.chatInk), in: self, centered: true)
+        }
     }
 }

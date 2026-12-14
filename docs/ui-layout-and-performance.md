@@ -3465,3 +3465,7 @@ Chrome 560 × 780 下，三次进度更新各等两帧，四批各取七样本�
 ### macOS 0.6.42 build 327 加号菜单
 
 主编辑框加号菜单按 12 点混排中英文，关闭后释放命令行的文字排版结果。两种主题下核对八行基线、颜色和键盘焦点。[几何与性能对照](../tests/performance-baselines/macos-ai-composer-options-20261214/)
+
+### macOS 0.6.42 build 328 引用与附件列表
+
+弹层在宿主窗口持有焦点时也能显示按钮悬停反馈。对照测试统一点击编辑区关闭引用，再测附件打开。[两端布局、主题与测量方法](../tests/performance-baselines/macos-ai-composer-items-20261214/)

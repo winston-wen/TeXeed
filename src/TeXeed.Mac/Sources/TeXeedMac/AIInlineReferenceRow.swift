@@ -211,18 +211,18 @@ import CoreText
         appearanceDark = dark
         let palette = Palette(dark: dark)
         detailsButton.applyTheme(palette)
-        name.textColor = palette.ink
-        remove.contentTintColor = palette.muted
+        name.textColor = palette.chatInk
+        remove.applyTheme(palette)
         editor.font = AIComposerTypography.sarasaFont(dark: dark, pointSize: 13) ?? .monospacedSystemFont(ofSize: 13, weight: .regular)
         editor.backgroundColor = palette.sidebar
-        editor.textColor = palette.ink
-        editor.insertionPointColor = palette.ink
+        editor.textColor = palette.chatInk
+        editor.insertionPointColor = palette.chatInk
         textScroll.layer?.borderColor = palette.line.cgColor
         rule.layer?.backgroundColor = palette.line.cgColor
-        for label in contextPreviews { label.setInk(palette.ink) }
+        for label in contextPreviews { label.setInk(palette.chatInk) }
         for box in sourceBoxes { box.theme(palette) }
         for row in thumbnails { row.theme(palette) }
-        originState?.textColor = palette.muted
+        originState?.textColor = palette.chatMuted
     }
 
     override func layout() {
@@ -380,7 +380,7 @@ import CoreText
             style.minimumLineHeight = 17.29
             style.maximumLineHeight = 17.29
             let content = NSMutableAttributedString(attributedString: AIBranchNavigationTypography.label(
-                source, size: 13, ink: palette.ink, emojiRole: .itemLabel))
+                source, size: 13, ink: palette.chatInk, emojiRole: .itemLabel))
             content.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: content.length))
             text.textStorage?.setAttributedString(content)
             documentView = text
@@ -392,7 +392,7 @@ import CoreText
             tintRail(dark: palette.dark)
             backgroundColor = palette.editor
             text.backgroundColor = palette.editor
-            text.textColor = palette.ink
+            text.textColor = palette.chatInk
             layer?.borderColor = palette.practiceGuide.cgColor
         }
 
@@ -705,8 +705,8 @@ import CoreText
 
         func theme(_ palette: Palette) {
             remove.hoverColor = palette.composerChoiceHover
-            remove.contentTintColor = palette.ink
-            error.textColor = palette.ink
+            remove.contentTintColor = palette.chatInk
+            error.textColor = palette.chatInk
         }
     }
 
@@ -837,8 +837,8 @@ import CoreText
     }
 
     func applyTheme(_ palette: Palette) {
-        label.textColor = palette.ink
-        arrowColor = palette.muted
+        label.textColor = palette.chatInk
+        arrowColor = palette.chatMuted
         needsDisplay = true
     }
 

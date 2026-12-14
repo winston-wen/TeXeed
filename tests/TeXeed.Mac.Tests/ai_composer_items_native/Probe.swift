@@ -200,8 +200,9 @@ import AppKit
         try escape()
         let escaped = report("references-escape", anchor: refs)
         if !recordOnly { try check(escaped["open"] as? Bool == true && escaped["focus"] as? String == "EntriesButton", "Escape changed references") }
-        if recordOnly {
-            (Mirror(reflecting: controller).descendant("itemsPopover") as? NSPopover)?.close()
+        // Use the same outside click for both owned panels. Only the original NSPopover needs a direct close.
+        if recordOnly, let legacy = Mirror(reflecting: controller).descendant("itemsPopover") as? NSPopover {
+            legacy.close()
         } else {
             try mouseClick(edit)
             let outside = report("references-click-editor", anchor: refs)
@@ -229,6 +230,18 @@ import AppKit
             try verifyGeometry(resized, width: 344, height: 82.58, attachment: true)
             guard let content = surface()?.contentView, let done = button(in: content,"完成") else {
                 throw Failure(errorDescription: "Missing completion control")
+            }
+            let original = pane.darkReadingTheme
+            for dark in [false, true, original] {
+                pane.applyTheme(dark: dark)
+                try await Task.sleep(for: .milliseconds(45))
+                let title = descendants(content).compactMap { $0 as? NSTextField }.first { $0.stringValue == "附件" }
+                let palette = Palette(dark: dark)
+                try check(content.layer?.backgroundColor == palette.panel.cgColor &&
+                          content.layer?.borderColor == palette.guide.cgColor &&
+                          title?.textColor == palette.chatInk && done.contentTintColor == palette.chatInk &&
+                          window.firstResponder === attachments, "Theme or focus mismatch on open attachment list")
+                try verifyGeometry(report("theme-\(dark)", anchor: attachments), width: 344, height: 82.58, attachment: true)
             }
             try mouseClick(done)
             let closed = report("attachments-done", anchor: attachments)

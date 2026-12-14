@@ -11,6 +11,7 @@ import AppKit
     private(set) var hover = false
     private var tracking: NSTrackingArea?
     var available: Bool { isEnabled }
+    var hoverActivation: NSTrackingArea.Options { .activeInKeyWindow }
 
     override var isEnabled: Bool {
         didSet { if oldValue != isEnabled { availabilityChanged() } }
@@ -24,7 +25,7 @@ import AppKit
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         guard tracking == nil else { return }
-        let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseEnteredAndExited],
+        let area = NSTrackingArea(rect: .zero, options: [hoverActivation, .inVisibleRect, .mouseEnteredAndExited],
                                   owner: self, userInfo: nil)
         tracking = area
         addTrackingArea(area)

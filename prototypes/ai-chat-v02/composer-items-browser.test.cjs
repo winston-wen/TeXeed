@@ -46,6 +46,20 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     closeEnough(geometry.done[1],13);
     closeEnough(geometry.title[0],13);
     closeEnough(geometry.title[1],46.29);
+    const done=page.locator('#close-attachments');
+    await done.hover();
+    for (const [theme,panel,edge,ink,hover] of [
+      ['light','234, 238, 242','216, 222, 228','31, 35, 40','221, 244, 255'],
+      ['dark','64, 56, 56','91, 83, 83','255, 241, 243','75, 66, 66']
+    ]) {
+      const colors=await done.evaluate((button,theme)=>{
+        document.documentElement.dataset.theme=theme;
+        const surface=getComputedStyle(button.closest('.composer-items')), style=getComputedStyle(button);
+        return [surface.backgroundColor,surface.borderTopColor,style.color,style.backgroundColor,style.borderRadius];
+      },theme);
+      assert.deepEqual(colors,[...[panel,edge,ink,hover].map(value=>'rgb('+value+')'),'4px']);
+      assert.equal(await focus(),'attachments-button');
+    }
     await page.keyboard.press('Escape');
     assert.equal(await open('attachments-dialog'),true);
     assert.equal(await focus(),'attachments-button');

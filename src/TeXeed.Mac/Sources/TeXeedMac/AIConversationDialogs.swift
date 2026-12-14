@@ -53,7 +53,7 @@ import AppKit
     }
     private final class ListDocument: NSView { override var isFlipped: Bool { true } }
     private let scroll = AIReferenceScroll()
-    private let attachmentTitle = NSTextField(labelWithString: "附件")
+    private let attachmentTitle = AIItemsLabel(labelWithString: "附件")
     private let referenceHeading = AIItemsDisclosure("引用与批注")
     private lazy var referenceHeader = referenceHeading.header(bottom: 0)
     private let done = AIItemsButton("完成", fire: {})
@@ -156,10 +156,10 @@ import AppKit
         view.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         view.layer?.backgroundColor = palette.panel.cgColor
         view.layer?.borderColor = palette.practiceGuide.cgColor
-        attachmentTitle.textColor = palette.ink
+        attachmentTitle.textColor = palette.chatInk
         referenceHeading.applyTheme(palette)
         scroll.tintRail(dark: dark)
-        done.contentTintColor = palette.ink
+        done.applyTheme(palette)
         for row in referenceRows.values { row.applyTheme(dark: dark) }
         for group in attachmentGroups.values {
             group.rule.layer?.backgroundColor = palette.line.cgColor
