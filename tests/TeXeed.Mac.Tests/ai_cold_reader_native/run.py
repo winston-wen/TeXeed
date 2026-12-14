@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -130,6 +130,27 @@ def verify_selection(result, long):
     for i in range(0, len(rows), 3) if not long else [0]:
         same = rows[i:i+3] if not long else rows[:-1]
         assert len({(r["location"], r["length"], round(r["lineY"] + r["offset"], 4)) for r in same}) == 1
+
+
+def verify_edges(result):
+    ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-edges-20261214/kuma.json").read_text())
+    trace = iter(result["trace"])
+    answer = "\n\n".join(f"阅读段落 {i:03}" for i in range(1, 201)) + "\n"
+    for group, anchor, active in [("caret",301,301), ("reverse",315,301), ("question",6,6), ("forward",301,315)]:
+        question = group == "question"
+        base, text = (5, "核对阅读\n") if question else (40, answer)
+        for key, pos, offset in zip(ref["keys"], ref[group], ref["offsets"]):
+            end = base + len(text) if pos == "end" else base + max(0, pos[0]-1)*10 + pos[1]
+            for name, target, y in [(group,active,1000), (key,end,offset)]:
+                row = next(trace)
+                start, stop = sorted((anchor,target))
+                assert row["step"] == name and row["focus"] == "text", row
+                assert row["range"] == [start, stop-start], (row, target)
+                assert row["text"] == text[start-base:stop-base], row
+                assert abs(row["offset"] - (0 if question else y)) < .26, row
+                if start != stop:
+                    assert row["affinity"] == int(target > anchor), row
+    assert next(trace, None) is None
 
 
 def verify_wrap(result):
@@ -257,6 +278,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if args.mode == "edges" and name == "candidate":
+                verify_edges(json.loads(result.stdout))
             if args.mode == "wrap" and name == "candidate":
                 verify_wrap(json.loads(result.stdout))
             if args.mode == "modifiers" and name == "candidate":

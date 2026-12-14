@@ -7924,6 +7924,33 @@ private extension NSAttributedString.Key {
         return forward ? scope.upperBound : scope.location
     }
 
+    // NSTextView represents every turn together. WPF owns a separate
+    // RichTextBox for each question and answer, including its paragraph end.
+    private func readingLineEdge(_ active: Int, end: Bool, scope: NSRange, text: NSString) -> Int {
+        guard let layout = layoutManager else { return active }
+        let glyph = layout.glyphIndexForCharacter(at: min(active, scope.upperBound - 1))
+        var line = NSRange()
+        _ = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
+        let chars = NSIntersectionRange(scope, layout.characterRange(forGlyphRange: line, actualGlyphRange: nil))
+        guard end else { return chars.location }
+        var limit = chars.upperBound
+        while limit > chars.location && text.character(at: limit - 1) == 10 { limit -= 1 }
+        return limit
+    }
+
+    private func readingPageEdge(_ active: Int, end: Bool, scope: NSRange) -> Int {
+        let boundary = end ? scope.upperBound : scope.location
+        guard let layout = layoutManager else { return boundary }
+        let source = layout.glyphIndexForCharacter(at: min(active, scope.upperBound - 1))
+        let target = layout.glyphIndexForCharacter(at: end ? scope.upperBound - 1 : scope.location)
+        var line = NSRange()
+        let row = layout.lineFragmentRect(forGlyphAt: source, effectiveRange: &line)
+        guard !NSLocationInRange(target, line) else { return boundary }
+        let x = row.minX + layout.location(forGlyphAt: source).x
+        let edge = layout.lineFragmentRect(forGlyphAt: target, effectiveRange: nil)
+        return characterIndexForInsertion(at: NSPoint(x: x + textContainerOrigin.x, y: edge.midY + textContainerOrigin.y))
+    }
+
     private func extendReadingSelection(_ code: UInt16, control: Bool) {
         let selected = selectedRange()
         guard let scope = readingSelectionScope?(selected.location), let text = textStorage?.mutableString,
@@ -7933,7 +7960,17 @@ private extension NSAttributedString.Key {
         let active = reverse ? selected.location : selected.upperBound
         let forward = code == 124 || code == 125
         let target: Int
-        if code == 125 || code == 126 {
+        if code == 115 || code == 119 {
+            if control {
+                target = code == 115 ? scope.location : scope.upperBound
+            } else {
+                target = readingLineEdge(active, end: code == 119, scope: scope, text: text)
+                // Shift+End preserves a reverse selection spanning multiple lines.
+                if code == 119, target < anchor { return }
+            }
+        } else if code == 116 || code == 121 {
+            target = readingPageEdge(active, end: code == 121, scope: scope)
+        } else if code == 125 || code == 126 {
             target = control ? readingParagraphEdge(active, forward: forward, scope: scope, text: text)
                 : adjacentReadingLine(active, anchor: anchor, forward: forward, scope: scope, text: text)
         } else {
@@ -8021,13 +8058,16 @@ private extension NSAttributedString.Key {
         let flags = event.modifierFlags.intersection([.control, .shift, .command, .option])
         if flags != .shift || (event.keyCode != 125 && event.keyCode != 126) { readingColumn = nil }
         let arrow = (123...126).contains(event.keyCode) && flags.isDisjoint(with: [.command, .option])
+        let extend = flags.contains(.shift) && flags.isDisjoint(with: [.command, .option]) &&
+            (arrow || [115,119,116,121].contains(event.keyCode))
         if !isEditable, !annotationMarking, onVerticalNavigation != nil,
-           (arrow || flags.isEmpty && [115,119,116,121,49].contains(event.keyCode)
+           (arrow || extend || flags.isEmpty && [115,119,116,121,49].contains(event.keyCode)
             || flags == .control && [115,119].contains(event.keyCode)
             || flags == .shift && event.keyCode == 49),
            (delegate as? AIWorkspaceView)?.isReadingText(selectedRange().location) == true {
+            if extend && flags.contains(.control) && [116,121].contains(event.keyCode) { return }
             onVerticalNavigation?(false)
-            if arrow && flags.contains(.shift) {
+            if extend {
                 extendReadingSelection(event.keyCode, control: flags.contains(.control))
             }
             if event.keyCode != 49 { (delegate as? AIWorkspaceView)?.revealReadingSelectionEnd() }

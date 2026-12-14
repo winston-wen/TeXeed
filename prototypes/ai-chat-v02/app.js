@@ -2335,7 +2335,9 @@ $('reader').addEventListener('keydown',e=>{
  if(e.metaKey||e.target!==area&&!e.target.matches('.answer,.question'))return;
  const edge=e.key==='Home'||e.key==='End';
  const textArrow=e.target!==area&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key);
- if(!textArrow&&(e.ctrlKey&&!edge||e.shiftKey&&e.key!==' '))return;
+ const textEdge=e.target!==area&&e.shiftKey&&(edge||e.key==='PageUp'||e.key==='PageDown');
+ if(!textArrow&&!textEdge&&(e.ctrlKey&&!edge||e.shiftKey&&e.key!==' '))return;
+ if(textEdge&&!edge&&e.ctrlKey){e.preventDefault();return;}
  const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
  if(horizontal&&e.target===area)return;
  if(!edge&&!horizontal&&!['ArrowUp','ArrowDown','PageUp','PageDown',' '].includes(e.key))return;
@@ -2347,6 +2349,54 @@ $('reader').addEventListener('keydown',e=>{
  if(e.target!==area){
   const selection=getSelection();
   if(!selection.rangeCount||!e.target.contains(selection.focusNode))return;
+  if(textEdge){
+   const owner=e.target.matches('.answer')?e.target:e.target.querySelector('.question-text');
+   if(!owner||!owner.contains(selection.focusNode)||!owner.contains(selection.anchorNode))return;
+   const end=e.key==='End'||e.key==='PageDown';
+   const anchor=selection.anchorNode,start=selection.anchorOffset;
+   const node=selection.focusNode,offset=selection.focusOffset;
+   if(edge&&!e.ctrlKey){
+    selection.collapse(node,offset);
+    selection.modify('move',end?'forward':'backward','lineboundary');
+    const line=selection.getRangeAt(0);
+    if(!owner.contains(selection.focusNode)||end&&line.comparePoint(anchor,start)>0)
+     selection.setBaseAndExtent(anchor,start,node,offset);
+    else selection.setBaseAndExtent(anchor,start,selection.focusNode,selection.focusOffset);
+   }else{
+    const walker=document.createTreeWalker(owner,NodeFilter.SHOW_TEXT);
+    let target;
+    if(end){
+     walker.currentNode=owner.lastChild||owner;
+     while(walker.currentNode.lastChild)walker.currentNode=walker.currentNode.lastChild;
+     target=walker.currentNode.nodeType===Node.TEXT_NODE?walker.currentNode:walker.previousNode();
+    }else target=walker.nextNode();
+    const boundary=target;
+    while(target&&(!target.data.trim()||target.parentElement.closest('.margin-notes,.same-turn-link')))
+     target=end?walker.previousNode():walker.nextNode();
+    if(!target)return;
+    const caret=document.createRange();
+    caret.setStart(node,offset);caret.collapse(true);
+    const source=caret.getBoundingClientRect();
+    caret.setStart(target,end?target.length:0);caret.collapse(true);
+    let box=caret.getBoundingClientRect();
+    if(end&&(edge||Math.abs(source.top-box.top)<=1)&&!boundary.data.trim()){
+     selection.extend(boundary,boundary.length);
+     const clip=area.getBoundingClientRect();
+     if(box.bottom>clip.bottom)area.scrollTop+=box.bottom-clip.bottom;
+     else if(box.top<clip.top)area.scrollTop+=box.top-clip.top;
+     return;
+    }
+    selection.extend(target,end?target.length:0);
+    if(!edge&&Math.abs(source.top-box.top)>1){
+     const clip=area.getBoundingClientRect();
+     if(box.top<clip.top)area.scrollTop+=box.top-clip.top;
+     else if(box.bottom>clip.bottom)area.scrollTop+=box.bottom-clip.bottom;
+     box=caret.getBoundingClientRect();
+     const hit=document.caretPositionFromPoint(source.left,box.top+box.height/2);
+     if(hit&&owner.contains(hit.offsetNode))selection.extend(hit.offsetNode,hit.offset);
+    }
+   }
+  }
   if(textArrow&&e.shiftKey){
    const forward=e.key==='ArrowRight'||e.key==='ArrowDown';
    const node=selection.focusNode,offset=selection.focusOffset;

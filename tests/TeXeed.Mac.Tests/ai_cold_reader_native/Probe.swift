@@ -44,7 +44,7 @@ private struct ColdReaderProbe {
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
-        if ["wrap","modifiers","carets"].contains(mode) { window.makeKeyAndOrderFront(nil) }
+        if ["wrap","modifiers","carets","edges","keys","select","long-select"].contains(mode) { window.makeKeyAndOrderFront(nil) }
         else { window.orderFront(nil) }
         let controller = AIWorkspaceController(view: pane, window: window)
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "reader")
@@ -53,6 +53,12 @@ private struct ColdReaderProbe {
         let container = try require(reader.textContainer, "TextKit text container")
         let storage = try require(reader.textStorage, "TextKit storage")
         let viewport = { scroll.documentVisibleRect }
+        // Offscreen windows may remain inactive. Deliver the same press to
+        // the reader in that case so window activation cannot consume it.
+        func sendPress(_ event: NSEvent) {
+            if window.isKeyWindow { window.sendEvent(event) }
+            else { reader.mouseDown(with: event) }
+        }
         var samples: [Sample] = []
         defer {
             let encoder = JSONEncoder()
@@ -61,7 +67,7 @@ private struct ColdReaderProbe {
         }
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
@@ -90,7 +96,7 @@ private struct ColdReaderProbe {
                         context:nil,eventNumber:1,clickCount:1,pressure:1)!
                 }
                 NSApp.postEvent(mouse(.leftMouseUp),atStart:true)
-                window.sendEvent(mouse(.leftMouseDown))
+                sendPress(mouse(.leftMouseDown))
                 try await Task.sleep(for:.milliseconds(80))
                 try check(window.firstResponder === reader,"click failed")
                 let actions = long ? ["ctrl","ctrl","page","escape","menu","up","down","left","right",
@@ -136,7 +142,7 @@ private struct ColdReaderProbe {
             print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
             return
         }
-        if ["carets","modifiers","wrap"].contains(mode) {
+        if ["carets","modifiers","wrap","edges"].contains(mode) {
             let slow = ProcessInfo.processInfo.environment["TEXEED_KEY_METRICS"] != "1"
             func scrollTo(_ y: CGFloat) {
                 scroll.contentView.scroll(to:NSPoint(x:0,y:y))
@@ -182,9 +188,7 @@ private struct ColdReaderProbe {
                 let memory = heap(), t = ContinuousClock.now
                 NSApp.postEvent(mouse(.leftMouseUp,end ?? start),atStart:true)
                 if let end { NSApp.postEvent(mouse(.leftMouseDragged,end),atStart:true) }
-                let down = mouse(.leftMouseDown,start)
-                if window.isKeyWindow { window.sendEvent(down) }
-                else { reader.mouseDown(with: down) }
+                sendPress(mouse(.leftMouseDown,start))
                 sync += milliseconds(since:t)
                 try await Task.sleep(for:.milliseconds(85))
                 elapsed += milliseconds(since:t)
@@ -207,7 +211,36 @@ private struct ColdReaderProbe {
                 bytes += heap()-memory
                 try observe(name)
             }
-            if mode == "wrap" {
+            if mode == "edges" {
+                let keys: [(String,UInt16,Int)] = [
+                    ("home",115,0xf729), ("end",119,0xf72b), ("pageUp",116,0xf72c), ("pageDown",121,0xf72d)
+                ]
+                // Compare short per-event heap samples with the settled heap of
+                // the same window. Keep only one round of text in the trace.
+                let repeats = ProcessInfo.processInfo.environment["TEXEED_EDGE_HEAP"] == "1" ? 4 : 1
+                for iteration in 0..<repeats {
+                    trace.removeAll(keepingCapacity:true)
+                    let before = heap(), measured = bytes
+                    var deltas = [Int]()
+                    for name in ["caret","reverse","question","forward"] {
+                        for control in [false,true] {
+                            for (label,code,scalar) in keys {
+                                if name == "reverse" { try await press(name,last,first) }
+                                else if name == "forward" { try await press(name,first,last) }
+                                else { try await press(name,name == "caret" ? first : question) }
+                                let previous = bytes
+                                try await key((control ? "ctrl-" : "") + label,code,scalar,control:control,shift:true)
+                                if repeats > 1 { deltas.append(bytes - previous) }
+                            }
+                        }
+                    }
+                    if repeats > 1 {
+                        try await Task.sleep(for:.milliseconds(300))
+                        let values = [iteration,before,heap(),bytes-measured] + deltas
+                        fputs("EDGE_HEAP " + values.map(String.init).joined(separator:",") + "\n",stderr)
+                    }
+                }
+            } else if mode == "wrap" {
                 try await press("start",first)
                 for _ in 0..<5 { try await key("down",125,0xf701,shift:true) }
                 for _ in 0..<5 { try await key("up",126,0xf700,shift:true) }
@@ -287,7 +320,7 @@ private struct ColdReaderProbe {
                         windowNumber:window.windowNumber,context:nil,eventNumber:1,clickCount:1,pressure:1)!
                 }
                 NSApp.postEvent(mouse(.leftMouseUp), atStart:true)
-                window.sendEvent(mouse(.leftMouseDown))
+                sendPress(mouse(.leftMouseDown))
                 try await Task.sleep(for:.milliseconds(90))
                 if x == nil { try check(window.firstResponder === reader, "reading focus") }
             }

@@ -409,6 +409,8 @@ Windows 会话的分栏书签与批注可在 Mac 宽窄布局中恢复到原段�
 
 按住 Shift 连续上下扩选时，经过短段仍保留最初的横向位置。目标列超出短段末尾时，向下选到下一段开头，向上只选到短段末尾。左右移动或重新单击后，以上次到达的位置为准。左右扩选一次跨过一整条行内公式。公式排版完成后保留原有选区方向。[折行与行内公式复测](../tests/performance-baselines/macos-ai-reader-wrap-20261214/)
 
+Shift+Home 和 Shift+End 把选区扩到当前显示行的首尾。跨行反向拖选后，Shift+End 保持选区。Shift+PageUp 和 Shift+PageDown 按活动端的横向位置选到当前提问或回答的首行、末行。已在目标行时选到该提问或回答的开头、末尾。Ctrl+Shift+Home 和 Ctrl+Shift+End 直接选到本段提问或回答的边界，末尾包含换行。Ctrl+Shift+PageUp 和 Ctrl+Shift+PageDown 保持选区和阅读位置。[四种起点的按键对照](../tests/performance-baselines/macos-ai-reader-edges-20261214/)
+
 点击普通回答文字或同一行正文右侧空白时，焦点留在回答。要用键盘翻页，点击正文左侧空白或提问左侧的轮次编号，让外层阅读区取得焦点。此时上下方向键每次滚动 16 点，PageUp 和 PageDown 每次滚动一屏，Ctrl+Home 和 Ctrl+End 到达开头和末尾。Home、End 和空格不改变纵向位置。[两端焦点及末尾分隔线复测](../tests/performance-baselines/macos-ai-reader-keys-20261214/)
 
 ### 书签与跳转
