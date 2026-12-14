@@ -164,6 +164,49 @@ import AppKit
         reflectScrolledClipView(clip)
     }
 
+    private func scrollDraft(to y: CGFloat) {
+        let clip = contentView
+        let target = min(scrollMinimum + scrollExtent, max(scrollMinimum, y))
+        guard clip.bounds.minY != target else { return }
+        clip.setBoundsOrigin(NSPoint(x: clip.bounds.minX, y: target))
+        reflectScrolledClipView(clip)
+    }
+
+    // Sarasa Mono SC at 15 DIP has an 18.75 DIP caret, starting 29/30 DIP
+    // below the top of the 20 DIP row in the Windows text viewport.
+    private static let caretTop = CGFloat(29) / 30
+    private static let caretHeight = CGFloat(18.75)
+
+    func revealDraftEnd() {
+        scrollDraft(to: scrollMinimum + scrollExtent)
+    }
+
+    func revealDraftBoundary(start: Bool, previousY: CGFloat) {
+        guard let editor = documentView as? NSTextView,
+              AIComposerTypography.baseline(for: editor.font) != nil, scrollExtent > 0 else { return }
+        let bottom = AIComposerLineNumbers.lineHeight - Self.caretTop - Self.caretHeight
+        scrollDraft(to: start ? min(previousY, scrollMinimum + Self.caretTop)
+                              : max(previousY, scrollMinimum + scrollExtent - bottom))
+    }
+
+    func revealDraftPage(up: Bool, previous: NSRect, caret: Int) {
+        guard let editor = documentView as? NSTextView, let layout = editor.layoutManager else { return }
+        var y = previous.minY + (up ? -previous.height : previous.height)
+        // A partially visible row cannot hide the active end of the new selection.
+        let row: NSRect
+        if caret == editor.string.utf16.count, !layout.extraLineFragmentRect.isEmpty {
+            row = layout.extraLineFragmentRect
+        } else if layout.numberOfGlyphs > 0 {
+            let glyph = layout.glyphIndexForCharacter(at: min(caret, editor.string.utf16.count - 1))
+            row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+        } else { return }
+        let matched = AIComposerTypography.baseline(for: editor.font) != nil
+        let top = editor.textContainerOrigin.y + row.minY + (matched ? Self.caretTop : 0)
+        let bottom = top + (matched ? Self.caretHeight : row.height)
+        y = min(top, max(y, bottom - previous.height))
+        scrollDraft(to: y)
+    }
+
     private func draftChanged(at firstChanged: Int) {
         if let overflowPrefixEnd, firstChanged >= overflowPrefixEnd { return }
         overflowPrefixEnd = nil

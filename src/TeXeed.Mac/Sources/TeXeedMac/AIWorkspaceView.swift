@@ -8219,7 +8219,13 @@ private extension NSAttributedString.Key {
 
     override var undoManager: UndoManager? { draftUndo }
 
+    override func mouseDown(with event: NSEvent) {
+        draftExtension = nil
+        super.mouseDown(with: event)
+    }
+
     func resetDraftUndo() {
+        draftExtension = nil
         breakUndoCoalescing()
         draftUndo.removeAllActions()
     }
@@ -8359,7 +8365,12 @@ private extension NSAttributedString.Key {
         return []
     }
 
+    // AppKit's line affinity describes a soft wrap, not the fixed end of a selection.
+    private var draftExtension: (range: NSRange, anchor: Int)?
+
     private func handleDraftNavigation(_ event: NSEvent) -> Bool {
+        let previous = draftExtension
+        draftExtension = nil
         guard window?.firstResponder === self, !hasMarkedText() else { return false }
         let flags = event.modifierFlags.intersection([.control, .command, .shift, .option])
         if flags == .control {
@@ -8370,8 +8381,40 @@ private extension NSAttributedString.Key {
             default: break
             }
         }
-        guard flags.isDisjoint(with: [.command, .option]), event.keyCode == 115 || event.keyCode == 119 else { return false }
+        switch event.keyCode {
+        case 115, 116, 119, 121, 124: break
+        default: return false
+        }
+        guard flags.isDisjoint(with: [.command, .option]),
+              let viewport = enclosingScrollView as? AIComposerViewport else { return false }
         let extend = flags.contains(.shift)
+        let bounds = viewport.contentView.bounds
+        let prior = selectedRange()
+        let anchor = previous?.range == prior ? previous?.anchor : nil
+        if !flags.contains(.control), event.keyCode == 116 || event.keyCode == 121 {
+            // AppKit's unmodified page keys normally leave the insertion point behind.
+            let up = event.keyCode == 116
+            if up {
+                if extend { pageUpAndModifySelection(nil) } else { pageUp(nil) }
+            } else {
+                if extend { pageDownAndModifySelection(nil) } else { pageDown(nil) }
+            }
+            let range = selectedRange()
+            let fixed = anchor ?? (up ? NSMaxRange(prior) : prior.location)
+            if extend { draftExtension = (range, fixed) }
+            let caret = extend && range.location == fixed ? NSMaxRange(range) : range.location
+            viewport.revealDraftPage(up: up, previous: bounds, caret: caret)
+            return true
+        }
+        if event.keyCode == 124, flags.isEmpty, prior.length > 0, NSMaxRange(prior) == string.utf16.count {
+            moveRight(nil)
+            if selectedRange().location == NSMaxRange(prior) { viewport.revealDraftEnd() }
+            return true
+        }
+        guard event.keyCode == 115 || event.keyCode == 119 else { return false }
+        if flags.contains(.control), extend, let anchor {
+            setSelectedRange(NSRange(location: anchor, length: 0))
+        }
         // Line navigation follows the displayed fragments, including soft wraps.
         switch (event.keyCode == 115, flags.contains(.control)) {
         case (true, false):
@@ -8382,6 +8425,10 @@ private extension NSAttributedString.Key {
             if extend { moveToBeginningOfDocumentAndModifySelection(nil) } else { moveToBeginningOfDocument(nil) }
         case (false, true):
             if extend { moveToEndOfDocumentAndModifySelection(nil) } else { moveToEndOfDocument(nil) }
+        }
+        if extend { draftExtension = (selectedRange(), anchor ?? prior.location) }
+        if flags.contains(.control), !extend || event.keyCode == 115 {
+            viewport.revealDraftBoundary(start: event.keyCode == 115, previousY: bounds.minY)
         }
         return true
     }

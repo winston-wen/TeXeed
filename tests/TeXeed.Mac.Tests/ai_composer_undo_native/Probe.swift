@@ -126,9 +126,10 @@ import Darwin
             let container = try require(left.textContainer, "composer container")
             var rows = [[String:Any]]()
             // Compare the same AppKit work on an older build that ignores the Windows keys.
+            let settleMilliseconds = CommandLine.arguments.contains("--formal") ? 80 : 540
             let direct = CommandLine.arguments.contains("--attribution") && CommandLine.arguments.contains("--baseline")
             func action(_ label:String, _ code:CGKeyCode, _ flags:NSEvent.ModifierFlags = []) async throws {
-                let characters: [CGKeyCode:String] = [0:"a",6:"z",16:"y",115:"\u{f729}",119:"\u{f72b}",123:"\u{f702}",124:"\u{f703}"]
+                let characters: [CGKeyCode:String] = [0:"a",6:"z",16:"y",116:"\u{f72c}",121:"\u{f72d}",115:"\u{f729}",119:"\u{f72b}",123:"\u{f702}",124:"\u{f703}"]
                 let text = try require(characters[code], "Unknown test key")
                 let event = try require(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:flags,
                     timestamp: ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,
@@ -150,7 +151,7 @@ import Darwin
                     _ = dispatch(event)
                 }
                 let sync = DispatchTime.now().uptimeNanoseconds
-                try await Task.sleep(for:.milliseconds(80))
+                try await Task.sleep(for:.milliseconds(settleMilliseconds))
                 if label == "undo" || label == "redo" {
                     try await until("left draft saved") { (try? disk()["conversation-a"]) == left.string }
                 }
@@ -172,6 +173,9 @@ import Darwin
                     }.count)]]
                 try check(right.string == "右栏原稿乙" && right.selectedRange() == NSRange(location:5, length:0),
                           "Navigation changed the other draft or selection")
+                row["scale"] = window.backingScaleFactor
+                row["baseline"] = layout.location(forGlyphAt:0).y + left.textContainerOrigin.y
+                row["font"] = left.font?.fontName
                 if rows.count < 3 { row["drafts"] = [left.string,right.string] }
                 rows.append(row)
             }
@@ -192,6 +196,27 @@ import Darwin
             try await action("end",119,.control)
             try await action("all",0,.control)
             try await action("right",124)
+            let handle = try require(views(leftPane).compactMap { $0 as? AIComposerResizeHandle }.first, "Draft resize")
+            func pages(_ prefix: String) async throws {
+                try await action(prefix + "docStart",115,.control)
+                try await action(prefix + "docEnd",119,.control)
+                try await action(prefix + "docStartAgain",115,.control)
+                try await action(prefix + "pageUp",116)
+                try await action(prefix + "pageDown",121)
+                try await action(prefix + "extendPageDown",121,.shift)
+                try await action(prefix + "extendStart",115,[.control,.shift])
+                try await action(prefix + "last",119,.control)
+                try await action(prefix + "pageBack",116)
+                try await action(prefix + "extendPageBack",116,.shift)
+                try await action(prefix + "reverseEnd",119,[.control,.shift])
+                try await action(prefix + "finishPage",121)
+            }
+            try await pages("")
+            handle.onDrag?(10)
+            host.layoutSubtreeIfNeeded()
+            try await pages("tall-")
+            handle.onDrag?(-10)
+            host.layoutSubtreeIfNeeded()
             try await replace(String(repeating:"0123456789",count:16))
             try await action("wrapHome",115)
             try await action("wrapEnd",119,.shift)

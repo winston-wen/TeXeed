@@ -2361,14 +2361,36 @@ $('composer').onkeydown=e=>{
     return;
    }
   }
+  if(composerOnMac&&!e.ctrlKey&&(e.key==='PageUp'||e.key==='PageDown')){
+   const selection=window.getSelection();
+   if(selection?.modify){
+    e.preventDefault();
+    const style=getComputedStyle(field),line=parseFloat(style.lineHeight);
+    const height=field.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+    const rows=Math.max(1,Math.floor(height/line)),top=field.scrollTop;
+    const down=e.key==='PageDown';
+    for(let i=0;i<rows;i++)selection.modify(e.shiftKey?'extend':'move',down?'forward':'backward','line');
+    const inset=height>rows*line&&down&&top===0?Math.min(29/30,height-rows*line):0;
+    field.scrollTop=top+(down?1:-1)*rows*line+inset;
+    return;
+   }
+  }
   if(composerOnMac&&(e.key==='Home'||e.key==='End')){
    // Use the browser's displayed lines so soft wraps and composed characters stay intact.
    const selection=window.getSelection();
    if(selection?.modify){
     e.preventDefault();
-    const end=e.key==='End';
-    selection.modify(e.shiftKey?'extend':'move',end?'forward':'backward',e.ctrlKey?'documentboundary':'lineboundary');
-    if(e.ctrlKey)field.scrollTop=end?field.scrollHeight:0;
+    const end=e.key==='End',top=field.scrollTop;
+    if(e.ctrlKey&&e.shiftKey){
+     const anchor=field.selectionDirection==='backward'?field.selectionEnd:field.selectionStart;
+     if(end)field.setSelectionRange(anchor,field.value.length,'forward');
+     else field.setSelectionRange(0,anchor,'backward');
+    }else selection.modify(e.shiftKey?'extend':'move',end?'forward':'backward',e.ctrlKey?'documentboundary':'lineboundary');
+    if(e.ctrlKey){
+     // Match the 18.75 px Sarasa caret within its 20 px line.
+     const bottom=field.scrollHeight-field.clientHeight;
+     field.scrollTop=end?Math.max(top,bottom-(e.shiftKey?0:17/60)):Math.min(top,29/30);
+    }
     return;
    }
   }

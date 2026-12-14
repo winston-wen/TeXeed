@@ -123,18 +123,30 @@ def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=F
 
 def verify_navigation(rows):
     # KUMA uses CRLF. The native fixture uses one LF between the same twelve lines.
+    first, last = 29 / 30, 180 - 17 / 60
     expected = [
         ("undo", 4, 0, 0), ("redo", 5, 0, 0), ("select", 0, 5, 0),
-        ("home", 99, 0, 180), ("extendEnd", 99, 8, 180), ("start", 0, 0, 0),
-        ("extendAll", 0, 107, 180), ("left", 0, 0, 0), ("end", 107, 0, 180),
-        ("all", 0, 107, 180), ("right", 107, 0, 180),
-        ("wrapHome", 116, 0, 0), ("wrapEnd", 116, 44, 0),
+        ("home", 99, 0, 180), ("extendEnd", 99, 8, 180), ("start", 0, 0, first),
+        ("extendAll", 0, 107, 180), ("left", 0, 0, 0), ("end", 107, 0, last),
+        ("all", 0, 107, last), ("right", 107, 0, 180),
     ]
+    for prefix, extra in [("", 0), ("tall-", 10)]:
+        edge = last - extra
+        page = 60 + (first if extra else 0)
+        expected.extend((prefix + label, start, length, top) for label, start, length, top in [
+            ("docStart", 0, 0, first), ("docEnd", 107, 0, edge), ("docStartAgain", 0, 0, first),
+            ("pageUp", 0, 0, 0), ("pageDown", 27, 0, page), ("extendPageDown", 27, 27, page + 60),
+            ("extendStart", 0, 27, first), ("last", 107, 0, edge), ("pageBack", 80, 0, edge - 60),
+            ("extendPageBack", 53, 27, edge - 120), ("reverseEnd", 80, 27, 180 - extra),
+            ("finishPage", 107, 0, 180 - extra),
+        ])
+    expected.extend([("wrapHome", 116, 0, 0), ("wrapEnd", 116, 44, 0)])
     for row, (key, start, length, top) in zip(rows, expected, strict=True):
         assert row["key"] == key and row["focus"], row
         assert row["range"] == [start, length], row
         y, _, height = row["clip"]
-        assert y == top and height == 60, row
+        tolerance = 0.5 / row["scale"] + 0.001
+        assert abs(y - top) <= tolerance and height == (70 if key.startswith("tall-") else 60), row
         if "drafts" in row:
             assert row["drafts"] == ["左栏原稿" if key == "undo" else "左栏原稿甲", "右栏原稿乙"], row
             continue
@@ -142,8 +154,10 @@ def verify_navigation(rows):
         assert row["textWidth"] == (440 if wrapped else 426), row
         lines = row["lines"]
         assert [line[1] for line in lines] == ([58, 58, 44] if wrapped else [9] * 11 + [8]), row
-        visible = [i for i, (_, _, pos, h) in enumerate(lines) if pos + h > y and pos < y + height]
-        assert visible == ([9, 10, 11] if top else [0, 1, 2]), row
+        for i, (_, _, pos, _) in enumerate(lines):
+            baseline = pos + row["baseline"] - y
+            expected_y = i * 20 + 15.44 - top
+            assert abs(baseline - expected_y) <= tolerance, row
 
 
 def main():
@@ -166,7 +180,7 @@ def main():
         binary = binaries / revision / "probe"
         if not args.reuse_binaries:
             binary.parent.mkdir()
-            build(binary, revision == "baseline", "86e68d2f" if args.navigation else BASELINE)
+            build(binary, revision == "baseline", "36be3f60" if args.navigation else BASELINE)
     if args.build_only:
         return
     if not args.pairs:

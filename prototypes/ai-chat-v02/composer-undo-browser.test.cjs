@@ -66,12 +66,27 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     }
     await checkKey('Home',99,99,180);
     await checkKey('Shift+End',99,107,180);
-    await checkKey('Control+Home',0,0,0);
+    await checkKey('Control+Home',0,0,1);
     await checkKey('Control+Shift+End',0,107,180);
     await checkKey('ArrowLeft',0,0,0);
     await checkKey('Control+End',107,107,180);
     await checkKey('Control+a',0,107,180);
     await checkKey('ArrowRight',107,107,180);
+    for(const height of [60,70]){
+      await page.evaluate(h=>resizeComposer(h+21),height);
+      const bottom=240-height;
+      await checkKey('Control+Home',0,0,1);
+      await checkKey('PageUp',0,0,0);
+      await checkKey('PageDown',27,27,height===70?61:60);
+      await checkKey('Shift+PageDown',27,54,height===70?121:120);
+      await checkKey('Control+Shift+Home',0,27,1);
+      await checkKey('Control+End',107,107,bottom);
+      await checkKey('PageUp',80,80,bottom-60);
+      await checkKey('Shift+PageUp',53,80,bottom-120);
+      await checkKey('Control+Shift+End',80,107,bottom);
+      await checkKey('PageDown',107,107,bottom);
+    }
+    await page.evaluate(()=>resizeComposer(81));
     await composer.fill('0123456789'.repeat(16));
     await checkKey('Home',116,116,0);
     await checkKey('Shift+End',116,160,0);
@@ -81,7 +96,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       for(let width=560;width<=568;width++){
         await page.setViewportSize({width,height:727});
         await composer.press('Control+Home');
-        await checkKey('Shift+End',0,Math.floor((width-(n===160?120:134))/7.5),0);
+        await checkKey('Shift+End',0,Math.floor((width-(n===160?120:134))/7.5),n===320?1:0);
       }
     }
     await composer.fill('左栏原稿');
