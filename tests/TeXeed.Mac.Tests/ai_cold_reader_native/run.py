@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -130,6 +130,21 @@ def verify_selection(result, long):
     for i in range(0, len(rows), 3) if not long else [0]:
         same = rows[i:i+3] if not long else rows[:-1]
         assert len({(r["location"], r["length"], round(r["lineY"] + r["offset"], 4)) for r in same}) == 1
+
+
+def verify_mixed(result):
+    ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-mixed-20261214/kuma.json").read_text())
+    trace = iter(result["trace"])
+    for paragraph, start, end, expected in ref["selections"]:
+        copied, row = next(trace)["copy"], next(trace)
+        base = 300 + sum(len(s)+2 for s in ref["paragraphs"][:paragraph-27])
+        assert row["focus"] == "text" and abs(row["offset"]-1000) < .26, row
+        assert row["range"] == [base+start, end-start], (row, start, end)
+        assert row["text"].replace("\ufffc"," ") == ref["paragraphs"][paragraph-27][start:end], row
+        assert copied == expected, (row, copied, expected)
+        if start != end:
+            assert row["affinity"] == 1, row
+    assert next(trace, None) is None
 
 
 def verify_clicks(result):
@@ -261,6 +276,11 @@ def main():
         turn["Question"] = "核对阅读"
         turn.pop("RevisionHistory", None)
         turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(f"阅读段落 {i:03}" for i in range(1, 201))
+        if args.mode == "mixed":
+            paragraphs = turn["Answer"].split("\n\n")
+            paragraphs[26:30] = ["前**粗体**后 `foo_bar.txt` 测$x^2$试 end", "Hello **bold** word `a+b` tail",
+                                 "$x^2$后文", "前文$x^2$"]
+            turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
         if args.mode == "clicks":
             paragraphs = turn["Answer"].split("\n\n")
             paragraphs[26:28] = ["阅读段落 Alpha beta-42, don't 中文。", "下一段 Gamma"]
@@ -297,6 +317,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if args.mode == "mixed" and name == "candidate":
+                verify_mixed(json.loads(result.stdout))
             if args.mode == "clicks" and name == "candidate":
                 verify_clicks(json.loads(result.stdout))
             if args.mode == "edges" and name == "candidate":

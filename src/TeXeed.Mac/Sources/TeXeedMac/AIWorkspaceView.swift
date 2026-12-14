@@ -8242,6 +8242,7 @@ private extension NSAttributedString.Key {
         let count: Int
         var previous: Int
         var partial: NSRange?
+        var formulaCaret: Int?
         var backward = false
     }
     private var readingSweep: ReadingSweep?
@@ -8251,7 +8252,21 @@ private extension NSAttributedString.Key {
         if hit > scope.location, text.character(at: hit) == 10 { hit -= 1 }
         let start = AIComposerWords.destination(in: text, from: hit, backward: true, includeCurrent: true)
         let end = AIComposerWords.destination(in: text, from: hit, backward: false, includeCurrent: false)
-        return NSIntersectionRange(scope, NSRange(location: start, length: end - start))
+        var word = NSIntersectionRange(scope, NSRange(location: start, length: end - start))
+        // The narrow pads around inline code are selectable runs. A regular
+        // space after a pad belongs to the pad, never to the code token.
+        if let storage = textStorage {
+            var pos = word.upperBound
+            while pos > word.location {
+                pos -= 1
+                let ch = text.character(at: pos)
+                if ch == 0x2002, storage.attribute(.texeedAnswerCodePadding, at: pos, effectiveRange: nil) != nil {
+                    if pos <= hit { return NSRange(location: pos, length: word.upperBound - pos) }
+                    word.length = pos - word.location
+                } else if ch != 32 && ch != 9 { break }
+            }
+        }
+        return word
     }
 
     override func selectionRange(forProposedRange proposed: NSRange, granularity: NSSelectionGranularity) -> NSRange {
@@ -8265,7 +8280,10 @@ private extension NSAttributedString.Key {
                                    for: NSRange(location: sweep.start, length: 0))
             return NSIntersectionRange(sweep.scope, NSRange(location: start, length: end - start))
         }
-        if sweep.count == 1 && proposed.length == 0 { return proposed }
+        if proposed.length == 0 {
+            if sweep.count == 1 { return proposed }
+            if let caret = sweep.formulaCaret { return NSRange(location: caret, length: 0) }
+        }
         guard proposed.location >= sweep.scope.location, proposed.upperBound <= sweep.scope.upperBound else {
             return NSIntersectionRange(proposed, sweep.scope)
         }
@@ -8364,8 +8382,23 @@ private extension NSAttributedString.Key {
         if onVerticalNavigation != nil, !annotationMarking, (1...3).contains(event.clickCount),
            event.modifierFlags.intersection([.shift,.control,.command,.option]).isEmpty,
            let hit = characterIndex(at: point), let scope = readingSelectionScope?(hit), scope.length > 0 {
-            let start = characterIndexForInsertion(at: point)
-            readingSweep = ReadingSweep(start: start, scope: scope, count: event.clickCount, previous: start)
+            var start = characterIndexForInsertion(at: point)
+            var formulaCaret: Int?
+            if event.clickCount == 2, let storage = textStorage,
+               let group = storage.attribute(.texeedFormulaGroup, at: hit, effectiveRange: nil) as? AIFormulaGroup,
+               !group.specification.display, let layout = layoutManager, let container = textContainer {
+                let range = formula(at: hit, in: storage).range
+                let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+                let box = layout.boundingRect(forGlyphRange: glyphs, in: container)
+                if point.x - textContainerOrigin.x <= box.midX {
+                    start = range.location
+                    formulaCaret = start
+                } else {
+                    start = range.upperBound
+                }
+            }
+            readingSweep = ReadingSweep(start: start, scope: scope, count: event.clickCount,
+                                        previous: start, formulaCaret: formulaCaret)
         }
         super.mouseDown(with: event)
         let sweep = readingSweep

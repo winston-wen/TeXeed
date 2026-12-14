@@ -976,7 +976,7 @@ function serializeReadingClipboard(root, rootBreak = true, quoteSelection = fals
   if (node.nodeType === Node.TEXT_NODE) {
    if (!node.nodeValue.trim() && (node.parentElement?.matches('table,thead,tbody,tfoot,tr,colgroup,blockquote,ul,ol,li') ||
         (quoteSelection||compactBlocks) && node.parentElement?.matches('.passage-body,.passage,[data-reading-columns],.reading-column,.reading-column-extra') ||
-        (quoteSelection||compactBlocks) && node.parentNode===root && root.nodeType===Node.DOCUMENT_FRAGMENT_NODE)) return;
+        (quoteSelection||compactBlocks) && node.parentNode===root && root.nodeType===Node.DOCUMENT_FRAGMENT_NODE && !(node.previousSibling?.matches?.('strong,em,s')&&/^[ \t]+$/.test(node.data)))) return;
    appendText(node.nodeValue);
    return;
   }
@@ -2321,6 +2321,21 @@ function readingHit(event){
  if(!owner||!owner.contains(event.target))return;
  return {node,offset:hit.offset,owner,x:event.clientX,y:event.clientY};
 }
+function placeInlineCaret(formula,after){
+ const adjacent=after?formula.nextSibling:formula.previousSibling;
+ if(adjacent?.nodeType===Node.TEXT_NODE)getSelection().collapse(adjacent,after?0:adjacent.length);
+ else getSelection().collapse(formula.parentNode,Array.prototype.indexOf.call(formula.parentNode.childNodes,formula)+(after?1:0));
+}
+$('thread').addEventListener('click',event=>{
+ if(!event.target.closest('.math'))return;
+ event.preventDefault();
+ if(event.detail!==1||event.button!==0||answerMarking||
+    event.ctrlKey||event.shiftKey||event.altKey||event.metaKey||!getSelection().isCollapsed)return;
+ const formula=event.target.closest('.answer p .math[data-display="false"],.question-text p .math[data-display="false"]');
+ if(!formula||formula.closest('button,a,[contenteditable=true]'))return;
+ const box=formula.getBoundingClientRect();
+ placeInlineCaret(formula,event.clientX>box.left+box.width/2);
+});
 function readingWord(hit){
  if(hit.word)return hit.word;
  const text=hit.node.data,at=Math.min(hit.offset,text.length-1);
@@ -2329,8 +2344,45 @@ function readingWord(hit){
 $('reader').addEventListener('mousedown',event=>{
  readingSweep=null;
  if(event.button!==0||event.defaultPrevented||answerMarking||event.ctrlKey||event.shiftKey||event.altKey||event.metaKey)return;
+ const paragraph=event.target.closest('.answer p,.question-text p');
+ const formula=event.target.closest('.math[data-display="false"]');
+ if(event.detail===2&&paragraph&&formula&&!formula.closest('button,a,[contenteditable=true]')){
+  event.preventDefault();
+  const selection=getSelection(),box=formula.getBoundingClientRect();
+  const after=event.clientX>box.left+box.width/2;
+  const next=formula.nextSibling;
+  if(after&&next?.nodeType===Node.TEXT_NODE&&next.length){
+   const [start,end]=readingWord({node:next,offset:0});
+   selection.setBaseAndExtent(next,start,next,end);
+  }else{
+   placeInlineCaret(formula,after);
+  }
+  return;
+ }
+ if(event.detail===3&&paragraph?.querySelector('.math')&&!event.target.closest('button,a,input,textarea,[contenteditable=true]')){
+  event.preventDefault();
+  const range=document.createRange();
+  range.selectNodeContents(paragraph);
+  const selection=getSelection();
+  selection.removeAllRanges();selection.addRange(range);
+  return;
+ }
  const hit=readingHit(event);
  if(!hit)return;
+ // The prototype draws the code padding in CSS, with no character to copy.
+ if(event.detail===2&&paragraph){
+  const code=event.target.closest('code')||hit.node.nextSibling;
+  if(code?.matches?.('code')){
+   const box=code.getBoundingClientRect();
+   const pad=parseFloat(getComputedStyle(code).paddingLeft);
+   const before=event.clientX<box.left&&hit.offset===hit.node.length;
+   if(before||event.clientX>=box.left&&event.clientX<box.left+pad/2){
+    event.preventDefault();
+    getSelection().collapse(code,0);
+    return;
+   }
+  }
+ }
  readingSweep={origin:hit,count:event.detail,previous:hit};
  if(event.detail<2)return;
  event.preventDefault();
@@ -2341,7 +2393,16 @@ $('reader').addEventListener('mousedown',event=>{
   if(nodes.length)selection.setBaseAndExtent(nodes[0],0,nodes.at(-1),nodes.at(-1).length);
  }else{
   const [start,end]=readingWord(hit);
-  selection.setBaseAndExtent(hit.node,start,hit.node,end);
+  // A style boundary can split the trailing space from the word.
+  let tail=hit.node,limit=end;
+  if(end===hit.node.length&&paragraph&&!hit.node.parentElement.closest('code')){
+   let run=hit.node;
+   while(run!==paragraph&&!run.nextSibling)run=run.parentNode;
+   const next=run!==paragraph?run.nextSibling:null;
+   const spaces=next?.nodeType===Node.TEXT_NODE&&next.data.match(/^[ \t]+/);
+   if(spaces){tail=next;limit=spaces[0].length;}
+  }
+  selection.setBaseAndExtent(hit.node,start,tail,limit);
  }
 });
 function extendReadingSweep(event){
@@ -3459,7 +3520,6 @@ $('thread').addEventListener('keydown',event=>{
  }
 });
 // Keep formula clicks in the reading surface.
-$('thread').addEventListener('click',event=>{if(event.target.closest('.math'))event.preventDefault();});
 $('annotation-input').addEventListener('input',()=>{const field=$('entries').querySelector('[data-question="'+editing+'"]');if(field)updateEditor(field);});
 $('entries').addEventListener('input',event=>{if(event.target.dataset.question===editing)updateEditor($('annotation-input'));});
 window.addEventListener('resize',()=>{restoreComposerHeight();refreshEditors();alignReadingInk(false);alignPendingIndicator();});

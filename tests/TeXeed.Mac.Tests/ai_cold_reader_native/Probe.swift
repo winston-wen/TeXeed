@@ -44,7 +44,7 @@ private struct ColdReaderProbe {
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
-        if ["wrap","modifiers","carets","clicks","edges","keys","select","long-select"].contains(mode) { window.makeKeyAndOrderFront(nil) }
+        if ["wrap","modifiers","carets","mixed","clicks","edges","keys","select","long-select"].contains(mode) { window.makeKeyAndOrderFront(nil) }
         else { window.orderFront(nil) }
         let controller = AIWorkspaceController(view: pane, window: window)
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "reader")
@@ -67,7 +67,7 @@ private struct ColdReaderProbe {
         }
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
@@ -142,7 +142,7 @@ private struct ColdReaderProbe {
             print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
             return
         }
-        if ["carets","modifiers","wrap","edges","clicks"].contains(mode) {
+        if ["carets","modifiers","wrap","edges","clicks","mixed"].contains(mode) {
             let slow = ProcessInfo.processInfo.environment["TEXEED_KEY_METRICS"] != "1"
             func scrollTo(_ y: CGFloat) {
                 scroll.contentView.scroll(to:NSPoint(x:0,y:y))
@@ -154,7 +154,7 @@ private struct ColdReaderProbe {
                 let glyphs = manager.glyphRange(forCharacterRange:NSRange(location:index+n,length:1),actualCharacterRange:nil)
                 let box = manager.boundingRect(forGlyphRange:glyphs,in:container)
                 let origin = reader.textContainerOrigin
-                return NSPoint(x:box.minX+origin.x+(mode == "clicks" ? box.width*fraction : 1),y:box.midY+origin.y)
+                return NSPoint(x:box.minX+origin.x+(["clicks","mixed"].contains(mode) ? box.width*fraction : 1),y:box.midY+origin.y)
             }
             func mouse(_ type:NSEvent.EventType,_ point:NSPoint, _ count:Int = 1) -> NSEvent {
                 NSEvent.mouseEvent(with:type,location:reader.convert(point,to:nil),modifierFlags:[],
@@ -162,9 +162,9 @@ private struct ColdReaderProbe {
                     context:nil,eventNumber:1,clickCount:count,pressure:1)!
             }
             var trace = [[String:Any]]()
-            let marker = mode == "wrap" ? "甲乙丙丁" : mode == "clicks" ? "阅读段落 Alpha" : "阅读段落 027"
+            let marker = mode == "mixed" ? "前粗体后" : mode == "wrap" ? "甲乙丙丁" : mode == "clicks" ? "阅读段落 Alpha" : "阅读段落 027"
             let first = try point(marker,after:mode == "wrap" ? 7 : 1)
-            let last = try point(mode == "wrap" ? "壹贰叁" : mode == "clicks" ? "下一段 Gamma" : "阅读段落 028",after:mode == "clicks" ? 4 : 5)
+            let last = try point(mode == "mixed" ? "Hello bold" : mode == "wrap" ? "壹贰叁" : mode == "clicks" ? "下一段 Gamma" : "阅读段落 028",after:mode == "clicks" ? 4 : 5)
             let question = try point("核对阅读",after:1)
             let focus = { window.firstResponder === reader ? "text" : window.firstResponder === scroll ? "viewport" : "other" }
             var sync = 0.0, elapsed = 0.0, bytes = 0
@@ -173,6 +173,9 @@ private struct ColdReaderProbe {
                 let line = try point(marker,after:1)
                 let range = reader.selectedRange()
                 let raw = storage.mutableString.substring(with:range)
+                if mode == "mixed" {
+                    trace.append(["copy":reader.formattedSelectionForClipboard() ?? raw])
+                }
                 if mode == "wrap", let copied = reader.formattedSelectionForClipboard() {
                     trace.append(["copy":copied])
                 }
@@ -220,7 +223,37 @@ private struct ColdReaderProbe {
                 bytes += heap()-memory
                 try observe(name)
             }
-            if mode == "clicks" {
+            if mode == "mixed" {
+                scrollTo(1000)
+                try await Task.sleep(for:.milliseconds(850))
+                let math = try point("测",after:1,fraction:0.5)
+                try check(reader.formulaRange(at:math) != nil,"formula hit")
+                for n in [0,1,2,3,7,8,9,12,14,17] {
+                    let spot = try n < 4 ? point(marker,after:n) : n == 17 ? point("测",after:0)
+                        : point("foo_bar.txt",after:n-5)
+                    try await press("first-\(n)",spot,count:2)
+                }
+                try await press("math",math,count:2)
+                try await press("after",point("试 end",after:0),count:2)
+                try await press("end",point("试 end",after:3),count:2)
+                try await press("boldParagraph",first,count:3)
+                try await press("mathParagraph",math,count:3)
+                for n in [7,16,17,18] {
+                    let spot = try n == 7 ? point("Hello bold",after:n) : point("a+b",after:n-16)
+                    try await press("second-\(n)",spot,count:2)
+                }
+                try await press("codeParagraph",point("a+b",after:1),count:3)
+                try await press("leading",point("后文",after:0),count:3)
+                try await press("trailing",point("前文",after:0),count:3)
+                for (side,fraction) in [("left",CGFloat(0.25)),("right",CGFloat(0.75))] {
+                    for n in [4,5,17,18] {
+                        try await press("\(side)-\(n)",point(marker,after:n,fraction:fraction),count:2)
+                    }
+                    let spot = try point("测",after:1,fraction:fraction)
+                    try await press("\(side)-single",spot)
+                    try await press("\(side)-double",spot,count:2)
+                }
+            } else if mode == "clicks" {
                 for n in [1,3,4,7,13,15,16,18,21,23,26,27,28] {
                     try await press("double-\(n)",point(marker,after:n),count:2)
                 }
