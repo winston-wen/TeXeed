@@ -7951,15 +7951,31 @@ extension NSAttributedString.Key {
 
     // NSTextView represents every turn together. WPF owns a separate
     // RichTextBox for each question and answer, including its paragraph end.
-    private func readingLineEdge(_ active: Int, end: Bool, scope: NSRange, text: NSString) -> Int {
+    private func readingLineEdge(_ active: Int, anchor: Int, end: Bool, scope: NSRange, text: NSString) -> Int {
         guard let layout = layoutManager else { return active }
-        let glyph = layout.glyphIndexForCharacter(at: min(active, scope.upperBound - 1))
+        // A selected line break or wrap boundary can share its index with
+        // the beginning of the next row. Home acts on the row just selected.
+        let prior = readingColumn.flatMap { $0.anchor == anchor && $0.end == active ? $0 : nil }
+        let visual = prior?.visual ?? active
+        let glyph = layout.glyphIndexForCharacter(at: min(visual, scope.upperBound - 1))
         var line = NSRange()
         _ = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
         let chars = NSIntersectionRange(scope, layout.characterRange(forGlyphRange: line, actualGlyphRange: nil))
-        guard end else { return chars.location }
+        guard end else {
+            readingColumn = nil
+            return chars.location
+        }
         var limit = chars.upperBound
         while limit > chars.location && text.character(at: limit - 1) == 10 { limit -= 1 }
+        if let storage = textStorage, storage.attribute(.texeedAnswerCodeBlock, at: chars.location, effectiveRange: nil) != nil {
+            if visual < active && active == chars.upperBound { return active }
+            // WPF includes an internal LF only when starting at the visual left edge.
+            if active == chars.location, limit < chars.upperBound, limit < scope.upperBound - 1,
+               storage.attribute(.texeedAnswerCodeBlock, at: limit + 1, effectiveRange: nil) != nil {
+                return limit + 1
+            }
+        }
+        readingColumn = nil
         return limit
     }
 
@@ -7989,7 +8005,7 @@ extension NSAttributedString.Key {
             if control {
                 target = code == 115 ? scope.location : scope.upperBound
             } else {
-                target = readingLineEdge(active, end: code == 119, scope: scope, text: text)
+                target = readingLineEdge(active, anchor: anchor, end: code == 119, scope: scope, text: text)
                 // Shift+End preserves a reverse selection spanning multiple lines.
                 if code == 119, target < anchor { return }
             }
@@ -8003,15 +8019,22 @@ extension NSAttributedString.Key {
         }
         let end = min(scope.upperBound, max(scope.location, target))
         guard end != active else { return }
-        if code == 124, !control, end == active + 1, text.character(at: active) == 10,
-           let storage = textStorage, storage.attribute(.texeedAnswerCodeBlock, at: active, effectiveRange: nil) != nil,
-           let font = storage.attribute(.font, at: active, effectiveRange: nil) as? NSFont, let layout = layoutManager {
-            // Shift+Right selects the break on its source row. The next
-            // vertical key starts at the trailing edge of that selection.
-            let glyph = layout.glyphIndexForCharacter(at: active)
-            let row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
-            let x = row.minX + layout.location(forGlyphAt: glyph).x + font.pointSize / 2
-            readingColumn = (anchor, end, active, x)
+        if !control, code == 124 || code == 119, end > active, end < scope.upperBound,
+           let storage = textStorage, storage.attribute(.texeedAnswerCodeBlock, at: end - 1, effectiveRange: nil) != nil,
+           let layout = layoutManager {
+            // Keep the trailing edge of an LF selection or soft wrap on its
+            // original visual line for subsequent Home, End and vertical keys.
+            let glyph = layout.glyphIndexForCharacter(at: end - 1)
+            var line = NSRange()
+            let row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
+            if text.character(at: end - 1) == 10,
+               let font = storage.attribute(.font, at: end - 1, effectiveRange: nil) as? NSFont {
+                let x = row.minX + layout.location(forGlyphAt: glyph).x + font.pointSize / 2
+                readingColumn = (anchor, end, end - 1, x)
+            } else if line.upperBound == layout.glyphIndexForCharacter(at: end) {
+                let x = layout.lineFragmentUsedRect(forGlyphAt: glyph, effectiveRange: nil).maxX
+                readingColumn = (anchor, end, end - 1, x)
+            }
         }
         setSelectedRange(NSRange(location: min(anchor, end), length: abs(end - anchor)),
                          affinity: end < anchor ? .upstream : .downstream, stillSelecting: false)
@@ -8110,7 +8133,7 @@ extension NSAttributedString.Key {
         // Read-only questions and answers own their caret. Only the outer viewport
         // responds to page commands when the user focuses the gutter.
         let flags = event.modifierFlags.intersection([.control, .shift, .command, .option])
-        if flags != .shift || (event.keyCode != 125 && event.keyCode != 126) { readingColumn = nil }
+        if flags != .shift || ![115,119,125,126].contains(event.keyCode) { readingColumn = nil }
         let arrow = (123...126).contains(event.keyCode) && flags.isDisjoint(with: [.command, .option])
         let extend = flags.contains(.shift) && flags.isDisjoint(with: [.command, .option]) &&
             (arrow || [115,119,116,121].contains(event.keyCode))

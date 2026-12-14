@@ -69,7 +69,7 @@ private struct ColdReaderProbe {
         let initialHeap = heap()
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        let fences = narrowFence || mode == "fence-selection" || mode == "fence-clicks" || mode == "fence-keys" || mode == "fence-direction"
+        let fences = narrowFence || mode == "fence-selection" || mode == "fence-clicks" || mode == "fence-keys" || mode == "fence-direction" || mode == "fence-home"
         try await until("conversation loaded") { reader.string.contains(fences ? "合成夹具到此结束" : mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall","math-selection","math-multiline","code-selection"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
@@ -108,7 +108,7 @@ private struct ColdReaderProbe {
                 let bitmap = try require(reader.bitmapImageRepForCachingDisplay(in:visible),"drawing surface")
                 let memory = heap(), begin = ContinuousClock.now
                 var sync = 0.0
-                if mode == "fence-keys" || mode == "fence-direction" {
+                if mode == "fence-keys" || mode == "fence-direction" || mode == "fence-home" {
                     let python = text.range(of:"def total").location
                     let following = text.range(of:"丙段位于").location
                     let longBlock = text.range(of:"0123456789ABCDEF").location
@@ -142,10 +142,26 @@ private struct ColdReaderProbe {
                             }
                         }
                     }
+                    if mode == "fence-home" {
+                        trials.removeAll()
+                        let long = longBlock - python
+                        for offset in [0,16,17,23,35,36,37,43,54,55,56,61] + [0,91,95,96,97,150,160,161,162].map({ long + $0 }) {
+                            for key: UInt16 in [115,119] { trials.append((offset,false,false,[key])) }
+                        }
+                        for offset in [16,35,36,54,55,long+88,long+246] {
+                            for key: UInt16 in [115,119] { trials.append((offset,false,false,[124,key])) }
+                        }
+                        for offset in [0,1,4,15,16,17,18,19,20,21,22,35,36,37,38,41,54,55,56,57,61] + [88,89,90,159,160,161].map({ long + $0 }) {
+                            trials.append((offset,false,false,[119,119,115]))
+                        }
+                        for offset in [0,17,36,37,55] {
+                            for key: UInt16 in [126,125] { trials.append((offset,false,false,[119,key])) }
+                        }
+                    }
                     for (offset, upstream, control, keys) in trials {
                         reader.setSelectedRange(NSRange(location:python+offset,length:0), affinity:upstream ? .upstream : .downstream, stillSelecting:false)
                         for code in keys {
-                            let key = String(Unicode.Scalar([123:0xf702,124:0xf703,125:0xf701,126:0xf700][code]!)!)
+                            let key = String(Unicode.Scalar([115:0xf729,119:0xf72b,123:0xf702,124:0xf703,125:0xf701,126:0xf700][code]!)!)
                             let event = NSEvent.keyEvent(with:.keyDown,location:.zero,
                                 modifierFlags:control ? [.shift,.control] : [.shift],
                                 timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,

@@ -3948,11 +3948,29 @@ function readingCaretRect(selection){
  line.setEnd(r.startContainer,r.startOffset+1);
  return line.getBoundingClientRect();
 }
+// The same DOM offset can be the end of one displayed line or the
+// start of the next. Retain the selected side when crossing a wrap.
+function fenceTrailingColumn(node,offset,anchor,start){
+ if(!offset||offset>=node.length)return null;
+ const range=document.createRange();
+ range.setStart(node,offset-1);
+ range.setEnd(node,offset);
+ const last=range.getBoundingClientRect();
+ if(node.data[offset-1]==='\n'){
+  const width=parseFloat(getComputedStyle(node.parentElement.closest('pre')).fontSize)/2;
+  return {node,offset,anchor,start,visual:node,index:offset-1,x:last.left+width};
+ }
+ range.setStart(node,offset);
+ range.setEnd(node,offset+1);
+ return range.getBoundingClientRect().top>last.top+1
+  ?{node,offset,anchor,start,visual:node,index:offset-1,x:last.right}:null;
+}
 let readingColumn=null;
 $('reader').addEventListener('pointerdown',()=>{readingColumn=null;});
 $('reader').addEventListener('keydown',e=>{
  const area=e.currentTarget;
  const vertical=e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&['ArrowDown','ArrowUp'].includes(e.key);
+ const previousColumn=readingColumn;
  if(!vertical&&e.key!=='Shift')readingColumn=null;
  if(e.defaultPrevented||e.altKey||e.isComposing)return;
  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='a'){
@@ -3993,8 +4011,26 @@ $('reader').addEventListener('keydown',e=>{
    const anchor=selection.anchorNode,start=selection.anchorOffset;
    const node=selection.focusNode,offset=selection.focusOffset;
    if(edge&&!e.ctrlKey){
-    selection.collapse(node,offset);
+    const fence=node.nodeType===Node.TEXT_NODE&&node.parentElement.closest('pre');
+    const prior=fence&&previousColumn?.node===node&&previousColumn.offset===offset&&
+     previousColumn.anchor===anchor&&previousColumn.start===start&&!selection.isCollapsed?previousColumn:null;
+    if(end&&prior){
+     readingColumn=prior;
+     return;
+    }
+    selection.collapse(node,prior?.index??offset);
+    let atStart=false;
+    if(end&&fence){
+     selection.modify('move','backward','lineboundary');
+     atStart=selection.focusNode===node&&selection.focusOffset===offset;
+     selection.collapse(node,offset);
+    }
     selection.modify('move',end?'forward':'backward','lineboundary');
+    if(end&&fence&&selection.focusNode===node){
+     const to=selection.focusOffset;
+     if(atStart&&node.data[to]==='\n'&&to+1<node.length)selection.collapse(node,to+1);
+     if(selection.focusOffset>offset)readingColumn=fenceTrailingColumn(node,selection.focusOffset,anchor,start);
+    }
     const line=selection.getRangeAt(0);
     if(!owner.contains(selection.focusNode)||end&&line.comparePoint(anchor,start)>0)
      selection.setBaseAndExtent(anchor,start,node,offset);
@@ -4053,14 +4089,10 @@ $('reader').addEventListener('keydown',e=>{
     const prior=vertical&&readingColumn?.node===node&&readingColumn.offset===offset?readingColumn:null;
     if(prior)selection.collapse(prior.visual,prior.index);
     else selection.collapse(node,offset);
-    const selectedBreak=horizontal&&forward&&!e.ctrlKey&&node.nodeType===Node.TEXT_NODE&&
-     node.data[offset]==='\n'&&node.parentElement.closest('pre');
     const x=vertical?(prior?.x??readingCaretRect(selection).left):0;
-    if(selectedBreak){
-     const right=readingCaretRect(selection).left+parseFloat(getComputedStyle(selectedBreak).fontSize)/2;
-     readingColumn={node,offset:offset+1,visual:node,index:offset,x:right};
-    }
     selection.modify('move',forward?'forward':'backward',unit);
+    if(horizontal&&forward&&!e.ctrlKey&&node.nodeType===Node.TEXT_NODE&&selection.focusNode===node&&
+       node.parentElement.closest('pre'))readingColumn=fenceTrailingColumn(node,selection.focusOffset,anchor,start);
     if(vertical&&e.target.contains(selection.focusNode)){
      const rect=readingCaretRect(selection);
      const hit=document.caretPositionFromPoint(x,rect.top+rect.height/2);

@@ -9,9 +9,10 @@ from pathlib import Path
 import plistlib
 import shutil
 import subprocess
+import sys
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric", "math-selection", "math-multiline", "code-selection", "code-plain", "code-wrap", "fence-selection", "fence-narrow", "fence-clicks", "fence-keys", "fence-direction")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric", "math-selection", "math-multiline", "code-selection", "code-plain", "code-wrap", "fence-selection", "fence-narrow", "fence-clicks", "fence-keys", "fence-direction", "fence-home")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -441,7 +442,7 @@ def main():
             paragraphs = turn["Answer"].split("\n\n")
             paragraphs[26:31] = ["甲乙丙丁戊己庚辛壬癸", "短", "壹贰叁肆伍陆柒捌玖拾", "始" + "字"*95 + "终", "前$x^2$后文"]
             turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
-        if args.mode in ("fence-selection", "fence-narrow", "fence-clicks", "fence-keys", "fence-direction"):
+        if args.mode in ("fence-selection", "fence-narrow", "fence-clicks", "fence-keys", "fence-direction", "fence-home"):
             turn["Question"] = "验证围栏"
             fence_file = ROOT / "tests/TeXeed.Mac.Tests/ai_fenced_code_native/fixture.md"
             turn["Answer"] = turn["Segments"][0]["Text"] = fence_file.read_text().rstrip("\n")
@@ -469,12 +470,21 @@ def main():
         pair = {}
         for name, probe in probes[::(-1 if sample % 2 else 1)]:
             trace = run / f"{name}-frames-{sample}.json"
-            result = subprocess.run([probe, project, store, trace, "measure" if args.measure and args.mode not in KEY_MODES else mode],
-                                    env=dict(env, TEXEED_RECORD_COLD_BASELINE="1" if name == "baseline" else "0"),
-                                    timeout=45, stdout=subprocess.PIPE, text=True)
+            # An accessory window can miss key-window acquisition before
+            # measurement. Restart only this setup failure, never a key trial.
+            for attempt in range(3):
+                result = subprocess.run([probe, project, store, trace, "measure" if args.measure and args.mode not in KEY_MODES else mode],
+                                        env=dict(env, TEXEED_RECORD_COLD_BASELINE="1" if name == "baseline" else "0"),
+                                        timeout=45, capture_output=True, text=True)
+                if result.stderr:
+                    print(result.stderr, file=sys.stderr, flush=True)
+                if (mode != "fence-home" or result.returncode != 1 or result.stdout.strip() or
+                        not result.stderr.rstrip().endswith("FAIL: timed out: selection focus")):
+                    break
+                print(name, sample, "focus setup failed", attempt+1, flush=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
-            if mode in ("fence-keys", "fence-direction") and name == "candidate":
+            if mode in ("fence-keys", "fence-direction", "fence-home") and name == "candidate":
                 verify_fence_keys(json.loads(result.stdout), mode)
             if mode == "fence-clicks" and name == "candidate":
                 verify_fence_clicks(json.loads(result.stdout))

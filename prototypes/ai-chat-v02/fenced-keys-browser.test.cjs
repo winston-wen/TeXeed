@@ -16,14 +16,25 @@ async function seed(page){
  await page.waitForTimeout(400);
  await page.locator("#reader").evaluate(t=>t.scrollTop=0);await page.waitForTimeout(80);
 }
-async function measure(page,direction=false){
+async function measure(page,mode){
  const answer=page.locator('#fenced .answer');
  const cases=[[23,'Up',true,2],[23,'Down',true,2],[35,'Right',false,4],[37,'Left',false,4],
   [35,'Right',true,3],[41,'Left',true,3],[61,'Right',false,2],[0,'Left',false,2],[36,'Up',true,1],[36,'Down',true,1],
   [23,'Down',false,4],[43,'Up',false,3],[35,'Down',false,2],[36,'Up',false,1],
   [16,'Right',true,2],[21,'Left',true,2],[61,'Right',true,2],[0,'Left',true,2]];
  const trials=cases.map(([start,key,ctrl,count])=>[start,ctrl,Array(count).fill(key)]);
- if(direction){
+ if(mode==='home'){
+  trials.length=0;
+  const long=n=>78+n;
+  for(const start of [0,16,17,23,35,36,37,43,54,55,56,61,...[0,91,95,96,97,150,160,161,162].map(long)])
+   for(const key of ['Home','End'])trials.push([start,false,[key]]);
+  for(const start of [16,35,36,54,55,long(88),long(246)])
+   for(const key of ['Home','End'])trials.push([start,false,['Right',key]]);
+  for(const start of [0,1,4,15,16,17,18,19,20,21,22,35,36,37,38,41,54,55,56,57,61,...[88,89,90,159,160,161].map(long)])
+   trials.push([start,false,['End','End','Home']]);
+  for(const start of [0,17,36,37,55])
+   for(const key of ['Up','Down'])trials.push([start,false,['End',key]]);
+ }else if(mode==='direction'){
   trials.length=0;
   for(const start of [0,4,16,17,21,23,35,36,37,41,43,54,55,56,61])
    for(const key of ['Up','Down'])trials.push([start,false,[key]]);
@@ -35,10 +46,10 @@ async function measure(page,direction=false){
  for(const [start,control,keys] of trials){
   await answer.evaluate((a,start)=>{
    a.focus({preventScroll:true});
-   getSelection().collapse(a.querySelectorAll('pre code')[1].firstChild,start);
+   getSelection().collapse(a.querySelectorAll('pre code')[start>=78?2:1].firstChild,start>=78?start-78:start);
   },start);
   for(const key of keys){
-   await page.keyboard.press((control?'Control+':'')+'Shift+Arrow'+key);
+   await page.keyboard.press((control?'Control+':'')+'Shift+'+(key==='Home'||key==='End'?key:'Arrow'+key));
    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
    trace.push(await answer.evaluate(a=>{
     const s=getSelection(),data=new DataTransfer();
@@ -64,13 +75,13 @@ async function measure(page,direction=false){
  try{
   const page=await browser.newPage({viewport:{width:876,height:839}});
   await seed(page);
-  for(const direction of [false,true]){
+  for(const mode of ['keys','direction','home']){
    // The DOM exposes only one collapsed caret per hard break. Exercise
    // the other visual position with a real Shift+Right selection.
-   const ref=direction
+   const ref=mode==='home'?require('../../tests/performance-baselines/macos-ai-fence-home-20261214/kuma.json'):mode==='direction'
     ?require('../../tests/performance-baselines/macos-ai-fence-direction-20261214/kuma.json').filter((_,i)=>i>=60||i%4<2)
     :require('../../tests/performance-baselines/macos-ai-fence-keys-20261214/kuma.json');
-   const trace=await measure(page,direction);
+   const trace=await measure(page,mode);
    assert.equal(trace.length,ref.length);
    trace.forEach(({range,copy,offset,focus},i)=>{
     assert.deepEqual({range,copy},ref[i],'key '+i);
