@@ -50,10 +50,13 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
   await page.keyboard.down('Space');
   assert.equal(await page.evaluate(()=>activations),0);
   await page.keyboard.up('Space');
-  assert.equal(await page.evaluate(()=>activations),1);
+  assert.equal(await page.evaluate(()=>activations),0);
   await page.keyboard.down('Space');
   await footer.focus();
   await page.keyboard.up('Space');
+  assert.equal(await page.evaluate(()=>activations),0);
+  assert.ok(await retry.isVisible());
+  await retry.press('Enter');
   assert.equal(await page.evaluate(()=>activations),1);
   await retry.hover();
   const appearance=()=>retry.evaluate(b=>{

@@ -189,20 +189,74 @@ import QuartzCore
     }
 }
 
-@MainActor final class AIPracticeActionButton: AIComposerItemButton {
+/// Buttons in the reply footer share WPF activation and rendering semantics.
+@MainActor class AIReplyActionButton: AIComposerItemButton {
+    private var hover = false
+    private var tracking: NSTrackingArea?
+    var available: Bool { isEnabled }
+
+    override var isEnabled: Bool {
+        didSet { if oldValue != isEnabled { availabilityChanged() } }
+    }
+
+    func availabilityChanged() {
+        if !available { cancelSpacePress() }
+        needsDisplay = true
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        guard tracking == nil else { return }
+        let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseEnteredAndExited],
+                                  owner: self, userInfo: nil)
+        tracking = area
+        addTrackingArea(area)
+    }
+
+    override func mouseEntered(with event: NSEvent) { hover = true; needsDisplay = true }
+    override func mouseExited(with event: NSEvent) { hover = false; needsDisplay = true }
+    override func highlight(_ flag: Bool) { super.highlight(flag); needsDisplay = true }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
+
+    override func keyDown(with event: NSEvent) {
+        if [36, 49, 76].contains(event.keyCode),
+           event.modifierFlags.intersection([.shift, .control, .option, .command]).isEmpty {
+            guard available, !isHiddenOrHasHiddenAncestor else { return }
+            if event.keyCode != 49 { fire?(); return }
+        }
+        // Space activates on release and is cancelled when focus moves away.
+        super.keyDown(with: event)
+    }
+
+    func drawButton(_ context: CGContext, palette: Palette, content: () -> Void) {
+        context.saveGState()
+        let opacity: CGFloat = !available ? 0.4 : isHighlighted ? 0.7 : 1
+        if opacity < 1 {
+            context.setAlpha(opacity)
+            context.beginTransparencyLayer(auxiliaryInfo: nil)
+        }
+        if available && hover {
+            palette.composerChoiceHover.setFill()
+            NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
+        }
+        content()
+        if opacity < 1 { context.endTransparencyLayer() }
+        context.restoreGState()
+    }
+}
+
+@MainActor final class AIPracticeActionButton: AIReplyActionButton {
     private var palette = Palette(dark: true)
     private var ink: CTLine?
     private var accent = false
-    private var hover = false
-    private var tracking: NSTrackingArea?
     private var styledTitle: String?
     // Native disabling would make AppKit drop the responder before the footer is ready.
-    var keepsDisabledFocus = false { didSet { if oldValue != keepsDisabledFocus { needsDisplay = true } } }
+    var keepsDisabledFocus = false { didSet { if oldValue != keepsDisabledFocus { availabilityChanged() } } }
+    override var available: Bool { isEnabled && !keepsDisabledFocus }
     override var isFlipped: Bool { true }
-    override var isEnabled: Bool { didSet { if oldValue != isEnabled { needsDisplay = true } } }
-    override func isAccessibilityEnabled() -> Bool { !keepsDisabledFocus && super.isAccessibilityEnabled() }
+    override func isAccessibilityEnabled() -> Bool { available && super.isAccessibilityEnabled() }
 
-    var advance: CGFloat { (ink.map { CGFloat(CTLineGetTypographicBounds($0, nil, nil, nil)) } ?? 0) + (accent ? 20 : 18) }
+    var advance: CGFloat { (ink.map { CGFloat(CTLineGetTypographicBounds($0, nil, nil, nil)) } ?? 0) + 20 }
 
     func style(_ palette: Palette, accent: Bool) {
         if styledTitle == title, self.palette.dark == palette.dark, self.accent == accent { return }
@@ -210,50 +264,23 @@ import QuartzCore
         self.palette = palette
         self.accent = accent
         ink = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label(title, size: 15,
-            ink: accent ? palette.practiceGrade : palette.muted))
+            ink: accent ? palette.chatHeading : palette.muted))
         needsDisplay = true
-    }
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if tracking != nil { return }
-        let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseEnteredAndExited], owner: self, userInfo: nil)
-        tracking = area
-        addTrackingArea(area)
-    }
-    override func mouseEntered(with event: NSEvent) { hover = true; needsDisplay = true }
-    override func mouseExited(with event: NSEvent) { hover = false; needsDisplay = true }
-    override func highlight(_ flag: Bool) { super.highlight(flag); needsDisplay = true }
-
-    override func keyDown(with event: NSEvent) {
-        if [36, 49, 76].contains(event.keyCode),
-           event.modifierFlags.intersection([.shift, .control, .option, .command]).isEmpty {
-            if !event.isARepeat, isEnabled { performClick(nil) }
-        } else { super.keyDown(with: event) }
     }
 
     override func draw(_ dirtyRect: NSRect) {
         guard let ink, let context = NSGraphicsContext.current?.cgContext else { return }
-        let available = isEnabled && !keepsDisabledFocus
-        let opacity: CGFloat = !available ? 0.45 : isHighlighted ? 0.72 : 1
-        let outline = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 4, yRadius: 4)
-        if available && hover {
-            palette.composerChoiceHover.setFill()
-            outline.fill()
-        }
-        if accent {
-            palette.practiceGrade.withAlphaComponent(opacity).setStroke()
+        drawButton(context, palette: palette) {
+            (accent ? palette.chatHeading : palette.muted).setStroke()
+            let outline = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 3.5, yRadius: 3.5)
             outline.lineWidth = 1
             outline.stroke()
+            let glyphs = CTLineGetBoundsWithOptions(ink, .useGlyphPathBounds)
+            context.clip(to: bounds.insetBy(dx: 1, dy: 1))
+            context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
+            context.textPosition = NSPoint(x: 10, y: bounds.midY + glyphs.midY - 0.15)
+            CTLineDraw(ink, context)
         }
-        let glyphs = CTLineGetBoundsWithOptions(ink, .useGlyphPathBounds)
-        context.saveGState()
-        context.clip(to: bounds.insetBy(dx: 1, dy: 1))
-        context.setAlpha(opacity)
-        context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
-        context.textPosition = NSPoint(x: accent ? 10 : 9, y: bounds.midY + glyphs.midY - 0.15)
-        CTLineDraw(ink, context)
-        context.restoreGState()
     }
 }
 

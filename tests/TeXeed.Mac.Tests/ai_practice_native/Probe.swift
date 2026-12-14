@@ -103,6 +103,12 @@ import CoreText
             self.textField("answer", in: view) != nil && self.button("确认并继续", in: view) != nil
         }
         trace("native fields and footer found")
+        if flags.contains("--end-waiting") {
+            try await verifyWaitingStop(path, view: view, window: window)
+            controller.close()
+            await controller.finishCleanup()
+            return
+        }
         let confirm = button("确认并继续", in: view)!
         precondition(!confirm.isEnabled)
         let initial = await snapshot(path)
@@ -208,8 +214,8 @@ import CoreText
             let row = frame("TeXeed.AI.PracticeReplyRow"), rule = frame("TeXeed.AI.PracticeReplyRule")
             guard modern, let row, let rule, let end,
                   abs(row[0] - 56) < 0.35 && abs(row[2] - 802) < 0.35 && row[3] == 28,
-                  abs(rect.minX - 155) < 0.35 && abs(rect.width - 95) < 0.35 && rect.height == 28,
-                  abs(end.minX - 258) < 0.35 && abs(end.width - 78) < 0.35 && end.height == 28,
+                  abs(rect.minX - 175) < 0.35 && abs(rect.width - 95) < 0.35 && rect.height == 28,
+                  abs(end.minX - 278) < 0.35 && abs(end.width - 80) < 0.35 && end.height == 28,
                   abs(rule[1] - row[1] - 44) < 0.35 && rule[3] == 1,
                   oldConfirm.toolTip == "提交这道题的答案，在本轮继续"
             else { throw BridgeError(message:"KUMA waiting footer mismatch: \(String(describing: row)), \(String(describing: rule)), \(rect), \(String(describing: end))") }
@@ -287,8 +293,14 @@ import CoreText
         }
         let initialBytes = heapBytes()
         let start = ProcessInfo.processInfo.systemUptime
-        click(oldConfirm)
-        click(oldConfirm)
+        if flags.contains("--space-confirm") {
+            try pressSpace(oldConfirm, window: window, down: true)
+            guard oldConfirm.isHighlighted else { throw BridgeError(message: "Space did not hold confirm") }
+            try pressSpace(oldConfirm, window: window, down: false)
+        } else {
+            click(oldConfirm)
+            click(oldConfirm)
+        }
         if recordsFocus && !measuring {
             guard window.firstResponder === oldConfirm, labels("等待 AI 响应", in: reader).isEmpty else {
                 throw BridgeError(message: "The source controls changed before continuation was accepted.")
@@ -569,7 +581,7 @@ import CoreText
         let files = FileManager.default
         let composer = views(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }!
         let send = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "发送" }!
-        let stop = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "停止" }!
+        let stop = views(view).compactMap { $0 as? NSButton }.first { $0.title == "停止" }!
         func prepare(_ text: String) {
             _ = window.makeFirstResponder(composer)
             composer.insertText(text, replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
@@ -663,7 +675,7 @@ import CoreText
         }
         let composer = views(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }!
         let send = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "发送" }!
-        let stop = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "停止" }!
+        let stop = views(view).compactMap { $0 as? NSButton }.first { $0.title == "停止" }!
         try await until("ready to send an ordinary practice submission") { send.isEnabled }
         _ = window.makeFirstResponder(composer)
         composer.insertText("这是一轮独立的普通讨论。", replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
@@ -781,7 +793,7 @@ import CoreText
         let finish = URL(fileURLWithPath: CommandLine.arguments[4])
         let composer = views(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }!
         let send = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "发送" }!
-        let stop = views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "停止" }!
+        let stop = views(view).compactMap { $0 as? NSButton }.first { $0.title == "停止" }!
         try await until("ready to start another discussion") { send.isEnabled }
         _ = window.makeFirstResponder(composer)
         composer.insertText("这是一轮独立的讨论。", replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
@@ -843,7 +855,7 @@ import CoreText
             let received = views(view).compactMap { $0 as? AIReadingTextView }.contains { $0.string.contains("讨论已完成。") }
             let text = textField("answer", in: view)
             let shown = text?.currentEditor()?.string ?? text?.stringValue
-            return (stopping ? stop.isHidden : received) && shown == expected &&
+            return (stopping ? stop.toolTip == "停止等待并结束本轮" : received) && shown == expected &&
                 button("确认并继续", in: view)?.isEnabled == true
         }
         try await Task.sleep(for: .milliseconds(120))
@@ -943,6 +955,53 @@ import CoreText
         if !recordBaseline && unpublished {
             throw BridgeError(message: "Unpublished same-round output appeared before the bridge completed.")
         }
+    }
+
+    @MainActor static func pressSpace(_ button: NSButton, window: NSWindow, down: Bool) throws {
+        guard let event = NSEvent.keyEvent(with: down ? .keyDown : .keyUp, location: .zero, modifierFlags: [],
+            timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: " ",
+            charactersIgnoringModifiers: " ", isARepeat: false, keyCode: 49) else { throw BridgeError(message: "Space") }
+        if down { button.keyDown(with: event) } else { button.keyUp(with: event) }
+    }
+
+    @MainActor static func verifyWaitingStop(_ path: String, view: AIWorkspaceView, window: NSWindow) async throws {
+        let composer = views(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }!
+        func edit(_ text: String) {
+            _ = window.makeFirstResponder(composer)
+            composer.insertText(text, replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
+        }
+        func lamps() -> Int { views(view).filter { $0 is AIPracticeLamp && !$0.isHiddenOrHasHiddenAncestor }.count }
+        guard lamps() == 2, button("发送", in: view) != nil else { throw BridgeError(message: "Missing pending exercises") }
+        edit("  ")
+        guard let stop = button("停止", in: view), stop.toolTip == "停止等待并结束本轮",
+              button("发送", in: view) == nil else { throw BridgeError(message: "Whitespace should offer stop") }
+        edit("独立的新问题")
+        guard button("发送", in: view) != nil && button("停止", in: view) == nil else {
+            throw BridgeError(message: "New message did not restore Send")
+        }
+        edit("")
+        click(stop)
+        try await until("only the latest waiting turn ends") {
+            guard let turns = await snapshot(path)?.conversations.first?.turns else { return false }
+            return turns.count == 3 && turns[0].form?.state == .waiting && turns[1].form?.state == .finished &&
+                lamps() == 1 && button("停止", in: view) != nil
+        }
+        edit("结束时保留这份草稿")
+        let end = button("结束本轮", in: view)!
+        _ = window.makeFirstResponder(end)
+        try pressSpace(end, window: window, down: true)
+        _ = window.makeFirstResponder(composer)
+        try pressSpace(end, window: window, down: false)
+        guard lamps() == 1, !end.isHighlighted else { throw BridgeError(message: "Blur failed to cancel end") }
+        _ = window.makeFirstResponder(end)
+        try pressSpace(end, window: window, down: true)
+        try pressSpace(end, window: window, down: false)
+        try await until("remaining turn closed with draft preserved") {
+            let c = await snapshot(path)?.conversations.first
+            return c?.turns.first?.form?.state == .finished && c?.draft == composer.string &&
+                composer.string == "结束时保留这份草稿" && lamps() == 0 && button("发送", in: view) != nil
+        }
+        print("PASS latest waiting turn, whitespace, draft, end on Space release and cancel on blur")
     }
 
     @MainActor static func click(_ button: NSButton) {

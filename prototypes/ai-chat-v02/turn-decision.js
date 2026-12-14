@@ -40,7 +40,7 @@ window.turnDecision=(()=>{
     const question=turn.decision;
     if(!question||question.confirmed)return '';
     const ready=!!question.draft?.trim(),tip=ready?'提交这道题的答案，在本轮继续':'请先填写或选择答案';
-    return '<span role="status">等待你确认答案</span><div class="decision-actions" data-decision="'+esc(question.id)+'">'+
+    return pendingStatusHtml({pendingStatus:'等待你确认答案'})+'<div class="decision-actions" data-decision="'+esc(question.id)+'">'+
       '<button type="button" data-decision-action="confirm" title="'+tip+'"'+(ready&&!running?'':' disabled')+'>确认并继续</button>'+
       '<button type="button" data-decision-action="cancel"'+(running?' disabled':'')+'>结束本轮</button></div>';
   }
@@ -53,8 +53,9 @@ window.turnDecision=(()=>{
     if(answer)answer.insertAdjacentHTML('beforebegin',html(turn));
     else segments.insertAdjacentHTML('beforeend',html(turn));
     footer.classList.toggle('awaiting-decision',!turn.decision?.confirmed);
-    if(running?.turn===turn){footer.innerHTML=pendingStatusHtml(running);alignPendingIndicator();}
-    else footer.innerHTML=footerHtml(turn);
+    footer.innerHTML=running?.turn===turn?pendingStatusHtml(running):footerHtml(turn);
+    alignPendingIndicator();
+    updateComposerAction();
   }
   function finish(turn,cancelled=false){
     const question=turn.decision;
@@ -201,11 +202,15 @@ window.turnDecision=(()=>{
       startContinuation(current(),turn,button);
       return;
     }
+    end(turn,event);
+  });
+  function end(turn,event){
+    if(running||!turn.decision||turn.decision.confirmed)return;
     const undo=finish(turn,true);
     if(!persist()){undo();return;}
-    consumeActionClick(event,turn);
+    if(event)consumeActionClick(event,turn);
     document.querySelector('.app')?.focus({preventScroll:true});
     renderTurns();
-  });
-  return {html,footerHtml,finish,wait,showWait,restore,interrupt,retry,requestHistory,draftFocus,restoreDraftFocus};
+  }
+  return {html,footerHtml,finish,end,wait,showWait,restore,interrupt,retry,requestHistory,draftFocus,restoreDraftFocus};
 })();

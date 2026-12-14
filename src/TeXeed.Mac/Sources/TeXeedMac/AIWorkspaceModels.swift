@@ -383,6 +383,7 @@ struct AIReference: Decodable, Equatable {
     let selectionLocked: Bool
     let sourceConversationId: String?
     var attachmentOnly: Bool? = nil
+    var hasReferenceContent: Bool? = nil
     let answerAnchor: AIAnswerAnchor?
     let sources: [AISourceQuote]
     let pdfPath: String?

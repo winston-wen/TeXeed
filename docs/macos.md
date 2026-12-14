@@ -387,7 +387,7 @@ AI 阅读区的纵向滚动条宽 14 点，贴齐分栏右边缘。视口左缘�
 
 拖动 AI 分栏改宽时，正文按现有滚动坐标重新排版。按住分隔器时不会滚动阅读区，松手后恢复滚轮输入。底栏按模型、权限和连接名所需宽度决定何时分行，引用与附件按所在栏的可用宽度裁切。在 520 点宽的复测夹具中，底栏保持 39 点高。 [两端改宽、裁切和阅读位置](../tests/performance-baselines/macos-ai-reader-width-20261209/README.md)
 
-「↻ 重试」与中止时间同排，左侧留 12 点。放不下时整颗按钮在时间下方另起一行，仍留 12 点。Tab 从状态进入按钮，Shift+Tab 从按钮回到状态。空格按下时显示按压态，松开时重试，期间移走焦点会取消。回车在按下时激活。悬停保留浅金色文字，按压时文字和背景一起降至 70% 不透明度。[窄栏、按键与颜色实测](../tests/performance-baselines/macos-ai-retry-wrap-20261214/)
+「↻ 重试」与中止时间同排，左侧留 12 点。放不下时整颗按钮在时间下方另起一行，仍留 12 点。Tab 从状态进入按钮，Shift+Tab 从按钮回到状态。按钮获得焦点后，按下、长按及松开空格均不显示按压态，不触发重试或折叠。点击或按回车可重试。悬停保留浅金色文字，按压时文字和背景一起降至 70% 不透明度。[窄栏、按键与颜色实测](../tests/performance-baselines/macos-ai-retry-wrap-20261214/)
 
 HTTP 会话最后一个中止轮在时间旁提供原位的「↻ 重试」。新轮定位到阅读区后，键盘焦点仍在旧轮的页脚；独立草稿和暂停队列不变。其发送和保存行为见[共同说明](ai-workspace.md)。[KUMA 页脚与落盘对照](../tests/performance-baselines/windows-ai-composer-2235abb6/manual-retry.md) · [原生回环复测](../tests/TeXeed.Mac.Tests/ai_manual_retry_native/run.py)
 
@@ -597,7 +597,7 @@ AI 阅读区的鼠标拖动沿用[共同说明](ai-workspace.md)。双键捕获�
 
 审批窗可以与项目来回切换。关闭仍有焦点的审批窗时，项目窗口重新获得焦点。若已切回项目输入框或其他窗口，取消审批请求后保留当前焦点和选区。 [AppKit 窗口激活实测](../tests/performance-baselines/macos-ai-approval-activation-20261208/)
 
-「等待你确认答案」在当前轮页脚，同一行依次显示确认和结束按钮。确认后焦点回工作区，同一页脚切换为等待或生成状态，题目和其他草稿不换位置。[KUMA 坐标及原生回环复测](../tests/performance-baselines/macos-ai-practice-footer-20261207/)
+「等待你确认答案」右侧保留状态灯，随后依次排列「确认并继续」和带边框的「结束本轮」。窄栏按控件整体换行。这两个按钮按回车立即执行，按空格松开时执行，松开前移焦会取消。底栏停止和发送的切换见[练习规则](ai-workspace.md)。[等待与重试的按键和布局复测](../tests/performance-baselines/macos-ai-waiting-actions-20261214/)确认后焦点回工作区，同一页脚切换为等待或生成状态，题目和其他草稿不换位置。[KUMA 坐标及原生回环复测](../tests/performance-baselines/macos-ai-practice-footer-20261207/)
 
 练习确认后，分段压缩、网络重试和等待响应共用原轮的进度栏。每次状态变化都按当前栏宽重排文字和末尾绿灯。只有行数改变时才更新正文中的占位高度。焦点留在窗口，向前阅读时保持正文位置。[KUMA、AppKit 与原型复测](../tests/performance-baselines/macos-ai-practice-compression-20261214/)
 

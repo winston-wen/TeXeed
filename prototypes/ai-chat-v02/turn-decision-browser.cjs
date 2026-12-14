@@ -27,10 +27,10 @@ module.exports=async function checkTurnDecision(page){
   const secondary=await waitingFooter.getByRole('button',{name:'结束本轮',exact:true}).boundingBox();
   const rule=await turn.locator('.turn-footer .answer-divider').boundingBox();
   const near=(a,b)=>assert(Math.abs(a-b)<0.4,`${a} differs from ${b}`);
-  near(row.height,28);near(primary.x-row.x,99);near(primary.width,95);
-  near(secondary.x-row.x,202);near(secondary.width,78);near(rule.y-row.y,44);
+  near(row.height,28);near(primary.x-row.x,119);near(primary.width,95);
+  near(secondary.x-row.x,222);near(secondary.width,80);near(rule.y-row.y,44);
   assert.equal(await confirm.getAttribute('title'),'请先填写或选择答案');
-  assert.equal(await lamp.count(),0);
+  assert.equal(await lamp.count(),1);
   const id=await turn.getAttribute('id');
   await form.getByLabel('一步步推导').check();await form.getByLabel('先看例子').check();
   assert.equal(await page.evaluate(()=>current().turns[0].decisions),undefined);

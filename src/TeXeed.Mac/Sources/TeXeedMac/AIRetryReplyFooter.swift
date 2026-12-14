@@ -143,11 +143,9 @@ import CoreText
     }
 }
 
-@MainActor private final class AIRetryReplyButton: AIComposerItemButton {
+@MainActor private final class AIRetryReplyButton: AIReplyActionButton {
     private var palette = Palette(dark: true)
-    private var hover = false
     private var line: CTLine?
-    private var tracking: NSTrackingArea?
     var traverse: ((Bool) -> Bool)?
     var commandWidth: CGFloat { (line.map { CGFloat(CTLineGetTypographicBounds($0, nil, nil, nil)) } ?? 41) + 8 }
 
@@ -157,50 +155,27 @@ import CoreText
         needsDisplay = true
     }
 
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        guard tracking == nil else { return }
-        let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseEnteredAndExited],
-                                  owner: self, userInfo: nil)
-        tracking = area
-        addTrackingArea(area)
+    // A focused retry must consume Space before either the button or the footer can act.
+    override func keyUp(with event: NSEvent) {
+        if event.keyCode != 49 { super.keyUp(with: event) }
     }
-    override func mouseEntered(with event: NSEvent) { hover = true; needsDisplay = true }
-    override func mouseExited(with event: NSEvent) { hover = false; needsDisplay = true }
-    override func highlight(_ flag: Bool) { super.highlight(flag); needsDisplay = true }
-    override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
 
     override func keyDown(with event: NSEvent) {
+        if event.keyCode == 49 { return }
         let modifiers = event.modifierFlags
         if event.keyCode == 48, modifiers.intersection([.command, .option, .control]).isEmpty,
            traverse?(modifiers.contains(.shift)) == true { return }
-        // WPF activates on each Enter key-down while the retry command is still available.
-        if [36, 76].contains(event.keyCode),
-           modifiers.intersection([.command, .option, .control, .shift]).isEmpty {
-            if isEnabled && !isHiddenOrHasHiddenAncestor { fire?() }
-            return
-        }
-        // ActionButton releases Space on key-up and cancels it on focus loss.
         super.keyDown(with: event)
     }
 
     override func draw(_ dirtyRect: NSRect) {
         guard let line, let cg = NSGraphicsContext.current?.cgContext else { return }
-        cg.saveGState()
-        if isHighlighted {
-            cg.setAlpha(0.7)
-            cg.beginTransparencyLayer(auxiliaryInfo: nil)
+        drawButton(cg, palette: palette) {
+            cg.clip(to: bounds)
+            cg.textMatrix = isFlipped ? CGAffineTransform(scaleX: 1, y: -1) : .identity
+            let rise: CGFloat = 13.326
+            cg.textPosition = CGPoint(x: 4, y: isFlipped ? rise : bounds.height - rise)
+            CTLineDraw(line, cg)
         }
-        if hover {
-            palette.composerChoiceHover.setFill()
-            NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
-        }
-        cg.clip(to: bounds)
-        cg.textMatrix = isFlipped ? CGAffineTransform(scaleX: 1, y: -1) : .identity
-        let rise: CGFloat = 13.326
-        cg.textPosition = CGPoint(x: 4, y: isFlipped ? rise : bounds.height - rise)
-        CTLineDraw(line, cg)
-        if isHighlighted { cg.endTransparencyLayer() }
-        cg.restoreGState()
     }
 }

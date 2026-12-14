@@ -123,15 +123,19 @@ import AppKit
                 if space {
                     try check(window.makeFirstResponder(retry), "Cannot focus retry")
                     retry.keyDown(with: down)
-                    try check(retry.isHighlighted && Self.button("停止", view) == nil, "Retry sent on key-down")
+                    try check(!retry.isHighlighted && Self.button("停止", view) == nil, "Retry sent on key-down")
                     _ = window.makeFirstResponder(footer)
                     _ = window.makeFirstResponder(retry)
                     retry.keyUp(with: up)
                     try check(!retry.isHighlighted && Self.button("停止", view) == nil, "Blur did not cancel Space")
                     retry.keyDown(with: down)
+                    retry.keyDown(with: down)
+                    retry.keyUp(with: up)
+                    try check(window.firstResponder === retry && !retry.isHighlighted &&
+                        Self.button("停止", view) == nil && !retry.isHiddenOrHasHiddenAncestor,
+                        "Space activated retry or folded the turn")
                 }
                 invoke = {
-                    if space { retry.keyUp(with: up); return }
                     if index == 0 { retry.performClick(nil); return }
                     _ = window.makeFirstResponder(retry)
                     if let enter = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],

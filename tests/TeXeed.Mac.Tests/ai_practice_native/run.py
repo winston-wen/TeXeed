@@ -177,6 +177,14 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
     notebook = seed_notebook(project, home, scrolled="--focus-order" in retry_flags,
                              discussion_editing=discussion_editing, discussion_files=discussion_files,
                              ordinary_exercise=ordinary_exercise)
+    if "--end-waiting" in retry_flags:
+        book = json.loads(notebook.read_text())
+        turns = book["Conversations"][0]["Turns"]
+        duplicate = json.loads(json.dumps(turns[0]))
+        duplicate.update(Id="second-wait", PendingInputSegmentIds=["second-question"])
+        duplicate["Segments"][0]["Id"] = "second-question"
+        turns.insert(1, duplicate)
+        notebook.write_text(json.dumps(book, ensure_ascii=False))
     with ThreadingHTTPServer(("127.0.0.1", 0), Responses) as server:
         server.payloads = []
         server.entered, server.release, server.finish = sandbox / "entered", sandbox / "release", sandbox / "finish"
@@ -216,6 +224,9 @@ def check(bridge, sandbox, binary, measure=False, retry_flags=()):
             print(process.stdout, end="")
             print(process.stderr, end="", file=sys.stderr)
             assert process.returncode == 0, process.returncode
+            if "--end-waiting" in retry_flags:
+                assert not server.payloads
+                return
             if "--unlock-at-send" in retry_flags:
                 conversation = json.loads(notebook.read_text())["Conversations"][0]
                 forms = conversation["Turns"][2]["texeedFormSubmissionsV1"]
@@ -332,6 +343,8 @@ def main():
     parser.add_argument("--wrapped", action="store_true")
     parser.add_argument("--layout-evidence", action="store_true")
     parser.add_argument("--connection-binding", action="store_true")
+    parser.add_argument("--space-confirm", action="store_true")
+    parser.add_argument("--end-waiting", action="store_true")
     parser.add_argument("--focus-order", action="store_true")
     parser.add_argument("--continue-reading", action="store_true")
     parser.add_argument("--record-continuation", action="store_true", help="sample baseline drift without asserting parity")
@@ -361,7 +374,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="texeed-native-practice-") as temporary:
         sandbox = Path(temporary).resolve()
         current = args.probe or build_probe(args.keep_probe or sandbox / "current", args.sources.resolve())
-        retry_flags = ["--" + name.replace("_", "-") for name in ("record_retry", "legacy_retry", "user_stop", "narrow",
+        retry_flags = ["--" + name.replace("_", "-") for name in ("end_waiting", "space_confirm", "record_retry", "legacy_retry", "user_stop", "narrow",
                        "wrapped", "layout_evidence", "connection_binding", "focus_order", "continue_reading", "record_continuation",
                        "discussion_editing", "discussion_stop", "discussion_files", "ordinary_exercise", "record_discussion",
                        "unlock_transition", "record_unlock_transition", "unlock_at_send", "record_unlock_at_send")

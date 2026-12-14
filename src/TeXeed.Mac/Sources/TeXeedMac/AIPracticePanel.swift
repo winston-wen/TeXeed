@@ -235,7 +235,7 @@ struct AIPracticeState: Decodable, Equatable {
         let continuing = phase != nil
         footer.isHidden = !continuing && !waiting
         let stamp = phase ?? (waiting ? "等待你确认答案" : "")
-        notice.display(stamp, progress: continuing, palette: palette)
+        notice.display(stamp, progress: waiting || continuing, palette: palette)
         notice.isHidden = stamp.isEmpty
         if continuing, window?.firstResponder === confirmButton { footer.focusProgress() }
         let retainsFocus = busy && waiting && !continuing && window?.firstResponder === confirmButton

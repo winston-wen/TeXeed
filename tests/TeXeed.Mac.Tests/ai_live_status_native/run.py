@@ -21,9 +21,11 @@ def main():
     cli.add_argument("--executable", type=Path)
     cli.add_argument("--debug", action="store_true")
     cli.add_argument("--pairs", type=int, default=0)
-    cli.add_argument("--retry", action="store_true", help="exercise the stopped reply footer")
+    modes = cli.add_mutually_exclusive_group()
+    modes.add_argument("--decision", action="store_true", help="exercise the practice decision footer")
+    modes.add_argument("--retry", action="store_true", help="exercise the stopped reply footer")
     args = cli.parse_args()
-    source = "Retry.swift" if args.retry else "Probe.swift"
+    source = "Retry.swift" if args.retry or args.decision else "Probe.swift"
     args.output.mkdir(parents=True, exist_ok=True)
     here = Path(tempfile.mkdtemp(prefix="reply-foot-", dir=args.output.resolve()))
     print("Evidence:", here, flush=True)
@@ -53,8 +55,10 @@ def main():
             home.mkdir()
             env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(home/"core"))
             # Validate the candidate during warmup, then time the same sampling path on both sides.
-            record = label == "baseline" or (args.retry and i > 0)
+            record = label == "baseline" or ((args.retry or args.decision) and i > 0)
             command = [exe.resolve(), *(["--record"] if record else [])]
+            if args.decision:
+                command.append("--decision")
             value = subprocess.run(command, env=env, capture_output=True, text=True, timeout=25)
             (home/"run.log").write_text(value.stderr)
             if value.returncode:

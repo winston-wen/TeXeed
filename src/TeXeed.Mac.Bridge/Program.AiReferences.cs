@@ -525,7 +525,7 @@ internal static partial class Program
         return new
         {
             entry.Id, entry.Title, entry.State, Text = entry.Question, Selected = entry.ReferenceSelected, Protected = origin,
-            AttachmentOnly = !entry.HasReference && entry.HasAttachments,
+            AttachmentOnly = !entry.HasReference && entry.HasAttachments, HasReferenceContent = AiAnnotationSubmission.HasContent(entry),
             OwnerId = ownerId, ReadingNumber = readingNumber, EntryNumber = entryNumber,
             SelectionLocked = false, SourceConversationId = source?.Id,
             entry.AnswerAnchor, CitationHistory = citationHistory, entry.Sources, PdfPath = pdfPath,

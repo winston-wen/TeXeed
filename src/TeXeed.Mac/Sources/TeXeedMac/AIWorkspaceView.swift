@@ -772,6 +772,11 @@ private extension NSAttributedString.Key {
         }
         readingScope = nextScope
         current = next
+        // Resolve the newest waiting turn once per notebook update, not on each keystroke.
+        waitingTurn = next?.turns.last(where: { $0.form?.state == .waiting })?.id
+        hasSelectedReference = next?.references.contains {
+            $0.selected && $0.attachmentOnly != true && $0.hasReferenceContent != false
+        } == true
         let scrollToEnd = followsLiveReply
         if completingReply { setActivity("", sending: false, redrawTranscript: false) }
         if replacingConversation {
@@ -1499,6 +1504,12 @@ private extension NSAttributedString.Key {
         effortButton.moveChoice = { [weak self] step in if let self { onAdjacentModel?(.effort, effortButton, step) } }
         stopButton.fire = { [weak self] in
             guard let self else { return }
+            if let turn = composerWaitingTurn {
+                if window?.firstResponder === stopButton, let window { _ = window.makeFirstResponder(window) }
+                onPracticeAction?(turn, .cancel)
+                return
+            }
+            guard isSending else { return }
             if continuingPractice, let window, window.firstResponder === stopButton { _ = window.makeFirstResponder(window) }
             onStop?()
         }
@@ -7112,14 +7123,28 @@ private extension NSAttributedString.Key {
         }
     }
 
+    private var waitingTurn: String?
+    private var hasSelectedReference = false
+    private var composerWaitingTurn: String? {
+        guard !isSending, let waitingTurn, !hasSelectedReference,
+              composer.string.first(where: { !$0.isWhitespace }) == nil else { return nil }
+        return waitingTurn
+    }
+
     private func refreshSend() {
         steerButton.isEnabled = current != nil && !savingFollowUps && isSending && canSteer
         queueButton.isEnabled = current != nil && !savingFollowUps && isSending
-        let ready = !preferencesBusy && current != nil && !savingFollowUps && !isSending
+        let waiting = composerWaitingTurn != nil
+        let ready = !preferencesBusy && current != nil && !savingFollowUps && !isSending && !waiting
         sendButton.isEnabled = ready
         sendButton.isHidden = !ready
-        stopButton.isEnabled = isSending
-        stopButton.isHidden = !isSending
+        stopButton.isEnabled = isSending || waiting
+        stopButton.isHidden = !stopButton.isEnabled
+        let label = waiting ? "停止等待并结束本轮" : "停止回答"
+        if stopButton.toolTip != label {
+            stopButton.toolTip = label
+            stopButton.setAccessibilityLabel(label)
+        }
     }
 
     private func send() {

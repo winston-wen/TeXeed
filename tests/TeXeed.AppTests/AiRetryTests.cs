@@ -81,6 +81,15 @@ internal static partial class Program
                 composer.Text = "下一条草稿"; var pending = new AiEntry { Question = "尚未发送的批注" }; panel.AddEntry(pending);
                 fixture.ProgramFailure = false;
                 var retryButton = Descendants<Button>(panel).Single(b => System.Windows.Automation.AutomationProperties.GetName(b) == "重试本轮" && b.IsVisible);
+                var requestsBeforeSpace = fixture.ResponseRequests;
+                foreach (var keyEvent in new[] { UIElement.PreviewKeyDownEvent, UIElement.PreviewKeyDownEvent, UIElement.PreviewKeyUpEvent })
+                {
+                    var space = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                        PresentationSource.FromVisual(retryButton), Environment.TickCount, System.Windows.Input.Key.Space) { RoutedEvent = keyEvent };
+                    retryButton.RaiseEvent(space);
+                    Check(space.Handled && !retryButton.IsPressed && retryButton.IsVisible && !panel.HasActiveOperation &&
+                        fixture.ResponseRequests == requestsBeforeSpace, "Space must not activate retry or fold the turn.");
+                }
                 retryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 retryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 var until = DateTime.UtcNow.AddSeconds(5);

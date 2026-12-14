@@ -86,8 +86,12 @@ struct Palette {
         if isEnabled { invoke() }
     }
 
-    override func resignFirstResponder() -> Bool {
+    func cancelSpacePress() {
         if spacePressed { spacePressed = false; highlight(false) }
+    }
+
+    override func resignFirstResponder() -> Bool {
+        cancelSpacePress()
         return super.resignFirstResponder()
     }
 
