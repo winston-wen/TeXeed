@@ -23,7 +23,7 @@ import CoreText
     private let detailsButton = AIItemsDisclosure("查看上下文")
     private let context = NSStackView()
     private let editor = AICommentTextView()
-    private let textScroll = CommentScroll()
+    private let textScroll = FieldScroll()
     private let rule = NSView()
     private let images = NSStackView()
     private var textHeight: NSLayoutConstraint!
@@ -353,7 +353,7 @@ import CoreText
     }
 
     // The editor lives in a nonactivating popup. Keyboard focus takes priority over hover.
-    private final class CommentScroll: AIReferenceScroll {
+    private class FieldScroll: AIReferenceScroll {
         private static let hoverBorder = NSColor(srgbRed: 126/255, green: 180/255, blue: 234/255, alpha: 1).cgColor
         private static let focusBorder = Palette(dark: true).practiceFieldFocus.cgColor
         var normalBorder: CGColor? { didSet { updateBorder() } }
@@ -396,15 +396,26 @@ import CoreText
         }
     }
 
-    private final class SourceScroll: AIReferenceScroll {
-        let text = NSTextView()
+    private final class SourceText: NSTextView {
+        override func becomeFirstResponder() -> Bool {
+            guard super.becomeFirstResponder() else { return false }
+            (enclosingScrollView as? FieldScroll)?.focused = true
+            return true
+        }
+        override func resignFirstResponder() -> Bool {
+            guard super.resignFirstResponder() else { return false }
+            (enclosingScrollView as? FieldScroll)?.focused = false
+            return true
+        }
+    }
+
+    private final class SourceScroll: FieldScroll {
+        let text = SourceText()
         private lazy var height = heightAnchor.constraint(equalToConstant: 31.29)
         func configure(_ source: String, palette: Palette) {
             borderType = .noBorder
             installRail()
             wantsLayer = true
-            layer?.borderWidth = 1
-            layer?.cornerRadius = 4
             layer?.masksToBounds = true
             text.isEditable = false
             text.isSelectable = true
@@ -432,10 +443,10 @@ import CoreText
 
         func theme(_ palette: Palette) {
             tintRail(dark: palette.dark)
-            backgroundColor = palette.editor
-            text.backgroundColor = palette.editor
+            backgroundColor = palette.sidebar
+            text.backgroundColor = palette.sidebar
             text.textColor = palette.chatInk
-            layer?.borderColor = palette.practiceGuide.cgColor
+            normalBorder = palette.line.cgColor
         }
 
         var changed: (() -> Void)?

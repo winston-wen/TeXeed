@@ -94,6 +94,8 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     });
     assert.deepEqual(formulas,[1,'公式 (3)']);
     const original=page.locator('.reference-original');
+    await original.hover();
+    assert.equal(await original.evaluate(n=>getComputedStyle(n).borderColor),'rgb(126, 180, 234)');
     assert.ok(Math.abs((await original.boundingBox()).height-31.29)<0.1);
     assert.equal(await page.locator('[data-entry=source] .branch-reference-state').innerText(),'待提交');
     for(let i=1;i<=5;i++){
@@ -101,6 +103,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       if(i===3){
         await page.keyboard.press('Escape');
         assert.ok(await original.evaluate(el=>el===document.activeElement));
+        assert.equal(await original.evaluate(n=>getComputedStyle(n).borderColor),'rgb(86, 157, 229)');
       }
       if(i===5)assert.equal(await focus(),'source');
     }

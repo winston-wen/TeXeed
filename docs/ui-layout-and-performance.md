@@ -3501,3 +3501,7 @@ Chrome 560 × 780 下，三次进度更新各等两帧，四批各取七样本�
 ### macOS 0.6.42 build 336 按练习来源和用途排版附件说明
 
 来源以灰色界面字形排在文件名上方，末行下留 4 DIP，标题和用途之间保留换行。[测量与回归](../tests/performance-baselines/macos-ai-form-origin-20261215/)
+
+### macOS 0.6.42 build 337 对齐引用只读来源框的焦点、悬停和背景
+
+来源框常态使用主题分隔线，悬停 #7EB4EA，焦点 #569DE5 优先。[测量与回归](../tests/performance-baselines/macos-ai-source-outline-20261215/)

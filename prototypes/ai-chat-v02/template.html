@@ -707,7 +707,9 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .entry-context-preview { display:block; position:relative; width:calc(100% - 2px); margin:1px; cursor:default; text-align:left; height:25.29px; border:0; padding:0 8px 0 21.06px; background:transparent; font:inherit }
 .entry-context-preview[aria-expanded=true] { margin-bottom:0 }
 .entry-context-body { padding:0 1px 1px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/17.29px var(--sans) }
-.reference-original { min-height:31.29px; max-height:140px; overflow:auto; padding:6px 10px; border:1px solid var(--line); border-radius:4px; user-select:text; cursor:text }
+.reference-original { min-height:31.29px; max-height:140px; overflow:auto; padding:6px 10px; border:1px solid var(--line); border-radius:0; background:var(--sidebar); outline:none; user-select:text; cursor:text }
+.composer-items .reference-original:hover { border-color:#7eb4ea }
+.composer-items .reference-original:focus { border-color:#569de5 }
 #entries::-webkit-scrollbar,.reference-original::-webkit-scrollbar { width:14px }
 #entries::-webkit-scrollbar-thumb,.reference-original::-webkit-scrollbar-thumb { background:var(--muted); border:4px solid transparent; background-clip:padding-box }
 .entry-context-body .pdf-region { margin-inline:auto; cursor:pointer }

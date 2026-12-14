@@ -611,12 +611,12 @@ import CoreText
                   "Missing initial border \(String(describing:outline(comment1))) \(comment1.bounds)")
         let focusBorder = Palette(dark:true).practiceFieldFocus.cgColor
         let hoverBorder = NSColor(srgbRed:126/255, green:180/255, blue:234/255, alpha:1).cgColor
-        func pointer(_ type: NSEvent.EventType) throws {
+        func pointer(_ type: NSEvent.EventType, target: NSView? = nil) throws {
             let event = try need(NSEvent.enterExitEvent(with:type, location:.zero, modifierFlags:[],
                 timestamp:0, windowNumber:referencePanel.windowNumber, context:nil,
                 eventNumber:0, trackingNumber:0, userData:nil), "Field pointer event")
-            if type == .mouseEntered { comment1.mouseEntered(with:event) }
-            else { comment1.mouseExited(with:event) }
+            if type == .mouseEntered { (target ?? comment1).mouseEntered(with:event) }
+            else { (target ?? comment1).mouseExited(with:event) }
         }
         try pointer(.mouseEntered)
         try check(outline(comment1)?.borderColor == hoverBorder && outline(comment1)?.cornerRadius == 0 &&
@@ -846,6 +846,9 @@ import CoreText
         let source = try need(all(firstRow).compactMap { $0 as? NSTextView }.first { !$0.isEditable && $0.string == "合成源文" }, "Read-only source")
         let state = try need(all(firstRow).compactMap { $0 as? NSTextField }.first { $0.stringValue == "待提交" }, "Reference state")
         let sourceBox = try need(source.enclosingScrollView,"Source box")
+        try check(outline(sourceBox)?.borderColor == normal && source.backgroundColor == Palette(dark:true).sidebar, "Source theme")
+        try pointer(.mouseEntered,target:sourceBox)
+        try check(outline(sourceBox)?.borderColor == hoverBorder, "Source hover")
         geometry["context"] = [box(sourceBox,in:referencePanel),box(state,in:referencePanel),box(comment1,in:referencePanel)]
         try matches(box(sourceBox,in:referencePanel),[17,139.45,432,31.29],tolerance:1.1)
         try matches([box(state,in:referencePanel)[0] + state.alignmentRectInsets.left,box(state,in:referencePanel)[1]],[17,170.74],tolerance:1.1)
@@ -855,7 +858,10 @@ import CoreText
             if step == 3 {
                 try key(53,characters:"\u{1b}",in:referencePanel)
                 try check(referencePanel.firstResponder === source && toggle.expanded, "Escape on source")
+                try check(outline(sourceBox)?.borderColor == focusBorder, "Source keyboard focus")
+                try pointer(.mouseExited,target:sourceBox)
             } else if step == 5 {
+                try check(outline(sourceBox)?.borderColor == normal, "Source blur")
                 try check(referencePanel.firstResponder === first && outline(comment1)?.borderColor == focusBorder, "Tab to comment")
                 try pointer(.mouseEntered)
                 try pointer(.mouseExited)
