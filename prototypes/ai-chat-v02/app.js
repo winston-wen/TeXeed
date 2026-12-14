@@ -872,6 +872,9 @@ function appendAttachments(c,files){
 let entriesOwner;
 for(const popup of document.querySelectorAll('.composer-items')){
  const action='button:not(.entry-context-preview)';
+ popup.addEventListener('keydown',event=>{
+  if(event.repeat&&event.target.matches(action)&&['Enter',' '].includes(event.key))event.preventDefault();
+ });
  popup.addEventListener('focusin',event=>{
   if(event.target.matches(action+':focus-visible'))
    event.target.append($('entries-heading').querySelector('.items-focus').cloneNode(true));

@@ -982,7 +982,26 @@ import CoreText
         try await until("Attachment selection saved") { try await stored(root).attachments.first?.selected == false }
         try check(panel() === attachmentPanel && attachmentPanel.firstResponder === fileCheck &&
                   (try? node(attachmentPanel,"AttachmentCheck.att-file") as NSButton) === fileCheck, "Escape or save moved attachment focus")
-        try click(try need(all(attachmentPanel.contentView!).compactMap { $0 as? NSButton }.first{ $0.title == "完成" }, "Done"))
+        func releaseSpace() throws {
+            NSApp.sendEvent(try need(NSEvent.keyEvent(with:.keyUp,location:.zero,modifierFlags:[],timestamp:0,
+                windowNumber:attachmentPanel.windowNumber,context:nil,characters:" ",charactersIgnoringModifiers:" ",
+                isARepeat:false,keyCode:49),"Space release"))
+        }
+        try check(attachmentPanel.makeFirstResponder(done), "Focus Done")
+        try key(49,characters:" ",in:attachmentPanel)
+        try check(panel() === attachmentPanel && done.isHighlighted, "Done closed on Space press")
+        try key(48,characters:"\t",in:attachmentPanel)
+        try releaseSpace()
+        try check(panel() === attachmentPanel && !done.isHighlighted,"Tab failed to cancel Space")
+        try key(48,characters:"\t",modifiers:.shift,in:attachmentPanel)
+        try key(36,characters:"\r",in:attachmentPanel)
+        try check(panel() == nil && window.firstResponder === window, "Return on Done")
+        attachments.performClick(nil)
+        try await until("Reopen for Space") { panel() === attachmentPanel }
+        try check(attachmentPanel.makeFirstResponder(done), "Focus reopened Done")
+        try key(49,characters:" ",in:attachmentPanel)
+        try check(panel() === attachmentPanel, "Premature close")
+        try releaseSpace()
         try check(panel() == nil && window.firstResponder === window, "Done did not return focus to the main window")
         controller.close()
         await controller.finishCleanup()

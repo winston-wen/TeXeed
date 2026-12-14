@@ -3521,3 +3521,7 @@ Ctrl+A 和 Command+A 在只读框内全选，失焦后保留范围并清除底�
 ### macOS 0.6.42 build 341 统一完成、移除和折叠按钮的键盘焦点虚线
 
 焦点框沿按钮四边内缩 2 DIP，以会话文字色绘制，鼠标按下后隐藏。[测量与回归](../tests/performance-baselines/macos-ai-items-button-focus-20261215/)
+
+### macOS 0.6.42 build 342 修复完成与移除按钮的回车及空格触发时机
+
+按下回车触发，空格松开触发。按空格后 Tab 换焦点取消本次激活。[测量与回归](../tests/performance-baselines/macos-ai-items-button-keys-20261215/)

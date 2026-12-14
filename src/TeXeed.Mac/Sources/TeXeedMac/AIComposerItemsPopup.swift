@@ -334,12 +334,16 @@ import AppKit
             check.handleSpace(event)
             return true
         }
-        if event.window === panel, let header = panel.firstResponder as? AIItemsDisclosure,
+        if event.window === panel, let button = panel.firstResponder as? ActionButton,
+           button is AIItemsDisclosure || button is AIItemsButton,
            [36, 49, 76].contains(event.keyCode),
            event.modifierFlags.intersection([.command, .control, .option, .shift, .function]).isEmpty {
             // The owner can otherwise consume Return as its default action.
-            if event.type == .keyDown { header.keyDown(with: event) }
-            else if event.keyCode == 49 { header.keyUp(with: event) }
+            if event.type == .keyDown {
+                if button.isEnabled && !event.isARepeat { button.keyDown(with: event) }
+            } else if event.keyCode == 49 {
+                button.keyUp(with: event)
+            }
             return true
         }
         guard event.type == .keyDown else { return false }
