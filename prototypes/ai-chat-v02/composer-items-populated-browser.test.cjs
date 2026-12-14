@@ -278,6 +278,10 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const file=page.locator('[data-attachment-selection="0"]');
     await page.locator('#close-attachments').focus();
     await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    const doneRing=page.locator('#close-attachments .items-focus');
+    equalPosition([(await doneRing.boundingBox()).width,(await doneRing.boundingBox()).height],[50,29.29]);
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     assert.equal(await file.evaluate(el=>document.activeElement===el),true);
     assert.equal(await glyph.locator('rect').last().isVisible(),true);

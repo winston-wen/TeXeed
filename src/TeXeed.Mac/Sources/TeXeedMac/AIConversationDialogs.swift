@@ -594,7 +594,7 @@ import AppKit
     private var thumbnailLayouts: [String: ThumbnailLayout] = [:]
 }
 
-@MainActor final class AICheckBox: NSButton {
+@MainActor final class AICheckBox: NSButton, AIItemsFocusable {
     var changed: ((Bool) -> Void)?
 
     init(label: String, selected: Bool, changed: ((Bool) -> Void)?) {
@@ -661,12 +661,7 @@ import AppKit
             cg.addLine(to:CGPoint(x:11,y:3))
             cg.strokePath()
         }
-        if keyboardFocus && window?.firstResponder === self {
-            cg.setLineWidth(1)
-            cg.setLineDash(phase:0,lengths:[1,2])
-            cg.setStrokeColor(palette.chatInk.cgColor)
-            cg.stroke(CGRect(x:2,y:2,width:16,height:10))
-        }
+        drawKeyboardFocus(in: cg, color: palette.chatInk)
     }
     @objc private func update() { changed?(state == .on) }
 }

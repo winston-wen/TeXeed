@@ -870,6 +870,16 @@ function appendAttachments(c,files){
  return false;
 }
 let entriesOwner;
+for(const popup of document.querySelectorAll('.composer-items')){
+ const action='button:not(.entry-context-preview)';
+ popup.addEventListener('focusin',event=>{
+  if(event.target.matches(action+':focus-visible'))
+   event.target.append($('entries-heading').querySelector('.items-focus').cloneNode(true));
+ });
+ for(const type of ['focusout','pointerdown'])popup.addEventListener(type,event=>{
+  event.target.closest(action)?.querySelector('.items-focus')?.remove();
+ });
+}
 function itemCheckMark(){
  return '<svg class="item-check" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">'+
   '<rect x=".5" y=".5" width="13" height="13" rx="1.5"/><path d="M3 7L6 10L11 3" fill="none" stroke-width="1.5"/>'+

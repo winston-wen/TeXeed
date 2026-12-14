@@ -60,12 +60,37 @@ import CoreText
     }
 }
 
-@MainActor final class AIItemsButton: AIChatTextButton {
+@MainActor protocol AIItemsFocusable: AnyObject {
+    var keyboardFocus: Bool { get set }
+}
+
+extension AIItemsFocusable where Self: NSButton {
+    func drawKeyboardFocus(in context: CGContext, color: NSColor) {
+        guard keyboardFocus && window?.firstResponder === self else { return }
+        context.saveGState()
+        context.setStrokeColor(color.cgColor)
+        context.setLineWidth(1)
+        context.setLineDash(phase: 0, lengths: [1,2])
+        context.stroke(bounds.insetBy(dx: 2, dy: 2))
+        context.restoreGState()
+    }
+}
+
+@MainActor final class AIItemsButton: AIChatTextButton, AIItemsFocusable {
+    var keyboardFocus = false { didSet { needsDisplay = true } }
+
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        keyboardFocus = false
+        return true
+    }
+
     // The popup is visible while the workspace still owns keyboard focus.
     override var hoverActivation: NSTrackingArea.Options { .activeInActiveApp }
     private var palette = Palette(dark: true)
 
     func applyTheme(_ palette: Palette) {
+        focusRingType = .none
         self.palette = palette
         contentTintColor = palette.chatInk
         needsDisplay = true
@@ -81,5 +106,6 @@ import CoreText
             border.stroke()
             ItemText.draw(ItemText.line(title, color: palette.chatInk), in: self, centered: true)
         }
+        drawKeyboardFocus(in: context, color: palette.chatInk)
     }
 }

@@ -803,7 +803,7 @@ import CoreText
 }
 
 /// Label geometry is independent of the platform button cell's padding.
-@MainActor final class AIItemsDisclosure: ActionButton {
+@MainActor final class AIItemsDisclosure: ActionButton, AIItemsFocusable {
     private let label = AIItemsLabel(labelWithString: "")
     private var arrowColor = Palette(dark: true).chatMuted
     // WPF Theme.xaml Expander uses a stroked path with a miter join and flat ends.
@@ -894,14 +894,7 @@ import CoreText
             cg.translateBy(x: 0, y: bounds.height)
             cg.scaleBy(x: 1, y: -1)
         }
-        if keyboardFocus && window?.firstResponder === self {
-            cg.saveGState()
-            cg.setStrokeColor((label.textColor ?? .labelColor).cgColor)
-            cg.setLineWidth(1)
-            cg.setLineDash(phase: 0, lengths: [1,2])
-            cg.stroke(bounds.insetBy(dx: 2, dy: 2))
-            cg.restoreGState()
-        }
+        drawKeyboardFocus(in: cg, color: label.textColor ?? .labelColor)
         let halfWidth = (4 + 0.75 * sqrt(2.0)) / 2
         let halfHeight = (8 + 0.75 / sqrt(2.0)) / 2
         cg.translateBy(x: 8 + halfWidth, y: bounds.midY)

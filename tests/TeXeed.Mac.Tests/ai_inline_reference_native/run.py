@@ -90,10 +90,11 @@ def sample(binary, folder, bridge, measure, long_source=False, foreground=False)
         raise RuntimeError(result.stderr)
     if not measure and not long_source and not foreground:
         verify_check_marks(project)
-        pdf = (project/"toggle.pdf").read_bytes()
-        assert not re.search(rb"/Subtype\s*/Image\b", pdf)
-        assert any(b"[ 1 2 ] 0 d" in b" ".join(zlib.decompress(raw).split())
-                   for raw in re.findall(rb"stream\r?\n(.*?)\r?\nendstream",pdf,re.S) if raw.startswith(b"x"))
+        for action in ("toggle","done"):
+            pdf = (project/f"{action}.pdf").read_bytes()
+            assert not re.search(rb"/Subtype\s*/Image\b", pdf)
+            assert any(b"[ 1 2 ] 0 d" in b" ".join(zlib.decompress(raw).split())
+                       for raw in re.findall(rb"stream\r?\n(.*?)\r?\nendstream",pdf,re.S) if raw.startswith(b"x"))
         for name in ("editor", "remove"):
             pdf = (project / f"{name}.pdf").read_bytes()
             assert not re.search(rb"/Subtype\s*/Image\b", pdf), name

@@ -366,8 +366,7 @@ import AppKit
            event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty {
             let moved = content.moveDisclosureFocus(in: panel, reverse: event.modifierFlags.contains(.shift))
             if moved {
-                (panel.firstResponder as? AICheckBox)?.keyboardFocus = true
-                (panel.firstResponder as? AIItemsDisclosure)?.keyboardFocus = true
+                (panel.firstResponder as? AIItemsFocusable)?.keyboardFocus = true
             }
             return moved
         }
@@ -420,8 +419,7 @@ import AppKit
             while let target = hit {
                 if let button = target as? NSButton, button.isEnabled {
                     holdsOpeningCapture = false
-                    (button as? AICheckBox)?.keyboardFocus = false
-                    (button as? AIItemsDisclosure)?.keyboardFocus = false
+                    (button as? AIItemsFocusable)?.keyboardFocus = false
                     if !content.isCompletionButton(button) { focusInPanel(button, panel: panel) }
                     pressedButton = button
                     button.highlight(true)
