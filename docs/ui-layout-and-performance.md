@@ -3577,3 +3577,7 @@ Ctrl+PageUp、Ctrl+PageDown 在只读来源中滚动一个正文视口。普通�
 ### macOS 0.6.42 build 355 对齐排队编辑框的单行居中和多行高度
 
 文字从横向 11 DIP 处开始。最小高度 45，按实际行数每行 16.25 加上下 14，空尾行计入。[测量与回归](../tests/performance-baselines/macos-ai-queue-edit-geometry-20261215/)
+
+### macOS 0.6.42 build 356 对齐排队编辑框悬停焦点和选区
+
+排队编辑和引用框共用独立的单点描边，聚焦优先于悬停，深浅色选区均使用不透明前景和背景。[测量与回归](../tests/performance-baselines/macos-ai-queue-field-state-20261215/)

@@ -77,6 +77,19 @@ import AppKit
         if verify { precondition(field().textColor == Palette(dark:false).chatInk) }
         if verify {
             let input = field()
+            let scroll = input.enclosingScrollView!
+            let outline = scroll.layer!.sublayers!.first { $0.name == "TeXeed.AI.ReferenceCommentBorder" }!
+            for dark in [true,false] {
+                let theme = Palette(dark:dark)
+                dock.applyTheme(theme)
+                layout()
+                precondition(window.makeFirstResponder(input))
+                precondition(outline.borderColor == theme.practiceFieldFocus.cgColor)
+                precondition(input.selectedTextAttributes[.backgroundColor] as? NSColor == theme.practiceSelection)
+                precondition(input.selectedTextAttributes[.foregroundColor] as? NSColor == theme.practiceSelectionInk)
+                window.makeFirstResponder(nil)
+                precondition(outline.borderColor == theme.line.cgColor)
+            }
             for (text, height) in [("中英文 abc",45.0),("a\nb",46.5),("a\nb\n",62.75),("1\n2\n3\n4\n5",95.25),("abc",45.0)] {
                 input.string = text
                 input.didChangeText()

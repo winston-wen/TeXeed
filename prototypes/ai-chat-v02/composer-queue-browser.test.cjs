@@ -91,6 +91,11 @@ catch { console.log('SKIP composer queue browser: Playwright unavailable'); proc
     const inline = page.getByRole('textbox',{name:'编辑排队消息'});
     near((await inline.boundingBox()).height,45);
     assert(await inline.evaluate(node => node === document.activeElement));
+    assert.equal(await inline.evaluate(n=>getComputedStyle(n).borderColor),'rgb(86, 157, 229)');
+    await inline.evaluate(n=>n.blur());
+    await inline.hover();
+    assert.equal(await inline.evaluate(n=>getComputedStyle(n).borderColor),'rgb(126, 180, 234)');
+    await inline.focus();
     for(const [value,height] of [['a\nb',46.5],['a\nb\n',62.75],['1\n2\n3\n4\n5',95.25],['abc',45]]){
       await inline.fill(value);
       near((await inline.boundingBox()).height,height);

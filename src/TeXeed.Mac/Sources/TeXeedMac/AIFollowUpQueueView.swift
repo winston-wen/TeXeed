@@ -397,13 +397,25 @@ import CoreText
         if event.keyCode == 48, tab?(event.modifierFlags.contains(.shift)) == true { return }
         super.keyDown(with: event)
     }
+    override func becomeFirstResponder() -> Bool {
+        guard super.becomeFirstResponder() else { return false }
+        (enclosingScrollView as? AIComposerFieldScroll)?.focused = true
+        return true
+    }
+
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        (enclosingScrollView as? AIComposerFieldScroll)?.focused = false
+        return true
+    }
+
     var contentHeightChanged: (() -> Void)?
     override func didChangeText() { super.didChangeText(); contentHeightChanged?() }
 }
 
 @MainActor private final class AIQueueEditor: NSView {
     private let input: AIQueueTextArea
-    private let scroll = NSScrollView()
+    private let scroll = AIComposerFieldScroll()
     private let commit = AIQueueCommand("保存", fire: {})
     private var fieldHeight: CGFloat = 45
     private var palette: Palette
@@ -434,7 +446,7 @@ import CoreText
         input.contentHeightChanged = { [weak self] in self?.measure() }
         scroll.borderType = .noBorder
         scroll.wantsLayer = true
-        scroll.layer?.borderWidth = 1
+        input.focusRingType = .none
         scroll.documentView = input
         addSubview(scroll)
         addSubview(commit)
@@ -449,7 +461,11 @@ import CoreText
     func apply(_ palette: Palette) {
         self.palette = palette
         input.font = NSFont(descriptor: AIComposerTypography.font(dark: palette.dark).fontDescriptor, size: 13)
-        scroll.layer?.borderColor = palette.line.cgColor
+        scroll.normalBorder = palette.line.cgColor
+        input.selectedTextAttributes = [
+            .backgroundColor: palette.practiceSelection,
+            .foregroundColor: palette.practiceSelectionInk
+        ]
         input.textColor = palette.chatInk
         input.backgroundColor = palette.sidebar
         input.insertionPointColor = palette.chatInk
