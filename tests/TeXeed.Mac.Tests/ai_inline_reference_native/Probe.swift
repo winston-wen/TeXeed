@@ -879,8 +879,19 @@ import CoreText
                 try check(referencePanel.firstResponder === source && toggle.expanded, "Escape on source")
                 try check(outline(sourceBox)?.borderColor == focusBorder, "Source keyboard focus")
                 try pointer(.mouseExited,target:sourceBox)
+                try key(0,characters:"a",modifiers:.control,in:referencePanel)
+                try check(source.selectedRange() == NSRange(location:0,length:source.string.utf16.count), "Select source only")
+                for dark in [false,true] {
+                    pane.applyTheme(dark:dark)
+                    try await Task.sleep(for:.milliseconds(50))
+                    let selected = source.selectedTextAttributes
+                    try check(selected[.backgroundColor] as? NSColor == Palette(dark:dark).practiceSelection &&
+                              selected[.foregroundColor] as? NSColor == Palette(dark:dark).practiceSelectionInk, "Selected ink")
+                }
             } else if step == 5 {
                 try check(outline(sourceBox)?.borderColor == normal, "Source blur")
+                try check(source.selectedRange().length == source.string.utf16.count &&
+                          source.selectedTextAttributes[.backgroundColor] as? NSColor == .clear, "Inactive source selection")
                 try check(referencePanel.firstResponder === first && outline(comment1)?.borderColor == focusBorder, "Tab to comment")
                 try pointer(.mouseEntered)
                 try pointer(.mouseExited)

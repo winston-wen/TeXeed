@@ -3513,3 +3513,7 @@ Chrome 560 × 780 下，三次进度更新各等两帧，四批各取七样本�
 ### macOS 0.6.42 build 339 修复浅色引用首次展开时的文件名与状态色
 
 来源文件名、PDF 页签文字和摘要首次显示即用会话文字色，状态行用会话灰色。[测量与回归](../tests/performance-baselines/macos-ai-context-ink-20261215/)
+
+### macOS 0.6.42 build 340 对齐只读来源的全选范围和失焦选区
+
+Ctrl+A 和 Command+A 在只读框内全选，失焦后保留范围并清除底色。[测量与回归](../tests/performance-baselines/macos-ai-source-selection-20261215/)

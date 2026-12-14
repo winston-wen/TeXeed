@@ -711,6 +711,9 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .entry-context-preview[aria-expanded=true] { margin-bottom:0 }
 .entry-context-body { padding:0 1px 1px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/17.29px var(--sans) }
 .reference-original { min-height:31.29px; max-height:140px; overflow:auto; padding:6px 10px; border:1px solid var(--line); border-radius:0; background:var(--sidebar); outline:none; user-select:text; cursor:text }
+.reference-original::selection { background:transparent; color:inherit }
+.reference-original:focus::selection { background:#a8c7fa; color:#17243a }
+[data-theme="light"] .reference-original:focus::selection { background:#0969da; color:white }
 .composer-items .reference-original:hover { border-color:#7eb4ea }
 .composer-items .reference-original:focus { border-color:#569de5 }
 #entries::-webkit-scrollbar,.reference-original::-webkit-scrollbar { width:14px }
@@ -2125,6 +2128,12 @@ function openSource(ref){
 function contextText(e){if(e.preview?.kind==='image')return e.preview.alt||e.preview.surrounding||'图片（无文字说明）';return e.quote||(e.sources||[]).map(s=>s.text).join('\n')||(e.pdf?.length?'PDF 圈选快照 · '+e.title:'');}
 function branchOriginEntry(entry){return !!(entry.sourceLocked||entry.isBranchOrigin);}
 function pendingReference(conversation,entry){return !branchOriginEntry(entry)||!(conversation.lastSentAt||conversation.turns.length);}
+$('entries').addEventListener('keydown',event=>{
+ const source=event.target.closest('.reference-original');
+ if(!source||event.altKey||event.shiftKey||!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='a')return;
+ event.preventDefault();
+ getSelection().selectAllChildren(source);
+});
 function referenceContextHtml(entry){
  const preview=branchOriginEntry(entry)?current().branchSource?.preview:entry.preview;
  const number=String(preview?.number||'').trim();

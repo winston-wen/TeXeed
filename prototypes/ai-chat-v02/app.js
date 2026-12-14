@@ -816,6 +816,12 @@ function openSource(ref){
 function contextText(e){if(e.preview?.kind==='image')return e.preview.alt||e.preview.surrounding||'图片（无文字说明）';return e.quote||(e.sources||[]).map(s=>s.text).join('\n')||(e.pdf?.length?'PDF 圈选快照 · '+e.title:'');}
 function branchOriginEntry(entry){return !!(entry.sourceLocked||entry.isBranchOrigin);}
 function pendingReference(conversation,entry){return !branchOriginEntry(entry)||!(conversation.lastSentAt||conversation.turns.length);}
+$('entries').addEventListener('keydown',event=>{
+ const source=event.target.closest('.reference-original');
+ if(!source||event.altKey||event.shiftKey||!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='a')return;
+ event.preventDefault();
+ getSelection().selectAllChildren(source);
+});
 function referenceContextHtml(entry){
  const preview=branchOriginEntry(entry)?current().branchSource?.preview:entry.preview;
  const number=String(preview?.number||'').trim();

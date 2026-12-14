@@ -154,7 +154,11 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.mouse.up();
     assert.equal(await page.evaluate(()=>getSelection().toString()),'成源');
     assert(await original.evaluate(n=>document.activeElement===n));
+    await page.keyboard.press('Control+a');
+    assert.equal(await page.evaluate(()=>getSelection().toString()),'合成源文');
+    assert.equal(await original.evaluate(n=>getComputedStyle(n,'::selection').backgroundColor),'rgb(168, 199, 250)');
     await page.keyboard.press('Shift+Tab');
+    assert.equal(await original.evaluate(n=>getComputedStyle(n,'::selection').backgroundColor),'rgba(0, 0, 0, 0)');
     assert(await original.evaluate(n=>n.parentElement===document.activeElement));
     await activeNote.click({position:{x:24,y:14}});
     assert.equal(await activeNote.evaluate(n=>n.selectionStart),1);

@@ -396,14 +396,27 @@ import CoreText
         }
     }
 
-    private final class SourceText: NSTextView {
+    final class SourceText: NSTextView {
+        var selectionTheme = Palette(dark:true) {
+            didSet { updateSelection(active: window?.firstResponder === self) }
+        }
+
+        private func updateSelection(active: Bool) {
+            selectedTextAttributes = [
+                .backgroundColor: active ? selectionTheme.practiceSelection : NSColor.clear,
+                .foregroundColor: active ? selectionTheme.practiceSelectionInk : selectionTheme.chatInk
+            ]
+        }
+
         override func becomeFirstResponder() -> Bool {
             guard super.becomeFirstResponder() else { return false }
+            updateSelection(active:true)
             (enclosingScrollView as? FieldScroll)?.focused = true
             return true
         }
         override func resignFirstResponder() -> Bool {
             guard super.resignFirstResponder() else { return false }
+            updateSelection(active:false)
             (enclosingScrollView as? FieldScroll)?.focused = false
             return true
         }
@@ -446,6 +459,7 @@ import CoreText
             backgroundColor = palette.sidebar
             text.backgroundColor = palette.sidebar
             text.textColor = palette.chatInk
+            text.selectionTheme = palette
             normalBorder = palette.line.cgColor
         }
 

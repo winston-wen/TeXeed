@@ -317,6 +317,13 @@ import AppKit
 
     private func routeKey(_ event: NSEvent) -> Bool {
         guard let panel, let owner = panel.parent else { return false }
+        if event.window === panel, event.type == .keyDown,
+           let source = panel.firstResponder as? AIInlineReferenceRow.SourceText,
+           event.charactersIgnoringModifiers?.lowercased() == "a",
+           [.control, .command].contains(event.modifierFlags.intersection([.control,.command,.option,.shift])) {
+            source.selectAll(nil)
+            return true
+        }
         if event.window === panel, let snapshot = panel.firstResponder as? AIInlineReferenceRow.PDFSnapshot,
            [36, 49, 76].contains(event.keyCode) {
             if event.type == .keyDown && !event.isARepeat { openSnapshot(snapshot) }
