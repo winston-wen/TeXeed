@@ -2311,7 +2311,25 @@ $('reader').addEventListener('wheel',event=>{
  cancelReadingRestore();
 },{passive:true});
 $('reader').addEventListener('pointerdown',event=>{if(event.isTrusted&&event.button!==1){annotationViewportRefit=null;cancelReadingRestore();}},{passive:true});
-$('reader').addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable="true"]')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)){annotationViewportRefit=null;cancelReadingRestore();}});
+$('reader').addEventListener('keydown',e=>{
+ const area=e.currentTarget;
+ if(e.defaultPrevented||e.altKey||e.metaKey||e.isComposing)return;
+ if(e.target!==area&&!e.target.matches('.answer'))return;
+ const edge=e.key==='Home'||e.key==='End';
+ if(e.ctrlKey&&!edge||e.shiftKey&&e.key!==' ')return;
+ if(!edge&&!['ArrowUp','ArrowDown','PageUp','PageDown',' '].includes(e.key))return;
+ e.preventDefault();
+ annotationViewportRefit=null;
+ cancelReadingRestore();
+ // A focused Markdown answer keeps the selection. The gutter focuses the scroll viewer.
+ if(e.target!==area||e.key===' ')return;
+ if(edge){
+  if(e.ctrlKey)area.scrollTop=e.key==='Home'?0:area.scrollHeight;
+  return;
+ }
+ const step=e.key.startsWith('Page')?area.clientHeight:16;
+ area.scrollTop+=e.key.endsWith('Down')?step:-step;
+});
 $('reader').onscroll=()=>{
  const offset=$('reader').scrollTop;
  const correction=chromeScrollOffset;chromeScrollOffset=null;

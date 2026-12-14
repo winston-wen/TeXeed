@@ -3,6 +3,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
+// Historical KUMA window fixtures include 22 DIP outside AiPanel.
+const panelWidth=windowWidth=>windowWidth-22;
 const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
 const fixture=require('../../tests/TeXeed.Mac.Tests/ai_reading_lexical_native/fixture.json');
 const kuma=require('../../tests/performance-baselines/macos-ai-reading-lexical-20261207/kuma.json');
@@ -89,7 +91,7 @@ async function measure(page){
    await seed(page,theme);
    await page.evaluate(()=>document.fonts.ready);
    for(const width of [876,450]){
-    await page.setViewportSize({width,height:727});
+    await page.setViewportSize({width:panelWidth(width),height:727});
     const actual=await read(page),expected=kuma.themes[theme][width];
     assert.equal(actual.handled,true);
     assert.equal(actual.copy,kuma.copy.all);

@@ -80,6 +80,34 @@ def build(sources, run):
     return probe
 
 
+def verify_keys(result):
+    ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-keys-20261214/kuma.json").read_text())
+    assert abs(result["height"] - ref["viewport"][1]) < .01
+    assert result["extra"] == 0
+    tail = result["tail"]
+    assert tail[-1][1] == ref["margin"]
+    assert abs(tail[-3][0] - ref["footerTop"]) < .26, tail
+    assert abs(tail[-2][0] + tail[-2][1] - 1 - ref["dividerTop"]) < .26, tail
+    # Convert the TextKit line top to WPF's character-box top.
+    assert abs(tail[2][0] + 3.726667 - ref["lastCharacterTop"]) < .26, tail
+    trace = iter(result["trace"])
+    for focus, initial, steps in [
+        ("text", 0, ref["text"]), ("text", 1000, ref["middle"]),
+        ("viewport", 1000, ref["viewportKeys"]), ("text", 1000, [ref["rightPage"]]),
+        ("viewport", 1000, [ref["gutterPage"]])
+    ]:
+        start = next(trace)
+        assert start["focus"] == focus and abs(start["offset"] - initial) < .01, start
+        for expected in steps:
+            step = next(trace)
+            assert step["focus"] == focus and abs(step["offset"] - expected) < .26, step
+            assert step["selection"] == start["selection"], step
+            if expected == initial:
+                assert step["row"] == start["row"] and abs(step["y"] - start["y"]) < .01
+    assert abs(next(trace)["offset"] - ref["bottom"]) < .26
+    assert next(trace, None) is None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", required=True, type=Path)
@@ -92,7 +120,7 @@ def main():
     baseline.add_argument("--baseline-executable", type=Path)
     parser.add_argument("--with-practice", action="store_true")
     parser.add_argument("--ordinary-first-turn", action="store_true")
-    parser.add_argument("--mode", default="all", choices=("all", "motion", "live", "geometry"))
+    parser.add_argument("--mode", default="all", choices=("all", "motion", "live", "geometry", "keys"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
@@ -101,8 +129,20 @@ def main():
     project.mkdir()
     home.mkdir()
     store = seed(project, core, args.with_practice, args.ordinary_first_turn)
+    if args.mode == "keys":
+        fixture = json.loads(store.read_text())
+        chat = fixture["Conversations"][0]
+        chat["Turns"] = chat["Turns"][:1]
+        turn = chat["Turns"][0]
+        chat["ReadingTurnId"] = turn["Id"]
+        turn["Question"] = "核对阅读"
+        turn.pop("RevisionHistory", None)
+        turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(f"阅读段落 {i:03}" for i in range(1, 201))
+        store.write_text(json.dumps(fixture, ensure_ascii=False))
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
+    if args.mode == "keys" and args.measure:
+        env["TEXEED_KEY_METRICS"] = "1"
     if args.with_practice:
         env["TEXEED_TEST_COLD_PRACTICE"] = "1"
     probes = [("candidate", args.executable.resolve() if args.executable else build(args.sources, run / "candidate"))]
@@ -116,11 +156,13 @@ def main():
         pair = {}
         for name, probe in probes[::(-1 if sample % 2 else 1)]:
             trace = run / f"{name}-frames-{sample}.json"
-            result = subprocess.run([probe, project, store, trace, "measure" if args.measure else args.mode],
+            result = subprocess.run([probe, project, store, trace, "measure" if args.measure and args.mode != "keys" else args.mode],
                                     env=dict(env, TEXEED_RECORD_COLD_BASELINE="1" if name == "baseline" else "0"),
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if args.mode == "keys" and name == "candidate":
+                verify_keys(json.loads(result.stdout))
             if not args.measure and args.mode == "geometry":
                 (run / "geometry.json").write_text(json.dumps(json.loads(result.stdout), indent=2, ensure_ascii=False) + "\n")
             if args.measure:

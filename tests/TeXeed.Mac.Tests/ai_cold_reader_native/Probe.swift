@@ -60,11 +60,87 @@ private struct ColdReaderProbe {
         }
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains("第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "keys" ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
         try await Task.sleep(for: .milliseconds(220))
+        if mode == "keys" {
+            let rows = try (1...200).map { n -> NSRect in
+                let index = (reader.string as NSString).range(of: String(format: "阅读段落 %03d", n)).location
+                try check(index != NSNotFound, "missing row")
+                var rect = manager.lineFragmentUsedRect(forGlyphAt: manager.glyphIndexForCharacter(at: index), effectiveRange: nil)
+                rect.origin.x += reader.textContainerOrigin.x
+                rect.origin.y += reader.textContainerOrigin.y
+                return rect
+            }
+            func click(_ y: CGFloat, x: CGFloat? = nil) async throws {
+                scroll.contentView.scroll(to: NSPoint(x:0,y:y))
+                scroll.reflectScrolledClipView(scroll.contentView)
+                try await Task.sleep(for:.milliseconds(150))
+                let row = try require(rows.first { $0.minY >= viewport().minY + (y == 0 ? 0 : 40) }, "visible row")
+                let p = reader.convert(NSPoint(x:x ?? (row.minX + 17), y:row.midY), to:nil)
+                func mouse(_ type: NSEvent.EventType) -> NSEvent {
+                    NSEvent.mouseEvent(with:type,location:p,modifierFlags:[],timestamp:ProcessInfo.processInfo.systemUptime,
+                        windowNumber:window.windowNumber,context:nil,eventNumber:1,clickCount:1,pressure:1)!
+                }
+                NSApp.postEvent(mouse(.leftMouseUp), atStart:true)
+                window.sendEvent(mouse(.leftMouseDown))
+                try await Task.sleep(for:.milliseconds(90))
+                if x == nil { try check(window.firstResponder === reader, "reading focus") }
+            }
+            var timings = [Double]()
+            var trace = [[String:Any]]()
+            func record(_ name: String) throws {
+                let clip = viewport()
+                let index = try require(rows.firstIndex { $0.maxY > clip.minY }, "visible")
+                let range = reader.selectedRange()
+                trace.append(["key":name,"offset":clip.minY,"row":index+1,"y":rows[index].minY-clip.minY,
+                              "selection":[range.location,range.length],"focus":window.firstResponder === reader ? "text" : window.firstResponder === scroll ? "viewport" : "other"])
+            }
+            try await click(0)
+            try record("start")
+            let before = heap()
+            var elapsed = 0.0
+            let sequence = [125,125,126,121,121,116,49,49,119,115,119,115]
+            let codes = sequence + [115,119] + sequence + [121,121]
+            for (i,code) in codes.enumerated() {
+                if i == 14 { try await click(1000, x:4); try record("left") }
+                if i == 26 { try await click(1000, x:700); try record("right") }
+                if i == 27 { try await click(1000, x:25); try record("gutter") }
+                let step = i >= 14 ? i-14 : i
+                if i == 12 { try await click(1000); try record("middle") }
+                let scalar = [125:0xf701,126:0xf700,121:0xf72d,116:0xf72c,49:32,119:0xf72b,115:0xf729][code]!
+                let key = String(Unicode.Scalar(scalar)!)
+                let event = NSEvent.keyEvent(with:.keyDown,location:.zero,
+                    modifierFlags:step == 7 ? .shift : (step == 10 || step == 11 ? .control : []),
+                    timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,
+                    characters:key,charactersIgnoringModifiers:key,isARepeat:false,keyCode:UInt16(code))!
+                let t = ContinuousClock.now
+                window.sendEvent(event)
+                timings.append(milliseconds(since:t))
+                try await Task.sleep(for:.milliseconds(ProcessInfo.processInfo.environment["TEXEED_KEY_METRICS"] == "1" ? 20 : 200))
+                elapsed += milliseconds(since:t)
+                try record(String(code))
+            }
+            reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
+            try await Task.sleep(for:.milliseconds(350))
+            try record("tail")
+            var tail = [[CGFloat]]()
+            var index = manager.glyphIndexForCharacter(at: (reader.string as NSString).range(of:"阅读段落 199").location)
+            while index < manager.numberOfGlyphs {
+                var span = NSRange()
+                let line = manager.lineFragmentRect(forGlyphAt: index, effectiveRange: &span)
+                tail.append([line.minY + reader.textContainerOrigin.y - viewport().minY, line.height])
+                index = NSMaxRange(span)
+            }
+            let delta = heap()-before
+            let visible = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let data: [String:Any] = ["tail":tail,"extra":manager.extraLineFragmentRect.height,"trace":trace,"height":viewport().height,"document":reader.bounds.height,
+                "metrics":[timings.reduce(0,+),elapsed,Double(delta),Double(visible.count),Double(visible.filter { $0 is NSControl }.count)]]
+            print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
+            return
+        }
         if mode == "geometry" {
             var runs: [[String: Any]] = []
             for width: CGFloat in [970, 876, 860, 520, 970] {

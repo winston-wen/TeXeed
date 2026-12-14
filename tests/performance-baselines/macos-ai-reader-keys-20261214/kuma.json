@@ -1,0 +1,9 @@
+{
+  "panel": [876,727], "viewport": [854,566.71], "extent": 7765.733333,
+  "bottom": 7199.023333, "lastCharacterTop": 468.81,
+  "footerTop": 493.21, "dividerTop": 535.71, "margin": 30,
+  "keys": ["Down","Down","Up","PageDown","PageDown","PageUp","Space","Shift+Space","End","Home","Ctrl+End","Ctrl+Home"],
+  "text": [0,0,0,0,0,0,0,0,0,0,0,0],
+  "middle": [1000,1000], "viewportKeys": [1016,1032,1016,1582.71,2149.42,1582.71,1582.71,1582.71,1582.71,1582.71,7199.023333,0],
+  "rightPage": 1000, "gutterPage": 1566.71
+}

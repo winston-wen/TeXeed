@@ -1241,7 +1241,14 @@ private extension NSAttributedString.Key {
         }
         transcript.foldClick = { [weak self] event in
             guard let self else { return false }
-            return clickRevisionRow(event) || clickTurnFold(event)
+            if clickRevisionRow(event) || clickTurnFold(event) { return true }
+            guard !historyOnly, event.clickCount == 1,
+                  event.modifierFlags.intersection([.control,.shift,.command,.option]).isEmpty else { return false }
+            let point = transcript.convert(event.locationInWindow, from: nil)
+            // The MarkdownView extends five points to the left of the text.
+            guard point.x < readingLanes.textLeading - 5,
+                  isAnswerText(transcript.characterIndexForInsertion(at: point)) else { return false }
+            return window?.makeFirstResponder(reading) == true
         }
         transcript.foldKey = { [weak self] in self?.useFocusedTurnFold() == true }
         transcript.pressHeading = { [weak self] point in self?.pressHeading(at: point) }
@@ -2186,6 +2193,11 @@ private extension NSAttributedString.Key {
             appendQuotedPreview(anchor, to: result, attributes: body)
             append("\n\n", body)
         }
+        var turnBottomEnd = 0
+        func finishTurn() {
+            result.append(Self.turnBottom)
+            turnBottomEnd = result.length
+        }
         var renderedAcceptedTurn = false
         let turns = current?.turns ?? []
         let rows = AITurnFoldLayout(turns.map(\.foldState)).rows
@@ -2250,7 +2262,7 @@ private extension NSAttributedString.Key {
                 let nextRow = visibleIndex + 1 < rows.count ? rows[visibleIndex + 1] : nil
                 let consecutive = nextRow.map { !row.compacted && !$0.compacted && turns[$0.index].foldState.collapsed } ?? false
                 if !consecutive {
-                    result.append(Self.turnBottom)
+                    finishTurn()
                 }
                 continue
             }
@@ -2324,7 +2336,7 @@ private extension NSAttributedString.Key {
                 renderedAcceptedTurn = renderedAcceptedTurn || accepted
                 appendPending(turn: turn.id)
                 appendLiveReplyStatus()
-                result.append(Self.turnBottom)
+                finishTurn()
                 continue
             }
             let practice = turn.form.map { practicePanel(turn: turn.id, state: $0) }
@@ -2414,7 +2426,7 @@ private extension NSAttributedString.Key {
             if replyFooterStart < result.length {
                 replyFooters.append((turn.id, NSRange(location: replyFooterStart, length: result.length - replyFooterStart)))
             }
-            result.append(Self.turnBottom)
+            finishTurn()
         }
         if let pendingQuestion, retryingTurn == nil, !renderedAcceptedTurn {
             result.append(Self.liveQuestionTop)
@@ -2443,8 +2455,13 @@ private extension NSAttributedString.Key {
             append("\n", footerMetadata)
             appendPending(turn: turnID)
             appendLiveReplyStatus()
-            result.append(Self.turnBottom)
+            finishTurn()
             hasReadingJoinBaselines = true
+        }
+        // The last turn already owns a 30-point spacer. A final newline would
+        // make TextKit lay out another empty row with the same paragraph style.
+        if turnBottomEnd > 0, turnBottomEnd == result.length {
+            result.mutableString.replaceCharacters(in: NSRange(location: result.length - 1, length: 1), with: "\u{200B}")
         }
         if let layout = transcript.layoutManager, (layout.delegate != nil) != hasReadingJoinBaselines {
             layout.delegate = hasReadingJoinBaselines ? self : nil
@@ -6174,6 +6191,11 @@ private extension NSAttributedString.Key {
         readingSpan(at: offset, in: selectionSpans, range: { $0.range })
     }
 
+    fileprivate func isAnswerText(_ offset: Int) -> Bool {
+        if case .answer = readingSelectionSpan(at: offset)?.owner { return true }
+        return false
+    }
+
     private func saveReadingSelection() {
         guard !changingReadingStorage, let text = transcript.textStorage?.mutableString else { return }
         let selected = transcript.selectedRange()
@@ -7134,7 +7156,16 @@ private extension NSAttributedString.Key {
     override func constrainBoundsRect(_ proposed: NSRect) -> NSRect {
         var result = proposed
         let height = superview?.bounds.height ?? proposed.height
-        let limit = max(0, (documentView?.frame.height ?? 0) - height)
+        var limit = max(0, (documentView?.frame.height ?? 0) - height)
+        // NSTextView rounds its frame outwards. Near the end use the actual
+        // line extent, but never request layout of an unmeasured transcript.
+        if limit > 0, proposed.minY >= limit - 2,
+           let reader = documentView as? AIReadingTextView, let layout = reader.layoutManager,
+           let container = reader.textContainer, let storage = reader.textStorage,
+           layout.firstUnlaidCharacterIndex() >= storage.length {
+            let end = reader.textContainerOrigin.y + layout.usedRect(for: container).maxY
+            if abs(end - reader.frame.height) < 2 { limit = max(0, end - height) }
+        }
         result.origin = NSPoint(x: 0, y: min(limit, max(0, proposed.minY)))
         return result
     }
@@ -7154,6 +7185,31 @@ private extension NSAttributedString.Key {
     override var acceptsFirstResponder: Bool { true }
     // A single click on a folded row focuses the viewport, not its editor.
     override func becomeFirstResponder() -> Bool { true }
+
+    override func keyDown(with event: NSEvent) {
+        let modifiers = event.modifierFlags.intersection([.control, .shift, .command, .option])
+        let clip = contentView
+        let origin = clip.bounds.minY
+        let target: CGFloat
+        switch (modifiers, event.keyCode) {
+        case ([], 125): target = origin + 16
+        case ([], 126): target = origin - 16
+        case ([], 121): target = origin + contentSize.height
+        case ([], 116): target = origin - contentSize.height
+        case (.control, 115): target = 0
+        case (.control, 119): target = documentView?.frame.height ?? 0
+        case ([], 115), ([], 119), ([], 49), (.shift, 49): return
+        default: super.keyDown(with: event); return
+        }
+        let center = NotificationCenter.default
+        center.post(name: NSScrollView.willStartLiveScrollNotification, object: self)
+        var bounds = clip.bounds
+        bounds.origin.y = target
+        clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+        reflectScrolledClipView(clip)
+        center.post(name: NSScrollView.didLiveScrollNotification, object: self)
+        center.post(name: NSScrollView.didEndLiveScrollNotification, object: self)
+    }
 
     func resetWheelNavigation() {
         lastWheelOrigin = nil
@@ -7837,6 +7893,18 @@ private extension NSAttributedString.Key {
            (openPicture(at: selectedRange().location) || foldKey?() == true) { return }
         if !isEditable, !annotationMarking, [36, 76].contains(event.keyCode),
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty { return }
+        // A read-only answer handles its own keys. Only the outer viewport
+        // responds to page commands when the user focuses the gutter.
+        let flags = event.modifierFlags.intersection([.control, .shift, .command, .option])
+        if !isEditable, !annotationMarking, onVerticalNavigation != nil,
+           (flags.isEmpty && [125,126,115,119,116,121,49].contains(event.keyCode)
+            || flags == .control && [115,119].contains(event.keyCode)
+            || flags == .shift && event.keyCode == 49),
+           (delegate as? AIWorkspaceView)?.isAnswerText(selectedRange().location) == true {
+            onVerticalNavigation?(false)
+            onVerticalNavigation?(true)
+            return
+        }
         let page = [115, 116, 119, 121].contains(event.keyCode)
         let documentEdge = event.modifierFlags.contains(.command) && [125, 126].contains(event.keyCode)
         if page || documentEdge { onVerticalNavigation?(false) }

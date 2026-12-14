@@ -1,6 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
+// Historical KUMA window fixtures include 22 DIP outside AiPanel.
+const panelWidth=windowWidth=>windowWidth-22;
 const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
 const reference=require('../../tests/performance-baselines/macos-ai-reading-thematic-20261207/kuma.json');
 const fixture=require('../../tests/TeXeed.Mac.Tests/ai_reading_thematic_native/fixture.json');
@@ -49,7 +51,7 @@ async function layout(page){
 }
 function near(real,expected,label,tolerance=.065){assert(Math.abs(real-expected)<tolerance,label+': '+real+' != '+expected);}
 async function verify(browser,theme,width){
- const page=await browser.newPage({viewport:{width,height:727},deviceScaleFactor:2}),errors=[];
+ const page=await browser.newPage({viewport:{width:panelWidth(width),height:727},deviceScaleFactor:2}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await page.goto(url);await seed(page,theme);
  const measured=await layout(page);
  assert.equal(measured.bars.length,6);assert.equal(measured.headings,1);

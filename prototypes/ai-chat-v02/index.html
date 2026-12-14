@@ -180,7 +180,7 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .autoscroll-indicator { position:fixed; z-index:1000; left:0; top:0; box-sizing:border-box; width:49px; height:49px; transform:translate(-50%,-50%); border:1px solid #3338; border-radius:50%; background:#dbdbdbeb; pointer-events:none; }
 .autoscroll-indicator svg { display:block; width:100%; height:100%; fill:#333; stroke:#333; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round }
 .autoscroll-indicator path { fill:none }
-.thread { --extra-ordinals:0px; margin:0; padding:0 max(0px,calc(18px + 100% - 100cqw)) 22px min(calc(48px + var(--extra-ordinals)),max(0px,calc(100% - 80px))) }
+.thread { --extra-ordinals:0px; margin:0; padding:0 max(0px,calc(18px + 100% - 100cqw)) 30px min(calc(48px + var(--extra-ordinals)),max(0px,calc(100% - 80px))) }
 .thread:has(>.branch-origin-view) { padding:12px 12px 30px 24px }
 .thread:has(>.empty) { padding:45px 12px 35px 24px }
 .turn { margin:0 0 24px }
@@ -3549,7 +3549,25 @@ $('reader').addEventListener('wheel',event=>{
  cancelReadingRestore();
 },{passive:true});
 $('reader').addEventListener('pointerdown',event=>{if(event.isTrusted&&event.button!==1){annotationViewportRefit=null;cancelReadingRestore();}},{passive:true});
-$('reader').addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable="true"]')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)){annotationViewportRefit=null;cancelReadingRestore();}});
+$('reader').addEventListener('keydown',e=>{
+ const area=e.currentTarget;
+ if(e.defaultPrevented||e.altKey||e.metaKey||e.isComposing)return;
+ if(e.target!==area&&!e.target.matches('.answer'))return;
+ const edge=e.key==='Home'||e.key==='End';
+ if(e.ctrlKey&&!edge||e.shiftKey&&e.key!==' ')return;
+ if(!edge&&!['ArrowUp','ArrowDown','PageUp','PageDown',' '].includes(e.key))return;
+ e.preventDefault();
+ annotationViewportRefit=null;
+ cancelReadingRestore();
+ // A focused Markdown answer keeps the selection. The gutter focuses the scroll viewer.
+ if(e.target!==area||e.key===' ')return;
+ if(edge){
+  if(e.ctrlKey)area.scrollTop=e.key==='Home'?0:area.scrollHeight;
+  return;
+ }
+ const step=e.key.startsWith('Page')?area.clientHeight:16;
+ area.scrollTop+=e.key.endsWith('Down')?step:-step;
+});
 $('reader').onscroll=()=>{
  const offset=$('reader').scrollTop;
  const correction=chromeScrollOffset;chromeScrollOffset=null;
