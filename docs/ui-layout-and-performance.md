@@ -3541,3 +3541,7 @@ Ctrl+A 和 Command+A 在只读框内全选，失焦后保留范围并清除底�
 ### macOS 0.6.42 build 346 移除引用或附件时将焦点交还主窗口
 
 移除按钮让出焦点后再更新对应行，保留弹层和草稿。[测量与回归](../tests/performance-baselines/macos-ai-item-delete-focus-20261215/)
+
+### macOS 0.6.42 build 347 按只读来源正文视口计算滚动条和轨道翻页
+
+轨道避开一圈边框，滑块按正文视口与全文高度之比计算。单击轨道前进或后退一个正文视口。[测量与回归](../tests/performance-baselines/macos-ai-source-rail-20261215/)

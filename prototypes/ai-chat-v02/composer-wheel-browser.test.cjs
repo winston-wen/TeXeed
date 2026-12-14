@@ -34,6 +34,11 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
       if(id==='entries'){
         await list.evaluate(el=>{el.scrollTop=0;});
         await page.locator('.entry-context-preview').first().click();
+        const thumb=await page.locator('.reference-original').first().evaluate(el=>{
+          const style=getComputedStyle(el,'::-webkit-scrollbar-thumb');
+          return [style.minHeight,style.borderRadius,getComputedStyle(el,'::-webkit-scrollbar').width];
+        });
+        assert.deepEqual(thumb,['24px','2px','14px']);
         const nested=await page.locator('.reference-original').first().evaluate(async el=>{
           const outer=el.closest('.entries-scroll'), offsets=[];
           outer.scrollTop=55;

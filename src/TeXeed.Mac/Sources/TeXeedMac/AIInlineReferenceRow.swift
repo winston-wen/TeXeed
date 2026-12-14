@@ -414,6 +414,16 @@ import CoreText
 
     private final class SourceScroll: FieldScroll {
         let text = SourceText()
+        override var pageInset: CGFloat { 2 * text.textContainerInset.height }
+
+        override func tile() {
+            super.tile()
+            guard let bar = verticalScroller, !bar.isHidden, bounds.height > 2 else { return }
+            let frame = NSRect(x: bounds.maxX - AIStableScrollRail.width - 1, y: 1,
+                               width: AIStableScrollRail.width, height: bounds.height - 2)
+            if bar.frame != frame { bar.frame = frame }
+        }
+
         private lazy var height = heightAnchor.constraint(equalToConstant: 31.29)
         func configure(_ source: String, palette: Palette) {
             borderType = .noBorder
@@ -903,6 +913,12 @@ import CoreText
 /// The list and its read-only source boxes share the 14 DIP track. AppKit manages the clip.
 @MainActor class AIReferenceScroll: NSScrollView {
     private let rail = AIStableScrollRail()
+    var pageInset: CGFloat { 0 }
+    var pageHeight: CGFloat { max(0, contentView.bounds.height - pageInset) }
+
+    func turnPage(_ direction: Int) {
+        move(to: contentView.bounds.minY + CGFloat(direction) * pageHeight)
+    }
 
     func installRail() {
         scrollerStyle = .legacy
@@ -913,10 +929,7 @@ import CoreText
             guard let self, let documentView else { return }
             move(to: fraction * max(0, documentView.bounds.height - contentView.bounds.height))
         }
-        rail.onPage = { [weak self] direction in
-            guard let self else { return }
-            move(to: contentView.bounds.minY + CGFloat(direction) * contentView.bounds.height)
-        }
+        rail.onPage = { [weak self] direction in self?.turnPage(direction) }
     }
 
     func tintRail(dark: Bool) { rail.applyTheme(dark: dark) }
@@ -961,6 +974,9 @@ import CoreText
     override func reflectScrolledClipView(_ clip: NSClipView) {
         let previous = rail.doubleValue
         super.reflectScrolledClipView(clip)
+        if pageInset > 0, let height = documentView?.bounds.height, height > clip.bounds.height {
+            rail.knobProportion = pageHeight / (height - pageInset)
+        }
         if rail.doubleValue != previous { rail.noteMovement() }
     }
 }
