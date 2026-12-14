@@ -55,12 +55,20 @@ def sample(binary, bridge, narrow, light, *, baseline=False):
     for frame, target in zip(result["frames"][1:5], expected):
         assert max(abs(v-t) for v, t in zip(frame, target)) < (0.4 if baseline else 0.006), frame
     for key in ("downY", "againY", "reopenY", "missY"):
-        assert abs(result[key] - 85.54) < 0.5, (key, result[key])
+        assert abs(result[key] - 85.54) < (0.5 if baseline else 0.005), (key, result[key])
     i = 12 if narrow else 9
-    assert result["paragraphs"][i] <= 77.54 < result["paragraphs"][i+1]
+    # The viewport can start in the gap before the first visible paragraph.
+    assert result["paragraphBottoms"][i-1] <= 77.54 < result["paragraphBottoms"][i]
+    if not baseline:
+        assert abs(result["upOffset"] - (1664.30 if narrow else 710.12)) < 0.005
+        for key, y in (("openFirst", 85.54), ("closedFirst", 47.29), ("downLine", 85.54), ("againLine", 85.54)):
+            assert max(abs(v-t) for v, t in zip(result[key], [56, y, 23.4])) < 0.005, (key, result[key])
+        for state in ("open", "closed"):
+            for edge in ("Top", "Bottom"):
+                assert abs(result[state + edge + "Gap"]) < 0.005
     markers = {"editing": b"2 12.547 Tm", "counter": b"0 14.027 Tm",
                "idle": b"11 19.547 Tm", "next": b"9.493 cm", "previous": b"9.493 cm"}
-    if not baseline:
+    if result["frames"][1][3] == 30.25:
         markers.update(editing=b"3 13.547 Tm", next=b"9.743 cm", previous=b"9.743 cm")
         assert result["paste"] == "abc" and result["pasteRange"] == [0, 3]
         for stage, selected in [("typed", [131, 0]), ("end", [131, 0]),

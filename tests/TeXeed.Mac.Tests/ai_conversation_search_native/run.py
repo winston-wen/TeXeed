@@ -68,6 +68,11 @@ def build(binary, revision=None):
         shutil.copytree(snapshot / SOURCE, sources)
     else:
         shutil.copytree(ROOT / SOURCE, sources)
+    # A command-line probe resolves Bundle.main assets beside the executable.
+    # Without the release typeface, fallback metrics change every reading line.
+    fonts = run / "Assets/Fonts"
+    fonts.mkdir(parents=True)
+    shutil.copy2(ROOT / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", fonts)
     # The probe hosts the real panes directly in its own offscreen window.
     (sources / "AppDelegate.swift").unlink()
     log = run / "build.log"

@@ -136,6 +136,7 @@ private struct ConversationSearchProbe {
             $0.accessibilityLabel() == "下一个匹配"
         }, "next result button")
         if glyphTest {
+            try check(AIReadingTypography.body.fontName == "IBMPlexSans", "Missing release reading font")
             let dark = !CommandLine.arguments.contains("--light")
             left.applyTheme(dark: dark)
             let clip = try get(reader.enclosingScrollView?.contentView,"reading area")
@@ -197,15 +198,21 @@ private struct ConversationSearchProbe {
             report["initial"] = initial
             report["order"] = order
             report["afterKeys"] = [count.stringValue, field.stringValue]
-            func lineY(_ token: String) throws -> CGFloat {
+            func firstLine(_ token: String, last: Bool = false) throws -> [CGFloat] {
                 let range = (reader.string as NSString).range(of: token)
                 try check(range.location != NSNotFound, token)
                 let layout = try get(reader.layoutManager, "reading layout")
                 layout.ensureLayout(forCharacterRange: range)
-                let glyph = layout.glyphIndexForCharacter(at: range.location)
+                let end = (reader.string as NSString).lineRange(for: range).upperBound - 1
+                let glyph = layout.glyphIndexForCharacter(at: last ? end : range.location)
                 let box = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
                     .offsetBy(dx: 0, dy: reader.textContainerOrigin.y)
-                return left.bounds.height - reader.convert(box, to: nil).maxY + left.convert(left.bounds, to: nil).minY
+                let y = left.bounds.height - reader.convert(box, to: nil).maxY + left.convert(left.bounds, to: nil).minY
+                let x = box.minX + reader.textContainerOrigin.x + layout.location(forGlyphAt: glyph).x
+                return [reader.convert(NSPoint(x: x, y: box.minY), to: left).x, y, box.height]
+            }
+            func lineY(_ token: String) throws -> CGFloat {
+                try firstLine(token)[1]
             }
             _ = window.makeFirstResponder(previous)
             try export(field,"idle")
@@ -213,8 +220,15 @@ private struct ConversationSearchProbe {
                 try click(button)
                 try await Task.sleep(for: .milliseconds(100))
                 report[step] = [count.stringValue, focused()]
-                report[step+"Y"] = try lineY("第三轮问题")
+                let question = try firstLine("第三轮问题")
+                report[step+"Y"] = question[1]
+                report[step+"Line"] = question
+                report[step+"Offset"] = clip.bounds.minY
                 if step == "up" {
+                    report["paragraphBottoms"] = try (1...16).map {
+                        let line = try firstLine(String(format: "第 1 轮段落 %02d", $0), last: true)
+                        return line[1] + line[2]
+                    }
                     report["paragraphs"] = try (1...16).map { try lineY(String(format: "第 1 轮段落 %02d", $0)) }
                 }
             }
@@ -269,6 +283,22 @@ private struct ConversationSearchProbe {
             report["paste"] = active.string
             report["pasteRange"] = [active.selectedRange().location, active.selectedRange().length]
             report["longMetrics"] = [elapsed(since: begin), Double(mallocBytes() - heap), Double(visibleControls(left))]
+            // Exercise both limits after TextKit has laid out the unfolded third turn.
+            for open in [true, false] {
+                if !open { try key(53,"\u{1b}") }
+                host.layoutSubtreeIfNeeded()
+                let state = open ? "open" : "closed"
+                for bottom in [true, false] {
+                    var bounds = clip.bounds
+                    bounds.origin.y = bottom ? reader.frame.height : 0
+                    clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+                    reader.enclosingScrollView?.reflectScrolledClipView(clip)
+                    try await Task.sleep(for: .milliseconds(50))
+                    let edge = bottom ? reader.bounds.maxY - reader.visibleRect.maxY : reader.visibleRect.minY
+                    report[state + (bottom ? "BottomGap" : "TopGap")] = edge
+                }
+                report[state + "First"] = try firstLine("第一轮问题")
+            }
             return report
         }
         if formal {

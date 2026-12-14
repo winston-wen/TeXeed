@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import statistics
 import subprocess
 import tempfile
@@ -13,8 +14,14 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SOURCE = Path("src/TeXeed.Mac/Sources/TeXeedMac")
-build = runpy.run_path(str(HERE.parent / "ai_viewport_native/run.py"))["build"]
+build_probe = runpy.run_path(str(HERE.parent / "ai_viewport_native/run.py"))["build"]
 STAMP = "2026-12-07T00:00:00Z"
+
+
+def build(*args):
+    binary = build_probe(*args)
+    shutil.copy2(ROOT / "prototypes/ai-chat-v02/fonts/CascadiaMono.ttf", binary.parent.parent / "Resources/Assets/Fonts")
+    return binary
 
 
 def seed(project, home, long=False):
@@ -37,14 +44,23 @@ def seed(project, home, long=False):
 
 def check_pitch(data):
     evidence = json.loads((ROOT / "tests/performance-baselines/macos-ai-paragraph-gaps-20261207/kuma.json").read_text())
+    current = json.loads((ROOT / "tests/performance-baselines/macos-ai-reading-20261214/kuma.json").read_text())
     for capture in data["captures"]:
         width = str(capture["width"])
         reference = evidence[width]
         lines = capture["lines"]
-        assert [len(p) for p in lines] == [len(p) for p in reference["baselineY"]], width
+        measured = current[width]
+        assert [len(p) for p in lines] == [len(p) for p in measured["baselineY"]], width
+        assert lines[3][0]["line"].rstrip().endswith(measured["codeLineEnd"]), width
+        assert lines[4][0]["line"].rstrip().endswith(measured["formulaLineEnd"]), width
+        origin = lines[0][0]["baseline"] - measured["baselineY"][0][0]
+        for paragraph, targets in zip(lines, measured["baselineY"]):
+            for line, target in zip(paragraph, targets):
+                assert abs(line["baseline"] - origin - target) < 0.02, (width, line, target)
         delta = [right[0]["baseline"] - left[-1]["baseline"] for left, right in zip(lines, lines[1:])]
         assert all(abs(gap - target[0]) < 0.02 for gap, target in zip(delta, reference["gaps"])), (width, delta)
-        assert all(abs(line["height"] - 28.125) < 0.001 and line["pointSize"] == 18
+        pitch = reference["baselineY"][3][1] - reference["baselineY"][3][0]
+        assert all(abs(line["height"] - pitch) < 0.001 and line["pointSize"] == 18
                    for row in lines for line in row), width
         assert abs(capture["formula"]["width"] - reference["formula"]["rect"][2]) < 0.02
         assert abs(capture["formula"]["height"] - reference["formula"]["rect"][3]) < 0.02

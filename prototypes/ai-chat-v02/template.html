@@ -245,6 +245,9 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .turn-time { color:var(--muted); font:var(--meta-font)/var(--expanded-line) var(--sans); font-variant-numeric:tabular-nums; text-align:left }
 .turn-time time { font-variant-numeric:tabular-nums }
 .sent-time { margin:-5px 0 0 }
+.turn:not(.turn-live) > .question:has(> .question-text:last-child:not(:empty)) + .sent-time {
+  margin-top:calc(23.4px - var(--reading-line))
+}
 .turn-live > .sent-time { margin-top:0 }
 .sent-time[role=button] { cursor:pointer }
 .turn-footer { margin:0; padding:0; border-radius:2px }

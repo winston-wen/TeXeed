@@ -31,6 +31,20 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
   assert.equal(await input.evaluate(node => node === document.activeElement), true);
   assert.equal(await prev.isEnabled(), true);
   assert.equal(await next.isEnabled(), true);
+  async function verifyFirstLine(top) {
+   const box = await page.evaluate(async () => {
+    const reader = document.querySelector('#reader');
+    reader.scrollTop = 0;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const panel = document.querySelector('#chat').getBoundingClientRect();
+    const question = document.querySelector('#a1 .question-text').getBoundingClientRect();
+    const stamp = document.querySelector('#a1 .sent-time').getBoundingClientRect();
+    return [question.x - panel.x, question.y - panel.y, stamp.y - question.bottom];
+   });
+   const expected = [56,top,23.4 - 28.125];
+   assert.ok(box.every((value,i) => Math.abs(value - expected[i]) < .02), JSON.stringify(box));
+  }
+  await verifyFirstLine(85.54);
   const offset = await page.locator('#reader').evaluate(node => node.scrollTop);
   await next.click();
   assert.equal(await next.evaluate(node => node === document.activeElement), true);
@@ -38,6 +52,7 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
   assert.equal(await page.locator('#reader').evaluate(node => node.scrollTop), offset);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#search').isHidden(), true);
+  await verifyFirstLine(47.29);
   assert.equal(await page.locator('#composer').evaluate(node => node === document.activeElement), true);
   await page.keyboard.press('Control+f');
   await input.fill('回环词');

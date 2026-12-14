@@ -48,7 +48,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.evaluate(() => {
       clearTimeout(scrollTimer);restoring=true;
       current().reading={top:1089.705,turnId:'viewport-3',turnOffset:496};
-      persist();
+      conversationStorage.savePosition(current());
     });
     await page.reload();
     await page.waitForFunction(()=>!restoring&&document.fonts.status==='loaded');
@@ -69,7 +69,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
           {offset:reader.scrollHeight+1000,expected:null}];
       });
       for(const {offset,expected} of cases){
-        await page.evaluate(offset=>{clearTimeout(scrollTimer);restoring=true;current().reading={top:offset};persist();},offset);
+        await page.evaluate(offset=>{clearTimeout(scrollTimer);restoring=true;current().reading={top:offset};conversationStorage.savePosition(current());},offset);
         await page.reload();
         await page.waitForFunction(()=>!restoring&&document.fonts.status==='loaded');
         const observed=await page.evaluate(()=>{
@@ -88,7 +88,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     }
 
     // New wheel input supersedes even a queued absolute restoration.
-    await page.evaluate(()=>{clearTimeout(scrollTimer);restoring=true;current().reading={top:151};persist();});
+    await page.evaluate(()=>{clearTimeout(scrollTimer);restoring=true;current().reading={top:151};conversationStorage.savePosition(current());});
     await page.reload();
     await page.waitForFunction(()=>!restoring&&document.fonts.status==='loaded');
     assert.ok(Math.abs(await reading.evaluate(r=>r.scrollTop)-151)<1);

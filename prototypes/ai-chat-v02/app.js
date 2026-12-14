@@ -728,6 +728,7 @@ function toggleTurn(t,control){
   if(upper&&lower&&upper!==lower)
    for(let i=index+1;turns[i]?.collapsed&&turns[i].foldGroup===lower;i++)turns[i].foldGroup=upper;
   while(t.foldGroup&&turns[first-1]?.collapsed&&turns[first-1].foldGroup===t.foldGroup)first--;
+  persist();
  }
  cancelReadingRestore();renderTurns();
  const anchor=expanding?$(t.id+'-question'):$(turns[first].id+'-divider');
@@ -747,6 +748,7 @@ function revealFoldedTurn(turn,turns=current().turns){
   for(let i=first;i<=last;i++)delete turns[i].foldGroup;
  }
  turn.collapsed=false;
+ persist();
  return true;
 }
 function changeFoldRun(control,restoreFocus){
@@ -757,6 +759,7 @@ function changeFoldRun(control,restoreFocus){
  const row=control.closest('.fold-line'),y=row.getBoundingClientRect().top;
  const reader=$('reader'),pos=reader.scrollTop;
  for(let i=first;i<=last;i++){if(compact)turns[i].foldGroup=group;else delete turns[i].foldGroup;}
+ persist();
  const rows=transcriptRows(turns);
  const changed=rows.find(item=>item.index===first);
  const start=changed.first,end=changed.last;
@@ -2930,7 +2933,7 @@ function toggleHeadingLink(link){
  const answer=link.closest('.answer'),turn=current().turns.find(t=>t.id===answer?.dataset.turn),p=$(link.dataset.section);
  if(!turn||!p)return;
  const id=p.id,offset=p.getBoundingClientRect().top;
- link.focus({preventScroll:true});turn.sections||={};turn.sections[id]=!turn.sections[id];renderTurns();
+ link.focus({preventScroll:true});turn.sections||={};turn.sections[id]=!turn.sections[id];persist();renderTurns();
  $('reader').scrollTop+=$(id).getBoundingClientRect().top-offset;saveReading();
 }
 $('thread').addEventListener('click',event=>{

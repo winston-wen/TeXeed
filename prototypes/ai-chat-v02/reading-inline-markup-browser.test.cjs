@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
-const reference=require('../../tests/performance-baselines/macos-ai-reading-inline-markup-20261207/kuma.json');
+const reference=require('../../tests/performance-baselines/macos-ai-reading-20261214/inline.json');
 const fixture=require('../../tests/TeXeed.Mac.Tests/ai_reading_inline_markup_native/fixture.json');
 const url=pathToFileURL(path.join(__dirname,'index.html')).href+'?test=1';
 const widths=[876,450];
@@ -66,6 +66,7 @@ async function verify(browser,theme,width){
   }
  }
  const strikes=measured.markers.filter(m=>m.kind==='S').flatMap(m=>m.rects.map(r=>[r[0],r[0]+r[2],r[1]+m.ascent]));
+ assert.equal(strikes.length,reference.strike.fragments[width].length);
  strikes.forEach((x,i)=>x.forEach((v,j)=>near(v,reference.strike.fragments[width][i][j],'strike box')));
  assert.equal(measured.handled,true);
  assert.equal(measured.selection,reference.selection);

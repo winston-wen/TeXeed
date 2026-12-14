@@ -2043,7 +2043,7 @@ private extension NSAttributedString.Key {
         renderedReadingInsets = lanes.insets
         renderedFormulaNumberTabStop = nil
         var answerBody = body
-        answerBody[.paragraphStyle] = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight)
+        answerBody[.paragraphStyle] = lanes.paragraph(lineHeight: AIReadingTypography.answerLineHeight)
         var citationBody = body
         citationBody[.paragraphStyle] = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight, track: .question)
         citationBody[.texeedReadingNaturalSelectionHeight] = true
@@ -2637,7 +2637,13 @@ private extension NSAttributedString.Key {
             if kind == .lastQuestion || kind == .lastReference {
                 let characters = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
                 if (storage.string as NSString).character(at: NSMaxRange(characters) - 1) == 10 {
-                    fragment.pointee.size.height -= 5
+                    // The negative timestamp margin leaves the natural text height of the
+                    // last question line. Keep extra height for a taller inline object.
+                    if kind == .lastQuestion, adjustsQuestionBaseline {
+                        fragment.pointee.size.height = AIReadingTypography.naturalLineHeight
+                    } else {
+                        fragment.pointee.size.height -= 5
+                    }
                     lineFragmentUsedRect.pointee.size.height = min(lineFragmentUsedRect.pointee.height, fragment.pointee.height)
                     return true
                 }
@@ -7233,6 +7239,16 @@ private extension NSAttributedString.Key {
 }
 
 @MainActor final class AIReadingTextView: NSTextView, TeXeedPointerContextMenu {
+    // AppKit reapplies a pixel-rounded document frame after tiling the scroll view.
+    // The transcript begins at the outer mask, including when layout changes only its height.
+    override func setFrameOrigin(_ newOrigin: NSPoint) {
+        guard let clip = superview as? ReadingClip else {
+            super.setFrameOrigin(newOrigin)
+            return
+        }
+        super.setFrameOrigin(NSPoint(x: newOrigin.x, y: -clip.frame.minY))
+    }
+
     struct PictureStatusPlacement: Equatable {
         let cell: AIReadingPictureStatusCell
         let range: NSRange

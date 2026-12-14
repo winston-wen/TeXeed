@@ -114,6 +114,15 @@ catch { console.log('SKIP reading fonts: Playwright unavailable'); process.exit(
       const ordinalLeft = await page.evaluate(() => {
         const reader = document.getElementById('reader');
         const history = reader.querySelector('.thread, .transcript');
+        if (history.id === 'thread') {
+          current().turns = Array.from({length:120}, (_, i) => ({
+            id:'ordinal-' + i, question:'第 ' + (i + 1) + ' 轮', answer:'正文', answeredAt:'2026-12-01T00:00:00Z'
+          }));
+          renderTurns();
+          const ordinal = history.querySelector('#ordinal-119 .turn-number');
+          if (ordinal.textContent !== '[120]') throw Error('Missing three-digit ordinal');
+          return ordinal.getBoundingClientRect().left - reader.getBoundingClientRect().left;
+        }
         const firstTurn = history.querySelector(':scope > .turn');
         const lastTurn = firstTurn.cloneNode(true);
         lastTurn.querySelector('.turn-number').textContent = '[120]';

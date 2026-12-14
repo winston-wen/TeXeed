@@ -15,7 +15,7 @@ helpers=runpy.run_path(str(HERE.parent/"ai_viewport_native/run.py"))
 history=runpy.run_path(str(HERE.parent/"ai_history_bridge.py"))
 ROOT,SOURCE,build=(helpers[k] for k in ("ROOT","SOURCE","build"))
 ANSWER=json.loads((HERE/"fixture.json").read_text())
-REF=json.loads((ROOT/"tests/performance-baselines/macos-ai-reading-inline-markup-20261207/kuma.json").read_bytes())
+REF=json.loads((ROOT/"tests/performance-baselines/macos-ai-reading-20261214/inline.json").read_bytes())
 
 def verify(report):
     def near(actual,expected,tolerance=.06):
