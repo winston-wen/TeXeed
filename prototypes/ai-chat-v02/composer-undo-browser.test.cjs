@@ -100,6 +100,22 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       }
     }
     await page.setViewportSize({width:560,height:727});
+    const words=require('../../tests/performance-baselines/macos-ai-composer-words-20261214/words.json');
+    for(const {name,text,start,length,keys,expected,offsets} of words){
+      if(name==='scrollTall')await page.evaluate(()=>resizeComposer(121));
+      await composer.fill(text);
+      await composer.evaluate((t,[a,b])=>t.setSelectionRange(a,b,'forward'),[start,start+length]);
+      for(const [i,key] of keys.entries()){
+        const code=key==='Undo'?'z':key.replace(/Left|Right/,'Arrow$&');
+        await composer.press('Control+'+code);
+        const actual=await composer.evaluate(t=>[t.selectionStart,t.selectionEnd-t.selectionStart,t.value]);
+        const [location,count,content=text]=expected[i];
+        if(location!==null)assert.deepEqual(actual.slice(0,2),[location,count],name+' '+key+' '+i);
+        assert.equal(actual[2],content,name+' '+key+' '+i);
+        if(offsets)assert.equal(await composer.evaluate(t=>t.scrollTop),Math.round(offsets[i]),name+' '+key+' '+i);
+      }
+    }
+    await page.evaluate(()=>resizeComposer(81));
     const columns=require('../../tests/performance-baselines/macos-ai-composer-anchor-20261214/columns.json');
     const digits='0123456789';
     const mixed=Array.from({length:12},(_,i)=>i===3||i===9?'ab':digits).join('\n');

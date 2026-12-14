@@ -1374,6 +1374,11 @@ private extension NSAttributedString.Key {
         ])
         input.attachRail(to: editorArea)
         composer.isRichText = false
+        // TeX punctuation is literal draft content, including quotes, -- and ...
+        composer.isAutomaticQuoteSubstitutionEnabled = false
+        composer.isAutomaticDashSubstitutionEnabled = false
+        composer.isAutomaticTextReplacementEnabled = false
+        composer.isAutomaticSpellingCorrectionEnabled = false
         composer.registerForDraggedTypes(composer.registeredDraggedTypes + AIComposer.attachmentDropTypes)
         composer.allowsUndo = true
         let lines = NSMutableParagraphStyle()
@@ -8368,6 +8373,46 @@ private extension NSAttributedString.Key {
     // AppKit's line affinity describes a soft wrap, not the fixed end of a selection.
     private var draftExtension: (range: NSRange, anchor: Int)?
 
+    private func moveByWord(backward: Bool, extending: Bool, deleting: Bool, anchor: Int?) {
+        guard let text = textStorage?.mutableString else { return }
+        let selection = selectedRange()
+        let fixed = anchor ?? (backward ? NSMaxRange(selection) : selection.location)
+        let active = extending ? (fixed == selection.location ? NSMaxRange(selection) : selection.location)
+                               : (backward ? selection.location : NSMaxRange(selection))
+        let target = deleting && selection.length > 0 ? active :
+            AIComposerWords.destination(in: text, from: active, backward: backward,
+                                        includeCurrent: !extending && selection.length > 0)
+        if deleting {
+            guard isEditable else { return }
+            let range = selection.length > 0 ? selection :
+                NSRange(location: min(active, target), length: abs(active - target))
+            guard range.length > 0 else { return }
+            // Each word deletion is one undo step, even during key repeat.
+            breakUndoCoalescing()
+            let separate = draftUndo.groupsByEvent && draftUndo.groupingLevel <= 1
+            if separate {
+                if draftUndo.groupingLevel == 1 { draftUndo.endUndoGrouping() }
+                draftUndo.groupsByEvent = false
+                draftUndo.beginUndoGrouping()
+            }
+            insertText("", replacementRange: range)
+            breakUndoCoalescing()
+            if separate {
+                draftUndo.endUndoGrouping()
+                draftUndo.groupsByEvent = true
+            }
+        } else {
+            let range = extending ? NSRange(location: min(fixed, target), length: abs(fixed - target))
+                                  : NSRange(location: target, length: 0)
+            let viewport = enclosingScrollView as? AIComposerViewport
+            let bounds = viewport?.contentView.bounds
+            setSelectedRange(range, affinity: target < fixed ? .upstream : .downstream, stillSelecting: false)
+            if extending { draftExtension = (range, fixed) }
+            if let viewport, let bounds { viewport.revealDraftWord(at: target, previous: bounds) }
+            else { scrollRangeToVisible(NSRange(location: target, length: 0)) }
+        }
+    }
+
     private func handleDraftNavigation(_ event: NSEvent) -> Bool {
         let previous = draftExtension
         draftExtension = nil
@@ -8379,6 +8424,15 @@ private extension NSAttributedString.Key {
             case "z": undo(nil); return true
             case "y": redo(nil); return true
             default: break
+            }
+        }
+        if flags == .control || flags == [.control, .shift] {
+            let code = event.keyCode
+            let delete = flags == .control && (code == 51 || code == 117)
+            if delete || code == 123 || code == 124 {
+                moveByWord(backward: code == 51 || code == 123, extending: flags.contains(.shift),
+                           deleting: delete, anchor: previous?.range == selectedRange() ? previous?.anchor : nil)
+                return true
             }
         }
         switch event.keyCode {

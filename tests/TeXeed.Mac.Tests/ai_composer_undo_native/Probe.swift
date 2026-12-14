@@ -108,6 +108,84 @@ import Darwin
             if !handled { window.sendEvent(event) }
             return handled
         }
+        if let input = ProcessInfo.processInfo.environment["TEXEED_WORD_CASES"] {
+            window.setContentSize(NSSize(width:1120,height:727))
+            leftPane.frame = NSRect(x:0,y:0,width:560,height:727)
+            rightPane.frame = NSRect(x:560,y:0,width:560,height:727)
+            host.layoutSubtreeIfNeeded()
+            struct Scenario: Decodable {
+                let name, text: String
+                let start, length: Int
+                let keys: [String]
+            }
+            let cases = try JSONDecoder().decode([Scenario].self, from: Data(contentsOf: URL(fileURLWithPath:input)))
+            let codes: [String:(CGKeyCode,String)] = ["Home":(115,"\u{f729}"),"Left":(123,"\u{f702}"),"Right":(124,"\u{f703}"),
+                "Backspace":(51,"\u{7f}"),"Delete":(117,"\u{f728}"),"Undo":(6,"z")]
+            var results = [String:Any]()
+            try check(window.makeFirstResponder(left), "Cannot focus left")
+            for scenario in cases {
+                if scenario.name == "scrollTall" {
+                    let handle = try require(views(leftPane).compactMap { $0 as? AIComposerResizeHandle }.first, "Resize")
+                    handle.onDrag?(40)
+                    host.layoutSubtreeIfNeeded()
+                }
+                left.insertText(scenario.text, replacementRange:NSRange(location:0,length:left.string.utf16.count))
+                try await Task.sleep(for:.milliseconds(100))
+                let inserted = left.string
+                // Compare navigation on identical source even when an older editor
+                // replaced punctuation during insertion. Keep the original observation.
+                if inserted != scenario.text && CommandLine.arguments.contains("--baseline") {
+                    left.textStorage?.replaceCharacters(in:NSRange(location:0,length:inserted.utf16.count), with:scenario.text)
+                    left.didChangeText()
+                }
+                try check(left.string == scenario.text, "Substituted text: \(inserted)")
+                try await until("Saved initial text: " + scenario.name) { (try? disk()["conversation-a"]) == scenario.text }
+                left.resetDraftUndo()
+                left.setSelectedRange(NSRange(location:scenario.start, length:scenario.length))
+                let events = try scenario.keys.map { key in
+                    let extend = key.hasPrefix("Shift+")
+                    let (code, text) = try require(codes[String(key.split(separator:"+").last!)], "Unexpected word key")
+                    return try require(NSEvent.keyEvent(with:.keyDown,location:.zero,
+                        modifierFlags:extend ? [.control,.shift] : .control,
+                        timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,
+                        characters:text,charactersIgnoringModifiers:text,isARepeat:false,keyCode:code),"Word key")
+                }
+                var steps = [[Any]]()
+                var offsets = [CGFloat]()
+                var sync = 0.0
+                let before = heapBytes(), start = DispatchTime.now().uptimeNanoseconds
+                for event in events {
+                    let dispatchStart = DispatchTime.now().uptimeNanoseconds
+                    _ = dispatch(event)
+                    sync += Double(DispatchTime.now().uptimeNanoseconds - dispatchStart)/1e6
+                    let range = left.selectedRange()
+                    steps.append([range.location, range.length, left.string])
+                    try await Task.sleep(for:.milliseconds(8))
+                    if scenario.name.hasPrefix("scroll") {
+                        if !CommandLine.arguments.contains("--formal") { try await Task.sleep(for:.milliseconds(120)) }
+                        offsets.append(left.visibleRect.minY)
+                    }
+                }
+                if scenario.keys.contains("Undo") || scenario.keys.contains("Backspace") || scenario.keys.contains("Delete") {
+                    try await Task.sleep(for:.milliseconds(380))
+                    try await until("Word edit saved: " + scenario.name) {
+                        (try? disk()["conversation-a"]) == left.string
+                    }
+                }
+                host.layoutSubtreeIfNeeded()
+                let elapsed = Double(DispatchTime.now().uptimeNanoseconds-start)/1e6
+                let bytes = heapBytes()-before
+                let visible = views(host).filter {
+                    ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+                }.count
+                let saved = try disk()
+                try check(saved["conversation-b"] == "右栏原稿" && right.string == "右栏原稿", "Other draft changed")
+                try check(window.firstResponder === left, "Lost focus")
+                results[scenario.name] = ["offsets":offsets, "inserted":inserted, "steps":steps, "saved":saved["conversation-a"] ?? "",
+                                          "metrics":[sync,elapsed,Double(bytes),Double(visible)]] as [String:Any]
+            }
+            return results
+        }
         if CommandLine.arguments.contains("--navigation") {
             window.setContentSize(NSSize(width:1120, height:727))
             leftPane.frame = NSRect(x:0, y:0, width:560, height:727)

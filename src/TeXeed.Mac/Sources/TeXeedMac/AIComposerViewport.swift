@@ -190,21 +190,43 @@ import AppKit
     }
 
     func revealDraftPage(up: Bool, previous: NSRect, caret: Int) {
-        guard let editor = documentView as? NSTextView, let layout = editor.layoutManager else { return }
-        var y = previous.minY + (up ? -previous.height : previous.height)
+        guard let box = draftCaretBox(at: caret) else { return }
+        let y = previous.minY + (up ? -previous.height : previous.height)
         // A partially visible row cannot hide the active end of the new selection.
+        scrollDraft(to: min(box.minY, max(y, box.maxY - previous.height)))
+    }
+
+    func revealDraftWord(at caret: Int, previous: NSRect) {
+        guard scrollExtent > 0, let box = draftCaretBox(at: caret) else { return }
+        // The WPF word commands compare a padded editor position with the
+        // viewport and leave a quarter of the viewport beyond the moving end.
+        let padding = AIComposerLineNumbers.topPadding
+        let margin = previous.height / 4
+        let lineTop = box.minY - Self.caretTop
+        var y = previous.minY
+        if box.maxY + padding > previous.maxY {
+            y = box.maxY + padding + margin - previous.height
+        } else if box.minY + padding < previous.minY {
+            y = lineTop + AIComposerLineNumbers.lineHeight - box.height + padding - margin
+        }
+        if previous.height < 2 * AIComposerLineNumbers.lineHeight {
+            y = min(box.minY, max(y, box.maxY - previous.height))
+        }
+        scrollDraft(to: y)
+    }
+
+    private func draftCaretBox(at caret: Int) -> NSRect? {
+        guard let editor = documentView as? NSTextView, let layout = editor.layoutManager else { return nil }
         let row: NSRect
         if caret == editor.string.utf16.count, !layout.extraLineFragmentRect.isEmpty {
             row = layout.extraLineFragmentRect
         } else if layout.numberOfGlyphs > 0 {
             let glyph = layout.glyphIndexForCharacter(at: min(caret, editor.string.utf16.count - 1))
             row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
-        } else { return }
+        } else { return nil }
         let matched = AIComposerTypography.baseline(for: editor.font) != nil
         let top = editor.textContainerOrigin.y + row.minY + (matched ? Self.caretTop : 0)
-        let bottom = top + (matched ? Self.caretHeight : row.height)
-        y = min(top, max(y, bottom - previous.height))
-        scrollDraft(to: y)
+        return NSRect(x: 0, y: top, width: 1, height: matched ? Self.caretHeight : row.height)
     }
 
     private func draftChanged(at firstChanged: Int) {

@@ -40,7 +40,7 @@ def build(binary, baseline, revision=BASELINE):
                        stdout=output, stderr=output, check=True, timeout=180)
 
 
-def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=False, navigation=False):
+def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=False, navigation=False, words=False):
     project = folder / "Project"
     home = folder / "Home"
     project.mkdir(parents=True)
@@ -60,15 +60,18 @@ def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=F
     env = dict(os.environ, TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
     flags = (["--baseline"] if baseline else []) + (["--formal"] if formal else []) + (["--attribution"] if attribution else [])
 
+    if words:
+        word_cases = ROOT / "tests/performance-baselines/macos-ai-composer-words-20261214/words.json"
+        env["TEXEED_WORD_CASES"] = str(word_cases)
     if navigation:
         flags.append("--navigation")
 
     def appkit():
         with (folder / "events.json").open("w") as output, (folder / "native.log").open("w") as log:
             subprocess.run([binary, project, index, *flags], env=env, stdout=output,
-                           stderr=log, check=True, timeout=60 if navigation else 35)
+                           stderr=log, check=True, timeout=65 if navigation or words else 35)
 
-    if baseline or formal or navigation:
+    if baseline or formal or navigation or words:
         appkit()
     else:
         class Responses(BaseHTTPRequestHandler):
@@ -112,6 +115,16 @@ def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=F
         assert by_id["conversation-b"]["Draft"] == "右栏原稿xy" and len(by_id["conversation-b"]["Turns"]) == 1
         assert by_id["conversation-c"]["Draft"] == "ab"
     result = json.loads((folder / "events.json").read_text())
+    if words and not baseline:
+        for case in json.loads(word_cases.read_text()):
+            actual = result[case["name"]]
+            if "offsets" in case:
+                for i, (expected, y) in enumerate(zip(case["offsets"], actual["offsets"], strict=True)):
+                    assert abs(y - expected) <= 0.251, (case["name"], i, expected, y)
+            for step, (a, b, text) in zip(case["expected"], actual["steps"], strict=True):
+                assert step[0] is None or step[:2] == [a, b], (case["name"], step, a, b, text)
+                assert text == (step[2] if len(step) == 3 else case["text"]), (case["name"], step, text)
+            assert actual["saved"] == actual["steps"][-1][-1], case["name"]
     if navigation and not baseline:
         verify_navigation(result["navigation"])
         verify_columns(result["mixed"])
@@ -181,7 +194,9 @@ def main():
     parser.add_argument("--reuse-binaries", type=Path)
     parser.add_argument("--pairs", type=int, default=0)
     parser.add_argument("--attribution", action="store_true", help="Compare equivalent edits on both builds, calling native actions on the older navigation baseline")
-    parser.add_argument("--navigation", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--navigation", action="store_true")
+    mode.add_argument("--words", action="store_true")
     parser.add_argument("--build-only", action="store_true")
     args = parser.parse_args()
     if args.attribution and not args.pairs:
@@ -194,17 +209,17 @@ def main():
         binary = binaries / revision / "probe"
         if not args.reuse_binaries:
             binary.parent.mkdir()
-            build(binary, revision == "baseline", "b59311dc" if args.navigation else BASELINE)
+            build(binary, revision == "baseline", "6030d7ea" if args.words else "b59311dc" if args.navigation else BASELINE)
     if args.build_only:
         return
     if not args.pairs:
         for revision in ("baseline", "candidate"):
-            trial(binaries / revision / "probe", evidence / revision, args.bridge, baseline=revision == "baseline", navigation=args.navigation)
+            trial(binaries / revision / "probe", evidence / revision, args.bridge, baseline=revision == "baseline", navigation=args.navigation, words=args.words)
         return
 
     def sample(revision, label):
         return trial(binaries / revision / "probe", evidence / label, args.bridge,
-                     baseline=revision == "baseline", formal=True, attribution=args.attribution, navigation=args.navigation)
+                     baseline=revision == "baseline", formal=True, attribution=args.attribution, navigation=args.navigation, words=args.words)
 
     for revision in ("baseline", "candidate"):
         sample(revision, f"warmup-{revision}")

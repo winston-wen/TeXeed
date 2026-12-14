@@ -33,7 +33,7 @@ const list=input('',{question:'two'});key(list);assert.equal(c.entries[1].select
 assert.equal(list.box.children[2].title,'保存并关闭浮窗\nCtrl+Enter');
 c.entries[1].selected=false;list.box.children[2]?.onclick?.();
 assert.equal(c.entries[1].selected,true);assert.equal(sent,0);
-const main=app.slice(app.indexOf("$('composer').onkeydown="),app.indexOf("$('send').onclick="));
+const main=app.slice(app.indexOf("const composerGraphemes="),app.indexOf("$('send').onclick="));
 elements.composer={};vm.runInContext(main,ctx);elements.composer.onkeydown({key:'Enter',ctrlKey:true,preventDefault(){},stopPropagation(){}});assert.equal(sent,1);
 assert.equal(c.turns.length,0);assert.equal(c.draft,'统一问题仍在编辑');
 console.log('Annotation confirmation: pin/list Ctrl+Enter and arrows stage editable content without sending; only composer sends.');

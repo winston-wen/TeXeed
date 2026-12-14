@@ -3581,9 +3581,102 @@ $('composer').addEventListener('mousedown',function(event){
  this.scrollTop=top;
 });
 $('composer').oninput=()=>{current().draft=$('composer').value;persist();};
+const composerGraphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+function composerWordTarget(text,offset,backward,includeCurrent){
+ const graphemes=composerGraphemes.segment(text);
+ function kind(i){
+  const c=text[i];
+  if(c==='\t')return 'tab';
+  if(/[\r\n\u2028\u2029]/u.test(c))return 'newline';
+  if(/\s/u.test(c))return 'space';
+  if(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u.test(c))return 'han';
+  if(/[\u3041-\u309f]/u.test(c))return 'hiragana';
+  if(/[\u30a0-\u30ff\uff66-\uff9f]/u.test(c))return 'katakana';
+  if((c==="'"||c==='’')&&i>0&&i+1<text.length&&/[\p{L}\p{N}]/u.test(text[i-1])&&/[\p{L}\p{N}]/u.test(text[i+1]))return 'text';
+  return /[\p{P}\p{S}]/u.test(c)?'punctuation':'text';
+ }
+ function boundary(i){
+  if(i===0||i===text.length)return true;
+  const right=kind(i);
+  if(right==='space')return false;
+  if(right==='newline'||right==='han')return true;
+  return kind(text.charCodeAt(i-1)<128?i-1:graphemes.containing(i-1).index)!==right;
+ }
+ if(includeCurrent&&boundary(offset))return offset;
+ do{
+  const index=backward?offset-1:offset;
+  if(index<0||index>=text.length)return offset;
+  // Adjacent ASCII characters have no combining marks or surrogate pairs.
+  if(text.charCodeAt(index)<128&&text.charCodeAt(index+1)<128){
+   offset+=backward?-1:1;
+  }else{
+   const current=graphemes.containing(index);
+   offset=current.index+(backward?0:current.segment.length);
+  }
+ }while(!boundary(offset));
+ return offset;
+}
+function revealComposerWord(field,target){
+ if(field.scrollHeight<=field.clientHeight)return;
+ const style=getComputedStyle(field),line=parseFloat(style.lineHeight),padding=parseFloat(style.paddingTop);
+ const height=field.clientHeight-padding-parseFloat(style.paddingBottom);
+ // The last displayed line is already known from the scroll extent.
+ if(target===field.value.length){field.scrollTop=field.scrollHeight;return;}
+ const text=field.value,box=field.closest('.code-editor');
+ let index=0,start=0;
+ for(let end=text.indexOf('\n');end>=0&&end<target;end=text.indexOf('\n',start)){
+  index++;start=end+1;
+ }
+ const number=box.querySelector('.line-numbers>div').children[index];
+ if(!number)return;
+ let row=number.offsetTop;
+ if(number.offsetHeight>line&&target>start){
+  // Reuse the gutter's logical row. Only the wrapped line containing the caret needs measuring.
+  const measure=document.createElement('div'),end=text.indexOf('\n',start);
+  measure.className='editor-measure';
+  Object.assign(measure.style,{font:style.font,lineHeight:style.lineHeight,tabSize:style.tabSize,
+   width:(field.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))+'px'});
+  measure.textContent=text.slice(start,end<0?text.length:end);
+  box.append(measure);
+  const range=document.createRange(),offset=Math.min(target-start,measure.textContent.length-1);
+  range.setStart(measure.firstChild,offset);
+  range.setEnd(measure.firstChild,offset+1);
+  row+=line*Math.floor((range.getBoundingClientRect().top-measure.getBoundingClientRect().top)/line);
+  measure.remove();
+ }
+ const top=row+29/30,bottom=top+18.75,margin=height/4;
+ let y=field.scrollTop;
+ if(bottom+padding>y+height)y=bottom+padding+margin-height;
+ else if(top+padding<y)y=row+line-18.75+padding-margin;
+ if(height<line*2)y=Math.min(top,Math.max(y,bottom-height));
+ field.scrollTop=y;
+}
+function composerWordKey(field,event){
+ const {key,shiftKey:extend}=event;
+ const deleting=!extend&&(key==='Backspace'||key==='Delete');
+ if(!deleting&&key!=='ArrowLeft'&&key!=='ArrowRight')return false;
+ event.preventDefault();
+ const backward=key==='ArrowLeft'||key==='Backspace';
+ const start=field.selectionStart,end=field.selectionEnd;
+ const reversed=field.selectionDirection==='backward';
+ const anchor=reversed?end:start;
+ const active=extend?(reversed?start:end):(backward?start:end);
+ const target=deleting&&start!==end?active:composerWordTarget(field.value,active,backward,!extend&&start!==end);
+ if(deleting){
+  if(field.readOnly||field.disabled||start===end&&active===target)return true;
+  if(start===end)field.setSelectionRange(Math.min(active,target),Math.max(active,target));
+  document.execCommand('delete');
+ }else{
+  if(extend)field.setSelectionRange(Math.min(anchor,target),Math.max(anchor,target),target<anchor?'backward':'forward');
+  else field.setSelectionRange(target,target);
+  revealComposerWord(field,target);
+ }
+ return true;
+}
 $('composer').onkeydown=e=>{
  if(!e.isComposing&&!e.altKey&&!e.metaKey&&!e.defaultPrevented){
   const field=e.currentTarget;
+  if(e.ctrlKey&&composerWordKey(field,e))return;
   if(e.ctrlKey&&!e.shiftKey){
    const key=e.key.toLowerCase();
    if(key==='a'){
