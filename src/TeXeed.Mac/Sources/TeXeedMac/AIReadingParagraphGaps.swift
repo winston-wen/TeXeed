@@ -23,10 +23,10 @@ extension NSAttributedString.Key {
                 characters.upperBound >= paragraph.upperBound ? style.paragraphSpacing : 0)
     }
 
-    nonisolated static func layoutPracticeLine(_ layout: NSLayoutManager, storage: NSTextStorage, start: Int,
+    nonisolated static func layoutInlineLine(_ layout: NSLayoutManager, storage: NSTextStorage, start: Int, math: Bool = false,
                                               glyphs: NSRange, fragment: UnsafeMutablePointer<NSRect>,
                                               used: UnsafeMutablePointer<NSRect>, baseline: UnsafeMutablePointer<CGFloat>) -> Bool {
-        guard storage.attribute(.texeedInlinePracticeParagraph, at: start, effectiveRange: nil) != nil,
+        guard math || storage.attribute(.texeedInlinePracticeParagraph, at: start, effectiveRange: nil) != nil,
               let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle else { return false }
         let characters = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
         let (top, bottom) = practiceLinePadding(style, text: storage.mutableString, characters: characters)
@@ -45,6 +45,15 @@ extension NSAttributedString.Key {
             }
         }
         let naturalHeight = ascent + descent
+        // Formula paragraphs have a minimum advance. TeX can extend on either
+        // side, so keep the body ascent and descent even for a one-sided box.
+        if math {
+            let height = max(AIReadingTypography.inlineMathLineHeight, (naturalHeight * 300).rounded() / 300)
+            fragment.pointee.size.height = top + height + bottom
+            used.pointee.size.height = fragment.pointee.height
+            baseline.pointee = top + (ascent * 300).rounded() / 300
+            return true
+        }
         let height = max(naturalHeight, controlHeight)
         fragment.pointee.size.height = top + height + bottom
         used.pointee.size.height = fragment.pointee.height

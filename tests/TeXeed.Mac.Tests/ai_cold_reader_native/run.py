@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -135,6 +135,15 @@ def verify_selection(result, long):
 
 def math_reference():
     return json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-math-lines-20261214/kuma.json").read_text())
+
+
+def verify_math_height(result, mode):
+    ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-math-height-20261214/kuma.json").read_text())[mode]
+    offsets = [0]*7 + ([0, 42, 84] if mode == "math-tall" else [0]) + [0]
+    for row, offset, y in zip(result["lines"], offsets, ref["baselines"], strict=True):
+        assert row[1:3] == [offset, 48] and abs(row[3]-y) < .005, row
+    for box, expected in zip(result["formulas"], ref["formulas"], strict=True):
+        assert all(abs(x-y) < .005 for x,y in zip(box, expected, strict=True)), box
 
 
 def verify_math_wrap(result):
@@ -311,6 +320,11 @@ def main():
         turn["Question"] = "核对阅读"
         turn.pop("RevisionHistory", None)
         turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(f"阅读段落 {i:03}" for i in range(1, 201))
+        if args.mode in ("math-asymmetric", "math-tall"):
+            samples = ROOT / "tests/performance-baselines/macos-ai-reader-math-height-20261214/paragraphs.json"
+            paragraphs = turn["Answer"].split("\n\n")
+            paragraphs[:8] = json.loads(samples.read_text())[args.mode]
+            turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
         if args.mode in ("math-wrap", "math-bold"):
             paragraphs = turn["Answer"].split("\n\n")
             first = "前**文**" if args.mode == "math-bold" else "前文"
@@ -352,15 +366,18 @@ def main():
         old = args.baseline_executable.resolve() if args.baseline_executable else build(args.baseline_sources, run / "baseline")
         probes.insert(0, ("baseline", old))
     measurements = []
+    mode = "math-tall" if args.mode == "math-asymmetric" else args.mode
     for sample in range(args.measure + 1):
         pair = {}
         for name, probe in probes[::(-1 if sample % 2 else 1)]:
             trace = run / f"{name}-frames-{sample}.json"
-            result = subprocess.run([probe, project, store, trace, "measure" if args.measure and args.mode not in KEY_MODES else args.mode],
+            result = subprocess.run([probe, project, store, trace, "measure" if args.measure and args.mode not in KEY_MODES else mode],
                                     env=dict(env, TEXEED_RECORD_COLD_BASELINE="1" if name == "baseline" else "0"),
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if mode == "math-tall" and name == "candidate":
+                verify_math_height(json.loads(result.stdout), args.mode)
             if args.mode in ("math-wrap", "math-bold") and name == "candidate":
                 verify_math_wrap(json.loads(result.stdout))
             if args.mode == "math-lines" and name == "candidate":

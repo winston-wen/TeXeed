@@ -2699,22 +2699,17 @@ private extension NSAttributedString.Key {
             baselineOffset.pointee = equation.bounds.maxY
             return true
         }
-        if AIReadingParagraphGaps.layoutPracticeLine(layoutManager, storage: storage, start: start, glyphs: glyphRange,
-                                                     fragment: fragment, used: lineFragmentUsedRect, baseline: baselineOffset) { return true }
         let listBaseline = storage.attribute(.texeedAnswerListBaseline, at: start, effectiveRange: nil) as? CGFloat
+        if AIReadingParagraphGaps.layoutInlineLine(layoutManager, storage: storage, start: start,
+                                                   math: listBaseline == AIReadingTypography.bodyCharacterBaseline,
+                                                   glyphs: glyphRange, fragment: fragment,
+                                                   used: lineFragmentUsedRect, baseline: baselineOffset) { return true }
         if (listBaseline != nil || storage.attribute(.texeedQuoteBaseline, at: start, effectiveRange: nil) != nil),
            let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle {
             let opening = style.paragraphSpacingBefore > 0 &&
                 (start == 0 || (storage.string as NSString).character(at: start - 1) == 10)
             let top = opening ? style.paragraphSpacingBefore : 0
             if fragment.pointee.height <= AIReadingTypography.lineHeight + top + style.paragraphSpacing + 0.02 {
-                // WPF applies MaxHeight to the whole paragraph, including
-                // wrapped lines before and after the inline formula.
-                if listBaseline == AIReadingTypography.bodyCharacterBaseline,
-                   abs(fragment.pointee.height - top - AIReadingTypography.answerLineHeight) < 0.001 {
-                    fragment.pointee.size.height = top + AIReadingTypography.inlineMathLineHeight
-                    lineFragmentUsedRect.pointee.size.height = min(lineFragmentUsedRect.pointee.height, fragment.pointee.height)
-                }
                 baselineOffset.pointee = top + (listBaseline ?? AIReadingQuote.proseBaseline)
                 return true
             }

@@ -68,16 +68,26 @@ private struct ColdReaderProbe {
         let initialHeap = heap()
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
         try await Task.sleep(for: .milliseconds(220))
-        if mode == "math-wrap" || mode == "math-bold" {
+        if ["math-wrap", "math-bold", "math-tall"].contains(mode) {
             scroll.contentView.scroll(to:.zero)
             scroll.reflectScrolledClipView(scroll.contentView)
             pane.layoutSubtreeIfNeeded()
             try await Task.sleep(for:.milliseconds(850))
+            if mode == "math-tall" {
+                try await until("inline math rendered") {
+                    var count = 0
+                    storage.enumerateAttribute(.texeedFormulaGroup, in:NSRange(location:0,length:storage.length)) { value, _, _ in
+                        if let group = value as? AIFormulaGroup, group.isResolved { count += 1 }
+                    }
+                    return count >= 9
+                }
+                try await Task.sleep(for:.milliseconds(160))
+            }
             let elapsed = milliseconds(since:start), bytes = heap()-initialHeap
             let text = reader.string as NSString
             var startIndex = text.range(of:"前文").location

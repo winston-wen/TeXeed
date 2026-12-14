@@ -320,7 +320,7 @@ private final class AIAnswerTextTable: NSTextTable {
         guard start < storage.length, storage.attribute(.texeedAnswerTableCell, at: start, effectiveRange: nil) != nil else {
             return false
         }
-        if AIReadingParagraphGaps.layoutPracticeLine(layout, storage: storage, start: start, glyphs: glyphs,
+        if AIReadingParagraphGaps.layoutInlineLine(layout, storage: storage, start: start, glyphs: glyphs,
                                                      fragment: fragment, used: lineFragmentUsedRect, baseline: baselineOffset) { return true }
         guard abs(fragment.pointee.height - 25) < 0.01 else { return false }
         baselineOffset.pointee = 18.45

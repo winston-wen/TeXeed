@@ -331,6 +331,8 @@ AI 阅读区的代码与源码链接使用随应用和原型打包的 Cascadia M
 
 含行内公式的标准正文段落按 Windows 的 1/300 点单位向下取整行高。段内所有折行共用此规则，无论本行是否出现公式或粗体。单独成段的行内公式仍按正文保留 10 点段间距。[折行和单独成段复测](../tests/performance-baselines/macos-ai-reader-math-wrap-20261214/) · [长回答和逐字位置复测](../tests/performance-baselines/macos-ai-reader-math-lines-20261214/)
 
+正文行遇到高公式时，以正文基线上方 18.45 点、下方 4.95 点为起点，分别取正文与本行各个公式的最大上伸和下伸距离。两者之和超过标准行高时撑开这一行，段内其余行的间距保持原有规则。[高公式与共同基线实测](../tests/performance-baselines/macos-ai-reader-math-height-20261214/)
+
 点击代码样式的项目源码链接，在独立的「当前项目源码」窗只读查看当前内容，包含已打开文件的未保存编辑。可以多开，也可返回项目继续编辑。带起止行号的链接只选中起始逻辑行；无行号时从顶部打开。焦点先在窗体，Tab 或点击正文才进入源码，Esc 不关窗。关闭当前预览后回到仍打开的预览或原链接。源码以 14 点等距更纱黑体 SC Regular、17.5 点行距排版；长行只在该窗内折行，行号不重复。 [KUMA 几何、相同文件折行与原生复测](../tests/performance-baselines/macos-ai-source-window-20261207/)
 
 在 AI 草稿中，连续翻页和方向键经过短行时，插入点先停在短行末，随后回到原目标列。按住 Shift 反向选取后，同一行内的 End 可越过固定端，跨显示行的 End 保持选区。Home 移动到活动端所在显示行的行首。软换行也按显示行处理。[八组按键与选区复测](../tests/performance-baselines/macos-ai-composer-anchor-20261214/)
