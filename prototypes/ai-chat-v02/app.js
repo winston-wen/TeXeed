@@ -2082,12 +2082,54 @@ function rememberReadingSelection(){
  if(selection.isCollapsed)scopedReadingSelections.delete(owner);
  else scopedReadingSelections.set(owner,[anchor,selection.anchorOffset,focus,selection.focusOffset]);
 }
+// A selection beside an inline formula spans the same natural line as the
+// formula itself. Keep the browser's own fragments for multiline selections.
+let selectedMathParagraph=null;
+function updateMathSelection(range){
+ const ancestor=range?.commonAncestorContainer;
+ const element=ancestor?.nodeType===Node.ELEMENT_NODE?ancestor:ancestor?.parentElement;
+ const paragraph=element?.closest('.answer .passage-body > p');
+ const formulas=paragraph?.querySelectorAll('.math[data-display="false"]');
+ let box=null;
+ if(formulas?.length&&!paragraph.querySelector('.wrapped-math,input,textarea,img')){
+  const strut=paragraph.querySelector('.math .katex-html > .base > .strut');
+  if(strut){
+   const baseline=strut.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(strut).verticalAlign)||0);
+   const bounds=paragraph.getBoundingClientRect(),selected=range.getBoundingClientRect();
+   let top=baseline-18.45,bottom=baseline+4.95,sharedBaseline=true;
+   for(const formula of formulas){
+    const rect=formula.getBoundingClientRect();
+    if(rect.top>baseline||rect.bottom<baseline){sharedBaseline=false;break;}
+    top=Math.min(top,rect.top);
+    bottom=Math.max(bottom,rect.bottom);
+   }
+   // Chromium reserves 20 px above and 8.125 below the baseline even
+   // when only one edge of the formula exceeds the regular line.
+   const singleLine=Math.max(20,baseline-top)+Math.max(8.125,bottom-baseline);
+   if(sharedBaseline&&selected.width&&bounds.height<=singleLine+0.1&&
+      [...range.getClientRects()].every(rect=>rect.bottom>=top&&rect.top<=bottom)){
+    box=[selected.left-bounds.left,top-bounds.top,selected.width,bottom-top];
+   }
+  }
+ }
+ if(selectedMathParagraph&&(!box||selectedMathParagraph!==paragraph)){
+  selectedMathParagraph.classList.remove('math-selection');
+  for(const key of ['left','top','width','height'])selectedMathParagraph.style.removeProperty('--selection-'+key);
+  selectedMathParagraph=null;
+ }
+ if(box){
+  selectedMathParagraph=paragraph;
+  paragraph.classList.add('math-selection');
+  ['left','top','width','height'].forEach((key,i)=>paragraph.style.setProperty('--selection-'+key,box[i]+'px'));
+ }
+}
 let selectedEquationRows=new Set();
 document.addEventListener('selectionchange',()=>{
  rememberReadingSelection();
  const selection=getSelection(),owner=readingSelectionOwner(selection.anchorNode);
  const range=selection.rangeCount&&!selection.isCollapsed&&owner?.matches('.answer')&&
   owner==readingSelectionOwner(selection.focusNode)?selection.getRangeAt(0):null;
+ updateMathSelection(range);
  const ancestor=range?.commonAncestorContainer;
  const element=ancestor?.nodeType===Node.ELEMENT_NODE?ancestor:ancestor?.parentElement;
  const equation=element?.closest('.equation');
@@ -3849,6 +3891,10 @@ const readingViewport=$('reader');
 let lastReaderBounds=null,readerRounding=0,chromeScrollOffset=null;
 let lastReadingColumnsWide=null;
 new ResizeObserver(()=>{
+ if(selectedMathParagraph){
+  const selection=getSelection();
+  updateMathSelection(selection.rangeCount&&!selection.isCollapsed?selection.getRangeAt(0):null);
+ }
  const bounds=readingViewport.getBoundingClientRect(),previous=lastReaderBounds;
  // The reader border box spans the shell, including the scrollbar.
  const columnsWide=bounds.width>=minimumColumnShellWidth,previousColumnsWide=lastReadingColumnsWide;

@@ -44,7 +44,7 @@ private struct ColdReaderProbe {
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
-        if ["wrap","modifiers","carets","mixed","clicks","edges","keys","select","long-select"].contains(mode) { window.makeKeyAndOrderFront(nil) }
+        if ["math-selection","wrap","modifiers","carets","mixed","clicks","edges","keys","select","long-select"].contains(mode) { window.makeKeyAndOrderFront(nil) }
         else { window.orderFront(nil) }
         let controller = AIWorkspaceController(view: pane, window: window)
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "reader")
@@ -68,17 +68,17 @@ private struct ColdReaderProbe {
         let initialHeap = heap()
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall","math-selection"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
         try await Task.sleep(for: .milliseconds(220))
-        if ["math-wrap", "math-bold", "math-tall"].contains(mode) {
+        if ["math-wrap", "math-bold", "math-tall","math-selection"].contains(mode) {
             scroll.contentView.scroll(to:.zero)
             scroll.reflectScrolledClipView(scroll.contentView)
             pane.layoutSubtreeIfNeeded()
             try await Task.sleep(for:.milliseconds(850))
-            if mode == "math-tall" {
+            if mode == "math-tall" || mode == "math-selection" {
                 try await until("inline math rendered") {
                     var count = 0
                     storage.enumerateAttribute(.texeedFormulaGroup, in:NSRange(location:0,length:storage.length)) { value, _, _ in
@@ -87,6 +87,52 @@ private struct ColdReaderProbe {
                     return count >= 9
                 }
                 try await Task.sleep(for:.milliseconds(160))
+            }
+            if mode == "math-selection" {
+                window.makeKey()
+                window.makeFirstResponder(reader)
+                try await until("selection focus") { window.isKeyWindow && window.firstResponder === reader }
+                try await Task.sleep(for:.milliseconds(100))
+                scroll.contentView.scroll(to:.zero)
+                scroll.reflectScrolledClipView(scroll.contentView)
+                let text = reader.string as NSString
+                var cursor = text.range(of:"前文").location
+                let board = NSPasteboard.withUniqueName()
+                defer { board.releaseGlobally() }
+                var boxes = [[CGFloat]](), copies = [String]()
+                let visible = reader.visibleRect
+                let bitmap = try require(reader.bitmapImageRepForCachingDisplay(in:visible),"drawing surface")
+                let memory = heap(), begin = ContinuousClock.now
+                var sync = 0.0
+                for n in 1...8 {
+                    let row = text.lineRange(for:NSRange(location:cursor,length:1))
+                    let whole = NSRange(location:cursor,length:row.length-1)
+                    var samples = [whole]
+                    if (2...5).contains(n) {
+                        samples.append(NSRange(location:cursor+1,length:2))
+                        samples.append(NSRange(location:cursor,length:1))
+                    }
+                    for selection in samples {
+                        let press = ContinuousClock.now
+                        reader.setSelectedRange(selection)
+                        ProbeSelection.last = .null
+                        reader.cacheDisplay(in:visible,to:bitmap)
+                        sync += milliseconds(since:press)
+                        let box = ProbeSelection.last
+                        try check(!box.isNull,"no selection path, paragraph \(n), key=\(window.isKeyWindow)")
+                        try check(abs(viewport().minY) < 0.01, "selection scrolled")
+                        boxes.append([box.minX,box.minY,box.width,box.height])
+                        board.clearContents()
+                        copies.append(reader.writeSelection(to:board,types:[.string]) ? board.string(forType:.string) ?? "" : "")
+                        try await Task.sleep(for:.milliseconds(30))
+                    }
+                    cursor = NSMaxRange(row)+1
+                }
+                let elapsed = milliseconds(since:begin), bytes = heap()-memory
+                let controls = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+                let data:[String:Any] = ["boxes":boxes,"copies":copies,"metrics":[sync,elapsed,Double(bytes),Double(controls.count),Double(controls.filter { $0 is NSControl }.count)]]
+                print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
+                return
             }
             let elapsed = milliseconds(since:start), bytes = heap()-initialHeap
             let text = reader.string as NSString
@@ -823,3 +869,5 @@ private struct ColdReaderProbe {
         try check(condition(), "timed out: " + label)
     }
 }
+
+@MainActor enum ProbeSelection { static var last = CGRect.null }

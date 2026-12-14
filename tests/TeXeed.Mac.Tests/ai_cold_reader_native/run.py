@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the AppKit cold reader against the Windows AiColdWheelTests conversation."""
 import argparse
+import re
 from hashlib import sha256
 import json
 import os
@@ -10,7 +11,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold", "math-tall", "math-asymmetric", "math-selection")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -65,6 +66,10 @@ def seed(project, core, with_practice, ordinary=False):
 def build(sources, run):
     snapshot = run / "sources"
     shutil.copytree(sources, snapshot)
+    # Observe the final vector path at the draw call, including TextKit clipping.
+    chrome = snapshot / "AIReadingLinkChrome.swift"
+    chrome.write_text(chrome.read_text().replace("        context.addPath(path)",
+        "        ProbeSelection.last = path.boundingBoxOfPath\n        context.addPath(path)", 1))
     delegate = snapshot / "AppDelegate.swift"
     delegate.write_text(delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1))
     probe = run / "TeXeedColdReaderProbe.app/Contents/MacOS/TeXeedColdReaderProbe"
@@ -135,6 +140,19 @@ def verify_selection(result, long):
 
 def math_reference():
     return json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-math-lines-20261214/kuma.json").read_text())
+
+
+def verify_math_selection(result):
+    base = ROOT / "tests/performance-baselines/macos-ai-reader-math-selection-20261214"
+    expected = json.loads((base / "kuma.json").read_text())
+    for box, ref in zip(result["boxes"], expected, strict=True):
+        assert all(abs(x-y) < .005 for x,y in zip(box, ref, strict=True)), (box, ref)
+    copies = []
+    for n, text in enumerate(json.loads((base / "paragraphs.json").read_text()), 1):
+        copies.append(re.sub(r"\$[^$]+\$", r" \g<0> ", text))
+        if 2 <= n <= 5:
+            copies.extend(["后文", " "+text[:-2]+" "])
+    assert result["copies"] == copies, result["copies"]
 
 
 def verify_math_height(result, mode):
@@ -320,6 +338,11 @@ def main():
         turn["Question"] = "核对阅读"
         turn.pop("RevisionHistory", None)
         turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(f"阅读段落 {i:03}" for i in range(1, 201))
+        if args.mode == "math-selection":
+            samples = ROOT / "tests/performance-baselines/macos-ai-reader-math-selection-20261214/paragraphs.json"
+            paragraphs = turn["Answer"].split("\n\n")
+            paragraphs[:8] = json.loads(samples.read_text())
+            turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
         if args.mode in ("math-asymmetric", "math-tall"):
             samples = ROOT / "tests/performance-baselines/macos-ai-reader-math-height-20261214/paragraphs.json"
             paragraphs = turn["Answer"].split("\n\n")
@@ -376,6 +399,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if mode == "math-selection" and name == "candidate":
+                verify_math_selection(json.loads(result.stdout))
             if mode == "math-tall" and name == "candidate":
                 verify_math_height(json.loads(result.stdout), args.mode)
             if args.mode in ("math-wrap", "math-bold") and name == "candidate":

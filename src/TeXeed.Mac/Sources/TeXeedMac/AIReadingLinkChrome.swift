@@ -57,7 +57,15 @@ final class AIReadingLinkChrome: NSLayoutManager {
                 path.addRect(rect)
                 continue
             }
-            let baseline = origin.y + line.minY + location(forGlyphAt: lineGlyphs.location).y
+            var baseline = origin.y + line.minY + location(forGlyphAt: lineGlyphs.location).y
+            // TextKit positions an attachment at its bottom edge. A leading
+            // formula still shares the text baseline with the rest of the row.
+            if storage.attribute(.texeedFormulaGroup, at: first, effectiveRange: nil) != nil,
+               let formula = storage.attribute(.attachment, at: first, effectiveRange: nil) as? NSTextAttachment {
+                baseline += formula.bounds.minY
+            }
+            var selectionLeft = rect.minX
+            var selectionRight = rect.maxX
             let sample = max(first, min(range.location, NSMaxRange(characters) - 1))
             let naturalHeight = storage.attribute(.texeedReadingNaturalSelectionHeight, at: sample, effectiveRange: nil) != nil
             // WPF uses the block line for ordinary prose and the natural line box
@@ -65,10 +73,18 @@ final class AIReadingLinkChrome: NSLayoutManager {
             var top = baseline - (naturalHeight ? AIReadingTypography.bodyCharacterBaseline : AIReadingQuote.proseBaseline)
             var bottom = top + (naturalHeight ? AIReadingTypography.naturalLineHeight : AIReadingTypography.lineHeight)
             if naturalHeight {
-                storage.enumerateAttribute(.attachment, in: characters) { item, _, _ in
+                storage.enumerateAttribute(.attachment, in: characters) { item, span, _ in
                     guard let box = item as? NSTextAttachment else { return }
                     top = min(top, baseline - box.bounds.maxY)
                     bottom = max(bottom, baseline - box.bounds.minY)
+                    // AppKit rounds selection edges outward. Keep adjacent
+                    // formula and text selections on the same fractional edge.
+                    guard NSMaxRange(span) == range.location || NSMaxRange(span) == NSMaxRange(range),
+                          storage.attribute(.texeedFormulaGroup, at: span.location, effectiveRange: nil) != nil else { return }
+                    let index = self.glyphIndexForCharacter(at: span.location)
+                    let edge = origin.x + line.minX + self.location(forGlyphAt: index).x + box.bounds.width
+                    if NSMaxRange(span) == range.location && abs(selectionLeft - edge) < 1 { selectionLeft = edge }
+                    if NSMaxRange(span) == NSMaxRange(range) && abs(selectionRight - edge) < 1 { selectionRight = edge }
                 }
             }
             let used = lineFragmentUsedRect(forGlyphAt: glyph, effectiveRange: nil, withoutAdditionalLayout: true)
@@ -85,8 +101,8 @@ final class AIReadingLinkChrome: NSLayoutManager {
                     right = terminal + AIReadingTypography.bodySize / 2
                 }
             }
-            let startX = max(rect.minX, left)
-            let endX = min(rect.maxX, right)
+            let startX = max(selectionLeft, left)
+            let endX = min(selectionRight, right)
             if startX < endX {
                 path.addRect(NSRect(x: startX, y: top, width: endX - startX, height: bottom - top))
             }
