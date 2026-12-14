@@ -872,6 +872,16 @@ function appendAttachments(c,files){
 let entriesOwner;
 for(const popup of document.querySelectorAll('.composer-items')){
  const action='button:not(.entry-context-preview)';
+ popup.addEventListener('pointerdown',event=>{
+  const button=event.target.closest(action);
+  if(!button||event.button!==0||button.disabled)return;
+  button.classList.add('items-held');
+  const release=()=>{
+   button.classList.remove('items-held');
+   for(const type of ['pointerup','pointercancel','blur'])window.removeEventListener(type,release,type!=='blur');
+  };
+  for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,release,type!=='blur');
+ });
  popup.addEventListener('keydown',event=>{
   if(event.repeat&&event.target.matches(action)&&['Enter',' '].includes(event.key))event.preventDefault();
  });

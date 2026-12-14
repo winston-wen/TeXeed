@@ -3533,3 +3533,7 @@ Ctrl+A 和 Command+A 在只读框内全选，失焦后保留范围并清除底�
 ### macOS 0.6.42 build 344 按需布置空图片列表并缩小键盘遍历范围
 
 只有实际进入空列表时才将它加入布局。Tab 取当前行和相邻行的焦点顺序，顶层收起后在标题与完成之间循环。[测量与回归](../tests/performance-baselines/macos-ai-reference-tab-layout-20261215/)
+
+### macOS 0.6.42 build 345 修复弹层按钮按住移出后的状态和焦点
+
+按住移出时保留悬停底色，恢复原不透明度。外部释放取消操作并保留按钮焦点。[测量与回归](../tests/performance-baselines/macos-ai-items-press-20261215/)

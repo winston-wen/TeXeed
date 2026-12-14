@@ -86,6 +86,8 @@ extension AIItemsFocusable where Self: NSButton {
     }
 
     // The popup is visible while the workspace still owns keyboard focus.
+    var pointerCaptured = false { didSet { needsDisplay = true } }
+    override var showsHover: Bool { pointerCaptured || hover }
     override var hoverActivation: NSTrackingArea.Options { .activeInActiveApp }
     private var palette = Palette(dark: true)
 

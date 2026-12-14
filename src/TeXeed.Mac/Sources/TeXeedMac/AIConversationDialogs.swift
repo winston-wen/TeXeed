@@ -105,7 +105,6 @@ import AppKit
     var onSnapshot: ((AIInlineReferenceRow.PDFSnapshot) -> Void)?
     var onDone: (() -> Void)?
     var onLayoutChange: (() -> Void)?
-    func isCompletionButton(_ button: NSButton) -> Bool { button === done }
 
     override func loadView() {
         let base = NSView(frame: NSRect(x: 0, y: 0, width: 430, height: 286))

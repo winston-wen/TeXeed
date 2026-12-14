@@ -286,7 +286,16 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.keyboard.press('Shift+Tab');
     assert.equal(await focus(),'attachments-button');
     const file=page.locator('[data-attachment-selection="0"]');
-    await page.locator('#close-attachments').focus();
+    const closeButton=page.locator('#close-attachments');
+    await closeButton.hover();
+    await page.mouse.down();
+    assert.equal(await closeButton.evaluate(n=>getComputedStyle(n).opacity),'0.7');
+    const closeBox=await closeButton.boundingBox();
+    await page.mouse.move(closeBox.x-10,closeBox.y+10);
+    assert.equal(await closeButton.evaluate(n=>getComputedStyle(n).opacity),'1');
+    await page.mouse.up();
+    assert.equal(await open('attachments-dialog'),true);
+    assert.equal(await focus(),'close-attachments');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Shift+Tab');
     const doneRing=page.locator('#close-attachments .items-focus');

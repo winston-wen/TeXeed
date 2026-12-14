@@ -48,6 +48,8 @@ import AppKit
 }
 
 @MainActor class AIChatTextButton: AIChatActionButton {
+    var showsHover: Bool { hover }
+
     func drawButton(_ context: CGContext, palette: Palette, content: () -> Void) {
         context.saveGState()
         let opacity: CGFloat = !available ? 0.4 : isHighlighted ? 0.7 : 1
@@ -55,7 +57,7 @@ import AppKit
             context.setAlpha(opacity)
             context.beginTransparencyLayer(auxiliaryInfo: nil)
         }
-        if available && hover {
+        if available && showsHover {
             palette.composerChoiceHover.setFill()
             NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
         }
@@ -187,7 +189,12 @@ import AppKit
     private var monitors: [NSObjectProtocol] = []
     private var mouseMonitor: Any?
     private var showingGeneration = UUID()
-    private weak var pressedButton: NSButton?
+    private weak var pressedButton: NSButton? {
+        didSet {
+            (oldValue as? AIItemsButton)?.pointerCaptured = false
+            (pressedButton as? AIItemsButton)?.pointerCaptured = true
+        }
+    }
     private weak var pressedSnapshot: AIInlineReferenceRow.PDFSnapshot?
     private var previewing = false
     private var holdsOpeningCapture = false
@@ -413,7 +420,11 @@ import AppKit
             if event.type == .leftMouseUp {
                 pressedButton = nil
                 pressed.highlight(false)
-                if inside, pressed.isEnabled { pressed.performClick(nil) }
+                if inside, pressed.isEnabled {
+                    // The mouse sequence already drew the press. Do not replay a synthetic click.
+                    if let action = pressed as? ActionButton { action.sendAction(action.action, to: action.target) }
+                    else { pressed.performClick(nil) }
+                }
             } else {
                 pressed.highlight(inside)
             }
@@ -426,7 +437,7 @@ import AppKit
                 if let button = target as? NSButton, button.isEnabled {
                     holdsOpeningCapture = false
                     (button as? AIItemsFocusable)?.keyboardFocus = false
-                    if !content.isCompletionButton(button) { focusInPanel(button, panel: panel) }
+                    focusInPanel(button, panel: panel)
                     pressedButton = button
                     button.highlight(true)
                     return true

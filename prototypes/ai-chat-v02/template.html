@@ -648,6 +648,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-items :is(.items-done button,.entry-remove,.comment-picture button,li button) { outline:none; position:relative; border:1px solid var(--line); border-radius:4px; color:inherit }
 .composer-items :is(.items-done button,.entry-remove,.comment-picture button,li button):hover:not(:disabled) { background:var(--hover) }
 .composer-items :is(.items-done button,.entry-remove,.comment-picture button,li button):active:not(:disabled) { opacity:.7 }
+.composer-items :is(.items-done button,.entry-remove,.comment-picture button,li button).items-held:not(:hover):enabled { opacity:1; background:var(--hover) }
 .composer-items :is(.entry-remove,.comment-picture button,li button):disabled { background:transparent; opacity:.4 }
 #entries-disclosure { padding:1px }
 #entries-disclosure > summary { cursor:default; display:flex; align-items:center; height:25.29px; padding:0 8px 0 21.06px; position:relative }
