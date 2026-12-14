@@ -1,0 +1,9 @@
+[
+ "def total(a, b):\n    result = a + b\n\n    return result\n\n# end",
+ "result = a + b\n\n    return",
+ "    ",
+ "\n",
+ "在短 TeX 围栏后，也在 Python 围栏前。\ndef total(a, b):\n    result = a + b\n\n    return result\n\n# end\n丙段",
+ "\\frac{1}{2}+x",
+ "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
+]

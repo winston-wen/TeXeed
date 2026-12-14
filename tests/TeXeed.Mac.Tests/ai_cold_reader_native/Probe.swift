@@ -40,7 +40,8 @@ private struct ColdReaderProbe {
             ProcessInfo.processInfo.environment["TEXEED_RECORD_COLD_BASELINE"] == "1"
         // The original 1060-point request was capped by the test display; size the
         // fixture explicitly to KUMA's 566.87-DIP reader with current AppKit chrome.
-        let window = NSWindow(contentRect: NSRect(x: -2000, y: -1000, width: 876, height: 727),
+        let narrowFence = mode == "fence-narrow"
+        let window = NSWindow(contentRect: NSRect(x: -2000, y: -1000, width: narrowFence ? 450 : 876, height: 727),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
@@ -68,12 +69,13 @@ private struct ColdReaderProbe {
         let initialHeap = heap()
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall","math-selection","math-multiline","code-selection"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        let fences = narrowFence || mode == "fence-selection"
+        try await until("conversation loaded") { reader.string.contains(fences ? "合成夹具到此结束" : mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall","math-selection","math-multiline","code-selection"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
         try await Task.sleep(for: .milliseconds(220))
-        if ["math-wrap", "math-bold", "math-tall","math-selection","math-multiline","code-selection"].contains(mode) {
+        if fences || ["math-wrap", "math-bold", "math-tall","math-selection","math-multiline","code-selection"].contains(mode) {
             scroll.contentView.scroll(to:.zero)
             scroll.reflectScrolledClipView(scroll.contentView)
             pane.layoutSubtreeIfNeeded()
@@ -90,7 +92,7 @@ private struct ColdReaderProbe {
                 }
                 try await Task.sleep(for:.milliseconds(160))
             }
-            if mode == "math-selection" || multiline || codeSelection {
+            if fences || mode == "math-selection" || multiline || codeSelection {
                 window.makeKey()
                 window.makeFirstResponder(reader)
                 try await until("selection focus") { window.isKeyWindow && window.firstResponder === reader }
@@ -98,16 +100,16 @@ private struct ColdReaderProbe {
                 scroll.contentView.scroll(to:.zero)
                 scroll.reflectScrolledClipView(scroll.contentView)
                 let text = reader.string as NSString
-                var cursor = text.range(of:"前文").location
+                var cursor = text.range(of:fences ? "甲段在代码前" : "前文").location
                 let board = NSPasteboard.withUniqueName()
                 defer { board.releaseGlobally() }
                 var boxes = [[CGFloat]](), copies = [String]()
-                let visible = reader.visibleRect
+                var visible = reader.visibleRect
                 let bitmap = try require(reader.bitmapImageRepForCachingDisplay(in:visible),"drawing surface")
                 let memory = heap(), begin = ContinuousClock.now
                 var sync = 0.0
                 var fragments = [[[CGFloat]]]()
-                for n in 1...(multiline ? 1 : 8) {
+                for n in 1...((multiline || fences) ? 1 : 8) {
                     let row = text.lineRange(for:NSRange(location:cursor,length:1))
                     let whole = NSRange(location:cursor,length:row.length-1)
                     var samples = [whole]
@@ -134,7 +136,29 @@ private struct ColdReaderProbe {
                                    (second+38,second+51),(cursor+2,third+2),(second+84,fourth+3)]
                             .map { NSRange(location:$0.0,length:$0.1-$0.0) }
                     }
+                    if fences {
+                        let block = text.range(of:"def total")
+                        let indent = text.range(of:"    result")
+                        let empty = NSMaxRange(text.range(of:"a + b\n"))
+                        let start = text.range(of:"乙段在短").location+2
+                        let end = NSMaxRange(text.range(of:"丙段"))
+                        samples = [
+                            NSRange(location:block.location,length:NSMaxRange(text.range(of:"# end"))-block.location),
+                            NSRange(location:indent.location+4,length:NSMaxRange(text.range(of:"return"))-indent.location-4),
+                            NSRange(location:indent.location,length:4),NSRange(location:empty,length:1),
+                            NSRange(location:start,length:end-start),text.range(of:"\\frac{1}{2}+x"),
+                            text.range(of:String(repeating:"0123456789ABCDEF",count:10))
+                        ]
+                        try check(samples.allSatisfy { $0.location != NSNotFound && $0.length > 0 },"fence samples")
+                    }
                     for selection in samples {
+                        let offset: CGFloat = narrowFence && selection.length == 160 ? 160 : 0
+                        if offset > 0 {
+                            scroll.contentView.scroll(to:NSPoint(x:0,y:offset))
+                            scroll.reflectScrolledClipView(scroll.contentView)
+                            try await Task.sleep(for:.milliseconds(100))
+                            visible = reader.visibleRect
+                        }
                         let press = ContinuousClock.now
                         reader.setSelectedRange(selection)
                         ProbeSelection.last = nil
@@ -142,9 +166,9 @@ private struct ColdReaderProbe {
                         reader.cacheDisplay(in:visible,to:bitmap)
                         sync += milliseconds(since:press)
                         let box = ProbeSelection.last?.boundingBoxOfPath ?? .null
-                        if multiline || codeSelection { fragments.append(ProbeSelection.rectangles()) }
+                        if fences || multiline || codeSelection { fragments.append(ProbeSelection.rectangles()) }
                         try check(!box.isNull,"no selection path, paragraph \(n), key=\(window.isKeyWindow)")
-                        try check(abs(viewport().minY) < 0.01, "selection scrolled")
+                        try check(abs(viewport().minY-offset) < 0.01, "selection scrolled")
                         boxes.append([box.minX,box.minY,box.width,box.height])
                         board.clearContents()
                         copies.append(reader.writeSelection(to:board,types:[.string]) ? board.string(forType:.string) ?? "" : "")

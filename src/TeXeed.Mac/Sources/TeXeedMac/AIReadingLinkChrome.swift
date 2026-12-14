@@ -50,6 +50,31 @@ final class AIReadingLinkChrome: NSLayoutManager {
                 path.addRect(row)
                 return
             }
+            if storage.attribute(.texeedAnswerCodeBlock, at: first, effectiveRange: nil) != nil {
+                // WPF uses the natural code box at the selection endpoints.
+                // Full interior rows and blank line breaks own the line advance.
+                let end = NSMaxRange(characters)
+                let hardBreak = [10, 13, 0x2028].contains(storage.mutableString.character(at: end - 1))
+                let stop = min(NSMaxRange(range), hardBreak ? end - 1 : end)
+                func x(_ index: Int) -> CGFloat {
+                    origin.x + line.minX + location(forGlyphAt: glyphIndexForCharacter(at: index)).x
+                }
+                let left = x(max(first, range.location))
+                var right = stop < end ? x(stop) :
+                    origin.x + lineFragmentUsedRect(forGlyphAt: glyph, effectiveRange: nil, withoutAdditionalLayout: true).maxX
+                if hardBreak && NSMaxRange(range) >= end { right += AIReadingTypography.code.pointSize / 2 }
+                let y = origin.y + line.minY + location(forGlyphAt: lineGlyphs.location).y - AIReadingParagraphGaps.codeBaseline
+                let leading = first > range.location && storage.attribute(.texeedReadingStructuralSeparator, at: first - 1, effectiveRange: nil) != nil
+                    ? AIReadingTypography.paragraphGap : 0
+                let interior = first > range.location && NSMaxRange(range) > end &&
+                    storage.attribute(.texeedAnswerCodeBlock, at: end, effectiveRange: nil) != nil
+                let full = interior || (hardBreak && end == first + 1)
+                let height = full ? AIReadingParagraphGaps.codeLineHeight : AIReadingParagraphGaps.codeSelectionHeight
+                if right > left {
+                    path.addRect(NSRect(x: left, y: y - leading, width: right - left, height: height + leading))
+                }
+                return
+            }
             let startsWithCode = storage.attribute(.texeedAnswerInlineCode, at: first, effectiveRange: nil) != nil
             guard let font = storage.attribute(.font, at: first, effectiveRange: nil) as? NSFont,
                   startsWithCode || font.pointSize == AIReadingTypography.bodySize else {
@@ -89,7 +114,11 @@ final class AIReadingLinkChrome: NSLayoutManager {
             // WPF includes the paragraph's leading space when the selection
             // continues into it, but not for a selection starting on this line.
             if first > range.location, storage.attribute(.texeedReadingStructuralSeparator, at: first-1, effectiveRange: nil) != nil {
-                let gap = lineFragmentRect(forGlyphAt: glyphIndexForCharacter(at: first-1), effectiveRange: nil,
+                var separator = first - 1
+                while separator > range.location && storage.attribute(.texeedReadingStructuralSeparator, at: separator - 1, effectiveRange: nil) != nil {
+                    separator -= 1
+                }
+                let gap = lineFragmentRect(forGlyphAt: glyphIndexForCharacter(at: separator), effectiveRange: nil,
                                            withoutAdditionalLayout: true)
                 top = origin.y + gap.minY
                 // Only a soft wrap connects the natural line to the next row.

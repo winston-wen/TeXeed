@@ -12,6 +12,7 @@ extension NSAttributedString.Key {
 @MainActor enum AIReadingParagraphGaps {
     nonisolated static let codeLineHeight: CGFloat = 23
     nonisolated static let codeBaseline: CGFloat = 12.987
+    nonisolated static let codeSelectionHeight: CGFloat = 16.27
     static let codePadding: CGFloat = 14
     static let codeExitGap: CGFloat = 14
 
@@ -283,7 +284,7 @@ extension NSAttributedString.Key {
                 let emptyLine: CGFloat = 0.001
                 setSeparator(current, height: max(emptyLine, desiredGap(previous, following) - emptyLine * CGFloat(count - 1)))
                 if last > cursor { setSeparator(NSRange(location: cursor, length: last - cursor), height: emptyLine) }
-                if isRule(previous) || isRule(following) || (isProse(previous) && isProse(following))
+                if isCode(previous) || isCode(following) || isRule(previous) || isRule(following) || (isProse(previous) && isProse(following))
                     || headingLines.contains(previous.location) || headingLines.contains(following.location) {
                     content.addAttribute(.texeedReadingStructuralSeparator, value: true,
                                          range: NSRange(location: current.location, length: last - current.location))

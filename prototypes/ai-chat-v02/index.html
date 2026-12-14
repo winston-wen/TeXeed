@@ -429,8 +429,8 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .answer .equation { gap:12px; margin:0; padding:6px 22px 6px calc(4 * var(--reading-font)) }
 .answer .equation > .equation-number { padding:0 }
 .answer .equation .katex-display { margin:0 }
-.answer p.line-selection,.answer p.math-selection,.answer .equation.reading-selected { position:relative }
-.answer p.line-selection::after {
+.answer :is(p,pre).line-selection,.answer p.math-selection,.answer .equation.reading-selected { position:relative }
+.answer :is(p,pre).line-selection::after {
   content:''; position:absolute; inset:-14px -9px -14px 0; pointer-events:none;
   clip-path:var(--line-path); background:color-mix(in srgb,var(--reading-selection) 35%,transparent)
 }
@@ -444,8 +444,8 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
   content:''; position:absolute; inset:0 22px 0 0; pointer-events:none;
   background:color-mix(in srgb,var(--reading-selection) 35%,transparent)
 }
-#thread :is(p.math-selection,p.line-selection)::selection,#thread :is(p.math-selection,p.line-selection) ::selection,#thread .equation.reading-selected ::selection { background:transparent; color:inherit }
-body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer:focus) :is(p.math-selection,p.line-selection,.equation.reading-selected)::after {
+#thread :is(p.math-selection,:is(p,pre).line-selection)::selection,#thread :is(p.math-selection,:is(p,pre).line-selection) ::selection,#thread .equation.reading-selected ::selection { background:transparent; color:inherit }
+body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer:focus) :is(p.math-selection,:is(p,pre).line-selection,.equation.reading-selected)::after {
   display:none
 }
 .equation-number { flex-shrink:0; font:normal 400 13px/1.5 "Times New Roman",serif; color:var(--heading-fold-ink,#c3b7b8); margin-left:auto; padding:1px 0 1px 16px; white-space:nowrap }
@@ -2299,10 +2299,10 @@ function readingClipboardRange(range,fragment=range.cloneContents()){
  const crossesRule=!!fragment.querySelector('hr');
  const crossesHeading=!!fragment.querySelector('h1,h2,h3,h4,h5,h6');
  const crossesInlineStyle=!!fragment.querySelector('em,strong,s');
- const firstProse=el(range.startContainer)?.closest('.answer .passage-body > p');
- const lastProse=el(range.endContainer)?.closest('.answer .passage-body > p');
+ const firstProse=el(range.startContainer)?.closest('.answer .passage-body > :is(p,pre)');
+ const lastProse=el(range.endContainer)?.closest('.answer .passage-body > :is(p,pre)');
  const crossesProse=firstProse&&lastProse&&firstProse!==lastProse&&
-  firstProse.closest('.answer')===lastProse.closest('.answer')&&!fragment.querySelector('.equation,table,pre,blockquote,ol,ul');
+  firstProse.closest('.answer')===lastProse.closest('.answer')&&!fragment.querySelector('.equation,table,blockquote,ol,ul');
  const lexical=!!fragment.querySelector('[data-reading-lexical]')||
   !!(range.commonAncestorContainer.parentElement?.closest('[data-reading-lexical]'));
  return serializeReadingClipboard(fragment,true,!wholeColumnGroup&&(hasColumns||sameQuote||sameList||crossesRule||(crossesInlineStyle||lexical||crossesProse)&&!crossesHeading),
@@ -3348,7 +3348,30 @@ function rememberReadingSelection(){
 // Measure each visual line only in selected prose. Inline TeX contributes
 // its full box to the line even when only adjacent text is selected.
 const multilineSelection=new Set();
-function selectedLinePath(p,range,leading,trailing){
+function selectedFencePath(pre,range,leading,trailing){
+ const text=pre.querySelector('code')?.firstChild;
+ if(text?.nodeType!==Node.TEXT_NODE)return '';
+ const part=document.createRange();part.selectNodeContents(text);
+ if(text===range.startContainer)part.setStart(text,range.startOffset);
+ if(text===range.endContainer)part.setEnd(text,range.endOffset);
+ const bounds=pre.getBoundingClientRect(),lines=[];
+ // Chromium supplies a zero-width rectangle for each selected hard break.
+ for(const rect of part.getClientRects()){
+  let line=lines.at(-1);
+  if(!line||line.top!==rect.top)lines.push(line={top:rect.top,left:rect.left,right:rect.left,hard:false});
+  line.right=Math.max(line.right,rect.right);
+  if(!rect.width)line.hard=true;
+ }
+ return lines.map((line,i)=>{
+  const extra=leading&&!i?10:0;
+  const interior=(leading||i>0)&&i<lines.length-1;
+  const h=extra+(interior||line.left===line.right?23:16.27);
+  const x=line.left-bounds.left,y=line.top-bounds.top+14-extra;
+  const w=line.right-line.left+(line.hard||trailing&&i===lines.length-1?7:0);
+  return 'M'+x+' '+y+'h'+w+'v'+h+'H'+x+'Z';
+ }).join('');
+}
+function selectedLinePath(p,range,leading,trailing,afterFence){
  const bounds=p.getBoundingClientRect(),rows=[];
  const root=p.querySelector(':scope > .reading-list-prose-ink')||p;
  const hasMath=!!root.querySelector('.math');
@@ -3408,8 +3431,8 @@ function selectedLinePath(p,range,leading,trailing){
  if(!visit(root))return '';
  if(leading&&rows.length){
   const row=rows[0];
-  row.top-=10;
-  if(!hasMath||rows.length>1)row.bottom=Math.max(row.bottom,row.top+38.125);
+  row.top-=afterFence?14:10;
+  if(!hasMath||rows.length>1)row.bottom=Math.max(row.bottom,row.top+(afterFence?42.125:38.125));
  }
  if(trailing&&rows.length)rows.at(-1).right+=9;
  return rows.filter(row=>row.right>row.left).map(row=>
@@ -3418,14 +3441,15 @@ function selectedLinePath(p,range,leading,trailing){
 }
 function updateSelectedLines(range){
  const paths=new Map();
- const paragraph=node=>(node?.nodeType===Node.ELEMENT_NODE?node:node?.parentElement)?.closest('.answer:is(.has-inline-math,.has-inline-code) .passage-body > p');
+ const paragraph=node=>(node?.nodeType===Node.ELEMENT_NODE?node:node?.parentElement)?.closest('.answer:is(.has-inline-math,.has-inline-code,.has-fence) .passage-body > :is(p,pre)');
  const first=paragraph(range?.startContainer),last=paragraph(range?.endContainer);
- if(first&&last&&(first!==last||first.querySelector('.math')||first.closest('.has-inline-code'))){
+ if(first&&last&&(first!==last||first.matches('pre')||first.querySelector('.math')||first.closest('.has-inline-code'))){
   const end=last.closest('.passage');
   for(let passage=first.closest('.passage');passage;passage=passage.nextElementSibling){
-   const p=passage.querySelector(':scope > .passage-body > p');
+   const p=passage.querySelector(':scope > .passage-body > :is(p,pre)');
    if(p&&range.intersectsNode(p)){
-    const path=selectedLinePath(p,range,p!==first,p!==last);
+    const path=p.matches('pre')?selectedFencePath(p,range,p!==first,p!==last):
+     selectedLinePath(p,range,p!==first,p!==last,passage.previousElementSibling?.matches('.passage:has(> .passage-body > pre)'));
     if(path)paths.set(p,path);
    }
    if(passage===end)break;
@@ -5065,7 +5089,8 @@ function prepareReadingLayout(answer){
  mountReadingPictureFlow(answer);
  prepareReadingLists(answer);
  if(answer.querySelector('.passage-body hr'))answer.classList.add('with-thematic-rule');
- if(answer.querySelector('.passage-body :is(hr,em,strong,s)'))alignStructuredReadingProse(answer);
+ if(answer.querySelector('.passage-body :is(hr,em,strong,s,pre)'))alignStructuredReadingProse(answer);
+ answer.classList.toggle('has-fence',!!answer.querySelector('.passage-body > pre'));
  answer.classList.toggle('has-inline-code',!!answer.querySelector('.passage-body > p code'));
  answer.classList.toggle('has-inline-math',!!answer.querySelector('.passage-body > p .math[data-display="false"]'));
  for(const paragraph of answer.querySelectorAll('.passage-body blockquote > p')){
