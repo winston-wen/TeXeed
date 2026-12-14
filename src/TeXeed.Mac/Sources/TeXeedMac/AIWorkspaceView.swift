@@ -8234,6 +8234,74 @@ private extension NSAttributedString.Key {
         }
     }
 
+    // Track the insertion point, including the trailing half of the glyph.
+    // AppKit's word segmentation otherwise depends on the system dictionary.
+    private struct ReadingSweep {
+        let start: Int
+        let scope: NSRange
+        let count: Int
+        var previous: Int
+        var partial: NSRange?
+        var backward = false
+    }
+    private var readingSweep: ReadingSweep?
+
+    private func readingWord(at index: Int, scope: NSRange, text: NSString) -> NSRange {
+        var hit = min(scope.upperBound - 1, max(scope.location, index))
+        if hit > scope.location, text.character(at: hit) == 10 { hit -= 1 }
+        let start = AIComposerWords.destination(in: text, from: hit, backward: true, includeCurrent: true)
+        let end = AIComposerWords.destination(in: text, from: hit, backward: false, includeCurrent: false)
+        return NSIntersectionRange(scope, NSRange(location: start, length: end - start))
+    }
+
+    override func selectionRange(forProposedRange proposed: NSRange, granularity: NSSelectionGranularity) -> NSRange {
+        guard var sweep = readingSweep, let text = textStorage?.mutableString,
+              sweep.scope.upperBound <= text.length, proposed.location != NSNotFound else {
+            return super.selectionRange(forProposedRange: proposed, granularity: granularity)
+        }
+        if sweep.count == 3 {
+            var start = 0, end = 0
+            text.getParagraphStart(&start, end: nil, contentsEnd: &end,
+                                   for: NSRange(location: sweep.start, length: 0))
+            return NSIntersectionRange(sweep.scope, NSRange(location: start, length: end - start))
+        }
+        if sweep.count == 1 && proposed.length == 0 { return proposed }
+        guard proposed.location >= sweep.scope.location, proposed.upperBound <= sweep.scope.upperBound else {
+            return NSIntersectionRange(proposed, sweep.scope)
+        }
+        let first = readingWord(at: sweep.start, scope: sweep.scope, text: text)
+        if proposed.length == 0 { return first }
+        let backward = proposed.location < (sweep.count == 2 ? first.location : sweep.start)
+        let end = backward ? proposed.location : proposed.upperBound
+        sweep.backward = backward
+        defer { readingSweep = sweep }
+        let last = readingWord(at: end, scope: sweep.scope, text: text)
+        if sweep.count == 2 { return NSUnionRange(first, last) }
+
+        // A sweep inside one word remains character-precise. Crossing a word
+        // boundary selects whole words until the pointer retreats in a word.
+        let previous = sweep.previous
+        sweep.previous = end
+        if end >= first.location && end <= first.upperBound {
+            return NSRange(location: min(end, sweep.start), length: abs(end - sweep.start))
+        }
+        if backward ? end > previous : end < previous { sweep.partial = last }
+        // Crossing the gap before entering a word can put the pointer on
+        // the next row already. A leftward sweep there trims the word.
+        if !backward, previous > sweep.start, previous < end, end < sweep.scope.upperBound,
+           text.character(at: previous - 1) == 10, let layout = layoutManager {
+            let origin = layout.glyphIndexForCharacter(at: sweep.start)
+            let hit = layout.glyphIndexForCharacter(at: end)
+            if layout.location(forGlyphAt: hit).x < layout.location(forGlyphAt: origin).x {
+                sweep.partial = last
+            }
+        }
+        let exact = end == last.location || sweep.partial == last
+        let start = backward ? (sweep.start == first.location ? sweep.start : first.upperBound) : first.location
+        let finish = exact ? end : (backward ? last.location : last.upperBound)
+        return NSRange(location: min(start, finish), length: abs(finish - start))
+    }
+
     override func mouseDown(with event: NSEvent) {
         readingColumn = nil
         onReadingPointerPress?()
@@ -8293,7 +8361,15 @@ private extension NSAttributedString.Key {
         // Capture the fixed end before tracking can move the document.
         let anchor = onVerticalNavigation != nil && !annotationMarking && event.clickCount == 1 &&
             !event.modifierFlags.contains(.shift) ? characterIndexForInsertion(at: point) : nil
+        if onVerticalNavigation != nil, !annotationMarking, (1...3).contains(event.clickCount),
+           event.modifierFlags.intersection([.shift,.control,.command,.option]).isEmpty,
+           let hit = characterIndex(at: point), let scope = readingSelectionScope?(hit), scope.length > 0 {
+            let start = characterIndexForInsertion(at: point)
+            readingSweep = ReadingSweep(start: start, scope: scope, count: event.clickCount, previous: start)
+        }
         super.mouseDown(with: event)
+        let sweep = readingSweep
+        readingSweep = nil
         if let window = window as? TeXeedWindow, window.readingDragOwnsRelease {
             window.finishReadingDragTracking()
             return
@@ -8307,7 +8383,12 @@ private extension NSAttributedString.Key {
         let selected = selectedRange()
         if selected.length > 0 {
             let selection = atomicSelection(selected)
-            if let anchor, anchor == selected.location || anchor == NSMaxRange(selected) {
+            if let sweep {
+                let direction: NSSelectionAffinity = sweep.backward ? .upstream : .downstream
+                if selection != selected || selectionAffinity != direction {
+                    setSelectedRange(selection, affinity: direction, stillSelecting: false)
+                }
+            } else if let anchor, anchor == selected.location || anchor == NSMaxRange(selected) {
                 let direction: NSSelectionAffinity = anchor == selected.location ? .downstream : .upstream
                 if selection != selected || selectionAffinity != direction {
                     setSelectedRange(selection, affinity: direction, stillSelecting: false)

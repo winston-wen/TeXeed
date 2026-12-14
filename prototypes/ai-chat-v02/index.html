@@ -3549,6 +3549,77 @@ $('reader').addEventListener('wheel',event=>{
  cancelReadingRestore();
 },{passive:true});
 $('reader').addEventListener('pointerdown',event=>{if(event.isTrusted&&event.button!==1){annotationViewportRefit=null;cancelReadingRestore();}},{passive:true});
+// Use the insertion position, so both halves of a glyph agree with keyboard word stops.
+let readingSweep;
+function readingHit(event){
+ const hit=document.caretPositionFromPoint(event.clientX,event.clientY);
+ const node=hit?.offsetNode;
+ if(node?.nodeType!==Node.TEXT_NODE||!node.length||node.parentElement.closest('a,button,input,textarea,.math,.heading-toggle,[contenteditable=true]'))return;
+ const owner=readingSelectionOwner(node);
+ if(!owner||!owner.contains(event.target))return;
+ return {node,offset:hit.offset,owner,x:event.clientX,y:event.clientY};
+}
+function readingWord(hit){
+ if(hit.word)return hit.word;
+ const text=hit.node.data,at=Math.min(hit.offset,text.length-1);
+ return hit.word=[composerWordTarget(text,at,true,true),composerWordTarget(text,at,false,false)];
+}
+$('reader').addEventListener('mousedown',event=>{
+ readingSweep=null;
+ if(event.button!==0||event.defaultPrevented||answerMarking||event.ctrlKey||event.shiftKey||event.altKey||event.metaKey)return;
+ const hit=readingHit(event);
+ if(!hit)return;
+ readingSweep={origin:hit,count:event.detail,previous:hit};
+ if(event.detail<2)return;
+ event.preventDefault();
+ const selection=getSelection();
+ if(event.detail===3){
+  const block=hit.node.parentElement.closest('p,li,pre,blockquote')||hit.node.parentElement;
+  const nodes=sourceTextNodes(block);
+  if(nodes.length)selection.setBaseAndExtent(nodes[0],0,nodes.at(-1),nodes.at(-1).length);
+ }else{
+  const [start,end]=readingWord(hit);
+  selection.setBaseAndExtent(hit.node,start,hit.node,end);
+ }
+});
+function extendReadingSweep(event){
+ const sweep=readingSweep;
+ if(!sweep||sweep.count===3)return;
+ const origin=sweep.origin;
+ if(sweep.previous===origin&&event.clientX===origin.x&&event.clientY===origin.y)return;
+ const hit=readingHit(event);
+ if(!hit||hit.owner!==origin.owner)return;
+ const {node,offset}=origin;
+ const before=(a,b)=>a.node===b.node?a.offset<b.offset:!!(a.node.compareDocumentPosition(b.node)&Node.DOCUMENT_POSITION_FOLLOWING);
+ const backward=before(hit,origin);
+ const previous=sweep.previous;
+ sweep.previous=hit;
+ const [start,end]=readingWord(origin);
+ if(sweep.count===1&&node===hit.node&&hit.offset>=start&&hit.offset<=end)return;
+ if(previous.node===hit.node&&previous.offset===hit.offset)hit.word=previous.word;
+ const [left,right]=readingWord(hit);
+ const selection=getSelection();
+ if(sweep.count===2){
+  if(node===hit.node&&start===left)selection.setBaseAndExtent(node,start,node,end);
+  else selection.setBaseAndExtent(node,backward?end:start,hit.node,backward?left:right);
+  return;
+ }
+ const acrossGap=!backward&&node!==hit.node&&previous.node===hit.node&&previous.offset===0&&hit.x<origin.x;
+ if(acrossGap||(backward?before(previous,hit):before(hit,previous)))sweep.partial={node:hit.node,left};
+ const exact=hit.offset===left||sweep.partial?.node===hit.node&&sweep.partial.left===left;
+ const anchor=backward?(offset===start?offset:end):start;
+ selection.setBaseAndExtent(node,anchor,hit.node,exact?hit.offset:backward?left:right);
+}
+$('reader').addEventListener('mousemove',event=>{
+ if(!(event.buttons&1))readingSweep=null;
+ else if(readingSweep)extendReadingSweep(event);
+});
+document.addEventListener('mouseup',event=>{
+ if(event.button!==0)return;
+ if(readingSweep)extendReadingSweep(event);
+ readingSweep=null;
+});
+
 let readingColumn=null;
 $('reader').addEventListener('pointerdown',()=>{readingColumn=null;});
 $('reader').addEventListener('keydown',e=>{

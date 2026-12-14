@@ -44,7 +44,7 @@ private struct ColdReaderProbe {
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
-        if ["wrap","modifiers","carets","edges","keys","select","long-select"].contains(mode) { window.makeKeyAndOrderFront(nil) }
+        if ["wrap","modifiers","carets","clicks","edges","keys","select","long-select"].contains(mode) { window.makeKeyAndOrderFront(nil) }
         else { window.orderFront(nil) }
         let controller = AIWorkspaceController(view: pane, window: window)
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "reader")
@@ -67,7 +67,7 @@ private struct ColdReaderProbe {
         }
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
@@ -142,29 +142,29 @@ private struct ColdReaderProbe {
             print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
             return
         }
-        if ["carets","modifiers","wrap","edges"].contains(mode) {
+        if ["carets","modifiers","wrap","edges","clicks"].contains(mode) {
             let slow = ProcessInfo.processInfo.environment["TEXEED_KEY_METRICS"] != "1"
             func scrollTo(_ y: CGFloat) {
                 scroll.contentView.scroll(to:NSPoint(x:0,y:y))
                 scroll.reflectScrolledClipView(scroll.contentView)
             }
-            func point(_ target: String, after n: Int) throws -> NSPoint {
+            func point(_ target: String, after n: Int, fraction: CGFloat = 0.25) throws -> NSPoint {
                 let index = (reader.string as NSString).range(of:target).location
                 try check(index != NSNotFound, "missing target")
                 let glyphs = manager.glyphRange(forCharacterRange:NSRange(location:index+n,length:1),actualCharacterRange:nil)
                 let box = manager.boundingRect(forGlyphRange:glyphs,in:container)
                 let origin = reader.textContainerOrigin
-                return NSPoint(x:box.minX+origin.x+1,y:box.midY+origin.y)
+                return NSPoint(x:box.minX+origin.x+(mode == "clicks" ? box.width*fraction : 1),y:box.midY+origin.y)
             }
-            func mouse(_ type:NSEvent.EventType,_ point:NSPoint) -> NSEvent {
+            func mouse(_ type:NSEvent.EventType,_ point:NSPoint, _ count:Int = 1) -> NSEvent {
                 NSEvent.mouseEvent(with:type,location:reader.convert(point,to:nil),modifierFlags:[],
                     timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,
-                    context:nil,eventNumber:1,clickCount:1,pressure:1)!
+                    context:nil,eventNumber:1,clickCount:count,pressure:1)!
             }
             var trace = [[String:Any]]()
-            let marker = mode == "wrap" ? "甲乙丙丁" : "阅读段落 027"
+            let marker = mode == "wrap" ? "甲乙丙丁" : mode == "clicks" ? "阅读段落 Alpha" : "阅读段落 027"
             let first = try point(marker,after:mode == "wrap" ? 7 : 1)
-            let last = try point(mode == "wrap" ? "壹贰叁" : "阅读段落 028",after:5)
+            let last = try point(mode == "wrap" ? "壹贰叁" : mode == "clicks" ? "下一段 Gamma" : "阅读段落 028",after:mode == "clicks" ? 4 : 5)
             let question = try point("核对阅读",after:1)
             let focus = { window.firstResponder === reader ? "text" : window.firstResponder === scroll ? "viewport" : "other" }
             var sync = 0.0, elapsed = 0.0, bytes = 0
@@ -180,15 +180,24 @@ private struct ColdReaderProbe {
                               "focus":focus(),"affinity":reader.selectionAffinity.rawValue,
                               "offset":viewport().minY,"line27":line.y-viewport().minY])
             }
-            func press(_ name:String, _ start:NSPoint, _ end:NSPoint? = nil) async throws {
+            func press(_ name:String, _ start:NSPoint, _ end:NSPoint? = nil, count:Int = 1, steps:Int = 1) async throws {
                 reader.setSelectedRange(NSRange(location:0,length:0))
                 scrollTo(start.y > 500 ? 1000 : 0)
                 try await Task.sleep(for:.milliseconds(85))
                 try check(viewport().contains(start),"click offscreen")
                 let memory = heap(), t = ContinuousClock.now
-                NSApp.postEvent(mouse(.leftMouseUp,end ?? start),atStart:true)
-                if let end { NSApp.postEvent(mouse(.leftMouseDragged,end),atStart:true) }
-                sendPress(mouse(.leftMouseDown,start))
+                for click in 1...count {
+                    let drag = click == count ? end : nil
+                    NSApp.postEvent(mouse(.leftMouseUp,drag ?? start,click),atStart:true)
+                    if let drag {
+                        for step in (1...steps).reversed() {
+                            let f = CGFloat(step)/CGFloat(steps)
+                            let spot = NSPoint(x:start.x+(drag.x-start.x)*f, y:start.y+(drag.y-start.y)*f)
+                            NSApp.postEvent(mouse(.leftMouseDragged,spot,click),atStart:true)
+                        }
+                    }
+                    sendPress(mouse(.leftMouseDown,start,click))
+                }
                 sync += milliseconds(since:t)
                 try await Task.sleep(for:.milliseconds(85))
                 elapsed += milliseconds(since:t)
@@ -211,7 +220,27 @@ private struct ColdReaderProbe {
                 bytes += heap()-memory
                 try observe(name)
             }
-            if mode == "edges" {
+            if mode == "clicks" {
+                for n in [1,3,4,7,13,15,16,18,21,23,26,27,28] {
+                    try await press("double-\(n)",point(marker,after:n),count:2)
+                }
+                let alpha = try point(marker,after:7)
+                try await press("gamma",last,count:2)
+                try await press("paragraph",alpha,count:3)
+                try await press("next",last,count:3)
+                try await press("question",question,count:2)
+                try await press("wholeQuestion",question,count:3)
+                for n in 1...3 {
+                    try await press("forward-\(n)",alpha,last,count:n)
+                    try await press("reverse-\(n)",last,alpha,count:n)
+                }
+                for n in [1,3] {
+                    try await press("right-\(n)",point(marker,after:n,fraction:0.75),count:2)
+                }
+                for (a,b) in [(7,9),(7,13),(7,14),(7,37),(13,7),(13,5),(37,7),(7,35),(35,7)] {
+                    try await press("drag-\(a)-\(b)",point(marker,after:a),point(marker,after:b),steps:8)
+                }
+            } else if mode == "edges" {
                 let keys: [(String,UInt16,Int)] = [
                     ("home",115,0xf729), ("end",119,0xf72b), ("pageUp",116,0xf72c), ("pageDown",121,0xf72d)
                 ]

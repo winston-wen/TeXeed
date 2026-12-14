@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -132,6 +132,21 @@ def verify_selection(result, long):
         assert len({(r["location"], r["length"], round(r["lineY"] + r["offset"], 4)) for r in same}) == 1
 
 
+def verify_clicks(result):
+    ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-clicks-20261214/kuma.json").read_text())
+    assert len(result["trace"]) == len(ref)
+    for row, (name, (anchor, end)) in zip(result["trace"], ref.items()):
+        assert row["step"] == name and row["focus"] == "text", row
+        question = name in ("question", "wholeQuestion")
+        base = 5 if question else 300
+        text = "核对阅读" if question else "阅读段落 Alpha beta-42, don't 中文。\n\n下一段 Gamma"
+        low, high = sorted((anchor, end))
+        assert row["range"] == [base+low, high-low] and row["text"] == text[low:high], (row, name)
+        assert row["affinity"] == int(end > anchor), row
+        assert abs(row["offset"] - (0 if question else 1000)) < .26, row
+        assert abs(row["line27"] + row["offset"] - result["trace"][0]["line27"] - 1000) < .26, row
+
+
 def verify_edges(result):
     ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-edges-20261214/kuma.json").read_text())
     trace = iter(result["trace"])
@@ -246,6 +261,10 @@ def main():
         turn["Question"] = "核对阅读"
         turn.pop("RevisionHistory", None)
         turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(f"阅读段落 {i:03}" for i in range(1, 201))
+        if args.mode == "clicks":
+            paragraphs = turn["Answer"].split("\n\n")
+            paragraphs[26:28] = ["阅读段落 Alpha beta-42, don't 中文。", "下一段 Gamma"]
+            turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
         if args.mode == "wrap":
             paragraphs = turn["Answer"].split("\n\n")
             paragraphs[26:31] = ["甲乙丙丁戊己庚辛壬癸", "短", "壹贰叁肆伍陆柒捌玖拾", "始" + "字"*95 + "终", "前$x^2$后文"]
@@ -278,6 +297,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if args.mode == "clicks" and name == "candidate":
+                verify_clicks(json.loads(result.stdout))
             if args.mode == "edges" and name == "candidate":
                 verify_edges(json.loads(result.stdout))
             if args.mode == "wrap" and name == "candidate":
