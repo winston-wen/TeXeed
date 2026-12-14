@@ -325,11 +325,24 @@ import AppKit
     private func routeKey(_ event: NSEvent) -> Bool {
         guard let panel, let owner = panel.parent else { return false }
         if event.window === panel, event.type == .keyDown,
-           let source = panel.firstResponder as? AIInlineReferenceRow.SourceText,
-           event.charactersIgnoringModifiers?.lowercased() == "a",
-           [.control, .command].contains(event.modifierFlags.intersection([.control,.command,.option,.shift])) {
-            source.selectAll(nil)
-            return true
+           let source = panel.firstResponder as? AIInlineReferenceRow.SourceText {
+            let modifiers = event.modifierFlags.intersection([.control,.command,.option,.shift])
+            if event.charactersIgnoringModifiers?.lowercased() == "a", modifiers == .control || modifiers == .command {
+                source.selectAll(nil)
+                return true
+            }
+            // WPF keeps the read-only caret fixed. Only Ctrl+Page moves the inner viewport.
+            if modifiers.isEmpty || modifiers == .control {
+                switch event.keyCode {
+                case 116, 121:
+                    if modifiers == .control, let box = source.enclosingScrollView as? AIReferenceScroll {
+                        box.turnPage(event.keyCode == 121 ? 1 : -1)
+                    }
+                    return true
+                case 115, 119: return true
+                default: break
+                }
+            }
         }
         if event.window === panel, let snapshot = panel.firstResponder as? AIInlineReferenceRow.PDFSnapshot,
            [36, 49, 76].contains(event.keyCode) {

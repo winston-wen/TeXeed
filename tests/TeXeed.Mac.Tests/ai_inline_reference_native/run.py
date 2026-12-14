@@ -46,7 +46,7 @@ def seed(project, home, long_source=False):
          "Files":[{"Name":"thumb.png","MimeType":"image/png","Base64":base}]}
     ]
     if long_source:
-        raw[0]["Sources"][0].update(EndLine=20,Text="\n".join(f"第{i}行" for i in range(1,21)))
+        raw[0]["Sources"][0].update(EndLine=60,Text="\n".join(f"第{i}行" for i in range(1,61)))
     index = home / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
     index.parent.mkdir(parents=True)
     index.write_text(json.dumps({"ActiveConversationId":"scenario","Conversations":[

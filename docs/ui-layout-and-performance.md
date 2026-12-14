@@ -3545,3 +3545,7 @@ Ctrl+A 和 Command+A 在只读框内全选，失焦后保留范围并清除底�
 ### macOS 0.6.42 build 347 按只读来源正文视口计算滚动条和轨道翻页
 
 轨道避开一圈边框，滑块按正文视口与全文高度之比计算。单击轨道前进或后退一个正文视口。[测量与回归](../tests/performance-baselines/macos-ai-source-rail-20261215/)
+
+### macOS 0.6.42 build 348 对齐只读引用的键盘翻页和光标保持
+
+Ctrl+PageUp、Ctrl+PageDown 在只读来源中滚动一个正文视口。普通翻页键、Home 和 End 保留原位置。[测量与回归](../tests/performance-baselines/macos-ai-source-paging-20261215/)

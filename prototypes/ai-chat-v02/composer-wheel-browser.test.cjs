@@ -39,6 +39,13 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
           return [style.minHeight,style.borderRadius,getComputedStyle(el,'::-webkit-scrollbar').width];
         });
         assert.deepEqual(thumb,['24px','2px','14px']);
+        const source=page.locator('.reference-original').first();
+        await source.focus();
+        await source.evaluate(n=>{n.scrollTop=304;n.closest('.entries-scroll').scrollTop=48;});
+        for(const [key,y] of [['PageDown',304],['Home',304],['Control+End',304],['Control+PageDown',430],['Control+PageUp',304],['Control+PageUp',178]]){
+          await page.keyboard.press(key);
+          assert.deepEqual(await source.evaluate(n=>[n.scrollTop,n.closest('.entries-scroll').scrollTop,n===document.activeElement]),[y,48,true]);
+        }
         const nested=await page.locator('.reference-original').first().evaluate(async el=>{
           const outer=el.closest('.entries-scroll'), offsets=[];
           outer.scrollTop=55;

@@ -843,6 +843,18 @@ import CoreText
             NSApp.postEvent(try event(.leftMouseUp,in:referencePanel,point:below),atStart:true)
             rail.mouseDown(with:try event(.leftMouseDown,in:referencePanel,point:below))
             try matches([inner.contentView.bounds.minY,scroll.contentView.bounds.minY],[126,0])
+            try check(referencePanel.makeFirstResponder(original), "Source page focus")
+            let selected = NSRange(location:141,length:3)
+            original.setSelectedRange(selected)
+            inner.contentView.scroll(to:NSPoint(x:0,y:304))
+            scroll.contentView.scroll(to:NSPoint(x:0,y:48))
+            for (code,control,y) in [(115,false,304),(119,false,304),(116,false,304),(121,false,304),
+                                     (115,true,304),(119,true,304),(121,true,430),(116,true,304),(116,true,178)] {
+                try key(UInt16(code),characters:"",modifiers:control ? [.control,.function] : .function,in:referencePanel)
+                try matches([inner.contentView.bounds.minY,scroll.contentView.bounds.minY],[CGFloat(y),48])
+                try check(referencePanel.firstResponder === original && original.selectedRange() == selected, "Page moved selection")
+            }
+            scroll.contentView.scroll(to:.zero)
             inner.contentView.scroll(to:.zero)
             let cg = try need(CGEvent(scrollWheelEvent2Source:nil, units:.pixel, wheelCount:1, wheel1:-48, wheel2:0, wheel3:0), "Wheel")
             let wheel = try need(NSEvent(cgEvent:cg), "Native wheel")

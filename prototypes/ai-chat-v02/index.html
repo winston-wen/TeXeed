@@ -2136,7 +2136,17 @@ function branchOriginEntry(entry){return !!(entry.sourceLocked||entry.isBranchOr
 function pendingReference(conversation,entry){return !branchOriginEntry(entry)||!(conversation.lastSentAt||conversation.turns.length);}
 $('entries').addEventListener('keydown',event=>{
  const source=event.target.closest('.reference-original');
- if(!source||event.altKey||event.shiftKey||!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='a')return;
+ if(!source||event.altKey||event.shiftKey)return;
+ if(!event.metaKey&&['Home','End','PageUp','PageDown'].includes(event.key)){
+  event.preventDefault();
+  if(event.ctrlKey&&event.key.startsWith('Page')){
+   const style=getComputedStyle(source);
+   const height=source.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+   source.scrollTop+=(event.key==='PageDown'?1:-1)*height;
+  }
+  return;
+ }
+ if(!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='a')return;
  event.preventDefault();
  getSelection().selectAllChildren(source);
 });
