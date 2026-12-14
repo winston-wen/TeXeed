@@ -60,7 +60,7 @@ private struct ColdReaderProbe {
         }
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : mode == "keys" || mode == "long-select" ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
@@ -132,6 +132,92 @@ private struct ColdReaderProbe {
             }
             let visible = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
             let data: [String:Any] = ["trace":rows,"metrics":[sync,elapsed,Double(allocation),Double(visible.count),Double(visible.filter { $0 is NSControl }.count)]]
+            print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
+            return
+        }
+        if mode == "carets" {
+            let slow = ProcessInfo.processInfo.environment["TEXEED_KEY_METRICS"] != "1"
+            func scrollTo(_ y: CGFloat) {
+                scroll.contentView.scroll(to:NSPoint(x:0,y:y))
+                scroll.reflectScrolledClipView(scroll.contentView)
+            }
+            func point(_ target: String, after n: Int) throws -> NSPoint {
+                let index = (reader.string as NSString).range(of:target).location
+                try check(index != NSNotFound, "missing target")
+                let glyphs = manager.glyphRange(forCharacterRange:NSRange(location:index+n,length:1),actualCharacterRange:nil)
+                let box = manager.boundingRect(forGlyphRange:glyphs,in:container)
+                let origin = reader.textContainerOrigin
+                return NSPoint(x:box.minX+origin.x+1,y:box.midY+origin.y)
+            }
+            func mouse(_ type:NSEvent.EventType,_ point:NSPoint) -> NSEvent {
+                NSEvent.mouseEvent(with:type,location:reader.convert(point,to:nil),modifierFlags:[],
+                    timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,
+                    context:nil,eventNumber:1,clickCount:1,pressure:1)!
+            }
+            var trace = [[String:Any]]()
+            let first = try point("阅读段落 027",after:1)
+            let last = try point("阅读段落 028",after:5)
+            let question = try point("核对阅读",after:1)
+            let focus = { window.firstResponder === reader ? "text" : window.firstResponder === scroll ? "viewport" : "other" }
+            var sync = 0.0, elapsed = 0.0, bytes = 0
+            func observe(_ name:String) throws {
+                // Read the current glyph position after each delayed layout pass.
+                let line = try point("阅读段落 027",after:1)
+                let range = reader.selectedRange()
+                let raw = storage.mutableString.substring(with:range)
+                trace.append(["step":name,"range":[range.location,range.length],"text":raw,
+                              "focus":focus(),"affinity":reader.selectionAffinity.rawValue,
+                              "offset":viewport().minY,"line27":line.y-viewport().minY])
+            }
+            func press(_ name:String, _ start:NSPoint, _ end:NSPoint? = nil) async throws {
+                reader.setSelectedRange(NSRange(location:0,length:0))
+                scrollTo(start.y > 500 ? 1000 : 0)
+                try await Task.sleep(for:.milliseconds(85))
+                try check(viewport().contains(start),"click offscreen")
+                let memory = heap(), t = ContinuousClock.now
+                NSApp.postEvent(mouse(.leftMouseUp,end ?? start),atStart:true)
+                if let end { NSApp.postEvent(mouse(.leftMouseDragged,end),atStart:true) }
+                window.sendEvent(mouse(.leftMouseDown,start))
+                sync += milliseconds(since:t)
+                try await Task.sleep(for:.milliseconds(85))
+                elapsed += milliseconds(since:t)
+                bytes += heap()-memory
+                try observe(name)
+            }
+            func key(_ name:String,_ code:UInt16,_ scalar:Int, from y:CGFloat? = nil, control:Bool = false) async throws {
+                if let y { scrollTo(y) }
+                let key = String(Unicode.Scalar(scalar)!)
+                let event = NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:control ? .control : [],
+                    timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,
+                    characters:key,charactersIgnoringModifiers:key,isARepeat:false,keyCode:code)!
+                let memory = heap(), start = ContinuousClock.now
+                window.sendEvent(event)
+                sync += milliseconds(since:start)
+                try await Task.sleep(for:.milliseconds(slow ? 220 : 30))
+                elapsed += milliseconds(since:start)
+                bytes += heap()-memory
+                try observe(name)
+            }
+            for reverse in [true,false] {
+                try await press(reverse ? "reverse" : "forward",reverse ? last : first,reverse ? first : last)
+                try await key("pageDown",121,0xf72d,from:3000)
+                try await key("up",126,0xf700,from:0)
+            }
+            try await press("caret",first)
+            try await key("pageUp",116,0xf72c,from:3000)
+            try await key("down",125,0xf701,from:0)
+            try await press("question",question)
+            try await key("down",125,0xf701)
+            try await key("pageDown",121,0xf72d)
+            try await key("end",119,0xf72b)
+            try await key("ctrlEnd",119,0xf72b,control:true)
+            try await key("pageUp",116,0xf72c,from:1000)
+            for x: CGFloat in [4,25] {
+                try await press("gutter",NSPoint(x:x,y:question.y))
+                try await key("pageDown",121,0xf72d)
+            }
+            let visible = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let data:[String:Any] = ["trace":trace,"metrics":[sync,elapsed,Double(bytes),Double(visible.count),Double(visible.filter { $0 is NSControl }.count)]]
             print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
             return
         }

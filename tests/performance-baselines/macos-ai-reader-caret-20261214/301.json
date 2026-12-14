@@ -1,0 +1,239 @@
+{
+  "metrics": [
+    21.434002000000003,
+    3533.1570029999993,
+    737504,
+    4,
+    1
+  ],
+  "trace": [
+    {
+      "text": "读段落 027\n\n阅读段落 ",
+      "step": "reverse",
+      "offset": 1000,
+      "line27": 82.25666666666643,
+      "focus": "text",
+      "affinity": 0,
+      "range": [
+        301,
+        14
+      ]
+    },
+    {
+      "offset": 1071.920333333333,
+      "focus": "text",
+      "text": "读段落 027\n\n阅读段落 ",
+      "range": [
+        301,
+        14
+      ],
+      "affinity": 0,
+      "line27": 10.336333333333414,
+      "step": "pageDown"
+    },
+    {
+      "focus": "text",
+      "step": "up",
+      "line27": 553.6463333333334,
+      "range": [
+        301,
+        14
+      ],
+      "text": "读段落 027\n\n阅读段落 ",
+      "offset": 528.6103333333331,
+      "affinity": 0
+    },
+    {
+      "focus": "text",
+      "line27": 82.25666666666643,
+      "text": "读段落 027\n\n阅读段落 ",
+      "range": [
+        301,
+        14
+      ],
+      "affinity": 1,
+      "step": "forward",
+      "offset": 1000
+    },
+    {
+      "line27": -27.790333333333137,
+      "text": "读段落 027\n\n阅读段落 ",
+      "range": [
+        301,
+        14
+      ],
+      "affinity": 1,
+      "step": "pageDown",
+      "focus": "text",
+      "offset": 1110.0469999999996
+    },
+    {
+      "offset": 566.7369999999996,
+      "step": "up",
+      "affinity": 1,
+      "line27": 515.5196666666668,
+      "range": [
+        301,
+        14
+      ],
+      "text": "读段落 027\n\n阅读段落 ",
+      "focus": "text"
+    },
+    {
+      "line27": 82.25666666666643,
+      "range": [
+        301,
+        0
+      ],
+      "affinity": 0,
+      "focus": "text",
+      "offset": 1000,
+      "text": "",
+      "step": "caret"
+    },
+    {
+      "focus": "text",
+      "affinity": 0,
+      "step": "pageUp",
+      "range": [
+        301,
+        0
+      ],
+      "text": "",
+      "offset": 1071.920333333333,
+      "line27": 10.336333333333414
+    },
+    {
+      "text": "",
+      "range": [
+        301,
+        0
+      ],
+      "focus": "text",
+      "offset": 528.6103333333331,
+      "line27": 553.6463333333334,
+      "step": "down",
+      "affinity": 0
+    },
+    {
+      "line27": 1082.2566666666664,
+      "text": "",
+      "range": [
+        6,
+        0
+      ],
+      "focus": "text",
+      "offset": 0,
+      "step": "question",
+      "affinity": 0
+    },
+    {
+      "text": "",
+      "line27": 1082.2566666666664,
+      "step": "down",
+      "affinity": 0,
+      "offset": 0,
+      "range": [
+        6,
+        0
+      ],
+      "focus": "text"
+    },
+    {
+      "step": "pageDown",
+      "line27": 1082.2566666666664,
+      "range": [
+        6,
+        0
+      ],
+      "focus": "text",
+      "affinity": 0,
+      "text": "",
+      "offset": 0
+    },
+    {
+      "step": "end",
+      "offset": 0,
+      "text": "",
+      "range": [
+        6,
+        0
+      ],
+      "line27": 1082.2566666666664,
+      "focus": "text",
+      "affinity": 0
+    },
+    {
+      "focus": "text",
+      "line27": 1082.2566666666664,
+      "step": "ctrlEnd",
+      "affinity": 0,
+      "offset": 0,
+      "range": [
+        6,
+        0
+      ],
+      "text": ""
+    },
+    {
+      "text": "",
+      "focus": "text",
+      "step": "pageUp",
+      "range": [
+        6,
+        0
+      ],
+      "affinity": 0,
+      "line27": 1074.2566666666664,
+      "offset": 8
+    },
+    {
+      "line27": 1082.2566666666664,
+      "focus": "viewport",
+      "range": [
+        0,
+        0
+      ],
+      "affinity": 1,
+      "offset": 0,
+      "text": "",
+      "step": "gutter"
+    },
+    {
+      "text": "",
+      "line27": 515.5466666666664,
+      "range": [
+        0,
+        0
+      ],
+      "affinity": 1,
+      "offset": 566.71,
+      "focus": "viewport",
+      "step": "pageDown"
+    },
+    {
+      "text": "",
+      "line27": 1082.2566666666664,
+      "focus": "viewport",
+      "range": [
+        0,
+        0
+      ],
+      "step": "gutter",
+      "offset": 0,
+      "affinity": 1
+    },
+    {
+      "step": "pageDown",
+      "focus": "viewport",
+      "offset": 566.71,
+      "range": [
+        0,
+        0
+      ],
+      "affinity": 1,
+      "line27": 515.5466666666664,
+      "text": ""
+    }
+  ]
+}

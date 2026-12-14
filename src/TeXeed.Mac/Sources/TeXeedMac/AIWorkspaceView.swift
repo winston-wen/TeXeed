@@ -1254,7 +1254,7 @@ private extension NSAttributedString.Key {
             let point = transcript.convert(event.locationInWindow, from: nil)
             // The MarkdownView extends five points to the left of the text.
             guard point.x < readingLanes.textLeading - 5,
-                  isAnswerText(transcript.characterIndexForInsertion(at: point)) else { return false }
+                  isReadingText(transcript.characterIndexForInsertion(at: point)) else { return false }
             return window?.makeFirstResponder(reading) == true
         }
         transcript.foldKey = { [weak self] in self?.useFocusedTurnFold() == true }
@@ -6198,20 +6198,27 @@ private extension NSAttributedString.Key {
         readingSpan(at: offset, in: selectionSpans, range: { $0.range })
     }
 
-    fileprivate func isAnswerText(_ offset: Int) -> Bool {
+    fileprivate func isReadingText(_ offset: Int) -> Bool {
+        if isQuestionLine(offset) { return true }
         if case .answer = readingSelectionSpan(at: offset)?.owner { return true }
         return false
     }
 
+    private func isQuestionLine(_ offset: Int) -> Bool {
+        // The ordinal is drawn separately but belongs to the same line.
+        guard let storage = transcript.textStorage, offset < storage.length,
+              let tag = storage.attribute(.texeedTurnTextLine, at: offset, effectiveRange: nil) as? Int else { return false }
+        return tag == AITurnTextLine.question.rawValue || tag == AITurnTextLine.lastQuestion.rawValue
+    }
+
     fileprivate func revealReadingSelectionEnd() {
         let selection = transcript.selectedRange()
-        guard selection.length > 0 else { return }
-        let forward = transcript.selectionAffinity == .downstream
+        let forward = selection.length > 0 && transcript.selectionAffinity == .downstream
         let index = forward ? NSMaxRange(selection) - 1 : selection.location
         guard var row = foldTextRect(NSRange(location: index, length: 1), line: true) else { return }
-        // The document-end pointer uses the last line box. An insertion
-        // point inside a paragraph uses its natural character rectangle.
-        if readingSelectionSpan(at: index)?.range.upperBound != index + 1,
+        // Questions use a natural line box. In an answer only the document
+        // end uses the entire line, including its extra leading.
+        if !isQuestionLine(index), readingSelectionSpan(at: index)?.range.upperBound != index + 1,
            let top = forwardProseEdge(at: index, in: transcript) {
             row.origin.y = top
             row.size.height = AIReadingTypography.naturalLineHeight
@@ -7922,14 +7929,14 @@ private extension NSAttributedString.Key {
            (openPicture(at: selectedRange().location) || foldKey?() == true) { return }
         if !isEditable, !annotationMarking, [36, 76].contains(event.keyCode),
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty { return }
-        // A read-only answer handles its own keys. Only the outer viewport
+        // Read-only questions and answers own their caret. Only the outer viewport
         // responds to page commands when the user focuses the gutter.
         let flags = event.modifierFlags.intersection([.control, .shift, .command, .option])
         if !isEditable, !annotationMarking, onVerticalNavigation != nil,
            (flags.isEmpty && [123,124,125,126,115,119,116,121,49].contains(event.keyCode)
             || flags == .control && [115,119].contains(event.keyCode)
             || flags == .shift && event.keyCode == 49),
-           (delegate as? AIWorkspaceView)?.isAnswerText(selectedRange().location) == true {
+           (delegate as? AIWorkspaceView)?.isReadingText(selectedRange().location) == true {
             onVerticalNavigation?(false)
             if event.keyCode != 49 { (delegate as? AIWorkspaceView)?.revealReadingSelectionEnd() }
             onVerticalNavigation?(true)
@@ -8149,6 +8156,10 @@ private extension NSAttributedString.Key {
             let insertion = characterIndexForInsertion(at: point)
             setSelectedRange(NSRange(location: insertion, length: 0))
         }
+        // AppKit can report upstream affinity for both drag directions.
+        // Capture the fixed end before tracking can move the document.
+        let anchor = onVerticalNavigation != nil && !annotationMarking && event.clickCount == 1 &&
+            !event.modifierFlags.contains(.shift) ? characterIndexForInsertion(at: point) : nil
         super.mouseDown(with: event)
         if let window = window as? TeXeedWindow, window.readingDragOwnsRelease {
             window.finishReadingDragTracking()
@@ -8163,7 +8174,12 @@ private extension NSAttributedString.Key {
         let selected = selectedRange()
         if selected.length > 0 {
             let selection = atomicSelection(selected)
-            if selection != selectedRange() { setSelectedRange(selection) }
+            if let anchor, anchor == selected.location || anchor == NSMaxRange(selected) {
+                let direction: NSSelectionAffinity = anchor == selected.location ? .downstream : .upstream
+                if selection != selected || selectionAffinity != direction {
+                    setSelectedRange(selection, affinity: direction, stillSelecting: false)
+                }
+            } else if selection != selected { setSelectedRange(selection) }
             if annotationMarking { annotationSelected?() }
         }
     }

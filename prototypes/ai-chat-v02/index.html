@@ -3566,7 +3566,7 @@ $('reader').addEventListener('keydown',e=>{
   selection.removeAllRanges();selection.addRange(range);
   return;
  }
- if(e.metaKey||e.target!==area&&!e.target.matches('.answer'))return;
+ if(e.metaKey||e.target!==area&&!e.target.matches('.answer,.question'))return;
  const edge=e.key==='Home'||e.key==='End';
  if(e.ctrlKey&&!edge||e.shiftKey&&e.key!==' ')return;
  const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
@@ -3575,11 +3575,11 @@ $('reader').addEventListener('keydown',e=>{
  e.preventDefault();
  annotationViewportRefit=null;
  cancelReadingRestore();
- // A focused Markdown answer keeps the selection. The gutter focuses the scroll viewer.
+ // Navigation reveals the active endpoint even when the selection is empty.
  if(e.key===' ')return;
  if(e.target!==area){
   const selection=getSelection();
-  if(selection.isCollapsed||!e.target.contains(selection.focusNode))return;
+  if(!selection.rangeCount||!e.target.contains(selection.focusNode))return;
   const caret=document.createRange();
   caret.setStart(selection.focusNode,selection.focusOffset);caret.collapse(true);
   const box=selection.focusNode===e.target?e.target.getBoundingClientRect():caret.getBoundingClientRect();

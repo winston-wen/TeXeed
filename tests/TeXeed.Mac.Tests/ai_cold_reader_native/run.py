@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
+KEY_MODES = ("keys", "select", "long-select", "carets")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -131,6 +132,23 @@ def verify_selection(result, long):
         assert len({(r["location"], r["length"], round(r["lineY"] + r["offset"], 4)) for r in same}) == 1
 
 
+def verify_carets(result):
+    ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-caret-20261214/kuma.json").read_text())
+    trace = iter(result["trace"])
+    for name in ["reverse", "forward", "caret", "question", "gutter", "gutter"]:
+        expected = ref["selection"].replace("\r\n", "\n\n") if name in ("reverse", "forward") else ""
+        for i, offset in enumerate(ref[name]):
+            row = next(trace)
+            if i == 0:
+                assert row["step"] == name
+                start = row
+            assert row["focus"] == ("viewport" if name == "gutter" else "text"), row
+            assert row["range"] == start["range"] and row["text"] == expected, row
+            assert abs(row["offset"] - offset) < .26, row
+            assert abs(row["line27"] - start["line27"] + offset - ref[name][0]) < .26, row
+    assert next(trace, None) is None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", required=True, type=Path)
@@ -143,7 +161,7 @@ def main():
     baseline.add_argument("--baseline-executable", type=Path)
     parser.add_argument("--with-practice", action="store_true")
     parser.add_argument("--ordinary-first-turn", action="store_true")
-    parser.add_argument("--mode", default="all", choices=("all", "motion", "live", "geometry", "keys", "select", "long-select"))
+    parser.add_argument("--mode", default="all", choices=("all", "motion", "live", "geometry", *KEY_MODES))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
@@ -152,7 +170,7 @@ def main():
     project.mkdir()
     home.mkdir()
     store = seed(project, core, args.with_practice, args.ordinary_first_turn)
-    if args.mode in ("keys", "select", "long-select"):
+    if args.mode in KEY_MODES:
         fixture = json.loads(store.read_text())
         chat = fixture["Conversations"][0]
         chat["Turns"] = chat["Turns"][:1]
@@ -169,7 +187,7 @@ def main():
         store.write_text(json.dumps(fixture, ensure_ascii=False))
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
-    if args.mode in ("keys", "select", "long-select") and args.measure:
+    if args.mode in KEY_MODES and args.measure:
         env["TEXEED_KEY_METRICS"] = "1"
     if args.with_practice:
         env["TEXEED_TEST_COLD_PRACTICE"] = "1"
@@ -184,11 +202,13 @@ def main():
         pair = {}
         for name, probe in probes[::(-1 if sample % 2 else 1)]:
             trace = run / f"{name}-frames-{sample}.json"
-            result = subprocess.run([probe, project, store, trace, "measure" if args.measure and args.mode not in ("keys", "select", "long-select") else args.mode],
+            result = subprocess.run([probe, project, store, trace, "measure" if args.measure and args.mode not in KEY_MODES else args.mode],
                                     env=dict(env, TEXEED_RECORD_COLD_BASELINE="1" if name == "baseline" else "0"),
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if args.mode == "carets" and name == "candidate":
+                verify_carets(json.loads(result.stdout))
             if args.mode in ("select", "long-select") and name == "candidate":
                 verify_selection(json.loads(result.stdout), args.mode == "long-select")
             if args.mode == "keys" and name == "candidate":
