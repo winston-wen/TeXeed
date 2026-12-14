@@ -41,6 +41,10 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await heading.click();
     assert.equal(await focus(),'entries-heading');
     assert.equal(await page.locator('#entries').isVisible(),false);
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(),'close-entries');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await focus(),'entries-heading');
     await page.keyboard.press('Space');
     await page.keyboard.press('Escape');
     assert.equal(await focus(),'entries-heading');

@@ -3529,3 +3529,7 @@ Ctrl+A 和 Command+A 在只读框内全选，失焦后保留范围并清除底�
 ### macOS 0.6.42 build 343 补齐批注框与引用图片容器的双向键盘遍历
 
 批注框内 Tab 和 Shift+Tab 插入制表符。Ctrl+Tab 前进到图片列表，Ctrl+Shift+Tab 返回上一个控件，跨条目时移除按钮先于复选框。[测量与回归](../tests/performance-baselines/macos-ai-reference-tabs-20261215/)
+
+### macOS 0.6.42 build 344 按需布置空图片列表并缩小键盘遍历范围
+
+只有实际进入空列表时才将它加入布局。Tab 取当前行和相邻行的焦点顺序，顶层收起后在标题与完成之间循环。[测量与回归](../tests/performance-baselines/macos-ai-reference-tab-layout-20261215/)

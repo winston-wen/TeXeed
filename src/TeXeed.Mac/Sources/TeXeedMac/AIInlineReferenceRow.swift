@@ -25,6 +25,7 @@ import CoreText
     private let editor = AICommentTextView()
     private let textScroll = FieldScroll()
     private let rule = NSView()
+    // Keep empty image groups out of stack layout until a Tab actually lands on one.
     private let images = Section()
     private var textHeight: NSLayoutConstraint!
     private var model: Model?
@@ -116,6 +117,7 @@ import CoreText
         images.orientation = .vertical
         images.alignment = .leading
         images.spacing = 0
+        images.isHidden = true
         let stack = NSStackView(views: [header, detailsHeader, context, textScroll, images])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -200,6 +202,7 @@ import CoreText
         }
         for thumb in thumbnails { images.removeArrangedSubview(thumb); thumb.removeFromSuperview() }
         thumbnails.removeAll(keepingCapacity: true)
+        images.isHidden = true
     }
 
     func applyTheme(dark: Bool) {
@@ -257,7 +260,7 @@ import CoreText
         onGeometryChange?()
     }
 
-    private final class Section: NSStackView {
+    final class Section: NSStackView {
         override var acceptsFirstResponder: Bool { true }
     }
 
@@ -755,12 +758,14 @@ import CoreText
             thumbnails.remove(at: index)
             images.removeArrangedSubview(row)
             row.removeFromSuperview()
+            images.isHidden = thumbnails.isEmpty
             value.change(editor.string, edit, false)
             onGeometryChange?()
         }
         images.addArrangedSubview(row)
         row.widthAnchor.constraint(equalTo: images.widthAnchor).isActive = true
         thumbnails.append(row)
+        images.isHidden = false
     }
 
     // Reopening while a write is pending must include edits that have not reached the notebook yet.
@@ -777,6 +782,7 @@ import CoreText
         guard thumbnails.map(\.source) != pictures else { return }
         for row in thumbnails { images.removeArrangedSubview(row); row.removeFromSuperview() }
         thumbnails.removeAll(keepingCapacity: true)
+        images.isHidden = true
         for source in pictures { appendPicture(source) }
     }
 

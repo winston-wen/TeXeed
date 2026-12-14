@@ -3359,7 +3359,7 @@ $('entries-dialog').addEventListener('keydown',event=>{
  const editing=event.target.matches('.entry-question');
  if(editing!==event.ctrlKey)return;
  const stops=[...event.currentTarget.querySelectorAll('button:enabled,summary,textarea:enabled,input:enabled,[tabindex="0"]')]
-  .filter(node=>node.getClientRects().length);
+  .filter(node=>!node.closest('[hidden]')&&($('entries-disclosure').open||!$('entries').contains(node)));
  const index=stops.indexOf(event.target);
  if(index<0)return;
  event.preventDefault();

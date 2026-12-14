@@ -40,15 +40,34 @@ import AppKit
                 return true
             }
         }
-        var stops: [NSView] = [done, referenceHeading]
-        if referencesExpanded {
-            stops.append(list)
-            for case let row as AIInlineReferenceRow in list.arrangedSubviews {
-                stops.append(contentsOf: row.focusStops)
+        let current = panel.firstResponder as? NSView
+        let rows = referencesExpanded ? list.arrangedSubviews : []
+        let step = reverse ? -1 : 1
+        func edge(_ index: Int) -> NSView {
+            guard rows.indices.contains(index), let row = rows[index] as? AIInlineReferenceRow else {
+                return reverse ? list : done
             }
+            let stops = row.focusStops
+            return (reverse ? stops.last : stops.first) ?? done
         }
-        let index = stops.firstIndex { $0 === panel.firstResponder } ?? (reverse ? 0 : -1)
-        let target = stops[(index + (reverse ? -1 : 1) + stops.count) % stops.count]
+        // Only the active row and its neighbour can contribute the next target.
+        let target: NSView
+        if current === done {
+            target = reverse && referencesExpanded ? edge(rows.count - 1) : referenceHeading
+        } else if current === referenceHeading {
+            target = reverse || !referencesExpanded ? done : list
+        } else if current === list {
+            target = reverse ? referenceHeading : edge(0)
+        } else if let current, let index = rows.firstIndex(where: { current.isDescendant(of: $0) }),
+                  let row = rows[index] as? AIInlineReferenceRow {
+            let stops = row.focusStops
+            guard let position = stops.firstIndex(where: { $0 === current }) else { return false }
+            let next = position + step
+            target = stops.indices.contains(next) ? stops[next] : edge(index + step)
+        } else {
+            target = done
+        }
+        if target is AIInlineReferenceRow.Section && target.isHidden { target.isHidden = false }
         guard panel.makeFirstResponder(target) else { return false }
         if let field = target as? NSTextView, let box = field.enclosingScrollView {
             box.scrollToVisible(box.bounds)
