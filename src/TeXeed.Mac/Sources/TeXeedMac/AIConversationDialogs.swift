@@ -405,7 +405,7 @@ import AppKit
             let remove = AIItemsButton("×", fire: file.remove)
             remove.applyTheme(Palette(dark: currentTheme ?? true))
             remove.fire = { [weak remove] in
-                remove?.window?.makeFirstResponder(nil)
+                remove?.returnFocusBeforeRemoval()
                 file.remove()
             }
             fileButtons.append(remove)
@@ -553,7 +553,7 @@ import AppKit
                             let row = AIInlineReferenceRow.CommentPicture(.init(imageBase64: source.base64 ?? ""),
                                 palette: Palette(dark: currentTheme ?? true), label: "粘贴的图片")
                             row.remove.fire = { [weak row] in
-                                row?.window?.makeFirstResponder(nil)
+                                row?.remove.returnFocusBeforeRemoval()
                                 item.remove()
                             }
                             stack.addArrangedSubview(row)

@@ -444,10 +444,14 @@ import CoreText
                     try click(checkBox)
                     try await until("Uncheck persisted") { try await stored(root).attachments.first?.selected == false }
                 }
-                try click(buttons()[0])
+                if grouped {
+                    try check(popup.makeFirstResponder(buttons()[0]), "Focus image remove")
+                    try key(36,characters:"\r",in:popup)
+                } else { try click(buttons()[0]) }
                 try await until("First picture removed") { attachments.title == "附件 · 1" && pictures().count == 1 }
                 try await Task.sleep(for:.milliseconds(130))
                 try matches(box(pictures()[0],in:popup),[35,96.87,narrow ? 281.11 : 405.11,narrow ? 28.11 : 40.51])
+                try check(window.firstResponder === window && panel() === popup, "Removal stole owner focus")
                 try check(pictures()[0] === survivor,"Surviving image was reloaded")
                 let saved = try await stored(root)
                 try check(saved.attachments.first?.selected == !(narrow && grouped) && popup.firstResponder === popup,"Selection or focus changed")

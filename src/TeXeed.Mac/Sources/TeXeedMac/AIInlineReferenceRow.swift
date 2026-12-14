@@ -57,7 +57,11 @@ import CoreText
         name.translatesAutoresizingMaskIntoConstraints = false
         remove.font = .systemFont(ofSize: 13)
         remove.translatesAutoresizingMaskIntoConstraints = false
-        remove.fire = { [weak self] in self?.model?.remove?() }
+        remove.fire = { [weak self] in
+            guard let self, let action = model?.remove else { return }
+            remove.returnFocusBeforeRemoval()
+            action()
+        }
         for element in [check, name, remove] { header.addSubview(element) }
         NSLayoutConstraint.activate([
             header.heightAnchor.constraint(equalToConstant: 19.29),
@@ -754,7 +758,7 @@ import CoreText
             let edit = AIInlineImageEdit.remove(row.source, at: index)
             value.pendingImages.append(edit)
             model = value
-            _ = window?.makeFirstResponder(nil)
+            row.remove.returnFocusBeforeRemoval()
             thumbnails.remove(at: index)
             images.removeArrangedSubview(row)
             row.removeFromSuperview()

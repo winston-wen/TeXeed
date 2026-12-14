@@ -2029,7 +2029,10 @@ $('entries').addEventListener('change',e=>{const id=e.target.dataset.select;if(i
 $('entries').addEventListener('click',e=>{
  if(e.target.closest('.entry-title'))$('entries').focus({preventScroll:true});
  const b=e.target.closest('[data-remove]');
- if(b)removeEntry(b.dataset.remove);
+ if(b){
+  if(document.activeElement===b)b.blur();
+  removeEntry(b.dataset.remove);
+ }
 });
 $('annotation-input').oninput=()=>{const e=annotationOwner?.entries.find(e=>e.id===editing);if(!e)return;e.question=$('annotation-input').value;const field=$('entries').querySelector('[data-question="'+e.id+'"]');if(field)field.value=e.question;if(annotationCanDrag){resetAnnotationDelete();sizeAnswerAnnotation();positionEditor();}updateAnnotationDeleteHint();persist();};
 $('send-annotation').onclick=()=>confirmAnnotation(editing);
@@ -3763,6 +3766,7 @@ $('attachments-list').onclick=event=>{
    {...item,pastedImages:item.pastedImages.filter((_,n)=>n!==Number(image))});
  }else c.prototypeAttachments=previous.filter((_,i)=>i!==Number(index));
  if(!persist())c.prototypeAttachments=previous;
+ else if(document.activeElement===event.target)event.target.blur();
  numberPending(c);
  renderAttachments();
  renderBubbles();

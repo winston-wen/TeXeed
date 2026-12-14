@@ -3537,3 +3537,7 @@ Ctrl+A 和 Command+A 在只读框内全选，失焦后保留范围并清除底�
 ### macOS 0.6.42 build 345 修复弹层按钮按住移出后的状态和焦点
 
 按住移出时保留悬停底色，恢复原不透明度。外部释放取消操作并保留按钮焦点。[测量与回归](../tests/performance-baselines/macos-ai-items-press-20261215/)
+
+### macOS 0.6.42 build 346 移除引用或附件时将焦点交还主窗口
+
+移除按钮让出焦点后再更新对应行，保留弹层和草稿。[测量与回归](../tests/performance-baselines/macos-ai-item-delete-focus-20261215/)

@@ -86,6 +86,15 @@ extension AIItemsFocusable where Self: NSButton {
     }
 
     // The popup is visible while the workspace still owns keyboard focus.
+    // Release the disappearing control before AppKit chooses its next key view.
+    func returnFocusBeforeRemoval() {
+        guard let panel = window as? NSPanel, let owner = panel.parent,
+              panel.firstResponder === self else { return }
+        guard panel.makeFirstResponder(nil) else { return }
+        if panel.isKeyWindow && NSApp.isActive { owner.makeKey() }
+        owner.makeFirstResponder(nil)
+    }
+
     var pointerCaptured = false { didSet { needsDisplay = true } }
     override var showsHover: Bool { pointerCaptured || hover }
     override var hoverActivation: NSTrackingArea.Options { .activeInActiveApp }
