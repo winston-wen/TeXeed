@@ -82,6 +82,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await open('entries-dialog'),true);
     assert.equal(await focus(),'source');
     await page.keyboard.press('Tab');
+    await page.evaluate(()=>document.documentElement.dataset.theme='light');
     const contextFocus=page.locator('[data-preview=source] .items-focus');
     assert.ok(await contextFocus.isVisible());
     await page.keyboard.press('Enter');
@@ -97,6 +98,13 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       return result;
     });
     assert.deepEqual(formulas,[1,'公式 (3)']);
+    for(const [theme,ink,muted] of [['light','rgb(31, 35, 40)','rgb(101, 109, 118)'],['dark','rgb(255, 241, 243)','rgb(195, 183, 184)']]){
+      const colors=await page.locator('[data-entry=source]').evaluate((row,theme)=>{
+        document.documentElement.dataset.theme=theme;
+        return ['.reference-caption','.reference-original','.branch-reference-state'].map(s=>getComputedStyle(row.querySelector(s)).color);
+      },theme);
+      assert.deepEqual(colors,[ink,ink,muted]);
+    }
     const original=page.locator('.reference-original');
     await original.hover();
     assert.equal(await original.evaluate(n=>getComputedStyle(n).borderColor),'rgb(126, 180, 234)');

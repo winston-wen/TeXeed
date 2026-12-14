@@ -3509,3 +3509,7 @@ Chrome 560 × 780 下，三次进度更新各等两帧，四批各取七样本�
 ### macOS 0.6.42 build 338 修复上下文展开键的回车响应与键盘焦点框
 
 按 Tab 进入折叠标题时，四边内缩 2 DIP 绘制 1、2 虚线，按回车后仍保留焦点。[测量与回归](../tests/performance-baselines/macos-ai-disclosure-focus-20261215/)
+
+### macOS 0.6.42 build 339 修复浅色引用首次展开时的文件名与状态色
+
+来源文件名、PDF 页签文字和摘要首次显示即用会话文字色，状态行用会话灰色。[测量与回归](../tests/performance-baselines/macos-ai-context-ink-20261215/)

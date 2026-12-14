@@ -815,6 +815,10 @@ import CoreText
         try check(cleared.references[0].imageCount == 0 && cleared.references[0].text == "源码批注" && pane.draft == "主草稿不动","Removing pictures changed draft")
         try matches(box(comment2,in:referencePanel),[16,212.99,448,30.25])
         let toggle = try need(all(firstRow).compactMap { $0 as? AIItemsDisclosure }.first, "Source disclosure")
+        if !CommandLine.arguments.contains("--long") {
+            pane.applyTheme(dark:false)
+            try await Task.sleep(for:.milliseconds(50))
+        }
         try check(referencePanel.makeFirstResponder(checkBox), "Checkbox before disclosure")
         try key(48,characters:"\t",in:referencePanel)
         try check(referencePanel.firstResponder === toggle, "Tab to context")
@@ -851,6 +855,16 @@ import CoreText
         let source = try need(all(firstRow).compactMap { $0 as? NSTextView }.first { !$0.isEditable && $0.string == "合成源文" }, "Read-only source")
         let state = try need(all(firstRow).compactMap { $0 as? NSTextField }.first { $0.stringValue == "待提交" }, "Reference state")
         let sourceBox = try need(source.enclosingScrollView,"Source box")
+        let file = try need(all(firstRow).compactMap { $0 as? AIInlineReferenceRow.ContextLabel }.first, "Source filename")
+        for dark in [false,true] {
+            if dark {
+                pane.applyTheme(dark:true)
+                try await Task.sleep(for:.milliseconds(50))
+            }
+            let ink = Palette(dark:dark)
+            try check(file.textColor == ink.chatInk && state.textColor == ink.chatMuted && source.textColor == ink.chatInk,
+                      "Expanded source theme")
+        }
         try check(outline(sourceBox)?.borderColor == normal && source.backgroundColor == Palette(dark:true).sidebar, "Source theme")
         try pointer(.mouseEntered,target:sourceBox)
         try check(outline(sourceBox)?.borderColor == hoverBorder, "Source hover")

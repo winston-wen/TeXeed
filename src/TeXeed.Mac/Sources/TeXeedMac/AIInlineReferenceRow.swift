@@ -339,7 +339,7 @@ import CoreText
             for region in ref.pdfBlocks { addContextText("PDF 第 \(region.page) 页", in: pages) }
             let state = AIItemsLabel(labelWithString: ref.state ?? "待提交")
             state.font = .systemFont(ofSize: 13)
-            state.textColor = Palette(dark: appearanceDark ?? true).muted
+            state.textColor = Palette(dark: appearanceDark ?? true).chatMuted
             state.heightAnchor.constraint(equalToConstant: 17.29).isActive = true
             context.addArrangedSubview(state)
             state.widthAnchor.constraint(equalTo: context.widthAnchor, constant: -2).isActive = true
@@ -588,7 +588,7 @@ import CoreText
     private func addContextText(_ text: String, in group: Section, limited: Bool = false) -> NSTextField {
         let label = ContextLabel(labelWithString: text)
         label.limited = limited
-        label.setInk(Palette(dark: appearanceDark ?? true).ink)
+        label.setInk(Palette(dark: appearanceDark ?? true).chatInk)
         label.fit(context.bounds.width - 2)
         contextPreviews.append(label)
         group.addArrangedSubview(label)
@@ -791,7 +791,7 @@ import CoreText
 /// Label geometry is independent of the platform button cell's padding.
 @MainActor final class AIItemsDisclosure: ActionButton {
     private let label = AIItemsLabel(labelWithString: "")
-    private var arrowColor = Palette(dark: true).muted
+    private var arrowColor = Palette(dark: true).chatMuted
     // WPF Theme.xaml Expander uses a stroked path with a miter join and flat ends.
     private static let arrow: NSBezierPath = {
         let path = NSBezierPath()
