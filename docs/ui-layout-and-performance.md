@@ -3525,3 +3525,7 @@ Ctrl+A 和 Command+A 在只读框内全选，失焦后保留范围并清除底�
 ### macOS 0.6.42 build 342 修复完成与移除按钮的回车及空格触发时机
 
 按下回车触发，空格松开触发。按空格后 Tab 换焦点取消本次激活。[测量与回归](../tests/performance-baselines/macos-ai-items-button-keys-20261215/)
+
+### macOS 0.6.42 build 343 补齐批注框与引用图片容器的双向键盘遍历
+
+批注框内 Tab 和 Shift+Tab 插入制表符。Ctrl+Tab 前进到图片列表，Ctrl+Shift+Tab 返回上一个控件，跨条目时移除按钮先于复选框。[测量与回归](../tests/performance-baselines/macos-ai-reference-tabs-20261215/)

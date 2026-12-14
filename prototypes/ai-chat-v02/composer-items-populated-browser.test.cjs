@@ -51,6 +51,12 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       await page.keyboard.press('Tab');
       assert(await page.locator('[data-'+field+'=source]').evaluate(n=>n===document.activeElement),field);
     }
+    await page.keyboard.press('Control+Tab');
+    assert.ok(await page.locator('[data-entry=source] .entry-images').evaluate(el=>document.activeElement===el));
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await focus(),'source');
+    await page.keyboard.press('Control+Shift+Tab');
+    assert.ok(await page.locator('[data-preview=source]').evaluate(el=>document.activeElement===el));
     await page.locator('.entry-title').first().click();
     assert.equal(await focus(),'entries');
     assert(await page.locator('[data-select=source]').isChecked());

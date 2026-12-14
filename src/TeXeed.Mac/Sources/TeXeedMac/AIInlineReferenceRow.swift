@@ -25,7 +25,7 @@ import CoreText
     private let editor = AICommentTextView()
     private let textScroll = FieldScroll()
     private let rule = NSView()
-    private let images = NSStackView()
+    private let images = Section()
     private var textHeight: NSLayoutConstraint!
     private var model: Model?
     private var contextLoaded = false
@@ -116,7 +116,6 @@ import CoreText
         images.orientation = .vertical
         images.alignment = .leading
         images.spacing = 0
-        images.isHidden = true
         let stack = NSStackView(views: [header, detailsHeader, context, textScroll, images])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -201,7 +200,6 @@ import CoreText
         }
         for thumb in thumbnails { images.removeArrangedSubview(thumb); thumb.removeFromSuperview() }
         thumbnails.removeAll(keepingCapacity: true)
-        images.isHidden = true
     }
 
     func applyTheme(dark: Bool) {
@@ -274,20 +272,9 @@ import CoreText
         return group
     }
 
-    var firstStop: NSView {
-        if remove.isEnabled { return remove }
-        return check.isEnabled ? check : detailsButton
-    }
-
-    func moveFocus(in panel: NSPanel, reverse: Bool) -> Bool {
-        guard !editor.hasMarkedText() else { return false }
-        if panel.firstResponder === editor {
-            editor.insertText("\t", replacementRange: editor.selectedRange())
-            return true
-        }
+    var focusStops: [NSView] {
         // DockPanel declares the right-docked delete button before the checkbox.
         var stops: [NSView] = [remove, check, detailsButton].filter { $0.isEnabled }
-        if reverse, panel.firstResponder === stops.first { return false }
         for case let group as Section in context.arrangedSubviews where !context.isHidden {
             stops.append(group)
             for item in group.arrangedSubviews {
@@ -297,15 +284,11 @@ import CoreText
                 }
             }
         }
-        stops.append(editor)
-        guard let index = stops.firstIndex(where: { panel.firstResponder === $0 }) else { return false }
-        let next = index + (reverse ? -1 : 1)
-        guard stops.indices.contains(next), panel.makeFirstResponder(stops[next]) else { return false }
-        let target = stops[next]
-        if let field = target as? NSTextView, let box = field.enclosingScrollView {
-            box.scrollToVisible(box.bounds)
-        } else if target is NSButton || target is PDFSnapshot { target.scrollToVisible(target.bounds) }
-        return true
+        if editor.isEditable { stops.append(editor) }
+        // WPF includes the image list in keyboard traversal even before the first paste.
+        stops.append(images)
+        for picture in thumbnails where picture.remove.isEnabled { stops.append(picture.remove) }
+        return stops
     }
 
     private func toggleContext() {
@@ -772,14 +755,12 @@ import CoreText
             thumbnails.remove(at: index)
             images.removeArrangedSubview(row)
             row.removeFromSuperview()
-            images.isHidden = thumbnails.isEmpty
             value.change(editor.string, edit, false)
             onGeometryChange?()
         }
         images.addArrangedSubview(row)
         row.widthAnchor.constraint(equalTo: images.widthAnchor).isActive = true
         thumbnails.append(row)
-        images.isHidden = false
     }
 
     // Reopening while a write is pending must include edits that have not reached the notebook yet.
@@ -796,7 +777,6 @@ import CoreText
         guard thumbnails.map(\.source) != pictures else { return }
         for row in thumbnails { images.removeArrangedSubview(row); row.removeFromSuperview() }
         thumbnails.removeAll(keepingCapacity: true)
-        images.isHidden = pictures.isEmpty
         for source in pictures { appendPicture(source) }
     }
 

@@ -12,7 +12,7 @@ import AppKit
     func isAttachmentContent(_ view: NSView) -> Bool {
         attachmentList && view.isDescendant(of: list)
     }
-    func moveDisclosureFocus(in panel: NSPanel, reverse: Bool) -> Bool {
+    func moveDisclosureFocus(in panel: NSPanel, reverse: Bool, control: Bool) -> Bool {
         if attachmentList {
             var stops: [NSView] = [done]
             if !attachmentGroups.isEmpty { stops.append(list) }
@@ -32,20 +32,30 @@ import AppKit
             if target !== list && target !== done { target.scrollToVisible(target.bounds) }
             return true
         }
-        guard referenceList && referencesExpanded else { return false }
-        let firstRow = list.arrangedSubviews.first as? AIInlineReferenceRow
-        if !reverse && panel.firstResponder === list, let firstRow {
-            return panel.makeFirstResponder(firstRow.firstStop)
+        guard referenceList else { return false }
+        if let editor = panel.firstResponder as? AICommentTextView {
+            guard !editor.hasMarkedText() else { return false }
+            if !control {
+                editor.insertText("\t", replacementRange: editor.selectedRange())
+                return true
+            }
         }
-        if reverse, let firstRow, panel.firstResponder === firstRow.firstStop { return panel.makeFirstResponder(list) }
-        if !reverse && panel.firstResponder === referenceHeading { return panel.makeFirstResponder(list) }
-        if reverse && panel.firstResponder === list { return panel.makeFirstResponder(referenceHeading) }
-        var target = panel.firstResponder as? NSView
-        while let view = target {
-            if let row = view as? AIInlineReferenceRow { return row.moveFocus(in: panel, reverse: reverse) }
-            target = view.superview
+        var stops: [NSView] = [done, referenceHeading]
+        if referencesExpanded {
+            stops.append(list)
+            for case let row as AIInlineReferenceRow in list.arrangedSubviews {
+                stops.append(contentsOf: row.focusStops)
+            }
         }
-        return false
+        let index = stops.firstIndex { $0 === panel.firstResponder } ?? (reverse ? 0 : -1)
+        let target = stops[(index + (reverse ? -1 : 1) + stops.count) % stops.count]
+        guard panel.makeFirstResponder(target) else { return false }
+        if let field = target as? NSTextView, let box = field.enclosingScrollView {
+            box.scrollToVisible(box.bounds)
+        } else if target !== list && target !== done && target !== referenceHeading && !target.bounds.isEmpty {
+            target.scrollToVisible(target.bounds)
+        }
+        return true
     }
     private final class ListDocument: NSView { override var isFlipped: Bool { true } }
     private let scroll = AIReferenceScroll()

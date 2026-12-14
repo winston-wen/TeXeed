@@ -367,8 +367,10 @@ import AppKit
                responder is AIComposerItemButton || responder is AIComposerKeyboardButton { return true }
         }
         if event.keyCode == 48, event.window === panel,
-           event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty {
-            let moved = content.moveDisclosureFocus(in: panel, reverse: event.modifierFlags.contains(.shift))
+           event.modifierFlags.intersection([.command, .option, .function]).isEmpty,
+           !event.modifierFlags.contains(.control) || panel.firstResponder is AICommentTextView {
+            let moved = content.moveDisclosureFocus(in: panel, reverse: event.modifierFlags.contains(.shift),
+                                                    control: event.modifierFlags.contains(.control))
             if moved {
                 (panel.firstResponder as? AIItemsFocusable)?.keyboardFocus = true
             }

@@ -898,6 +898,18 @@ import CoreText
                 try check(outline(comment1)?.borderColor == focusBorder, "Hover displaced focus border")
             } else { try check(referencePanel.firstResponder is NSStackView, "Tab to container") }
         }
+        let unchanged = first.string
+        try key(48,characters:"\t",modifiers:.control,in:referencePanel)
+        let imageStop = referencePanel.firstResponder
+        try check(imageStop is NSStackView && first.string == unchanged, "Ctrl Tab to empty images")
+        try key(48,characters:"\t",in:referencePanel)
+        try check((referencePanel.firstResponder as? NSButton)?.title == "×", "Next reference")
+        try key(48,characters:"\t",modifiers:.shift,in:referencePanel)
+        try check(referencePanel.firstResponder === imageStop, "Reverse to images")
+        try key(48,characters:"\t",modifiers:.shift,in:referencePanel)
+        try check(referencePanel.firstResponder === first, "Reverse to comment")
+        try key(48,characters:"\t",modifiers:[.control,.shift],in:referencePanel)
+        try check(referencePanel.firstResponder is NSStackView && first.string == unchanged, "Reverse to PDF group")
         toggle.performClick(nil)
         try await verifySnapshots()
         scroll.contentView.scroll(to:.zero)
