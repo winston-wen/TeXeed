@@ -3556,6 +3556,13 @@ function scrollComposerItems(event){
 }
 for(const list of document.querySelectorAll('.composer-items .entries-scroll')){
  list.addEventListener('wheel',scrollComposerItems,{passive:false});
+ list.addEventListener('scroll',event=>{
+  const host=event.target;
+  if(host!==list&&!host.matches('.reference-original'))return;
+  host.classList.add('items-scrolling');
+  clearTimeout(host.itemsIdle);
+  host.itemsIdle=setTimeout(()=>{host.classList.remove('items-scrolling');delete host.itemsIdle;},500);
+ },true);
  // A pointer press on the already focused checkbox must dismiss the keyboard adorner.
  list.addEventListener('pointerdown',event=>{
   if(event.target.matches('input[type=checkbox]'))event.target.classList.add('pointer-check');

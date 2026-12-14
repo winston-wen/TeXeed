@@ -42,7 +42,8 @@ import AppKit
         needsDisplay = true
     }
 
-    private var active: Bool { idleDeadline != nil }
+    var active: Bool { idleDeadline != nil }
+    var tracksInNonactivatingPanel = false
 
     func noteMovement() {
         guard isEnabled, !isHidden else { return }
@@ -56,7 +57,7 @@ import AppKit
                 guard let self, let deadline = idleDeadline else { return }
                 if ContinuousClock.now >= deadline {
                     idle = nil
-                    if tracking == .noPart { idleDeadline = nil; needsDisplay = true }
+                    if tracking == .noPart || tracksInNonactivatingPanel { idleDeadline = nil; needsDisplay = true }
                     return
                 }
             }
@@ -123,7 +124,8 @@ import AppKit
     override func updateTrackingAreas() {
         for area in trackingAreas where area.owner === self { removeTrackingArea(area) }
         addTrackingArea(NSTrackingArea(rect: .zero,
-            options: [.inVisibleRect, .activeInKeyWindow, .mouseEnteredAndExited, .mouseMoved],
+            options: [.inVisibleRect, tracksInNonactivatingPanel ? .activeInActiveApp : .activeInKeyWindow,
+                      .mouseEnteredAndExited, .mouseMoved],
             owner: self, userInfo: nil))
         super.updateTrackingAreas()
     }
@@ -147,7 +149,7 @@ import AppKit
         needsDisplay = true
         defer {
             tracking = .noPart
-            if active { noteMovement() }
+            if active && !tracksInNonactivatingPanel { noteMovement() }
             needsDisplay = true
         }
         switch part {

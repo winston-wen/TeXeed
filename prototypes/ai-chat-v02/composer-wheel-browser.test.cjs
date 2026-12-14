@@ -58,6 +58,14 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
           return offsets;
         });
         assert.deepEqual(nested,[[0,55],[0,103],[48,103]]);
+        const railColor=()=>source.evaluate(el=>getComputedStyle(el,'::-webkit-scrollbar-thumb').backgroundColor);
+        await page.waitForTimeout(290);
+        assert.equal(await railColor(),'rgba(249, 204, 108, 0.75)');
+        await source.evaluate(el=>el.scrollTop-=48);
+        await page.waitForTimeout(300);
+        assert.equal(await railColor(),'rgba(249, 204, 108, 0.75)');
+        await page.waitForTimeout(280);
+        assert.equal(await railColor(),'rgba(249, 204, 108, 0.35)');
       }
       await list.evaluate((el,y)=>{el.scrollTop=y;},id==='entries'?96:48);
       await page.locator('#'+id+'-button').click();

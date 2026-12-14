@@ -3553,3 +3553,7 @@ Ctrl+PageUp、Ctrl+PageDown 在只读来源中滚动一个正文视口。普通�
 ### macOS 0.6.42 build 349 限定只读来源的复制范围并保护选区
 
 只复制选中的来源纯文本，空选区不改剪贴板，剪切、粘贴和回车不改变文字或选区。[测量与回归](../tests/performance-baselines/macos-ai-source-copy-20261215/)
+
+### macOS 0.6.42 build 350 对齐引用与附件滚动条的活动状态和停滚计时
+
+弹层尚未获得键盘焦点时也跟踪滑块悬停。正文实际移动才刷新 500 ms 倒计时，释放指针不延长计时。[测量与回归](../tests/performance-baselines/macos-ai-source-scroll-state-20261215/)

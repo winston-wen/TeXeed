@@ -719,11 +719,12 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-items .reference-original:hover { border-color:#7eb4ea }
 .composer-items .reference-original:focus { border-color:#569de5 }
 #entries::-webkit-scrollbar,.reference-original::-webkit-scrollbar { width:14px }
-#entries::-webkit-scrollbar-thumb { background:var(--muted); border:4px solid transparent; background-clip:padding-box }
-.reference-original::-webkit-scrollbar-track { background:rgb(64 56 56 / 25%) }
-.reference-original::-webkit-scrollbar-thumb { background:rgb(249 204 108 / 35%); min-height:24px; border-radius:2px }
-[data-theme="light"] .reference-original::-webkit-scrollbar-track { background:rgb(216 222 228 / 25%) }
-[data-theme="light"] .reference-original::-webkit-scrollbar-thumb { background:rgb(9 105 218 / 82%) }
+.composer-items { --rail-track:rgb(64 56 56 / 25%); --rail-rest:rgb(249 204 108 / 35%); --rail-moving:rgb(249 204 108 / 75%) }
+[data-theme="light"] .composer-items { --rail-track:rgb(216 222 228 / 25%); --rail-rest:rgb(9 105 218 / 82%); --rail-moving:rgb(9 105 218 / 58%) }
+.composer-items :is(.entries-scroll,.reference-original)::-webkit-scrollbar { width:14px }
+.composer-items :is(.entries-scroll,.reference-original)::-webkit-scrollbar-track { background:var(--rail-track) }
+.composer-items :is(.entries-scroll,.reference-original)::-webkit-scrollbar-thumb { background:var(--rail-rest); min-height:24px; border-radius:2px }
+.composer-items .items-scrolling::-webkit-scrollbar-thumb { background:var(--rail-moving) }
 .entry-context-body .pdf-region { margin-inline:auto; cursor:pointer }
 .entry-context-body img { display:block; width:100%; height:auto; max-height:140px; object-fit:contain }
 .reference-formula .math { width:max-content; font-size:15px }
@@ -4874,6 +4875,13 @@ function scrollComposerItems(event){
 }
 for(const list of document.querySelectorAll('.composer-items .entries-scroll')){
  list.addEventListener('wheel',scrollComposerItems,{passive:false});
+ list.addEventListener('scroll',event=>{
+  const host=event.target;
+  if(host!==list&&!host.matches('.reference-original'))return;
+  host.classList.add('items-scrolling');
+  clearTimeout(host.itemsIdle);
+  host.itemsIdle=setTimeout(()=>{host.classList.remove('items-scrolling');delete host.itemsIdle;},500);
+ },true);
  // A pointer press on the already focused checkbox must dismiss the keyboard adorner.
  list.addEventListener('pointerdown',event=>{
   if(event.target.matches('input[type=checkbox]'))event.target.classList.add('pointer-check');

@@ -930,6 +930,7 @@ import CoreText
 
     func installRail() {
         scrollerStyle = .legacy
+        rail.tracksInNonactivatingPanel = true
         verticalScroller = rail
         hasVerticalScroller = true
         autohidesScrollers = true
@@ -979,12 +980,16 @@ import CoreText
         }
     }
 
+    // Resizing an excerpt changes the thumb fraction without moving the visible text.
+    private var lastScrollY: CGFloat = 0
     override func reflectScrolledClipView(_ clip: NSClipView) {
-        let previous = rail.doubleValue
         super.reflectScrolledClipView(clip)
         if pageInset > 0, let height = documentView?.bounds.height, height > clip.bounds.height {
             rail.knobProportion = pageHeight / (height - pageInset)
         }
-        if rail.doubleValue != previous { rail.noteMovement() }
+        if clip === contentView, clip.bounds.minY != lastScrollY {
+            lastScrollY = clip.bounds.minY
+            rail.noteMovement()
+        }
     }
 }
