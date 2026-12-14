@@ -1,0 +1,54 @@
+'use strict';
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
+
+(async()=>{
+  const browser=await chromium.launch({headless:true,executablePath:process.env.TEXEED_BROWSER_PATH});
+  try {
+    const page=await browser.newPage({viewport:{width:900,height:727},deviceScaleFactor:2});
+    await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?preview=visual&test=1');
+    await page.evaluate(()=>{
+      const c=current();
+      c.entries=Array.from({length:12},(_,i)=>({id:'source'+i,number:i+1,title:'main.tex',question:'批注',
+        sources:[{file:'main.tex',text:'示例文字\n'.repeat(60)}],selected:true}));
+      c.prototypeAttachments=Array.from({length:12},(_,i)=>({name:'file'+i+'.tex',size:6}));
+      persist();
+    });
+    await page.reload();
+    for(const id of ['entries','attachments']){
+      await page.locator('#'+id+'-button').click();
+      const list=page.locator('#'+id+'-dialog .entries-scroll');
+      const sample=await list.evaluate(async list=>{
+        const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+        const tick=dy=>list.dispatchEvent(new WheelEvent('wheel',{deltaY:dy,bubbles:true,cancelable:true}));
+        const results=[list.scrollTop];
+        for(const dy of [120,120,-120,-120,240,-120]){
+          tick(dy);await frame();results.push(list.scrollTop);
+        }
+        tick(120);tick(120);await frame();results.push(list.scrollTop);
+        return [results,document.activeElement.id,tick(3.5)];
+      });
+      assert.deepEqual(sample,[[0,48,96,48,0,48,0,48],id+'-button',true]);
+      if(id==='entries'){
+        await list.evaluate(el=>{el.scrollTop=0;});
+        await page.locator('.entry-context-preview').first().click();
+        const nested=await page.locator('.reference-original').first().evaluate(async el=>{
+          const outer=el.closest('.entries-scroll'), offsets=[];
+          outer.scrollTop=55;
+          el.scrollTop=el.scrollHeight-el.clientHeight-10;
+          for(const dy of [120,120,-120]){
+            el.dispatchEvent(new WheelEvent('wheel',{deltaY:dy,bubbles:true,cancelable:true}));
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+            offsets.push([el.scrollHeight-el.clientHeight-el.scrollTop,outer.scrollTop]);
+          }
+          return offsets;
+        });
+        assert.deepEqual(nested,[[0,55],[0,103],[48,103]]);
+      }
+      await page.locator('#close-'+id).click();
+    }
+    console.log('PASS composer list wheel steps, reversal, focus and nested boundary');
+  } finally {await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

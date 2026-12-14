@@ -37,11 +37,11 @@ def check_header(pdf, expanded):
     assert (b"0 -1 -1 0 " if expanded else b"1 0 0 -1 ") in commands, pdf
 
 
-def trial(binary, folder, bridge, baseline, populated):
+def trial(binary, folder, bridge, baseline, populated, wheel=False):
     project = folder / "project"
     project.mkdir(parents=True)
     env = dict(os.environ, TEXEED_HOME=str(folder / "home"), TEXEED_MAC_BRIDGE=str(bridge))
-    result = subprocess.run([binary, project, *(["--baseline"] if baseline else []), *(["--populated"] if populated else [])], env=env,
+    result = subprocess.run([binary, project, *(["--baseline"] if baseline else []), *(["--populated"] if populated else []), *(["--wheel"] if wheel else [])], env=env,
                             capture_output=True, text=True, timeout=20)
     (folder / "native.json").write_text(result.stdout)
     (folder / "native.log").write_text(result.stderr)
@@ -60,7 +60,11 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos/ai-composer-items")
     parser.add_argument("--pairs", type=int, default=7)
     parser.add_argument("--populated", action="store_true")
+    parser.add_argument("--wheel", action="store_true")
     args = parser.parse_args()
+    if args.wheel:
+        args.baseline = args.baseline or "6282874c"
+        args.populated = False
     if args.baseline is None:
         args.baseline = "9e478964" if args.populated else "cf72fd18"
     args.output.mkdir(parents=True, exist_ok=True)
@@ -79,14 +83,14 @@ def main():
     pairs = []
     for n in range(args.pairs + 1):
         order = list(binary) if n % 2 == 0 else reversed(binary)
-        pair = {variant:trial(binary[variant], work / f"{n}-{variant}", args.bridge.resolve(), variant == "before", args.populated)
+        pair = {variant:trial(binary[variant], work / f"{n}-{variant}", args.bridge.resolve(), variant == "before", args.populated, args.wheel)
                 for variant in order}
         if n:
             pairs.append({name:result["measurement"] for name,result in pair.items()})
         else:
             (work / "geometry.json").write_text(json.dumps({name:result["sequence"] for name,result in pair.items()},
                                                            indent=2, ensure_ascii=False) + "\n")
-    (work / "paired.json").write_text(json.dumps({"baseline":args.baseline,"populated":args.populated,"settleMs":36,"pairs":pairs}, indent=2) + "\n")
+    (work / "paired.json").write_text(json.dumps({"baseline":args.baseline,"populated":args.populated,"wheel":args.wheel,"settleMs":36,"pairs":pairs}, indent=2) + "\n")
     print("PASS native popup focus, frame and compare")
 
 

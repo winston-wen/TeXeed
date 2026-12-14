@@ -4763,6 +4763,25 @@ function migrateSnapshots(){
  state.snapshotVersion=1;
 }
 function reconcileSentEntries(){for(const c of state.conversations.filter(c=>c.entries.length&&conversationStorage.loaded(c))){const sent=new Map(c.turns.flatMap(t=>t.annotations||[]).map(e=>[e.id,e]));c.entries=c.entries.filter(e=>{const old=sent.get(e.id);return branchOriginEntry(e)||!old||['question','title','sources','pdf','quote','commentImages'].some(k=>JSON.stringify(e[k])!==JSON.stringify(old[k]));});}}
+// One discrete wheel event moves the innermost scrollable text or list by 48 DIP.
+// Only a subsequent event at the boundary can transfer to the outer list.
+function scrollComposerItems(event){
+ const dy=event.deltaY;
+ if(!dy||event.ctrlKey||event.metaKey||Math.abs(event.deltaX)>Math.abs(dy))return;
+ if(event.deltaMode!==WheelEvent.DOM_DELTA_LINE &&
+    !(event.deltaMode===WheelEvent.DOM_DELTA_PIXEL && dy%120===0))return;
+ const list=event.currentTarget, inner=event.target.closest('.reference-original,.entry-question');
+ const host=inner && (dy<0 ? inner.scrollTop>0 : inner.scrollTop+inner.clientHeight<inner.scrollHeight-0.5) ? inner : list;
+ event.preventDefault();
+ const step=Math.sign(dy)*48;
+ if(host.pendingWheel===step)return;
+ host.pendingWheel=step;
+ host.scrollTop+=step;
+ requestAnimationFrame(()=>{host.pendingWheel=0;});
+}
+for(const list of document.querySelectorAll('.composer-items .entries-scroll')){
+ list.addEventListener('wheel',scrollComposerItems,{passive:false});
+}
 function positionComposerItems(){
  if(!composerItems)return;
  const {popup,anchor}=composerItems,r=anchor.getBoundingClientRect(),area=$('chat').getBoundingClientRect();

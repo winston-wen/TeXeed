@@ -16,7 +16,7 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
     const page=await browser.newPage({viewport:{width:900,height:700},deviceScaleFactor:2});
     try {
       await page.goto(pathToFileURL(file).href+'?preview=visual&test=1');
-      if(['populated','pasted','paths'].includes(fixture)){
+      if(['populated','pasted','paths','wheel'].includes(fixture)){
         await page.addInitScript(fixture=>{
           const key='texeed-ai-baseline-v02-visual-test',state=JSON.parse(localStorage.getItem(key));
           const c=state.conversations.find(value=>value.id===state.active);
@@ -31,6 +31,10 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
           const canvas=document.createElement('canvas');canvas.width=36;canvas.height=16;
           canvas.getContext('2d').fillRect(0,0,36,16);
           c.prototypeAttachments=[{name:'sample.txt',size:6},{name:'参考资料/',size:0},{name:'thumb.png',size:18,thumbnail:canvas.toDataURL()}];
+          if(fixture==='wheel'){
+            c.entries=Array.from({length:12},(_,i)=>({id:'ref'+i,number:i+1,title:'main.tex',question:'批注',selected:true}));
+            c.prototypeAttachments=Array.from({length:12},(_,i)=>({name:'file'+i+'.tex',size:6}));
+          }
           if(fixture==='paths')c.prototypeAttachments=['image-84x52.png','capture_'+'long'.repeat(45)+'.txt',
             'C:/'+ 'long'.repeat(45)+'/OK/','prefixfolder/'+'开头Alpha🌱'.repeat(20)+'复核End/'].map(name=>({name}));
           if(fixture==='pasted')c.prototypeAttachments=[[84,52],[800,80]].map(([width,height])=>{
@@ -111,6 +115,22 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
             values.paste={dispatchMs:sync,settledMs:performance.now()-started,heapDelta:performance.memory.usedJSHeapSize-initial,
               controls:[...popup.querySelectorAll('button,input,textarea,[role=button]')].filter(el=>el.getClientRects().length).length,
               width:box.width,height:box.height};
+          }
+          if(fixture==='wheel'){
+            const list=popup.querySelector('.entries-scroll');
+            const tick=new WheelEvent('wheel',{deltaY:120,cancelable:true,bubbles:true});
+            const bytes=performance.memory.usedJSHeapSize,at=performance.now();
+            list.dispatchEvent(tick);
+            list.dispatchEvent(tick);
+            const elapsed=performance.now()-at;
+            await next();
+            const item=list.getBoundingClientRect();
+            values[phase+'Wheel']={dispatchMs:elapsed,settledMs:performance.now()-at,
+              heapDelta:performance.memory.usedJSHeapSize-bytes,offset:list.scrollTop,
+              controls:[...list.querySelectorAll('button,input,textarea')].filter(el=>{
+                const r=el.getBoundingClientRect();
+                return r.height && r.bottom>item.top && r.top<item.bottom;
+              }).length};
           }
           by('close-'+name).click();
           await next();

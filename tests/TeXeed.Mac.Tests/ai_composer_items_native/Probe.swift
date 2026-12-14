@@ -31,22 +31,28 @@ import AppKit
         let fixture = Data("""
           {"activeConversationId":"scenario","conversations":[{"id":"scenario","title":"复测","draft":"保留草稿 Ag0","permission":"fullAccess","turns":[],"references":[],"attachments":[],"children":[]}]}
           """.utf8)
-        let populated = CommandLine.arguments.contains("--populated")
+        let wheel = CommandLine.arguments.contains("--wheel")
+        let populated = wheel || CommandLine.arguments.contains("--populated")
         var book = try JSONSerialization.jsonObject(with:fixture) as! [String:Any]
         if populated {
             var sessions = book["conversations"] as! [[String:Any]]
-            sessions[0]["references"] = [1,2].map { n -> [String:Any] in
+            sessions[0]["references"] = (1...(wheel ? 12 : 2)).map { n -> [String:Any] in
                 ["id":"ref-\(n)", "title":"main.tex 第 \(n) 行", "text":"批注\(n)", "selected":true, "protected":false,
                  "selectionLocked":false, "sources":[["file":"main.tex","startLine":n,"endLine":n,"offset":0,
-                 "text":"示例","revision":"1"]], "pdfBlocks":[], "imageCount":0]
+                 "text":wheel && n == 1 ? String(repeating:"示例文字\n", count:80) : "示例","revision":"1"]], "pdfBlocks":[], "imageCount":0]
             }
             sessions[0]["attachments"] = [["id":"file","name":"a.txt","kind":"upload","selected":true,"fileCount":1,"isFolder":false]]
+            if wheel {
+                sessions[0]["attachments"] = (1...12).map { n -> [String:Any] in
+                    ["id":"file-\(n)","name":"file\(n).tex","kind":"upload","selected":true,"fileCount":1,"isFolder":false]
+                }
+            }
             book["conversations"] = sessions
         }
         controller.show(root: CommandLine.arguments[1], snapshot: try JSONDecoder().decode(AINotebook.self, from: JSONSerialization.data(withJSONObject:book)))
         pane.layoutSubtreeIfNeeded()
         guard let edit = descendants(pane).compactMap({$0 as? AIComposer}).first,
-              let refs = button(in: pane, populated ? "引用 · 2" : "引用 · 0"), let attachments = button(in: pane, populated ? "附件 · 1" : "附件 · 0") else {
+              let refs = button(in: pane, wheel ? "引用 · 12" : populated ? "引用 · 2" : "引用 · 0"), let attachments = button(in: pane, wheel ? "附件 · 12" : populated ? "附件 · 1" : "附件 · 0") else {
             throw Failure(errorDescription:"Missing composer or popup anchors")
         }
         pane.focusComposer()
@@ -131,6 +137,63 @@ import AppKit
                 NSApp.postEvent(up, atStart: true)
                 NSApp.sendEvent(down)
             }
+        }
+        if wheel {
+            var measurements = [String:[String:Double]]()
+            for (kind,anchor) in [("references",refs),("attachments",attachments)] {
+                anchor.performClick(nil)
+                try await Task.sleep(for: .milliseconds(80))
+                guard let root = surface()?.contentView,
+                      let scroll = descendants(root).compactMap({ $0 as? NSScrollView }).first(where: {
+                          $0.accessibilityIdentifier() == "TeXeed.AI.ItemsScroll"
+                      }), let doc = scroll.documentView else { throw Failure(errorDescription:"Missing long list") }
+                let clip = scroll.contentView
+                let opening = clip.bounds.minY
+                clip.scroll(to: .zero)
+                scroll.reflectScrolledClipView(clip)
+                let maxY = doc.bounds.height - clip.bounds.height
+                try check(maxY > 96 && window.firstResponder === anchor, "Short list or wrong focus")
+                func tick(_ direction: Int32) throws -> NSEvent {
+                    guard let e = CGEvent(scrollWheelEvent2Source:nil, units:.line, wheelCount:1,
+                                          wheel1:direction,wheel2:0,wheel3:0).flatMap(NSEvent.init(cgEvent:))
+                    else { throw Failure(errorDescription:"Wheel event") }
+                    return e
+                }
+                let down = try tick(-1), up = try tick(1), double = try tick(-2)
+                var offsets = [CGFloat]()
+                for e in [down,down,up,up,double,up] {
+                    scroll.scrollWheel(with:e)
+                    try await Task.sleep(for: .milliseconds(20))
+                    offsets.append(clip.bounds.minY)
+                }
+                clip.scroll(to: .zero)
+                let sample = try await measure(window) {
+                    scroll.scrollWheel(with:down)
+                    scroll.scrollWheel(with:down)
+                }
+                let paired = clip.bounds.minY
+                clip.scroll(to:NSPoint(x:0,y:maxY-10))
+                scroll.scrollWheel(with:down)
+                try await Task.sleep(for:.milliseconds(20))
+                scroll.scrollWheel(with:down)
+                if !recordOnly {
+                    try check(zip(offsets,[48,96,48,0,48,0]).allSatisfy { abs($0 - $1) < 0.51 } &&
+                              abs(paired-48) < 0.51 && abs(clip.bounds.minY-maxY) < 1 && window.firstResponder === anchor,
+                              "Wheel position or focus: \(kind) \(offsets) paired \(paired) \(clip.bounds.minY)/\(maxY)")
+                }
+                var result = sample
+                result["opening"] = opening
+                result["paired"] = paired
+                result["first"] = offsets[0]
+                result["second"] = offsets[1]
+                result["end"] = clip.bounds.minY
+                result["controls"] = Double(descendants(root).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count)
+                measurements[kind] = result
+                anchor.performClick(nil)
+            }
+            let data = try JSONSerialization.data(withJSONObject:["measurement":measurements, "sequence":events],options:[.sortedKeys])
+            FileHandle.standardOutput.write(data + Data([10]))
+            return
         }
         let referenceOpen = try await measure(window, work: {
             refs.performClick(nil)

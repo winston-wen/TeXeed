@@ -894,16 +894,30 @@ import CoreText
         reflectScrolledClipView(clip)
     }
 
+    private var wheelDirection: CGFloat = 0
+
     override func scrollWheel(with event: NSEvent) {
-        guard let documentView, enclosingScrollView != nil, event.scrollingDeltaY != 0 else {
+        // The outer list follows the same 48-point wheel step as its nested text boxes.
+        guard let documentView, event.scrollingDeltaY != 0, !event.modifierFlags.contains(.control) else {
             super.scrollWheel(with: event)
             return
         }
         let y = contentView.bounds.minY
         let limit = max(0, documentView.bounds.height - contentView.bounds.height)
-        let delta = event.scrollingDeltaY * (event.hasPreciseScrollingDeltas ? 1 : 48)
+        var delta = event.scrollingDeltaY
+        if event.hasPreciseScrollingDeltas {
+            wheelDirection = 0
+        } else {
+            // WPF applies at most one discrete step per layout cycle, even for a doubled delta.
+            delta = delta > 0 ? 48 : -48
+            if wheelDirection == delta { return }
+            if wheelDirection == 0 {
+                DispatchQueue.main.async { [weak self] in self?.wheelDirection = 0 }
+            }
+            wheelDirection = delta
+        }
         if (delta > 0 && y <= 0) || (delta < 0 && y >= limit) {
-            nextResponder?.scrollWheel(with: event)
+            enclosingScrollView?.scrollWheel(with: event)
         } else {
             move(to: min(limit, max(0, y - delta)))
         }
