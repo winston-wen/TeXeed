@@ -184,7 +184,9 @@ import AppKit
     func revealDraftBoundary(start: Bool, previousY: CGFloat) {
         guard let editor = documentView as? NSTextView,
               AIComposerTypography.baseline(for: editor.font) != nil, scrollExtent > 0 else { return }
-        let bottom = AIComposerLineNumbers.lineHeight - Self.caretTop - Self.caretHeight
+        // A trailing newline leaves a full empty display row at the end.
+        let emptyLastLine = editor.layoutManager?.extraLineFragmentRect.isEmpty == false
+        let bottom = emptyLastLine ? 0 : AIComposerLineNumbers.lineHeight - Self.caretTop - Self.caretHeight
         scrollDraft(to: start ? min(previousY, scrollMinimum + Self.caretTop)
                               : max(previousY, scrollMinimum + scrollExtent - bottom))
     }

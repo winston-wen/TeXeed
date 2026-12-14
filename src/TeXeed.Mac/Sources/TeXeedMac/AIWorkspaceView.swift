@@ -8435,7 +8435,14 @@ private extension NSAttributedString.Key {
                 return true
             }
         }
-        switch event.keyCode {
+        // In the Windows composer Control+Up/Down navigate the entire draft,
+        // including hard breaks. Share the Home/End selection and scroll rules.
+        var code = event.keyCode
+        if flags.contains(.control) {
+            if code == 126 { code = 115 }
+            else if code == 125 { code = 119 }
+        }
+        switch code {
         case 115, 116, 119, 121, 123...126: break
         default: return false
         }
@@ -8445,8 +8452,8 @@ private extension NSAttributedString.Key {
         let bounds = viewport.contentView.bounds
         let prior = selectedRange()
         let anchor = previous?.range == prior ? previous?.anchor : nil
-        if extend, (123...126).contains(event.keyCode) {
-            let backward = event.keyCode == 123 || event.keyCode == 126
+        if extend, (123...126).contains(code) {
+            let backward = code == 123 || code == 126
             super.keyDown(with: event)
             let range = selectedRange()
             let fixed = anchor ?? (backward ? NSMaxRange(prior) : prior.location)
@@ -8455,9 +8462,9 @@ private extension NSAttributedString.Key {
             }
             return true
         }
-        if !flags.contains(.control), event.keyCode == 116 || event.keyCode == 121 {
+        if !flags.contains(.control), code == 116 || code == 121 {
             // AppKit's unmodified page keys normally leave the insertion point behind.
-            let up = event.keyCode == 116
+            let up = code == 116
             if up {
                 if extend { pageUpAndModifySelection(nil) } else { pageUp(nil) }
             } else {
@@ -8470,12 +8477,12 @@ private extension NSAttributedString.Key {
             viewport.revealDraftPage(up: up, previous: bounds, caret: caret)
             return true
         }
-        if event.keyCode == 124, flags.isEmpty, prior.length > 0, NSMaxRange(prior) == string.utf16.count {
+        if code == 124, flags.isEmpty, prior.length > 0, NSMaxRange(prior) == string.utf16.count {
             moveRight(nil)
             if selectedRange().location == NSMaxRange(prior) { viewport.revealDraftEnd() }
             return true
         }
-        guard event.keyCode == 115 || event.keyCode == 119 else { return false }
+        guard code == 115 || code == 119 else { return false }
         if extend, let anchor, prior.length > 0 {
             if flags.contains(.control) {
                 setSelectedRange(NSRange(location: anchor, length: 0))
@@ -8483,7 +8490,7 @@ private extension NSAttributedString.Key {
                 // Extend from the moving end's displayed line. A backward selection
                 // spanning lines stays put on Shift+End, as in the Windows TextBox.
                 let active = prior.location == anchor ? NSMaxRange(prior) : prior.location
-                let start = event.keyCode == 115
+                let start = code == 115
                 if !start, active < anchor, let layout = layoutManager {
                     var glyphs = NSRange()
                     _ = layout.lineFragmentRect(forGlyphAt: layout.glyphIndexForCharacter(at: active), effectiveRange: &glyphs)
@@ -8504,7 +8511,7 @@ private extension NSAttributedString.Key {
             }
         }
         // Line navigation follows the displayed fragments, including soft wraps.
-        switch (event.keyCode == 115, flags.contains(.control)) {
+        switch (code == 115, flags.contains(.control)) {
         case (true, false):
             if extend { moveToBeginningOfLineAndModifySelection(nil) } else { moveToBeginningOfLine(nil) }
         case (false, false):
@@ -8515,8 +8522,8 @@ private extension NSAttributedString.Key {
             if extend { moveToEndOfDocumentAndModifySelection(nil) } else { moveToEndOfDocument(nil) }
         }
         if extend { draftExtension = (selectedRange(), anchor ?? prior.location) }
-        if flags.contains(.control), !extend || event.keyCode == 115 {
-            viewport.revealDraftBoundary(start: event.keyCode == 115, previousY: bounds.minY)
+        if flags.contains(.control), !extend || code == 115 {
+            viewport.revealDraftBoundary(start: code == 115, previousY: bounds.minY)
         }
         return true
     }

@@ -101,12 +101,15 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     }
     await page.setViewportSize({width:560,height:727});
     const words=require('../../tests/performance-baselines/macos-ai-composer-words-20261214/words.json');
-    for(const {name,text,start,length,keys,expected,offsets} of words){
+    const paragraphs=require('../../tests/performance-baselines/macos-ai-composer-paragraphs-20261214/words.json');
+    for(const {name,text,start,length,keys,expected,offsets,initialY} of [...words,...paragraphs]){
+      if(name==='empty')await page.evaluate(()=>resizeComposer(81));
       if(name==='scrollTall')await page.evaluate(()=>resizeComposer(121));
       await composer.fill(text);
       await composer.evaluate((t,[a,b])=>t.setSelectionRange(a,b,'forward'),[start,start+length]);
+      if(initialY!=null)await composer.evaluate((t,y)=>{t.scrollTop=y;},initialY);
       for(const [i,key] of keys.entries()){
-        const code=key==='Undo'?'z':key.replace(/Left|Right/,'Arrow$&');
+        const code=key==='Undo'?'z':key.replace(/Left|Right|Up|Down/,'Arrow$&');
         await composer.press('Control+'+code);
         const actual=await composer.evaluate(t=>[t.selectionStart,t.selectionEnd-t.selectionStart,t.value]);
         const [location,count,content=text]=expected[i];

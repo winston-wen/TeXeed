@@ -61,7 +61,8 @@ def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=F
     flags = (["--baseline"] if baseline else []) + (["--formal"] if formal else []) + (["--attribution"] if attribution else [])
 
     if words:
-        word_cases = ROOT / "tests/performance-baselines/macos-ai-composer-words-20261214/words.json"
+        suite = "paragraphs" if words == "paragraphs" else "words"
+        word_cases = ROOT / f"tests/performance-baselines/macos-ai-composer-{suite}-20261214/words.json"
         env["TEXEED_WORD_CASES"] = str(word_cases)
     if navigation:
         flags.append("--navigation")
@@ -197,6 +198,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--navigation", action="store_true")
     mode.add_argument("--words", action="store_true")
+    mode.add_argument("--paragraphs", dest="words", action="store_const", const="paragraphs")
     parser.add_argument("--build-only", action="store_true")
     args = parser.parse_args()
     if args.attribution and not args.pairs:
@@ -209,7 +211,7 @@ def main():
         binary = binaries / revision / "probe"
         if not args.reuse_binaries:
             binary.parent.mkdir()
-            build(binary, revision == "baseline", "6030d7ea" if args.words else "b59311dc" if args.navigation else BASELINE)
+            build(binary, revision == "baseline", "7e95f479" if args.words == "paragraphs" else "6030d7ea" if args.words else "b59311dc" if args.navigation else BASELINE)
     if args.build_only:
         return
     if not args.pairs:

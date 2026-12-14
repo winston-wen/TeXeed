@@ -117,9 +117,12 @@ import Darwin
                 let name, text: String
                 let start, length: Int
                 let keys: [String]
+                let offsets: [CGFloat]?
+                let initialY: CGFloat?
             }
             let cases = try JSONDecoder().decode([Scenario].self, from: Data(contentsOf: URL(fileURLWithPath:input)))
             let codes: [String:(CGKeyCode,String)] = ["Home":(115,"\u{f729}"),"Left":(123,"\u{f702}"),"Right":(124,"\u{f703}"),
+                "Up":(126,"\u{f700}"),"Down":(125,"\u{f701}"),
                 "Backspace":(51,"\u{7f}"),"Delete":(117,"\u{f728}"),"Undo":(6,"z")]
             var results = [String:Any]()
             try check(window.makeFirstResponder(left), "Cannot focus left")
@@ -142,6 +145,11 @@ import Darwin
                 try await until("Saved initial text: " + scenario.name) { (try? disk()["conversation-a"]) == scenario.text }
                 left.resetDraftUndo()
                 left.setSelectedRange(NSRange(location:scenario.start, length:scenario.length))
+                if let y = scenario.initialY, let scroll = left.enclosingScrollView {
+                    scroll.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                    scroll.reflectScrolledClipView(scroll.contentView)
+                    try check(abs(left.visibleRect.minY - y) <= 0.251, "Initial offset: \(scenario.name)")
+                }
                 let events = try scenario.keys.map { key in
                     let extend = key.hasPrefix("Shift+")
                     let (code, text) = try require(codes[String(key.split(separator:"+").last!)], "Unexpected word key")
@@ -161,7 +169,7 @@ import Darwin
                     let range = left.selectedRange()
                     steps.append([range.location, range.length, left.string])
                     try await Task.sleep(for:.milliseconds(8))
-                    if scenario.name.hasPrefix("scroll") {
+                    if scenario.offsets != nil {
                         if !CommandLine.arguments.contains("--formal") { try await Task.sleep(for:.milliseconds(120)) }
                         offsets.append(left.visibleRect.minY)
                     }
