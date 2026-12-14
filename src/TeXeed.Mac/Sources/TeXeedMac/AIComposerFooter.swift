@@ -188,84 +188,97 @@ import CoreText
     }
 }
 
-@MainActor enum AIComposerFooterIcon {
-    static let add = template(size: 16) { context in
-        context.move(to: CGPoint(x: 8, y: 1))
-        context.addLine(to: CGPoint(x: 8, y: 15))
-        context.move(to: CGPoint(x: 1, y: 8))
-        context.addLine(to: CGPoint(x: 15, y: 8))
-        context.strokePath()
-    }
+@MainActor class AIComposerIconButton: AIChatActionButton {
+    enum Icon {
+        case add, steer, enqueue, send, stop
 
-    static let steer = template(size: 16) { context in
-        context.move(to: CGPoint(x: 2, y: 13))
-        context.addCurve(to: CGPoint(x: 10, y: 4), control1: CGPoint(x: 7, y: 13), control2: CGPoint(x: 10, y: 11))
-        context.move(to: CGPoint(x: 6, y: 7))
-        context.addLine(to: CGPoint(x: 10, y: 3))
-        context.addLine(to: CGPoint(x: 14, y: 7))
-        context.strokePath()
-    }
-
-    static let enqueue = template(size: 16) { context in
-        for (y, right) in [(3.0, 13.0), (7.0, 13.0), (11.0, 8.0)] {
-            context.move(to: CGPoint(x: 2, y: y))
-            context.addLine(to: CGPoint(x: right, y: y))
-        }
-        context.move(to: CGPoint(x: 10, y: 10))
-        context.addLine(to: CGPoint(x: 13, y: 13))
-        context.addLine(to: CGPoint(x: 16, y: 10))
-        context.strokePath()
-    }
-
-    static let send = output { context in
-        context.move(to: CGPoint(x: 12, y: 18.2))
-        context.addLine(to: CGPoint(x: 12, y: 5.8))
-        context.move(to: CGPoint(x: 6.7, y: 11.1))
-        context.addLine(to: CGPoint(x: 12, y: 5.8))
-        context.addLine(to: CGPoint(x: 17.3, y: 11.1))
-        context.strokePath()
-    }
-
-    static let stop = output { context in
-        context.addPath(CGPath(roundedRect: CGRect(x: 7.5, y: 7.5, width: 9, height: 9), cornerWidth: 1.5, cornerHeight: 1.5,
-                               transform: nil))
-        context.fillPath()
-    }
-
-    static func install(_ image: NSImage, on button: NSButton) {
-        button.setAccessibilityLabel(button.title)
-        button.image = image
-        button.imagePosition = .imageOnly
-        button.imageScaling = .scaleNone
-        button.widthAnchor.constraint(equalToConstant: 24).isActive = true
-        button.heightAnchor.constraint(equalToConstant: 24).isActive = true
-    }
-
-    private static func output(_ draw: @escaping (CGContext) -> Void) -> NSImage {
-        template(size: 24) { context in
-            context.beginTransparencyLayer(auxiliaryInfo: nil)
-            context.fillEllipse(in: CGRect(x: 0, y: 0, width: 24, height: 24))
-            context.setBlendMode(.clear)
-            draw(context)
-            context.endTransparencyLayer()
+        // WPF stretches the centerline into the shape box minus one pen width.
+        // The 1.6 point pen itself is never scaled.
+        var path: CGPath {
+            let path = CGMutablePath()
+            let scale: CGFloat
+            switch self {
+            case .add:
+                scale = 1
+                path.move(to: CGPoint(x: 8, y: 1))
+                path.addLine(to: CGPoint(x: 8, y: 15))
+                path.move(to: CGPoint(x: 1, y: 8))
+                path.addLine(to: CGPoint(x: 15, y: 8))
+            case .steer:
+                scale = 14.4 / 12
+                path.move(to: CGPoint(x: 2, y: 13))
+                path.addCurve(to: CGPoint(x: 10, y: 4), control1: CGPoint(x: 7, y: 13), control2: CGPoint(x: 10, y: 11))
+                path.move(to: CGPoint(x: 6, y: 7))
+                path.addLine(to: CGPoint(x: 10, y: 3))
+                path.addLine(to: CGPoint(x: 14, y: 7))
+            case .enqueue:
+                scale = 14.4 / 14
+                for (y, right) in [(3.0, 13.0), (7.0, 13.0), (11.0, 8.0)] {
+                    path.move(to: CGPoint(x: 2, y: y))
+                    path.addLine(to: CGPoint(x: right, y: y))
+                }
+                path.move(to: CGPoint(x: 10, y: 10))
+                path.addLine(to: CGPoint(x: 13, y: 13))
+                path.addLine(to: CGPoint(x: 16, y: 10))
+            case .send:
+                scale = 12.4 / 14
+                path.move(to: CGPoint(x: 8, y: 15))
+                path.addLine(to: CGPoint(x: 8, y: 1))
+                path.move(to: CGPoint(x: 2, y: 7))
+                path.addLine(to: CGPoint(x: 8, y: 1))
+                path.addLine(to: CGPoint(x: 14, y: 7))
+            case .stop:
+                return CGPath(roundedRect: CGRect(x: 7.5, y: 7.5, width: 9, height: 9),
+                              cornerWidth: 1.5, cornerHeight: 1.5, transform: nil)
+            }
+            let box = path.boundingBoxOfPath
+            var transform = CGAffineTransform(a: scale, b: 0, c: 0, d: scale,
+                                              tx: 12 - box.midX * scale, ty: 12 - box.midY * scale)
+            return path.copy(using: &transform)!
         }
     }
 
-    private static func template(size: CGFloat, draw: @escaping (CGContext) -> Void) -> NSImage {
-        let image = NSImage(size: CGSize(width: size, height: size), flipped: true) { _ in
-            guard let context = NSGraphicsContext.current?.cgContext else { return false }
-            context.saveGState()
-            context.setFillColor(gray: 0, alpha: 1)
-            context.setStrokeColor(gray: 0, alpha: 1)
+    private var icon = Icon.add
+    private var path: CGPath?
+    private var palette = Palette(dark: true)
+    override var isFlipped: Bool { true }
+
+    func install(_ icon: Icon) {
+        self.icon = icon
+        path = icon.path
+        setAccessibilityLabel(title)
+        widthAnchor.constraint(equalToConstant: 24).isActive = true
+        heightAnchor.constraint(equalToConstant: 24).isActive = true
+    }
+
+    func style(_ palette: Palette) {
+        self.palette = palette
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let path, let context = NSGraphicsContext.current?.cgContext else { return }
+        let output = icon == .send || icon == .stop
+        let opacity: CGFloat = !available ? 0.4 : isHighlighted ? 0.6 : hover ? 0.8 : 1
+        context.saveGState()
+        context.setAlpha(opacity)
+        if output {
+            if opacity < 1 { context.beginTransparencyLayer(auxiliaryInfo: nil) }
+            palette.chatFocus.setFill()
+            context.fillEllipse(in: bounds)
+        }
+        context.addPath(path)
+        if icon == .stop {
+            palette.editor.setFill()
+            context.fillPath()
+        } else {
+            (output ? palette.editor : palette.chatMuted).setStroke()
             context.setLineWidth(1.6)
             context.setLineCap(.round)
-            context.setLineJoin(.round)
-            draw(context)
-            context.restoreGState()
-            return true
+            context.setLineJoin(icon == .add ? .miter : .round)
+            context.strokePath()
         }
-        image.isTemplate = true
-        image.cacheMode = .never
-        return image
+        if output && opacity < 1 { context.endTransparencyLayer() }
+        context.restoreGState()
     }
 }

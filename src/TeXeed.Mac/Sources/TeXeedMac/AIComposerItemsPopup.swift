@@ -6,7 +6,48 @@ import AppKit
     override var handlesKeyboardActivation: Bool { true }
 }
 
-@MainActor final class AIComposerOptionsButton: AIComposerItemButton {
+/// The composer and reply footer share focus, pointer and keyboard behavior.
+@MainActor class AIChatActionButton: AIComposerItemButton {
+    private(set) var hover = false
+    private var tracking: NSTrackingArea?
+    var available: Bool { isEnabled }
+
+    override var isEnabled: Bool {
+        didSet { if oldValue != isEnabled { availabilityChanged() } }
+    }
+
+    func availabilityChanged() {
+        if !available { cancelSpacePress() }
+        needsDisplay = true
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        guard tracking == nil else { return }
+        let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseEnteredAndExited],
+                                  owner: self, userInfo: nil)
+        tracking = area
+        addTrackingArea(area)
+    }
+
+    override func mouseEntered(with event: NSEvent) { hover = true; needsDisplay = true }
+    override func mouseExited(with event: NSEvent) { hover = false; needsDisplay = true }
+    override func highlight(_ flag: Bool) { super.highlight(flag); needsDisplay = true }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
+
+    override func keyDown(with event: NSEvent) {
+        if [36, 49, 76].contains(event.keyCode),
+           event.modifierFlags.intersection([.shift, .control, .option, .command]).isEmpty {
+            guard available, !isHiddenOrHasHiddenAncestor else { return }
+            if event.keyCode != 49 { fire?(); return }
+        }
+        // Space activates on release and is cancelled when focus moves away.
+        super.keyDown(with: event)
+    }
+
+}
+
+@MainActor final class AIComposerOptionsButton: AIComposerIconButton {
     var openContext: ((NSEvent?) -> Void)?
 
     override func rightMouseDown(with event: NSEvent) { if isEnabled { openContext?(event) } }

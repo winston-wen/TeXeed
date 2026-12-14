@@ -508,7 +508,7 @@ import Darwin
                                       "The connection label size or full tooltip differs")
                         } else if id == "add" || id == "send" {
                             try check(frame.size == CGSize(width: 24, height: 24), "\(label) hit target differs")
-                            let glyph = id == "add" ? painted : try require(cutout(in: frame, image: image, scale: scale), "Missing send arrow")
+                            let glyph = id == "add" ? painted : try require(outputGlyph(in: frame, image: image, scale: scale), "Missing send arrow")
                             let target = id == "add" ? 16.0 : 14.0
                             try check(abs(glyph.height - target) <= 0.5 && abs(glyph.midY - row) < 0.5,
                                       "\(label) glyph size or center differs: \(glyph)")
@@ -637,12 +637,12 @@ import Darwin
             view.onStop = { stopped = true }
             view.setActivity("正在生成", sending: true)
             arrange()
-            let stop = try require(try locate("停止") as? NSButton, "Missing stop button")
+            let stop = try require(try locate("停止回答") as? NSButton, "Missing stop button")
             if !baseline {
                 let image = try snapshot(footer)
                 let scale = CGFloat(image.pixelsWide) / footer.bounds.width
                 let frame = rasterFrame(stop, in: footer)
-                let glyph = try require(cutout(in: frame, image: image, scale: scale), "Missing stop square")
+                let glyph = try require(outputGlyph(in: frame, image: image, scale: scale), "Missing stop square")
                 try check(frame.size == CGSize(width: 24, height: 24) && abs(glyph.height - 9) <= 0.5 &&
                           abs(glyph.midY - frame.midY) < 0.5, "Stop glyph or hit target differs")
             }
@@ -656,6 +656,9 @@ import Darwin
             ]]
             backed["conversations"] = conversations
             let queuedNotebook = try JSONDecoder().decode(AINotebook.self, from: JSONSerialization.data(withJSONObject: backed))
+            // Return from the send/stop actions to editing before testing queue insertion.
+            view.focusComposer()
+            try check(editor.selectedRange() == selected, "Send or stop changed the draft selection")
             view.show(queuedNotebook, replaceDraft: false)
             arrange(); arrange()
             let queuePanel = try require(named("TeXeed.AI.FollowUps"), "Missing pending queue panel")
@@ -669,10 +672,11 @@ import Darwin
                       editor.selectedRange() == selected, "Queued message panel lost the pending draft or selection")
             if !baseline { try checkFocusBoundary(notebook) }
         }
+        let icons = timing ? [] : try checkIcons(view, window: window, baseline: baseline)
         let titleWidths = timing ? [] : try checkColdTitles(directory, baseline: baseline, capture: capture)
         try check(!NSApp.isActive, "The native probe activated itself")
         let output = try JSONSerialization.data(withJSONObject: ["samples": samples, "measurements": measurements, "geometry": geometry,
-            "titleWidths": titleWidths,
+            "icons": icons, "titleWidths": titleWidths,
             "foregroundUnchanged": NSWorkspace.shared.frontmostApplication?.processIdentifier == foreground], options: [.sortedKeys])
         FileHandle.standardOutput.write(output + Data([10]))
         window.close()
@@ -835,6 +839,96 @@ import Darwin
                   "Inactive window kept the focus border or changed its draft")
     }
 
+    private static func checkIcons(_ pane: AIWorkspaceView, window: NSWindow, baseline: Bool) throws -> [[String: Any]] {
+        var rows: [[String: Any]] = []
+        let expected: [String: [CGFloat]] = [
+            "添加圈点与对话操作": [4.2, 4.2, 15.6, 15.6], "引导当前任务": [4, 5.4343, 16, 13.3657],
+            "排队作为下一轮": [4, 6.0571, 16, 11.6514], "发送": [5.8857, 5, 12.2286, 14], "停止回答": [7.5, 7.5, 9, 9]
+        ]
+        for dark in [true, false] {
+            pane.applyTheme(dark: dark)
+            for busy in [false, true] {
+                pane.setActivity("", sending: busy)
+                pane.layoutSubtreeIfNeeded()
+                let buttons = descendants(pane).compactMap { $0 as? ActionButton }.filter { !$0.isHiddenOrHasHiddenAncestor }
+                for name in busy ? ["停止回答"] : ["添加圈点与对话操作", "引导当前任务", "排队作为下一轮", "发送"] {
+                    let button = try require(buttons.first { $0.accessibilityLabel() == name }, "Missing icon \(name)")
+                    let output = name == "发送" || busy
+                    let enabled = button.isEnabled
+                    let callback = button.fire
+                    var hits = 0
+                    button.fire = { hits += 1 }
+                    button.isEnabled = true
+                    defer { button.fire = callback; button.isEnabled = enabled }
+                    func key(_ type: NSEvent.EventType, _ space: Bool, repeatKey: Bool = false) throws {
+                        let text = space ? " " : "\r"
+                        let event = try require(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: 0,
+                            windowNumber: window.windowNumber, context: nil, characters: text, charactersIgnoringModifiers: text,
+                            isARepeat: repeatKey, keyCode: space ? 49 : 36), "Missing icon key")
+                        if type == .keyDown { button.keyDown(with: event) } else { button.keyUp(with: event) }
+                    }
+                    let pointer = try require(NSEvent.enterExitEvent(with: .mouseEntered, location: .zero, modifierFlags: [],
+                        timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 0, trackingNumber: 0, userData: nil), "pointer")
+                    var alpha: [CGFloat] = []
+                    var counts: [Int] = []
+                    var box: [CGFloat] = []
+                    var rgb: [Int] = []
+                    for state in 0...3 {
+                        switch state {
+                        case 0: button.mouseExited(with: pointer)
+                        case 1: button.mouseEntered(with: pointer)
+                        case 2:
+                            if baseline { button.highlight(true) }
+                            else {
+                                try key(.keyDown, true); counts.append(hits)
+                                try key(.keyDown, true, repeatKey: true); counts.append(hits)
+                            }
+                        default:
+                            if baseline { button.highlight(false) }
+                            else {
+                                try key(.keyUp, true); counts.append(hits)
+                                try key(.keyDown, false); counts.append(hits)
+                                try key(.keyDown, false, repeatKey: true); counts.append(hits)
+                            }
+                            button.mouseExited(with: pointer)
+                            button.isEnabled = false
+                        }
+                        let image = try snapshot(button)
+                        var peak: CGFloat = 0
+                        var ink: NSColor?
+                        let bounds = pixels(in: button.bounds, image: image, scale: 4) { point, color in
+                            peak = max(peak, color.alphaComponent)
+                            guard color.alphaComponent > 0.5 else { return false }
+                            if output && (hypot(point.x - 12, point.y - 12) > 10 ||
+                                (dark ? color.redComponent > 0.48 : color.redComponent < 0.5)) { return false }
+                            if ink == nil || (output && (dark ? color.redComponent < ink!.redComponent : color.redComponent > ink!.redComponent)) ||
+                                (!output && color.alphaComponent > ink!.alphaComponent) { ink = color }
+                            return true
+                        }
+                        alpha.append(peak)
+                        if state == 0 {
+                            if let bounds { box = dimensions(bounds) }
+                            if let color = ink?.usingColorSpace(.sRGB) {
+                                rgb = [color.redComponent, color.greenComponent, color.blueComponent].map { Int(($0 * 255).rounded()) }
+                            }
+                        }
+                    }
+                    let row: [String: Any] = ["button": name, "dark": dark, "alpha": alpha, "clicks": counts, "ink": box, "rgb": rgb]
+                    rows.append(row)
+                    if !baseline {
+                        let target = output ? (dark ? [44,37,37] : [255,255,255]) : (dark ? [195,183,184] : [101,109,118])
+                        try check(box.count == 4 && zip(box, expected[name]!).allSatisfy { abs($0 - $1) < 0.51 }
+                            && rgb.count == 3 && zip(rgb, target).allSatisfy { abs($0 - $1) <= 4 }
+                            && zip(alpha, [1,0.8,0.6,0.4]).allSatisfy { abs($0 - $1) < 0.025 }
+                            && counts == [0,0,1,2,3], "Unexpected icon \(row)")
+                    }
+                }
+            }
+        }
+        pane.setActivity("", sending: false)
+        return rows
+    }
+
     private static func snapshot(_ view: NSView) throws -> NSBitmapImageRep {
         let image = try require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width * 4),
             pixelsHigh: Int(view.bounds.height * 4), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
@@ -863,10 +957,10 @@ import Darwin
         }
     }
 
-    private static func cutout(in frame: CGRect, image: NSBitmapImageRep, scale: CGFloat) -> CGRect? {
+    private static func outputGlyph(in frame: CGRect, image: NSBitmapImageRep, scale: CGFloat) -> CGRect? {
         pixels(in: frame, image: image, scale: scale) { point, color in
             let distance = hypot(point.x - frame.midX, point.y - frame.midY)
-            return distance < 10 && color.alphaComponent < 0.55
+            return distance < 10 && (color.redComponent < 0.48 && color.blueComponent < 0.42 || color.redComponent > 0.6 && color.greenComponent > 0.72)
         }
     }
 

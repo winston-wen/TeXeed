@@ -538,11 +538,16 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-choice-row.choice-hot { background:#4b4242 }
 .composer-choices::-webkit-scrollbar { width:14px }
 #entries-button,#attachments-button { flex:none; color:var(--muted); border:0; white-space:nowrap; padding-inline:5px }
-.composer-shell .icon-button { display:inline-grid; place-items:center; width:var(--control-size); min-width:var(--control-size); height:var(--control-size); padding:0; border:0 }
+.composer-shell .icon-button { background:transparent; color:#c3b7b8; cursor:pointer; display:inline-grid; place-items:center; width:var(--control-size); min-width:var(--control-size); height:var(--control-size); padding:0; border:0 }
 .composer-shell .icon-button svg { width:16px; height:16px; stroke-width:1.6 }
 .composer-output { width:var(--control-size); display:grid; place-items:center; flex:none }
-.composer-toolbar .send { border-radius:50%; background:var(--composer-focus); color:#261c20 }
-.composer-toolbar .send:hover { background:#dfa2b1 }
+:root[data-theme="light"] .composer-shell { --composer-focus:#0969da }
+:root[data-theme="light"] .composer-shell .icon-button { color:#656d76 }
+.composer-shell .icon-button.send { border-radius:50%; background:var(--composer-focus); color:#2c2525 }
+:root[data-theme="light"] .composer-shell .icon-button.send { color:#fff }
+.composer-shell .icon-button:enabled:hover { opacity:.8 }
+.composer-shell .icon-button:enabled:active { opacity:.6 }
+.composer-shell .icon-button:disabled { opacity:.4 }
 .composer-toolbar .send svg { width:14px; height:14px }
 .usage { font:11px/18px var(--sans); color:var(--quiet); font-variant-numeric:tabular-nums; white-space:nowrap; margin-left:8px }
 .composer-workspace { min-width:0; max-width:118px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font:13px/18px var(--sans) }
@@ -910,8 +915,8 @@ dialog textarea { width:100%; height:220px }
    </section>
    <textarea class="composer-input" id="composer" aria-label="AI 对话编辑栏" rows="2" title="Enter / Shift+Enter 换行；Ctrl+Enter 发送"></textarea>
    <div class="composer-actions" id="composer-actions">
-    <button class="icon-button" id="composer-steer" aria-label="引导当前任务" title="引导当前任务" disabled><svg class="icon" viewBox="0 0 16 16"><path d="M2,13 C7,13 10,11 10,4 M6,7 L10,3 14,7"/></svg></button>
-    <button class="icon-button" id="composer-enqueue" aria-label="排队作为下一轮" title="排队作为下一轮" disabled><svg class="icon" viewBox="0 0 16 16"><path d="M2,3 H13 M2,7 H13 M2,11 H8 M10,10 L13,13 16,10"/></svg></button>
+    <button class="icon-button" id="composer-steer" aria-label="引导当前任务" title="引导当前任务" disabled><svg class="icon" viewBox="0 0 16 16"><path d="M0.8,14 C6.8,14 10.4,11.6 10.4,3.2 M5.6,6.8 L10.4,2 15.2,6.8"/></svg></button>
+    <button class="icon-button" id="composer-enqueue" aria-label="排队作为下一轮" title="排队作为下一轮" disabled><svg class="icon" viewBox="0 0 16 16"><path d="M0.8,2.857143 H12.114286 M0.8,6.971429 H12.114286 M0.8,11.085714 H6.971429 M9.028571,10.057143 L12.114286,13.142857 15.2,10.057143"/></svg></button>
    </div>
    <div class="composer-toolbar">
     <div class="composer-primary">
@@ -921,7 +926,7 @@ dialog textarea { width:100%; height:220px }
     </div>
     <div class="composer-secondary">
      <div class="models" id="models"><span class="usage" id="context-usage" aria-label="上下文使用百分比">—</span><span id="composer-workspace" class="composer-workspace"></span><select id="model" aria-label="AI 对话模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><select class="effort" id="effort" aria-label="AI 推理强度"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
-     <div class="composer-output"><button class="icon-button send" id="send" aria-label="发送问题" title="发送 · Ctrl+Enter"><svg class="icon" viewBox="0 0 16 16"><path d="M8,15 V1 M2,7 L8,1 14,7"/></svg></button><button class="icon-button send stop" id="stop" aria-label="停止回答" title="停止回答" hidden><svg class="icon" viewBox="0 0 14 14"><rect x="2.5" y="2.5" width="9" height="9" rx="1.5" fill="currentColor" stroke="none"/></svg></button></div>
+     <div class="composer-output"><button class="icon-button send" id="send" aria-label="发送问题" title="发送 · Ctrl+Enter"><svg class="icon" viewBox="0 0 14 14"><path d="M7,13.2 V0.8 M1.685714,6.114286 L7,0.8 12.314286,6.114286"/></svg></button><button class="icon-button send stop" id="stop" aria-label="停止回答" title="停止回答" hidden><svg class="icon" viewBox="0 0 14 14"><rect x="2.5" y="2.5" width="9" height="9" rx="1.5" fill="currentColor" stroke="none"/></svg></button></div>
     </div>
    </div>
   </div>

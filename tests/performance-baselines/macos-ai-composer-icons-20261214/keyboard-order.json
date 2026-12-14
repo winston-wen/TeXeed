@@ -1,0 +1,96 @@
+{
+  "baseline": "ed7bfcee",
+  "pixelScale": 4,
+  "warmupPairs": 1,
+  "settleMs": 0,
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMs": 18.2420416676905,
+        "netLiveBytes": 1401488,
+        "visibleControls": 23
+      },
+      "before": {
+        "dispatchMs": 25.418583332793787,
+        "netLiveBytes": 1429696,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 23.679749996517785,
+        "netLiveBytes": 1428880,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMs": 21.560583329119254,
+        "netLiveBytes": 1407648,
+        "visibleControls": 23
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 13.962124998215586,
+        "netLiveBytes": 1419344,
+        "visibleControls": 23
+      },
+      "before": {
+        "dispatchMs": 13.871791670680977,
+        "netLiveBytes": 1418208,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 13.80858333868673,
+        "netLiveBytes": 1415760,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMs": 16.655458333843853,
+        "netLiveBytes": 1402288,
+        "visibleControls": 23
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 17.988583334954455,
+        "netLiveBytes": 1401600,
+        "visibleControls": 23
+      },
+      "before": {
+        "dispatchMs": 16.20766666746931,
+        "netLiveBytes": 1432800,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 16.9915416627191,
+        "netLiveBytes": 1416336,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMs": 17.59950000268873,
+        "netLiveBytes": 1402976,
+        "visibleControls": 23
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 16.98891666455893,
+        "netLiveBytes": 1412960,
+        "visibleControls": 23
+      },
+      "before": {
+        "dispatchMs": 16.063249997387175,
+        "netLiveBytes": 1416592,
+        "visibleControls": 23
+      }
+    }
+  ],
+  "widths": [
+    970,
+    520
+  ]
+}

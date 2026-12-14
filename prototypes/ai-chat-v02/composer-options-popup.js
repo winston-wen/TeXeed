@@ -22,7 +22,7 @@ class ComposerOptionsPopup {
     anchor.setAttribute('aria-haspopup','menu');
     anchor.setAttribute('aria-controls',menu.id);
     anchor.setAttribute('aria-expanded','false');
-    anchor.addEventListener('click',event=>this.toggle(event.detail ? [event.clientX,event.clientY] : this.center()));
+    anchor.addEventListener('click',event=>this.toggle(event.detail ? [event.clientX,event.clientY] : this.point||this.center()));
     anchor.addEventListener('contextmenu',event=>{
       event.preventDefault();
       this.toggle(event.detail||event.clientX||event.clientY?[event.clientX,event.clientY]:this.center());
@@ -97,7 +97,6 @@ class ComposerOptionsPopup {
     if(this.menu.hidden){
       if(event.target!==this.anchor)return;
       if(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey)action=()=>this.toggle(this.center());
-      else if(event.key==='Enter'||event.key===' ')action=()=>this.toggle(this.point||this.center());
     }else if(event.key==='Escape')action=()=>this.close();
     else if(event.key==='Enter')action=()=>this.rows[this.hot]?.click();
     else if([' ','ArrowLeft','ArrowRight'].includes(event.key))action=()=>{};

@@ -192,10 +192,10 @@ private extension NSAttributedString.Key {
     private let effortButton = AIComposerKeyboardButton("服务端默认", fire: {})
     private var composerCatalog: AIComposerCatalog?
     private var preferencesBusy = false
-    private let sendButton = ActionButton("发送", fire: {})
-    private let steerButton = ActionButton("引导当前任务", symbol: "arrow.turn.right.up", fire: {})
-    private let queueButton = ActionButton("排队作为下一轮", symbol: "text.badge.plus", fire: {})
-    private let stopButton = ActionButton("停止", fire: {})
+    private let sendButton = AIComposerIconButton("发送", fire: {})
+    private let steerButton = AIComposerIconButton("引导当前任务", fire: {})
+    private let queueButton = AIComposerIconButton("排队作为下一轮", fire: {})
+    private let stopButton = AIComposerIconButton("停止", fire: {})
     private let addAttachment = AIComposerOptionsButton("添加附件", fire: {})
     private let attachmentsButton = AIComposerItemButton("附件", fire: {})
     private let referencesButton = AIComposerItemButton("引用", fire: {})
@@ -724,8 +724,9 @@ private extension NSAttributedString.Key {
         status.ink = palette.chatMuted
         for label in [contextUsage, connectionName] { label.textColor = palette.muted }
         for button in [relationButton, sourceButton, downstreamButton] { button.apply(palette) }
-        for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, permissionButton] {
-            button.contentTintColor = button === sendButton || button === stopButton ? palette.chatFocus : palette.muted
+        for button in [sendButton, steerButton, queueButton, stopButton, addAttachment] { button.style(palette) }
+        for button in [modelButton, effortButton, attachmentsButton, referencesButton, permissionButton] {
+            button.contentTintColor = palette.muted
         }
         for choice in [permissionButton, modelButton, effortButton] { choice.hoverColor = palette.composerChoiceHover }
         onItemsThemeChanged?()
@@ -1418,8 +1419,8 @@ private extension NSAttributedString.Key {
         composer.toolTip = "Enter / Shift+Enter 换行；Ctrl+Enter 发送"
         input.attach(composer)
         composerLines.attach(to: composer, in: input)
-        AIComposerFooterIcon.install(AIComposerFooterIcon.steer, on: steerButton)
-        AIComposerFooterIcon.install(AIComposerFooterIcon.enqueue, on: queueButton)
+        steerButton.install(.steer)
+        queueButton.install(.enqueue)
         let followUpButtons = NSView()
         followUpButtons.setAccessibilityIdentifier("TeXeed.AI.ComposerActions")
         for button in [steerButton, queueButton] {
@@ -1475,9 +1476,9 @@ private extension NSAttributedString.Key {
         connectionName.setContentCompressionResistancePriority(.init(249), for: .horizontal)
         contextUsage.setAccessibilityLabel("上下文使用百分比")
         connectionName.setAccessibilityLabel("当前工作区")
-        AIComposerFooterIcon.install(AIComposerFooterIcon.add, on: addAttachment)
-        AIComposerFooterIcon.install(AIComposerFooterIcon.send, on: sendButton)
-        AIComposerFooterIcon.install(AIComposerFooterIcon.stop, on: stopButton)
+        addAttachment.install(.add)
+        sendButton.install(.send)
+        stopButton.install(.stop)
         for button in [referencesButton, attachmentsButton, modelButton, effortButton, permissionButton] {
             button.font = .systemFont(ofSize: 13)
             button.heightAnchor.constraint(equalToConstant: 24).isActive = true

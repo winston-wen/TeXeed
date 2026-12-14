@@ -1,0 +1,117 @@
+{
+  "browser": "151.0.7922.34",
+  "pairs": [
+    {
+      "candidate": {
+        "ms": 288.18895900000007,
+        "taskMs": 41.554,
+        "bytes": 72120,
+        "retained": 25776,
+        "visible": 4
+      },
+      "before": {
+        "ms": 298.2715420000004,
+        "taskMs": 40.242,
+        "bytes": 72120,
+        "retained": 25776,
+        "visible": 4
+      }
+    },
+    {
+      "before": {
+        "ms": 297.42899999999963,
+        "taskMs": 40.461999999999996,
+        "bytes": 72108,
+        "retained": 25776,
+        "visible": 4
+      },
+      "candidate": {
+        "ms": 286.8443750000001,
+        "taskMs": 43.189,
+        "bytes": 72072,
+        "retained": 25776,
+        "visible": 4
+      }
+    },
+    {
+      "candidate": {
+        "ms": 291.58458299999984,
+        "taskMs": 43.989,
+        "bytes": 72024,
+        "retained": 25776,
+        "visible": 4
+      },
+      "before": {
+        "ms": 288.46787499999937,
+        "taskMs": 39.028999999999996,
+        "bytes": 72096,
+        "retained": 25776,
+        "visible": 4
+      }
+    },
+    {
+      "before": {
+        "ms": 287.4569169999995,
+        "taskMs": 38.867,
+        "bytes": 72096,
+        "retained": 25776,
+        "visible": 4
+      },
+      "candidate": {
+        "ms": 292.96900000000005,
+        "taskMs": 44.65,
+        "bytes": 72096,
+        "retained": 25776,
+        "visible": 4
+      }
+    },
+    {
+      "candidate": {
+        "ms": 293.27958300000046,
+        "taskMs": 45.265,
+        "bytes": 72060,
+        "retained": 25776,
+        "visible": 4
+      },
+      "before": {
+        "ms": 293.99041600000055,
+        "taskMs": 40.571999999999996,
+        "bytes": 72108,
+        "retained": 25776,
+        "visible": 4
+      }
+    },
+    {
+      "before": {
+        "ms": 294.5270419999997,
+        "taskMs": 39.283,
+        "bytes": 72108,
+        "retained": 25776,
+        "visible": 4
+      },
+      "candidate": {
+        "ms": 296.310708,
+        "taskMs": 47.146,
+        "bytes": 72048,
+        "retained": 25776,
+        "visible": 4
+      }
+    },
+    {
+      "candidate": {
+        "ms": 286.44354199999907,
+        "taskMs": 41.196999999999996,
+        "bytes": 72108,
+        "retained": 25776,
+        "visible": 4
+      },
+      "before": {
+        "ms": 295.15999999999985,
+        "taskMs": 39.154,
+        "bytes": 72096,
+        "retained": 25776,
+        "visible": 4
+      }
+    }
+  ]
+}
