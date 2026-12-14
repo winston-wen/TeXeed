@@ -353,6 +353,14 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
          leaf:leaf.textContent,end:end.textContent,gap:box(end).left-box(leaf).right,edge:box(leaf).right-box(leaf.firstChild).right};
       }));
       assert(paths.every(p=>p.original===p.text));
+      for(const [theme,color] of [['light','rgb(31, 35, 40)'],['dark','rgb(255, 241, 243)']]){
+        const inks=await page.locator('.attachment-path').evaluateAll((labels,theme)=>{
+          document.documentElement.dataset.theme=theme;
+          return labels.flatMap(label=>[...Array.from(label.children,part=>getComputedStyle(part).color),
+            getComputedStyle(label.querySelector('.path-leaf'),'::after').color]);
+        },theme);
+        assert.deepEqual([...new Set(inks)],[color]);
+      }
       assert(paths[1].trimmed&&!paths[1].clipped);
       assert(paths[2].trimmed&&!paths[2].clipped&&paths[2].leaf==='OK'&&paths[2].end==='\\');
       assert(paths[3].clipped&&paths[3].end==='/'&&paths[3].separator==='/');

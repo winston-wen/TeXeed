@@ -3485,3 +3485,7 @@ Chrome 560 × 780 下，三次进度更新各等两帧，四批各取七样本�
 ### macOS 0.6.42 build 332 引用与附件操作按钮
 
 删除按钮边框和文字共用悬停、按压与禁用状态。三种按钮按各自行内边距排版。[尺寸、采样结果与性能记录](../tests/performance-baselines/macos-ai-item-buttons-20261215/)
+
+### macOS 0.6.42 build 333 附件路径文字
+
+路径各部分和省略号绘制时使用同一主题文字颜色，保留已有排版宽度。[深浅主题导出与性能](../tests/performance-baselines/macos-ai-path-ink-20261215/)

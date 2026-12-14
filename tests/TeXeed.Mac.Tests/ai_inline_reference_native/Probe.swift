@@ -347,6 +347,19 @@ import CoreText
                     }
                 }
             }
+            if !legacy {
+                let paths = all(content).compactMap { $0 as? AIAttachmentPathLabel }
+                let visible = paths.map(\.displayedPath)
+                for dark in [false,true] {
+                    pane.applyTheme(dark:dark)
+                    try await Task.sleep(for:.milliseconds(50))
+                    try check(paths.map(\.displayedPath) == visible, "Theme changed path clipping")
+                    for (i,path) in paths.enumerated() {
+                        try path.dataWithPDF(inside:path.bounds).write(to:URL(fileURLWithPath:root)
+                            .appendingPathComponent("ink-\(dark)-\(i).pdf"))
+                    }
+                }
+            }
             FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject:samples,options:.sortedKeys)+Data([10]))
             return
         }

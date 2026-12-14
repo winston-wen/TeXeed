@@ -15,7 +15,13 @@ import CoreText
 
         @MainActor init(_ text: String) {
             self.text = text
-            let label = AIBranchNavigationTypography.label(text, size: 13, ink: .labelColor, emojiRole: .itemLabel)
+            // Truncated segments and the shared ellipsis must follow appearance changes without reshaping.
+            let label = NSMutableAttributedString(attributedString:
+                AIBranchNavigationTypography.label(text, size: 13, ink: .black, emojiRole: .itemLabel))
+            let range = NSRange(location: 0, length: label.length)
+            label.removeAttribute(.foregroundColor, range: range)
+            label.addAttribute(NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String),
+                               value: true, range: range)
             line = CTLineCreateWithAttributedString(label)
             width = ceil(CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) * 300) / 300
         }
@@ -94,11 +100,18 @@ import CoreText
         needsDisplay = true
     }
 
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext, let prefixLine else { return }
         let widths = segmentWidths
         context.saveGState()
         defer { context.restoreGState() }
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        context.setFillColor(Palette(dark: dark).chatInk.cgColor)
         context.textMatrix = .identity
         let baseline = bounds.midY + 17.29 / 2 - 14.03
         func paint(_ line: CTLine, at x: CGFloat, from left: CGFloat, width: CGFloat) {

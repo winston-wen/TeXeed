@@ -15,6 +15,23 @@ PREFIX = r"C:\论文附件\Archive_2026\BackgroundAndCrossReferences\DraftsAndRe
 LEAF = r"C:\X\开头Alpha_第一组材料_Bravo_第二组数据_🌱中段Checkpoint_第三组图片_Charlie_第四组校注_Delta_第五组测量_Echo_终稿Report🌱_复核End"
 
 
+def check_path_ink(project):
+    for dark, expected in (("true", (255,241,243)), ("false", (31,35,40))):
+        for index in range(4):
+            file = project / f"ink-{dark}-{index}.pdf"
+            colors = []
+            for stream in re.findall(rb"stream\r?\n(.*?)\r?\nendstream", file.read_bytes(), re.S):
+                try:
+                    data = zlib.decompress(stream)
+                except zlib.error:
+                    continue
+                if b" re W n" in data and b"BT" in data:
+                    # Only text fills precede BT. Vector emoji retain their own path colors.
+                    for rgb in re.findall(rb"([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+sc\s+BT\b", data):
+                        colors.append(tuple(round(float(value)*255) for value in rgb))
+            assert colors and all(c == expected for c in colors), (file, colors)
+
+
 def sample(binary, bridge, legacy=False):
     folder = Path(tempfile.mkdtemp(dir=binary.parent))
     project, home = folder / "project", folder / "home"
@@ -38,6 +55,7 @@ def sample(binary, bridge, legacy=False):
         raise RuntimeError(f"{folder}\n{process.stderr}")
     result = json.loads(process.stdout)
     if not legacy:
+        check_path_ink(project)
         for name, row in result.items():
             wide = name != "narrow"
             expected = ["image-84x52.png", "capture_0123456789_" + ("ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghi…" if wide else "ABCDEFGHIJKLMNOPQR…"),
