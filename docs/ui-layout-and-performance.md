@@ -3477,3 +3477,7 @@ Chrome 560 × 780 下，三次进度更新各等两帧，四批各取七样本�
 ### macOS 0.6.42 build 330 引用与附件重开位置
 
 用两个各 12 项的列表交替滚动，分别经原入口和完成按钮关闭，核对重开后的实际偏移。[位置序列和性能记录](../tests/performance-baselines/macos-ai-composer-list-offsets-20261214/)
+
+### macOS 0.6.42 build 331 引用批注框
+
+单行批注框首字符内缩 11 点，边框随悬停和焦点切换。通过普通与长源码两种夹具检查首次显示的实际边框。[颜色、几何与性能](../tests/performance-baselines/macos-ai-reference-editor-20261214/)

@@ -23,7 +23,7 @@ import CoreText
     private let detailsButton = AIItemsDisclosure("查看上下文")
     private let context = NSStackView()
     private let editor = AICommentTextView()
-    private let textScroll = AIReferenceScroll()
+    private let textScroll = CommentScroll()
     private let rule = NSView()
     private let images = NSStackView()
     private var textHeight: NSLayoutConstraint!
@@ -85,9 +85,7 @@ import CoreText
         textScroll.borderType = .noBorder
         textScroll.drawsBackground = false
         textScroll.wantsLayer = true
-        textScroll.layer?.borderWidth = 1
-        textScroll.layer?.cornerRadius = 4
-        textScroll.layer?.masksToBounds = true
+        editor.didChangeFocus = { [weak self] focused in self?.textScroll.focused = focused }
         editor.isRichText = false
         editor.allowsUndo = true
         let style = NSMutableParagraphStyle()
@@ -217,7 +215,7 @@ import CoreText
         editor.backgroundColor = palette.sidebar
         editor.textColor = palette.chatInk
         editor.insertionPointColor = palette.chatInk
-        textScroll.layer?.borderColor = palette.line.cgColor
+        textScroll.normalBorder = palette.line.cgColor
         rule.layer?.backgroundColor = palette.line.cgColor
         for label in contextPreviews { label.setInk(palette.chatInk) }
         for box in sourceBoxes { box.theme(palette) }
@@ -352,6 +350,50 @@ import CoreText
             loadFormula()
         }
         onGeometryChange?()
+    }
+
+    // The editor lives in a nonactivating popup. Keyboard focus takes priority over hover.
+    private final class CommentScroll: AIReferenceScroll {
+        private static let hoverBorder = NSColor(srgbRed: 126/255, green: 180/255, blue: 234/255, alpha: 1).cgColor
+        private static let focusBorder = Palette(dark: true).practiceFieldFocus.cgColor
+        var normalBorder: CGColor? { didSet { updateBorder() } }
+        var focused = false { didSet { updateBorder() } }
+        private var hovered = false { didSet { updateBorder() } }
+        private var tracking: NSTrackingArea?
+
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            guard tracking == nil else { return }
+            let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeInActiveApp, .mouseEnteredAndExited],
+                                      owner: self, userInfo: nil)
+            addTrackingArea(area)
+            tracking = area
+        }
+        override func mouseEntered(with event: NSEvent) { hovered = true }
+        override func mouseExited(with event: NSEvent) { hovered = false }
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if window == nil { hovered = false }
+            else { updateBorder() }
+        }
+        // NSScrollView manages the backing layer border itself. Keep a separate outline
+        // above the clip so tiling the document cannot clear the active field state.
+        private let outline: CALayer = {
+            let border = CALayer()
+            border.name = "TeXeed.AI.ReferenceCommentBorder"
+            border.borderWidth = 1
+            border.zPosition = 1
+            border.actions = ["bounds":NSNull(), "position":NSNull(), "borderColor":NSNull()]
+            return border
+        }()
+        override func layout() {
+            super.layout()
+            if outline.superlayer !== layer { layer?.addSublayer(outline) }
+            if outline.frame != bounds { outline.frame = bounds }
+        }
+        private func updateBorder() {
+            outline.borderColor = focused ? Self.focusBorder : hovered ? Self.hoverBorder : normalBorder
+        }
     }
 
     private final class SourceScroll: AIReferenceScroll {

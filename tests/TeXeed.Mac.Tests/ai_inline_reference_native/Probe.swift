@@ -568,6 +568,27 @@ import CoreText
         let comment1 = try need(first.enclosingScrollView, "First comment clip")
         let comment2 = try need(second.enclosingScrollView, "Second comment clip")
         referencePanel.contentView?.layoutSubtreeIfNeeded()
+        func outline(_ view: NSView) -> CALayer? {
+            view.layer?.sublayers?.first { $0.name == "TeXeed.AI.ReferenceCommentBorder" }
+        }
+        let normal = Palette(dark: true).line.cgColor
+        try check(outline(comment1)?.borderColor == normal && outline(comment1)?.frame == comment1.bounds,
+                  "Missing initial border \(String(describing:outline(comment1))) \(comment1.bounds)")
+        let focusBorder = Palette(dark:true).practiceFieldFocus.cgColor
+        let hoverBorder = NSColor(srgbRed:126/255, green:180/255, blue:234/255, alpha:1).cgColor
+        func pointer(_ type: NSEvent.EventType) throws {
+            let event = try need(NSEvent.enterExitEvent(with:type, location:.zero, modifierFlags:[],
+                timestamp:0, windowNumber:referencePanel.windowNumber, context:nil,
+                eventNumber:0, trackingNumber:0, userData:nil), "Field pointer event")
+            if type == .mouseEntered { comment1.mouseEntered(with:event) }
+            else { comment1.mouseExited(with:event) }
+        }
+        try pointer(.mouseEntered)
+        try check(outline(comment1)?.borderColor == hoverBorder && outline(comment1)?.cornerRadius == 0 &&
+                  outline(comment1)?.borderWidth == 1 && outline(comment2)?.borderColor == normal, "Comment hover or geometry")
+        try pointer(.mouseExited)
+        try check(outline(comment1)?.borderColor == normal, "Comment exit")
+        referencePanel.contentView?.layoutSubtreeIfNeeded()
         geometry["references"] = ["window":[referencePanel.frame.width, referencePanel.frame.height],
             "scroll":box(scroll,in:referencePanel),"row1":box(firstRow,in:referencePanel),"row2":box(secondRow,in:referencePanel),
             "check":box(checkBox,in:referencePanel),"comment1":box(comment1,in:referencePanel),"comment2":box(comment2,in:referencePanel)]
@@ -798,7 +819,10 @@ import CoreText
                 try key(53,characters:"\u{1b}",in:referencePanel)
                 try check(referencePanel.firstResponder === source && toggle.expanded, "Escape on source")
             } else if step == 5 {
-                try check(referencePanel.firstResponder === first, "Tab to comment")
+                try check(referencePanel.firstResponder === first && outline(comment1)?.borderColor == focusBorder, "Tab to comment")
+                try pointer(.mouseEntered)
+                try pointer(.mouseExited)
+                try check(outline(comment1)?.borderColor == focusBorder, "Hover displaced focus border")
             } else { try check(referencePanel.firstResponder is NSStackView, "Tab to container") }
         }
         toggle.performClick(nil)
@@ -816,6 +840,7 @@ import CoreText
         second.insertText("乙", replacementRange: NSRange(location: (second.string as NSString).length, length: 0))
         try key(53, characters: "\u{1b}", in: referencePanel)
         try check(panel() === referencePanel && referencePanel.firstResponder === second, "Escape disrupted inline editor")
+        try check(outline(comment1)?.borderColor == normal && outline(comment2)?.borderColor == focusBorder, "Focus border after Escape")
         let markers = ["源码批注甲", "PDF 批注乙"]
         try await controller.flushForHistory()
         var snapshot = try await stored(root)

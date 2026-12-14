@@ -169,6 +169,22 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.locator('[data-preview=pdf]').click();
     await page.locator('[data-preview=source]').click();
     const note=page.locator('[data-question=source]');
+    const border=()=>note.evaluate(el=>getComputedStyle(el).borderTopColor);
+    for(const [theme,normal] of [['light','rgb(208, 215, 222)'],['dark','rgb(64, 56, 56)']]){
+      await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+      await page.mouse.move(0,0);
+      await note.blur();
+      assert.equal(await border(),normal);
+      await note.hover();
+      assert.equal(await border(),'rgb(126, 180, 234)');
+      await note.click();
+      assert.equal(await border(),'rgb(86, 157, 229)');
+      await page.mouse.move(0,0);
+      assert.equal(await border(),'rgb(86, 157, 229)');
+      assert.equal(await note.evaluate(el=>getComputedStyle(el).borderRadius),'0px');
+      await note.blur();
+      assert.equal(await border(),normal);
+    }
     for(const [lines,height] of [[2,46.50],[10,140],[1,30.25]]){
       await note.fill(Array(lines).fill('行').join('\n'));
       assert.ok(Math.abs((await note.boundingBox()).height-height)<0.1);
