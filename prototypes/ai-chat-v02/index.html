@@ -370,6 +370,9 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .answer .passage-body blockquote > p { margin:0 0 10px }
 .answer :is(.quote-ink,.reading-list-prose-ink) { position:relative; top:2.177px }
 .answer .reading-list-prose-ink.with-inline-formula { top:-1.55px }
+/* Keep the same paragraph baselines without wrapping every plain text run. */
+.answer.has-inline-math > .passage > .passage-body > p:not(:has(> .reading-list-prose-ink)) { position:relative; top:2.177px }
+.answer.has-inline-math > .passage > .passage-body > p:not(:has(> .reading-list-prose-ink)):has(.math[data-display="false"]) { top:-1.55px }
 .answer .passage-body blockquote > :is(ol,ul) + p { margin-top:var(--answer-paragraph-gap) }
 .answer .passage-body blockquote > blockquote { margin-bottom:14px }
 .answer>.passage:has(>.passage-body>blockquote):not(:last-child) { margin-bottom:14px }
@@ -4893,6 +4896,7 @@ function prepareReadingLayout(answer){
  prepareReadingLists(answer);
  if(answer.querySelector('.passage-body hr'))answer.classList.add('with-thematic-rule');
  if(answer.querySelector('.passage-body :is(hr,em,strong,s)'))alignStructuredReadingProse(answer);
+ answer.classList.toggle('has-inline-math',!!answer.querySelector('.passage-body > p .math[data-display="false"]'));
  for(const paragraph of answer.querySelectorAll('.passage-body blockquote > p')){
   if(paragraph.firstElementChild?.classList.contains('quote-ink'))continue;
   const ink=document.createElement('span');ink.className='quote-ink';ink.append(...paragraph.childNodes);paragraph.append(ink);

@@ -2708,17 +2708,12 @@ private extension NSAttributedString.Key {
                 (start == 0 || (storage.string as NSString).character(at: start - 1) == 10)
             let top = opening ? style.paragraphSpacingBefore : 0
             if fragment.pointee.height <= AIReadingTypography.lineHeight + top + style.paragraphSpacing + 0.02 {
-                // WPF rounds a line containing an inline UI element down to
-                // the preceding 1/300 DIP. Wrapped prose keeps the ordinary advance.
+                // WPF applies MaxHeight to the whole paragraph, including
+                // wrapped lines before and after the inline formula.
                 if listBaseline == AIReadingTypography.bodyCharacterBaseline,
                    abs(fragment.pointee.height - top - AIReadingTypography.answerLineHeight) < 0.001 {
-                    let chars = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
-                    storage.enumerateAttribute(.texeedFormulaGroup, in: chars, options: .longestEffectiveRangeNotRequired) { value, _, stop in
-                        guard value != nil else { return }
-                        fragment.pointee.size.height = top + AIReadingTypography.inlineMathLineHeight
-                        lineFragmentUsedRect.pointee.size.height = min(lineFragmentUsedRect.pointee.height, fragment.pointee.height)
-                        stop.pointee = true
-                    }
+                    fragment.pointee.size.height = top + AIReadingTypography.inlineMathLineHeight
+                    lineFragmentUsedRect.pointee.size.height = min(lineFragmentUsedRect.pointee.height, fragment.pointee.height)
                 }
                 baselineOffset.pointee = top + (listBaseline ?? AIReadingQuote.proseBaseline)
                 return true
@@ -4936,7 +4931,7 @@ private extension NSAttributedString.Key {
         }
         if hasInlineStyling || !textHidden.isEmpty { hasReadingJoinBaselines = true }
         let alignMixedLines = !historyOnly && !draftOrigin
-        if alignMixedLines && (!projectedListJoins.isEmpty || !codeInlines.isEmpty) { hasReadingJoinBaselines = true }
+        if alignMixedLines && (!projectedListJoins.isEmpty || !codeInlines.isEmpty || !listMath.isEmpty) { hasReadingJoinBaselines = true }
         if !inlinePracticeOffsets.isEmpty { hasReadingJoinBaselines = true }
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
                                      fields: standaloneFields, inlinePracticeOffsets: inlinePracticeOffsets,

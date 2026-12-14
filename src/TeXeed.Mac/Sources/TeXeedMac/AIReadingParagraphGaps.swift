@@ -148,7 +148,7 @@ extension NSAttributedString.Key {
         }
         func isProse(_ line: NSRange) -> Bool {
             guard !isCode(line), !isRule(line) else { return false }
-            if inlinePracticeLines.contains(line.location) { return true }
+            if inlinePracticeLines.contains(line.location) || formulaLines.contains(line.location) { return true }
             if formulaLinkStarts.contains(line.location) { return true }
             if let picture = content.attribute(.texeedReadingPicture, at: line.location, effectiveRange: nil) as? AIReadingPicture,
                picture.projectsFromBaseline { return true }
@@ -198,8 +198,8 @@ extension NSAttributedString.Key {
                     content.addAttribute(.texeedReadingNaturalSelectionHeight, value: true, range: current)
                 }
                 let usesStructuredBaseline = hasLists || hasThematicRules || hasInlineStyling || hasLexicalProjection
-                let usesPlainBaseline = alignMixedLines && !formulaLines.contains(current.location) &&
-                    content.attribute(.texeedReadingJoinBaseline, at: current.location, effectiveRange: nil) == nil
+                let usesPlainBaseline = alignMixedLines && (formulaLines.contains(current.location) ||
+                    content.attribute(.texeedReadingJoinBaseline, at: current.location, effectiveRange: nil) == nil)
                 if (usesStructuredBaseline || usesPlainBaseline) && !hasInlinePractice && isProse(current) && !centered.contains(current.location) {
                     // A TeX attachment keeps the mixed line's higher baseline;
                     // its marker, when present, follows that same baseline.

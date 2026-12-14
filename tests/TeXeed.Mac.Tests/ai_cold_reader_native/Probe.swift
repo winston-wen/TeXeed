@@ -65,13 +65,51 @@ private struct ColdReaderProbe {
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             try? encoder.encode(samples).write(to: report)
         }
+        let initialHeap = heap()
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
         try await Task.sleep(for: .milliseconds(220))
+        if mode == "math-wrap" || mode == "math-bold" {
+            scroll.contentView.scroll(to:.zero)
+            scroll.reflectScrolledClipView(scroll.contentView)
+            pane.layoutSubtreeIfNeeded()
+            try await Task.sleep(for:.milliseconds(850))
+            let elapsed = milliseconds(since:start), bytes = heap()-initialHeap
+            let text = reader.string as NSString
+            var startIndex = text.range(of:"前文").location
+            var lines = [[CGFloat]]()
+            var formulas = [[CGFloat]]()
+            for paragraph in 1...9 {
+                try check(startIndex < text.length, "missing math paragraph")
+                let row = text.lineRange(for:NSRange(location:startIndex,length:1))
+                let glyphs = manager.glyphRange(forCharacterRange:row,actualCharacterRange:nil)
+                manager.enumerateLineFragments(forGlyphRange:glyphs) { rect, _, _, glyphs, _ in
+                    let location = manager.location(forGlyphAt:glyphs.location)
+                    let offset = manager.characterIndexForGlyph(at:glyphs.location) - row.location
+                    lines.append([CGFloat(paragraph), CGFloat(offset),
+                                  reader.textContainerOrigin.x + rect.minX + location.x,
+                                  reader.textContainerOrigin.y + rect.minY + location.y, rect.height])
+                }
+                storage.enumerateAttribute(.attachment, in:row) { value, range, _ in
+                    guard let box = value as? NSTextAttachment else { return }
+                    let glyph = manager.glyphIndexForCharacter(at:range.location)
+                    let rect = manager.lineFragmentRect(forGlyphAt:glyph,effectiveRange:nil)
+                    let point = manager.location(forGlyphAt:glyph)
+                    formulas.append([reader.textContainerOrigin.x + rect.minX + point.x,
+                                     reader.textContainerOrigin.y + rect.minY + point.y - box.bounds.height,
+                                     box.bounds.width,box.bounds.height])
+                }
+                startIndex = NSMaxRange(row) + 1
+            }
+            let visible = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let data:[String:Any] = ["lines":lines,"formulas":formulas,"metrics":[loadMs,elapsed,Double(bytes),Double(visible.count),Double(visible.filter { $0 is NSControl }.count)]]
+            print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
+            return
+        }
         if mode == "math-lines" {
             let memory = heap(), begin = ContinuousClock.now
             scroll.contentView.scroll(to:.zero)

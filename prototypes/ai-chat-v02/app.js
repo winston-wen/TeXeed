@@ -3655,6 +3655,7 @@ function prepareReadingLayout(answer){
  prepareReadingLists(answer);
  if(answer.querySelector('.passage-body hr'))answer.classList.add('with-thematic-rule');
  if(answer.querySelector('.passage-body :is(hr,em,strong,s)'))alignStructuredReadingProse(answer);
+ answer.classList.toggle('has-inline-math',!!answer.querySelector('.passage-body > p .math[data-display="false"]'));
  for(const paragraph of answer.querySelectorAll('.passage-body blockquote > p')){
   if(paragraph.firstElementChild?.classList.contains('quote-ink'))continue;
   const ink=document.createElement('span');ink.className='quote-ink';ink.append(...paragraph.childNodes);paragraph.append(ink);

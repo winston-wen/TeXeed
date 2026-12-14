@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines", "math-wrap", "math-bold")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -135,6 +135,19 @@ def verify_selection(result, long):
 
 def math_reference():
     return json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-math-lines-20261214/kuma.json").read_text())
+
+
+def verify_math_wrap(result):
+    ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-math-wrap-20261214/kuma.json").read_text())
+    for row, (paragraph, offset, x, baseline) in zip(result["lines"], ref["lines"], strict=True):
+        assert row[:3] == [paragraph, offset, x], row
+        # The attachment origin is its bottom edge, not a text baseline.
+        if paragraph not in (6, 7):
+            assert abs(row[3]-baseline) < .005, row
+        expected = 28 + (38 if paragraph in (2, 5, 9) else 37)/300
+        assert abs(row[4]-expected) < .0001, row
+    for box, expected in zip(result["formulas"], ref["formulas"], strict=True):
+        assert all(abs(x-y) < .005 for x,y in zip(box, expected, strict=True)), box
 
 
 def verify_math_lines(result):
@@ -298,6 +311,12 @@ def main():
         turn["Question"] = "核对阅读"
         turn.pop("RevisionHistory", None)
         turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(f"阅读段落 {i:03}" for i in range(1, 201))
+        if args.mode in ("math-wrap", "math-bold"):
+            paragraphs = turn["Answer"].split("\n\n")
+            first = "前**文**" if args.mode == "math-bold" else "前文"
+            paragraphs[5:8] = ["$x^2$", "$x^2$后文", "前文$x^2$"]
+            paragraphs[:4] = [first+"$x^2$后文", "甲"*100, "乙"*50+"$x^2$"+"丙"*70, "丁"*90+"$x^2$尾"]
+            turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
         if args.mode == "math-lines":
             paragraphs = ["前**粗体**后 `foo_bar.txt` 测$x^2$试 end"] * 199 + ["阅读段落 200"]
             turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
@@ -342,6 +361,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if args.mode in ("math-wrap", "math-bold") and name == "candidate":
+                verify_math_wrap(json.loads(result.stdout))
             if args.mode == "math-lines" and name == "candidate":
                 verify_math_lines(json.loads(result.stdout))
             if args.mode == "mixed" and name == "candidate":
