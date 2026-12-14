@@ -67,6 +67,9 @@ import AppKit
     private var referenceRows: [String: AIInlineReferenceRow] = [:]
     private var attachmentOrder = [String]()
     private var attachmentGroups: [String: AttachmentGroup] = [:]
+    // Both lists reuse a single clip view, but their coordinates belong to different documents.
+    private var referenceOffset: CGFloat = 0
+    private var attachmentOffset: CGFloat = 0
     private var listScope: AIAttachmentThumbnailScope?
     private var thumbnails: [String: NSImageView] = [:]
     private var thumbnailOrder: [String] = []
@@ -190,6 +193,8 @@ import AppKit
     func display(scope: AIAttachmentThumbnailScope, references: [AIInlineReferenceRow.Model]? = nil, attachments: [Entry] = []) {
         _ = self.view
         if listScope != scope {
+            referenceOffset = 0
+            attachmentOffset = 0
             referencesExpanded = true
             referenceHeading.expanded = true
             scroll.contentView.scroll(to: .zero)
@@ -292,11 +297,24 @@ import AppKit
 
     func open() {
         isOpen = true
+        let offset = attachmentList ? attachmentOffset : referenceOffset
+        let clip = scroll.contentView
+        if offset != clip.bounds.minY {
+            view.layoutSubtreeIfNeeded()
+            var target = clip.bounds
+            target.origin.y = offset
+            clip.scroll(to: clip.constrainBoundsRect(target).origin)
+            scroll.reflectScrolledClipView(clip)
+        }
         for row in referenceRows.values { row.startPresenting() }
         loadThumbnails()
     }
 
     func close() {
+        if isOpen, listScope != nil {
+            if attachmentList { attachmentOffset = scroll.contentView.bounds.minY }
+            else if referencesExpanded { referenceOffset = scroll.contentView.bounds.minY }
+        }
         isOpen = false
         for row in referenceRows.values { row.stopPresenting() }
         thumbnailLoading?.cancel()

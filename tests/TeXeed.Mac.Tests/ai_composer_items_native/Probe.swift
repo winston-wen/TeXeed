@@ -177,7 +177,7 @@ import AppKit
                 try await Task.sleep(for:.milliseconds(20))
                 scroll.scrollWheel(with:down)
                 if !recordOnly {
-                    try check(zip(offsets,[48,96,48,0,48,0]).allSatisfy { abs($0 - $1) < 0.51 } &&
+                    try check(abs(opening) < 0.51 && zip(offsets,[48,96,48,0,48,0]).allSatisfy { abs($0 - $1) < 0.51 } &&
                               abs(paired-48) < 0.51 && abs(clip.bounds.minY-maxY) < 1 && window.firstResponder === anchor,
                               "Wheel position or focus: \(kind) \(offsets) paired \(paired) \(clip.bounds.minY)/\(maxY)")
                 }
@@ -189,7 +189,29 @@ import AppKit
                 result["end"] = clip.bounds.minY
                 result["controls"] = Double(descendants(root).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count)
                 measurements[kind] = result
+                clip.scroll(to: NSPoint(x:0, y:anchor === refs ? 96 : 48))
                 anchor.performClick(nil)
+            }
+            // Alternate lists after closing from the anchor and from the popup's Done button.
+            for (index,anchor) in [refs,attachments,refs,attachments].enumerated() {
+                var result = try await measure(window) { anchor.performClick(nil) }
+                guard let root = surface()?.contentView, let done = button(in:root,"完成"),
+                      let scroll = descendants(root).compactMap({ $0 as? NSScrollView }).first(where: {
+                          $0.accessibilityIdentifier() == "TeXeed.AI.ItemsScroll"
+                      }) else { throw Failure(errorDescription:"Missing reopened list") }
+                let clip = scroll.contentView
+                let expected: CGFloat = [96,48,144,96][index]
+                let offset = clip.bounds.minY
+                result["offset"] = offset
+                result["controls"] = Double(descendants(root).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count)
+                measurements["reopen\(index)"] = result
+                if !recordOnly {
+                    try check(abs(offset-expected)<0.51 && window.firstResponder === anchor,
+                              "Reopen \(index) expected \(expected), got \(offset)")
+                }
+                if index < 2 { clip.scroll(to:NSPoint(x:0,y:expected+48)) }
+                try mouseClick(done)
+                try check(surface() == nil, "Done did not close list")
             }
             let data = try JSONSerialization.data(withJSONObject:["measurement":measurements, "sequence":events],options:[.sortedKeys])
             FileHandle.standardOutput.write(data + Data([10]))

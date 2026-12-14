@@ -3473,3 +3473,7 @@ Chrome 560 × 780 下，三次进度更新各等两帧，四批各取七样本�
 ### macOS 0.6.42 build 329 引用与附件滚轮
 
 长列表对照覆盖单格、双倍、同轮连续输入、反转及边界。[KUMA 与 Mac 的位移和性能记录](../tests/performance-baselines/macos-ai-composer-wheel-20261214/)
+
+### macOS 0.6.42 build 330 引用与附件重开位置
+
+用两个各 12 项的列表交替滚动，分别经原入口和完成按钮关闭，核对重开后的实际偏移。[位置序列和性能记录](../tests/performance-baselines/macos-ai-composer-list-offsets-20261214/)

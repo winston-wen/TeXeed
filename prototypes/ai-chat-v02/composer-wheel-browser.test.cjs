@@ -47,7 +47,16 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
         });
         assert.deepEqual(nested,[[0,55],[0,103],[48,103]]);
       }
-      await page.locator('#close-'+id).click();
+      await list.evaluate((el,y)=>{el.scrollTop=y;},id==='entries'?96:48);
+      await page.locator('#'+id+'-button').click();
+    }
+    for(const [id,y] of [['entries',96],['attachments',48],['entries',144],['attachments',96]]){
+      await page.locator('#'+id+'-button').click();
+      const list=page.locator('#'+id+'-dialog .entries-scroll');
+      assert.equal(await list.evaluate(el=>el.scrollTop),y,id);
+      await list.evaluate(el=>{el.scrollTop+=48;});
+      await page.locator('#close-'+id).press('Enter');
+      assert.equal(await list.isVisible(),false);
     }
     console.log('PASS composer list wheel steps, reversal, focus and nested boundary');
   } finally {await browser.close();}
