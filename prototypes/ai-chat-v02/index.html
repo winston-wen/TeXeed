@@ -635,10 +635,10 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-items li img { width:36px; max-height:36px; align-self:center; object-fit:contain; margin-right:8px }
 .composer-items { --items-muted:#c3b7b8; --muted:#c3b7b8; --hover:#4b4242; --line:#403838; --sidebar:#211c1c; --panel:#403838; background:#403838; color:#fff1f3; border-color:#5b5353 }
 :root[data-theme="light"] .composer-items { --items-muted:#656d76; --muted:#656d76; --hover:#ddf4ff; --line:#d0d7de; --sidebar:#f6f8fa; --panel:#eaeef2; background:#eaeef2; color:#1f2328; border-color:#d8dee4 }
-.composer-items :is(.items-done button,.entry-remove) { border-radius:4px; color:inherit }
-.composer-items :is(.items-done button,.entry-remove):hover:not(:disabled) { background:var(--hover) }
-.composer-items :is(.items-done button,.entry-remove):active:not(:disabled) { opacity:.7 }
-.composer-items .entry-remove:disabled { background:transparent; opacity:.4 }
+.composer-items :is(.items-done button,.entry-remove,.comment-picture button,li button) { border:1px solid var(--line); border-radius:4px; color:inherit }
+.composer-items :is(.items-done button,.entry-remove,.comment-picture button,li button):hover:not(:disabled) { background:var(--hover) }
+.composer-items :is(.items-done button,.entry-remove,.comment-picture button,li button):active:not(:disabled) { opacity:.7 }
+.composer-items :is(.entry-remove,.comment-picture button,li button):disabled { background:transparent; opacity:.4 }
 #entries-disclosure { padding:1px }
 #entries-disclosure > summary { cursor:default; display:flex; align-items:center; height:25.29px; padding:0 8px 0 21.06px; position:relative }
 .items-arrow { position:absolute; top:50%; left:8px; width:5.06px; height:8.53px; transform:translateY(-50%); overflow:visible; color:var(--items-muted); pointer-events:none }

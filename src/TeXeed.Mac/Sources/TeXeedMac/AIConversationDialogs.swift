@@ -7,10 +7,6 @@ import AppKit
     private final class EntriesList: NSStackView {
         override var acceptsFirstResponder: Bool { true }
     }
-    private final class AttachmentButton: ActionButton {
-        override var acceptsFirstResponder: Bool { true }
-        override var handlesKeyboardActivation: Bool { true }
-    }
     private let list = EntriesList()
     var listFocusTarget: NSView { list }
     func isAttachmentContent(_ view: NSView) -> Bool {
@@ -166,6 +162,7 @@ import AppKit
         for row in referenceRows.values { row.applyTheme(dark: dark) }
         for group in attachmentGroups.values {
             group.rule.layer?.backgroundColor = palette.line.cgColor
+            for button in group.fileButtons { button.applyTheme(palette) }
             for case let picture as AIInlineReferenceRow.CommentPicture in group.pictures?.arrangedSubviews ?? [] {
                 picture.theme(palette)
             }
@@ -368,11 +365,12 @@ import AppKit
             fileList.widthAnchor.constraint(equalTo: files.widthAnchor).isActive = true
             if entry.attachmentRows.isEmpty { fileList.heightAnchor.constraint(equalToConstant: 0).isActive = true }
         }
-        var fileButtons = [NSButton]()
+        var fileButtons = [AIItemsButton]()
         var previews: [(String, NSImageView)] = []
         for file in entry.attachmentRows {
             let label = AIAttachmentPathLabel(file.path, isDirectory: file.isFolder)
-            let remove = AttachmentButton("×", fire: file.remove)
+            let remove = AIItemsButton("×", fire: file.remove)
+            remove.applyTheme(Palette(dark: currentTheme ?? true))
             remove.fire = { [weak remove] in
                 remove?.window?.makeFirstResponder(nil)
                 file.remove()
@@ -573,7 +571,7 @@ import AppKit
         let previews: [(String, NSImageView)]
         let rule: NSView
         let fileList: EntriesList
-        let fileButtons: [NSButton]
+        let fileButtons: [AIItemsButton]
         let pictures: EntriesList?
         let pasted: [PastedAttachment]
     }

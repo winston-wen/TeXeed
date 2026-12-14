@@ -104,6 +104,21 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       }
       if(i===5)assert.equal(await focus(),'source');
     }
+    const checkRemove=async (target,width)=>{
+      for(const [theme,line,ink] of [
+        ['light','rgb(208, 215, 222)','rgb(31, 35, 40)'],
+        ['dark','rgb(64, 56, 56)','rgb(255, 241, 243)']
+      ]){
+        const actual=await target.evaluate((el,theme)=>{
+          document.documentElement.dataset.theme=theme;
+          const s=getComputedStyle(el);
+          return [s.borderTopColor,s.color,s.borderTopWidth,s.borderRadius,el.getBoundingClientRect().width];
+        },theme);
+        assert.deepEqual(actual.slice(0,4),[line,ink,'1px','4px']);
+        assert.ok(Math.abs(actual[4]-width)<0.05);
+      }
+    };
+    await checkRemove(page.locator('.entry-remove').first(),22.89);
     const activeNote=page.locator('[data-question=source]');
     for(const field of [original,activeNote]){
       assert.deepEqual(await field.evaluate(n=>{
@@ -207,6 +222,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.ok(Math.abs(frames[1].y-frames[0].y-146)<0.1);
     await pasted.first().click();
     assert.equal(await focus(),'entries');
+    await checkRemove(page.locator('[data-remove-picture]').first(),18.89);
     for(const count of [2,1,0]){
       await page.locator('[data-remove-picture]').first().click();
       assert.equal(await pasted.count(),count);
@@ -266,6 +282,8 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await picture.evaluate(n=>n.decode());
     const frame=await picture.boundingBox();
     equalPosition([frame.width,frame.height],[226.15,140]);
+    await checkRemove(page.locator('#attachments-list .attachment-files button').first(),20.89);
+    await checkRemove(page.locator('#attachments-list [data-image]').first(),18.89);
     await picture.click();
     assert.equal(await focus(),'attachments-list');
     await page.locator('#close-attachments').focus();

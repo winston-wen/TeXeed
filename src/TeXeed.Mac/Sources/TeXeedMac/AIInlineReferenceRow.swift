@@ -662,40 +662,9 @@ import CoreText
         override var acceptsFirstResponder: Bool { false }
     }
 
-    final class RemovePicture: ActionButton {
-        private var tracking: NSTrackingArea?
-        var hoverColor: NSColor = .clear
-        private var hovered = false
-        override var acceptsFirstResponder: Bool { true }
-        override var handlesKeyboardActivation: Bool { true }
-
-        override func resetCursorRects() {
-            addCursorRect(bounds, cursor: .pointingHand)
-        }
-
-        override func updateTrackingAreas() {
-            super.updateTrackingAreas()
-            if let tracking { removeTrackingArea(tracking) }
-            let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeAlways, .mouseEnteredAndExited], owner: self)
-            addTrackingArea(area)
-            tracking = area
-        }
-
-        override func mouseEntered(with event: NSEvent) { hovered = true; needsDisplay = true }
-        override func mouseExited(with event: NSEvent) { hovered = false; needsDisplay = true }
-
-        override func draw(_ dirtyRect: NSRect) {
-            if hovered {
-                hoverColor.setFill()
-                NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
-            }
-            super.draw(dirtyRect)
-        }
-    }
-
     final class CommentPicture: NSView {
         let source: AIPastedQuoteImage
-        let remove = RemovePicture("×", fire: {})
+        let remove = AIItemsButton("×", fire: {})
         private let error = NSTextField(labelWithString: "图片无法显示")
 
         init(_ item: AIPastedQuoteImage, palette: Palette, label: String = "批注图片") {
@@ -746,8 +715,7 @@ import CoreText
         required init?(coder: NSCoder) { nil }
 
         func theme(_ palette: Palette) {
-            remove.hoverColor = palette.composerChoiceHover
-            remove.contentTintColor = palette.chatInk
+            remove.applyTheme(palette)
             error.textColor = palette.chatInk
         }
     }

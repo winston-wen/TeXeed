@@ -734,6 +734,8 @@ import CoreText
                 .sorted { box($0,in:referencePanel)[1] < box($1,in:referencePanel)[1] }
         }
         try check(pictures().count == 2 && removals().count == 2, "Missing comment pictures")
+        try check(removals().allSatisfy { $0 is AIItemsButton && $0.contentTintColor == Palette(dark:true).chatInk },
+                  "Comment picture controls lost item-button styling")
         for (name, view) in [("editor", comment as NSView), ("remove", removals()[0] as NSView)] {
             try view.dataWithPDF(inside:view.bounds).write(to:URL(fileURLWithPath:root).appendingPathComponent(name + ".pdf"))
         }

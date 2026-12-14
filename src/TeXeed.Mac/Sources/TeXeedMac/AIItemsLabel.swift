@@ -74,6 +74,11 @@ import CoreText
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         drawButton(context, palette: palette) {
+            // WPF draws a one-point border inside the button, even when it matches the panel.
+            let border = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 3.5, yRadius: 3.5)
+            palette.line.setStroke()
+            border.lineWidth = 1
+            border.stroke()
             ItemText.draw(ItemText.line(title, color: palette.chatInk), in: self, centered: true)
         }
     }
