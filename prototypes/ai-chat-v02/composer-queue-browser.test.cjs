@@ -135,6 +135,16 @@ catch { console.log('SKIP composer queue browser: Playwright unavailable'); proc
               c.entries.map(e=>e.id),c.prototypeFollowUps.length];
     }),['',[['first','','source first']],['second'],0]);
     assert.equal(await field.inputValue(),'保留下一条草稿');
+    assert.deepEqual(await page.evaluate(()=>{
+      current().prototypeQueuePaused=true;
+      current().prototypeFollowUps=Array.from({length:11},(_,i)=>({id:'q'+i,prompt:'消息',kind:'queue',state:'pending'}));
+      renderComposerFollowUps();
+      const list=document.querySelector('.composer-queue-list');
+      return [2,1,-1].map(deltaY=>{
+        list.dispatchEvent(new WheelEvent('wheel',{deltaY,deltaMode:1,cancelable:true}));
+        return list.scrollTop;
+      });
+    }),[48,48,0]);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({one,two,paused}));
   } finally { await browser.close(); }

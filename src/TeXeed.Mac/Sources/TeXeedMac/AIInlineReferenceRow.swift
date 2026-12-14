@@ -918,32 +918,8 @@ import CoreText
     }
 }
 
-/// The list and its read-only source boxes share the 14 DIP track. AppKit manages the clip.
-@MainActor class AIReferenceScroll: NSScrollView {
-    private let rail = AIStableScrollRail()
-    var pageInset: CGFloat { 0 }
-    var pageHeight: CGFloat { max(0, contentView.bounds.height - pageInset) }
-
-    func turnPage(_ direction: Int) {
-        move(to: contentView.bounds.minY + CGFloat(direction) * pageHeight)
-    }
-
-    func installRail() {
-        scrollerStyle = .legacy
-        rail.tracksInNonactivatingPanel = true
-        verticalScroller = rail
-        hasVerticalScroller = true
-        autohidesScrollers = true
-        rail.onDragTo = { [weak self] fraction in
-            guard let self, let documentView else { return }
-            move(to: fraction * max(0, documentView.bounds.height - contentView.bounds.height))
-        }
-        rail.onPage = { [weak self] direction in self?.turnPage(direction) }
-    }
-
-    func tintRail(dark: Bool) { rail.applyTheme(dark: dark) }
-
-    private func move(to y: CGFloat) {
+@MainActor class AIListScroll: NSScrollView {
+    func move(to y: CGFloat) {
         let clip = contentView
         var target = clip.bounds
         target.origin.y = y
@@ -979,6 +955,32 @@ import CoreText
             move(to: min(limit, max(0, y - delta)))
         }
     }
+}
+
+/// The list and its read-only source boxes share the 14 DIP track. AppKit manages the clip.
+@MainActor class AIReferenceScroll: AIListScroll {
+    private let rail = AIStableScrollRail()
+    var pageInset: CGFloat { 0 }
+    var pageHeight: CGFloat { max(0, contentView.bounds.height - pageInset) }
+
+    func turnPage(_ direction: Int) {
+        move(to: contentView.bounds.minY + CGFloat(direction) * pageHeight)
+    }
+
+    func installRail() {
+        scrollerStyle = .legacy
+        rail.tracksInNonactivatingPanel = true
+        verticalScroller = rail
+        hasVerticalScroller = true
+        autohidesScrollers = true
+        rail.onDragTo = { [weak self] fraction in
+            guard let self, let documentView else { return }
+            move(to: fraction * max(0, documentView.bounds.height - contentView.bounds.height))
+        }
+        rail.onPage = { [weak self] direction in self?.turnPage(direction) }
+    }
+
+    func tintRail(dark: Bool) { rail.applyTheme(dark: dark) }
 
     // Resizing an excerpt changes the thumb fraction without moving the visible text.
     private var lastScrollY: CGFloat = 0

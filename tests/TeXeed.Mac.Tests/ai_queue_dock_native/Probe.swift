@@ -78,6 +78,19 @@ import AppKit
         dock.finishEdit("q0")
         try await measure("overflow") { dock.display(many,reset:false) }
         if verify {
+            dock.display(state(11),reset:true)
+            layout()
+            let list = all(dock).compactMap { $0 as? NSScrollView }.first { $0.accessibilityIdentifier() == "TeXeed.AI.Queue.Scroll" }!
+            precondition(list.verticalScroller?.frame.width == 14)
+            func wheel(_ delta: Int32) {
+                let cg = CGEvent(scrollWheelEvent2Source:nil, units:.line, wheelCount:1, wheel1:delta, wheel2:0, wheel3:0)!
+                list.scrollWheel(with:NSEvent(cgEvent:cg)!)
+            }
+            wheel(-2)
+            wheel(-1)
+            precondition(list.contentView.bounds.minY == 48)
+            wheel(1)
+            precondition(list.contentView.bounds.minY == 0)
             let emoji = AIFollowUpItem(id:"q0",kind:"queue",prompt:"🌱 中文 👩‍💻 🇨🇳 1️⃣ ✨",
                 state:"pending",entryCount:0,error:nil,targetTurnId:nil)
             dock.display(AIFollowUpState(paused:false,pauseReason:nil,canDispatch:false,items:[emoji],error:nil),reset:true)

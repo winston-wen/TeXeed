@@ -347,7 +347,7 @@ import CoreText
     override var isFlipped: Bool { true }
 }
 
-@MainActor private final class AIQueueScroll: NSScrollView {
+@MainActor private final class AIQueueScroll: AIListScroll {
     func setOverflow(_ value: Bool, palette: Palette) {
         if value, verticalScroller as? AIReadingScrollbar == nil {
             verticalScroller = AIReadingScrollbar(axis: .vertical, owner: self)

@@ -3554,7 +3554,7 @@ function scrollComposerItems(event){
  host.scrollTop+=step;
  requestAnimationFrame(()=>{host.pendingWheel=0;});
 }
-for(const list of document.querySelectorAll('.composer-items .entries-scroll')){
+for(const list of document.querySelectorAll('.composer-items .entries-scroll,.composer-queue-list')){
  list.addEventListener('wheel',scrollComposerItems,{passive:false});
  list.addEventListener('scroll',event=>{
   const host=event.target;

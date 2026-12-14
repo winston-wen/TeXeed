@@ -23,9 +23,9 @@ const [old,output]=process.argv.slice(2);
       dock.getBoundingClientRect();
       const dispatchMs=performance.now()-start;
       await frame();await frame();
-      const box=dock.getBoundingClientRect();
+      const box=dock.getBoundingClientRect(),list=dock.querySelector('.composer-queue-list'),clip=list.getBoundingClientRect();
       const controls=[...dock.querySelectorAll('button,textarea')].filter(n=>{
-       const r=n.getBoundingClientRect();return r.height&&r.top<box.bottom&&r.bottom>box.top;
+       const r=n.getBoundingClientRect(),viewport=list.contains(n)?clip:box;return r.height&&r.top<viewport.bottom&&r.bottom>viewport.top;
       }).length;
       report[name]={dispatchMs,settledMs:performance.now()-start,heapDelta:performance.memory.usedJSHeapSize-bytes,controls};
      }
@@ -35,6 +35,8 @@ const [old,output]=process.argv.slice(2);
      await measure('edit',()=>dock.querySelector('[data-action=edit]').click());
      dock.querySelector('.composer-queue-edit button').click();
      await measure('overflow',()=>{current().prototypeFollowUps=messages;renderComposerFollowUps();});
+     await measure('wheel',()=>dock.querySelector('.composer-queue-list').dispatchEvent(
+       new WheelEvent('wheel',{deltaY:1,deltaMode:1,cancelable:true})));
      return report;
     });
    }finally{await page.close();}
