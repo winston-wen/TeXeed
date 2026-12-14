@@ -66,7 +66,7 @@ def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=F
     def appkit():
         with (folder / "events.json").open("w") as output, (folder / "native.log").open("w") as log:
             subprocess.run([binary, project, index, *flags], env=env, stdout=output,
-                           stderr=log, check=True, timeout=35)
+                           stderr=log, check=True, timeout=60 if navigation else 35)
 
     if baseline or formal or navigation:
         appkit()
@@ -114,6 +114,7 @@ def trial(binary, folder, bridge, *, baseline=False, formal=False, attribution=F
     result = json.loads((folder / "events.json").read_text())
     if navigation and not baseline:
         verify_navigation(result["navigation"])
+        verify_columns(result["mixed"])
         for (size, w), row in zip(((n, w) for n in (160, 320) for w in range(560, 569)), result["wrap"], strict=True):
             width = w - (120 if size == 160 else 134)
             count = int(width / 7.5)
@@ -160,6 +161,19 @@ def verify_navigation(rows):
             assert abs(baseline - expected_y) <= tolerance, row
 
 
+def verify_columns(rows):
+    reference = ROOT / "tests/performance-baselines/macos-ai-composer-anchor-20261214/columns.json"
+    steps = [(name, step) for name, case in json.loads(reference.read_text()).items() for step in case["steps"]]
+    for row, (name, (_, anchor, active, *offset)) in zip(rows, steps, strict=True):
+        assert row["key"].startswith(name + "-") and row["focus"], row
+        assert row["range"] == [min(anchor, active), abs(active - anchor)], row
+        assert row["textWidth"] == 426 and row["clip"][2] == 60, row
+        if offset:
+            assert abs(row["clip"][0] - offset[0]) <= 0.5 / row["scale"] + 0.001, row
+        if name == "soft":
+            assert [line[0] for line in row["lines"]] == list(range(0, 640, 56)), row
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", type=Path, required=True)
@@ -180,7 +194,7 @@ def main():
         binary = binaries / revision / "probe"
         if not args.reuse_binaries:
             binary.parent.mkdir()
-            build(binary, revision == "baseline", "36be3f60" if args.navigation else BASELINE)
+            build(binary, revision == "baseline", "b59311dc" if args.navigation else BASELINE)
     if args.build_only:
         return
     if not args.pairs:

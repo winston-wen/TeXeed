@@ -3619,10 +3619,19 @@ $('composer').onkeydown=e=>{
    if(selection?.modify){
     e.preventDefault();
     const end=e.key==='End',top=field.scrollTop;
-    if(e.ctrlKey&&e.shiftKey){
-     const anchor=field.selectionDirection==='backward'?field.selectionEnd:field.selectionStart;
-     if(end)field.setSelectionRange(anchor,field.value.length,'forward');
-     else field.setSelectionRange(0,anchor,'backward');
+    if(e.shiftKey&&(e.ctrlKey||field.selectionStart!==field.selectionEnd)){
+     const backward=field.selectionDirection==='backward';
+     const anchor=backward?field.selectionEnd:field.selectionStart;
+     const active=backward?field.selectionStart:field.selectionEnd;
+     let target=end?field.value.length:0;
+     if(!e.ctrlKey){
+      field.setSelectionRange(active,active);
+      selection.modify('move',end?'forward':'backward','lineboundary');
+      target=field.selectionStart;
+      // Windows keeps a backward selection intact when End cannot reach the anchor.
+      if(end&&target<anchor)target=active;
+     }
+     field.setSelectionRange(Math.min(anchor,target),Math.max(anchor,target),target<anchor?'backward':'forward');
     }else selection.modify(e.shiftKey?'extend':'move',end?'forward':'backward',e.ctrlKey?'documentboundary':'lineboundary');
     if(e.ctrlKey){
      // Match the 18.75 px Sarasa caret within its 20 px line.

@@ -8382,7 +8382,7 @@ private extension NSAttributedString.Key {
             }
         }
         switch event.keyCode {
-        case 115, 116, 119, 121, 124: break
+        case 115, 116, 119, 121, 123...126: break
         default: return false
         }
         guard flags.isDisjoint(with: [.command, .option]),
@@ -8391,6 +8391,16 @@ private extension NSAttributedString.Key {
         let bounds = viewport.contentView.bounds
         let prior = selectedRange()
         let anchor = previous?.range == prior ? previous?.anchor : nil
+        if extend, (123...126).contains(event.keyCode) {
+            let backward = event.keyCode == 123 || event.keyCode == 126
+            super.keyDown(with: event)
+            let range = selectedRange()
+            let fixed = anchor ?? (backward ? NSMaxRange(prior) : prior.location)
+            if range.location == fixed || NSMaxRange(range) == fixed {
+                draftExtension = (range, fixed)
+            }
+            return true
+        }
         if !flags.contains(.control), event.keyCode == 116 || event.keyCode == 121 {
             // AppKit's unmodified page keys normally leave the insertion point behind.
             let up = event.keyCode == 116
@@ -8412,8 +8422,32 @@ private extension NSAttributedString.Key {
             return true
         }
         guard event.keyCode == 115 || event.keyCode == 119 else { return false }
-        if flags.contains(.control), extend, let anchor {
-            setSelectedRange(NSRange(location: anchor, length: 0))
+        if extend, let anchor, prior.length > 0 {
+            if flags.contains(.control) {
+                setSelectedRange(NSRange(location: anchor, length: 0))
+            } else {
+                // Extend from the moving end's displayed line. A backward selection
+                // spanning lines stays put on Shift+End, as in the Windows TextBox.
+                let active = prior.location == anchor ? NSMaxRange(prior) : prior.location
+                let start = event.keyCode == 115
+                if !start, active < anchor, let layout = layoutManager {
+                    var glyphs = NSRange()
+                    _ = layout.lineFragmentRect(forGlyphAt: layout.glyphIndexForCharacter(at: active), effectiveRange: &glyphs)
+                    let line = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+                    if anchor > NSMaxRange(line) {
+                        draftExtension = previous
+                        return true
+                    }
+                }
+                setSelectedRange(NSRange(location: active, length: 0), affinity: selectionAffinity, stillSelecting: false)
+                if start { moveToBeginningOfLine(nil) } else { moveToEndOfLine(nil) }
+                let boundary = selectedRange().location
+                let target = !start && boundary < anchor ? active : boundary
+                let range = NSRange(location: min(target, anchor), length: abs(target - anchor))
+                setSelectedRange(range, affinity: target <= anchor ? .downstream : .upstream, stillSelecting: false)
+                draftExtension = (range, anchor)
+                return true
+            }
         }
         // Line navigation follows the displayed fragments, including soft wraps.
         switch (event.keyCode == 115, flags.contains(.control)) {

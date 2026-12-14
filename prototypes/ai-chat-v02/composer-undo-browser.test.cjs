@@ -99,6 +99,32 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
         await checkKey('Shift+End',0,Math.floor((width-(n===160?120:134))/7.5),n===320?1:0);
       }
     }
+    await page.setViewportSize({width:560,height:727});
+    const columns=require('../../tests/performance-baselines/macos-ai-composer-anchor-20261214/columns.json');
+    const digits='0123456789';
+    const mixed=Array.from({length:12},(_,i)=>i===3||i===9?'ab':digits).join('\n');
+    const uniform=Array(12).fill(digits).join('\n');
+    for(const [name,{start,steps}] of Object.entries(columns)){
+      const text=name==='soft'?digits.repeat(64):['down','up'].includes(name)?uniform:mixed;
+      await composer.fill(text);
+      await composer.press('Control+Home');
+      for(let i=0;i<start;i++)await composer.press('ArrowRight');
+      await composer.evaluate((t,y)=>{t.scrollTop=y;},name==='up'?60:0);
+      for(const [key,anchor,active,top] of steps){
+        await composer.press(key);
+        const actual=await composer.evaluate(t=>t.selectionDirection==='backward'?
+          [t.selectionEnd,t.selectionStart]:[t.selectionStart,t.selectionEnd]);
+        assert.deepEqual(actual,[anchor,active],name+' '+key);
+        if(top!==undefined){
+          const y=await composer.evaluate(async t=>{
+            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+            return t.scrollTop;
+          });
+          assert.equal(y,Math.round(top),name+' '+key+' viewport');
+        }
+      }
+      assert.equal(await composer.inputValue(),text);
+    }
     await composer.fill('左栏原稿');
     await page.setViewportSize({width:1000,height:800});
     await append('ab');

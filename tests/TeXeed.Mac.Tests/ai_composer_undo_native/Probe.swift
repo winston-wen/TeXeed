@@ -129,7 +129,7 @@ import Darwin
             let settleMilliseconds = CommandLine.arguments.contains("--formal") ? 80 : 540
             let direct = CommandLine.arguments.contains("--attribution") && CommandLine.arguments.contains("--baseline")
             func action(_ label:String, _ code:CGKeyCode, _ flags:NSEvent.ModifierFlags = []) async throws {
-                let characters: [CGKeyCode:String] = [0:"a",6:"z",16:"y",116:"\u{f72c}",121:"\u{f72d}",115:"\u{f729}",119:"\u{f72b}",123:"\u{f702}",124:"\u{f703}"]
+                let characters: [CGKeyCode:String] = [0:"a",6:"z",16:"y",125:"\u{f701}",116:"\u{f72c}",121:"\u{f72d}",115:"\u{f729}",119:"\u{f72b}",123:"\u{f702}",124:"\u{f703}"]
                 let text = try require(characters[code], "Unknown test key")
                 let event = try require(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:flags,
                     timestamp: ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,
@@ -239,7 +239,65 @@ import Darwin
                                  container.containerSize.width - 2 * container.lineFragmentPadding])
                 }
             }
-            return ["navigation":rows, "wrap":wrap]
+            let navigation = rows
+            rows = []
+            leftPane.setFrameSize(NSSize(width:560, height:727))
+            host.layoutSubtreeIfNeeded()
+            let mixed = (1...12).map { [4, 10].contains($0) ? "ab" : "0123456789" }.joined(separator:"\n")
+            // Establish the preferred visual column with input, as in the WPF fixture.
+            func positionCaret(_ index: Int, scrollY: CGFloat = 0) throws {
+                for key in 0...index {
+                    let text = key == 0 ? "\u{f729}" : "\u{f703}"
+                    let event = try require(NSEvent.keyEvent(with:.keyDown,location:.zero,
+                        modifierFlags:key == 0 ? .control : [], timestamp:ProcessInfo.processInfo.systemUptime,
+                        windowNumber:window.windowNumber,context:nil,characters:text,
+                        charactersIgnoringModifiers:text,isARepeat:false,keyCode:key == 0 ? 115 : 124),"Setup event")
+                    _ = dispatch(event)
+                }
+                try check(left.selectedRange() == NSRange(location:index, length:0), "Wrong test column")
+                scroll.contentView.scroll(to:NSPoint(x:0, y:scrollY))
+            }
+            for name in ["short", "soft", "reverse"] {
+                let source = name == "soft" ? String(repeating:"0123456789", count:64) : mixed
+                try await replace(source)
+                try positionCaret(7)
+                if name == "reverse" {
+                    try await action(name + "-left",123,.shift)
+                    try await action(name + "-left2",123,.shift)
+                } else {
+                    try await action(name + "-page",121)
+                    try await action(name + "-page2",121)
+                    try await action(name + "-forward",121,.shift)
+                    try await action(name + "-back",116,.shift)
+                    try await action(name + "-back2",116,.shift)
+                }
+                try await action(name + "-end",119,.shift)
+                try await action(name + "-home",115,.shift)
+                try await action(name + "-last",119,[.shift,.control])
+                if name != "reverse" { try await action(name + "-first",115,.control) }
+                try check(left.string == source, "Selection changed draft content")
+            }
+            let uniform = Array(repeating:"0123456789", count:12).joined(separator:"\n")
+            for (name, position) in [("down",7), ("up",40), ("edge",2), ("inside",1), ("arrow",7)] {
+                let source = name == "down" || name == "up" ? uniform : mixed
+                try await replace(source)
+                try positionCaret(position, scrollY:name == "up" ? 60 : 0)
+                switch name {
+                case "down", "up":
+                    try await action(name + "-page",name == "up" ? 116 : 121,.shift)
+                    try await action(name + "-end",119,.shift)
+                    try await action(name + "-home",115,.shift)
+                    try await action(name + "-end2",119,.shift)
+                case "arrow":
+                    for i in 1...4 { try await action("arrow-\(i)",125) }
+                default:
+                    try await action(name + "-page",121)
+                    try await action(name + "-page2",121)
+                    if name == "edge" { try await action(name + "-back",116) }
+                }
+                try check(left.string == source, "Navigation changed draft content")
+            }
+            return ["navigation":navigation, "wrap":wrap, "mixed":rows]
         }
         let baseline = CommandLine.arguments.contains("--baseline")
         let formal = CommandLine.arguments.contains("--formal")

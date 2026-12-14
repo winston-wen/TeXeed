@@ -1,0 +1,21 @@
+{
+  "short":{"start":7,"steps":[
+    ["PageDown",35,35,60],["PageDown",65,65,120],["Shift+PageDown",65,93,180],
+    ["Shift+PageUp",65,65,120],["Shift+PageUp",65,35,60],["Shift+End",65,35,60],
+    ["Shift+Home",65,33,60],["Control+Shift+End",65,115,180],["Control+Home",0,0,0.966667]
+  ]},
+  "soft":{"start":7,"steps":[
+    ["PageDown",175,175,60],["PageDown",343,343,120],["Shift+PageDown",343,511,180],
+    ["Shift+PageUp",343,343,120],["Shift+PageUp",343,175,60],["Shift+End",343,175,60],
+    ["Shift+Home",343,168,60],["Control+Shift+End",343,640,180],["Control+Home",0,0,0.966667]
+  ]},
+  "reverse":{"start":7,"steps":[
+    ["Shift+ArrowLeft",7,6,0],["Shift+ArrowLeft",7,5,0],["Shift+End",7,10,0],
+    ["Shift+Home",7,0,0],["Control+Shift+End",7,115,180]
+  ]},
+  "down":{"start":7,"steps":[["Shift+PageDown",7,40],["Shift+End",7,43],["Shift+Home",7,33],["Shift+End",7,43]]},
+  "up":{"start":40,"steps":[["Shift+PageUp",40,7],["Shift+End",40,7],["Shift+Home",40,0],["Shift+End",40,0]]},
+  "edge":{"start":2,"steps":[["PageDown",35,35],["PageDown",60,60],["PageUp",35,35]]},
+  "inside":{"start":1,"steps":[["PageDown",34,34],["PageDown",59,59]]},
+  "arrow":{"start":7,"steps":[["ArrowDown",18,18],["ArrowDown",29,29],["ArrowDown",35,35],["ArrowDown",43,43]]}
+}

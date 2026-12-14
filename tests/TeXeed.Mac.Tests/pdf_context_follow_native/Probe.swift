@@ -143,6 +143,37 @@ import PDFKit
                 try await Task.sleep(for: .milliseconds(320))
                 try expect(preview.visiblePageNumber == 11, "Return overrode later navigation")
             }
+            if checking {
+                // Re-enter the preview while the draft save and PDFKit layout can still be pending.
+                let original = try need(preview.readingState(), "Missing manual reading state")
+                let page = try need(pdf.document?.page(at: 10), "Missing page eleven")
+                let draft = (1...12).map { "草稿第\($0)行" }.joined(separator:"\n")
+                let delays = [0, 16, 40, 80, 320, 16, 0, 30, 16, 80, 40, 0]
+                var distances = [Double]()
+                for (index, delay) in delays.enumerated() {
+                    try selectTab(chat)
+                    let editor = try need(views(root).compactMap { $0 as? AIComposer }.first {
+                        !$0.isHiddenOrHasHiddenAncestor
+                    }, "Missing active AI composer")
+                    if index == 0 {
+                        try expect(editor.string.isEmpty, "Fixture conversation was not empty")
+                        editor.insertText(draft, replacementRange: NSRange(location: 0, length: 0))
+                    }
+                    try expect(editor.string == draft, "Lost draft on return")
+                    if index % 2 == 1 { pdf.goToFirstPage(nil) }
+                    if delay > 0 { try await Task.sleep(for: .milliseconds(delay)) }
+                    try selectTab(file.path)
+                    try await Task.sleep(for: .milliseconds(index == delays.count - 1 ? 650 : 16))
+                    let state = try need(preview.readingState(), "Missing reading after quick return")
+                    let distance = hypot((state.x ?? -1) - (original.x ?? -1), (state.y ?? -1) - (original.y ?? -1))
+                    try expect(state.page == 11 && pdf.visiblePages.contains(page) && distance < 0.5 &&
+                               abs(state.zoom - original.zoom) < 0.001 && state.fitWidth == original.fitWidth,
+                               "Quick return \(index) lost reading: \(original) → \(state)")
+                    distances.append(distance)
+                }
+                results["rapid"] = ["delaysMS": delays, "centerErrors": distances, "page": original.page,
+                                    "zoom": original.zoom, "draftLength": draft.utf16.count]
+            }
             return results
         }
         try expect(workspace.onPreviewDock?(file.path, .edge(.right)) == true, "Could not move PDF to a separate visible pane")
