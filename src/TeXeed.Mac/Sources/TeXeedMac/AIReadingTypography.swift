@@ -11,6 +11,7 @@ enum AIReadingTypography {
     // WPF formats block line heights in integral text units (300 per DIP).
     // Retain the nominal height for controls, which do not accumulate text-line advances.
     nonisolated static let answerLineHeight = (lineHeight * 300).rounded() / 300
+    nonisolated static let inlineMathLineHeight = (lineHeight * 300).rounded(.down) / 300
     static let paragraphGap: CGFloat = 10
     static let code = codeFont(size: 14)
     static let activityCode = AIBranchNavigationTypography.withChineseFallback(codeFont(size: 13, light: true), light: true)

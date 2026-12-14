@@ -25,6 +25,13 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
    await area.evaluate((t,y)=>t.scrollTop=y,y);
    await page.waitForTimeout(40);
   }
+  const boxes=await page.locator('#long-turn .answer p code').evaluateAll(nodes=>nodes.map(code=>{
+   const b=code.getBoundingClientRect(),p=code.closest('p').getBoundingClientRect();
+   return [b.width,b.height,b.top-p.top,p.height];
+  }));
+  const expectedBoxes=[[98.9671,28.125,-.4641,28.125],[33.3405,28.125,3.2625,28.125]];
+  assert.equal(boxes.length,expectedBoxes.length);
+  boxes.forEach((box,i)=>box.forEach((x,j)=>assert.ok(Math.abs(x-expectedBoxes[i][j])<.2,box)));
   const trace=[];
   await moveTo(1000);
   async function press(line,index,clickCount,fraction=.5){

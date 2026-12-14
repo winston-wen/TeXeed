@@ -67,11 +67,34 @@ private struct ColdReaderProbe {
         }
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
+        try await until("conversation loaded") { reader.string.contains(mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
         try await Task.sleep(for: .milliseconds(220))
+        if mode == "math-lines" {
+            let memory = heap(), begin = ContinuousClock.now
+            scroll.contentView.scroll(to:.zero)
+            scroll.reflectScrolledClipView(scroll.contentView)
+            pane.layoutSubtreeIfNeeded()
+            let sync = milliseconds(since:begin)
+            try await Task.sleep(for:.milliseconds(850))
+            let elapsed = milliseconds(since:begin), bytes = heap()-memory
+            var baselines = [CGFloat]()
+            let text = reader.string as NSString
+            var i = text.range(of:"前粗体后").location
+            while i < text.length {
+                let glyph = manager.glyphIndexForCharacter(at:i)
+                let line = manager.lineFragmentRect(forGlyphAt:glyph,effectiveRange:nil)
+                baselines.append(line.minY + manager.location(forGlyphAt:glyph).y + reader.textContainerOrigin.y)
+                if text.character(at:i) == 0x9605 { break }
+                i = NSMaxRange(text.lineRange(for:NSRange(location:i,length:1))) + 1
+            }
+            let visible = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let data:[String:Any] = ["baselines":baselines,"metrics":[sync,elapsed,Double(bytes),Double(visible.count),Double(visible.filter { $0 is NSControl }.count)]]
+            print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
+            return
+        }
         if mode == "select" || mode == "long-select" {
             let board = NSPasteboard.withUniqueName()
             defer { board.releaseGlobally() }
@@ -223,9 +246,22 @@ private struct ColdReaderProbe {
                 bytes += heap()-memory
                 try observe(name)
             }
+            var positions = [[Any]]()
             if mode == "mixed" {
                 scrollTo(1000)
                 try await Task.sleep(for:.milliseconds(850))
+                let text = reader.string as NSString
+                let start = text.range(of:marker).location
+                let end = text.range(of:"阅读段落 031").location
+                try check(end != NSNotFound && start < end, "mixed geometry")
+                for index in start...end {
+                    let glyph = manager.glyphIndexForCharacter(at:index)
+                    let line = manager.lineFragmentRect(forGlyphAt:glyph,effectiveRange:nil)
+                    let pos = manager.location(forGlyphAt:glyph)
+                    let top = line.minY + reader.textContainerOrigin.y - viewport().minY
+                    positions.append([text.substring(with:NSRange(location:index,length:1)),
+                                      reader.textContainerOrigin.x + line.minX + pos.x, top, line.height, top + pos.y])
+                }
                 let math = try point("测",after:1,fraction:0.5)
                 try check(reader.formulaRange(at:math) != nil,"formula hit")
                 for n in [0,1,2,3,7,8,9,12,14,17] {
@@ -358,7 +394,7 @@ private struct ColdReaderProbe {
                 }
             }
             let visible = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
-            let data:[String:Any] = ["trace":trace,"metrics":[sync,elapsed,Double(bytes),Double(visible.count),Double(visible.filter { $0 is NSControl }.count)]]
+            let data:[String:Any] = ["positions":positions,"trace":trace,"metrics":[sync,elapsed,Double(bytes),Double(visible.count),Double(visible.filter { $0 is NSControl }.count)]]
             print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
             return
         }

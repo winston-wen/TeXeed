@@ -2708,6 +2708,18 @@ private extension NSAttributedString.Key {
                 (start == 0 || (storage.string as NSString).character(at: start - 1) == 10)
             let top = opening ? style.paragraphSpacingBefore : 0
             if fragment.pointee.height <= AIReadingTypography.lineHeight + top + style.paragraphSpacing + 0.02 {
+                // WPF rounds a line containing an inline UI element down to
+                // the preceding 1/300 DIP. Wrapped prose keeps the ordinary advance.
+                if listBaseline == AIReadingTypography.bodyCharacterBaseline,
+                   abs(fragment.pointee.height - top - AIReadingTypography.answerLineHeight) < 0.001 {
+                    let chars = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
+                    storage.enumerateAttribute(.texeedFormulaGroup, in: chars, options: .longestEffectiveRangeNotRequired) { value, _, stop in
+                        guard value != nil else { return }
+                        fragment.pointee.size.height = top + AIReadingTypography.inlineMathLineHeight
+                        lineFragmentUsedRect.pointee.size.height = min(lineFragmentUsedRect.pointee.height, fragment.pointee.height)
+                        stop.pointee = true
+                    }
+                }
                 baselineOffset.pointee = top + (listBaseline ?? AIReadingQuote.proseBaseline)
                 return true
             }

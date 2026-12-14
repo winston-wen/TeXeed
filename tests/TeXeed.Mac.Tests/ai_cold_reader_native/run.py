@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed")
+KEY_MODES = ("keys", "select", "long-select", "carets", "modifiers", "wrap", "edges", "clicks", "mixed", "math-lines")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAMP = "2026-12-05T02:00:00Z"
@@ -72,6 +72,7 @@ def build(sources, run):
     fonts = probe.parent.parent / "Resources/Assets/Fonts"
     fonts.mkdir(parents=True)
     shutil.copy2(ROOT / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", fonts)
+    shutil.copy2(ROOT / "prototypes/ai-chat-v02/fonts/CascadiaMono.ttf", fonts)
     (probe.parent.parent / "Info.plist").write_bytes(plistlib.dumps({
         "CFBundleIdentifier": "org.texeed.AIColdReaderProbe", "CFBundleExecutable": probe.name,
         "CFBundlePackageType": "APPL",
@@ -132,7 +133,28 @@ def verify_selection(result, long):
         assert len({(r["location"], r["length"], round(r["lineY"] + r["offset"], 4)) for r in same}) == 1
 
 
+def math_reference():
+    return json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-math-lines-20261214/kuma.json").read_text())
+
+
+def verify_math_lines(result):
+    rows = result["baselines"]
+    assert len(rows) == 200
+    for number, expected in math_reference()["long"]:
+        assert abs(rows[number-1] - expected) < .01, (number, rows[number-1], expected)
+    for first, second in zip(rows, rows[1:199]):
+        assert abs(second - first - (38 + 37/300)) < .0001, (first, second)
+
+
 def verify_mixed(result):
+    geometry = math_reference()
+    points = result["positions"]
+    for start, xs in zip((0, 28), geometry["x"]):
+        for i, x in enumerate(xs, start):
+            assert abs(points[i][1] - x) < .025, (i, points[i], x)
+    # Sample text rather than the attachment origin in the formula-first paragraph.
+    for index, y in zip((0, 28, 57, 61, 66), geometry["baselines"]):
+        assert abs(points[index][4] - y) < .01, (index, points[index], y)
     ref = json.loads((ROOT / "tests/performance-baselines/macos-ai-reader-mixed-20261214/kuma.json").read_text())
     trace = iter(result["trace"])
     for paragraph, start, end, expected in ref["selections"]:
@@ -276,6 +298,9 @@ def main():
         turn["Question"] = "核对阅读"
         turn.pop("RevisionHistory", None)
         turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(f"阅读段落 {i:03}" for i in range(1, 201))
+        if args.mode == "math-lines":
+            paragraphs = ["前**粗体**后 `foo_bar.txt` 测$x^2$试 end"] * 199 + ["阅读段落 200"]
+            turn["Answer"] = turn["Segments"][0]["Text"] = "\n\n".join(paragraphs)
         if args.mode == "mixed":
             paragraphs = turn["Answer"].split("\n\n")
             paragraphs[26:30] = ["前**粗体**后 `foo_bar.txt` 测$x^2$试 end", "Hello **bold** word `a+b` tail",
@@ -317,6 +342,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if args.mode == "math-lines" and name == "candidate":
+                verify_math_lines(json.loads(result.stdout))
             if args.mode == "mixed" and name == "candidate":
                 verify_mixed(json.loads(result.stdout))
             if args.mode == "clicks" and name == "candidate":

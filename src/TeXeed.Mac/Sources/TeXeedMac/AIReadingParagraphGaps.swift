@@ -204,7 +204,7 @@ extension NSAttributedString.Key {
                     // A TeX attachment keeps the mixed line's higher baseline;
                     // its marker, when present, follows that same baseline.
                     let baseline = formulaLines.contains(current.location)
-                        ? 18.45 : AIReadingQuote.proseBaseline
+                        ? AIReadingTypography.bodyCharacterBaseline : AIReadingQuote.proseBaseline
                     content.addAttribute(.texeedAnswerListBaseline, value: baseline, range: current)
                 }
                 if hasInlinePractice || formulaLinks || rule || item != nil || !stack.isEmpty || code && (!neighboringCode || !followingCode) {
