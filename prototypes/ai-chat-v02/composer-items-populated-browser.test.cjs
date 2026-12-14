@@ -73,7 +73,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     equalPosition(r.remove,[438.11,76.58,22.89,19.29]);
     assert(await page.locator('.entry-title').last().evaluate(n=>
       n.textContent==='#2 · '+n.title && n.scrollWidth>n.clientWidth && getComputedStyle(n).textOverflow==='ellipsis'));
-    equalPosition(r.checkbox,[16,79.23,14,14]); // check glyph; the 20 px cell includes right spacing
+    equalPosition(r.checkbox,[16,79.23,20,14]);
     equalPosition(r.first,[16,123.16,448,30.25]);
     equalPosition(r.second,[16,212.99,448,30.25]);
     await page.locator('[data-select=source]').click();
@@ -244,14 +244,31 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       return {height:root.height,file:relative('[data-attachment-selection="0"]'),folder:relative('[data-attachment-selection="1"]'),image:relative('#attachments-list img')};
     });
     equalPosition([files.height],[196.16]);
-    equalPosition(files.file,[15,73.58,14,14]);
-    equalPosition(files.folder,[15,105.87,14,14]);
+    equalPosition(files.file,[15,73.58,20,14]);
+    equalPosition(files.folder,[15,105.87,20,14]);
+    const glyph=page.locator('#attachments-list .item-check').first();
+    assert.equal(await glyph.locator('path').getAttribute('d'),'M3 7L6 10L11 3');
+    assert.equal(await glyph.locator('rect').last().getAttribute('stroke-dasharray'),'1 2');
+    assert.equal(await glyph.locator('rect').last().isVisible(),false);
+    assert.equal(await glyph.locator('path').isVisible(),true);
     equalPosition(files.image,[35,148.16,36,16]);
     await page.keyboard.press('Tab');
     assert.equal(await focus(),'model');
     await page.keyboard.press('Shift+Tab');
     assert.equal(await focus(),'attachments-button');
     const file=page.locator('[data-attachment-selection="0"]');
+    await page.locator('#close-attachments').focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    assert.equal(await file.evaluate(el=>document.activeElement===el),true);
+    assert.equal(await glyph.locator('rect').last().isVisible(),true);
+    await page.keyboard.down('Space');
+    assert.equal(await file.isChecked(),true);
+    await page.keyboard.up('Space');
+    assert.equal(await file.isChecked(),false);
+    assert.equal(await glyph.locator('path').isVisible(),false);
+    await file.click();
+    assert.equal(await glyph.locator('rect').last().isVisible(),false);
     await file.click();
     assert.equal(await file.isChecked(),false);
     await page.keyboard.press('Escape');

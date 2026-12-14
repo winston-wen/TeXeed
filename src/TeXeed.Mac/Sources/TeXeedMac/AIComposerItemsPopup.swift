@@ -322,6 +322,11 @@ import AppKit
             if event.type == .keyDown && !event.isARepeat { openSnapshot(snapshot) }
             return true
         }
+        if event.window === panel, let check = panel.firstResponder as? AICheckBox,
+           event.keyCode == 49, event.modifierFlags.intersection([.command,.control,.option]).isEmpty {
+            check.handleSpace(event)
+            return true
+        }
         if event.window === panel, let header = panel.firstResponder as? AIItemsDisclosure,
            event.keyCode == 49, event.modifierFlags.intersection([.command, .control, .option, .shift, .function]).isEmpty {
             if event.type == .keyDown { header.keyDown(with: event) }
@@ -350,7 +355,9 @@ import AppKit
         }
         if event.keyCode == 48, event.window === panel,
            event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty {
-            return content.moveDisclosureFocus(in: panel, reverse: event.modifierFlags.contains(.shift))
+            let moved = content.moveDisclosureFocus(in: panel, reverse: event.modifierFlags.contains(.shift))
+            if moved { (panel.firstResponder as? AICheckBox)?.keyboardFocus = true }
+            return moved
         }
         if event.keyCode == 48, event.window === owner, let workspace,
            event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty {
@@ -401,6 +408,7 @@ import AppKit
             while let target = hit {
                 if let button = target as? NSButton, button.isEnabled {
                     holdsOpeningCapture = false
+                    (button as? AICheckBox)?.keyboardFocus = false
                     if !content.isCompletionButton(button) { focusInPanel(button, panel: panel) }
                     pressedButton = button
                     button.highlight(true)

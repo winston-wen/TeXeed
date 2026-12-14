@@ -622,7 +622,13 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 #attachments-list .comment-picture img { width:calc(100% - 24.89px); max-height:140px; align-self:flex-start; margin:0 }
 #attachments-list .comment-picture button { width:18.89px; height:19.29px; align-self:flex-start; margin:0 3px }
 .composer-items li button { margin-left:auto; width:20.89px; height:19.29px; padding:0; margin-right:3px }
-.composer-items li input,.entry-head input { margin:0 6px 0 0 }
+.composer-items input[type=checkbox] { appearance:none; flex:0 0 20px; width:20px; height:14px; margin:0; padding:0; border:0; background:transparent; outline:none }
+.composer-items input:disabled+.item-check { opacity:.45 }
+.composer-items .item-check { pointer-events:none; flex:none; margin-left:-20px; color:inherit; --box-line:#938889; --tick:#f9cc6c }
+:root[data-theme="light"] .item-check { --box-line:#8c959f; --tick:#0969da }
+.item-check rect:first-child { fill:var(--sidebar); stroke:var(--box-line) }
+.item-check path { stroke:var(--tick) }
+.composer-items input:not(:checked)+.item-check path,.composer-items input:is(:not(:focus-visible),.pointer-check)+.item-check rect:last-child { visibility:hidden }
 #attachments-list .attachment-files button { flex:none; margin-left:auto }
 #attachments-list .attachment-files img { flex:none }
 .attachment-path { display:flex; flex:0 1 auto; margin-right:3px; min-width:0; align-self:stretch; align-items:center; white-space:pre; overflow:hidden; font:13px/17.29px var(--sans) }

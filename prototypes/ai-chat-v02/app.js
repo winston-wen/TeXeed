@@ -864,6 +864,11 @@ function appendAttachments(c,files){
  return false;
 }
 let entriesOwner;
+function itemCheckMark(){
+ return '<svg class="item-check" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">'+
+  '<rect x=".5" y=".5" width="13" height="13" rx="1.5"/><path d="M3 7L6 10L11 3" fill="none" stroke-width="1.5"/>'+
+  '<rect x="2" y="2" width="16" height="10" fill="none" stroke="currentColor" stroke-dasharray="1 2"/></svg>';
+}
 function renderEntries(){
  updateComposerAction();
  const c=current(),references=c.entries.filter(e=>pendingReference(c,e));
@@ -878,7 +883,7 @@ function renderEntries(){
  $('entries').innerHTML=references.map(e=>{
   const id=esc(e.id),protect=running||protectedAnnotation(e);
   const removeLabel=branchOriginEntry(e)?'追问出处暂不可删除':'移除此引用';
-  return '<section class="entry" data-entry="'+id+'"><div class="entry-head"><button class="entry-remove" data-remove="'+id+'" aria-label="'+removeLabel+'" title="'+removeLabel+'" '+(protect?'disabled':'')+'>×</button><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+id+'" '+(e.selected?'checked':'')+(running?' disabled':'')+'><span class="entry-title" title="'+esc(e.title)+'">#'+e.number+' · '+esc(e.title)+'</span></div>'+
+  return '<section class="entry" data-entry="'+id+'"><div class="entry-head"><button class="entry-remove" data-remove="'+id+'" aria-label="'+removeLabel+'" title="'+removeLabel+'" '+(protect?'disabled':'')+'>×</button><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+id+'" '+(e.selected?'checked':'')+(running?' disabled':'')+'>'+itemCheckMark()+'<span class="entry-title" title="'+esc(e.title)+'">#'+e.number+' · '+esc(e.title)+'</span></div>'+
    '<button class="entry-context-preview" data-preview="'+id+'" aria-expanded="'+!!e.contextExpanded+'">'+$('entries-heading').firstElementChild.outerHTML+'查看上下文</button><div class="entry-context-body" '+(e.contextExpanded?'data-rendered="true">'+referenceContextHtml(e):'hidden>')+'</div>'+
    '<textarea class="entry-question" rows="1" data-inline-reference data-question="'+id+'" aria-label="圈点 '+e.number+' 的单独说明" '+(running?'disabled':'')+'>'+esc(e.question)+'</textarea>'+
    '<div class="entry-images">'+inlineCommentImages(e)+'</div></section>';
@@ -3489,6 +3494,11 @@ function scrollComposerItems(event){
 }
 for(const list of document.querySelectorAll('.composer-items .entries-scroll')){
  list.addEventListener('wheel',scrollComposerItems,{passive:false});
+ // A pointer press on the already focused checkbox must dismiss the keyboard adorner.
+ list.addEventListener('pointerdown',event=>{
+  if(event.target.matches('input[type=checkbox]'))event.target.classList.add('pointer-check');
+ });
+ list.addEventListener('focusout',event=>event.target.classList.remove('pointer-check'));
 }
 function positionComposerItems(){
  if(!composerItems)return;
@@ -3578,7 +3588,7 @@ function renderAttachments(opening=false){
  const files=current().prototypeAttachments||[];
  $('attachments-button').textContent='附件 · '+files.reduce((n,file)=>n+(file.pastedImages?.length||1),0);
  $('attachments-list').innerHTML=files.map((file,index)=>{
-  const check='<input type="checkbox" data-attachment-selection="'+index+'" aria-label="选择 '+esc(file.name)+'" '+(file.selected!==false?'checked':'')+'>';
+  const check='<input type="checkbox" data-attachment-selection="'+index+'" aria-label="选择 '+esc(file.name)+'" '+(file.selected!==false?'checked':'')+'>'+itemCheckMark();
   if(file.pastedImages?.length){
    if(!opening&&!$('attachments-dialog').matches(':popover-open'))return '<li>'+check+'粘贴的图片</li>';
    const rows=file.pastedImages.map((url,n)=>'<div class="comment-picture"><button type="button" data-remove-attachment="'+index+'" data-image="'+n+'" title="移除此图片" aria-label="移除此图片">×</button>'+

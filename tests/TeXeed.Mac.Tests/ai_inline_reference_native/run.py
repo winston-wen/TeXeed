@@ -60,6 +60,23 @@ def compile_probe(sources, binary):
                     HERE/"Probe.swift","-o",binary], check=True, timeout=180)
 
 
+def verify_check_marks(project):
+    for state in ("focused", "off"):
+        pdf = (project / f"check-{state}.pdf").read_bytes()
+        assert not re.search(rb"/Subtype\s*/Image\b", pdf), state
+        streams = []
+        for raw in re.findall(rb"stream\r?\n(.*?)\r?\nendstream", pdf, re.S):
+            try:
+                streams.append(zlib.decompress(raw))
+            except zlib.error:
+                continue
+        commands = b" ".join(b" ".join(data.split()) for data in streams if b" cm " in data)
+        assert b"[ 1 2 ] 0 d" in commands and b"2 2 m 18 2 l 18 12 l 2 12 l h S" in commands
+        assert (b"3 7 m 6 10 l 11 3 l S" in commands) == (state == "focused")
+        if state == "focused":
+            assert b"1.5 w" in commands
+
+
 def sample(binary, folder, bridge, measure, long_source=False, foreground=False):
     folder.mkdir(exist_ok=True)
     project, home = folder/"project", folder/"home"
@@ -72,6 +89,7 @@ def sample(binary, folder, bridge, measure, long_source=False, foreground=False)
     if result.returncode or "Unable to simultaneously satisfy constraints" in result.stderr:
         raise RuntimeError(result.stderr)
     if not measure and not long_source and not foreground:
+        verify_check_marks(project)
         for name in ("editor", "remove"):
             pdf = (project / f"{name}.pdf").read_bytes()
             assert not re.search(rb"/Subtype\s*/Image\b", pdf), name

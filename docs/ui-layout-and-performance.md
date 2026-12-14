@@ -3489,3 +3489,7 @@ Chrome 560 × 780 下，三次进度更新各等两帧，四批各取七样本�
 ### macOS 0.6.42 build 333 附件路径文字
 
 路径各部分和省略号绘制时使用同一主题文字颜色，保留已有排版宽度。[深浅主题导出与性能](../tests/performance-baselines/macos-ai-path-ink-20261215/)
+
+### macOS 0.6.42 build 334 引用与附件复选框
+
+键盘焦点虚线覆盖右侧留白的一部分。复选框在鼠标或空格释放时切换，焦点改变会取消等待中的空格动作。[矢量检查与性能](../tests/performance-baselines/macos-ai-item-check-20261215/)

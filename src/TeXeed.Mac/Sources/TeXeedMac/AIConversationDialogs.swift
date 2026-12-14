@@ -593,6 +593,7 @@ import AppKit
         super.init(frame: .zero)
         title = label
         setButtonType(.switch)
+        focusRingType = .none
         state = selected ? .on : .off
         target = self
         action = #selector(update)
@@ -600,6 +601,64 @@ import AppKit
 
     required init?(coder: NSCoder) { nil }
     override var acceptsFirstResponder: Bool { isEnabled }
+    override var isFlipped: Bool { true }
+    override var alignmentRectInsets: NSEdgeInsets { .init() }
+    override var isEnabled: Bool {
+        didSet {
+            alphaValue = isEnabled ? 1 : 0.45
+            if !isEnabled { spacePressed = false; keyboardFocus = false }
+        }
+    }
+    var keyboardFocus = false { didSet { needsDisplay = true } }
+    private var spacePressed = false
+
+    func handleSpace(_ event: NSEvent) {
+        if event.type == .keyDown {
+            if !event.isARepeat { spacePressed = isEnabled }
+        } else if spacePressed {
+            spacePressed = false
+            if isEnabled { performClick(nil) }
+        }
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let resigned = super.resignFirstResponder()
+        if resigned { spacePressed = false; keyboardFocus = false }
+        return resigned
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let cg = NSGraphicsContext.current?.cgContext else { return }
+        let palette = Palette(dark: effectiveAppearance.bestMatch(from: [.darkAqua,.aqua]) == .darkAqua)
+        cg.saveGState()
+        defer { cg.restoreGState() }
+        // Keep the six-point gap in the hit area and include it in the keyboard focus rectangle.
+        let box = CGRect(x:0.5,y:0.5,width:13,height:13)
+        cg.addPath(CGPath(roundedRect:box,cornerWidth:1.5,cornerHeight:1.5,transform:nil))
+        cg.setLineWidth(1)
+        cg.setFillColor(palette.sidebar.cgColor)
+        cg.setStrokeColor(palette.practiceChoiceBorder.cgColor)
+        cg.drawPath(using:.fillStroke)
+        if state == .on {
+            cg.setLineWidth(1.5)
+            cg.setStrokeColor(palette.accent.cgColor)
+            cg.move(to:CGPoint(x:3,y:7))
+            cg.addLine(to:CGPoint(x:6,y:10))
+            cg.addLine(to:CGPoint(x:11,y:3))
+            cg.strokePath()
+        }
+        if keyboardFocus && window?.firstResponder === self {
+            cg.setLineWidth(1)
+            cg.setLineDash(phase:0,lengths:[1,2])
+            cg.setStrokeColor(palette.chatInk.cgColor)
+            cg.stroke(CGRect(x:2,y:2,width:16,height:10))
+        }
+    }
     @objc private func update() { changed?(state == .on) }
 }
 

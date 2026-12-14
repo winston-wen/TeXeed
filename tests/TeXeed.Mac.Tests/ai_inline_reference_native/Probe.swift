@@ -899,7 +899,23 @@ import CoreText
         try matches(box(folderCheck,in:attachmentPanel),[15,105.87,20,14])
         try matches(box(pictureCheck,in:attachmentPanel),[15,138.16,20,14])
         try matches(box(image,in:attachmentPanel),[35,148.16,36,16])
-        try click(fileCheck)
+        fileCheck.isEnabled = false
+        try check(abs(fileCheck.alphaValue - 0.45) < 0.001 && !fileCheck.acceptsFirstResponder, "Disabled check")
+        fileCheck.isEnabled = true
+        try check(fileCheck.alphaValue == 1, "Enabled check")
+        let done = try need(all(attachmentPanel.contentView!).compactMap { $0 as? NSButton }.first { $0.title == "完成" }, "Done")
+        attachmentPanel.makeFirstResponder(done)
+        try key(48,characters:"\t",in:attachmentPanel)
+        try key(48,characters:"\t",in:attachmentPanel)
+        try check(attachmentPanel.firstResponder === fileCheck, "Tab did not reach attachment check")
+        try fileCheck.dataWithPDF(inside:fileCheck.bounds).write(to:URL(fileURLWithPath:root).appendingPathComponent("check-focused.pdf"))
+        try key(49,characters:" ",in:attachmentPanel)
+        try check(fileCheck.state == .on, "Space toggled checkbox on press")
+        NSApp.sendEvent(try need(NSEvent.keyEvent(with:.keyUp,location:.zero,modifierFlags:[],timestamp:0,
+            windowNumber:attachmentPanel.windowNumber,context:nil,characters:" ",charactersIgnoringModifiers:" ",
+            isARepeat:false,keyCode:49),"Space release"))
+        try check(fileCheck.state == .off,"Space did not toggle checkbox on release")
+        try fileCheck.dataWithPDF(inside:fileCheck.bounds).write(to:URL(fileURLWithPath:root).appendingPathComponent("check-off.pdf"))
         try key(53, characters: "\u{1b}", in: attachmentPanel)
         try await until("Attachment selection saved") { try await stored(root).attachments.first?.selected == false }
         try check(panel() === attachmentPanel && attachmentPanel.firstResponder === fileCheck &&
