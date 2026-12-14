@@ -415,7 +415,8 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                 throw new System.IO.EndOfStreamException("连接中断，未收到完成确认。");
             }
             var calls = output.Where(n => n?["type"]?.GetValue<string>() == "function_call").ToArray();
-            if ((preparedInput is not null || preparedResponseFormat is not null) && calls.Length > 0) throw new InvalidOperationException("内部请求不允许调用工具。");
+            if (preparedResponseFormat is not null && calls.Length > 0) throw new InvalidOperationException("公式修正服务返回了工具调用，已停止修正。");
+            if (preparedInput is not null && calls.Length > 0) throw new InvalidOperationException("内部请求不允许调用工具。");
             if (mathRepairs > 0 && calls.Length > 0) throw new InvalidOperationException("公式校对阶段不得调用项目工具，本轮未完成。");
             void AppendOutput(bool includeText = false)
             {

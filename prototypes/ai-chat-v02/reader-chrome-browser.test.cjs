@@ -173,7 +173,7 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     await stable('wheel-closed');
 
     await anchor.click({button:'right'});
-    await page.locator('#annotate').click();
+    await page.locator('#answer-menu').getByRole('button',{name:'批注到会话“新对话”',exact:true}).click();
     assert(await page.locator('#thread').evaluate(el=>el.classList.contains('answer-marking')));
     const marking=await stable('marking');
     assert(marking.bottom<initial.bottom-5,'The annotation status must occupy space below the reader');

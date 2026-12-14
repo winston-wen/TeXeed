@@ -1120,7 +1120,7 @@
      if(!equation)return status('当前稿中无法唯一确定这道公式，可查看批注时版本。');
      jumpToEquation({dataset:{equationTurn:turn.id,equationRef:equation.id}});return;
    }
-   if(revealFoldedTurn(turn))renderTurns();
+   const opened=revealFoldedTurn(turn);if(opened)renderTurns();
    const id=citationRow(turn,entry,replyId)?.id,row=readingRow(id),passage=row?.closest('.passage');
    if(!passage)return status('当前稿中的段落已变化，可查看批注时版本。');
    let parents=[];
@@ -1129,7 +1129,9 @@
      if(h){const level=Number(h.tagName[1]);parents=parents.filter(p=>p.level<level);parents.push({level,id:item.id});}
      if(item===passage)break;
    }
-   if(parents.some(p=>turn.sections?.[p.id])){for(const p of parents)turn.sections[p.id]=false;renderTurns();}
+   const changed=expandSections(turn,parents);
+   if(changed)renderTurns();
+   if(opened||changed)persist(current());
    scrollToReadingTarget(readingRow(id),'center');saveReading();
  }
  function prepareAiEdits(turn,rows,before,captured,reviewEquation){

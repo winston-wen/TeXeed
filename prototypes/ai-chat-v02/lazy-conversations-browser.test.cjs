@@ -49,6 +49,18 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     assert.equal(after.anchor,before.anchor);
     assert(Math.abs(after.offset-before.offset)<2);
     assert.equal(await page.locator('#composer').inputValue(),'草稿2');
+    await page.evaluate(()=>{writes.length=0;reads.length=0;});
+    await page.locator('#turn-2-99-divider').dblclick();
+    const folded=await page.evaluate(()=>({
+      keys:JSON.parse(localStorage.getItem(KEY)).conversations.map(c=>c.bodyKey),
+      bodies:writes.filter(key=>key.includes('/body/')),
+      reads:reads.filter(key=>key.includes('/body/'))
+    }));
+    assert.deepEqual(folded.reads,[]);
+    assert.deepEqual(folded.bodies,[folded.keys[2]]);
+    assert.deepEqual(folded.keys.map((key,i)=>key!==bodyKeys[i]),[false,false,true,false,false]);
+    await page.reload(); await page.waitForFunction(()=>!restoring);
+    assert.equal(await page.locator('#turn-2-99-divider .fold-number').innerText(),'[100]');
     await page.evaluate(()=>{for(const id of [...openTabs])closeTab(id);});
     await page.reload(); await page.waitForFunction(()=>!document.getElementById('closed').hidden);
     assert.deepEqual(await page.evaluate(()=>reads.filter(k=>k.includes('/body/'))),[],await page.evaluate(()=>window.lastRead));
