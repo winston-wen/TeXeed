@@ -69,7 +69,7 @@ private struct ColdReaderProbe {
         let initialHeap = heap()
         let start = ContinuousClock.now
         controller.show(root: path, selecting: "root")
-        let fences = narrowFence || mode == "fence-selection"
+        let fences = narrowFence || mode == "fence-selection" || mode == "fence-clicks"
         try await until("conversation loaded") { reader.string.contains(fences ? "合成夹具到此结束" : mode == "select" ? "丁段 fourth" : ["keys","long-select","carets","modifiers","wrap","edges","clicks","mixed","math-lines","math-wrap","math-bold","math-tall","math-selection","math-multiline","code-selection"].contains(mode) ? "阅读段落 200" : "第 11 组怎样读取？") }
         pane.layoutSubtreeIfNeeded()
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
@@ -108,6 +108,46 @@ private struct ColdReaderProbe {
                 let bitmap = try require(reader.bitmapImageRepForCachingDisplay(in:visible),"drawing surface")
                 let memory = heap(), begin = ContinuousClock.now
                 var sync = 0.0
+                if mode == "fence-clicks" {
+                    let python = text.range(of:"def total").location
+                    let long = text.range(of:"0123456789ABCDEF").location
+                    var rows = [[String:Any]]()
+                    for (token, delta) in [("total",0),(", b)",0),("    result",1),("result",2),
+                                           ("a + b",6),("return",1),("# end",0),("0123456789ABCDEF",91),("beta",0),
+                                           ("0123456789ABCDEF",95),("0123456789ABCDEF",96),("0123456789ABCDEF",150),
+                                           ("0123456789ABCDEF",162)] {
+                        let index = text.range(of:token).location + delta
+                        let start = index >= long ? long : python
+                        let glyph = manager.glyphIndexForCharacter(at:index)
+                        let line = manager.lineFragmentRect(forGlyphAt:glyph,effectiveRange:nil)
+                        let ink = manager.location(forGlyphAt:glyph)
+                        let point = NSPoint(x:reader.textContainerOrigin.x+line.minX+ink.x+(token == "a + b" ? 1 : 2.05),
+                                            y:reader.textContainerOrigin.y+line.minY+ink.y-4)
+                        try check(visible.contains(point),"offscreen fence click")
+                        for count in [2,3] {
+                            func mouse(_ type:NSEvent.EventType) -> NSEvent {
+                                NSEvent.mouseEvent(with:type,location:reader.convert(point,to:nil),modifierFlags:[],
+                                    timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,
+                                    context:nil,eventNumber:1,clickCount:count,pressure:1)!
+                            }
+                            let press = ContinuousClock.now
+                            NSApp.postEvent(mouse(.leftMouseUp),atStart:true)
+                            sendPress(mouse(.leftMouseDown))
+                            sync += milliseconds(since:press)
+                            try await Task.sleep(for:.milliseconds(30))
+                            let selected = reader.selectedRange()
+                            board.clearContents()
+                            let copy = reader.writeSelection(to:board,types:[.string]) ? board.string(forType:.string) ?? "" : ""
+                            rows.append(["range":[selected.location-start,NSMaxRange(selected)-start],"copy":copy,
+                                         "offset":viewport().minY,"focus":window.firstResponder === reader])
+                        }
+                    }
+                    let elapsed = milliseconds(since:begin), bytes = heap()-memory
+                    let controls = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+                    let data:[String:Any] = ["trace":rows,"metrics":[sync,elapsed,Double(bytes),Double(controls.count),Double(controls.filter { $0 is NSControl }.count)]]
+                    print(String(decoding:try JSONSerialization.data(withJSONObject:data),as:UTF8.self))
+                    return
+                }
                 var fragments = [[[CGFloat]]]()
                 for n in 1...((multiline || fences) ? 1 : 8) {
                     let row = text.lineRange(for:NSRange(location:cursor,length:1))

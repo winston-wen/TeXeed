@@ -8257,8 +8257,29 @@ extension NSAttributedString.Key {
     }
     private var readingSweep: ReadingSweep?
 
+    private func fenceWord(at index: Int, in block: NSRange, text: NSString) -> NSRange {
+        guard block.length > 0 else { return block }
+        let hit = min(index, block.upperBound - 1)
+        var start = max(block.location, AIComposerWords.destination(in: text, from: hit, backward: true, includeCurrent: true))
+        var end = min(block.upperBound, AIComposerWords.destination(in: text, from: hit, backward: false, includeCurrent: false))
+        // An empty line and the indentation following it form one whitespace run.
+        if text.character(at: start) == 10 {
+            while start > block.location && text.character(at: start - 1) == 10 { start -= 1 }
+            while end < block.upperBound && (text.character(at: end) == 10 || text.character(at: end) == 32) { end += 1 }
+        }
+        // For an unbroken token ending at LF, WPF selects through the fence
+        // when that break falls outside its 64 UTF-16 unit lookahead.
+        if end - hit > 64, end < block.upperBound, text.character(at: end) == 10 { end = block.upperBound }
+        return NSRange(location: start, length: end - start)
+    }
+
     private func readingWord(at index: Int, scope: NSRange, text: NSString) -> NSRange {
         var hit = min(scope.upperBound - 1, max(scope.location, index))
+        if readingSweep?.count == 2,
+           textStorage?.attribute(.texeedAnswerCodeBlock, at: hit, effectiveRange: nil) != nil,
+           let block = contextParagraph(at: hit) {
+            return fenceWord(at: hit, in: NSIntersectionRange(scope, block), text: text)
+        }
         if hit > scope.location, text.character(at: hit) == 10 { hit -= 1 }
         let start = AIComposerWords.destination(in: text, from: hit, backward: true, includeCurrent: true)
         let end = AIComposerWords.destination(in: text, from: hit, backward: false, includeCurrent: false)
@@ -8285,10 +8306,9 @@ extension NSAttributedString.Key {
             return super.selectionRange(forProposedRange: proposed, granularity: granularity)
         }
         if sweep.count == 3 {
-            var start = 0, end = 0
-            text.getParagraphStart(&start, end: nil, contentsEnd: &end,
-                                   for: NSRange(location: sweep.start, length: 0))
-            return NSIntersectionRange(sweep.scope, NSRange(location: start, length: end - start))
+            // A fenced block is a single WPF paragraph, including its internal newlines.
+            let paragraph = contextParagraph(at: sweep.start) ?? NSRange(location: sweep.start, length: 0)
+            return NSIntersectionRange(sweep.scope, paragraph)
         }
         if proposed.length == 0 {
             if sweep.count == 1 { return proposed }

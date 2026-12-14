@@ -3763,7 +3763,16 @@ $('thread').addEventListener('click',event=>{
 function readingWord(hit){
  if(hit.word)return hit.word;
  const text=hit.node.data,at=Math.min(hit.offset,text.length-1);
- return hit.word=[composerWordTarget(text,at,true,true),composerWordTarget(text,at,false,false)];
+ let start=composerWordTarget(text,at,true,true),end=composerWordTarget(text,at,false,false);
+ if(readingSweep?.count===2&&hit.node.parentElement.closest('pre')){
+  const limit=text.endsWith('\n')?text.length-1:text.length;
+  if(text[start]==='\n'){
+   while(start>0&&text[start-1]==='\n')start--;
+   while(end<limit&&(text[end]==='\n'||text[end]===' '))end++;
+  }
+  end=end-at>64&&text[end]==='\n'?limit:Math.min(end,limit);
+ }
+ return hit.word=[start,end];
 }
 $('reader').addEventListener('mousedown',event=>{
  readingSweep=null;
@@ -3818,6 +3827,11 @@ $('reader').addEventListener('mousedown',event=>{
    }
   }
  }
+ // End the previous fence selection before Chromium starts dragging it.
+ // Otherwise a subsequent triple click can lose its range on mouseup.
+ if(event.detail===1&&hit.node.parentElement.closest('pre')&&!getSelection().isCollapsed){
+  getSelection().collapse(hit.node,hit.offset);
+ }
  readingSweep={origin:hit,count:event.detail,previous:hit};
  if(event.detail<2)return;
  event.preventDefault();
@@ -3825,7 +3839,11 @@ $('reader').addEventListener('mousedown',event=>{
  if(event.detail===3){
   const block=hit.node.parentElement.closest('p,li,pre,blockquote')||hit.node.parentElement;
   const nodes=sourceTextNodes(block);
-  if(nodes.length)selection.setBaseAndExtent(nodes[0],0,nodes.at(-1),nodes.at(-1).length);
+  if(nodes.length){
+   const last=nodes.at(-1);
+   const trailing=block.matches('pre')&&last.data.endsWith('\n')?1:0;
+   selection.setBaseAndExtent(nodes[0],0,last,last.length-trailing);
+  }
  }else{
   const [start,end]=readingWord(hit);
   // A style boundary can split the trailing space from the word.
