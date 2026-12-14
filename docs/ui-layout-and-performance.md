@@ -3505,3 +3505,7 @@ Chrome 560 × 780 下，三次进度更新各等两帧，四批各取七样本�
 ### macOS 0.6.42 build 337 对齐引用只读来源框的焦点、悬停和背景
 
 来源框常态使用主题分隔线，悬停 #7EB4EA，焦点 #569DE5 优先。[测量与回归](../tests/performance-baselines/macos-ai-source-outline-20261215/)
+
+### macOS 0.6.42 build 338 修复上下文展开键的回车响应与键盘焦点框
+
+按 Tab 进入折叠标题时，四边内缩 2 DIP 绘制 1、2 虚线，按回车后仍保留焦点。[测量与回归](../tests/performance-baselines/macos-ai-disclosure-focus-20261215/)

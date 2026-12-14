@@ -328,9 +328,11 @@ import AppKit
             return true
         }
         if event.window === panel, let header = panel.firstResponder as? AIItemsDisclosure,
-           event.keyCode == 49, event.modifierFlags.intersection([.command, .control, .option, .shift, .function]).isEmpty {
+           [36, 49, 76].contains(event.keyCode),
+           event.modifierFlags.intersection([.command, .control, .option, .shift, .function]).isEmpty {
+            // The owner can otherwise consume Return as its default action.
             if event.type == .keyDown { header.keyDown(with: event) }
-            else { header.keyUp(with: event) }
+            else if event.keyCode == 49 { header.keyUp(with: event) }
             return true
         }
         guard event.type == .keyDown else { return false }
@@ -356,7 +358,10 @@ import AppKit
         if event.keyCode == 48, event.window === panel,
            event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty {
             let moved = content.moveDisclosureFocus(in: panel, reverse: event.modifierFlags.contains(.shift))
-            if moved { (panel.firstResponder as? AICheckBox)?.keyboardFocus = true }
+            if moved {
+                (panel.firstResponder as? AICheckBox)?.keyboardFocus = true
+                (panel.firstResponder as? AIItemsDisclosure)?.keyboardFocus = true
+            }
             return moved
         }
         if event.keyCode == 48, event.window === owner, let workspace,
@@ -409,6 +414,7 @@ import AppKit
                 if let button = target as? NSButton, button.isEnabled {
                     holdsOpeningCapture = false
                     (button as? AICheckBox)?.keyboardFocus = false
+                    (button as? AIItemsDisclosure)?.keyboardFocus = false
                     if !content.isCompletionButton(button) { focusInPanel(button, panel: panel) }
                     pressedButton = button
                     button.highlight(true)

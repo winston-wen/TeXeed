@@ -831,6 +831,7 @@ import CoreText
     init(_ text: String) {
         super.init(frame: .zero)
         isBordered = false
+        focusRingType = .none
         target = self
         action = #selector(toggle)
         label.font = .systemFont(ofSize: 13)
@@ -852,6 +853,14 @@ import CoreText
     override var handlesKeyboardActivation: Bool { true }
     @objc private func toggle() { fire?() }
 
+    var keyboardFocus = false { didSet { needsDisplay = true } }
+
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        keyboardFocus = false
+        return true
+    }
+
     func setLabel(_ text: String) {
         label.stringValue = text
         setAccessibilityLabel(text)
@@ -870,6 +879,14 @@ import CoreText
         if !isFlipped {
             cg.translateBy(x: 0, y: bounds.height)
             cg.scaleBy(x: 1, y: -1)
+        }
+        if keyboardFocus && window?.firstResponder === self {
+            cg.saveGState()
+            cg.setStrokeColor((label.textColor ?? .labelColor).cgColor)
+            cg.setLineWidth(1)
+            cg.setLineDash(phase: 0, lengths: [1,2])
+            cg.stroke(bounds.insetBy(dx: 2, dy: 2))
+            cg.restoreGState()
         }
         let halfWidth = (4 + 0.75 * sqrt(2.0)) / 2
         let halfHeight = (8 + 0.75 / sqrt(2.0)) / 2

@@ -81,7 +81,11 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.keyboard.press('Escape');
     assert.equal(await open('entries-dialog'),true);
     assert.equal(await focus(),'source');
-    await page.locator('[data-preview=source]').click();
+    await page.keyboard.press('Tab');
+    const contextFocus=page.locator('[data-preview=source] .items-focus');
+    assert.ok(await contextFocus.isVisible());
+    await page.keyboard.press('Enter');
+    assert.ok(await contextFocus.isVisible());
     assert.match(await page.locator('[data-entry=source] .entry-context-body').innerText(), /合成源文/);
     const formulas=await page.evaluate(()=>{
       const fixture=document.createElement('div');
