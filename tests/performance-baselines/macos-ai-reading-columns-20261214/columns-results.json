@@ -1,0 +1,257 @@
+{
+  "version": "151.0.7922.34",
+  "samples": [
+    {
+      "old": {
+        "elapsed": 147.32945800000005,
+        "cpu": 24.639999999999997,
+        "heap": 164888,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      },
+      "new": {
+        "elapsed": 149.60345800000005,
+        "cpu": 25.346,
+        "heap": 165172,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      }
+    },
+    {
+      "new": {
+        "elapsed": 147.27087500000016,
+        "cpu": 24.439,
+        "heap": 165160,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      },
+      "old": {
+        "elapsed": 146.56054199999994,
+        "cpu": 25.342,
+        "heap": 164912,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      }
+    },
+    {
+      "old": {
+        "elapsed": 145.57116700000006,
+        "cpu": 24.742,
+        "heap": 164936,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      },
+      "new": {
+        "elapsed": 147.2747919999997,
+        "cpu": 24.782000000000004,
+        "heap": 165220,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      }
+    },
+    {
+      "new": {
+        "elapsed": 151.61508300000014,
+        "cpu": 26.081,
+        "heap": 165184,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      },
+      "old": {
+        "elapsed": 144.12983399999985,
+        "cpu": 24.794,
+        "heap": 164948,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      }
+    },
+    {
+      "old": {
+        "elapsed": 147.17600000000039,
+        "cpu": 25.072,
+        "heap": 164972,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      },
+      "new": {
+        "elapsed": 150.13762499999984,
+        "cpu": 25.871000000000002,
+        "heap": 165220,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      }
+    },
+    {
+      "new": {
+        "elapsed": 149.60004200000003,
+        "cpu": 25.509,
+        "heap": 165220,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      },
+      "old": {
+        "elapsed": 144.9150410000002,
+        "cpu": 25.168999999999997,
+        "heap": 164900,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      }
+    },
+    {
+      "old": {
+        "elapsed": 145.49970799999937,
+        "cpu": 24.906000000000002,
+        "heap": 164900,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      },
+      "new": {
+        "elapsed": 149.95179199999984,
+        "cpu": 25.321,
+        "heap": 165136,
+        "visible": 72,
+        "modes": [
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "grid",
+          "contents",
+          "contents",
+          "contents",
+          "grid"
+        ]
+      }
+    }
+  ]
+}

@@ -43,7 +43,7 @@ import AppKit
         guard reader.string.contains("末段正文") else { throw Failure("Legacy fixture did not open") }
         var result: [String: [[String: Any]]] = [:]
         var paint: [[String: Any]] = []
-        let widths = ProcessInfo.processInfo.environment["TEXEED_ANCHOR_WIDTHS"]?.split(separator: ",").compactMap { Int($0) } ?? [876, 450, 876]
+        let widths = ProcessInfo.processInfo.environment["TEXEED_ANCHOR_WIDTHS"]?.split(separator: ",").compactMap { Int($0) } ?? [876, 629, 628, 450, 876]
         for (index, width) in widths.enumerated() {
             fputs("resize \(index)-\(width)\n", stderr)
             let began = index == 0 ? started : ContinuousClock.now
@@ -56,7 +56,7 @@ import AppKit
             let controls = all(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
             paint.append(["width": width, "elapsedMs": time(began), "netHeap": heap() - memory, "visibleControls": controls])
             result["\(index)-\(width)"] = targets.map { target in
-                let expected = width >= 651 && target.target == "直接子段" ? "hidden" : "source"
+                let expected = width >= 629 && target.target == "直接子段" ? "hidden" : "source"
                 var actual = "hidden"
                 var displayed = ""
                 if let (view, offset) = pane.fixtureAnchor(id: target.id, kind: target.kind), offset < view.string.utf16.count {

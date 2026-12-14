@@ -574,8 +574,9 @@ function fitInlineBranchTable(table){
  table.classList.add('inline-branch-table');table.style.minWidth='max(100%, '+total+'px)';
 }
 const readingListProjectionCache=new WeakMap();
+const minimumColumnShellWidth=621; // 629 px pane minus the shell’s 8 px leading margin.
 function wideReadingColumns(element){
- return (element.closest('.reading-shell')?.clientWidth??0)>=629;
+ return (element.closest('.reading-shell')?.getBoundingClientRect().width??0)>=minimumColumnShellWidth;
 }
 function columnBodyBlocks(group){
  const result=[];
@@ -1016,7 +1017,7 @@ function readingClipboardRange(range,fragment=range.cloneContents()){
  const firstColumn=el(range.startContainer)?.closest('[data-reading-columns]');
  const lastColumn=el(range.endContainer)?.closest('[data-reading-columns]');
  const shell=el(range.commonAncestorContainer)?.closest('.reading-shell');
- const wide=!!shell&&shell.clientWidth>=629;
+ const wide=!!shell&&wideReadingColumns(shell);
  const hasColumns=!!firstColumn||!!lastColumn||!!fragment.querySelector('[data-reading-columns]');
  if(hasColumns&&wide)fragment.querySelectorAll('.reading-column-extra').forEach(node=>node.remove());
  const wholeColumnGroup=wide&&firstColumn&&firstColumn===lastColumn&&
@@ -3441,7 +3442,8 @@ let lastReaderBounds=null,readerRounding=0,chromeScrollOffset=null;
 let lastReadingColumnsWide=null;
 new ResizeObserver(()=>{
  const bounds=readingViewport.getBoundingClientRect(),previous=lastReaderBounds;
- const columnsWide=wideReadingColumns(readingViewport),previousColumnsWide=lastReadingColumnsWide;
+ // The reader border box spans the shell, including the scrollbar.
+ const columnsWide=bounds.width>=minimumColumnShellWidth,previousColumnsWide=lastReadingColumnsWide;
  lastReadingColumnsWide=columnsWide;
  if(previousColumnsWide!==null&&columnsWide!==previousColumnsWide&&readingViewport.querySelector('[data-reading-columns]')){
   const selection=getSelection();

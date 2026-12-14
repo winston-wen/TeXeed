@@ -15,7 +15,7 @@ HISTORY = runpy.run_path(str(HERE.parent / "ai_history_bridge.py"))
 ROOT, SOURCE, BUILD = (HELPERS[key] for key in ("ROOT", "SOURCE", "build"))
 ANSWER = (HERE / "fixture.md").read_text().rstrip("\n")
 EDGE_ANSWER = (HERE / "edge-fixture.md").read_text().rstrip("\n")
-REFERENCE = ROOT / "tests/performance-baselines/macos-ai-reading-columns-20261207/kuma.json"
+REFERENCE = ROOT / "tests/performance-baselines/macos-ai-reading-columns-20261214/kuma.json"
 
 
 def main():
@@ -92,7 +92,7 @@ def main():
                     assert abs(match["x"] - target[0]) <= 0.1 and abs(match["baseline"] - target[1]) <= 0.1, (match, target)
         print("PASS native column geometry, responsive selection and clipboard")
         for item in report.get("edges", []):
-            wide = item["width"] >= 651
+            wide = item["width"] >= 629
             rows = item["rows"]
             assert ("公用列间正文。" in item["clipboard"]) != wide, item
             assert ":::" not in item["clipboard"] and "\u2063" not in item["clipboard"], item

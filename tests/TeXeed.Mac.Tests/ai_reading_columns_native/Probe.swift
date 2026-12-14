@@ -24,7 +24,7 @@ import AppKit
 
     static func run() async throws -> [String: Any] {
         let args = CommandLine.arguments
-        let window = TeXeedWindow(contentRect: NSRect(x: -1700, y: -1400, width: 876, height: 720),
+        let window = TeXeedWindow(contentRect: NSRect(x: -1700, y: -1400, width: 876, height: 727),
                                   styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         pane.applyTheme(dark: args[2] == "dark")
@@ -43,8 +43,8 @@ import AppKit
         try await Task.sleep(for: .milliseconds(140))
         if args.contains("--edges") {
             var layouts: [[String: Any]] = []
-            for width in [876, 650, 876] {
-                window.setContentSize(NSSize(width: width, height: 720))
+            for width in [876, 629, 628, 876] {
+                window.setContentSize(NSSize(width: width, height: 727))
                 pane.layoutSubtreeIfNeeded()
                 try await Task.sleep(for: .milliseconds(145))
                 let text = storage.string as NSString
@@ -78,9 +78,9 @@ import AppKit
         let labels = ["引头 Before。", "左栏 Alpha 首行。", "左栏 A2。", "右栏 Beta 首行。", "右栏 B2。", "末段 After。"]
         var measurements: [[String: Any]] = []
         var resizeMs: Double = 0
-        for width in [876, 652, 651, 650, 560, 450, 876] {
+        for width in [876, 652, 651, 650, 630, 629, 628, 560, 450, 876] {
             let resizeStart = ContinuousClock.now
-            window.setContentSize(NSSize(width: width, height: 720))
+            window.setContentSize(NSSize(width: width, height: 727))
             pane.layoutSubtreeIfNeeded()
             try await Task.sleep(for: .milliseconds(145))
             resizeMs += elapsed(resizeStart)

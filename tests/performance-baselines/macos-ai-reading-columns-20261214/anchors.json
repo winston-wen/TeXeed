@@ -1,0 +1,57 @@
+{
+  "anchors": {
+    "0-876": {
+      "same": 58,
+      "failures": []
+    },
+    "1-629": {
+      "same": 58,
+      "failures": []
+    },
+    "2-628": {
+      "same": 58,
+      "failures": []
+    },
+    "3-450": {
+      "same": 58,
+      "failures": []
+    },
+    "4-876": {
+      "same": 58,
+      "failures": []
+    }
+  },
+  "paint": [
+    {
+      "elapsedMs": 645.945417,
+      "netHeap": 7424256,
+      "visibleControls": 58,
+      "width": 876
+    },
+    {
+      "elapsedMs": 319.836459,
+      "netHeap": 9223600,
+      "visibleControls": 54,
+      "width": 629
+    },
+    {
+      "elapsedMs": 303.063,
+      "netHeap": 9384256,
+      "visibleControls": 60,
+      "width": 628
+    },
+    {
+      "elapsedMs": 323.928083,
+      "netHeap": 9820352,
+      "visibleControls": 56,
+      "width": 450
+    },
+    {
+      "elapsedMs": 322.4745,
+      "netHeap": 9896624,
+      "visibleControls": 58,
+      "width": 876
+    }
+  ],
+  "pairs": []
+}
