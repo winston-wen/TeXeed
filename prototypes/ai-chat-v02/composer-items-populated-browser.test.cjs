@@ -335,6 +335,8 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await page.locator('#attachments-button').textContent(),'附件 · 2');
     await picture.evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
     const y=()=>picture.last().evaluate(img=>img.getBoundingClientRect().top-document.querySelector('#attachments-dialog').getBoundingClientRect().top);
+    const title=await page.locator('.attachment-picture-title').boundingBox();
+    equalPosition([title.height,(await picture.first().boundingBox()).y-title.y],[17.29,23.29]);
     const before=await y();
     const remove=page.locator('#attachments-list [data-image]');
     await remove.first().click();

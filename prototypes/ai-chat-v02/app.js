@@ -3593,7 +3593,7 @@ function renderAttachments(opening=false){
    if(!opening&&!$('attachments-dialog').matches(':popover-open'))return '<li>'+check+'粘贴的图片</li>';
    const rows=file.pastedImages.map((url,n)=>'<div class="comment-picture"><button type="button" data-remove-attachment="'+index+'" data-image="'+n+'" title="移除此图片" aria-label="移除此图片">×</button>'+
     (/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url)?'<img alt="粘贴的图片" src="'+esc(url)+'">':'图片无法显示')+'</div>').join('');
-   return '<li>'+check+'<div class="attachment-pictures"><div tabindex="0" class="attachment-files"></div>粘贴的图片<div tabindex="0" class="attachment-images">'+rows+'</div></div></li>';
+   return '<li>'+check+'<div class="attachment-pictures"><div tabindex="0" class="attachment-files"></div><div class="attachment-picture-title">粘贴的图片</div><div tabindex="0" class="attachment-images">'+rows+'</div></div></li>';
   }
   return '<li>'+check+'<div class="attachment-files" tabindex="0" title="'+esc(file.name)+'">'+
    (/^data:image\/png;base64,/i.test(file.thumbnail||'')?'<img alt="图片附件：'+esc(file.name)+'" src="'+esc(file.thumbnail)+'">':'')+

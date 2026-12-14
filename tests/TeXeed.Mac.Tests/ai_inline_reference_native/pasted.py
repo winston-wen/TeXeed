@@ -4,7 +4,9 @@ import base64
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
+import zlib
 import tempfile
 
 from run import png, seed
@@ -25,7 +27,7 @@ def fixture(folder, grouped):
     return project, home, file
 
 
-def sample(binary, bridge, grouped=False, narrow=False, legacy=False):
+def sample(binary, bridge, grouped=False, narrow=False, legacy=False, check_title=True):
     folder = Path(tempfile.mkdtemp(dir=binary.parent))
     project, home, _ = fixture(folder, grouped)
     args = [binary, project, "--pasted"]
@@ -40,6 +42,19 @@ def sample(binary, bridge, grouped=False, narrow=False, legacy=False):
     (folder / "probe.log").write_text(process.stderr)
     if process.returncode or "Unable to simultaneously satisfy constraints" in process.stderr:
         raise RuntimeError(f"{folder}\n{process.stderr}")
+    if not legacy and check_title:
+        for dark, expected in (("true",(255,241,243)), ("false",(31,35,40))):
+            pdf = (project / f"title-{dark}.pdf").read_bytes()
+            assert not re.search(rb"/Subtype\s*/Image\b",pdf)
+            fills = []
+            for raw in re.findall(rb"stream\r?\n(.*?)\r?\nendstream",pdf,re.S):
+                try:
+                    data = zlib.decompress(raw)
+                except zlib.error:
+                    continue
+                fills.extend(tuple(round(float(x)*255) for x in rgb)
+                             for rgb in re.findall(rb"([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+sc\b[^/]*?\bBT\b",data))
+            assert expected in fills, (project, dark, fills)
     return json.loads(process.stdout)
 
 
@@ -74,6 +89,7 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path, help="Evidence directory printed by run.py")
     parser.add_argument("bridge", type=Path)
     parser.add_argument("--baseline-bridge", type=Path)
+    parser.add_argument("--baseline-pictures",action="store_true",help="Baseline probe also waits for pasted images")
     args = parser.parse_args()
     folder, bridge = args.folder.resolve(), args.bridge.resolve()
     repeated_remove(bridge, Path(tempfile.mkdtemp(dir=folder)))
@@ -87,7 +103,7 @@ if __name__ == "__main__":
         cases["pairs"] = []
         for i in range(8):
             runs = {"before": (folder/"baseline", args.baseline_bridge.resolve()), "candidate": (folder/"probe", bridge)}
-            pair = {v: sample(*runs[v], legacy=v == "before") for v in (runs if i % 2 else reversed(runs))}
+            pair = {v: sample(*runs[v], legacy=v == "before" and not args.baseline_pictures, check_title=v != "before") for v in (runs if i % 2 else reversed(runs))}
             if i:
                 cases["pairs"].append(pair)
     (folder/"pasted.json").write_text(json.dumps(cases, indent=2) + "\n")

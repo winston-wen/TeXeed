@@ -397,6 +397,15 @@ import CoreText
             if !previous {
                 let clip: NSScrollView = try node(popup, "ItemsScroll")
                 try matches([clip.contentView.bounds.width],[narrow ? 330 : 454])
+                let title = try need(all(body).compactMap { $0 as? AIItemsLabel }.first { $0.stringValue == "粘贴的图片" }, "Picture title")
+                for dark in [false,true] {
+                    pane.applyTheme(dark: dark)
+                    try await Task.sleep(for: .milliseconds(50))
+                    try matches(box(title,in:popup),[35,73.58,clip.contentView.bounds.width - 24,17.29])
+                    try check(title.textColor == Palette(dark: dark).chatInk, "Picture title color")
+                    try title.dataWithPDF(inside:title.bounds).write(to:URL(fileURLWithPath:root)
+                        .appendingPathComponent("title-\(dark).pdf"))
+                }
                 let survivor = pictures()[1]
                 let checkBox: NSButton = try node(popup,"AttachmentCheck.pasted-0")
                 let done = try need(all(body).compactMap { $0 as? NSButton }.first { $0.title == "完成" },"Done")
