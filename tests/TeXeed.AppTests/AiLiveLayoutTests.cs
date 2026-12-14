@@ -96,16 +96,42 @@ internal static partial class Program
                     if (Math.Abs(dotDelta) > .5 || Math.Abs(dot.ActualWidth - label.FontSize) > .1) throw new Exception("Pending dot size/ink center differs: " + dotDelta);
                 }
             }
-            var statusTimes = new List<double>(); var statusAllocations = new List<long>();
-            for (var sample = 0; sample < 9; sample++)
+            async Task<object> MeasureStatus(string first, string second)
             {
-                var allocated = GC.GetAllocatedBytesForCurrentThread(); var watch = Stopwatch.StartNew();
-                status.PendingText = sample % 2 == 0 ? "等待 AI 响应" : "正在生成回复";
-                host.UpdateLayout(); await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-                watch.Stop();
-                if (sample > 1) { statusTimes.Add(watch.Elapsed.TotalMilliseconds); statusAllocations.Add(GC.GetAllocatedBytesForCurrentThread() - allocated); }
+                var samples = new List<double>(); var allocations = new List<long>();
+                for (var sample = 0; sample < 9; sample++)
+                {
+                    var allocated = GC.GetAllocatedBytesForCurrentThread(); var watch = Stopwatch.StartNew();
+                    status.PendingText = sample % 2 == 0 ? first : second;
+                    host.UpdateLayout(); await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                    watch.Stop();
+                    if (sample > 1) { samples.Add(watch.Elapsed.TotalMilliseconds); allocations.Add(GC.GetAllocatedBytesForCurrentThread() - allocated); }
+                }
+                return new { milliseconds = samples.Order().ElementAt(3), allocatedBytes = allocations.Order().ElementAt(3), samples, allocations };
             }
-            var statusPerf = new { milliseconds = statusTimes.Order().ElementAt(3), allocatedBytes = statusAllocations.Order().ElementAt(3), samples = statusTimes, allocations = statusAllocations };
+            var statusPerf = await MeasureStatus("等待 AI 响应", "正在生成回复");
+            // A compression phase uses the existing footer. No transient messages belong in the journal.
+            var version = buffer.Version;
+            var controls = Descendants<Control>(panel).Count(control => control.IsVisible);
+            var lamp = Descendants<Ellipse>(status).Single();
+            foreach (var phase in new[] { "正在压缩较早会话（1/1）", "正在压缩工作上下文（已完成 0/3）", "正在压缩工作上下文（已完成 1/3）" })
+            {
+                buffer.Add(new("context-progress", "status", phase));
+                await WaitUntilAsync(() => status.PendingText == phase, "Compression progress did not reach the live footer.");
+                host.UpdateLayout();
+                await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                var label = Descendants<TextBlock>(status).Single();
+                var ink = GlyphInk(label, status).Select(i => i.Bounds).Aggregate(Rect.Empty, Rect.Union);
+                var box = lamp.TransformToAncestor(status).TransformBounds(new Rect(lamp.RenderSize));
+                if (buffer.Version != version || segments.Items.Count != 4 || !lamp.IsVisible ||
+                    Descendants<Control>(panel).Count(control => control.IsVisible) != controls ||
+                    string.Concat(label.Inlines.OfType<Run>().Select(run => run.Text)) != phase ||
+                    Math.Abs(box.Top + box.Height / 2 - ink.Top - ink.Height / 2) > .6)
+                    throw new Exception($"Compression progress changed the transcript, controls or indicator alignment during {phase}.");
+            }
+            Capture(host, Path.Combine(output, "live-compression.png"));
+            var progressPerf = await MeasureStatus("正在压缩工作上下文（已完成 1/3）", "正在压缩工作上下文（已完成 2/3）");
+            File.WriteAllText(Path.Combine(output, "compression-progress.json"), JsonSerializer.Serialize(new { controls, progressPerf, statusPerf }));
             ((Button)panel.FindName("StopButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await request.WaitAsync(TimeSpan.FromSeconds(5));
             var code = new MarkdownView { ChatMode = true, SourceLink = _ => { }, Markdown = "已修改 `preamble.tex` 中的模板。\n\n用 `main.tex` 编译。普通 `check` 代码。" };
             host.Width = 860; host.Content = code; host.UpdateLayout(); await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle); host.UpdateLayout();

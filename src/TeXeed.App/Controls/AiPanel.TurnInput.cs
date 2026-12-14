@@ -110,6 +110,16 @@ public partial class AiPanel
                                     RefreshInputReplyStatus(view);
                             });
                     }, connectionIdentity: connection.Identity, permission: approved, contextWindow: model.ContextWindow, memory: book.Active.ContextMemory, steering: _steering,
+                    compacted: state =>
+                    {
+                        // The resumed turn changes as soon as the reply is appended. Only cache its stable prefix.
+                        if (state.TurnIds.Length < history.Length)
+                            Dispatcher.Invoke(() =>
+                            {
+                                if (_generation == generation && !_disposed && ReferenceEquals(_continuingInputTurn, running))
+                                    book.Active.ContextMemory = state;
+                            });
+                    },
                     usage: measured => Dispatcher.BeginInvoke(() =>
                     {
                         if (_generation == generation && !_disposed) { book.Active.ContextUsage = measured; UpdateContextUsage(); }

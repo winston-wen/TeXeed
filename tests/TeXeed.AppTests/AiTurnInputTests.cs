@@ -301,8 +301,40 @@ internal static partial class Program
             Check(resumedRead.Contains("用户另存的整理草稿。") && resumedRead.Contains("新追加的续答。") && reopened.UserRevisionDraft == null &&
                 reopened.Answer.Contains("clarification") && reopened.RevisionHistory![^1].Author == "user", "Finishing a legacy draft removed its question or continuation");
             await CheckInputJournalAsync(output);
+            await CheckInputCompactionAsync(output);
             Console.WriteLine("WPF/HTTP: waiting, persisted selection, confirmation, non-final turn continuation, repeated field ID, draft isolation, ordinary exercises, fallback and cancellation passed.");
         }
         finally { host.Content = null; host.Close(); }
+    }
+
+    private static async Task CheckInputCompactionAsync(string output)
+    {
+        var project = Path.Combine(output, "input-compression.tex");
+        var book = new AiNotebook();
+        for (var i = 0; i < 6; i++) book.Turns.Add(new AiTurn("旧问题" + i, new string('甲', 3200)) { Collapsed = true });
+        var prompt = new AiSegment { Kind = "final", Text = "选哪条？{{text:path}}" };
+        var question = AiTurnInput.WithQuestion(new AiTurn("请继续解释", prompt.Text) { Segments = [prompt] }, [prompt]);
+        AiForms.SetDraft(question, "text", "path", "method-B");
+        book.Turns.Add(question);
+        AiStorage.Save(project, book);
+        var server = new CompactionHandler();
+        using var panel = new AiPanel(new AiConnection(server));
+        var models = (ComboBox)panel.Settings.FindName("Models");
+        models.ItemsSource = new[] { new AiModel("fixture", "续答压缩") { ContextWindow = 32768 } };
+        models.SelectedIndex = 0;
+        var store = await AiWorkspaceStore.LoadAsync(project);
+        panel.Bind(store, book.Active.Id);
+        await panel.ConfirmTurnInputAsync(store.View(book.Active.Id).Turns.Last());
+        var saved = AiStorage.Load(project);
+        if (saved.Active.ContextMemory is not { TurnIds.Length: > 0 } memory || memory.TurnIds.Contains(question.Id) ||
+            server.Summaries == 0 || !server.LastInput.Contains("method-B") || saved.Turns.Last().AnsweredAt is null)
+            throw new InvalidOperationException("Confirmation did not cache the stable history independently of the resumed answer.");
+        var summaries = server.Summaries;
+        panel.Bind(await AiWorkspaceStore.LoadAsync(project), book.Active.Id);
+        ((TextBox)panel.FindName("Composer")).Text = "继续";
+        await panel.SubmitAsync();
+        if (server.Summaries != summaries || !server.LastInput.Contains("保留正文") || !server.LastInput.Contains("method-B") ||
+            !server.LastInput.Contains("继续工作。") || server.NormalRequests != 2)
+            throw new InvalidOperationException("Reopening after confirmation lost the latest turn or repeated compression.");
     }
 }
