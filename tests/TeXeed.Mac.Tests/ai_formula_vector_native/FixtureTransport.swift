@@ -1,8 +1,13 @@
 import AppKit
 
+struct Palette {
+    let editor: NSColor
+    let dark: Bool
+}
+
 // The isolated math probe has no branch toolbar or source-code runs.
 @MainActor enum AIBranchNavigationTypography {
-    static func withChineseFallback(_ font: NSFont) -> NSFont { font }
+    static func withChineseFallback(_ font: NSFont, light: Bool = false) -> NSFont { font }
 }
 
 // Replay the exact two payloads emitted by the published TeX bridge.

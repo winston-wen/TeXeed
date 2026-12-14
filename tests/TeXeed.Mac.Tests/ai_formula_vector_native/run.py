@@ -92,7 +92,8 @@ def verify(directory, previous):
 
 
 def build(sources, target, cache):
-    subprocess.run(["swiftc", "-module-cache-path", cache, "-swift-version", "5", "-parse-as-library",
+    legacy = ["-D", "LEGACY_FORMULA_LINK"] if "let linkWidth:" in (sources / "AIReadingMath.swift").read_text() else []
+    subprocess.run(["swiftc", *legacy, "-module-cache-path", cache, "-swift-version", "5", "-parse-as-library",
                     HERE / "FixtureTransport.swift", *(sources / name for name in FILES),
                     *(sources / name for name in OPTIONAL_FILES if (sources / name).is_file()), HERE / "Probe.swift",
                     "-o", target], check=True, timeout=90)

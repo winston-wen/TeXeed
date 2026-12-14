@@ -159,6 +159,22 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
   await page.keyboard.press('End');
   const [offsetEnd] = await position();
   assert.ok(offsetEnd > 0);
+  for(const [key,offset,start,end] of [
+   ['Shift+ArrowLeft',offsetEnd,130,131],['ArrowLeft',offsetEnd,130,130],
+   ['Home',0,0,0],['Shift+End',offsetEnd,0,131],['ArrowRight',offsetEnd,131,131],
+   ['Control+a',offsetEnd,0,131],['ArrowLeft',0,0,0],['Control+a',0,0,131]
+  ]){
+   await page.keyboard.press(key);
+   assert.deepEqual(await position(),[offset,start,end],key);
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'composer');
+  await page.keyboard.press('Control+f');
+  assert.deepEqual(await position(),[offsetEnd,0,131]);
+  await page.keyboard.press('End');
+  await page.keyboard.press('Shift+Home');
+  assert.deepEqual(await position(),[0,0,131]);
+  await page.keyboard.press('End');
   await next.click();
   assert.equal((await position())[0], offsetEnd);
   await page.keyboard.press('Control+f');

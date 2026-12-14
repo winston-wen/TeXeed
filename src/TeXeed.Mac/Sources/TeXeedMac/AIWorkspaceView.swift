@@ -6791,8 +6791,9 @@ private extension NSAttributedString.Key {
             readingArea.install(bar)
             searchBar = bar
         }
+        let reopening = searchBar?.isHidden == true
         setSearchVisible(true)
-        searchBar?.focus()
+        searchBar?.focus(reopening: reopening)
     }
 
     @discardableResult

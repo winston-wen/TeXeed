@@ -53,8 +53,8 @@ import CoreText
         next.apply(palette)
     }
 
-    func focus() {
-        query.selectSearchQuery()
+    func focus(reopening: Bool) {
+        query.selectSearchQuery(reopening: reopening)
     }
 
     func clear() { query.clearSearchQuery() }

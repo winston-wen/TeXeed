@@ -283,6 +283,52 @@ private struct ConversationSearchProbe {
             report["paste"] = active.string
             report["pasteRange"] = [active.selectedRange().location, active.selectedRange().length]
             report["longMetrics"] = [elapsed(since: begin), Double(mallocBytes() - heap), Double(visibleControls(left))]
+            // Read the insertion coordinates from the installed field editor after
+            // horizontal scrolling and the field's delayed layout have both settled.
+            let keyBegin = time(), keyHeap = mallocBytes()
+            var navigation: [[CGFloat]] = []
+            func recordKey(_ code: UInt16, _ chars: String, _ flags: NSEvent.ModifierFlags = []) async throws {
+                try key(code, chars, flags)
+                try await Task.sleep(for: .milliseconds(45))
+                let current = try get(field.currentEditor() as? NSTextView, "query navigation")
+                let range = current.selectedRange()
+                func x(_ index: Int) -> CGFloat {
+                    let rect = current.firstRect(forCharacterRange: NSRange(location: index, length: 0),
+                                                 actualRange: nil)
+                    return left.convert(window.convertFromScreen(rect), from: nil).minX
+                }
+                navigation.append([CGFloat(range.location), CGFloat(range.length), current.visibleRect.minX,
+                                   x(range.location), x(NSMaxRange(range)), frame(current)[1] + current.textContainerOrigin.y,
+                                   frame(current)[0] + current.textContainerOrigin.x + 2])
+            }
+            try enter(longQuery, into: field)
+            try await recordKey(119, "\u{f72b}")
+            try await recordKey(123, "\u{f702}", .shift)
+            try await recordKey(123, "\u{f702}")
+            try await recordKey(115, "\u{f729}")
+            try await recordKey(119, "\u{f72b}", .shift)
+            try await recordKey(124, "\u{f703}")
+            try await recordKey(0, "a", .control)
+            try await recordKey(123, "\u{f702}")
+            try await recordKey(0, "a", .control)
+            try key(53,"\u{1b}")
+            try check(focused() == "composer", "Escape did not return to the composer")
+            _ = try search(left)
+            try await capture("reopenedLong")
+            try await recordKey(119, "\u{f72b}")
+            try await recordKey(115, "\u{f729}", .shift)
+            try enter("合成 abc", into: field)
+            try await recordKey(119, "\u{f72b}")
+            try await recordKey(115, "\u{f729}")
+            report["navigation"] = navigation
+            report["keyMetrics"] = [elapsed(since: keyBegin), Double(mallocBytes() - keyHeap), Double(visibleControls(left))]
+            try key(53,"\u{1b}")
+            try await Task.sleep(for: .milliseconds(50))
+            try key(3, "f", .control)
+            report["findShortcut"] = [focused(), count.stringValue, field.stringValue]
+            if focused() != "query" { _ = try search(left) }
+            try check(views(right).compactMap { $0 as? AIMessageSearchBar }.allSatisfy(\.isHidden),
+                      "Search shortcut leaked into the other pane")
             // Exercise both limits after TextKit has laid out the unfolded third turn.
             for open in [true, false] {
                 if !open { try key(53,"\u{1b}") }

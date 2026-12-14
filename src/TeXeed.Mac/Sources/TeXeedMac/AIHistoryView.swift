@@ -893,12 +893,12 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
         horizontalOffset = 0
     }
 
-    func selectSearchQuery() {
+    func selectSearchQuery(reopening: Bool) {
         let offset = (currentEditor() as? AIHistoryEditor)?.visibleRect.minX ?? horizontalOffset
         window?.makeFirstResponder(self)
         guard let editor = currentEditor() as? AIHistoryEditor else { return }
         editor.selectAll(nil)
-        editor.fit(in: self, restoring: offset)
+        editor.fit(in: self, restoring: reopening ? .greatestFiniteMagnitude : offset)
     }
     var maximumLength: Int?
 
@@ -1052,6 +1052,13 @@ private final class AIHistoryEditor: NSTextView, @preconcurrency NSLayoutManager
     }
 
     override func keyDown(with event: NSEvent) {
+        let field = superview?.superview as? AIHistoryField
+        let modifiers = event.modifierFlags.intersection([.control, .command, .option, .shift])
+        if let field, field.superview is AIMessageSearchBar, !hasMarkedText(),
+           modifiers == .control, event.charactersIgnoringModifiers?.lowercased() == "a" {
+            field.selectSearchQuery(reopening: false)
+            return
+        }
         if !hasMarkedText(), event.modifierFlags.intersection([.control, .command, .option]).isEmpty,
            event.keyCode == 115 || event.keyCode == 119 {
             let extend = event.modifierFlags.contains(.shift)
@@ -1060,7 +1067,14 @@ private final class AIHistoryEditor: NSTextView, @preconcurrency NSLayoutManager
             } else {
                 if extend { moveToEndOfLineAndModifySelection(nil) } else { moveToEndOfLine(nil) }
             }
-            if let field = superview?.superview as? AIHistoryField { fit(in: field) }
+            if let field {
+                // A selection has two endpoints. Reveal the one moved by the key.
+                if extend, field.superview is AIMessageSearchBar {
+                    fit(in: field, restoring: event.keyCode == 115 ? 0 : .greatestFiniteMagnitude)
+                } else {
+                    fit(in: field)
+                }
+            }
             return
         }
         super.keyDown(with: event)

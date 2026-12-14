@@ -66,6 +66,27 @@ def sample(binary, bridge, narrow, light, *, baseline=False):
         for state in ("open", "closed"):
             for edge in ("Top", "Bottom"):
                 assert abs(result[state + edge + "Gap"]) < 0.005
+    if not baseline:
+        assert result["findShortcut"] == ["query", "1/2", "合成 abc"]
+        right = 287.22 if narrow else 767.22
+        limit = 601.28 if narrow else 121.28
+        # KUMA 0.6.39. A selected range has no visible caret. The insertion
+        # coordinate reported by AppKit is the center of the 1-point caret.
+        states = [(131, 0, limit, right), (130, 1, limit, None), (130, 0, limit, right - 13),
+                  (0, 0, 0, 30.5), (0, 131, limit, None), (131, 0, limit, right),
+                  (0, 131, limit, None), (0, 0, 0, 30.5), (0, 131, 0, None),
+                  (131, 0, limit, right), (0, 131, 0, None), (6, 0, 0, 82.5), (0, 0, 0, 30.5)]
+        for index, (step, expected) in enumerate(zip(result["navigation"], states, strict=True)):
+            start, length, offset, caret = expected
+            assert step[:2] == [start, length], (index, step)
+            assert abs(step[2] - offset) < 0.26, (index, step)
+            assert abs(step[5] - 42.29) < 0.005
+            assert abs(step[6] - (31 - offset)) < 0.005, (index, step)
+            if caret is not None:
+                assert abs(step[3] - 0.5 - caret) < 0.005, (index, step)
+        reopened = result["reopenedLong"]
+        assert reopened[2][2:] == [0, 131] and abs(reopened[2][0] - limit) < 0.26, reopened
+        assert abs(result["reopenedLongText"][0] - (31 - limit)) < 0.005
     markers = {"editing": b"2 12.547 Tm", "counter": b"0 14.027 Tm",
                "idle": b"11 19.547 Tm", "next": b"9.493 cm", "previous": b"9.493 cm"}
     if result["frames"][1][3] == 30.25:
@@ -108,16 +129,22 @@ def compare(candidate, baseline, bridge, count):
     versions = {"baseline": baseline, "candidate": candidate}
     for index in range(count + 1):
         order = list(versions) if index % 2 == 0 else list(reversed(versions))
-        pair = {name: sample(versions[name], bridge, True, False, baseline=name == "baseline")["longMetrics"]
+        pair = {name: sample(versions[name], bridge, True, False, baseline=name == "baseline")
                 for name in order}
         if index:
             pairs.append(pair)
+    for metric, filename in (("longMetrics", "long.json"), ("keyMetrics", "keys.json")):
+        summarize(candidate.parent / filename, [{k: v[metric] for k,v in p.items()} for p in pairs])
+
+
+def summarize(path, pairs):
+    versions = ("baseline", "candidate")
     medians = {name: [statistics.median(p[name][i] for p in pairs) for i in range(3)] for name in versions}
     medians["pairedDelta"] = [statistics.median(p["candidate"][i] - p["baseline"][i] for p in pairs)
                               for i in range(3)]
     metrics = {"fields": ["milliseconds", "netLiveMallocBytes", "visibleControls"],
                "pairs": pairs, "medians": medians}
-    (candidate.parent / "long.json").write_text(json.dumps(metrics, indent=2) + "\n")
+    path.write_text(json.dumps(metrics, indent=2) + "\n")
     print(medians)
 
 

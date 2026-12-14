@@ -2434,6 +2434,13 @@ for(const element of [composerBadges,$('composer-workspace')])composerToolbarCon
 const findField=$('search-input');
 let findOffset=0;
 findField.oninput=search;
+findField.addEventListener('keydown',event=>{
+ if(event.isComposing||!event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.key.toLowerCase()!=='a')return;
+ event.preventDefault();
+ const offset=findField.scrollLeft;
+ findField.select();
+ findField.scrollLeft=offset;
+});
 findField.addEventListener('blur',()=>{
  const value=findField.value;
  findOffset=findField.scrollLeft;
@@ -2558,9 +2565,10 @@ document.addEventListener('keydown',e=>{
   if(activeView==='history')$('history-search').focus();
   else if(!$('chat').hidden){
    cancelReadingRestore();
+   const reopening=$('search').hidden;
    if(document.activeElement===findField)findOffset=findField.scrollLeft;
    $('search').hidden=false;findField.focus({preventScroll:true});findField.select();
-   findField.scrollLeft=findOffset;
+   findField.scrollLeft=reopening?findField.scrollWidth:findOffset;
   }
  }
  if(e.altKey&&key==='a'){e.preventDefault();showAiMenu();return;}

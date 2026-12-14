@@ -54,8 +54,13 @@ enum FormulaVectorProbe {
             math.preview(displaySpec) { continuation.resume(returning: $0) }
         }
         _ = try need(resolvedDisplay, "Could not load display formula")
+        #if LEGACY_FORMULA_LINK
+        let row = AIFormulaGroup.DisplayRow(numberWidth: 22, linkWidth: 0)
+        #else
+        let row = AIFormulaGroup.DisplayRow(numberWidth: 22)
+        #endif
         let displayGroup = AIFormulaGroup(displaySpec, source: "$$" + displaySpec.source + "$$",
-                                          wraps: false, displayRow: .init(numberWidth: 22, linkWidth: 0))
+                                          wraps: false, displayRow: row)
         let fullDisplay = math.attributedFormula(displayGroup, color: ink, attributes: [.font: AIReadingTypography.body])
         let display = try need(fullDisplay.attribute(.attachment, at: 0, effectiveRange: nil) as? AIReadingDisplayFormulaAttachment,
                                "No native display attachment")

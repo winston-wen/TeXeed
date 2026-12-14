@@ -424,6 +424,14 @@ class TeXeedWindow: NSWindow {
                 }
             }
             if onKeyDown?(event) == true { return }
+            if event.modifierFlags.intersection([.control, .shift, .option, .command]) == .control,
+               event.charactersIgnoringModifiers?.lowercased() == "f",
+               attachedSheet == nil, NSApp.modalWindow == nil,
+               (firstResponder as? NSTextView)?.hasMarkedText() != true,
+               let pane = AIWorkspaceView.focused(in: self) {
+                pane.showSearch()
+                return
+            }
             if event.keyCode == 53, onCancelPointerGesture?() == true { return }
             if event.keyCode == 53, attachedSheet == nil, NSApp.modalWindow == nil,
                AIWorkspaceView.focused(in: self)?.closeSearchIfVisible() == true { return }
