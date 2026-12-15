@@ -1,0 +1,2876 @@
+{
+  "baseline": "380028ad",
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 548032,
+        "filterMs": 11.433541,
+        "filterSettledMs": 81.495166,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 344.977292,
+        "openPanelMs": 11.466875,
+        "openSettledHeap": 1516960,
+        "openSettledMs": 71.946,
+        "pageControls": 34,
+        "pageHeap": 256656,
+        "pageMs": 0.022125,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 60.461416,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1343328,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 2.064083,
+        "reopenFilteredNetHeap": 224944,
+        "restControls": 20,
+        "restNetHeap": 7777456,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.248041,
+        "tableCommitNetHeap": -303664,
+        "tableCommitSettledMs": 38.0465,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      },
+      "baseline": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 536496,
+        "filterMs": 11.948958,
+        "filterSettledMs": 82.012792,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 341.062875,
+        "openPanelMs": 12.126584,
+        "openSettledHeap": 1517328,
+        "openSettledMs": 73.643042,
+        "pageControls": 34,
+        "pageHeap": 253104,
+        "pageMs": 0.022,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 64.079042,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1342096,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.460708,
+        "reopenFilteredNetHeap": 211120,
+        "restControls": 20,
+        "restNetHeap": 7800352,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.272209,
+        "tableCommitNetHeap": -314352,
+        "tableCommitSettledMs": 45.374584,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      }
+    },
+    {
+      "baseline": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 490368,
+        "filterMs": 11.387417,
+        "filterSettledMs": 81.442042,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 332.39425,
+        "openPanelMs": 11.643125,
+        "openSettledHeap": 1562416,
+        "openSettledMs": 77.144958,
+        "pageControls": 34,
+        "pageHeap": 258336,
+        "pageMs": 0.024834,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 64.075459,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1348880,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.972708,
+        "reopenFilteredNetHeap": 222944,
+        "restControls": 20,
+        "restNetHeap": 7771520,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.242333,
+        "tableCommitNetHeap": -302624,
+        "tableCommitSettledMs": 45.348417,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      },
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 527056,
+        "filterMs": 10.654417,
+        "filterSettledMs": 71.43525,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 336.530542,
+        "openPanelMs": 12.232417,
+        "openSettledHeap": 1537264,
+        "openSettledMs": 73.088542,
+        "pageControls": 34,
+        "pageHeap": 266128,
+        "pageMs": 0.023583,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 64.086333,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1358656,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.356833,
+        "reopenFilteredNetHeap": 224128,
+        "restControls": 20,
+        "restNetHeap": 7777984,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.297541,
+        "tableCommitNetHeap": -301136,
+        "tableCommitSettledMs": 45.40225,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      }
+    },
+    {
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 515104,
+        "filterMs": 16.141625,
+        "filterSettledMs": 86.119791,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 390.732125,
+        "openPanelMs": 12.927166,
+        "openSettledHeap": 1528864,
+        "openSettledMs": 81.721166,
+        "pageControls": 34,
+        "pageHeap": 276608,
+        "pageMs": 0.0255,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 70.091084,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1350160,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.68075,
+        "reopenFilteredNetHeap": 216032,
+        "restControls": 20,
+        "restNetHeap": 7791040,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.25175,
+        "tableCommitNetHeap": -304064,
+        "tableCommitSettledMs": 45.369125,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      },
+      "baseline": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 490704,
+        "filterMs": 11.780916,
+        "filterSettledMs": 81.832958,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 318.4655,
+        "openPanelMs": 10.730333,
+        "openSettledHeap": 1551568,
+        "openSettledMs": 71.854,
+        "pageControls": 34,
+        "pageHeap": 462448,
+        "pageMs": 0.020041,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 63.217083,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1347552,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.298541,
+        "reopenFilteredNetHeap": 224432,
+        "restControls": 20,
+        "restNetHeap": 7776736,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.230416,
+        "tableCommitNetHeap": -306768,
+        "tableCommitSettledMs": 36.859458,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      }
+    },
+    {
+      "baseline": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 529504,
+        "filterMs": 11.418,
+        "filterSettledMs": 81.465792,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 309.083125,
+        "openPanelMs": 10.320125,
+        "openSettledHeap": 1550848,
+        "openSettledMs": 70.746125,
+        "pageControls": 34,
+        "pageHeap": 631872,
+        "pageMs": 0.019958,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 63.875541,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1356208,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.330958,
+        "reopenFilteredNetHeap": 212640,
+        "restControls": 20,
+        "restNetHeap": 7785344,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.287875,
+        "tableCommitNetHeap": -308160,
+        "tableCommitSettledMs": 45.342416,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      },
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 512768,
+        "filterMs": 9.7815,
+        "filterSettledMs": 76.805375,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 321.0875,
+        "openPanelMs": 10.699,
+        "openSettledHeap": 1530240,
+        "openSettledMs": 72.114917,
+        "pageControls": 34,
+        "pageHeap": 641824,
+        "pageMs": 0.020416,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 61.835041,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1358144,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.368792,
+        "reopenFilteredNetHeap": 212048,
+        "restControls": 20,
+        "restNetHeap": 7780800,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.234416,
+        "tableCommitNetHeap": -316048,
+        "tableCommitSettledMs": 45.308958,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      }
+    },
+    {
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 503344,
+        "filterMs": 11.131333,
+        "filterSettledMs": 76.224583,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 331.540333,
+        "openPanelMs": 10.667042,
+        "openSettledHeap": 1527168,
+        "openSettledMs": 71.857834,
+        "pageControls": 34,
+        "pageHeap": 640144,
+        "pageMs": 0.019958,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 67.947125,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1348224,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.399917,
+        "reopenFilteredNetHeap": 224672,
+        "restControls": 20,
+        "restNetHeap": 7779408,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.240959,
+        "tableCommitNetHeap": -303920,
+        "tableCommitSettledMs": 45.121875,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      },
+      "baseline": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 543712,
+        "filterMs": 11.777042,
+        "filterSettledMs": 81.863083,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 321.468792,
+        "openPanelMs": 10.389041,
+        "openSettledHeap": 1522176,
+        "openSettledMs": 74.731791,
+        "pageControls": 34,
+        "pageHeap": 644928,
+        "pageMs": 0.022083,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 65.378333,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1349936,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.538875,
+        "reopenFilteredNetHeap": 224480,
+        "restControls": 20,
+        "restNetHeap": 7792048,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.227459,
+        "tableCommitNetHeap": -320016,
+        "tableCommitSettledMs": 45.279542,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      }
+    },
+    {
+      "baseline": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 472192,
+        "filterMs": 10.812125,
+        "filterSettledMs": 77.449292,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 323.041334,
+        "openPanelMs": 10.395083,
+        "openSettledHeap": 1560896,
+        "openSettledMs": 71.669666,
+        "pageControls": 34,
+        "pageHeap": 478304,
+        "pageMs": 0.020167,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 61.16325,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1351440,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.489708,
+        "reopenFilteredNetHeap": 223536,
+        "restControls": 20,
+        "restNetHeap": 7766736,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.227041,
+        "tableCommitNetHeap": -329856,
+        "tableCommitSettledMs": 45.313916,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      },
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 476096,
+        "filterMs": 10.580375,
+        "filterSettledMs": 72.551916,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 321.605375,
+        "openPanelMs": 10.545417,
+        "openSettledHeap": 1559952,
+        "openSettledMs": 71.052834,
+        "pageControls": 34,
+        "pageHeap": 278256,
+        "pageMs": 0.022875,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 64.083959,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1353504,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.353541,
+        "reopenFilteredNetHeap": 213168,
+        "restControls": 20,
+        "restNetHeap": 7765776,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.23975,
+        "tableCommitNetHeap": -312464,
+        "tableCommitSettledMs": 45.337416,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      }
+    },
+    {
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 551520,
+        "filterMs": 10.527291,
+        "filterSettledMs": 80.576625,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 322.958167,
+        "openPanelMs": 10.604542,
+        "openSettledHeap": 1513792,
+        "openSettledMs": 77.043958,
+        "pageControls": 34,
+        "pageHeap": 644720,
+        "pageMs": 0.020875,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 60.946708,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1343920,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.379042,
+        "reopenFilteredNetHeap": 211904,
+        "restControls": 20,
+        "restNetHeap": 7785168,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.235792,
+        "tableCommitNetHeap": -308400,
+        "tableCommitSettledMs": 45.32,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      },
+      "baseline": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          771.3199999999999,
+          318.2095,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "completion": [
+          5,
+          0
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          671.3199999999999,
+          363.2095,
+          36,
+          36
+        ],
+        "empty": [
+          13,
+          119.16,
+          334,
+          15.960000000000008
+        ],
+        "emptyControls": 23,
+        "emptyPanel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          148.12
+        ],
+        "filterHeap": 513472,
+        "filterMs": 11.660875,
+        "filterSettledMs": 81.716792,
+        "font": "Sarasa-Mono-SC-Light",
+        "geometry": {
+          "clip": [
+            14,
+            114.16,
+            318,
+            116
+          ],
+          "heading": [
+            13,
+            13,
+            334,
+            19.950000000000003
+          ],
+          "order": [
+            227,
+            87.2,
+            120,
+            21.959999999999994
+          ],
+          "query": [
+            13,
+            40.95,
+            334,
+            30.25
+          ],
+          "row0": [
+            14,
+            114.16,
+            318,
+            39.28999999999999
+          ],
+          "row1": [
+            14,
+            153.45000000000002,
+            318,
+            39.28999999999999
+          ]
+        },
+        "hint": [
+          22,
+          48.095,
+          321,
+          15.960000000000008
+        ],
+        "hintHidden": true,
+        "keyboard": {
+          "backtabCompletes": true,
+          "clickKeepsComposer": true,
+          "composerEscapeFocusBall": true,
+          "escapeFocusBall": true,
+          "escapeKeepsScroll": true,
+          "resetQuery": true,
+          "tableJumpFocusWindow": true,
+          "tableReturnJumps": true,
+          "toggleKeepsBall": true
+        },
+        "mouseJumpTopInset": 24,
+        "narrowSorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "openMs": 360.815333,
+        "openPanelMs": 10.612709,
+        "openSettledHeap": 1530416,
+        "openSettledMs": 74.955417,
+        "pageControls": 34,
+        "pageHeap": 610672,
+        "pageMs": 0.025167,
+        "pages": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            78.58
+          ],
+          [
+            5,
+            157.16
+          ],
+          [
+            4,
+            157.16
+          ]
+        ],
+        "pageSettledMs": 64.089292,
+        "panel": [
+          400.31999999999994,
+          318.2095,
+          360,
+          244.16
+        ],
+        "panelControls": 31,
+        "panelNetHeap": 1354080,
+        "popup": [
+          -0.31999999999993634,
+          21.59050000000002,
+          120,
+          54
+        ],
+        "queryJumpFocusWindow": true,
+        "reopenFilteredMs": 1.406875,
+        "reopenFilteredNetHeap": 223872,
+        "restControls": 20,
+        "restNetHeap": 7773728,
+        "scrollAfter": 1554,
+        "scrollBefore": 1554,
+        "selectedAfterReopen": 3,
+        "sorter": [
+          227,
+          87.2,
+          120,
+          21.959999999999994
+        ],
+        "tableCommitMs": 0.238417,
+        "tableCommitNetHeap": -307344,
+        "tableCommitSettledMs": 45.366,
+        "tailAfter": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "tailBefore": [
+          290.07932211637717,
+          244.95263721068932,
+          199.82595230500146
+        ],
+        "targetTopInset": 24,
+        "text": [
+          11,
+          19.547,
+          16.25
+        ],
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      }
+    }
+  ]
+}

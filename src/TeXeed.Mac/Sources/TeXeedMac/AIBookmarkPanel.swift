@@ -330,6 +330,22 @@ import AppKit
         }
     }
 
+    func traverseList(reverse: Bool, reader: NSView) -> Bool {
+        guard let window else { return false }
+        if window.firstResponder === table {
+            if reverse { return window.makeFirstResponder(order) }
+            let index = table.selectedRow
+            guard matches.indices.contains(index) else { return false }
+            table.reveal(index)
+            guard let cell = table.view(atColumn:0,row:index,makeIfNecessary:true) as? AIBookmarkCell else { return false }
+            return window.makeFirstResponder(cell.remove)
+        }
+        if let remove = window.firstResponder as? BookmarkDeleteButton, remove.isDescendant(of:table) {
+            return window.makeFirstResponder(reverse ? table : reader)
+        }
+        return false
+    }
+
     var canLeaveOrder: Bool {
         window?.firstResponder === order && orderPopup?.isOpen != true && matches.isEmpty
     }
@@ -543,6 +559,11 @@ import AppKit
     }
 }
 
+@MainActor private final class BookmarkDeleteButton: AIBranchNavigationButton {
+    override var acceptsFirstResponder: Bool { isEnabled }
+    override var handlesKeyboardActivation: Bool { true }
+}
+
 @MainActor private final class AIBookmarkCell: NSTableCellView {
     private final class Dock: NSView {
         override var isFlipped: Bool { true }
@@ -553,7 +574,7 @@ import AppKit
     }
     private let dock = Dock()
     private let label = AIHistoryLabel(labelWithString: "")
-    private let remove = AIBranchNavigationButton("×", fire: {})
+    let remove = BookmarkDeleteButton("×", fire: {})
     private static let removeWidth = 10 + AIBranchNavigationTypography.advance("×", size: 13)
 
     override init(frame frameRect: NSRect) {

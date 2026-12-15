@@ -486,6 +486,13 @@ import AppKit
         coldBall.performClick(nil)
         coldBall.performClick(nil)
         let small = try need(find("TeXeed.AIBookmarkPanel",in:pane,as:NSView.self),"missing reopened panel")
+        _ = window.makeFirstResponder(coldOrder)
+        try check(pane.moveConversationFocus(reverse:false) && window.firstResponder is NSTableView,"missing list stop")
+        try check(pane.moveConversationFocus(reverse:false) && (window.firstResponder as? NSButton)?.title == "×","missing delete stop")
+        try check(pane.moveConversationFocus(reverse:true) && window.firstResponder is NSTableView,"reverse to list")
+        try check(pane.moveConversationFocus(reverse:true) && window.firstResponder === coldOrder,"reverse to order")
+        for _ in 0..<3 { try check(pane.moveConversationFocus(reverse:false),"list tab") }
+        try check(window.firstResponder is AIReadingTextView,"delete tab missed reader")
         small.setFrameSize(NSSize(width:360,height:176.71))
         small.layoutSubtreeIfNeeded()
         let outer = try need(find("TeXeed.AIBookmarkOuterRail",in:small,as:NSScroller.self),"missing outer rail")

@@ -114,7 +114,7 @@ import AppKit
             if window?.firstResponder === ball { return panel.enterSearch() }
             if panel.canLeaveOrder { return window?.makeFirstResponder(reader) == true }
         }
-        return panel.moveFocusFromOrder(reverse:reverse)
+        return panel.moveFocusFromOrder(reverse:reverse) || panel.traverseList(reverse:reverse, reader:reader)
     }
 
     @objc private func toggle() {

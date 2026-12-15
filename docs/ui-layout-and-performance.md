@@ -3669,3 +3669,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 378 补齐书签弹层无匹配时的焦点顺序
 
 弹层打开时浮球 Tab 先进入搜索框，再从无结果的排序框进入阅读区。搜索框在矮窗口被裁切时先揭示。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-panel-focus-20261215/)
+
+### macOS 0.6.42 build 379 对齐书签行和移除按钮的键盘遍历
+
+从排序框按 Tab 进入列表选中行，再进入该行的 ×，接着进入阅读区。Shift+Tab 由按钮返回列表，再返回排序框。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-row-focus-20261215/)

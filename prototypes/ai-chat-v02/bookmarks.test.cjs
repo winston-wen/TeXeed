@@ -63,6 +63,12 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  assert.equal(await ball.evaluate(node=>document.activeElement===node),true,'keyboard activation keeps the ball focused');
  await page.keyboard.press('Tab');
  assert(await search.evaluate(n=>n===document.activeElement));
+ await order.focus();
+ for(const [key,selector] of [['Tab','.bookmark-target'],['Tab','.bookmark-remove'],['Shift+Tab','.bookmark-target'],
+  ['Shift+Tab','#bookmark-sort'],['Tab','.bookmark-target'],['Tab','.bookmark-remove'],['Tab','#reader']]){
+  await page.keyboard.press(key);
+  assert(await page.evaluate(s=>document.activeElement.matches(s),selector),selector);
+ }
  await search.fill('无匹配的书签');
  await page.keyboard.press('Tab');
  assert(await order.evaluate(n=>n===document.activeElement));

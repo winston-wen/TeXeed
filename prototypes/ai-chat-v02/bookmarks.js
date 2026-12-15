@@ -344,6 +344,11 @@
   list.scrollTop=clamp(first+3*Math.sign(event.deltaY),0,items.length-count)*height;
  },{passive:false});
  list.addEventListener('keydown',event=>{
+  const remove=event.target.closest('[data-remove-bookmark]');
+  if(remove&&event.key==='Tab'&&!event.altKey&&!event.ctrlKey&&!event.metaKey){
+   event.preventDefault();
+   (event.shiftKey?remove.parentElement.querySelector('[data-bookmark]'):$('reader')).focus({preventScroll:true});return;
+  }
   const row=event.target.closest('[data-bookmark]');
   if(!row)return;
   const index=Number(row.dataset.bookmark),{height,count,first}=listPage();
@@ -369,6 +374,7 @@
  list.addEventListener('click',event=>{const remove=event.target.closest('[data-remove-bookmark]'),target=!remove&&event.target.closest('.bookmark-row')?.querySelector('[data-bookmark]');if(target){const item=items[Number(target.dataset.bookmark)];if(item)destination(item);}else if(remove){current().bookmarks=(current().bookmarks||[]).filter(b=>b.id!==remove.dataset.removeBookmark);selected=-1;persist();refresh();window.refreshUserBookmarkMarkers();}});
  order.addEventListener('keydown',event=>{
   if(event.key!=='Tab'||event.altKey||event.ctrlKey||event.metaKey||!orderOptions.hidden)return;
+  if(!event.shiftKey&&items.length){event.preventDefault();selectResult(Math.max(0,selected),true);return;}
   if(event.shiftKey||!items.length){
    event.preventDefault();(event.shiftKey?search:$('reader')).focus({preventScroll:true});
   }
