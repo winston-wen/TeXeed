@@ -184,7 +184,16 @@ internal static partial class Program
         Check(Descendants<AiActivityView>((ItemsControl)panel.FindName("LiveSegments")).Any(), "Live output still uses the old boxed activity template");
         ((StackPanel)panel.FindName("LiveContainer")).Visibility = Visibility.Collapsed;
         foreach (var theme in new[] { "ristretto", "github-light-default" })
-        { TeXeed.App.Services.ThemeManager.Apply(theme); host.UpdateLayout(); await Task.Delay(50); Capture(host, Path.Combine(output, "ai-compact-" + theme + ".png")); }
+        {
+            TeXeed.App.Services.ThemeManager.Apply(theme);
+            host.UpdateLayout();
+            await Task.Delay(50);
+            Check(((FrameworkElement)panel.FindName("ComposerReferences")).Parent is Border strip &&
+                strip.Background is SolidColorBrush fill && border.Background is SolidColorBrush composerFill &&
+                fill.Color == composerFill.Color && Math.Abs(strip.ActualWidth - border.ActualWidth) < 1,
+                "References and attachments must share the composer background and width in " + theme);
+            Capture(host, Path.Combine(output, "ai-compact-" + theme + ".png"));
+        }
         TeXeed.App.Services.ThemeManager.Apply("ristretto");
         await CheckTurnFoldRangesAsync(host, panel, book, output, Check);
         var scroll = (ScrollViewer)panel.FindName("MessagesScroll");

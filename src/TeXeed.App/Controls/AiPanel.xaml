@@ -59,7 +59,7 @@
    </ItemsControl>
   </Grid>
   <StackPanel Grid.Row="2"><TextBlock x:Name="FontFallbackNotice" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" Margin="26,4,22,0"/><TextBlock x:Name="StatusText" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" MaxHeight="44" Margin="26,4,22,0" Text="" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
-    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,3,0,0">
+    <Border Background="{DynamicResource ChatQuestionBackground}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,3,0,0">
       <StackPanel x:Name="ComposerReferences" Margin="21,2,15,2" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
        <Button x:Name="EntriesButton" Height="24" FontSize="13" Content="引用 · 0" Click="Entries_Click" Margin="6,0,0,0" Padding="5,0" BorderThickness="0" Foreground="{DynamicResource Muted}"/>
        <Button x:Name="AttachmentsButton" Height="24" FontSize="13" Content="附件 · 0" Click="Attachments_Click" Margin="6,0,0,0" Padding="5,0" BorderThickness="0" Foreground="{DynamicResource Muted}"/>

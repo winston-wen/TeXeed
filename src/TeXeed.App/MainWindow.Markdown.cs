@@ -1,3 +1,6 @@
+using System.IO;
+using TeXeed.App.Controls;
+using TeXeed.Core;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -6,6 +9,48 @@ namespace TeXeed.App;
 
 public partial class MainWindow
 {
+    private async void FollowMarkdownLink(LatexEditor source, string target)
+    {
+        if (_closing || _transitioning || _project is not { } project || source.CurrentFilePath is not { } path) return;
+        var parts = target.Split('#', 2);
+        var relative = Uri.UnescapeDataString(parts[0]);
+        if (relative.Length > 0)
+        {
+            try
+            {
+                if (Path.IsPathRooted(relative) || !ProjectFile.IsMarkdownPath(relative)) return;
+                var file = Path.GetFullPath(relative, Path.GetDirectoryName(path)!);
+                var local = Path.GetRelativePath(project.Root, file);
+                if (Path.IsPathRooted(local) || local.StartsWith("..\\", StringComparison.Ordinal))
+                {
+                    Status("链接指向项目外的文件");
+                    return;
+                }
+                if (!file.Equals(path, StringComparison.OrdinalIgnoreCase))
+                {
+                    await OpenExplorerFileAsync(file);
+                    if (_closing || _transitioning || !file.Equals(Editor.CurrentFilePath, StringComparison.OrdinalIgnoreCase)) return;
+                    source = Editor;
+                }
+            }
+            catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+            {
+                Status("无法打开 Markdown 链接：" + ex.Message);
+                return;
+            }
+        }
+        if (parts.Length < 2) return;
+        var anchor = Uri.UnescapeDataString(parts[1]);
+        var heading = MarkdownDocumentLayout.ReadHeadings(source.Text).FirstOrDefault(h =>
+            h.Title.Equals(anchor, StringComparison.OrdinalIgnoreCase) ||
+            h.Title.Replace(' ', '-').Equals(anchor, StringComparison.OrdinalIgnoreCase));
+        if (heading.Line == 0 && anchor.Length > 0) { Status("未找到标题：" + anchor); return; }
+        var line = Math.Max(1, heading.Line);
+        source.TextArea.Focus();
+        source.CaretOffset = source.Document.GetLineByNumber(line).Offset;
+        source.ScrollToLine(line);
+    }
+
     private void UpdateMarkdownChrome()
     {
         Update(LeftEditor, LeftMarkdownMode);

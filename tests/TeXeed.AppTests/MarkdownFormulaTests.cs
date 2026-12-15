@@ -13,6 +13,7 @@ internal static partial class Program
         var path = Path.Combine(output, "code.md");
         var lines = string.Join("\r\n", Enumerable.Range(1, 18).Select(n => $"const x{n} = {n};"));
         var text = "前文 Code 0123 [链接](https://example.org)\r\n\r\n`" + new string('x', 140) + "`\r\n\r\n~~~js\r\n" + lines + "\r\n~~~\r\n\r\n结束";
+        text += string.Concat(Enumerable.Repeat("\r\n\r\n普通段落", 60));
         File.WriteAllText(path, text);
         await CallAsync(window, "OpenAsync", path);
         var editor = (LatexEditor)window.FindName("Editor");
@@ -25,22 +26,47 @@ internal static partial class Program
             body.FontWeight != editor.FontWeight || body.FontSize != editor.FontSize) throw new Exception("Code presentation mismatch");
         if (editor.TextArea.TextView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3)).TextLines.Count < 2)
             throw new Exception("Inline code did not wrap.");
-        code.Fold.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        async Task<double> Scroll(UIElement target, int delta, int count)
+        {
+            editor.ScrollToVerticalOffset(0);
+            await SettleMarkdownAsync(window, editor);
+            await WaitUntilAsync(() => editor.TextArea.TextView.VerticalOffset == 0 && editor.VerticalOffset == 0, "Wheel start not at top");
+            var view = editor.TextArea.TextView;
+            var origin = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(3, 1), VisualYPosition.LineMiddle).Y - view.ScrollOffset.Y;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            for (var i = 0; i < count; i++)
+            {
+                var wheel = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, delta) { RoutedEvent = Mouse.PreviewMouseWheelEvent };
+                target.RaiseEvent(wheel);
+                if (!wheel.Handled) { wheel.RoutedEvent = Mouse.MouseWheelEvent; target.RaiseEvent(wheel); }
+            }
+            var immediate = view.VerticalOffset;
+            await SettleMarkdownAsync(window, editor);
+            await WaitUntilAsync(() => editor.VerticalOffset == view.VerticalOffset && view.VisualLinesValid, "Scrollbar did not follow the visible text");
+            var moved = origin - (view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(3, 1), VisualYPosition.LineMiddle).Y - view.ScrollOffset.Y);
+            if (Math.Abs(moved - editor.VerticalOffset) > 1) throw new Exception("Wheel offset and text disagree");
+            Console.WriteLine($"Wheel immediate={immediate} view={editor.TextArea.TextView.VerticalOffset} {target.GetType().Name} {count} x {delta}: outer={editor.VerticalOffset:F2} inner={body.VerticalOffset:F2} {watch.Elapsed.TotalMilliseconds:F2}ms");
+            return editor.VerticalOffset;
+        }
+        var whole = await Scroll(editor.TextArea.TextView, -120, 1);
+        var partial = await Scroll(editor.TextArea.TextView, -30, 4);
+        var overCode = await Scroll(body.TextArea.TextView, -120, 1);
+        editor.ScrollToHome();
         await SettleMarkdownAsync(window, editor);
-        Capture(window, Path.Combine(output, "code-fold.png"));
-        if (Math.Abs(body.ViewportHeight / body.TextArea.TextView.DefaultLineHeight - 10) > 0.1 || body.ExtentHeight <= body.ViewportHeight)
-            throw new Exception($"Fold viewport {body.ViewportHeight}, line {body.TextArea.TextView.DefaultLineHeight}, extent {body.ExtentHeight}");
+        if (whole <= 0 || Math.Abs(whole - partial) > 1 || Math.Abs(whole - overCode) > 1 || body.VerticalOffset != 0)
+            throw new Exception($"Wheel mismatch {whole}/{partial}/{overCode}");
+        if (body.ExtentHeight > body.ViewportHeight + 1 || Descendants<Button>(code).Any())
+            throw new Exception("Expected fully expanded code without folding controls");
         foreach (var right in new[] { true, false })
         {
-            var y = body.VerticalOffset;
+            editor.ScrollToHome();
+            await SettleMarkdownAsync(window, editor);
             await MarkdownDragAsync(window, body, new Point(120, 115), new Vector(0, -35), right);
             await SettleMarkdownAsync(window, editor);
-            if (Math.Abs(body.VerticalOffset - y - 35) > 1)
-                throw new Exception($"Folded code drag {y} -> {body.VerticalOffset}, right first {right}");
+            if (Math.Abs(editor.VerticalOffset - 35) > 1 || body.VerticalOffset != 0)
+                throw new Exception($"Code drag missed outer document: {editor.VerticalOffset}, right first {right}");
         }
-        body.ScrollToEnd();
-        await SettleMarkdownAsync(window, editor);
-        if (body.VerticalOffset <= 0) throw new Exception("Folded code did not scroll");
+        Capture(window, Path.Combine(output, "code-expanded.png"));
         window.Activate();
         Keyboard.Focus(body.TextArea);
         if (!body.TextArea.IsKeyboardFocused || GetFocus() == 0) throw new Exception("Code missing native focus");
@@ -63,10 +89,7 @@ internal static partial class Program
         editor.Document.UndoStack.Undo();
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != text || body.Text != lines) throw new Exception("Code undo failed");
-        code.Fold.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        await SettleMarkdownAsync(window, editor);
-        if (body.ExtentHeight > body.ViewportHeight + 1) throw new Exception("Expand failed");
-        Console.WriteLine("PASS: inline code wraps, numbered code folds to ten lines, scrolls, edits and undoes.");
+        Console.WriteLine("PASS: inline code wraps, numbered code scrolls with the document, edits and undoes.");
     }
 
     private static async Task CheckLongMarkdownFormulasAsync(MainWindow window, string output)
@@ -83,6 +106,7 @@ internal static partial class Program
         await WaitForMarkdownAssetsAsync(window, editor);
         Capture(window, Path.Combine(output, "long.png"));
         var line = editor.TextArea.TextView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3));
+        CheckMarkdownBaselines(editor, 3);
         var parts = line.Elements.OfType<InlineObjectElement>().ToArray();
         var errors = string.Join(" ", Descendants<ChatFormula>(editor).Select(f => f.Error));
         if (parts.Length < 2 || line.TextLines.Count < 2 || parts.Sum(p => p.DocumentLength) != sum.Length + 2)
@@ -123,7 +147,9 @@ internal static partial class Program
         var doc = editor.Document;
         Border[] Objects(int offset) => editor.TextArea.TextView.GetOrConstructVisualLine(doc.GetLineByOffset(offset))
             .Elements.OfType<InlineObjectElement>().Select(el => el.Element).OfType<Border>().ToArray();
+        await WaitForMarkdownAssetsAsync(window, editor);
         Capture(window, Path.Combine(output, "formula-reading.png"));
+        CheckMarkdownBaselines(editor, 3);
         foreach (var (i, value) in new[] { "a", "b", "c", "d", "x^2", "y^2" }.Index())
         {
             var offset = doc.Text.IndexOf(value, StringComparison.Ordinal);
@@ -159,7 +185,33 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             if (Objects(first).Length != count || doc.Text != text) throw new Exception("Formula exit lost preview or changed document");
         }
+        doc.Insert(doc.TextLength, "\r\n\r\n区间 $[0,1)$ 内的随机小数与 64 位整数。");
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        CheckMarkdownBaselines(editor, doc.LineCount);
+        Capture(window, Path.Combine(output, "interval.png"));
+        editor.Undo();
+        if (doc.Text != text) throw new Exception("Interval undo failed");
         Console.WriteLine("PASS: six formula forms enter inside delimiters and restore without changing Markdown.");
+    }
+
+    private static void CheckMarkdownBaselines(LatexEditor editor, int number)
+    {
+        var view = editor.TextArea.TextView;
+        var line = view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(number));
+        var count = 0;
+        var maxError = 0d;
+        foreach (var item in line.Elements.OfType<InlineObjectElement>())
+        {
+            if (item.Element is not Border { Child: ChatFormula formula }) continue;
+            var row = line.GetTextLine(item.VisualColumn, false);
+            var expected = line.GetTextLineVisualYPosition(row, VisualYPosition.LineTop) - view.ScrollOffset.Y + row.Baseline;
+            var actual = formula.TranslatePoint(new Point(0, TextBlock.GetBaselineOffset(formula)), view).Y;
+            maxError = Math.Max(maxError, Math.Abs(actual - expected));
+            count++;
+        }
+        Console.WriteLine($"Markdown formula pieces {count}, max baseline error {maxError:F3} DIP");
+        if (count == 0 || !(maxError <= 1)) throw new Exception("Inline math baseline mismatch");
     }
 
     private static void CheckDocumentFormulas()

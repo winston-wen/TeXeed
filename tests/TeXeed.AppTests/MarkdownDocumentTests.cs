@@ -445,7 +445,46 @@ internal static partial class Program
         if (editor.CurrentFilePath != main || editor.Text != texDocument.Text)
             throw new Exception("Switching from Markdown lost the unsaved TeX tab.");
         await CallAsync(window, "HandleShortcutAsync", CreateKey(window, Key.S, Keyboard.PreviewKeyDownEvent), ModifierKeys.Control);
+        await CheckMarkdownLinksAsync(window, folder);
         Console.WriteLine("PASS: Markdown in a TeX project kept the PDF tab and the TeX draft, and saved independently.");
+    }
+
+    private static async Task CheckMarkdownLinksAsync(MainWindow window, string folder)
+    {
+        var file = Path.Combine(folder, "links.md");
+        var other = Path.Combine(folder, "另 一篇.md");
+        const string source = "阅读笔记\r\n\r\n[打开文件](另%20一篇.md#结论-1)";
+        File.WriteAllText(file, source);
+        File.WriteAllText(other, "引言\r\n\r\n## 结论 1\r\n");
+        await CallAsync(window, "OpenExplorerFileAsync", file);
+        var editor = (LatexEditor)window.FindName("Editor");
+        Keyboard.Focus(editor.TextArea);
+        editor.Select(0, 4);
+        RevisionShortcut(window, editor.TextArea, Key.K);
+        await SettleMarkdownAsync(window, editor);
+        if (!editor.Text.StartsWith("[阅读笔记]()") || editor.CaretOffset != 7)
+            throw new Exception($"Link insertion {editor.CaretOffset}: {editor.Text}");
+        editor.Undo();
+        editor.CaretOffset = 1;
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("Link undo changed text");
+        var view = editor.TextArea.TextView;
+        var point = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(3, 4), VisualYPosition.LineMiddle) - view.ScrollOffset;
+        var keys = new byte[256];
+        if (!GetKeyboardState(keys)) throw new Exception("Cannot read modifier state");
+        try
+        {
+            var ctrl = new byte[256];
+            ctrl[0x11] = ctrl[0xA2] = 0x80;
+            SetKeyboardState(ctrl);
+            await MarkdownDragAsync(window, view, point, new Vector(), null);
+        }
+        finally { SetKeyboardState(keys); }
+        await WaitUntilAsync(() => editor.CurrentFilePath == other, "Ctrl+click did not open relative Markdown link");
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Document.GetLineByOffset(editor.CaretOffset).LineNumber != 3)
+            throw new Exception($"Wrong link target at {editor.CaretOffset}");
+        Console.WriteLine("PASS: Ctrl+K, undo, Ctrl+click relative Markdown path and heading fragment.");
     }
 
     private static async Task CheckMarkdownPerformanceAsync(MainWindow window, string output)

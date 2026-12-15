@@ -21,6 +21,7 @@ public sealed partial class LatexEditor
     private DispatcherOperation? _markdownCaretUpdate;
     internal Task MarkdownLayoutTask => _markdown?.LayoutTask ?? Task.CompletedTask;
     internal event EventHandler? MarkdownModeChanged;
+    internal event Action<string>? MarkdownLinkRequested;
 
     partial void InitializeMarkdownEditing()
     {
@@ -38,9 +39,37 @@ public sealed partial class LatexEditor
                 break;
             }
         };
+        // Embedded code and other horizontal scrollers must not consume the
+        // document wheel. Preserve fractional detents and consecutive events.
+        PreviewMouseWheel += (_, e) =>
+        {
+            if (!IsLiveMarkdown || e.Handled || Keyboard.Modifiers != ModifierKeys.None || e.Delta == 0) return;
+            var view = TextArea.TextView;
+            var lines = SystemParameters.WheelScrollLines;
+            if (lines == 0 || view.Document is null) return;
+            var step = lines < 0 ? view.ActualHeight : lines * view.DefaultLineHeight;
+            var scroll = (System.Windows.Controls.Primitives.IScrollInfo)view;
+            scroll.SetVerticalOffset(scroll.VerticalOffset - step * e.Delta / Mouse.MouseWheelDeltaForOneLine);
+            scroll.ScrollOwner?.InvalidateScrollInfo();
+            e.Handled = true;
+        };
         PreviewKeyDown += (_, e) =>
         {
-            if (TextArea.IsKeyboardFocused && _markdown?.TryInsertTable(e.Key, Keyboard.Modifiers) == true)
+            if (!TextArea.IsKeyboardFocused || _markdown is null) return;
+            if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control && !IsReadOnly)
+            {
+                e.Handled = true;
+                var start = SelectionStart;
+                var label = SelectedText;
+                if (label.AsSpan().IndexOfAny('\r', '\n') >= 0) return;
+                var url = Uri.TryCreate(label, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https";
+                var link = url ? "[](" + label + ")" : "[" + label + "]()";
+                Document.Replace(start, label.Length, link);
+                TextArea.ClearSelection();
+                CaretOffset = start + (url || label.Length == 0 ? 1 : link.Length - 1);
+                return;
+            }
+            if (_markdown.TryInsertTable(e.Key, Keyboard.Modifiers))
                 e.Handled = true;
         };
         TextChanged += (_, _) => _markdown?.Reparse();
@@ -180,6 +209,7 @@ public sealed partial class LatexEditor
             _attached = true;
             _view.ElementGenerators.Insert(0, _elements);
             _view.LineTransformers.Add(_typography);
+            _view.VisualLinesChanged += AlignFormulas;
             if (Current)
             {
                 RestoreCollapsed();
@@ -379,7 +409,13 @@ public sealed partial class LatexEditor
             foreach (var style in info.Inlines)
             {
                 if (style.Kind != MarkdownInlineKind.Link || offset < style.Start || offset > style.End) continue;
-                if (!Uri.TryCreate(style.Value, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http" or "mailto")) return false;
+                if (string.IsNullOrWhiteSpace(style.Value)) return false;
+                if (!Uri.TryCreate(style.Value, UriKind.Absolute, out var uri))
+                {
+                    _editor.MarkdownLinkRequested?.Invoke(style.Value);
+                    return true;
+                }
+                if (uri.Scheme is not ("https" or "http" or "mailto")) return false;
                 try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
                 catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { _editor.ToolTip = "无法打开链接：" + uri.AbsoluteUri; }
                 return true;
@@ -718,6 +754,31 @@ public sealed partial class LatexEditor
             ImageBaseDirectory = Path.GetDirectoryName(_editor.CurrentFilePath), Markdown = markdown
         };
 
+        // AvalonEdit measures the embedded baseline but arranges the control
+        // at the row top. Align its visible TeX baseline on each wrapped row.
+        private void AlignFormulas(object? sender, EventArgs e)
+        {
+            if (!_view.VisualLinesValid || !Current) return;
+            var lines = _view.VisualLines;
+            for (var i = 0; i < lines.Count; i++)
+            {
+                var line = lines[i];
+                if (_lines.GetValueOrDefault(line.FirstDocumentLine)?.InlinePreviews is null) continue;
+                var elements = line.Elements;
+                for (var j = 0; j < elements.Count; j++)
+                {
+                    if (elements[j] is not InlineObjectElement { Element: MarkdownObjectBorder { Child: ChatFormula } box } item) continue;
+                    var y = line.GetTextLine(item.VisualColumn, false).Baseline - TextBlock.GetBaselineOffset(box);
+                    if (!double.IsFinite(y)) continue;
+                    if (box.RenderTransform is TranslateTransform shift)
+                    {
+                        if (shift.Y != y) shift.Y = y;
+                    }
+                    else if (y != 0) box.RenderTransform = new TranslateTransform(0, y);
+                }
+            }
+        }
+
         private sealed class MarkdownObjectBorder : Border
         {
             protected override Size MeasureOverride(Size constraint)
@@ -782,6 +843,7 @@ public sealed partial class LatexEditor
             ClearCollapsed();
             _view.ElementGenerators.Remove(_elements);
             _view.LineTransformers.Remove(_typography);
+            _view.VisualLinesChanged -= AlignFormulas;
         }
 
         private sealed class LineDecoration(DocumentLine line)

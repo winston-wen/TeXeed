@@ -39,6 +39,7 @@ public partial class MainWindow
     private void WireTabEditor(LatexEditor editor)
     {
         editor.GotKeyboardFocus += (_, _) => SetActiveSource(editor);
+        editor.MarkdownLinkRequested += target => FollowMarkdownLink(editor, target);
         editor.MarkdownModeChanged += (_, _) => UpdateMarkdownChrome();
         editor.PreviewMouseDown += (_, _) => ResumeFollowFromSource(editor);
         editor.PreviewKeyDown += (_, _) => ResumeFollowFromSource(editor);
@@ -122,12 +123,14 @@ public partial class MainWindow
         {
             var editor = SourceEditor(side);
             if (!BidirectionalFollow) ResumeFollowFromSource(editor);
-            if (!editor.TextArea.Focus() && fromKeyboard)
+            var priorFocus = Keyboard.FocusedElement;
+            if (!editor.TextArea.Focus())
             {
                 // A previously hidden editor can acquire its text area's visual tree during layout.
                 await Dispatcher.InvokeAsync(() =>
                 {
                     if (IsActive && !_closing && !_transitioning && _workspaceTabs.FocusedSide == side
+                        && (Keyboard.FocusedElement is null || Keyboard.FocusedElement == priorFocus || fromKeyboard)
                         && string.Equals(_workspaceTabs.Active(side), key, StringComparison.OrdinalIgnoreCase))
                         editor.TextArea.Focus();
                 }, DispatcherPriority.Loaded);

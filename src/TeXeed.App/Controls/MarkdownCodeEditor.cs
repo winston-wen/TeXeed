@@ -10,9 +10,8 @@ namespace TeXeed.App.Controls;
 internal sealed class MarkdownCodeEditor : DockPanel
 {
     internal TextEditor Body { get; } = new();
-    internal Button Fold { get; } = new() { Focusable = false, Padding = new Thickness(6, 1, 6, 1) };
     private string _source = "";
-    private bool _syncing, _folded;
+    private bool _syncing;
     private int _start, _end;
     private string _newline = "\n";
 
@@ -20,14 +19,14 @@ internal sealed class MarkdownCodeEditor : DockPanel
         Func<string, int, int, string, bool> replace, Action<bool> undo, Action exit)
     {
         SetResourceReference(BackgroundProperty, "PanelBackground");
-        var bar = new DockPanel { Margin = new Thickness(8, 2, 4, 2) };
-        SetDock(bar, Dock.Top);
-        SetDock(Fold, Dock.Right);
-        bar.Children.Add(Fold);
-        var label = new TextBlock { Text = language, VerticalAlignment = VerticalAlignment.Center };
-        label.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
-        bar.Children.Add(label);
-        Children.Add(bar);
+        if (!string.IsNullOrWhiteSpace(language))
+        {
+            var label = new TextBlock { Text = language, Margin = new Thickness(8, 2, 4, 2) };
+            label.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+            SetDock(label, Dock.Top);
+            Children.Add(label);
+        }
+        Body.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Body.ShowLineNumbers = true;
         Body.FontFamily = font;
         Body.FontWeight = weight;
@@ -44,7 +43,6 @@ internal sealed class MarkdownCodeEditor : DockPanel
         Body.TextArea.TextView.LineTransformers.Add(new CodeContrast());
         Children.Add(Body);
         Sync(source);
-        Fold.Click += (_, _) => { _folded = !_folded; Resize(); };
         Body.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape) { e.Handled = true; exit(); }
@@ -69,7 +67,6 @@ internal sealed class MarkdownCodeEditor : DockPanel
             if (!replace(prior, _start + prefix, previous.Length - prefix - tail, next[prefix..^tail]))
                 Sync(prior, true);
             else Sync(prior[.._start] + next + prior[_end..]);
-            Resize();
         };
     }
 
@@ -108,15 +105,5 @@ internal sealed class MarkdownCodeEditor : DockPanel
             try { Body.Text = text; Body.CaretOffset = Math.Min(caret, text.Length); }
             finally { _syncing = false; }
         }
-        Resize();
-    }
-
-    private void Resize()
-    {
-        Fold.Visibility = Body.LineCount > 10 ? Visibility.Visible : Visibility.Collapsed;
-        Fold.Content = _folded ? "展开" : "收起到 10 行";
-        var scroll = _folded && Body.LineCount > 10;
-        Body.VerticalScrollBarVisibility = scroll ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
-        Body.TextArea.TextView.Height = scroll ? 10 * Body.TextArea.TextView.DefaultLineHeight : double.NaN;
     }
 }

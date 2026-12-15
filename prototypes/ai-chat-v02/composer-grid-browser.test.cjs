@@ -34,6 +34,11 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       assert(coords.readBottom <= coords.top+1);
       assert(Math.abs(coords.inputLeft-coords.firstLeft)<2, JSON.stringify(coords));
       assert.equal(coords.radius, '0px');
+      assert(await page.evaluate(() => {
+        const strip = document.querySelector('.composer-references'), editor = document.querySelector('.composer-shell');
+        return getComputedStyle(strip).backgroundColor === getComputedStyle(editor).backgroundColor &&
+          strip.offsetWidth === editor.offsetWidth;
+      }), 'Reference strip should match the full composer background');
       const refs = await page.locator('#entries-button').boundingBox();
       assert(refs.y >= coords.readBottom-1 && refs.y+refs.height <= coords.top+1);
       assert.deepEqual(await page.locator('#options button').allTextContents(), ['刷新模型','AI 设置']);

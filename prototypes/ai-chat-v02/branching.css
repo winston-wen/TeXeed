@@ -1,5 +1,6 @@
 :root{color-scheme:dark;--bg:#292322;--side:#211c1b;--panel:#302927;--hover:#423733;--ink:#eee6de;--muted:#b3a79f;--quiet:#958780;--line:#443a36;--guide:#5b4b45;--accent:#d8b876;--answer-emphasis:#55c7ee;--focus:#cf8fa0;--serif:'Source Han Serif SC','思源宋体','Noto Serif CJK SC',SimSun,serif;--sans:'Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif;--mono:'Cascadia Mono',Consolas,monospace}
 .passage strong,.turn-question strong{font-weight:inherit;color:var(--answer-emphasis)}
+.composer-references,.composer-pane{background:var(--panel)}
 .composer-references{flex:none;display:flex;align-items:center;gap:6px;border-top:1px solid var(--guide);margin-top:3px;padding:2px clamp(15px,6vw,70px)}
 .composer-references button{height:24px;padding:0 5px;font-size:13px;color:var(--muted);white-space:nowrap}
 .composer-controls select{min-width:0;max-width:145px;border:0;background:transparent;color:var(--muted);font:12px var(--sans)}.composer-controls button{flex-shrink:0;white-space:nowrap}
