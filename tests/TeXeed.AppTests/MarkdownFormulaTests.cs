@@ -686,6 +686,8 @@ internal static partial class Program
         box.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != codeTable || FirstLine(spaced) != pathLine) throw new Exception("Cell code changed after exit");
+        grid.ColumnDefinitions[1].Width = new GridLength(340);
+        await SettleMarkdownAsync(window, editor);
         var shortRun = Descendants<TextBlock>(grid).SelectMany(block => block.Inlines.OfType<System.Windows.Documents.Run>())
             .Single(run => run.Text.Replace("\u200b", "") == shortCode);
         if (shortRun.Text != shortCode)
@@ -694,6 +696,11 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         if (Math.Abs(FirstLine(shortCode) - FirstLine(plain)) > 1)
             throw new Exception("Resized cell wrapped code at a separator");
+        grid.ColumnDefinitions[1].Width = new GridLength(340);
+        await SettleMarkdownAsync(window, editor);
+        if (shortRun.Text != shortCode) throw new Exception("Widening a cell retained obsolete break opportunities");
+        grid.ColumnDefinitions[1].Width = new GridLength(144);
+        await SettleMarkdownAsync(window, editor);
         grid.FocusCell(4, 1);
         await SettleMarkdownAsync(window, editor);
         if (Keyboard.FocusedElement is not TextBox changed || changed.Text != "`" + shortCode + "`")

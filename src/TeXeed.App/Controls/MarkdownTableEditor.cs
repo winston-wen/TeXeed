@@ -125,23 +125,26 @@ internal sealed partial class MarkdownTableEditor : Grid
     // Measure standalone code as written until a narrow column needs a second row.
     private sealed class CellBorder : Border
     {
-        internal bool CheckCodeWrap { get; set; }
+        internal string? OriginalCode { get; set; }
 
         protected override Size MeasureOverride(Size constraint)
         {
             var size = base.MeasureOverride(constraint);
-            if (CheckCodeWrap && Child is TextBlock text && text.DesiredSize.Height > 1.5 * text.LineHeight &&
-                text.Inlines.FirstInline is Run run)
+            if (OriginalCode is not { } code || Child is not TextBlock text || text.Inlines.FirstInline is not Run run)
+                return size;
+
+            // During startup the first measure can be narrower than the final column.
+            // Remove transient opportunities once the entire run fits again.
+            var multiline = text.DesiredSize.Height > 1.5 * text.LineHeight;
+            if (multiline == (run.Text != code)) return size;
+            var next = multiline ? MarkdownView.WrapCellCode(code, true) : code;
+            if (next == run.Text)
             {
-                CheckCodeWrap = false;
-                var wrapped = MarkdownView.WrapCellCode(run.Text, true);
-                if (wrapped != run.Text)
-                {
-                    run.Text = wrapped;
-                    return base.MeasureOverride(constraint);
-                }
+                OriginalCode = null;
+                return size;
             }
-            return size;
+            run.Text = next;
+            return base.MeasureOverride(constraint);
         }
     }
 
@@ -215,7 +218,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     private FrameworkElement Preview(Cell cell)
     {
         var value = _layout.Rows[cell.Row].Cells[cell.Column];
-        cell.Container.CheckCodeWrap = value is MarkdownTableCell.WithCode { Parts.Length: 1 };
+        cell.Container.OriginalCode = value is MarkdownTableCell.WithCode { Parts: [{ Code: true } only] } ? only.Content : null;
         var weight = cell.Header ? FontWeights.SemiBold : FontWeights.Normal;
         if (value is not MarkdownTableCell.WithCode && (value.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&']) >= 0 || value.Text.Contains('\\')))
         {
