@@ -200,6 +200,10 @@ private struct ConversationSearchProbe {
             for reverse in [true,true,false,false,false] {
                 try key(48,"\t",reverse ? .shift : [])
                 order.append(focused())
+                for arrow in [previous, next] {
+                    let marked = (arrow as? AIItemsFocusable)?.keyboardFocus == true
+                    try check(marked == (window.firstResponder === arrow), "incorrect arrow focus ring")
+                }
             }
             report["initial"] = initial
             report["order"] = order

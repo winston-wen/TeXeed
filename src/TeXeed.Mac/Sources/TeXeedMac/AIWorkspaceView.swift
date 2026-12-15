@@ -216,7 +216,9 @@ private extension NSAttributedString.Key {
         guard let window, let responder = window.firstResponder, responder !== composer else { return false }
         if bookmarkShelf?.moveFocusInPanel(reverse: reverse, reader: transcript) == true { return true }
         if let target = searchBar?.tabTarget(from: responder, reverse: reverse, reader: transcript) {
-            return window.makeFirstResponder(target)
+            guard window.makeFirstResponder(target) else { return false }
+            (target as? AIItemsFocusable)?.keyboardFocus = true
+            return true
         }
         if responder === bookmarkShelf?.keyboardButton && !reverse {
             return window.makeFirstResponder(transcript)

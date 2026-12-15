@@ -115,11 +115,8 @@ import CoreText
     }
 }
 
-@MainActor private final class MatchButton: AIBranchNavigationButton {
+@MainActor private final class MatchButton: AIConversationNavigationButton {
     override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsets() }
-    override func titleColor(_ palette: Palette) -> NSColor { palette.chatInk }
-    override var acceptsFirstResponder: Bool { isEnabled }
-    override var handlesKeyboardActivation: Bool { true }
 
     override func mouseDown(with event: NSEvent) {
         if isEnabled { window?.makeFirstResponder(self) }

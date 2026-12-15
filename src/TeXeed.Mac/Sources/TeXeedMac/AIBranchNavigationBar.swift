@@ -170,7 +170,7 @@ import CoreText
     }
 }
 
-@MainActor final class AIConversationNavigationButton: AIBranchNavigationButton, AIItemsFocusable {
+@MainActor class AIConversationNavigationButton: AIBranchNavigationButton, AIItemsFocusable {
     var keyboardFocus = false { didSet { needsDisplay = true } }
 
     override func resignFirstResponder() -> Bool {

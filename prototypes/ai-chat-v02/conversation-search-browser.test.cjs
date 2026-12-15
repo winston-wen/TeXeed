@@ -70,6 +70,11 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
    ['Tab','search-prev'],['Tab','search-input'],['Tab','reader']]) {
    await page.keyboard.press(key);
    assert.equal(await page.evaluate(() => document.activeElement.id), target);
+   if (['search-prev','search-next'].includes(target)) {
+    const arrow=page.locator('#'+target);
+    const box=await arrow.boundingBox(),ring=await arrow.locator('.nav-focus').boundingBox();
+    assert.deepEqual([ring.x-box.x,ring.y-box.y,box.width-ring.width,box.height-ring.height],[2,2,4,4]);
+   }
    assert.equal(await status.textContent(), '1/2');
   }
   await next.focus();
