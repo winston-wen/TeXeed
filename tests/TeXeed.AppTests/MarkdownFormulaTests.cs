@@ -115,6 +115,19 @@ internal static partial class Program
                 throw new Exception($"Code drag missed outer document: {editor.VerticalOffset}, right first {right}");
         }
         Capture(window, Path.Combine(output, "code-expanded.png"));
+        var margin = body.TextArea.LeftMargins.OfType<ICSharpCode.AvalonEdit.Editing.LineNumberMargin>().Single();
+        var labels = GlyphRuns(System.Windows.Media.VisualTreeHelper.GetDrawing(margin)).ToArray();
+        if (labels.Length != 100) throw new Exception($"Expected body lines 1–100 without fences, got {labels.Length}");
+        for (var i = 0; i < labels.Length; i++)
+        {
+            var label = labels[i];
+            var expected = (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var row = body.TextArea.TextView.VisualLines[i + 1];
+            if (!label.GlyphIndices.SequenceEqual(expected.Select(c => label.GlyphTypeface.CharacterToGlyphMap[c])) ||
+                Math.Abs(label.BaselineOrigin.X + label.AdvanceWidths.Sum() - margin.ActualWidth) > 1 ||
+                Math.Abs(label.BaselineOrigin.Y - (row.VisualTop + row.TextLines[0].Baseline - body.VerticalOffset)) > 1)
+                throw new Exception($"Code label {expected} is incorrect or misaligned");
+        }
         if (code.Parent is not Border { CornerRadius.TopLeft: >= 8 } || body.Margin.Left < 12)
             throw new Exception("Expected rounded code block with insets");
         window.Activate();

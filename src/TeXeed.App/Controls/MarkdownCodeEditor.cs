@@ -11,6 +11,7 @@ internal sealed class MarkdownCodeEditor : DockPanel
 {
     internal TextEditor Body { get; } = new();
     private string? _token;
+    private CodeContrast? _contrast;
     private string _source = "";
     private bool _syncing;
 
@@ -21,13 +22,51 @@ internal sealed class MarkdownCodeEditor : DockPanel
             if (TextView is not { VisualLinesValid: true } view) return;
             var face = new Typeface(TextBlock.GetFontFamily(this), FontStyles.Normal, TextBlock.GetFontWeight(this), FontStretches.Normal);
             var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+            var size = TextBlock.GetFontSize(this);
+            var brush = TextBlock.GetForeground(this);
+            // Line numbers use only ten glyphs. Shape each integer directly instead
+            // of invoking the paragraph formatter on every row of every repaint.
+            Span<ushort> digits = stackalloc ushort[10];
+            Span<double> widths = stackalloc double[10];
+            if (face.TryGetGlyphTypeface(out var font))
+            {
+                for (var i = 0; i < 10; i++)
+                {
+                    if (!font.CharacterToGlyphMap.TryGetValue('0' + i, out var glyph) || glyph == 0)
+                    {
+                        font = null;
+                        break;
+                    }
+                    digits[i] = glyph;
+                    widths[i] = font.AdvanceWidths[glyph] * size;
+                }
+            }
             foreach (var line in view.VisualLines)
             {
                 var index = line.FirstDocumentLine.LineNumber;
                 if (index <= 1 || index == view.Document.LineCount) continue;
-                var number = new FormattedText((index - 1).ToString(), System.Globalization.CultureInfo.InvariantCulture,
-                    FlowDirection.LeftToRight, face, TextBlock.GetFontSize(this), TextBlock.GetForeground(this), dpi);
-                context.DrawText(number, new Point(ActualWidth - number.Width, line.VisualTop - view.VerticalOffset));
+                var text = (index - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var top = line.VisualTop - view.VerticalOffset;
+                if (font == null)
+                {
+                    var number = new FormattedText(text, System.Globalization.CultureInfo.InvariantCulture,
+                        FlowDirection.LeftToRight, face, size, brush, dpi);
+                    context.DrawText(number, new Point(ActualWidth - number.Width, top));
+                    continue;
+                }
+                var indices = new ushort[text.Length];
+                var advances = new double[text.Length];
+                var x = ActualWidth;
+                for (var i = 0; i < text.Length; i++)
+                {
+                    var d = text[i] - '0';
+                    indices[i] = digits[d];
+                    advances[i] = widths[d];
+                    x -= widths[d];
+                }
+                var origin = new Point(x, top + line.TextLines[0].Baseline);
+                context.DrawGlyphRun(brush, new GlyphRun(font, 0, false, size, (float)dpi, indices, origin,
+                    advances, null, null, null, null, null, null));
             }
         }
     }
@@ -65,7 +104,6 @@ internal sealed class MarkdownCodeEditor : DockPanel
         Body.SetResourceReference(TextEditor.ForegroundProperty, "EditorForeground");
         Body.SetResourceReference(TextEditor.LineNumbersForegroundProperty, "Muted");
         Body.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
-        Body.TextArea.TextView.LineTransformers.Add(new CodeContrast());
         // Focusing the embedded editor asks WPF to reveal the whole scroller.
         // On tall blocks this jumps to the far edge before the first drag delta.
         // Keep targeted caret/selection requests and horizontal scrolling intact.
@@ -152,6 +190,9 @@ internal sealed class MarkdownCodeEditor : DockPanel
     internal void Sync(string source, bool force = false)
     {
         if (_source == source && !force) return;
+        // Load an existing fence without replaying an edit or adding undo history.
+        var initial = _token == null;
+        if (initial) Body.Document = new ICSharpCode.AvalonEdit.Document.TextDocument(source);
         _source = source;
         var header = source.AsSpan(0, Math.Max(0, source.IndexOf('\n'))).Trim();
         if (!header.IsEmpty) header = header.TrimStart(header[0]).TrimStart();
@@ -161,11 +202,18 @@ internal sealed class MarkdownCodeEditor : DockPanel
         {
             _token = header[..end].ToString();
             var manager = HighlightingManager.Instance;
-            Body.SyntaxHighlighting = _token.Length == 0 ? null : manager.GetDefinitionByExtension("." + _token)
+            var language = _token.Length == 0 ? null : manager.GetDefinitionByExtension("." + _token)
                 ?? manager.GetDefinition(_token) ?? manager.HighlightingDefinitions.FirstOrDefault(
                     def => string.Equals(def.Name, _token, StringComparison.OrdinalIgnoreCase));
+            if (language != Body.SyntaxHighlighting)
+            {
+                var transformers = Body.TextArea.TextView.LineTransformers;
+                if (_contrast != null) transformers.Remove(_contrast);
+                Body.SyntaxHighlighting = language;
+                if (language != null) transformers.Add(_contrast ??= new CodeContrast());
+            }
         }
-        if (Body.Text != source)
+        if (!initial && Body.Text != source)
         {
             var caret = Body.CaretOffset;
             _syncing = true;
