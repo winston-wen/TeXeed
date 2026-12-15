@@ -328,11 +328,12 @@ internal sealed partial class MarkdownTableEditor : Grid
             e.Handled = true;
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Enter)
         {
-            Execute(TableAction.InsertBelow);
+            Execute(TableAction.InsertBelow, firstColumn: true);
             e.Handled = true;
         }
         else if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.Back ||
-                 Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift | ModifierKeys.Alt) && e.Key == Key.L)
+                 Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift | ModifierKeys.Alt) &&
+                 (e.Key == Key.System ? e.SystemKey : e.Key) == Key.L)
         {
             Execute(TableAction.DeleteRow);
             e.Handled = true;

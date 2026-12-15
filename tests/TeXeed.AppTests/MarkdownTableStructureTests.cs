@@ -61,6 +61,19 @@ internal static partial class Program
         const string after = "\r\n\r\n表格之后";
         const string tableText = "| 项目 | 编号 | 说明 |\r\n| :--- | :---: | ---: |\r\n| 左\\|右 | 1 | $x^2$ |\r\n| [链接](a.md) | 2 | 文字 |";
         var original = before + tableText + after;
+        foreach (var nl in new[] { "\r\n", "\n" })
+        {
+            var head = "项目  | 详细 " + nl + ":------|-----:";
+            var one = @"甲\|乙 |  纸<br />笔  ";
+            var two = "| 丙   | $x^2$  |";
+            var sample = head + nl + one + nl + two;
+            var parsed = MarkdownTableLayout.Parse(sample) ?? throw new Exception("Missing irregular table");
+            var added = parsed.Change(TableAction.InsertBelow, 1, 1);
+            if (added?.Markdown != head + nl + one + nl + "|  |  |" + nl + two ||
+                MarkdownTableLayout.Parse(added.Value.Markdown)?.Change(TableAction.DeleteRow, 2, 1)?.Markdown != sample ||
+                parsed.Change(TableAction.MoveRow, 1, 1, 2)?.Markdown != head + nl + two + nl + one)
+                throw new Exception($"Row action rewrote untouched Markdown: {added?.Markdown}");
+        }
         File.WriteAllText(path, original);
         await CallAsync(window, "OpenAsync", path);
         var editor = (LatexEditor)window.FindName("Editor");
@@ -249,9 +262,50 @@ internal static partial class Program
             Model().Rows[2].Cells[2].Markdown != "[链接](a.md)") throw new Exception("Moved column lost markup or alignment");
         await Act(TableAction.MoveRow, 2, 2, 2);
         if (Model().Rows[2].Cells[1].Markdown != "$x^2$") throw new Exception("Moved row lost math");
+        var beforeInsert = editor.Text;
+        Table().FocusCell(1, 2);
+        await SettleMarkdownAsync(window, editor);
+        Descendants<TextBox>(Table()).Single().Select(0, 0);
+        RequireCell(1, 2);
+        var oldKeys = new byte[256];
+        if (!GetKeyboardState(oldKeys)) throw new Exception("Missing table keyboard state");
+        try
+        {
+            var handle = GetFocus();
+            var keys = new byte[256];
+            keys[0x11] = keys[0xA2] = keys[0x0D] = 128;
+            if (!SetKeyboardState(keys) || !PostMessage(handle, 0x100, 0x0D, 0x1c0001))
+                throw new Exception("Ctrl+Enter key down failed");
+            await SettleMarkdownAsync(window, editor);
+            keys[0x0D] = 0;
+            if (!SetKeyboardState(keys) || !PostMessage(handle, 0x101, 0x0D, unchecked((int)0xc01c0001)))
+                throw new Exception("Ctrl+Enter key up failed");
+            await SettleMarkdownAsync(window, editor);
+        }
+        finally { SetKeyboardState(oldKeys); }
+        RequireCell(2, 0);
+        SendUnicodeInput(GetFocus(), 0x0102, '新', 1);
+        await SettleMarkdownAsync(window, editor);
+        if (Model().Rows.Count != 4 || Model().Rows[2].Cells[0].Text != "新" ||
+            Model().Rows[3].Cells[1].Markdown != "$x^2$") throw new Exception("Ctrl+Enter overwrote an adjacent row");
+        Capture(window, Path.Combine(output, "table-insert-key.png"));
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != beforeInsert) throw new Exception("Ctrl+Enter undo changed original table");
+        Table().FocusCell(2, 2);
+        await SettleMarkdownAsync(window, editor);
         RevisionShortcut(window, Descendants<TextBox>(Table()).Single(), Key.Enter);
         await SettleMarkdownAsync(window, editor);
         if (Model().Rows.Count != 4) throw new Exception("Ctrl+Enter failed to add a row");
+        RequireCell(3, 0);
+        SendUnicodeInput(GetFocus(), 0x0102, '新', 1);
+        await SettleMarkdownAsync(window, editor);
+        if (Model().Rows[3].Cells[0].Text != "新" || Model().Rows[3].Cells[2].Text != "")
+            throw new Exception("Text following Ctrl+Enter missed the first cell");
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
         editor.Document.UndoStack.Undo();
         await SettleMarkdownAsync(window, editor);
         Table().FocusCell(2, 2);

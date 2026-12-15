@@ -529,6 +529,10 @@ internal static partial class Program
 
         await CallAsync(window, "OpenAsync", main);
         var editor = (LatexEditor)window.FindName("Editor");
+        // A repeated run may restore another file from this project.
+        if (editor.CurrentFilePath != main) await CallAsync(window, "OpenExplorerFileAsync", main);
+        if (editor.CurrentFilePath != main || editor.Text != tex)
+            throw new Exception("Expected the original TeX source before inserting a draft.");
         window.Activate();
         editor.TextArea.Focus();
         var texDocument = editor.Document;
@@ -545,8 +549,8 @@ internal static partial class Program
         await CallAsync(window, "HandleShortcutAsync", CreateKey(window, Key.S, Keyboard.PreviewKeyDownEvent), ModifierKeys.Control);
         if (File.ReadAllText(main) != tex || File.ReadAllText(markdown) != noteDocument.Text)
             throw new Exception("Saving a Markdown tab in a TeX project touched another file or lost its own edit.");
-        Invoke(window, "OpenExplorerFile", main);
-        if (editor.CurrentFilePath != main || editor.Text != texDocument.Text)
+        await CallAsync(window, "OpenExplorerFileAsync", main);
+        if (editor.CurrentFilePath != main || editor.Text != texDocument.Text || editor.Text != tex + "% a pending TeX edit\n")
             throw new Exception("Switching from Markdown lost the unsaved TeX tab.");
         await CallAsync(window, "HandleShortcutAsync", CreateKey(window, Key.S, Keyboard.PreviewKeyDownEvent), ModifierKeys.Control);
         await CheckMarkdownLinksAsync(window, folder);

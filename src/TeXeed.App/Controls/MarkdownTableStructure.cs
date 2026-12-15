@@ -59,13 +59,42 @@ internal sealed partial class MarkdownTableLayout
         string Field(int r, int c) => r < 0 || c < 0 ? "" : Rows[r].Cells[c].Markdown;
         TableColumnAlign? Alignment(int c) => c < 0 ? null : align[c];
         static string Join(IEnumerable<string> fields) => "| " + string.Join(" | ", fields) + " |";
-        var lines = rows.Select(r => Join(cols.Select(c => Field(r, c)))).ToList();
-        lines.Insert(1, Join(cols.Select(c => Alignment(c) switch
+        var newline = Source.Contains("\r\n") ? "\r\n" : "\n";
+        string text;
+        if (action is TableAction.InsertAbove or TableAction.InsertBelow or TableAction.MoveRow or TableAction.DeleteRow)
         {
-            TableColumnAlign.Left => ":---", TableColumnAlign.Center => ":---:",
-            TableColumnAlign.Right => "---:", _ => "---"
-        })));
-        var text = string.Join(Source.Contains("\r\n") ? "\r\n" : "\n", lines);
+            // Row operations leave the header, divider, spacing, optional
+            // outer pipes and original Markdown of each surviving row alone.
+            var divider = Rows[0].End;
+            while (divider < Source.Length && Source[divider] is '\r' or '\n') divider++;
+            var result = new System.Text.StringBuilder(Source.Length);
+            result.Append(Source, 0, LineEnd(Source, divider));
+            foreach (var r in rows.Skip(1))
+            {
+                if (r < 0)
+                {
+                    result.Append(newline).Append(Join(Enumerable.Repeat("", Columns.Count)));
+                    continue;
+                }
+                var end = Rows[r].End;
+                var start = Source.AsSpan(0, end).LastIndexOfAny('\r', '\n');
+                if (start < 0) return null;
+                if (Source[start] == '\n' && start > 0 && Source[start - 1] == '\r') start--;
+                result.Append(Source, start, end - start);
+            }
+            result.Append(Source.AsSpan(Rows[^1].End));
+            text = result.ToString();
+        }
+        else
+        {
+            var lines = rows.Select(r => Join(cols.Select(c => Field(r, c)))).ToList();
+            lines.Insert(1, Join(cols.Select(c => Alignment(c) switch
+            {
+                TableColumnAlign.Left => ":---", TableColumnAlign.Center => ":---:",
+                TableColumnAlign.Right => "---:", _ => "---"
+            })));
+            text = string.Join(newline, lines);
+        }
         // Moving an unfinished inline token can alter its neighbors. Check every field before writing.
         var parsed = Parse(text);
         if (parsed == null || parsed.Rows.Count != rows.Count || !parsed.Columns.SequenceEqual(cols.Select(Alignment))) return null;
