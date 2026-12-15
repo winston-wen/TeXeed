@@ -3321,7 +3321,7 @@ function advanceComposerFocus(event){
  const source=event.target.id;
  if(source==='composer')return;
  if(source==='bookmark-ball'&&!event.shiftKey){
-  event.preventDefault();$('reader').focus({preventScroll:true});return;
+  event.preventDefault();($('bookmark-panel').hidden?$('reader'):$('bookmark-search')).focus();return;
  }
  if(source==='reader'&&!current().turns.length&&!current().branchSource&&!running){
   event.preventDefault();$(event.shiftKey?'bookmark-ball':'composer').focus({preventScroll:true});return;

@@ -367,6 +367,12 @@
   event.preventDefault();selectResult(next,true);
  });
  list.addEventListener('click',event=>{const remove=event.target.closest('[data-remove-bookmark]'),target=!remove&&event.target.closest('.bookmark-row')?.querySelector('[data-bookmark]');if(target){const item=items[Number(target.dataset.bookmark)];if(item)destination(item);}else if(remove){current().bookmarks=(current().bookmarks||[]).filter(b=>b.id!==remove.dataset.removeBookmark);selected=-1;persist();refresh();window.refreshUserBookmarkMarkers();}});
+ order.addEventListener('keydown',event=>{
+  if(event.key!=='Tab'||event.altKey||event.ctrlKey||event.metaKey||!orderOptions.hidden)return;
+  if(event.shiftKey||!items.length){
+   event.preventDefault();(event.shiftKey?search:$('reader')).focus({preventScroll:true});
+  }
+ });
  order.addEventListener('click',()=>{if(orderOptions.hidden)openOrder();else closeOrder(true);});
  orderOptions.addEventListener('click',event=>{const row=event.target.closest('[data-order]');if(row)commitOrder(row);});
  order.parentElement.addEventListener('keydown',event=>{

@@ -108,7 +108,14 @@ import AppKit
         if focusBall { window?.makeFirstResponder(ball) }
     }
 
-    func moveFocusFromOrder(reverse: Bool) -> Bool { panel?.moveFocusFromOrder(reverse: reverse) == true }
+    func moveFocusInPanel(reverse: Bool, reader: NSView) -> Bool {
+        guard let panel, !panel.isHidden else { return false }
+        if !reverse {
+            if window?.firstResponder === ball { return panel.enterSearch() }
+            if panel.canLeaveOrder { return window?.makeFirstResponder(reader) == true }
+        }
+        return panel.moveFocusFromOrder(reverse:reverse)
+    }
 
     @objc private func toggle() {
         if panel?.isHidden == false { dismiss() }

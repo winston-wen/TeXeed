@@ -244,8 +244,14 @@ import AppKit
         return view === self || view.isDescendant(of: self)
     }
 
+    func enterSearch() -> Bool {
+        guard let window else { return false }
+        if viewport.bounds.minY > queryRow.frame.minY { scrollPanel(to:queryRow.frame.minY) }
+        return window.makeFirstResponder(search)
+    }
+
     func focusSearch() {
-        window?.makeFirstResponder(search)
+        _ = enterSearch()
         search.currentEditor()?.selectAll(nil)
     }
 
@@ -324,10 +330,14 @@ import AppKit
         }
     }
 
+    var canLeaveOrder: Bool {
+        window?.firstResponder === order && orderPopup?.isOpen != true && matches.isEmpty
+    }
+
     func moveFocusFromOrder(reverse: Bool) -> Bool {
         guard window?.firstResponder === order, orderPopup?.isOpen != true else { return false }
         if reverse {
-            return window?.makeFirstResponder(search) == true
+            return enterSearch()
         }
         if !matches.isEmpty, window?.makeFirstResponder(table) == true {
             if table.selectedRow < 0 { table.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false) }

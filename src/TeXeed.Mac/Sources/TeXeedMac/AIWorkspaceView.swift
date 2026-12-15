@@ -214,7 +214,7 @@ private extension NSAttributedString.Key {
 
     func moveConversationFocus(reverse: Bool) -> Bool {
         guard let window, let responder = window.firstResponder, responder !== composer else { return false }
-        if bookmarkShelf?.moveFocusFromOrder(reverse: reverse) == true { return true }
+        if bookmarkShelf?.moveFocusInPanel(reverse: reverse, reader: transcript) == true { return true }
         if let target = searchBar?.tabTarget(from: responder, reverse: reverse, reader: transcript) {
             return window.makeFirstResponder(target)
         }

@@ -61,6 +61,13 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  assert.equal(await ball.evaluate(node=>document.activeElement===node),true,'Escape from the panel focuses the ball');
  await page.keyboard.press('Enter');
  assert.equal(await ball.evaluate(node=>document.activeElement===node),true,'keyboard activation keeps the ball focused');
+ await page.keyboard.press('Tab');
+ assert(await search.evaluate(n=>n===document.activeElement));
+ await search.fill('无匹配的书签');
+ await page.keyboard.press('Tab');
+ assert(await order.evaluate(n=>n===document.activeElement));
+ await page.keyboard.press('Tab');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'reader');
  await ball.click();
  const composer=page.locator('#composer');
  await composer.focus();await ball.click();
