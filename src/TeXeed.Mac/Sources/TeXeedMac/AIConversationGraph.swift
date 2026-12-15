@@ -159,8 +159,29 @@ struct AIConversationGraphLayout {
 
     required init?(coder: NSCoder) { nil }
 
+    private var pendingRelations: [AIConversationRelation]?
+
     func update(_ conversations: [AIConversationRelation]) {
-        canvas.update(AIConversationGraphLayout(conversations: conversations, focus: current))
+        pendingRelations = conversations
+        if canvas.accessibilityValue() == nil { activateSnapshot() }
+    }
+
+    override func viewDidUnhide() {
+        super.viewDidUnhide()
+        activateSnapshot()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil { activateSnapshot() }
+    }
+
+    func activateSnapshot() {
+        guard let pendingRelations else { return }
+        self.pendingRelations = nil
+        guard canvas.update(AIConversationGraphLayout(conversations: pendingRelations, focus: current)) else { return }
+        scroll.contentView.scroll(to: .zero)
+        scroll.reflectScrolledClipView(scroll.contentView)
         needsLayout = true
     }
 
@@ -252,14 +273,15 @@ struct AIConversationGraphLayout {
             layoutData.nodes.indices.contains(selected) ? layoutData.nodes[selected].title : nil
         }
 
-        func update(_ layout: AIConversationGraphLayout) {
-            let priorSelection = layoutData.nodes.indices.contains(selected) ? layoutData.nodes[selected].id : current
+        func update(_ layout: AIConversationGraphLayout) -> Bool {
+            guard layout.nodes != layoutData.nodes || layout.routes.map(\.edge) != layoutData.routes.map(\.edge) else { return false }
             layoutData = layout
             boundsByID = Dictionary(uniqueKeysWithValues: layout.nodes.map { ($0.id, $0.rect) })
-            selected = layout.nodes.firstIndex { $0.id == priorSelection } ?? layout.nodes.firstIndex { $0.id == current } ?? 0
+            selected = layout.nodes.firstIndex { $0.id == current } ?? 0
             setFrameSize(layout.size)
             toolTip = nil
             needsDisplay = true
+            return true
         }
 
         override func draw(_ dirtyRect: CGRect) {

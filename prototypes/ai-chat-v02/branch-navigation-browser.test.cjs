@@ -270,6 +270,13 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.equal(returned.active,'relation-node-2');assert.equal(returned.x,106);
   assert.equal(returned.canvasFocused,false);
   assert.equal(await relationTab.evaluate(tab=>tab===document.activeElement),true);
+  await page.evaluate(()=>{state.conversations.find(n=>n.id==='root').title='新标题';});
+  assert.equal((await graphLayout()).x,106);
+  await page.evaluate(()=>openConversation('root'));
+  await map.click();
+  assert.equal((await graphLayout()).x,0);
+  assert.equal((await graphLayout()).active,'relation-node-0');
+  assert.equal(await graph.locator('.current').getAttribute('title'),'新标题');
   console.log(JSON.stringify({before,search:open,states:['isolated','root','middle','leaf'],cyclic:cyclic.rows.length,
    graph:{wide,narrow:narrowGraph,offsets,returned}}));
  }finally{await browser.close();}

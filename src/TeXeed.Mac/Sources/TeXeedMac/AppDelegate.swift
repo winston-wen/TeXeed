@@ -2060,6 +2060,7 @@ import UniformTypeIdentifiers
         if path == Self.aiSettingsTab { aiSettings(); return }
         if path == Self.aiHistoryTab { showAIHistory(fromHeader: true); return }
         if relationshipOrder.contains(path) {
+            relationshipTabs[path]?.activateSnapshot()
             requestBaseSelection(path)
             update()
             workspace.focusBaseTabHeader(path)
@@ -2719,6 +2720,7 @@ import UniformTypeIdentifiers
         guard let root = state.entry?.project.root, notebook.conversations.contains(where: { $0.id == id }) else { return }
         let key = Self.relationshipPrefix + id
         if !relationshipOrder.contains(key) { relationshipOrder.append(key) }
+        relationshipTabs[key]?.activateSnapshot()
         let metadata = notebook.conversationRelations
         if let relationshipMetadata {
             if relationshipMetadata != metadata { refreshRelationships(root: root) }

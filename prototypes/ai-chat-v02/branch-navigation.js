@@ -143,7 +143,8 @@ window.TeXeedBranchNavigation = (() => {
 
   function renderGraph(id){
    const {rows,paths,width,height}=layout(conversations(),id);
-   if(!graphStates.has(id))graphStates.set(id,{selected:id,x:0,y:0});
+   const snapshot=JSON.stringify([rows,paths]);
+   if(graphStates.get(id)?.snapshot!==snapshot)graphStates.set(id,{selected:id,x:0,y:0,snapshot});
    const viewState=graphStates.get(id);
    currentGraph=viewState;
    const artwork=document.createElementNS(svgNS,'svg');

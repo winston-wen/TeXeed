@@ -285,6 +285,12 @@ private struct Probe {
             rail.mouseDown(with: down)
             pageOffset = clip.bounds.minX
         }
+        let updated = try JSONDecoder().decode([AIConversationRelation].self,
+            from: Data(#"[{"id":"root","title":"新标题"},{"id":"child","title":"子","parentConversationId":"root"}]"#.utf8))
+        graph.update(updated)
+        try check(clip.bounds.minX > 0 && canvas.accessibilityValue() as? String == "孙会话 GRANDCHILD","active snapshot lost")
+        graph.activateSnapshot()
+        try check(clip.bounds.origin == .zero && canvas.accessibilityValue() as? String == "新标题","stale graph")
         let output: [String: Any] = ["initialWindowFocus": initialFocus, "focusAfterClick": focusAfterClick,
                                      "selection": selected, "blankHover": blank, "nodeHover": hovered, "hoverCleared": cleared,
                                      "samples": samples, "pageOffset": pageOffset as Any,
