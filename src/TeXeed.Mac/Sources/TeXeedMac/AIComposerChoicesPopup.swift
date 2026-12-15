@@ -578,6 +578,8 @@ import CoreText
     private func routeKey(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection([.shift, .command, .control, .option])
         if isCommandMenu {
+            // Keep Home and End inside the downstream menu without moving the reader.
+            if isBranchMenu && (event.keyCode == 115 || event.keyCode == 119) { return true }
             switch event.keyCode {
             case 53:
                 if !isShowingBranches || focused != nil { close() }

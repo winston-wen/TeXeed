@@ -60,8 +60,8 @@ import Darwin
         func menuWindow() -> NSWindow? {
             window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.BranchChildrenPopup" }
         }
-        func key(_ code: UInt16, _ chars: String) throws {
-            let event = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+        func key(_ code: UInt16, _ chars: String, flags: NSEvent.ModifierFlags = []) throws {
+            let event = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
                                                  timestamp: ProcessInfo.processInfo.systemUptime,
                                                  windowNumber: window.windowNumber, context: nil, characters: chars,
                                                  charactersIgnoringModifiers: chars, isARepeat: false, keyCode: code), "missing key event")
@@ -167,6 +167,21 @@ import Darwin
             try key(53, "\u{001B}")
             try await Task.sleep(for: .milliseconds(70))
             try check(menuWindow() === popup && window.firstResponder === down, "resting Esc changed the owner or menu")
+            let second = try need(views(view).first { $0.accessibilityIdentifier() == "TeXeed.AI.BranchChild.aux" },
+                                  "missing second item")
+            try key(48, "\t")
+            try await until("Tab entered first menu item") { popup.firstResponder === row }
+            try key(48, "\t")
+            try await until("Tab entered second menu item") { popup.firstResponder === second }
+            try key(115, "\u{F729}")
+            try key(119, "\u{F72B}")
+            try key(49, " ")
+            try await Task.sleep(for:.milliseconds(50))
+            try check(menuWindow() === popup && popup.firstResponder === second, "Home/End or Space changed menu")
+            try key(48, "\t")
+            try await until("Tab wrapped") { popup.firstResponder === row }
+            try key(48, "\t", flags:.shift)
+            try await until("reverse Tab wrapped") { popup.firstResponder === second }
             try key(125, "\u{F701}")
             try await until("keyboard entered first menu item") { popup.firstResponder === row }
             try key(53, "\u{001B}")

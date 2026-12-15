@@ -3625,3 +3625,7 @@ Enter 在按下时触发，空格在松开时触发。失焦或停用取消按�
 ### macOS 0.6.42 build 367 对齐下游菜单文字基线和超长标题裁切
 
 下游标题从菜单左侧 33 DIP 开始，首行基线 22.19 DIP，标题按自然宽度排版，超出部分裁切。[测量与回归](../tests/performance-baselines/macos-ai-nav-menu-text-20261215/)
+
+### macOS 0.6.42 build 368 统一下游菜单键盘循环和空格行为
+
+Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当前位置，Esc 退出已聚焦的菜单并还原焦点。[测量与回归](../tests/performance-baselines/macos-ai-nav-menu-keys-20261215/)

@@ -91,16 +91,21 @@ window.TeXeedBranchNavigation = (() => {
   children.onkeydown=e=>{
    if(menu.hidden)return;
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();}
-   else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   else if(e.key==='Tab'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    e.preventDefault();(e.shiftKey?menu.lastElementChild:menu.firstElementChild)?.focus({preventScroll:true});
+   }else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
     e.preventDefault();(e.key==='ArrowDown'?menu.firstElementChild:menu.lastElementChild)?.focus({preventScroll:true});
    }
   };
   menu.onkeydown=e=>{
    const rows=[...menu.children],i=rows.indexOf(document.activeElement);
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return;}
-   if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
-   e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?rows.length-1:(i+(e.key==='ArrowUp'?-1:1)+rows.length)%rows.length;
-   rows[next]?.focus({preventScroll:true});
+   if(e.ctrlKey||e.metaKey||e.altKey)return;
+   if(['Home','End',' '].includes(e.key)){e.preventDefault();return;}
+   if(!['ArrowUp','ArrowDown','Tab'].includes(e.key))return;
+   e.preventDefault();
+   const reverse=e.key==='ArrowUp'||(e.key==='Tab'&&e.shiftKey);
+   rows[(i+(reverse?-1:1)+rows.length)%rows.length]?.focus();
   };
   document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!children.contains(e.target))close();},true);
   window.addEventListener('resize',()=>close());

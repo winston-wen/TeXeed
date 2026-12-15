@@ -72,6 +72,14 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
    await downstream.click();
   }
   await page.evaluate(()=>state.conversations.find(c=>c.id==='middle').title='中间分支');
+  await page.evaluate(()=>state.conversations.push({id:'aux',title:'辅助分支',branchSource:{parentId:'root'}}));
+  await downstream.click();
+  for(const [key,index] of [['Tab',0],['Tab',1],['Home',1],['End',1],['Space',1],['Tab',0],['Shift+Tab',1],['ArrowDown',0]]){
+   await page.keyboard.press(key);
+   assert.equal(await page.evaluate(()=>[...document.querySelector('#branch-children').children].indexOf(document.activeElement)),index,key);
+  }
+  await page.keyboard.press('Escape');
+  await page.evaluate(()=>state.conversations.pop());
   await downstream.focus();
   const menu=page.locator('#branch-children');
   await page.keyboard.down('Space');
