@@ -654,7 +654,8 @@ internal static partial class Program
         var spaced = "src/a-b/ " + new string('b', 87);
         var mixed = "é👩‍💻" + spaced;
         var columns = "| 描述 | 代码 | 备注 |\n| --- | --- | --- |\n";
-        var codeTable = columns + $"| 连续 | `{plain}` | A |\n| 路径 | `{spaced}` | B |\n| 组合 | `{mixed}` | C |\n\n后文";
+        var shortCode = "src/a-b/very_long_name()";
+        var codeTable = columns + $"| 连续 | `{plain}` | A |\n| 路径 | `{spaced}` | B |\n| 组合 | `{mixed}` | C |\n| 短码 | `{shortCode}` | D |\n\n后文";
         editor.Document.Text = codeTable;
         editor.CaretOffset = 0;
         editor.ScrollToHome();
@@ -685,6 +686,23 @@ internal static partial class Program
         box.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != codeTable || FirstLine(spaced) != pathLine) throw new Exception("Cell code changed after exit");
+        var shortRun = Descendants<TextBlock>(grid).SelectMany(block => block.Inlines.OfType<System.Windows.Documents.Run>())
+            .Single(run => run.Text.Replace("\u200b", "") == shortCode);
+        if (shortRun.Text != shortCode)
+            throw new Exception($"Single-line cell code contains unnecessary break opportunities ({shortRun.Text.Length})");
+        grid.ColumnDefinitions[1].Width = new GridLength(144);
+        await SettleMarkdownAsync(window, editor);
+        if (Math.Abs(FirstLine(shortCode) - FirstLine(plain)) > 1)
+            throw new Exception("Resized cell wrapped code at a separator");
+        grid.FocusCell(4, 1);
+        await SettleMarkdownAsync(window, editor);
+        if (Keyboard.FocusedElement is not TextBox changed || changed.Text != "`" + shortCode + "`")
+            throw new Exception("Resizing changed editable code");
+        changed.Text = "普通文字普通文字普通文字普通文字";
+        changed.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
+        if (!Descendants<TextBlock>(grid).Any(block => block.Text == "普通文字普通文字普通文字普通文字"))
+            throw new Exception("Plain cell inherited code line breaks");
         editor.Document.Text = text;
         await SettleMarkdownAsync(window, editor);
     }

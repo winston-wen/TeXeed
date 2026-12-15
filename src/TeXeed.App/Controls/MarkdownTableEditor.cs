@@ -121,6 +121,30 @@ internal sealed partial class MarkdownTableEditor : Grid
         }
     }
 
+    // Wrapping opportunities between graphemes are expensive for WPF to shape.
+    // Measure standalone code as written until a narrow column needs a second row.
+    private sealed class CellBorder : Border
+    {
+        internal bool CheckCodeWrap { get; set; }
+
+        protected override Size MeasureOverride(Size constraint)
+        {
+            var size = base.MeasureOverride(constraint);
+            if (CheckCodeWrap && Child is TextBlock text && text.DesiredSize.Height > 1.5 * text.LineHeight &&
+                text.Inlines.FirstInline is Run run)
+            {
+                CheckCodeWrap = false;
+                var wrapped = MarkdownView.WrapCellCode(run.Text, true);
+                if (wrapped != run.Text)
+                {
+                    run.Text = wrapped;
+                    return base.MeasureOverride(constraint);
+                }
+            }
+            return size;
+        }
+    }
+
     private void BuildCells()
     {
         foreach (var _ in _layout.Columns) ColumnDefinitions.Add(new ColumnDefinition { MinWidth = DefaultMinimum });
@@ -129,7 +153,7 @@ internal sealed partial class MarkdownTableEditor : Grid
             RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto, MinHeight = 36 });
             for (var column = 0; column < _layout.Columns.Count; column++)
             {
-                var container = new Border
+                var container = new CellBorder
                 {
                     Background = Brushes.Transparent, BorderThickness = new Thickness(0, 0, 0, 1),
                     Padding = new Thickness(9, 5, 9, 5), Tag = (row, column)
@@ -191,6 +215,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     private FrameworkElement Preview(Cell cell)
     {
         var value = _layout.Rows[cell.Row].Cells[cell.Column];
+        cell.Container.CheckCodeWrap = value is MarkdownTableCell.WithCode { Parts.Length: 1 };
         var weight = cell.Header ? FontWeights.SemiBold : FontWeights.Normal;
         if (value is not MarkdownTableCell.WithCode && (value.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&']) >= 0 || value.Text.Contains('\\')))
         {
@@ -223,7 +248,7 @@ internal sealed partial class MarkdownTableEditor : Grid
             foreach (var part in parts)
             {
                 if (!part.Code) { text.Inlines.Add(new Run(part.Content)); continue; }
-                var code = MarkdownView.WrapCellCode(part.Content, standalone);
+                var code = standalone ? part.Content : MarkdownView.WrapCellCode(part.Content, false);
                 var run = new Run(code) { FontFamily = _codeFace.FontFamily, FontWeight = _codeFace.Weight, FontSize = _codeSize };
                 Typography.SetStylisticSet4(run, false);
                 run.SetResourceReference(TextElement.BackgroundProperty, "PanelBackground");
@@ -455,7 +480,7 @@ internal sealed partial class MarkdownTableEditor : Grid
         CloseCell();
     }
 
-    private sealed record Cell(int Row, int Column, Border Container, bool Header, TextAlignment Alignment)
+    private sealed record Cell(int Row, int Column, CellBorder Container, bool Header, TextAlignment Alignment)
     {
         internal MarkdownView? PreviewView { get; set; }
         internal double FormulaWidth { get; set; }
