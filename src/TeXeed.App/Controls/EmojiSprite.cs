@@ -15,6 +15,23 @@ internal static class EmojiSprite
     private static readonly Lazy<Dictionary<string, int[]>> Index = new(LoadIndex);
     private static readonly Lazy<BitmapSource> Noto = new(() => LoadSheet("noto.png"));
     private static readonly Lazy<BitmapSource> Twemoji = new(() => LoadSheet("twemoji.png"));
+    // A single cold load per resource, shared by all the code runs in a frame.
+    // The task completes with the original frozen bitmap, not a second sheet.
+    private static readonly Lazy<Task> ReadIndex = new(() => Task.Run(() => { _ = Index.Value; }));
+    private static readonly Lazy<Task> ReadNoto = new(() => Task.Run(() => { _ = Noto.Value; }));
+    private static readonly Lazy<Task> ReadTwemoji = new(() => Task.Run(() => { _ = Twemoji.Value; }));
+
+    internal static async Task PrepareAsync(string text)
+    {
+        if (!Index.IsValueCreated) await ReadIndex.Value.ConfigureAwait(false);
+        if (!Index.Value.TryGetValue(text, out var item)) return;
+        if (item[2] == 0)
+        {
+            if (!Noto.IsValueCreated) await ReadNoto.Value.ConfigureAwait(false);
+        }
+        else if (!Twemoji.IsValueCreated) await ReadTwemoji.Value.ConfigureAwait(false);
+    }
+
     private const int CacheLimit = 256;
     private static readonly object CacheGate = new();
     private static readonly Dictionary<string, BitmapSource> Cache = new(StringComparer.Ordinal);

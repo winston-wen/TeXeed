@@ -8,6 +8,64 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 internal static partial class Program
 {
+    private static async Task CheckCodeEmojiAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        using (var stream = typeof(EmojiSprite).Assembly.GetManifestResourceStream("TeXeed.App.Assets.Emoji.index.json")!)
+        using (var index = System.Text.Json.JsonDocument.Parse(stream))
+        {
+            var total = 0;
+            foreach (var property in index.RootElement.EnumerateObject())
+            {
+                if (!FixedGridUnicode.MayHaveEmoji(property.Name))
+                    throw new Exception($"Grid skipped indexed emoji {property.Name}");
+                total++;
+            }
+            if (total == 0 || new[] { "…", "—", "「", "」", "→", "∑", "⟨", "⟩", "★", "e\u0301", "𠀀", "❤\uFE0E" }.Any(s => FixedGridUnicode.MayHaveEmoji(s)))
+                throw new Exception("Ordinary text triggers an emoji index lookup");
+            Console.WriteLine($"PASS: grid includes all {total} bundled emoji and skips ordinary punctuation.");
+        }
+        const string icons = "⌚ 1️⃣ 👩🏽‍💻 🇨🇳 ❤️";
+        var mixedCode = "前文\n\n短段 \x60" + icons + "\x60 后文\n\n" +
+            "长段 \x60… — → ∑ 「」 e\u0301 𠀀 " + icons + " " + new string('m', 134) + "\x60 后文";
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        editor.Text = mixedCode;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        foreach (var number in new[] { 3, 5 })
+        {
+            var line = editor.TextArea.TextView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(number));
+            var embedded = line.TextLines.SelectMany(row => row.GetTextRunSpans()).Select(span => span.Value)
+                .OfType<LatexEditor.FixedGridRun>().ToArray();
+            var painting = new System.Windows.Media.DrawingGroup();
+            using (var context = painting.Open())
+                foreach (var run in embedded) run.Draw(context, new Point(), false, false);
+            static IEnumerable<System.Windows.Media.ImageDrawing> Images(System.Windows.Media.DrawingGroup group)
+            {
+                foreach (var child in group.Children)
+                    if (child is System.Windows.Media.ImageDrawing image) yield return image;
+                    else if (child is System.Windows.Media.DrawingGroup nested)
+                        foreach (var item in Images(nested)) yield return item;
+            }
+            var top = line.VisualTop;
+            var height = line.Height;
+            var loads = embedded.Select(run => run.SpriteLoad).OfType<Task>().ToArray();
+            var measured = clock.Elapsed.TotalMilliseconds;
+            await Task.WhenAll(loads).WaitAsync(TimeSpan.FromSeconds(10));
+            Console.WriteLine($"Line {number}: measured at {measured:F2} ms, {loads.Length} deferred images finished by {clock.Elapsed.TotalMilliseconds:F2} ms");
+            await SettleMarkdownAsync(window, editor);
+            if (line != editor.TextArea.TextView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(number)) ||
+                top != line.VisualTop || height != line.Height) throw new Exception("Emoji replaced a measured line");
+            var drawn = Images(painting).Select(i => i.ImageSource).ToArray();
+            var expected = icons.Split(' ').Select(EmojiSprite.BitmapFor).ToArray();
+            Console.WriteLine($"Code line {number}: {drawn.Length} emoji images, {line.TextLines.Count} rows");
+            if (expected.Any(i => i == null) || !drawn.SequenceEqual(expected) || (number == 3) != (line.TextLines.Count == 1))
+                throw new Exception($"Emoji changed with code wrapping on line {number}");
+        }
+        Capture(window, Path.Combine(output, "inline-icons.png"));
+        if (editor.Text != mixedCode) throw new Exception("Inline code altered graphemes");
+    }
+
     private static async Task CheckDocumentCodeBlockAsync(MainWindow window, string output)
     {
         var path = Path.Combine(Directory.CreateDirectory(Path.Combine(output, "code-fixture")).FullName, "code.md");
@@ -412,6 +470,7 @@ internal static partial class Program
             throw new Exception($"Failed to reuse a partial code layout: rows {full.VisualLines.Count}, retained {full.VisualLines.Intersect(measured).Count()}");
         Console.WriteLine($"Prepared {measured.Length} rows, reused {full.VisualLines.Intersect(measured).Count()} of them in a {full.VisualLines.Count}-line fence.");
         Capture(window, Path.Combine(output, "code-staged.png"));
+        await CheckCodeEmojiAsync(window, editor, output);
         var prefix = "普通文本普通文本普通文本普通文本普通文本 ";
         var token = "a.b(" + new string('m', 125) + ").foo(123456789);";
         var middle = "前文\n\n" + prefix + "\x60" + token + "\x60 后文\n\n代码与链接 \u0060example(x)\u0060 和 [示例](https://example.org)\n\n末尾";

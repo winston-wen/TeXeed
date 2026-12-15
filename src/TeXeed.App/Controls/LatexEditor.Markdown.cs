@@ -1706,11 +1706,15 @@ public sealed partial class LatexEditor
                         item.Start < code.Start && item.Kind is MarkdownInlineKind.Math or MarkdownInlineKind.Marker) return true;
                 }
                 if (owner._document.IndexOf('\t', line.Line.Offset, length) >= 0) return true;
-                if (length * advance < available) return false;
-                // A short ASCII code span uses the editor's half-width font.
-                if (prefix * advance + code.Length * owner._editor.FontSize * .7 >= available) return true;
+                // Emoji need the same sprite renderer even on a wide line.
+                // Ordinary ASCII can fit at half width in the editor font.
+                var fitsFullWidth = length * advance < available;
+                if (!fitsFullWidth && prefix * advance + code.Length * owner._editor.FontSize * .7 >= available) return true;
                 for (int i = code.Start + line.OffsetDelta, end = i + code.Length; i < end; i++)
-                    if (owner._document.GetCharAt(i) > 127) return true;
+                {
+                    var value = owner._document.GetCharAt(i);
+                    if (fitsFullWidth ? FixedGridUnicode.EmojiMarker(value) : value > 127) return true;
+                }
                 return false;
             }
 

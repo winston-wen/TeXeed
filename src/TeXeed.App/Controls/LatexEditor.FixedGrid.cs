@@ -211,10 +211,13 @@ public sealed partial class LatexEditor
         }
     }
 
-    private sealed class FixedGridRun : TextEmbeddedObject
+    internal sealed class FixedGridRun : TextEmbeddedObject
     {
         private readonly GridGlyph? _glyph;
-        private readonly ImageSource? _emoji;
+        // Keep one reference per run. Only a cold emoji needs mutable drawing state.
+        private sealed record PendingSprite(DrawingGroup Drawing, Task Load);
+        private readonly object? _sprite;
+        internal Task? SpriteLoad => (_sprite as PendingSprite)?.Load;
         private readonly int _length;
         private readonly TextRunProperties _properties;
         private readonly double _width, _height, _baseline;
@@ -236,9 +239,38 @@ public sealed partial class LatexEditor
             _glyph = editor.GetGridGlyph(text, cells, cellWidth, properties, view, inlineCode);
             _height = _glyph.Height;
             _baseline = _glyph.Baseline;
-            foreach (var c in text)
-                if (char.IsSurrogate(c) || c == '\uFE0F' || c == '\u20E3' || c is >= '\u2000' and <= '\u32FF')
-                { _emoji = EmojiSprite.BitmapFor(text); break; }
+            if (!FixedGridUnicode.MayHaveEmoji(text)) return;
+            var ready = EmojiSprite.PrepareAsync(text);
+            if (ready.IsCompletedSuccessfully) _sprite = EmojiSprite.BitmapFor(text);
+            else
+            {
+                // The line owns this drawing. Replacing its contents preserves
+                // wrapping and caret positions even if the line is already visible.
+                var drawing = new DrawingGroup();
+                drawing.Children.Add(_glyph.Drawing);
+                _sprite = new PendingSprite(drawing, FinishImageAsync(ready, text, drawing));
+            }
+        }
+
+        private async Task FinishImageAsync(Task ready, string text, DrawingGroup drawing)
+        {
+            try
+            {
+                await ready;
+                if (EmojiSprite.BitmapFor(text) is not { } image || drawing.IsFrozen) return;
+                using var context = drawing.Open();
+                DrawSprite(context, image);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                System.Diagnostics.Trace.TraceWarning("Emoji sprite unavailable: {0}", ex.Message);
+            }
+        }
+
+        private void DrawSprite(DrawingContext context, ImageSource image)
+        {
+            var size = Math.Min(_width, _height);
+            context.DrawImage(image, new Rect((_width - size) / 2, (_height - size) / 2, size, size));
         }
 
         public override LineBreakCondition BreakBefore => LineBreakCondition.BreakPossible;
@@ -254,8 +286,8 @@ public sealed partial class LatexEditor
         {
             if (_glyph is null) return;
             drawingContext.PushTransform(new TranslateTransform(origin.X, origin.Y - _baseline));
-            if (_emoji is null) drawingContext.DrawDrawing(_glyph.Drawing);
-            else { var size = Math.Min(_width, _height); drawingContext.DrawImage(_emoji, new Rect((_width - size) / 2, (_height - size) / 2, size, size)); }
+            if (_sprite is ImageSource image) DrawSprite(drawingContext, image);
+            else drawingContext.DrawDrawing((_sprite as PendingSprite)?.Drawing ?? _glyph.Drawing);
             drawingContext.Pop();
         }
     }
@@ -263,6 +295,20 @@ public sealed partial class LatexEditor
 
 internal static class FixedGridUnicode
 {
+    // The bundled single-unit emoji are symbols in this range. Supplementary
+    // emoji start with a high surrogate for U+1Fxxx. Other sequences include
+    // a presentation selector or keycap. The index still matches whole clusters.
+    internal static bool EmojiMarker(char value) =>
+        value is >= '\uD83C' and <= '\uD83F' or '\uFE0F' or '\u20E3' ||
+        value is >= '\u2300' and <= '\u2BFF' && IsWide(value);
+
+    internal static bool MayHaveEmoji(ReadOnlySpan<char> text)
+    {
+        foreach (var value in text)
+            if (EmojiMarker(value)) return !text.Contains('\uFE0E');
+        return false;
+    }
+
     internal static int CellCount(ReadOnlySpan<char> grapheme, int column, int tabSize)
     {
         if (grapheme.SequenceEqual("\t")) return Math.Max(1, tabSize) - column % Math.Max(1, tabSize);
