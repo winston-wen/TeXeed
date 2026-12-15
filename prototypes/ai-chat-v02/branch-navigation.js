@@ -96,7 +96,8 @@ window.TeXeedBranchNavigation = (() => {
    else if(e.key==='Tab'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
     e.preventDefault();(e.shiftKey?menu.lastElementChild:menu.firstElementChild)?.focus({preventScroll:true});
    }else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-    e.preventDefault();(e.key==='ArrowDown'?menu.firstElementChild:menu.lastElementChild)?.focus({preventScroll:true});
+    e.preventDefault();const row=e.key==='ArrowDown'?menu.firstElementChild:menu.lastElementChild;
+    row?.focus({preventScroll:true});row?.scrollIntoView({block:'nearest'});
    }
   };
   menu.onmousemove=e=>{

@@ -876,6 +876,7 @@ import CoreText
 }
 
 @MainActor class AIListScroll: NSScrollView {
+    var usesListWheelStep = true
     func move(to y: CGFloat) {
         let clip = contentView
         var target = clip.bounds
@@ -888,7 +889,7 @@ import CoreText
 
     override func scrollWheel(with event: NSEvent) {
         // The outer list follows the same 48-point wheel step as its nested text boxes.
-        guard let documentView, event.scrollingDeltaY != 0, !event.modifierFlags.contains(.control) else {
+        guard usesListWheelStep, let documentView, event.scrollingDeltaY != 0, !event.modifierFlags.contains(.control) else {
             super.scrollWheel(with: event)
             return
         }

@@ -90,7 +90,13 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   await downstream.click();
   const longMenu=page.locator('#branch-children');
   assert.deepEqual(await longMenu.evaluate(n=>[n.offsetHeight,n.clientHeight,n.offsetWidth-n.clientWidth]),[570,560,24]);
-  await downstream.click();
+  await longMenu.evaluate(n=>n.dispatchEvent(new WheelEvent('wheel',{deltaMode:1,deltaY:1,cancelable:true})));
+  assert.equal(await longMenu.evaluate(n=>n.scrollTop),48);
+  await page.keyboard.press('ArrowUp');
+  assert.ok(await longMenu.evaluate(n=>document.activeElement===n.lastElementChild&&Math.abs(n.scrollHeight-n.clientHeight-n.scrollTop)<=1));
+  await page.keyboard.press('ArrowDown');
+  assert.ok(await longMenu.evaluate(n=>document.activeElement===n.firstElementChild&&n.scrollTop===0));
+  await page.keyboard.press('Escape');
   await page.evaluate(()=>state.conversations.splice(-59));
   await downstream.focus();
   const menu=page.locator('#branch-children');

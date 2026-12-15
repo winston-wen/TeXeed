@@ -3567,6 +3567,7 @@ function scrollComposerItems(event){
  host.scrollTop+=step;
  requestAnimationFrame(()=>{host.pendingWheel=0;});
 }
+$('branch-children').addEventListener('wheel',scrollComposerItems,{passive:false});
 for(const list of document.querySelectorAll('.composer-items .entries-scroll,.composer-queue-list')){
  list.addEventListener('wheel',scrollComposerItems,{passive:false});
  list.addEventListener('scroll',event=>{

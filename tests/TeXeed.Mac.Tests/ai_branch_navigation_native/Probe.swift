@@ -293,6 +293,16 @@ import Darwin
             try near([panel.frame.width,panel.frame.height,list.frame.minX,list.frame.minY,list.frame.width,list.frame.height],
                      [122,570,5,5,112,560],"60-item menu")
             try near([list.contentSize.width,list.documentView!.frame.height],[98,1514.4],"scroll document")
+            let wheel = try need(CGEvent(scrollWheelEvent2Source:nil,units:.line,wheelCount:1,wheel1:-1,
+                                         wheel2:0,wheel3:0), "missing wheel")
+            list.scrollWheel(with:try need(NSEvent(cgEvent:wheel),"missing native wheel"))
+            try near([list.contentView.bounds.minY],[48],"menu wheel")
+            try key(126, "\u{F700}")
+            try await until("last item visible") { (panel.firstResponder as? NSView)?.accessibilityIdentifier() == "TeXeed.AI.BranchChild.item59" }
+            try near([list.contentView.bounds.minY],[954.4],"last item scroll")
+            try key(125, "\u{F701}")
+            try await until("first item visible") { (panel.firstResponder as? NSView)?.accessibilityIdentifier() == "TeXeed.AI.BranchChild.item0" }
+            try near([list.contentView.bounds.minY],[0],"first item scroll")
             longMenu.close()
             for (name, button) in [("up",up),("down",down),("map",map)] {
                 let pdf = button.dataWithPDF(inside: button.bounds)

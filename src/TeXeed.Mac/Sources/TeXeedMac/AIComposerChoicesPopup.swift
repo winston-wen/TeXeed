@@ -168,6 +168,7 @@ import CoreText
         menuPoint = commandPoint
         isCommandMenu = commandPoint != nil
         self.readingLayout = readingLayout
+        scroll.usesListWheelStep = isBranchMenu
         self.pickerStyle = pickerStyle
         // A reading menu can keep its owner key until a row takes focus.
         panel.takesKeyboardFocus = !choices.isEmpty && pickerStyle == nil && !isBranchMenu && readingLayout?.takesFocusOnRow != true
@@ -844,7 +845,7 @@ import CoreText
                    branchNavigation: isBranchMenu)
     }
 
-    private final class ChoiceScrollView: NSScrollView {
+    private final class ChoiceScrollView: AIListScroll {
         var moveRows: ((Int) -> Void)?
         var logicalFraction: CGFloat?
 
