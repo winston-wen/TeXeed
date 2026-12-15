@@ -1,0 +1,242 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace TeXeed.App.Controls;
+
+internal sealed partial class MarkdownTableEditor
+{
+    private bool _selecting;
+    private int? _anchor;
+    private Point _lastPointer;
+    private Cell? _endCell;
+    private TextBlock? _endText;
+    private UIElement? _endPreview;
+    private string _endSource = "";
+    private Brush? _rangeTint;
+    private TableTextRange? _selection;
+
+    private int Index(Cell cell) => cell.Row * _layout.Columns.Count + cell.Column;
+
+    private static int Position(TextBox input, Point point)
+    {
+        var index = input.GetCharacterIndexFromPoint(point, true);
+        if (index < 0 || input.Text.Length == 0) return 0;
+        if (index >= input.Text.Length) return input.Text.Length;
+        var starts = StringInfo.ParseCombiningCharacters(input.Text);
+        var found = Array.BinarySearch(starts, index);
+        var cluster = found >= 0 ? found : ~found - 1;
+        var start = starts[cluster];
+        var end = cluster + 1 < starts.Length ? starts[cluster + 1] : input.Text.Length;
+        var rect = input.GetRectFromCharacterIndex(start);
+        var right = input.GetRectFromCharacterIndex(start, true);
+        return !rect.IsEmpty && !right.IsEmpty && point.X > (rect.X + right.X) / 2 ? end : start;
+    }
+
+    private Cell CellAt(Point point)
+    {
+        int r = 0, c = 0;
+        while (r + 1 < RowDefinitions.Count && RowDefinitions[r + 1].Offset <= point.Y) r++;
+        while (c + 1 < ColumnDefinitions.Count && ColumnDefinitions[c + 1].Offset <= point.X) c++;
+        return _cells[r * ColumnDefinitions.Count + c];
+    }
+
+    private void DragText(MouseEventArgs e)
+    {
+        if (_selecting || _press is not { } press || _drag != null) return;
+        // CaptureMouse and UpdateLayout can deliver a nested move before
+        // the original preview hit has been assigned to the selection.
+        _selecting = true;
+        try { UpdateSelection(e, press); }
+        finally { _selecting = false; }
+    }
+
+    private void UpdateSelection(MouseEventArgs e, (Cell Cell, Point Point) press)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || e.RightButton == MouseButtonState.Pressed)
+        {
+            CancelTracking();
+            return;
+        }
+        var point = e.GetPosition(this);
+        if (_anchor == null && (point - press.Point).Length < SystemParameters.MinimumHorizontalDragDistance) return;
+        // WPF can send another move at the same position when delimiters
+        // appear. Keep the original hit until the pointer actually moves.
+        if (_anchor != null && point == _lastPointer) { e.Handled = true; return; }
+        _lastPointer = point;
+        var target = CellAt(point);
+        if (_anchor == null)
+        {
+            if (_activeCell == press.Cell && target == press.Cell) return;
+            var origin = PreviewOffset(press.Cell, press.Point);
+            if (!CaptureMouse()) return;
+            if (_activeCell != press.Cell) Activate(press.Cell);
+            UpdateLayout();
+            _anchor = origin ?? Position(_sourceEditor!, TranslatePoint(press.Point, _sourceEditor!));
+        }
+        e.Handled = true;
+        var input = _sourceEditor!;
+        if (target == press.Cell)
+        {
+            ClearRange();
+            var end = Position(input, e.GetPosition(input));
+            input.Select(Math.Min(_anchor.Value, end), Math.Abs(end - _anchor.Value));
+            return;
+        }
+        int? previewOffset = null;
+        var a = Index(press.Cell);
+        var b = Index(target);
+        if (_endCell != target)
+        {
+            var previous = _endCell == null ? a : Index(_endCell);
+            RestoreEndpoint();
+            // Only repaint cells crossed by the moving end, including reversals.
+            for (int i = Math.Min(previous, b); i <= Math.Max(previous, b); i++)
+            {
+                if (i == a) continue;
+                bool wasInside = Math.Min(previous, a) < i && i < Math.Max(previous, a);
+                bool inside = Math.Min(b, a) < i && i < Math.Max(b, a);
+                if (inside != wasInside) SetEnclosedCell(_cells[i], inside);
+            }
+            previewOffset = PreviewOffset(target, point);
+            _endCell = target;
+            _endPreview = target.Container.Child;
+            _endText = CreateCellText(target, target.Header ? FontWeights.SemiBold : FontWeights.Normal);
+            _endSource = MarkdownTableBreaks.Expand(_layout.Rows[target.Row].Cells[target.Column].Text);
+            _endText.Text = _endSource;
+            target.Container.Child = _endText;
+            UpdateLayout();
+        }
+        var other = _endText!;
+        var hit = other.GetPositionFromPoint(e.GetPosition(other), true);
+        var endpoint = previewOffset ?? (hit == null ? 0 : Math.Min(_endSource.Length, new TextRange(other.ContentStart, hit).Text.Length));
+        var forward = a < b;
+        input.Select(forward ? _anchor.Value : 0, forward ? input.Text.Length - _anchor.Value : _anchor.Value);
+        var sourceAnchor = SourceIndex(input.Text, _anchor.Value);
+        var sourceEnd = SourceIndex(_endSource, endpoint);
+        TableTextRange range = forward ? new(a, sourceAnchor, b, sourceEnd) : new(b, sourceEnd, a, sourceAnchor);
+        if (_selection == range) return;
+        other.Inlines.Clear();
+        var left = new Run(_endSource[..endpoint]);
+        var right = new Run(_endSource[endpoint..]);
+        PaintSelection(forward ? left : right);
+        other.Inlines.Add(left);
+        other.Inlines.Add(right);
+        _selection = range;
+    }
+
+    private static int SourceIndex(string text, int index)
+    {
+        var prefix = text.AsSpan(0, index);
+        return index - prefix.Count('\r') - prefix.Count('\n');
+    }
+
+    // Revealing the Markdown moves the glyphs. Hit-test the visible text
+    // before replacing the preview and account for hidden delimiters.
+    private int? PreviewOffset(Cell cell, Point point)
+    {
+        if (cell.Container.Child is not MarkdownView rich ||
+            rich.GetPositionFromPoint(TranslatePoint(point, rich), true) is not { } hit) return null;
+        var source = _layout.Rows[cell.Row].Cells[cell.Column].Text;
+        var visible = new TextRange(rich.Document.ContentStart, rich.Document.ContentEnd).Text.TrimEnd('\r', '\n');
+        var offset = new TextRange(rich.Document.ContentStart, hit).Text.Length;
+        var start = source.IndexOf(visible, StringComparison.Ordinal);
+        return start >= 0 && visible.Length > 0 && offset <= visible.Length &&
+            source.IndexOf(visible, start + 1, StringComparison.Ordinal) < 0 ? start + offset : null;
+    }
+
+    private static void PaintSelection(Run run)
+    {
+        run.SetResourceReference(TextElement.ForegroundProperty, "TextSelectionForeground");
+        run.SetResourceReference(TextElement.BackgroundProperty, "TextSelectionBackground");
+    }
+
+    private void SetEnclosedCell(Cell cell, bool selected)
+    {
+        if (cell.Container.Child is TextBlock text && _layout.Rows[cell.Row].Cells[cell.Column] is not MarkdownTableCell.WithCode &&
+            text.Inlines.Count == 1 && text.Inlines.FirstInline is Run run)
+        {
+            if (selected) PaintSelection(run);
+            else
+            {
+                run.ClearValue(TextElement.ForegroundProperty);
+                run.ClearValue(TextElement.BackgroundProperty);
+            }
+        }
+        else if (selected)
+        {
+            // Keep formulas and links mounted and preserve their foreground.
+            if (_rangeTint == null)
+            {
+                _rangeTint = ((Brush)FindResource("TextSelectionBackground")).Clone();
+                _rangeTint.Opacity = .35;
+            }
+            cell.Container.Background = _rangeTint;
+        }
+        else SetCellAppearance(cell, false);
+    }
+
+    private void CancelTracking()
+    {
+        _press = null;
+        if (_anchor == null) return;
+        _anchor = null;
+        if (IsMouseCaptured) ReleaseMouseCapture();
+    }
+
+    private void ClearRange()
+    {
+        if (_selection is { } range)
+            for (int i = range.First + 1; i < range.Last; i++)
+                SetEnclosedCell(_cells[i], false);
+        _selection = null;
+        _rangeTint = null;
+        RestoreEndpoint();
+    }
+
+    private void RestoreEndpoint()
+    {
+        if (_endCell is not { } cell) return;
+        _endCell = null;
+        cell.Container.Child = _endPreview;
+        _endPreview = null;
+        _endText = null;
+        _endSource = "";
+    }
+
+    private void ReplaceRange(string value)
+    {
+        if (_selection is not { } range) return;
+        if (_layout.ReplaceSelection(range, value) is not { } change)
+        {
+            System.Media.SystemSounds.Beep.Play();
+            return;
+        }
+        ClearRange();
+        if (change.Markdown == Source) FocusCell(change.Row, change.Column, change.Caret);
+        else
+        {
+            HideTools();
+            _restructure(Source, change);
+        }
+    }
+
+    private void RangeCommand(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (_selection is not { } range) return;
+        if (e.Command == ApplicationCommands.Copy || e.Command == ApplicationCommands.Cut)
+        {
+            e.Handled = true;
+            if (CopyText(_layout.SelectedText(range)) && e.Command == ApplicationCommands.Cut) ReplaceRange("");
+        }
+        else if (e.Command == ApplicationCommands.SelectAll) ClearRange();
+        else if (e.Command == ApplicationCommands.Delete)
+        {
+            e.Handled = true;
+            ReplaceRange("");
+        }
+    }
+}

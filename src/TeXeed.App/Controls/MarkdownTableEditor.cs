@@ -45,12 +45,17 @@ internal sealed partial class MarkdownTableEditor : Grid
         _returnToDocument = returnToDocument;
         AutomationProperties.SetName(this, "Markdown 表格");
         BuildCells();
-        Unloaded += (_, _) => { HideTools(); _cachedTools = null; };
+        Unloaded += (_, _) => { CancelTracking(); ClearRange(); HideTools(); _cachedTools = null; };
         PreviewMouseLeftButtonDown += BeginCellClick;
         PreviewMouseLeftButtonUp += FinishCellClick;
         PreviewMouseMove += DragMove;
         PreviewMouseLeftButtonUp += EndDrag;
-        LostMouseCapture += (_, _) => ClearDrag();
+        LostMouseCapture += (_, e) =>
+        {
+            if (e.OriginalSource != this) return;
+            CancelTracking();
+            ClearDrag();
+        };
         PreviewKeyDown += (_, e) => { if (_drag != null && e.Key == Key.Escape) { ClearDrag(); e.Handled = true; } };
     }
 
@@ -105,6 +110,7 @@ internal sealed partial class MarkdownTableEditor : Grid
 
     internal void UpdateLayoutSource(MarkdownTableLayout layout)
     {
+        ClearRange();
         var old = _layout;
         _layout = layout;
         foreach (var cell in _cells)
@@ -195,7 +201,14 @@ internal sealed partial class MarkdownTableEditor : Grid
 
     private void BeginCellClick(object sender, MouseButtonEventArgs e)
     {
-        _press = null;
+        CancelTracking();
+        ClearRange();
+        if (e.RightButton == MouseButtonState.Released && _activeCell is { } active &&
+            e.OriginalSource is DependencyObject hit && active.Container.IsAncestorOf(hit))
+        {
+            _press = (active, e.GetPosition(this));
+            return;
+        }
         if (e.RightButton == MouseButtonState.Pressed ||
             e.OriginalSource is not Border { Tag: ValueTuple<int, int> position } container) return;
         var (row, column) = position;
@@ -212,8 +225,14 @@ internal sealed partial class MarkdownTableEditor : Grid
     private void FinishCellClick(object sender, MouseButtonEventArgs e)
     {
         if (_press is not { } press) return;
+        if (_anchor != null)
+        {
+            CancelTracking();
+            e.Handled = true;
+            return;
+        }
         _press = null;
-        if (e.RightButton == MouseButtonState.Pressed || e.OriginalSource != press.Cell.Container ||
+        if (press.Cell == _activeCell || e.RightButton == MouseButtonState.Pressed || e.OriginalSource != press.Cell.Container ||
             (e.GetPosition(this) - press.Point).Length > SystemParameters.MinimumHorizontalDragDistance) return;
         Activate(press.Cell);
         var source = _sourceEditor!;
@@ -392,8 +411,28 @@ internal sealed partial class MarkdownTableEditor : Grid
         input.SetResourceReference(TextBox.SelectionBrushProperty, "TextSelectionBackground");
         input.SetResourceReference(TextBox.SelectionTextBrushProperty, "TextSelectionForeground");
         input.SelectionOpacity = 1;
+        input.PreviewTextInput += (_, e) =>
+        {
+            if (_selection == null || string.IsNullOrEmpty(e.Text)) return;
+            e.Handled = true;
+            ReplaceRange(MarkdownTableBreaks.Paste(e.Text).ReplaceLineEndings(""));
+        };
+        CommandManager.AddPreviewExecutedHandler(input, RangeCommand);
+        CommandManager.AddPreviewCanExecuteHandler(input, (_, e) =>
+        {
+            if (_selection == null || e.Command != ApplicationCommands.Copy && e.Command != ApplicationCommands.Cut) return;
+            e.CanExecute = true;
+            e.Handled = true;
+        });
         DataObject.AddPastingHandler(input, (_, e) =>
         {
+            if (_selection != null)
+            {
+                e.CancelCommand();
+                if (e.DataObject.GetData(DataFormats.UnicodeText) is string selected)
+                    ReplaceRange(MarkdownTableBreaks.Paste(selected).ReplaceLineEndings(""));
+                return;
+            }
             if (!e.IsDragDrop && _activeCell is { } cell &&
                 e.DataObject.GetData(DataFormats.Html, false) is string html &&
                 MarkdownTableClipboard.Read(html) is { } grid &&
@@ -459,6 +498,18 @@ internal sealed partial class MarkdownTableEditor : Grid
     {
         if (_activeCell is not { } current) return;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (_selection != null)
+        {
+            if (key == Key.Escape) CancelTracking();
+            if (key is Key.Delete or Key.Back && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Control)
+            {
+                e.Handled = true;
+                ReplaceRange("");
+                return;
+            }
+            if (key is Key.Escape or Key.Left or Key.Right or Key.Up or Key.Down or Key.Tab or Key.Enter)
+                ClearRange();
+        }
         if (Keyboard.Modifiers == ModifierKeys.Alt && key is Key.Up or Key.Down or Key.Left or Key.Right)
         {
             e.Handled = true;
@@ -580,6 +631,7 @@ internal sealed partial class MarkdownTableEditor : Grid
 
     private void CloseCell(bool hide = true)
     {
+        ClearRange();
         if (hide) HideTools();
         if (_activeCell is not { } cell) return;
         _activeCell = null;

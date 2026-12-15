@@ -9,7 +9,7 @@ using TeXeed.App.Controls;
 
 internal static partial class Program
 {
-    private static async Task MarkdownDragAsync(MainWindow window, FrameworkElement target, Point start, Vector delta, bool? rightFirst)
+    private static async Task MarkdownDragAsync(MainWindow window, FrameworkElement target, Point start, Vector delta, bool? rightFirst, int steps = 1)
     {
         var source = (HwndSource)PresentationSource.FromVisual(window)!;
         var keys = new byte[256];
@@ -41,7 +41,8 @@ internal static partial class Program
                 if (Mouse.Captured is not ScrollViewer viewer || QueryCursorFor(viewer) != DragCursors.Grabbing)
                     throw new Exception($"Markdown drag did not capture ({target}, right first {right}, capture={Mouse.Captured}, point={p}, hit={hit}, after={window.InputHitTest(p)}, size={target.RenderSize}, direct={Mouse.DirectlyOver})");
             }
-            await Send(0x200, rightFirst == null ? 1 : 3, p + delta);
+            for (int i = 1; i <= steps; i++)
+                await Send(0x200, rightFirst == null ? 1 : 3, p + delta * ((double)i / steps));
             if (rightFirst != null) await Send(right ? 0x205u : 0x202u, right ? 1 : 2, p + delta);
             await Send(rightFirst == false ? 0x205u : 0x202u, 0, p + delta);
             if (Mouse.Captured != null) throw new Exception($"Markdown drag remained captured by {Mouse.Captured}");
@@ -52,6 +53,118 @@ internal static partial class Program
             Mouse.Capture(null);
             if (GetCapture() == source.Handle) ReleaseCapture();
         }
+    }
+
+    private static async Task CheckTableRangeAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        const string table = "| A | B | C |\r\n| :--- | --- | ---: |\r\n| abcdef | ghi | jkl |\r\n| mno | pqrstu | vwx |";
+        const string prefix = "前文\r\n\r\n", suffix = "\r\n\r\n后文";
+        var source = prefix + table + suffix;
+        editor.Document.Text = source;
+        editor.CaretOffset = 1;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        MarkdownTableEditor Table() => Descendants<MarkdownTableEditor>(editor).Single();
+        async Task<Point> At(int row, int col)
+        {
+            Table().FocusCell(row, col);
+            await SettleMarkdownAsync(window, editor);
+            var input = (TextBox)Keyboard.FocusedElement;
+            var rect = input.GetRectFromCharacterIndex(2);
+            var result = input.TranslatePoint(new Point(rect.X, rect.Y + rect.Height / 2), Table());
+            editor.TextArea.Focus();
+            await SettleMarkdownAsync(window, editor);
+            return result;
+        }
+        var first = await At(1, 0);
+        var last = await At(2, 1);
+        foreach (var reverse in new[] { false, true })
+        {
+            await MarkdownDragAsync(window, Table(), reverse ? last : first, reverse ? first - last : last - first, null, 12);
+            await SettleMarkdownAsync(window, editor);
+            Capture(window, Path.Combine(output, $"table-selection-{reverse}.png"));
+            if (Field(Table(), "_selection") is not TableTextRange range || range != new TableTextRange(3, 2, 7, 2))
+                throw new Exception($"Incorrect table selection {Field(Table(), "_selection")} from {first} to {last}, focus {Keyboard.FocusedElement}");
+            var input = (TextBox)Keyboard.FocusedElement;
+            string? copied = null;
+            void Copy(object sender, DataObjectCopyingEventArgs e)
+            {
+                e.CancelCommand();
+                copied = e.DataObject.GetData(DataFormats.UnicodeText) as string;
+            }
+            DataObject.AddCopyingHandler(Table(), Copy);
+            try { ApplicationCommands.Copy.Execute(null, input); }
+            finally { DataObject.RemoveCopyingHandler(Table(), Copy); }
+            if (copied != "cdef\tghi\tjkl\r\nmno\tpq" || editor.Text != source)
+                throw new Exception($"Cross-cell copy changed source or text: {copied}");
+            if (reverse) TextCompositionManager.StartComposition(new TextComposition(InputManager.Current, input, "替换"));
+            else input.RaiseEvent(CreateKey(window, Key.Delete, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            var expected = source.Replace("abcdef | ghi | jkl", (reverse ? "ab替换" : "ab") + " |  | ").Replace("mno | pqrstu", " | rstu");
+            if (editor.Text != expected || Keyboard.FocusedElement is not TextBox result || result.CaretIndex != (reverse ? 4 : 2))
+                throw new Exception($"Cross-cell replacement failed: {editor.Text}, focus {Keyboard.FocusedElement}");
+            ApplicationCommands.Undo.Execute(null, result);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != source) throw new Exception("Cross-cell edit did not undo as one change");
+            editor.TextArea.Focus();
+            await SettleMarkdownAsync(window, editor);
+        }
+        Table().FocusCell(1, 0);
+        await SettleMarkdownAsync(window, editor);
+        await MarkdownDragAsync(window, Table(), first, last - first, null);
+        await SettleMarkdownAsync(window, editor);
+        if (Field(Table(), "_selection") is not TableTextRange(3, 2, 7, 2))
+            throw new Exception($"Drag starting in an active editor failed: {Field(Table(), "_selection")}");
+        var paste = new DataObjectPastingEventArgs(new DataObject(DataFormats.UnicodeText, "甲|乙\n丙"), false, DataFormats.UnicodeText);
+        ((TextBox)Keyboard.FocusedElement).RaiseEvent(paste);
+        await SettleMarkdownAsync(window, editor);
+        if (!paste.CommandCancelled || editor.Text != source.Replace("abcdef | ghi | jkl", "ab甲\\|乙<br />丙 |  | ").Replace("mno | pqrstu", " | rstu"))
+            throw new Exception($"Cross-cell paste lost a pipe or line break: {editor.Text}");
+        editor.Document.UndoStack.Undo();
+        editor.TextArea.Focus();
+        await SettleMarkdownAsync(window, editor);
+        await MarkdownDragAsync(window, Table(), first, last - first, null);
+        ((TextBox)Keyboard.FocusedElement).RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
+        if (Field(Table(), "_selection") != null || editor.Text != source || !editor.TextArea.IsKeyboardFocused)
+            throw new Exception("Escape left an active table selection or changed the document");
+        foreach (var newline in new[] { "\n", "\r\n" })
+        {
+            var styled = table.Replace("abcdef", "**abcdef**").Replace("pqrstu", "*pqrstu*").ReplaceLineEndings(newline);
+            var cleared = MarkdownTableLayout.Parse(styled)!.ReplaceSelection(new(3, 2, 7, 7), "");
+            if (cleared?.Markdown != styled.Replace("**abcdef** | ghi | jkl", " |  | ").Replace("mno | *pqrstu*", " | "))
+                throw new Exception($"Orphan emphasis marker: {cleared?.Markdown}");
+            var change = MarkdownTableLayout.Parse(styled)!.ReplaceSelection(new(3, 4, 7, 3), "X|Y");
+            if (change?.Markdown != styled.Replace("**abcdef** | ghi | jkl", "**abX\\|Y** |  | ").Replace("mno | *pqrstu*", " | *rstu*"))
+                throw new Exception($"Emphasis or pipe lost in table selection: {change?.Markdown}");
+        }
+        editor.Document.Text = source.Replace("abcdef", "**abcdef**").Replace("pqrstu", "*pqrstu*");
+        editor.CaretOffset = 1;
+        await SettleMarkdownAsync(window, editor);
+        Point StyledHit(int index)
+        {
+            var cell = (MarkdownView)((Border)Table().Children[index]).Child;
+            var pointer = cell.Document.ContentStart;
+            while (pointer.GetPointerContext(System.Windows.Documents.LogicalDirection.Forward) != System.Windows.Documents.TextPointerContext.Text)
+                pointer = pointer.GetNextContextPosition(System.Windows.Documents.LogicalDirection.Forward);
+            var rect = pointer.GetPositionAtOffset(2).GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward);
+            return cell.TranslatePoint(new Point(rect.X, rect.Y + rect.Height / 2), Table());
+        }
+        var start = StyledHit(3);
+        await MarkdownDragAsync(window, Table(), start, StyledHit(7) - start, null);
+        await SettleMarkdownAsync(window, editor);
+        Capture(window, Path.Combine(output, "table-selection-styled.png"));
+        if (Field(Table(), "_selection") is not TableTextRange(3, 4, 7, 3))
+            throw new Exception($"Selection missed rendered emphasis: {Field(Table(), "_selection")}");
+        ((TextBox)Keyboard.FocusedElement).RaiseEvent(CreateKey(window, Key.Back, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source.Replace("abcdef | ghi | jkl", "**ab** |  | ").Replace("mno | pqrstu", " | *rstu*"))
+            throw new Exception($"Partial emphasis deletion changed Markdown: {editor.Text}");
+        var empty = table.Replace("abcdef", "").Replace("pqrstu", "");
+        var emptyResult = MarkdownTableLayout.Parse(empty)!.ReplaceSelection(new(3, 0, 7, 0), "X");
+        if (emptyResult?.Markdown != empty.Replace(" | ghi | jkl", "X |  | ").Replace("mno | ", " | "))
+            throw new Exception($"Selection between empty cells failed: {emptyResult?.Markdown}");
+        Console.WriteLine("PASS: Forward and backward cross-cell selection, copy, delete, replacement and undo.");
     }
 
     private static async Task CheckTableStructureAsync(MainWindow window, string output)
@@ -229,6 +342,12 @@ internal static partial class Program
         editor.ScrollToHome();
         await SettleMarkdownAsync(window, editor);
         Console.WriteLine("PASS: arrow traversal of table, adjacent numbered fence and prose.");
+        await CheckTableRangeAsync(window, editor, output);
+        Keyboard.Focus(editor.TextArea);
+        editor.Document.Text = original;
+        editor.CaretOffset = 1;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
         await MarkdownDragAsync(window, Table(), new Point(40, 2), new Vector(Table().ActualWidth * 2 / 3, 0), null);
         await SettleMarkdownAsync(window, editor);
         if (Model().Rows[0].Cells[2].Text != "项目") throw new Exception("Column edge drag failed");

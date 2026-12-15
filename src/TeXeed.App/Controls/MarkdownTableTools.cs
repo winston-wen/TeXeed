@@ -40,16 +40,19 @@ internal sealed partial class MarkdownTableEditor
         _restructure(Source, firstColumn ? change with { Column = 0 } : change);
     }
 
-    private void CopyTable()
+    private void CopyTable() => CopyText(Source);
+
+    private bool CopyText(string text)
     {
-        var data = new DataObject(DataFormats.UnicodeText, Source);
+        var data = new DataObject(DataFormats.UnicodeText, text);
         var copying = new DataObjectCopyingEventArgs(data, false);
         RaiseEvent(copying);
-        if (copying.CommandCancelled) return;
-        try { Clipboard.SetDataObject(copying.DataObject, true); }
+        if (copying.CommandCancelled) return false;
+        try { Clipboard.SetDataObject(copying.DataObject, true); return true; }
         catch (System.Runtime.InteropServices.ExternalException)
         {
             MessageBox.Show("剪贴板暂时不可用，请重试。", "复制表格", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
         }
     }
 
@@ -171,6 +174,8 @@ internal sealed partial class MarkdownTableEditor
     {
         if (_drag is not { } drag)
         {
+            if (_press != null) DragText(e);
+            if (e.Handled) return;
             if (e.OriginalSource is Border { Tag: ValueTuple<int, int> position } border)
             {
                 if ((uint)position.Item1 >= _layout.Rows.Count || (uint)position.Item2 >= _layout.Columns.Count) return;
