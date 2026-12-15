@@ -911,6 +911,7 @@ import CoreText
         private var command = false
         private var typography: MenuTypography?
         private var historyFocusInk: NSColor? { didSet { needsDisplay = true } }
+        private var bookmarkCaption = false
         private var branchCaption: NSAttributedString? { didSet { needsDisplay = true } }
         var activate: (() -> Void)?
 
@@ -1024,8 +1025,15 @@ import CoreText
                 caption.clearComposerCaption()
                 caption.textColor = ink
             }
-            caption.isHidden = branchNavigation
-            branchCaption = branchNavigation ? AIBranchNavigationTypography.label(label, size: 12, ink: palette.chatInk, emojiRole: .itemLabel) : nil
+            bookmarkCaption = pickerStyle == .bookmarkOrder
+            caption.isHidden = branchNavigation || bookmarkCaption
+            if bookmarkCaption {
+                branchCaption = NSAttributedString(string: label, attributes: [
+                    .font: AIBranchNavigationTypography.microsoftYaHei(size: 12, ui: false),
+                    .foregroundColor: selected ? palette.accent : palette.chatInk])
+            } else {
+                branchCaption = branchNavigation ? AIBranchNavigationTypography.label(label, size: 12, ink: palette.chatInk, emojiRole: .itemLabel) : nil
+            }
             let hover = systemColors ? NSColor(srgbRed: 0.85, green: 0.92, blue: 0.98, alpha: 1) : palette.composerChoiceHover
             layer?.backgroundColor = highlighted ? hover.cgColor : NSColor.clear.cgColor
             let nextFocusInk = pickerFocus ? palette.practiceInk : nil
@@ -1038,7 +1046,8 @@ import CoreText
                 let display = CTLineCreateWithAttributedString(branchCaption)
                 drawing.saveGState()
                 drawing.clip(to: bounds.insetBy(dx: 0.5, dy: 0.5))
-                drawing.translateBy(x: 28, y: isFlipped ? 17.19 : bounds.height - 17.19)
+                let baseline: CGFloat = bookmarkCaption ? 17.95 : 17.19
+                drawing.translateBy(x: bookmarkCaption ? 8 : 28, y: isFlipped ? baseline : bounds.height - baseline)
                 if isFlipped { drawing.scaleBy(x: 1, y: -1) }
                 drawing.textMatrix = .identity
                 drawing.textPosition = .zero

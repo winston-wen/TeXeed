@@ -132,10 +132,15 @@ def exercise(directory, binary, bridge, baseline, keyboard_parity=False):
                 # Segoe UI may be absent. Keep its measured advance plus both five-point insets.
                 x, _, width, _ = boxes["remove"]
                 close([x + width, boxes["label"][2] + 26 + 5], [319, x])
-            for label in ("heading", "hint", "empty", "query", "active", "inactive", "hover"):
+            for label in ("heading", "hint", "empty", "query", "active", "inactive", "hover", "order-option"):
                 pdf = (Path(environment["BOOKMARK_CAPTURE"]) / (label + ".pdf")).read_bytes()
                 assert b"/Font" in pdf and b"/Subtype /Image" not in pdf, label
                 commands = b" ".join(pdf_commands(pdf))
+                if label == "order-option":
+                    # Bottom-up PDF origin, 25.96 - 8.01 = 17.95 from row top.
+                    assert b"8 8.01 cm BT 12" in commands
+                    if environment.get("BOOKMARK_THEME") != "light":
+                        assert b"0.9764706 0.8 0.4235294 sc" in commands
                 if label == "query":
                     # Check the painted clip independently of the logical control bounds.
                     assert b"9 7 316 16.25 re W" in commands

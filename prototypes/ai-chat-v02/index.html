@@ -172,7 +172,9 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .bookmark-section-head > button { display:flex; align-items:center; justify-content:space-between; width:min(120px,100%); height:21.96px; padding:0 9px 0 6px; border-radius:3px; background:var(--sidebar); font-size:12px }
 .bookmark-section-head > button svg { width:8px; height:5px; fill:none; stroke:var(--muted); stroke-width:1.5 }
 .bookmark-sort-options { position:fixed; inset:auto; margin:0; padding:0; color:inherit; width:120px; border:1px solid var(--line); background:var(--bg) }
-.bookmark-sort-options button { width:100%; display:block; height:25.96px; line-height:15.96px; padding:5px 8px; border:0; border-radius:0; text-align:left; font-size:12px }
+.bookmark-sort-options { --accent:#f9cc6c; --hover:#4b4242; color:#fff1f3 }
+[data-theme="light"] .bookmark-sort-options { --accent:#0969da; --hover:#ddf4ff; color:#1f2328 }
+.bookmark-sort-options button { font-family:"Microsoft YaHei",var(--sans); width:100%; display:block; height:25.96px; line-height:15.96px; padding:5px 8px; border:0; border-radius:0; text-align:left; font-size:12px }
 .bookmark-sort-options [aria-selected=true] { color:var(--accent) }
 .bookmark-sort-options button:is(:focus,:hover) { background:var(--hover) }
 .bookmark-row { display:flex; min-width:0; height:39.29px; padding:8px 10px; color:var(--chat-ink,#fff1f3) }

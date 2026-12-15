@@ -57,6 +57,10 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  await page.keyboard.press('Tab');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'bookmark-sort');
  await page.keyboard.press('F4');
+ const activeStyle=await page.locator('#bookmark-sort-options [aria-selected=true]').evaluate(n=>{
+  const s=getComputedStyle(n);return [s.fontFamily.includes('Microsoft YaHei'),s.color,s.backgroundColor];
+ });
+ assert.deepEqual(activeStyle,[true,'rgb(249, 204, 108)','rgb(75, 66, 66)']);
  const popupBox=await page.locator('#bookmark-sort-options').boundingBox();
  assert(Math.abs(popupBox.height-53.92)<.05 && popupBox.width===120);
  assert(await page.locator('[data-order=dictionary]').evaluate(n=>{

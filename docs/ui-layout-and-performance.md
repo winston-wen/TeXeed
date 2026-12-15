@@ -3713,3 +3713,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 389 对齐书签排序菜单尺寸并解除空结果裁切
 
 原型将排序列表放入浏览器顶层。原生子窗口单独取整顶边，菜单内保留分数行高。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-order-popup-20261215/)
+
+### macOS 0.6.42 build 390 按会话字体和主题绘制书签排序选项
+
+排序项采用 12 DIP 微软雅黑或中文回退字体，左内缩 8，基线距行顶 17.95。原型同步选中和悬停色。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-order-ink-20261215/)

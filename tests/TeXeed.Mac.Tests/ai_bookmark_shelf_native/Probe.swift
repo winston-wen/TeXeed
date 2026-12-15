@@ -396,6 +396,7 @@ import AppKit
                                  "F4 did not open the bookmark sorter")
             if capture != nil {
                 let option = try need(popup.firstResponder as? NSView,"order option")
+                try export(option,"order-option")
                 try check(abs(option.frame.height - 25.96) < 0.005 && abs(option.frame.width - 118) < 0.005,
                           "sort option geometry \(option.frame)")
             }
