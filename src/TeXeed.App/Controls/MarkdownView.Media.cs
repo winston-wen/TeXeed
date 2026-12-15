@@ -28,7 +28,9 @@ public sealed partial class MarkdownView
         var cell = blocks.OfType<MdTable>().FirstOrDefault()?
             .OfType<Markdig.Extensions.Tables.TableRow>().FirstOrDefault()?
             .OfType<Markdig.Extensions.Tables.TableCell>().FirstOrDefault();
-        if (cell is not null) AddBlocks(document.Blocks, cell, 0);
+        _renderCellBreaks = source.Contains("<br", StringComparison.OrdinalIgnoreCase);
+        try { if (cell is not null) AddBlocks(document.Blocks, cell, 0); }
+        finally { _renderCellBreaks = false; }
         if (document.Blocks.Count == 0) document.Blocks.Add(new Paragraph(new Run(source)));
         foreach (var block in document.Blocks)
         {
@@ -43,6 +45,24 @@ public sealed partial class MarkdownView
         }
         _math.ReleaseOriginalSource();
         Document = document;
+    }
+
+    private bool _renderCellBreaks;
+
+    private void AddCellLiteral(InlineCollection target, string text, bool escaped)
+    {
+        var start = 0;
+        foreach (Match match in MarkdownTableBreaks.Tag().Matches(text))
+        {
+            if (escaped && match.Index == 0) continue;
+            if (match.Index > start) AddFormText(target, text[start..match.Index]);
+            var marker = new Run(match.Value);
+            marker.SetResourceReference(TextElement.ForegroundProperty, "Muted");
+            target.Add(marker);
+            target.Add(new LineBreak());
+            start = match.Index + match.Length;
+        }
+        if (start < text.Length) AddFormText(target, text[start..]);
     }
 
     private sealed record TableViewport(BlockUIContainer Block, MarkdownView View, ScrollViewer Scroll, Table Table, double[] Columns, string Text, int SourceStart, int SourceEnd);

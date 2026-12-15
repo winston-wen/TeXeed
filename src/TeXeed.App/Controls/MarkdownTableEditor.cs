@@ -211,6 +211,7 @@ internal sealed partial class MarkdownTableEditor : Grid
         var text = new TextBlock
         {
             Text = value.PreviewText, FontFamily = _font, FontSize = _fontSize, FontWeight = weight,
+            LineHeight = AiChatTypography.LineHeight,
             TextAlignment = cell.Alignment, TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false
         };
@@ -255,13 +256,22 @@ internal sealed partial class MarkdownTableEditor : Grid
         {
             FontFamily = _font, FontSize = _fontSize,
             Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0),
-            TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, IsUndoEnabled = false, Tag = this
+            TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, IsUndoEnabled = false,
+            AcceptsReturn = true, Tag = this
         };
+        TextBlock.SetLineHeight(input, AiChatTypography.LineHeight);
+        TextBlock.SetLineStackingStrategy(input, LineStackingStrategy.BlockLineHeight);
         input.SetResourceReference(TextBox.ForegroundProperty, "EditorForeground");
         input.SetResourceReference(TextBox.CaretBrushProperty, "EditorForeground");
         input.SetResourceReference(TextBox.SelectionBrushProperty, "TextSelectionBackground");
         input.SetResourceReference(TextBox.SelectionTextBrushProperty, "TextSelectionForeground");
         input.SelectionOpacity = 1;
+        DataObject.AddPastingHandler(input, (_, e) =>
+        {
+            if (e.DataObject.GetData(DataFormats.UnicodeText) is not string text) return;
+            var prepared = MarkdownTableBreaks.Paste(text);
+            if (prepared != text) e.DataObject = new DataObject(DataFormats.UnicodeText, prepared);
+        });
         input.TextChanged += (_, _) => ReplaceActiveText(input);
         input.LostKeyboardFocus += (_, _) => Dispatcher.BeginInvoke(new Action(() =>
         {
@@ -308,7 +318,13 @@ internal sealed partial class MarkdownTableEditor : Grid
     private void HandleCellKey(object sender, KeyEventArgs e)
     {
         if (_activeCell is not { } current) return;
-        if (Keyboard.Modifiers == ModifierKeys.None && sender is TextBox input && NavigateCell(current, input, e.Key))
+        if (Keyboard.Modifiers == ModifierKeys.Shift && e.Key == Key.Enter && sender is TextBox target)
+        {
+            e.Handled = true;
+            MarkdownTableBreaks.Insert(target);
+        }
+        else if (Keyboard.Modifiers == ModifierKeys.None && sender is TextBox input &&
+            (e.Key is Key.Back or Key.Delete && MarkdownTableBreaks.Remove(input, e.Key) || NavigateCell(current, input, e.Key)))
             e.Handled = true;
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Enter)
         {
@@ -345,9 +361,19 @@ internal sealed partial class MarkdownTableEditor : Grid
     {
         if (_updating || _activeCell is not { } active) return;
         var old = _layout.Rows[active.Row].Cells[active.Column];
-        if (MarkdownTableLayout.NormalizeInput(input.Text) == old.Text) return;
-        if (TryReplacement(active, input.Text, out var edit, out var next) ||
-            TryReplacement(active, EscapeCellSyntax(input.Text), out edit, out next))
+        var value = input.Text.ReplaceLineEndings("");
+        if (MarkdownTableLayout.NormalizeInput(value) == old.Text)
+        {
+            if (input.Text.Length != value.Length || value.Contains("<br", StringComparison.OrdinalIgnoreCase))
+            {
+                _updating = true;
+                try { MarkdownTableBreaks.Refresh(input, value); }
+                finally { _updating = false; }
+            }
+            return;
+        }
+        if (TryReplacement(active, value, out var edit, out var next) ||
+            TryReplacement(active, EscapeCellSyntax(value), out edit, out next))
         {
             _updating = true;
             try
@@ -355,6 +381,7 @@ internal sealed partial class MarkdownTableEditor : Grid
                 if (_replace(_layout.Source, edit, next!.Source))
                 {
                     UpdateLayoutSource(next);
+                    MarkdownTableBreaks.Refresh(input, value);
                     return;
                 }
             }
@@ -393,7 +420,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     {
         var caret = input.CaretIndex;
         _updating = true;
-        try { input.Text = text; input.CaretIndex = Math.Min(caret, text.Length); }
+        try { input.Text = MarkdownTableBreaks.Expand(text); input.CaretIndex = Math.Min(caret, input.Text.Length); }
         finally { _updating = false; }
     }
 

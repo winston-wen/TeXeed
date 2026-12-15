@@ -336,7 +336,12 @@ public sealed partial class MarkdownView : RichTextBox
             {
                 case LiteralInline literal:
                     _standaloneFormLine = IsStandaloneFormLine(source, literal);
-                    try { AddFormText(target, ChatMarkdown.RestoreSpaces(literal.Content.ToString(), _restoringSpacedEmphasis)); }
+                    try
+                    {
+                        var text = ChatMarkdown.RestoreSpaces(literal.Content.ToString(), _restoringSpacedEmphasis);
+                        if (_renderCellBreaks) AddCellLiteral(target, text, literal.IsFirstCharacterEscaped);
+                        else AddFormText(target, text);
+                    }
                     finally { _standaloneFormLine = false; }
                     break;
                 case CodeInline code:

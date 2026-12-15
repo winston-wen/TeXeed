@@ -325,6 +325,96 @@ internal static partial class Program
             foreach (var character in text) SendUnicodeInput(GetFocus(), 0x0102, character, 1);
         }
 
+        var multiline = await ActivateCellAsync(firstTable, 1, 0);
+        multiline.Select(1, 0);
+        var oldKeys = new byte[256];
+        if (!GetKeyboardState(oldKeys)) throw new Exception("Missing cell keyboard state");
+        try
+        {
+            var handle = GetFocus();
+            var keys = new byte[256];
+            keys[0x10] = keys[0xA0] = keys[0x0D] = 128;
+            if (!SetKeyboardState(keys) || !PostMessage(handle, 0x100, 0x0D, 0x1c0001))
+                throw new Exception("Shift+Enter key down failed");
+            await SettleMarkdownAsync(window, editor);
+            keys[0x0D] = 0;
+            if (!SetKeyboardState(keys) || !PostMessage(handle, 0x101, 0x0D, unchecked((int)0xc01c0001)))
+                throw new Exception("Shift+Enter key up failed");
+            await SettleMarkdownAsync(window, editor);
+        }
+        finally { SetKeyboardState(oldKeys); }
+        await SettleMarkdownAsync(window, editor);
+        var lineBreak = original.Replace("| 纸笔 | 2 |", "| 纸<br />笔 | 2 |", StringComparison.Ordinal);
+        if (multiline.Text != "纸<br />\r\n笔" || multiline.LineCount != 2 || multiline.CaretIndex != 9 ||
+            !multiline.IsKeyboardFocused || document.Text != lineBreak)
+            throw new Exception($"Cell break lost source or caret: '{multiline.Text}' {multiline.LineCount} {multiline.CaretIndex}");
+        SendUnicodeInput(GetFocus(), 0x0102, '墨', 1);
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != lineBreak.Replace("纸<br />笔", "纸<br />墨笔")) throw new Exception("Text after the break went to the wrong cell");
+        Capture(window, Path.Combine(output, "cell-break-active.png"));
+        ApplicationCommands.Undo.Execute(null, multiline);
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != lineBreak) throw new Exception("Undo after cell break lost the marker");
+        var activeHeight = ((Border)multiline.Parent).ActualHeight;
+        RevisionShortcut(window, multiline, Key.S);
+        await WaitUntilAsync(() => File.ReadAllText(file) == lineBreak, "Ctrl+S lost cell break");
+        var reopened = Path.Combine(output, "saved-cell-break.md");
+        File.Copy(file, reopened, true);
+        var diskLayout = MarkdownDocumentLayout.Parse(File.ReadAllText(file));
+        var diskTable = diskLayout.Blocks.First(b => b.Kind == MarkdownBlockKind.Table);
+        if (MarkdownTableLayout.Parse(lineBreak.Substring(diskTable.Start, diskTable.Length))?.Rows[1].Cells[0].Text != "纸<br />笔")
+            throw new Exception("Saved table cell lost the break");
+        PressCellKey(multiline, Key.Escape);
+        await SettleMarkdownAsync(window, editor);
+        var breakCell = Descendants<Border>(ReadTable(firstTable)).Single(b => Equals(b.Tag, (1, 0)));
+        Console.WriteLine($"Cell height editing={activeHeight}, reading={breakCell.ActualHeight}");
+        if (Math.Abs(activeHeight - breakCell.ActualHeight) > 1) throw new Exception("Cell height jumped after edit");
+        var rich = Descendants<MarkdownView>(breakCell).Single();
+        if (rich.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().SelectMany(p => p.Inlines)
+                .OfType<System.Windows.Documents.LineBreak>().Count() != 1)
+            throw new Exception("Preview did not render the cell break");
+        Capture(window, Path.Combine(output, "cell-break-reading.png"));
+        multiline = await ActivateCellAsync(firstTable, 1, 0);
+        if (multiline.LineCount != 2) throw new Exception("Cell lost its second line on reentry");
+        multiline.Select(9, 0);
+        PressCellKey(multiline, Key.Back);
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != original || multiline.Text != "纸笔") throw new Exception("Backspace did not join cell lines");
+        ApplicationCommands.Undo.Execute(null, multiline);
+        await SettleMarkdownAsync(window, editor);
+        multiline.Select(7, 0);
+        PressCellKey(multiline, Key.Delete);
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != original) throw new Exception("Delete did not join cell lines");
+        multiline.Select(1, 0);
+        foreach (var character in "<br>甲") SendUnicodeInput(GetFocus(), 0x0102, character, 1);
+        await SettleMarkdownAsync(window, editor);
+        if (multiline.Text != "纸<br>\r\n甲笔" || document.Text != original.Replace("| 纸笔 | 2 |", "| 纸<br>甲笔 | 2 |"))
+            throw new Exception($"Typed marker mismatch: '{multiline.Text}'");
+        multiline.Select(1, 4);
+        multiline.SelectedText = "";
+        await SettleMarkdownAsync(window, editor);
+        if (multiline.Text != "纸甲笔") throw new Exception($"Orphaned newline after marker removal: '{multiline.Text}'");
+        multiline.Select(1, 1);
+        multiline.SelectedText = "";
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != original) throw new Exception("Break editing damaged source");
+        multiline.SelectAll();
+        var paste = new DataObjectPastingEventArgs(new DataObject(DataFormats.UnicodeText, "甲|乙\n丙"), false, DataFormats.UnicodeText);
+        multiline.RaiseEvent(paste);
+        multiline.SelectedText = (string)paste.DataObject.GetData(DataFormats.UnicodeText);
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != original.Replace("| 纸笔 | 2 |", "| 甲\\|乙<br />丙 | 2 |"))
+            throw new Exception("Pasted line or pipe changed the neighboring cell");
+        ApplicationCommands.Undo.Execute(null, multiline);
+        await SettleMarkdownAsync(window, editor);
+        PressCellKey(multiline, Key.Escape);
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != original || MarkdownTableBreaks.Expand(@"a<br>b<br/>c") != "a<br>\r\nb<br/>\r\nc" ||
+            MarkdownTableBreaks.Expand(@"\<br> " + "\u0060<br>\u0060") != @"\<br> " + "\u0060<br>\u0060")
+            throw new Exception("Cell line break round trip failed");
+        Console.WriteLine("PASS: Shift+Enter inside a cell, input, preview, undo, deletion and multiline paste.");
+
         var input = await ActivateCellAsync(firstTable, 0, 1);
         if (input.Text != "数量" || input.TextAlignment != TextAlignment.Right)
             throw new Exception("The clicked Markdown header did not expose its own value and alignment.");
@@ -408,6 +498,18 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         if (editor.IsMarkdownSourceMode || !ReadTable(firstTable).IsVisible || !ReadTable(secondTable).IsVisible)
             throw new Exception("Returning from source mode did not render both edited tables.");
+        await CallAsync(window, "OpenAsync", reopened);
+        await SettleMarkdownAsync(window, editor);
+        var savedDocument = editor.Document;
+        if (savedDocument == document || savedDocument.Text != lineBreak) throw new Exception("Reopen lost saved cell break");
+        var savedLine = savedDocument.GetLineByOffset(savedDocument.Text.IndexOf(firstTable, StringComparison.Ordinal));
+        editor.ScrollToLine(savedLine.LineNumber);
+        await SettleMarkdownAsync(window, editor);
+        var savedTable = Descendants<MarkdownTableEditor>(editor).First(t => t.Source.StartsWith(firstTable, StringComparison.Ordinal));
+        savedTable.FocusCell(1, 0);
+        await SettleMarkdownAsync(window, editor);
+        if (Keyboard.FocusedElement is not TextBox { Text: "纸<br />\r\n笔", LineCount: 2 })
+            throw new Exception("Reopening the saved file did not restore the two-line cell");
         Console.WriteLine("PASS: native Markdown cell editing, Tab and Shift+Tab, pipes, empty cells, two tables, save, undo and redo.");
     }
 
