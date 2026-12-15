@@ -234,6 +234,38 @@ internal static partial class Program
             if (editor.Text != created || !Descendants<MarkdownCodeEditor>(editor).Single().Body.TextArea.IsKeyboardFocused)
                 throw new Exception($"Typing an opener damaged the following prose: {editor.Text}");
             Keyboard.Focus(editor.TextArea);
+            var following = nl + nl + "中间正文" + nl + nl + marker + nl + "existing" + nl + marker;
+            var beforeFence = "前文" + nl + nl;
+            editor.Text = beforeFence + following;
+            editor.CaretOffset = beforeFence.Length;
+            await SettleMarkdownAsync(window, editor);
+            foreach (var ch in marker + "js")
+            {
+                var expected = editor.CaretOffset + 1;
+                editor.TextArea.PerformTextInput(ch.ToString());
+                await SettleMarkdownAsync(window, editor);
+                var previews = Descendants<MarkdownCodeEditor>(editor).ToArray();
+                if (editor.CaretOffset != expected || previews.Length != 1 || previews[0].Body.Text != "existing")
+                    throw new Exception($"New fence paired with existing block at {editor.CaretOffset}, expected {expected}, blocks={previews.Length}");
+            }
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != beforeFence + marker + "js" + nl + nl + marker + following ||
+                Descendants<MarkdownCodeEditor>(editor).Count() != 2 ||
+                !Descendants<MarkdownCodeEditor>(editor).Single(c => c.Body.Text.Length == 0).Body.TextArea.IsKeyboardFocused)
+                throw new Exception("New fence insertion displaced an existing block");
+            Keyboard.Focus(editor.TextArea);
+            var longTail = following + nl + nl + new string('文', 17000);
+            editor.Text = beforeFence + longTail;
+            editor.CaretOffset = beforeFence.Length;
+            await SettleMarkdownAsync(window, editor);
+            foreach (var ch in marker) editor.TextArea.PerformTextInput(ch.ToString());
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != beforeFence + marker + nl + nl + marker + longTail ||
+                !Descendants<MarkdownCodeEditor>(editor).Single(c => c.Body.Text.Length == 0).Body.TextArea.IsKeyboardFocused)
+                throw new Exception("Fast opener completion before background layout failed");
+            Keyboard.Focus(editor.TextArea);
             editor.Text = "前文" + nl + nl + "  " + header;
             editor.CaretOffset = editor.Text.Length;
             await SettleMarkdownAsync(window, editor);

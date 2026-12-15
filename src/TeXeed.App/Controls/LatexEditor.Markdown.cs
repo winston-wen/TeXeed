@@ -92,6 +92,7 @@ public sealed partial class LatexEditor
                 (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && _markdown.TrySplitParagraph()))
                 e.Handled = true;
         };
+        TextArea.TextEntering += (_, e) => _markdown?.BeginFence(e.Text);
         TextChanged += (_, _) => _markdown?.Reparse();
         TextArea.Caret.PositionChanged += (_, _) => QueueMarkdownCaretUpdate();
         TextArea.LostMouseCapture += (_, _) =>
@@ -236,6 +237,7 @@ public sealed partial class LatexEditor
         private readonly MarkdownElements _elements;
         private readonly QuoteLayout _quotes;
         private DocumentLine? _pendingFenceHeader;
+        private DocumentLine? _typedFence;
         private readonly MarkdownTypography _typography;
         private Dictionary<DocumentLine, LineDecoration> _lines = [];
         private Dictionary<(DocumentLine First, DocumentLine Last), CollapsedLineSection> _collapsed = [];
@@ -288,6 +290,37 @@ public sealed partial class LatexEditor
             _view.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => GC.KeepAlive(previews)));
         }
 
+        internal void BeginFence(string input)
+        {
+            if (input.Length == 0 || input[0] is not ('`' or '~') || _editor.SelectionLength != 0) return;
+            var line = _document.GetLineByOffset(_editor.CaretOffset);
+            if (line.EndOffset != _editor.CaretOffset || line.Length > 5 ||
+                _lines.GetValueOrDefault(line) is { Code: true } or { Rich: not null }) return;
+            var prefix = _document.GetText(line).AsSpan().TrimStart(' ');
+            if (line.Length - prefix.Length <= 3 && prefix.Length <= 2 && !prefix.ContainsAnyExcept(input[0]) &&
+                input.Length >= 3 - prefix.Length && !input.AsSpan(0, 3 - prefix.Length).ContainsAnyExcept(input[0]) &&
+                input.AsSpan().IndexOfAny('\r', '\n') < 0)
+                _typedFence = line;
+        }
+
+        private (int Offset, int Length) DraftFence()
+        {
+            if (!_tableChange && _typedFence is { IsDeleted: false } line && _editor.TextArea.IsKeyboardFocused &&
+                _editor.CaretOffset >= line.Offset && _editor.CaretOffset <= line.EndOffset)
+            {
+                var header = _document.GetText(line).AsSpan().TrimStart(' ');
+                if (header.StartsWith("```") || header.StartsWith("~~~")) return (line.Offset, line.Length);
+            }
+            _typedFence = null;
+            return default;
+        }
+
+        // Keep offsets identical while excluding a newly typed opening delimiter
+        // from pairing with the next, already complete code block.
+        private static MarkdownDocumentLayout ParseLayout(string text, (int Offset, int Length) draft) =>
+            MarkdownDocumentLayout.Parse(draft.Length == 0 ? text :
+                string.Concat(text.AsSpan(0, draft.Offset), new string(' ', draft.Length), text.AsSpan(draft.Offset + draft.Length)));
+
         internal void Reparse()
         {
             if (!_attached || !ReferenceEquals(_editor.Document, _document)) return;
@@ -304,10 +337,11 @@ public sealed partial class LatexEditor
                 LayoutTask = Task.CompletedTask;
                 return;
             }
+            var draft = DraftFence();
             if (_document.TextLength <= BackgroundParseThreshold || _tableChange)
             {
                 var source = _document.Text;
-                Apply(MarkdownDocumentLayout.Parse(source), source, version);
+                Apply(ParseLayout(source, draft), source, version);
                 LayoutTask = Task.CompletedTask;
             }
             else
@@ -315,18 +349,18 @@ public sealed partial class LatexEditor
                 // Folding offsets belong to one document version. Release them before
                 // AvalonEdit can ask for a visual line against a newer document.
                 ClearCollapsed();
-                LayoutTask = ParseLaterAsync(_document.CreateSnapshot(), version, request);
+                LayoutTask = ParseLaterAsync(_document.CreateSnapshot(), version, request, draft);
             }
         }
 
-        private async Task ParseLaterAsync(ITextSource snapshot, ITextSourceVersion version, int request)
+        private async Task ParseLaterAsync(ITextSource snapshot, ITextSourceVersion version, int request, (int Offset, int Length) draft)
         {
             await _view.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);
             if (!_attached || request != _request) return;
             var (layout, source) = await Task.Run(() =>
             {
                 var text = snapshot.Text;
-                return (MarkdownDocumentLayout.Parse(text), text);
+                return (ParseLayout(text, draft), text);
             });
             if (_attached && request == _request && ReferenceEquals(_editor.Document, _document) && version == _document.Version)
                 Apply(layout, source, version);
@@ -342,7 +376,7 @@ public sealed partial class LatexEditor
             }
 
             _quotes.HasGuides = false;
-            _pendingFenceHeader = null;
+            _pendingFenceHeader = _typedFence;
             foreach (var block in layout.Blocks)
             {
                 var first = _document.GetLineByOffset(block.Start);
@@ -721,9 +755,10 @@ public sealed partial class LatexEditor
             var marker = line.Offset;
             while (marker < offset && marker - line.Offset < 3 && _document.GetCharAt(marker) == ' ') marker++;
             if (offset - marker < 3 || _document.GetCharAt(marker) is not ('`' or '~')) return false;
-            // The layout may still describe the preceding keystroke. Only complete
-            // a top-level opener with no matching closer in the current document.
-            var blocks = Markdig.Markdown.Parse(_document.Text, MarkdownDocumentLayout.Pipeline);
+            // Validate the current keystroke, including its container context. For a
+            // new opener the later blocks cannot supply its closing delimiter.
+            var source = line == _typedFence ? _document.GetText(0, offset) : _document.Text;
+            var blocks = Markdig.Markdown.Parse(source, MarkdownDocumentLayout.Pipeline);
             var fence = blocks.OfType<Markdig.Syntax.FencedCodeBlock>().FirstOrDefault(b => b.Span.Start == marker);
             if (fence is not { ClosingFencedCharCount: 0, OpeningFencedCharCount: >= 3 }) return false;
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
