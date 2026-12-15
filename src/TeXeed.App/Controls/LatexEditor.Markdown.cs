@@ -276,7 +276,7 @@ public sealed partial class LatexEditor
         private DocumentLine? _typedFence;
         private readonly MarkdownTypography _typography;
         private Dictionary<DocumentLine, LineDecoration> _lines = [];
-        private Dictionary<DocumentLine, RichBlock>? _upcomingCode;
+        private Dictionary<DocumentLine, RichBlock>? _upcomingBlocks;
         private HashSet<string>? _preparedLanguages;
         private Dictionary<(DocumentLine First, DocumentLine Last), CollapsedLineSection> _collapsed = [];
         private ITextSourceVersion? _layoutVersion;
@@ -413,7 +413,7 @@ public sealed partial class LatexEditor
                 return decoration;
             }
 
-            _upcomingCode?.Clear();
+            _upcomingBlocks?.Clear();
             _lineLayout.HasGuides = false;
             _pendingFenceHeader = _typedFence;
             foreach (var block in layout.Blocks)
@@ -448,12 +448,13 @@ public sealed partial class LatexEditor
                     var retained = _lines.GetValueOrDefault(first)?.Rich?.Source;
                     var rich = new RichBlock(first, last, block, retained is not null && content.SequenceEqual(retained)
                         ? retained : content.ToString());
-                    // Schedule only when a line just ahead of this fence is actually
-                    // displayed. A direct jump still uses the normal synchronous path.
-                    if (_preparedLanguages is not { Count: >= 16 } &&
-                        block is { Kind: MarkdownBlockKind.Code, Value: { Length: > 0 and <= 32 } token } &&
-                        first.LineNumber > 12 && _preparedLanguages?.Contains(token) != true)
-                        (_upcomingCode ??= [])[_document.GetLineByNumber(first.LineNumber - 12)] = rich;
+                    // Schedule only as the preceding lines come into view.
+                    if (first.LineNumber > 12 &&
+                        (block.Kind == MarkdownBlockKind.Table && content.Length <= 4096 &&
+                         content.IndexOfAny('$', '\\') >= 0 && content.Count('|') <= 64 ||
+                         block is { Kind: MarkdownBlockKind.Code, Value: { Length: > 0 and <= 32 } token } &&
+                         _preparedLanguages is not { Count: >= 16 } && _preparedLanguages?.Contains(token) != true))
+                        (_upcomingBlocks ??= [])[_document.GetLineByNumber(first.LineNumber - 12)] = rich;
                     for (var line = first; line is not null; line = line.NextLine)
                     {
                         At(line).Rich = rich;
@@ -706,6 +707,27 @@ public sealed partial class LatexEditor
         private double VisualSize => AiChatTypography.FontSize;
 
         private double PreviewWidth => Math.Max(60, _editor.ActualWidth - _editor.Padding.Left - _editor.Padding.Right - 24);
+
+        private void PrepareBlock(DocumentLine trigger, RichBlock block)
+        {
+            if (block.Decoration.Kind == MarkdownBlockKind.Table)
+            {
+                // Build the equation cells between input events. Let the first
+                // real measure use the live viewport, fonts and inherited styles.
+                if (block.Preview?.TryGetTarget(out _) == true) return;
+                _view.Dispatcher.InvokeAsync(() =>
+                {
+                    if (!_attached || !Current || !_view.IsVisible || block.First.IsDeleted ||
+                        !_view.VisualLinesValid || !_view.VisualLines.Any(line => line.FirstDocumentLine == trigger) ||
+                        _lines.GetValueOrDefault(block.First)?.Rich != block ||
+                        block.Preview?.TryGetTarget(out _) == true) return;
+                    RenderRich(block);
+                }, DispatcherPriority.Background);
+            }
+            else if (_preparedLanguages is not { Count: >= 16 } && block.Decoration.Value is { } token &&
+                (_preparedLanguages ??= new(StringComparer.OrdinalIgnoreCase)).Add(token))
+                MarkdownCodeEditor.PrepareLanguage(token, block.Source);
+        }
 
         private FrameworkElement RenderRich(RichBlock block)
         {
@@ -1467,13 +1489,8 @@ public sealed partial class LatexEditor
                 _pieces = null;
                 var first = context.VisualLine.FirstDocumentLine;
                 _line = owner.Current ? owner._lines.GetValueOrDefault(first) : null;
-                if (owner._upcomingCode is { Count: > 0 } queue && queue.Remove(first, out var upcoming) &&
-                    upcoming.Decoration.Value is { } token &&
-                    (owner._preparedLanguages ??= new(StringComparer.OrdinalIgnoreCase)).Add(token))
-                {
-                    MarkdownCodeEditor.PrepareLanguage(token, upcoming.Source);
-                    if (owner._preparedLanguages.Count >= 16) queue.Clear();
-                }
+                if (owner._upcomingBlocks is { Count: > 0 } queue && queue.Remove(first, out var upcoming) && owner.Current)
+                    owner.PrepareBlock(first, upcoming);
                 _rich = _line?.Rich is { } block && block.First == _line.Line && !block.RevealedAt(owner._caretLine?.Rich) ? block : null;
             }
 

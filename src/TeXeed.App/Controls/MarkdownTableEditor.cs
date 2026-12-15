@@ -121,30 +121,37 @@ internal sealed partial class MarkdownTableEditor : Grid
         }
     }
 
-    // Wrapping opportunities between graphemes are expensive for WPF to shape.
-    // Measure standalone code as written until a narrow column needs a second row.
+    // Shape code as written while the entire cell fits on one line.
     private sealed class CellBorder : Border
     {
-        internal string? OriginalCode { get; set; }
+        internal MarkdownTableCell.Part[]? Parts;
+        internal bool HasBreaks;
 
         protected override Size MeasureOverride(Size constraint)
         {
             var size = base.MeasureOverride(constraint);
-            if (OriginalCode is not { } code || Child is not TextBlock text || text.Inlines.FirstInline is not Run run)
-                return size;
+            if (Parts is not { } parts || Child is not TextBlock text) return size;
 
-            // During startup the first measure can be narrower than the final column.
-            // Remove transient opportunities once the entire run fits again.
             var multiline = text.DesiredSize.Height > 1.5 * text.LineHeight;
-            if (multiline == (run.Text != code)) return size;
-            var next = multiline ? MarkdownView.WrapCellCode(code, true) : code;
-            if (next == run.Text)
+            if (multiline == HasBreaks) return size;
+            var changed = false;
+            var inline = text.Inlines.FirstInline;
+            foreach (var part in parts)
             {
-                OriginalCode = null;
-                return size;
+                if (part.Code && inline is Run run)
+                {
+                    var next = multiline ? MarkdownView.WrapCellCode(part.Content, parts.Length == 1) : part.Content;
+                    if (run.Text != next)
+                    {
+                        run.Text = next;
+                        changed = true;
+                    }
+                }
+                inline = inline?.NextInline;
             }
-            run.Text = next;
-            return base.MeasureOverride(constraint);
+            HasBreaks = multiline;
+            if (!changed) Parts = null;
+            return changed ? base.MeasureOverride(constraint) : size;
         }
     }
 
@@ -218,7 +225,8 @@ internal sealed partial class MarkdownTableEditor : Grid
     private FrameworkElement Preview(Cell cell)
     {
         var value = _layout.Rows[cell.Row].Cells[cell.Column];
-        cell.Container.OriginalCode = value is MarkdownTableCell.WithCode { Parts: [{ Code: true } only] } ? only.Content : null;
+        cell.Container.Parts = (value as MarkdownTableCell.WithCode)?.Parts;
+        cell.Container.HasBreaks = false;
         var weight = cell.Header ? FontWeights.SemiBold : FontWeights.Normal;
         if (value is not MarkdownTableCell.WithCode && (value.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&']) >= 0 || value.Text.Contains('\\')))
         {
@@ -251,8 +259,7 @@ internal sealed partial class MarkdownTableEditor : Grid
             foreach (var part in parts)
             {
                 if (!part.Code) { text.Inlines.Add(new Run(part.Content)); continue; }
-                var code = standalone ? part.Content : MarkdownView.WrapCellCode(part.Content, false);
-                var run = new Run(code) { FontFamily = _codeFace.FontFamily, FontWeight = _codeFace.Weight, FontSize = _codeSize };
+                var run = new Run(part.Content) { FontFamily = _codeFace.FontFamily, FontWeight = _codeFace.Weight, FontSize = _codeSize };
                 Typography.SetStylisticSet4(run, false);
                 run.SetResourceReference(TextElement.BackgroundProperty, "PanelBackground");
                 text.Inlines.Add(run);

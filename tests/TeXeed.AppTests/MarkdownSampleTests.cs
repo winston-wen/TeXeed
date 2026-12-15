@@ -74,7 +74,10 @@ internal static partial class Program
                     { RoutedEvent = Mouse.PreviewMouseWheelEvent };
                 view.RaiseEvent(wheel);
                 if (!wheel.Handled) throw new Exception("Sample wheel not handled");
+                // Include preparation posted at Background during this wheel's layout.
                 await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+                window.UpdateLayout();
+                await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
                 window.UpdateLayout();
                 var ms = clock.Elapsed.TotalMilliseconds - start;
                 var bytes = GC.GetAllocatedBytesForCurrentThread() - allocated;

@@ -746,6 +746,46 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         if (!Descendants<TextBlock>(grid).Any(block => block.Text == "普通文字普通文字普通文字普通文字"))
             throw new Exception("Plain cell inherited code line breaks");
+
+        var approach = string.Concat(Enumerable.Repeat("前文\n\n", 49)) +
+            string.Concat(Enumerable.Repeat(new string('文', 220) + "\n", 12));
+        var mixedSource = "前 \u0060a/b-c\u0060 中 \u0060é/f.g\u0060 后";
+        var sample = approach + columns + "| $x$ | " + mixedSource + " | 旧 |\n\n后文";
+        editor.Document.Text = sample;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        editor.ScrollToLine(99);
+        await SettleMarkdownAsync(window, editor);
+        if (Descendants<MarkdownTableEditor>(editor).Any()) throw new Exception("Offscreen table created controls");
+        editor.Document.Replace(sample.IndexOf('旧'), 1, "新");
+        editor.ScrollToLine(111);
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var currentGrid = Descendants<MarkdownTableEditor>(editor).Single();
+        if (Descendants<ChatFormula>(currentGrid).Single() is not { Source: "x", Error: null })
+            throw new Exception("Expected a rendered formula after approaching the table");
+        if (!Descendants<TextBlock>(currentGrid).Any(t => t.Text == "新"))
+            throw new Exception("Table prepared before the edit replaced current text");
+        foreach (var width in new[] { 360, 130, 360 })
+        {
+            currentGrid.ColumnDefinitions[1].Width = new GridLength(width);
+            await SettleMarkdownAsync(window, editor);
+            foreach (var fragment in new[] { "a/b-c", "é/f.g" })
+            {
+                var run = Descendants<TextBlock>(currentGrid).SelectMany(t => t.Inlines.OfType<System.Windows.Documents.Run>())
+                    .Single(r => r.Text.Replace("\u200b", "") == fragment);
+                if (run.Text.Contains('\u200b') != (width == 130) || run.Text.Contains("e\u200b́"))
+                    throw new Exception($"Unexpected mixed code wrap at {width}: {run.Text}");
+            }
+            Capture(window, Path.Combine(output, $"table-mixed-{width}.png"));
+        }
+        currentGrid.FocusCell(1, 1);
+        await SettleMarkdownAsync(window, editor);
+        if (Keyboard.FocusedElement is not TextBox mixedInput || mixedInput.Text != mixedSource ||
+            editor.Text != sample.Replace('旧', '新')) throw new Exception("Mixed cell source changed on resize");
+        mixedInput.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
         editor.Document.Text = text;
         await SettleMarkdownAsync(window, editor);
     }
