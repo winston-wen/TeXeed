@@ -247,6 +247,10 @@ import Darwin
                             "searchNetHeap": allocated - deltaHeap,
                             "visibleControls": views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]]
         if !control {
+            for (name, button) in [("up",up),("down",down),("map",map)] {
+                let pdf = button.dataWithPDF(inside: button.bounds)
+                try pdf.write(to: URL(fileURLWithPath:root).appendingPathComponent(name + ".pdf"))
+            }
             for dark in [false,true] {
                 pane.applyTheme(dark:dark)
                 pane.layoutSubtreeIfNeeded()

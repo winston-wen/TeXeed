@@ -6,6 +6,8 @@ import json
 import os
 from pathlib import Path
 import runpy
+import re
+import zlib
 import subprocess
 import tempfile
 
@@ -36,6 +38,20 @@ def seed(project, core):
     location.parent.mkdir(parents=True)
     location.write_text(json.dumps(dict(ActiveConversationId="isolated", Conversations=values), ensure_ascii=False))
     return location
+
+
+def check_toolbar(project):
+    for name in ('up', 'down', 'map'):
+        pdf = (project / (name + '.pdf')).read_bytes()
+        assert not re.search(rb'/Subtype\s*/Image\b', pdf), name
+        streams = []
+        for raw in re.findall(rb'stream\r?\n(.*?)\r?\nendstream', pdf, re.S):
+            try:
+                streams.append(zlib.decompress(raw))
+            except zlib.error:
+                continue
+        # Quartz uses a bottom-left origin. 25.29 - 7.263 = 18.027 from the top.
+        assert re.search(rb'1\s+0\s+0\s+1\s+9\s+7\.263\s+cm\s+BT', b' '.join(streams)), name
 
 
 def main():
@@ -95,6 +111,8 @@ def main():
             if result.returncode:
                 print(result.stderr, flush=True)
                 result.check_returncode()
+            if name == "candidate" and not args.skip_popup_measurement:
+                check_toolbar(project)
             pair[name] = json.loads(result.stdout)
             assert all(x["Draft"] == "保留"+x["Title"] for x in json.loads(store.read_bytes())["Conversations"])
         if not index:

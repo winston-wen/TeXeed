@@ -37,6 +37,13 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.ok([8,39.29,868].every((v,i)=>close(before.reader[i],v)),JSON.stringify(before));
   assert.equal(await page.locator('#reader').evaluate(node=>node.clientWidth),854);
   assert.ok(await upstream.isDisabled()&&await downstream.isDisabled()&&await map.isEnabled());
+  for(const button of [upstream,downstream,map]){
+   const rect=await button.evaluate(b=>{
+    const text=b.querySelector('span').getBoundingClientRect(),box=b.getBoundingClientRect();
+    return [text.x-box.x,text.y-box.y,text.height];
+   });
+   assert.ok(rect.every((v,i)=>close(v,[9,4,17.29][i])),JSON.stringify(rect));
+  }
   const original=await page.evaluate(()=>document.documentElement.dataset.theme);
   for(const [theme,ink,hover] of [['dark','rgb(255, 241, 243)','rgb(75, 66, 66)'],['light','rgb(31, 35, 40)','rgb(221, 244, 255)']]){
    await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);

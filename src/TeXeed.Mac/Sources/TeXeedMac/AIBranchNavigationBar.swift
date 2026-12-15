@@ -85,7 +85,7 @@ import CoreText
     private var palette = Palette(dark: true)
     func titleColor(_ palette: Palette) -> NSColor { drawsBorder ? palette.ink : palette.chatInk }
     var drawsBorder = true
-    var unclippedWidth: CGFloat = 0
+    var textLeadingInset: CGFloat?
     var horizontalInkOffset: CGFloat = 0.333
     var attributedLabel: ((NSColor) -> NSAttributedString)?
     var textBaselineFromTop: CGFloat?
@@ -155,15 +155,15 @@ import CoreText
         drawing.saveGState()
         drawing.clip(to: bounds.insetBy(dx: 1, dy: 1))
         if let baseline = textBaselineFromTop {
-            drawing.translateBy(x: bounds.midX, y: isFlipped ? bounds.minY + baseline : bounds.maxY - baseline)
+            drawing.translateBy(x: textLeadingInset ?? bounds.midX, y: isFlipped ? bounds.minY + baseline : bounds.maxY - baseline)
         } else {
-            drawing.translateBy(x: max(bounds.width, unclippedWidth) / 2 + horizontalInkOffset, y: bounds.midY + (isFlipped ? 0.88 : -0.88))
+            drawing.translateBy(x: bounds.midX + horizontalInkOffset, y: bounds.midY + (isFlipped ? 0.88 : -0.88))
         }
         if isFlipped { drawing.scaleBy(x: 1, y: -1) }
         drawing.textMatrix = .identity
         if textBaselineFromTop != nil {
             let advance = CTLineGetTypographicBounds(line, nil, nil, nil)
-            drawing.textPosition = CGPoint(x: -advance / 2, y: 0)
+            drawing.textPosition = CGPoint(x: textLeadingInset == nil ? -advance / 2 : 0, y: 0)
         } else { drawing.textPosition = CGPoint(x: -ink.midX, y: -ink.midY) }
         CTLineDraw(line, drawing)
         drawing.restoreGState()
@@ -190,9 +190,9 @@ import CoreText
         setAccessibilityIdentifier("TeXeed.AIBranchToolbar")
         dock.setAccessibilityIdentifier("TeXeed.AI.BranchNavigationDock")
         addSubview(dock)
-        map.horizontalInkOffset = -0.18
-        downstream.unclippedWidth = 79.6967
         for (button, id) in [(map, "Relations"), (upstream, "Upstream"), (downstream, "Downstream")] {
+            button.textLeadingInset = 9
+            button.textBaselineFromTop = 18.027
             button.setAccessibilityIdentifier("TeXeed.AI.Branch" + id)
             dock.addSubview(button)
         }

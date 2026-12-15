@@ -3609,3 +3609,7 @@ Enter 插入换行，Ctrl+Enter 与 Esc 不提交也不丢弃文字，Ctrl+A 全
 ### macOS 0.6.42 build 363 对齐会话导航按钮深浅主题
 
 三个导航按钮使用会话正文颜色，悬停填充与禁用透明度跟随 KUMA。[测量与回归](../tests/performance-baselines/macos-ai-nav-theme-20261215/)
+
+### macOS 0.6.42 build 364 统一会话导航文字左缘与基线
+
+上游、下游和会话关系文字距按钮左侧 9 DIP，基线距按钮顶边 18.027 DIP。[测量与回归](../tests/performance-baselines/macos-ai-nav-baseline-20261215/)
