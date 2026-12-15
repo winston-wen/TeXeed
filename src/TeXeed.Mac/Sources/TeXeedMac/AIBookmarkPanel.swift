@@ -520,6 +520,18 @@ import AppKit
 
     override func frameOfCell(atColumn column: Int, row: Int) -> NSRect { rect(ofRow: row) }
 
+    // AppKit snaps newly materialized rows to backing pixels and can extend the last
+    // column to the overscan clip. Keep both the hit area and content on the logical grid.
+    override func layout() {
+        super.layout()
+        enumerateAvailableRowViews { row, index in
+            guard index >= 0, index < self.numberOfRows else { return }
+            let box = self.rect(ofRow: index)
+            if row.frame != box { row.frame = box }
+            if let cell = row.view(atColumn: 0) as? NSView, cell.frame != row.bounds { cell.frame = row.bounds }
+        }
+    }
+
     func showPage(start: Int) {
         guard let scroll = enclosingScrollView else { return }
         let clip = scroll.contentView
@@ -527,6 +539,8 @@ import AppKit
         if abs(clip.bounds.minY - y) > 0.01 {
             clip.scroll(to: NSPoint(x: 0, y: y))
             scroll.reflectScrolledClipView(clip)
+            needsLayout = true
+            layoutSubtreeIfNeeded()
         }
     }
 

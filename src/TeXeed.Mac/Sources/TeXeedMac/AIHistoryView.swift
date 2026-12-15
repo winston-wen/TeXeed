@@ -886,6 +886,23 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
         return NSRect(x: frame.minX + 9, y: frame.minY + 7,
                       width: max(1, frame.width - 18), height: max(1, frame.height - 14))
     }
+    private var searchHovered = false
+    private static let searchHoverInk = NSColor(srgbRed: 126/255, green: 180/255, blue: 234/255, alpha: 1)
+    var fieldBorder: NSColor {
+        if currentEditor() != nil { return palette.practiceFieldFocus }
+        return searchHovered ? Self.searchHoverInk : palette.line
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        if role == .preciseSearch { searchHovered = true; needsDisplay = true }
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        if role == .preciseSearch { searchHovered = false; needsDisplay = true }
+    }
+
     fileprivate var horizontalOffset: CGFloat = 0
 
     func clearSearchQuery() {
@@ -905,6 +922,10 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
     init(_ role: Role = .prompt) {
         self.role = role
         super.init(frame: .zero)
+        if role == .preciseSearch {
+            addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+                                           owner: self, userInfo: nil))
+        }
         cell = AIHistoryFieldCell(textCell: "")
         isBordered = false
         isBezeled = false
@@ -957,7 +978,7 @@ final class AIHistoryField: NSTextField, TeXeedFocusBoundary {
         palette.sidebar.setFill()
         bounds.fill()
         let focused = currentEditor() != nil
-        (focused ? palette.practiceFieldFocus : palette.line).setStroke()
+        fieldBorder.setStroke()
         let stroke = NSBezierPath(rect: bounds.insetBy(dx: 0.5, dy: 0.5))
         stroke.lineWidth = 1
         stroke.stroke()

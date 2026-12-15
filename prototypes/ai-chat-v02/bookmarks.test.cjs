@@ -16,6 +16,12 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  await page.keyboard.press('Meta+g');
  const search=page.locator('#bookmark-search');
  assert.equal(await search.evaluate(node=>document.activeElement===node),true,'⌘G focuses the bookmark search');
+ await search.hover();
+ const border=()=>search.evaluate(node=>getComputedStyle(node).borderTopColor);
+ assert.equal(await border(),'rgb(86, 157, 229)');
+ await search.blur();
+ assert.equal(await border(),'rgb(126, 180, 234)');
+ await search.focus();
  const hint=page.locator('.bookmark-query span');
  assert(await hint.isVisible());
  const checkBox=async(node,x,y,width,height)=>{

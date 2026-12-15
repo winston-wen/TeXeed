@@ -3677,3 +3677,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 380 对齐书签移除键和操作后焦点
 
 聚焦 × 时，Enter 优先打开已选书签，未选择时执行移除。空格和点击执行移除。仍有结果时聚焦列表，空列表回搜索框。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-remove-return-20261215/)
+
+### macOS 0.6.42 build 381 对齐搜索框悬停和书签翻页后的行边界
+
+会话查找与书签搜索共用悬停边框，焦点优先。翻页时只校正可用行及其单元格，保持逻辑行宽和命中区域。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-search-hover-20261215/)

@@ -107,6 +107,18 @@ import AppKit
         let table = try need(find("TeXeed.AIBookmarkList", in: pane, as: NSTableView.self), "missing results")
         let order = try need(find("TeXeed.AIBookmarkOrder", in: pane, as: NSPopUpButton.self), "missing sorter")
         pane.layoutSubtreeIfNeeded()
+        if ProcessInfo.processInfo.environment["BOOKMARK_CAPTURE"] != nil {
+            let input = try need(search as? AIHistoryField, "search type")
+            let enter = try need(NSEvent.enterExitEvent(with: .mouseEntered, location: .zero, modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 0, trackingNumber: 0, userData: nil), "enter")
+            let focused = input.fieldBorder
+            input.mouseEntered(with: enter)
+            try check(input.fieldBorder == focused, "hover overrode focus")
+            window.makeFirstResponder(nil)
+            try check(input.fieldBorder == NSColor(srgbRed: 126/255, green: 180/255, blue: 234/255, alpha: 1), "hover lost")
+            input.mouseExited(with: enter)
+            window.makeFirstResponder(input)
+        }
         let documentOrder = labels(table)
         let secondTitle = ProcessInfo.processInfo.environment["BOOKMARK_LONG"] ?? "B 书签"
         let expected = ["Zulu", secondTitle, "第2问", "Gamma", "Alpha", "公式", "表格", "末节"]
