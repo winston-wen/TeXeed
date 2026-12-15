@@ -490,6 +490,44 @@ internal static partial class Program
         editor.Document.Text = text;
         await SettleMarkdownAsync(window, editor);
         Console.WriteLine("PASS: table formula wrapping, four inline delimiters, code, source restoration and scroll.");
+        var plain = new string('a', 96);
+        var spaced = "src/a-b/ " + new string('b', 87);
+        var mixed = "é👩‍💻" + spaced;
+        var columns = "| 描述 | 代码 | 备注 |\n| --- | --- | --- |\n";
+        var codeTable = columns + $"| 连续 | `{plain}` | A |\n| 路径 | `{spaced}` | B |\n| 组合 | `{mixed}` | C |\n\n后文";
+        editor.Document.Text = codeTable;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var grid = Descendants<MarkdownTableEditor>(editor).Single();
+        int FirstLine(string expected)
+        {
+            var run = Descendants<MarkdownView>(grid).SelectMany(v => v.Document.Blocks.OfType<System.Windows.Documents.Paragraph>())
+                .SelectMany(p => p.Inlines.OfType<System.Windows.Documents.Span>()).SelectMany(s => s.Inlines.OfType<System.Windows.Documents.Run>())
+                .Single(r => r.Text.Replace("\u200b", "") == expected);
+            if (expected == mixed && (!run.Text.Contains("é") || !run.Text.Contains("👩‍💻")))
+                throw new Exception("Split grapheme inside code");
+            var next = run.ContentStart.GetLineStartPosition(1);
+            if (next == null || next.CompareTo(run.ContentEnd) >= 0) throw new Exception("Missing cell code wrap");
+            var x = run.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward).X;
+            var continuation = next.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward).X;
+            if (Math.Abs(x - continuation) > 1) throw new Exception($"Uneven table code inset: {x} vs {continuation}");
+            return new System.Windows.Documents.TextRange(run.ContentStart, next).Text.Replace("\u200b", "").Length;
+        }
+        Capture(window, Path.Combine(output, "table-inline-code.png"));
+        int full = FirstLine(plain), pathLine = FirstLine(spaced);
+        FirstLine(mixed);
+        Console.WriteLine($"Table code first line: continuous {full}, path {pathLine}");
+        if (full < 10 || Math.Abs(full - pathLine) > 1) throw new Exception("Cell inline code broke at a word boundary");
+        grid.FocusCell(2, 1);
+        await SettleMarkdownAsync(window, editor);
+        if (Keyboard.FocusedElement is not TextBox box || box.Text != "`" + spaced + "`")
+            throw new Exception("Cell code wrap leaked into editable text");
+        box.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != codeTable || FirstLine(spaced) != pathLine) throw new Exception("Cell code changed after exit");
+        editor.Document.Text = text;
+        await SettleMarkdownAsync(window, editor);
     }
 
     private static async Task CheckFormulaEditingAsync(MainWindow window, string output)

@@ -42,9 +42,38 @@ public sealed partial class MarkdownView
             surface.Span.FontFamily = codeFace.FontFamily;
             surface.Span.FontWeight = codeFace.Weight;
             surface.Span.FontSize = codeSize;
+            var code = surface.Content.Text;
+            var paragraph = surface.Span.Parent as Paragraph;
+            var standalone = paragraph?.Inlines.Count == 1;
+            if (standalone && surface.Content.Parent == surface.Span)
+            {
+                // Pad the entire paragraph so wrapped lines start at the same x.
+                var inlines = surface.Span.Inlines;
+                if (inlines.FirstInline?.Tag == CodePaddingMarker) inlines.Remove(inlines.FirstInline);
+                if (inlines.LastInline?.Tag == CodePaddingMarker) inlines.Remove(inlines.LastInline);
+                paragraph!.Margin = new Thickness(CodePadding, 0, CodePadding, 0);
+            }
+            // Standalone identifiers without separators already wrap at the cell edge.
+            if (code.Length > 1 && (!standalone || !code.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '[' or ']')))
+                surface.Content.Text = WrapCellCode(code);
         }
         _math.ReleaseOriginalSource();
         Document = document;
+    }
+
+    // Only this non-interactive preview receives break opportunities. Editing,
+    // copying and saving use the original Markdown from the table model.
+    private static string WrapCellCode(string code)
+    {
+        var result = new System.Text.StringBuilder(code.Length * 2);
+        for (var i = 0; i < code.Length;)
+        {
+            if (i != 0) result.Append('\u200b');
+            var length = StringInfo.GetNextTextElementLength(code, i);
+            result.Append(code, i, length);
+            i += length;
+        }
+        return result.ToString();
     }
 
     private bool _renderCellBreaks;
