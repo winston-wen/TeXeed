@@ -63,6 +63,34 @@ internal sealed class MarkdownDocumentLayout
         return builder.Build();
     }
 
+    // An isolated paragraph can use the ordinary parser without looking up
+    // document-wide equation numbers or reference link definitions.
+    internal static MarkdownDocumentLayout? ParseParagraph(string text, int offset)
+    {
+        if (text.Contains(@"\ref") || text.Contains(@"\eqref")) return null;
+        var layout = Parse(text);
+        if (layout.Blocks.Count != 0) return null;
+        var bracket = text.IndexOf('[');
+        for (var i = 0; i < layout._inlines.Count; i++)
+        {
+            var item = layout._inlines[i];
+            // Only explicit inline destinations are self-contained. Bare
+            // brackets may be resolved by a definition elsewhere in the file.
+            if (bracket >= 0 && item.Kind is MarkdownInlineKind.Code or MarkdownInlineKind.Math &&
+                bracket >= item.Start && bracket < item.End)
+                bracket = text.IndexOf('[', item.End);
+            if (bracket >= 0 && item.Kind == MarkdownInlineKind.Link && item.RevealStart == bracket &&
+                text.AsSpan(item.End).StartsWith("]("))
+                bracket = text.IndexOf('[', item.RevealStart + item.RevealLength);
+            layout._inlines[i] = item with
+            {
+                Start = item.Start + offset,
+                RevealStart = item.RevealStart < 0 ? -1 : item.RevealStart + offset
+            };
+        }
+        return bracket < 0 ? layout : null;
+    }
+
     internal static IReadOnlyList<MarkdownHeading> ReadHeadings(string source)
     {
         var document = Markdig.Markdown.Parse(source, Pipeline);

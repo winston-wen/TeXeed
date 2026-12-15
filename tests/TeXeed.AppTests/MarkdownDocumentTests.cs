@@ -1008,9 +1008,73 @@ internal static partial class Program
         if (editor.CurrentFilePath != main || editor.Text != texDocument.Text || editor.Text != tex + "% a pending TeX edit\n")
             throw new Exception("Switching from Markdown lost the unsaved TeX tab.");
         await CallAsync(window, "HandleShortcutAsync", CreateKey(window, Key.S, Keyboard.PreviewKeyDownEvent), ModifierKeys.Control);
+        await CheckLongParagraphAsync(window, editor, folder);
         await CheckUpcomingPictureAsync(window, editor, folder);
         await CheckMarkdownLinksAsync(window, folder);
         Console.WriteLine("PASS: Markdown in a TeX project kept the PDF tab and the TeX draft, and saved independently.");
+    }
+
+    private static async Task CheckLongParagraphAsync(MainWindow window, LatexEditor editor, string folder)
+    {
+        var path = Path.Combine(folder, "typing.md");
+        var paragraph = "这是**粗体**、*斜体*、\u0060a.b\u0060 和 [链接](https://example.com/" + new string('a', 150) + ")。";
+        var prefix = "开头\n\n";
+        var source = prefix + paragraph + "\n\n| 项目 | 数量 |\n|---|---|\n| 笔 | 2 |\n\n" +
+            string.Concat(Enumerable.Repeat("后文段落\n\n", 3000));
+        File.WriteAllText(path, source);
+        await CallAsync(window, "OpenExplorerFileAsync", path);
+        Keyboard.Focus(editor.TextArea);
+        var offset = source.IndexOf("粗体", StringComparison.Ordinal) + 1;
+        editor.CaretOffset = offset;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var view = editor.TextArea.TextView;
+        var tableTop = view.GetVisualLine(5)!.VisualTop - view.VerticalOffset;
+        var frames = new List<(int Runs, double Top)>();
+        void Observe(object? sender, EventArgs e) =>
+            frames.Add((view.GetVisualLine(3)?.Elements.Count ?? 0,
+                (view.GetVisualLine(5)?.VisualTop ?? double.NegativeInfinity) - view.VerticalOffset));
+        view.VisualLinesChanged += Observe;
+        try
+        {
+            for (var i = 0; i < 6; i++)
+            {
+                var insertion = i < 4 ? offset : i == 4 ? prefix.Length : prefix.Length + paragraph.Length;
+                editor.CaretOffset = insertion;
+                editor.TextArea.PerformTextInput("新");
+                window.UpdateLayout();
+                if (editor.Text != source.Insert(insertion, "新")) throw new Exception("Paragraph edit changed other text");
+                if (i == 0) await SettleMarkdownAsync(window, editor);
+                editor.Undo();
+                window.UpdateLayout();
+                if (editor.Text != source) throw new Exception("Paragraph undo changed source");
+            }
+            await SettleMarkdownAsync(window, editor);
+        }
+        finally { view.VisualLinesChanged -= Observe; }
+        if (frames.Count == 0 || frames.Any(f => f.Runs < 2 || Math.Abs(f.Top - tableTop) > .1))
+            throw new Exception($"Paragraph flashed raw markup or shifted the table from {tableTop}: {string.Join(", ", frames)}");
+
+        // Positions are in document coordinates even after updating only this paragraph.
+        foreach (var sample in new[] { paragraph, "取 $[0,1)$ 和 `a[i]`，见 [甲](a) 和 [乙](b)。" })
+        {
+            var local = MarkdownDocumentLayout.ParseParagraph(sample, prefix.Length);
+            var full = MarkdownDocumentLayout.Parse(prefix + sample);
+            if (local == null || !local.Inlines.SequenceEqual(full.Inlines))
+                throw new Exception("Local paragraph has incorrect document coordinates");
+        }
+        if (MarkdownDocumentLayout.ParseParagraph("看 [文][id]", 0) != null ||
+            MarkdownDocumentLayout.ParseParagraph(@"看 $\eqref{a}$", 0) != null)
+            throw new Exception("Paragraph parsing ignored document-wide dependencies");
+        editor.Document.Insert(offset, "\n\n# 插入标题\n\n");
+        await SettleMarkdownAsync(window, editor);
+        if (view.GetVisualLine(5)?.Elements.FirstOrDefault() is not { } marker || marker is VisualLineText)
+            throw new Exception("Structural edit did not rebuild the long document");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source || !Descendants<MarkdownTableEditor>(editor).Any())
+            throw new Exception("Paragraph structural undo did not restore the table");
+        Console.WriteLine($"PASS: No raw line or table displacement in {frames.Count} paragraph layouts.");
     }
 
     private static async Task CheckUpcomingPictureAsync(MainWindow window, LatexEditor editor, string folder)

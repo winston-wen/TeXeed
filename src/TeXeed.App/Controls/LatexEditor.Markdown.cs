@@ -395,6 +395,9 @@ public sealed partial class LatexEditor
                 return;
             }
             var draft = DraftFence();
+            if (draft.Length == 0 && !_tableChange && _pendingFenceHeader == null &&
+                _document.TextLength > BackgroundParseThreshold && TryUpdateParagraph(version))
+                return;
             if (_document.TextLength <= BackgroundParseThreshold || _tableChange)
             {
                 var source = _document.Text;
@@ -408,6 +411,51 @@ public sealed partial class LatexEditor
                 ClearCollapsed();
                 LayoutTask = ParseLaterAsync(_document.CreateSnapshot(), version, request, draft);
             }
+        }
+
+        // Replacing a single paragraph keeps all other DocumentLine identities
+        // and folded ranges valid. Never expose a raw line between two layouts.
+        private bool TryUpdateParagraph(ITextSourceVersion version)
+        {
+            if (_layoutVersion == null || _layoutVersion == version || !LayoutTask.IsCompletedSuccessfully) return false;
+            using var changes = _layoutVersion.GetChangesTo(version).GetEnumerator();
+            if (!changes.MoveNext()) return false;
+            var edit = changes.Current;
+            if (changes.MoveNext() || edit.RemovalLength > 4096 || edit.InsertionLength > 4096 ||
+                edit.RemovedText.Text.AsSpan().IndexOfAny('\r', '\n') >= 0) return false;
+            var line = _document.GetLineByOffset(edit.Offset);
+            if (line.Length is 0 or > 4096 ||
+                edit.Offset + edit.InsertionLength > line.EndOffset ||
+                line.PreviousLine is { Length: > 0 } || line.NextLine is { Length: > 0 } ||
+                !char.IsLetter(_document.GetCharAt(line.Offset))) return false;
+            // A new first character may have replaced a block opener or a
+            // reference definition, even when the new line looks like prose.
+            if (edit.Offset == line.Offset && (edit.RemovalLength > 0
+                ? !char.IsLetter(edit.RemovedText.GetCharAt(0))
+                : line.Length == edit.InsertionLength || !char.IsLetter(_document.GetCharAt(line.Offset + edit.InsertionLength))))
+                return false;
+            var old = _lines.GetValueOrDefault(line);
+            if (old is { Rich: not null } or { Code: true } or { Heading: > 0 } or { ListDepth: > 0 } or { QuoteDepth: > 0 })
+                return false;
+            var layout = MarkdownDocumentLayout.ParseParagraph(_document.GetText(line), line.Offset);
+            if (layout == null) return false;
+            LineDecoration? next = null;
+            if (layout.Inlines.Length > 0)
+            {
+                next = new LineDecoration(line);
+                next.SetInlines(layout, 0, layout.Inlines.Length);
+                if (old != null) next.ReusePreviews(old);
+                _lines[line] = next;
+                foreach (var item in layout.Inlines)
+                    if (item.Kind == MarkdownInlineKind.Code) _lineLayout.HasGuides = true;
+            }
+            else _lines.Remove(line);
+            _layoutVersion = version;
+            if (_caretLine?.Line == line || _caretLine == null && _caret >= line.Offset && _caret <= line.EndOffset)
+                _caretLine = next;
+            _editor.UpdateMarkdownCaret();
+            LayoutTask = Task.CompletedTask;
+            return true;
         }
 
         private async Task ParseLaterAsync(ITextSource snapshot, ITextSourceVersion version, int request, (int Offset, int Length) draft)
