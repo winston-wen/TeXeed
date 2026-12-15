@@ -125,17 +125,6 @@ public partial class AiPanel
             foreach (var descendant in VisualChildren<T>(child)) yield return descendant;
         }
     }
-    private void OpenChatSource(string reference)
-    {
-        var match = System.Text.RegularExpressions.Regex.Match(reference, @"^(.+?)(?::(\d+)(?:[–—-](\d+))?)?$");
-        var path = match.Groups[1].Value.Replace('\\', '/');
-        var candidates = (ProjectFiles?.Invoke() ?? []).Where(file => file.IsEditable && (file.RelativePath.Replace('\\', '/') == path || System.IO.Path.GetFileName(file.RelativePath) == path)).ToArray();
-        if (candidates.Length != 1) { StatusText.Text = candidates.Length == 0 ? "当前项目未找到：" + path : "存在同名源码，请使用项目内完整相对路径。"; return; }
-        var editor = new ICSharpCode.AvalonEdit.TextEditor { Text = candidates[0].Content, IsReadOnly = true, ShowLineNumbers = true, FontFamily = Composer.FontFamily, FontSize = 14, WordWrap = true };
-        editor.SetResourceReference(BackgroundProperty, "EditorBackground"); editor.SetResourceReference(ForegroundProperty, "Ink");
-        var preview = new Window { Owner = Window.GetWindow(this), Title = "当前项目源码 · " + reference, Width = 760, Height = 600, Content = editor };
-        preview.Show(); if (int.TryParse(match.Groups[2].Value, out var line)) { line = Math.Clamp(line, 1, editor.Document.LineCount); editor.ScrollToLine(line); editor.Select(editor.Document.GetLineByNumber(line).Offset, editor.Document.GetLineByNumber(line).Length); }
-    }
     private void Entries_Click(object sender, RoutedEventArgs e) { AttachmentsPopup.IsOpen = false; EntriesPopup.IsOpen = !EntriesPopup.IsOpen; }
     private void CloseEntries_Click(object sender, RoutedEventArgs e) => EntriesPopup.IsOpen = false;
     private void Attachments_Click(object sender, RoutedEventArgs e) { EntriesPopup.IsOpen = false; AttachmentsPopup.IsOpen = !AttachmentsPopup.IsOpen; }

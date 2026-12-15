@@ -51,6 +51,9 @@ function Invoke-BrowserChecks {
         'turn-metadata'
         'settings-login-browser'
         'composer-grid-browser'
+        'source-link-browser'
+        'saved-answers'
+        'answer-headings'
         'branching-references-browser'
         'branching-followups-browser'
         'turn-revision-browser'
@@ -113,6 +116,7 @@ if (!$Suite) {
             }
             Workspace {
                 Invoke-WpfCheck '--ai-turn-fold-only'
+                Invoke-WpfCheck '--ai-source-link-only' -Offscreen
                 Invoke-WpfCheck '--mixed-dock-only'
                 Invoke-WpfCheck '--mixed-dock-rows-only'
                 Invoke-WpfCheck '--preview-grid-only'

@@ -59,7 +59,7 @@ public sealed partial class MarkdownView
         Typography.SetStylisticSet4(span, false);
         // An en-space is half an em and keeps horizontal padding in the text flow.
         Run PaddingRun() => new("\u2002") { FontFamily = new FontFamily("Arial"), FontSize = CodePadding * 2, Tag = CodePaddingMarker };
-        if (SourceLink is not null && System.Text.RegularExpressions.Regex.IsMatch(source, @"^[\w./\\ -]+\.(?:tex|md)(?::\d+(?:[–—-]\d+)?)?$"))
+        if (SourceLink is not null && System.Text.RegularExpressions.Regex.IsMatch(source, @"^[\w./\\ -]+\.(?i:tex|md)(?::\d+(?:[–—-]\d+)?)?$"))
         {
             // Keep the code glyph inside the link text context for font-height caret metrics.
             var link = new Hyperlink(); link.TextDecorations = null; text.TextDecorations = TextDecorations.Underline;

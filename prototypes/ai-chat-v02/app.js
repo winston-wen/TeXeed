@@ -257,7 +257,14 @@ function addSameTurnLinks(){
 function enhanceAnswers(scope=document){
  prepareReadingMath(scope);
  scope.querySelectorAll('.math').forEach(m=>m.removeAttribute('tabindex'));
- scope.querySelectorAll('.answer code').forEach(code=>{const turn=current().turns.find(t=>t.id===code.closest('.answer').dataset.turn);if(!BUNDLED_TURNS.some(t=>t.id===turn.id&&t.answer===turn.answer))return;const text=code.textContent.trim();if(/^(?:main\.tex|qa\.md)(?::\d+(?:[–—-]\d+)?)?$/.test(text)){const b=document.createElement('button');b.className='file-link';b.dataset.file=text;b.textContent=text;b.title='打开源码快照'+(text.includes(':')?'并跳转到行号':'');code.replaceChildren(b);}});
+ scope.querySelectorAll('.answer code').forEach(code=>{
+  if(code.childElementCount||code.closest('pre,a,button,[contenteditable="true"]'))return;
+  const text=code.textContent.trim();
+  if(!sourceReference(text))return;
+  const b=document.createElement('button');b.type='button';b.className='file-link';b.dataset.file=text;
+  b.textContent=code.textContent;b.title='预览示例项目源码'+(text.includes(':')?'并跳转到行号':'');
+  b.setAttribute('aria-haspopup','dialog');code.replaceChildren(b);
+ });
  const answerNumbers=new Map();
  scope.querySelectorAll('.answer').forEach(answer=>{
   prepareReadingLayout(answer);const index=current().turns.findIndex(t=>t.id===answer.dataset.turn),t=current().turns[index],numbers=answerNumbers.get(answer.dataset.turn)||[0,0,0,0,0,0];answerNumbers.set(answer.dataset.turn,numbers);let hiding=[];
@@ -390,7 +397,43 @@ function changeFoldRun(control,restoreFocus){
  persist(current());saveReading();
 }
 
-function openSource(ref){const m=/^([^:]+)(?::(\d+)(?:[–—-](\d+))?)?$/.exec(ref),file=m[1],start=Number(m[2]||1),end=Number(m[3]||start);const text=DATA.sourceFiles[file];if(text===undefined){status('未收集此文件的源码。');return;}$('source-title').textContent=ref;$('source-lines').innerHTML=text.split('\n').map((line,i)=>'<div class="source-line '+(i+1>=start&&i+1<=end?'selected':'')+'" id="source-line-'+(i+1)+'"><span class="source-number">'+(i+1)+'</span><span class="source-code">'+esc(line||' ')+'</span></div>').join('');$('source-dialog').showModal();requestAnimationFrame(()=>$('source-line-'+start)?.scrollIntoView({block:'center'}));}
+function sourceReference(text){
+ const match=/^([^:*?"<>|\x00-\x1f]+\.(?:tex|md))(?::(\d+)(?:[–—-](\d+))?)?$/i.exec(text);
+ if(!match)return null;
+ const parts=match[1].replaceAll('\\','/').split('/');
+ if(parts.some(p=>!p||p==='..'||p!=='.'&&/[. ]$/.test(p)))return null;
+ const path=parts.filter(p=>p!=='.').join('/');
+ return {path,key:path.toLowerCase(),bare:parts.length===1,suffix:text.slice(match[1].length),start:Number(match[2]||1),end:Number(match[3]||match[2]||1)};
+}
+let sourceStatus='';
+function openSource(ref){
+ const target=sourceReference(ref);
+ if(!target)return;
+ // Match names first so a preview reads only the requested snapshot or unsaved draft.
+ const sources=new Map();
+ for(const files of [DATA.sourceFiles,DATA.sourceDrafts]){
+  for(const name of Object.keys(files||{})){
+   const file=sourceReference(name);
+   if(file&&!file.suffix)sources.set(file.key,{path:file.path,files,name});
+  }
+ }
+ let found=sources.get(target.key);
+ if(!found&&target.bare){
+  const matches=[...sources].filter(([key])=>key.endsWith('/'+target.key));
+  if(matches.length>1){sourceStatus='有多个同名文件，请写出项目相对路径。';status(sourceStatus);return;}
+  found=matches[0]?.[1];
+ }
+ if(!found){sourceStatus='当前项目未找到文件 '+target.path+'。';status(sourceStatus);return;}
+ const lines=found.files[found.name].split(/\r\n?|\n/);
+ const start=Math.min(lines.length,Math.max(1,target.start)),end=Math.max(start,target.end);
+ if(sourceStatus&&$('status').textContent===sourceStatus)status('');
+ sourceStatus='';
+ $('source-title').textContent=found.path+target.suffix;
+ $('source-kind').textContent=found.files===DATA.sourceDrafts?'示例项目的未保存草稿 · 只读预览':'收集的只读源码快照 · 文件内容不会随项目改动而更新';
+ $('source-lines').innerHTML=lines.map((line,i)=>'<div class="source-line '+(i+1>=start&&i+1<=end?'selected':'')+'" id="source-line-'+(i+1)+'"><span class="source-number">'+(i+1)+'</span><span class="source-code">'+esc(line||' ')+'</span></div>').join('');
+ $('source-dialog').showModal();
+ requestAnimationFrame(()=>$('source-line-'+start)?.scrollIntoView({block:'center'}));
+}
 
 function contextText(e){return e.quote||(e.sources||[]).map(s=>s.text).join('\n')||(e.pdf?.length?'PDF 圈选快照 · '+e.title:'');}
 function renderEntries(){

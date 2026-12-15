@@ -31,11 +31,15 @@ assert.equal((code.match(/<pre>/g)||[]).length,1);assert.match(code,/\$x\$\n\n\$
 for(const source of ['```tex\n$x$\n````','```tex\n$x$','`first line\n$x$`']){
  const protectedCode=context.renderSavedAnswer(source,'code-variant');assert.doesNotMatch(protectedCode,/class="katex"/);assert.match(protectedCode,/\$x\$/);
 }
-let linked=false;
-const reference={textContent:'main.tex:5',closest:()=>({dataset:{turn:'saved-turn'}}),replaceChildren:()=>{linked=true;}};
-context.document={querySelectorAll:selector=>selector==='.answer code'?[reference]:[],createElement:()=>({dataset:{}})};
+const linked=[];
+const reference={textContent:'main.tex:5',closest:selector=>selector==='.answer'?{dataset:{turn:'saved-turn'}}:null,replaceChildren:button=>linked.push(button.dataset.file)};
+context.document={querySelectorAll:selector=>selector==='.answer code'?[reference]:[],createElement:()=>({dataset:{},setAttribute(){}})};
 context.current=()=>({turns:[turn]});
+context.prepareReadingMath=()=>{};
+vm.runInContext(app.slice(app.indexOf('function sourceReference('),app.indexOf('let sourceStatus=')),context);
 vm.runInContext(app.slice(app.indexOf('function enhanceAnswers('),app.indexOf('function toggleTurn(')),context);
-context.enhanceAnswers();assert.equal(linked,false);
-context.BUNDLED_TURNS.push({...turn});context.enhanceAnswers();assert.equal(linked,true);
+context.enhanceAnswers();
+context.BUNDLED_TURNS.push({...turn});context.enhanceAnswers();
+reference.textContent='../main.tex';context.enhanceAnswers();
+assert.deepEqual(linked,['main.tex:5','main.tex:5'],'Link both saved and bundled answers, never a path outside the project');
 console.log('Saved answers: paragraph/replay anchors, saved state, source links, code, literal markers and cached rendering passed.');

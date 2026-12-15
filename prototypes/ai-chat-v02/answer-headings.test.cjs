@@ -56,9 +56,12 @@ const formulaTarget={passage:renderedAnswer.passages[11],closest:selector=>selec
 renderedAnswer=answer();formulaTarget.passage=renderedAnswer.passages[11];
 context.$=()=>formulaTarget;context.renderTurns=()=>{};context.scrollToReadingTarget=(el,block)=>el.scrollIntoView({block});context.closeEquationPreview=()=>{};context.cancelReadingRestore=()=>{};context.queueReadingNavigation=callback=>callback();context.saveReading=()=>{};
 vm.runInContext(app.slice(app.indexOf('function revealFoldedTurn('),app.indexOf('function changeFoldRun(')),context);
-const formulaStart=app.indexOf('function jumpToEquation(');
+const formulaStart=app.indexOf('function expandSections(');
 vm.runInContext(app.slice(formulaStart,app.indexOf('let equationPreviewLink',formulaStart)),context);
 turn.sections={p0:true,p2:true,p4:true,p6:true,p8:true,p10:true,p12:true};
+let persisted;
+context.persist=chat=>{persisted=chat;};
 const link={dataset:{equationRef:'third-eq-1',equationTurn:turn.id}};context.jumpToEquation(link);
+assert.equal(persisted,conversation);
 for(const key of ['p0','p2','p4','p6','p8','p10'])assert.equal(turn.sections[key],false);assert.equal(turn.sections.p12,true);
 console.log('Answer headings: real h1–h6, legacy cache anchors, dynamic ordinals, nested folds, copy text and formula ancestor restoration passed.');

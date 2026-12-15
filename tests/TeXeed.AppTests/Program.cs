@@ -142,6 +142,11 @@ internal static partial class Program
                     result = 0; return;
                 }
                 await Task.Delay(200);
+                if (args.Contains("--ai-source-link-only"))
+                {
+                    await CheckAiSourceLinksAsync(window, output);
+                    await CloseAndObserveAsync(window, "AI source links"); result = 0; return;
+                }
                 if (args.Contains("--pdf-temporary-colors-native"))
                 {
                     await CheckTemporaryPdfColorsAsync(window, output, args.Contains("--sample-colors"));

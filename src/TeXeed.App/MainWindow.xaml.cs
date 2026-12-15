@@ -267,7 +267,11 @@ public partial class MainWindow : Window
         var file = CurrentFiles().FirstOrDefault(f => f.Path.Equals(path, StringComparison.OrdinalIgnoreCase));
         if (file == null) return;
         if (!file.IsEditable) { Status("此文件是项目资源或不可编辑的编码：" + file.RelativePath); return; }
-        if (userInitiated) { _previewUserOwnsView = false; _userNavigationSequence++; }
+        if (userInitiated)
+        {
+            _previewUserOwnsView = false; _userNavigationSequence++;
+            foreach (var panel in _aiPanels.Values) panel.SourceFileOpened(file);
+        }
         _workspaceTabs.Open(path); _activeEditor = SourceEditor(_workspaceTabs.Owner(path)!.Value);
         RefreshTabs();
         QueueFollowSync();

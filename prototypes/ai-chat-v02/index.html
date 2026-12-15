@@ -326,9 +326,11 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .snapshot-view pre { white-space:pre-wrap }
 .snapshot-view img { display:block; max-width:100%; max-height:180px; object-fit:contain }
 .pdf-snapshot { margin:8px 0 14px }
+#source-title { min-width:0; overflow-wrap:anywhere }
+#close-source { flex:none }
 #source-lines { font:14px/1.7 var(--editor-font); max-height:60vh; overflow:auto; background:var(--sidebar); padding:10px 0 }
 .source-line { display:flex; gap:14px; padding:0 12px; white-space:pre-wrap; overflow-wrap:anywhere }
-.source-line.selected { background:#d8b87620; border-left:2px solid var(--accent) }
+.source-line.selected { background:#d8b87620; box-shadow:inset 2px 0 var(--accent) }
 .source-number { color:var(--muted); width:36px; flex-shrink:0; text-align:right; user-select:none }
 .source-code { min-width:0 }
 
@@ -492,7 +494,7 @@ dialog textarea { width:100%; height:220px }
 <section class="popup" id="annotation-editor" role="dialog" aria-label="原位批注" hidden><div class="annotation-header"><div class="popup-title" id="annotation-title"></div><button id="delete-annotation" class="icon-button" aria-label="双击删除此条批注" title="双击删除此条批注"><svg class="icon" viewBox="0 0 20 20"><path d="M3 5H17M7 5V2H13V5M5 5L6 18H14L15 5M8 8V15M12 8V15"/></svg></button><span id="annotation-delete-hint" class="annotation-delete-hint" role="status" hidden>再点一下删除</span><button id="send-annotation" class="icon-button" aria-label="保存并关闭浮窗" title="保存并关闭浮窗&#10;Ctrl+Enter"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10L8 15L17 5"/></svg><span>完成</span></button></div><textarea id="annotation-input" aria-label="原位批注内容"></textarea></section>
 
 <dialog id="entries-dialog" aria-label="本次圈点编辑"><div class="row"><h2>本次圈点</h2><span class="spacer"></span><button id="close-entries">完成</button></div><p class="muted">发送快照保存后即移出编辑区；停止或失败也可从历史查看原文。</p><div class="entries-scroll" id="entries"></div></dialog>
-<dialog id="source-dialog" aria-label="源码预览"><div class="row"><h2 id="source-title"></h2><span class="spacer"></span><button id="close-source">关闭源码</button></div><p class="muted">收集的只读源码快照 · 文件内容不会随项目改动而更新</p><div id="source-lines" tabindex="0"></div></dialog>
+<dialog id="source-dialog" aria-label="源码预览"><div class="row"><h2 id="source-title"></h2><span class="spacer"></span><button id="close-source">关闭源码</button></div><p id="source-kind" class="muted"></p><div id="source-lines" tabindex="0"></div></dialog>
 <dialog id="image-viewer" aria-labelledby="image-title"><div class="image-viewer-header"><h2 id="image-title">图片预览</h2><button id="image-close" class="icon-button" aria-label="关闭图片预览"><svg class="icon" viewBox="0 0 20 20"><path d="M5 5L15 15M15 5L5 15"/></svg></button></div><div id="image-viewport" tabindex="0" aria-label="图片浏览区域"><img id="image-preview" alt=""></div><div class="image-viewer-tools"><button id="image-zoom-out" aria-label="缩小图片">−</button><output id="image-scale" aria-live="polite">100%</output><button id="image-zoom-in" aria-label="放大图片">+</button><button id="image-fit">适应窗口</button><button id="image-actual">原尺寸</button></div></dialog>
 <div id="context-tooltip" role="tooltip" hidden></div>
 <dialog id="lab"><div class="row"><h2>实现基线 · 原型试验台</h2><span class="spacer"></span><button id="close-lab">关闭</button></div><p>按 Ctrl+Alt+T 打开试验台，选择预编回放结果或导出本次交互记录。</p><div class="lab-row"><label>发送回放 <select id="playback-mode"><option value="normal">成功</option><option value="repair">校对后成功</option><option value="decision">等待方向选择</option><option value="compression">上下文压缩</option><option value="failure">持续网络故障</option><option value="program-failure">程序中止</option></select></label><button id="restore">恢复示例状态</button><button id="export">导出本次 transcript</button></div><p id="provenance"></p><details><summary>合成示例 / 预编续答</summary><pre id="lab-transcripts"></pre></details><details><summary>本次交互记录</summary><pre id="lab-events"></pre></details></dialog>
@@ -927,7 +929,14 @@ function addSameTurnLinks(){
 function enhanceAnswers(scope=document){
  prepareReadingMath(scope);
  scope.querySelectorAll('.math').forEach(m=>m.removeAttribute('tabindex'));
- scope.querySelectorAll('.answer code').forEach(code=>{const turn=current().turns.find(t=>t.id===code.closest('.answer').dataset.turn);if(!BUNDLED_TURNS.some(t=>t.id===turn.id&&t.answer===turn.answer))return;const text=code.textContent.trim();if(/^(?:main\.tex|qa\.md)(?::\d+(?:[–—-]\d+)?)?$/.test(text)){const b=document.createElement('button');b.className='file-link';b.dataset.file=text;b.textContent=text;b.title='打开源码快照'+(text.includes(':')?'并跳转到行号':'');code.replaceChildren(b);}});
+ scope.querySelectorAll('.answer code').forEach(code=>{
+  if(code.childElementCount||code.closest('pre,a,button,[contenteditable="true"]'))return;
+  const text=code.textContent.trim();
+  if(!sourceReference(text))return;
+  const b=document.createElement('button');b.type='button';b.className='file-link';b.dataset.file=text;
+  b.textContent=code.textContent;b.title='预览示例项目源码'+(text.includes(':')?'并跳转到行号':'');
+  b.setAttribute('aria-haspopup','dialog');code.replaceChildren(b);
+ });
  const answerNumbers=new Map();
  scope.querySelectorAll('.answer').forEach(answer=>{
   prepareReadingLayout(answer);const index=current().turns.findIndex(t=>t.id===answer.dataset.turn),t=current().turns[index],numbers=answerNumbers.get(answer.dataset.turn)||[0,0,0,0,0,0];answerNumbers.set(answer.dataset.turn,numbers);let hiding=[];
@@ -1060,7 +1069,43 @@ function changeFoldRun(control,restoreFocus){
  persist(current());saveReading();
 }
 
-function openSource(ref){const m=/^([^:]+)(?::(\d+)(?:[–—-](\d+))?)?$/.exec(ref),file=m[1],start=Number(m[2]||1),end=Number(m[3]||start);const text=DATA.sourceFiles[file];if(text===undefined){status('未收集此文件的源码。');return;}$('source-title').textContent=ref;$('source-lines').innerHTML=text.split('\n').map((line,i)=>'<div class="source-line '+(i+1>=start&&i+1<=end?'selected':'')+'" id="source-line-'+(i+1)+'"><span class="source-number">'+(i+1)+'</span><span class="source-code">'+esc(line||' ')+'</span></div>').join('');$('source-dialog').showModal();requestAnimationFrame(()=>$('source-line-'+start)?.scrollIntoView({block:'center'}));}
+function sourceReference(text){
+ const match=/^([^:*?"<>|\x00-\x1f]+\.(?:tex|md))(?::(\d+)(?:[–—-](\d+))?)?$/i.exec(text);
+ if(!match)return null;
+ const parts=match[1].replaceAll('\\','/').split('/');
+ if(parts.some(p=>!p||p==='..'||p!=='.'&&/[. ]$/.test(p)))return null;
+ const path=parts.filter(p=>p!=='.').join('/');
+ return {path,key:path.toLowerCase(),bare:parts.length===1,suffix:text.slice(match[1].length),start:Number(match[2]||1),end:Number(match[3]||match[2]||1)};
+}
+let sourceStatus='';
+function openSource(ref){
+ const target=sourceReference(ref);
+ if(!target)return;
+ // Match names first so a preview reads only the requested snapshot or unsaved draft.
+ const sources=new Map();
+ for(const files of [DATA.sourceFiles,DATA.sourceDrafts]){
+  for(const name of Object.keys(files||{})){
+   const file=sourceReference(name);
+   if(file&&!file.suffix)sources.set(file.key,{path:file.path,files,name});
+  }
+ }
+ let found=sources.get(target.key);
+ if(!found&&target.bare){
+  const matches=[...sources].filter(([key])=>key.endsWith('/'+target.key));
+  if(matches.length>1){sourceStatus='有多个同名文件，请写出项目相对路径。';status(sourceStatus);return;}
+  found=matches[0]?.[1];
+ }
+ if(!found){sourceStatus='当前项目未找到文件 '+target.path+'。';status(sourceStatus);return;}
+ const lines=found.files[found.name].split(/\r\n?|\n/);
+ const start=Math.min(lines.length,Math.max(1,target.start)),end=Math.max(start,target.end);
+ if(sourceStatus&&$('status').textContent===sourceStatus)status('');
+ sourceStatus='';
+ $('source-title').textContent=found.path+target.suffix;
+ $('source-kind').textContent=found.files===DATA.sourceDrafts?'示例项目的未保存草稿 · 只读预览':'收集的只读源码快照 · 文件内容不会随项目改动而更新';
+ $('source-lines').innerHTML=lines.map((line,i)=>'<div class="source-line '+(i+1>=start&&i+1<=end?'selected':'')+'" id="source-line-'+(i+1)+'"><span class="source-number">'+(i+1)+'</span><span class="source-code">'+esc(line||' ')+'</span></div>').join('');
+ $('source-dialog').showModal();
+ requestAnimationFrame(()=>$('source-line-'+start)?.scrollIntoView({block:'center'}));
+}
 
 function contextText(e){return e.quote||(e.sources||[]).map(s=>s.text).join('\n')||(e.pdf?.length?'PDF 圈选快照 · '+e.title:'');}
 function renderEntries(){
