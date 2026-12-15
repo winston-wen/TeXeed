@@ -79,7 +79,16 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
    assert.equal(await status.textContent(), '1/2');
   }
   await next.focus();
-  await page.keyboard.press('Space');
+  await page.keyboard.down('Enter');
+  assert.equal(await status.textContent(), '2/2');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  assert.equal(await status.textContent(), '1/2');
+  await page.keyboard.down('Space');
+  await page.keyboard.down('Space');
+  assert.equal(await status.textContent(), '1/2');
+  assert.equal(await next.evaluate(n=>getComputedStyle(n).opacity),'0.7');
+  await page.keyboard.up('Space');
   assert.equal(await status.textContent(), '2/2');
   await prev.focus();
   await page.keyboard.press('Enter');

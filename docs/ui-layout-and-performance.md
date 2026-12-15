@@ -3693,3 +3693,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 384 接通查找栏和书签的双向 Tab 路径
 
 查找栏打开时，从输入框反向依次进入上箭头、下箭头、书签。书签正向返回下箭头，弹层打开时优先进入弹层。[测量与回归](../tests/performance-baselines/macos-ai-search-keyboard-route-20261215/)
+
+### macOS 0.6.42 build 385 对齐查找箭头的按住和重复激活
+
+聚焦箭头时 Enter 按下和重复均跳转，空格按住仅显示按下状态，释放跳转一次。输入框、重试按钮的按键规则保持独立。[测量与回归](../tests/performance-baselines/macos-ai-search-arrow-keys-20261215/)

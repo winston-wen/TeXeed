@@ -120,6 +120,15 @@ import CoreText
 @MainActor private final class MatchButton: AIConversationNavigationButton {
     override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsets() }
 
+    override func keyDown(with event: NSEvent) {
+        if isEnabled, event.isARepeat, event.keyCode == 36 || event.keyCode == 76,
+           event.modifierFlags.intersection([.control, .shift, .command, .option, .function]).isEmpty {
+            fire?()
+            return
+        }
+        super.keyDown(with: event)
+    }
+
     override func mouseDown(with event: NSEvent) {
         if isEnabled { window?.makeFirstResponder(self) }
         super.mouseDown(with: event)

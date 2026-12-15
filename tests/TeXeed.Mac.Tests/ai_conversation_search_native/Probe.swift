@@ -367,6 +367,29 @@ private struct ConversationSearchProbe {
                 }
                 report[state + "First"] = try firstLine("第一轮问题")
             }
+            _ = try search(left)
+            try enter("合成 abc", into: field)
+            for arrow in [previous, next] {
+                _ = window.makeFirstResponder(arrow)
+                func send(_ type: NSEvent.EventType, _ code: UInt16, repeated: Bool = false) throws {
+                    let chars = code == 49 ? " " : "\r"
+                    window.sendEvent(try get(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                        context: nil, characters: chars, charactersIgnoringModifiers: chars, isARepeat: repeated,
+                        keyCode: code), "arrow activation"))
+                }
+                let start = count.stringValue
+                try send(.keyDown, 36)
+                try check(count.stringValue != start && !arrow.isHighlighted, "Enter down")
+                try send(.keyDown, 36, repeated: true)
+                try send(.keyUp, 36)
+                try check(count.stringValue == start, "Enter repeat")
+                try send(.keyDown, 49)
+                try send(.keyDown, 49, repeated: true)
+                try check(count.stringValue == start && arrow.isHighlighted, "Space held")
+                try send(.keyUp, 49)
+                try check(count.stringValue != start && !arrow.isHighlighted, "Space release")
+            }
             return report
         }
         if formal {
