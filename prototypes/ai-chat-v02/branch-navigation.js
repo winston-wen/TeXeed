@@ -70,6 +70,9 @@ window.TeXeedBranchNavigation = (() => {
    parent.disabled=parentOf(current())==null;
    children.disabled=list().length===0;
   }
+  byId('branch-toolbar').addEventListener('keydown',event=>{
+   if(event.repeat&&(event.key==='Enter'||event.key===' '))event.preventDefault();
+  });
   map.onclick=()=>{openGraph(relationTab(current().id));focusWorkspace();};
   parent.onclick=()=>{returnToSource();focusWorkspace();};
   children.onclick=()=>{

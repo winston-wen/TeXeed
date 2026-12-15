@@ -139,7 +139,19 @@ import Darwin
             let selector = try need(item.action, "missing baseline command selector")
             try check(NSApp.sendAction(selector, to: item.target, from: item), "baseline command did not dispatch")
         } else {
-            down.performClick(nil)
+            func space(_ type: NSEvent.EventType) throws -> NSEvent {
+                try need(NSEvent.keyEvent(with:type, location:.zero, modifierFlags:[], timestamp:0,
+                    windowNumber:window.windowNumber, context:nil, characters:" ", charactersIgnoringModifiers:" ",
+                    isARepeat:false, keyCode:49), "missing space")
+            }
+            try check(window.makeFirstResponder(down),"cannot focus downstream")
+            down.keyDown(with:try space(.keyDown))
+            try check(down.isHighlighted && menuWindow() == nil, "space opened menu before release")
+            window.makeFirstResponder(map)
+            try check(!down.isHighlighted, "pressed state survived focus loss")
+            window.makeFirstResponder(down)
+            down.keyDown(with:try space(.keyDown))
+            down.keyUp(with:try space(.keyUp))
             let popup = try need(menuWindow(), "missing owned menu")
             let menuFrame = frame(popup)
             try near(menuFrame, [111.5, 32.5, 118, 60.48], "two child menu")
@@ -174,7 +186,10 @@ import Darwin
         try check(up.isEnabled && down.isEnabled && map.isEnabled, "wrong intermediate controls")
         if !control { try check(window.firstResponder === window, "downstream selected conversation did not restore project focus") }
         if !control {
-            down.performClick(nil)
+            window.makeFirstResponder(down)
+            down.keyDown(with:try need(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:[],timestamp:0,
+                windowNumber:window.windowNumber,context:nil,characters:"\r",charactersIgnoringModifiers:"\r",
+                isARepeat:false,keyCode:36),"missing return"))
             let one = try need(menuWindow(), "missing single child menu")
             let size = frame(one)
             // The window server aligns the offscreen panel outer edges to whole points.

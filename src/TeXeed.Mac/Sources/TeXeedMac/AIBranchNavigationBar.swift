@@ -171,6 +171,12 @@ import CoreText
 }
 
 @MainActor final class AIConversationNavigationButton: AIBranchNavigationButton {
+    override var handlesKeyboardActivation: Bool { true }
+    override var acceptsFirstResponder: Bool { isEnabled }
+    override var isEnabled: Bool {
+        didSet { if !isEnabled { cancelSpacePress() } }
+    }
+
     override func titleColor(_ palette: Palette) -> NSColor { palette.chatInk }
 }
 

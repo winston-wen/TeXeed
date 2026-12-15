@@ -3613,3 +3613,7 @@ Enter 插入换行，Ctrl+Enter 与 Esc 不提交也不丢弃文字，Ctrl+A 全
 ### macOS 0.6.42 build 364 统一会话导航文字左缘与基线
 
 上游、下游和会话关系文字距按钮左侧 9 DIP，基线距按钮顶边 18.027 DIP。[测量与回归](../tests/performance-baselines/macos-ai-nav-baseline-20261215/)
+
+### macOS 0.6.42 build 365 对齐导航按钮键盘激活与失焦取消
+
+Enter 在按下时触发，空格在松开时触发。失焦或停用取消按压，持续按键不重复打开菜单。[测量与回归](../tests/performance-baselines/macos-ai-nav-key-activation-20261215/)
