@@ -146,7 +146,10 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .bookmark-ball svg:not(.nav-focus) { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.25; stroke-linejoin:round }
 .bookmark-panel { position:absolute; z-index:21; width:min(360px,calc(100% - 8px)); max-height:calc(100% - 8px); display:flex; flex-direction:column; padding:12px; border:1px solid var(--guide); border-radius:10px; background:var(--panel) }
 .bookmark-panel[hidden] { display:none }
-.bookmark-panel > h2 { margin:0 0 8px; font:15px/19.95px var(--sans) }
+.bookmark-body { min-height:0; overflow:auto }
+.bookmark-body::-webkit-scrollbar { width:14px }
+.bookmark-body::-webkit-scrollbar-thumb { background:var(--guide) }
+.bookmark-body > h2 { margin:0 0 8px; font:15px/19.95px var(--sans) }
 .bookmark-query { position:relative; flex:none; height:30.25px; margin-bottom:16px }
 .bookmark-query input { display:block; width:100%; height:100%; min-width:0; padding:6px 10px; border-radius:0;
   font:13px/16.25px 'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); background:#211c1c; color:var(--chat-ink,#fff1f3) }
@@ -1002,7 +1005,7 @@ dialog textarea { width:100%; height:220px }
   <div id="bookmark-canvas">
   <button id="bookmark-ball" class="bookmark-ball" type="button" title="书签与跳转 · ⌘G；按住左键移动" aria-label="书签与跳转" aria-expanded="false"><svg viewBox=".875 1.375 14.25 14.25" aria-hidden="true"><path d="M3 2H13V15L8 12 3 15Z"/></svg></button>
   <section id="bookmark-panel" class="bookmark-panel" aria-labelledby="bookmark-heading" hidden>
-   <h2 id="bookmark-heading">书签</h2>
+   <div class="bookmark-body"><h2 id="bookmark-heading">书签</h2>
    <div class="bookmark-query">
     <input id="bookmark-search" autocomplete="off" placeholder=" " aria-label="跳转到书签" title="输入书签名称；↑↓ 选择，Tab 补全，Enter 跳转">
     <span aria-hidden="true">跳转到书签 · ⌘G</span>
@@ -1014,7 +1017,7 @@ dialog textarea { width:100%; height:220px }
      <button type="button" role="option" tabindex="-1" data-order="dictionary" aria-selected="false">按字典序</button>
     </div>
    </div>
-   <div class="bookmark-panel-list" id="bookmark-list"></div>
+   <div class="bookmark-panel-list" id="bookmark-list"></div></div>
   </section>
   </div>
  </section>

@@ -7,6 +7,9 @@ import AppKit
     private static let orderHeight: CGFloat = 21.96
     private static let listMaxHeight: CGFloat = 118
     override var isFlipped: Bool { true }
+    private let viewport = BookmarkListDocument()
+    private let body = BookmarkListDocument()
+    private var outerRail: AIStableScrollRail?
     private let heading = AIHistoryLabel(labelWithString: "书签")
     private let queryRow = NSView()
     private let search = AIHistoryField(.preciseSearch)
@@ -120,22 +123,74 @@ import AppKit
         list.addSubview(scroll)
         list.addSubview(rail)
         list.addSubview(empty)
-        for row in [heading, queryRow, sortRow, list] { addSubview(row) }
+        viewport.clipsToBounds = true
+        viewport.addSubview(body)
+        addSubview(viewport)
+        for row in [heading, queryRow, sortRow, list] { body.addSubview(row) }
     }
 
     required init?(coder: NSCoder) { nil }
 
+    private func scrollPanel(to y: CGFloat) {
+        let limit = max(0, body.frame.height - viewport.frame.height)
+        let offset = min(limit, max(0, y))
+        if viewport.bounds.minY != offset {
+            viewport.setBoundsOrigin(NSPoint(x:0,y:offset))
+            outerRail?.noteMovement()
+        }
+        outerRail?.doubleValue = limit > 0 ? offset / limit : 0
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        guard outerRail?.isHidden == false, event.scrollingDeltaY != 0 else {
+            super.scrollWheel(with:event)
+            return
+        }
+        let dy = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : (event.scrollingDeltaY > 0 ? 48.0 : -48.0)
+        scrollPanel(to: viewport.bounds.minY - dy)
+    }
+
     override func layout() {
         super.layout()
         // Carry fractional row edges through the whole stack, including the 16 DIP gap below search.
-        let width = max(0, bounds.width - 2 * Self.inset)
-        heading.frame = NSRect(x: Self.inset, y: Self.inset, width: width, height: Self.headingHeight)
-        queryRow.frame = NSRect(x: Self.inset, y: heading.frame.maxY + 8, width: width, height: Self.searchHeight)
+        var box = bounds.insetBy(dx:Self.inset, dy:Self.inset)
+        box.size = NSSize(width:max(0,bounds.width - 2 * Self.inset),height:max(0,bounds.height - 2 * Self.inset))
+        let height = contentHeight - 2 * Self.inset
+        let overflow = height > box.height + 0.001
+        if overflow {
+            box.size.width = max(0,box.width - AIStableScrollRail.width)
+            if outerRail == nil {
+                let bar = AIStableScrollRail()
+                bar.isEnabled = true
+                bar.setAccessibilityIdentifier("TeXeed.AIBookmarkOuterRail")
+                bar.applyTheme(dark:palette.dark)
+                bar.onDragTo = { [weak self] fraction in
+                    guard let self else { return }
+                    scrollPanel(to:fraction * (body.frame.height - viewport.frame.height))
+                }
+                bar.onPage = { [weak self] direction in
+                    guard let self else { return }
+                    scrollPanel(to:viewport.bounds.minY + CGFloat(direction) * viewport.frame.height)
+                }
+                addSubview(bar)
+                outerRail = bar
+            }
+            outerRail?.frame = NSRect(x:box.maxX,y:box.minY,width:AIStableScrollRail.width,height:box.height)
+            outerRail?.knobProportion = box.height / height
+        }
+        outerRail?.isHidden = !overflow
+        if viewport.frame != box { viewport.frame = box }
+        let width = box.width
+        let size = NSSize(width:width,height:height)
+        if body.frame.size != size { body.setFrameSize(size) }
+        scrollPanel(to:viewport.bounds.minY)
+        heading.frame = NSRect(x: 0, y: 0, width: width, height: Self.headingHeight)
+        queryRow.frame = NSRect(x: 0, y: heading.frame.maxY + 8, width: width, height: Self.searchHeight)
         search.frame = queryRow.bounds
         hint.frame = NSRect(x: 9, y: (Self.searchHeight - 15.96) / 2, width: max(0, width - 13), height: 15.96)
-        sortRow.frame = NSRect(x: Self.inset, y: queryRow.frame.maxY + 16, width: width, height: Self.orderHeight)
+        sortRow.frame = NSRect(x: 0, y: queryRow.frame.maxY + 16, width: width, height: Self.orderHeight)
         order.frame = NSRect(x: max(0, width - 120), y: 0, width: min(width, 120), height: Self.orderHeight)
-        list.frame = NSRect(x: Self.inset, y: sortRow.frame.maxY + 4, width: width, height: listHeight)
+        list.frame = NSRect(x: 0, y: sortRow.frame.maxY + 4, width: width, height: listHeight)
         let railWidth = rail.isHidden ? 0 : AIStableScrollRail.width
         scroll.frame = NSRect(x: 1, y: 1, width: max(0, width - 2 - railWidth), height: listHeight - 2)
         rail.frame = NSRect(x: scroll.frame.maxX, y: 1, width: railWidth, height: scroll.frame.height)
@@ -143,10 +198,10 @@ import AppKit
         scroll.layoutSubtreeIfNeeded()
         scroll.tile()
         let clip = scroll.bounds.size
-        let height = table.rowTop(matches.count)
+        let rowsHeight = table.rowTop(matches.count)
         let remainder = clip.height - table.rowTop(table.rowsPerPage)
-        let documentSize = NSSize(width: clip.width + 2, height: max(clip.height, height + max(0, remainder)) + 2)
-        let tableSize = NSSize(width: clip.width, height: height)
+        let documentSize = NSSize(width: clip.width + 2, height: max(clip.height, rowsHeight + max(0, remainder)) + 2)
+        let tableSize = NSSize(width: clip.width, height: rowsHeight)
         if document.frame.size != documentSize { document.setFrameSize(documentSize) }
         if table.frame.size != tableSize { table.setFrameSize(tableSize) }
         scroll.reflectScrolledClipView(scroll.contentView)
@@ -163,6 +218,7 @@ import AppKit
         order.palette = palette
         orderPopup?.updateTheme(dark: palette.dark)
         rail.applyTheme(dark: palette.dark)
+        outerRail?.applyTheme(dark:palette.dark)
         table.reloadData()
     }
 

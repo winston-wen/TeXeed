@@ -3661,3 +3661,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 376 按浮球逻辑位置停靠书签面板
 
 书签面板相对浮球逻辑位置间隔 8 DIP，扣除浮球自身 3 DIP 左边距，空间不足时限制在浮层内。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-panel-20261215/)
+
+### macOS 0.6.42 build 377 矮窗口中允许滚动整个书签面板
+
+弹层高度不够时，在四边 13 DIP 内侧开启外层滚动，内层列表维持按行翻页。外层滚动条按需创建，保留小数坐标。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-short-window-20261215/)

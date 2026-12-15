@@ -25,6 +25,13 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  };
  await checkBox(search,13,40.95,334,30.25);
  await checkBox(hint,22,48.095,321,15.96);
+ const short=await page.locator('#bookmark-panel').evaluate(n=>{
+  n.style.height='124px';
+  const body=n.querySelector('.bookmark-body');body.scrollTop=1000;
+  const result=[body.clientHeight,body.scrollTop];
+  body.scrollTop=0;n.style.removeProperty('height');return result;
+ });
+ assert.equal(short[0],98);assert(short[1]>0);
  await search.fill('abcd');
  await search.evaluate(node=>{
   node.setSelectionRange(1,3);

@@ -473,6 +473,17 @@ import AppKit
         try await ready(pane)
         let coldBall = try need(find("TeXeed.AIBookmarkBall", in: pane, as: NSButton.self), "ball missing after reopen")
         let coldFrame = frame(coldBall, in: pane)
+        coldBall.performClick(nil)
+        let small = try need(find("TeXeed.AIBookmarkPanel",in:pane,as:NSView.self),"missing reopened panel")
+        small.setFrameSize(NSSize(width:360,height:176.71))
+        small.layoutSubtreeIfNeeded()
+        let outer = try need(find("TeXeed.AIBookmarkOuterRail",in:small,as:NSScroller.self),"missing outer rail")
+        try check(abs(outer.frame.height - 150.71) < 0.01 && outer.frame.width == 14,"short viewport")
+        let outerClip = try need(small.subviews.first { !($0 is NSScroller) },"missing outer clip")
+        let wheel = try need(CGEvent(scrollWheelEvent2Source:nil,units:.line,wheelCount:1,wheel1:-1,wheel2:0,wheel3:0),"wheel")
+        for _ in 0..<2 { small.scrollWheel(with:try need(NSEvent(cgEvent:wheel),"native wheel")) }
+        try check(abs(outerClip.bounds.minY - 67.45) < 0.6,"outer bottom")
+        coldBall.performClick(nil)
         try check(abs(coldFrame.minX - movedFrame.minX) < 1 && abs(coldFrame.minY - movedFrame.minY) < 1,
                   "reopen lost the bookmark ball position")
         try check(!NSApp.isActive && front == NSWorkspace.shared.frontmostApplication?.processIdentifier,
