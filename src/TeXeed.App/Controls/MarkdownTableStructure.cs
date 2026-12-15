@@ -5,7 +5,7 @@ namespace TeXeed.App.Controls;
 internal enum TableAction
 {
     InsertAbove, InsertBelow, InsertLeft, InsertRight, DeleteRow, DeleteColumn, MoveRow, MoveColumn,
-    AlignLeft, AlignCenter, AlignRight, AlignDefault, Resize, DeleteTable
+    AlignLeft, AlignCenter, AlignRight, AlignDefault, Resize, DeleteTable, Format
 }
 
 internal readonly record struct TableChange(string Markdown, int Row, int Column);
@@ -17,6 +17,60 @@ internal sealed partial class MarkdownTableLayout
         var empty = "| " + string.Join(" | ", Enumerable.Repeat("", columns)) + " |";
         var divider = "| " + string.Join(" | ", Enumerable.Repeat("---", columns)) + " |";
         return string.Join(newline, new[] { empty, divider }.Concat(Enumerable.Repeat(empty, rows - 1)));
+    }
+
+    private string FormatSource(string newline)
+    {
+        static int Width(string source)
+        {
+            int width = 0;
+            for (int i = 0; i < source.Length;)
+            {
+                var length = System.Globalization.StringInfo.GetNextTextElementLength(source, i);
+                width += FixedGridUnicode.CellCount(source.AsSpan(i, length), width, 4);
+                i += length;
+            }
+            return width;
+        }
+
+        // Measure source, including escapes and delimiters, in editor grid cells.
+        var widths = Enumerable.Repeat(4, Columns.Count).ToArray();
+        foreach (var row in Rows)
+            for (var c = 0; c < widths.Length; c++)
+                widths[c] = Math.Max(widths[c], Width(row.Cells[c].Markdown));
+        var result = new System.Text.StringBuilder(Source.Length);
+        foreach (var row in Rows)
+        {
+            if (!row.IsHeader) result.Append(newline);
+            result.Append('|');
+            for (var c = 0; c < widths.Length; c++)
+            {
+                var value = row.Cells[c].Markdown;
+                var pad = widths[c] - Width(value);
+                var left = Columns[c] switch
+                {
+                    TableColumnAlign.Right => pad,
+                    TableColumnAlign.Center => pad / 2,
+                    _ => 0
+                };
+                result.Append(' ', left + 1).Append(value).Append(' ', pad - left + 1).Append('|');
+            }
+            if (!row.IsHeader) continue;
+            result.Append(newline).Append('|');
+            for (var c = 0; c < widths.Length; c++)
+            {
+                var left = Columns[c] is TableColumnAlign.Left or TableColumnAlign.Center;
+                var right = Columns[c] is TableColumnAlign.Right or TableColumnAlign.Center;
+                result.Append(left ? " :" : " -").Append('-', widths[c] - 2).Append(right ? ": |" : "- |");
+            }
+        }
+        var end = Rows[^1].End;
+        if (Rows.Count == 1)
+        {
+            while (end < Source.Length && Source[end] is '\r' or '\n') end++;
+            end = LineEnd(Source, end);
+        }
+        return result.Append(Source.AsSpan(end)).ToString();
     }
 
     internal TableChange? Change(TableAction action, int row, int column, int target = 0, int width = 0)
@@ -36,6 +90,7 @@ internal sealed partial class MarkdownTableLayout
         }
         switch (action)
         {
+            case TableAction.Format: break;
             case TableAction.InsertAbove when row > 0: rows.Insert(row, -1); break;
             case TableAction.InsertBelow: rows.Insert(++row, -1); break;
             case TableAction.InsertLeft: cols.Insert(column, -1); break;
@@ -61,7 +116,9 @@ internal sealed partial class MarkdownTableLayout
         static string Join(IEnumerable<string> fields) => "| " + string.Join(" | ", fields) + " |";
         var newline = Source.Contains("\r\n") ? "\r\n" : "\n";
         string text;
-        if (action is TableAction.InsertAbove or TableAction.InsertBelow or TableAction.MoveRow or TableAction.DeleteRow)
+        if (action == TableAction.Format)
+            text = FormatSource(newline);
+        else if (action is TableAction.InsertAbove or TableAction.InsertBelow or TableAction.MoveRow or TableAction.DeleteRow)
         {
             // Row operations leave the header, divider, spacing, optional
             // outer pipes and original Markdown of each surviving row alone.

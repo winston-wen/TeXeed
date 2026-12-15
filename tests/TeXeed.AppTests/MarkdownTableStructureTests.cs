@@ -63,6 +63,22 @@ internal static partial class Program
         var original = before + tableText + after;
         foreach (var nl in new[] { "\r\n", "\n" })
         {
+            void CheckFormat(string[] lines, string[] expected)
+            {
+                var source = string.Join(nl, lines);
+                var formatted = string.Join(nl, expected);
+                foreach (var input in new[] { source, formatted })
+                    if (MarkdownTableLayout.Parse(input)?.Change(TableAction.Format, 1, 1)?.Markdown != formatted)
+                        throw new Exception($"Table formatting mismatch: {MarkdownTableLayout.Parse(input)?.Change(TableAction.Format, 1, 1)?.Markdown}");
+            }
+            CheckFormat(["| 名称 | 数量 | 单位 |", "| :--- | ---: | :---: |", @"| 苹果\|果 | 12 | 个 |", "| 梨 | 3 | `abc` |"],
+                ["| 名称     | 数量 | 单位  |", "| :------- | ---: | :---: |", @"| 苹果\|果 |   12 |  个   |", "| 梨       |    3 | `abc` |"]);
+            CheckFormat(["| A | B | C | D |", "| --- | :--- | ---: | :---: |", "| a | b | c | d |", "| | z | 1 | zz |"],
+                ["| A    | B    |    C |  D   |", "| ---- | :--- | ---: | :--: |", "| a    | b    |    c |  d   |", "|      | z    |    1 |  zz  |"]);
+            var headerOnly = "| A | B |" + nl + "| --- | :--- |";
+            if (MarkdownTableLayout.Parse(headerOnly) is { } header &&
+                header.Change(TableAction.Format, 0, 0)?.Markdown != "| A    | B    |" + nl + "| ---- | :--- |")
+                throw new Exception("Header-only format duplicated its divider");
             var head = "项目  | 详细 " + nl + ":------|-----:";
             var one = @"甲\|乙 |  纸<br />笔  ";
             var two = "| 丙   | $x^2$  |";
@@ -95,7 +111,7 @@ internal static partial class Program
             if (input?.IsKeyboardFocused != true || input.Parent is not Border cell || !Equals(cell.Tag, (row, column)))
                 throw new Exception($"Cell focus lost after {action}, active={Keyboard.FocusedElement}, cell={(input?.Parent as Border)?.Tag}");
         }
-        async Task Arrow(Key key)
+        async Task Arrow(Key key, bool alt = false)
         {
             var old = new byte[256];
             if (!GetKeyboardState(old)) throw new Exception("Cannot read arrow key state");
@@ -107,10 +123,15 @@ internal static partial class Program
                 var state = new byte[256];
                 var data = (scan << 16) | 0x01000001;
                 state[vk] = 128;
-                if (!SetKeyboardState(state) || !PostMessage(handle, 0x100, vk, data)) throw new Exception("Arrow key down failed");
+                if (alt)
+                {
+                    state[0x12] = state[0xa4] = 128;
+                    data |= 0x20000000;
+                }
+                if (!SetKeyboardState(state) || !PostMessage(handle, alt ? 0x104u : 0x100u, vk, data)) throw new Exception("Arrow key down failed");
                 await SettleMarkdownAsync(window, editor);
                 state[vk] = 0;
-                if (!SetKeyboardState(state) || !PostMessage(handle, 0x101, vk, data | unchecked((int)0xc0000000)))
+                if (!SetKeyboardState(state) || !PostMessage(handle, alt ? 0x105u : 0x101u, vk, data | unchecked((int)0xc0000000)))
                     throw new Exception("Arrow key up failed");
                 await SettleMarkdownAsync(window, editor);
             }
@@ -248,6 +269,62 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         Table().FocusCell(1, 0);
         await SettleMarkdownAsync(window, editor);
+        async Task InvokeMenu(string title)
+        {
+            var toolbar = Descendants<MarkdownTableEditor.TableTools>(window).Single();
+            var button = Descendants<Button>(toolbar).Single(b => b.ToolTip as string == "更多表格操作");
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await SettleMarkdownAsync(window, editor);
+            var menu = PresentationSource.CurrentSources.OfType<HwndSource>()
+                .Where(s => s.Dispatcher == window.Dispatcher && s.RootVisual != null)
+                .SelectMany(s => Descendants<ContextMenu>(s.RootVisual))
+                .Single(m => m.PlacementTarget == button && m.IsOpen);
+            var command = menu.Items.OfType<MenuItem>().Single(m => m.Header as string == title);
+            if (!command.IsEnabled || !command.IsVisible) throw new Exception($"Table menu unavailable: {title}");
+            if (title == "复制表格")
+            {
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(menu.ActualWidth),
+                    (int)Math.Ceiling(menu.ActualHeight), 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(menu);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using var file = File.Create(Path.Combine(output, "table-menu.png"));
+                encoder.Save(file);
+            }
+            command.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            menu.IsOpen = false;
+            await SettleMarkdownAsync(window, editor);
+        }
+        var table = Table();
+        string? copied = null;
+        void Inspect(object sender, DataObjectCopyingEventArgs args)
+        {
+            args.CancelCommand();
+            copied = args.DataObject.GetData(DataFormats.UnicodeText) as string;
+        }
+        DataObject.AddCopyingHandler(table, Inspect);
+        try { await InvokeMenu("复制表格"); }
+        finally { DataObject.RemoveCopyingHandler(table, Inspect); }
+        if (copied != tableText || editor.Text != original) throw new Exception($"Copy table changed content: {copied}");
+        await InvokeMenu("格式化表格源码");
+        if (editor.Text == original || !editor.Text.StartsWith(before) || !editor.Text.EndsWith(after) ||
+            Keyboard.FocusedElement is not TextBox { Parent: Border active } || !Equals(active.Tag, (1, 0)))
+            throw new Exception("Format lost cell focus or document context");
+        if (Model().Rows[2].Cells[0].Markdown != "[链接](a.md)" || Model().Rows[1].Cells[2].Markdown != "$x^2$")
+            throw new Exception("Format lost markup");
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != original) throw new Exception("Format undo lost source");
+        Table().FocusCell(1, 0);
+        await SettleMarkdownAsync(window, editor);
+        foreach (var (key, row, col) in new[] { (Key.Up, 1, 0), (Key.Left, 1, 0), (Key.Down, 2, 0), (Key.Right, 2, 1), (Key.Up, 1, 1), (Key.Left, 1, 0) })
+        {
+            await Arrow(key, true);
+            if (Model().Rows[row].Cells[col].Markdown != @"左\|右" ||
+                Keyboard.FocusedElement is not TextBox { Parent: Border parent } || !Equals(parent.Tag, (row, col)))
+                throw new Exception($"Alt+{key} lost cell content or focus");
+        }
+        if (editor.Text != original) throw new Exception("Moving rows and columns did not round trip");
         Capture(window, Path.Combine(output, "table-tools.png"));
         var tools = Descendants<MarkdownTableEditor.TableTools>(window).Single();
         var align = Descendants<Button>(tools).Single(b => b.ToolTip as string == "居中对齐");

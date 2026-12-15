@@ -361,7 +361,20 @@ internal sealed partial class MarkdownTableEditor : Grid
     private void HandleCellKey(object sender, KeyEventArgs e)
     {
         if (_activeCell is not { } current) return;
-        if (Keyboard.Modifiers == ModifierKeys.Shift && e.Key == Key.Enter && sender is TextBox target)
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (Keyboard.Modifiers == ModifierKeys.Alt && key is Key.Up or Key.Down or Key.Left or Key.Right)
+        {
+            e.Handled = true;
+            var delta = key is Key.Up or Key.Left ? -1 : 1;
+            if (key is Key.Up or Key.Down)
+            {
+                var row = current.Row + delta;
+                if (current.Row > 0 && row > 0 && row < _layout.Rows.Count) Execute(TableAction.MoveRow, row);
+            }
+            else if ((uint)(current.Column + delta) < _layout.Columns.Count)
+                Execute(TableAction.MoveColumn, current.Column + delta);
+        }
+        else if (Keyboard.Modifiers == ModifierKeys.Shift && e.Key == Key.Enter && sender is TextBox target)
         {
             e.Handled = true;
             MarkdownTableBreaks.Insert(target);

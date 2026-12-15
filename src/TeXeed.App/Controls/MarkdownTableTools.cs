@@ -38,6 +38,19 @@ internal sealed partial class MarkdownTableEditor
         _restructure(Source, firstColumn ? change with { Column = 0 } : change);
     }
 
+    private void CopyTable()
+    {
+        var data = new DataObject(DataFormats.UnicodeText, Source);
+        var copying = new DataObjectCopyingEventArgs(data, false);
+        RaiseEvent(copying);
+        if (copying.CommandCancelled) return;
+        try { Clipboard.SetDataObject(copying.DataObject, true); }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            MessageBox.Show("剪贴板暂时不可用，请重试。", "复制表格", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void ShowTools(Cell cell)
     {
         if (_tools == null)
@@ -111,18 +124,21 @@ internal sealed partial class MarkdownTableEditor
         }
         Add("在上方插入行", () => Execute(TableAction.InsertAbove), r > 0);
         Add("在下方插入行", () => Execute(TableAction.InsertBelow), true, "Ctrl+Enter");
-        Add("上移行", () => Execute(TableAction.MoveRow, r - 1), r > 1);
-        Add("下移行", () => Execute(TableAction.MoveRow, r + 1), r > 0 && r + 1 < _layout.Rows.Count);
+        Add("上移行", () => Execute(TableAction.MoveRow, r - 1), r > 1, "Alt+↑");
+        Add("下移行", () => Execute(TableAction.MoveRow, r + 1), r > 0 && r + 1 < _layout.Rows.Count, "Alt+↓");
         Add("删除行", () => Execute(TableAction.DeleteRow), r > 0 && _layout.Rows.Count > 2, "Ctrl+Shift+Backspace");
         menu.Items.Add(new Separator());
         Add("在左侧插入列", () => Execute(TableAction.InsertLeft));
         Add("在右侧插入列", () => Execute(TableAction.InsertRight));
-        Add("左移列", () => Execute(TableAction.MoveColumn, c - 1), c > 0);
-        Add("右移列", () => Execute(TableAction.MoveColumn, c + 1), c + 1 < _layout.Columns.Count);
+        Add("左移列", () => Execute(TableAction.MoveColumn, c - 1), c > 0, "Alt+←");
+        Add("右移列", () => Execute(TableAction.MoveColumn, c + 1), c + 1 < _layout.Columns.Count, "Alt+→");
         Add("删除列", () => Execute(TableAction.DeleteColumn), _layout.Columns.Count > 1);
         menu.Items.Add(new Separator());
         Add("默认对齐", () => Execute(TableAction.AlignDefault));
         Add("调整表格大小", ResizeTable);
+        Add("复制表格", CopyTable);
+        Add("格式化表格源码", () => Execute(TableAction.Format));
+        menu.Items.Add(new Separator());
         Add("删除表格", () => Execute(TableAction.DeleteTable));
         _menuOpen = true;
         menu.Closed += (_, _) =>
