@@ -105,6 +105,15 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  });
  await composer.focus();await page.keyboard.press('Meta+g');
  const rows=page.locator('.bookmark-target');
+ const shortPanel=page.locator('#bookmark-panel');
+ await shortPanel.evaluate(n=>n.style.height='176.71px');
+ await page.locator('#bookmark-sort').focus();
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Home');
+ await page.keyboard.press('ArrowDown');
+ assert(Math.abs(await page.locator('.bookmark-body').evaluate(n=>n.scrollTop)-29.03)<1);
+ await shortPanel.evaluate(n=>n.style.removeProperty('height'));
+ await page.keyboard.press('Meta+g');
  await search.fill('第 2 项');await page.keyboard.press('ArrowDown');await page.keyboard.press('Tab');
  await page.keyboard.press('Meta+g');
  assert.equal(await page.locator('.bookmark-target[aria-selected=true]').textContent(),'第 2 项  第一处选择内容');

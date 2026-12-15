@@ -3705,3 +3705,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 387 修复点击导航栏时书签弹层的关闭顺序
 
 在同一会话面板内点击弹层和浮球以外的区域时，先释放弹层焦点并关闭，再分发点击。其他窗口事件保持独立。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-dismiss-20261215/)
+
+### macOS 0.6.42 build 388 矮窗口中按键盘焦点滚动书签弹层
+
+列表键盘移动时按完整行揭示被挡住的内容。返回排序和搜索框时只滚动所需距离。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-reveal-20261215/)

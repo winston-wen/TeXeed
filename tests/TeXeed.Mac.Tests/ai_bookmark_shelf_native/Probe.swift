@@ -529,6 +529,16 @@ import AppKit
         let outer = try need(find("TeXeed.AIBookmarkOuterRail",in:small,as:NSScroller.self),"missing outer rail")
         try check(abs(outer.frame.height - 150.71) < 0.01 && outer.frame.width == 14,"short viewport")
         let outerClip = try need(small.subviews.first { !($0 is NSScroller) },"missing outer clip")
+        if capture != nil {
+            window.makeFirstResponder(coldOrder)
+            try check(pane.moveConversationFocus(reverse:false),"tab to clipped list")
+            let focusedTable = try need(window.firstResponder as? NSTableView,"clipped table")
+            focusedTable.keyDown(with:try key(115,"\u{f729}",modifiers:.function,in:window))
+            focusedTable.keyDown(with:try key(125,"\u{f701}",modifiers:.function,in:window))
+            try check(abs(outerClip.bounds.minY-29.03)<0.005,"second row offset \(outerClip.bounds.minY)")
+            try check(pane.moveConversationFocus(reverse:true) && pane.moveConversationFocus(reverse:true),"reverse search")
+            try check(abs(outerClip.bounds.minY-27.95)<0.005,"search offset \(outerClip.bounds.minY)")
+        }
         let wheel = try need(CGEvent(scrollWheelEvent2Source:nil,units:.line,wheelCount:1,wheel1:-1,wheel2:0,wheel3:0),"wheel")
         for _ in 0..<2 { small.scrollWheel(with:try need(NSEvent(cgEvent:wheel),"native wheel")) }
         try check(abs(outerClip.bounds.minY - 67.45) < 0.6,"outer bottom")

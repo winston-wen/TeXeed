@@ -140,7 +140,14 @@
   const {height,count,first}=listPage();
   if(selected<first)list.scrollTop=selected*height;
   if(selected>=first+count)list.scrollTop=(selected-count+1)*height;
-  if(focus)rows[selected]?.focus({preventScroll:true});
+  if(focus&&rows[selected]){
+   rows[selected].focus({preventScroll:true});
+   const body=panel.querySelector('.bookmark-body');
+   if(body.scrollHeight>body.clientHeight){
+    const box=body.getBoundingClientRect(),row=rows[selected].parentElement.getBoundingClientRect();
+    body.scrollTop+=row.top<box.top?row.top-box.top:Math.max(0,row.bottom-box.bottom);
+   }
+  }
  }
  function destination(item){
   close();

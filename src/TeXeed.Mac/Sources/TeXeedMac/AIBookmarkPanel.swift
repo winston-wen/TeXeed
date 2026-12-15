@@ -88,9 +88,14 @@ import AppKit
         table.target = self
         table.action = #selector(clickRow)
         table.openSelectedRow = { [weak self] row in self?.openRow(row) }
+        table.onReveal = { [weak self] row in
+            guard let self, window?.firstResponder === table, outerRail?.isHidden == false else { return }
+            let top = scroll.convert(scroll.bounds, to: body).minY + table.rowTop(row - table.pageStart)
+            revealPanel(NSRect(x:0, y:top, width:0, height:AIBookmarkTable.logicalRowHeight))
+        }
         table.onBacktab = { [weak self] in
             guard let self else { return }
-            window?.makeFirstResponder(order)
+            _ = enterOrder()
         }
         table.setAccessibilityLabel("用户标签")
         table.setAccessibilityIdentifier("TeXeed.AIBookmarkList")
@@ -244,6 +249,16 @@ import AppKit
         return view === self || view.isDescendant(of: self)
     }
 
+    private func revealPanel(_ target: NSRect) {
+        if target.minY < viewport.bounds.minY { scrollPanel(to: target.minY) }
+        else if target.maxY > viewport.bounds.maxY { scrollPanel(to: target.maxY - viewport.bounds.height) }
+    }
+
+    private func enterOrder() -> Bool {
+        revealPanel(sortRow.frame)
+        return window?.makeFirstResponder(order) == true
+    }
+
     func enterSearch() -> Bool {
         guard let window else { return false }
         if viewport.bounds.minY > queryRow.frame.minY { scrollPanel(to:queryRow.frame.minY) }
@@ -273,7 +288,7 @@ import AppKit
             textView.setSelectedRange(NSRange(location: textView.string.utf16.count, length: 0))
             return true
         case "insertTab:" where matches.isEmpty:
-            return window?.makeFirstResponder(order) == true
+            return enterOrder()
         default:
             break
         }
@@ -333,7 +348,7 @@ import AppKit
     func traverseList(reverse: Bool, reader: NSView) -> Bool {
         guard let window else { return false }
         if window.firstResponder === table {
-            if reverse { return window.makeFirstResponder(order) }
+            if reverse { return enterOrder() }
             let index = table.selectedRow
             guard matches.indices.contains(index) else { return false }
             table.reveal(index)
@@ -357,6 +372,7 @@ import AppKit
         }
         if !matches.isEmpty, window?.makeFirstResponder(table) == true {
             if table.selectedRow < 0 { table.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false) }
+            table.reveal(table.selectedRow)
             return true
         }
         return false
@@ -544,10 +560,13 @@ import AppKit
         }
     }
 
+    var onReveal: ((Int) -> Void)?
+
     func reveal(_ row: Int) {
         let start = pageStart
         if row < start { showPage(start: row) }
         else if row >= start + rowsPerPage { showPage(start: row - rowsPerPage + 1) }
+        onReveal?(row)
     }
 
     override func keyDown(with event: NSEvent) {
