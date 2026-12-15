@@ -186,7 +186,16 @@ private struct Probe {
         try check(canvas.visibleRect.contains(nodePoint(1)), "hover outside viewport \(canvas.visibleRect)")
         let initialFocus = window.firstResponder === window
         let blank = try move(NSPoint(x: 22, y: 86))
+        for point in [NSPoint(x:135,y:103),NSPoint(x:393,y:103),NSPoint(x:135,y:155),NSPoint(x:393,y:155)] {
+            try check(layout.nodeIndex(at:point) == 1,"node corner")
+        }
+        try check(layout.nodeIndex(at:NSPoint(x:133,y:103)) == nil,"outside node")
         let hovered = try move(nodePoint(1))
+        let exit = try require(NSEvent.enterExitEvent(with:.mouseExited,location:.zero,modifierFlags:[],
+            timestamp:0,windowNumber:window.windowNumber,context:nil,eventNumber:23,trackingNumber:0,userData:nil),"exit")
+        canvas.mouseExited(with:exit)
+        try check(canvas.toolTip == nil && NSCursor.current == NSCursor.arrow,"stale hand or title")
+        _ = try move(nodePoint(1))
         let cleared = try move(NSPoint(x: 22, y: 86))
         canvas.mouseDown(with: mouse(at: nodePoint(1), view: canvas, clicks: 1, in: window))
         let focusAfterClick = window.firstResponder === canvas

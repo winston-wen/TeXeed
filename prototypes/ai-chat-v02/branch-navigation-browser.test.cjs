@@ -222,6 +222,10 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.equal(await long.evaluate(node=>getComputedStyle(node).cursor),'pointer');
   assert.ok(await long.evaluate(node=>node.firstElementChild.scrollWidth>node.firstElementChild.clientWidth));
   assert.equal(wide.canvasFocused,false);
+  assert.deepEqual(await long.evaluate(n=>{
+   const b=n.getBoundingClientRect();
+   return [[1,1],[259,1],[1,53],[259,53],[-1,1]].map(([x,y])=>n.contains(document.elementFromPoint(b.x+x,b.y+y)));
+  }),[true,true,true,true,false]);
   await relations.evaluate(view=>{view.style.width='330px';});
   const wheelOffsets=await relations.evaluate(view=>{
    const scroll=view.querySelector('.relation-scroll');view.style.height='210px';

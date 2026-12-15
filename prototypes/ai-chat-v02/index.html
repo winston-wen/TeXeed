@@ -133,10 +133,10 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 #relation-canvas { position:relative; width:max-content; outline:none }
 #relation-canvas svg { position:absolute; top:0; left:0; fill:none; stroke:var(--relation-muted); stroke-width:1.1 }
 .relation-node,.relation-node:hover,.relation-node:focus { position:absolute; display:flex; align-items:center; text-align:left;
-  width:260px; height:54px; padding:0 12px; border:0; border-radius:5px; background:var(--relation-panel);
+  width:260px; height:54px; padding:0 12px; border:0; border-radius:0; background:transparent; isolation:isolate;
   color:inherit; font:15px "Microsoft YaHei",var(--sans); outline:none; cursor:pointer }
 .relation-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.relation-node::before { content:""; pointer-events:none; position:absolute; inset:-.5px; border:1px solid var(--relation-border); border-radius:5.5px }
+.relation-node::before { content:""; z-index:-1; background:var(--relation-panel); background-clip:padding-box; pointer-events:none; position:absolute; inset:-.5px; border:1px solid var(--relation-border); border-radius:5.5px }
 .relation-node.current::before { inset:-.75px; border-width:1.5px; border-color:var(--relation-focus); border-radius:5.75px }
 #relation-canvas:focus .relation-node.selected::after { content:""; pointer-events:none; position:absolute;
   inset:-1px; border:2px solid var(--relation-focus); border-radius:6px }

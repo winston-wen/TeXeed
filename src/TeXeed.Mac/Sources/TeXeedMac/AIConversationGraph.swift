@@ -402,7 +402,10 @@ struct AIConversationGraphLayout {
         override func mouseEntered(with event: NSEvent) { updatePointer(at: event.locationInWindow) }
         override func mouseMoved(with event: NSEvent) { updatePointer(at: event.locationInWindow) }
         override func cursorUpdate(with event: NSEvent) { updatePointer(at: event.locationInWindow) }
-        override func mouseExited(with event: NSEvent) { toolTip = nil }
+        override func mouseExited(with event: NSEvent) {
+            toolTip = nil
+            if NSCursor.current === NSCursor.pointingHand { NSCursor.arrow.set() }
+        }
 
         private func updatePointer(at windowPoint: CGPoint) {
             let point = convert(windowPoint, from: nil)
