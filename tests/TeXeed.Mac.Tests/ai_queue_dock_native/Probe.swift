@@ -176,6 +176,15 @@ import AppKit
             retry.keyDown(with:key(.keyDown,36))
             precondition(calls == 2)
             dock.onChange = nil
+            for value in ["第一\r\n第二\r\n第三","第一\n\n第三","第一\n第二\n"] {
+                let item = AIFollowUpItem(id:"q0",kind:"queue",prompt:value,state:"pending",
+                    entryCount:0,error:nil,targetTurnId:nil)
+                dock.display(AIFollowUpState(paused:false,pauseReason:nil,canDispatch:false,items:[item],error:nil),reset:true)
+                layout()
+                precondition(abs(row(0).frame.height - 51.87) < 0.01)
+                precondition(abs(button("编辑").frame.height - 51.87) < 0.01)
+                precondition(message(0).toolTip == value)
+            }
             let emoji = AIFollowUpItem(id:"q0",kind:"queue",prompt:"🌱 中文 👩‍💻 🇨🇳 1️⃣ ✨",
                 state:"pending",entryCount:0,error:nil,targetTurnId:nil)
             dock.display(AIFollowUpState(paused:false,pauseReason:nil,canDispatch:false,items:[emoji],error:nil),reset:true)

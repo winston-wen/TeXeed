@@ -183,6 +183,15 @@ catch { console.log('SKIP composer queue browser: Playwright unavailable'); proc
     assert.equal(await page.evaluate(()=>current().prototypeFollowUps[0].state),'failed');
     await retry.press('Enter');
     assert.equal(await page.evaluate(()=>current().prototypeFollowUps[0].state),'pending');
+    for(const prompt of ['第一\r\n第二\r\n第三','第一\n\n第三','第一\n第二\n']){
+      await page.evaluate(prompt=>{
+        current().prototypeFollowUps=[{id:'lines',prompt,state:'pending',kind:'queue'}];
+        renderComposerFollowUps();
+      },prompt);
+      near((await rows.boundingBox()).height,51.87);
+      near((await rows.locator('button').first().boundingBox()).height,51.87);
+      assert.equal(await label.getAttribute('title'),prompt);
+    }
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({one,two,paused}));
   } finally { await browser.close(); }

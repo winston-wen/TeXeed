@@ -1613,6 +1613,7 @@ function renderComposerFollowUps(){
   }
   const name=document.createElement('span');name.className='composer-queue-label';name.title=entry.error??entry.prompt;
   name.textContent=(kind==='steer'?'引导':'排队')+' · '+(phase==='unknown'?'结果未知':phase==='failed'?'失败':kind==='steer'&&phase==='dispatching'?'发送中':'等待')+'  '+(entry.prompt||'引用与附件');
+  if(entry.prompt?.endsWith('\n')||entry.prompt?.endsWith('\r'))name.classList.add('ends-break');
   row.append(name);return row;
  });
  for(let index=0;index<rows.length;index++)if(list.children[index]!==rows[index])list.insertBefore(rows[index],list.children[index]??null);

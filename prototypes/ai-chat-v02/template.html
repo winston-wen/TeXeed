@@ -572,6 +572,9 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-follow-ups button:hover:not(:disabled) { background:var(--hover) }
 .composer-follow-ups button:active:not(:disabled) { opacity:.7 }
 .composer-follow-ups button:disabled { opacity:.4; cursor:default }
+.composer-queue-row > button { height:auto; align-self:stretch }
+.composer-queue-row .composer-queue-label { white-space:pre }
+.composer-queue-label.ends-break::after { content:"\\200b" }
 .composer-queue-row [data-action=remove] { width:20.893px }
 .composer-queue-row [data-action=up],.composer-queue-row [data-action=down] { width:18.137px }
 .composer-queue-row [data-action=edit],.composer-queue-row [data-action=retry] { width:38px }

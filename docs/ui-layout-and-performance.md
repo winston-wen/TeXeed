@@ -3593,3 +3593,7 @@ Enter 插入换行，Ctrl+Enter 与 Esc 不提交也不丢弃文字，Ctrl+A 全
 ### macOS 0.6.42 build 359 禁止空格触发队列重试并保留普通按钮键盘操作
 
 重试按钮忽略空格按下和松开，仍接受 Enter 和点击。普通队列操作支持 Enter，空格松开时执行。[测量与回归](../tests/performance-baselines/macos-ai-queue-action-keys-20261215/)
+
+### macOS 0.6.42 build 360 保留排队消息换行并扩展同排按钮命中区
+
+显式换行、连续空行和空末行每行占 17.29 DIP，单行最小行高 19.29，按钮拉伸到整行，长句逐行末尾省略。[测量与回归](../tests/performance-baselines/macos-ai-queue-multiline-20261215/)

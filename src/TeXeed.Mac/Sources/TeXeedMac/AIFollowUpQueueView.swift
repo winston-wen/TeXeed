@@ -195,7 +195,7 @@ import CoreText
     }
 
     private func rowHeight(_ row: NSView) -> CGFloat {
-        (row as? AIQueueEditor)?.preferredHeight ?? 19.29
+        (row as? AIQueueEditor)?.preferredHeight ?? (row as? AIQueueDockRow)?.preferredHeight ?? 19.29
     }
 
     private func messageRow(_ item: AIFollowUpItem, converting: Bool, allowsSteering: Bool) -> AIQueueDockRow {
@@ -270,6 +270,7 @@ import CoreText
         }
     }
 
+    var preferredHeight: CGFloat { max(19.29, label.textHeight) }
     private let label = AIQueueLabel(labelWithString: "")
     private var buttons: [Button] = []
     private var title = ""
@@ -311,13 +312,14 @@ import CoreText
             item.view.frame = NSRect(x: x, y: 0, width: item.width, height: bounds.height)
             right = x - item.margin
         }
-        let height: CGFloat = isHeader ? 15.96 : 17.29
+        let height: CGFloat = isHeader ? 15.96 : label.textHeight
         label.frame = NSRect(x: 0, y: (bounds.height - height) / 2, width: max(0, right), height: height)
     }
 }
 
 @MainActor private final class AIQueueLabel: NSTextField {
-    private var line: CTLine?
+    private var lines: [CTLine] = []
+    var textHeight: CGFloat { CGFloat(lines.count) * 17.29 }
     private var ellipsis: CTLine?
     private var baselineCorrection: CGFloat = 0
     // Same baseline for Han, Latin and symbols, independent of visible glyph bounds.
@@ -327,21 +329,35 @@ import CoreText
     func display(_ title: String, heading: Bool, ink: NSColor) {
         stringValue = title
         let size: CGFloat = heading ? 12 : 13
-        line = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label(title, size: size, ink: ink, emojiRole: .itemLabel))
+        func makeLine(_ text: String) -> CTLine {
+            CTLineCreateWithAttributedString(AIBranchNavigationTypography.label(text, size: size, ink: ink, emojiRole: .itemLabel))
+        }
+        // Only explicit breaks add rows. A CRLF is a single Swift Character.
+        if !heading && title.utf8.contains(where: { $0 == 10 || $0 == 13 }) {
+            lines = title.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map { makeLine(String($0)) }
+        } else {
+            lines = [makeLine(title)]
+        }
         ellipsis = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label("…", size: size, ink: ink))
         baselineCorrection = heading ? Self.headingCenter : Self.messageCenter
         needsDisplay = true
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        guard let line, bounds.width > 0, let cg = NSGraphicsContext.current?.cgContext else { return }
-        let fit = CTLineGetTypographicBounds(line, nil, nil, nil) <= bounds.width
-        guard let drawn = fit ? line : CTLineCreateTruncatedLine(line, bounds.width, .end, ellipsis) else { return }
+        guard bounds.width > 0, let cg = NSGraphicsContext.current?.cgContext else { return }
         cg.saveGState()
         cg.clip(to: bounds)
         cg.textMatrix = CGAffineTransform(scaleX: 1, y: isFlipped ? -1 : 1)
-        cg.textPosition = CGPoint(x: bounds.minX, y: bounds.midY + (isFlipped ? baselineCorrection : -baselineCorrection))
-        CTLineDraw(drawn, cg)
+        let direction: CGFloat = isFlipped ? 1 : -1
+        let first = bounds.midY + direction * (baselineCorrection - CGFloat(lines.count - 1) * 17.29 / 2)
+        for (index, line) in lines.enumerated() {
+            let y = first + direction * CGFloat(index) * 17.29
+            guard y >= dirtyRect.minY - 17.29, y <= dirtyRect.maxY + 17.29 else { continue }
+            let fit = CTLineGetTypographicBounds(line, nil, nil, nil) <= bounds.width
+            guard let drawn = fit ? line : CTLineCreateTruncatedLine(line, bounds.width, .end, ellipsis) else { continue }
+            cg.textPosition = CGPoint(x: bounds.minX, y: y)
+            CTLineDraw(drawn, cg)
+        }
         cg.restoreGState()
     }
 }

@@ -572,6 +572,9 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-follow-ups button:hover:not(:disabled) { background:var(--hover) }
 .composer-follow-ups button:active:not(:disabled) { opacity:.7 }
 .composer-follow-ups button:disabled { opacity:.4; cursor:default }
+.composer-queue-row > button { height:auto; align-self:stretch }
+.composer-queue-row .composer-queue-label { white-space:pre }
+.composer-queue-label.ends-break::after { content:"\\200b" }
 .composer-queue-row [data-action=remove] { width:20.893px }
 .composer-queue-row [data-action=up],.composer-queue-row [data-action=down] { width:18.137px }
 .composer-queue-row [data-action=edit],.composer-queue-row [data-action=retry] { width:38px }
@@ -2937,6 +2940,7 @@ function renderComposerFollowUps(){
   }
   const name=document.createElement('span');name.className='composer-queue-label';name.title=entry.error??entry.prompt;
   name.textContent=(kind==='steer'?'引导':'排队')+' · '+(phase==='unknown'?'结果未知':phase==='failed'?'失败':kind==='steer'&&phase==='dispatching'?'发送中':'等待')+'  '+(entry.prompt||'引用与附件');
+  if(entry.prompt?.endsWith('\n')||entry.prompt?.endsWith('\r'))name.classList.add('ends-break');
   row.append(name);return row;
  });
  for(let index=0;index<rows.length;index++)if(list.children[index]!==rows[index])list.insertBefore(rows[index],list.children[index]??null);
