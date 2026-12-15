@@ -1,0 +1,151 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Input;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Rendering;
+
+namespace TeXeed.App.Controls;
+
+public sealed partial class LatexEditor
+{
+    private sealed partial class MarkdownPresentation
+    {
+        private static readonly Regex ItemPrefix = new(
+            @"^(?<indent> *)(?<marker>[-+*]|[0-9]{1,9}[.)])(?:[ \t]+|$)(?:\[(?<check>[ xX])\](?:[ \t]+|$))?",
+            RegexOptions.CultureInvariant);
+
+        internal bool TryListKey(Key key, ModifierKeys modifiers)
+        {
+            if (_editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets ||
+                (key != Key.Enter && key != Key.Tab) || (modifiers != ModifierKeys.None && (key != Key.Tab || modifiers != ModifierKeys.Shift)))
+                return false;
+            var offset = _editor.CaretOffset;
+            var line = _document.GetLineByOffset(offset);
+            var text = _document.GetText(line);
+            var match = ItemPrefix.Match(text);
+            if (!match.Success) return false;
+            var info = _lines.GetValueOrDefault(line);
+            if (info is { Code: true } or { Rich: not null } or { Heading: > 0 }) return false;
+            var indent = match.Groups["indent"].Length;
+            var marker = match.Groups["marker"].Value;
+            var task = marker.Length == 1 && match.Groups["check"].Success;
+            if (key == Key.Enter)
+            {
+                if (match.Length == text.Length)
+                {
+                    _document.Remove(line.Offset, line.Length);
+                    _editor.CaretOffset = line.Offset;
+                }
+                else
+                {
+                    if (offset < line.Offset + match.Length) return false;
+                    if (marker.Length > 1)
+                    {
+                        marker = NextNumber(marker);
+                    }
+                    var prefix = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber) +
+                        text[..indent] + marker + (task ? " [ ] " : " ");
+                    _document.Insert(offset, prefix);
+                    _editor.CaretOffset = offset + prefix.Length;
+                }
+            }
+            else
+            {
+                var outdent = modifiers == ModifierKeys.Shift;
+                var target = indent;
+                var newMarker = marker;
+                DocumentLine? previousItem = null;
+                string previousMarker = "";
+                // The parent marker determines the child's content column. In
+                // particular "10. " needs four spaces while "- " only needs two.
+                for (var prior = line.PreviousLine; prior != null; prior = prior.PreviousLine)
+                {
+                    var previous = _document.GetText(prior);
+                    var item = ItemPrefix.Match(previous);
+                    if (!item.Success)
+                    {
+                        if (!string.IsNullOrWhiteSpace(previous) && !previous.StartsWith(' ')) break;
+                        continue;
+                    }
+                    var column = item.Groups["indent"].Length;
+                    if (column > indent || outdent && column == indent) continue;
+                    previousItem = prior;
+                    previousMarker = item.Groups["marker"].Value;
+                    if (outdent) target = column;
+                    else if (column == indent) target = indent + previousMarker.Length + 1;
+                    break;
+                }
+                if (indent == target) return true;
+                if (marker.Length > 1)
+                {
+                    // A new ordered child must start at 1 to interrupt the parent's paragraph.
+                    var sibling = outdent ? previousMarker : "";
+                    if (!outdent)
+                    {
+                        for (var row = line.PreviousLine; row != previousItem && row != null; row = row.PreviousLine)
+                        {
+                            var prior = ItemPrefix.Match(_document.GetText(row));
+                            if (!prior.Success || prior.Groups["indent"].Length != target) continue;
+                            sibling = prior.Groups["marker"].Value;
+                            break;
+                        }
+                    }
+                    newMarker = sibling.Length > 1 && sibling[^1] == marker[^1] ? NextNumber(sibling) : "1" + marker[^1];
+                }
+                // Include continuation lines and descendants in the same undo step.
+                var last = line;
+                for (var next = line.NextLine; next != null; next = next.NextLine)
+                {
+                    var child = _document.GetText(next);
+                    if (string.IsNullOrWhiteSpace(child)) continue;
+                    if (child.Length - child.AsSpan().TrimStart(' ').Length <= indent) break;
+                    last = next;
+                }
+                var delta = target - indent;
+                var markerChange = newMarker.Length - marker.Length;
+                using (_document.RunUpdate())
+                {
+                    for (var row = last; row != line; row = row.PreviousLine!)
+                    {
+                        var shift = delta + markerChange;
+                        if (shift > 0 && row.Length > 0) _document.Insert(row.Offset, new string(' ', shift));
+                        else if (shift < 0)
+                        {
+                            var child = _document.GetText(row);
+                            _document.Remove(row.Offset, Math.Min(-shift, child.Length - child.AsSpan().TrimStart(' ').Length));
+                        }
+                    }
+                    _document.Replace(line.Offset, indent + marker.Length, new string(' ', target) + newMarker);
+                    _editor.CaretOffset = Math.Max(line.Offset, offset + delta + markerChange);
+                }
+            }
+            _editor.TextArea.Caret.BringCaretToView();
+            return true;
+        }
+
+        private static string NextNumber(string marker)
+        {
+            var number = int.Parse(marker.AsSpan(0, marker.Length - 1), CultureInfo.InvariantCulture);
+            return (number == 999999999 ? 1 : number + 1).ToString(CultureInfo.InvariantCulture) + marker[^1];
+        }
+
+        internal int TaskAt(Point point)
+        {
+            if (!Current || _editor.IsReadOnly || point.X < 0 || point.Y < 0 ||
+                _view.GetPosition(point + _view.ScrollOffset) is not { } position) return -1;
+            var line = _document.GetLineByNumber(position.Line);
+            if (!_lines.TryGetValue(line, out var info)) return -1;
+            foreach (var item in info.Inlines)
+            {
+                if (item.Kind != MarkdownInlineKind.Task || Reveals(info, item, _caret)) continue;
+                var column = item.Start - info.LayoutOffset + 1;
+                var start = _view.GetVisualPosition(new(position.Line, column), VisualYPosition.LineMiddle);
+                var end = _view.GetVisualPosition(new(position.Line, column + item.Length), VisualYPosition.LineMiddle);
+                var x = point.X + _view.ScrollOffset.X;
+                if (x >= start.X && x < end.X) return item.End + info.OffsetDelta - 2;
+            }
+            return -1;
+        }
+    }
+}

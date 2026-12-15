@@ -59,6 +59,11 @@ public sealed partial class LatexEditor
         PreviewKeyDown += (_, e) =>
         {
             if (!TextArea.IsKeyboardFocused || !IsMarkdownDocument) return;
+            if (_markdown?.TryListKey(e.Key, Keyboard.Modifiers) == true)
+            {
+                e.Handled = true;
+                return;
+            }
             if (Keyboard.Modifiers == ModifierKeys.None &&
                 (e.Key == Key.Home && _markdown?.TryQuoteHome() == true ||
                  e.Key == Key.Back && _markdown?.TryBackspaceQuote() == true ||
@@ -106,8 +111,21 @@ public sealed partial class LatexEditor
             if (e.NewFocus is TextBox { Tag: MarkdownTableEditor } or ICSharpCode.AvalonEdit.Editing.TextArea && e.NewFocus != TextArea) TextArea.Caret.Hide();
             else if (ReferenceEquals(e.NewFocus, TextArea)) TextArea.Caret.Show();
         };
+        var pressedTask = -1;
+        TextArea.PreviewMouseLeftButtonUp += (_, e) =>
+        {
+            var index = pressedTask;
+            pressedTask = -1;
+            if (index < 0 || e.RightButton == MouseButtonState.Pressed ||
+                _markdown?.TaskAt(e.GetPosition(TextArea.TextView)) != index) return;
+            Document.Replace(index, 1, Document.GetCharAt(index) == ' ' ? "x" : " ");
+            e.Handled = true;
+        };
         TextArea.PreviewMouseLeftButtonDown += (_, e) =>
         {
+            pressedTask = Keyboard.Modifiers == ModifierKeys.None && e.RightButton == MouseButtonState.Released
+                ? _markdown?.TaskAt(e.GetPosition(TextArea.TextView)) ?? -1 : -1;
+            if (pressedTask >= 0) e.Handled = true;
             if (Keyboard.Modifiers == ModifierKeys.Control && _markdown?.OpenLink(e.GetPosition(TextArea.TextView)) == true)
                 e.Handled = true;
         };
