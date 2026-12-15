@@ -32,9 +32,17 @@ internal readonly record struct MarkdownHeading(int Line, int Level, string Titl
 /// <summary>Projects Markdown formatting onto the existing source offsets, without rewriting the document.</summary>
 internal sealed class MarkdownDocumentLayout
 {
-    internal static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
+    internal static readonly MarkdownPipeline Pipeline = CreatePipeline();
+
+    private static MarkdownPipeline CreatePipeline()
+    {
+        var builder = new MarkdownPipelineBuilder()
         .UsePreciseSourceLocation().EnableTrackTrivia().UsePipeTables().UseTaskLists()
-        .UseEmphasisExtras().UseCjkFriendlyEmphasis().UseMathematics().UseAutoLinks().DisableHtml().Build();
+        .UseEmphasisExtras().UseCjkFriendlyEmphasis().UseAutoLinks().DisableHtml();
+        builder.BlockParsers.Insert(0, new DocumentFormulaBlockParser());
+        builder.InlineParsers.Insert(0, new DocumentFormulaInlineParser());
+        return builder.Build();
+    }
 
     private readonly List<MarkdownInlineDecoration> _inlines;
     internal ReadOnlySpan<MarkdownInlineDecoration> Inlines => CollectionsMarshal.AsSpan(_inlines);
@@ -116,10 +124,11 @@ internal sealed class MarkdownDocumentLayout
                         AddBlock(tableStart, tableEnd, MarkdownBlockKind.Table);
                     // Table cells keep their source markers when the table cannot be rendered as a unit.
                     return;
-                case MathBlock math:
-                    if (topLevel && math.ClosingFencedCharCount > 0 &&
+                case DocumentFormulaBlock math:
+                    if (topLevel && math.ContentEnd > math.ContentStart &&
                         TryLineRange(start, end, out var mathStart, out var mathEnd))
-                        AddBlock(mathStart, mathEnd, MarkdownBlockKind.Math, value: math.Lines.ToString());
+                        AddBlock(mathStart, mathEnd, MarkdownBlockKind.Math,
+                            value: source[math.ContentStart..math.ContentEnd].Trim());
                     return;
                 case ParagraphBlock paragraph when topLevel && TryRichParagraph(paragraph, start, end):
                     return;
@@ -164,9 +173,6 @@ internal sealed class MarkdownDocumentLayout
             {
                 case LinkInline { IsImage: true, Reference: null } image when !string.IsNullOrEmpty(image.Url):
                     AddBlock(lineStart, lineEnd, MarkdownBlockKind.Image, value: image.Url);
-                    return true;
-                case MathInline { DelimiterCount: 2 } math:
-                    AddBlock(lineStart, lineEnd, MarkdownBlockKind.Math, value: math.Content.ToString());
                     return true;
                 default:
                     return false;

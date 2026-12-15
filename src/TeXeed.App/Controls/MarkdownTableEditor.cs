@@ -38,6 +38,12 @@ internal sealed class MarkdownTableEditor : Grid
         BuildCells();
     }
 
+    internal void FitColumns(double viewportWidth)
+    {
+        // Keep room for a useful editable cell even when the document column is narrow.
+        Width = Math.Max(viewportWidth, _layout.Columns.Count * (6 * _fontSize + 18));
+    }
+
     internal bool CanReuse(MarkdownTableLayout layout)
         => _layout.Columns.SequenceEqual(layout.Columns) && _layout.Rows.Count == layout.Rows.Count;
     internal string Source => _layout.Source;

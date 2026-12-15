@@ -24,6 +24,20 @@ public sealed partial class LatexEditor
 
     partial void InitializeMarkdownEditing()
     {
+        ScrollViewer? attached = null;
+        TextArea.TextView.Loaded += (_, _) =>
+        {
+            for (DependencyObject? node = TextArea.TextView; node != null && node != this; node = VisualTreeHelper.GetParent(node))
+            {
+                if (node is not ScrollViewer viewer) continue;
+                if (attached != viewer)
+                {
+                    attached = viewer;
+                    DragScrollController.Attach(viewer, () => { }, () => IsMarkdownDocument);
+                }
+                break;
+            }
+        };
         TextChanged += (_, _) => _markdown?.Reparse();
         TextArea.Caret.PositionChanged += (_, _) => QueueMarkdownCaretUpdate();
         TextArea.IsKeyboardFocusedChanged += (_, _) => QueueMarkdownCaretUpdate();
@@ -436,17 +450,18 @@ public sealed partial class LatexEditor
             if (block.Preview?.TryGetTarget(out var preview) == true)
             {
                 preview.MaxWidth = width;
-                if (preview.Child is MarkdownTableEditor table)
+                if (preview.Child is ScrollViewer { Content: MarkdownTableEditor table } scroller)
                 {
                     if (table.Source == block.Source || MarkdownTableLayout.Parse(block.Source) is { } model && UpdateTable(table, model))
                     {
-                        table.Width = width;
+                        scroller.Width = width;
+                        table.FitColumns(width);
                         return preview;
                     }
                 }
                 else
                 {
-                    if (preview.Child is MarkdownView or Border && preview.Child is FrameworkElement sized) sized.Width = width;
+                    if (preview.Child is MarkdownView or Border or ChatFormulaHost && preview.Child is FrameworkElement sized) sized.Width = width;
                     return preview;
                 }
             }
@@ -454,17 +469,22 @@ public sealed partial class LatexEditor
             {
                 var table = new MarkdownTableEditor(layout, ReadingFont, VisualSize, Path.GetDirectoryName(_editor.CurrentFilePath),
                     (source, edit, next) => ReplaceTableCell(block, source, edit, next), UndoTable, () => ReturnFromTable(block)) { Width = width };
-                preview = new Border { Child = table, MaxWidth = width, Focusable = false };
+                table.FitColumns(width);
+                var viewport = new ScrollViewer { Width = width, Content = table, Focusable = false,
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
+                preview = new Border { Child = viewport, MaxWidth = width, Focusable = false };
                 block.Preview = new(preview);
                 return preview;
             }
             FrameworkElement content = decoration.Kind switch
             {
-                MarkdownBlockKind.Math => Formula(decoration.Value ?? "", true),
+                MarkdownBlockKind.Math => new ChatFormulaHost(Formula(decoration.Value ?? "", true)) { Width = width },
                 MarkdownBlockKind.ThematicBreak => new Border { Background = Brush("Guide"), Height = 1, Width = width, Margin = new Thickness(0, 8, 0, 8) },
                 _ => DocumentPreview(block.Source, width)
             };
-            preview = EditableObject(content, block.First, decoration.Start - block.LayoutStart, width);
+            preview = decoration.Kind == MarkdownBlockKind.Math && block.First.NextLine is { } body
+                ? EditableObject(content, body, 0, width)
+                : EditableObject(content, block.First, decoration.Start - block.LayoutStart, width);
             block.Preview = new(preview);
             return preview;
         }
@@ -512,7 +532,7 @@ public sealed partial class LatexEditor
             _editor.CaretOffset = anchor.Last.NextLine?.Offset ?? anchor.Last.EndOffset;
         }
 
-        private FrameworkElement RenderInline(LineDecoration line, MarkdownInlineDecoration item)
+        private Border RenderInline(LineDecoration line, MarkdownInlineDecoration item)
         {
             var column = item.Start - line.LayoutOffset;
             if (line.InlinePreviews?.GetValueOrDefault(column)?.TryGetTarget(out var preview) == true)
@@ -523,9 +543,40 @@ public sealed partial class LatexEditor
             var content = item.Kind == MarkdownInlineKind.Math
                 ? (FrameworkElement)Formula(item.Value ?? "", false)
                 : DocumentPreview(_document.GetText(line.Line.Offset + column, item.Length), Math.Min(320, PreviewWidth));
-            preview = EditableObject(content, line.Line, column);
+            var openingLength = item.Kind == MarkdownInlineKind.Math
+                ? (item.Length - item.Value!.Length) / 2 : 0;
+            preview = EditableObject(content, line.Line, column + openingLength);
             (line.InlinePreviews ??= [])[column] = new(preview);
+            if (content is ChatFormula formula)
+                _ = SplitFormulaAsync(formula, preview, line.Line, column, openingLength, item.Length);
             return preview;
+        }
+
+        private sealed record FormulaPiece(Border Box, int Length);
+
+        private async Task SplitFormulaAsync(ChatFormula formula, Border preview, DocumentLine line, int column, int opening, int length)
+        {
+            var pending = !formula.RenderTask.IsCompleted;
+            await formula.RenderTask;
+            if (formula.Asset is not { InlineSlices.Count: > 1 } asset || line.IsDeleted) return;
+            var breaks = ChatInlineBreaks.Positions(formula.Source);
+            var pieces = new FormulaPiece[asset.InlineSlices.Count];
+            var start = 0;
+            for (var i = 0; i < pieces.Length; i++)
+            {
+                var cut = asset.InlineSlices[i].EndBreakIndex;
+                if (cut >= breaks.Length) return;
+                var end = cut < 0 ? length : opening + breaks[cut];
+                var part = i == 0 ? formula : Formula(formula.Source, false, asset);
+                var box = i == 0 ? preview : EditableObject(part, line, column + start);
+                pieces[i] = new(box, end - start);
+                start = end;
+            }
+            preview.Tag = pieces;
+            for (var i = 0; i < pieces.Length; i++) ((ChatFormula)pieces[i].Box.Child).SetInlineSlice(i);
+            if (pending && _attached && Current && _lines.GetValueOrDefault(line)?.InlinePreviews?
+                .GetValueOrDefault(column)?.TryGetTarget(out var active) == true && active == preview)
+                _view.Redraw(line.Offset, line.Length);
         }
 
         private MarkdownView DocumentPreview(string markdown, double width) => new()
@@ -545,7 +596,9 @@ public sealed partial class LatexEditor
             };
             box.PreviewMouseLeftButtonDown += (_, e) =>
             {
-                if (line.IsDeleted || (Keyboard.Modifiers & ModifierKeys.Shift) != 0) return;
+                if (line.IsDeleted || (Keyboard.Modifiers & ModifierKeys.Shift) != 0 || e.RightButton == MouseButtonState.Pressed) return;
+                for (var node = e.OriginalSource as DependencyObject; node is Visual && node != box; node = VisualTreeHelper.GetParent(node))
+                    if (node is System.Windows.Controls.Primitives.ScrollBar) return;
                 _editor.TextArea.Focus();
                 _editor.TextArea.ClearSelection();
                 _editor.CaretOffset = line.Offset + Math.Min(line.Length, column);
@@ -555,9 +608,10 @@ public sealed partial class LatexEditor
             return box;
         }
 
-        private ChatFormula Formula(string source, bool display)
+        private ChatFormula Formula(string source, bool display, ChatSvg? asset = null)
         {
-            var formula = new ChatFormula(source, display);
+            var formula = new ChatFormula(source, display, asset: asset);
+            if (display) formula.HorizontalAlignment = HorizontalAlignment.Center;
             TextElement.SetFontSize(formula, VisualSize);
             formula.SetResourceReference(TextElement.ForegroundProperty, "EditorForeground");
             return formula;
@@ -642,16 +696,21 @@ public sealed partial class LatexEditor
             private LineDecoration? _line;
             private MarkdownInlineDecoration? _item;
             private RichBlock? _rich;
+            private FormulaPiece[]? _pieces;
+            private int _next;
+            private int _offset;
 
             public override void StartGeneration(ITextRunConstructionContext context)
             {
                 base.StartGeneration(context);
+                _pieces = null;
                 _line = owner.Current ? owner._lines.GetValueOrDefault(context.VisualLine.FirstDocumentLine) : null;
                 _rich = _line?.Rich is { } block && block.First == _line.Line && !block.RevealedAt(owner._caretLine?.Rich) ? block : null;
             }
 
             public override int GetFirstInterestedOffset(int startOffset)
             {
+                if (_pieces != null && _offset == startOffset) return startOffset;
                 if (_rich is { } rich && rich.First.Offset == startOffset) return startOffset;
                 if (_line is null) return -1;
                 foreach (var item in _line.Inlines)
@@ -669,12 +728,26 @@ public sealed partial class LatexEditor
             {
                 if (_rich is { } rich && offset == rich.First.Offset)
                     return new InlineObjectElement(rich.Last.EndOffset - offset, owner.RenderRich(rich));
+                if (_item is { Kind: MarkdownInlineKind.Math } math)
+                {
+                    if (_pieces == null)
+                    {
+                        var box = owner.RenderInline(_line!, math);
+                        if (box.Tag is not FormulaPiece[] pieces) return new InlineObjectElement(math.Length, box);
+                        _pieces = pieces;
+                        _next = 0;
+                    }
+                    var piece = _pieces[_next++];
+                    if (_next == _pieces.Length) _pieces = null;
+                    _offset = offset + piece.Length;
+                    return new InlineObjectElement(piece.Length, piece.Box);
+                }
                 return _item switch
                 {
                     { Kind: MarkdownInlineKind.Hidden } item => new HiddenMarker(item.Length),
                     { Kind: MarkdownInlineKind.Marker } item => new FormattedTextElement(item.Value ?? "", item.Length),
                     { Kind: MarkdownInlineKind.Task } item => new TaskMarker(item.Value ?? "", item.Length),
-                    { Kind: MarkdownInlineKind.Math or MarkdownInlineKind.Image } item => new InlineObjectElement(item.Length, owner.RenderInline(_line!, item)),
+                    { Kind: MarkdownInlineKind.Image } item => new InlineObjectElement(item.Length, owner.RenderInline(_line!, item)),
                     _ => null
                 };
             }

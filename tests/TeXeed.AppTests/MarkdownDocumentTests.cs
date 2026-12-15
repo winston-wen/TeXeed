@@ -92,6 +92,7 @@ internal static partial class Program
 
     private static async Task CheckMarkdownDocumentAsync(MainWindow window, string output)
     {
+        CheckDocumentFormulas();
         var folder = Path.Combine(output, "markdown-fixture");
         Directory.CreateDirectory(folder);
         var file = Path.Combine(folder, "阅读笔记.MARKDOWN");

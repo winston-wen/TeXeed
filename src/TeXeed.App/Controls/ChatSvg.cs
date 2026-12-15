@@ -11,7 +11,7 @@ namespace TeXeed.App.Controls;
 /// <summary>Read path-only dvisvgm SVG, with no scripts, fonts, images or external resources.</summary>
 internal sealed record ChatSvg(Geometry Geometry, Rect Bounds, double Baseline, string Path)
 {
-    internal sealed record Slice(Geometry Geometry, double Left, double Width);
+    internal sealed record Slice(Geometry Geometry, double Left, double Width, int EndBreakIndex);
     internal IReadOnlyList<Slice> InlineSlices { get; private init; } = [];
     internal bool HasBreakMetrics { get; private init; }
     internal string? CjkFont { get; private init; }
@@ -101,8 +101,10 @@ internal sealed record ChatSvg(Geometry Geometry, Rect Bounds, double Baseline, 
         var edges = new List<double> { bounds.Left };
         var right = bounds.Left;
         var index = 0;
-        foreach (var x in positions)
+        var retained = new List<int>();
+        for (var cut = 0; cut < positions.Length; cut++)
         {
+            var x = positions[cut];
             if (!double.IsFinite(x) || x <= edges[^1] || x >= bounds.Right) continue;
             while (index < byX.Length && byX[index].Left < x)
                 right = Math.Max(right, byX[index++].Right);
@@ -110,7 +112,10 @@ internal sealed record ChatSvg(Geometry Geometry, Rect Bounds, double Baseline, 
             // the adjacent gap, or keep this group whole when there is no safe gap.
             var boundary = Math.Max(x, right);
             if (boundary < bounds.Right && (index == byX.Length || boundary <= byX[index].Left))
+            {
                 edges.Add(boundary);
+                retained.Add(cut);
+            }
         }
         if (edges.Count == 1) return [];
         edges.Add(bounds.Right);
@@ -125,7 +130,7 @@ internal sealed record ChatSvg(Geometry Geometry, Rect Bounds, double Baseline, 
         for (var i = 0; i < pieces.Length; i++)
         {
             pieces[i].Freeze();
-            slices[i] = new(pieces[i], edges[i], edges[i + 1] - edges[i]);
+            slices[i] = new(pieces[i], edges[i], edges[i + 1] - edges[i], i < retained.Count ? retained[i] : -1);
         }
         return slices;
     }

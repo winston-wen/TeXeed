@@ -17,6 +17,7 @@ try {
     $exampleRoot = (Resolve-Path -LiteralPath examples).Path
     foreach ($file in Get-ChildItem -LiteralPath $exampleRoot -Recurse -File) {
         $relative = [IO.Path]::GetRelativePath($exampleRoot, $file.FullName)
+        if ($relative -match '^Markdown[\\/]') { continue } # Local reading fixtures
         if ($relative.Split([IO.Path]::DirectorySeparatorChar) -contains '.texeed') { continue }
         $destination = Join-Path $Output (Join-Path 'examples' $relative)
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destination) | Out-Null
