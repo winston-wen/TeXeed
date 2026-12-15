@@ -283,6 +283,12 @@ import Darwin
                             "searchNetHeap": allocated - deltaHeap,
                             "visibleControls": views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]]
         if !control {
+            _ = window.makeFirstResponder(map)
+            try check(pane.moveConversationFocus(reverse:false) && window.firstResponder === down, "skip disabled upstream")
+            try check((down as? AIItemsFocusable)?.keyboardFocus == true, "missing keyboard focus")
+            try down.dataWithPDF(inside:down.bounds).write(to:URL(fileURLWithPath:root).appendingPathComponent("focus.pdf"))
+            try check(pane.moveConversationFocus(reverse:true) && window.firstResponder === map, "return to relations")
+            try check((down as? AIItemsFocusable)?.keyboardFocus == false, "stale keyboard focus")
             let longMenu = AIComposerChoicesPopup()
             let choices = (0..<60).map { AIComposerChoice(id:"item\($0)",label:"下游",isAvailable:true,help:"下游") }
             longMenu.show(choices,selectedID:nil,anchor:down,workspace:pane,openedFromMouse:false,

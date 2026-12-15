@@ -218,7 +218,14 @@ import AppKit
     }
 }
 
-@MainActor private final class AIBookmarkBall: ActionButton {
+@MainActor private final class AIBookmarkBall: ActionButton, AIItemsFocusable {
+    var keyboardFocus = false { didSet { needsDisplay = true } }
+    private var focusInk = NSColor.labelColor
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        keyboardFocus = false
+        return true
+    }
     var onClick: (() -> Void)?
     var onDrag: ((NSPoint, Bool) -> Void)?
     override var handlesKeyboardActivation: Bool { true }
@@ -232,6 +239,7 @@ import AppKit
         setAccessibilityLabel("书签与跳转")
         setAccessibilityIdentifier("TeXeed.AIBookmarkBall")
         wantsLayer = true
+        focusRingType = .none
         layer?.cornerRadius = 18
         layer?.borderWidth = 1
     }
@@ -244,6 +252,7 @@ import AppKit
     func applyTheme(_ palette: Palette) {
         layer?.backgroundColor = palette.panel.cgColor
         layer?.borderColor = palette.guide.cgColor
+        focusInk = palette.chatInk
         contentTintColor = palette.chatMuted
         needsDisplay = true
     }
@@ -268,10 +277,14 @@ import AppKit
         mark.lineJoinStyle = .round
         (contentTintColor ?? NSColor.labelColor).setStroke()
         mark.stroke()
+        if keyboardFocus, let context = NSGraphicsContext.current?.cgContext {
+            drawKeyboardFocus(in:context, color:focusInk)
+        }
     }
 
     override func mouseDown(with event: NSEvent) {
         guard isEnabled, let window else { return }
+        keyboardFocus = false
         let start = event.locationInWindow
         var moved = false
         window.trackEvents(matching: [.leftMouseUp, .leftMouseDragged], timeout: .greatestFiniteMagnitude,

@@ -98,6 +98,10 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
   border-radius:4px; color:var(--ink); font:13px/17.29px var(--history-menu-face); text-align:left; white-space:nowrap; cursor:pointer }
 .branch-toolbar button { background:transparent }
 .branch-toolbar button:hover:enabled { background:var(--hover) }
+.branch-toolbar button { position:relative }
+.branch-toolbar button:focus-visible,.bookmark-ball:focus-visible { outline:none }
+.nav-focus { display:none; pointer-events:none; position:absolute; inset:1px; width:calc(100% - 2px); height:calc(100% - 2px); overflow:visible; fill:none; stroke:var(--ink); stroke-dasharray:1 2 }
+:focus-visible > .nav-focus { display:block }
 .branch-toolbar button:disabled { opacity:.4; cursor:default }
 .branch-toolbar button:active:not(:disabled) { opacity:.7 }
 .branch-toolbar button > span { display:inline-block; vertical-align:top }
@@ -105,6 +109,7 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 #branch-upstream { margin-left:3px; width:79.6967px }
 #branch-downstream { flex:0 1 79.6967px; min-width:0; margin:0 76px 0 9px; overflow:hidden; padding:0; border:0; box-shadow:inset 0 0 0 1px var(--line); text-align:left }
 #branch-downstream > span { margin-left:9px }
+#branch-downstream .nav-focus { inset:2px; width:calc(100% - 4px); height:calc(100% - 4px) }
 .branch-children { --panel:#2c2525; --guide:#5b5353; --ink:#fff1f3; --hover:#4b4242 }
 [data-theme="light"] .branch-children { --panel:white; --guide:#d8dee4; --ink:#1f2328; --hover:#ddf4ff }
 .branch-children { position:fixed; z-index:75; width:max-content; min-width:min(70px,100vw); max-width:100vw; box-sizing:border-box;
@@ -136,7 +141,7 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 #relation-canvas:focus .relation-node.selected::after { content:""; pointer-events:none; position:absolute;
   inset:-1px; border:2px solid var(--relation-focus); border-radius:6px }
 .bookmark-ball { position:absolute; z-index:20; width:36px; height:36px; padding:0; display:grid; place-items:center; border:1px solid var(--guide); border-radius:50%; background:var(--panel); color:var(--muted); cursor:pointer; touch-action:none }
-.bookmark-ball svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.25; stroke-linejoin:round }
+.bookmark-ball svg:not(.nav-focus) { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.25; stroke-linejoin:round }
 .bookmark-panel { position:absolute; z-index:21; width:min(360px,calc(100% - 8px)); max-height:calc(100% - 8px); display:flex; flex-direction:column; padding:12px; border:1px solid var(--guide); border-radius:10px; background:var(--panel) }
 .bookmark-panel[hidden] { display:none }
 .bookmark-panel > h2 { margin:0 0 8px; font:15px/19.95px var(--sans) }

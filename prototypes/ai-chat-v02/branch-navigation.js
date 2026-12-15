@@ -49,6 +49,11 @@ window.TeXeedBranchNavigation = (() => {
   const byId=id=>document.getElementById(id);
   const map=byId('branch-relations'),parent=byId('branch-upstream'),children=byId('branch-downstream');
   const menu=byId('branch-children'),canvas=byId('relation-canvas');
+  for(const button of [map,parent,children,byId('bookmark-ball')]){
+   const focus=document.createElementNS(svgNS,'svg'),rect=document.createElementNS(svgNS,'rect');
+   focus.classList.add('nav-focus');focus.setAttribute('aria-hidden','true');
+   rect.setAttribute('width','100%');rect.setAttribute('height','100%');focus.append(rect);button.append(focus);
+  }
   const graphScroll=canvas.parentElement,graphStates=new Map();
   let currentGraph;
   function rememberGraph(){

@@ -82,7 +82,7 @@ import CoreText
 @MainActor class AIBranchNavigationButton: ActionButton {
     private var tracking: NSTrackingArea?
     private var hovering = false
-    private var palette = Palette(dark: true)
+    private(set) var palette = Palette(dark: true)
     func titleColor(_ palette: Palette) -> NSColor { drawsBorder ? palette.ink : palette.chatInk }
     var drawsBorder = true
     var textLeadingInset: CGFloat?
@@ -170,7 +170,27 @@ import CoreText
     }
 }
 
-@MainActor final class AIConversationNavigationButton: AIBranchNavigationButton {
+@MainActor final class AIConversationNavigationButton: AIBranchNavigationButton, AIItemsFocusable {
+    var keyboardFocus = false { didSet { needsDisplay = true } }
+
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        keyboardFocus = false
+        return true
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        keyboardFocus = false
+        super.mouseDown(with:event)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        if keyboardFocus, let context = NSGraphicsContext.current?.cgContext {
+            drawKeyboardFocus(in:context, color:palette.chatInk)
+        }
+    }
+
     override var handlesKeyboardActivation: Bool { true }
     override var acceptsFirstResponder: Bool { isEnabled }
     override var isEnabled: Bool {
@@ -197,6 +217,7 @@ import CoreText
         dock.setAccessibilityIdentifier("TeXeed.AI.BranchNavigationDock")
         addSubview(dock)
         for (button, id) in [(map, "Relations"), (upstream, "Upstream"), (downstream, "Downstream")] {
+            button.focusRingType = .none
             button.textLeadingInset = 9
             button.textBaselineFromTop = 18.027
             button.setAccessibilityIdentifier("TeXeed.AI.Branch" + id)

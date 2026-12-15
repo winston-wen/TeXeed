@@ -98,7 +98,11 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.ok(await longMenu.evaluate(n=>document.activeElement===n.firstElementChild&&n.scrollTop===0));
   await page.keyboard.press('Escape');
   await page.evaluate(()=>state.conversations.splice(-59));
-  await downstream.focus();
+  await map.focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await focus(),'branch-downstream');
+  const ring=await downstream.locator('.nav-focus').boundingBox(),button=await downstream.boundingBox();
+  assert.ok(close(ring.x-button.x,2)&&close(ring.y-button.y,2)&&close(ring.width,button.width-4));
   const menu=page.locator('#branch-children');
   await page.keyboard.down('Space');
   assert.ok(await menu.isHidden());

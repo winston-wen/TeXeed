@@ -3641,3 +3641,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 371 对齐下游长菜单滚轮及循环定位
 
 下游菜单离散滚轮每格移动 48 DIP，连续触控板位移保持精细滚动。键盘切换时揭示当前行。[测量与回归](../tests/performance-baselines/macos-ai-nav-menu-wheel-20261215/)
+
+### macOS 0.6.42 build 372 对齐顶部导航与书签的键盘焦点框
+
+键盘遍历使用内缩 2 DIP、线宽 1 的矩形焦点框，虚线长 1、间隔 2，鼠标点击和失焦撤掉装饰。[测量与回归](../tests/performance-baselines/macos-ai-nav-keyboard-focus-20261215/)

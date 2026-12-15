@@ -226,7 +226,9 @@ private extension NSAttributedString.Key {
         let available = controls.filter { !$0.isHiddenOrHasHiddenAncestor && ($0 as? NSControl)?.isEnabled != false }
         guard let index = available.firstIndex(where: { $0 === responder }) else { return false }
         let destination = index + (reverse ? -1 : 1)
-        return available.indices.contains(destination) && window.makeFirstResponder(available[destination])
+        guard available.indices.contains(destination), window.makeFirstResponder(available[destination]) else { return false }
+        (available[destination] as? AIItemsFocusable)?.keyboardFocus = true
+        return true
     }
     private var bodySpans: [BodySpan] = []
     private var externalPins: [AnswerAnnotationTarget] = []
