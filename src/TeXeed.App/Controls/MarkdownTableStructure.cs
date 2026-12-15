@@ -1,0 +1,77 @@
+using Markdig.Extensions.Tables;
+
+namespace TeXeed.App.Controls;
+
+internal enum TableAction
+{
+    InsertAbove, InsertBelow, InsertLeft, InsertRight, DeleteRow, DeleteColumn, MoveRow, MoveColumn,
+    AlignLeft, AlignCenter, AlignRight, AlignDefault, Resize, DeleteTable
+}
+
+internal readonly record struct TableChange(string Markdown, int Row, int Column);
+
+internal sealed partial class MarkdownTableLayout
+{
+    internal static string EmptyTable(int rows, int columns, string newline)
+    {
+        var empty = "| " + string.Join(" | ", Enumerable.Repeat("", columns)) + " |";
+        var divider = "| " + string.Join(" | ", Enumerable.Repeat("---", columns)) + " |";
+        return string.Join(newline, new[] { empty, divider }.Concat(Enumerable.Repeat(empty, rows - 1)));
+    }
+
+    internal TableChange? Change(TableAction action, int row, int column, int target = 0, int width = 0)
+    {
+        if ((uint)row >= Rows.Count || (uint)column >= Columns.Count) return null;
+        if (action == TableAction.DeleteTable) return new("", 0, 0);
+        // Extra fields are not rendered by GFM. Never silently discard them when restructuring.
+        if (Rows.Any(r => r.SourceCellCount > Columns.Count)) return null;
+        var rows = Enumerable.Range(0, Rows.Count).ToList();
+        var cols = Enumerable.Range(0, Columns.Count).ToList();
+        var align = Columns.ToArray();
+        static void Move(List<int> order, int from, int to)
+        {
+            var value = order[from];
+            order.RemoveAt(from);
+            order.Insert(to, value);
+        }
+        switch (action)
+        {
+            case TableAction.InsertAbove when row > 0: rows.Insert(row, -1); break;
+            case TableAction.InsertBelow: rows.Insert(++row, -1); break;
+            case TableAction.InsertLeft: cols.Insert(column, -1); break;
+            case TableAction.InsertRight: cols.Insert(++column, -1); break;
+            case TableAction.DeleteRow when row > 0 && rows.Count > 2: rows.RemoveAt(row); break;
+            case TableAction.DeleteColumn when cols.Count > 1: cols.RemoveAt(column); break;
+            case TableAction.MoveRow when row > 0 && target > 0 && target < rows.Count:
+                Move(rows, row, target); row = target; break;
+            case TableAction.MoveColumn when (uint)target < cols.Count:
+                Move(cols, column, target); column = target; break;
+            case TableAction.AlignLeft: align[column] = TableColumnAlign.Left; break;
+            case TableAction.AlignCenter: align[column] = TableColumnAlign.Center; break;
+            case TableAction.AlignRight: align[column] = TableColumnAlign.Right; break;
+            case TableAction.AlignDefault: align[column] = null; break;
+            case TableAction.Resize when target >= 2 && width >= 1:
+                rows = Enumerable.Range(0, target).Select(i => i < Rows.Count ? i : -1).ToList();
+                cols = Enumerable.Range(0, width).Select(i => i < Columns.Count ? i : -1).ToList();
+                break;
+            default: return null;
+        }
+        string Field(int r, int c) => r < 0 || c < 0 ? "" : Rows[r].Cells[c].Markdown;
+        TableColumnAlign? Alignment(int c) => c < 0 ? null : align[c];
+        static string Join(IEnumerable<string> fields) => "| " + string.Join(" | ", fields) + " |";
+        var lines = rows.Select(r => Join(cols.Select(c => Field(r, c)))).ToList();
+        lines.Insert(1, Join(cols.Select(c => Alignment(c) switch
+        {
+            TableColumnAlign.Left => ":---", TableColumnAlign.Center => ":---:",
+            TableColumnAlign.Right => "---:", _ => "---"
+        })));
+        var text = string.Join(Source.Contains("\r\n") ? "\r\n" : "\n", lines);
+        // Moving an unfinished inline token can alter its neighbors. Check every field before writing.
+        var parsed = Parse(text);
+        if (parsed == null || parsed.Rows.Count != rows.Count || !parsed.Columns.SequenceEqual(cols.Select(Alignment))) return null;
+        for (var r = 0; r < rows.Count; r++)
+            for (var c = 0; c < cols.Count; c++)
+                if (parsed.Rows[r].Cells[c].Markdown != Field(rows[r], cols[c])) return null;
+        return new(text, Math.Min(row, rows.Count - 1), Math.Min(column, cols.Count - 1));
+    }
+}

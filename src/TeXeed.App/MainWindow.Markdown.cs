@@ -18,6 +18,8 @@ public partial class MainWindow
             ? Editor.IsMarkdownSourceMode ? "切换到就地编辑" : "切换到 Markdown 源码"
             : "切换注释";
         FormatDocumentMenuItem.IsEnabled = !markdown;
+        InsertMarkdownTableMenuItem.Visibility = markdown && !Editor.IsMarkdownSourceMode
+            ? Visibility.Visible : Visibility.Collapsed;
 
         static void Update(Controls.LatexEditor editor, Button button)
         {
@@ -34,6 +36,11 @@ public partial class MainWindow
     {
         if (_closing || _transitioning) return;
         (ReferenceEquals(sender, LeftMarkdownMode) ? LeftEditor : RightEditor).ToggleMarkdownSourceMode();
+    }
+
+    private void InsertMarkdownTable_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_closing && !_transitioning && Editor.IsVisible) Editor.InsertMarkdownTable();
     }
 
     private void SourceMode_Click(object sender, RoutedEventArgs e)

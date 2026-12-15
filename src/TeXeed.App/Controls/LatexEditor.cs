@@ -337,6 +337,11 @@ public sealed partial class LatexEditor : TextEditor
         }
         if (IsMarkdownDocument)
         {
+            if (TextArea.IsKeyboardFocused && _markdown?.TryInsertTable(e.Key, Keyboard.Modifiers) == true)
+            {
+                e.Handled = true;
+                return;
+            }
             if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Oem2)
             {
                 ToggleMarkdownSourceMode();

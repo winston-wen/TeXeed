@@ -1,0 +1,180 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using Markdig.Extensions.Tables;
+using TeXeed.App;
+using TeXeed.App.Controls;
+
+internal static partial class Program
+{
+    private static async Task MarkdownDragAsync(MainWindow window, FrameworkElement target, Point start, Vector delta, bool? rightFirst)
+    {
+        var source = (HwndSource)PresentationSource.FromVisual(window)!;
+        var keys = new byte[256];
+        if (!GetKeyboardState(keys)) throw new Exception("Could not read private desktop keyboard state");
+        async Task Send(uint message, int flags, Point p)
+        {
+            var state = (byte[])keys.Clone();
+            state[1] = (byte)((flags & 1) != 0 ? 128 : 0);
+            state[2] = (byte)((flags & 2) != 0 ? 128 : 0);
+            SetKeyboardState(state);
+            var point = source.CompositionTarget.TransformToDevice.Transform(p);
+            if (!PostMessage(source.Handle, message, flags, CaptionPoint(point))) throw new Exception("Mouse message failed");
+            await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            window.UpdateLayout();
+        }
+        try
+        {
+            var p = target.TranslatePoint(start, (UIElement)source.RootVisual);
+            SetCapture(source.Handle);
+            await Send(0x200, 0, p);
+            var right = rightFirst == true;
+            await Send(right ? 0x204u : 0x201u, right ? 2 : 1, p);
+            if (rightFirst != null)
+            {
+                await Send(right ? 0x201u : 0x204u, 3, p);
+                if (Mouse.Captured is not ScrollViewer viewer || QueryCursorFor(viewer) != DragCursors.Grabbing)
+                    throw new Exception($"Markdown drag did not capture ({target}, right first {right}, capture={Mouse.Captured})");
+            }
+            await Send(0x200, rightFirst == null ? 1 : 3, p + delta);
+            if (rightFirst != null) await Send(right ? 0x205u : 0x202u, right ? 1 : 2, p + delta);
+            await Send(rightFirst == false ? 0x205u : 0x202u, 0, p + delta);
+            if (Mouse.Captured != null) throw new Exception($"Markdown drag remained captured by {Mouse.Captured}");
+        }
+        finally
+        {
+            SetKeyboardState(keys);
+            Mouse.Capture(null);
+            if (GetCapture() == source.Handle) ReleaseCapture();
+        }
+    }
+
+    private static async Task CheckTableStructureAsync(MainWindow window, string output)
+    {
+        var path = Path.Combine(output, "table.md");
+        const string before = "表格之前\r\n\r\n";
+        const string after = "\r\n\r\n表格之后";
+        const string tableText = "| 项目 | 编号 | 说明 |\r\n| :--- | :---: | ---: |\r\n| 左\\|右 | 1 | $x^2$ |\r\n| [链接](a.md) | 2 | 文字 |";
+        var original = before + tableText + after;
+        File.WriteAllText(path, original);
+        await CallAsync(window, "OpenAsync", path);
+        var editor = (LatexEditor)window.FindName("Editor");
+        window.Activate();
+        Keyboard.Focus(editor.TextArea);
+        editor.CaretOffset = 1;
+        await SettleMarkdownAsync(window, editor);
+        MarkdownTableEditor Table() => Descendants<MarkdownTableEditor>(editor).Single();
+        MarkdownTableLayout Model() => MarkdownTableLayout.Parse(Table().Source)!;
+        async Task Act(TableAction action, int row, int column, int target = 0, int width = 0)
+        {
+            var old = editor.Text;
+            Table().Execute(action, target, width);
+            await SettleMarkdownAsync(window, editor);
+            if (old == editor.Text || !editor.Text.StartsWith(before) || !editor.Text.EndsWith(after))
+                throw new Exception($"Table command {action} didn't preserve surroundings or didn't run");
+            if (action == TableAction.DeleteTable) return;
+            var input = Descendants<TextBox>(Table()).SingleOrDefault();
+            if (input?.IsKeyboardFocused != true || input.Parent is not Border cell || !Equals(cell.Tag, (row, column)))
+                throw new Exception($"Cell focus lost after {action}, active={Keyboard.FocusedElement}, cell={(input?.Parent as Border)?.Tag}");
+        }
+        await MarkdownDragAsync(window, Table(), new Point(40, 2), new Vector(Table().ActualWidth * 2 / 3, 0), null);
+        await SettleMarkdownAsync(window, editor);
+        if (Model().Rows[0].Cells[2].Text != "项目") throw new Exception("Column edge drag failed");
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        await MarkdownDragAsync(window, Table(), new Point(3, 55), new Vector(0, 37), null);
+        await SettleMarkdownAsync(window, editor);
+        if (Model().Rows[2].Cells[1].Text != "1") throw new Exception("Row edge drag failed");
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        Table().FocusCell(1, 0);
+        await SettleMarkdownAsync(window, editor);
+        Capture(window, Path.Combine(output, "table-tools.png"));
+        var tools = Descendants<MarkdownTableEditor.TableTools>(window).Single();
+        var align = Descendants<Button>(tools).Single(b => b.ToolTip as string == "居中对齐");
+        var hit = window.InputHitTest(align.TranslatePoint(new Point(align.ActualWidth / 2, align.ActualHeight / 2), window));
+        if (hit is not DependencyObject node || node != align && !align.IsAncestorOf(node))
+            throw new Exception($"Toolbar alignment button obscured by {hit}");
+        align.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await SettleMarkdownAsync(window, editor);
+        if (Model().Columns[0] != TableColumnAlign.Center) throw new Exception("Alignment was not written");
+        await Act(TableAction.MoveColumn, 1, 2, 2);
+        if (Model().Columns[2] != TableColumnAlign.Center || Model().Rows[1].Cells[2].Markdown != @"左\|右" ||
+            Model().Rows[2].Cells[2].Markdown != "[链接](a.md)") throw new Exception("Moved column lost markup or alignment");
+        await Act(TableAction.MoveRow, 2, 2, 2);
+        if (Model().Rows[2].Cells[1].Markdown != "$x^2$") throw new Exception("Moved row lost math");
+        RevisionShortcut(window, Descendants<TextBox>(Table()).Single(), Key.Enter);
+        await SettleMarkdownAsync(window, editor);
+        if (Model().Rows.Count != 4) throw new Exception("Ctrl+Enter failed to add a row");
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        Table().FocusCell(2, 2);
+        await Act(TableAction.InsertAbove, 2, 2);
+        await Act(TableAction.InsertRight, 2, 3);
+        await Act(TableAction.DeleteColumn, 2, 2);
+        await Act(TableAction.DeleteRow, 2, 2);
+        await Act(TableAction.Resize, 2, 2, 4, 12);
+        Table().FocusCell(3, 11);
+        await SettleMarkdownAsync(window, editor);
+        var scroll = Descendants<ScrollViewer>(editor).Single(v => v.Content == Table());
+        if (scroll.HorizontalOffset <= 0) throw new Exception("Last cell not brought into view");
+        Capture(window, Path.Combine(output, "table-wide.png"));
+        foreach (var right in new[] { true, false })
+        {
+            var prior = scroll.HorizontalOffset;
+            await MarkdownDragAsync(window, scroll, new Point(360, 52), new Vector(56, 0), right);
+            await SettleMarkdownAsync(window, editor);
+            if (Math.Abs(scroll.HorizontalOffset - prior + 56) > 1)
+                throw new Exception($"Wide table chord: {prior} -> {scroll.HorizontalOffset}");
+        }
+        Table().FocusCell(3, 11);
+        await SettleMarkdownAsync(window, editor);
+        var tab = CreateKey(window, Key.Tab, Keyboard.PreviewKeyDownEvent);
+        Descendants<TextBox>(Table()).Single().RaiseEvent(tab);
+        await SettleMarkdownAsync(window, editor);
+        if (!tab.Handled || Model().Rows.Count != 5 || Descendants<TextBox>(Table()).Single().Parent is not Border first ||
+            !Equals(first.Tag, (4, 0))) throw new Exception("Last Tab did not create and focus the next row");
+        await Act(TableAction.DeleteTable, 0, 0);
+        if (editor.Text != before + after) throw new Exception("Whole table deletion affected adjacent text");
+        for (var i = 0; i < 10; i++) editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != original) throw new Exception("Undo did not restore original bytes");
+        editor.Document.Text = "";
+        Keyboard.Focus(editor.TextArea);
+        await SettleMarkdownAsync(window, editor);
+        var choose = window.Dispatcher.InvokeAsync(() =>
+        {
+            var dialog = window.OwnedWindows.OfType<TableSizeWindow>().Single();
+            try
+            {
+                dialog.UpdateLayout();
+                var fields = Descendants<TextBox>(dialog).ToArray();
+                fields[0].Text = "7";
+                fields[1].Text = "11";
+                dialog.UpdateLayout();
+                Capture(dialog, Path.Combine(output, "table-size.png"));
+                Descendants<Button>(dialog).Single(button => button.IsDefault).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
+            finally { if (dialog.IsVisible) dialog.Close(); }
+        }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        RevisionShortcut(window, editor.TextArea, Key.T);
+        await choose;
+        await SettleMarkdownAsync(window, editor);
+        if (Model().Rows.Count != 12 || Model().Columns.Count != 7) throw new Exception("Ctrl+T custom size failed");
+        editor.Document.Text = "| 类型 | 内容 |";
+        editor.CaretOffset = editor.Document.TextLength;
+        Keyboard.Focus(editor.TextArea);
+        await SettleMarkdownAsync(window, editor);
+        var enter = CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent);
+        editor.TextArea.RaiseEvent(enter);
+        await SettleMarkdownAsync(window, editor);
+        if (!enter.Handled || Model().Rows.Count != 2 || Model().Columns.Count != 2)
+            throw new Exception("Header + Enter did not create table");
+        RevisionShortcut(window, Descendants<TextBox>(Table()).Single(), Key.S);
+        await WaitUntilAsync(() => File.ReadAllText(path) == editor.Text.ReplaceLineEndings("\r\n"),
+            "Ctrl+S did not write the new table to disk.");
+        Console.WriteLine("PASS: Markdown table creation, toolbar, alignment, insert/delete/move, resize, last Tab, scroll, focus and undo.");
+    }
+}

@@ -10,7 +10,7 @@ using Markdig.Extensions.Tables;
 namespace TeXeed.App.Controls;
 
 /// <summary>A rendered pipe table with one native text editor in the active cell.</summary>
-internal sealed class MarkdownTableEditor : Grid
+internal sealed partial class MarkdownTableEditor : Grid
 {
     private readonly FontFamily _font;
     private readonly double _fontSize;
@@ -25,8 +25,9 @@ internal sealed class MarkdownTableEditor : Grid
     private bool _updating;
 
     internal MarkdownTableEditor(MarkdownTableLayout layout, FontFamily font, double fontSize, string? imageBaseDirectory,
-        Func<string, MarkdownTableEdit, string, bool> replace, Action<bool> undoOrRedo, Action returnToDocument)
+        Func<string, MarkdownTableEdit, string, bool> replace, Action<bool> undoOrRedo, Action returnToDocument, Action<string, TableChange> restructure)
     {
+        _restructure = restructure;
         _layout = layout;
         _font = font;
         _fontSize = fontSize;
@@ -36,6 +37,11 @@ internal sealed class MarkdownTableEditor : Grid
         _returnToDocument = returnToDocument;
         AutomationProperties.SetName(this, "Markdown 表格");
         BuildCells();
+        Unloaded += (_, _) => { HideTools(); _cachedTools = null; };
+        PreviewMouseMove += DragMove;
+        PreviewMouseLeftButtonUp += EndDrag;
+        LostMouseCapture += (_, _) => ClearDrag();
+        PreviewKeyDown += (_, e) => { if (_drag != null && e.Key == Key.Escape) { ClearDrag(); e.Handled = true; } };
     }
 
     internal void FitColumns(double viewportWidth)
@@ -87,6 +93,8 @@ internal sealed class MarkdownTableEditor : Grid
                 container.Cursor = _layout.Rows[row].Cells[column].CanEdit ? Cursors.IBeam : null;
                 container.PreviewMouseLeftButtonDown += (_, e) =>
                 {
+                    if (e.RightButton == MouseButtonState.Pressed) return;
+                    if (StartDrag(cell, e)) { e.Handled = true; return; }
                     if (ReferenceEquals(cell, _activeCell) || !_layout.Rows[cell.Row].Cells[cell.Column].CanEdit) return;
                     Activate(cell);
                     var source = _sourceEditor!;
@@ -94,6 +102,15 @@ internal sealed class MarkdownTableEditor : Grid
                     var index = source.GetCharacterIndexFromPoint(e.GetPosition(source), true);
                     if (index >= 0) source.CaretIndex = index;
                     e.Handled = true;
+                };
+                container.PreviewMouseRightButtonDown += (_, e) =>
+                {
+                    if (e.LeftButton == MouseButtonState.Released && cell != _activeCell) Activate(cell);
+                };
+                container.ContextMenuOpening += (_, e) =>
+                {
+                    e.Handled = true;
+                    ShowMenu(cell, container, true);
                 };
                 SetRow(container, row);
                 SetColumn(container, column);
@@ -139,7 +156,7 @@ internal sealed class MarkdownTableEditor : Grid
 
     private void Activate(Cell cell)
     {
-        CloseCell();
+        CloseCell(false);
         var input = _sourceEditor ??= CreateInput();
         _activeCell = cell;
         input.TextAlignment = cell.Alignment;
@@ -150,6 +167,8 @@ internal sealed class MarkdownTableEditor : Grid
         SetCellAppearance(cell, true);
         input.Focus();
         input.CaretIndex = input.Text.Length;
+        cell.Container.BringIntoView();
+        ShowTools(cell);
     }
 
     private TextBox CreateInput()
@@ -168,7 +187,7 @@ internal sealed class MarkdownTableEditor : Grid
         input.TextChanged += (_, _) => ReplaceActiveText(input);
         input.LostKeyboardFocus += (_, _) => Dispatcher.BeginInvoke(new Action(() =>
         {
-            if (!input.IsKeyboardFocusWithin) CloseCell();
+            if (!input.IsKeyboardFocusWithin && !_menuOpen) CloseCell();
         }));
         input.PreviewKeyDown += HandleCellKey;
         input.CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, (_, e) => { e.Handled = true; _undoOrRedo(false); },
@@ -181,7 +200,18 @@ internal sealed class MarkdownTableEditor : Grid
     private void HandleCellKey(object sender, KeyEventArgs e)
     {
         if (_activeCell is not { } current) return;
-        if (e.Key == Key.Tab && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift)
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Enter)
+        {
+            Execute(TableAction.InsertBelow);
+            e.Handled = true;
+        }
+        else if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.Back ||
+                 Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift | ModifierKeys.Alt) && e.Key == Key.L)
+        {
+            Execute(TableAction.DeleteRow);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Tab && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift)
         {
             var step = Keyboard.Modifiers == ModifierKeys.Shift ? -1 : 1;
             var next = current.Row * _layout.Columns.Count + current.Column + step;
@@ -190,6 +220,7 @@ internal sealed class MarkdownTableEditor : Grid
                 Activate(_cells[next]);
                 _sourceEditor!.SelectAll();
             }
+            else if (next == _cells.Count) Execute(TableAction.InsertBelow, firstColumn: true);
             else ReturnToDocument();
             e.Handled = true;
         }
@@ -256,8 +287,9 @@ internal sealed class MarkdownTableEditor : Grid
         finally { _updating = false; }
     }
 
-    private void CloseCell()
+    private void CloseCell(bool hide = true)
     {
+        if (hide) HideTools();
         if (_activeCell is not { } cell) return;
         _activeCell = null;
         cell.Container.Child = Preview(cell);

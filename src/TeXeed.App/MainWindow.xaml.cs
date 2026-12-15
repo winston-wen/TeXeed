@@ -917,6 +917,8 @@ public partial class MainWindow : Window
     {
         if (e.Key == Key.S && modifiers == ModifierKeys.Control &&
             AiPanel.IsRevisionInput(e.OriginalSource as DependencyObject ?? Keyboard.FocusedElement as DependencyObject)) return;
+        if (e.Key == Key.Enter && modifiers == ModifierKeys.Control &&
+            Keyboard.FocusedElement is TextBox { Tag: MarkdownTableEditor }) return;
         // Let the chat handle Ctrl+Enter before the window's compile shortcut.
         if (e.Key == Key.Enter && modifiers == ModifierKeys.Control && (_aiPanel.IsKeyboardFocusWithin || AiPanel.IsAnnotationInput(e.OriginalSource as IInputElement) || AiPanel.IsAnnotationInput(Keyboard.FocusedElement))) return;
         if (e.Key == Key.P && modifiers is ModifierKeys.Control or (ModifierKeys.Control | ModifierKeys.Shift))

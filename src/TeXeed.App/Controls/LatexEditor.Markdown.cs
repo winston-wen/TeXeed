@@ -91,6 +91,8 @@ public sealed partial class LatexEditor
         _markdown = null;
     }
 
+    internal void InsertMarkdownTable() => _markdown?.TryInsertTable(Key.T, ModifierKeys.Control);
+
     private void UpdateMarkdownPadding()
     {
         var margin = Math.Max(20, Math.Floor((ActualWidth - 880) / 2));
@@ -485,8 +487,10 @@ public sealed partial class LatexEditor
             if (decoration.Kind == MarkdownBlockKind.Table && MarkdownTableLayout.Parse(block.Source) is { } layout)
             {
                 var table = new MarkdownTableEditor(layout, ReadingFont, VisualSize, Path.GetDirectoryName(_editor.CurrentFilePath),
-                    (source, edit, next) => ReplaceTableCell(block, source, edit, next), UndoTable, () => ReturnFromTable(block)) { Width = width };
-                preview = new Border { MaxWidth = width, Focusable = false };
+                    (source, edit, next) => ReplaceTableCell(block, source, edit, next), UndoTable, () => ReturnFromTable(block),
+                    (source, change) => RestructureTable(block, source, change)) { Width = width };
+                preview = new Border { MaxWidth = width, Focusable = false,
+                    Padding = new Thickness(0, block.First.PreviousLine is { Length: 0 } ? 12 : 28, 0, 0) };
                 FitTable(preview, table, width);
                 block.Preview = new(preview);
                 return preview;
@@ -523,6 +527,74 @@ public sealed partial class LatexEditor
             if (!table.CanReuse(layout)) return false;
             table.UpdateLayoutSource(layout);
             return true;
+        }
+
+        internal bool TryInsertTable(Key key, ModifierKeys modifiers)
+        {
+            var dialog = key == Key.T && modifiers == ModifierKeys.Control;
+            if (!dialog && (key != Key.Enter || modifiers != ModifierKeys.None)) return false;
+            if (!Current || _editor.IsReadOnly || _editor.SelectionLength != 0) return false;
+            var offset = _editor.CaretOffset;
+            var line = _document.GetLineByOffset(offset);
+            if (_lines.GetValueOrDefault(line) is { Code: true } or { Rich: not null }) return false;
+            var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
+            if (!dialog)
+            {
+                if (offset != line.EndOffset || line.Length < 3 || _document.GetCharAt(line.Offset) != '|') return false;
+                var header = _document.GetText(line);
+                if (!header.EndsWith('|')) return false;
+                var count = 0;
+                var escaped = false;
+                foreach (var ch in header)
+                {
+                    if (ch == '|' && !escaped) count++;
+                    escaped = ch == '\\' && !escaped;
+                }
+                if (--count < 1) return false;
+                var blank = MarkdownTableLayout.EmptyTable(2, count, newline);
+                var markdown = header + blank[blank.IndexOf(newline, StringComparison.Ordinal)..];
+                if (MarkdownTableLayout.Parse(markdown) is not { } layout || layout.Columns.Count != count ||
+                    layout.Rows[0].SourceCellCount != count) return false;
+                ApplyTableChange(line.Offset, line.Length, new(markdown, 1, 0));
+                return true;
+            }
+            var version = _document.Version;
+            if (TableSizeWindow.Choose(_editor) is { } size && _attached && _document.Version == version)
+            {
+                var prefix = offset == line.Offset ? "" : newline + newline;
+                var suffix = offset == line.EndOffset ? "" : newline + newline;
+                var table = MarkdownTableLayout.EmptyTable(size.Rows, size.Columns, newline);
+                ApplyTableChange(offset, 0, new(prefix + table + suffix, 0, 0), prefix.Length);
+            }
+            return true;
+        }
+
+        private void RestructureTable(RichBlock anchor, string source, TableChange change)
+        {
+            if (!_attached || !Current || _editor.IsReadOnly || anchor.First.IsDeleted ||
+                _lines.GetValueOrDefault(anchor.First)?.Rich is not { } block || block.Source != source) return;
+            ApplyTableChange(block.First.Offset, source.Length, change);
+        }
+
+        private void ApplyTableChange(int start, int length, TableChange change, int prefix = 0)
+        {
+            _editor.TextArea.Focus();
+            _editor.TextArea.ClearSelection();
+            ChangeTable(() => _document.Replace(start, length, change.Markdown));
+            start += prefix;
+            _editor.CaretOffset = start;
+            if (change.Markdown.Length == 0) return;
+            var version = _document.Version;
+            _view.Dispatcher.InvokeAsync(() =>
+            {
+                if (!_attached || !Current || _document.Version != version || !_editor.TextArea.IsKeyboardFocused ||
+                    _editor.CaretOffset != start) return;
+                var line = _document.GetLineByOffset(start);
+                var visual = _view.GetOrConstructVisualLine(line);
+                var preview = visual.Elements.OfType<InlineObjectElement>().FirstOrDefault()?.Element as Border;
+                var table = preview?.Child as MarkdownTableEditor ?? (preview?.Child as ScrollViewer)?.Content as MarkdownTableEditor;
+                table?.FocusCell(change.Row, change.Column);
+            }, DispatcherPriority.Loaded);
         }
 
         private bool ReplaceTableCell(RichBlock anchor, string source, MarkdownTableEdit edit, string next)
