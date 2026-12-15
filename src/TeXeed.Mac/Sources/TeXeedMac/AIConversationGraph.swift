@@ -30,6 +30,15 @@ struct AIConversationGraphLayout {
 
     private static let firstRowY: CGFloat = 24
     private static let rowStride: CGFloat = 78
+    private static let nodeHeight: CGFloat = 54
+
+    // Include the outside half of the selected node's two-point stroke.
+    func rowsForDrawing(in dirty: CGRect) -> Range<Int> {
+        let expanded = dirty.insetBy(dx: -1, dy: -1)
+        let first = max(0, min(CGFloat(nodes.count), floor((expanded.minY - Self.firstRowY - Self.nodeHeight) / Self.rowStride) + 1))
+        let end = min(CGFloat(nodes.count), max(first, ceil((expanded.maxY - Self.firstRowY) / Self.rowStride)))
+        return Int(first)..<Int(end)
+    }
 
     func nodeIndex(at point: CGPoint) -> Int? {
         guard point.y >= Self.firstRowY, point.y < size.height else { return nil }
@@ -91,7 +100,7 @@ struct AIConversationGraphLayout {
         nodes = order.enumerated().map { index, id in
             Node(id: id, title: names[id, default: ""], rect: CGRect(
                 x: CGFloat(left + min(depth[id, default: 0], 6) * 42), y: Self.firstRowY + CGFloat(index) * Self.rowStride,
-                width: 260, height: 54))
+                width: 260, height: Self.nodeHeight))
         }
         size = CGSize(width: (nodes.map { $0.rect.maxX }.max() ?? 328) + 32,
                       height: (nodes.last?.rect.maxY ?? 76) + 24)
@@ -310,7 +319,8 @@ struct AIConversationGraphLayout {
                 let same = route.edge.source == route.edge.target
                 let from = CGPoint(x: source.minX, y: same ? source.minY + source.height / 4 : source.midY + offset)
                 let to = CGPoint(x: target.minX, y: same ? target.maxY - target.height / 4 : target.midY + offset)
-                if max(from.y, to.y) < dirtyRect.minY || min(from.y, to.y) > dirtyRect.maxY { continue }
+                // A partial redraw may cover just one wing of the arrowhead.
+                if max(from.y, to.y + 3) + 1 < dirtyRect.minY || min(from.y, to.y - 3) - 1 > dirtyRect.maxY { continue }
                 let x = min(from.x, to.x) - 18 - lane * 8
                 lines.move(to: from)
                 lines.line(to: CGPoint(x: x, y: from.y))
@@ -326,7 +336,10 @@ struct AIConversationGraphLayout {
             lines.stroke()
             let textAttributes: [NSAttributedString.Key: Any] = [.font: titleFont, .foregroundColor: palette.chatInk]
             var ellipsis: CTLine?
-            for (index, node) in layoutData.nodes.enumerated() where dirtyRect.intersects(node.rect) {
+            let painted = dirtyRect.insetBy(dx: -1, dy: -1)
+            for index in layoutData.rowsForDrawing(in: dirtyRect) {
+                let node = layoutData.nodes[index]
+                guard painted.intersects(node.rect) else { continue }
                 let box = NSBezierPath(roundedRect: node.rect, xRadius: 5, yRadius: 5)
                 palette.panel.setFill()
                 box.fill()

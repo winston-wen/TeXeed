@@ -164,6 +164,11 @@ private struct Probe {
         let canvas = try await visibleGraph("根会话 ROOT", in: workspace)
         let graph = try require(views(workspace).compactMap { $0 as? AIConversationGraph }.first { !$0.isHiddenOrHasHiddenAncestor }, "no graph")
         let layout = try require(Mirror(reflecting: canvas).descendant("layoutData") as? AIConversationGraphLayout, "no node layout")
+        for (index,node) in layout.nodes.enumerated() {
+            let edge = NSRect(x:node.rect.midX,y:node.rect.minY - 0.75,width:1,height:0.5)
+            try check(layout.rowsForDrawing(in:edge) == index..<(index + 1),"clipped focus edge")
+        }
+        try check(layout.rowsForDrawing(in:NSRect(x:0,y:-20,width:10,height:5)).isEmpty,"above graph")
         let scroll = try require(canvas.enclosingScrollView, "no graph viewport")
         let split = try require(views(workspace).first { $0.accessibilityIdentifier() == "TeXeed.BaseSplit" }, "no split")
         let graphs = views(graph)

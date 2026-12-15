@@ -3749,3 +3749,7 @@ Shift+Tab 聚焦所在分栏的关系标签，Tab 进入侧栏分隔条，侧栏
 ### macOS 0.6.42 build 398 对齐关系图空白处方向键滚动
 
 KUMA 0.6.42 的外层滚动区从 (80,160) 按四个方向键分别移动 16 DIP，选择索引保持 12。原生逐键检查两轴位移和选择，原型复核左右键。复用原裁剪视图。[测量与回归](../tests/performance-baselines/macos-ai-graph-viewport-20261215/)
+
+### macOS 0.6.42 build 399 按重绘范围定位关系节点并保留箭头边缘
+
+用 54 DIP 节点高度和 78 DIP 行距确定需绘制的行，计入焦点框外缘及箭头两翼。覆盖上缘只有半点的重绘和画布外空范围，不新建节点视图。[测量与回归](../tests/performance-baselines/macos-ai-graph-visible-nodes-20261215/)

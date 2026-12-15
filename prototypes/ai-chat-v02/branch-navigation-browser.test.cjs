@@ -221,6 +221,7 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.equal(await long.getAttribute('title'),relationFixture[1].title);
   assert.equal(await long.evaluate(node=>getComputedStyle(node).cursor),'pointer');
   assert.ok(await long.evaluate(node=>node.firstElementChild.scrollWidth>node.firstElementChild.clientWidth));
+  assert.equal(await graph.locator('svg').first().evaluate(n=>getComputedStyle(n).pointerEvents),'none');
   assert.equal(wide.canvasFocused,false);
   assert.deepEqual(await long.evaluate(n=>{
    const b=n.getBoundingClientRect();
