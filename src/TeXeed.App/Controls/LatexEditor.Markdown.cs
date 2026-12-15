@@ -57,7 +57,10 @@ public sealed partial class LatexEditor
         PreviewKeyDown += (_, e) =>
         {
             if (!TextArea.IsKeyboardFocused || !IsMarkdownDocument) return;
-            if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && TryCompleteMarkdownDisplay())
+            if (Keyboard.Modifiers == ModifierKeys.None &&
+                (e.Key == Key.Home && _markdown?.TryQuoteHome() == true ||
+                 e.Key == Key.Back && _markdown?.TryBackspaceQuote() == true ||
+                 e.Key == Key.Enter && (_markdown?.TryContinueQuote() == true || TryCompleteMarkdownDisplay())))
             {
                 e.Handled = true;
                 return;
@@ -215,7 +218,7 @@ public sealed partial class LatexEditor
 
     private void UpdateMarkdownCaret() => _markdown?.MoveCaret(TextArea.IsKeyboardFocused ? CaretOffset : -1);
 
-    private sealed class MarkdownPresentation
+    private sealed partial class MarkdownPresentation
     {
         private const int BackgroundParseThreshold = 16000;
         private static readonly FontFamily ReadingFont = ChatReadingTypography.Family;
@@ -228,6 +231,7 @@ public sealed partial class LatexEditor
         private readonly TextDocument _document;
         private readonly string? _path;
         private readonly MarkdownElements _elements;
+        private readonly QuoteLayout _quotes;
         private readonly MarkdownTypography _typography;
         private Dictionary<DocumentLine, LineDecoration> _lines = [];
         private Dictionary<(DocumentLine First, DocumentLine Last), CollapsedLineSection> _collapsed = [];
@@ -249,6 +253,7 @@ public sealed partial class LatexEditor
             _document = editor.Document;
             _path = editor.CurrentFilePath;
             _elements = new MarkdownElements(this);
+            _quotes = new QuoteLayout(this);
             _typography = new MarkdownTypography(this);
         }
 
@@ -259,6 +264,8 @@ public sealed partial class LatexEditor
         {
             _attached = true;
             _view.ElementGenerators.Insert(0, _elements);
+            _view.ElementGenerators.Insert(0, _quotes);
+            _view.BackgroundRenderers.Add(_quotes);
             _view.LineTransformers.Add(_typography);
             _view.VisualLinesChanged += AlignFormulas;
             if (Current)
@@ -326,6 +333,7 @@ public sealed partial class LatexEditor
                 return decoration;
             }
 
+            _quotes.Nested = false;
             foreach (var block in layout.Blocks)
             {
                 var first = _document.GetLineByOffset(block.Start);
@@ -347,12 +355,17 @@ public sealed partial class LatexEditor
                     }
                     continue;
                 }
-                if (block.Kind is not (MarkdownBlockKind.Heading or MarkdownBlockKind.Code)) continue;
+                if (block.Kind is not (MarkdownBlockKind.Heading or MarkdownBlockKind.Code or MarkdownBlockKind.Quote)) continue;
                 for (var line = first; line is not null; line = line.NextLine)
                 {
                     var decoration = At(line);
                     if (block.Kind == MarkdownBlockKind.Heading) decoration.Heading = block.Level;
                     if (block.Kind == MarkdownBlockKind.Code) decoration.Code = true;
+                    if (block.Kind == MarkdownBlockKind.Quote)
+                    {
+                        if (++decoration.QuoteDepth > 1) _quotes.Nested = true;
+                        decoration.QuotePrefix = QuotePrefixLength(source.AsSpan(line.Offset, line.Length), decoration.QuoteDepth);
+                    }
                     if (line == last) break;
                 }
             }
@@ -426,7 +439,8 @@ public sealed partial class LatexEditor
 
         private static bool SamePresentation(LineDecoration old, LineDecoration next, int oldCaret, int caret)
         {
-            if (old.Heading != next.Heading || old.Code != next.Code) return false;
+            if (old.Heading != next.Heading || old.Code != next.Code ||
+                old.QuoteDepth != next.QuoteDepth || old.QuotePrefix != next.QuotePrefix) return false;
             if (old.Rich is { } rich)
                 return next.Rich is { } current && current.First == rich.First && current.Last == rich.Last &&
                     current.Source == rich.Source && current.Decoration.Value == rich.Decoration.Value && (!rich.RevealOnCaret ||
@@ -966,6 +980,8 @@ public sealed partial class LatexEditor
                 .OfType<InlineObjectElement>().Select(item => item.Element).ToArray() : [];
             ClearCollapsed();
             _view.ElementGenerators.Remove(_elements);
+            _view.ElementGenerators.Remove(_quotes);
+            _view.BackgroundRenderers.Remove(_quotes);
             _view.LineTransformers.Remove(_typography);
             _view.VisualLinesChanged -= AlignFormulas;
         }
@@ -977,6 +993,8 @@ public sealed partial class LatexEditor
             internal int LayoutEnd { get; } = line.EndOffset;
             internal int OffsetDelta => Line.Offset - LayoutOffset;
             internal int Heading { get; set; }
+            internal int QuoteDepth { get; set; }
+            internal int QuotePrefix { get; set; }
             internal bool Code { get; set; }
             internal RichBlock? Rich { get; set; }
             private MarkdownDocumentLayout? _layout;

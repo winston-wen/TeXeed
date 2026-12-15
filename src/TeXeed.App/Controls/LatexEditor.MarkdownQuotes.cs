@@ -1,0 +1,214 @@
+using System.Text;
+using Markdig;
+using Markdig.Syntax;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.TextFormatting;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Rendering;
+
+namespace TeXeed.App.Controls;
+
+public sealed partial class LatexEditor
+{
+    private sealed partial class MarkdownPresentation
+    {
+        private static int QuotePrefixLength(ReadOnlySpan<char> source, int depth)
+        {
+            var end = 0;
+            for (var level = 0; level < depth; level++)
+            {
+                var i = end;
+                while (i < source.Length && i - end < 3 && source[i] == ' ') i++;
+                if (i >= source.Length || source[i] != '>') break;
+                end = i + 1;
+                if (end < source.Length && source[end] is ' ' or '\t') end++;
+            }
+            return end;
+        }
+
+        internal bool TryQuoteHome()
+        {
+            if (!Current || _editor.HasMultipleCarets) return false;
+            var line = _document.GetLineByOffset(_editor.CaretOffset);
+            if (_lines.GetValueOrDefault(line) is not { QuotePrefix: > 0, Code: false } info) return false;
+            var visual = _view.GetOrConstructVisualLine(line);
+            var caret = _editor.TextArea.Caret;
+            if (visual.GetTextLine(caret.VisualColumn, caret.Position.IsAtEndOfLine) != visual.TextLines[0]) return false;
+            _editor.TextArea.ClearSelection();
+            _editor.CaretOffset = line.Offset + info.QuotePrefix;
+            caret.BringCaretToView();
+            return true;
+        }
+
+        internal bool TryBackspaceQuote()
+        {
+            if (_editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
+            var line = _document.GetLineByOffset(_editor.CaretOffset);
+            if (!_lines.TryGetValue(line, out var info) || info.QuoteDepth == 0 ||
+                _editor.CaretOffset != line.Offset + info.QuotePrefix) return false;
+
+            if (Current && !info.Code && info.QuotePrefix > 0 && info.QuotePrefix == line.Length)
+                return TryContinueQuote();
+
+            // Only parse at a quote boundary. Markdig distinguishes lazy continuation
+            // lines from a new paragraph, a nested list and a quoted code fence.
+            var document = Markdig.Markdown.Parse(_document.Text, MarkdownDocumentLayout.Pipeline);
+            var paragraph = document.Descendants<ParagraphBlock>().FirstOrDefault(p =>
+                p.Parent is QuoteBlock && p.Span.Start <= line.EndOffset && p.Span.End >= line.Offset);
+            if (paragraph == null) return false;
+            var depth = 0;
+            for (var parent = paragraph.Parent; parent is QuoteBlock; parent = parent.Parent) depth++;
+            if (depth != info.QuoteDepth || QuotePrefixLength(_document.GetText(line), depth) != info.QuotePrefix)
+                return false;
+            var first = _document.GetLineByOffset(paragraph.Span.Start);
+            var last = _document.GetLineByOffset(paragraph.Span.End);
+            int caret;
+            if (first != line && line.PreviousLine is { } previous)
+            {
+                caret = previous.EndOffset;
+                _document.Remove(caret, _editor.CaretOffset - caret);
+            }
+            else
+            {
+                var next = new StringBuilder();
+                var outer = QuotePrefixLength(_document.GetText(line), depth - 1);
+                caret = line.Offset + outer;
+                var length = last.EndOffset - line.Offset;
+                for (var current = line; current != null; current = current.NextLine)
+                {
+                    var raw = _document.GetText(current.Offset, current == last ? current.Length : current.TotalLength);
+                    var keep = QuotePrefixLength(raw, depth - 1);
+                    next.Append(raw, 0, keep);
+                    next.Append(raw.AsSpan(QuotePrefixLength(raw, depth)));
+                    if (current == last) break;
+                }
+                _document.Replace(line.Offset, length, next.ToString());
+            }
+            _editor.CaretOffset = caret;
+            _editor.TextArea.Caret.BringCaretToView();
+            return true;
+        }
+
+        internal bool TryContinueQuote()
+        {
+            if (_editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
+            var offset = _editor.CaretOffset;
+            var line = _document.GetLineByOffset(offset);
+            var info = _lines.GetValueOrDefault(line);
+            var depth = info?.QuoteDepth ?? 0;
+            if (Current && depth == 0) return false;
+            var source = _document.GetText(line);
+            var code = info?.Code == true;
+            if (!Current)
+            {
+                if (depth == 0 && QuotePrefixLength(source, 1) == 0) return false;
+                // A fast Enter can precede the background parse of a newly typed marker.
+                depth = 0;
+                code = false;
+                foreach (var block in MarkdownDocumentLayout.Parse(_document.Text).Blocks)
+                {
+                    if (block.Start > line.EndOffset) break;
+                    if (block.End < line.Offset) continue;
+                    if (block.Kind == MarkdownBlockKind.Quote) depth++;
+                    if (block.Kind == MarkdownBlockKind.Code) code = true;
+                }
+            }
+            if (depth == 0) return false;
+            var prefix = QuotePrefixLength(source, depth);
+            if (offset < line.Offset + prefix) return false;
+            var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
+            var start = offset;
+            var count = 0;
+            string replacement;
+            if (!code && source.AsSpan(prefix).Trim().IsEmpty)
+            {
+                // Remove one level, including the empty separator of the new paragraph.
+                start = line.Offset;
+                var outer = source[..QuotePrefixLength(source, depth - 1)];
+                replacement = outer;
+                if (line.PreviousLine is { } previous && _document.GetText(previous) == source[..prefix].TrimEnd())
+                {
+                    start = previous.Offset;
+                    replacement = outer.TrimEnd() + newline + outer;
+                }
+                count = line.EndOffset - start;
+            }
+            else
+            {
+                var marker = source[..prefix];
+                var missing = depth - marker.Count(ch => ch == '>');
+                if (marker.Length > 0 && marker[^1] == '>') marker += " ";
+                if (missing > 0) marker += string.Concat(Enumerable.Repeat("> ", missing));
+                replacement = code ? newline + marker : newline + marker.TrimEnd() + newline + marker;
+            }
+            _document.Replace(start, count, replacement);
+            _editor.CaretOffset = start + replacement.Length;
+            _editor.TextArea.Caret.BringCaretToView();
+            return true;
+        }
+
+        // A lazy continuation has no physical prefix. A separate generator leaves
+        // the first source character available to the inline renderer at offset 0.
+        private sealed class QuoteLayout(MarkdownPresentation owner) : VisualLineElementGenerator, IBackgroundRenderer
+        {
+            private LineDecoration? _line;
+
+            public override void StartGeneration(ITextRunConstructionContext context)
+            {
+                base.StartGeneration(context);
+                _line = owner.Current ? owner._lines.GetValueOrDefault(context.VisualLine.FirstDocumentLine) : null;
+            }
+
+            public override int GetFirstInterestedOffset(int startOffset) =>
+                _line is { QuoteDepth: > 0 } && startOffset == _line.Line.Offset ? startOffset : -1;
+
+            public override VisualLineElement? ConstructElement(int offset)
+            {
+                if (_line is not { } line) return null;
+                _line = null;
+                return new Indent(line.QuotePrefix, Width(line.QuoteDepth));
+            }
+
+            private double Width(int depth) => owner.VisualSize * (3.75 + (depth - 1) * .95);
+
+            internal bool Nested { get; set; }
+            public KnownLayer Layer => KnownLayer.Background;
+
+            public void Draw(TextView view, DrawingContext drawing)
+            {
+                if (!Nested || !owner.Current || !view.VisualLinesValid) return;
+                foreach (var visual in view.VisualLines)
+                {
+                    var depth = owner._lines.GetValueOrDefault(visual.FirstDocumentLine)?.QuoteDepth ?? 0;
+                    for (var level = 1; level < depth; level++)
+                        drawing.DrawRectangle(Brush("Muted"), null, new Rect(Width(level) - 2 - view.HorizontalOffset,
+                            visual.VisualTop - view.VerticalOffset, 2, visual.Height));
+                }
+            }
+
+            private sealed class Indent(int length, double width) : VisualLineElement(Math.Max(1, length), length)
+            {
+                public override bool IsWhitespace(int visualColumn) => true;
+                public override int GetVisualColumn(int relativeTextOffset) =>
+                    DocumentLength == 0 ? VisualColumn + VisualLength : base.GetVisualColumn(relativeTextOffset);
+                public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) =>
+                    new Space(VisualLength, width, TextRunProperties, context.TextView);
+            }
+
+            private sealed class Space(int length, double width, TextRunProperties properties, TextView view) : TextEmbeddedObject
+            {
+                public override LineBreakCondition BreakBefore => LineBreakCondition.BreakRestrained;
+                public override LineBreakCondition BreakAfter => LineBreakCondition.BreakRestrained;
+                public override bool HasFixedSize => true;
+                public override CharacterBufferReference CharacterBufferReference => new();
+                public override int Length => length;
+                public override TextRunProperties Properties => properties;
+                public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth) =>
+                    new(width, view.DefaultLineHeight, view.DefaultBaseline);
+                public override Rect ComputeBoundingBox(bool rightToLeft, bool sideways) => Rect.Empty;
+                public override void Draw(DrawingContext drawingContext, Point origin, bool rightToLeft, bool sideways) { }
+            }
+        }
+    }
+}

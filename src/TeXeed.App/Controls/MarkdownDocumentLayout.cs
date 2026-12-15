@@ -220,7 +220,12 @@ internal sealed class MarkdownDocumentLayout
 
         private void AddQuote(QuoteBlock quote, int start, int end)
         {
-            AddBlock(start, end, MarkdownBlockKind.Quote);
+            if (quote.Parent is MarkdownDocument or QuoteBlock)
+            {
+                AddBlock(start, end, MarkdownBlockKind.Quote);
+                return;
+            }
+            // Quotes inside list items can start after a non-whitespace marker.
             foreach (var line in quote.QuoteLines)
             {
                 if (!line.QuoteChar) continue;

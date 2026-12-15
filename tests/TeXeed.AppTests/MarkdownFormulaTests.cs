@@ -205,6 +205,99 @@ internal static partial class Program
         if (end == 0) throw new Exception("Long combined text did not wrap");
         await ClickText(editor.Document.GetLineByNumber(3).Offset + 1 + "e\u0301👩‍💻".Length);
         Capture(window, Path.Combine(output, "inline-graphemes.png"));
+        foreach (var nl in new[] { "\n", "\r\n" })
+        {
+            var sample = string.Join(nl, "正文", "", "> Alpha 引用的第一行", "没有大于号的第二行", ">",
+                "> > Bravo 嵌套", "> > Charlie 末尾", "", "后文");
+            editor.Text = sample;
+            editor.CaretOffset = 0;
+            editor.ScrollToHome();
+            await SettleMarkdownAsync(window, editor);
+            Capture(window, Path.Combine(output, "quote-nested.png"));
+            double X(int row, int column) => view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(row, column),
+                VisualYPosition.LineMiddle).X;
+            var left = X(3, 3);
+            var continuation = X(4, 1);
+            var nested = X(6, 5);
+            Console.WriteLine($"Quotes: first={left}, continuation={continuation}, nested={nested}");
+            if (Math.Abs(left - continuation) > 1 || left < 45 || nested - left is < 14 or > 24 || Math.Abs(X(7, 5) - nested) > 1)
+                throw new Exception("Quoted text margins diverged");
+            async Task EnterQuote(string expected)
+            {
+                var enter = CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent);
+                editor.TextArea.RaiseEvent(enter);
+                await SettleMarkdownAsync(window, editor);
+                if (!enter.Handled || editor.Text != expected) throw new Exception($"Quote paragraph failed: {editor.Text}");
+            }
+            editor.CaretOffset = editor.Document.GetLineByNumber(7).EndOffset;
+            var position = editor.CaretOffset;
+            await EnterQuote(sample.Insert(position, nl + "> >" + nl + "> > "));
+            await EnterQuote(sample.Insert(position, nl + ">" + nl + "> "));
+            await EnterQuote(sample.Insert(position, nl + nl));
+            editor.Undo();
+            editor.Undo();
+            editor.Undo();
+            if (editor.Text != sample) throw new Exception("Undo did not restore quote source");
+            editor.CaretOffset = editor.Document.GetLineByNumber(4).EndOffset;
+            await EnterQuote(sample.Insert(editor.CaretOffset, nl + ">" + nl + "> "));
+            editor.Undo();
+            async Task Press(int vk, int scan)
+            {
+                var old = new byte[256];
+                if (!GetKeyboardState(old)) throw new Exception("Quote keyboard unavailable");
+                try
+                {
+                    var handle = GetFocus();
+                    var state = new byte[256];
+                    var data = (scan << 16) | 1;
+                    state[vk] = 128;
+                    if (!SetKeyboardState(state) || !PostMessage(handle, 0x100, vk, data)) throw new Exception("Quote key down failed");
+                    await SettleMarkdownAsync(window, editor);
+                    state[vk] = 0;
+                    if (!SetKeyboardState(state) || !PostMessage(handle, 0x101, vk, data | unchecked((int)0xc0000000)))
+                        throw new Exception("Quote key up failed");
+                    await SettleMarkdownAsync(window, editor);
+                }
+                finally { SetKeyboardState(old); }
+            }
+            editor.CaretOffset = editor.Document.GetLineByNumber(7).EndOffset;
+            await Press(0x24, 0x147);
+            await Press(8, 14);
+            if (editor.Text != sample.Replace(nl + "> > Charlie", "Charlie") ||
+                editor.CaretOffset != editor.Text.IndexOf("Charlie", StringComparison.Ordinal))
+                throw new Exception($"Backspace did not join quote lines: {editor.CaretOffset} {editor.Text}");
+            editor.Undo();
+            editor.CaretOffset = editor.Document.GetLineByNumber(6).EndOffset;
+            await Press(0x24, 0x147);
+            await Press(8, 14);
+            if (editor.Text != sample.Replace("> > ", "> ") || editor.CaretOffset != editor.Text.IndexOf("Bravo", StringComparison.Ordinal))
+                throw new Exception($"Backspace did not outdent paragraph: {editor.CaretOffset} {editor.Text}");
+            editor.Undo();
+            editor.CaretOffset = editor.Document.GetLineByNumber(4).Offset;
+            await Press(8, 14);
+            if (editor.Text != sample.Replace(nl + "没有", "没有")) throw new Exception("Lazy quote join failed");
+            editor.Undo();
+            editor.CaretOffset = editor.Document.GetLineByNumber(7).EndOffset;
+            await Press(13, 28);
+            SendUnicodeInput(GetFocus(), 0x0102, '续', 1);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != sample.Insert(position, nl + "> >" + nl + "> > 续"))
+                throw new Exception($"Nested quote input at wrong location: {editor.Text}");
+            Capture(window, Path.Combine(output, "quote-continue.png"));
+            editor.Undo();
+            editor.Undo();
+            if (editor.Text != sample) throw new Exception("Undo changed quote delimiters");
+            editor.CaretOffset = editor.Document.GetLineByNumber(7).EndOffset;
+            await Press(13, 28);
+            await Press(8, 14);
+            if (editor.Text != sample.Insert(position, nl + ">" + nl + "> "))
+                throw new Exception($"Empty quote did not outdent: {editor.Text}");
+            editor.Text = "> 起始" + nl + "**加粗** 续行";
+            editor.CaretOffset = 0;
+            await SettleMarkdownAsync(window, editor);
+            Capture(window, Path.Combine(output, "quote-emphasis.png"));
+            if (Math.Abs(X(2, 3) - left) > 1) throw new Exception($"Quoted emphasis starts at {X(2, 3)}");
+        }
         editor.Text = text;
         await SettleMarkdownAsync(window, editor);
         Console.WriteLine("PASS: inline code wraps, numbered code scrolls with the document, edits and undoes.");
