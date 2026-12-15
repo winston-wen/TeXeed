@@ -29,11 +29,12 @@ internal sealed partial class MarkdownTableEditor : Grid
     private bool _updating;
     private (Cell Cell, Point Point)? _press;
 
-    internal MarkdownTableEditor(MarkdownTableLayout layout, FontFamily font, double fontSize, Typeface codeFace, double codeSize, string? imageBaseDirectory,
+    internal MarkdownTableEditor(MarkdownTableLayout layout, double width, FontFamily font, double fontSize, Typeface codeFace, double codeSize, string? imageBaseDirectory,
         Func<string, MarkdownTableEdit, string, bool> replace, Action<bool> undoOrRedo, Action<Key> returnToDocument, Action<string, TableChange> restructure)
     {
         _restructure = restructure;
         _layout = layout;
+        Width = width;
         _font = font;
         _fontSize = fontSize;
         _codeFace = codeFace;
@@ -251,16 +252,37 @@ internal sealed partial class MarkdownTableEditor : Grid
         {
             var standalone = parts.Length == 1;
             if (standalone) text.Padding = new Thickness(4, 0, 4, 0);
+            var width = cell.Container.ActualWidth > 0 ? cell.Container.ActualWidth : Math.Max(DefaultMinimum, Width / _layout.Columns.Count);
+            var padding = cell.Container.Padding;
+            var wrap = LikelyMultiline(parts, width - padding.Left - padding.Right - text.Padding.Left - text.Padding.Right);
+            cell.Container.HasBreaks = wrap;
             foreach (var part in parts)
             {
                 if (!part.Code) { text.Inlines.Add(new Run(part.Content)); continue; }
-                var run = new Run(part.Content) { FontFamily = _codeFace.FontFamily, FontWeight = _codeFace.Weight, FontSize = _codeSize };
+                var run = new Run(wrap ? MarkdownView.WrapCellCode(part.Content, standalone) : part.Content)
+                    { FontFamily = _codeFace.FontFamily, FontWeight = _codeFace.Weight, FontSize = _codeSize };
                 Typography.SetStylisticSet4(run, false);
                 run.SetResourceReference(TextElement.BackgroundProperty, "PanelBackground");
                 text.Inlines.Add(run);
             }
         }
         return text;
+    }
+
+    // Avoid mutating a live Run and measuring it again for obvious wraps.
+    // CellBorder checks the rendered height on every width or font change.
+    private bool LikelyMultiline(MarkdownTableCell.Part[] parts, double remaining)
+    {
+        foreach (var part in parts)
+        {
+            var half = (part.Code ? _codeSize : _fontSize) / 2;
+            foreach (var c in part.Content)
+            {
+                remaining -= c >= 0x2E80 ? 2 * half : half;
+                if (remaining < 0) return true;
+            }
+        }
+        return false;
     }
 
     private static bool NeedsMarkup(string source)

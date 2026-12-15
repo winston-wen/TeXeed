@@ -469,14 +469,17 @@ public sealed partial class LatexEditor
                     var rich = new RichBlock(first, last, block, retained is not null && content.SequenceEqual(retained)
                         ? retained : content.ToString());
                     // Schedule only as the preceding lines come into view.
-                    if (first.LineNumber > 12 &&
-                        (block.Kind == MarkdownBlockKind.Table && content.Length <= 4096 &&
-                         content.IndexOfAny('$', '\\') >= 0 && content.Count('|') <= 64 ||
+                    var smallTable = block.Kind == MarkdownBlockKind.Table && content.Length <= 4096 && content.Count('|') <= 64;
+                    var mathTable = smallTable && content.IndexOfAny('$', '\\') >= 0;
+                    var codeTable = smallTable && !mathTable && content.Contains('`');
+                    var lead = codeTable ? 8 : 12;
+                    if (first.LineNumber > lead &&
+                        (mathTable || codeTable ||
                          block.Kind == MarkdownBlockKind.Code &&
                          (content.Length <= BackgroundParseThreshold ||
                           block.Value is { Length: > 0 and <= 32 } token && _preparedLanguages is not { Count: >= 16 } &&
                           _preparedLanguages?.Contains(token) != true)))
-                        (_upcomingBlocks ??= [])[_document.GetLineByNumber(first.LineNumber - 12)] = rich;
+                        (_upcomingBlocks ??= []).TryAdd(_document.GetLineByNumber(first.LineNumber - lead), rich);
                     for (var line = first; line is not null; line = line.NextLine)
                     {
                         At(line).Rich = rich;
@@ -734,7 +737,7 @@ public sealed partial class LatexEditor
         {
             if (block.Decoration.Kind == MarkdownBlockKind.Table)
             {
-                // Build the equation cells between input events. Let the first
+                // Build small code and equation tables between input events. Let the first
                 // real measure use the live viewport, fonts and inherited styles.
                 if (block.Preview?.TryGetTarget(out _) == true) return;
                 _view.Dispatcher.InvokeAsync(() =>
@@ -865,9 +868,9 @@ public sealed partial class LatexEditor
             }
             if (decoration.Kind == MarkdownBlockKind.Table && MarkdownTableLayout.Parse(block.Source) is { } layout)
             {
-                var table = new MarkdownTableEditor(layout, ReadingFont, VisualSize, SourceFace, _editor.FontSize, Path.GetDirectoryName(_editor.CurrentFilePath),
+                var table = new MarkdownTableEditor(layout, width, ReadingFont, VisualSize, SourceFace, _editor.FontSize, Path.GetDirectoryName(_editor.CurrentFilePath),
                     (source, edit, next) => ReplaceTableCell(block, source, edit, next), UndoTable, key => LeaveBlock(block, key),
-                    (source, change) => RestructureTable(block, source, change)) { Width = width };
+                    (source, change) => RestructureTable(block, source, change));
                 preview = new Border { MaxWidth = width, Focusable = false,
                     Padding = new Thickness(0, block.First.PreviousLine is { Length: 0 } ? 12 : 28, 0, 0) };
                 table.FitColumns(preview, width);

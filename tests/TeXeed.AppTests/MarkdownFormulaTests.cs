@@ -904,6 +904,40 @@ internal static partial class Program
             editor.Text != sample.Replace('旧', '新')) throw new Exception("Mixed cell source changed on resize");
         mixedInput.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
         await SettleMarkdownAsync(window, editor);
+
+        // Combining marks overestimate the width. The measured line must win.
+        var accent = string.Concat(Enumerable.Repeat("é", 22));
+        var codeCell = $"前 `{accent}` 后";
+        var codeSample = approach + columns + "| A | " + codeCell + " | 旧 |\n\n后文";
+        editor.Document.Text = codeSample;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        editor.ScrollToLine(103);
+        await SettleMarkdownAsync(window, editor);
+        if (Descendants<MarkdownTableEditor>(editor).Any()) throw new Exception("Offscreen code table visible");
+        editor.Document.Replace(codeSample.IndexOf('旧'), 1, "新");
+        editor.ScrollToLine(111);
+        await SettleMarkdownAsync(window, editor);
+        var codeGrid = Descendants<MarkdownTableEditor>(editor).Single();
+        if (!Descendants<TextBlock>(codeGrid).Any(t => t.Text == "新"))
+            throw new Exception("Code table retained the previous document version");
+        foreach (var width in new[] { 360, 130, 360 })
+        {
+            codeGrid.ColumnDefinitions[1].Width = new GridLength(width);
+            await SettleMarkdownAsync(window, editor);
+            var run = Descendants<TextBlock>(codeGrid).SelectMany(t => t.Inlines.OfType<System.Windows.Documents.Run>())
+                .Single(r => r.Text.Replace("\u200b", "") == accent);
+            if (run.Text.Contains('\u200b') != (width == 130) || run.Text.Contains("e\u200b́"))
+                throw new Exception($"Code table wrap split combining marks or ignored width {width}");
+        }
+        Capture(window, Path.Combine(output, "table-prepared-code.png"));
+        codeGrid.FocusCell(1, 1);
+        await SettleMarkdownAsync(window, editor);
+        if (Keyboard.FocusedElement is not TextBox codeInput || codeInput.Text != codeCell ||
+            editor.Text != codeSample.Replace('旧', '新')) throw new Exception("Prepared code table changed source");
+        codeInput.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
         editor.Document.Text = text;
         await SettleMarkdownAsync(window, editor);
     }
