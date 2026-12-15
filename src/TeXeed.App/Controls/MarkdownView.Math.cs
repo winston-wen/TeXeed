@@ -169,17 +169,19 @@ public sealed partial class MarkdownView
         return owner;
     }
 
-    private void AddSlices(Span group, ChatFormula first)
+    private void AddSlices(Span group, ChatFormula first) => AddSlices(group, first, FontSize, this);
+
+    internal static void AddSlices(Span group, ChatFormula first, double fontSize, MarkdownView? selectionOwner = null)
     {
         if (first.Asset is not { InlineSlices.Count: > 1 } svg) return;
         first.SetInlineSlice(0);
         for (var i = 1; i < svg.InlineSlices.Count; i++)
         {
             var piece = new ChatFormula(first.Source, false, asset: svg);
-            piece.SetValue(TextElement.FontSizeProperty, FontSize);
+            piece.SetValue(TextElement.FontSizeProperty, fontSize);
             piece.SetInlineSlice(i);
             var inline = new InlineUIContainer(piece) { BaselineAlignment = BaselineAlignment.Baseline };
-            EnableFormulaSelection(inline, group);
+            selectionOwner?.EnableFormulaSelection(inline, group);
             group.Inlines.Add(inline);
         }
     }

@@ -72,9 +72,9 @@ internal sealed partial class MarkdownTableEditor : Grid
 
     private double DefaultMinimum => 6 * _fontSize + 18;
 
-    private async Task FitFormulaAsync(Cell cell, MarkdownView view)
+    private async Task FitFormulaAsync(Cell cell, FrameworkElement view, Task<double> measure)
     {
-        var width = await view.MinimumFormulaColumnWidthAsync();
+        var width = await measure;
         if (cell.PreviewView == view) SetFormulaWidth(cell, width);
     }
 
@@ -228,8 +228,9 @@ internal sealed partial class MarkdownTableEditor : Grid
         cell.Container.Parts = (value as MarkdownTableCell.WithCode)?.Parts;
         cell.Container.HasBreaks = false;
         var weight = cell.Header ? FontWeights.SemiBold : FontWeights.Normal;
-        if (value is not MarkdownTableCell.WithCode && (value.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&']) >= 0 || value.Text.Contains('\\')))
+        if (value is not MarkdownTableCell.WithCode && NeedsMarkup(value.Markdown))
         {
+            if (SimpleMathPreview(cell, value.Markdown, weight) is { } preview) return preview;
             var rich = new MarkdownView
             {
                 UseChatEmphasis = true, FontFamily = _font, FontSize = _fontSize, FontWeight = weight,
@@ -239,18 +240,12 @@ internal sealed partial class MarkdownTableEditor : Grid
             };
             rich.RenderTableCell(value.Markdown, cell.Alignment, _codeFace, _codeSize);
             cell.PreviewView = rich;
-            _ = FitFormulaAsync(cell, rich);
+            _ = FitFormulaAsync(cell, rich, rich.MinimumFormulaColumnWidthAsync());
             return rich;
         }
         cell.PreviewView = null;
         SetFormulaWidth(cell, 0);
-        var text = new TextBlock
-        {
-            FontFamily = _font, FontSize = _fontSize, FontWeight = weight,
-            LineHeight = AiChatTypography.LineHeight,
-            TextAlignment = cell.Alignment, TextWrapping = TextWrapping.Wrap,
-            VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false
-        };
+        var text = CreateCellText(cell, weight);
         if (value is not MarkdownTableCell.WithCode { Parts: var parts }) text.Text = value.PreviewText;
         else
         {
@@ -265,6 +260,65 @@ internal sealed partial class MarkdownTableEditor : Grid
                 text.Inlines.Add(run);
             }
         }
+        return text;
+    }
+
+    private static bool NeedsMarkup(string source)
+    {
+        if (source.AsSpan().IndexOfAny("*`[<$~&\\") >= 0) return true;
+        // An underscore inside an identifier cannot open or close emphasis.
+        for (var i = source.IndexOf('_'); i >= 0; i = source.IndexOf('_', i + 1))
+            if (i == 0 || i == source.Length - 1 || !char.IsLetterOrDigit(source[i - 1]) || !char.IsLetterOrDigit(source[i + 1]))
+                return true;
+        return false;
+    }
+
+    private TextBlock? SimpleMathPreview(Cell cell, string source, FontWeight weight)
+    {
+        if (source.AsSpan().IndexOfAny('$', '\\') < 0 || source.Contains('`')) return null;
+        var math = new ChatMath { InlineOnly = true };
+        var prepared = math.Prepare(source, MarkdownDocumentLayout.Pipeline);
+        if (math.Tokens.Count == 0 || math.HasUnclosedMath || NeedsMarkup(prepared) ||
+            prepared.Any(char.IsSurrogate) || math.Tokens.Values.Any(t => t.Display || t.Reference != null)) return null;
+
+        var text = CreateCellText(cell, weight);
+        cell.PreviewView = text;
+        var offset = 0;
+        foreach (var token in math.Tokens.Values)
+        {
+            if (token.OriginalOffset > offset) text.Inlines.Add(new Run(source[offset..token.OriginalOffset]));
+            text.Inlines.Add(InlineFormula(token.Source));
+            offset = token.OriginalOffset + token.OriginalLength;
+        }
+        if (offset < source.Length) text.Inlines.Add(new Run(source[offset..]));
+        _ = FitFormulaAsync(cell, text, MarkdownView.MinimumFormulaColumnWidthAsync(text.Inlines));
+        return text;
+    }
+
+    private Span InlineFormula(string source)
+    {
+        var group = new Span();
+        ChatFormula? formula = null;
+        // Cached assets can complete inside the constructor, before assignment.
+        formula = new ChatFormula(source, false, () =>
+        {
+            if (formula != null) MarkdownView.AddSlices(group, formula, _fontSize);
+        });
+        formula.SetValue(TextElement.FontSizeProperty, _fontSize);
+        group.Inlines.Add(new InlineUIContainer(formula) { BaselineAlignment = BaselineAlignment.Baseline });
+        MarkdownView.AddSlices(group, formula, _fontSize);
+        return group;
+    }
+
+    private TextBlock CreateCellText(Cell cell, FontWeight weight)
+    {
+        var text = new TextBlock
+        {
+            FontFamily = _font, FontSize = _fontSize, FontWeight = weight,
+            LineHeight = AiChatTypography.LineHeight,
+            TextAlignment = cell.Alignment, TextWrapping = TextWrapping.Wrap,
+            VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false
+        };
         text.SetResourceReference(TextBlock.ForegroundProperty, "EditorForeground");
         return text;
     }
@@ -519,7 +573,7 @@ internal sealed partial class MarkdownTableEditor : Grid
 
     private sealed record Cell(int Row, int Column, CellBorder Container, bool Header, TextAlignment Alignment)
     {
-        internal MarkdownView? PreviewView { get; set; }
+        internal FrameworkElement? PreviewView { get; set; }
         internal double FormulaWidth { get; set; }
     }
 }

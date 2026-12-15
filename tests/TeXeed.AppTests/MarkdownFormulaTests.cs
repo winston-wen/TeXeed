@@ -663,6 +663,8 @@ internal static partial class Program
         if (forms.Any(f => f.Error != null) || !forms.Select(f => f.Source).SequenceEqual(new[] { "a", "b", "c", "d" }))
             throw new Exception("Wrong inline math delimiters in table: " + string.Join("/", forms.Select(f => f.Source)));
         var content = (Border)table.Children[4];
+        if (content.Child is not TextBlock || ((Border)table.Children[10]).Child is not TextBlock)
+            throw new Exception("Simple table math created a separate document");
         var ys = new HashSet<int>();
         foreach (var piece in pieces)
         {
@@ -728,6 +730,20 @@ internal static partial class Program
             throw new Exception($"Stale formula minimum after shrinking, column={table.ColumnDefinitions[1].ActualWidth}, width={table.Width}");
         editor.Document.Text = text;
         await SettleMarkdownAsync(window, editor);
+        editor.Document.Text = "前文\n\n| 表头 | 样本 | 样本 |\n| --- | --- | --- |\n" +
+            "| CTR_DRBG | 384 bit（$256 + 128$） | _强调_ 与 $a$ |\n\n后文";
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var mixedTable = Descendants<MarkdownTableEditor>(editor).Single();
+        if (((Border)mixedTable.Children[3]).Child is not TextBlock { Text: "CTR_DRBG" } ||
+            ((Border)mixedTable.Children[4]).Child is not TextBlock simple ||
+            string.Concat(simple.Inlines.OfType<System.Windows.Documents.Run>().Select(r => r.Text)) != "384 bit（）" ||
+            !Descendants<ChatFormula>(simple).Any(f => f.Source == "256 + 128" && f.Error == null) ||
+            ((Border)mixedTable.Children[5]).Child is not MarkdownView styled ||
+            Descendants<ChatFormula>(styled).Single().Source != "a")
+            throw new Exception("Literal identifier, math or emphasized content lost its cell formatting");
+        Capture(window, Path.Combine(output, "table-mixed.png"));
         Console.WriteLine("PASS: table formula wrapping, four inline delimiters, code, source restoration and scroll.");
         var plain = new string('a', 96);
         var spaced = "src/a-b/ " + new string('b', 87);

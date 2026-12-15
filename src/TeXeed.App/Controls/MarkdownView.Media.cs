@@ -142,14 +142,16 @@ public sealed partial class MarkdownView
         return result;
     }
 
-    internal async Task<double> MinimumFormulaColumnWidthAsync()
+    internal Task<double> MinimumFormulaColumnWidthAsync() => _clipboardMath.Count == 0
+        ? Task.FromResult(0d) : MinimumFormulaColumnWidthAsync(_clipboardMath.Keys);
+
+    internal static async Task<double> MinimumFormulaColumnWidthAsync(IEnumerable<Inline> formulas)
     {
-        if (_clipboardMath.Count == 0) return 0;
         var pending = new List<Task>();
-        var width = TableCellWidth(_clipboardMath.Keys, 0, pending, minimumOnly: true);
+        var width = TableCellWidth(formulas, 0, pending, minimumOnly: true);
         if (pending.Count == 0) return width;
         await Task.WhenAll(pending);
-        return TableCellWidth(_clipboardMath.Keys, 0, null, minimumOnly: true);
+        return TableCellWidth(formulas, 0, null, minimumOnly: true);
     }
 
     private static double TableCellWidth(IEnumerable<Inline>? formulas, double textWidth, List<Task>? pendingMath, bool minimumOnly = false)

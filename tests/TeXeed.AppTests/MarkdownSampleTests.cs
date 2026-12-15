@@ -57,9 +57,12 @@ internal static partial class Program
         await WaitForMarkdownAssetsAsync(window, editor);
         var step = System.Windows.SystemParameters.WheelScrollLines * view.DefaultLineHeight;
         if (step <= 0 || step >= editor.ViewportHeight) throw new Exception("Sample probe requires line wheel scrolling");
-        var rows = new List<string> { "direction,step,startMs,layoutMs,bytes,offset,delta,line,moved,extent" };
+        var rows = new List<string> { "direction,step,startMs,layoutMs,bytes,offset,delta,line,moved,extent,layouts" };
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var errors = 0;
+        var layouts = 0;
+        void CountLayout(object? sender, EventArgs args) => layouts++;
+        view.VisualLinesChanged += CountLayout;
         foreach (var direction in new[] { 1, -1 })
         {
             for (var n = 0; ; n++)
@@ -68,6 +71,7 @@ internal static partial class Program
                 if (!view.VisualLinesValid) window.UpdateLayout();
                 var prior = view.VisualLines.ToDictionary(l => l.FirstDocumentLine.LineNumber, l => l.VisualTop - view.VerticalOffset);
                 var offset = view.VerticalOffset;
+                layouts = 0;
                 var start = clock.Elapsed.TotalMilliseconds;
                 var allocated = GC.GetAllocatedBytesForCurrentThread();
                 var wheel = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, -120 * direction)
@@ -85,7 +89,7 @@ internal static partial class Program
                     .MinBy(l => Math.Abs(l.VisualTop - view.VerticalOffset - editor.ViewportHeight * .4));
                 var number = line?.FirstDocumentLine.LineNumber ?? -1;
                 var moved = line == null ? double.NaN : prior[number] - line.VisualTop + view.VerticalOffset;
-                rows.Add(FormattableString.Invariant($"{direction},{n},{start:F2},{ms:F2},{bytes},{view.VerticalOffset:F2},{view.VerticalOffset-offset:F2},{number},{moved:F2},{editor.ExtentHeight:F2}"));
+                rows.Add(FormattableString.Invariant($"{direction},{n},{start:F2},{ms:F2},{bytes},{view.VerticalOffset:F2},{view.VerticalOffset-offset:F2},{number},{moved:F2},{editor.ExtentHeight:F2},{layouts}"));
                 var edge = direction > 0 ? view.VerticalOffset + editor.ViewportHeight >= editor.ExtentHeight - .1 : view.VerticalOffset <= .1;
                 if (line == null || (!edge && Math.Abs(moved * direction - step) > 1)) errors++;
                 if (edge) break;
@@ -93,6 +97,7 @@ internal static partial class Program
             }
             await Task.Delay(400);
         }
+        view.VisualLinesChanged -= CountLayout;
         File.WriteAllLines(report, rows);
         Console.WriteLine($"Sample wheel events={rows.Count - 1}, movement errors={errors}");
         if (errors > 0) throw new Exception($"Sample wheel movement mismatch, see {report}");

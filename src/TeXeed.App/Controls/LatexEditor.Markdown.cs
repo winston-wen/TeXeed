@@ -1334,8 +1334,9 @@ public sealed partial class LatexEditor
             var lines = _view.VisualLines;
             if (target >= lines[0].VisualTop) return;
             // The top row can itself be replaced when the preceding block
-            // comes into view. Follow a row in the body of the viewport.
-            var middle = _view.VerticalOffset + _view.ActualHeight / 2;
+            // comes into view. Follow the paragraph that will occupy the
+            // center after the gesture, before any formula changes its height.
+            var middle = target + _view.ActualHeight / 2;
             var anchor = lines[0];
             for (int i = 1; i < lines.Count && lines[i].VisualTop <= middle; i++)
                 anchor = lines[i];
@@ -1518,9 +1519,17 @@ public sealed partial class LatexEditor
             return -1;
         }
 
+        // TeX returns a batch one asset at a time. Share one short wait so
+        // adjacent inlines resize together, without delaying cache hits.
+        private Func<Task>? _joinBatch;
+        private Task? _formulaBatch;
+        private Task JoinFormulaBatch() => _formulaBatch is { IsCompleted: false } batch
+            ? batch : _formulaBatch = Task.Delay(12);
+
         private ChatFormula Formula(string source, bool display, ChatSvg? asset = null)
         {
-            var formula = new ChatFormula(source, display, asset: asset);
+            var formula = new ChatFormula(source, display, asset: asset,
+                joinBatch: display || asset != null ? null : _joinBatch ??= JoinFormulaBatch);
             if (display) formula.HorizontalAlignment = HorizontalAlignment.Center;
             TextElement.SetFontSize(formula, VisualSize);
             formula.SetResourceReference(TextElement.ForegroundProperty, "EditorForeground");
