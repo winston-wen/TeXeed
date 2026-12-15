@@ -266,6 +266,104 @@ internal static partial class Program
         editor.CaretOffset = 0;
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != original) throw new Exception("Project image undo failed");
+        editor.TextArea.Focus();
+        var data = new DataObject();
+        data.SetData(DataFormats.UnicodeText, "fallback");
+        var url = new Uri(Path.Combine(folder, "sample.png")).AbsoluteUri;
+        data.SetData(DataFormats.Html, "Version:1.0\r\n<html><body><!--StartFragment--><span>" +
+            $"<img title='not src=\"bad\"' alt='图 &amp; [甲]' src='{url}'/><IMG SRC=\"{url}\" alt=\"two\">" +
+            "</span><!--EndFragment--></body></html>");
+        var pair = $"![图 &amp; &#91;甲&#93;]({root}sample.png)![two]({root}sample.png)";
+        editor.Select(offset, 2);
+        var replaced = original.Remove(offset, 2).Insert(offset, pair);
+        if (!ApplicationCommands.Paste.CanExecute(data, editor.TextArea)) throw new Exception("Paste disabled");
+        ApplicationCommands.Paste.Execute(data, editor.TextArea);
+        if (editor.Text != replaced || editor.CaretOffset != offset + pair.Length)
+            throw new Exception($"Paste images over selection failed, focus={Keyboard.FocusedElement}, text={editor.Text[..Math.Min(200, editor.Text.Length)]}");
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var pictures = Descendants<MarkdownPicture>(editor).Select(p => p.Child).OfType<Image>().Where(i => i.Source != null).ToArray();
+        if (!pictures.Any(i => i.ToolTip as string == "图 & [甲]") || !pictures.Any(i => i.ToolTip as string == "two"))
+            throw new Exception("Pasted HTML lost picture or alt text");
+        var left = pictures.Single(i => i.ToolTip as string == "图 & [甲]");
+        var right = pictures.Single(i => i.ToolTip as string == "two");
+        var distance = right.TranslatePoint(new Point(), editor).X - left.TranslatePoint(new Point(), editor).X - left.ActualWidth;
+        if (distance < 4 || distance > 8) throw new Exception($"Adjacent pictures merged or separated by {distance} DIP");
+        Capture(window, Path.Combine(output, "picture-paste.png"));
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != original) throw new Exception("One undo must restore replaced text");
+        editor.Select(offset, 0);
+        if (!editor.PasteMarkdownImage(files) || editor.Text != original.Insert(offset, first + next))
+            throw new Exception("Image file paste lost order or encoding");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        editor.Select(offset, 1);
+        foreach (var html in new[] { $"before<img src='{url}'>", "<img src='https://example.org/test.png'>",
+            "<img src='file://server/private/test.png'>", $"<img data-src='{url}'>", $"<img src='{url}'><img src='missing.png'>" })
+        {
+            data.SetData(DataFormats.Html, html);
+            if (editor.PasteMarkdownImage(data) || editor.Text != original || editor.SelectionLength != 1)
+                throw new Exception("Mixed or invalid content must preserve ordinary paste");
+        }
+        var codeOffset = original.IndexOf("inline code", StringComparison.Ordinal) + 1;
+        editor.Select(codeOffset, 0);
+        if (editor.PasteMarkdownImage(files) || editor.Text != original) throw new Exception("Paste hijacked inline code");
+        editor.Select(offset, 0);
+        var selectionEnd = original.IndexOf("样例清单", StringComparison.Ordinal) + 4;
+        editor.Select(offset, selectionEnd - offset);
+        if (!editor.PasteMarkdownImage(files) || editor.Text != original.Remove(offset, selectionEnd - offset).Insert(offset, first + next))
+            throw new Exception("Cross-paragraph picture paste failed");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        editor.Select(offset, 1);
+        var assetDir = Path.Combine(folder, "assets");
+        var imageBytes = File.ReadAllBytes(file);
+        if (!Directory.Exists(assetDir) && !File.Exists(assetDir))
+        {
+            using var occupied = new FileStream(assetDir, FileMode.CreateNew, FileAccess.Write, FileShare.Delete, 1, FileOptions.DeleteOnClose);
+            var failure = "";
+            void Failed(string message) => failure = message;
+            editor.MarkdownPasteFailed += Failed;
+            try
+            {
+                if (!editor.PasteMarkdownImage(new DataObject("PNG", new MemoryStream(imageBytes))) || failure == "" ||
+                    editor.Text != original || editor.SelectionLength != 1) throw new Exception("Write failure lost selection or failed silently");
+            }
+            finally { editor.MarkdownPasteFailed -= Failed; }
+        }
+        editor.Select(offset, 0);
+        foreach (var raw in new[] { true, false })
+        {
+            using var stream = new MemoryStream(imageBytes);
+            var bitmap = new PngBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames[0];
+            var clipboard = raw ? new DataObject("PNG", stream) : new DataObject(DataFormats.Bitmap, bitmap);
+            if (!ApplicationCommands.Paste.CanExecute(clipboard, editor.TextArea)) throw new Exception("Bitmap paste disabled");
+            ApplicationCommands.Paste.Execute(clipboard, editor.TextArea);
+            var inserted = editor.Text.Substring(offset, editor.Text.Length - original.Length);
+            if (!inserted.StartsWith("![图片](assets/image-", StringComparison.Ordinal) || !inserted.EndsWith(".png)", StringComparison.Ordinal))
+                throw new Exception("No portable image reference");
+            var pngPath = Path.Combine(folder, inserted[(inserted.IndexOf('(') + 1)..^1]);
+            editor.CaretOffset = 0;
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+            if (!Descendants<MarkdownPicture>(editor).Any(p => p.SourceUri.LocalPath == Path.GetFullPath(pngPath) &&
+                p.Child is Image { Source: not null })) throw new Exception("Relative screenshot failed to preview");
+            using var saved = File.OpenRead(pngPath);
+            var frame = new PngBitmapDecoder(saved, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames[0];
+            if (frame.PixelWidth != bitmap.PixelWidth || frame.PixelHeight != bitmap.PixelHeight)
+                throw new Exception("Saved image dimensions changed");
+            editor.Undo();
+            if (editor.Text != original || !File.Exists(pngPath)) throw new Exception("Bitmap undo broke asset");
+            editor.Redo();
+            if (editor.Text != original.Insert(offset, inserted)) throw new Exception("Bitmap redo changed reference");
+            editor.Undo();
+            await SettleMarkdownAsync(window, editor);
+            editor.Select(offset, 0);
+        }
+        editor.CaretOffset = 0;
+        Console.WriteLine("PASS: HTML images, file list, PNG and bitmap paste, selection, fallback, undo and redo.");
         Console.WriteLine("PASS: file and project image drops, position, paths, paragraph, preview and undo.");
 
         foreach (var nl in new[] { "\r\n", "\n" })

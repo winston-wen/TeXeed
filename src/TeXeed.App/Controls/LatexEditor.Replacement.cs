@@ -105,12 +105,15 @@ public sealed partial class LatexEditor
             && string.Equals(CurrentFilePath, path, StringComparison.OrdinalIgnoreCase);
 
     private bool CanReplaceMatch(ReplacementMatch match)
+        => CanReplaceRange(match.Offset, match.Length, match.Replacement.Length > 0);
+
+    private bool CanReplaceRange(int offset, int length, bool insert)
     {
         var provider = TextArea.ReadOnlySectionProvider;
-        if (match.Replacement.Length > 0 && !provider.CanInsert(match.Offset)) return false;
-        if (match.Length == 0) return true;
-        var deletable = provider.GetDeletableSegments(new TextSegment { StartOffset = match.Offset, Length = match.Length }).ToArray();
-        return deletable.Length == 1 && deletable[0].Offset == match.Offset && deletable[0].Length == match.Length;
+        if (insert && !provider.CanInsert(offset)) return false;
+        if (length == 0) return true;
+        var deletable = provider.GetDeletableSegments(new TextSegment { StartOffset = offset, Length = length }).ToArray();
+        return deletable.Length == 1 && deletable[0].Offset == offset && deletable[0].Length == length;
     }
 
     private void SelectReplacementMatch(TextDocument document, string path, int offset, int length)

@@ -10,7 +10,7 @@ internal static partial class MarkdownTableClipboard
     // Unsupported structures keep the ordinary plain-text paste path.
     [GeneratedRegex("""<!--.*?-->|</?[A-Za-z][\w:-]*(?:"[^"]*"|'[^']*'|[^'"><])*>|[^<]+|<""",
         RegexOptions.Singleline | RegexOptions.NonBacktracking)]
-    private static partial Regex Tokens();
+    internal static partial Regex Tokens();
 
     [GeneratedRegex(@"\s(?:rowspan|colspan)\s*=", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Merged();

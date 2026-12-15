@@ -102,9 +102,9 @@ public sealed partial class LatexEditor
            char.IsAsciiLetter(path[0]) && path[1] == ':' &&
            Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif" or ".tif" or ".tiff" or ".ico";
 
-    private static string ImageReference(string path)
+    private static string ImageReference(string path, string? description = null)
     {
-        var alt = System.Net.WebUtility.HtmlEncode(Path.GetFileNameWithoutExtension(path))
+        var alt = System.Net.WebUtility.HtmlEncode(description ?? Path.GetFileNameWithoutExtension(path))
             .Replace("[", "&#91;").Replace("]", "&#93;");
         // Typora also treats an unmatched ')' inside an angle destination as the end.
         var target = new Uri(path).AbsoluteUri.Replace("(", "%28").Replace(")", "%29")

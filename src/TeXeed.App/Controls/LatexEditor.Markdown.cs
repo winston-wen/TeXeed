@@ -26,6 +26,7 @@ public sealed partial class LatexEditor
 
     partial void InitializeMarkdownEditing()
     {
+        EnableMarkdownImagePaste();
         PreviewDragEnter += MarkdownImageDrag;
         PreviewDragOver += MarkdownImageDrag;
         PreviewDrop += MarkdownImageDrag;
@@ -1243,6 +1244,7 @@ public sealed partial class LatexEditor
                 if (item.Kind == MarkdownInlineKind.Image)
                 {
                     preview.MaxWidth = Math.Min(320, PreviewWidth);
+                    SeparatePictures(preview, line, item);
                     if (preview.Child is MarkdownPicture picture)
                         picture.UpdateAlt(PictureAlt(_document.GetText(line.Line.Offset + column, item.Length)));
                 }
@@ -1255,10 +1257,25 @@ public sealed partial class LatexEditor
                 ? MathOpeningLength(line.Line.Offset + column) : 0;
             preview = EditableObject(content, line.Line, column + openingLength,
                 item.Kind == MarkdownInlineKind.Image ? Math.Min(320, PreviewWidth) : double.PositiveInfinity);
+            if (item.Kind == MarkdownInlineKind.Image) SeparatePictures(preview, line, item);
             (line.InlinePreviews ??= [])[column] = new(preview);
             if (content is ChatFormula formula)
                 _ = SplitFormulaAsync(formula, preview, line.Line, column, openingLength, item.Length);
             return preview;
+        }
+
+        private static void SeparatePictures(Border preview, LineDecoration line, MarkdownInlineDecoration item)
+        {
+            // Adjacent images can share a background. Separate them without
+            // inserting whitespace into the Markdown or moving a lone image.
+            var padding = default(Thickness);
+            foreach (var prior in line.Inlines)
+                if (prior.Kind == MarkdownInlineKind.Image && prior.End == item.Start)
+                {
+                    padding = new Thickness(6, 0, 0, 0);
+                    break;
+                }
+            if (preview.Padding != padding) preview.Padding = padding;
         }
 
         private int MathOpeningLength(int start) =>

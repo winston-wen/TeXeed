@@ -39,6 +39,7 @@ public partial class MainWindow
     private void WireTabEditor(LatexEditor editor)
     {
         editor.GotKeyboardFocus += (_, _) => SetActiveSource(editor);
+        editor.MarkdownPasteFailed += Status;
         editor.MarkdownLinkRequested += target => FollowMarkdownLink(editor, target);
         editor.MarkdownModeChanged += (_, _) => UpdateMarkdownChrome();
         editor.PreviewMouseDown += (_, _) => ResumeFollowFromSource(editor);
