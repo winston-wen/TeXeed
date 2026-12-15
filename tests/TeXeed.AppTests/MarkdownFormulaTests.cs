@@ -20,6 +20,20 @@ internal static partial class Program
         Keyboard.Focus(editor.TextArea);
         editor.CaretOffset = 1;
         await SettleMarkdownAsync(window, editor);
+        if (editor.VerticalScrollBarVisibility != ScrollBarVisibility.Visible)
+            throw new Exception("Long Markdown must keep a stable wrapping width");
+        var originalWidth = window.Width;
+        window.Width -= 80;
+        await SettleMarkdownAsync(window, editor);
+        editor.Document.Replace(0, editor.Document.TextLength, "短文");
+        await SettleMarkdownAsync(window, editor);
+        if (editor.VerticalScrollBarVisibility != ScrollBarVisibility.Auto || editor.ExtentHeight > editor.ViewportHeight + 1)
+            throw new Exception("Short Markdown retained the long document gutter");
+        editor.Undo();
+        window.Width = originalWidth;
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != text || editor.VerticalScrollBarVisibility != ScrollBarVisibility.Visible)
+            throw new Exception("Restoring the long document lost the stable gutter");
         editor.CaretOffset = 1;
         editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
         await SettleMarkdownAsync(window, editor);

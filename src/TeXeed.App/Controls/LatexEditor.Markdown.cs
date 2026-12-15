@@ -40,6 +40,17 @@ public sealed partial class LatexEditor
                 break;
             }
         };
+        // Auto probes the full width before reserving the scrollbar on each
+        // remeasure. That invalidates every wrapped line twice. Keep the gutter
+        // stable on long documents and let WPF decide near the fit boundary.
+        AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) =>
+        {
+            if (!IsLiveMarkdown || e.OriginalSource != ((System.Windows.Controls.Primitives.IScrollInfo)TextArea.TextView).ScrollOwner ||
+                e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0) return;
+            var mode = e.ViewportHeight > 0 && e.ExtentHeight > 2 * e.ViewportHeight
+                ? ScrollBarVisibility.Visible : ScrollBarVisibility.Auto;
+            if (VerticalScrollBarVisibility != mode) VerticalScrollBarVisibility = mode;
+        }));
         // Embedded code and other horizontal scrollers must not consume the
         // document wheel. Preserve fractional detents and consecutive events.
         PreviewMouseWheel += (_, e) =>
@@ -152,6 +163,7 @@ public sealed partial class LatexEditor
         if (IsLiveMarkdown && fixedGrid is not null) view.ElementGenerators.Remove(fixedGrid);
         else if (!IsLiveMarkdown) InitializeFixedGrid();
         TextArea.IndentationStrategy = markdown ? new DefaultIndentationStrategy() : new LatexIndentationStrategy();
+        if (!IsLiveMarkdown) VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         ShowLineNumbers = !IsLiveMarkdown;
         Options.HighlightCurrentLine = !IsLiveMarkdown;
         UpdateMarkdownPadding();
