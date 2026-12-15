@@ -110,6 +110,16 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
   pages.push(await rows.evaluateAll(nodes=>nodes.indexOf(document.activeElement)));
  }
  assert.deepEqual(pages,[1,3,5,4]);
+ const count=await rows.count();
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Enter');
+ assert(await page.locator('#bookmark-panel').isHidden());
+ await ball.click();
+ assert.equal(await rows.count(),count);
+ const temporary=page.locator('[data-remove-bookmark^="page-"]').first();
+ await temporary.press('Space');
+ assert.equal(await rows.count(),count-1);
+ assert(await page.evaluate(()=>document.activeElement.matches('.bookmark-target')));
  await order.focus();await page.keyboard.press('Alt+ArrowDown');await page.keyboard.press('Home');
  await page.keyboard.press('Escape');
  assert.equal(await page.locator('#bookmark-panel').isHidden(),true);

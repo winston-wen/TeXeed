@@ -450,9 +450,12 @@ import AppKit
         _ = table.view(atColumn: 0, row: 0, makeIfNecessary: true)
         let remove = try need(views(table).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "删除标签 Alpha" },
                               "no remove affordance for the row")
-        remove.performClick(nil)
+        _ = window.makeFirstResponder(remove)
+        table.deselectAll(nil)
+        remove.keyDown(with:try key(36,"\r",in:window))
         try await eventually("removal updated the actual bookmark list") { table.numberOfRows == 0 }
         try check(panel.isHidden == false, "removing one label closed the panel")
+        try check(search.currentEditor() === window.firstResponder,"empty list lost search focus")
         let persistedAfterDelete = try await read(root)
         try check(persistedAfterDelete.bookmarks?.contains { $0.label == "Gamma" } == true &&
                   persistedAfterDelete.bookmarks?.count == 7, "deletion changed another bookmark")

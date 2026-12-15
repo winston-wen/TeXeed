@@ -3673,3 +3673,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 379 对齐书签行和移除按钮的键盘遍历
 
 从排序框按 Tab 进入列表选中行，再进入该行的 ×，接着进入阅读区。Shift+Tab 由按钮返回列表，再返回排序框。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-row-focus-20261215/)
+
+### macOS 0.6.42 build 380 对齐书签移除键和操作后焦点
+
+聚焦 × 时，Enter 优先打开已选书签，未选择时执行移除。空格和点击执行移除。仍有结果时聚焦列表，空列表回搜索框。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-remove-return-20261215/)

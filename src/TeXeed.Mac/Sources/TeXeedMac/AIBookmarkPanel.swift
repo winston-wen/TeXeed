@@ -403,7 +403,17 @@ import AppKit
         let id = NSUserInterfaceItemIdentifier("bookmarkRow")
         let cell = tableView.makeView(withIdentifier: id, owner: nil) as? AIBookmarkCell ?? AIBookmarkCell(frame: .zero)
         cell.identifier = id
-        cell.update(matches[row], palette: palette, onRemove: onRemove)
+        cell.update(matches[row], palette: palette) { [weak self] id in
+            guard let self else { return }
+            if matches.count > 1 { _ = window?.makeFirstResponder(table) }
+            else { _ = enterSearch() }
+            onRemove?(id)
+        }
+        cell.remove.onReturn = { [weak self] in
+            guard let self, matches.indices.contains(table.selectedRow) else { return false }
+            openRow(table.selectedRow)
+            return true
+        }
         return cell
     }
 }
@@ -560,6 +570,14 @@ import AppKit
 }
 
 @MainActor private final class BookmarkDeleteButton: AIBranchNavigationButton {
+    var onReturn: (() -> Bool)?
+    override func keyDown(with event: NSEvent) {
+        if (event.keyCode == 36 || event.keyCode == 76), !event.isARepeat,
+           event.modifierFlags.intersection([.control,.shift,.command,.option]).isEmpty,
+           onReturn?() == true { return }
+        super.keyDown(with:event)
+    }
+
     override var acceptsFirstResponder: Bool { isEnabled }
     override var handlesKeyboardActivation: Bool { true }
 }
