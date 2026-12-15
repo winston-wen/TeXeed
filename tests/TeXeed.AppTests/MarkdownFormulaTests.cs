@@ -267,7 +267,8 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             await WaitForMarkdownAssetsAsync(window, editor);
             if (doc.Text.ReplaceLineEndings("\n") != "$$\nx\n$$" || !Descendants<ChatFormula>(editor).Any(f => f.Source == "x" && f.Error == null))
-                throw new Exception("Typing into the completed display lost the live render");
+                throw new Exception($"Display completion text={doc.Text}, focus={Keyboard.FocusedElement}, render=" +
+                    string.Join(", ", Descendants<ChatFormula>(editor).Select(f => f.Source + ": " + f.Error)));
             Capture(window, Path.Combine(output, "display-completion.png"));
         }
         finally { SetKeyboardState(previousKeys); }

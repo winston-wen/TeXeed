@@ -156,14 +156,19 @@ internal static partial class Program
                 {
                     if (Environment.GetEnvironmentVariable("TEXEED_MARKDOWN_SAMPLE_DIR") is { Length: > 0 } folder)
                         await CheckMarkdownSamplesAsync(window, output, folder);
-                    else await CheckLongMarkdownFormulasAsync(window, output);
+                    else
+                    {
+                        await CheckLongMarkdownFormulasAsync(window, output);
+                        // Display editing verifies actual TeX output and needs the
+                        // same latex and dvisvgm tools as long-formula rendering.
+                        await CheckFormulaEditingAsync(window, output);
+                    }
                     await CloseAndObserveAsync(window, "Markdown formulas"); result = 0; return;
                 }
                 if (args.Contains("--markdown-document-native"))
                 {
                     await CheckMarkdownDocumentAsync(window, output);
                     await CheckMarkdownProjectAsync(window, output);
-                    await CheckFormulaEditingAsync(window, output);
                     await CheckDocumentCodeBlockAsync(window, output);
                     await CheckTableStructureAsync(window, output);
                     await CloseAndObserveAsync(window, "Markdown document"); result = 0; return;
