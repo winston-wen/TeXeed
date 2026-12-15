@@ -1,0 +1,114 @@
+[
+  {
+    "baseline": {
+      "mountMs": 38.143583,
+      "mountNetHeap": 10843232,
+      "searchNetHeap": 668704,
+      "searchRoundTripMs": 172.584125,
+      "visibleControls": 19
+    },
+    "candidate": {
+      "mountMs": 37.290125,
+      "mountNetHeap": 11303088,
+      "searchNetHeap": 695280,
+      "searchRoundTripMs": 172.832833,
+      "visibleControls": 19
+    }
+  },
+  {
+    "candidate": {
+      "mountMs": 40.9875,
+      "mountNetHeap": 9319888,
+      "searchNetHeap": 2158144,
+      "searchRoundTripMs": 171.666375,
+      "visibleControls": 19
+    },
+    "baseline": {
+      "mountMs": 39.2855,
+      "mountNetHeap": 9227312,
+      "searchNetHeap": 2161360,
+      "searchRoundTripMs": 171.017791,
+      "visibleControls": 19
+    }
+  },
+  {
+    "baseline": {
+      "mountMs": 39.2535,
+      "mountNetHeap": 10857008,
+      "searchNetHeap": 701984,
+      "searchRoundTripMs": 174.707167,
+      "visibleControls": 19
+    },
+    "candidate": {
+      "mountMs": 37.816917,
+      "mountNetHeap": 10707520,
+      "searchNetHeap": 673328,
+      "searchRoundTripMs": 169.598333,
+      "visibleControls": 19
+    }
+  },
+  {
+    "candidate": {
+      "mountMs": 37.33175,
+      "mountNetHeap": 10788864,
+      "searchNetHeap": 694368,
+      "searchRoundTripMs": 174.499,
+      "visibleControls": 19
+    },
+    "baseline": {
+      "mountMs": 37.27225,
+      "mountNetHeap": 10704880,
+      "searchNetHeap": 665472,
+      "searchRoundTripMs": 169.919625,
+      "visibleControls": 19
+    }
+  },
+  {
+    "baseline": {
+      "mountMs": 36.716958,
+      "mountNetHeap": 9394576,
+      "searchNetHeap": 2137440,
+      "searchRoundTripMs": 172.700875,
+      "visibleControls": 19
+    },
+    "candidate": {
+      "mountMs": 37.050292,
+      "mountNetHeap": 10702624,
+      "searchNetHeap": 666544,
+      "searchRoundTripMs": 173.697583,
+      "visibleControls": 19
+    }
+  },
+  {
+    "candidate": {
+      "mountMs": 36.5315,
+      "mountNetHeap": 9390496,
+      "searchNetHeap": 2146768,
+      "searchRoundTripMs": 170.551708,
+      "visibleControls": 19
+    },
+    "baseline": {
+      "mountMs": 37.659917,
+      "mountNetHeap": 9261392,
+      "searchNetHeap": 2144592,
+      "searchRoundTripMs": 167.929834,
+      "visibleControls": 19
+    }
+  },
+  {
+    "baseline": {
+      "mountMs": 37.36525,
+      "mountNetHeap": 10659840,
+      "searchNetHeap": 688192,
+      "searchRoundTripMs": 172.62825,
+      "visibleControls": 19
+    },
+    "candidate": {
+      "mountMs": 37.186208,
+      "mountNetHeap": 10699776,
+      "searchNetHeap": 674208,
+      "searchRoundTripMs": 168.134125,
+      "visibleControls": 19
+    }
+  }
+]

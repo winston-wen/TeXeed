@@ -1209,6 +1209,15 @@ private extension NSAttributedString.Key {
         }
     }
 
+    override func layout() {
+        super.layout()
+        // Use the navigation guide directly. Auto Layout rounds 35.29 to the backing grid.
+        if let shelf = bookmarkShelf {
+            let frame = NSRect(x:0, y:0, width:bounds.width, height:max(0,bounds.height - AIBranchNavigationBar.height))
+            if shelf.frame != frame { shelf.frame = frame }
+        }
+    }
+
     private func build() {
         let root = NSStackView()
         root.orientation = .vertical
@@ -1225,7 +1234,7 @@ private extension NSAttributedString.Key {
             relationButton.nextKeyView = sourceButton
             sourceButton.nextKeyView = downstreamButton
             downstreamButton.nextKeyView = transcript
-            if let bookmarkShelf { addPinned(bookmarkShelf, to: self) }
+            if let shelf = bookmarkShelf { addSubview(shelf) }
         }
 
         transcript.isEditable = false

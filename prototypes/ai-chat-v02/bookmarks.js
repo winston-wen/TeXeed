@@ -1,6 +1,6 @@
 'use strict';
 (function(){
- const ball=$('bookmark-ball'),panel=$('bookmark-panel'),search=$('bookmark-search'),order=$('bookmark-sort'),list=$('bookmark-list'),chat=$('chat'),dialog=$('bookmark-dialog'),name=$('bookmark-name');
+ const canvas=$('bookmark-canvas'),ball=$('bookmark-ball'),panel=$('bookmark-panel'),search=$('bookmark-search'),order=$('bookmark-sort'),list=$('bookmark-list'),chat=$('chat'),dialog=$('bookmark-dialog'),name=$('bookmark-name');
  const orderOptions=$('bookmark-sort-options'),orderRows=[...orderOptions.querySelectorAll('[data-order]')];
  let pending=null,items=[],selected=-1,drag=null,citationScope=null;
  const active=()=>!chat.hidden&&activeView===state.active;
@@ -51,8 +51,8 @@
  function position(){
   if(!active())return;
   const pos=current().bookmarkBall||state.bookmarkBall||{x:.98,y:.45};
-  const maxX=Math.max(0,chat.clientWidth-ball.offsetWidth),maxY=Math.max(0,chat.clientHeight-ball.offsetHeight);
-  ball.style.left=(clamp(pos.x,0,1)*maxX)+'px';
+  const maxX=Math.max(0,canvas.clientWidth-ball.offsetWidth),maxY=Math.max(0,canvas.getBoundingClientRect().height-ball.offsetHeight);
+  ball.style.left=(3+clamp(pos.x,0,1)*maxX)+'px';
   ball.style.top=(clamp(pos.y,0,1)*maxY)+'px';
   placePanel();
  }
@@ -64,7 +64,7 @@
   close();
   position();
  };
- function placePanel(){if(panel.hidden)return;const bw=ball.offsetWidth,pw=panel.offsetWidth,ph=panel.offsetHeight,x=ball.offsetLeft,y=ball.offsetTop;panel.style.left=clamp(x-pw-8,6,Math.max(6,chat.clientWidth-pw-6))+'px';if(x-pw-8<6)panel.style.left=clamp(x+bw+8,6,Math.max(6,chat.clientWidth-pw-6))+'px';panel.style.top=clamp(y,6,Math.max(6,chat.clientHeight-ph-6))+'px';}
+ function placePanel(){if(panel.hidden)return;const bw=ball.offsetWidth,pw=panel.offsetWidth,ph=panel.offsetHeight,x=ball.offsetLeft,y=ball.offsetTop;panel.style.left=clamp(x-pw-8,6,Math.max(6,canvas.clientWidth-pw-6))+'px';if(x-pw-8<6)panel.style.left=clamp(x+bw+8,6,Math.max(6,canvas.clientWidth-pw-6))+'px';panel.style.top=clamp(y,6,Math.max(6,canvas.getBoundingClientRect().height-ph-6))+'px';}
  function byDocument(a,b){const left=$(a.block),right=$(b.block);if(left&&right&&left!==right){const relation=left.compareDocumentPosition(right);if(relation&Node.DOCUMENT_POSITION_FOLLOWING)return -1;if(relation&Node.DOCUMENT_POSITION_PRECEDING)return 1;}const turns=current().turns,li=turns.findIndex(t=>t.id===a.turn),ri=turns.findIndex(t=>t.id===b.turn);return li-ri||(a.offset||0)-(b.offset||0);}
  function refresh(){
   const raw=search.value.trim().toLocaleLowerCase();
@@ -279,14 +279,14 @@
  $('bookmark-selection').onclick=nameBookmark;
  $('bookmark-citation').onclick=nameBookmark;
  $('bookmark-cancel').onclick=()=>dialog.close();$('bookmark-form').onsubmit=event=>{event.preventDefault();const label=name.value.trim();if(!label||!pending)return;current().bookmarks||=[];current().bookmarks.push({...pending,id:crypto.randomUUID(),name:label});persist();dialog.close();pending=null;window.refreshUserBookmarkMarkers();};
- ball.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:ball.offsetLeft,top:ball.offsetTop,moved:false};ball.setPointerCapture(event.pointerId);});
+ ball.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:parseFloat(ball.style.left)-3,top:parseFloat(ball.style.top),moved:false};ball.setPointerCapture(event.pointerId);});
  ball.addEventListener('pointermove',event=>{
   if(!drag||drag.id!==event.pointerId)return;
   const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
   if(Math.abs(dx)>=4||Math.abs(dy)>=4)drag.moved=true;
   if(!drag.moved)return;
   close();
-  const maxX=Math.max(0,chat.clientWidth-ball.offsetWidth),maxY=Math.max(0,chat.clientHeight-ball.offsetHeight);
+  const maxX=Math.max(0,canvas.clientWidth-ball.offsetWidth),maxY=Math.max(0,canvas.getBoundingClientRect().height-ball.offsetHeight);
   current().bookmarkBall={x:maxX?clamp(drag.left+dx,0,maxX)/maxX:0,y:maxY?clamp(drag.top+dy,0,maxY)/maxY:0};
   position();
  });

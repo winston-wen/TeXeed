@@ -19,6 +19,7 @@ import AppKit
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
+        clipsToBounds = true
         isHidden = true
         ball.target = self
         ball.action = #selector(toggle)
@@ -193,11 +194,11 @@ import AppKit
                                            y: travel.height * min(1, max(0, conversation.bookmarkBallY ?? 0.45)))
         let point = NSPoint(x: min(travel.width, max(0, origin.x)), y: min(travel.height, max(0, origin.y)))
         ballOrigin = point
-        ball.frame = NSRect(origin: point, size: NSSize(width: Self.ballSize, height: Self.ballSize))
+        ball.frame = NSRect(origin: NSPoint(x:point.x + 3, y:point.y), size: NSSize(width: Self.ballSize, height: Self.ballSize))
         guard let panel, !panel.isHidden else { return }
         let width = max(0, min(360, bounds.width - 8))
         let height = max(0, min(panel.contentHeight, bounds.height - 8))
-        let left = point.x - width - 8
+        let left = ball.frame.minX - width - 8
         let x = left >= 4 ? left : min(ball.frame.maxX + 8, max(4, bounds.width - width - 4))
         panel.frame = NSRect(x: max(0, x), y: min(point.y, max(0, bounds.height - height)), width: width, height: height)
     }
@@ -205,7 +206,7 @@ import AppKit
     private var dragOrigin: NSPoint?
 
     private func dragBall(_ delta: NSPoint, ended: Bool) {
-        let start = dragOrigin ?? ball.frame.origin
+        let start = dragOrigin ?? ballOrigin ?? .zero
         dragOrigin = ended ? nil : start
         dismiss()
         ballOrigin = NSPoint(x: start.x + delta.x, y: start.y + delta.y)

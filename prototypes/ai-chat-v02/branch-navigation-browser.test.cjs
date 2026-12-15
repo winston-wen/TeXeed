@@ -176,6 +176,8 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
    await page.keyboard.press(key);assert.equal(await focus(),id);
   }
   assert.equal(await page.locator('#composer').inputValue(),'保留无轮次');
+  const ball=await page.locator('#bookmark-ball').boundingBox(),chat=await page.locator('#chat').boundingBox();
+  assert.ok(close(ball.x-chat.x,3+.98*(chat.width-36))&&close(ball.y-chat.y,35.29+.45*(chat.height-35.29-36)),JSON.stringify({ball,chat}));
   const cyclic=await page.evaluate(()=>TeXeedBranchNavigation.layout([
    {id:'a',title:'甲',branchSource:{parentId:'b'}},{id:'b',title:'乙',branchSource:{parentId:'a'}},
    {id:'other',title:'不连通'}],'a'));

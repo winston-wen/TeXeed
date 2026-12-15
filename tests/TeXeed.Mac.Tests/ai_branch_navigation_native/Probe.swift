@@ -329,6 +329,7 @@ import Darwin
                 owner.currentConversationID == "empty" && map.isEnabled && !down.isEnabled && !ball.isHiddenOrHasHiddenAncestor
             }
             pane.layoutSubtreeIfNeeded()
+            try near(frame(ball),[3 + 840 * 0.98,35.29 + (727 - 35.29 - 36) * 0.45,36,36],"bookmark canvas",tolerance:0.1)
             pane.focusComposer()
             let editor = window.firstResponder
             _ = window.makeFirstResponder(map)

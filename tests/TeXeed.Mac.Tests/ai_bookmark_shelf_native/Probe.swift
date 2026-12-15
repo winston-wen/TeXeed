@@ -66,8 +66,8 @@ import AppKit
         let ball = try need(find("TeXeed.AIBookmarkBall", in: pane, as: NSButton.self), "missing bookmark ball")
         let originalFrame = frame(ball, in: pane)
         try check(abs(originalFrame.width - 36) < 0.25 && abs(originalFrame.height - 36) < 0.25, "ball should be 36 × 36")
-        try check(abs(originalFrame.minX / (pane.bounds.width - 36) - 0.98) < 0.01 &&
-                  abs(originalFrame.minY / (pane.bounds.height - 36) - 0.45) < 0.01, "wrong default ball position")
+        try check(abs(originalFrame.minX - 3 - (pane.bounds.width - 36) * 0.98) < 0.1 &&
+                  abs(originalFrame.minY - 35.29 - (pane.bounds.height - 35.29 - 36) * 0.45) < 0.1, "wrong default ball position")
         // TeX can finish above the viewport during filtering. Track visible words across that reflow.
         func tailPosition() throws -> [CGFloat] {
             let manager = try need(reader.layoutManager, "no reading layout")
