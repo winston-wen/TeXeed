@@ -189,6 +189,12 @@ public sealed partial class LatexEditor
                 foreach (var visual in view.VisualLines)
                 {
                     var line = owner._lines.GetValueOrDefault(visual.FirstDocumentLine);
+                    if (line != null && !line.Inlines.IsEmpty)
+                    {
+                        var elements = visual.Elements;
+                        for (int i = 0; i < elements.Count; i++)
+                            if (elements[i] is InlineCodeText code) code.DrawBackground(drawing, background, view.ScrollOffset);
+                    }
                     var depth = line?.QuoteDepth ?? 0;
                     if (line is { CodeLine: > 0 })
                     {

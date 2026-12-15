@@ -348,6 +348,14 @@ internal static partial class Program
         Console.WriteLine($"Inline code first line {first.Length}, width {first.WidthIncludingTrailingWhitespace:F2} of {view.ActualWidth:F2}");
         if (wrapped.TextLines.Count < 2 || first.WidthIncludingTrailingWhitespace < view.ActualWidth - editor.GridCellWidth * 2)
             throw new Exception("Inline code moved a word to the next line leaving a visible gap");
+        var selectedStart = middle.IndexOf(token, StringComparison.Ordinal) + 45;
+        editor.Select(selectedStart, 55);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.SelectedText != token.Substring(45, 55)) throw new Exception("Wrapped code selection changed source");
+        Capture(window, Path.Combine(output, "inline-selection.png"));
+        editor.Select(0, 0);
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
         async Task ClickText(int position)
         {
             var location = editor.Document.GetLocation(position);

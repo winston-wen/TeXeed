@@ -466,7 +466,11 @@ public sealed partial class LatexEditor
                 var start = index;
                 var line = _document.GetLineByOffset(inlines[start].Start);
                 var endOffset = line.EndOffset;
-                do { index++; } while (index < inlines.Length && inlines[index].Start < endOffset);
+                do
+                {
+                    if (inlines[index].Kind == MarkdownInlineKind.Code) _quotes.HasGuides = true;
+                    index++;
+                } while (index < inlines.Length && inlines[index].Start < endOffset);
                 At(line).SetInlines(layout, start, index - start);
             }
 
@@ -1459,6 +1463,37 @@ public sealed partial class LatexEditor
         {
             private string? _text;
 
+            // Glyph bounds are stable for the lifetime of this formatted line.
+            // Reuse them when only the outer viewport offset changes.
+            private List<Rect>? _background;
+
+            internal void DrawBackground(DrawingContext drawing, Brush fill, Vector scroll)
+            {
+                var visual = ParentVisualLine;
+                if (_background == null)
+                {
+                    _background = [];
+                    var column = 0;
+                    double y = 0;
+                    foreach (var row in visual.TextLines)
+                    {
+                        int start = Math.Max(VisualColumn, column);
+                        int end = Math.Min(VisualColumn + VisualLength, column + row.Length);
+                        if (end > start)
+                        {
+                            var left = row.GetDistanceFromCharacterHit(new CharacterHit(start, 0));
+                            var right = row.GetDistanceFromCharacterHit(new CharacterHit(end - 1, 1));
+                            _background.Add(new Rect(Math.Min(left, right), y, Math.Abs(right - left), row.Height));
+                        }
+                        column += row.Length;
+                        if (column >= VisualColumn + VisualLength) break;
+                        y += row.Height;
+                    }
+                }
+                foreach (var rect in _background)
+                    drawing.DrawRoundedRectangle(fill, null, Rect.Offset(rect, -scroll.X, visual.VisualTop - scroll.Y), 3, 3);
+            }
+
             protected override VisualLineText CreateInstance(int length) => new InlineCodeText(editor, ParentVisualLine, length);
 
             public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context)
@@ -1585,8 +1620,7 @@ public sealed partial class LatexEditor
                     case MarkdownInlineKind.Code:
                         props.SetTypeface(owner.SourceFace);
                         props.SetFontRenderingEmSize(owner._editor.FontSize);
-                        if (element is InlineCodeText) element.BackgroundBrush = Brush("PanelBackground");
-                        else props.SetBackgroundBrush(Brush("PanelBackground"));
+                        if (element is not InlineCodeText) props.SetBackgroundBrush(Brush("PanelBackground"));
                         break;
                     case MarkdownInlineKind.Link:
                         props.SetForegroundBrush(Brush("Accent")); props.SetTextDecorations(TextDecorations.Underline); break;
