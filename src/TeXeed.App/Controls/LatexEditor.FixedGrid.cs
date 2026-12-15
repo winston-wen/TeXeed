@@ -17,10 +17,10 @@ public sealed partial class LatexEditor
     private readonly Dictionary<GridGlyphKey, GridGlyph> _gridGlyphs = [];
     private readonly record struct GridGlyphKey(string Text, int Cells, double CellWidth,
         Typeface Typeface, double Size, string Culture, double Dpi, Color? Color,
-        double Opacity, Brush? Brush, TextDecorationCollection? Decorations);
+        double Opacity, Brush? Brush, TextDecorationCollection? Decorations, bool InlineCode);
     private sealed record GridGlyph(DrawingGroup Drawing, double Height, double Baseline);
 
-    private GridGlyph GetGridGlyph(string text, int cells, double cellWidth, TextRunProperties properties, TextView view)
+    private GridGlyph GetGridGlyph(string text, int cells, double cellWidth, TextRunProperties properties, TextView view, bool inlineCode)
     {
         var brush = properties.ForegroundBrush;
         var solid = brush as SolidColorBrush;
@@ -29,12 +29,49 @@ public sealed partial class LatexEditor
         var culture = properties.CultureInfo ?? CultureInfo.CurrentUICulture;
         var dpi = VisualTreeHelper.GetDpi(view).PixelsPerDip;
         var key = new GridGlyphKey(text, cells, cellWidth, properties.Typeface, properties.FontRenderingEmSize,
-            culture.Name, dpi, solid?.Color, brush.Opacity, solid is null ? brush : null, decorations);
+            culture.Name, dpi, solid?.Color, brush.Opacity, solid is null ? brush : null, decorations, inlineCode);
         if (cacheable && _gridGlyphs.TryGetValue(key, out var cached)) return cached;
 
         // Own the drawing resources; freezing a cached drawing must never freeze a
         // brush supplied by the editor or a highlighting rule.
         var foreground = brush.CloneCurrentValue();
+        var glyph = inlineCode && decorations == null && text is [>= '!' and <= '~']
+            ? TryInlineGlyph(text[0], properties.Typeface, properties.FontRenderingEmSize, dpi, cellWidth, foreground)
+            : null;
+        glyph ??= ShapeGridGlyph(text, cells, cellWidth, properties, culture, dpi, foreground, decorations);
+        if (cacheable && glyph.Drawing.IsFrozen)
+        {
+            // Bound retained glyphs across documents, font choices and zoom/DPI changes.
+            if (_gridGlyphs.Count >= 4096) _gridGlyphs.Clear();
+            _gridGlyphs[key] = glyph;
+        }
+        return glyph;
+    }
+
+    // A wrapped identifier is already split into independent graphemes. For a
+    // single half-width glyph we can skip paragraph layout and outline construction.
+    private static GridGlyph? TryInlineGlyph(char value, Typeface face, double size, double dpi, double width, Brush foreground)
+    {
+        if (!face.TryGetGlyphTypeface(out var font) || font.Symbol ||
+            !font.CharacterToGlyphMap.TryGetValue(value, out var index) || index == 0 ||
+            Math.Abs(font.AdvanceWidths[index] * size - width) > .001 ||
+            font.LeftSideBearings[index] < 0 || font.RightSideBearings[index] < 0)
+            return null;
+        var baseline = font.Baseline * size;
+        var height = font.Height * size;
+        var run = new GlyphRun(font, 0, false, size, (float)dpi, [index], new Point(0, baseline),
+            [width], null, null, null, null, null, null);
+        var ink = run.ComputeInkBoundingBox();
+        if (ink.Top < -baseline || ink.Bottom > height - baseline) return null;
+        var drawing = new DrawingGroup();
+        using (var context = drawing.Open()) context.DrawGlyphRun(foreground, run);
+        if (drawing.CanFreeze) drawing.Freeze();
+        return new GridGlyph(drawing, height, baseline);
+    }
+
+    private static GridGlyph ShapeGridGlyph(string text, int cells, double cellWidth, TextRunProperties properties,
+        CultureInfo culture, double dpi, Brush foreground, TextDecorationCollection? decorations)
+    {
         var shaped = new FormattedText(text, culture, FlowDirection.LeftToRight,
             properties.Typeface, properties.FontRenderingEmSize, foreground, dpi);
         if (decorations is not null) shaped.SetTextDecorations(decorations.CloneCurrentValue());
@@ -56,14 +93,7 @@ public sealed partial class LatexEditor
             context.DrawText(shaped, new Point());
         }
         if (drawing.CanFreeze) drawing.Freeze();
-        var glyph = new GridGlyph(drawing, height, shaped.Baseline + top);
-        if (cacheable && drawing.IsFrozen)
-        {
-            // Bound retained glyphs across documents, font choices and zoom/DPI changes.
-            if (_gridGlyphs.Count >= 4096) _gridGlyphs.Clear();
-            _gridGlyphs[key] = glyph;
-        }
-        return glyph;
+        return new GridGlyph(drawing, height, shaped.Baseline + top);
     }
 
     /// <summary>The width of a half-width editing cell, in device-independent pixels.</summary>
@@ -203,7 +233,7 @@ public sealed partial class LatexEditor
                 _baseline = view.DefaultBaseline;
                 return;
             }
-            _glyph = editor.GetGridGlyph(text, cells, cellWidth, properties, view);
+            _glyph = editor.GetGridGlyph(text, cells, cellWidth, properties, view, inlineCode);
             _height = _glyph.Height;
             _baseline = _glyph.Baseline;
             foreach (var c in text)

@@ -428,6 +428,21 @@ internal static partial class Program
         Console.WriteLine($"Inline code first line {first.Length}, width {first.WidthIncludingTrailingWhitespace:F2} of {view.ActualWidth:F2}");
         if (wrapped.TextLines.Count < 2 || first.WidthIncludingTrailingWhitespace < view.ActualWidth - editor.GridCellWidth * 2)
             throw new Exception("Inline code moved a word to the next line leaving a visible gap");
+        // Validate the actual runs passed to WPF, including the transition between
+        // directly drawn letters and punctuation which may need outline fitting.
+        var runs = wrapped.TextLines.SelectMany(row => row.GetTextRunSpans())
+            .Select(span => span.Value).OfType<System.Windows.Media.TextFormatting.TextEmbeddedObject>()
+            .Where(run => run.GetType().Name == "FixedGridRun").ToArray();
+        if (runs.Length != token.Length) throw new Exception($"Inline identifier had {runs.Length} runs for {token.Length} characters");
+        var props = runs[0].Properties;
+        var reference = new System.Windows.Media.FormattedText(token, props.CultureInfo, FlowDirection.LeftToRight,
+            props.Typeface, props.FontRenderingEmSize, props.ForegroundBrush, System.Windows.Media.VisualTreeHelper.GetDpi(view).PixelsPerDip);
+        var metrics = runs.Select(run => run.Format(view.ActualWidth)).ToArray();
+        var baselineError = metrics.Max(m => Math.Abs(m.Baseline - reference.Baseline));
+        var heightError = metrics.Max(m => Math.Abs(m.Height - reference.Height));
+        Console.WriteLine($"Inline grid reference {reference.Baseline:F3}/{reference.Height:F3}, max deviations {baselineError:F3}/{heightError:F3} DIP");
+        if (baselineError > .05 || heightError > .05 || metrics.Any(m => Math.Abs(m.Width - editor.GridCellWidth) > .01))
+            throw new Exception("Inline code changed the editor font metrics or cell advance");
         var selectedStart = middle.IndexOf(token, StringComparison.Ordinal) + 45;
         editor.Select(selectedStart, 55);
         await SettleMarkdownAsync(window, editor);

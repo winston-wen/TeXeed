@@ -1654,6 +1654,7 @@ public sealed partial class LatexEditor
         private sealed class InlineCodeText(LatexEditor editor, VisualLine line, int length) : VisualLineText(line, length)
         {
             private string? _text;
+            private static readonly string[] Ascii = Enumerable.Range(32, 95).Select(i => ((char)i).ToString()).ToArray();
 
             // Glyph bounds are stable for the lifetime of this formatted line.
             // Reuse them when only the outer viewport offset changes.
@@ -1693,8 +1694,9 @@ public sealed partial class LatexEditor
                 _text ??= ParentVisualLine.Document.GetText(ParentVisualLine.StartOffset + RelativeTextOffset, DocumentLength);
                 var index = startVisualColumn - VisualColumn;
                 var count = System.Globalization.StringInfo.GetNextTextElementLength(_text, index);
-                var glyph = _text.Substring(index, count);
-                var cells = FixedGridUnicode.CellCount(glyph, index, editor.Options.IndentationSize);
+                var ascii = count == 1 && _text[index] is >= ' ' and <= '~';
+                var glyph = ascii ? Ascii[_text[index] - ' '] : _text.Substring(index, count);
+                var cells = ascii ? 1 : FixedGridUnicode.CellCount(glyph, index, editor.Options.IndentationSize);
                 return new FixedGridRun(editor, glyph, cells, editor.GridCellWidth, TextRunProperties, context.TextView, inlineCode: true);
             }
         }
