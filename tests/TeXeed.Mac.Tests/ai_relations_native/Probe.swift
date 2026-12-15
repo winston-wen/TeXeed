@@ -217,6 +217,10 @@ private struct Probe {
         scroll.reflectScrolledClipView(clip)
         canvas.mouseDown(with: mouse(at: nodePoint(1), view: canvas, clicks: 1, in: window))
         let singleClickOffset = clip.bounds.minX
+        try key(124,"\u{f703}")
+        try check(clip.bounds.minX == 16 && canvas.accessibilityValue() as? String == selected,"right arrow")
+        try key(123,"\u{f702}")
+        try check(clip.bounds.minX == 0 && window.firstResponder === canvas,"left arrow")
         var keyboard: [[String: Any]] = []
         for (code, character) in [(126 as UInt16, "\u{f700}"), (125, "\u{f701}"), (125, "\u{f701}")] {
             try key(code, character)

@@ -228,6 +228,10 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.equal(wide.scroll[3]-narrowGraph.scroll[3],12,JSON.stringify({wide,narrowGraph}));
   await long.click({position:{x:20,y:20}});
   assert.equal((await graphLayout()).x,0);
+  await page.keyboard.press('ArrowRight');
+  assert.equal((await graphLayout()).x,16);
+  await page.keyboard.press('ArrowLeft');
+  assert.equal((await graphLayout()).x,0);
   const offsets=[];
   for(const key of ['ArrowUp','ArrowDown','ArrowDown']){await page.keyboard.press(key);offsets.push((await graphLayout()).x);}
   assert.deepEqual(offsets,[22,64,106]);

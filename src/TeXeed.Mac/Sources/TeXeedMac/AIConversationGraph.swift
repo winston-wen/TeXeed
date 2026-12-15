@@ -296,6 +296,19 @@ struct AIConversationGraphLayout {
             guard !layoutData.nodes.isEmpty else { return }
             switch event.keyCode {
             case 36: open(layoutData.nodes[selected].id)
+            case 123, 124:
+                guard let scroll = enclosingScrollView, scroll.hasHorizontalScroller,
+                      event.modifierFlags.intersection([.command,.control,.shift,.option]).isEmpty else {
+                    super.keyDown(with: event)
+                    return
+                }
+                let clip = scroll.contentView
+                var target = clip.bounds
+                target.origin.x += event.keyCode == 124 ? 16 : -16
+                let origin = clip.constrainBoundsRect(target).origin
+                guard origin.x != clip.bounds.minX else { super.keyDown(with: event); return }
+                clip.scroll(to: origin)
+                scroll.reflectScrolledClipView(clip)
             case 125: select(min(selected + 1, layoutData.nodes.count - 1), reveal: true)
             case 126: select(max(selected - 1, 0), reveal: true)
             default: super.keyDown(with: event)

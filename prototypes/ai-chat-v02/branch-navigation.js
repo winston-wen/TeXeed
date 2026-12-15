@@ -163,7 +163,9 @@ window.TeXeedBranchNavigation = (() => {
    const active=rows.findIndex(row=>row.id===viewState.selected);
    select(active<0?rows.findIndex(row=>row.id===id):active);
    canvas.onkeydown=e=>{
-    if(['ArrowUp','ArrowDown'].includes(e.key)){
+    if(['ArrowLeft','ArrowRight'].includes(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+     e.preventDefault();graphScroll.scrollLeft+=e.key==='ArrowRight'?16:-16;
+    }else if(['ArrowUp','ArrowDown'].includes(e.key)){
      e.preventDefault();select(selected+(e.key==='ArrowUp'?-1:1),true);
     }else if(e.key==='Enter'&&rows[selected]){e.preventDefault();openFromNavigation(rows[selected].id);}
    };

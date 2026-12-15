@@ -3717,3 +3717,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 390 按会话字体和主题绘制书签排序选项
 
 排序项采用 12 DIP 微软雅黑或中文回退字体，左内缩 8，基线距行顶 17.95。原型同步选中和悬停色。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-order-ink-20261215/)
+
+### macOS 0.6.42 build 391 会话关系图的横向按键滚动
+
+节点保持选中时左右键按 16 DIP 水平移动。顶边有相邻分隔条时的方向焦点另行验证。[测量与回归](../tests/performance-baselines/macos-ai-graph-arrow-scroll-20261215/)
