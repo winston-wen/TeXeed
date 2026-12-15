@@ -26,6 +26,18 @@ struct AIConversationGraphLayout {
 
     let nodes: [Node]
     let routes: [Route]
+    struct Segment {
+        let from: CGPoint
+        let to: CGPoint
+        let x: CGFloat
+    }
+    struct Vertical {
+        let x: CGFloat
+        let top: CGFloat
+        var bottom: CGFloat
+    }
+    let segments: [Segment]
+    let verticals: [Vertical]
     let size: CGSize
 
     private static let firstRowY: CGFloat = 24
@@ -73,7 +85,7 @@ struct AIConversationGraphLayout {
         }
 
         guard names[focus] != nil else {
-            nodes = []; routes = []; size = CGSize(width: 360, height: 100)
+            nodes = []; routes = []; segments = []; verticals = []; size = CGSize(width: 360, height: 100)
             return
         }
         let component = distances(from: focus)
@@ -102,6 +114,25 @@ struct AIConversationGraphLayout {
                 x: CGFloat(left + min(depth[id, default: 0], 6) * 42), y: Self.firstRowY + CGFloat(index) * Self.rowStride,
                 width: 260, height: Self.nodeHeight))
         }
+        let boxes = Dictionary(uniqueKeysWithValues: nodes.map { ($0.id, $0.rect) })
+        segments = routes.compactMap { route in
+            guard let source = boxes[route.edge.source], let target = boxes[route.edge.target] else { return nil }
+            let lane = CGFloat(route.lane)
+            let offset = min(19, ceil(lane / 2) * 7) * (route.lane % 2 == 0 ? -1 : 1)
+            let same = route.edge.source == route.edge.target
+            let from = CGPoint(x: source.minX, y: same ? source.minY + source.height / 4 : source.midY + offset)
+            let to = CGPoint(x: target.minX, y: same ? target.maxY - target.height / 4 : target.midY + offset)
+            return Segment(from: from, to: to, x: min(from.x, to.x) - 18 - lane * 8)
+        }
+        // Merge overlapping verticals on the same lane. Keep every directed arrow.
+        let spans = segments.map { Vertical(x: $0.x, top: min($0.from.y, $0.to.y), bottom: max($0.from.y, $0.to.y)) }
+        var merged: [Vertical] = []
+        for span in spans.sorted(by: { $0.x == $1.x ? $0.top < $1.top : $0.x < $1.x }) {
+            if let last = merged.last, last.x == span.x, last.bottom >= span.top {
+                merged[merged.count - 1].bottom = max(last.bottom, span.bottom)
+            } else { merged.append(span) }
+        }
+        verticals = merged
         size = CGSize(width: (nodes.map { $0.rect.maxX }.max() ?? 328) + 32,
                       height: (nodes.last?.rect.maxY ?? 76) + 24)
     }
@@ -270,7 +301,6 @@ struct AIConversationGraphLayout {
 
     private final class Canvas: NSView {
         private var layoutData: AIConversationGraphLayout
-        private var boundsByID: [String: CGRect]
         private let current: String
         private let open: (String) -> Void
         private let titleFont = AIBranchNavigationTypography.microsoftYaHei(size: 15, ui: false)
@@ -279,7 +309,6 @@ struct AIConversationGraphLayout {
 
         init(layout: AIConversationGraphLayout, current: String, open: @escaping (String) -> Void) {
             layoutData = layout
-            boundsByID = Dictionary(uniqueKeysWithValues: layout.nodes.map { ($0.id, $0.rect) })
             self.current = current
             self.open = open
             selected = layout.nodes.firstIndex { $0.id == current } ?? 0
@@ -299,7 +328,6 @@ struct AIConversationGraphLayout {
         func update(_ layout: AIConversationGraphLayout) -> Bool {
             guard layout.nodes != layoutData.nodes || layout.routes.map(\.edge) != layoutData.routes.map(\.edge) else { return false }
             layoutData = layout
-            boundsByID = Dictionary(uniqueKeysWithValues: layout.nodes.map { ($0.id, $0.rect) })
             selected = layout.nodes.firstIndex { $0.id == current } ?? 0
             setFrameSize(layout.size)
             toolTip = nil
@@ -312,20 +340,16 @@ struct AIConversationGraphLayout {
             palette.chatMuted.setStroke()
             let lines = NSBezierPath()
             lines.lineWidth = 1.1
-            for route in layoutData.routes {
-                guard let source = boundsByID[route.edge.source], let target = boundsByID[route.edge.target] else { continue }
-                let lane = CGFloat(route.lane)
-                let offset = min(19, ceil(lane / 2) * 7) * (route.lane % 2 == 0 ? -1 : 1)
-                let same = route.edge.source == route.edge.target
-                let from = CGPoint(x: source.minX, y: same ? source.minY + source.height / 4 : source.midY + offset)
-                let to = CGPoint(x: target.minX, y: same ? target.maxY - target.height / 4 : target.midY + offset)
+            for line in layoutData.verticals where line.bottom + 1 >= dirtyRect.minY && line.top - 1 <= dirtyRect.maxY {
+                lines.move(to: CGPoint(x: line.x, y: line.top))
+                lines.line(to: CGPoint(x: line.x, y: line.bottom))
+            }
+            for segment in layoutData.segments {
+                let from = segment.from, to = segment.to, x = segment.x
                 // A partial redraw may cover just one wing of the arrowhead.
                 if max(from.y, to.y + 3) + 1 < dirtyRect.minY || min(from.y, to.y - 3) - 1 > dirtyRect.maxY { continue }
-                let x = min(from.x, to.x) - 18 - lane * 8
                 lines.move(to: from)
                 lines.line(to: CGPoint(x: x, y: from.y))
-                lines.move(to: CGPoint(x: x, y: from.y))
-                lines.line(to: CGPoint(x: x, y: to.y))
                 lines.move(to: CGPoint(x: x, y: to.y))
                 lines.line(to: to)
                 lines.move(to: to)

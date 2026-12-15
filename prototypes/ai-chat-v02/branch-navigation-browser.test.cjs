@@ -185,6 +185,11 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   }
   await page.evaluate(()=>{openConversation('root');openConversation('empty');});
   await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#bookmark-ball').style.left)-826.2)<.1);
+  const fan=await page.evaluate(()=>TeXeedBranchNavigation.layout([
+   {id:'a',title:'甲'},{id:'b',title:'乙',branchSource:{parentId:'a'}},
+   {id:'c',title:'丙',branchSource:{parentId:'a'}}],'a'));
+  assert.equal(fan.paths.join('').match(/V/g).length,1);
+  assert.ok(fan.paths.join('').includes('M74,51V207'));
   const cyclic=await page.evaluate(()=>TeXeedBranchNavigation.layout([
    {id:'a',title:'甲',branchSource:{parentId:'b'}},{id:'b',title:'乙',branchSource:{parentId:'a'}},
    {id:'other',title:'不连通'}],'a'));

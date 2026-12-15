@@ -124,7 +124,18 @@ private struct Probe {
             let accept = try require(views(history).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == "提交标题" },
                                      "no rename confirmation")
             accept.performClick(nil)
-            try await until("history rename updates the current graph in place") {
+            let visible = try require(views(workspace).compactMap { $0 as? AIConversationGraph }.first {
+                rootCanvas.isDescendant(of:$0)
+            }, "left graph host")
+            try await until("history rename reaches the graph's pending snapshot") {
+                let pending = Mirror(reflecting:visible).descendant("pendingRelations") as? [AIConversationRelation]
+                return pending?.contains { $0.id == "child" && $0.title == "子会话 已改名" } == true
+            }
+            rootCanvas.mouseDown(with: mouse(at:nodePoint(1),view:rootCanvas,clicks:1,in:window))
+            try check(rootCanvas.accessibilityValue() as? String == "子会话 CHILD","rename displaced active graph")
+            try clickTab(source,in:workspace)
+            try clickTab(rootGraph,in:workspace)
+            try await until("history rename updates the same graph after reactivation") {
                 let target = nodePoint(1)
                 rootCanvas.mouseDown(with: mouse(at: target, view: rootCanvas, clicks: 1, in: window))
                 return rootCanvas.accessibilityValue() as? String == "子会话 已改名"
@@ -140,7 +151,7 @@ private struct Probe {
                 return workspace.baseTabLayout[workspace.baseTabLayout.focused].active == conversation &&
                     views(pane).compactMap { $0 as? NSTextView }.contains { $0.isEditable && $0.string == "子会话草稿 C-29" }
             }
-            print("PASS fresh process restored PDF focus, switches hid background pages/status, history renamed live graph, double-click retained conversation draft")
+            print("PASS fresh process restored PDF focus, switches hid background pages/status, history rename applied on graph reactivation, double-click retained conversation draft")
             if !CommandLine.arguments.contains("--workspace-only") {
                 try await verifyToolbar(in: workspace)
             }
@@ -164,6 +175,8 @@ private struct Probe {
         let canvas = try await visibleGraph("根会话 ROOT", in: workspace)
         let graph = try require(views(workspace).compactMap { $0 as? AIConversationGraph }.first { !$0.isHiddenOrHasHiddenAncestor }, "no graph")
         let layout = try require(Mirror(reflecting: canvas).descendant("layoutData") as? AIConversationGraphLayout, "no node layout")
+        try check(layout.segments.count == 3 && layout.verticals.count == 2,"unmerged graph lanes")
+        try check(layout.verticals.contains { $0.x == 74 && $0.top == 51 && $0.bottom == 285 },"branch span")
         for (index,node) in layout.nodes.enumerated() {
             let edge = NSRect(x:node.rect.midX,y:node.rect.minY - 0.75,width:1,height:0.5)
             try check(layout.rowsForDrawing(in:edge) == index..<(index + 1),"clipped focus edge")

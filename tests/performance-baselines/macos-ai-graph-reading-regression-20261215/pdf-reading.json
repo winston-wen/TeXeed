@@ -1,0 +1,65 @@
+{
+  "hiddenReset" : {
+    "delta" : 4.8316906031686813e-12,
+    "dispatchMS" : 9.2010419999999993,
+    "hidden" : 9,
+    "page" : 9,
+    "settledLiveBytes" : -825552,
+    "settledMS" : 389.13054199999999,
+    "visible" : true,
+    "visibleControls" : 29
+  },
+  "manualZoom" : {
+    "delta" : 1.1368683772161603e-13,
+    "dispatchMS" : 8.8531250000000004,
+    "hidden" : 9,
+    "page" : 9,
+    "settledLiveBytes" : 70272,
+    "settledMS" : 388.58716700000002,
+    "visible" : true,
+    "visibleControls" : 29
+  },
+  "ordinary" : {
+    "delta" : 2.9645900236585699e-12,
+    "dispatchMS" : 7.4828330000000003,
+    "hidden" : 9,
+    "page" : 9,
+    "settledLiveBytes" : 386224,
+    "settledMS" : 387.67654199999998,
+    "visible" : true,
+    "visibleControls" : 29
+  },
+  "rapid" : {
+    "centerErrors" : [
+      4.0927261579781771e-12,
+      5.0842299458504153e-13,
+      2.0408291528629252e-12,
+      6.0425383098474015e-13,
+      8.1980744550128045e-13,
+      1.091926419138562e-12,
+      2.1570560830935251e-12,
+      8.1980744550128045e-13,
+      1.042468628537194e-11,
+      1.0679908784854851e-12,
+      7.8969401269260993e-13,
+      2.1570560830935251e-12
+    ],
+    "delaysMS" : [
+      0,
+      16,
+      40,
+      80,
+      320,
+      16,
+      0,
+      30,
+      16,
+      80,
+      40,
+      0
+    ],
+    "draftLength" : 74,
+    "page" : 11,
+    "zoom" : 1.8
+  }
+}

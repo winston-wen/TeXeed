@@ -36,12 +36,21 @@ window.TeXeedBranchNavigation = (() => {
   const left=92+Math.max(0,routes.reduce((max,r)=>Math.max(max,r.lane*8),0)-60);
   const rows=order.map((id,i)=>({id,title:nodes.get(id).title,x:left+Math.min(distance.get(id),6)*42,y:24+i*78}));
   const byId=new Map(rows.map(row=>[row.id,row]));
+  const spans=[];
   const paths=routes.map(({a,b,lane})=>{
    const from=byId.get(a),to=byId.get(b),x=Math.min(from.x,to.x)-18-lane*8;
    const offset=Math.max(-19,Math.min(19,!lane?0:(lane%2?1:-1)*Math.ceil(lane/2)*7));
    const y0=from.y+(a===b?13.5:27+offset),y1=to.y+(a===b?40.5:27+offset);
-   return `M${from.x},${y0}H${x}V${y1}H${to.x} M${to.x-5},${y1-3}L${to.x},${y1}L${to.x-5},${y1+3}`;
+   spans.push({x,top:Math.min(y0,y1),bottom:Math.max(y0,y1)});
+   return `M${from.x},${y0}H${x} M${x},${y1}H${to.x} M${to.x-5},${y1-3}L${to.x},${y1}L${to.x-5},${y1+3}`;
   });
+  const verticals=[];
+  for(const span of spans.sort((a,b)=>a.x-b.x||a.top-b.top)){
+   const last=verticals.at(-1);
+   if(last&&last.x===span.x&&last.bottom>=span.top)last.bottom=Math.max(last.bottom,span.bottom);
+   else verticals.push(span);
+  }
+  verticals.forEach((v,i)=>paths[i]+=` M${v.x},${v.top}V${v.bottom}`);
   return {rows,paths,width:Math.max(...rows.map(row=>row.x))+292,height:rows.at(-1).y+78};
  }
 

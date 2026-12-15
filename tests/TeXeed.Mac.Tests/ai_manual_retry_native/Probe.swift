@@ -129,7 +129,14 @@ import AppKit
                     retry.keyUp(with: up)
                     try check(!retry.isHighlighted && Self.button("停止", view) == nil, "Blur did not cancel Space")
                     retry.keyDown(with: down)
+                    retry.keyUp(with: up)
+                    try check(window.firstResponder === retry && !retry.isHighlighted &&
+                              Self.button("停止", view) == nil && !retry.isHiddenOrHasHiddenAncestor, "single Space")
+                    let held = try needed(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                        timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                        characters: " ", charactersIgnoringModifiers: " ", isARepeat: true, keyCode: 49), "Space repeat")
                     retry.keyDown(with: down)
+                    retry.keyDown(with: held)
                     retry.keyUp(with: up)
                     try check(window.firstResponder === retry && !retry.isHighlighted &&
                         Self.button("停止", view) == nil && !retry.isHiddenOrHasHiddenAncestor,

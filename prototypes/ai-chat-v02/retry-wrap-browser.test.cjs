@@ -46,6 +46,8 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
    window.activations=0;
    b.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();activations++},true);
   });
+  await page.keyboard.press('Space');
+  assert.equal(await page.evaluate(()=>activations),0);
   await page.keyboard.down('Space');
   await page.keyboard.down('Space');
   assert.equal(await page.evaluate(()=>activations),0);
