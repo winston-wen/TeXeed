@@ -44,10 +44,16 @@ internal static partial class Program
         window.Activate();
         Keyboard.Focus(body.TextArea);
         if (!body.TextArea.IsKeyboardFocused || GetFocus() == 0) throw new Exception("Code missing native focus");
+        // Start a fresh insertion after the pointer test, including when
+        // AvalonEdit retained a selection from the first mouse button.
+        body.Select(body.Document.TextLength, 0);
         body.CaretOffset = body.Document.TextLength;
+        await SettleMarkdownAsync(window, editor);
+        if (body.SelectionLength != 0 || body.CaretOffset != lines.Length || !body.TextArea.IsKeyboardFocused)
+            throw new Exception($"Code insertion point {body.CaretOffset}, selection {body.SelectionLength}, focus {Keyboard.FocusedElement}");
         SendUnicodeInput(GetFocus(), 0x0102, '字', 1);
         await SettleMarkdownAsync(window, editor);
-        if (!body.Text.EndsWith('字') || editor.Text != text.Replace(lines, lines + "字")) throw new Exception("Code character input failed");
+        if (!body.Text.EndsWith('字') || editor.Text != text.Replace(lines, lines + "字")) throw new Exception($"Code character input failed, body={body.Text}, document={editor.Text}, focus={Keyboard.FocusedElement}, caret={body.CaretOffset}");
         editor.Document.UndoStack.Undo();
         await SettleMarkdownAsync(window, editor);
         body.Document.Insert(body.Document.TextLength, "\r\n// 新行");
@@ -133,6 +139,21 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             if (!click.Handled || editor.CaretOffset != offset || Objects(first).Length != count - 1)
                 throw new Exception($"Formula {value} entry: expected {offset}, got {editor.CaretOffset}, objects {Objects(first).Length}");
+            if (i >= 4)
+            {
+                var last = doc.GetLineByOffset(doc.Text.IndexOf(i == 4 ? "$$" : @"\]", offset, StringComparison.Ordinal));
+                if (Objects(last.Offset).SingleOrDefault()?.Child is not ChatFormulaHost ||
+                    editor.TextArea.TextView.GetOrConstructVisualLine(last).TextLines.Count < 2)
+                    throw new Exception("Display edit lost its live preview");
+                editor.TextArea.PerformTextInput("2");
+                await SettleMarkdownAsync(window, editor);
+                if (!Descendants<ChatFormula>(editor).Any(f => f.Source == "2" + value))
+                    throw new Exception($"Display edit left a stale preview for {value}");
+                editor.Undo();
+                editor.CaretOffset = offset;
+                await SettleMarkdownAsync(window, editor);
+                await WaitForMarkdownAssetsAsync(window, editor);
+            }
             Capture(window, Path.Combine(output, $"formula-edit-{i}.png"));
             editor.CaretOffset = 1;
             await SettleMarkdownAsync(window, editor);

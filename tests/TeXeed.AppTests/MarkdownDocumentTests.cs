@@ -136,6 +136,55 @@ internal static partial class Program
             if (!ReadLine(sourceLine).Elements.OfType<InlineObjectElement>().Any())
                 throw new Exception($"No rich Markdown rendering for the block starting with {block}.");
         }
+        var imageOffset = document.Text.IndexOf("![进度图]", StringComparison.Ordinal);
+        var imageLine = document.GetLineByOffset(imageOffset).LineNumber;
+        editor.ScrollToLine(imageLine);
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var picture = (FrameworkElement)ReadLine(imageLine).Elements.OfType<InlineObjectElement>().Single().Element;
+        await MarkdownDragAsync(window, picture, new Point(20, 20), new Vector(), null);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.SelectedText != "进度图") throw new Exception($"Image click selected '{editor.SelectedText}'.");
+        editor.Select(imageOffset + 3, 0);
+        editor.CaretOffset = imageOffset + 3;
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        Capture(window, Path.Combine(output, "picture-edit.png"));
+        if (!ReadLine(imageLine).Elements.OfType<InlineObjectElement>().Any(e => e.DocumentLength == 0) ||
+            ReadLine(imageLine).TextLines.Count < 2 || !Descendants<MarkdownPicture>(editor).Any(p => p.Child is Image { Source: not null }))
+            throw new Exception("Image editing lost its preview or covered the source.");
+        editor.TextArea.PerformTextInput("新");
+        await SettleMarkdownAsync(window, editor);
+        if (!document.Text.Contains("![进新度图](sample.png)")) throw new Exception("Image source edit landed at the wrong offset.");
+        editor.Undo();
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != original || !ReadLine(imageLine).Elements.OfType<InlineObjectElement>().Any(e => e.DocumentLength > 0))
+            throw new Exception("Image undo or exit lost the rendering.");
+        var quote = document.Text.IndexOf("> 可直接", StringComparison.Ordinal);
+        var extra = string.Concat(Enumerable.Repeat("引用折行后仍应保留左侧缩进。", 48));
+        document.Insert(quote + 2, extra);
+        editor.CaretOffset = quote + 4;
+        await SettleMarkdownAsync(window, editor);
+        Capture(window, Path.Combine(output, "quote-edit.png"));
+        var wrapped = ReadLine(document.GetLineByOffset(quote).LineNumber);
+        double Margin(int row, int column) => wrapped.TextLines[row].GetDistanceFromCharacterHit(new System.Windows.Media.TextFormatting.CharacterHit(column, 0));
+        if (wrapped.TextLines.Count < 2 || Margin(0, 2) < 30 || Math.Abs(Margin(0, 2) - Margin(1, wrapped.TextLines[0].Length)) > 1)
+            throw new Exception($"Quote wrap margins differ: {Margin(0, 2)} / {Margin(1, wrapped.TextLines[0].Length)}");
+        foreach (var rightFirst in new[] { true, false })
+        {
+            var view = editor.TextArea.TextView;
+            editor.ScrollToHome();
+            await SettleMarkdownAsync(window, editor);
+            await MarkdownDragAsync(window, view, new Point(200, 255), new Vector(0, -66), rightFirst);
+            await SettleMarkdownAsync(window, editor);
+            if (view.ScrollOffset.Y < 40) throw new Exception($"Markdown body did not drag, right first={rightFirst}, y={view.ScrollOffset.Y}");
+        }
+        editor.ScrollToHome();
+        editor.Undo();
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
         var liveWidth = LineWidth(3);
         var bold = document.Text.IndexOf("粗体文字", StringComparison.Ordinal);
         editor.CaretOffset = bold + 2;

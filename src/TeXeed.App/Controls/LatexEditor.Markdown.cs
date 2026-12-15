@@ -441,6 +441,7 @@ public sealed partial class LatexEditor
             Reveals(line.LayoutOffset, line.LayoutEnd, item, caret < 0 ? -1 : caret - line.OffsetDelta);
 
         private static bool Reveals(int start, int end, MarkdownInlineDecoration item, int caret) =>
+            item is { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.QuoteIndent } ? false :
             item.RevealStart >= 0 ? caret >= item.RevealStart && caret <= item.RevealStart + item.RevealLength
                 : caret >= start && caret <= end;
 
@@ -752,6 +753,9 @@ public sealed partial class LatexEditor
                 _editor.TextArea.Focus();
                 _editor.TextArea.ClearSelection();
                 _editor.CaretOffset = line.Offset + Math.Min(line.Length, column);
+                if (_lines.GetValueOrDefault(line)?.Rich is { Decoration.Kind: MarkdownBlockKind.Image } image &&
+                    image.Source.StartsWith("![", StringComparison.Ordinal) && image.Source.IndexOf("](", StringComparison.Ordinal) is var end && end >= 2)
+                    _editor.Select(line.Offset + column + 2, end - 2);
                 _editor.UpdateMarkdownCaret();
                 e.Handled = true;
             };
@@ -864,6 +868,11 @@ public sealed partial class LatexEditor
                 if (_pieces != null && _offset == startOffset) return startOffset;
                 if (_rich is { } rich && rich.First.Offset == startOffset) return startOffset;
                 if (_line is null) return -1;
+                // A zero-length object at the end keeps the live preview below
+                // the editable source without adding a document character.
+                if (_line.Rich is { Decoration.Kind: MarkdownBlockKind.Image or MarkdownBlockKind.Math } block &&
+                    block.Last == _line.Line && block.RevealedAt(owner._caretLine?.Rich))
+                    return startOffset <= block.Last.EndOffset ? block.Last.EndOffset : -1;
                 foreach (var item in _line.Inlines)
                 {
                     if (!item.IsReplacement) continue;
@@ -879,6 +888,8 @@ public sealed partial class LatexEditor
             {
                 if (_rich is { } rich && offset == rich.First.Offset)
                     return new InlineObjectElement(rich.Last.EndOffset - offset, owner.RenderRich(rich));
+                if (_line?.Rich is { Decoration.Kind: MarkdownBlockKind.Image or MarkdownBlockKind.Math } block && offset == block.Last.EndOffset)
+                    return new PreviewRow(owner.RenderRich(block), owner._view.ActualWidth);
                 if (_item is { Kind: MarkdownInlineKind.Math } math)
                 {
                     if (_pieces == null)
@@ -896,12 +907,36 @@ public sealed partial class LatexEditor
                 return _item switch
                 {
                     { Kind: MarkdownInlineKind.Hidden } item => new HiddenMarker(item.Length),
+                    { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.QuoteIndent } indent => new QuoteIndentElement(indent.Length),
                     { Kind: MarkdownInlineKind.Marker } item => new FormattedTextElement(item.Value ?? "", item.Length),
                     { Kind: MarkdownInlineKind.Task } item => new TaskMarker(item.Value ?? "", item.Length),
                     { Kind: MarkdownInlineKind.Image } item => new InlineObjectElement(item.Length, owner.RenderInline(_line!, item)),
                     _ => null
                 };
             }
+        }
+
+        private sealed class PreviewRow(UIElement element, double width) : InlineObjectElement(0, element)
+        {
+            public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) =>
+                new PreviewRun(TextRunProperties, Element, width);
+
+            private sealed class PreviewRun(TextRunProperties properties, UIElement content, double width) : InlineObjectRun(1, properties, content)
+            {
+                public override LineBreakCondition BreakBefore => LineBreakCondition.BreakAlways;
+                public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth)
+                {
+                    var metrics = base.Format(remainingParagraphWidth);
+                    return new(Math.Max(metrics.Width, width - 1), metrics.Height, metrics.Baseline);
+                }
+            }
+        }
+
+        // Let AvalonEdit inherit the quote margin on wrapped rows while keeping
+        // the original marker at its real document offset.
+        private sealed class QuoteIndentElement(int length) : FormattedTextElement(MarkdownDocumentLayout.QuoteIndent, length)
+        {
+            public override bool IsWhitespace(int visualColumn) => true;
         }
 
         private sealed class HiddenMarker(int length) : VisualLineElement(1, length)

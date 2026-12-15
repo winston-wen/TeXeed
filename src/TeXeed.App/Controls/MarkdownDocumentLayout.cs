@@ -32,6 +32,7 @@ internal readonly record struct MarkdownHeading(int Line, int Level, string Titl
 /// <summary>Projects Markdown formatting onto the existing source offsets, without rewriting the document.</summary>
 internal sealed class MarkdownDocumentLayout
 {
+    internal const string QuoteIndent = "\u3000\u3000\u3000";
     internal static readonly MarkdownPipeline Pipeline = CreatePipeline();
 
     private static MarkdownPipeline CreatePipeline()
@@ -225,7 +226,7 @@ internal sealed class MarkdownDocumentLayout
                 if (!line.QuoteChar) continue;
                 var marker = line.TriviaBefore.End + 1;
                 if (marker >= start && marker < end && source[marker] == '>')
-                    AddInline(marker, marker + 1, MarkdownInlineKind.Marker, "▏");
+                    AddInline(marker, marker + 1, MarkdownInlineKind.Marker, QuoteIndent);
             }
         }
 
