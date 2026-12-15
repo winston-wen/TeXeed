@@ -75,15 +75,21 @@ internal static partial class Program
 
     private static void WriteMarkdownSampleImage(string path)
     {
-        var visual = new DrawingVisual();
-        using (var drawing = visual.RenderOpen())
+        // Keep the progress-bar fixture identical even without a display device.
+        const int width = 180, height = 60;
+        var data = new byte[width * height * 4];
+        for (var y = 0; y < height; y++)
+        for (var x = 0; x < width; x++)
         {
-            drawing.DrawRectangle(Brushes.AliceBlue, null, new Rect(0, 0, 180, 60));
-            drawing.DrawRectangle(Brushes.LightSteelBlue, null, new Rect(12, 24, 156, 12));
-            drawing.DrawRectangle(Brushes.SteelBlue, null, new Rect(12, 24, 110, 12));
+            var color = y is < 24 or >= 36 || x is < 12 or >= 168 ? Colors.AliceBlue
+                : x < 122 ? Colors.SteelBlue : Colors.LightSteelBlue;
+            var offset = (y * width + x) * 4;
+            data[offset] = color.B;
+            data[offset + 1] = color.G;
+            data[offset + 2] = color.R;
+            data[offset + 3] = color.A;
         }
-        var target = new RenderTargetBitmap(180, 60, 96, 96, PixelFormats.Pbgra32);
-        target.Render(visual);
+        var target = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgra32, null, data, width * 4);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(target));
         using var stream = File.Create(path);
@@ -175,6 +181,16 @@ internal static partial class Program
         if (dimensions == null || loaded.Child is not Image { Source: { } bitmap } ||
             dimensions.Intrinsic != new Size(bitmap.Width, bitmap.Height))
             throw new Exception("Loaded Markdown image did not retain its intrinsic dimensions");
+        using (File.Open(loaded.SourceUri.LocalPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            if (bitmap is not BitmapSource { IsFrozen: true } pixels)
+                throw new Exception("Expected an independently decoded Markdown picture");
+            var bgra = new FormatConvertedBitmap(pixels, PixelFormats.Bgra32, null, 0);
+            var pixel = new byte[4];
+            bgra.CopyPixels(new Int32Rect(24, 30, 1, 1), pixel, 4, 0);
+            if (Color.FromArgb(pixel[3], pixel[2], pixel[1], pixel[0]) != Colors.SteelBlue)
+                throw new Exception("Incorrect image pixels after releasing the source file");
+        }
         var reentered = new MarkdownPicture(loaded.SourceUri, "进度图", () => { }, dimensions);
         foreach (var width in new[] { 90d, 360d })
         {

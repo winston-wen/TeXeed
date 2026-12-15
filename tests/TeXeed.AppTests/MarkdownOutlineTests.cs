@@ -38,6 +38,21 @@ internal static partial class Program
             throw new Exception("Markdown title text was interpreted as TeX in the outline.");
         editor.Undo();
         await WaitUntilAsync(() => child.Title == "样例清单", "Undo did not restore the Markdown outline heading.");
+        var folder = System.IO.Path.GetDirectoryName(file)!;
+        CheckOutlineRanges(folder);
+        await SettleMarkdownAsync(window, editor);
+        if (root.IsViewportHighlighted || !child.IsViewportHighlighted)
+            throw new Exception($"Markdown viewport lost its subsection after undo: {editor.VisibleSourceRange}");
+        CaptureOutline(outline, System.IO.Path.Combine(folder, "markdown-outline-open.png"));
+        root.IsExpanded = false;
+        await SettleMarkdownAsync(window, editor);
+        if (!root.IsViewportHighlighted || child.IsViewportHighlighted)
+            throw new Exception("Folding the Markdown outline did not transfer viewport highlighting");
+        CaptureOutline(outline, System.IO.Path.Combine(folder, "markdown-outline-folded.png"));
+        root.IsExpanded = true;
+        await SettleMarkdownAsync(window, editor);
+        if (root.IsViewportHighlighted || !child.IsViewportHighlighted)
+            throw new Exception("Reopening the Markdown outline left its parent highlighted");
         Console.WriteLine("PASS: Markdown outline hierarchy, heading navigation, edit refresh and literal title text.");
     }
 }

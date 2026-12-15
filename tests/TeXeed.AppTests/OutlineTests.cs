@@ -15,8 +15,69 @@ using TeXeed.Core;
 
 internal static partial class Program
 {
+    private static void RequireOutline(bool condition, string message) { if (!condition) throw new Exception(message); }
+
+    private static void CheckOutlineRanges(string directory)
+    {
+        var path = Path.Combine(directory, "outline.md");
+        var sibling = Path.Combine(directory, "other.md");
+        var outline = new DocumentOutline();
+        var tree = (TreeView)outline.FindName("Tree");
+        IndexEntry[] Entries(int offset) =>
+        [
+            new("Root", path, 2, Level: 1),
+            new("Group", path, 5, Level: 2),
+            new("Leaf", path, 9 + offset, Level: 3),
+            new("Next", path, 16 + offset, Level: 2),
+            new("Other", sibling, 2, Level: 1)
+        ];
+        outline.Update(Entries(0), path, [new("todo", path, 12)]);
+        var root = (OutlineNode)tree.Items[0];
+        var other = (OutlineNode)tree.Items[1];
+        var group = root.Children[0];
+        var leaf = group.Children[0];
+        var next = root.Children[1];
+        var nodes = new[] { root, group, leaf, next, other };
+        void Expect(params OutlineNode[] expected) =>
+            RequireOutline(nodes.Where(n => n.IsViewportHighlighted).SequenceEqual(expected),
+                "Unexpected highlighted headings: " + string.Join(",", nodes.Where(n => n.IsViewportHighlighted).Select(n => n.Title)));
+
+        outline.HighlightViewport((path, 1, 1));
+        Expect();
+        outline.HighlightViewport((path.ToUpperInvariant(), 2, 8));
+        Expect(group);
+        outline.HighlightViewport((path, 2, 16));
+        Expect(leaf, next);
+        outline.MarkCaret(new(path, 12));
+        outline.HighlightViewport((path, 10, 14));
+        Expect(leaf);
+        group.IsExpanded = false;
+        Expect(group);
+        RequireOutline(group.HasCaret && group.HasTodo && !leaf.HasCaret && !leaf.HasTodo, "Folded marker ownership");
+        outline.SetFilter("Leaf");
+        Expect(leaf);
+        outline.SetFilter("Next");
+        Expect(root);
+        outline.SetFilter("");
+        Expect(group);
+        outline.SetAllExpanded(true);
+        Expect(leaf);
+        outline.Update(Entries(7), path, [new("todo", path, 17)]);
+        Expect(group);
+        RequireOutline(group.HasCaret && !group.HasTodo && !leaf.HasCaret && leaf.HasTodo, "Marker refresh after line shift");
+        outline.MarkCaret(new(sibling, 2));
+        outline.HighlightViewport((sibling, 2, 2));
+        Expect(other);
+        RequireOutline(other.HasCaret && !group.HasCaret && leaf.HasTodo, "Caret move changed unrelated markers");
+        outline.HighlightViewport(null);
+        Expect();
+        outline.Update([], path);
+        RequireOutline(!other.HasCaret, "Stale caret after outline reset");
+    }
+
     private static async Task CheckOutlineAsync(MainWindow window, string output)
     {
+        CheckOutlineRanges(output);
         var settingsField = window.GetType().GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var previousSettings = (AppSettings)settingsField.GetValue(window)!;
         var previousPath = ((TexProject)Field(window, "_project")!).MainPath;
@@ -51,7 +112,6 @@ internal static partial class Program
             \end{document}
             """);
         File.WriteAllText(Path.Combine(directory, "child.tex"), "\\subsection{子文件中的独立标题}\n");
-        void RequireOutline(bool condition, string message) { if (!condition) throw new Exception(message); }
         async Task Settle()
         {
             window.UpdateLayout();

@@ -400,9 +400,19 @@ internal sealed class MarkdownPicture : Border
         using var cancellation = new CancellationTokenSource(); _loading = cancellation;
         try
         {
-            var bytes = _uri.IsFile ? await File.ReadAllBytesAsync(_uri.LocalPath, cancellation.Token)
-                : await Client.GetByteArrayAsync(_uri, cancellation.Token);
-            var bitmap = await Task.Run(() => ImagePreview.LoadBitmap(new MemoryStream(bytes)), cancellation.Token);
+            BitmapSource bitmap;
+            if (_uri.IsFile)
+            {
+                // The decoder reads the seekable file directly and closes it after
+                // OnLoad. Avoid keeping a second copy of large images in memory.
+                var path = _uri.LocalPath;
+                bitmap = await Task.Run(() => ImagePreview.LoadBitmap(File.OpenRead(path)), cancellation.Token);
+            }
+            else
+            {
+                var bytes = await Client.GetByteArrayAsync(_uri, cancellation.Token);
+                bitmap = await Task.Run(() => ImagePreview.LoadBitmap(new MemoryStream(bytes)), cancellation.Token);
+            }
             if (cancellation.IsCancellationRequested) return;
             var image = new Image { Source = bitmap, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
                 HorizontalAlignment = HorizontalAlignment.Left, ToolTip = _alt };

@@ -56,14 +56,13 @@ public partial class DocumentOutline : UserControl
         _updating = true;
         foreach (var node in _nodes.Values) node.IsExpanded = expanded;
         _updating = false;
-        RefreshHighlights();
-        RefreshMarkers();
+        RefreshVisibleHeadings();
     }
     public void SetFilter(string query)
     {
         query = query.Trim();
         if (_filter == query) return;
-        _filter = query; RefreshFilter(); RefreshHighlights(); RefreshMarkers();
+        _filter = query; RefreshFilter(); RefreshVisibleHeadings();
     }
     private void RefreshFilter()
     {
@@ -94,10 +93,17 @@ public partial class DocumentOutline : UserControl
     {
         if (string.Equals(_caret?.Path, caret?.Path, StringComparison.OrdinalIgnoreCase) && _caret?.Line == caret?.Line) return;
         _caret = caret;
-        RefreshMarkers();
+        RefreshCaret();
     }
 
-    private void RefreshMarkers()
+    private OutlineNode? _caretNode;
+    private Dictionary<string, OutlineNode[]> _byPath = new(StringComparer.OrdinalIgnoreCase);
+    private HashSet<OutlineNode> _highlighted = [];
+    private HashSet<OutlineNode> _nextHighlights = [];
+
+    // Rebuild once per outline change. Caret and viewport updates share the
+    // visible headings, including the fold and search state of the tree.
+    private void RefreshVisibleHeadings()
     {
         var visible = new List<OutlineNode>();
         void Visit(IEnumerable<OutlineNode> nodes)
@@ -109,26 +115,40 @@ public partial class DocumentOutline : UserControl
             }
         }
         Visit(_displayRoots);
-        var files = visible.GroupBy(node => node.Entry.Path, StringComparer.OrdinalIgnoreCase)
+        _byPath = visible.GroupBy(node => node.Entry.Path, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.OrderBy(node => node.Entry.Line).ToArray(), StringComparer.OrdinalIgnoreCase);
-        OutlineNode? Owner(string path, int line)
-        {
-            if (!files.TryGetValue(path, out var headings)) return null;
-            var low = 0; var high = headings.Length;
-            while (low < high)
-            {
-                var mid = (low + high) / 2;
-                if (headings[mid].Entry.Line <= line) low = mid + 1; else high = mid;
-            }
-            return low == 0 ? null : headings[low - 1];
-        }
-        var caretNode = _caret is { } caret ? Owner(caret.Path, caret.Line) : null;
+        RefreshHighlights();
+        RefreshCaret();
         var todoNodes = _todos.Select(todo => Owner(todo.Path, todo.Line)).OfType<OutlineNode>().ToHashSet();
-        foreach (var node in _nodes.Values)
+        foreach (var node in _nodes.Values) node.HasTodo = todoNodes.Contains(node);
+    }
+
+    private static int FirstAfter(OutlineNode[] headings, int line)
+    {
+        var low = 0;
+        var high = headings.Length;
+        while (low < high)
         {
-            node.HasCaret = ReferenceEquals(node, caretNode);
-            node.HasTodo = todoNodes.Contains(node);
+            var mid = low + (high - low) / 2;
+            if (headings[mid].Entry.Line <= line) low = mid + 1; else high = mid;
         }
+        return low;
+    }
+
+    private OutlineNode? Owner(string path, int line)
+    {
+        if (!_byPath.TryGetValue(path, out var headings)) return null;
+        var index = FirstAfter(headings, line) - 1;
+        return index < 0 ? null : headings[index];
+    }
+
+    private void RefreshCaret()
+    {
+        var next = _caret is { } caret ? Owner(caret.Path, caret.Line) : null;
+        if (_caretNode == next) return;
+        if (_caretNode != null) _caretNode.HasCaret = false;
+        _caretNode = next;
+        if (next != null) next.HasCaret = true;
     }
 
     public void HighlightViewport((string Path, int FirstLine, int LastLine)? range)
@@ -140,36 +160,26 @@ public partial class DocumentOutline : UserControl
 
     private void NodeChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (!_updating && e.PropertyName == nameof(OutlineNode.IsExpanded)) { RefreshHighlights(); RefreshMarkers(); }
+        if (!_updating && e.PropertyName == nameof(OutlineNode.IsExpanded)) RefreshVisibleHeadings();
     }
 
     private void RefreshHighlights()
     {
-        var active = new HashSet<OutlineNode>();
-        if (_visibleRange is { } range)
+        if (_visibleRange is { } range && _byPath.TryGetValue(range.Path, out var headings))
         {
-            var visible = new List<(OutlineNode Node, OutlineNode[] Ancestors)>();
-            void Visit(IEnumerable<OutlineNode> nodes, OutlineNode[] ancestors)
-            {
-                foreach (var node in nodes)
-                {
-                    if (string.Equals(node.Entry.Path, range.Path, StringComparison.OrdinalIgnoreCase)) visible.Add((node, ancestors));
-                    if (node.IsExpanded) Visit(node.VisibleChildren, [.. ancestors, node]);
-                }
-            }
-            Visit(_displayRoots, []);
-            // Each visible heading owns the following source up to the next visible
-            // heading. Collapsed descendants therefore belong to their visible parent.
-            var ordered = visible.OrderBy(item => item.Node.Entry.Line).ToArray();
-            for (var i = 0; i < ordered.Length; i++)
-            {
-                var end = i + 1 < ordered.Length ? ordered[i + 1].Node.Entry.Line : int.MaxValue;
-                if (ordered[i].Node.Entry.Line <= range.LastLine && end > range.FirstLine) active.Add(ordered[i].Node);
-            }
-            var ancestorsToRemove = ordered.Where(item => active.Contains(item.Node)).SelectMany(item => item.Ancestors).ToArray();
-            active.ExceptWith(ancestorsToRemove);
+            // A heading owns its following lines up to the next visible heading.
+            var first = Math.Max(0, FirstAfter(headings, range.FirstLine) - 1);
+            var end = FirstAfter(headings, range.LastLine);
+            for (var i = first; i < end; i++) _nextHighlights.Add(headings[i]);
+            for (var i = first; i < end; i++)
+                for (var parent = headings[i].OutlineParent; parent != null; parent = parent.OutlineParent)
+                    _nextHighlights.Remove(parent);
         }
-        foreach (var node in _nodes.Values) node.IsViewportHighlighted = active.Contains(node);
+        foreach (var node in _highlighted)
+            if (!_nextHighlights.Contains(node)) node.IsViewportHighlighted = false;
+        foreach (var node in _nextHighlights) node.IsViewportHighlighted = true;
+        (_highlighted, _nextHighlights) = (_nextHighlights, _highlighted);
+        _nextHighlights.Clear();
     }
 
     public void Update(IReadOnlyList<IndexEntry> entries, string mainPath, IReadOnlyList<IndexEntry>? todos = null)
@@ -216,7 +226,9 @@ public partial class DocumentOutline : UserControl
             while (parents.TryPeek(out var parent) && parent.Entry.Level >= entry.Level) parents.Pop();
             node.Update(entry, Path.GetDirectoryName(mainPath)!, parents.Count + 1);
             next.Add(key, node); children[node] = [];
-            if (parents.TryPeek(out var container)) children[container].Add(node); else roots.Add(node);
+            parents.TryPeek(out var container);
+            node.OutlineParent = container;
+            if (container != null) children[container].Add(node); else roots.Add(node);
             parents.Push(node);
         }
         foreach (var pair in children) Reconcile(pair.Key.Children, pair.Value);
@@ -225,8 +237,7 @@ public partial class DocumentOutline : UserControl
         RefreshFilter();
         foreach (var node in _nodes.Values) node.PropertyChanged += NodeChanged;
         _updating = false;
-        RefreshHighlights();
-        RefreshMarkers();
+        RefreshVisibleHeadings();
     }
 
     private static void Reconcile(ObservableCollection<OutlineNode> current, List<OutlineNode> desired)
@@ -363,6 +374,7 @@ public sealed class OutlineNode : INotifyPropertyChanged
     public string LevelLabel { get; private set; } = "h1";
     public ObservableCollection<OutlineNode> Children { get; } = [];
     public ObservableCollection<OutlineNode> VisibleChildren { get; } = [];
+    internal OutlineNode? OutlineParent { get; set; }
     internal bool IsSearchVisible { get; set; } = true;
     private bool _isExpanded = true, _isSelected, _isViewportHighlighted;
     private bool _hasCaret, _hasTodo;
