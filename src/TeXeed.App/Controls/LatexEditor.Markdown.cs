@@ -232,6 +232,7 @@ public sealed partial class LatexEditor
         private readonly string? _path;
         private readonly MarkdownElements _elements;
         private readonly QuoteLayout _quotes;
+        private DocumentLine? _pendingFenceHeader;
         private readonly MarkdownTypography _typography;
         private Dictionary<DocumentLine, LineDecoration> _lines = [];
         private Dictionary<(DocumentLine First, DocumentLine Last), CollapsedLineSection> _collapsed = [];
@@ -333,11 +334,21 @@ public sealed partial class LatexEditor
                 return decoration;
             }
 
-            _quotes.Nested = false;
+            _quotes.HasGuides = false;
+            _pendingFenceHeader = null;
             foreach (var block in layout.Blocks)
             {
                 var first = _document.GetLineByOffset(block.Start);
                 var last = _document.GetLineByOffset(block.Start + block.Length);
+                // Do not consume the following paragraphs while typing a new
+                // opener above them. Enter will insert a matching closer first.
+                if (block.OpenFence && block.Level > 0 && _layoutVersion != null && !_tableChange && _editor.TextArea.IsKeyboardFocused &&
+                    _editor.CaretOffset > first.Offset && _editor.CaretOffset <= first.EndOffset)
+                {
+                    _pendingFenceHeader = first;
+                    At(first).CodeLine = -1;
+                    continue;
+                }
                 if (block.Kind is MarkdownBlockKind.Table or MarkdownBlockKind.Math or MarkdownBlockKind.Image or MarkdownBlockKind.ThematicBreak || block is { Kind: MarkdownBlockKind.Code, Level: > 0 })
                 {
                     // A replacement can cover complete logical lines only. Leading
@@ -360,10 +371,17 @@ public sealed partial class LatexEditor
                 {
                     var decoration = At(line);
                     if (block.Kind == MarkdownBlockKind.Heading) decoration.Heading = block.Level;
-                    if (block.Kind == MarkdownBlockKind.Code) decoration.Code = true;
+                    if (block.Kind == MarkdownBlockKind.Code)
+                    {
+                        // Nested fences and indented blocks keep their original
+                        // container markers. Number the body without numbering either fence.
+                        _quotes.HasGuides = true;
+                        decoration.CodeLine = block.Fenced && (line == first || line == last && !block.OpenFence)
+                            ? -1 : line.LineNumber - first.LineNumber + (block.Fenced ? 0 : 1);
+                    }
                     if (block.Kind == MarkdownBlockKind.Quote)
                     {
-                        if (++decoration.QuoteDepth > 1) _quotes.Nested = true;
+                        if (++decoration.QuoteDepth > 1) _quotes.HasGuides = true;
                         decoration.QuotePrefix = QuotePrefixLength(source.AsSpan(line.Offset, line.Length), decoration.QuoteDepth);
                     }
                     if (line == last) break;
@@ -439,7 +457,7 @@ public sealed partial class LatexEditor
 
         private static bool SamePresentation(LineDecoration old, LineDecoration next, int oldCaret, int caret)
         {
-            if (old.Heading != next.Heading || old.Code != next.Code ||
+            if (old.Heading != next.Heading || old.CodeLine != next.CodeLine ||
                 old.QuoteDepth != next.QuoteDepth || old.QuotePrefix != next.QuotePrefix) return false;
             if (old.Rich is { } rich)
                 return next.Rich is { } current && current.First == rich.First && current.Last == rich.Last &&
@@ -491,6 +509,12 @@ public sealed partial class LatexEditor
         internal void MoveCaret(int caret)
         {
             if (!Current) return;
+            if (_pendingFenceHeader is { IsDeleted: false } header &&
+                (caret < header.Offset || caret > header.EndOffset))
+            {
+                Reparse();
+                return;
+            }
             var before = _caretLine;
             var after = LineAt(caret);
             var oldCaret = _caret;
@@ -560,7 +584,7 @@ public sealed partial class LatexEditor
                 if (preview.Child is MarkdownCodeEditor code)
                 {
                     code.Width = width;
-                    code.Sync(block.Source);
+                    code.Sync(block.Source, block.Decoration.OpenFence);
                     return preview;
                 }
                 if ((preview.Child as MarkdownTableEditor ?? (preview.Child as ScrollViewer)?.Content as MarkdownTableEditor) is { } table)
@@ -579,7 +603,7 @@ public sealed partial class LatexEditor
             }
             if (decoration.Kind == MarkdownBlockKind.Code)
             {
-                var code = new MarkdownCodeEditor(block.Source, _editor.FontFamily, _editor.FontWeight, _editor.FontSize, _editor.IsReadOnly,
+                var code = new MarkdownCodeEditor(block.Source, decoration.OpenFence, _editor.FontFamily, _editor.FontWeight, _editor.FontSize, _editor.IsReadOnly,
                     (source, offset, length, value) =>
                     {
                         if (!_attached || !Current || _editor.IsReadOnly || block.First.IsDeleted ||
@@ -650,14 +674,18 @@ public sealed partial class LatexEditor
             if (_editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
             var offset = _editor.CaretOffset;
             var line = _document.GetLineByOffset(offset);
-            if (offset != line.EndOffset || line.Length < 3 || _document.GetCharAt(line.Offset) is not ('`' or '~')) return false;
+            if (offset != line.EndOffset || line.Length < 3) return false;
+            var marker = line.Offset;
+            while (marker < offset && marker - line.Offset < 3 && _document.GetCharAt(marker) == ' ') marker++;
+            if (offset - marker < 3 || _document.GetCharAt(marker) is not ('`' or '~')) return false;
             // The layout may still describe the preceding keystroke. Only complete
             // a top-level opener with no matching closer in the current document.
             var blocks = Markdig.Markdown.Parse(_document.Text, MarkdownDocumentLayout.Pipeline);
-            var fence = blocks.OfType<Markdig.Syntax.FencedCodeBlock>().FirstOrDefault(b => b.Span.Start == line.Offset);
+            var fence = blocks.OfType<Markdig.Syntax.FencedCodeBlock>().FirstOrDefault(b => b.Span.Start == marker);
             if (fence is not { ClosingFencedCharCount: 0, OpeningFencedCharCount: >= 3 }) return false;
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
-            var suffix = newline + newline + new string(fence.FencedChar, fence.OpeningFencedCharCount);
+            var indent = new string(' ', marker - line.Offset);
+            var suffix = newline + newline + indent + new string(fence.FencedChar, fence.OpeningFencedCharCount);
             ChangeTable(() => _document.Insert(offset, suffix));
             FocusInsertedBlock(line.Offset, preview =>
             {
@@ -998,7 +1026,8 @@ public sealed partial class LatexEditor
             internal int Heading { get; set; }
             internal int QuoteDepth { get; set; }
             internal int QuotePrefix { get; set; }
-            internal bool Code { get; set; }
+            internal int CodeLine { get; set; }
+            internal bool Code => CodeLine != 0;
             internal RichBlock? Rich { get; set; }
             private MarkdownDocumentLayout? _layout;
             private int _firstInline, _inlineCount;

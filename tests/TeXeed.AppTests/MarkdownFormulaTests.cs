@@ -136,8 +136,72 @@ internal static partial class Program
             editor.Document.UndoStack.Undo();
             await SettleMarkdownAsync(window, editor);
             if (editor.Text != before) throw new Exception("Fence undo failed");
+
+            var intro = "前文" + nl + nl + "  " + header + nl;
+            foreach (var tail in new[] { "", nl + nl })
+            {
+                var content = "const a = 1;" + nl + "const b = 2;" + tail;
+                editor.Text = intro + content;
+                editor.CaretOffset = 0;
+                editor.ScrollToHome();
+                await SettleMarkdownAsync(window, editor);
+                code = Descendants<MarkdownCodeEditor>(editor).Single();
+                if (!code.Body.ShowLineNumbers || code.Body.Text != content || ((TextBlock)code.Children[0]).Text != "js")
+                    throw new Exception($"Open fence dropped text or language: {code.Body.Text}");
+                code.Body.TextArea.Focus();
+                code.Body.CaretOffset = content.Length;
+                SendUnicodeInput(GetFocus(), 0x0102, '字', 1);
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != intro + content + "字" || !code.Body.TextArea.IsKeyboardFocused)
+                    throw new Exception($"Open fence input lost last line: {editor.Text}");
+                Capture(window, Path.Combine(output, "code-open.png"));
+                editor.Document.UndoStack.Undo();
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != intro + content || code.Body.Text != content) throw new Exception("Open fence undo failed");
+                Keyboard.Focus(editor.TextArea);
+            }
+            editor.Text = "前文" + nl + nl + nl + nl + "后文";
+            editor.CaretOffset = "前文".Length + 2 * nl.Length;
+            foreach (var ch in header)
+            {
+                editor.TextArea.PerformTextInput(ch.ToString());
+                await SettleMarkdownAsync(window, editor);
+                if (Descendants<MarkdownCodeEditor>(editor).Any()) throw new Exception("Fence took over following prose before Enter");
+            }
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != created || !Descendants<MarkdownCodeEditor>(editor).Single().Body.TextArea.IsKeyboardFocused)
+                throw new Exception($"Typing an opener damaged the following prose: {editor.Text}");
+            Keyboard.Focus(editor.TextArea);
+            editor.Text = "前文" + nl + nl + "  " + header;
+            editor.CaretOffset = editor.Text.Length;
+            await SettleMarkdownAsync(window, editor);
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != "前文" + nl + nl + "  " + header + nl + nl + "  " + marker)
+                throw new Exception($"Indented opener completion failed: {editor.Text}");
         }
         Keyboard.Focus(editor.TextArea);
+        var nestedCode = string.Join("\n", "前文", "", "> ~~~js", "> let x = 1;", "> x++;", "> ~~~", "",
+            "- 列表", "", "  ~~~", "  first", "  second", "  ~~~", "", "    普通列表续段", "", "列表之外", "", "    alpha", "    beta", "", "后文");
+        editor.Text = nestedCode;
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        Capture(window, Path.Combine(output, "code-nested.png"));
+        if (editor.TextArea.TextView.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(15, 1),
+            VisualYPosition.LineMiddle).X > 1) throw new Exception("List continuation acquired code numbers");
+        foreach (var row in new[] { 4, 5, 11, 12, 19, 20 })
+        {
+            var left = editor.TextArea.TextView.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(row, row < 6 ? 3 : 1),
+                VisualYPosition.LineMiddle).X;
+            if (left < (row < 6 ? 85 : 18)) throw new Exception($"No code number gutter at {row}: {left}");
+        }
+        editor.CaretOffset = editor.Document.GetLineByNumber(4).EndOffset;
+        editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != nestedCode.Replace("> x++;", "> \n> x++;")) throw new Exception("Quoted code lost its prefix");
+        editor.Undo();
+        if (editor.Text != nestedCode) throw new Exception("Nested code undo failed");
         var prefix = "普通文本普通文本普通文本普通文本普通文本 ";
         var token = "a.b(" + new string('m', 125) + ").foo(123456789);";
         var middle = "前文\n\n" + prefix + "\x60" + token + "\x60 后文\n\n代码与链接 \u0060example(x)\u0060 和 [示例](https://example.org)\n\n末尾";

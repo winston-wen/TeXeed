@@ -161,42 +161,57 @@ public sealed partial class LatexEditor
             }
 
             public override int GetFirstInterestedOffset(int startOffset) =>
-                _line is { QuoteDepth: > 0 } && startOffset == _line.Line.Offset ? startOffset : -1;
+                _line is ({ QuoteDepth: > 0 } or { CodeLine: > 0 }) && startOffset == _line.Line.Offset ? startOffset : -1;
 
             public override VisualLineElement? ConstructElement(int offset)
             {
                 if (_line is not { } line) return null;
                 _line = null;
-                return new Indent(line.QuotePrefix, Width(line.QuoteDepth));
+                double width = line.QuoteDepth == 0 ? 0 : Width(line.QuoteDepth);
+                if (line.CodeLine > 0)
+                {
+                    var digits = Math.Max(2, 1 + (int)Math.Log10(owner._document.LineCount));
+                    width += owner._editor.GridCellWidth * digits + 6;
+                }
+                return new Indent(line.QuotePrefix, width, line.CodeLine);
             }
 
             private double Width(int depth) => owner.VisualSize * (3.75 + (depth - 1) * .95);
 
-            internal bool Nested { get; set; }
+            internal bool HasGuides { get; set; }
             public KnownLayer Layer => KnownLayer.Background;
 
             public void Draw(TextView view, DrawingContext drawing)
             {
-                if (!Nested || !owner.Current || !view.VisualLinesValid) return;
+                if (!HasGuides || !owner.Current || !view.VisualLinesValid) return;
+                var background = (Brush)view.FindResource("PanelBackground");
+                var guide = (Brush)view.FindResource("Muted");
                 foreach (var visual in view.VisualLines)
                 {
-                    var depth = owner._lines.GetValueOrDefault(visual.FirstDocumentLine)?.QuoteDepth ?? 0;
+                    var line = owner._lines.GetValueOrDefault(visual.FirstDocumentLine);
+                    var depth = line?.QuoteDepth ?? 0;
+                    if (line is { CodeLine: > 0 })
+                    {
+                        var x = depth == 0 ? 0 : Width(depth);
+                        drawing.DrawRectangle(background, null, new Rect(x - view.HorizontalOffset,
+                            visual.VisualTop - view.VerticalOffset, Math.Max(0, view.ActualWidth - x), visual.Height));
+                    }
                     for (var level = 1; level < depth; level++)
-                        drawing.DrawRectangle(Brush("Muted"), null, new Rect(Width(level) - 2 - view.HorizontalOffset,
+                        drawing.DrawRectangle(guide, null, new Rect(Width(level) - 2 - view.HorizontalOffset,
                             visual.VisualTop - view.VerticalOffset, 2, visual.Height));
                 }
             }
 
-            private sealed class Indent(int length, double width) : VisualLineElement(Math.Max(1, length), length)
+            private sealed class Indent(int length, double width, int number) : VisualLineElement(Math.Max(1, length), length)
             {
                 public override bool IsWhitespace(int visualColumn) => true;
                 public override int GetVisualColumn(int relativeTextOffset) =>
                     DocumentLength == 0 ? VisualColumn + VisualLength : base.GetVisualColumn(relativeTextOffset);
                 public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) =>
-                    new Space(VisualLength, width, TextRunProperties, context.TextView);
+                    new Space(VisualLength, width, TextRunProperties, context.TextView, number);
             }
 
-            private sealed class Space(int length, double width, TextRunProperties properties, TextView view) : TextEmbeddedObject
+            private sealed class Space(int length, double width, TextRunProperties properties, TextView view, int number) : TextEmbeddedObject
             {
                 public override LineBreakCondition BreakBefore => LineBreakCondition.BreakRestrained;
                 public override LineBreakCondition BreakAfter => LineBreakCondition.BreakRestrained;
@@ -206,8 +221,16 @@ public sealed partial class LatexEditor
                 public override TextRunProperties Properties => properties;
                 public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth) =>
                     new(width, view.DefaultLineHeight, view.DefaultBaseline);
-                public override Rect ComputeBoundingBox(bool rightToLeft, bool sideways) => Rect.Empty;
-                public override void Draw(DrawingContext drawingContext, Point origin, bool rightToLeft, bool sideways) { }
+                public override Rect ComputeBoundingBox(bool rightToLeft, bool sideways) =>
+                    number > 0 ? new Rect(0, -view.DefaultBaseline, width, view.DefaultLineHeight) : Rect.Empty;
+                public override void Draw(DrawingContext drawingContext, Point origin, bool rightToLeft, bool sideways)
+                {
+                    if (number <= 0) return;
+                    var label = new FormattedText(number.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        properties.CultureInfo, FlowDirection.LeftToRight, properties.Typeface, properties.FontRenderingEmSize,
+                        Brush("Muted"), VisualTreeHelper.GetDpi(view).PixelsPerDip);
+                    drawingContext.DrawText(label, new Point(origin.X + width - 6 - label.Width, origin.Y - label.Baseline));
+                }
             }
         }
     }

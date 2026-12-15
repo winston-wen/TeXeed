@@ -11,7 +11,7 @@ using MdTable = Markdig.Extensions.Tables.Table;
 namespace TeXeed.App.Controls;
 
 internal enum MarkdownInlineKind { Hidden, Bold, Italic, Strike, Underline, Code, Link, Math, Image, Marker, Task }
-internal enum MarkdownBlockKind { Heading, Quote, ListItem, ThematicBreak, Table, Code, Math, Image }
+internal enum MarkdownBlockKind : byte { Heading, Quote, ListItem, ThematicBreak, Table, Code, Math, Image }
 
 internal readonly record struct MarkdownInlineDecoration(int Start, int Length, MarkdownInlineKind Kind,
     string? Value = null, int RevealStart = -1, int RevealLength = 0)
@@ -22,7 +22,7 @@ internal readonly record struct MarkdownInlineDecoration(int Start, int Length, 
 }
 
 internal readonly record struct MarkdownBlockDecoration(int Start, int Length, MarkdownBlockKind Kind,
-    int Level = 0, string? Value = null, string? EquationTag = null)
+    int Level = 0, string? Value = null, string? EquationTag = null, bool OpenFence = false, bool Fenced = false)
 {
     internal int End => Start + Length;
 }
@@ -148,8 +148,12 @@ internal sealed class MarkdownDocumentLayout
                     AddQuote(quote, start, end);
                     break;
                 case FencedCodeBlock fence:
-                    if (topLevel && fence.ClosingFencedCharCount > 0 && TryLineRange(start, end, out var a, out var b))
-                        AddBlock(a, b, MarkdownBlockKind.Code, fence.OpeningFencedCharCount, fence.Info);
+                    // An unclosed top-level fence owns the rest of the file, including
+                    // trailing blank lines. A lone opener is still being typed.
+                    var open = fence.ClosingFencedCharCount == 0;
+                    if (topLevel && (!open || LineEnd(start) < source.Length) &&
+                        TryLineRange(start, open ? source.Length : end, out var a, out var b))
+                        _blocks.Add(new(a, b - a, MarkdownBlockKind.Code, fence.OpeningFencedCharCount, fence.Info, OpenFence: open, Fenced: true));
                     else AddCode(fence, start, end);
                     return;
                 case CodeBlock:
@@ -271,11 +275,14 @@ internal sealed class MarkdownDocumentLayout
 
         private void AddCode(FencedCodeBlock fence, int start, int end)
         {
-            AddBlock(start, end, MarkdownBlockKind.Code, value: fence.Info);
+            _blocks.Add(new(start, end - start, MarkdownBlockKind.Code, Value: fence.Info,
+                OpenFence: fence.ClosingFencedCharCount == 0, Fenced: true));
             if (fence.ClosingFencedCharCount == 0) return;
             AddInline(start, LineEnd(start), MarkdownInlineKind.Hidden);
             var closingLine = LineStart(end - 1);
-            var closingMark = SkipSpace(closingLine, end);
+            // Container prefixes (for example "> > ") precede the closer.
+            var closingMark = closingLine;
+            while (closingMark < end && source[closingMark] != fence.FencedChar) closingMark++;
             if (closingLine > start && closingMark < end && source[closingMark] == fence.FencedChar)
                 AddInline(closingMark, end, MarkdownInlineKind.Hidden);
         }
