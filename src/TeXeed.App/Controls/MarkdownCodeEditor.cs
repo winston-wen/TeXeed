@@ -10,21 +10,78 @@ namespace TeXeed.App.Controls;
 internal sealed class MarkdownCodeEditor : DockPanel
 {
     internal TextEditor Body { get; } = new();
+    private readonly TextBlock _language = new()
+    {
+        Height = 23, FontSize = 14, MinWidth = 70, Margin = new Thickness(6, 0, 8, 0),
+        HorizontalAlignment = HorizontalAlignment.Right, TextAlignment = TextAlignment.Right,
+        Background = Brushes.Transparent, ToolTip = "代码语言"
+    };
+    private int _tokenStart;
+    private string _token = "";
     private string _source = "";
     private bool _syncing;
     private int _start, _end;
     private string _newline = "\n";
 
-    internal MarkdownCodeEditor(string source, string? language, FontFamily font, FontWeight weight, double size, bool readOnly,
+    internal MarkdownCodeEditor(string source, FontFamily font, FontWeight weight, double size, bool readOnly,
         Func<string, int, int, string, bool> replace, Action<bool> undo, Action exit)
     {
         SetResourceReference(BackgroundProperty, "PanelBackground");
-        if (!string.IsNullOrWhiteSpace(language))
+        _language.FontFamily = font;
+        _language.FontWeight = weight;
+        _language.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        SetDock(_language, Dock.Bottom);
+        Children.Add(_language);
+        if (!readOnly)
         {
-            var label = new TextBlock { Text = language, Margin = new Thickness(8, 2, 4, 2) };
-            label.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
-            SetDock(label, Dock.Top);
-            Children.Add(label);
+            _language.Cursor = Cursors.IBeam;
+            _language.PreviewMouseLeftButtonDown += (_, e) => e.Handled = true;
+            _language.PreviewMouseLeftButtonUp += (_, e) =>
+            {
+                if (e.RightButton == MouseButtonState.Pressed) return;
+                e.Handled = true;
+                var input = new TextBox
+                {
+                    Text = _token, FontFamily = font, FontWeight = weight, FontSize = _language.FontSize,
+                    Height = _language.Height, MinWidth = 112, Margin = _language.Margin,
+                    Padding = new Thickness(4, 0, 4, 0), HorizontalAlignment = HorizontalAlignment.Right,
+                    VerticalContentAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right
+                };
+                SetDock(input, Dock.Bottom);
+                Children.RemoveAt(0);
+                Children.Insert(0, input);
+                var cancel = false;
+                var snapshot = _source;
+                void Finish()
+                {
+                    if (Children[0] != input) return;
+                    Children.RemoveAt(0);
+                    Children.Insert(0, _language);
+                    var value = input.Text.Trim();
+                    if (cancel || snapshot != _source || value == _token || !Valid(value)) return;
+                    if (replace(snapshot, _tokenStart, _token.Length, value))
+                        Sync(snapshot.Remove(_tokenStart, _token.Length).Insert(_tokenStart, value));
+                }
+                bool Valid(string value) => !value.Any(ch => char.IsWhiteSpace(ch) || ch is '\x60' or '~') &&
+                    (value.Length > 0 || snapshot[(_tokenStart + _token.Length).._start].Trim().Length == 0);
+                input.LostKeyboardFocus += (_, _) => Finish();
+                input.PreviewKeyDown += (_, key) =>
+                {
+                    if (key.Key is not (Key.Enter or Key.Escape)) return;
+                    key.Handled = true;
+                    cancel = key.Key == Key.Escape;
+                    if (!cancel && !Valid(input.Text.Trim()))
+                    {
+                        input.ToolTip = "请输入单个语言名。有附加参数时请保留语言名。";
+                        input.SelectAll();
+                        return;
+                    }
+                    Body.TextArea.Focus();
+                    Finish();
+                };
+                input.Focus();
+                input.SelectAll();
+            };
         }
         Body.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Body.ShowLineNumbers = true;
@@ -37,9 +94,6 @@ internal sealed class MarkdownCodeEditor : DockPanel
         Body.SetResourceReference(TextEditor.ForegroundProperty, "EditorForeground");
         Body.SetResourceReference(TextEditor.LineNumbersForegroundProperty, "Muted");
         Body.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
-        if (!string.IsNullOrEmpty(language))
-            Body.SyntaxHighlighting = HighlightingManager.Instance.GetDefinitionByExtension("." + language)
-                ?? HighlightingManager.Instance.GetDefinition(language);
         Body.TextArea.TextView.LineTransformers.Add(new CodeContrast());
         // Focusing the embedded editor asks WPF to reveal the whole scroller.
         // On tall blocks this jumps to the far edge before the first drag delta.
@@ -122,6 +176,21 @@ internal sealed class MarkdownCodeEditor : DockPanel
         _source = source;
         _start = source.IndexOf('\n') + 1;
         _newline = _start >= 2 && source[_start - 2] == '\r' ? "\r\n" : "\n";
+        var header = source.AsSpan(0, _start).TrimEnd();
+        _tokenStart = 0;
+        while (_tokenStart < header.Length && header[_tokenStart] == header[0]) _tokenStart++;
+        while (_tokenStart < header.Length && char.IsWhiteSpace(header[_tokenStart])) _tokenStart++;
+        var end = _tokenStart;
+        while (end < header.Length && !char.IsWhiteSpace(header[end])) end++;
+        if (_language.Text.Length == 0 || !header[_tokenStart..end].SequenceEqual(_token))
+        {
+            _token = source[_tokenStart..end];
+            _language.Text = _token.Length == 0 ? "语言" : _token;
+            var manager = HighlightingManager.Instance;
+            Body.SyntaxHighlighting = _token.Length == 0 ? null : manager.GetDefinitionByExtension("." + _token)
+                ?? manager.GetDefinition(_token) ?? manager.HighlightingDefinitions.FirstOrDefault(
+                    def => string.Equals(def.Name, _token, StringComparison.OrdinalIgnoreCase));
+        }
         _end = ClosingStart(source);
         if (_end > _start && source[_end - 1] == '\n') _end--;
         if (_end > _start && source[_end - 1] == '\r') _end--;

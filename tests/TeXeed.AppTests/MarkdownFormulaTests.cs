@@ -100,6 +100,46 @@ internal static partial class Program
         editor.Document.UndoStack.Undo();
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != text || body.Text != lines) throw new Exception("Code undo failed");
+        foreach (var marker in new[] { "\x60\x60\x60", "~~~~" })
+        {
+            var nl = marker[0] == '~' ? "\n" : "\r\n";
+            var header = marker + "js title=example";
+            var before = "前文" + nl + nl + header + nl + nl + "后文";
+            Keyboard.Focus(editor.TextArea);
+            editor.Text = before;
+            editor.CaretOffset = before.IndexOf(header, StringComparison.Ordinal) + header.Length;
+            await SettleMarkdownAsync(window, editor);
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            var created = before.Replace(header, header + nl + nl + marker);
+            if (editor.Text != created) throw new Exception("Fence completion: " + editor.Text);
+            code = Descendants<MarkdownCodeEditor>(editor).Single();
+            if (!code.Body.TextArea.IsKeyboardFocused || code.Body.Text.Length != 0)
+                throw new Exception("New code block was not ready for typing");
+            SendUnicodeInput(GetFocus(), 0x0102, 'x', 1);
+            await SettleMarkdownAsync(window, editor);
+            var typed = created.Replace(header + nl, header + nl + "x");
+            if (editor.Text != typed) throw new Exception("First code character lost");
+            var label = (TextBlock)code.Children[0];
+            await MarkdownDragAsync(window, label, new Point(label.ActualWidth - 8, 9), new Vector(), null);
+            var input = (TextBox)code.Children[0];
+            input.SelectedText = "xml";
+            input.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != typed.Replace("js", "xml") || !code.Body.TextArea.IsKeyboardFocused ||
+                code.Body.SyntaxHighlighting?.Name != "XML") throw new Exception("Language change failed " + editor.Text);
+            Capture(window, Path.Combine(output, "code-language.png"));
+            editor.Document.UndoStack.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != typed || label.Text != "js") throw new Exception("Language undo failed");
+            editor.Document.UndoStack.Undo();
+            editor.Document.UndoStack.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != before) throw new Exception("Fence undo failed");
+        }
+        Keyboard.Focus(editor.TextArea);
+        editor.Text = text;
+        await SettleMarkdownAsync(window, editor);
         Console.WriteLine("PASS: inline code wraps, numbered code scrolls with the document, edits and undoes.");
     }
 

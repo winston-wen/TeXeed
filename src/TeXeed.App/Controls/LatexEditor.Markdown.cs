@@ -75,7 +75,8 @@ public sealed partial class LatexEditor
                 CaretOffset = start + (url || label.Length == 0 ? 1 : link.Length - 1);
                 return;
             }
-            if (_markdown.TryInsertTable(e.Key, Keyboard.Modifiers))
+            if ((e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && _markdown.TryInsertFence()) ||
+                _markdown.TryInsertTable(e.Key, Keyboard.Modifiers))
                 e.Handled = true;
         };
         TextChanged += (_, _) => _markdown?.Reparse();
@@ -550,7 +551,7 @@ public sealed partial class LatexEditor
             }
             if (decoration.Kind == MarkdownBlockKind.Code)
             {
-                var code = new MarkdownCodeEditor(block.Source, decoration.Value, _editor.FontFamily, _editor.FontWeight, _editor.FontSize, _editor.IsReadOnly,
+                var code = new MarkdownCodeEditor(block.Source, _editor.FontFamily, _editor.FontWeight, _editor.FontSize, _editor.IsReadOnly,
                     (source, offset, length, value) =>
                     {
                         if (!_attached || !Current || _editor.IsReadOnly || block.First.IsDeleted ||
@@ -630,6 +631,27 @@ public sealed partial class LatexEditor
             return true;
         }
 
+        internal bool TryInsertFence()
+        {
+            if (_editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
+            var offset = _editor.CaretOffset;
+            var line = _document.GetLineByOffset(offset);
+            if (offset != line.EndOffset || line.Length < 3 || _document.GetCharAt(line.Offset) is not ('`' or '~')) return false;
+            // The layout may still describe the preceding keystroke. Only complete
+            // a top-level opener with no matching closer in the current document.
+            var blocks = Markdig.Markdown.Parse(_document.Text, MarkdownDocumentLayout.Pipeline);
+            var fence = blocks.OfType<Markdig.Syntax.FencedCodeBlock>().FirstOrDefault(b => b.Span.Start == line.Offset);
+            if (fence is not { ClosingFencedCharCount: 0, OpeningFencedCharCount: >= 3 }) return false;
+            var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
+            var suffix = newline + newline + new string(fence.FencedChar, fence.OpeningFencedCharCount);
+            ChangeTable(() => _document.Insert(offset, suffix));
+            FocusInsertedBlock(line.Offset, preview =>
+            {
+                if (preview?.Child is MarkdownCodeEditor code) code.Body.TextArea.Focus();
+            });
+            return true;
+        }
+
         internal bool TryInsertTable(Key key, ModifierKeys modifiers)
         {
             var dialog = key == Key.T && modifiers == ModifierKeys.Control;
@@ -683,8 +705,17 @@ public sealed partial class LatexEditor
             _editor.TextArea.ClearSelection();
             ChangeTable(() => _document.Replace(start, length, change.Markdown));
             start += prefix;
+            if (change.Markdown.Length == 0) { _editor.CaretOffset = start; return; }
+            FocusInsertedBlock(start, preview =>
+            {
+                var table = preview?.Child as MarkdownTableEditor ?? (preview?.Child as ScrollViewer)?.Content as MarkdownTableEditor;
+                table?.FocusCell(change.Row, change.Column);
+            });
+        }
+
+        private void FocusInsertedBlock(int start, Action<Border?> focus)
+        {
             _editor.CaretOffset = start;
-            if (change.Markdown.Length == 0) return;
             var version = _document.Version;
             _view.Dispatcher.InvokeAsync(() =>
             {
@@ -693,8 +724,7 @@ public sealed partial class LatexEditor
                 var line = _document.GetLineByOffset(start);
                 var visual = _view.GetOrConstructVisualLine(line);
                 var preview = visual.Elements.OfType<InlineObjectElement>().FirstOrDefault()?.Element as Border;
-                var table = preview?.Child as MarkdownTableEditor ?? (preview?.Child as ScrollViewer)?.Content as MarkdownTableEditor;
-                table?.FocusCell(change.Row, change.Column);
+                focus(preview);
             }, DispatcherPriority.Loaded);
         }
 
