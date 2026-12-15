@@ -9,7 +9,7 @@ namespace TeXeed.App;
 
 public partial class MainWindow
 {
-    private const string ExplorerDragFormat = "TeXeed.ProjectFile";
+    internal const string ExplorerDragFormat = "TeXeed.ProjectFile";
     private string[] _priorityFiles = [];
     private string? _priorityProject;
     private readonly SemaphoreSlim _priorityGate = new(1, 1);

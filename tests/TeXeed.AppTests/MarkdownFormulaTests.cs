@@ -10,14 +10,12 @@ internal static partial class Program
 {
     private static async Task CheckDocumentCodeBlockAsync(MainWindow window, string output)
     {
-        var path = Path.Combine(output, "code.md");
+        var path = Path.Combine(Directory.CreateDirectory(Path.Combine(output, "code-fixture")).FullName, "code.md");
         var lines = string.Join("\r\n", Enumerable.Range(1, 100).Select(n => $"const x{n} = {n};"));
         var text = "前文 Code 0123 [链接](https://example.org)\r\n\r\n`" + new string('x', 140) + "`\r\n\r\n~~~js\r\n" + lines + "\r\n~~~\r\n\r\n结束";
         text += string.Concat(Enumerable.Repeat("\r\n\r\n普通段落", 60));
         File.WriteAllText(path, text);
-        await CallAsync(window, "OpenAsync", path);
-        var editor = (LatexEditor)window.FindName("Editor");
-        Keyboard.Focus(editor.TextArea);
+        var editor = await OpenMarkdownFixtureAsync(window, path, text);
         editor.CaretOffset = 1;
         await SettleMarkdownAsync(window, editor);
         if (editor.VerticalScrollBarVisibility != ScrollBarVisibility.Visible)

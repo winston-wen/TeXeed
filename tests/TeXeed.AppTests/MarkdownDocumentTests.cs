@@ -96,6 +96,98 @@ internal static partial class Program
         encoder.Save(stream);
     }
 
+    private static async Task<LatexEditor> OpenMarkdownFixtureAsync(MainWindow window, string path, string expected)
+    {
+        await CallAsync(window, "OpenAsync", path);
+        var editor = (LatexEditor)window.FindName("Editor");
+        // A repeated run can restore another active tab from this same project.
+        if (editor.CurrentFilePath != path)
+        {
+            Console.WriteLine($"Restored {Path.GetFileName(editor.CurrentFilePath)}, selecting {Path.GetFileName(path)}.");
+            await CallAsync(window, "OpenExplorerFileAsync", path);
+        }
+        if (editor.CurrentFilePath != path || editor.Text != expected)
+            throw new Exception($"Expected original Markdown fixture {path}, got {editor.CurrentFilePath}");
+        window.Activate();
+        Keyboard.Focus(editor.TextArea);
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        return editor;
+    }
+
+    private static async Task CheckMarkdownImageDropAsync(MainWindow window, LatexEditor editor, string folder, string output)
+    {
+        var original = editor.Text;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var view = editor.TextArea.TextView;
+        var file = Path.GetFullPath(Path.Combine(folder, "图 [示例] (1) #50%.png"));
+        var second = Path.GetFullPath(Path.Combine(folder, "next & item).png"));
+        var offset = original.IndexOf("这是一段", StringComparison.Ordinal) + 2;
+        var location = editor.Document.GetLocation(offset);
+        var point = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(location), VisualYPosition.LineMiddle) - view.ScrollOffset;
+        DragEventArgs Drag(IDataObject data, RoutedEvent routed, DragDropEffects allowed)
+        {
+            var args = (DragEventArgs)Activator.CreateInstance(typeof(DragEventArgs), BindingFlags.Instance | BindingFlags.NonPublic,
+                null, [data, DragDropKeyStates.LeftMouseButton, allowed, view, point], null)!;
+            args.RoutedEvent = routed;
+            view.RaiseEvent(args);
+            return args;
+        }
+        var files = new DataObject(DataFormats.FileDrop, new[] { file, second });
+        var renderers = view.BackgroundRenderers.Count;
+        var before = editor.CaretOffset;
+        var over = Drag(files, DragDrop.PreviewDragOverEvent, DragDropEffects.Copy);
+        await SettleMarkdownAsync(window, editor);
+        Capture(window, Path.Combine(output, "picture-hover.png"));
+        if (view.BackgroundRenderers.Count != renderers + 1 || editor.CaretOffset != before)
+            throw new Exception("Image insertion marker moved the caret or did not appear");
+        Drag(files, DragDrop.PreviewDragLeaveEvent, DragDropEffects.Copy);
+        if (view.BackgroundRenderers.Count != renderers || editor.CaretOffset != before)
+            throw new Exception("Leaving the document did not release the image insertion marker");
+        if (!over.Handled || over.Effects != DragDropEffects.Copy || editor.Text != original)
+            throw new Exception($"Image drag preview mismatch {over.Handled} {over.Effects} at {point}");
+        if (Drag(files, DragDrop.PreviewDropEvent, DragDropEffects.Move).Effects != DragDropEffects.None || editor.Text != original)
+            throw new Exception("Image reference must never move the original");
+        var drop = Drag(files, DragDrop.PreviewDropEvent, DragDropEffects.Copy);
+        await SettleMarkdownAsync(window, editor);
+        var root = new Uri(Path.GetFullPath(folder) + Path.DirectorySeparatorChar).AbsoluteUri
+            .Replace("(", "%28").Replace(")", "%29").Replace("[", "%5B").Replace("]", "%5D").Replace("&", "%26");
+        var first = "![图 &#91;示例&#93; (1) #50%](" + root + Uri.EscapeDataString(Path.GetFileName(file)) + ")";
+        var next = "![next &amp; item)](" + root + "next%20%26%20item%29.png)";
+        var single = original.Insert(offset, first);
+        var end = single.IndexOf("\r\n", offset, StringComparison.Ordinal);
+        var expected = single.Insert(end, "\r\n\r\n" + next);
+        if (!drop.Handled || editor.Text != expected || editor.CaretOffset != end + 4 + next.Length - 1)
+            throw new Exception($"Image reference insertion mismatch {editor.CaretOffset} at {point}: {editor.Text}");
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var images = Descendants<MarkdownPicture>(editor).Select(p => p.Child).OfType<Image>().Where(i => i.Source != null).ToArray();
+        if (!images.Any(i => i.ToolTip as string == "图 [示例] (1) #50%") || !images.Any(i => i.ToolTip as string == "next & item)"))
+            throw new Exception($"Dropped image not rendered: {string.Join(",", images.Select(i => i.ToolTip))}");
+        File.WriteAllText(Path.Combine(output, "picture-drop.md"), editor.Text);
+        Capture(window, Path.Combine(output, "picture-drop.png"));
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != single) throw new Exception("First undo did not remove the last picture and its paragraph");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != original) throw new Exception("Image drag changed surrounding text");
+        var project = new DataObject(MainWindow.ExplorerDragFormat, file);
+        if (Drag(project, DragDrop.PreviewDropEvent, DragDropEffects.Link).Effects != DragDropEffects.Link ||
+            editor.Text != single || !File.Exists(file) || !File.Exists(second))
+            throw new Exception("Project image reference failed");
+        editor.Undo();
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != original) throw new Exception("Project image undo failed");
+        Console.WriteLine("PASS: file and project image drops, position, paths, paragraph, preview and undo.");
+    }
+
     private static async Task CheckMarkdownDocumentAsync(MainWindow window, string output)
     {
         CheckDocumentFormulas();
@@ -106,6 +198,8 @@ internal static partial class Program
         var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
         File.WriteAllText(file, original, encoding);
         WriteMarkdownSampleImage(Path.Combine(folder, "sample.png"));
+        WriteMarkdownSampleImage(Path.Combine(folder, "图 [示例] (1) #50%.png"));
+        WriteMarkdownSampleImage(Path.Combine(folder, "next & item).png"));
 
         var settings = (AppSettings)Field(window, "_settings")!;
         typeof(MainWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!
@@ -130,6 +224,8 @@ internal static partial class Program
                 $"matches source={document.Text.ReplaceLineEndings("\r\n") == original}.");
         }
 
+        await CheckMarkdownImageDropAsync(window, editor, folder, output);
+
         VisualLine ReadLine(int number) => editor.TextArea.TextView.GetOrConstructVisualLine(document.GetLineByNumber(number));
         double LineWidth(int number) => ReadLine(number).TextLines.Sum(line => line.WidthIncludingTrailingWhitespace);
         Console.WriteLine("Markdown keyboard focus established; checking rendered blocks.");
@@ -137,14 +233,17 @@ internal static partial class Program
         foreach (var (number, size) in new[] { (1, 33.3), (3, 18d), (5, 26.64) })
         {
             editor.CaretOffset = document.GetLineByNumber(number).Offset + 4;
+            editor.TextArea.Caret.BringCaretToView();
             await SettleMarkdownAsync(window, editor);
+            if (editor.TextArea.TextView.GetVisualLine(number) == null)
+                throw new Exception($"Caret line {number} is outside the viewport");
             var line = ReadLine(number);
             var row = line.TextLines[0];
             var bounds = editor.TextArea.Caret.CalculateCaretRectangle();
             bounds.Offset(0, -editor.TextArea.TextView.VerticalOffset);
             var paint = caretLayer.RenderTransform.TransformBounds(bounds);
             var top = line.VisualTop - editor.TextArea.TextView.VerticalOffset;
-            Console.WriteLine($"Markdown caret {number}: height {paint.Height:F2}, inset {paint.Top - top:F2}");
+            Console.WriteLine($"Markdown caret {number}: height {paint.Height:F2}, inset {paint.Top - top:F2}, offset {editor.VerticalOffset}, line top {top}, focus {editor.TextArea.IsKeyboardFocused}");
             if (Math.Abs(paint.Height - size) > .1 || Math.Abs(paint.Top + paint.Height / 2 - top - row.Height / 2) > 1)
                 throw new Exception($"Caret did not follow Markdown font at {number}");
             await Task.Delay(80);

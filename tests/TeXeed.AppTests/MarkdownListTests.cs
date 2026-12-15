@@ -10,11 +10,9 @@ internal static partial class Program
 {
     private static async Task CheckMarkdownListsAsync(MainWindow window, string output)
     {
-        var path = Path.Combine(output, "lists.md");
+        var path = Path.Combine(Directory.CreateDirectory(Path.Combine(output, "list-fixture")).FullName, "lists.md");
         File.WriteAllText(path, "前文");
-        await CallAsync(window, "OpenAsync", path);
-        var editor = (LatexEditor)window.FindName("Editor");
-        Keyboard.Focus(editor.TextArea);
+        var editor = await OpenMarkdownFixtureAsync(window, path, "前文");
         var original = new byte[256];
         if (!GetKeyboardState(original)) throw new Exception("Cannot read keyboard state");
         void Press(Key key, bool shift = false)

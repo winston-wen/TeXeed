@@ -26,6 +26,11 @@ public sealed partial class LatexEditor
 
     partial void InitializeMarkdownEditing()
     {
+        PreviewDragEnter += MarkdownImageDrag;
+        PreviewDragOver += MarkdownImageDrag;
+        PreviewDrop += MarkdownImageDrag;
+        PreviewDragLeave += (_, _) => HideImageDropCaret();
+        Unloaded += (_, _) => HideImageDropCaret();
         ScrollViewer? attached = null;
         TextArea.TextView.Loaded += (_, _) =>
         {
@@ -1213,7 +1218,7 @@ public sealed partial class LatexEditor
         {
             var text = source.TrimStart();
             var end = ImageAltEnd(text);
-            return end >= 2 ? text[2..end] : "";
+            return end >= 2 ? System.Net.WebUtility.HtmlDecode(text[2..end]) : "";
         }
 
         private FrameworkElement DocumentPicture(string source, string? target, MarkdownPicture.Dimensions? dimensions = null)
@@ -1579,8 +1584,9 @@ public sealed partial class LatexEditor
                     return true;
                 foreach (var item in line.Inlines)
                 {
-                    if (item.Start >= code.Start) break;
-                    if (item.Kind is MarkdownInlineKind.Math or MarkdownInlineKind.Image or MarkdownInlineKind.Marker) return true;
+                    // A picture anywhere on the row can stretch a normal text background.
+                    if (item.Kind == MarkdownInlineKind.Image ||
+                        item.Start < code.Start && item.Kind is MarkdownInlineKind.Math or MarkdownInlineKind.Marker) return true;
                 }
                 if (owner._document.IndexOf('\t', line.Line.Offset, length) >= 0) return true;
                 if (length * advance < available) return false;
@@ -1676,7 +1682,10 @@ public sealed partial class LatexEditor
                         {
                             var left = row.GetDistanceFromCharacterHit(new CharacterHit(start, 0));
                             var right = row.GetDistanceFromCharacterHit(new CharacterHit(end - 1, 1));
-                            _background.Add(new Rect(Math.Min(left, right), y, Math.Abs(right - left), row.Height));
+                            var em = TextRunProperties.FontRenderingEmSize;
+                            var height = Math.Min(row.Height, em * 1.6);
+                            var top = Math.Clamp(row.Baseline - em * 1.15, 0, row.Height - height);
+                            _background.Add(new Rect(Math.Min(left, right), y + top, Math.Abs(right - left), height));
                         }
                         column += row.Length;
                         if (column >= VisualColumn + VisualLength) break;

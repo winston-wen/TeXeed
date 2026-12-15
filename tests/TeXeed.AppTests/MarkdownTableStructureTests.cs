@@ -56,7 +56,7 @@ internal static partial class Program
 
     private static async Task CheckTableStructureAsync(MainWindow window, string output)
     {
-        var path = Path.Combine(output, "table.md");
+        var path = Path.Combine(Directory.CreateDirectory(Path.Combine(output, "table-fixture")).FullName, "table.md");
         const string before = "表格之前\r\n\r\n";
         const string after = "\r\n\r\n表格之后";
         const string tableText = "| 项目 | 编号 | 说明 |\r\n| :--- | :---: | ---: |\r\n| 左\\|右 | 1 | $x^2$ |\r\n| [链接](a.md) | 2 | 文字 |";
@@ -91,10 +91,7 @@ internal static partial class Program
                 throw new Exception($"Row action rewrote untouched Markdown: {added?.Markdown}");
         }
         File.WriteAllText(path, original);
-        await CallAsync(window, "OpenAsync", path);
-        var editor = (LatexEditor)window.FindName("Editor");
-        window.Activate();
-        Keyboard.Focus(editor.TextArea);
+        var editor = await OpenMarkdownFixtureAsync(window, path, original);
         editor.CaretOffset = 1;
         await SettleMarkdownAsync(window, editor);
         MarkdownTableEditor Table() => Descendants<MarkdownTableEditor>(editor).Single();
