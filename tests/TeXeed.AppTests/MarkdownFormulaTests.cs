@@ -11,7 +11,7 @@ internal static partial class Program
     private static async Task CheckDocumentCodeBlockAsync(MainWindow window, string output)
     {
         var path = Path.Combine(output, "code.md");
-        var lines = string.Join("\r\n", Enumerable.Range(1, 18).Select(n => $"const x{n} = {n};"));
+        var lines = string.Join("\r\n", Enumerable.Range(1, 100).Select(n => $"const x{n} = {n};"));
         var text = "前文 Code 0123 [链接](https://example.org)\r\n\r\n`" + new string('x', 140) + "`\r\n\r\n~~~js\r\n" + lines + "\r\n~~~\r\n\r\n结束";
         text += string.Concat(Enumerable.Repeat("\r\n\r\n普通段落", 60));
         File.WriteAllText(path, text);
@@ -51,6 +51,12 @@ internal static partial class Program
         var whole = await Scroll(editor.TextArea.TextView, -120, 1);
         var partial = await Scroll(editor.TextArea.TextView, -30, 4);
         var overCode = await Scroll(body.TextArea.TextView, -120, 1);
+        if (body.ActualHeight <= editor.ViewportHeight) throw new Exception("Long code must exceed the outer viewport");
+        body.TextArea.TextView.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, 120)
+            { RoutedEvent = Mouse.PreviewMouseWheelEvent });
+        await SettleMarkdownAsync(window, editor);
+        if (editor.TextArea.TextView.VerticalOffset != 0 || body.VerticalOffset != 0)
+            throw new Exception("Reversing the wheel over code did not return to the starting paragraph");
         editor.ScrollToHome();
         await SettleMarkdownAsync(window, editor);
         if (whole <= 0 || Math.Abs(whole - partial) > 1 || Math.Abs(whole - overCode) > 1 || body.VerticalOffset != 0)
@@ -61,9 +67,14 @@ internal static partial class Program
         {
             editor.ScrollToHome();
             await SettleMarkdownAsync(window, editor);
+            var before = body.TranslatePoint(new Point(), editor).Y;
+            var selection = body.SelectedText;
             await MarkdownDragAsync(window, body, new Point(120, 115), new Vector(0, -35), right);
             await SettleMarkdownAsync(window, editor);
-            if (Math.Abs(editor.VerticalOffset - 35) > 1 || body.VerticalOffset != 0)
+            if (body.SelectedText != selection)
+                throw new Exception($"Code pan selected text {body.SelectedText}, right first {right}");
+            var distance = before - body.TranslatePoint(new Point(), editor).Y;
+            if (Math.Abs(editor.VerticalOffset - 35) > 1 || Math.Abs(distance - 35) > 1 || body.VerticalOffset != 0)
                 throw new Exception($"Code drag missed outer document: {editor.VerticalOffset}, right first {right}");
         }
         Capture(window, Path.Combine(output, "code-expanded.png"));

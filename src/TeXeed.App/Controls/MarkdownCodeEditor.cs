@@ -41,6 +41,34 @@ internal sealed class MarkdownCodeEditor : DockPanel
             Body.SyntaxHighlighting = HighlightingManager.Instance.GetDefinitionByExtension("." + language)
                 ?? HighlightingManager.Instance.GetDefinition(language);
         Body.TextArea.TextView.LineTransformers.Add(new CodeContrast());
+        // Focusing the embedded editor asks WPF to reveal the whole scroller.
+        // On tall blocks this jumps to the far edge before the first drag delta.
+        // Keep targeted caret/selection requests and horizontal scrolling intact.
+        RequestBringIntoView += (_, e) =>
+        {
+            if (e.TargetObject is ScrollViewer && e.TargetRect.IsEmpty) e.Handled = true;
+        };
+        // A rapid sequence of pans can be interpreted as a double click by
+        // the inner editor before the second button starts the outer pan.
+        var area = Body.TextArea;
+        ICSharpCode.AvalonEdit.Editing.Selection? selection = null;
+        ICSharpCode.AvalonEdit.Document.ITextSourceVersion? version = null;
+        AddHandler(Mouse.PreviewMouseDownEvent, new MouseButtonEventHandler((_, e) =>
+        {
+            if (e.ChangedButton == MouseButton.Left && e.RightButton == MouseButtonState.Released)
+            {
+                selection = area.Selection;
+                version = Body.Document.Version;
+            }
+            else if (e.Handled && e.ChangedButton == MouseButton.Right && e.LeftButton == MouseButtonState.Pressed &&
+                selection != null && version == Body.Document.Version)
+            {
+                area.Selection = selection;
+                selection = null;
+                version = null;
+            }
+        }), true);
+        AddHandler(Mouse.PreviewMouseUpEvent, new MouseButtonEventHandler((_, _) => { selection = null; version = null; }), true);
         Children.Add(Body);
         Sync(source);
         Body.PreviewKeyDown += (_, e) =>
