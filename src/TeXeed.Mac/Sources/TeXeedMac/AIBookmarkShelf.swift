@@ -201,8 +201,8 @@ import AppKit
         guard let panel, !panel.isHidden else { return }
         let width = max(0, min(360, bounds.width - 8))
         let height = max(0, min(panel.contentHeight, bounds.height - 8))
-        let left = ball.frame.minX - width - 8
-        let x = left >= 4 ? left : min(ball.frame.maxX + 8, max(4, bounds.width - width - 4))
+        let left = point.x - width - 8
+        let x = left >= 4 ? left : min(point.x + Self.ballSize + 8, max(4, bounds.width - width - 4))
         panel.frame = NSRect(x: max(0, x), y: min(point.y, max(0, bounds.height - height)), width: width, height: height)
     }
 

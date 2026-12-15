@@ -3657,3 +3657,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 375 保留分栏实时缩放时的浮球位置
 
 实时调整宽度只限制浮球的绝对位置，重新加载会话按保存比例计算。临时收起分栏不把原坐标覆盖为零。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-resize-20261215/)
+
+### macOS 0.6.42 build 376 按浮球逻辑位置停靠书签面板
+
+书签面板相对浮球逻辑位置间隔 8 DIP，扣除浮球自身 3 DIP 左边距，空间不足时限制在浮层内。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-panel-20261215/)

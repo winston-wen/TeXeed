@@ -206,7 +206,7 @@ def main():
             with tarfile.open(archive) as files:
                 files.extractall(baseline_sources, filter="data")
             before = build(run / "compiled-before", baseline_sources / relative)
-        variants = [("baseline", before.resolve(), args.baseline_bridge.resolve(), not args.baseline_has_shelf, False),
+        variants = [("baseline", before.resolve(), args.baseline_bridge.resolve(), not args.baseline_has_shelf, args.keyboard_parity and args.baseline_has_shelf),
                     ("candidate", binary.resolve(), args.bridge.resolve(), False, args.keyboard_parity)]
         samples = []
         for index in range(args.pairs + 1):

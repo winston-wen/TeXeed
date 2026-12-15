@@ -102,8 +102,8 @@ import AppKit
                   "opening bookmarks moved the main reading view or missed focus")
         let panel = try need(find("TeXeed.AIBookmarkPanel", in: pane, as: NSView.self), "missing panel")
         let panelFrame = frame(panel, in: pane)
-        try check(abs(panelFrame.maxX + 8 - originalFrame.minX) < 0.7 && panelFrame.width == 360 && abs(panelFrame.height - 244.16) < 0.5,
-                  "bookmark panel should sit 8 points to the left")
+        try check(abs(panelFrame.maxX + 11 - originalFrame.minX) < 0.7 && panelFrame.width == 360 && abs(panelFrame.height - 244.16) < 0.5,
+                  "bookmark panel should sit 8 points left of the logical origin")
         let table = try need(find("TeXeed.AIBookmarkList", in: pane, as: NSTableView.self), "missing results")
         let order = try need(find("TeXeed.AIBookmarkOrder", in: pane, as: NSPopUpButton.self), "missing sorter")
         pane.layoutSubtreeIfNeeded()

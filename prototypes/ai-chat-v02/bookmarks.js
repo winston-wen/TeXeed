@@ -69,7 +69,14 @@
   close();
   position();
  };
- function placePanel(){if(panel.hidden)return;const bw=ball.offsetWidth,pw=panel.offsetWidth,ph=panel.offsetHeight,x=ball.offsetLeft,y=ball.offsetTop;panel.style.left=clamp(x-pw-8,6,Math.max(6,canvas.clientWidth-pw-6))+'px';if(x-pw-8<6)panel.style.left=clamp(x+bw+8,6,Math.max(6,canvas.clientWidth-pw-6))+'px';panel.style.top=clamp(y,6,Math.max(6,canvas.getBoundingClientRect().height-ph-6))+'px';}
+ function placePanel(){
+  if(panel.hidden||!ballOrigin)return;
+  const {width,height}=canvas.getBoundingClientRect(),box=panel.getBoundingClientRect();
+  const left=ballOrigin.x-box.width-8;
+  const right=Math.min(ballOrigin.x+ball.offsetWidth+8,Math.max(4,width-box.width-4));
+  panel.style.left=Math.max(0,left>=4?left:right)+'px';
+  panel.style.top=clamp(ballOrigin.y,0,Math.max(0,height-box.height))+'px';
+ }
  function byDocument(a,b){const left=$(a.block),right=$(b.block);if(left&&right&&left!==right){const relation=left.compareDocumentPosition(right);if(relation&Node.DOCUMENT_POSITION_FOLLOWING)return -1;if(relation&Node.DOCUMENT_POSITION_PRECEDING)return 1;}const turns=current().turns,li=turns.findIndex(t=>t.id===a.turn),ri=turns.findIndex(t=>t.id===b.turn);return li-ri||(a.offset||0)-(b.offset||0);}
  function refresh(){
   const raw=search.value.trim().toLocaleLowerCase();
