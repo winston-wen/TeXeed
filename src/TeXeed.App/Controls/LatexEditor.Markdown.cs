@@ -272,6 +272,10 @@ public sealed partial class LatexEditor
             _view.BackgroundRenderers.Add(_quotes);
             _view.LineTransformers.Add(_typography);
             _view.VisualLinesChanged += AlignFormulas;
+            _view.ScrollOffsetChanged += PositionCaret;
+            _editor.TextArea.Caret.PositionChanged += PositionCaret;
+            _editor.TextArea.IsKeyboardFocusedChanged += FocusCaret;
+            _caretLayer = _view.Layers.OfType<UIElement>().FirstOrDefault(l => l.GetType().Name == "CaretLayer");
             if (Current)
             {
                 RestoreCollapsed();
@@ -1023,11 +1027,49 @@ public sealed partial class LatexEditor
             }
         }
 
+        private UIElement? _caretLayer;
+        private readonly MatrixTransform _caretTransform = new();
+
+        // AvalonEdit sizes the native caret from the source font. Transform only
+        // the painted layer, keeping IME, selection and blinking under its control.
+        private void FocusCaret(object sender, DependencyPropertyChangedEventArgs e) => PositionCaret(sender, EventArgs.Empty);
+
+        private void PositionCaret(object? sender, EventArgs e)
+        {
+            var area = _editor.TextArea;
+            if (_caretLayer == null || !_view.VisualLinesValid || !area.IsKeyboardFocused || !Current) return;
+            var caret = area.Caret;
+            var line = _view.GetVisualLine(caret.Line);
+            if (line == null || line.FirstDocumentLine.LineNumber != caret.Line || area.OverstrikeMode)
+            {
+                if (!_caretTransform.Matrix.IsIdentity) _caretTransform.Matrix = Matrix.Identity;
+                return;
+            }
+            var col = Math.Clamp(caret.VisualColumn, 0, line.VisualLength);
+            var row = line.GetTextLine(col, caret.Position.IsAtEndOfLine);
+            var nativeTop = line.GetTextLineVisualYPosition(row, VisualYPosition.TextTop);
+            var nativeHeight = line.GetTextLineVisualYPosition(row, VisualYPosition.TextBottom) - nativeTop;
+            if (nativeHeight <= 0) return;
+            var em = VisualSize;
+            foreach (var element in line.Elements)
+            {
+                em = element.TextRunProperties.FontRenderingEmSize;
+                if (element.VisualColumn + element.VisualLength > col) break;
+            }
+            var top = line.GetTextLineVisualYPosition(row, VisualYPosition.LineTop) + row.Baseline - em * .88;
+            var scale = em / nativeHeight;
+            var dy = top - _view.VerticalOffset - (nativeTop - _view.VerticalOffset) * scale;
+            var matrix = new Matrix(1, 0, 0, scale, 0, dy);
+            if (_caretTransform.Matrix != matrix) _caretTransform.Matrix = matrix;
+            if (_caretLayer.RenderTransform != _caretTransform) _caretLayer.RenderTransform = _caretTransform;
+        }
+
         // AvalonEdit measures the embedded baseline but arranges the control
         // at the row top. Align its visible TeX baseline on each wrapped row.
         private void AlignFormulas(object? sender, EventArgs e)
         {
             if (!_view.VisualLinesValid || !Current) return;
+            PositionCaret(sender, e);
             var lines = _view.VisualLines;
             for (var i = 0; i < lines.Count; i++)
             {
@@ -1037,7 +1079,8 @@ public sealed partial class LatexEditor
                 for (var j = 0; j < elements.Count; j++)
                 {
                     if (elements[j] is not InlineObjectElement { Element: MarkdownObjectBorder { Child: ChatFormula } box } item) continue;
-                    var y = line.GetTextLine(item.VisualColumn, false).Baseline - TextBlock.GetBaselineOffset(box);
+                    // Small optical lift for TeX against the CJK reading face.
+                    var y = line.GetTextLine(item.VisualColumn, false).Baseline - TextBlock.GetBaselineOffset(box) - .75;
                     if (!double.IsFinite(y)) continue;
                     if (box.RenderTransform is TranslateTransform shift)
                     {
@@ -1135,6 +1178,11 @@ public sealed partial class LatexEditor
             _wheelUpdate = null;
             _wheelLine = null;
             _view.VisualLinesChanged -= AlignFormulas;
+            _view.ScrollOffsetChanged -= PositionCaret;
+            _editor.TextArea.Caret.PositionChanged -= PositionCaret;
+            _editor.TextArea.IsKeyboardFocusedChanged -= FocusCaret;
+            if (_caretLayer?.RenderTransform == _caretTransform) _caretLayer.ClearValue(UIElement.RenderTransformProperty);
+            _caretLayer = null;
         }
 
         private sealed class LineDecoration(DocumentLine line)

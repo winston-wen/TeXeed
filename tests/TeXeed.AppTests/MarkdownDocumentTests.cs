@@ -127,6 +127,23 @@ internal static partial class Program
         VisualLine ReadLine(int number) => editor.TextArea.TextView.GetOrConstructVisualLine(document.GetLineByNumber(number));
         double LineWidth(int number) => ReadLine(number).TextLines.Sum(line => line.WidthIncludingTrailingWhitespace);
         Console.WriteLine("Markdown keyboard focus established; checking rendered blocks.");
+        var caretLayer = editor.TextArea.TextView.Layers.OfType<UIElement>().Single(l => l.GetType().Name == "CaretLayer");
+        foreach (var (number, size) in new[] { (1, 33.3), (3, 18d), (5, 26.64) })
+        {
+            editor.CaretOffset = document.GetLineByNumber(number).Offset + 4;
+            await SettleMarkdownAsync(window, editor);
+            var line = ReadLine(number);
+            var row = line.TextLines[0];
+            var bounds = editor.TextArea.Caret.CalculateCaretRectangle();
+            bounds.Offset(0, -editor.TextArea.TextView.VerticalOffset);
+            var paint = caretLayer.RenderTransform.TransformBounds(bounds);
+            var top = line.VisualTop - editor.TextArea.TextView.VerticalOffset;
+            Console.WriteLine($"Markdown caret {number}: height {paint.Height:F2}, inset {paint.Top - top:F2}");
+            if (Math.Abs(paint.Height - size) > .1 || Math.Abs(paint.Top + paint.Height / 2 - top - row.Height / 2) > 1)
+                throw new Exception($"Caret did not follow Markdown font at {number}");
+            await Task.Delay(80);
+            Capture(window, Path.Combine(output, $"markdown-caret-{number}.png"));
+        }
         foreach (var position in new[] { 0, 4, document.GetLineByNumber(1).EndOffset })
         {
             editor.CaretOffset = position;
@@ -236,6 +253,7 @@ internal static partial class Program
                 throw new Exception("Ctrl+/ did not toggle source mode while preserving the document and caret.");
             if (i == 0)
             {
+                if (!caretLayer.RenderTransform.Value.IsIdentity) throw new Exception("Live caret transform leaked into source mode");
                 if (ReadLine(1).Height >= headingHeight - 2)
                     throw new Exception("Source mode still uses the live heading geometry.");
                 Capture(window, Path.Combine(output, "markdown-source.png"));
