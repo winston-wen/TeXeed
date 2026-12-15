@@ -159,8 +159,10 @@ internal sealed class MarkdownDocumentLayout
                 case CodeBlock:
                     AddBlock(start, end, MarkdownBlockKind.Code);
                     return;
+                case LinkReferenceDefinition definition:
+                    AddDefinition(definition);
+                    return;
                 case LinkReferenceDefinitionGroup:
-                case LinkReferenceDefinition:
                     return;
             }
 
@@ -179,7 +181,7 @@ internal sealed class MarkdownDocumentLayout
                 return false;
             switch (inline)
             {
-                case LinkInline { IsImage: true, Reference: null } image when !string.IsNullOrEmpty(image.Url):
+                case LinkInline { IsImage: true } image when !string.IsNullOrEmpty(image.Url) && HasImageTarget(image):
                     AddBlock(lineStart, lineEnd, MarkdownBlockKind.Image, value: image.Url);
                     return true;
                 default:
@@ -354,14 +356,25 @@ internal sealed class MarkdownDocumentLayout
                 AddDelimited(start, end, emphasis.DelimiterCount, kind.Value);
         }
 
+        private void AddDefinition(LinkReferenceDefinition definition)
+        {
+            if (TryInlineBounds(definition.LabelSpan, out var label, out var labelEnd))
+                AddInline(label, labelEnd, MarkdownInlineKind.Bold);
+            if (string.IsNullOrEmpty(definition.Url) || !TryInlineBounds(definition.UrlSpan, out var url, out var end)) return;
+            if (source[url] == '<' && source[end - 1] == '>') { url++; end--; }
+            AddInline(url, end, MarkdownInlineKind.Link, definition.Url, url, end);
+        }
+
+        private static bool HasImageTarget(LinkInline image) =>
+            image.Reference is null || image.LabelSpan.Length > 0;
+
         private void AddLink(LinkInline link)
         {
-            // Keep reference links and definitions legible as written.
-            if (link.Reference is not null || string.IsNullOrEmpty(link.Url) ||
-                !TryInlineBounds(link.Span, out var start, out var end)) return;
+            if (string.IsNullOrEmpty(link.Url) || !TryInlineBounds(link.Span, out var start, out var end)) return;
             if (link.IsImage)
             {
-                AddInline(start, end, MarkdownInlineKind.Image, link.Url, start, end);
+                if (HasImageTarget(link))
+                    AddInline(start, end, MarkdownInlineKind.Image, link.Url, start, end);
                 return;
             }
             if (link.IsAutoLink)
@@ -369,9 +382,12 @@ internal sealed class MarkdownDocumentLayout
                 AddInline(start, end, MarkdownInlineKind.Link, link.Url);
                 return;
             }
-            if (source[start] != '[' || source[end - 1] != ')' ||
+            if (source[start] != '[' || source[end - 1] != (link.Reference is null ? ')' : ']') ||
                 link.LastChild is not { } last || !TryInlineBounds(last.Span, out _, out var textEnd) ||
                 textEnd <= start + 1 || textEnd >= end || source[textEnd] != ']') return;
+            // Typora leaves a bare [label] in the prose. Only hide an explicit
+            // second bracket pair ([text][id] or [id][]).
+            if (link.Reference != null && (textEnd + 2 >= end || source[textEnd + 1] != '[')) return;
             AddInline(start, start + 1, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);
             AddInline(start + 1, textEnd, MarkdownInlineKind.Link, link.Url, start, end);
             AddInline(textEnd, end, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);

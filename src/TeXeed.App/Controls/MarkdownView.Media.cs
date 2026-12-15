@@ -242,19 +242,26 @@ public sealed partial class MarkdownView
     }
     private bool TryImageUri(string? source, out Uri uri)
     {
+        var resolved = TryResolveImage(source, ImageBaseDirectory, LocalImagesOnly, out uri, out var relative);
+        _hasRelativeImages |= relative;
+        return resolved;
+    }
+    internal static bool TryResolveImage(string? source, string? directory, bool localOnly, out Uri uri, out bool relative)
+    {
+        relative = false;
         uri = null!;
         if (string.IsNullOrWhiteSpace(source)) return false;
         if (Uri.TryCreate(source, UriKind.Absolute, out var absolute))
         {
-            if (absolute.Scheme is not ("file" or "http" or "https") || LocalImagesOnly && (!absolute.IsFile || absolute.IsUnc)) return false;
+            if (absolute.Scheme is not ("file" or "http" or "https") || localOnly && (!absolute.IsFile || absolute.IsUnc)) return false;
             uri = absolute; return true;
         }
-        _hasRelativeImages = true;
-        if (string.IsNullOrWhiteSpace(ImageBaseDirectory)) return false;
+        relative = true;
+        if (string.IsNullOrWhiteSpace(directory)) return false;
         try
         {
-            uri = new Uri(Path.GetFullPath(Path.Combine(ImageBaseDirectory, Uri.UnescapeDataString(source))));
-            return !LocalImagesOnly || uri.IsFile && !uri.IsUnc;
+            uri = new Uri(Path.GetFullPath(Path.Combine(directory, Uri.UnescapeDataString(source))));
+            return !localOnly || uri.IsFile && !uri.IsUnc;
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException) { return false; }
     }

@@ -491,7 +491,16 @@ public sealed partial class LatexEditor
             var offset = info.LayoutOffset + position.Column - 1;
             foreach (var style in info.Inlines)
             {
-                if (style.Kind != MarkdownInlineKind.Link || offset < style.Start || offset > style.End) continue;
+                if (style.Kind != MarkdownInlineKind.Link || offset > style.End) continue;
+                if (offset < style.Start)
+                {
+                    // At the first pixel AvalonEdit can hit the invisible opening
+                    // bracket. Do not extend the link into the preceding space.
+                    if (style.RevealStart != offset || Reveals(info, style, _caret)) continue;
+                    var left = _view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(
+                        line.LineNumber, style.Start - info.LayoutOffset + 1), VisualYPosition.LineMiddle).X;
+                    if (point.X + _view.HorizontalOffset < left - .5) continue;
+                }
                 if (string.IsNullOrWhiteSpace(style.Value)) return false;
                 if (!Uri.TryCreate(style.Value, UriKind.Absolute, out var uri))
                 {
@@ -542,7 +551,8 @@ public sealed partial class LatexEditor
             }
             else foreach (var item in line.Inlines)
             {
-                if (!item.IsReplacement || Reveals(line, item, oldCaret) == Reveals(line, item, caret)) continue;
+                if ((!item.IsReplacement && item.Kind != MarkdownInlineKind.Link) ||
+                    Reveals(line, item, oldCaret) == Reveals(line, item, caret)) continue;
                 _view.Redraw(line.Line.Offset, line.Line.Length);
                 break;
             }
@@ -597,6 +607,7 @@ public sealed partial class LatexEditor
                 }
                 else
                 {
+                    if (decoration.Kind == MarkdownBlockKind.Image) return preview;
                     if (preview.Child is MarkdownView or Border or ChatFormulaHost or Grid && preview.Child is FrameworkElement sized) sized.Width = width;
                     return preview;
                 }
@@ -630,7 +641,14 @@ public sealed partial class LatexEditor
             {
                 MarkdownBlockKind.Math => DisplayFormula(decoration, width),
                 MarkdownBlockKind.ThematicBreak => new Border { Background = Brush("Guide"), Height = 1, Width = width, Margin = new Thickness(0, 8, 0, 8) },
-                _ => DocumentPreview(block.Source, width)
+                MarkdownBlockKind.Image => DocumentPicture(block.Source, decoration.Value),
+                _ => new MarkdownView
+                {
+                    FontFamily = ReadingFont, FontSize = VisualSize, Width = width,
+                    Padding = new Thickness(0), Margin = new Thickness(0), LocalImagesOnly = true,
+                    IsHitTestVisible = false, Focusable = false,
+                    ImageBaseDirectory = Path.GetDirectoryName(_editor.CurrentFilePath), Markdown = block.Source
+                }
             };
             preview = decoration.Kind == MarkdownBlockKind.Math && block.First.NextLine is { } body
                 ? EditableObject(content, body, 0, width)
@@ -867,15 +885,16 @@ public sealed partial class LatexEditor
             var column = item.Start - line.LayoutOffset;
             if (line.InlinePreviews?.GetValueOrDefault(column)?.TryGetTarget(out var preview) == true)
             {
-                if (preview.Child is MarkdownView image) image.Width = Math.Min(320, PreviewWidth);
+                if (item.Kind == MarkdownInlineKind.Image) preview.MaxWidth = Math.Min(320, PreviewWidth);
                 return preview;
             }
             var content = item.Kind == MarkdownInlineKind.Math
                 ? (FrameworkElement)Formula(item.Value ?? "", false)
-                : DocumentPreview(_document.GetText(line.Line.Offset + column, item.Length), Math.Min(320, PreviewWidth));
+                : DocumentPicture(_document.GetText(line.Line.Offset + column, item.Length), item.Value);
             var openingLength = item.Kind == MarkdownInlineKind.Math
                 ? MathOpeningLength(line.Line.Offset + column) : 0;
-            preview = EditableObject(content, line.Line, column + openingLength);
+            preview = EditableObject(content, line.Line, column + openingLength,
+                item.Kind == MarkdownInlineKind.Image ? Math.Min(320, PreviewWidth) : double.PositiveInfinity);
             (line.InlinePreviews ??= [])[column] = new(preview);
             if (content is ChatFormula formula)
                 _ = SplitFormulaAsync(formula, preview, line.Line, column, openingLength, item.Length);
@@ -915,13 +934,17 @@ public sealed partial class LatexEditor
                 _view.Redraw(line.Offset, line.Length);
         }
 
-        private MarkdownView DocumentPreview(string markdown, double width) => new()
+        private FrameworkElement DocumentPicture(string source, string? target)
         {
-            FontFamily = ReadingFont, FontSize = VisualSize, Width = width,
-            Padding = new Thickness(0), Margin = new Thickness(0), LocalImagesOnly = true,
-            IsHitTestVisible = false, Focusable = false,
-            ImageBaseDirectory = Path.GetDirectoryName(_editor.CurrentFilePath), Markdown = markdown
-        };
+            // Use the parsed destination for direct and reference images alike.
+            // The inline object measures the actual bitmap, not a paragraph-wide viewer.
+            var text = source.TrimStart();
+            var end = ImageAltEnd(text);
+            var alt = end >= 2 ? text[2..end] : "";
+            if (!MarkdownView.TryResolveImage(target, Path.GetDirectoryName(_editor.CurrentFilePath), true, out var uri, out _))
+                return new TextBlock { Text = "[图片] " + alt, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap };
+            return new MarkdownPicture(uri, alt, static () => { }) { IsHitTestVisible = false };
+        }
 
         // AvalonEdit measures the embedded baseline but arranges the control
         // at the row top. Align its visible TeX baseline on each wrapped row.
@@ -983,13 +1006,30 @@ public sealed partial class LatexEditor
                 _editor.TextArea.Focus();
                 _editor.TextArea.ClearSelection();
                 _editor.CaretOffset = line.Offset + Math.Min(line.Length, column);
-                if (_lines.GetValueOrDefault(line)?.Rich is { Decoration.Kind: MarkdownBlockKind.Image } image &&
-                    image.Source.StartsWith("![", StringComparison.Ordinal) && image.Source.IndexOf("](", StringComparison.Ordinal) is var end && end >= 2)
-                    _editor.Select(line.Offset + column + 2, end - 2);
+                if (content is MarkdownPicture or TextBlock)
+                {
+                    var text = _document.GetText(line);
+                    var imageStart = column;
+                    while (imageStart < text.Length && char.IsWhiteSpace(text[imageStart])) imageStart++;
+                    if (text.AsSpan(imageStart).StartsWith("![") && ImageAltEnd(text[imageStart..]) is var end && end >= 2)
+                        _editor.Select(line.Offset + imageStart + 2, end - 2);
+                }
                 _editor.UpdateMarkdownCaret();
                 e.Handled = true;
             };
             return box;
+        }
+
+        private static int ImageAltEnd(string source)
+        {
+            var depth = 1;
+            for (var i = 2; i < source.Length; i++)
+            {
+                if (source[i] == '\\') i++;
+                else if (source[i] == '[') depth++;
+                else if (source[i] == ']' && --depth == 0) return i;
+            }
+            return -1;
         }
 
         private ChatFormula Formula(string source, bool display, ChatSvg? asset = null)

@@ -487,6 +487,97 @@ internal static partial class Program
         if (editor.Document.GetLineByOffset(editor.CaretOffset).LineNumber != 3)
             throw new Exception($"Wrong link target at {editor.CaretOffset}");
         Console.WriteLine("PASS: Ctrl+K, undo, Ctrl+click relative Markdown path and heading fragment.");
+        if (MarkdownView.TryResolveImage("https://example.org/test.png", folder, true, out _, out _) ||
+            MarkdownView.TryResolveImage("file://example.org/shared/a.png", folder, true, out _, out _))
+            throw new Exception("Local Markdown accepted remote images");
+        var refs = Path.Combine(folder, "references.md");
+        WriteMarkdownSampleImage(Path.Combine(folder, "ref-sample.png"));
+        const string references = "前文\n\n请看 [说明][guide] 以及 [guide][] 和 [guide]。\n\n![进度图][pic]\n\n" +
+            "[guide]: <另 一篇.md#结论-1> \"文档\"\n[pic]: ref-sample.png\n\n行内 ![同一图片][pic] 后文";
+        File.WriteAllText(refs, references);
+        await CallAsync(window, "OpenExplorerFileAsync", refs);
+        Keyboard.Focus(editor.TextArea);
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        VisualLine Row(int n) => view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(n));
+        double Width(int n) => Row(n).TextLines.Sum(l => l.WidthIncludingTrailingWhitespace);
+        Point At(int row, int column) => view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(row, column),
+            VisualYPosition.LineMiddle) - view.ScrollOffset;
+        int Pictures() => Descendants<MarkdownPicture>(editor).Count(p => p.Child is Image { Source: not null });
+        if (Pictures() != 2) throw new Exception($"Expected two reference images, got {Pictures()}");
+        var layout = MarkdownDocumentLayout.Parse(references);
+        var labels = layout.Inlines.ToArray().Where(i => i.Kind == MarkdownInlineKind.Link).ToArray();
+        if (labels.Length != 4 || !labels.Take(3).All(i => i.Value == "另 一篇.md#结论-1") ||
+            references.Substring(labels[0].Start, labels[0].Length) != "说明" ||
+            references.Substring(labels[1].Start, labels[1].Length) != "guide")
+            throw new Exception($"Incorrect reference spans: {string.Join(", ", labels)}");
+        Capture(window, Path.Combine(folder, "references-reading.png"));
+        var width = Width(3);
+        await MarkdownDragAsync(window, view, At(3, 6), new Vector(), null);
+        await SettleMarkdownAsync(window, editor);
+        if (Width(3) < width + 32 || editor.CaretOffset != editor.Document.GetLineByNumber(3).Offset + 5)
+            throw new Exception("Failed to reveal the clicked reference link");
+        Capture(window, Path.Combine(folder, "references-active.png"));
+        var picture = Row(5).Elements.OfType<InlineObjectElement>().Single().Element;
+        await MarkdownDragAsync(window, (FrameworkElement)picture, new Point(14, 12), new Vector(), null);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.SelectedText != "进度图" || Math.Abs(Width(3) - width) > .1)
+            throw new Exception($"Bad reference picture entry: {editor.SelectedText}");
+        editor.Select(0, 0);
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var inline = (FrameworkElement)Row(10).Elements.OfType<InlineObjectElement>().Single().Element;
+        var bitmap = Descendants<Image>(inline).Single();
+        if (inline.ActualWidth > bitmap.ActualWidth + 1)
+            throw new Exception($"Inline picture left a gap: {inline.ActualWidth} vs {bitmap.ActualWidth}");
+        await MarkdownDragAsync(window, inline, new Point(12, 10), new Vector(), null);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.SelectedText != "同一图片") throw new Exception($"Inline image alt selection: {editor.SelectedText}");
+        editor.Select(0, 0);
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        var picturePath = references.IndexOf("ref-sample.png", StringComparison.Ordinal);
+        editor.Document.Replace(picturePath, "ref-sample.png".Length, "absent.png");
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        if (Pictures() != 0) throw new Exception("Stale image after definition update");
+        editor.Undo();
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        if (Pictures() != 2 || editor.Text != references) throw new Exception("Image reference undo failed");
+        var target = references.IndexOf("另 一篇.md", StringComparison.Ordinal);
+        editor.Document.Replace(target, "另 一篇.md".Length, "links.md");
+        await SettleMarkdownAsync(window, editor);
+        async Task Follow(int row, int column, string expected)
+        {
+            var location = At(row, column);
+            Console.WriteLine($"Reference at {row}:{column} screen={location} hit={view.GetPosition(location + view.ScrollOffset)}");
+            try
+            {
+                var ctrl = new byte[256];
+                ctrl[0x11] = ctrl[0xA2] = 0x80;
+                SetKeyboardState(ctrl);
+                await MarkdownDragAsync(window, view, location, new Vector(), null);
+            }
+            finally { SetKeyboardState(keys); }
+            await WaitUntilAsync(() => editor.CurrentFilePath == expected, "Reference target did not update");
+            await SettleMarkdownAsync(window, editor);
+        }
+        await Follow(3, 6, file);
+        await CallAsync(window, "OpenExplorerFileAsync", refs);
+        Keyboard.Focus(editor.TextArea);
+        editor.Undo();
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != references) throw new Exception("Reference undo lost source");
+        await Follow(3, 19, other);
+        if (editor.Document.GetLineByOffset(editor.CaretOffset).LineNumber != 3)
+            throw new Exception("Collapsed reference missed target heading");
+        Console.WriteLine("PASS: named links, collapsed references, bare labels, reference image, edited target and undo.");
     }
 
     private static async Task CheckMarkdownPerformanceAsync(MainWindow window, string output)
