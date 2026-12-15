@@ -30,6 +30,14 @@ internal static partial class Program
         Capture(window, Path.Combine(output, "code-fold.png"));
         if (Math.Abs(body.ViewportHeight / body.TextArea.TextView.DefaultLineHeight - 10) > 0.1 || body.ExtentHeight <= body.ViewportHeight)
             throw new Exception($"Fold viewport {body.ViewportHeight}, line {body.TextArea.TextView.DefaultLineHeight}, extent {body.ExtentHeight}");
+        foreach (var right in new[] { true, false })
+        {
+            var y = body.VerticalOffset;
+            await MarkdownDragAsync(window, body, new Point(120, 115), new Vector(0, -35), right);
+            await SettleMarkdownAsync(window, editor);
+            if (Math.Abs(body.VerticalOffset - y - 35) > 1)
+                throw new Exception($"Folded code drag {y} -> {body.VerticalOffset}, right first {right}");
+        }
         body.ScrollToEnd();
         await SettleMarkdownAsync(window, editor);
         if (body.VerticalOffset <= 0) throw new Exception("Folded code did not scroll");
@@ -75,15 +83,23 @@ internal static partial class Program
             throw new Exception($"Inline wrap failed: {parts.Length} pieces, {line.TextLines.Count} lines. {errors}");
         var display = Descendants<ChatFormulaHost>(editor).Single();
         if (display.Child is not ScrollViewer { ScrollableWidth: > 0 } viewer) throw new Exception("Display overflow: " + errors);
+        foreach (var right in new[] { false, true })
+        {
+            var x = viewer.HorizontalOffset;
+            await MarkdownDragAsync(window, viewer, new Point(200, 12), new Vector(-48, 0), right);
+            await SettleMarkdownAsync(window, editor);
+            if (!viewer.IsVisible || Math.Abs(viewer.HorizontalOffset - x - 48) > 1)
+                throw new Exception($"Display chord switched to source or missed movement: {viewer.HorizontalOffset} vs {x}");
+        }
         viewer.ScrollToRightEnd();
         await SettleMarkdownAsync(window, editor);
         if (viewer.HorizontalOffset <= 0) throw new Exception("Unable to scroll display math");
-        parts[^1].Element.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
-            { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent });
+        var last = (FrameworkElement)parts[^1].Element;
+        await MarkdownDragAsync(window, last, new Point(last.ActualWidth / 2, last.ActualHeight / 2), new Vector(), null);
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != text || editor.CaretOffset <= text.IndexOf('$') ||
             editor.TextArea.TextView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3)).Elements.OfType<InlineObjectElement>().Any())
-            throw new Exception("Wrapped equation failed to reveal as one source span");
+            throw new Exception($"Wrapped equation failed to reveal as one source span, caret={editor.CaretOffset}, focus={Keyboard.FocusedElement}, loaded={last.IsLoaded}");
         Console.WriteLine($"PASS: {parts.Length} inline pieces, editable as one formula, independent display scroll.");
     }
 
@@ -112,6 +128,8 @@ internal static partial class Program
             var click = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
                 { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent };
             items[i < 4 ? i : 0].RaiseEvent(click);
+            items[i < 4 ? i : 0].RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                { RoutedEvent = UIElement.PreviewMouseLeftButtonUpEvent });
             await SettleMarkdownAsync(window, editor);
             if (!click.Handled || editor.CaretOffset != offset || Objects(first).Length != count - 1)
                 throw new Exception($"Formula {value} entry: expected {offset}, got {editor.CaretOffset}, objects {Objects(first).Length}");
@@ -125,6 +143,20 @@ internal static partial class Program
 
     private static void CheckDocumentFormulas()
     {
+        foreach (var start in new[] { "$$", @"\[" })
+        {
+            var incomplete = MarkdownDocumentLayout.Parse(start + "\r\nx\r\n\r\n# 标题\r\n\r\n正文 $z$");
+            if (!incomplete.Blocks.Any(b => b.Kind == MarkdownBlockKind.Heading) ||
+                !incomplete.Inlines.ToArray().Any(i => i.Kind == MarkdownInlineKind.Math && i.Value == "z"))
+                throw new Exception("Incomplete display swallowed the rest of the document");
+        }
+        var notation = MarkdownDocumentLayout.Parse(@"$\eqref{foo}$ and $\Z$" + "\n\n$$\n" +
+            @"\begin{align} a&=1\\" + "\n\n" + @"b&=2\end{align}\label{foo}\tag{A}" + "\n$$");
+        var tagged = notation.Blocks.Single(b => b.Kind == MarkdownBlockKind.Math);
+        if (tagged.EquationTag != "A" || !tagged.Value!.Contains(@"\begin{aligned}") || tagged.Value.Contains("\n\n") ||
+            !notation.Inlines.ToArray().Any(i => i.Value == @"\text{(A)}") ||
+            !notation.Inlines.ToArray().Any(i => i.Value == @"\mathbb{Z}"))
+            throw new Exception("Markdown equation notation lost reference, tag or integer symbol");
         string[] inline = [@"$x^2$", @"$$x^2$$", @"\(x^2\)", @"\[x^2\]"];
         foreach (var token in inline)
         foreach (var source in new[] { token, $"前文 {token} 后文", $"第一段\r\n\r\n{token} 结束" })

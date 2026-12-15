@@ -10,7 +10,7 @@ using MdTable = Markdig.Extensions.Tables.Table;
 
 namespace TeXeed.App.Controls;
 
-internal enum MarkdownInlineKind { Hidden, Bold, Italic, Strike, Code, Link, Math, Image, Marker, Task }
+internal enum MarkdownInlineKind { Hidden, Bold, Italic, Strike, Underline, Code, Link, Math, Image, Marker, Task }
 internal enum MarkdownBlockKind { Heading, Quote, ListItem, ThematicBreak, Table, Code, Math, Image }
 
 internal readonly record struct MarkdownInlineDecoration(int Start, int Length, MarkdownInlineKind Kind,
@@ -22,7 +22,7 @@ internal readonly record struct MarkdownInlineDecoration(int Start, int Length, 
 }
 
 internal readonly record struct MarkdownBlockDecoration(int Start, int Length, MarkdownBlockKind Kind,
-    int Level = 0, string? Value = null)
+    int Level = 0, string? Value = null, string? EquationTag = null)
 {
     internal int End => Start + Length;
 }
@@ -109,6 +109,7 @@ internal sealed class MarkdownDocumentLayout
 
         internal MarkdownDocumentLayout Build()
         {
+            MarkdownMathNotation.Prepare(_blocks, _inlines);
             _inlines.Sort(static (left, right) => left.Start.CompareTo(right.Start));
             _blocks.Sort(static (left, right) => left.Start.CompareTo(right.Start));
             return new(_inlines, _blocks);
@@ -283,6 +284,21 @@ internal sealed class MarkdownDocumentLayout
         {
             switch (inline)
             {
+                case LiteralInline literal when TryInlineBounds(literal.Span, out var start, out var end):
+                    var text = source.AsSpan(start, end - start);
+                    for (var open = text.IndexOf("<u>"); open >= 0; open = text.IndexOf("<u>"))
+                    {
+                        var close = text[(open + 3)..].IndexOf("</u>");
+                        if (close < 0) break;
+                        var left = start + open;
+                        var right = left + 3 + close;
+                        AddInline(left, left + 3, MarkdownInlineKind.Hidden, revealStart: left, revealEnd: right + 4);
+                        AddInline(left + 3, right, MarkdownInlineKind.Underline);
+                        AddInline(right, right + 4, MarkdownInlineKind.Hidden, revealStart: left, revealEnd: right + 4);
+                        start = right + 4;
+                        text = source.AsSpan(start, end - start);
+                    }
+                    break;
                 case EmphasisInline emphasis:
                     AddEmphasis(emphasis);
                     AddChildren(emphasis);

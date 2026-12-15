@@ -16,7 +16,8 @@ internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScr
     internal static void Attach(ScrollViewer viewer, Action beforeScroll, Func<bool>? markdown = null)
     {
         var controller = new DragScrollController(viewer, beforeScroll, markdown);
-        viewer.PreviewMouseDown += controller.MouseDown;
+        if (markdown == null) viewer.PreviewMouseDown += controller.MouseDown;
+        else viewer.AddHandler(Mouse.PreviewMouseDownEvent, new MouseButtonEventHandler(controller.MouseDown), true);
     }
 
     private void MouseDown(object sender, MouseButtonEventArgs e)

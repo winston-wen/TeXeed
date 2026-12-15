@@ -68,6 +68,16 @@ internal sealed class DocumentFormulaBlockParser : BlockParser
         var marker = line.AsSpan().TrimEnd();
         var close = marker.SequenceEqual("$$") ? "$$" : marker.SequenceEqual(@"\[") ? @"\]" : null;
         if (close == null) return BlockState.None;
+        // During typing an unmatched opener must not turn every later paragraph into math.
+        var remaining = line.Text.AsSpan(line.End + 1);
+        var found = false;
+        foreach (var following in remaining.EnumerateLines())
+        {
+            var trimmed = following.TrimEnd();
+            if (trimmed.EndsWith(close)) { found = true; break; }
+            if (trimmed.TrimStart().SequenceEqual(marker)) break;
+        }
+        if (!found) return BlockState.None;
         processor.NewBlocks.Push(new DocumentFormulaBlock(this, close, line.End + 1)
         {
             Span = new SourceSpan(line.Start, line.End),

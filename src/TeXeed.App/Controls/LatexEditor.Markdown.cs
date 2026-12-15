@@ -38,6 +38,11 @@ public sealed partial class LatexEditor
                 break;
             }
         };
+        PreviewKeyDown += (_, e) =>
+        {
+            if (TextArea.IsKeyboardFocused && _markdown?.TryInsertTable(e.Key, Keyboard.Modifiers) == true)
+                e.Handled = true;
+        };
         TextChanged += (_, _) => _markdown?.Reparse();
         TextArea.Caret.PositionChanged += (_, _) => QueueMarkdownCaretUpdate();
         TextArea.IsKeyboardFocusedChanged += (_, _) => QueueMarkdownCaretUpdate();
@@ -343,7 +348,7 @@ public sealed partial class LatexEditor
             if (old.Heading != next.Heading || old.Code != next.Code) return false;
             if (old.Rich is { } rich)
                 return next.Rich is { } current && current.First == rich.First && current.Last == rich.Last &&
-                    current.Source == rich.Source && (!rich.RevealOnCaret ||
+                    current.Source == rich.Source && current.Decoration.Value == rich.Decoration.Value && (!rich.RevealOnCaret ||
                         (oldCaret >= rich.LayoutStart && oldCaret <= rich.LayoutEnd) == current.Contains(caret));
             var oldInlines = old.Inlines;
             var nextInlines = next.Inlines;
@@ -466,7 +471,7 @@ public sealed partial class LatexEditor
                 }
                 else
                 {
-                    if (preview.Child is MarkdownView or Border or ChatFormulaHost && preview.Child is FrameworkElement sized) sized.Width = width;
+                    if (preview.Child is MarkdownView or Border or ChatFormulaHost or Grid && preview.Child is FrameworkElement sized) sized.Width = width;
                     return preview;
                 }
             }
@@ -497,7 +502,7 @@ public sealed partial class LatexEditor
             }
             FrameworkElement content = decoration.Kind switch
             {
-                MarkdownBlockKind.Math => new ChatFormulaHost(Formula(decoration.Value ?? "", true)) { Width = width },
+                MarkdownBlockKind.Math => DisplayFormula(decoration, width),
                 MarkdownBlockKind.ThematicBreak => new Border { Background = Brush("Guide"), Height = 1, Width = width, Margin = new Thickness(0, 8, 0, 8) },
                 _ => DocumentPreview(block.Source, width)
             };
@@ -506,6 +511,27 @@ public sealed partial class LatexEditor
                 : EditableObject(content, block.First, decoration.Start - block.LayoutStart, width);
             block.Preview = new(preview);
             return preview;
+        }
+
+        private FrameworkElement DisplayFormula(MarkdownBlockDecoration block, double width)
+        {
+            var host = new ChatFormulaHost(Formula(block.Value ?? "", true));
+            if (block.EquationTag is not { } number) { host.Width = width; return host; }
+            var row = new Grid { Width = width };
+            row.ColumnDefinitions.Add(new ColumnDefinition());
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var label = new TextBlock
+            {
+                Text = "(" + number + ")", FontFamily = new FontFamily("Cambria Math, Cambria"),
+                FontWeight = FontWeights.Normal, FontSize = VisualSize, Margin = new Thickness(12, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            label.SetResourceReference(TextBlock.ForegroundProperty, "EditorForeground");
+            label.SetBinding(MaxWidthProperty, new System.Windows.Data.Binding("ActualWidth") { Source = row });
+            Grid.SetColumn(label, 1);
+            row.Children.Add(host);
+            row.Children.Add(label);
+            return row;
         }
 
         private static void FitTable(Border preview, MarkdownTableEditor table, double width)
@@ -645,7 +671,7 @@ public sealed partial class LatexEditor
                 ? (FrameworkElement)Formula(item.Value ?? "", false)
                 : DocumentPreview(_document.GetText(line.Line.Offset + column, item.Length), Math.Min(320, PreviewWidth));
             var openingLength = item.Kind == MarkdownInlineKind.Math
-                ? (item.Length - item.Value!.Length) / 2 : 0;
+                ? (_document.GetCharAt(line.Line.Offset + column) == '$' && _document.GetCharAt(line.Line.Offset + column + 1) != '$' ? 1 : 2) : 0;
             preview = EditableObject(content, line.Line, column + openingLength);
             (line.InlinePreviews ??= [])[column] = new(preview);
             if (content is ChatFormula formula)
@@ -657,10 +683,13 @@ public sealed partial class LatexEditor
 
         private async Task SplitFormulaAsync(ChatFormula formula, Border preview, DocumentLine line, int column, int opening, int length)
         {
+            var original = formula.Source.Length != length - 2 * opening
+                ? _document.GetText(line.Offset + column + opening, length - 2 * opening) : formula.Source;
             var pending = !formula.RenderTask.IsCompleted;
             await formula.RenderTask;
             if (formula.Asset is not { InlineSlices.Count: > 1 } asset || line.IsDeleted) return;
-            var breaks = ChatInlineBreaks.Positions(formula.Source);
+            var breaks = ChatInlineBreaks.Positions(original);
+            if (original != formula.Source && breaks.Length != ChatInlineBreaks.Positions(formula.Source).Length) return;
             var pieces = new FormulaPiece[asset.InlineSlices.Count];
             var start = 0;
             for (var i = 0; i < pieces.Length; i++)
@@ -688,18 +717,38 @@ public sealed partial class LatexEditor
             ImageBaseDirectory = Path.GetDirectoryName(_editor.CurrentFilePath), Markdown = markdown
         };
 
+        private sealed class MarkdownObjectBorder : Border
+        {
+            protected override Size MeasureOverride(Size constraint)
+            {
+                var size = base.MeasureOverride(constraint);
+                if (Child is ChatFormula formula) TextBlock.SetBaselineOffset(this, TextBlock.GetBaselineOffset(formula));
+                return size;
+            }
+        }
+
         private Border EditableObject(UIElement content, DocumentLine line, int column, double maxWidth = double.PositiveInfinity)
         {
-            var box = new Border
+            var box = new MarkdownObjectBorder
             {
                 Child = content, Background = Brushes.Transparent, MaxWidth = maxWidth,
                 Cursor = Cursors.IBeam, Focusable = false, ClipToBounds = true
             };
+            Point? press = null;
             box.PreviewMouseLeftButtonDown += (_, e) =>
             {
                 if (line.IsDeleted || (Keyboard.Modifiers & ModifierKeys.Shift) != 0 || e.RightButton == MouseButtonState.Pressed) return;
                 for (var node = e.OriginalSource as DependencyObject; node is Visual && node != box; node = VisualTreeHelper.GetParent(node))
                     if (node is System.Windows.Controls.Primitives.ScrollBar) return;
+                press = e.GetPosition(box);
+                e.Handled = true;
+            };
+            box.PreviewMouseLeftButtonUp += (_, e) =>
+            {
+                if (press is not { } start) return;
+                press = null;
+                if (line.IsDeleted || !_attached || e.RightButton == MouseButtonState.Pressed ||
+                    (e.GetPosition(box) - start).Length > SystemParameters.MinimumHorizontalDragDistance) return;
                 _editor.TextArea.Focus();
                 _editor.TextArea.ClearSelection();
                 _editor.CaretOffset = line.Offset + Math.Min(line.Length, column);
@@ -760,7 +809,7 @@ public sealed partial class LatexEditor
                 // be collected with the visual line.
                 if (old.Rich is { } rich && Rich is { } current && rich.First == current.First &&
                     (rich.Last == current.Last || current.Decoration.Kind == MarkdownBlockKind.Code) &&
-                    (rich.Decoration.Kind == current.Decoration.Kind && (rich.Source == current.Source || current.Decoration.Kind is MarkdownBlockKind.Table or MarkdownBlockKind.Code)))
+                    (rich.Decoration.Kind == current.Decoration.Kind && (rich.Source == current.Source && rich.Decoration.Value == current.Decoration.Value || current.Decoration.Kind is MarkdownBlockKind.Table or MarkdownBlockKind.Code)))
                     current.Preview = rich.Preview;
                 if (old.InlinePreviews is not { } previews) return;
                 foreach (var item in Inlines)
@@ -921,6 +970,8 @@ public sealed partial class LatexEditor
                         props.SetTypeface(new Typeface(typeface.FontFamily, typeface.Style, FontWeights.Bold, typeface.Stretch)); break;
                     case MarkdownInlineKind.Italic:
                         props.SetTypeface(new Typeface(typeface.FontFamily, FontStyles.Italic, typeface.Weight, typeface.Stretch)); break;
+                    case MarkdownInlineKind.Underline:
+                        props.SetTextDecorations(TextDecorations.Underline); break;
                     case MarkdownInlineKind.Strike:
                         props.SetTextDecorations(TextDecorations.Strikethrough); break;
                     case MarkdownInlineKind.Code:

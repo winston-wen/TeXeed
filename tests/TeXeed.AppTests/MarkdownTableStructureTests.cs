@@ -28,6 +28,9 @@ internal static partial class Program
         try
         {
             var p = target.TranslatePoint(start, (UIElement)source.RootVisual);
+            var hit = window.InputHitTest(p);
+            if (hit is not DependencyObject child || child != target && !target.IsAncestorOf(child))
+                throw new Exception($"Drag point {p} missed {target} ({target.RenderSize}) and hit {hit}");
             SetCapture(source.Handle);
             await Send(0x200, 0, p);
             var right = rightFirst == true;
@@ -36,7 +39,7 @@ internal static partial class Program
             {
                 await Send(right ? 0x201u : 0x204u, 3, p);
                 if (Mouse.Captured is not ScrollViewer viewer || QueryCursorFor(viewer) != DragCursors.Grabbing)
-                    throw new Exception($"Markdown drag did not capture ({target}, right first {right}, capture={Mouse.Captured})");
+                    throw new Exception($"Markdown drag did not capture ({target}, right first {right}, capture={Mouse.Captured}, point={p}, hit={hit}, after={window.InputHitTest(p)}, size={target.RenderSize}, direct={Mouse.DirectlyOver})");
             }
             await Send(0x200, rightFirst == null ? 1 : 3, p + delta);
             if (rightFirst != null) await Send(right ? 0x205u : 0x202u, right ? 1 : 2, p + delta);
@@ -124,7 +127,7 @@ internal static partial class Program
         foreach (var right in new[] { true, false })
         {
             var prior = scroll.HorizontalOffset;
-            await MarkdownDragAsync(window, scroll, new Point(360, 52), new Vector(56, 0), right);
+            await MarkdownDragAsync(window, scroll, new Point(scroll.ViewportWidth * .42, 52), new Vector(56, 0), right);
             await SettleMarkdownAsync(window, editor);
             if (Math.Abs(scroll.HorizontalOffset - prior + 56) > 1)
                 throw new Exception($"Wide table chord: {prior} -> {scroll.HorizontalOffset}");

@@ -105,7 +105,9 @@ internal sealed partial class MarkdownTableEditor : Grid
                 };
                 container.PreviewMouseRightButtonDown += (_, e) =>
                 {
-                    if (e.LeftButton == MouseButtonState.Released && cell != _activeCell) Activate(cell);
+                    // Defer the focus change until the context menu opens. A right-first
+                    // scroll chord must not move the table before the second button.
+                    if (e.LeftButton == MouseButtonState.Released) e.Handled = true;
                 };
                 container.ContextMenuOpening += (_, e) =>
                 {

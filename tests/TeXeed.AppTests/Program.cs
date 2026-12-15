@@ -154,7 +154,9 @@ internal static partial class Program
                 }
                 if (args.Contains("--markdown-formulas-native"))
                 {
-                    await CheckLongMarkdownFormulasAsync(window, output);
+                    if (Environment.GetEnvironmentVariable("TEXEED_MARKDOWN_SAMPLE_DIR") is { Length: > 0 } folder)
+                        await CheckMarkdownSamplesAsync(window, output, folder);
+                    else await CheckLongMarkdownFormulasAsync(window, output);
                     await CloseAndObserveAsync(window, "Markdown formulas"); result = 0; return;
                 }
                 if (args.Contains("--markdown-document-native"))
