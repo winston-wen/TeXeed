@@ -30,7 +30,8 @@ internal static partial class Program
         if (editor.Text != text) throw new Exception("Paragraph undo changed the document");
         var code = Descendants<MarkdownCodeEditor>(editor).Single();
         var body = code.Body;
-        if (body.Text != lines || !body.ShowLineNumbers || body.FontFamily != editor.FontFamily ||
+        var fenced = "~~~js\r\n" + lines + "\r\n~~~";
+        if (body.Text != fenced || !body.ShowLineNumbers || body.FontFamily != editor.FontFamily ||
             body.FontWeight != editor.FontWeight || body.FontSize != editor.FontSize) throw new Exception("Code presentation mismatch");
         if (editor.TextArea.TextView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3)).TextLines.Count < 2)
             throw new Exception("Inline code did not wrap.");
@@ -100,30 +101,31 @@ internal static partial class Program
                 throw new Exception($"Code drag missed outer document: {editor.VerticalOffset}, right first {right}");
         }
         Capture(window, Path.Combine(output, "code-expanded.png"));
-        if (code.Parent is not Border { CornerRadius.TopLeft: >= 8 } || body.Margin.Top < 10 || body.Margin.Left < 12)
+        if (code.Parent is not Border { CornerRadius.TopLeft: >= 8 } || body.Margin.Left < 12)
             throw new Exception("Expected rounded code block with insets");
         window.Activate();
         Keyboard.Focus(body.TextArea);
         if (!body.TextArea.IsKeyboardFocused || GetFocus() == 0) throw new Exception("Code missing native focus");
         // Start a fresh insertion after the pointer test, including when
         // AvalonEdit retained a selection from the first mouse button.
-        body.Select(body.Document.TextLength, 0);
-        body.CaretOffset = body.Document.TextLength;
+        var contentEnd = body.Document.GetLineByNumber(101).EndOffset;
+        body.Select(contentEnd, 0);
+        body.CaretOffset = contentEnd;
         await SettleMarkdownAsync(window, editor);
-        if (body.SelectionLength != 0 || body.CaretOffset != lines.Length || !body.TextArea.IsKeyboardFocused)
+        if (body.SelectionLength != 0 || body.CaretOffset != contentEnd || !body.TextArea.IsKeyboardFocused)
             throw new Exception($"Code insertion point {body.CaretOffset}, selection {body.SelectionLength}, focus {Keyboard.FocusedElement}");
         SendUnicodeInput(GetFocus(), 0x0102, '字', 1);
         await SettleMarkdownAsync(window, editor);
-        if (!body.Text.EndsWith('字') || editor.Text != text.Replace(lines, lines + "字")) throw new Exception($"Code character input failed, body={body.Text}, document={editor.Text}, focus={Keyboard.FocusedElement}, caret={body.CaretOffset}");
+        if (body.Text != fenced.Replace(lines, lines + "字") || editor.Text != text.Replace(lines, lines + "字")) throw new Exception($"Code character input failed, body={body.Text}, document={editor.Text}, focus={Keyboard.FocusedElement}, caret={body.CaretOffset}");
         editor.Document.UndoStack.Undo();
         await SettleMarkdownAsync(window, editor);
-        body.Document.Insert(body.Document.TextLength, "\r\n// 新行");
+        body.Document.Insert(contentEnd, "\r\n// 新行");
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != text.Replace(lines, lines + "\r\n// 新行") || !body.IsKeyboardFocusWithin)
             throw new Exception($"Editing code lost text or focus {body.IsKeyboardFocusWithin} {editor.Text}");
         editor.Document.UndoStack.Undo();
         await SettleMarkdownAsync(window, editor);
-        if (editor.Text != text || body.Text != lines) throw new Exception("Code undo failed");
+        if (editor.Text != text || body.Text != fenced) throw new Exception("Code undo failed");
         var prose = string.Concat(Enumerable.Repeat("段落文字\r\n\r\n", 8));
         editor.Text = prose + "~~~js\r\nconst name = '" + new string('x', 240) + "';\r\n~~~\r\n\r\n" + prose;
         editor.CaretOffset = 0;
@@ -161,6 +163,44 @@ internal static partial class Program
         finally { System.Windows.Media.CompositionTarget.Rendering -= CheckFrame; }
         Console.WriteLine($"Code wheel frames={frames} max drift={drift:F2} DIP");
         if (drift > 1 || outer.VerticalOffset > 1) throw new Exception("Text and code scrolled out of sync");
+        static double Baseline(ICSharpCode.AvalonEdit.TextEditor target, int row, UIElement root)
+        {
+            var view = target.TextArea.TextView;
+            var position = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(row, 1), VisualYPosition.Baseline);
+            return view.TranslatePoint(position - view.ScrollOffset, root).Y;
+        }
+        var barY = bar.TranslatePoint(new Point(0, bar.ActualHeight / 2), editor).Y;
+        var closingY = Baseline(wide.Body, 3, editor);
+        Console.WriteLine($"Bar center {barY}, closing baseline {closingY}");
+        if (Math.Abs(barY - closingY) > wide.Body.TextArea.TextView.DefaultLineHeight / 2)
+            throw new Exception("Bar and closing delimiter are on different rows");
+        var hit = editor.InputHitTest(bar.TranslatePoint(new Point(bar.ActualWidth / 2, bar.ActualHeight / 2), editor)) as DependencyObject;
+        while (hit != null && !ReferenceEquals(hit, bar)) hit = System.Windows.Media.VisualTreeHelper.GetParent(hit);
+        if (hit == null) throw new Exception("Horizontal code bar is not hit-testable");
+        Keyboard.Focus(editor.TextArea);
+        var open = "前文\n\n~~~js\nfirst\nsecond\n~~";
+        editor.Text = open;
+        editor.CaretOffset = editor.Text.Length;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var positionBefore = Baseline(editor, 4, editor);
+        var lastBefore = Baseline(editor, 5, editor);
+        Capture(window, Path.Combine(output, "before-closure.png"));
+        editor.TextArea.PerformTextInput("~");
+        await SettleMarkdownAsync(window, editor);
+        var closedBody = Descendants<MarkdownCodeEditor>(editor).Single().Body;
+        var firstDelta = Baseline(closedBody, 2, editor) - positionBefore;
+        var lastDelta = Baseline(closedBody, 3, editor) - lastBefore;
+        Console.WriteLine($"Closing code drift {firstDelta:F2} / {lastDelta:F2} DIP");
+        Capture(window, Path.Combine(output, "after-closure.png"));
+        if (Math.Abs(firstDelta) > 1 || Math.Abs(lastDelta) > 1) throw new Exception("Closing a code block shifted existing lines");
+        closedBody.TextArea.Focus();
+        closedBody.Select(closedBody.Document.TextLength - 1, 1);
+        closedBody.SelectedText = "";
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != open || Descendants<MarkdownCodeEditor>(editor).Any() ||
+            !editor.TextArea.IsKeyboardFocused || editor.CaretOffset != open.Length || Math.Abs(Baseline(editor, 4, editor) - positionBefore) > 1)
+            throw new Exception($"Unclosing fence lost position or focus {editor.CaretOffset}, {Keyboard.FocusedElement}");
         foreach (var marker in new[] { "\x60\x60\x60", "~~~~" })
         {
             var nl = marker[0] == '~' ? "\n" : "\r\n";
@@ -175,24 +215,24 @@ internal static partial class Program
             var created = before.Replace(header, header + nl + nl + marker);
             if (editor.Text != created) throw new Exception("Fence completion: " + editor.Text);
             code = Descendants<MarkdownCodeEditor>(editor).Single();
-            if (!code.Body.TextArea.IsKeyboardFocused || code.Body.Text.Length != 0)
+            if (!code.Body.TextArea.IsKeyboardFocused || code.Body.Text != header + nl + nl + marker || code.Body.CaretOffset != header.Length + nl.Length)
                 throw new Exception("New code block was not ready for typing");
             SendUnicodeInput(GetFocus(), 0x0102, 'x', 1);
             await SettleMarkdownAsync(window, editor);
             var typed = created.Replace(header + nl, header + nl + "x");
             if (editor.Text != typed) throw new Exception("First code character lost");
-            var label = (TextBlock)code.Children[0];
-            await MarkdownDragAsync(window, label, new Point(label.ActualWidth - 8, 9), new Vector(), null);
-            var input = (TextBox)code.Children[0];
-            input.SelectedText = "xml";
-            input.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            code.Body.SelectAll();
+            if (code.Body.SelectedText != header + nl + "x" + nl + marker)
+                throw new Exception("Selection did not include both delimiters");
+            code.Body.Select(marker.Length, 2);
+            code.Body.SelectedText = "xml";
             await SettleMarkdownAsync(window, editor);
             if (editor.Text != typed.Replace("js", "xml") || !code.Body.TextArea.IsKeyboardFocused ||
                 code.Body.SyntaxHighlighting?.Name != "XML") throw new Exception("Language change failed " + editor.Text);
             Capture(window, Path.Combine(output, "code-language.png"));
             editor.Document.UndoStack.Undo();
             await SettleMarkdownAsync(window, editor);
-            if (editor.Text != typed || label.Text != "js") throw new Exception("Language undo failed");
+            if (editor.Text != typed || !code.Body.Text.StartsWith(header, StringComparison.Ordinal)) throw new Exception("Language undo failed");
             editor.Document.UndoStack.Undo();
             editor.Document.UndoStack.Undo();
             await SettleMarkdownAsync(window, editor);
@@ -206,19 +246,18 @@ internal static partial class Program
                 editor.CaretOffset = 0;
                 editor.ScrollToHome();
                 await SettleMarkdownAsync(window, editor);
-                code = Descendants<MarkdownCodeEditor>(editor).Single();
-                if (!code.Body.ShowLineNumbers || code.Body.Text != content || ((TextBlock)code.Children[0]).Text != "js")
-                    throw new Exception($"Open fence dropped text or language: {code.Body.Text}");
-                code.Body.TextArea.Focus();
-                code.Body.CaretOffset = content.Length;
+                if (Descendants<MarkdownCodeEditor>(editor).Any() || editor.Text != intro + content)
+                    throw new Exception("Unclosed fence should remain editable in the document");
+                Keyboard.Focus(editor.TextArea);
+                editor.CaretOffset = editor.Text.Length;
                 SendUnicodeInput(GetFocus(), 0x0102, '字', 1);
                 await SettleMarkdownAsync(window, editor);
-                if (editor.Text != intro + content + "字" || !code.Body.TextArea.IsKeyboardFocused)
+                if (editor.Text != intro + content + "字" || !editor.TextArea.IsKeyboardFocused)
                     throw new Exception($"Open fence input lost last line: {editor.Text}");
                 Capture(window, Path.Combine(output, "code-open.png"));
                 editor.Document.UndoStack.Undo();
                 await SettleMarkdownAsync(window, editor);
-                if (editor.Text != intro + content || code.Body.Text != content) throw new Exception("Open fence undo failed");
+                if (editor.Text != intro + content) throw new Exception("Open fence undo failed");
                 Keyboard.Focus(editor.TextArea);
             }
             editor.Text = "前文" + nl + nl + nl + nl + "后文";
@@ -245,14 +284,14 @@ internal static partial class Program
                 editor.TextArea.PerformTextInput(ch.ToString());
                 await SettleMarkdownAsync(window, editor);
                 var previews = Descendants<MarkdownCodeEditor>(editor).ToArray();
-                if (editor.CaretOffset != expected || previews.Length != 1 || previews[0].Body.Text != "existing")
+                if (editor.CaretOffset != expected || previews.Length != 1 || previews[0].Body.Text != marker + nl + "existing" + nl + marker)
                     throw new Exception($"New fence paired with existing block at {editor.CaretOffset}, expected {expected}, blocks={previews.Length}");
             }
             editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
             await SettleMarkdownAsync(window, editor);
             if (editor.Text != beforeFence + marker + "js" + nl + nl + marker + following ||
                 Descendants<MarkdownCodeEditor>(editor).Count() != 2 ||
-                !Descendants<MarkdownCodeEditor>(editor).Single(c => c.Body.Text.Length == 0).Body.TextArea.IsKeyboardFocused)
+                !Descendants<MarkdownCodeEditor>(editor).Single(c => c.Body.Document.GetLineByNumber(2).Length == 0).Body.TextArea.IsKeyboardFocused)
                 throw new Exception("New fence insertion displaced an existing block");
             Keyboard.Focus(editor.TextArea);
             var longTail = following + nl + nl + new string('文', 17000);
@@ -263,7 +302,7 @@ internal static partial class Program
             editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
             await SettleMarkdownAsync(window, editor);
             if (editor.Text != beforeFence + marker + nl + nl + marker + longTail ||
-                !Descendants<MarkdownCodeEditor>(editor).Single(c => c.Body.Text.Length == 0).Body.TextArea.IsKeyboardFocused)
+                !Descendants<MarkdownCodeEditor>(editor).Single(c => c.Body.Document.GetLineByNumber(2).Length == 0).Body.TextArea.IsKeyboardFocused)
                 throw new Exception("Fast opener completion before background layout failed");
             Keyboard.Focus(editor.TextArea);
             editor.Text = "前文" + nl + nl + "  " + header;

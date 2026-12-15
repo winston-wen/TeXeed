@@ -152,13 +152,13 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         await Arrow(Key.Up);
         var body = Descendants<MarkdownCodeEditor>(editor).Single().Body;
-        if (!body.TextArea.IsKeyboardFocused || body.CaretOffset != 8) throw new Exception("Up missed code end");
+        if (!body.TextArea.IsKeyboardFocused || body.CaretOffset != "~~~js\r\nabc\r\ndef\r\n~~~".Length) throw new Exception("Up missed code end");
         body.CaretOffset = 0;
         await Arrow(Key.Left);
         RequireCell(2, 2, true);
         await Arrow(Key.Down);
         if (!body.TextArea.IsKeyboardFocused || body.CaretOffset != 0) throw new Exception("Down missed code start");
-        body.CaretOffset = 8;
+        body.CaretOffset = body.Document.TextLength;
         await Arrow(Key.Down);
         if (editor.Text != mixed || !editor.TextArea.IsKeyboardFocused || editor.CaretOffset != mixed.Length - 4)
             throw new Exception("Leaving code lost paragraph or changed Markdown");
@@ -200,7 +200,7 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         await Arrow(Key.Up);
         body = Descendants<MarkdownCodeEditor>(editor).Single().Body;
-        VisibleCode(longCode.Length);
+        VisibleCode(("~~~js\r\n" + longCode + "\r\n~~~").Length);
         Capture(window, Path.Combine(output, "arrow-back.png"));
         await Arrow(Key.Right);
         if (editor.Text != tall || !editor.TextArea.IsKeyboardFocused || editor.CaretOffset != tall.Length - 4)

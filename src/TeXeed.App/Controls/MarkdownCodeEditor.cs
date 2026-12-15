@@ -10,21 +10,29 @@ namespace TeXeed.App.Controls;
 internal sealed class MarkdownCodeEditor : DockPanel
 {
     internal TextEditor Body { get; } = new();
-    private readonly TextBlock _language = new()
-    {
-        Height = 23, FontSize = 14, MinWidth = 70, Margin = new Thickness(14, 4, 16, 8),
-        HorizontalAlignment = HorizontalAlignment.Right, TextAlignment = TextAlignment.Right,
-        Background = Brushes.Transparent, ToolTip = "代码语言"
-    };
-    private int _tokenStart;
-    private string _token = "";
+    private string? _token;
     private string _source = "";
     private bool _syncing;
-    private bool _openFence;
-    private int _start, _end;
-    private string _newline = "\n";
 
-    internal MarkdownCodeEditor(string source, bool openFence, FontFamily font, FontWeight weight, double size, bool readOnly,
+    private sealed class CodeNumbers : ICSharpCode.AvalonEdit.Editing.LineNumberMargin
+    {
+        protected override void OnRender(DrawingContext context)
+        {
+            if (TextView is not { VisualLinesValid: true } view) return;
+            var face = new Typeface(TextBlock.GetFontFamily(this), FontStyles.Normal, TextBlock.GetFontWeight(this), FontStretches.Normal);
+            var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+            foreach (var line in view.VisualLines)
+            {
+                var index = line.FirstDocumentLine.LineNumber;
+                if (index <= 1 || index == view.Document.LineCount) continue;
+                var number = new FormattedText((index - 1).ToString(), System.Globalization.CultureInfo.InvariantCulture,
+                    FlowDirection.LeftToRight, face, TextBlock.GetFontSize(this), TextBlock.GetForeground(this), dpi);
+                context.DrawText(number, new Point(ActualWidth - number.Width, line.VisualTop - view.VerticalOffset));
+            }
+        }
+    }
+
+    internal MarkdownCodeEditor(string source, FontFamily font, FontWeight weight, double size, bool readOnly,
         Func<string, int, int, string, bool> replace, Action<bool> undo, Action<Key> exit)
     {
         Body.Loaded += (_, _) => SizeHorizontalBar(Body);
@@ -32,79 +40,26 @@ internal sealed class MarkdownCodeEditor : DockPanel
         {
             if (node is System.Windows.Controls.Primitives.ScrollBar { Orientation: Orientation.Horizontal } bar)
             {
-                // AvalonEdit also sets a minimum thickness on its embedded bar.
                 bar.MinHeight = bar.Height = 7;
+                // Share the last line with the closing delimiter without reserving a row.
+                bar.Margin = new Thickness(96, -14, 0, 0);
                 return true;
             }
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
                 if (SizeHorizontalBar(VisualTreeHelper.GetChild(node, i))) return true;
             return false;
         }
-        _language.FontFamily = font;
-        _language.FontWeight = weight;
-        _language.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
-        SetDock(_language, Dock.Bottom);
-        Children.Add(_language);
-        if (!readOnly)
-        {
-            _language.Cursor = Cursors.IBeam;
-            _language.PreviewMouseLeftButtonDown += (_, e) => e.Handled = true;
-            _language.PreviewMouseLeftButtonUp += (_, e) =>
-            {
-                if (e.RightButton == MouseButtonState.Pressed) return;
-                e.Handled = true;
-                var input = new TextBox
-                {
-                    Text = _token, FontFamily = font, FontWeight = weight, FontSize = _language.FontSize,
-                    Height = _language.Height, MinWidth = 112, Margin = _language.Margin,
-                    Padding = new Thickness(4, 0, 4, 0), HorizontalAlignment = HorizontalAlignment.Right,
-                    VerticalContentAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right
-                };
-                SetDock(input, Dock.Bottom);
-                Children.RemoveAt(0);
-                Children.Insert(0, input);
-                var cancel = false;
-                var snapshot = _source;
-                void Finish()
-                {
-                    if (Children[0] != input) return;
-                    Children.RemoveAt(0);
-                    Children.Insert(0, _language);
-                    var value = input.Text.Trim();
-                    if (cancel || snapshot != _source || value == _token || !Valid(value)) return;
-                    if (replace(snapshot, _tokenStart, _token.Length, value))
-                        Sync(snapshot.Remove(_tokenStart, _token.Length).Insert(_tokenStart, value), _openFence);
-                }
-                bool Valid(string value) => !value.Any(ch => char.IsWhiteSpace(ch) || ch is '\x60' or '~') &&
-                    (value.Length > 0 || snapshot[(_tokenStart + _token.Length).._start].Trim().Length == 0);
-                input.LostKeyboardFocus += (_, _) => Finish();
-                input.PreviewKeyDown += (_, key) =>
-                {
-                    if (key.Key is not (Key.Enter or Key.Escape)) return;
-                    key.Handled = true;
-                    cancel = key.Key == Key.Escape;
-                    if (!cancel && !Valid(input.Text.Trim()))
-                    {
-                        input.ToolTip = "请输入单个语言名。有附加参数时请保留语言名。";
-                        input.SelectAll();
-                        return;
-                    }
-                    Body.TextArea.Focus();
-                    Finish();
-                };
-                input.Focus();
-                input.SelectAll();
-            };
-        }
         Body.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Body.ShowLineNumbers = true;
-        foreach (var margin in Body.TextArea.LeftMargins.OfType<ICSharpCode.AvalonEdit.Editing.LineNumberMargin>())
-            margin.Margin = new Thickness(0, 0, 6, 0);
+        var margins = Body.TextArea.LeftMargins;
+        var numbers = new CodeNumbers { Margin = new Thickness(0, 0, 6, 0) };
+        numbers.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        margins[margins.IndexOf(margins.OfType<ICSharpCode.AvalonEdit.Editing.LineNumberMargin>().Single())] = numbers;
         Body.FontFamily = font;
         Body.FontWeight = weight;
         Body.FontSize = size;
         Body.IsReadOnly = readOnly;
-        Body.Margin = new Thickness(14, 12, 14, 0);
+        Body.Margin = new Thickness(14, 0, 14, 0);
         Body.Padding = new Thickness(0);
         Body.Background = Brushes.Transparent;
         Body.SetResourceReference(TextEditor.ForegroundProperty, "EditorForeground");
@@ -140,7 +95,7 @@ internal sealed class MarkdownCodeEditor : DockPanel
         }), true);
         AddHandler(Mouse.PreviewMouseUpEvent, new MouseButtonEventHandler((_, _) => { selection = null; version = null; }), true);
         Children.Add(Body);
-        Sync(source, openFence);
+        Sync(source);
         Body.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape || Keyboard.Modifiers == ModifierKeys.None && Body.SelectionLength == 0 &&
@@ -167,16 +122,14 @@ internal sealed class MarkdownCodeEditor : DockPanel
             if (_syncing) return;
             var prior = _source;
             var next = Body.Text;
-            // Keep the closing fence's own line intact across multiline edits.
-            if (!_openFence && ClosingStart(prior) == _start && next.Length > 0) next += _newline;
-            var previous = prior[_start.._end];
+            var previous = prior;
             var prefix = 0;
             while (prefix < Math.Min(previous.Length, next.Length) && previous[prefix] == next[prefix]) prefix++;
             var tail = 0;
             while (tail < Math.Min(previous.Length, next.Length) - prefix && previous[^(tail + 1)] == next[^(tail + 1)]) tail++;
-            if (!replace(prior, _start + prefix, previous.Length - prefix - tail, next[prefix..^tail]))
-                Sync(prior, _openFence, true);
-            else Sync(prior[.._start] + next + prior[_end..], _openFence);
+            if (!replace(prior, prefix, previous.Length - prefix - tail, next[prefix..^tail]))
+                Sync(prior, true);
+            else Sync(next);
         };
     }
 
@@ -196,45 +149,27 @@ internal sealed class MarkdownCodeEditor : DockPanel
         }
     }
 
-    private static int ClosingStart(string source) => source.LastIndexOf('\n') + 1;
-
-    internal void Sync(string source, bool openFence, bool force = false)
+    internal void Sync(string source, bool force = false)
     {
-        if (_source == source && _openFence == openFence && !force) return;
-        _openFence = openFence;
+        if (_source == source && !force) return;
         _source = source;
-        _start = source.IndexOf('\n') + 1;
-        _newline = _start >= 2 && source[_start - 2] == '\r' ? "\r\n" : "\n";
-        var header = source.AsSpan(0, _start).TrimEnd();
-        _tokenStart = 0;
-        while (_tokenStart < header.Length && char.IsWhiteSpace(header[_tokenStart])) _tokenStart++;
-        var marker = _tokenStart;
-        while (_tokenStart < header.Length && header[_tokenStart] == header[marker]) _tokenStart++;
-        while (_tokenStart < header.Length && char.IsWhiteSpace(header[_tokenStart])) _tokenStart++;
-        var end = _tokenStart;
+        var header = source.AsSpan(0, Math.Max(0, source.IndexOf('\n'))).Trim();
+        if (!header.IsEmpty) header = header.TrimStart(header[0]).TrimStart();
+        var end = 0;
         while (end < header.Length && !char.IsWhiteSpace(header[end])) end++;
-        if (_language.Text.Length == 0 || !header[_tokenStart..end].SequenceEqual(_token))
+        if (_token is null || !header[..end].SequenceEqual(_token))
         {
-            _token = source[_tokenStart..end];
-            _language.Text = _token.Length == 0 ? "语言" : _token;
+            _token = header[..end].ToString();
             var manager = HighlightingManager.Instance;
             Body.SyntaxHighlighting = _token.Length == 0 ? null : manager.GetDefinitionByExtension("." + _token)
                 ?? manager.GetDefinition(_token) ?? manager.HighlightingDefinitions.FirstOrDefault(
                     def => string.Equals(def.Name, _token, StringComparison.OrdinalIgnoreCase));
         }
-        _end = source.Length;
-        if (!openFence)
-        {
-            _end = ClosingStart(source);
-            if (_end > _start && source[_end - 1] == '\n') _end--;
-            if (_end > _start && source[_end - 1] == '\r') _end--;
-        }
-        var text = source[_start.._end];
-        if (Body.Text != text)
+        if (Body.Text != source)
         {
             var caret = Body.CaretOffset;
             _syncing = true;
-            try { Body.Text = text; Body.CaretOffset = Math.Min(caret, text.Length); }
+            try { Body.Text = source; Body.CaretOffset = Math.Min(caret, source.Length); }
             finally { _syncing = false; }
         }
     }

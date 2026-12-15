@@ -390,6 +390,15 @@ public sealed partial class LatexEditor
                     At(first).CodeLine = -1;
                     continue;
                 }
+                if (block is { Kind: MarkdownBlockKind.Code, OpenFence: true })
+                {
+                    for (var line = first; line != null; line = line.NextLine)
+                    {
+                        At(line).CodeLine = -1;
+                        if (line == last) break;
+                    }
+                    continue;
+                }
                 if (block.Kind is MarkdownBlockKind.Table or MarkdownBlockKind.Math or MarkdownBlockKind.Image or MarkdownBlockKind.ThematicBreak || block is { Kind: MarkdownBlockKind.Code, Level: > 0 })
                 {
                     // A replacement can cover complete logical lines only. Leading
@@ -635,7 +644,8 @@ public sealed partial class LatexEditor
                 if (preview.Child is MarkdownCodeEditor code)
                 {
                     code.Width = width;
-                    code.Sync(block.Source, block.Decoration.OpenFence);
+                    PadCode(preview, block);
+                    code.Sync(block.Source);
                     return preview;
                 }
                 if ((preview.Child as MarkdownTableEditor ?? (preview.Child as ScrollViewer)?.Content as MarkdownTableEditor) is { } table)
@@ -655,7 +665,7 @@ public sealed partial class LatexEditor
             }
             if (decoration.Kind == MarkdownBlockKind.Code)
             {
-                var code = new MarkdownCodeEditor(block.Source, decoration.OpenFence, _editor.FontFamily, _editor.FontWeight, _editor.FontSize, _editor.IsReadOnly,
+                var code = new MarkdownCodeEditor(block.Source, _editor.FontFamily, _editor.FontWeight, _editor.FontSize, _editor.IsReadOnly,
                     (source, offset, length, value) =>
                     {
                         if (!_attached || !Current || _editor.IsReadOnly || block.First.IsDeleted ||
@@ -664,6 +674,7 @@ public sealed partial class LatexEditor
                         return true;
                     }, UndoTable, key => LeaveBlock(block, key)) { Width = width };
                 preview = new Border { Child = code, MaxWidth = width, CornerRadius = new CornerRadius(9) };
+                PadCode(preview, block);
                 preview.SetResourceReference(Border.BackgroundProperty, "PanelBackground");
                 block.Preview = new(preview);
                 return preview;
@@ -746,6 +757,15 @@ public sealed partial class LatexEditor
             return true;
         }
 
+        private static void PadCode(Border frame, RichBlock block)
+        {
+            // Extend into blank separators only. The measured line heights remain unchanged.
+            var top = block.First.PreviousLine is { Length: 0 } ? 7 : 0;
+            var bottom = block.Last.NextLine is { Length: 0 } ? 7 : 0;
+            frame.Margin = new Thickness(0, -top, 0, -bottom);
+            frame.Padding = new Thickness(0, top, 0, bottom);
+        }
+
         internal bool TryInsertFence()
         {
             if (_editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
@@ -767,7 +787,11 @@ public sealed partial class LatexEditor
             ChangeTable(() => _document.Insert(offset, suffix));
             FocusInsertedBlock(line.Offset, preview =>
             {
-                if (preview?.Child is MarkdownCodeEditor code) code.Body.TextArea.Focus();
+                if (preview?.Child is MarkdownCodeEditor code)
+                {
+                    code.Body.CaretOffset = code.Body.Document.GetLineByNumber(2).Offset;
+                    code.Body.TextArea.Focus();
+                }
             });
             return true;
         }
