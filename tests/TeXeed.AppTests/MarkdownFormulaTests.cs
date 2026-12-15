@@ -8,6 +8,53 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 internal static partial class Program
 {
+    private static async Task CheckDocumentCodeBlockAsync(MainWindow window, string output)
+    {
+        var path = Path.Combine(output, "code.md");
+        var lines = string.Join("\r\n", Enumerable.Range(1, 18).Select(n => $"const x{n} = {n};"));
+        var text = "前文 Code 0123 [链接](https://example.org)\r\n\r\n`" + new string('x', 140) + "`\r\n\r\n~~~js\r\n" + lines + "\r\n~~~\r\n\r\n结束";
+        File.WriteAllText(path, text);
+        await CallAsync(window, "OpenAsync", path);
+        var editor = (LatexEditor)window.FindName("Editor");
+        Keyboard.Focus(editor.TextArea);
+        editor.CaretOffset = 1;
+        await SettleMarkdownAsync(window, editor);
+        var code = Descendants<MarkdownCodeEditor>(editor).Single();
+        var body = code.Body;
+        if (body.Text != lines || !body.ShowLineNumbers || body.FontFamily != editor.FontFamily ||
+            body.FontWeight != editor.FontWeight || body.FontSize != editor.FontSize) throw new Exception("Code presentation mismatch");
+        if (editor.TextArea.TextView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3)).TextLines.Count < 2)
+            throw new Exception("Inline code did not wrap.");
+        code.Fold.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await SettleMarkdownAsync(window, editor);
+        Capture(window, Path.Combine(output, "code-fold.png"));
+        if (Math.Abs(body.ViewportHeight / body.TextArea.TextView.DefaultLineHeight - 10) > 0.1 || body.ExtentHeight <= body.ViewportHeight)
+            throw new Exception($"Fold viewport {body.ViewportHeight}, line {body.TextArea.TextView.DefaultLineHeight}, extent {body.ExtentHeight}");
+        body.ScrollToEnd();
+        await SettleMarkdownAsync(window, editor);
+        if (body.VerticalOffset <= 0) throw new Exception("Folded code did not scroll");
+        window.Activate();
+        Keyboard.Focus(body.TextArea);
+        if (!body.TextArea.IsKeyboardFocused || GetFocus() == 0) throw new Exception("Code missing native focus");
+        body.CaretOffset = body.Document.TextLength;
+        SendUnicodeInput(GetFocus(), 0x0102, '字', 1);
+        await SettleMarkdownAsync(window, editor);
+        if (!body.Text.EndsWith('字') || editor.Text != text.Replace(lines, lines + "字")) throw new Exception("Code character input failed");
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        body.Document.Insert(body.Document.TextLength, "\r\n// 新行");
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != text.Replace(lines, lines + "\r\n// 新行") || !body.IsKeyboardFocusWithin)
+            throw new Exception($"Editing code lost text or focus {body.IsKeyboardFocusWithin} {editor.Text}");
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != text || body.Text != lines) throw new Exception("Code undo failed");
+        code.Fold.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await SettleMarkdownAsync(window, editor);
+        if (body.ExtentHeight > body.ViewportHeight + 1) throw new Exception("Expand failed");
+        Console.WriteLine("PASS: inline code wraps, numbered code folds to ten lines, scrolls, edits and undoes.");
+    }
+
     private static async Task CheckLongMarkdownFormulasAsync(MainWindow window, string output)
     {
         var path = Path.Combine(output, "long.md");

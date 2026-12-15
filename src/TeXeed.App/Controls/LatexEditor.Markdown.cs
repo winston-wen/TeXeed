@@ -44,7 +44,7 @@ public sealed partial class LatexEditor
         TextArea.GotKeyboardFocus += (_, e) =>
         {
             if (_markdown is null) return;
-            if (e.NewFocus is TextBox { Tag: MarkdownTableEditor }) TextArea.Caret.Hide();
+            if (e.NewFocus is TextBox { Tag: MarkdownTableEditor } or ICSharpCode.AvalonEdit.Editing.TextArea && e.NewFocus != TextArea) TextArea.Caret.Hide();
             else if (ReferenceEquals(e.NewFocus, TextArea)) TextArea.Caret.Show();
         };
         TextArea.PreviewMouseLeftButtonDown += (_, e) =>
@@ -131,12 +131,10 @@ public sealed partial class LatexEditor
     private sealed class MarkdownPresentation
     {
         private const int BackgroundParseThreshold = 16000;
-        private static readonly FontFamily ReadingFont = new("Segoe UI, Microsoft YaHei UI");
-        private static readonly FontFamily CodeFont = new("Cascadia Mono, Consolas, Microsoft YaHei UI");
+        private static readonly FontFamily ReadingFont = ChatReadingTypography.Family;
+        private Typeface SourceFace => new(_editor.FontFamily, FontStyles.Normal, _editor.FontWeight, FontStretches.Normal);
         private static readonly Typeface ReadingTypeface = new(ReadingFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
         private static readonly Typeface HeadingTypeface = new(ReadingFont, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
-        private static readonly Typeface CodeTypeface = new(CodeFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
-        private static readonly Typeface CodeHeadingTypeface = new(CodeFont, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         private static readonly Typeface CheckBoxTypeface = new("Segoe UI Symbol");
         private readonly LatexEditor _editor;
         private readonly TextView _view;
@@ -244,7 +242,7 @@ public sealed partial class LatexEditor
             {
                 var first = _document.GetLineByOffset(block.Start);
                 var last = _document.GetLineByOffset(block.Start + block.Length);
-                if (block.Kind is MarkdownBlockKind.Table or MarkdownBlockKind.Math or MarkdownBlockKind.Image or MarkdownBlockKind.ThematicBreak)
+                if (block.Kind is MarkdownBlockKind.Table or MarkdownBlockKind.Math or MarkdownBlockKind.Image or MarkdownBlockKind.ThematicBreak || block is { Kind: MarkdownBlockKind.Code, Level: > 0 })
                 {
                     // A replacement can cover complete logical lines only. Leading
                     // indentation is part of the block, as is any trailing whitespace.
@@ -439,7 +437,7 @@ public sealed partial class LatexEditor
             item.RevealStart >= 0 ? caret >= item.RevealStart && caret <= item.RevealStart + item.RevealLength
                 : caret >= start && caret <= end;
 
-        private double VisualSize => Math.Max(12, _editor.FontSize + 1);
+        private double VisualSize => 18;
 
         private double PreviewWidth => Math.Max(60, _editor.ActualWidth - _editor.Padding.Left - _editor.Padding.Right - 24);
 
@@ -450,12 +448,17 @@ public sealed partial class LatexEditor
             if (block.Preview?.TryGetTarget(out var preview) == true)
             {
                 preview.MaxWidth = width;
-                if (preview.Child is ScrollViewer { Content: MarkdownTableEditor table } scroller)
+                if (preview.Child is MarkdownCodeEditor code)
+                {
+                    code.Width = width;
+                    code.Sync(block.Source);
+                    return preview;
+                }
+                if ((preview.Child as MarkdownTableEditor ?? (preview.Child as ScrollViewer)?.Content as MarkdownTableEditor) is { } table)
                 {
                     if (table.Source == block.Source || MarkdownTableLayout.Parse(block.Source) is { } model && UpdateTable(table, model))
                     {
-                        scroller.Width = width;
-                        table.FitColumns(width);
+                        FitTable(preview, table, width);
                         return preview;
                     }
                 }
@@ -465,14 +468,26 @@ public sealed partial class LatexEditor
                     return preview;
                 }
             }
+            if (decoration.Kind == MarkdownBlockKind.Code)
+            {
+                var code = new MarkdownCodeEditor(block.Source, decoration.Value, _editor.FontFamily, _editor.FontWeight, _editor.FontSize, _editor.IsReadOnly,
+                    (source, offset, length, value) =>
+                    {
+                        if (!_attached || !Current || _editor.IsReadOnly || block.First.IsDeleted ||
+                            _lines.GetValueOrDefault(block.First)?.Rich is not { } live || live.Source != source) return false;
+                        ChangeTable(() => _document.Replace(live.First.Offset + offset, length, value));
+                        return true;
+                    }, UndoTable, () => ReturnFromTable(_lines.GetValueOrDefault(block.First)?.Rich ?? block)) { Width = width };
+                preview = new Border { Child = code, MaxWidth = width };
+                block.Preview = new(preview);
+                return preview;
+            }
             if (decoration.Kind == MarkdownBlockKind.Table && MarkdownTableLayout.Parse(block.Source) is { } layout)
             {
                 var table = new MarkdownTableEditor(layout, ReadingFont, VisualSize, Path.GetDirectoryName(_editor.CurrentFilePath),
                     (source, edit, next) => ReplaceTableCell(block, source, edit, next), UndoTable, () => ReturnFromTable(block)) { Width = width };
-                table.FitColumns(width);
-                var viewport = new ScrollViewer { Width = width, Content = table, Focusable = false,
-                    VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
-                preview = new Border { Child = viewport, MaxWidth = width, Focusable = false };
+                preview = new Border { MaxWidth = width, Focusable = false };
+                FitTable(preview, table, width);
                 block.Preview = new(preview);
                 return preview;
             }
@@ -487,6 +502,20 @@ public sealed partial class LatexEditor
                 : EditableObject(content, block.First, decoration.Start - block.LayoutStart, width);
             block.Preview = new(preview);
             return preview;
+        }
+
+        private static void FitTable(Border preview, MarkdownTableEditor table, double width)
+        {
+            table.FitColumns(width);
+            if (preview.Child is ScrollViewer existing)
+            {
+                existing.Width = width;
+                return;
+            }
+            if (table.Width <= width) { preview.Child = table; return; }
+            preview.Child = null;
+            preview.Child = new ScrollViewer { Width = width, Content = table, Focusable = false,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
         }
 
         private static bool UpdateTable(MarkdownTableEditor table, MarkdownTableLayout layout)
@@ -657,8 +686,9 @@ public sealed partial class LatexEditor
                 // Retain a mounted inline object while AvalonEdit rebuilds its text
                 // run after an image or formula changes size. Offscreen objects can
                 // be collected with the visual line.
-                if (old.Rich is { } rich && Rich is { } current && rich.First == current.First && rich.Last == current.Last &&
-                    (rich.Source == current.Source || rich.Decoration.Kind == MarkdownBlockKind.Table && current.Decoration.Kind == MarkdownBlockKind.Table))
+                if (old.Rich is { } rich && Rich is { } current && rich.First == current.First &&
+                    (rich.Last == current.Last || current.Decoration.Kind == MarkdownBlockKind.Code) &&
+                    (rich.Decoration.Kind == current.Decoration.Kind && (rich.Source == current.Source || current.Decoration.Kind is MarkdownBlockKind.Table or MarkdownBlockKind.Code)))
                     current.Preview = rich.Preview;
                 if (old.InlinePreviews is not { } previews) return;
                 foreach (var item in Inlines)
@@ -686,7 +716,7 @@ public sealed partial class LatexEditor
             internal int LayoutStart { get; } = first.Offset;
             internal int LayoutEnd { get; } = last.EndOffset;
             internal WeakReference<Border>? Preview { get; set; }
-            internal bool RevealOnCaret => Decoration.Kind != MarkdownBlockKind.Table;
+            internal bool RevealOnCaret => Decoration.Kind is not (MarkdownBlockKind.Table or MarkdownBlockKind.Code);
             internal bool RevealedAt(RichBlock? caretBlock) => RevealOnCaret && ReferenceEquals(this, caretBlock);
             internal bool Contains(int offset) => offset >= First.Offset && offset <= Last.EndOffset;
         }
@@ -779,18 +809,27 @@ public sealed partial class LatexEditor
                 var factor = heading switch { 1 => 1.85, 2 => 1.48, 3 => 1.23, 4 => 1.10, _ => 1d };
                 var code = info?.Code == true || info?.Rich is not null;
                 var typeface = code
-                    ? (heading > 0 ? CodeHeadingTypeface : CodeTypeface)
+                    ? owner.SourceFace
                     : (heading > 0 ? HeadingTypeface : ReadingTypeface);
                 ChangeLinePart(line.Offset, line.EndOffset, element =>
                 {
                     element.TextRunProperties.SetTypeface(typeface);
-                    element.TextRunProperties.SetFontRenderingEmSize(size * factor);
+                    element.TextRunProperties.SetFontRenderingEmSize(code ? owner._editor.FontSize : size * factor);
                 });
                 if (info is null) return;
                 foreach (var style in info.Inlines)
                 {
                     if (style.IsReplacement) continue;
                     var start = style.Start + info.OffsetDelta;
+                    if (style.Kind == MarkdownInlineKind.Link && style.RevealStart >= 0 && Reveals(info, style, owner._caret))
+                    {
+                        var left = style.RevealStart + info.OffsetDelta;
+                        ChangeLinePart(left, left + style.RevealLength, element =>
+                        {
+                            element.TextRunProperties.SetTypeface(owner.SourceFace);
+                            element.TextRunProperties.SetFontRenderingEmSize(owner._editor.FontSize);
+                        });
+                    }
                     ChangeLinePart(start, start + style.Length, element => ApplyStyle(element.TextRunProperties, style.Kind));
                 }
                 foreach (var marker in info.Inlines)
@@ -801,7 +840,7 @@ public sealed partial class LatexEditor
                     }
             }
 
-            private static void ApplyStyle(VisualLineElementTextRunProperties props, MarkdownInlineKind kind)
+            private void ApplyStyle(VisualLineElementTextRunProperties props, MarkdownInlineKind kind)
             {
                 var typeface = props.Typeface;
                 switch (kind)
@@ -813,7 +852,8 @@ public sealed partial class LatexEditor
                     case MarkdownInlineKind.Strike:
                         props.SetTextDecorations(TextDecorations.Strikethrough); break;
                     case MarkdownInlineKind.Code:
-                        props.SetTypeface(new Typeface(CodeFont, typeface.Style, typeface.Weight, typeface.Stretch));
+                        props.SetTypeface(owner.SourceFace);
+                        props.SetFontRenderingEmSize(owner._editor.FontSize);
                         props.SetBackgroundBrush(Brush("PanelBackground")); break;
                     case MarkdownInlineKind.Link:
                         props.SetForegroundBrush(Brush("Accent")); props.SetTextDecorations(TextDecorations.Underline); break;

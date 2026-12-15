@@ -146,7 +146,9 @@ internal sealed class MarkdownDocumentLayout
                     AddQuote(quote, start, end);
                     break;
                 case FencedCodeBlock fence:
-                    AddCode(fence, start, end);
+                    if (topLevel && fence.ClosingFencedCharCount > 0 && TryLineRange(start, end, out var a, out var b))
+                        AddBlock(a, b, MarkdownBlockKind.Code, fence.OpeningFencedCharCount, fence.Info);
+                    else AddCode(fence, start, end);
                     return;
                 case CodeBlock:
                     AddBlock(start, end, MarkdownBlockKind.Code);
@@ -342,7 +344,7 @@ internal sealed class MarkdownDocumentLayout
                 link.LastChild is not { } last || !TryInlineBounds(last.Span, out _, out var textEnd) ||
                 textEnd <= start + 1 || textEnd >= end || source[textEnd] != ']') return;
             AddInline(start, start + 1, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);
-            AddInline(start + 1, textEnd, MarkdownInlineKind.Link, link.Url);
+            AddInline(start + 1, textEnd, MarkdownInlineKind.Link, link.Url, start, end);
             AddInline(textEnd, end, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);
             AddChildren(link);
         }
