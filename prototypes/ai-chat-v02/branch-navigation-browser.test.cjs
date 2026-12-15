@@ -95,6 +95,10 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   await page.keyboard.press('Escape');
   assert.ok(await menu.isVisible());assert.equal(await focus(),'branch-downstream');
   const one=await menu.boundingBox();
+  assert.deepEqual(await menu.getByRole('menuitem').evaluate(n=>{
+   const css=getComputedStyle(n);
+   return [css.paddingLeft,css.paddingTop,css.lineHeight,css.textOverflow,css.cursor];
+  }),['28px','5px','15.24px','clip','default']);
   assert.ok(close(one.width,118)&&close(one.height,35.24),JSON.stringify(one));
   await page.keyboard.press('ArrowDown');
   assert.equal(await page.evaluate(()=>document.activeElement.textContent),'中间分支');

@@ -3621,3 +3621,7 @@ Enter 在按下时触发，空格在松开时触发。失焦或停用取消按�
 ### macOS 0.6.42 build 366 按下游标题自然宽度确定菜单宽度
 
 最宽标题自然宽度加 70 DIP，超高时另留滚动条，菜单不再强制占用 118 DIP。[测量与回归](../tests/performance-baselines/macos-ai-nav-menu-width-20261215/)
+
+### macOS 0.6.42 build 367 对齐下游菜单文字基线和超长标题裁切
+
+下游标题从菜单左侧 33 DIP 开始，首行基线 22.19 DIP，标题按自然宽度排版，超出部分裁切。[测量与回归](../tests/performance-baselines/macos-ai-nav-menu-text-20261215/)

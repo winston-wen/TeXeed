@@ -1016,7 +1016,7 @@ import CoreText
                 caption.textColor = ink
             }
             caption.isHidden = branchNavigation
-            branchCaption = branchNavigation ? AIBranchNavigationTypography.label(label, size: 12, ink: palette.ink) : nil
+            branchCaption = branchNavigation ? AIBranchNavigationTypography.label(label, size: 12, ink: palette.chatInk, emojiRole: .itemLabel) : nil
             let hover = systemColors ? NSColor(srgbRed: 0.85, green: 0.92, blue: 0.98, alpha: 1) : palette.composerChoiceHover
             layer?.backgroundColor = highlighted ? hover.cgColor : NSColor.clear.cgColor
             let nextFocusInk = pickerFocus ? palette.practiceInk : nil
@@ -1025,23 +1025,14 @@ import CoreText
 
         override func draw(_ dirtyRect: NSRect) {
             if let branchCaption, let drawing = NSGraphicsContext.current?.cgContext {
-                let width = max(0, bounds.width - 60)
-                let line = CTLineCreateWithAttributedString(branchCaption)
-                let display: CTLine
-                if CTLineGetTypographicBounds(line, nil, nil, nil) > Double(width),
-                   let ellipsis = branchCaption.length > 0
-                     ? CTLineCreateTruncatedLine(line, Double(width), .end,
-                        CTLineCreateWithAttributedString(NSAttributedString(string: "…", attributes: branchCaption.attributes(at: 0, effectiveRange: nil))))
-                     : nil {
-                    display = ellipsis
-                } else { display = line }
-                let ink = CTLineGetBoundsWithOptions(display, .useGlyphPathBounds)
+                // The popup clips long titles at its viewport, preserving the original glyph run.
+                let display = CTLineCreateWithAttributedString(branchCaption)
                 drawing.saveGState()
                 drawing.clip(to: bounds.insetBy(dx: 0.5, dy: 0.5))
-                drawing.translateBy(x: 28, y: bounds.midY + (isFlipped ? 0.372 : -0.372))
+                drawing.translateBy(x: 28, y: isFlipped ? 17.19 : bounds.height - 17.19)
                 if isFlipped { drawing.scaleBy(x: 1, y: -1) }
                 drawing.textMatrix = .identity
-                drawing.textPosition = CGPoint(x: 0, y: -ink.midY)
+                drawing.textPosition = .zero
                 CTLineDraw(display, drawing)
                 drawing.restoreGState()
             }

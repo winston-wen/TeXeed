@@ -41,7 +41,7 @@ def seed(project, core, short_title=False):
 
 
 def check_toolbar(project):
-    for name in ('up', 'down', 'map'):
+    for name in ('up', 'down', 'map', 'menu'):
         pdf = (project / (name + '.pdf')).read_bytes()
         assert not re.search(rb'/Subtype\s*/Image\b', pdf), name
         streams = []
@@ -51,7 +51,8 @@ def check_toolbar(project):
             except zlib.error:
                 continue
         # Quartz uses a bottom-left origin. 25.29 - 7.263 = 18.027 from the top.
-        assert re.search(rb'1\s+0\s+0\s+1\s+9\s+7\.263\s+cm\s+BT', b' '.join(streams)), name
+        position = rb'28\s+8\.05' if name == 'menu' else rb'9\s+7\.263'
+        assert re.search(rb'1\s+0\s+0\s+1\s+' + position + rb'\s+cm\s+BT', b' '.join(streams)), name
 
 
 def main():

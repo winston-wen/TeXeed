@@ -158,6 +158,7 @@ import Darwin
             let view = try need(popup.contentView, "missing menu contents")
             let row = try need(views(view).first { $0.accessibilityIdentifier() == "TeXeed.AI.BranchChild.middle" },
                                "missing actual first menu command")
+            try row.dataWithPDF(inside: row.bounds).write(to: URL(fileURLWithPath:root).appendingPathComponent("menu.pdf"))
             let rowRect = view.convert(row.convert(row.bounds, to: view), to: nil)
             try near([rowRect.minX, popup.frame.height - rowRect.maxY, rowRect.width, rowRect.height],
                      [5, 5, 108, 25.24], "first child row")
