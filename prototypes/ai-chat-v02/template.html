@@ -184,6 +184,8 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 [data-theme="light"] .bookmark-row .bookmark-remove:hover { background:#ddf4ff }
 .bookmark-row .bookmark-remove:active { opacity:.7 }
 .bookmark-panel-list:has(.bookmark-empty) { border:0; padding-top:6px }
+.chat > .search { --chat-ink:#fff1f3; --line:#403838; --hover:#4b4242; color:var(--chat-ink) }
+[data-theme="light"] .chat > .search { --chat-ink:#1f2328; --line:#d0d7de; --hover:#ddf4ff }
 .chat > .search { grid-row:2; display:flex; gap:6px; align-items:center; width:calc(100% - 34px);
   height:var(--find-height); margin:0 14px 8px 20px; padding-inline-end:3px; font:13px/17.29px var(--sans) }
 .chat > .search :is(input,button) { height:var(--find-height); box-sizing:border-box }

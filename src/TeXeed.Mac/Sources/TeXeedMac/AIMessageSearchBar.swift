@@ -48,7 +48,7 @@ import CoreText
 
     func applyTheme(_ palette: Palette) {
         query.apply(palette)
-        matches.display(matches.stringValue, ink: palette.ink)
+        matches.display(matches.stringValue, ink: palette.chatInk)
         previous.apply(palette)
         next.apply(palette)
     }
@@ -117,6 +117,7 @@ import CoreText
 
 @MainActor private final class MatchButton: AIBranchNavigationButton {
     override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsets() }
+    override func titleColor(_ palette: Palette) -> NSColor { palette.chatInk }
     override var acceptsFirstResponder: Bool { isEnabled }
     override var handlesKeyboardActivation: Bool { true }
 

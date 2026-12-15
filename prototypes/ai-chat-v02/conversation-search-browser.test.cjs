@@ -31,6 +31,15 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
   assert.equal(await input.evaluate(node => node === document.activeElement), true);
   assert.equal(await prev.isEnabled(), true);
   assert.equal(await next.isEnabled(), true);
+  const savedTheme=await page.evaluate(()=>document.documentElement.dataset.theme);
+  for (const [theme,ink,line,hover] of [['dark','rgb(255, 241, 243)','rgb(64, 56, 56)','rgb(75, 66, 66)'],
+                                        ['light','rgb(31, 35, 40)','rgb(208, 215, 222)','rgb(221, 244, 255)']]) {
+   await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+   for(const node of [status,input,prev,next]) assert.equal(await node.evaluate(n=>getComputedStyle(n).color),ink);
+   await next.hover();
+   assert.deepEqual(await next.evaluate(n=>[getComputedStyle(n).borderTopColor,getComputedStyle(n).backgroundColor]),[line,hover]);
+  }
+  await page.evaluate(t=>{if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme},savedTheme);
   async function verifyFirstLine(top) {
    const box = await page.evaluate(async () => {
     const reader = document.querySelector('#reader');

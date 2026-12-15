@@ -139,6 +139,12 @@ private struct ConversationSearchProbe {
             try check(AIReadingTypography.body.fontName == "IBMPlexSans", "Missing release reading font")
             let dark = !CommandLine.arguments.contains("--light")
             left.applyTheme(dark: dark)
+            let palette = Palette(dark: dark)
+            try check(count.textColor == palette.chatInk && field.textColor == palette.chatInk, "find text ink")
+            for button in [previous, next] {
+                let arrow = try get(button as? AIBranchNavigationButton, "find button")
+                try check(arrow.titleColor(palette) == palette.chatInk, "find arrow ink")
+            }
             let clip = try get(reader.enclosingScrollView?.contentView,"reading area")
             func frame(_ item:NSView) -> [CGFloat] {
                 let rect = item.convert(item.bounds,to:left)
@@ -340,7 +346,12 @@ private struct ConversationSearchProbe {
                     clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
                     reader.enclosingScrollView?.reflectScrolledClipView(clip)
                     try await Task.sleep(for: .milliseconds(50))
-                    let edge = bottom ? reader.bounds.maxY - reader.visibleRect.maxY : reader.visibleRect.minY
+                    // Build 299 pins the last laid-out line, not NSTextView’s rounded frame.
+                    let layout = try get(reader.layoutManager, "reading layout")
+                    let container = try get(reader.textContainer, "reading text")
+                    let end = reader.textContainerOrigin.y + layout.usedRect(for: container).maxY
+                    let edge = bottom ? end - reader.visibleRect.maxY : reader.visibleRect.minY
+                    if bottom { report[state + "FrameRounding"] = reader.bounds.maxY - end }
                     report[state + (bottom ? "BottomGap" : "TopGap")] = edge
                 }
                 report[state + "First"] = try firstLine("第一轮问题")

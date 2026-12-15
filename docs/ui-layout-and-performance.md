@@ -3681,3 +3681,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 381 对齐搜索框悬停和书签翻页后的行边界
 
 会话查找与书签搜索共用悬停边框，焦点优先。翻页时只校正可用行及其单元格，保持逻辑行宽和命中区域。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-search-hover-20261215/)
+
+### macOS 0.6.42 build 382 统一会话查找文字和箭头主题色
+
+计数、箭头及输入框采用会话文字色，原型同步边框及悬停背景。[测量与回归](../tests/performance-baselines/macos-ai-search-theme-20261215/)
