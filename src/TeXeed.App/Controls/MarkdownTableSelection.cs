@@ -44,6 +44,21 @@ internal sealed partial class MarkdownTableEditor
         return _cells[r * ColumnDefinitions.Count + c];
     }
 
+    private bool ExtendToPointer(Cell origin, MouseButtonEventArgs e)
+    {
+        var point = e.GetPosition(this);
+        if (_selection == null && CellAt(point) == origin) return false;
+        if (!CaptureMouse()) return false;
+        var input = _sourceEditor!;
+        _anchor = _selection != null ? _rangeAnchor :
+            _localAnchor == input.SelectionStart + input.SelectionLength ? _localAnchor : input.SelectionStart;
+        _press = (origin, point);
+        _lastPointer = new Point(double.NaN, double.NaN);
+        DragText(e);
+        e.Handled = true;
+        return true;
+    }
+
     private void DragText(MouseEventArgs e)
     {
         if (_selecting || _press is not { } press || _drag != null) return;
@@ -82,12 +97,32 @@ internal sealed partial class MarkdownTableEditor
         if (target == press.Cell)
         {
             ClearRange();
+            _localAnchor = _anchor;
             var end = Position(input, e.GetPosition(input));
             input.Select(Math.Min(_anchor.Value, end), Math.Abs(end - _anchor.Value));
             return;
         }
-        int? previewOffset = null;
         var a = Index(press.Cell);
+        var offset = PrepareEndpoint(a, target, point);
+        var other = _endText!;
+        if (offset == null)
+        {
+            if (!other.IsArrangeValid) UpdateLayout();
+            offset = HitEndpoint(e.GetPosition(other));
+        }
+        PaintRange(input, _anchor.Value, a, Index(target), offset.Value);
+    }
+
+    private int HitEndpoint(Point point)
+    {
+        var other = _endText!;
+        var hit = other.GetPositionFromPoint(point, true);
+        return hit == null ? 0 : Math.Min(_endSource.Length, new TextRange(other.ContentStart, hit).Text.Length);
+    }
+
+    private int? PrepareEndpoint(int a, Cell target, Point? point)
+    {
+        int? previewOffset = null;
         var b = Index(target);
         if (_endCell != target)
         {
@@ -101,24 +136,43 @@ internal sealed partial class MarkdownTableEditor
                 bool inside = Math.Min(b, a) < i && i < Math.Max(b, a);
                 if (inside != wasInside) SetEnclosedCell(_cells[i], inside);
             }
-            previewOffset = PreviewOffset(target, point);
+            if (point.HasValue) previewOffset = PreviewOffset(target, point.Value);
             _endCell = target;
             _endPreview = target.Container.Child;
+            var cell = _layout.Rows[target.Row].Cells[target.Column];
+            _endSource = MarkdownTableBreaks.Expand(cell.Text);
             _endText = CreateCellText(target, target.Header ? FontWeights.SemiBold : FontWeights.Normal);
-            _endSource = MarkdownTableBreaks.Expand(_layout.Rows[target.Row].Cells[target.Column].Text);
             _endText.Text = _endSource;
             target.Container.Child = _endText;
             UpdateLayout();
         }
+        return previewOffset;
+    }
+
+    private void PaintRange(TextBox input, int anchor, int a, int b, int endpoint)
+    {
         var other = _endText!;
-        var hit = other.GetPositionFromPoint(e.GetPosition(other), true);
-        var endpoint = previewOffset ?? (hit == null ? 0 : Math.Min(_endSource.Length, new TextRange(other.ContentStart, hit).Text.Length));
         var forward = a < b;
-        input.Select(forward ? _anchor.Value : 0, forward ? input.Text.Length - _anchor.Value : _anchor.Value);
-        var sourceAnchor = SourceIndex(input.Text, _anchor.Value);
+        var sourceAnchor = SourceIndex(input.Text, anchor);
         var sourceEnd = SourceIndex(_endSource, endpoint);
         TableTextRange range = forward ? new(a, sourceAnchor, b, sourceEnd) : new(b, sourceEnd, a, sourceAnchor);
-        if (_selection == range) return;
+        input.Select(forward ? anchor : 0, forward ? input.Text.Length - anchor : anchor);
+        if (_selection == range && _rangeEndpoint == endpoint) return;
+        if (_selection == null) input.CaretBrush = Brushes.Transparent;
+        // A single separator has no glyph. Mark the moving cell even when
+        // neither endpoint contributes a visible character.
+        if (_selection == null || _selection.Value.First != range.First || _selection.Value.Last != range.Last)
+            _endCell!.Container.SetResourceReference(Border.BorderBrushProperty, "Accent");
+        _rangeAnchor = anchor;
+        _rangeEndpoint = endpoint;
+        if (_selection is { } prior && prior.First == range.First && prior.Last == range.Last &&
+            other.Inlines.FirstInline is Run before && other.Inlines.LastInline is Run after)
+        {
+            before.Text = _endSource[..endpoint];
+            after.Text = _endSource[endpoint..];
+            _selection = range;
+            return;
+        }
         other.Inlines.Clear();
         var left = new Run(_endSource[..endpoint]);
         var right = new Run(_endSource[endpoint..]);
@@ -190,8 +244,12 @@ internal sealed partial class MarkdownTableEditor
     private void ClearRange()
     {
         if (_selection is { } range)
+        {
+            _sourceEditor!.SetResourceReference(TextBox.CaretBrushProperty, "EditorForeground");
             for (int i = range.First + 1; i < range.Last; i++)
                 SetEnclosedCell(_cells[i], false);
+        }
+        _localAnchor = null;
         _selection = null;
         _rangeTint = null;
         RestoreEndpoint();
@@ -201,6 +259,7 @@ internal sealed partial class MarkdownTableEditor
     {
         if (_endCell is not { } cell) return;
         _endCell = null;
+        cell.Container.SetResourceReference(Border.BorderBrushProperty, "Guide");
         cell.Container.Child = _endPreview;
         _endPreview = null;
         _endText = null;
@@ -210,6 +269,7 @@ internal sealed partial class MarkdownTableEditor
     private void ReplaceRange(string value)
     {
         if (_selection is not { } range) return;
+        CancelTracking();
         if (_layout.ReplaceSelection(range, value) is not { } change)
         {
             System.Media.SystemSounds.Beep.Play();
@@ -232,7 +292,11 @@ internal sealed partial class MarkdownTableEditor
             e.Handled = true;
             if (CopyText(_layout.SelectedText(range)) && e.Command == ApplicationCommands.Cut) ReplaceRange("");
         }
-        else if (e.Command == ApplicationCommands.SelectAll) ClearRange();
+        else if (e.Command == ApplicationCommands.SelectAll)
+        {
+            e.Handled = true;
+            SelectEndpointCell();
+        }
         else if (e.Command == ApplicationCommands.Delete)
         {
             e.Handled = true;

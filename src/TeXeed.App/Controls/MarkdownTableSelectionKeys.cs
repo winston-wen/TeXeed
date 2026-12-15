@@ -1,0 +1,132 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+
+namespace TeXeed.App.Controls;
+
+internal sealed partial class MarkdownTableEditor
+{
+    // Expanded offsets include the visual newlines inserted after <br>.
+    private int _rangeAnchor;
+    private int _rangeEndpoint;
+    private int? _localAnchor;
+
+    private void SelectEndpointCell()
+    {
+        CancelTracking();
+        if (_endCell is { } target) Activate(target);
+        _sourceEditor!.SelectAll();
+        _localAnchor = 0;
+    }
+
+    private bool HandleRangeKey(Cell current, TextBox input, Key key, ModifierKeys modifiers)
+    {
+        if (modifiers == ModifierKeys.Control && key == Key.A)
+        {
+            SelectEndpointCell();
+            return true;
+        }
+        if (key is not (Key.Left or Key.Right or Key.Up or Key.Down))
+        {
+            if (key is not (Key.LeftShift or Key.RightShift)) _localAnchor = null;
+            return false;
+        }
+
+        bool backward = key is Key.Left or Key.Up;
+        if (modifiers != ModifierKeys.Shift)
+        {
+            _localAnchor = null;
+            if (modifiers != ModifierKeys.None || _endCell == null) return false;
+            var takeEnd = backward == (Index(_endCell) < Index(current));
+            var caret = takeEnd ? _rangeEndpoint : _rangeAnchor;
+            CancelTracking();
+            if (takeEnd) Activate(_endCell);
+            else ClearRange();
+            input.CaretIndex = caret;
+            input.BringIntoView();
+            return true;
+        }
+
+        var a = Index(current);
+        var b = _endCell == null ? a : Index(_endCell);
+        var start = input.SelectionStart;
+        var end = start + input.SelectionLength;
+        int anchor = b != a ? _rangeAnchor :
+            _localAnchor == end ? end : _localAnchor == start ? start : backward ? end : start;
+        int offset = b != a ? _rangeEndpoint : anchor == start ? end : start;
+        bool vertical = key is Key.Up or Key.Down;
+        var text = b == a ? input.Text : _endSource;
+        if (vertical)
+        {
+            // Let WPF select within wrapped lines of the active editor.
+            if (b == a)
+            {
+                var line = input.GetLineIndexFromCharacterIndex(offset);
+                if (backward ? line > 0 : line < input.LineCount - 1)
+                {
+                    _localAnchor = anchor;
+                    return false;
+                }
+            }
+            else if (NextEndpointLine(offset, backward) is int lineEnd)
+            {
+                PaintRange(input, anchor, a, b, lineEnd);
+                return true;
+            }
+        }
+        if (!vertical && (backward ? offset > 0 : offset < text.Length))
+        {
+            // Stop on grapheme boundaries, including CRLF and emoji sequences.
+            if (backward)
+            {
+                var starts = StringInfo.ParseCombiningCharacters(text);
+                int i = Array.BinarySearch(starts, offset);
+                offset = starts[(i < 0 ? ~i : i) - 1];
+            }
+            else offset += StringInfo.GetNextTextElementLength(text.AsSpan(offset));
+        }
+        else
+        {
+            b += backward ? -1 : 1;
+            if ((uint)b >= _cells.Count) return true;
+            var target = _cells[b];
+            if (b != a) PrepareEndpoint(a, target, null);
+            // Vertical extension follows reading order. At a row boundary the
+            // new cell lies on the opposite side of the original column.
+            bool atEnd = vertical && _layout.Columns.Count > 1 &&
+                target.Column == (backward ? _layout.Columns.Count - 1 : 0) ? !backward : backward;
+            offset = atEnd ? (b == a ? input.Text.Length : _endSource.Length) : 0;
+        }
+
+        if (b == a)
+        {
+            if (_endCell != null) ClearRange();
+            _localAnchor = anchor;
+            input.Select(Math.Min(anchor, offset), Math.Abs(anchor - offset));
+            var rect = input.GetRectFromCharacterIndex(offset);
+            if (!rect.IsEmpty) input.BringIntoView(rect);
+        }
+        else
+        {
+            PaintRange(input, anchor, a, b, offset);
+            _endCell!.Container.BringIntoView();
+        }
+        return true;
+    }
+
+    private int? NextEndpointLine(int offset, bool backward)
+    {
+        var text = _endText!;
+        if (!text.IsArrangeValid) UpdateLayout();
+        if (text.Inlines.FirstInline is not Run left) return null;
+        var position = left.ContentEnd;
+        var caret = position.GetCharacterRect(LogicalDirection.Backward);
+        if (caret.IsEmpty) return null;
+        var y = caret.Y + (backward ? -.5 : 1.5) * caret.Height;
+        if (y < 0 || y >= text.ActualHeight) return null;
+        var hit = HitEndpoint(new Point(caret.X, y));
+        return (backward ? hit < offset : hit > offset) ? hit : null;
+    }
+}

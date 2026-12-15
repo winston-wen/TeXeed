@@ -202,6 +202,8 @@ internal sealed partial class MarkdownTableEditor : Grid
     private void BeginCellClick(object sender, MouseButtonEventArgs e)
     {
         CancelTracking();
+        if (Keyboard.Modifiers == ModifierKeys.Shift && e.RightButton == MouseButtonState.Released &&
+            _activeCell is { } origin && ExtendToPointer(origin, e)) return;
         ClearRange();
         if (e.RightButton == MouseButtonState.Released && _activeCell is { } active &&
             e.OriginalSource is DependencyObject hit && active.Container.IsAncestorOf(hit))
@@ -498,6 +500,11 @@ internal sealed partial class MarkdownTableEditor : Grid
     {
         if (_activeCell is not { } current) return;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (sender is TextBox editor && HandleRangeKey(current, editor, key, Keyboard.Modifiers))
+        {
+            e.Handled = true;
+            return;
+        }
         if (_selection != null)
         {
             if (key == Key.Escape) CancelTracking();

@@ -9,7 +9,7 @@ using TeXeed.App.Controls;
 
 internal static partial class Program
 {
-    private static async Task MarkdownDragAsync(MainWindow window, FrameworkElement target, Point start, Vector delta, bool? rightFirst, int steps = 1)
+    private static async Task MarkdownDragAsync(MainWindow window, FrameworkElement target, Point start, Vector delta, bool? rightFirst, int steps = 1, bool shift = false)
     {
         var source = (HwndSource)PresentationSource.FromVisual(window)!;
         var keys = new byte[256];
@@ -19,6 +19,11 @@ internal static partial class Program
             var state = (byte[])keys.Clone();
             state[1] = (byte)((flags & 1) != 0 ? 128 : 0);
             state[2] = (byte)((flags & 2) != 0 ? 128 : 0);
+            if (shift)
+            {
+                state[0x10] = state[0xa0] = 128;
+                flags |= 4;
+            }
             SetKeyboardState(state);
             var point = source.CompositionTarget.TransformToDevice.Transform(p);
             if (!PostMessage(source.Handle, message, flags, CaptionPoint(point))) throw new Exception("Mouse message failed");
@@ -76,8 +81,128 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             return result;
         }
+        TextBox ActiveInput() => (TextBox)Keyboard.FocusedElement;
+        void Shift(Key key)
+        {
+            var saved = new byte[256];
+            if (!GetKeyboardState(saved)) throw new Exception("Cannot read thread keys");
+            var keys = new byte[256];
+            keys[0x10] = keys[0xa0] = 128;
+            try
+            {
+                if (!SetKeyboardState(keys)) throw new Exception("Cannot set Shift");
+                var e = CreateKey(window, key, Keyboard.PreviewKeyDownEvent);
+                ActiveInput().RaiseEvent(e);
+                if (!e.Handled) throw new Exception($"Shift+{key} was ignored");
+            }
+            finally { SetKeyboardState(saved); }
+            window.UpdateLayout();
+        }
+        void Range(int a, int start, int b, int end)
+        {
+            var actual = Field(Table(), "_selection");
+            if (actual is not TableTextRange r || r != new TableTextRange(a, start, b, end))
+                throw new Exception($"Expected {a}:{start} to {b}:{end}, got {actual} ({ActiveInput().SelectedText})");
+        }
+        Table().FocusCell(1, 0, 6);
+        await SettleMarkdownAsync(window, editor);
+        Shift(Key.Right);
+        Range(3, 6, 4, 0);
+        if (ActiveInput().CaretBrush != System.Windows.Media.Brushes.Transparent)
+            throw new Exception("Anchor caret visible in cross-cell selection");
+        Capture(window, Path.Combine(output, "table-keyboard-separator.png"));
+        Shift(Key.Right);
+        Range(3, 6, 4, 1);
+        Shift(Key.Right);
+        Range(3, 6, 4, 2);
+        Capture(window, Path.Combine(output, "table-keyboard-selection.png"));
+        Shift(Key.Down);
+        Range(3, 6, 5, 0);
+        RevisionShortcut(window, ActiveInput(), Key.A);
+        RevisionShortcut(window, ActiveInput(), Key.A);
+        if (ActiveInput().CaretBrush == System.Windows.Media.Brushes.Transparent)
+            throw new Exception("Caret did not return on Ctrl+A");
+        if (ActiveInput().SelectedText != "jkl" || Field(Table(), "_selection") != null)
+            throw new Exception("Ctrl+A did not select just the moving endpoint cell");
+        Table().FocusCell(1, 1, 2);
+        Shift(Key.Down);
+        Range(4, 2, 5, 0);
+        Shift(Key.Down);
+        Range(4, 2, 6, 3);
+        Shift(Key.Up);
+        Range(4, 2, 5, 0);
+        Shift(Key.Left);
+        if (Field(Table(), "_selection") != null || ActiveInput().SelectedText != "i")
+            throw new Exception("Shift+Left failed to retract into origin");
+        Shift(Key.Left);
+        Shift(Key.Left);
+        if (ActiveInput().SelectedText != "h") throw new Exception("Shift did not reverse at anchor");
+        Shift(Key.Left);
+        Shift(Key.Left);
+        Range(3, 6, 4, 2);
+        Shift(Key.Left);
+        Range(3, 5, 4, 2);
+        ActiveInput().RaiseEvent(CreateKey(window, Key.Left, Keyboard.PreviewKeyDownEvent));
+        if (ActiveInput().Text != "abcdef" || ActiveInput().CaretIndex != 5 || ActiveInput().SelectionLength != 0)
+            throw new Exception("Left did not collapse reverse selection to first endpoint");
+        Shift(Key.Right);
+        Shift(Key.Right);
+        Shift(Key.Right);
+        Range(3, 5, 4, 1);
+        ActiveInput().RaiseEvent(CreateKey(window, Key.Right, Keyboard.PreviewKeyDownEvent));
+        if (ActiveInput().Text != "ghi" || ActiveInput().CaretIndex != 1 || ActiveInput().SelectionLength != 0)
+            throw new Exception("Right did not collapse forward selection to last endpoint");
+        Shift(Key.Up);
+        Range(3, 6, 4, 1);
+        ActiveInput().RaiseEvent(CreateKey(window, Key.Back, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source.Replace("ghi", "hi")) throw new Exception("Keyboard range removed wrong text");
+        ApplicationCommands.Undo.Execute(null, ActiveInput());
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("Keyboard range edit did not undo");
+        editor.TextArea.Focus();
+        await SettleMarkdownAsync(window, editor);
+        editor.Document.Text = source.Replace("ghi", "👩‍💻e\u0301Z").Replace("jkl", "");
+        await SettleMarkdownAsync(window, editor);
+        Table().FocusCell(1, 0, 6);
+        Shift(Key.Right);
+        Shift(Key.Right);
+        Range(3, 6, 4, 5);
+        Shift(Key.Right);
+        Range(3, 6, 4, 7);
+        Shift(Key.Left);
+        Range(3, 6, 4, 5);
+        Shift(Key.Left);
+        Range(3, 6, 4, 0);
+        Shift(Key.Down);
+        Range(3, 6, 5, 0);
+        Shift(Key.Right);
+        Range(3, 6, 6, 0);
+        Shift(Key.Left);
+        Range(3, 6, 5, 0);
+        editor.TextArea.Focus();
+        await SettleMarkdownAsync(window, editor);
+        editor.Document.Text = source;
+        await SettleMarkdownAsync(window, editor);
+        Console.WriteLine("PASS: Shift arrows, boundary selection, reversal, collapse, Ctrl+A and undo.");
         var first = await At(1, 0);
         var last = await At(2, 1);
+        Table().FocusCell(1, 0, 2);
+        await SettleMarkdownAsync(window, editor);
+        await MarkdownDragAsync(window, Table(), last, new Vector(), null, shift: true);
+        Range(3, 2, 7, 2);
+        Shift(Key.Left);
+        Range(3, 2, 7, 1);
+        await MarkdownDragAsync(window, Table(), last, first - last, null, 6, shift: true);
+        if (Field(Table(), "_selection") != null || ActiveInput().CaretIndex != 2 || ActiveInput().SelectionLength != 0)
+            throw new Exception("Shift+click and drag back did not return to the anchor");
+        Table().FocusCell(2, 1, 2);
+        await SettleMarkdownAsync(window, editor);
+        await MarkdownDragAsync(window, Table(), first, new Vector(), null, shift: true);
+        Range(3, 2, 7, 2);
+        editor.TextArea.Focus();
+        await SettleMarkdownAsync(window, editor);
+        Console.WriteLine("PASS: Shift+click in both directions, keyboard continuation and drag to anchor.");
         foreach (var reverse in new[] { false, true })
         {
             await MarkdownDragAsync(window, Table(), reverse ? last : first, reverse ? first - last : last - first, null, 12);
