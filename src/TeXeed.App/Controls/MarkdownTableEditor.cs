@@ -14,6 +14,10 @@ internal sealed partial class MarkdownTableEditor : Grid
 {
     private readonly FontFamily _font;
     private readonly double _fontSize;
+    private readonly Typeface _codeFace;
+    private readonly double _codeSize;
+    private Border? _frame;
+    private bool _fitPending;
     private readonly string? _imageBaseDirectory;
     private readonly Func<string, MarkdownTableEdit, string, bool> _replace;
     private readonly Action<bool> _undoOrRedo;
@@ -23,14 +27,17 @@ internal sealed partial class MarkdownTableEditor : Grid
     private TextBox? _sourceEditor;
     private Cell? _activeCell;
     private bool _updating;
+    private (Cell Cell, Point Point)? _press;
 
-    internal MarkdownTableEditor(MarkdownTableLayout layout, FontFamily font, double fontSize, string? imageBaseDirectory,
+    internal MarkdownTableEditor(MarkdownTableLayout layout, FontFamily font, double fontSize, Typeface codeFace, double codeSize, string? imageBaseDirectory,
         Func<string, MarkdownTableEdit, string, bool> replace, Action<bool> undoOrRedo, Action<Key> returnToDocument, Action<string, TableChange> restructure)
     {
         _restructure = restructure;
         _layout = layout;
         _font = font;
         _fontSize = fontSize;
+        _codeFace = codeFace;
+        _codeSize = codeSize;
         _imageBaseDirectory = imageBaseDirectory;
         _replace = replace;
         _undoOrRedo = undoOrRedo;
@@ -38,16 +45,57 @@ internal sealed partial class MarkdownTableEditor : Grid
         AutomationProperties.SetName(this, "Markdown 表格");
         BuildCells();
         Unloaded += (_, _) => { HideTools(); _cachedTools = null; };
+        PreviewMouseLeftButtonDown += BeginCellClick;
+        PreviewMouseLeftButtonUp += FinishCellClick;
         PreviewMouseMove += DragMove;
         PreviewMouseLeftButtonUp += EndDrag;
         LostMouseCapture += (_, _) => ClearDrag();
         PreviewKeyDown += (_, e) => { if (_drag != null && e.Key == Key.Escape) { ClearDrag(); e.Handled = true; } };
     }
 
-    internal void FitColumns(double viewportWidth)
+    internal void FitColumns(Border frame, double viewportWidth)
     {
-        // Keep room for a useful editable cell even when the document column is narrow.
-        Width = Math.Max(viewportWidth, _layout.Columns.Count * (6 * _fontSize + 18));
+        _frame = frame;
+        var minimum = 0d;
+        for (var i = 0; i < ColumnDefinitions.Count; i++) minimum += ColumnDefinitions[i].MinWidth;
+        Width = Math.Max(viewportWidth, minimum);
+        if (frame.Child is ScrollViewer existing)
+        {
+            existing.Width = viewportWidth;
+            return;
+        }
+        if (Width <= viewportWidth) { frame.Child = this; return; }
+        frame.Child = null;
+        frame.Child = new ScrollViewer { Width = viewportWidth, Content = this, Focusable = false,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
+    }
+
+    private double DefaultMinimum => 6 * _fontSize + 18;
+
+    private async Task FitFormulaAsync(Cell cell, MarkdownView view)
+    {
+        var width = await view.MinimumFormulaColumnWidthAsync();
+        if (cell.PreviewView == view) SetFormulaWidth(cell, width);
+    }
+
+    private void SetFormulaWidth(Cell cell, double width)
+    {
+        width = width > DefaultMinimum ? width : 0;
+        if (cell.FormulaWidth == width) return;
+        cell.FormulaWidth = width;
+        var column = ColumnDefinitions[cell.Column];
+        var minimum = DefaultMinimum;
+        for (var index = cell.Column; index < _cells.Count; index += _layout.Columns.Count)
+            minimum = Math.Max(minimum, _cells[index].FormulaWidth);
+        if (minimum == column.MinWidth) return;
+        column.MinWidth = minimum;
+        if (_fitPending || _frame == null) return;
+        _fitPending = true;
+        Dispatcher.InvokeAsync(() =>
+        {
+            _fitPending = false;
+            FitColumns(_frame, _frame.MaxWidth);
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     internal bool CanReuse(MarkdownTableLayout layout)
@@ -75,7 +123,7 @@ internal sealed partial class MarkdownTableEditor : Grid
 
     private void BuildCells()
     {
-        foreach (var _ in _layout.Columns) ColumnDefinitions.Add(new ColumnDefinition());
+        foreach (var _ in _layout.Columns) ColumnDefinitions.Add(new ColumnDefinition { MinWidth = DefaultMinimum });
         for (var row = 0; row < _layout.Rows.Count; row++)
         {
             RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto, MinHeight = 36 });
@@ -88,21 +136,10 @@ internal sealed partial class MarkdownTableEditor : Grid
                 };
                 var cell = new Cell(row, column, container, _layout.Rows[row].IsHeader,
                     _layout.Columns[column] switch { TableColumnAlign.Right => TextAlignment.Right, TableColumnAlign.Center => TextAlignment.Center, _ => TextAlignment.Left });
+                _cells.Add(cell);
                 SetCellAppearance(cell, false);
                 container.Child = Preview(cell);
                 container.Cursor = _layout.Rows[row].Cells[column].CanEdit ? Cursors.IBeam : null;
-                container.PreviewMouseLeftButtonDown += (_, e) =>
-                {
-                    if (e.RightButton == MouseButtonState.Pressed) return;
-                    if (StartDrag(cell, e)) { e.Handled = true; return; }
-                    if (ReferenceEquals(cell, _activeCell) || !_layout.Rows[cell.Row].Cells[cell.Column].CanEdit) return;
-                    Activate(cell);
-                    var source = _sourceEditor!;
-                    source.UpdateLayout();
-                    var index = source.GetCharacterIndexFromPoint(e.GetPosition(source), true);
-                    if (index >= 0) source.CaretIndex = index;
-                    e.Handled = true;
-                };
                 container.PreviewMouseRightButtonDown += (_, e) =>
                 {
                     // Defer the focus change until the context menu opens. A right-first
@@ -117,9 +154,38 @@ internal sealed partial class MarkdownTableEditor : Grid
                 SetRow(container, row);
                 SetColumn(container, column);
                 Children.Add(container);
-                _cells.Add(cell);
             }
         }
+    }
+
+    private void BeginCellClick(object sender, MouseButtonEventArgs e)
+    {
+        _press = null;
+        if (e.RightButton == MouseButtonState.Pressed ||
+            e.OriginalSource is not Border { Tag: ValueTuple<int, int> position } container) return;
+        var (row, column) = position;
+        if ((uint)row >= _layout.Rows.Count || (uint)column >= _layout.Columns.Count) return;
+        var cell = _cells[row * _layout.Columns.Count + column];
+        if (cell.Container != container) return;
+        if (StartDrag(cell, e)) { e.Handled = true; return; }
+        if (ReferenceEquals(cell, _activeCell) || !_layout.Rows[row].Cells[column].CanEdit) return;
+        // The second button may start a pan. Only a completed click opens source.
+        _press = (cell, e.GetPosition(this));
+        e.Handled = true;
+    }
+
+    private void FinishCellClick(object sender, MouseButtonEventArgs e)
+    {
+        if (_press is not { } press) return;
+        _press = null;
+        if (e.RightButton == MouseButtonState.Pressed || e.OriginalSource != press.Cell.Container ||
+            (e.GetPosition(this) - press.Point).Length > SystemParameters.MinimumHorizontalDragDistance) return;
+        Activate(press.Cell);
+        var source = _sourceEditor!;
+        source.UpdateLayout();
+        var index = source.GetCharacterIndexFromPoint(e.GetPosition(source), true);
+        if (index >= 0) source.CaretIndex = index;
+        e.Handled = true;
     }
 
     private FrameworkElement Preview(Cell cell)
@@ -130,14 +196,18 @@ internal sealed partial class MarkdownTableEditor : Grid
         {
             var rich = new MarkdownView
             {
-                FontFamily = _font, FontSize = _fontSize, FontWeight = weight,
+                UseChatEmphasis = true, FontFamily = _font, FontSize = _fontSize, FontWeight = weight,
                 Padding = new Thickness(0), Margin = new Thickness(-5, 0, -5, 0),
                 LocalImagesOnly = true, IsHitTestVisible = false, Focusable = false,
                 VerticalAlignment = VerticalAlignment.Center, ImageBaseDirectory = _imageBaseDirectory
             };
-            rich.RenderTableCell(value.Markdown, cell.Alignment);
+            rich.RenderTableCell(value.Markdown, cell.Alignment, _codeFace, _codeSize);
+            cell.PreviewView = rich;
+            _ = FitFormulaAsync(cell, rich);
             return rich;
         }
+        cell.PreviewView = null;
+        SetFormulaWidth(cell, 0);
         var text = new TextBlock
         {
             Text = value.PreviewText, FontFamily = _font, FontSize = _fontSize, FontWeight = weight,
@@ -164,7 +234,13 @@ internal sealed partial class MarkdownTableEditor : Grid
         input.TextAlignment = cell.Alignment;
         input.FontWeight = cell.Header ? FontWeights.SemiBold : FontWeights.Normal;
         AutomationProperties.SetName(input, $"第 {cell.Row + 1} 行，第 {cell.Column + 1} 列");
-        SetInput(input, _layout.Rows[cell.Row].Cells[cell.Column].Text);
+        var source = _layout.Rows[cell.Row].Cells[cell.Column].Text;
+        var useCode = source.Contains('\x60') || source.Contains("](", StringComparison.Ordinal);
+        input.FontFamily = useCode ? _codeFace.FontFamily : _font;
+        input.FontSize = useCode ? _codeSize : _fontSize;
+        if (useCode) input.FontWeight = _codeFace.Weight;
+        cell.PreviewView = null;
+        SetInput(input, source);
         cell.Container.Child = input;
         SetCellAppearance(cell, true);
         input.Focus();
@@ -336,5 +412,9 @@ internal sealed partial class MarkdownTableEditor : Grid
         CloseCell();
     }
 
-    private sealed record Cell(int Row, int Column, Border Container, bool Header, TextAlignment Alignment);
+    private sealed record Cell(int Row, int Column, Border Container, bool Header, TextAlignment Alignment)
+    {
+        internal MarkdownView? PreviewView { get; set; }
+        internal double FormulaWidth { get; set; }
+    }
 }

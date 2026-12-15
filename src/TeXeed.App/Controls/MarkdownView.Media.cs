@@ -17,13 +17,13 @@ namespace TeXeed.App.Controls;
 
 public sealed partial class MarkdownView
 {
-    internal void RenderTableCell(string source, TextAlignment alignment)
+    internal void RenderTableCell(string source, TextAlignment alignment, Typeface codeFace, double codeSize)
     {
         // Parse in a single-cell context so block syntax inside a table remains text.
         var markdown = "| " + source + " |\n| --- |";
         var document = NewDocument();
         ClearRichState();
-        _math = new ChatMath();
+        _math = new ChatMath { InlineOnly = true };
         var blocks = ChatMarkdown.Parse(_math.Prepare(markdown, Pipeline), Pipeline, out _restoringSpacedEmphasis);
         var cell = blocks.OfType<MdTable>().FirstOrDefault()?
             .OfType<Markdig.Extensions.Tables.TableRow>().FirstOrDefault()?
@@ -34,6 +34,12 @@ public sealed partial class MarkdownView
         {
             block.TextAlignment = alignment;
             block.Margin = new Thickness(0);
+        }
+        foreach (var surface in _inlineCodeSurfaces)
+        {
+            surface.Span.FontFamily = codeFace.FontFamily;
+            surface.Span.FontWeight = codeFace.Weight;
+            surface.Span.FontSize = codeSize;
         }
         _math.ReleaseOriginalSource();
         Document = document;
@@ -86,7 +92,17 @@ public sealed partial class MarkdownView
         return result;
     }
 
-    private static double TableCellWidth(List<Inline>? formulas, double textWidth, List<Task>? pendingMath)
+    internal async Task<double> MinimumFormulaColumnWidthAsync()
+    {
+        if (_clipboardMath.Count == 0) return 0;
+        var pending = new List<Task>();
+        var width = TableCellWidth(_clipboardMath.Keys, 0, pending, minimumOnly: true);
+        if (pending.Count == 0) return width;
+        await Task.WhenAll(pending);
+        return TableCellWidth(_clipboardMath.Keys, 0, null, minimumOnly: true);
+    }
+
+    private static double TableCellWidth(IEnumerable<Inline>? formulas, double textWidth, List<Task>? pendingMath, bool minimumOnly = false)
     {
         double widestPiece = 0;
         void Include(Inline inline)
@@ -104,6 +120,7 @@ public sealed partial class MarkdownView
                     foreach (var piece in group.Inlines) Include(piece);
                 else Include(inline);
             }
+        if (minimumOnly) return Math.Ceiling(widestPiece) + 20;
         return Math.Max(Math.Clamp(textWidth + 18, 80, 360), widestPiece + 18);
     }
 

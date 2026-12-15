@@ -545,7 +545,7 @@ public sealed partial class LatexEditor
                 {
                     if (table.Source == block.Source || MarkdownTableLayout.Parse(block.Source) is { } model && UpdateTable(table, model))
                     {
-                        FitTable(preview, table, width);
+                        table.FitColumns(preview, width);
                         return preview;
                     }
                 }
@@ -571,12 +571,12 @@ public sealed partial class LatexEditor
             }
             if (decoration.Kind == MarkdownBlockKind.Table && MarkdownTableLayout.Parse(block.Source) is { } layout)
             {
-                var table = new MarkdownTableEditor(layout, ReadingFont, VisualSize, Path.GetDirectoryName(_editor.CurrentFilePath),
+                var table = new MarkdownTableEditor(layout, ReadingFont, VisualSize, SourceFace, _editor.FontSize, Path.GetDirectoryName(_editor.CurrentFilePath),
                     (source, edit, next) => ReplaceTableCell(block, source, edit, next), UndoTable, key => LeaveBlock(block, key),
                     (source, change) => RestructureTable(block, source, change)) { Width = width };
                 preview = new Border { MaxWidth = width, Focusable = false,
                     Padding = new Thickness(0, block.First.PreviousLine is { Length: 0 } ? 12 : 28, 0, 0) };
-                FitTable(preview, table, width);
+                table.FitColumns(preview, width);
                 block.Preview = new(preview);
                 return preview;
             }
@@ -614,20 +614,6 @@ public sealed partial class LatexEditor
             row.Children.Add(host);
             row.Children.Add(label);
             return row;
-        }
-
-        private static void FitTable(Border preview, MarkdownTableEditor table, double width)
-        {
-            table.FitColumns(width);
-            if (preview.Child is ScrollViewer existing)
-            {
-                existing.Width = width;
-                return;
-            }
-            if (table.Width <= width) { preview.Child = table; return; }
-            preview.Child = null;
-            preview.Child = new ScrollViewer { Width = width, Content = table, Focusable = false,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
         }
 
         private static bool UpdateTable(MarkdownTableEditor table, MarkdownTableLayout layout)

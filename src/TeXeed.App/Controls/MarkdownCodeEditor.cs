@@ -85,6 +85,8 @@ internal sealed class MarkdownCodeEditor : DockPanel
         }
         Body.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Body.ShowLineNumbers = true;
+        foreach (var margin in Body.TextArea.LeftMargins.OfType<ICSharpCode.AvalonEdit.Editing.LineNumberMargin>())
+            margin.Margin = new Thickness(0, 0, 6, 0);
         Body.FontFamily = font;
         Body.FontWeight = weight;
         Body.FontSize = size;

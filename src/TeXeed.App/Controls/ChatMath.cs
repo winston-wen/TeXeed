@@ -21,6 +21,7 @@ internal sealed class ChatMath
     private string _originalText = "";
     internal Dictionary<string, string> Labels { get; } = [];
     internal string Prefix { get; } = "TEXEED" + Guid.NewGuid().ToString("N") + "M";
+    internal bool InlineOnly { get; init; }
     internal bool HasUnclosedMath { get; private set; }
     private static readonly Regex Formula = new(@"(?<!\\)(?:\\\[(?<display>[\s\S]*?)\\\]|\\\((?<inline>[\s\S]*?)\\\)|\$\$(?<display>[\s\S]*?)\$\$|\$(?!\s)(?<inline>[^$\r\n]*?\S)\$|\\begin\{(?<env>equation\*?|align\*?)\}(?<environment>[\s\S]*?)\\end\{\k<env>\}|\\(?<ref>eqref|ref)\{(?<key>[^{}\r\n]+)\})", RegexOptions.Compiled, TimeSpan.FromMilliseconds(500));
     private static readonly Regex Metadata = new(@"\\(?<kind>label|tag\*?)\{(?<value>[^{}]+)\}", RegexOptions.Compiled);
@@ -54,6 +55,7 @@ internal sealed class ChatMath
                 {
                     var display = match.Groups["display"].Success || match.Groups["environment"].Success;
                     var source = match.Groups["environment"].Success ? match.Groups["environment"].Value : match.Groups[display ? "display" : "inline"].Value;
+                    if (InlineOnly) display = false;
                     var copyTex = source.Trim();
                     string? label = null, tag = null;
                     source = Metadata.Replace(source, m => { if (m.Groups["kind"].Value == "label") label = m.Groups["value"].Value; else tag = m.Groups["value"].Value; return ""; }).Trim();

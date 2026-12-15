@@ -182,6 +182,90 @@ internal static partial class Program
             editor.TextArea.TextView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3)).Elements.OfType<InlineObjectElement>().Any())
             throw new Exception($"Wrapped equation failed to reveal as one source span, caret={editor.CaretOffset}, focus={Keyboard.FocusedElement}, loaded={last.IsLoaded}");
         Console.WriteLine($"PASS: {parts.Length} inline pieces, editable as one formula, independent display scroll.");
+        var atom = @"\frac{" + new string('W', 48) + "}{x}";
+        var tableText = "前文\n\n| 类别 | 内容 | 注释 |\n| --- | --- | --- |\n" +
+            "| 折行 | $" + sum + "$ | 行内 |\n" +
+            "| 代码 | \x60value[0]\x60 | 数组 |\n" +
+            @"| 定界符 | $a$、$$b$$、\(c\)、\[d\] | 混排 |" + "\n\n后文";
+        editor.Document.Text = tableText;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        Capture(window, Path.Combine(output, "math-table.png"));
+        var table = Descendants<MarkdownTableEditor>(editor).Single();
+        var pieces = Descendants<ChatFormula>(table).Where(f => f.Source == sum).ToArray();
+        var code = Descendants<MarkdownView>(table).SelectMany(v => v.Document.Blocks.OfType<System.Windows.Documents.Paragraph>())
+            .SelectMany(p => p.Inlines.OfType<System.Windows.Documents.Span>()).SelectMany(s => s.Inlines.OfType<System.Windows.Documents.Run>())
+            .Single(run => run.Text == "value[0]");
+        Console.WriteLine($"Cell sum pieces={pieces.Length}, code={code.FontFamily} {code.FontSize} {code.FontWeight}");
+        var forms = Descendants<ChatFormula>(table).Where(f => f.Source != sum).ToArray();
+        if (forms.Any(f => f.Error != null) || !forms.Select(f => f.Source).SequenceEqual(new[] { "a", "b", "c", "d" }))
+            throw new Exception("Wrong inline math delimiters in table: " + string.Join("/", forms.Select(f => f.Source)));
+        var content = (Border)table.Children[4];
+        var ys = new HashSet<int>();
+        foreach (var piece in pieces)
+        {
+            var origin = piece.TranslatePoint(new Point(), content);
+            ys.Add((int)origin.Y);
+            if (piece.Error != null || origin.X < 0 || origin.X + piece.NaturalWidth > content.ActualWidth + 1 ||
+                origin.Y < 0 || origin.Y + piece.ActualHeight > content.ActualHeight + 1)
+                throw new Exception($"Clipped formula at {origin}, width {piece.NaturalWidth}, cell {content.RenderSize}");
+        }
+        if (ys.Count < 2) throw new Exception("Cell formula did not wrap");
+        table.FocusCell(2, 1);
+        await SettleMarkdownAsync(window, editor);
+        if (Keyboard.FocusedElement is not TextBox input || input.FontFamily != editor.FontFamily ||
+            input.Text != "\x60value[0]\x60") throw new Exception("Cell code did not reveal in editor font");
+        table.FocusCell(1, 1);
+        await SettleMarkdownAsync(window, editor);
+        if (Keyboard.FocusedElement is not TextBox math || math.Text != "$" + sum + "$")
+            throw new Exception("Wrapped cell formula not editable as one source");
+        math.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        if (editor.Text != tableText || Descendants<ChatFormula>(table).Count(f => f.Source == sum) != parts.Length)
+            throw new Exception("Cell preview or source changed on exit");
+        editor.Document.Text = tableText.Replace(sum, atom);
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        table = Descendants<MarkdownTableEditor>(editor).Single();
+        Capture(window, Path.Combine(output, "math-atom.png"));
+        var fraction = Descendants<ChatFormula>(table).Single(f => f.Source == atom);
+        var scroll = table.Parent as ScrollViewer;
+        Console.WriteLine($"Atom width={fraction.NaturalWidth}, column={table.ColumnDefinitions[1].ActualWidth}, table={table.ActualWidth}");
+        if (pieces.Length != parts.Length || code.FontFamily != editor.FontFamily || code.FontWeight != editor.FontWeight ||
+            code.FontSize != editor.FontSize || table.ColumnDefinitions[1].ActualWidth < fraction.NaturalWidth + 18 ||
+            scroll == null || scroll.ScrollableWidth <= 0) throw new Exception("Table code or formula sizing failed");
+        foreach (var right in new[] { true, false })
+        {
+            var old = scroll.HorizontalOffset;
+            await MarkdownDragAsync(window, scroll, new Point(260, 52), new Vector(-46, 0), right);
+            await SettleMarkdownAsync(window, editor);
+            if (Math.Abs(scroll.HorizontalOffset - old - 46) > 1) throw new Exception("Formula table chord failed");
+        }
+        scroll.ScrollToRightEnd();
+        await SettleMarkdownAsync(window, editor);
+        if (!fraction.IsVisible || Descendants<TextBox>(table).Any())
+            throw new Exception("Panning exposed source in the fraction cell");
+        var edge = fraction.TranslatePoint(new Point(fraction.NaturalWidth, 0), scroll);
+        if (edge.X > scroll.ViewportWidth || edge.X < 1 || fraction.Error != null) throw new Exception($"Fraction end unreachable: {edge}, viewport={scroll.ViewportWidth}, error={fraction.Error}");
+        Capture(window, Path.Combine(output, "math-right.png"));
+        await MarkdownDragAsync(window, scroll, new Point(260, 52), new Vector(), null);
+        await SettleMarkdownAsync(window, editor);
+        if (Keyboard.FocusedElement is not TextBox active || active.Text != "$" + atom + "$")
+            throw new Exception("Single click did not enter the scrolled formula");
+        active.Text = "$" + sum + "$";
+        active.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        table = Descendants<MarkdownTableEditor>(editor).Single();
+        if (editor.Text != tableText || table.Parent is ScrollViewer { ScrollableWidth: > 0 } ||
+            table.ColumnDefinitions[1].ActualWidth >= fraction.NaturalWidth)
+            throw new Exception($"Stale formula minimum after shrinking, column={table.ColumnDefinitions[1].ActualWidth}, width={table.Width}");
+        editor.Document.Text = text;
+        await SettleMarkdownAsync(window, editor);
+        Console.WriteLine("PASS: table formula wrapping, four inline delimiters, code, source restoration and scroll.");
     }
 
     private static async Task CheckFormulaEditingAsync(MainWindow window, string output)

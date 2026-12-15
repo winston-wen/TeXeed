@@ -294,7 +294,9 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             var cell = Descendants<Border>(ReadTable(marker)).Single(border => Equals(border.Tag, (row, column)));
             cell.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
-                { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent });
+                { RoutedEvent = Mouse.PreviewMouseDownEvent });
+            cell.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                { RoutedEvent = Mouse.PreviewMouseUpEvent });
             await SettleMarkdownAsync(window, editor);
             return ActiveCell(marker, row, column);
         }
@@ -591,7 +593,9 @@ internal static partial class Program
             var cell = Descendants<Border>(table).FirstOrDefault(border => Equals(border.Tag, (1, 0)));
             hasCellEditor = cell is not null;
             (cell ?? table).RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
-                { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent });
+                { RoutedEvent = Mouse.PreviewMouseDownEvent });
+            (cell ?? table).RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                { RoutedEvent = Mouse.PreviewMouseUpEvent });
             return Task.CompletedTask;
         }
         Task ExitTableAsync()
