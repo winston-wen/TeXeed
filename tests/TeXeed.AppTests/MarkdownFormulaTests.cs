@@ -470,7 +470,7 @@ internal static partial class Program
         var atom = @"\frac{" + new string('W', 48) + "}{x}";
         var tableText = "前文\n\n| 类别 | 内容 | 注释 |\n| --- | --- | --- |\n" +
             "| 折行 | $" + sum + "$ | 行内 |\n" +
-            "| 代码 | \x60value[0]\x60 | 数组 |\n" +
+            "| 代码 | \x60value[0]\x60 | 看`x_y`和`b` |\n" +
             @"| 定界符 | $a$、$$b$$、\(c\)、\[d\] | 混排 |" + "\n\n后文";
         editor.Document.Text = tableText;
         editor.CaretOffset = 0;
@@ -480,9 +480,12 @@ internal static partial class Program
         Capture(window, Path.Combine(output, "math-table.png"));
         var table = Descendants<MarkdownTableEditor>(editor).Single();
         var pieces = Descendants<ChatFormula>(table).Where(f => f.Source == sum).ToArray();
-        var code = Descendants<MarkdownView>(table).SelectMany(v => v.Document.Blocks.OfType<System.Windows.Documents.Paragraph>())
-            .SelectMany(p => p.Inlines.OfType<System.Windows.Documents.Span>()).SelectMany(s => s.Inlines.OfType<System.Windows.Documents.Run>())
+        var code = Descendants<TextBlock>(table).SelectMany(v => v.Inlines.OfType<System.Windows.Documents.Run>())
             .Single(run => run.Text == "value[0]");
+        var mixedCell = Descendants<TextBlock>(table).Single(block =>
+            string.Concat(block.Inlines.OfType<System.Windows.Documents.Run>().Select(r => r.Text)).Replace("\u200b", "") == "看x_y和b");
+        if (mixedCell.Inlines.OfType<System.Windows.Documents.Run>().Count(r => r.FontFamily.Equals(code.FontFamily)) != 2)
+            throw new Exception("Mixed cell lost code styling");
         Console.WriteLine($"Cell sum pieces={pieces.Length}, code={code.FontFamily} {code.FontSize} {code.FontWeight}");
         var forms = Descendants<ChatFormula>(table).Where(f => f.Source != sum).ToArray();
         if (forms.Any(f => f.Error != null) || !forms.Select(f => f.Source).SequenceEqual(new[] { "a", "b", "c", "d" }))
@@ -566,8 +569,7 @@ internal static partial class Program
         var grid = Descendants<MarkdownTableEditor>(editor).Single();
         int FirstLine(string expected)
         {
-            var run = Descendants<MarkdownView>(grid).SelectMany(v => v.Document.Blocks.OfType<System.Windows.Documents.Paragraph>())
-                .SelectMany(p => p.Inlines.OfType<System.Windows.Documents.Span>()).SelectMany(s => s.Inlines.OfType<System.Windows.Documents.Run>())
+            var run = Descendants<TextBlock>(grid).SelectMany(v => v.Inlines.OfType<System.Windows.Documents.Run>())
                 .Single(r => r.Text.Replace("\u200b", "") == expected);
             if (expected == mixed && (!run.Text.Contains("é") || !run.Text.Contains("👩‍💻")))
                 throw new Exception("Split grapheme inside code");

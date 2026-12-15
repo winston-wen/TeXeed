@@ -1,13 +1,23 @@
 using System.Text;
 using Markdig.Extensions.Tables;
+using Markdig.Syntax;
+using Markdig.Syntax.Inlines;
 
 namespace TeXeed.App.Controls;
 
 internal readonly record struct MarkdownTableEdit(int Start, int Length, string Text);
 
-internal sealed record MarkdownTableCell(int Start, int Length, string Text, string Markdown, bool IsMissing)
+internal record MarkdownTableCell(int Start, int Length, string Text, string Markdown, bool IsMissing)
 {
     internal bool CanEdit => true;
+    internal readonly record struct Part(string Content, bool Code);
+    internal sealed record WithCode : MarkdownTableCell
+    {
+        internal Part[] Parts { get; }
+        internal WithCode(MarkdownTableCell cell, Part[] parts)
+            : base(cell.Start, cell.Length, cell.Text, cell.Markdown, cell.IsMissing) => Parts = parts;
+    }
+
     internal string PreviewText => Text;
 }
 
@@ -149,11 +159,45 @@ internal sealed partial class MarkdownTableLayout
             cellStart = pipes[i] + 1;
         }
         cells.Add(ReadCell(source, cellStart, closing ? pipes[^1] : end));
+        // Reuse the table parser's inline nodes only for exact, unescaped slices.
+        // Math and chat-specific syntax still need the full cell renderer.
+        if (ast != null && ast.Count == cells.Count)
+        {
+            for (var i = 0; i < cells.Count; i++)
+            {
+                var cell = cells[i];
+                if (!cell.Markdown.Contains('`') || cell.Markdown.IndexOfAny(['$', '\\', '<', '&', '*', '~']) >= 0 ||
+                    ast[i] is not TableCell { Count: 1 } node || node[0] is not ParagraphBlock { Inline: { } inline }) continue;
+                if (ReadSimpleParts(source, cell, inline) is { } parts) cells[i] = new MarkdownTableCell.WithCode(cell, parts);
+            }
+        }
         return new(ast?.IsHeader == true, cells)
         {
             End = end, ClosingPipe = closing ? pipes[^1] : null, HasOpeningPipe = opening,
             SourceCellCount = cells.Count
         };
+    }
+
+    private static MarkdownTableCell.Part[]? ReadSimpleParts(string source, MarkdownTableCell cell, ContainerInline inline)
+    {
+        var parts = new List<MarkdownTableCell.Part>();
+        var offset = cell.Start;
+        foreach (var token in inline)
+        {
+            // Markdig includes outer padding in literal spans, but strips it from Content.
+            if (token is LiteralInline literal && source.AsSpan(offset).StartsWith(literal.Content.AsSpan(), StringComparison.Ordinal))
+            {
+                parts.Add(new(literal.Content.ToString(), false));
+                offset += literal.Content.Length;
+            }
+            else if (token is CodeInline code && token.Span.Start == offset && token.Span.End < cell.Start + cell.Length)
+            {
+                parts.Add(new(code.Content, true));
+                offset = token.Span.End + 1;
+            }
+            else return null;
+        }
+        return offset == cell.Start + cell.Length && parts.Any(part => part.Code) ? parts.ToArray() : null;
     }
 
     private static MarkdownTableCell ReadCell(string source, int start, int end)

@@ -192,7 +192,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     {
         var value = _layout.Rows[cell.Row].Cells[cell.Column];
         var weight = cell.Header ? FontWeights.SemiBold : FontWeights.Normal;
-        if (value.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&']) >= 0 || value.Text.Contains('\\'))
+        if (value is not MarkdownTableCell.WithCode && (value.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&']) >= 0 || value.Text.Contains('\\')))
         {
             var rich = new MarkdownView
             {
@@ -210,11 +210,26 @@ internal sealed partial class MarkdownTableEditor : Grid
         SetFormulaWidth(cell, 0);
         var text = new TextBlock
         {
-            Text = value.PreviewText, FontFamily = _font, FontSize = _fontSize, FontWeight = weight,
+            FontFamily = _font, FontSize = _fontSize, FontWeight = weight,
             LineHeight = AiChatTypography.LineHeight,
             TextAlignment = cell.Alignment, TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false
         };
+        if (value is not MarkdownTableCell.WithCode { Parts: var parts }) text.Text = value.PreviewText;
+        else
+        {
+            var standalone = parts.Length == 1;
+            if (standalone) text.Padding = new Thickness(4, 0, 4, 0);
+            foreach (var part in parts)
+            {
+                if (!part.Code) { text.Inlines.Add(new Run(part.Content)); continue; }
+                var code = MarkdownView.WrapCellCode(part.Content, standalone);
+                var run = new Run(code) { FontFamily = _codeFace.FontFamily, FontWeight = _codeFace.Weight, FontSize = _codeSize };
+                Typography.SetStylisticSet4(run, false);
+                run.SetResourceReference(TextElement.BackgroundProperty, "PanelBackground");
+                text.Inlines.Add(run);
+            }
+        }
         text.SetResourceReference(TextBlock.ForegroundProperty, "EditorForeground");
         return text;
     }

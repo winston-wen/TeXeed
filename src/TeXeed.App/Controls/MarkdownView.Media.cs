@@ -53,9 +53,7 @@ public sealed partial class MarkdownView
                 if (inlines.LastInline?.Tag == CodePaddingMarker) inlines.Remove(inlines.LastInline);
                 paragraph!.Margin = new Thickness(CodePadding, 0, CodePadding, 0);
             }
-            // Standalone identifiers without separators already wrap at the cell edge.
-            if (code.Length > 1 && (!standalone || !code.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '[' or ']')))
-                surface.Content.Text = WrapCellCode(code);
+            surface.Content.Text = WrapCellCode(code, standalone);
         }
         _math.ReleaseOriginalSource();
         Document = document;
@@ -63,8 +61,11 @@ public sealed partial class MarkdownView
 
     // Only this non-interactive preview receives break opportunities. Editing,
     // copying and saving use the original Markdown from the table model.
-    private static string WrapCellCode(string code)
+    internal static string WrapCellCode(string code, bool standalone)
     {
+        // Standalone identifiers without separators already wrap at the cell edge.
+        if (code.Length < 2 || (standalone && code.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '[' or ']')))
+            return code;
         var result = new System.Text.StringBuilder(code.Length * 2);
         for (var i = 0; i < code.Length;)
         {
