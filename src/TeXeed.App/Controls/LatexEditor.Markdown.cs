@@ -90,7 +90,20 @@ public sealed partial class LatexEditor
             }
             if (_markdown is null) return;
             if (e.Key is Key.Left or Key.Right && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift)
+            {
+                if (Keyboard.Modifiers == ModifierKeys.None && _markdown.CollapseImageLabel(e.Key))
+                {
+                    e.Handled = true;
+                    return;
+                }
+                if (Keyboard.Modifiers == ModifierKeys.Shift && e.Key == Key.Right &&
+                    _markdown.ExtendPastPreview())
+                {
+                    e.Handled = true;
+                    return;
+                }
                 _markdown.SkipImagePreview(e.Key);
+            }
             if (Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Left or Key.Right or Key.Up or Key.Down &&
                 _markdown.TryEnterBlock(e.Key))
             {
@@ -1085,6 +1098,51 @@ public sealed partial class LatexEditor
             return next;
         }
 
+        // Clicking a picture selects its label. The first plain arrow collapses
+        // that selection without also consuming a character of the syntax.
+        internal bool CollapseImageLabel(Key key)
+        {
+            if (_editor.SelectionLength == 0 || _editor.HasMultipleCarets || !Current) return false;
+            var start = _editor.SelectionStart;
+            var end = start + _editor.SelectionLength;
+            if (start < 2 || end >= _document.TextLength || _document.GetCharAt(start - 2) != '!' ||
+                _document.GetCharAt(start - 1) != '[' || _document.GetCharAt(end) != ']') return false;
+            var info = LineAt(start);
+            if (info == null) return false;
+            if (info.Rich?.Decoration.Kind != MarkdownBlockKind.Image)
+            {
+                var found = false;
+                foreach (var item in info.Inlines)
+                    if (item.Kind == MarkdownInlineKind.Image && item.Start + info.OffsetDelta == start - 2)
+                    {
+                        found = true;
+                        break;
+                    }
+                if (!found) return false;
+            }
+            _editor.Select(key == Key.Left ? start : end, 0);
+            _editor.TextArea.Caret.BringCaretToView();
+            return true;
+        }
+
+        internal bool ExtendPastPreview()
+        {
+            if (!Current || _editor.HasMultipleCarets ||
+                _caretLine?.Rich is not { Decoration.Kind: MarkdownBlockKind.Image or MarkdownBlockKind.Math } block ||
+                _editor.CaretOffset != block.Last.EndOffset) return false;
+            // Shift selects literal source, including exactly one line terminator.
+            if (block.Last.NextLine is { } next)
+            {
+                var area = _editor.TextArea;
+                var anchor = area.Selection.IsEmpty ? _editor.CaretOffset :
+                    _document.GetOffset(area.Selection.StartPosition.Location);
+                area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, anchor, next.Offset);
+                area.Caret.Offset = next.Offset;
+                area.Caret.BringCaretToView();
+            }
+            return true;
+        }
+
         // Both sides of an editing preview have the same document offset. Start
         // native navigation on its far side so one arrow still moves one character.
         internal void SkipImagePreview(Key key)
@@ -1103,24 +1161,46 @@ public sealed partial class LatexEditor
 
         internal bool TryEnterBlock(Key key)
         {
-            if (!Current || _editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
+            if (!Current || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
             var offset = _editor.CaretOffset;
             var line = _document.GetLineByOffset(offset);
             var back = key is Key.Left or Key.Up;
             var block = _lines.GetValueOrDefault(line)?.Rich;
-            if (block is { RevealOnCaret: false } && offset == (back ? block.Last.EndOffset : block.First.Offset))
+            if (!_editor.IsReadOnly && block is { RevealOnCaret: false } && offset == (back ? block.Last.EndOffset : block.First.Offset))
                 return EnterBlock(block, back);
             if (key == Key.Left && offset != line.Offset || key == Key.Right && offset != line.EndOffset) return false;
             var adjacent = AdjacentLine(line, back);
-            if (adjacent == null || _lines.GetValueOrDefault(adjacent)?.Rich is not { RevealOnCaret: false } target) return false;
+            if (adjacent == null) return false;
+            var neighbor = _lines.GetValueOrDefault(adjacent)?.Rich;
+            var embedded = neighbor is { RevealOnCaret: false };
+            if (embedded && _editor.IsReadOnly) return false;
+            if (!embedded && (ReferenceEquals(block, neighbor) ||
+                (block?.Decoration.Kind is not (MarkdownBlockKind.Image or MarkdownBlockKind.Math) &&
+                 neighbor?.Decoration.Kind is not (MarkdownBlockKind.Image or MarkdownBlockKind.Math)))) return false;
+
+            var caret = _editor.TextArea.Caret;
+            var destination = back ? adjacent.EndOffset : adjacent.Offset;
             if (key is Key.Up or Key.Down)
             {
                 var visual = _view.GetOrConstructVisualLine(line);
-                var caret = _editor.TextArea.Caret;
+                var last = visual.TextLines.Count - 1;
+                if (last > 0 && visual.Elements[^1] is PreviewRow) last--;
                 if (visual.GetTextLine(caret.VisualColumn, caret.Position.IsAtEndOfLine) !=
-                    visual.TextLines[back ? 0 : visual.TextLines.Count - 1]) return false;
+                    visual.TextLines[back ? 0 : last]) return false;
+                if (!embedded && neighbor == null)
+                {
+                    var x = _view.GetVisualPosition(caret.Position, VisualYPosition.LineMiddle).X;
+                    var other = _view.GetOrConstructVisualLine(adjacent);
+                    var column = other.GetVisualColumn(other.TextLines[back ? other.TextLines.Count - 1 : 0], x, false);
+                    destination = other.StartOffset + other.GetRelativeOffset(column);
+                }
             }
-            return EnterBlock(target, back);
+            if (embedded) return EnterBlock(neighbor!, back);
+
+            // Cross the paragraph separator, leaving any extra blank lines editable.
+            _editor.CaretOffset = destination;
+            caret.BringCaretToView();
+            return true;
         }
 
         private bool EnterBlock(RichBlock target, bool back)
@@ -1305,6 +1385,17 @@ public sealed partial class LatexEditor
             {
                 if (!_caretTransform.Matrix.IsIdentity) _caretTransform.Matrix = Matrix.Identity;
                 return;
+            }
+            // Source end and preview start share the same offset. Keep the
+            // native caret (including IME placement) on the last source row.
+            var position = caret.Position;
+            if (line.Elements.Count > 0 && line.Elements[^1] is PreviewRow preview &&
+                position.VisualColumn >= preview.VisualColumn &&
+                (!position.IsAtEndOfLine || position.VisualColumn != preview.VisualColumn))
+            {
+                position.VisualColumn = preview.VisualColumn;
+                position.IsAtEndOfLine = true;
+                caret.Position = position;
             }
             var col = Math.Clamp(caret.VisualColumn, 0, line.VisualLength);
             var row = line.GetTextLine(col, caret.Position.IsAtEndOfLine);

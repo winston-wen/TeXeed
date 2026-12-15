@@ -115,6 +115,41 @@ internal static partial class Program
         return editor;
     }
 
+    private static async Task SendMarkdownArrow(MainWindow window, LatexEditor editor, Key key, bool alt = false, bool shift = false)
+    {
+        var old = new byte[256];
+        if (!GetKeyboardState(old)) throw new Exception("Cannot read arrow key state");
+        var vk = KeyInterop.VirtualKeyFromKey(key);
+        var scan = key switch { Key.Left => 0x4b, Key.Right => 0x4d, Key.Up => 0x48, Key.Down => 0x50, _ => throw new ArgumentException() };
+        var handle = GetFocus();
+        try
+        {
+            var state = new byte[256];
+            var data = (scan << 16) | 0x01000001;
+            state[vk] = 128;
+            if (shift) state[0x10] = state[0xa0] = 128;
+            if (alt)
+            {
+                state[0x12] = state[0xa4] = 128;
+                data |= 0x20000000;
+            }
+            if (!SetKeyboardState(state) || !PostMessage(handle, alt ? 0x104u : 0x100u, vk, data)) throw new Exception("Arrow key down failed");
+            await SettleMarkdownAsync(window, editor);
+            state[vk] = 0;
+            if (!SetKeyboardState(state) || !PostMessage(handle, alt ? 0x105u : 0x101u, vk, data | unchecked((int)0xc0000000)))
+                throw new Exception("Arrow key up failed");
+            await SettleMarkdownAsync(window, editor);
+        }
+        finally { SetKeyboardState(old); }
+    }
+
+    private static async Task CheckImageArrow(MainWindow window, LatexEditor editor, bool right, int offset)
+    {
+        await SendMarkdownArrow(window, editor, right ? Key.Right : Key.Left);
+        if (editor.CaretOffset != offset || editor.SelectionLength != 0)
+            throw new Exception($"Arrow at image boundary: {editor.CaretOffset} vs {offset}, right={right}, selection={editor.SelectionLength}, visual={editor.TextArea.Caret.VisualColumn}");
+    }
+
     private static async Task CheckMarkdownImageDropAsync(MainWindow window, LatexEditor editor, string folder, string output)
     {
         var original = editor.Text;
@@ -169,6 +204,52 @@ internal static partial class Program
             throw new Exception($"Dropped image not rendered: {string.Join(",", images.Select(i => i.ToolTip))}");
         File.WriteAllText(Path.Combine(output, "picture-drop.md"), editor.Text);
         Capture(window, Path.Combine(output, "picture-drop.png"));
+        var lastImage = end + 4 + next.Length;
+        editor.CaretOffset = lastImage - 1;
+        await SettleMarkdownAsync(window, editor);
+        await CheckImageArrow(window, editor, true, lastImage);
+        await SendMarkdownArrow(window, editor, Key.Right, shift: true);
+        if (editor.SelectedText != "\r\n" || editor.CaretOffset != lastImage + 2)
+            throw new Exception($"Selection stopped at preview: {editor.CaretOffset} vs {lastImage + 2}, length {editor.SelectionLength}");
+        await SendMarkdownArrow(window, editor, Key.Left, shift: true);
+        if (editor.SelectionLength != 0 || editor.CaretOffset != lastImage)
+            throw new Exception("Shift+Left did not return to the image source");
+        await CheckImageArrow(window, editor, true, lastImage + 4);
+        await CheckImageArrow(window, editor, false, lastImage);
+        await CheckImageArrow(window, editor, false, lastImage - 1);
+        async Task VerticalArrow(bool down, int targetLine)
+        {
+            await SendMarkdownArrow(window, editor, down ? Key.Down : Key.Up);
+            if (editor.TextArea.Caret.Line != targetLine)
+                throw new Exception($"Vertical arrow at picture expected {targetLine}, got {editor.TextArea.Caret.Line}");
+        }
+        var imageLine = editor.Document.GetLineByOffset(lastImage).LineNumber;
+        await VerticalArrow(true, imageLine + 2);
+        await VerticalArrow(false, imageLine);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var imageVisual = view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(imageLine));
+        if (imageVisual.TextLines.Count > 2)
+        {
+            editor.CaretOffset = lastImage - 1;
+            await SettleMarkdownAsync(window, editor);
+            var lineEnd = editor.CaretOffset;
+            await VerticalArrow(false, imageLine);
+            if (editor.CaretOffset >= lineEnd) throw new Exception("Up skipped wrapped image source");
+            await VerticalArrow(true, imageLine);
+        }
+        if (editor.Text != expected) throw new Exception("Crossing an image changed Markdown");
+        var formulaEnd = expected.IndexOf("$$" + "\r\n\r\n![", StringComparison.Ordinal) + 2;
+        if (formulaEnd < 2) throw new Exception("Missing display formula");
+        editor.CaretOffset = formulaEnd - 1;
+        await SettleMarkdownAsync(window, editor);
+        await CheckImageArrow(window, editor, true, formulaEnd);
+        await CheckImageArrow(window, editor, true, formulaEnd + 4);
+        await CheckImageArrow(window, editor, false, formulaEnd);
+        await CheckImageArrow(window, editor, false, formulaEnd - 1);
+        var formulaLine = editor.Document.GetLineByOffset(formulaEnd).LineNumber;
+        await VerticalArrow(false, formulaLine - 1);
+        await VerticalArrow(true, formulaLine);
+        await VerticalArrow(true, formulaLine + 2);
         editor.Undo();
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != single) throw new Exception("First undo did not remove the last picture and its paragraph");
@@ -186,6 +267,41 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != original) throw new Exception("Project image undo failed");
         Console.WriteLine("PASS: file and project image drops, position, paths, paragraph, preview and undo.");
+
+        foreach (var nl in new[] { "\r\n", "\n" })
+        {
+            var tail = nl + "Before" + nl + nl + nl + "![end](sample.png)";
+            editor.Document.Insert(original.Length, tail);
+            var start = original.Length + tail.IndexOf("![", StringComparison.Ordinal);
+            var finish = original.Length + tail.Length;
+            editor.CaretOffset = start;
+            editor.TextArea.Caret.BringCaretToView();
+            await SettleMarkdownAsync(window, editor);
+            await CheckImageArrow(window, editor, false, start - nl.Length * 2);
+            await CheckImageArrow(window, editor, true, start);
+            editor.Select(start + 2, 3);
+            await CheckImageArrow(window, editor, false, start + 2);
+            editor.CaretOffset = finish - 1;
+            await SettleMarkdownAsync(window, editor);
+            await CheckImageArrow(window, editor, true, finish);
+            await WaitForMarkdownAssetsAsync(window, editor);
+            await CheckImageArrow(window, editor, true, finish);
+            var last = view.GetOrConstructVisualLine(editor.Document.GetLineByOffset(finish));
+            var preview = last.Elements.OfType<InlineObjectElement>().Single();
+            var cursor = editor.TextArea.Caret.CalculateCaretRectangle();
+            var previewTop = last.GetTextLineVisualYPosition(last.TextLines[^1], VisualYPosition.LineTop);
+            Capture(window, Path.Combine(output, "picture-end.png"));
+            Console.WriteLine($"Image end: caret Y={cursor.Top:F2}, preview Y={previewTop:F2}");
+            if (cursor.Top >= previewTop || editor.TextArea.Caret.VisualColumn > preview.VisualColumn || editor.Text != original + tail)
+                throw new Exception($"Caret entered preview at EOF: {editor.TextArea.Caret.VisualColumn} vs {preview.VisualColumn}");
+            await CheckImageArrow(window, editor, false, finish - 1);
+            editor.Undo();
+            editor.CaretOffset = 0;
+            editor.ScrollToHome();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != original) throw new Exception("Image traversal damaged undo");
+        }
+        Console.WriteLine("PASS: display math and image traversal, label selection, extra blank, EOF and undo.");
     }
 
     private static async Task CheckMarkdownDocumentAsync(MainWindow window, string output)
@@ -311,6 +427,8 @@ internal static partial class Program
         await MarkdownDragAsync(window, picture, loaded.TranslatePoint(new Point(20, 20), picture), new Vector(), null);
         await SettleMarkdownAsync(window, editor);
         if (editor.SelectedText != "进度图") throw new Exception($"Image click selected '{editor.SelectedText}'.");
+        for (var i = imageOffset + 5; i <= document.GetLineByNumber(imageLine).EndOffset; i++)
+            await CheckImageArrow(window, editor, true, i);
         editor.Select(imageOffset + 3, 0);
         editor.CaretOffset = imageOffset + 3;
         await SettleMarkdownAsync(window, editor);
@@ -868,6 +986,14 @@ internal static partial class Program
             Pictures() != 2 || editor.Text != references)
             throw new Exception($"Missing inline preview after markup: {activeImage.RelativeTextOffset}, {imageEnd}, {Pictures()}");
         Capture(window, Path.Combine(folder, "references-image-edit.png"));
+        var labelStart = editor.SelectionStart;
+        var labelLength = editor.SelectionLength;
+        for (int i = labelStart + labelLength; i <= imageEnd + 1; i++)
+            await CheckImageArrow(window, editor, true, i);
+        editor.Select(labelStart, labelLength);
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        activeImage = Row(10).Elements.OfType<InlineObjectElement>().Single();
         var row = Row(10);
         var visual = row.GetTextLine(activeImage.VisualColumn, false);
         var imageCenter = activeImage.Element.TranslatePoint(new Point(0, activeImage.Element.RenderSize.Height / 2), view).Y;
@@ -883,25 +1009,13 @@ internal static partial class Program
         editor.Undo();
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != references) throw new Exception("Inline alt undo changed Markdown");
-        async Task CheckImageArrow(bool right, int offset)
-        {
-            var handle = GetFocus();
-            int vk = right ? 0x27 : 0x25;
-            int flags = right ? 0x014d0001 : 0x014b0001;
-            if (!PostMessage(handle, 0x100, vk, flags) ||
-                !PostMessage(handle, 0x101, vk, flags | unchecked((int)0xc0000000)))
-                throw new Exception("Could not send picture navigation keys");
-            await SettleMarkdownAsync(window, editor);
-            if (editor.CaretOffset != offset)
-                throw new Exception($"Arrow at image boundary: {editor.CaretOffset} vs {offset}, right={right}");
-        }
         editor.Select(imageEnd - 1, 0);
         editor.CaretOffset = imageEnd - 1;
         await SettleMarkdownAsync(window, editor);
-        await CheckImageArrow(true, imageEnd);
-        await CheckImageArrow(true, imageEnd + 1);
-        await CheckImageArrow(false, imageEnd);
-        await CheckImageArrow(false, imageEnd - 1);
+        await CheckImageArrow(window, editor, true, imageEnd);
+        await CheckImageArrow(window, editor, true, imageEnd + 1);
+        await CheckImageArrow(window, editor, false, imageEnd);
+        await CheckImageArrow(window, editor, false, imageEnd - 1);
         var longAlt = new string('图', 56);
         var altStart = references.IndexOf("同一图片", StringComparison.Ordinal);
         editor.Document.Insert(altStart, longAlt);

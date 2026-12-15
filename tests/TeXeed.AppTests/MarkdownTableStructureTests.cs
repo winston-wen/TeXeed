@@ -108,32 +108,7 @@ internal static partial class Program
             if (input?.IsKeyboardFocused != true || input.Parent is not Border cell || !Equals(cell.Tag, (row, column)))
                 throw new Exception($"Cell focus lost after {action}, active={Keyboard.FocusedElement}, cell={(input?.Parent as Border)?.Tag}");
         }
-        async Task Arrow(Key key, bool alt = false)
-        {
-            var old = new byte[256];
-            if (!GetKeyboardState(old)) throw new Exception("Cannot read arrow key state");
-            var vk = KeyInterop.VirtualKeyFromKey(key);
-            var scan = key switch { Key.Left => 0x4b, Key.Right => 0x4d, Key.Up => 0x48, Key.Down => 0x50, _ => throw new ArgumentException() };
-            var handle = GetFocus();
-            try
-            {
-                var state = new byte[256];
-                var data = (scan << 16) | 0x01000001;
-                state[vk] = 128;
-                if (alt)
-                {
-                    state[0x12] = state[0xa4] = 128;
-                    data |= 0x20000000;
-                }
-                if (!SetKeyboardState(state) || !PostMessage(handle, alt ? 0x104u : 0x100u, vk, data)) throw new Exception("Arrow key down failed");
-                await SettleMarkdownAsync(window, editor);
-                state[vk] = 0;
-                if (!SetKeyboardState(state) || !PostMessage(handle, alt ? 0x105u : 0x101u, vk, data | unchecked((int)0xc0000000)))
-                    throw new Exception("Arrow key up failed");
-                await SettleMarkdownAsync(window, editor);
-            }
-            finally { SetKeyboardState(old); }
-        }
+        Task Arrow(Key key, bool alt = false) => SendMarkdownArrow(window, editor, key, alt);
         TextBox RequireCell(int row, int column, bool end = false)
         {
             if (Keyboard.FocusedElement is not TextBox input || input.Parent is not Border cell ||
