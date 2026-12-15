@@ -24,7 +24,7 @@ internal sealed class MarkdownCodeEditor : DockPanel
     private string _newline = "\n";
 
     internal MarkdownCodeEditor(string source, FontFamily font, FontWeight weight, double size, bool readOnly,
-        Func<string, int, int, string, bool> replace, Action<bool> undo, Action exit)
+        Func<string, int, int, string, bool> replace, Action<bool> undo, Action<Key> exit)
     {
         SetResourceReference(BackgroundProperty, "PanelBackground");
         _language.FontFamily = font;
@@ -127,7 +127,19 @@ internal sealed class MarkdownCodeEditor : DockPanel
         Sync(source);
         Body.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape) { e.Handled = true; exit(); }
+            if (e.Key == Key.Escape || Keyboard.Modifiers == ModifierKeys.None && Body.SelectionLength == 0 &&
+                (e.Key switch
+                {
+                    Key.Left => Body.CaretOffset == 0,
+                    Key.Right => Body.CaretOffset == Body.Document.TextLength,
+                    Key.Up => area.Caret.Line == 1,
+                    Key.Down => area.Caret.Line == Body.Document.LineCount,
+                    _ => false
+                }))
+            {
+                e.Handled = true;
+                exit(e.Key);
+            }
             else if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && e.Key is Key.Z or Key.Y)
             {
                 e.Handled = true;

@@ -17,7 +17,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     private readonly string? _imageBaseDirectory;
     private readonly Func<string, MarkdownTableEdit, string, bool> _replace;
     private readonly Action<bool> _undoOrRedo;
-    private readonly Action _returnToDocument;
+    private readonly Action<Key> _returnToDocument;
     private readonly List<Cell> _cells = [];
     private MarkdownTableLayout _layout;
     private TextBox? _sourceEditor;
@@ -25,7 +25,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     private bool _updating;
 
     internal MarkdownTableEditor(MarkdownTableLayout layout, FontFamily font, double fontSize, string? imageBaseDirectory,
-        Func<string, MarkdownTableEdit, string, bool> replace, Action<bool> undoOrRedo, Action returnToDocument, Action<string, TableChange> restructure)
+        Func<string, MarkdownTableEdit, string, bool> replace, Action<bool> undoOrRedo, Action<Key> returnToDocument, Action<string, TableChange> restructure)
     {
         _restructure = restructure;
         _layout = layout;
@@ -199,10 +199,42 @@ internal sealed partial class MarkdownTableEditor : Grid
         return input;
     }
 
+    internal bool EnterFromEdge(bool backwards) => MoveTo(backwards ? _cells.Count - 1 : 0, backwards);
+
+    private bool MoveTo(int index, bool backwards)
+    {
+        if ((uint)index >= _cells.Count) return false;
+        var target = _cells[index];
+        if (!_layout.Rows[target.Row].Cells[target.Column].CanEdit) return false;
+        Activate(target);
+        if (!backwards) _sourceEditor!.CaretIndex = 0;
+        return true;
+    }
+
+    private bool NavigateCell(Cell cell, TextBox input, Key key)
+    {
+        if (input.SelectionLength != 0) return false;
+        var step = key switch
+        {
+            Key.Left when input.CaretIndex == 0 => -1,
+            Key.Right when input.CaretIndex == input.Text.Length => 1,
+            Key.Up when input.GetLineIndexFromCharacterIndex(input.CaretIndex) == 0 => -_layout.Columns.Count,
+            Key.Down when input.LineCount > 0 && input.GetLineIndexFromCharacterIndex(input.CaretIndex) == input.LineCount - 1 => _layout.Columns.Count,
+            _ => 0
+        };
+        if (step == 0) return false;
+        var next = cell.Row * _layout.Columns.Count + cell.Column + step;
+        if ((uint)next < _cells.Count) return MoveTo(next, step < 0);
+        ReturnToDocument(key);
+        return true;
+    }
+
     private void HandleCellKey(object sender, KeyEventArgs e)
     {
         if (_activeCell is not { } current) return;
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Enter)
+        if (Keyboard.Modifiers == ModifierKeys.None && sender is TextBox input && NavigateCell(current, input, e.Key))
+            e.Handled = true;
+        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Enter)
         {
             Execute(TableAction.InsertBelow);
             e.Handled = true;
@@ -298,9 +330,9 @@ internal sealed partial class MarkdownTableEditor : Grid
         SetCellAppearance(cell, false);
     }
 
-    private void ReturnToDocument()
+    private void ReturnToDocument(Key key = Key.None)
     {
-        _returnToDocument();
+        _returnToDocument(key);
         CloseCell();
     }
 

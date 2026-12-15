@@ -62,6 +62,12 @@ public sealed partial class LatexEditor
                 return;
             }
             if (_markdown is null) return;
+            if (Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Left or Key.Right or Key.Up or Key.Down &&
+                _markdown.TryEnterBlock(e.Key))
+            {
+                e.Handled = true;
+                return;
+            }
             if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control && !IsReadOnly)
             {
                 e.Handled = true;
@@ -558,7 +564,7 @@ public sealed partial class LatexEditor
                             _lines.GetValueOrDefault(block.First)?.Rich is not { } live || live.Source != source) return false;
                         ChangeTable(() => _document.Replace(live.First.Offset + offset, length, value));
                         return true;
-                    }, UndoTable, () => ReturnFromTable(_lines.GetValueOrDefault(block.First)?.Rich ?? block)) { Width = width };
+                    }, UndoTable, key => LeaveBlock(block, key)) { Width = width };
                 preview = new Border { Child = code, MaxWidth = width };
                 block.Preview = new(preview);
                 return preview;
@@ -566,7 +572,7 @@ public sealed partial class LatexEditor
             if (decoration.Kind == MarkdownBlockKind.Table && MarkdownTableLayout.Parse(block.Source) is { } layout)
             {
                 var table = new MarkdownTableEditor(layout, ReadingFont, VisualSize, Path.GetDirectoryName(_editor.CurrentFilePath),
-                    (source, edit, next) => ReplaceTableCell(block, source, edit, next), UndoTable, () => ReturnFromTable(block),
+                    (source, edit, next) => ReplaceTableCell(block, source, edit, next), UndoTable, key => LeaveBlock(block, key),
                     (source, change) => RestructureTable(block, source, change)) { Width = width };
                 preview = new Border { MaxWidth = width, Focusable = false,
                     Padding = new Thickness(0, block.First.PreviousLine is { Length: 0 } ? 12 : 28, 0, 0) };
@@ -756,12 +762,68 @@ public sealed partial class LatexEditor
             finally { _tableChange = false; }
         }
 
-        private void ReturnFromTable(RichBlock anchor)
+        private static DocumentLine? AdjacentLine(DocumentLine line, bool backwards)
         {
+            var next = backwards ? line.PreviousLine : line.NextLine;
+            // Markdown uses one blank line to separate blocks. Keep any further
+            // blank lines available as individual insertion points.
+            if (next is { Length: 0 })
+                return (backwards ? next.PreviousLine : next.NextLine) ?? next;
+            return next;
+        }
+
+        internal bool TryEnterBlock(Key key)
+        {
+            if (!Current || _editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
+            var offset = _editor.CaretOffset;
+            var line = _document.GetLineByOffset(offset);
+            var back = key is Key.Left or Key.Up;
+            var block = _lines.GetValueOrDefault(line)?.Rich;
+            if (block is { RevealOnCaret: false } && offset == (back ? block.Last.EndOffset : block.First.Offset))
+                return EnterBlock(block, back);
+            if (key == Key.Left && offset != line.Offset || key == Key.Right && offset != line.EndOffset) return false;
+            var adjacent = AdjacentLine(line, back);
+            if (adjacent == null || _lines.GetValueOrDefault(adjacent)?.Rich is not { RevealOnCaret: false } target) return false;
+            if (key is Key.Up or Key.Down)
+            {
+                var visual = _view.GetOrConstructVisualLine(line);
+                var caret = _editor.TextArea.Caret;
+                if (visual.GetTextLine(caret.VisualColumn, caret.Position.IsAtEndOfLine) !=
+                    visual.TextLines[back ? 0 : visual.TextLines.Count - 1]) return false;
+            }
+            return EnterBlock(target, back);
+        }
+
+        private bool EnterBlock(RichBlock target, bool back)
+        {
+            var visual = _view.GetOrConstructVisualLine(target.First);
+            var preview = visual.Elements.OfType<InlineObjectElement>().FirstOrDefault()?.Element as Border;
+            if (preview?.Child is MarkdownCodeEditor code)
+            {
+                code.Body.Select(back ? code.Body.Document.TextLength : 0, 0);
+                code.Body.CaretOffset = back ? code.Body.Document.TextLength : 0;
+                code.Body.TextArea.Focus();
+                code.Body.TextArea.Caret.BringCaretToView();
+                return true;
+            }
+            var table = preview?.Child as MarkdownTableEditor ?? (preview?.Child as ScrollViewer)?.Content as MarkdownTableEditor;
+            return table?.EnterFromEdge(back) == true;
+        }
+
+        private void LeaveBlock(RichBlock anchor, Key key)
+        {
+            if (!_attached || anchor.First.IsDeleted) return;
+            var block = _lines.GetValueOrDefault(anchor.First)?.Rich ?? anchor;
+            if (block.Last.IsDeleted) return;
+            var back = key is Key.Left or Key.Up;
+            var arrow = key is Key.Left or Key.Right or Key.Up or Key.Down;
+            var next = arrow ? AdjacentLine(back ? block.First : block.Last, back) : block.Last.NextLine;
+            if (arrow && next != null && _lines.GetValueOrDefault(next)?.Rich is { RevealOnCaret: false } adjacent &&
+                EnterBlock(adjacent, back)) return;
             _editor.TextArea.Focus();
-            if (!_attached || anchor.Last.IsDeleted) return;
             _editor.TextArea.ClearSelection();
-            _editor.CaretOffset = anchor.Last.NextLine?.Offset ?? anchor.Last.EndOffset;
+            _editor.CaretOffset = back ? next?.EndOffset ?? block.First.Offset : next?.Offset ?? block.Last.EndOffset;
+            _editor.TextArea.Caret.BringCaretToView();
         }
 
         private Border RenderInline(LineDecoration line, MarkdownInlineDecoration item)

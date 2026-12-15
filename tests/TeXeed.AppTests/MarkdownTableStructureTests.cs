@@ -82,6 +82,147 @@ internal static partial class Program
             if (input?.IsKeyboardFocused != true || input.Parent is not Border cell || !Equals(cell.Tag, (row, column)))
                 throw new Exception($"Cell focus lost after {action}, active={Keyboard.FocusedElement}, cell={(input?.Parent as Border)?.Tag}");
         }
+        async Task Arrow(Key key)
+        {
+            var old = new byte[256];
+            if (!GetKeyboardState(old)) throw new Exception("Cannot read arrow key state");
+            var vk = KeyInterop.VirtualKeyFromKey(key);
+            var scan = key switch { Key.Left => 0x4b, Key.Right => 0x4d, Key.Up => 0x48, Key.Down => 0x50, _ => throw new ArgumentException() };
+            var handle = GetFocus();
+            try
+            {
+                var state = new byte[256];
+                var data = (scan << 16) | 0x01000001;
+                state[vk] = 128;
+                if (!SetKeyboardState(state) || !PostMessage(handle, 0x100, vk, data)) throw new Exception("Arrow key down failed");
+                await SettleMarkdownAsync(window, editor);
+                state[vk] = 0;
+                if (!SetKeyboardState(state) || !PostMessage(handle, 0x101, vk, data | unchecked((int)0xc0000000)))
+                    throw new Exception("Arrow key up failed");
+                await SettleMarkdownAsync(window, editor);
+            }
+            finally { SetKeyboardState(old); }
+        }
+        TextBox RequireCell(int row, int column, bool end = false)
+        {
+            if (Keyboard.FocusedElement is not TextBox input || input.Parent is not Border cell ||
+                !Equals(cell.Tag, (row, column)) || input.SelectionLength > 0 || input.CaretIndex != (end ? input.Text.Length : 0))
+                throw new Exception($"Expected {(row, column)}, end={end}, got {Keyboard.FocusedElement}");
+            return input;
+        }
+        editor.CaretOffset = 4;
+        await Arrow(Key.Right);
+        var headerInput = RequireCell(0, 0);
+        headerInput.SelectAll();
+        var collapse = CreateKey(window, Key.Right, Keyboard.PreviewKeyDownEvent);
+        headerInput.RaiseEvent(collapse);
+        if (collapse.Handled || !headerInput.IsKeyboardFocused) throw new Exception("Arrow hijacked selection");
+        headerInput.Select(headerInput.Text.Length, 0);
+        await Arrow(Key.Right);
+        RequireCell(0, 1);
+        await Arrow(Key.Down);
+        RequireCell(1, 1);
+        await Arrow(Key.Left);
+        RequireCell(1, 0, true);
+        await Arrow(Key.Up);
+        RequireCell(0, 0, true);
+        await Arrow(Key.Up);
+        if (!editor.TextArea.IsKeyboardFocused || editor.CaretOffset != 4) throw new Exception("Up missed preceding paragraph");
+        editor.CaretOffset = original.Length - 4;
+        await Arrow(Key.Left);
+        await Arrow(Key.Right);
+        if (!editor.TextArea.IsKeyboardFocused || editor.CaretOffset != original.Length - 4)
+            throw new Exception("Right missed following paragraph");
+        var mixed = before + tableText + "\r\n\r\n~~~js\r\nabc\r\ndef\r\n~~~" + after;
+        editor.Document.Text = mixed;
+        editor.CaretOffset = mixed.Length - 4;
+        await SettleMarkdownAsync(window, editor);
+        await Arrow(Key.Up);
+        var body = Descendants<MarkdownCodeEditor>(editor).Single().Body;
+        if (!body.TextArea.IsKeyboardFocused || body.CaretOffset != 8) throw new Exception("Up missed code end");
+        body.CaretOffset = 0;
+        await Arrow(Key.Left);
+        RequireCell(2, 2, true);
+        await Arrow(Key.Down);
+        if (!body.TextArea.IsKeyboardFocused || body.CaretOffset != 0) throw new Exception("Down missed code start");
+        body.CaretOffset = 8;
+        await Arrow(Key.Down);
+        if (editor.Text != mixed || !editor.TextArea.IsKeyboardFocused || editor.CaretOffset != mixed.Length - 4)
+            throw new Exception("Leaving code lost paragraph or changed Markdown");
+        var wrapped = new string('甲', 110);
+        var longCode = string.Join("\r\n", Enumerable.Range(1, 100).Select(n => $"let x{n} = {n};"));
+        var tall = mixed.Replace("项目", wrapped).Replace("abc\r\ndef", longCode);
+        editor.Document.Text = tall;
+        editor.CaretOffset = 4;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        await Arrow(Key.Down);
+        var multi = RequireCell(0, 0);
+        if (multi.LineCount < 2) throw new Exception("Expected a wrapped header");
+        await Arrow(Key.Down);
+        if (!multi.IsKeyboardFocused || multi.CaretIndex == 0) throw new Exception("Skipped a wrapped line");
+        multi.CaretIndex = multi.Text.Length;
+        await Arrow(Key.Down);
+        RequireCell(1, 0);
+        await Arrow(Key.Down);
+        RequireCell(2, 0);
+        await Arrow(Key.Down);
+        body = Descendants<MarkdownCodeEditor>(editor).Single().Body;
+        void VisibleCode(int offset)
+        {
+            var view = body.TextArea.TextView;
+            var outer = editor.TextArea.TextView;
+            var p = view.GetVisualPosition(body.TextArea.Caret.Position, ICSharpCode.AvalonEdit.Rendering.VisualYPosition.LineMiddle);
+            var y = view.TranslatePoint(p - view.ScrollOffset, outer).Y;
+            if (!body.TextArea.IsKeyboardFocused || body.CaretOffset != offset || y < 0 || y >= outer.ActualHeight)
+                throw new Exception($"Code caret {body.CaretOffset} expected {offset}, y={y}, viewport={outer.ActualHeight}");
+        }
+        VisibleCode(0);
+        Capture(window, Path.Combine(output, "arrow-entry.png"));
+        await Arrow(Key.Down);
+        VisibleCode(body.Document.GetLineByNumber(2).Offset);
+        Keyboard.Focus(editor.TextArea);
+        editor.CaretOffset = tall.Length - 4;
+        editor.TextArea.Caret.BringCaretToView();
+        await SettleMarkdownAsync(window, editor);
+        await Arrow(Key.Up);
+        body = Descendants<MarkdownCodeEditor>(editor).Single().Body;
+        VisibleCode(longCode.Length);
+        Capture(window, Path.Combine(output, "arrow-back.png"));
+        await Arrow(Key.Right);
+        if (editor.Text != tall || !editor.TextArea.IsKeyboardFocused || editor.CaretOffset != tall.Length - 4)
+            throw new Exception("Navigation changed the document or missed the last paragraph");
+        var wide = before + MarkdownTableLayout.EmptyTable(32, 10, "\r\n") + after;
+        editor.Document.Text = wide;
+        editor.CaretOffset = wide.Length - 4;
+        editor.TextArea.Caret.BringCaretToView();
+        await SettleMarkdownAsync(window, editor);
+        async Task EnterCorner(Key key, int row, int column)
+        {
+            await Arrow(key);
+            var corner = RequireCell(row, column);
+            var outer = editor.TextArea.TextView;
+            var bounds = corner.TransformToAncestor(outer).TransformBounds(new Rect(corner.RenderSize));
+            if (bounds.Left < -1 || bounds.Right > outer.ActualWidth + 1 || bounds.Top < -1 || bounds.Bottom > outer.ActualHeight + 1)
+                throw new Exception($"Arrow reached offscreen cell {row},{column} at {bounds}, viewport={outer.RenderSize}");
+        }
+        await EnterCorner(Key.Up, 31, 9);
+        await EnterCorner(Key.Left, 31, 8);
+        await EnterCorner(Key.Up, 30, 8);
+        Capture(window, Path.Combine(output, "arrow-wide.png"));
+        Keyboard.Focus(editor.TextArea);
+        editor.CaretOffset = 4;
+        editor.TextArea.Caret.BringCaretToView();
+        await SettleMarkdownAsync(window, editor);
+        await EnterCorner(Key.Down, 0, 0);
+        await EnterCorner(Key.Right, 0, 1);
+        if (editor.Text != wide) throw new Exception("Arrows edited empty cells");
+        Keyboard.Focus(editor.TextArea);
+        editor.Document.Text = original;
+        editor.CaretOffset = 1;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        Console.WriteLine("PASS: arrow traversal of table, adjacent numbered fence and prose.");
         await MarkdownDragAsync(window, Table(), new Point(40, 2), new Vector(Table().ActualWidth * 2 / 3, 0), null);
         await SettleMarkdownAsync(window, editor);
         if (Model().Rows[0].Cells[2].Text != "项目") throw new Exception("Column edge drag failed");
