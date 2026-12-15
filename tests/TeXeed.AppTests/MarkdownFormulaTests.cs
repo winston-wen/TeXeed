@@ -361,6 +361,29 @@ internal static partial class Program
         if (editor.Text != nestedCode.Replace("> x++;", "> \n> x++;")) throw new Exception("Quoted code lost its prefix");
         editor.Undo();
         if (editor.Text != nestedCode) throw new Exception("Nested code undo failed");
+        // Cross the look-ahead line, then edit beyond the prepared prefix before
+        // revealing the fence. Only the live document may supply text and colors.
+        var lead = string.Concat(Enumerable.Repeat("前文\n\n", 49)) +
+            string.Concat(Enumerable.Repeat(new string('文', 220) + "\n", 12));
+        var snippet = "~~~c\n/* " + new string('x', 160) + "\n*/\nint original;\n~~~";
+        editor.Text = lead + snippet;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        editor.ScrollToLine(99);
+        await SettleMarkdownAsync(window, editor);
+        if (Descendants<MarkdownCodeEditor>(editor).Any())
+            throw new Exception("The approach to a code block created an editor outside the viewport");
+        editor.Document.Replace(lead.Length + snippet.IndexOf("original", StringComparison.Ordinal), 8, "changed");
+        editor.ScrollToLine(111);
+        await SettleMarkdownAsync(window, editor);
+        var liveCode = Descendants<MarkdownCodeEditor>(editor).Single().Body;
+        if (liveCode.Text != snippet.Replace("original", "changed") ||
+            liveCode.TextArea.TextView.GetService(typeof(ICSharpCode.AvalonEdit.Highlighting.IHighlighter))
+                is not ICSharpCode.AvalonEdit.Highlighting.IHighlighter highlighter ||
+            !highlighter.HighlightLine(4).Sections.Any(s => s.Offset == liveCode.Document.GetLineByNumber(4).Offset && s.Length == 3))
+            throw new Exception("C code did not highlight the current source after a multiline comment");
+        Capture(window, Path.Combine(output, "code-approach.png"));
         var prefix = "普通文本普通文本普通文本普通文本普通文本 ";
         var token = "a.b(" + new string('m', 125) + ").foo(123456789);";
         var middle = "前文\n\n" + prefix + "\x60" + token + "\x60 后文\n\n代码与链接 \u0060example(x)\u0060 和 [示例](https://example.org)\n\n末尾";

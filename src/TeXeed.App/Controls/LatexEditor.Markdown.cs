@@ -276,6 +276,8 @@ public sealed partial class LatexEditor
         private DocumentLine? _typedFence;
         private readonly MarkdownTypography _typography;
         private Dictionary<DocumentLine, LineDecoration> _lines = [];
+        private Dictionary<DocumentLine, RichBlock>? _upcomingCode;
+        private HashSet<string>? _preparedLanguages;
         private Dictionary<(DocumentLine First, DocumentLine Last), CollapsedLineSection> _collapsed = [];
         private ITextSourceVersion? _layoutVersion;
         private int _request;
@@ -411,6 +413,7 @@ public sealed partial class LatexEditor
                 return decoration;
             }
 
+            _upcomingCode?.Clear();
             _lineLayout.HasGuides = false;
             _pendingFenceHeader = _typedFence;
             foreach (var block in layout.Blocks)
@@ -445,6 +448,12 @@ public sealed partial class LatexEditor
                     var retained = _lines.GetValueOrDefault(first)?.Rich?.Source;
                     var rich = new RichBlock(first, last, block, retained is not null && content.SequenceEqual(retained)
                         ? retained : content.ToString());
+                    // Schedule only when a line just ahead of this fence is actually
+                    // displayed. A direct jump still uses the normal synchronous path.
+                    if (_preparedLanguages is not { Count: >= 16 } &&
+                        block is { Kind: MarkdownBlockKind.Code, Value: { Length: > 0 and <= 32 } token } &&
+                        first.LineNumber > 12 && _preparedLanguages?.Contains(token) != true)
+                        (_upcomingCode ??= [])[_document.GetLineByNumber(first.LineNumber - 12)] = rich;
                     for (var line = first; line is not null; line = line.NextLine)
                     {
                         At(line).Rich = rich;
@@ -1456,7 +1465,15 @@ public sealed partial class LatexEditor
             {
                 base.StartGeneration(context);
                 _pieces = null;
-                _line = owner.Current ? owner._lines.GetValueOrDefault(context.VisualLine.FirstDocumentLine) : null;
+                var first = context.VisualLine.FirstDocumentLine;
+                _line = owner.Current ? owner._lines.GetValueOrDefault(first) : null;
+                if (owner._upcomingCode is { Count: > 0 } queue && queue.Remove(first, out var upcoming) &&
+                    upcoming.Decoration.Value is { } token &&
+                    (owner._preparedLanguages ??= new(StringComparer.OrdinalIgnoreCase)).Add(token))
+                {
+                    MarkdownCodeEditor.PrepareLanguage(token, upcoming.Source);
+                    if (owner._preparedLanguages.Count >= 16) queue.Clear();
+                }
                 _rich = _line?.Rich is { } block && block.First == _line.Line && !block.RevealedAt(owner._caretLine?.Rich) ? block : null;
             }
 

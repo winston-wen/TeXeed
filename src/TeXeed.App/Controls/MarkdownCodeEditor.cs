@@ -187,6 +187,36 @@ internal sealed class MarkdownCodeEditor : DockPanel
         }
     }
 
+    private static IHighlightingDefinition? ResolveLanguage(string token)
+    {
+        if (token.Length == 0) return null;
+        var manager = HighlightingManager.Instance;
+        return manager.GetDefinitionByExtension("." + token) ?? manager.GetDefinition(token)
+            ?? manager.HighlightingDefinitions.FirstOrDefault(
+                def => string.Equals(def.Name, token, StringComparison.OrdinalIgnoreCase));
+    }
+
+    // The first match loads the grammar and initializes its regular expressions.
+    // Work on an isolated, bounded prefix. The editor always highlights live text.
+    internal static void PrepareLanguage(string token, string source)
+    {
+        var prefix = source[..Math.Min(128, source.Length)];
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                if (ResolveLanguage(token) is not { } language) return;
+                var sample = new ICSharpCode.AvalonEdit.Document.TextDocument(prefix);
+                using var highlighter = new DocumentHighlighter(sample, language);
+                for (var i = 1; i <= sample.LineCount; i++) highlighter.HighlightLine(i);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
+        });
+    }
+
     internal void Sync(string source, bool force = false)
     {
         if (_source == source && !force) return;
@@ -201,10 +231,7 @@ internal sealed class MarkdownCodeEditor : DockPanel
         if (_token is null || !header[..end].SequenceEqual(_token))
         {
             _token = header[..end].ToString();
-            var manager = HighlightingManager.Instance;
-            var language = _token.Length == 0 ? null : manager.GetDefinitionByExtension("." + _token)
-                ?? manager.GetDefinition(_token) ?? manager.HighlightingDefinitions.FirstOrDefault(
-                    def => string.Equals(def.Name, _token, StringComparison.OrdinalIgnoreCase));
+            var language = ResolveLanguage(_token);
             if (language != Body.SyntaxHighlighting)
             {
                 var transformers = Body.TextArea.TextView.LineTransformers;
