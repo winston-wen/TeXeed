@@ -203,6 +203,86 @@ internal static partial class Program
         Capture(window, Path.Combine(output, "interval.png"));
         editor.Undo();
         if (doc.Text != text) throw new Exception("Interval undo failed");
+        foreach (var sourceMode in new[] { false, true })
+        {
+            if (editor.IsMarkdownSourceMode != sourceMode)
+            {
+                RevisionShortcut(window, editor.TextArea, Key.Oem2);
+                await SettleMarkdownAsync(window, editor);
+            }
+            foreach (var (open, close) in new[] { ("$$", "$$"), (@"\[", @"\]") })
+            foreach (var newline in new[] { "\n", "\r\n" })
+            foreach (var paired in new[] { false, true })
+            {
+                var before = "正文" + newline + newline + open;
+                var after = newline + newline + "下文";
+                var unexpanded = before + (paired ? close : "") + after;
+                doc.Text = unexpanded;
+                editor.CaretOffset = before.Length;
+                var enter = CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent);
+                editor.TextArea.RaiseEvent(enter);
+                await SettleMarkdownAsync(window, editor);
+                if (!enter.Handled || doc.Text != before + newline + newline + close + after ||
+                    editor.CaretOffset != before.Length + newline.Length)
+                    throw new Exception($"Display completion failed for {open}, source={sourceMode}, paired={paired}, text={doc.Text}");
+                editor.Undo();
+                if (doc.Text != unexpanded) throw new Exception("Undo did not restore original delimiters");
+            }
+            foreach (var (sample, position) in new[] {
+                ("$$\nx\n$$", 7), ("$$\nx\n$$", 2), ("~~~\n$$\n~~~", 6), ("文中 $$", 5), ("$x$", 3) })
+            {
+                doc.Text = sample;
+                editor.CaretOffset = position;
+                var enter = CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent);
+                editor.TextArea.RaiseEvent(enter);
+                if (doc.Text.Contains("\n\n$$") || doc.Text.Count(c => c == '$') != sample.Count(c => c == '$'))
+                    throw new Exception($"Duplicate display closure in {sample}");
+            }
+        }
+        RevisionShortcut(window, editor.TextArea, Key.Oem2);
+        await SettleMarkdownAsync(window, editor);
+        doc.Text = "";
+        editor.CaretOffset = 0;
+        Keyboard.Focus(editor.TextArea);
+        var previousKeys = new byte[256];
+        if (!GetKeyboardState(previousKeys)) throw new Exception("Cannot read key state");
+        try
+        {
+            var keys = new byte[256];
+            SetKeyboardState(keys);
+            var handle = GetFocus();
+            if (handle == 0 || !editor.TextArea.IsKeyboardFocused) throw new Exception("Missing display input focus");
+            SendUnicodeInput(handle, 0x0102, '$', 1);
+            SendUnicodeInput(handle, 0x0102, '$', 1);
+            keys[0x0d] = 128;
+            if (!SetKeyboardState(keys) || !PostMessage(handle, 0x100, 0x0d, 0x1c0001)) throw new Exception("Enter down failed");
+            await SettleMarkdownAsync(window, editor);
+            keys[0x0d] = 0;
+            if (!SetKeyboardState(keys) || !PostMessage(handle, 0x101, 0x0d, unchecked((int)0xc01c0001))) throw new Exception("Enter up failed");
+            await SettleMarkdownAsync(window, editor);
+            if (doc.Text.ReplaceLineEndings("\n") != "$$\n\n$$" || editor.CaretOffset != doc.GetLineByNumber(2).Offset ||
+                Descendants<ChatFormula>(editor).Any(f => string.IsNullOrWhiteSpace(f.Source)))
+                throw new Exception($"Native display completion failed: {doc.Text}, caret={editor.CaretOffset}");
+            SendUnicodeInput(handle, 0x0102, 'x', 1);
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+            if (doc.Text.ReplaceLineEndings("\n") != "$$\nx\n$$" || !Descendants<ChatFormula>(editor).Any(f => f.Source == "x" && f.Error == null))
+                throw new Exception("Typing into the completed display lost the live render");
+            Capture(window, Path.Combine(output, "display-completion.png"));
+        }
+        finally { SetKeyboardState(previousKeys); }
+        const string formula = @"U=\frac{k}{2^{53}},\qquad 0\leq k<2^{53}.";
+        doc.Text = "前文\n\n$$\n" + formula + "\n" + @"\label{eq:float-random}$$" + "\n\n下文";
+        var original = doc.Text;
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        if (!Descendants<ChatFormula>(editor).Any(f => f.Source == formula && f.Error == null) ||
+            !Descendants<TextBlock>(editor).Any(v => v.Text == "(eq:float-random)") || doc.Text != original)
+            throw new Exception("Same-line display closing delimiter lost the label, formula or original source");
+        Capture(window, Path.Combine(output, "same-line-close.png"));
+        doc.Text = text;
+        Console.WriteLine("PASS: display completion, CRLF/LF, both editor modes, existing closure and same-line label.");
         Console.WriteLine("PASS: six formula forms enter inside delimiters and restore without changing Markdown.");
     }
 

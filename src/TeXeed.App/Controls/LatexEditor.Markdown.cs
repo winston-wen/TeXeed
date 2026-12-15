@@ -55,7 +55,13 @@ public sealed partial class LatexEditor
         };
         PreviewKeyDown += (_, e) =>
         {
-            if (!TextArea.IsKeyboardFocused || _markdown is null) return;
+            if (!TextArea.IsKeyboardFocused || !IsMarkdownDocument) return;
+            if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && TryCompleteMarkdownDisplay())
+            {
+                e.Handled = true;
+                return;
+            }
+            if (_markdown is null) return;
             if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control && !IsReadOnly)
             {
                 e.Handled = true;
@@ -123,6 +129,36 @@ public sealed partial class LatexEditor
         }
         if (CurrentFilePath is null) _retainedMarkdown = null;
         _markdown = null;
+    }
+
+    private bool TryCompleteMarkdownDisplay()
+    {
+        if (IsReadOnly || SelectionLength != 0 || HasMultipleCarets) return false;
+        var offset = CaretOffset;
+        var line = Document.GetLineByOffset(offset);
+        var column = offset - line.Offset;
+        if (column is < 2 or > 5 || line.Length > column + 2) return false;
+        var text = Document.GetText(line);
+        var prefix = text[..(column - 2)];
+        if (prefix.Any(ch => ch != ' ')) return false;
+        var close = text.Substring(column - 2, 2) switch { "$$" => "$$", @"\[" => @"\]", _ => null };
+        if (close == null || line.Length != column && text[column..] != close) return false;
+
+        // A closing $$ looks exactly like an opener. Check the current snapshot,
+        // even when the asynchronous reading layout still shows the previous edit.
+        var blocks = Markdig.Markdown.Parse(Document.Text, MarkdownDocumentLayout.Pipeline);
+        foreach (var block in blocks)
+        {
+            if (block.Span.Start > line.EndOffset) break;
+            if (block.Span.End < line.Offset) continue;
+            if (block is not Markdig.Syntax.ParagraphBlock) return false;
+        }
+        var newline = TextUtilities.GetNewLineFromDocument(Document, line.LineNumber);
+        var next = newline + prefix;
+        Document.Insert(offset, next + next + (line.Length == column ? close : ""));
+        CaretOffset = offset + next.Length;
+        TextArea.Caret.BringCaretToView();
+        return true;
     }
 
     internal void InsertMarkdownTable() => _markdown?.TryInsertTable(Key.T, ModifierKeys.Control);
@@ -552,7 +588,9 @@ public sealed partial class LatexEditor
 
         private FrameworkElement DisplayFormula(MarkdownBlockDecoration block, double width)
         {
-            var host = new ChatFormulaHost(Formula(block.Value ?? "", true));
+            if (string.IsNullOrWhiteSpace(block.Value))
+                return new Border { Width = width, Height = VisualSize, Background = Brushes.Transparent };
+            var host = new ChatFormulaHost(Formula(block.Value, true));
             if (block.EquationTag is not { } number) { host.Width = width; return host; }
             var row = new Grid { Width = width };
             row.ColumnDefinitions.Add(new ColumnDefinition());
