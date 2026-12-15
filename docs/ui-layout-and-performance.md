@@ -3653,3 +3653,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 374 按导航栏下缘定位书签浮层
 
 书签浮层从 35.29 DIP 开始，浮球按可移动宽高恢复，左侧另有 3 DIP 边距。拖动保存时扣除该边距。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-origin-20261215/)
+
+### macOS 0.6.42 build 375 保留分栏实时缩放时的浮球位置
+
+实时调整宽度只限制浮球的绝对位置，重新加载会话按保存比例计算。临时收起分栏不把原坐标覆盖为零。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-resize-20261215/)

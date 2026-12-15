@@ -339,6 +339,13 @@ import Darwin
                 try check(changed && window.firstResponder === target,"empty focus sequence \(String(describing:source)) -> \(target), \(changed) got \(String(describing:window.firstResponder))")
             }
             try check(pane.moveConversationFocus(reverse:false) && window.firstResponder === editor,"empty editor target")
+            let canvas = try need(ball.superview, "missing bookmark canvas")
+            canvas.removeFromSuperview()
+            for width: CGFloat in [380,876,20,876] {
+                canvas.setFrameSize(NSSize(width:width,height:691.71))
+                canvas.layoutSubtreeIfNeeded()
+                try near([ball.frame.minX],[347],"resize clamping",tolerance:0.1)
+            }
             // The standalone window enforces the composer's minimum width.
             // Exercise the same dock independently at split-pane widths.
             toolbar.removeFromSuperview()

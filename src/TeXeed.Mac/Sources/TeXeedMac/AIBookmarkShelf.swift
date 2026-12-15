@@ -54,6 +54,7 @@ import AppKit
         isHidden = value == nil
         if previous?.id != value?.id {
             dismiss()
+            dragOrigin = nil
             ballOrigin = nil
             needsLayout = true
         }
@@ -188,7 +189,9 @@ import AppKit
     }
 
     private func position() {
-        guard bounds.width > 0, bounds.height > 0, let conversation else { return }
+        // A hidden split may briefly be smaller than the ball. Do not commit a
+        // zero travel range before the pane has a usable viewport.
+        guard bounds.width >= Self.ballSize, bounds.height >= Self.ballSize, let conversation else { return }
         let travel = self.travel
         let origin = ballOrigin ?? NSPoint(x: travel.width * min(1, max(0, conversation.bookmarkBallX ?? 0.98)),
                                            y: travel.height * min(1, max(0, conversation.bookmarkBallY ?? 0.45)))

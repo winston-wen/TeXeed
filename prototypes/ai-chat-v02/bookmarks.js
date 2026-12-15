@@ -48,12 +48,16 @@
   }
  }
  window.refreshUserBookmarkMarkers=()=>{if(!markerFrame&&((current().bookmarks||[]).length||markerElements.length))markerFrame=requestAnimationFrame(drawUserBookmarkMarkers);};
+ let ballOrigin=null;
  function position(){
   if(!active())return;
   const pos=current().bookmarkBall||state.bookmarkBall||{x:.98,y:.45};
   const maxX=Math.max(0,canvas.clientWidth-ball.offsetWidth),maxY=Math.max(0,canvas.getBoundingClientRect().height-ball.offsetHeight);
-  ball.style.left=(3+clamp(pos.x,0,1)*maxX)+'px';
-  ball.style.top=(clamp(pos.y,0,1)*maxY)+'px';
+  if(canvas.clientWidth<ball.offsetWidth||canvas.clientHeight<ball.offsetHeight)return;
+  const x=clamp(ballOrigin?.x??pos.x*maxX,0,maxX),y=clamp(ballOrigin?.y??pos.y*maxY,0,maxY);
+  ballOrigin={x,y};
+  ball.style.left=(3+x)+'px';
+  ball.style.top=y+'px';
   placePanel();
  }
  let positionedConversation=null;
@@ -61,6 +65,7 @@
   const id=active()?current().id:null;
   if(id===positionedConversation)return;
   positionedConversation=id;
+  ballOrigin=null;
   close();
   position();
  };
@@ -287,6 +292,7 @@
   if(!drag.moved)return;
   close();
   const maxX=Math.max(0,canvas.clientWidth-ball.offsetWidth),maxY=Math.max(0,canvas.getBoundingClientRect().height-ball.offsetHeight);
+  ballOrigin=null;
   current().bookmarkBall={x:maxX?clamp(drag.left+dx,0,maxX)/maxX:0,y:maxY?clamp(drag.top+dy,0,maxY)/maxY:0};
   position();
  });

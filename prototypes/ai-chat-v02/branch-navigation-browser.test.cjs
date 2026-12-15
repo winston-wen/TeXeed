@@ -178,6 +178,13 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.equal(await page.locator('#composer').inputValue(),'保留无轮次');
   const ball=await page.locator('#bookmark-ball').boundingBox(),chat=await page.locator('#chat').boundingBox();
   assert.ok(close(ball.x-chat.x,3+.98*(chat.width-36))&&close(ball.y-chat.y,35.29+.45*(chat.height-35.29-36)),JSON.stringify({ball,chat}));
+  for(const width of [380,876,20,876]){
+   await page.locator('#chat').evaluate((n,width)=>n.style.width=width+'px',width);
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   if(width>=380)assert.ok(close((await page.locator('#bookmark-ball').boundingBox()).x-chat.x,347));
+  }
+  await page.evaluate(()=>{openConversation('root');openConversation('empty');});
+  await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#bookmark-ball').style.left)-826.2)<.1);
   const cyclic=await page.evaluate(()=>TeXeedBranchNavigation.layout([
    {id:'a',title:'甲',branchSource:{parentId:'b'}},{id:'b',title:'乙',branchSource:{parentId:'a'}},
    {id:'other',title:'不连通'}],'a'));
