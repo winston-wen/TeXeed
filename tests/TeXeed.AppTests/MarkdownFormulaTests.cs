@@ -370,6 +370,19 @@ internal static partial class Program
                 if (editor.CaretOffset != expected || previews.Length != 1 || previews[0].Body.Text != marker + nl + "existing" + nl + marker)
                     throw new Exception($"New fence paired with existing block at {editor.CaretOffset}, expected {expected}, blocks={previews.Length}");
             }
+            var draftOffset = editor.CaretOffset;
+            editor.CaretOffset = 0;
+            await SettleMarkdownAsync(window, editor);
+            void CheckDraft(string stage)
+            {
+                var blocks = Descendants<MarkdownCodeEditor>(editor).ToArray();
+                if (blocks.Length != 1 || blocks[0].Body.Text != marker + nl + "existing" + nl + marker)
+                    throw new Exception($"Draft fence consumed following prose after {stage}: {string.Join("/", blocks.Select(b => b.Body.Text))}");
+            }
+            CheckDraft("leaving opener");
+            editor.CaretOffset = draftOffset;
+            await SettleMarkdownAsync(window, editor);
+            CheckDraft("returning");
             editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
             await SettleMarkdownAsync(window, editor);
             if (editor.Text != beforeFence + marker + "js" + nl + nl + marker + following ||
@@ -377,7 +390,58 @@ internal static partial class Program
                 !Descendants<MarkdownCodeEditor>(editor).Single(c => c.Body.Document.GetLineByNumber(2).Length == 0).Body.TextArea.IsKeyboardFocused)
                 throw new Exception("New fence insertion displaced an existing block");
             Keyboard.Focus(editor.TextArea);
+            editor.Document.UndoStack.Undo();
+            await SettleMarkdownAsync(window, editor);
+            CheckDraft("undo");
+            editor.Document.UndoStack.Redo();
+            await SettleMarkdownAsync(window, editor);
+            if (Descendants<MarkdownCodeEditor>(editor).Count() != 2)
+                throw new Exception("Fence redo damaged following block");
+            Keyboard.Focus(editor.TextArea);
+            editor.Text = beforeFence + nl + "manual" + nl + following;
+            editor.CaretOffset = beforeFence.Length;
+            await SettleMarkdownAsync(window, editor);
+            foreach (var ch in marker + "js") editor.TextArea.PerformTextInput(ch.ToString());
+            editor.CaretOffset = editor.Text.IndexOf("manual", StringComparison.Ordinal) + "manual".Length + nl.Length;
+            await SettleMarkdownAsync(window, editor);
+            CheckDraft("moving to manual closer");
+            double MiddleY() => Baseline(editor, editor.Document.GetLineByOffset(
+                editor.Text.IndexOf("中间正文", StringComparison.Ordinal)).LineNumber, editor);
+            var manualY = Baseline(editor, 4, editor);
+            var middleY = MiddleY();
+            Capture(window, Path.Combine(output, "fence-draft-" + nl.Length + ".png"));
+            foreach (var ch in marker) editor.TextArea.PerformTextInput(ch.ToString());
+            await SettleMarkdownAsync(window, editor);
+            var manual = Descendants<MarkdownCodeEditor>(editor).Select(c => c.Body.Text).ToArray();
+            if (manual.Length != 2 || !manual.Contains(marker + "js" + nl + "manual" + nl + marker) ||
+                !manual.Contains(marker + nl + "existing" + nl + marker))
+                throw new Exception("Manual fence closure consumed a following block: " + editor.Text);
+            var finished = Descendants<MarkdownCodeEditor>(editor).Single(b => b.Body.Text.Contains("manual"));
+            var codeShift = Baseline(finished.Body, 2, editor) - manualY;
+            var proseShift = MiddleY() - middleY;
+            Console.WriteLine($"Draft closure: code {codeShift:F2}, prose {proseShift:F2} DIP");
+            if (Math.Abs(codeShift) > 1 || Math.Abs(proseShift) > 1)
+                throw new Exception("Closing draft above existing code shifted rows");
+            Capture(window, Path.Combine(output, "fence-closed-" + nl.Length + ".png"));
+            Keyboard.Focus(editor.TextArea);
             var longTail = following + nl + nl + new string('文', 17000);
+            editor.Text = beforeFence + longTail;
+            editor.CaretOffset = beforeFence.Length;
+            await SettleMarkdownAsync(window, editor);
+            foreach (var ch in marker + "js") editor.TextArea.PerformTextInput(ch.ToString());
+            editor.CaretOffset = 0;
+            await SettleMarkdownAsync(window, editor);
+            CheckDraft("leaving during asynchronous parse");
+            editor.TextArea.PerformTextInput("新");
+            await SettleMarkdownAsync(window, editor);
+            CheckDraft("editing before opener");
+            editor.CaretOffset = draftOffset + 1;
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != "新" + beforeFence + marker + "js" + nl + nl + marker + longTail ||
+                Descendants<MarkdownCodeEditor>(editor).Count() != 2)
+                throw new Exception("Returning to shifted draft damaged following code");
+            Keyboard.Focus(editor.TextArea);
             editor.Text = beforeFence + longTail;
             editor.CaretOffset = beforeFence.Length;
             await SettleMarkdownAsync(window, editor);

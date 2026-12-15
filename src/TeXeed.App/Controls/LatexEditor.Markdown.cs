@@ -363,26 +363,99 @@ public sealed partial class LatexEditor
             if (line.Length - prefix.Length <= 3 && prefix.Length <= 2 && !prefix.ContainsAnyExcept(input[0]) &&
                 input.Length >= 3 - prefix.Length && !input.AsSpan(0, 3 - prefix.Length).ContainsAnyExcept(input[0]) &&
                 input.AsSpan().IndexOfAny('\r', '\n') < 0)
-                _typedFence = line;
+                RememberFence(line, input[0]);
         }
 
-        private (int Offset, int Length) DraftFence()
+        // DocumentLine identities survive edits before the opener and undo of
+        // the generated closing rows. Only protect blocks that already existed.
+        private Dictionary<DocumentLine, DocumentLine>? _fenceGuards;
+
+        private void RememberFence(DocumentLine line, char marker)
         {
-            if (!_tableChange && _typedFence is { IsDeleted: false } line && _editor.TextArea.IsKeyboardFocused &&
-                _editor.CaretOffset >= line.Offset && _editor.CaretOffset <= line.EndOffset)
+            _typedFence = line;
+            DocumentLine? next = null;
+            foreach (var (row, info) in _lines)
             {
-                var header = _document.GetText(line).AsSpan().TrimStart(' ');
-                if (header.StartsWith("```") || header.StartsWith("~~~")) return (line.Offset, line.Length);
+                if (info.Rich is not { Decoration.Fenced: true } block || row != block.First ||
+                    row.IsDeleted || row.Offset <= line.Offset || next != null && row.Offset >= next.Offset ||
+                    !block.Source.AsSpan().TrimStart(' ').StartsWith(marker == '`' ? "```" : "~~~")) continue;
+                next = row;
             }
-            _typedFence = null;
-            return default;
+            if (next != null) (_fenceGuards ??= [])[line] = next;
         }
 
-        // Keep offsets identical while excluding a newly typed opening delimiter
-        // from pairing with the next, already complete code block.
-        private static MarkdownDocumentLayout ParseLayout(string text, (int Offset, int Length) draft) =>
-            MarkdownDocumentLayout.Parse(draft.Length == 0 ? text :
-                string.Concat(text.AsSpan(0, draft.Offset), new string(' ', draft.Length), text.AsSpan(draft.Offset + draft.Length)));
+        private readonly record struct FenceDraft(int Offset, int Length, int Limit);
+
+        private FenceDraft[] FenceDrafts()
+        {
+            List<FenceDraft>? drafts = null;
+            if (_fenceGuards != null)
+            {
+                foreach (var (row, next) in _fenceGuards)
+                {
+                    if (row.IsDeleted || next.IsDeleted || row.Offset >= next.Offset || row.Length < 3 ||
+                        _document.GetCharAt(row.Offset) is not ('`' or '~' or ' '))
+                    {
+                        _fenceGuards.Remove(row);
+                        continue;
+                    }
+                    (drafts ??= []).Add(new(row.Offset, row.Length, next.Offset));
+                }
+                if (_fenceGuards.Count == 0) _fenceGuards = null;
+            }
+            if (!_tableChange && _typedFence is { IsDeleted: false } line && _editor.TextArea.IsKeyboardFocused &&
+                _editor.CaretOffset >= line.Offset && _editor.CaretOffset <= line.EndOffset &&
+                _document.GetText(line).AsSpan().TrimStart(' ') is var header &&
+                (header.StartsWith("```") || header.StartsWith("~~~")))
+            {
+                if (_fenceGuards?.ContainsKey(line) != true)
+                    (drafts ??= []).Add(new(line.Offset, line.Length, line.EndOffset));
+            }
+            else _typedFence = null;
+            if (drafts == null) return [];
+            if (drafts.Count > 1) drafts.Sort(static (a, b) => a.Offset.CompareTo(b.Offset));
+            return drafts.ToArray();
+        }
+
+        // Leave manually inserted closers and generated rows to the parser.
+        // Only the ambiguous opener is blanked, preserving all source offsets.
+        private static string MaskDrafts(string text, FenceDraft[] drafts, int except = -1)
+        {
+            char[]? masked = null;
+            int closedThrough = -1;
+            for (int i = 0; i < drafts.Length; i++)
+            {
+                var draft = drafts[i];
+                drafts[i] = default;
+                if (draft.Offset <= closedThrough || draft.Offset == except || draft.Offset + draft.Length > text.Length) continue;
+                var header = text.AsSpan(draft.Offset, draft.Length).TrimStart(' ');
+                if (header.Length < 3 || header[0] is not ('`' or '~') || draft.Length - header.Length > 3) continue;
+                var count = header.Length - header.TrimStart(header[0]).Length;
+                if (count < 3 || header[0] == '`' && header[count..].Contains('`')) continue;
+                int end = draft.Offset + draft.Length;
+                var between = text.AsSpan(end, Math.Min(text.Length, draft.Limit) - end);
+                bool closed = false;
+                foreach (var row in between.EnumerateLines())
+                {
+                    var candidate = row.TrimStart(' ');
+                    if (row.Length - candidate.Length > 3 || candidate.Length < count || candidate[0] != header[0]) continue;
+                    var rest = candidate.TrimStart(header[0]);
+                    if (candidate.Length - rest.Length >= count && !rest.ContainsAnyExcept(' ', '\t'))
+                    {
+                        // A typed closing row may itself have looked like an
+                        // opener during input. Never mask it a second time.
+                        between.Overlaps(row, out int position);
+                        closedThrough = end + position;
+                        closed = true;
+                        break;
+                    }
+                }
+                if (closed) continue;
+                drafts[i] = draft;
+                (masked ??= text.ToCharArray()).AsSpan(draft.Offset, draft.Length).Fill(' ');
+            }
+            return masked == null ? text : new string(masked);
+        }
 
         internal void Reparse()
         {
@@ -400,14 +473,14 @@ public sealed partial class LatexEditor
                 LayoutTask = Task.CompletedTask;
                 return;
             }
-            var draft = DraftFence();
-            if (draft.Length == 0 && !_tableChange && _pendingFenceHeader == null &&
+            if (!_tableChange && _pendingFenceHeader == null &&
                 _document.TextLength > BackgroundParseThreshold && TryUpdateParagraph(version))
                 return;
+            var draft = FenceDrafts();
             if (_document.TextLength <= BackgroundParseThreshold || _tableChange)
             {
                 var source = _document.Text;
-                Apply(ParseLayout(source, draft), source, version);
+                Apply(MarkdownDocumentLayout.Parse(MaskDrafts(source, draft)), source, version, draft);
                 LayoutTask = Task.CompletedTask;
             }
             else
@@ -464,20 +537,20 @@ public sealed partial class LatexEditor
             return true;
         }
 
-        private async Task ParseLaterAsync(ITextSource snapshot, ITextSourceVersion version, int request, (int Offset, int Length) draft)
+        private async Task ParseLaterAsync(ITextSource snapshot, ITextSourceVersion version, int request, FenceDraft[] draft)
         {
             await _view.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);
             if (!_attached || request != _request) return;
             var (layout, source) = await Task.Run(() =>
             {
                 var text = snapshot.Text;
-                return (ParseLayout(text, draft), text);
+                return (MarkdownDocumentLayout.Parse(MaskDrafts(text, draft)), text);
             });
             if (_attached && request == _request && ReferenceEquals(_editor.Document, _document) && version == _document.Version)
-                Apply(layout, source, version);
+                Apply(layout, source, version, draft);
         }
 
-        private void Apply(MarkdownDocumentLayout layout, string source, ITextSourceVersion version)
+        private void Apply(MarkdownDocumentLayout layout, string source, ITextSourceVersion version, FenceDraft[] drafts)
         {
             var lines = new Dictionary<DocumentLine, LineDecoration>(Math.Min(_lines.Count, _document.LineCount));
             LineDecoration At(DocumentLine line)
@@ -490,7 +563,8 @@ public sealed partial class LatexEditor
             _pendingTable = null;
             _upcomingBlocks?.Clear();
             _lineLayout.HasGuides = false;
-            _pendingFenceHeader = _typedFence;
+            _pendingFenceHeader = _typedFence != null && _fenceGuards?.ContainsKey(_typedFence) != true
+                ? _typedFence : null;
             foreach (var block in layout.Blocks)
             {
                 var first = _document.GetLineByOffset(block.Start);
@@ -587,6 +661,20 @@ public sealed partial class LatexEditor
                     index++;
                 } while (index < inlines.Length && inlines[index].Start < endOffset);
                 At(line).SetInlines(layout, start, index - start);
+            }
+
+            // Reserve source line metrics for the unfinished snippet, stopping
+            // at the paragraph boundary. No frame or line numbers until closed.
+            foreach (var draft in drafts)
+            {
+                if (draft.Length == 0) continue;
+                var first = _document.GetLineByOffset(draft.Offset);
+                At(first).CodeLine = -1;
+                for (var row = first.NextLine; row != null && row.Offset < draft.Limit; row = row.NextLine)
+                {
+                    if (row.Length == 0 || lines.ContainsKey(row)) break;
+                    At(row).CodeLine = -1;
+                }
             }
 
             var previous = _lines;
@@ -1078,7 +1166,9 @@ public sealed partial class LatexEditor
             if (offset - marker < 3 || _document.GetCharAt(marker) is not ('`' or '~')) return false;
             // Validate the current keystroke, including its container context. For a
             // new opener the later blocks cannot supply its closing delimiter.
-            var source = line == _typedFence ? _document.GetText(0, offset) : _document.Text;
+            var source = line == _typedFence || _fenceGuards?.ContainsKey(line) == true
+                ? _document.GetText(0, offset) : _document.Text;
+            if (_fenceGuards != null) source = MaskDrafts(source, FenceDrafts(), line.Offset);
             var blocks = Markdig.Markdown.Parse(source, MarkdownDocumentLayout.Pipeline);
             var fence = blocks.OfType<Markdig.Syntax.FencedCodeBlock>().FirstOrDefault(b => b.Span.Start == marker);
             if (fence is not { ClosingFencedCharCount: 0, OpeningFencedCharCount: >= 3 }) return false;
