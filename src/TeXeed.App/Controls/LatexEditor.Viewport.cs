@@ -17,8 +17,11 @@ public sealed partial class LatexEditor
     /// <summary>At the top edge, follow the file's beginning rather than text
     /// halfway down the viewport, which could hide a chapter's opening page.</summary>
     public SourceLocation? ViewportFollowLocation => ViewportLocation is { } location
-        ? TextArea.TextView.ScrollOffset.Y <= .01 ? location with { Line = 1, Column = 1 } : location
+        ? FollowAnchor(location)
         : null;
+
+    private SourceLocation FollowAnchor(SourceLocation location) =>
+        TextArea.TextView.ScrollOffset.Y <= .01 ? location with { Line = 1, Column = 1 } : location;
 
     public (string Path, int FirstLine, int LastLine)? VisibleSourceRange
     {
@@ -27,9 +30,19 @@ public sealed partial class LatexEditor
             var view = TextArea.TextView;
             if (_changingDocument || CurrentFilePath is not { } path || !view.VisualLinesValid
                 || !view.IsMeasureValid || !view.IsArrangeValid || view.ActualHeight <= 0) return null;
-            var lines = view.VisualLines.Where(line => line.VisualTop + line.Height > view.ScrollOffset.Y
-                && line.VisualTop < view.ScrollOffset.Y + view.ActualHeight).ToArray();
-            return lines.Length == 0 ? null : (path, lines[0].FirstDocumentLine.LineNumber, lines[^1].LastDocumentLine.LineNumber);
+            var top = view.ScrollOffset.Y;
+            var bottom = top + view.ActualHeight;
+            var lines = view.VisualLines;
+            int first = 0, last = 0;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                var line = lines[i];
+                if (line.VisualTop >= bottom) break;
+                if (line.VisualTop + line.Height <= top) continue;
+                if (first == 0) first = line.FirstDocumentLine.LineNumber;
+                last = line.LastDocumentLine.LineNumber;
+            }
+            return first == 0 ? null : (path, first, last);
         }
     }
 
@@ -82,7 +95,7 @@ public sealed partial class LatexEditor
             _suppressPendingViewportFollow = false;
             VisibleRangeChanged?.Invoke(this, EventArgs.Empty);
             if (ViewportLocation is not { } location) return;
-            var follow = ViewportFollowLocation;
+            var follow = FollowAnchor(location);
             if (location == _lastViewportLocation && follow == _lastViewportFollowLocation) return;
             _lastViewportLocation = location;
             _lastViewportFollowLocation = follow;

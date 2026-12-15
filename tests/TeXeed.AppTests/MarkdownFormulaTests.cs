@@ -659,6 +659,53 @@ internal static partial class Program
         Console.WriteLine("PASS: inline code wraps, numbered code scrolls with the document, edits and undoes.");
     }
 
+    private static async Task CheckStagedTableAsync(MainWindow window, LatexEditor editor, string output, string approach)
+    {
+        var presentation = Field(editor, "_markdown")!;
+        foreach (var wide in new[] { false, true })
+        {
+            var count = wide ? 10 : 3;
+            var header = "|" + string.Concat(Enumerable.Range(1, count).Select(n => $" 标题{n} |"));
+            var rule = "|" + string.Concat(Enumerable.Repeat(" --- |", count));
+            var row = "| 甲 | 乙 |" + string.Concat(Enumerable.Repeat(" 表格正文与数字 0123 |", count - 2));
+            var document = approach + header + "\n" + rule + "\n" + row + "\n\n尾段";
+            editor.Document.Text = document;
+            editor.CaretOffset = 0;
+            editor.ScrollToHome();
+            await SettleMarkdownAsync(window, editor);
+            editor.ScrollToLine(103);
+            await SettleMarkdownAsync(window, editor);
+            var pending = Field(presentation, "_pendingTable");
+            if (pending == null || Field(pending, "Frame") is not Border frame || frame.IsLoaded)
+                throw new Exception($"Expected a detached table near line 103, got {editor.VisibleSourceRange}");
+            for (var i = 0; i < 8 && !frame.IsArrangeValid; i++)
+            {
+                // Adjacent logical lines may already be fully visible.
+                editor.ScrollToVerticalOffset(editor.VerticalOffset + 3 * editor.TextArea.TextView.DefaultLineHeight);
+                await SettleMarkdownAsync(window, editor);
+            }
+            if (frame.IsLoaded || !frame.IsMeasureValid || !frame.IsArrangeValid || frame.ActualHeight < 60 ||
+                Field(presentation, "_pendingTable") != null || Descendants<MarkdownTableEditor>(editor).Any())
+                throw new Exception($"Detached table preparation failed: {frame.RenderSize}, {editor.VisibleSourceRange}");
+            var staged = Descendants<MarkdownTableEditor>(frame).Single();
+            var height = staged.ActualHeight;
+            editor.ScrollToLine(111);
+            await SettleMarkdownAsync(window, editor);
+            var shown = Descendants<MarkdownTableEditor>(editor).Single();
+            if (shown != staged || Math.Abs(height - shown.ActualHeight) > 1 || editor.Text != document ||
+                (frame.Child is ScrollViewer) != wide || !frame.IsLoaded)
+                throw new Exception($"Staged table changed on attachment: {height} -> {shown.ActualHeight}, wide={wide}");
+            Capture(window, Path.Combine(output, $"table-staged-{wide}.png"));
+            shown.FocusCell(1, 1);
+            await SettleMarkdownAsync(window, editor);
+            if (Keyboard.FocusedElement is not TextBox { Text: "乙" } input)
+                throw new Exception("Staged table did not accept cell focus");
+            input.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+        }
+        Console.WriteLine("PASS: normal and wide tables reuse detached layout and accept editing.");
+    }
+
     private static async Task CheckLongMarkdownFormulasAsync(MainWindow window, string output)
     {
         var path = Path.Combine(output, "long.md");
@@ -867,6 +914,7 @@ internal static partial class Program
 
         var approach = string.Concat(Enumerable.Repeat("前文\n\n", 49)) +
             string.Concat(Enumerable.Repeat(new string('文', 220) + "\n", 12));
+        await CheckStagedTableAsync(window, editor, output, approach);
         var mixedSource = "前 \u0060a/b-c\u0060 中 \u0060é/f.g\u0060 后";
         var sample = approach + columns + "| $x$ | " + mixedSource + " | 旧 |\n\n后文";
         editor.Document.Text = sample;

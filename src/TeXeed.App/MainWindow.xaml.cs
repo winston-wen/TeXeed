@@ -125,7 +125,13 @@ public partial class MainWindow : Window
             if (!ReferenceEquals(owner, Editor)) return;
             if (_settings.FollowMode == PreviewFollowMode.Viewport) QueueFollowSync();
         };
-        owner.VisibleRangeChanged += (_, _) => { if (!_updatingWorkspace && ReferenceEquals(owner, Editor)) { OutlineTree.HighlightViewport(Editor.VisibleSourceRange); BookmarkTree.HighlightViewport(Editor.VisibleSourceRange); } };
+        owner.VisibleRangeChanged += (_, _) =>
+        {
+            if (_updatingWorkspace || !ReferenceEquals(owner, Editor)) return;
+            var range = owner.VisibleSourceRange;
+            OutlineTree.HighlightViewport(range);
+            BookmarkTree.HighlightViewport(range);
+        };
     }
 
     private IEnumerable<ProjectFile> CurrentFiles() => _project?.Files.Select(f => _changes.TryGetValue(f.Path, out var text) ? f with { Content = text } : f) ?? [];

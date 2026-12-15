@@ -481,6 +481,7 @@ public sealed partial class LatexEditor
             }
 
             _pendingCode = null;
+            _pendingTable = null;
             _upcomingBlocks?.Clear();
             _lineLayout.HasGuides = false;
             _pendingFenceHeader = _typedFence;
@@ -517,17 +518,23 @@ public sealed partial class LatexEditor
                     var rich = new RichBlock(first, last, block, retained is not null && content.SequenceEqual(retained)
                         ? retained : content.ToString());
                     // Schedule only as the preceding lines come into view.
-                    var smallTable = block.Kind == MarkdownBlockKind.Table && content.Length <= 4096 && content.Count('|') <= 64;
-                    var mathTable = smallTable && content.IndexOfAny('$', '\\') >= 0;
-                    var codeTable = smallTable && !mathTable && content.Contains('`');
-                    var lead = codeTable ? 8 : 12;
+                    var smallTable = block.Kind == MarkdownBlockKind.Table && content.Length <= 4096 &&
+                        content.Count('|') <= 64 && !content.Contains("![", StringComparison.Ordinal);
+                    var lead = smallTable && content.IndexOfAny('$', '\\') < 0 ? 8 : 12;
                     if (first.LineNumber > lead &&
-                        (mathTable || codeTable || block.Kind == MarkdownBlockKind.Image ||
+                        (smallTable || block.Kind == MarkdownBlockKind.Image ||
                          block.Kind == MarkdownBlockKind.Code &&
                          (content.Length <= BackgroundParseThreshold ||
                           block.Value is { Length: > 0 and <= 32 } token && _preparedLanguages is not { Count: >= 16 } &&
                           _preparedLanguages?.Contains(token) != true)))
-                        (_upcomingBlocks ??= []).TryAdd(_document.GetLineByNumber(first.LineNumber - lead), rich);
+                    {
+                        var trigger = _document.GetLineByNumber(first.LineNumber - lead);
+                        // Rows collapsed into an earlier block have no visual line.
+                        if (smallTable && lines.GetValueOrDefault(trigger)?.Rich is { } covered &&
+                            covered.First != trigger && covered.Last.NextLine is { } after && after != first)
+                            trigger = after;
+                        (_upcomingBlocks ??= []).TryAdd(trigger, rich);
+                    }
                     for (var line = first; line is not null; line = line.NextLine)
                     {
                         At(line).Rich = rich;
@@ -781,7 +788,7 @@ public sealed partial class LatexEditor
 
         private double PreviewWidth => Math.Max(60, _editor.ActualWidth - _editor.Padding.Left - _editor.Padding.Right - 24);
 
-        private void PrepareBlock(DocumentLine trigger, RichBlock block)
+        private void PrepareBlock(RichBlock block)
         {
             if (block.Decoration.Kind == MarkdownBlockKind.Image)
             {
@@ -792,17 +799,8 @@ public sealed partial class LatexEditor
             }
             if (block.Decoration.Kind == MarkdownBlockKind.Table)
             {
-                // Build small code and equation tables between input events. Let the first
-                // real measure use the live viewport, fonts and inherited styles.
-                if (block.Preview?.TryGetTarget(out _) == true) return;
-                _view.Dispatcher.InvokeAsync(() =>
-                {
-                    if (!_attached || !Current || !_view.IsVisible || block.First.IsDeleted ||
-                        !_view.VisualLinesValid || !_view.VisualLines.Any(line => line.FirstDocumentLine == trigger) ||
-                        _lines.GetValueOrDefault(block.First)?.Rich != block ||
-                        block.Preview?.TryGetTarget(out _) == true) return;
-                    RenderRich(block);
-                }, DispatcherPriority.Background);
+                if (block.Preview?.TryGetTarget(out _) != true)
+                    _pendingTable ??= new PendingTable(block);
             }
             else
             {
@@ -833,43 +831,54 @@ public sealed partial class LatexEditor
             internal int Rows;
         }
 
+        private sealed class PendingTable(RichBlock block)
+        {
+            internal readonly RichBlock Block = block;
+            internal FrameworkElement? Frame;
+            internal bool Measured;
+        }
+
+        private PendingTable? _pendingTable;
         private PendingCode? _pendingCode;
-        private DispatcherOperation? _codeMeasure;
+        private DispatcherOperation? _blockMeasure;
         private long _wheelStarted;
 
-        // A single upcoming editor may reuse measured visual lines when it enters
-        // the document. Do not loop or finish an offscreen block on a timer.
-        private void ScheduleCodeMeasure()
+        // Do at most one stage after a layout pass. Normal rendering still
+        // handles direct jumps and previews that were collected before use.
+        private void ScheduleBlockMeasure()
         {
             var started = _wheelStarted;
             _wheelStarted = 0;
-            if (_pendingCode == null || _codeMeasure != null) return;
-            _codeMeasure = _view.Dispatcher.InvokeAsync(MeasureCodeBatch, DispatcherPriority.Background);
+            if ((_pendingCode == null && _pendingTable == null) || _blockMeasure != null) return;
+            _blockMeasure = _view.Dispatcher.InvokeAsync(MeasureBlockBatch, DispatcherPriority.Background);
             _batchStarted = started;
         }
 
         private long _batchStarted;
 
-        private void MeasureCodeBatch()
+        private bool IsApproaching(RichBlock block)
         {
-            _codeMeasure = null;
-            if (_pendingCode is not { } pending) return;
-            var block = pending.Block;
             if (!_attached || !Current || !_view.IsVisible || !_view.VisualLinesValid ||
                 _view.VisualLines.Count == 0 || block.First.IsDeleted ||
-                _lines.GetValueOrDefault(block.First)?.Rich != block)
-            {
-                _pendingCode = null;
-                return;
-            }
+                _lines.GetValueOrDefault(block.First)?.Rich != block) return false;
             var distance = block.First.LineNumber - _view.VisualLines[^1].LastDocumentLine.LineNumber;
-            if (distance is <= 0 or > 12)
-            {
-                _pendingCode = null;
-                return;
-            }
+            return distance is > 0 and <= 12;
+        }
+
+        private void MeasureBlockBatch()
+        {
+            _blockMeasure = null;
+            if (_pendingTable != null && !IsApproaching(_pendingTable.Block)) _pendingTable = null;
+            if (_pendingCode != null && !IsApproaching(_pendingCode.Block)) _pendingCode = null;
             // Avoid adding speculative layout to an already expensive wheel event.
             if (_batchStarted != 0 && Stopwatch.GetElapsedTime(_batchStarted).TotalMilliseconds >= 5) return;
+            if (_pendingTable is { } table)
+            {
+                PrepareTableLayout(table);
+                return;
+            }
+            if (_pendingCode is not { } pending) return;
+            var block = pending.Block;
             if (pending.Editor == null)
             {
                 if (RenderRich(block) is Border { Child: MarkdownCodeEditor code })
@@ -882,6 +891,33 @@ public sealed partial class LatexEditor
             if (pending.Rows >= limit) return;
             pending.Rows = Math.Min(limit, pending.Rows == 0 ? 3 : pending.Rows + 7);
             editor.Measure(new Size(editor.Width, pending.Rows * editor.Body.TextArea.TextView.DefaultLineHeight));
+        }
+
+        // Share one idle slot with code. Creation, measurement and arrangement
+        // each run on a separate viewport change, never on a repeating timer.
+        private void PrepareTableLayout(PendingTable pending)
+        {
+            if (pending.Frame is not { } frame)
+            {
+                pending.Frame = RenderRich(pending.Block);
+                return;
+            }
+            if (frame.Parent != null || VisualTreeHelper.GetParent(frame) != null || frame.MaxWidth != PreviewWidth)
+            {
+                _pendingTable = null;
+                return;
+            }
+            if (!pending.Measured)
+            {
+                // Match the monitor before WPF shapes detached text. Otherwise
+                // attaching the table at a different DPI invalidates its layout.
+                VisualTreeHelper.SetRootDpi(frame, VisualTreeHelper.GetDpi(_view));
+                frame.Measure(new Size(PreviewWidth, double.PositiveInfinity));
+                pending.Measured = true;
+                return;
+            }
+            if (frame.IsMeasureValid) frame.Arrange(new Rect(frame.DesiredSize));
+            _pendingTable = null;
         }
 
         private FrameworkElement RenderRich(RichBlock block)
@@ -1509,7 +1545,7 @@ public sealed partial class LatexEditor
         private void AlignInlineObjects(object? sender, EventArgs e)
         {
             if (!_view.VisualLinesValid || !Current) return;
-            ScheduleCodeMeasure();
+            ScheduleBlockMeasure();
             PositionCaret(sender, e);
             var lines = _view.VisualLines;
             for (var i = 0; i < lines.Count; i++)
@@ -1641,8 +1677,9 @@ public sealed partial class LatexEditor
             _wheelUpdate = null;
             _wheelLine = null;
             _pendingCode = null;
-            _codeMeasure?.Abort();
-            _codeMeasure = null;
+            _pendingTable = null;
+            _blockMeasure?.Abort();
+            _blockMeasure = null;
             _view.VisualLinesChanged -= AlignInlineObjects;
             _view.ScrollOffsetChanged -= PositionCaret;
             _editor.TextArea.Caret.PositionChanged -= PositionCaret;
@@ -1753,7 +1790,7 @@ public sealed partial class LatexEditor
                 var first = context.VisualLine.FirstDocumentLine;
                 _line = owner.Current ? owner._lines.GetValueOrDefault(first) : null;
                 if (owner._upcomingBlocks is { Count: > 0 } queue && queue.Remove(first, out var upcoming) && owner.Current)
-                    owner.PrepareBlock(first, upcoming);
+                    owner.PrepareBlock(upcoming);
                 _rich = _line?.Rich is { } block && block.First == _line.Line && !block.RevealedAt(owner._caretLine?.Rich) ? block : null;
             }
 
