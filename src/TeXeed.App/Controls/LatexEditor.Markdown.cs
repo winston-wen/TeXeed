@@ -19,6 +19,7 @@ public sealed partial class LatexEditor
     private MarkdownPresentation? _markdown;
     private MarkdownPresentation? _retainedMarkdown;
     private DispatcherOperation? _markdownCaretUpdate;
+    private bool _deferredMarkdownCaret;
     internal Task MarkdownLayoutTask => _markdown?.LayoutTask ?? Task.CompletedTask;
     internal event EventHandler? MarkdownModeChanged;
     internal event Action<string>? MarkdownLinkRequested;
@@ -87,6 +88,10 @@ public sealed partial class LatexEditor
         };
         TextChanged += (_, _) => _markdown?.Reparse();
         TextArea.Caret.PositionChanged += (_, _) => QueueMarkdownCaretUpdate();
+        TextArea.LostMouseCapture += (_, _) =>
+        {
+            if (_deferredMarkdownCaret) QueueMarkdownCaretUpdate();
+        };
         TextArea.IsKeyboardFocusedChanged += (_, _) => QueueMarkdownCaretUpdate();
         TextArea.GotKeyboardFocus += (_, e) =>
         {
@@ -201,7 +206,10 @@ public sealed partial class LatexEditor
         _markdownCaretUpdate = Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() =>
         {
             _markdownCaretUpdate = null;
-            UpdateMarkdownCaret();
+            // AvalonEdit hit-tests again on release. Revealing delimiters during
+            // a click or drag would move the text under the pointer between hits.
+            _deferredMarkdownCaret = TextArea.IsMouseCaptured && Mouse.LeftButton == MouseButtonState.Pressed;
+            if (!_deferredMarkdownCaret) UpdateMarkdownCaret();
         }));
     }
 
@@ -1041,6 +1049,32 @@ public sealed partial class LatexEditor
                 _rich = _line?.Rich is { } block && block.First == _line.Line && !block.RevealedAt(owner._caretLine?.Rich) ? block : null;
             }
 
+            private bool NeedsCodeWrapping(MarkdownInlineDecoration code)
+            {
+                // Avoid shaping short code as individual glyphs when the entire
+                // prefix fits even at full-width advances. Objects, tabs and
+                // headings can exceed that estimate and always use the grid.
+                var line = _line!;
+                var length = code.End - line.LayoutOffset;
+                var available = owner._view.ActualWidth;
+                var prefix = length - code.Length;
+                var advance = Math.Max(owner.VisualSize, owner._editor.FontSize);
+                if (line.Heading != 0 || prefix * advance + code.Length * owner._editor.GridCellWidth >= available)
+                    return true;
+                foreach (var item in line.Inlines)
+                {
+                    if (item.Start >= code.Start) break;
+                    if (item.Kind is MarkdownInlineKind.Math or MarkdownInlineKind.Image or MarkdownInlineKind.Marker) return true;
+                }
+                if (owner._document.IndexOf('\t', line.Line.Offset, length) >= 0) return true;
+                if (length * advance < available) return false;
+                // A short ASCII code span uses the editor's half-width font.
+                if (prefix * advance + code.Length * owner._editor.FontSize * .7 >= available) return true;
+                for (int i = code.Start + line.OffsetDelta, end = i + code.Length; i < end; i++)
+                    if (owner._document.GetCharAt(i) > 127) return true;
+                return false;
+            }
+
             public override int GetFirstInterestedOffset(int startOffset)
             {
                 if (_pieces != null && _offset == startOffset) return startOffset;
@@ -1053,9 +1087,10 @@ public sealed partial class LatexEditor
                     return startOffset <= block.Last.EndOffset ? block.Last.EndOffset : -1;
                 foreach (var item in _line.Inlines)
                 {
-                    if (!item.IsReplacement) continue;
+                    var code = item.Kind == MarkdownInlineKind.Code;
+                    if (!item.IsReplacement && !code) continue;
                     var position = item.Start + _line.OffsetDelta;
-                    if (position < startOffset || Reveals(_line, item, owner._caret)) continue;
+                    if (position < startOffset || (code ? !NeedsCodeWrapping(item) : Reveals(_line, item, owner._caret))) continue;
                     _item = item;
                     return position;
                 }
@@ -1084,6 +1119,7 @@ public sealed partial class LatexEditor
                 }
                 return _item switch
                 {
+                    { Kind: MarkdownInlineKind.Code } code => new InlineCodeText(owner._editor, CurrentContext.VisualLine, code.Length),
                     { Kind: MarkdownInlineKind.Hidden } item => new HiddenMarker(item.Length),
                     { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.QuoteIndent } indent => new QuoteIndentElement(indent.Length),
                     { Kind: MarkdownInlineKind.Marker } item => new FormattedTextElement(item.Value ?? "", item.Length),
@@ -1091,6 +1127,25 @@ public sealed partial class LatexEditor
                     { Kind: MarkdownInlineKind.Image } item => new InlineObjectElement(item.Length, owner.RenderInline(_line!, item)),
                     _ => null
                 };
+            }
+        }
+
+        // Keep one editable AvalonEdit span and its UTF-16 offsets. Only the
+        // formatter gets grapheme-sized runs, so identifiers can fill a partial row.
+        private sealed class InlineCodeText(LatexEditor editor, VisualLine line, int length) : VisualLineText(line, length)
+        {
+            private string? _text;
+
+            protected override VisualLineText CreateInstance(int length) => new InlineCodeText(editor, ParentVisualLine, length);
+
+            public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context)
+            {
+                _text ??= ParentVisualLine.Document.GetText(ParentVisualLine.StartOffset + RelativeTextOffset, DocumentLength);
+                var index = startVisualColumn - VisualColumn;
+                var count = System.Globalization.StringInfo.GetNextTextElementLength(_text, index);
+                var glyph = _text.Substring(index, count);
+                var cells = FixedGridUnicode.CellCount(glyph, index, editor.Options.IndentationSize);
+                return new FixedGridRun(editor, glyph, cells, editor.GridCellWidth, TextRunProperties, context.TextView, inlineCode: true);
             }
         }
 
@@ -1155,16 +1210,16 @@ public sealed partial class LatexEditor
                 {
                     if (style.IsReplacement) continue;
                     var start = style.Start + info.OffsetDelta;
-                    if (style.Kind == MarkdownInlineKind.Link && style.RevealStart >= 0 && Reveals(info, style, owner._caret))
+                    if (style.Kind is MarkdownInlineKind.Link or MarkdownInlineKind.Code && style.RevealStart >= 0 && Reveals(info, style, owner._caret))
                     {
                         var left = style.RevealStart + info.OffsetDelta;
-                        ChangeLinePart(left, left + style.RevealLength, element =>
+                        ChangeLinePart(Math.Max(line.Offset, left), Math.Min(line.EndOffset, left + style.RevealLength), element =>
                         {
                             element.TextRunProperties.SetTypeface(owner.SourceFace);
                             element.TextRunProperties.SetFontRenderingEmSize(owner._editor.FontSize);
                         });
                     }
-                    ChangeLinePart(start, start + style.Length, element => ApplyStyle(element.TextRunProperties, style.Kind));
+                    ChangeLinePart(start, start + style.Length, element => ApplyStyle(element, style.Kind));
                 }
                 foreach (var marker in info.Inlines)
                     if (marker.IsReplacement && Reveals(info, marker, owner._caret))
@@ -1174,8 +1229,9 @@ public sealed partial class LatexEditor
                     }
             }
 
-            private void ApplyStyle(VisualLineElementTextRunProperties props, MarkdownInlineKind kind)
+            private void ApplyStyle(VisualLineElement element, MarkdownInlineKind kind)
             {
+                var props = element.TextRunProperties;
                 var typeface = props.Typeface;
                 switch (kind)
                 {
@@ -1190,7 +1246,9 @@ public sealed partial class LatexEditor
                     case MarkdownInlineKind.Code:
                         props.SetTypeface(owner.SourceFace);
                         props.SetFontRenderingEmSize(owner._editor.FontSize);
-                        props.SetBackgroundBrush(Brush("PanelBackground")); break;
+                        if (element is InlineCodeText) element.BackgroundBrush = Brush("PanelBackground");
+                        else props.SetBackgroundBrush(Brush("PanelBackground"));
+                        break;
                     case MarkdownInlineKind.Link:
                         props.SetForegroundBrush(Brush("Accent")); props.SetTextDecorations(TextDecorations.Underline); break;
                 }

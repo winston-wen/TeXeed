@@ -370,7 +370,9 @@ internal sealed class MarkdownDocumentLayout
         {
             if (delimiter <= 0 || end - start <= delimiter * 2) return;
             AddInline(start, start + delimiter, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);
-            AddInline(start + delimiter, end - delimiter, kind, value);
+            if (kind is MarkdownInlineKind.Code or MarkdownInlineKind.Link)
+                AddInline(start + delimiter, end - delimiter, kind, value, start, end);
+            else AddInline(start + delimiter, end - delimiter, kind, value);
             AddInline(end - delimiter, end, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);
         }
 

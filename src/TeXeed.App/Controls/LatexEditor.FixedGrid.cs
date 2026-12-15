@@ -188,11 +188,12 @@ public sealed partial class LatexEditor
         private readonly int _length;
         private readonly TextRunProperties _properties;
         private readonly double _width, _height, _baseline;
-        private readonly bool _whitespace;
+        private readonly bool _whitespace, _inlineCode;
 
-        public FixedGridRun(LatexEditor editor, string text, int cells, double cellWidth, TextRunProperties properties, TextView view)
+        public FixedGridRun(LatexEditor editor, string text, int cells, double cellWidth, TextRunProperties properties, TextView view, bool inlineCode = false)
         {
-            _length = cells;
+            _inlineCode = inlineCode;
+            _length = inlineCode ? text.Length : cells;
             _properties = properties;
             _width = cells * cellWidth;
             _whitespace = string.IsNullOrWhiteSpace(text);
@@ -211,7 +212,7 @@ public sealed partial class LatexEditor
         }
 
         public override LineBreakCondition BreakBefore => LineBreakCondition.BreakPossible;
-        public override LineBreakCondition BreakAfter => _whitespace ? LineBreakCondition.BreakDesired : LineBreakCondition.BreakPossible;
+        public override LineBreakCondition BreakAfter => _inlineCode || _whitespace ? LineBreakCondition.BreakDesired : LineBreakCondition.BreakPossible;
         public override bool HasFixedSize => true;
         public override CharacterBufferReference CharacterBufferReference => new();
         public override int Length => _length;

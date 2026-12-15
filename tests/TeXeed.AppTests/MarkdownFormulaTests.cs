@@ -138,6 +138,73 @@ internal static partial class Program
             if (editor.Text != before) throw new Exception("Fence undo failed");
         }
         Keyboard.Focus(editor.TextArea);
+        var prefix = "普通文本普通文本普通文本普通文本普通文本 ";
+        var token = "a.b(" + new string('m', 125) + ").foo(123456789);";
+        var middle = "前文\n\n" + prefix + "\x60" + token + "\x60 后文\n\n代码与链接 \u0060example(x)\u0060 和 [示例](https://example.org)\n\n末尾";
+        editor.Text = middle;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var view = editor.TextArea.TextView;
+        var wrapped = view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3));
+        Capture(window, Path.Combine(output, "inline-break.png"));
+        var first = wrapped.TextLines[0];
+        Console.WriteLine($"Inline code first line {first.Length}, width {first.WidthIncludingTrailingWhitespace:F2} of {view.ActualWidth:F2}");
+        if (wrapped.TextLines.Count < 2 || first.WidthIncludingTrailingWhitespace < view.ActualWidth - editor.GridCellWidth * 2)
+            throw new Exception("Inline code moved a word to the next line leaving a visible gap");
+        async Task ClickText(int position)
+        {
+            var location = editor.Document.GetLocation(position);
+            var point = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(location), VisualYPosition.LineMiddle) - view.ScrollOffset;
+            await MarkdownDragAsync(window, view, point + new Vector(1, 0), new Vector(), null);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.CaretOffset != position) throw new Exception($"Inline click expected {position}, got {editor.CaretOffset}");
+        }
+        var insertion = middle.IndexOf(").foo", StringComparison.Ordinal);
+        await ClickText(insertion);
+        SendUnicodeInput(GetFocus(), 0x0102, 'z', 1);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != middle.Insert(insertion, "z")) throw new Exception("Wrong insertion on wrapped code");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        var example = middle.IndexOf("example(x)", StringComparison.Ordinal);
+        var link = middle.IndexOf("示例", StringComparison.Ordinal);
+        double Width() => view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(5)).TextLines.Sum(row => row.WidthIncludingTrailingWhitespace);
+        var closed = Width();
+        await ClickText(example + 4);
+        var codeWidth = Width();
+        if (codeWidth <= closed || codeWidth > closed + editor.FontSize * 2) throw new Exception($"Code marker reveal {closed} -> {codeWidth}");
+        Capture(window, Path.Combine(output, "inline-active.png"));
+        await ClickText(link + 1);
+        if (Width() < closed + 80) throw new Exception("Link target not visible");
+        Capture(window, Path.Combine(output, "inline-link.png"));
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        if (Math.Abs(Width() - closed) > 0.1 || editor.Text != middle) throw new Exception("Inline exit changed source or width");
+        var from = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(editor.Document.GetLocation(example + 1)),
+            VisualYPosition.LineMiddle) - view.ScrollOffset;
+        var to = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(editor.Document.GetLocation(example + 7)),
+            VisualYPosition.LineMiddle) - view.ScrollOffset;
+        await MarkdownDragAsync(window, view, from + new Vector(1, 0), to - from, null);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.SelectedText != "xample") throw new Exception($"Marker reveal moved selection to '{editor.SelectedText}'");
+        editor.TextArea.ClearSelection();
+        var glyphs = string.Concat(Enumerable.Repeat("e\u0301👩‍💻汉字 ", 35));
+        editor.Text = "前文\n\n\u0060" + glyphs + "\u0060\n\n后文";
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        wrapped = view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3));
+        var boundaries = System.Globalization.StringInfo.ParseCombiningCharacters(glyphs).ToHashSet();
+        var end = 0;
+        foreach (var row in wrapped.TextLines.Take(wrapped.TextLines.Count - 1))
+        {
+            end += row.Length;
+            var relative = wrapped.GetRelativeOffset(end) - 1;
+            if (!boundaries.Contains(relative)) throw new Exception($"Split grapheme at {relative}");
+        }
+        if (end == 0) throw new Exception("Long combined text did not wrap");
+        await ClickText(editor.Document.GetLineByNumber(3).Offset + 1 + "e\u0301👩‍💻".Length);
+        Capture(window, Path.Combine(output, "inline-graphemes.png"));
         editor.Text = text;
         await SettleMarkdownAsync(window, editor);
         Console.WriteLine("PASS: inline code wraps, numbered code scrolls with the document, edits and undoes.");
