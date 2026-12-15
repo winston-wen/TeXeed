@@ -608,7 +608,7 @@ internal static partial class Program
         var other = Path.Combine(folder, "另 一篇.md");
         const string source = "阅读笔记\r\n\r\n[打开文件](另%20一篇.md#结论-1)";
         File.WriteAllText(file, source);
-        File.WriteAllText(other, "引言\r\n\r\n## 结论 1\r\n");
+        File.WriteAllText(other, "引言\r\n\r\n##    结论 1 的详细说明\r\n\r\n## 结论 1\r\n");
         await CallAsync(window, "OpenExplorerFileAsync", file);
         var editor = (LatexEditor)window.FindName("Editor");
         Keyboard.Focus(editor.TextArea);
@@ -741,6 +741,60 @@ internal static partial class Program
         if (editor.Document.GetLineByOffset(editor.CaretOffset).LineNumber != 3)
             throw new Exception("Collapsed reference missed target heading");
         Console.WriteLine("PASS: named links, collapsed references, bare labels, reference image, edited target and undo.");
+        var local = Path.Combine(folder, "jump.md");
+        var note = "开头\n\n[文内](#摘要) 和脚注[^a] 及公式 $\\eqref{eq:one}$\n\n" +
+            "##   摘要在前\n\n# 摘要\n\n`[^a]` 和 `\\eqref{eq:one}`\n\n~~~\n[^a]: 假脚注\n$$\nx=2\\label{eq:one}\n$$\n~~~\n\n[^a]: 说明第一行\n    说明第二行\n\n" +
+            string.Concat(Enumerable.Repeat("占位\n\n", 58)) + "$$\nx=1\\label{eq:one}\\tag{7}\n$$\n\n尾部";
+        File.WriteAllText(local, note);
+        await CallAsync(window, "OpenExplorerFileAsync", local);
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        await CtrlClick(At(3, 3));
+        if (editor.TextArea.Caret.Line != 5) throw new Exception("Heading prefix did not select first occurrence");
+        var owner = typeof(LatexEditor).GetField("_markdown", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(editor)!;
+        var field = owner.GetType().GetField("_footnote", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        await CtrlClick(At(9, 4));
+        if (field.GetValue(owner) != null) throw new Exception("Inline code showed a footnote");
+        await CtrlClick(At(9, 16));
+        if (view.VerticalOffset > 1) throw new Exception("Inline code triggered an equation jump");
+        var rowText = editor.Document.GetText(editor.Document.GetLineByNumber(3));
+        var notePosition = At(3, rowText.IndexOf("[^a]", StringComparison.Ordinal) + 3);
+        var hwnd = (System.Windows.Interop.HwndSource)PresentationSource.FromVisual(window)!;
+        void MoveTo(Point position)
+        {
+            var device = hwnd.CompositionTarget.TransformToDevice.Transform(view.TranslatePoint(position, (UIElement)hwnd.RootVisual));
+            if (!PostMessage(hwnd.Handle, 0x200, 0, CaptionPoint(device))) throw new Exception("Cannot send hover");
+        }
+        SetCapture(hwnd.Handle);
+        try
+        {
+            MoveTo(notePosition);
+            await WaitUntilAsync(() => field.GetValue(owner) is ToolTip { IsOpen: true }, "Hover missed the note");
+            MoveTo(At(1, 1));
+            await WaitUntilAsync(() => field.GetValue(owner) == null, "Note did not close after moving away");
+        }
+        finally { ReleaseCapture(); }
+        await CtrlClick(notePosition);
+        var tip = field.GetValue(owner) as ToolTip;
+        if (tip is not { IsOpen: true, Content: TextBlock footnote } || footnote.Text.ReplaceLineEndings("\n") != "说明第一行\n说明第二行")
+            throw new Exception("Missing multiline footnote preview");
+        tip.UpdateLayout();
+        var popupBitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(tip.ActualWidth),
+            (int)Math.Ceiling(tip.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        popupBitmap.Render(tip);
+        var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(popupBitmap));
+        using (var stream = File.Create(Path.Combine(folder, "note-popup.png"))) png.Save(stream);
+        var formula = Descendants<ChatFormula>(view).First(f => f.IsVisible);
+        var center = formula.TranslatePoint(new Point(formula.ActualWidth / 2, formula.ActualHeight / 2), view);
+        await CtrlClick(center);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var targetLine = editor.Document.GetLineByOffset(note.IndexOf("$$\nx=1", StringComparison.Ordinal));
+        if (!view.VisualLines.Any(l => l.FirstDocumentLine == targetLine) || tip.IsOpen || editor.Text != note)
+            throw new Exception($"Equation reference missed target {targetLine.LineNumber} with offset {view.VerticalOffset}");
+        Console.WriteLine("PASS: first matching heading, note popup, equation reference scroll and unchanged Markdown.");
     }
 
     private static async Task CheckMarkdownPerformanceAsync(MainWindow window, string output)

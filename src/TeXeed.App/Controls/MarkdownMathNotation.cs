@@ -15,6 +15,25 @@ internal static partial class MarkdownMathNotation
     [GeneratedRegex(@"(?<!\\)\\Z(?![a-zA-Z])")]
     private static partial Regex Integers();
 
+    internal static string? ReferenceKey(string source, int column = -1)
+    {
+        foreach (Match match in Reference().Matches(source))
+            if (column < 0 || column >= match.Index && column <= match.Index + match.Length)
+                return match.Groups["name"].Value;
+        return null;
+    }
+
+    internal static int FindEquation(string source, string key)
+    {
+        foreach (var block in Markdig.Markdown.Parse(source, MarkdownDocumentLayout.Pipeline).OfType<DocumentFormulaBlock>())
+        {
+            if (block.ContentEnd <= block.ContentStart) continue;
+            foreach (Match match in Metadata().Matches(source[block.ContentStart..block.ContentEnd]))
+                if (match.Groups["name"].Value == key) return block.Line + 1;
+        }
+        return 0;
+    }
+
     internal static void Prepare(List<MarkdownBlockDecoration> blocks, List<MarkdownInlineDecoration> inlines)
     {
         Dictionary<string, string>? labels = null;

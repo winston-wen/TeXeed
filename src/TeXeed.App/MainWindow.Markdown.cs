@@ -41,11 +41,16 @@ public partial class MainWindow
         }
         if (parts.Length < 2) return;
         var anchor = Uri.UnescapeDataString(parts[1]);
-        var heading = MarkdownDocumentLayout.ReadHeadings(source.Text).FirstOrDefault(h =>
-            h.Title.Equals(anchor, StringComparison.OrdinalIgnoreCase) ||
-            h.Title.Replace(' ', '-').Equals(anchor, StringComparison.OrdinalIgnoreCase));
-        if (heading.Line == 0 && anchor.Length > 0) { Status("未找到标题：" + anchor); return; }
-        var line = Math.Max(1, heading.Line);
+        var line = 1;
+        if (anchor.Length > 0)
+        {
+            var text = source.Text;
+            line = MarkdownDocumentLayout.ReadHeadings(text).FirstOrDefault(h =>
+                h.Title.StartsWith(anchor, StringComparison.OrdinalIgnoreCase) ||
+                h.Title.Replace(' ', '-').StartsWith(anchor, StringComparison.OrdinalIgnoreCase)).Line;
+            if (line == 0) line = MarkdownMathNotation.FindEquation(text, anchor);
+            if (line == 0) { Status("未找到标题或公式：" + anchor); return; }
+        }
         source.TextArea.Focus();
         source.CaretOffset = source.Document.GetLineByNumber(line).Offset;
         source.ScrollToLine(line);

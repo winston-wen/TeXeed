@@ -111,6 +111,10 @@ public sealed partial class LatexEditor
             if (e.NewFocus is TextBox { Tag: MarkdownTableEditor } or ICSharpCode.AvalonEdit.Editing.TextArea && e.NewFocus != TextArea) TextArea.Caret.Hide();
             else if (ReferenceEquals(e.NewFocus, TextArea)) TextArea.Caret.Show();
         };
+        var view = TextArea.TextView;
+        view.MouseHover += (_, e) => _markdown?.PreviewFootnote(e.GetPosition(view));
+        view.MouseHoverStopped += (_, _) => _markdown?.CloseFootnote();
+        view.ScrollOffsetChanged += (_, _) => _markdown?.CloseFootnote();
         var pressedTask = -1;
         TextArea.PreviewMouseLeftButtonUp += (_, e) =>
         {
@@ -554,11 +558,19 @@ public sealed partial class LatexEditor
         {
             if (!Current || point.X < 0 || point.X >= _view.ActualWidth ||
                 _view.GetPosition(point + _view.ScrollOffset) is not { } position) return false;
+            if (PreviewFootnote(point)) return true;
             var line = _document.GetLineByNumber(position.Line);
-            if (!_lines.TryGetValue(line, out var info)) return false;
+            if (!_lines.TryGetValue(line, out var info))
+                return FollowReference(MarkdownMathNotation.ReferenceKey(_document.GetText(line), position.Column - 1));
             var offset = info.LayoutOffset + position.Column - 1;
             foreach (var style in info.Inlines)
             {
+                if (style.Kind == MarkdownInlineKind.Math && offset >= style.Start && offset <= style.End &&
+                    MarkdownMathNotation.ReferenceKey(_document.GetText(style.Start + info.OffsetDelta, style.Length)) is { } key)
+                {
+                    return FollowReference(key);
+                }
+                if (style.Kind == MarkdownInlineKind.Code && offset >= style.Start && offset <= style.End) return false;
                 if (style.Kind != MarkdownInlineKind.Link || offset > style.End) continue;
                 if (offset <= style.Start)
                 {
@@ -580,7 +592,18 @@ public sealed partial class LatexEditor
                 catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { _editor.ToolTip = "无法打开链接：" + uri.AbsoluteUri; }
                 return true;
             }
-            return false;
+            return !info.Code && info.Rich == null &&
+                FollowReference(MarkdownMathNotation.ReferenceKey(_document.GetText(line), position.Column - 1));
+        }
+
+        private bool FollowReference(string? key)
+        {
+            if (key == null) return false;
+            var target = MarkdownMathNotation.FindEquation(_document.Text, key);
+            if (target == 0) return false;
+            _editor.TextArea.Focus();
+            _editor.ScrollToLine(target);
+            return true;
         }
 
         internal void MoveCaret(int caret)
@@ -1240,6 +1263,7 @@ public sealed partial class LatexEditor
 
         internal void Detach()
         {
+            CloseFootnote();
             _attached = false;
             _request++;
             // Keep at most the most recently used Markdown layout and its visible
