@@ -410,7 +410,10 @@
  document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='g'&&active()){event.preventDefault();event.stopPropagation();open(true);}else if(event.key==='Escape'&&!panel.hidden&&chat.contains(event.target)){event.preventDefault();event.stopPropagation();close();ball.focus();}},true);
  document.addEventListener('pointerdown',event=>{
   if(!orderOptions.hidden&&!order.parentElement.contains(event.target))closeOrder();
-  if(!panel.hidden&&chat.contains(event.target)&&!event.target.closest('#bookmark-ball,#bookmark-panel'))close();
+  if(!panel.hidden&&chat.contains(event.target)&&!event.target.closest('#bookmark-ball,#bookmark-panel')){
+   if(panel.contains(document.activeElement))document.activeElement.blur();
+   close();
+  }
  },true);
  $('thread').addEventListener('load',event=>{if(event.target instanceof HTMLImageElement)window.refreshUserBookmarkMarkers();},true);window.addEventListener('resize',position);new ResizeObserver(()=>{position();window.refreshUserBookmarkMarkers();}).observe(chat);window.refreshBookmarkShelf();window.refreshUserBookmarkMarkers();document.fonts.ready.then(window.refreshUserBookmarkMarkers);
 })();

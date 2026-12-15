@@ -99,6 +99,15 @@ import AppKit
         let composer = try need(views(pane).compactMap { $0 as? NSTextView }.first { $0.string == "保留主输入草稿" },
                                 "missing composer")
         window.makeFirstResponder(composer)
+        if ProcessInfo.processInfo.environment["BOOKMARK_CAPTURE"] != nil {
+            window.sendEvent(try key(5,"g",modifiers:.command,in:window))
+            let overlay = try need(find("TeXeed.AIBookmarkPanel",in:pane,as:NSView.self),"bookmark panel")
+            let outside = pane.convert(NSPoint(x:10,y:pane.isFlipped ? 4 : pane.bounds.maxY-4),to:nil)
+            NSApp.postEvent(try mouse(.leftMouseUp,at:outside,in:window),atStart:true)
+            NSApp.sendEvent(try mouse(.leftMouseDown,at:outside,in:window))
+            try check(overlay.isHidden && window.firstResponder === window,"navigation blank did not dismiss panel")
+            window.makeFirstResponder(composer)
+        }
         let prePanelHeap = heapInUse()
         let openStarted = clock.now
         let g = try key(5, "g", modifiers: .command, in: window)

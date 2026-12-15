@@ -3701,3 +3701,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 386 限定书签浮球的圆形命中区域
 
 浮球圆外的透明角让出点击。手形指针按屏幕像素行覆盖圆内，按住时维持原色。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-circle-20261215/)
+
+### macOS 0.6.42 build 387 修复点击导航栏时书签弹层的关闭顺序
+
+在同一会话面板内点击弹层和浮球以外的区域时，先释放弹层焦点并关闭，再分发点击。其他窗口事件保持独立。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-dismiss-20261215/)

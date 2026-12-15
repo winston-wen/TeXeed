@@ -93,7 +93,13 @@ import AppKit
                     }
                 } else {
                     let point = convert(event.locationInWindow, from: nil)
-                    if bounds.contains(point), !ball.containsPoint(point), !panel.frame.contains(point) { dismiss() }
+                    // The shelf starts below the navigation bar. Observe its whole pane
+                    // before forwarding the original press to the newly targeted control.
+                    if let workspace, workspace.bounds.contains(workspace.convert(event.locationInWindow, from: nil)),
+                       !ball.containsPoint(point), !panel.frame.contains(point) {
+                        if panel.containsFocus(window.firstResponder) { window.makeFirstResponder(nil) }
+                        dismiss()
+                    }
                 }
                 return event
             }

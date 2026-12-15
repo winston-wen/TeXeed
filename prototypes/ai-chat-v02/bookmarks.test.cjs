@@ -25,6 +25,10 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  await search.blur();
  assert.equal(await border(),'rgb(126, 180, 234)');
  await search.focus();
+ await page.mouse.click(chat.x+10,chat.y+4);
+ assert.equal(await page.locator('#bookmark-panel').isHidden(),true);
+ assert.equal(await search.evaluate(n=>n===document.activeElement),false);
+ await page.keyboard.press('Meta+g');
  const hint=page.locator('.bookmark-query span');
  assert(await hint.isVisible());
  const checkBox=async(node,x,y,width,height)=>{
