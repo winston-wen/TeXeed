@@ -3617,3 +3617,7 @@ Enter 插入换行，Ctrl+Enter 与 Esc 不提交也不丢弃文字，Ctrl+A 全
 ### macOS 0.6.42 build 365 对齐导航按钮键盘激活与失焦取消
 
 Enter 在按下时触发，空格在松开时触发。失焦或停用取消按压，持续按键不重复打开菜单。[测量与回归](../tests/performance-baselines/macos-ai-nav-key-activation-20261215/)
+
+### macOS 0.6.42 build 366 按下游标题自然宽度确定菜单宽度
+
+最宽标题自然宽度加 70 DIP，超高时另留滚动条，菜单不再强制占用 118 DIP。[测量与回归](../tests/performance-baselines/macos-ai-nav-menu-width-20261215/)

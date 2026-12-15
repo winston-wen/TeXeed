@@ -7011,7 +7011,9 @@ private extension NSAttributedString.Key {
         if popup.anchors(to: downstreamButton) { popup.close(); return }
         _ = window.makeFirstResponder(downstreamButton)
         let entries = downstream.map { AIComposerChoice(id: $0.id, label: $0.title, isAvailable: true, help: $0.title) }
-        let width = max(118, ceil(entries.map { AIBranchNavigationTypography.advance($0.label, size: 12) }.max() ?? 0) + 70)
+        let width = entries.reduce(CGFloat.zero) {
+            max($0, AIBranchNavigationTypography.advance($1.label, size: 12))
+        } + 70
         let point = window.convertToScreen(downstreamButton.convert(downstreamButton.bounds, to: nil)).origin
         popup.show(entries, selectedID: nil, anchor: downstreamButton, workspace: self,
                    openedFromMouse: false, commandPoint: point,

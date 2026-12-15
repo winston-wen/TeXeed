@@ -147,9 +147,9 @@ import Darwin
             try check(window.makeFirstResponder(down),"cannot focus downstream")
             down.keyDown(with:try space(.keyDown))
             try check(down.isHighlighted && menuWindow() == nil, "space opened menu before release")
-            window.makeFirstResponder(map)
+            _ = window.makeFirstResponder(map)
             try check(!down.isHighlighted, "pressed state survived focus loss")
-            window.makeFirstResponder(down)
+            _ = window.makeFirstResponder(down)
             down.keyDown(with:try space(.keyDown))
             down.keyUp(with:try space(.keyUp))
             let popup = try need(menuWindow(), "missing owned menu")
@@ -186,14 +186,14 @@ import Darwin
         try check(up.isEnabled && down.isEnabled && map.isEnabled, "wrong intermediate controls")
         if !control { try check(window.firstResponder === window, "downstream selected conversation did not restore project focus") }
         if !control {
-            window.makeFirstResponder(down)
+            _ = window.makeFirstResponder(down)
             down.keyDown(with:try need(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:[],timestamp:0,
                 windowNumber:window.windowNumber,context:nil,characters:"\r",charactersIgnoringModifiers:"\r",
                 isARepeat:false,keyCode:36),"missing return"))
             let one = try need(menuWindow(), "missing single child menu")
             let size = frame(one)
             // The window server aligns the offscreen panel outer edges to whole points.
-            try near(size, [111.5, 32.5, 118, 35.24], "one child menu", tolerance: 1)
+            try near(size, [111.5, 32.5, 82, 35.24], "one child menu", tolerance: 1)
             menus.append(["outer": size])
             try key(125, "\u{F701}")
             try await until("single row keyboard focus") { (one.firstResponder as? NSView)?.accessibilityIdentifier() == "TeXeed.AI.BranchChild.leaf" }

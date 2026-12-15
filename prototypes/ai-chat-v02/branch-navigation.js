@@ -85,7 +85,7 @@ window.TeXeedBranchNavigation = (() => {
    }));
    const anchor=children.getBoundingClientRect();
    menu.style.left=anchor.left+'px';menu.style.top=anchor.bottom+'px';menu.hidden=false;
-   menu.style.left=Math.max(4,Math.min(anchor.left,innerWidth-menu.offsetWidth-4))+'px';
+   menu.style.left=Math.max(0,Math.min(anchor.left,innerWidth-menu.getBoundingClientRect().width))+'px';
    children.setAttribute('aria-expanded','true');children.focus({preventScroll:true});
   };
   children.onkeydown=e=>{

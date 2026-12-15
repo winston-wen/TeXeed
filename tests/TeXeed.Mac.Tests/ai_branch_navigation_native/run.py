@@ -17,9 +17,9 @@ SOURCE = "src/TeXeed.Mac/Sources/TeXeedMac"
 STAMP = "2026-12-07T05:00:00Z"
 
 
-def seed(project, core):
+def seed(project, core, short_title=False):
     values = []
-    names = {"isolated": "孤立根", "root": "关系根", "middle": "中间分支", "leaf": "末级分支", "aux": "辅助分支"}
+    names = {"isolated": "孤立根", "root": "关系根", "middle": "中间分支", "leaf": "子" if short_title else "末级分支", "aux": "辅助分支"}
     for key, title in names.items():
         mark = title + "的独立可定位标记。"
         body = "\n\n".join(f"第 {n} 段用于在同一项目里测试定位。"
@@ -93,7 +93,7 @@ def main():
         for name, binary in list(apps.items())[::(-1 if index % 2 else 1)]:
             home = out / f"{index}-{name}"
             project, core = home / "Project", home / "Core"
-            store = seed(project, core)
+            store = seed(project, core, short_title=not args.skip_popup_measurement and name == "candidate")
             fonts = args.matching_font_directory
             has_faces = all((fonts / file).is_file() for file in ("segoeui.ttf", "msyh.ttc"))
             if has_faces:

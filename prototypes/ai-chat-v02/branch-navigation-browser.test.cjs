@@ -62,6 +62,16 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   await page.evaluate(()=>openConversation('root'));
   assert.ok(await upstream.isDisabled()&&await downstream.isEnabled());
   assert.deepEqual(await geometry(),before);
+  for(const [title,width] of [['子',82],['字'.repeat(35),490],['字'.repeat(300),876]]){
+   await page.evaluate(title=>state.conversations.find(c=>c.id==='middle').title=title,title);
+   await downstream.click();
+   const rect=await page.locator('#branch-children').boundingBox();
+   assert.ok(close(rect.width,width),JSON.stringify(rect));
+   assert.equal(await page.getByRole('menuitem').first().getAttribute('title'),title);
+   if(width===876)assert.equal(rect.x,0);
+   await downstream.click();
+  }
+  await page.evaluate(()=>state.conversations.find(c=>c.id==='middle').title='中间分支');
   await downstream.focus();
   const menu=page.locator('#branch-children');
   await page.keyboard.down('Space');
