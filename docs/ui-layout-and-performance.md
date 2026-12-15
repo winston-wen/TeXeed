@@ -3601,3 +3601,7 @@ Enter 插入换行，Ctrl+Enter 与 Esc 不提交也不丢弃文字，Ctrl+A 全
 ### macOS 0.6.42 build 361 对齐排队编辑光标、空白校验与引用附件计数
 
 进入编辑时光标在开头。普通消息清空后点击保存仍保留编辑框，带引用或附件时允许清空正文。保存非空消息时保留首尾空白，计数不写入提示。[测量与回归](../tests/performance-baselines/macos-ai-queue-edit-save-20261215/)
+
+### macOS 0.6.42 build 362 对齐窄栏会话导航按钮的裁切顺序
+
+右侧优先保留会话关系，下游按钮到它的间隔 3 DIP。260 DIP 面板下游宽 58.30，200 DIP 时宽度为零。缩窄时文字保持原位。[测量与回归](../tests/performance-baselines/macos-ai-nav-narrow-20261215/)

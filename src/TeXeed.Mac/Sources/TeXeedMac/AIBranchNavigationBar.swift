@@ -85,6 +85,7 @@ import CoreText
     private var palette = Palette(dark: true)
     func titleColor(_ palette: Palette) -> NSColor { drawsBorder ? palette.ink : palette.chatInk }
     var drawsBorder = true
+    var unclippedWidth: CGFloat = 0
     var horizontalInkOffset: CGFloat = 0.333
     var attributedLabel: ((NSColor) -> NSAttributedString)?
     var textBaselineFromTop: CGFloat?
@@ -156,7 +157,7 @@ import CoreText
         if let baseline = textBaselineFromTop {
             drawing.translateBy(x: bounds.midX, y: isFlipped ? bounds.minY + baseline : bounds.maxY - baseline)
         } else {
-            drawing.translateBy(x: bounds.midX + horizontalInkOffset, y: bounds.midY + (isFlipped ? 0.88 : -0.88))
+            drawing.translateBy(x: max(bounds.width, unclippedWidth) / 2 + horizontalInkOffset, y: bounds.midY + (isFlipped ? 0.88 : -0.88))
         }
         if isFlipped { drawing.scaleBy(x: 1, y: -1) }
         drawing.textMatrix = .identity
@@ -186,6 +187,7 @@ import CoreText
         dock.setAccessibilityIdentifier("TeXeed.AI.BranchNavigationDock")
         addSubview(dock)
         map.horizontalInkOffset = -0.18
+        downstream.unclippedWidth = 79.6967
         for (button, id) in [(map, "Relations"), (upstream, "Upstream"), (downstream, "Downstream")] {
             button.setAccessibilityIdentifier("TeXeed.AI.Branch" + id)
             dock.addSubview(button)
@@ -204,6 +206,6 @@ import CoreText
         map.frame = button(max(0, dock.bounds.width - 73), min(70, dock.bounds.width - 6))
         upstream.frame = button(3, min(79.6967, map.frame.minX - 12))
         let start = upstream.frame.maxX + 9
-        downstream.frame = button(start, min(79.6967, map.frame.minX - 9 - start))
+        downstream.frame = button(start, min(79.6967, map.frame.minX - 3 - start))
     }
 }

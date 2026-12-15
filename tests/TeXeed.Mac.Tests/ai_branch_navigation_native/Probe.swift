@@ -247,11 +247,16 @@ import Darwin
                             "searchNetHeap": allocated - deltaHeap,
                             "visibleControls": views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]]
         if !control {
-            window.setContentSize(NSSize(width: 240, height: 727))
-            pane.layoutSubtreeIfNeeded()
-            let downstream = frame(down), relations = frame(map)
-            try check(downstream[0] + downstream[2] <= relations[0] - 8.5,
-                      "downstream invaded the right-docked relations button")
+            // The standalone window enforces the composer's minimum width.
+            // Exercise the same dock independently at split-pane widths.
+            toolbar.removeFromSuperview()
+            for (width, expected) in [(860.0,79.70),(380,79.70),(300,79.70),(260,58.30),(200,0)] {
+                toolbar.setFrameSize(NSSize(width:width,height:35.29))
+                toolbar.layoutSubtreeIfNeeded()
+                try near([dock.frame.minX + map.frame.minX, map.frame.width], [width - 87,70], "right dock", tolerance:0.01)
+                try near([dock.frame.minX + up.frame.minX, up.frame.width], [23,79.7], "upstream", tolerance:0.01)
+                try near([down.frame.width], [expected], "clipped downstream", tolerance:0.01)
+            }
         }
         await owner.finishCleanup()
         return report

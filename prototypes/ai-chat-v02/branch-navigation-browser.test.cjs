@@ -37,6 +37,12 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.ok([8,39.29,868].every((v,i)=>close(before.reader[i],v)),JSON.stringify(before));
   assert.equal(await page.locator('#reader').evaluate(node=>node.clientWidth),854);
   assert.ok(await upstream.isDisabled()&&await downstream.isDisabled()&&await map.isEnabled());
+  for(const [width,expected] of [[860,79.70],[380,79.70],[300,79.70],[260,58.30],[200,0]]){
+   await page.locator('#branch-toolbar').evaluate((bar,width)=>bar.style.width=(width-34)+'px',width);
+   const rect=await geometry();
+   assert.ok(close(rect.down[2],expected)&&close(rect.menu[0],width-87),JSON.stringify(rect));
+  }
+  await page.locator('#branch-toolbar').evaluate(bar=>bar.style.width='');
   await page.evaluate(()=>openConversation('root'));
   assert.ok(await upstream.isDisabled()&&await downstream.isEnabled());
   assert.deepEqual(await geometry(),before);
@@ -80,7 +86,7 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   await page.locator('#chat').evaluate(node=>{node.style.width='240px';});
   await page.waitForSelector('.composer-toolbar[data-compact]');
   const narrow=await geometry();
-  assert.ok(narrow.down[0]+narrow.down[2]<=narrow.menu[0]-8.5,JSON.stringify(narrow));
+  assert.ok(close(narrow.down[0]+narrow.down[2],narrow.menu[0]-3),JSON.stringify(narrow));
   await page.locator('#chat').evaluate(node=>{node.style.removeProperty('width');});
   await page.waitForSelector('.composer-toolbar:not([data-compact])');
   assert.deepEqual(await geometry(),branch);

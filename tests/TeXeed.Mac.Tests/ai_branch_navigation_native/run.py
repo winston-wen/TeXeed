@@ -43,6 +43,7 @@ def main():
     parser.add_argument("--bridge", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--baseline")
+    parser.add_argument("--before-executable", type=Path)
     parser.add_argument("--executable", type=Path)
     parser.add_argument("--matching-font-directory", type=Path,
                         default=Path.home() / "Library/Application Support/TeXeed/Fonts/WindowsUI")
@@ -68,6 +69,8 @@ def main():
     if args.baseline:
         apps["baseline"] = build(ref, out/"baseline", "Probe.swift",
                                  (*flags, "-DTEXEED_BRANCH_BASELINE"), foreground=False)
+    if args.before_executable:
+        apps["baseline"] = args.before_executable.resolve()
     pairs = []
     for index in range(args.pairs + 1):
         pair = {}

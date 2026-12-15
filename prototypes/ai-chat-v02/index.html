@@ -91,16 +91,17 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .app-tab button:hover { color:var(--ink); background:#cf8fa021 }
 .app-tab button svg { width:14px; height:14px }
 .chat { --branch-height:25.29px; --find-height:30.25px; --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:calc(7px + var(--branch-height) + 3px) auto minmax(0,1fr) auto auto }
-.branch-toolbar { grid-row:1; display:flex; align-items:center; margin:7px 14px 3px 20px; height:var(--branch-height) }
+.branch-toolbar { grid-row:1; position:relative; display:flex; align-items:center; margin:7px 14px 3px 20px; height:var(--branch-height) }
 .branch-toolbar button { flex:none; height:var(--branch-height); box-sizing:border-box; padding:0 8px; border:1px solid var(--line);
   border-radius:4px; color:var(--ink); font:13px var(--sans); line-height:1; white-space:nowrap; cursor:pointer }
 .branch-toolbar button:disabled { opacity:.4; cursor:default }
 .branch-toolbar button:active:not(:disabled) { opacity:.7 }
 .branch-toolbar button > span { display:inline-block; transform:translate(.33px,.88px) }
 #branch-relations > span { transform:translate(-.18px,.89px) }
-#branch-relations { order:3; margin-left:auto; margin-right:3px; width:70px }
+#branch-relations { position:absolute; right:3px; width:70px }
 #branch-upstream { margin-left:3px; width:79.6967px }
-#branch-downstream { flex:0 1 79.6967px; min-width:0; margin:0 9px; overflow:hidden }
+#branch-downstream { flex:0 1 79.6967px; min-width:0; margin:0 76px 0 9px; overflow:hidden; padding:0; border:0; box-shadow:inset 0 0 0 1px var(--line); text-align:left }
+#branch-downstream > span { margin-left:9px }
 .branch-children { position:fixed; z-index:75; min-width:118px; max-width:calc(100vw - 12px); box-sizing:border-box;
   border:1px solid var(--guide); background:var(--panel); padding:4px; overflow:auto }
 .branch-children button { display:block; width:100%; height:25.24px; box-sizing:border-box; border:0;
