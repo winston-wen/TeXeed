@@ -318,6 +318,20 @@ internal sealed partial class MarkdownTableEditor : Grid
         input.SelectionOpacity = 1;
         DataObject.AddPastingHandler(input, (_, e) =>
         {
+            if (!e.IsDragDrop && _activeCell is { } cell &&
+                e.DataObject.GetData(DataFormats.Html, false) is string html &&
+                MarkdownTableClipboard.Read(html) is { } grid &&
+                _layout.PasteGrid(cell.Row, cell.Column, input.Text, input.SelectionStart, input.SelectionLength, grid) is { } change)
+            {
+                e.CancelCommand();
+                if (change.Markdown == Source) FocusCell(change.Row, change.Column, change.Caret);
+                else
+                {
+                    HideTools();
+                    _restructure(Source, change);
+                }
+                return;
+            }
             if (e.DataObject.GetData(DataFormats.UnicodeText) is not string text) return;
             var prepared = MarkdownTableBreaks.Paste(text);
             if (prepared != text) e.DataObject = new DataObject(DataFormats.UnicodeText, prepared);

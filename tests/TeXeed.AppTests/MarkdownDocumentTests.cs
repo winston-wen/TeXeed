@@ -487,6 +487,54 @@ internal static partial class Program
             throw new Exception("Cell line break round trip failed");
         Console.WriteLine("PASS: Shift+Enter inside a cell, input, preview, undo, deletion and multiline paste.");
 
+        const string gridHtml = "Version:1.0\r\n<html><body><!--StartFragment--><TABLE><tbody>" +
+            "<tr><th>甲&amp;乙</th><th>3|4</th></tr><tr><td>丙<br>丁</td><td><b>5</b></td></tr>" +
+            "</tbody></TABLE><!--EndFragment--></body></html>";
+        static void PasteTable(TextBox target)
+        {
+            var data = new DataObject(DataFormats.UnicodeText, "a\tb\r\nc\td");
+            data.SetData(DataFormats.Html, gridHtml);
+            var args = new DataObjectPastingEventArgs(data, false, DataFormats.UnicodeText);
+            target.RaiseEvent(args);
+            if (!args.CommandCancelled) throw new Exception("HTML grid fell through to single-cell paste");
+        }
+        var first = await ActivateCellAsync(firstTable, 1, 0);
+        first.Select(1, 1);
+        PasteTable(first);
+        await SettleMarkdownAsync(window, editor);
+        var last = ActiveCell(firstTable, 2, 1);
+        if (document.Text != original.Replace("| 纸笔 | 2 |", @"| 纸甲&乙 | 3\|42 |")
+                .Replace("| 草稿 | 1 |", "| 丙 丁草稿 | **5**1 |") || last.CaretIndex != 5)
+            throw new Exception($"Grid paste mismatch at {last.CaretIndex}: {document.Text}");
+        Capture(window, Path.Combine(output, "table-paste.png"));
+        ApplicationCommands.Undo.Execute(null, last);
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != original) throw new Exception("Grid paste was not one undo step");
+        last = await ActivateCellAsync(firstTable, 2, 1);
+        last.Select(1, 0);
+        PasteTable(last);
+        await SettleMarkdownAsync(window, editor);
+        last = ActiveCell(firstTable, 2, 1);
+        if (document.Text != original.Replace("| 草稿 | 1 |", "| 草稿 | 1甲&乙 |") || last.CaretIndex != 4)
+            throw new Exception("Grid paste extended the table or lost the insertion point");
+        ApplicationCommands.Undo.Execute(null, last);
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != original || MarkdownTableClipboard.Read("<table><tr><td colspan='2'>a</td></tr></table>") != null ||
+            MarkdownTableClipboard.Read("<table><tr><td><script>alert()</script></td></tr></table>") != null ||
+            MarkdownTableClipboard.Read("<table><tr><td>x") != null)
+            throw new Exception("Unsafe grid paste fallback");
+        var ragged = MarkdownTableLayout.Parse("| x | y | z |\n|---|---|---|\n| a |")!;
+        if (ragged.PasteGrid(1, 1, "", 0, 0, [["b", "c"]])?.Markdown != "| x | y | z |\n|---|---|---|\n| a | b | c |" ||
+            MarkdownTableClipboard.Read("leading text<table><tr><td>1</td></tr></table>") != null)
+            throw new Exception("Grid paste did not preserve ragged rows or surrounding text");
+        var plain = await ActivateCellAsync(firstTable, 1, 0);
+        var tsv = new DataObjectPastingEventArgs(new DataObject(DataFormats.UnicodeText, "a\tb\r\nc\td"), false, DataFormats.UnicodeText);
+        plain.RaiseEvent(tsv);
+        if (tsv.CommandCancelled || !((string)tsv.DataObject.GetData(DataFormats.UnicodeText)).StartsWith("a\tb<br />"))
+            throw new Exception("TSV should stay in the current cell");
+        PressCellKey(plain, Key.Escape);
+        await SettleMarkdownAsync(window, editor);
+        Console.WriteLine("PASS: HTML grid selection, clipping, caret and one undo.");
         var input = await ActivateCellAsync(firstTable, 0, 1);
         if (input.Text != "数量" || input.TextAlignment != TextAlignment.Right)
             throw new Exception("The clicked Markdown header did not expose its own value and alignment.");

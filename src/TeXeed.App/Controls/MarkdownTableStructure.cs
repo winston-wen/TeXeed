@@ -8,7 +8,7 @@ internal enum TableAction
     AlignLeft, AlignCenter, AlignRight, AlignDefault, Resize, DeleteTable, Format
 }
 
-internal readonly record struct TableChange(string Markdown, int Row, int Column);
+internal readonly record struct TableChange(string Markdown, int Row, int Column, int? Caret = null);
 
 internal sealed partial class MarkdownTableLayout
 {

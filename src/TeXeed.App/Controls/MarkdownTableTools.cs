@@ -18,10 +18,12 @@ internal sealed partial class MarkdownTableEditor
     private (Cell From, bool Column, Point Point)? _drag;
     private Cell? _destination;
 
-    internal void FocusCell(int row, int column)
+    internal void FocusCell(int row, int column, int? caret = null)
     {
         if ((uint)row >= _layout.Rows.Count || (uint)column >= _layout.Columns.Count) return;
         Activate(_cells[row * _layout.Columns.Count + column]);
+        if (caret.HasValue && _sourceEditor is { } input)
+            input.Select(Math.Min(caret.Value, input.Text.Length), 0);
     }
 
     internal void Execute(TableAction action, int target = 0, int width = 0, bool firstColumn = false)

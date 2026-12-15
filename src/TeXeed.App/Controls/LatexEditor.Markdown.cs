@@ -1023,7 +1023,7 @@ public sealed partial class LatexEditor
             FocusInsertedBlock(start, preview =>
             {
                 var table = preview?.Child as MarkdownTableEditor ?? (preview?.Child as ScrollViewer)?.Content as MarkdownTableEditor;
-                table?.FocusCell(change.Row, change.Column);
+                table?.FocusCell(change.Row, change.Column, change.Caret);
             });
         }
 
