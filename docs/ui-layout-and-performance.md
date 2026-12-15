@@ -3733,3 +3733,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 394 接通关系图到标签和分隔条的键盘路径
 
 Shift+Tab 聚焦所在分栏的关系标签，Tab 进入侧栏分隔条，侧栏隐藏时选择可见的预览分隔条。原型仅有标签入口。仅在按键时查找现有控件。[测量与回归](../tests/performance-baselines/macos-ai-graph-tab-focus-20261215/)
+
+### macOS 0.6.42 build 395 按关系图滚动位置选择左键焦点
+
+双栏右侧的关系图在顶部按左键进入预览分隔条，水平偏移保持 16。滚动到纵向 96 后左键从 32 回到 16，仍聚焦图形。仅按键时查找所属分栏。[测量与回归](../tests/performance-baselines/macos-ai-graph-split-focus-20261215/)

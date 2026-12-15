@@ -228,6 +228,9 @@ private struct Probe {
             scroll.scrollWheel(with:try require(NSEvent(cgEvent:cg),"wheel event"))
             try check(clip.bounds.minY == CGFloat(y) && clip.bounds.minX == 32,"graph wheel \(clip.bounds)")
         }
+        try key(123,"\u{f702}")
+        try check(clip.bounds.minX == 16 && clip.bounds.minY == 96 && window.firstResponder === canvas,
+                  "scrolled graph left arrow")
         scroll.setFrameSize(normalSize)
         (scroll as? AIReadingDocumentScrollView)?.adjustRails(to: canvas.frame.size)
         clip.scroll(to: .zero)
@@ -252,7 +255,11 @@ private struct Probe {
         try key(124,"\u{f703}")
         try check(clip.bounds.minX == 16 && canvas.accessibilityValue() as? String == selected,"right arrow")
         try key(123,"\u{f702}")
-        try check(clip.bounds.minX == 0 && window.firstResponder === canvas,"left arrow")
+        try check(clip.bounds.minX == 16 && (window.firstResponder as? NSView)?.accessibilityIdentifier() == "TeXeed.PreviewDivider",
+                  "top row left arrow should reach preview divider")
+        window.makeFirstResponder(canvas)
+        clip.scroll(to:.zero)
+        scroll.reflectScrolledClipView(clip)
         var keyboard: [[String: Any]] = []
         for (code, character) in [(126 as UInt16, "\u{f700}"), (125, "\u{f701}"), (125, "\u{f701}")] {
             try key(code, character)

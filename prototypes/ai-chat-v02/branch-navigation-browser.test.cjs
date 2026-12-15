@@ -249,6 +249,15 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.equal((await graphLayout()).x,16);
   await page.keyboard.press('ArrowLeft');
   assert.equal((await graphLayout()).x,0);
+  await relations.evaluate(view=>{
+   view.dataset.workspacePane='right';
+   const divider=document.createElement('div');divider.id='test-divider';
+   divider.tabIndex=-1;divider.setAttribute('role','separator');divider.style.position='absolute';view.before(divider);
+  });
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await focus(),'test-divider');
+  await relations.evaluate(view=>{delete view.dataset.workspacePane;document.querySelector('#test-divider').remove();});
+  await long.click({position:{x:20,y:20}});
   const offsets=[];
   for(const key of ['ArrowUp','ArrowDown','ArrowDown']){await page.keyboard.press(key);offsets.push((await graphLayout()).x);}
   assert.deepEqual(offsets,[22,64,106]);

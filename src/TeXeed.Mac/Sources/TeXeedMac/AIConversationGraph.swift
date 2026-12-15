@@ -345,6 +345,14 @@ struct AIConversationGraphLayout {
                     return
                 }
                 let clip = scroll.contentView
+                if event.keyCode == 123 && clip.bounds.minY == 0 {
+                    var view = superview
+                    while let ancestor = view {
+                        if let workspace = ancestor as? WorkspaceView,
+                           workspace.focusDividerLeftOfGraph(self) { return }
+                        view = ancestor.superview
+                    }
+                }
                 var target = clip.bounds
                 target.origin.x += event.keyCode == 124 ? 16 : -16
                 let origin = clip.constrainBoundsRect(target).origin

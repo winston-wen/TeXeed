@@ -1121,6 +1121,12 @@ enum WorkspaceTabLocation: Hashable {
         return true
     }
 
+    func focusDividerLeftOfGraph(_ source: NSView) -> Bool {
+        guard case .base(.right)? = tabLocation(containing: source),
+              !split.grip.isHiddenOrHasHiddenAncestor else { return false }
+        return window?.makeFirstResponder(split.grip) == true
+    }
+
     func moveFromRelationship(_ source: NSView, reverse: Bool) -> Bool {
         guard let window, let location = tabLocation(containing: source) else { return false }
         if reverse {
