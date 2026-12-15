@@ -460,7 +460,23 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             if (!click.Handled || editor.CaretOffset != offset || Objects(first).Length != count - 1)
                 throw new Exception($"Formula {value} entry: expected {offset}, got {editor.CaretOffset}, objects {Objects(first).Length}");
-            if (i >= 4)
+            if (i < 4)
+            {
+                var visual = editor.TextArea.TextView.GetOrConstructVisualLine(doc.GetLineByOffset(offset));
+                void CheckToken(int index, string key)
+                {
+                    var column = index - visual.FirstDocumentLine.Offset;
+                    var props = visual.Elements.First(e => e.RelativeTextOffset <= column &&
+                        column < e.RelativeTextOffset + e.DocumentLength).TextRunProperties;
+                    if (props.ForegroundBrush.ToString() != TeXeed.App.Services.ThemeManager.Brush(key).ToString() ||
+                        props.Typeface.FontFamily.Source != editor.FontFamily.Source)
+                        throw new Exception($"Inline formula {value} at {index}: {props.ForegroundBrush}, {props.Typeface.FontFamily}");
+                }
+                CheckToken(offset - 1, "Muted");
+                CheckToken(offset, "SyntaxMath");
+                CheckToken(offset + value.Length, "Muted");
+            }
+            else
             {
                 var last = doc.GetLineByOffset(doc.Text.IndexOf(i == 4 ? "$$" : @"\]", offset, StringComparison.Ordinal));
                 if (Objects(last.Offset).SingleOrDefault()?.Child is not ChatFormulaHost ||

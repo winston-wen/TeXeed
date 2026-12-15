@@ -846,13 +846,16 @@ public sealed partial class LatexEditor
                 ? (FrameworkElement)Formula(item.Value ?? "", false)
                 : DocumentPreview(_document.GetText(line.Line.Offset + column, item.Length), Math.Min(320, PreviewWidth));
             var openingLength = item.Kind == MarkdownInlineKind.Math
-                ? (_document.GetCharAt(line.Line.Offset + column) == '$' && _document.GetCharAt(line.Line.Offset + column + 1) != '$' ? 1 : 2) : 0;
+                ? MathOpeningLength(line.Line.Offset + column) : 0;
             preview = EditableObject(content, line.Line, column + openingLength);
             (line.InlinePreviews ??= [])[column] = new(preview);
             if (content is ChatFormula formula)
                 _ = SplitFormulaAsync(formula, preview, line.Line, column, openingLength, item.Length);
             return preview;
         }
+
+        private int MathOpeningLength(int start) =>
+            _document.GetCharAt(start) == '$' && _document.GetCharAt(start + 1) != '$' ? 1 : 2;
 
         private sealed record FormulaPiece(Border Box, int Length);
 
@@ -1243,8 +1246,24 @@ public sealed partial class LatexEditor
                     if (marker.IsReplacement && Reveals(info, marker, owner._caret))
                     {
                         var start = marker.Start + info.OffsetDelta;
-                        ChangeLinePart(start, start + marker.Length, element => element.TextRunProperties.SetForegroundBrush(Brush("Muted")));
+                        var end = start + marker.Length;
+                        if (marker.Kind == MarkdownInlineKind.Math) ColorizeMath(start, end);
+                        else ChangeLinePart(start, end, element => element.TextRunProperties.SetForegroundBrush(Brush("Muted")));
                     }
+            }
+
+            private void ColorizeMath(int start, int end)
+            {
+                var opening = owner.MathOpeningLength(start);
+                ChangeLinePart(start, end, element =>
+                {
+                    element.TextRunProperties.SetTypeface(owner.SourceFace);
+                    element.TextRunProperties.SetFontRenderingEmSize(owner._editor.FontSize);
+                    element.TextRunProperties.SetForegroundBrush(Brush("Muted"));
+                });
+                if (end - start > 2 * opening)
+                    ChangeLinePart(start + opening, end - opening,
+                        element => element.TextRunProperties.SetForegroundBrush(Brush("SyntaxMath")));
             }
 
             private void ApplyStyle(VisualLineElement element, MarkdownInlineKind kind)
