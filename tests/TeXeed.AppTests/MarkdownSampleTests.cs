@@ -21,6 +21,7 @@ internal static partial class Program
             editor.CaretOffset = 0;
             await SettleMarkdownAsync(window, editor);
             var doc = editor.Document;
+            await CheckSampleWheelAsync(window, editor, Path.Combine(output, $"wheel-{index}.csv"));
             var layout = MarkdownDocumentLayout.Parse(doc.Text);
             var math = layout.Inlines.ToArray().Where(i => i.Kind == MarkdownInlineKind.Math).Select(i => (i.Value!, false))
                 .Concat(layout.Blocks.Where(i => i.Kind == MarkdownBlockKind.Math).Select(i => (i.Value!, true))).Distinct().ToList();
@@ -46,5 +47,51 @@ internal static partial class Program
                 throw new Exception("Reading changed source");
         }
         if (index == 0) throw new Exception("Empty sample folder");
+    }
+
+    private static async Task CheckSampleWheelAsync(MainWindow window, LatexEditor editor, string report)
+    {
+        var view = editor.TextArea.TextView;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var step = System.Windows.SystemParameters.WheelScrollLines * view.DefaultLineHeight;
+        if (step <= 0 || step >= editor.ViewportHeight) throw new Exception("Sample probe requires line wheel scrolling");
+        var rows = new List<string> { "direction,step,startMs,layoutMs,bytes,offset,delta,line,moved,extent" };
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var errors = 0;
+        foreach (var direction in new[] { 1, -1 })
+        {
+            for (var n = 0; ; n++)
+            {
+                if (n >= 10000) throw new Exception("Sample wheel did not reach the edge");
+                if (!view.VisualLinesValid) window.UpdateLayout();
+                var prior = view.VisualLines.ToDictionary(l => l.FirstDocumentLine.LineNumber, l => l.VisualTop - view.VerticalOffset);
+                var offset = view.VerticalOffset;
+                var start = clock.Elapsed.TotalMilliseconds;
+                var allocated = GC.GetAllocatedBytesForCurrentThread();
+                var wheel = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, -120 * direction)
+                    { RoutedEvent = Mouse.PreviewMouseWheelEvent };
+                view.RaiseEvent(wheel);
+                if (!wheel.Handled) throw new Exception("Sample wheel not handled");
+                await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+                window.UpdateLayout();
+                var ms = clock.Elapsed.TotalMilliseconds - start;
+                var bytes = GC.GetAllocatedBytesForCurrentThread() - allocated;
+                var line = view.VisualLines.Where(l => prior.ContainsKey(l.FirstDocumentLine.LineNumber))
+                    .MinBy(l => Math.Abs(l.VisualTop - view.VerticalOffset - editor.ViewportHeight * .4));
+                var number = line?.FirstDocumentLine.LineNumber ?? -1;
+                var moved = line == null ? double.NaN : prior[number] - line.VisualTop + view.VerticalOffset;
+                rows.Add(FormattableString.Invariant($"{direction},{n},{start:F2},{ms:F2},{bytes},{view.VerticalOffset:F2},{view.VerticalOffset-offset:F2},{number},{moved:F2},{editor.ExtentHeight:F2}"));
+                var edge = direction > 0 ? view.VerticalOffset + editor.ViewportHeight >= editor.ExtentHeight - .1 : view.VerticalOffset <= .1;
+                if (line == null || (!edge && Math.Abs(moved * direction - step) > 1)) errors++;
+                if (edge) break;
+                if (ms < 15) await Task.Delay(Math.Max(1, 15 - (int)ms));
+            }
+            await Task.Delay(400);
+        }
+        File.WriteAllLines(report, rows);
+        Console.WriteLine($"Sample wheel events={rows.Count - 1}, movement errors={errors}");
+        if (errors > 0) throw new Exception($"Sample wheel movement mismatch, see {report}");
     }
 }

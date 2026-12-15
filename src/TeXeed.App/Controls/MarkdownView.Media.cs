@@ -358,10 +358,15 @@ internal sealed class MarkdownPicture : Border
     private CancellationTokenSource? _loading;
     private bool _loaded;
     internal Task LoadTask { get; private set; } = Task.CompletedTask;
-    internal MarkdownPicture(Uri uri, string alt, Action changed)
+    // Keep only intrinsic dimensions with the document when the offscreen
+    // image and its decoded pixels have been collected.
+    internal sealed class Dimensions { internal Size Intrinsic { get; set; } }
+    private readonly Dimensions? _dimensions;
+    internal MarkdownPicture(Uri uri, string alt, Action changed, Dimensions? dimensions = null)
     {
         _uri = uri; _alt = alt; _changed = changed;
-        Child = Placeholder("正在读取图片");
+        _dimensions = dimensions;
+        if (dimensions?.Intrinsic.Width is not > 0) Child = Placeholder("正在读取图片");
         Loaded += async (_, _) =>
         {
             if (_loading is not null) await LoadTask;
@@ -369,6 +374,14 @@ internal sealed class MarkdownPicture : Border
         };
         Unloaded += (_, _) => Cancel();
     }
+    protected override Size MeasureOverride(Size constraint)
+    {
+        if (Child != null || _dimensions == null) return base.MeasureOverride(constraint);
+        var size = _dimensions.Intrinsic;
+        var scale = Math.Min(1, Math.Min(constraint.Width / size.Width, constraint.Height / size.Height));
+        return new Size(size.Width * scale, size.Height * scale);
+    }
+
     private TextBlock Placeholder(string status) => new() { Text = $"[图片] {_alt} · {status}", TextWrapping = TextWrapping.Wrap, ToolTip = _uri.ToString() };
     internal void Cancel() => _loading?.Cancel();
     private async Task LoadAsync()
@@ -382,6 +395,7 @@ internal sealed class MarkdownPicture : Border
             if (cancellation.IsCancellationRequested) return;
             var image = new Image { Source = bitmap, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
                 HorizontalAlignment = HorizontalAlignment.Left, ToolTip = _alt };
+            if (_dimensions != null) _dimensions.Intrinsic = new Size(bitmap.Width, bitmap.Height);
             ImagePreview.Enable(image, _alt);
             Child = image; _loaded = true; _changed();
         }

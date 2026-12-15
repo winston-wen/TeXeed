@@ -12,7 +12,7 @@ internal sealed class MarkdownCodeEditor : DockPanel
     internal TextEditor Body { get; } = new();
     private readonly TextBlock _language = new()
     {
-        Height = 23, FontSize = 14, MinWidth = 70, Margin = new Thickness(6, 0, 8, 0),
+        Height = 23, FontSize = 14, MinWidth = 70, Margin = new Thickness(14, 4, 16, 8),
         HorizontalAlignment = HorizontalAlignment.Right, TextAlignment = TextAlignment.Right,
         Background = Brushes.Transparent, ToolTip = "代码语言"
     };
@@ -27,7 +27,19 @@ internal sealed class MarkdownCodeEditor : DockPanel
     internal MarkdownCodeEditor(string source, bool openFence, FontFamily font, FontWeight weight, double size, bool readOnly,
         Func<string, int, int, string, bool> replace, Action<bool> undo, Action<Key> exit)
     {
-        SetResourceReference(BackgroundProperty, "PanelBackground");
+        Body.Loaded += (_, _) => SizeHorizontalBar(Body);
+        static bool SizeHorizontalBar(DependencyObject node)
+        {
+            if (node is System.Windows.Controls.Primitives.ScrollBar { Orientation: Orientation.Horizontal } bar)
+            {
+                // AvalonEdit also sets a minimum thickness on its embedded bar.
+                bar.MinHeight = bar.Height = 7;
+                return true;
+            }
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+                if (SizeHorizontalBar(VisualTreeHelper.GetChild(node, i))) return true;
+            return false;
+        }
         _language.FontFamily = font;
         _language.FontWeight = weight;
         _language.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
@@ -92,7 +104,8 @@ internal sealed class MarkdownCodeEditor : DockPanel
         Body.FontWeight = weight;
         Body.FontSize = size;
         Body.IsReadOnly = readOnly;
-        Body.Padding = new Thickness(6, 0, 6, 0);
+        Body.Margin = new Thickness(14, 12, 14, 0);
+        Body.Padding = new Thickness(0);
         Body.Background = Brushes.Transparent;
         Body.SetResourceReference(TextEditor.ForegroundProperty, "EditorForeground");
         Body.SetResourceReference(TextEditor.LineNumbersForegroundProperty, "Muted");

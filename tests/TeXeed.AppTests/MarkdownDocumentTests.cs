@@ -127,6 +127,17 @@ internal static partial class Program
         VisualLine ReadLine(int number) => editor.TextArea.TextView.GetOrConstructVisualLine(document.GetLineByNumber(number));
         double LineWidth(int number) => ReadLine(number).TextLines.Sum(line => line.WidthIncludingTrailingWhitespace);
         Console.WriteLine("Markdown keyboard focus established; checking rendered blocks.");
+        foreach (var position in new[] { 0, 4, document.GetLineByNumber(1).EndOffset })
+        {
+            editor.CaretOffset = position;
+            await SettleMarkdownAsync(window, editor);
+            if (ReadLine(1).Elements[0] is not VisualLineText) throw new Exception($"Hidden heading prefix at {position}");
+        }
+        editor.CaretOffset = document.GetLineByNumber(3).Offset;
+        await SettleMarkdownAsync(window, editor);
+        if (ReadLine(1).Elements[0] is VisualLineText) throw new Exception("Heading prefix remained after exit");
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
         var headingHeight = ReadLine(1).Height;
         if (headingHeight <= ReadLine(3).Height + 2)
             throw new Exception("Markdown heading did not render larger than the paragraph.");
@@ -142,6 +153,22 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         await WaitForMarkdownAssetsAsync(window, editor);
         var picture = (FrameworkElement)ReadLine(imageLine).Elements.OfType<InlineObjectElement>().Single().Element;
+        var loaded = (MarkdownPicture)((Border)picture).Child;
+        var dimensions = (MarkdownPicture.Dimensions?)Field(loaded, "_dimensions");
+        if (dimensions == null || loaded.Child is not Image { Source: { } bitmap } ||
+            dimensions.Intrinsic != new Size(bitmap.Width, bitmap.Height))
+            throw new Exception("Loaded Markdown image did not retain its intrinsic dimensions");
+        var reentered = new MarkdownPicture(loaded.SourceUri, "进度图", () => { }, dimensions);
+        foreach (var width in new[] { 90d, 360d })
+        {
+            var constraint = new Size(width, double.PositiveInfinity);
+            var reference = new Image { Source = bitmap, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly };
+            reference.Measure(constraint);
+            reentered.Measure(constraint);
+            if (reentered.Child != null || Math.Abs(reentered.DesiredSize.Height - reference.DesiredSize.Height) > .01 ||
+                Math.Abs(reentered.DesiredSize.Width - reference.DesiredSize.Width) > .01)
+                throw new Exception($"Image reentry placeholder {reentered.DesiredSize} vs {reference.DesiredSize}");
+        }
         await MarkdownDragAsync(window, picture, new Point(20, 20), new Vector(), null);
         await SettleMarkdownAsync(window, editor);
         if (editor.SelectedText != "进度图") throw new Exception($"Image click selected '{editor.SelectedText}'.");

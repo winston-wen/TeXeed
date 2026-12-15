@@ -211,7 +211,7 @@ internal sealed class MarkdownDocumentLayout
 
             var lineEnd = LineEnd(start);
             var contentStart = SkipSpace(start + heading.Level, lineEnd);
-            AddInline(start, contentStart, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: contentStart);
+            AddInline(start, contentStart, MarkdownInlineKind.Hidden, revealStart: LineStart(start), revealEnd: lineEnd);
             // Markdig reports the end of the heading text before optional closing hashes.
             if (end < lineEnd && IsSpace(source[end]))
             {

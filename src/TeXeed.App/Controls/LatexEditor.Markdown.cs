@@ -50,7 +50,9 @@ public sealed partial class LatexEditor
             if (lines == 0 || view.Document is null) return;
             var step = lines < 0 ? view.ActualHeight : lines * view.DefaultLineHeight;
             var scroll = (System.Windows.Controls.Primitives.IScrollInfo)view;
-            scroll.SetVerticalOffset(scroll.VerticalOffset - step * e.Delta / Mouse.MouseWheelDeltaForOneLine);
+            var target = scroll.VerticalOffset - step * e.Delta / Mouse.MouseWheelDeltaForOneLine;
+            _markdown?.TrackWheel(target);
+            scroll.SetVerticalOffset(target);
             scroll.ScrollOwner?.InvalidateScrollInfo();
             e.Handled = true;
         };
@@ -86,7 +88,8 @@ public sealed partial class LatexEditor
                 return;
             }
             if ((e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && _markdown.TryInsertFence()) ||
-                _markdown.TryInsertTable(e.Key, Keyboard.Modifiers))
+                _markdown.TryInsertTable(e.Key, Keyboard.Modifiers) ||
+                (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && _markdown.TrySplitParagraph()))
                 e.Handled = true;
         };
         TextChanged += (_, _) => _markdown?.Reparse();
@@ -622,7 +625,8 @@ public sealed partial class LatexEditor
                         ChangeTable(() => _document.Replace(live.First.Offset + offset, length, value));
                         return true;
                     }, UndoTable, key => LeaveBlock(block, key)) { Width = width };
-                preview = new Border { Child = code, MaxWidth = width };
+                preview = new Border { Child = code, MaxWidth = width, CornerRadius = new CornerRadius(9) };
+                preview.SetResourceReference(Border.BackgroundProperty, "PanelBackground");
                 block.Preview = new(preview);
                 return preview;
             }
@@ -641,7 +645,7 @@ public sealed partial class LatexEditor
             {
                 MarkdownBlockKind.Math => DisplayFormula(decoration, width),
                 MarkdownBlockKind.ThematicBreak => new Border { Background = Brush("Guide"), Height = 1, Width = width, Margin = new Thickness(0, 8, 0, 8) },
-                MarkdownBlockKind.Image => DocumentPicture(block.Source, decoration.Value),
+                MarkdownBlockKind.Image => DocumentPicture(block.Source, decoration.Value, block.PictureSize ??= new()),
                 _ => new MarkdownView
                 {
                     FontFamily = ReadingFont, FontSize = VisualSize, Width = width,
@@ -684,6 +688,23 @@ public sealed partial class LatexEditor
         {
             if (!table.CanReuse(layout)) return false;
             table.UpdateLayoutSource(layout);
+            return true;
+        }
+
+        internal bool TrySplitParagraph()
+        {
+            if (_editor.IsReadOnly || _editor.HasMultipleCarets || _editor.SelectionLength != 0) return false;
+            var offset = _editor.CaretOffset;
+            var line = _document.GetLineByOffset(offset);
+            if (line.Length == 0 || _lines.GetValueOrDefault(line) is { Code: true } or { Rich: not null } or { QuoteDepth: > 0 })
+                return false;
+            var text = _document.GetText(line);
+            if (string.IsNullOrWhiteSpace(text) || text.StartsWith("    ", StringComparison.Ordinal) ||
+                System.Text.RegularExpressions.Regex.IsMatch(text, @"^\s*(?:>|[-+*]\s|\d+[.)]\s|~~~|\x60\x60\x60)")) return false;
+            var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
+            _document.Insert(offset, newline + newline);
+            _editor.CaretOffset = offset + 2 * newline.Length;
+            _editor.TextArea.Caret.BringCaretToView();
             return true;
         }
 
@@ -934,7 +955,7 @@ public sealed partial class LatexEditor
                 _view.Redraw(line.Offset, line.Length);
         }
 
-        private FrameworkElement DocumentPicture(string source, string? target)
+        private FrameworkElement DocumentPicture(string source, string? target, MarkdownPicture.Dimensions? dimensions = null)
         {
             // Use the parsed destination for direct and reference images alike.
             // The inline object measures the actual bitmap, not a paragraph-wide viewer.
@@ -943,7 +964,63 @@ public sealed partial class LatexEditor
             var alt = end >= 2 ? text[2..end] : "";
             if (!MarkdownView.TryResolveImage(target, Path.GetDirectoryName(_editor.CurrentFilePath), true, out var uri, out _))
                 return new TextBlock { Text = "[图片] " + alt, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap };
-            return new MarkdownPicture(uri, alt, static () => { }) { IsHitTestVisible = false };
+            return new MarkdownPicture(uri, alt, static () => { }, dimensions) { IsHitTestVisible = false };
+        }
+
+        private DocumentLine? _wheelLine;
+        private double _wheelTop, _wheelTarget;
+        private DispatcherOperation? _wheelUpdate;
+        private ITextSourceVersion? _wheelVersion;
+        private double _wheelOrigin;
+        private int _wheelPasses;
+
+        // The first newly visible line can undergo several measure passes as
+        // its formula loads. Anchor the previously visible text across them.
+        internal void TrackWheel(double target)
+        {
+            if (target <= 0 || target >= _view.VerticalOffset || !Current)
+            {
+                _wheelLine = null;
+                return;
+            }
+            _wheelOrigin = _wheelTarget = target;
+            _wheelPasses = 0;
+            if (_wheelLine != null || !_view.VisualLinesValid || _view.VisualLines.Count == 0) return;
+            var lines = _view.VisualLines;
+            if (target >= lines[0].VisualTop) return;
+            // The top row can itself be replaced when the preceding block
+            // comes into view. Follow a row in the body of the viewport.
+            var middle = _view.VerticalOffset + _view.ActualHeight / 2;
+            var anchor = lines[0];
+            for (int i = 1; i < lines.Count && lines[i].VisualTop <= middle; i++)
+                anchor = lines[i];
+            _wheelLine = anchor.FirstDocumentLine;
+            _wheelTop = anchor.VisualTop;
+            _wheelVersion = _document.Version;
+            // Loaded handlers may replace placeholders and queue another measure.
+            _wheelUpdate ??= _view.Dispatcher.InvokeAsync(AdjustWheel, DispatcherPriority.Input);
+        }
+
+        private void AdjustWheel()
+        {
+            _wheelUpdate = null;
+            var line = _wheelLine;
+            _wheelLine = null;
+            if (line == null || line.IsDeleted || !_attached || _document.Version != _wheelVersion ||
+                !_view.VisualLinesValid || _view.VerticalOffset != _wheelTarget) return;
+            var target = _wheelOrigin + (_view.GetVisualTopByDocumentLine(line.LineNumber) - _wheelTop);
+            if (Math.Abs(target - _wheelTarget) < .01) return;
+            var scroll = (System.Windows.Controls.Primitives.IScrollInfo)_view;
+            scroll.SetVerticalOffset(target);
+            scroll.ScrollOwner?.InvalidateScrollInfo();
+            // A correction can bring another unmeasured line into the viewport.
+            // Recheck against the original gesture, never compound corrections.
+            if (++_wheelPasses < 3)
+            {
+                _wheelTarget = target;
+                _wheelLine = line;
+                _wheelUpdate = _view.Dispatcher.InvokeAsync(AdjustWheel, DispatcherPriority.Input);
+            }
         }
 
         // AvalonEdit measures the embedded baseline but arranges the control
@@ -1054,6 +1131,9 @@ public sealed partial class LatexEditor
             _view.ElementGenerators.Remove(_quotes);
             _view.BackgroundRenderers.Remove(_quotes);
             _view.LineTransformers.Remove(_typography);
+            _wheelUpdate?.Abort();
+            _wheelUpdate = null;
+            _wheelLine = null;
             _view.VisualLinesChanged -= AlignFormulas;
         }
 
@@ -1090,7 +1170,10 @@ public sealed partial class LatexEditor
                 if (old.Rich is { } rich && Rich is { } current && rich.First == current.First &&
                     (rich.Last == current.Last || current.Decoration.Kind == MarkdownBlockKind.Code) &&
                     (rich.Decoration.Kind == current.Decoration.Kind && (rich.Source == current.Source && rich.Decoration.Value == current.Decoration.Value || current.Decoration.Kind is MarkdownBlockKind.Table or MarkdownBlockKind.Code)))
+                {
                     current.Preview = rich.Preview;
+                    current.PictureSize = rich.PictureSize;
+                }
                 if (old.InlinePreviews is not { } previews) return;
                 foreach (var item in Inlines)
                 {
@@ -1117,6 +1200,7 @@ public sealed partial class LatexEditor
             internal int LayoutStart { get; } = first.Offset;
             internal int LayoutEnd { get; } = last.EndOffset;
             internal WeakReference<Border>? Preview { get; set; }
+            internal MarkdownPicture.Dimensions? PictureSize { get; set; }
             internal bool RevealOnCaret => Decoration.Kind is not (MarkdownBlockKind.Table or MarkdownBlockKind.Code);
             internal bool RevealedAt(RichBlock? caretBlock) => RevealOnCaret && ReferenceEquals(this, caretBlock);
             internal bool Contains(int offset) => offset >= First.Offset && offset <= Last.EndOffset;

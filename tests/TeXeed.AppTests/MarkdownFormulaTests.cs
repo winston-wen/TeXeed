@@ -20,6 +20,14 @@ internal static partial class Program
         Keyboard.Focus(editor.TextArea);
         editor.CaretOffset = 1;
         await SettleMarkdownAsync(window, editor);
+        editor.CaretOffset = 1;
+        editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != text.Insert(1, "\r\n\r\n") || editor.CaretOffset != 5)
+            throw new Exception("Enter did not create a new Markdown paragraph");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != text) throw new Exception("Paragraph undo changed the document");
         var code = Descendants<MarkdownCodeEditor>(editor).Single();
         var body = code.Body;
         if (body.Text != lines || !body.ShowLineNumbers || body.FontFamily != editor.FontFamily ||
@@ -32,6 +40,8 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             await WaitUntilAsync(() => editor.TextArea.TextView.VerticalOffset == 0 && editor.VerticalOffset == 0, "Wheel start not at top");
             var view = editor.TextArea.TextView;
+            double CodeY() => body.TranslatePoint(new Point(), editor).Y;
+            var codeY = CodeY();
             var origin = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(3, 1), VisualYPosition.LineMiddle).Y - view.ScrollOffset.Y;
             var watch = System.Diagnostics.Stopwatch.StartNew();
             for (var i = 0; i < count; i++)
@@ -44,6 +54,8 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             await WaitUntilAsync(() => editor.VerticalOffset == view.VerticalOffset && view.VisualLinesValid, "Scrollbar did not follow the visible text");
             var moved = origin - (view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(3, 1), VisualYPosition.LineMiddle).Y - view.ScrollOffset.Y);
+            if (Math.Abs(codeY - CodeY() - moved) > 1)
+                throw new Exception($"Code moved {codeY - CodeY()} while text moved {moved}");
             if (Math.Abs(moved - editor.VerticalOffset) > 1) throw new Exception("Wheel offset and text disagree");
             Console.WriteLine($"Wheel immediate={immediate} view={editor.TextArea.TextView.VerticalOffset} {target.GetType().Name} {count} x {delta}: outer={editor.VerticalOffset:F2} inner={body.VerticalOffset:F2} {watch.Elapsed.TotalMilliseconds:F2}ms");
             return editor.VerticalOffset;
@@ -61,6 +73,16 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         if (whole <= 0 || Math.Abs(whole - partial) > 1 || Math.Abs(whole - overCode) > 1 || body.VerticalOffset != 0)
             throw new Exception($"Wheel mismatch {whole}/{partial}/{overCode}");
+        await Scroll(body.TextArea.TextView, -120, 3);
+        var startOffset = editor.VerticalOffset;
+        foreach (var delta in new[] { 120, -120 })
+            body.TextArea.TextView.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, delta)
+                { RoutedEvent = Mouse.PreviewMouseWheelEvent });
+        await SettleMarkdownAsync(window, editor);
+        if (Math.Abs(editor.VerticalOffset - startOffset) > 1)
+            throw new Exception("An older wheel adjustment overrode immediate reversal");
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
         if (body.ExtentHeight > body.ViewportHeight + 1 || Descendants<Button>(code).Any())
             throw new Exception("Expected fully expanded code without folding controls");
         foreach (var right in new[] { true, false })
@@ -78,6 +100,8 @@ internal static partial class Program
                 throw new Exception($"Code drag missed outer document: {editor.VerticalOffset}, right first {right}");
         }
         Capture(window, Path.Combine(output, "code-expanded.png"));
+        if (code.Parent is not Border { CornerRadius.TopLeft: >= 8 } || body.Margin.Top < 10 || body.Margin.Left < 12)
+            throw new Exception("Expected rounded code block with insets");
         window.Activate();
         Keyboard.Focus(body.TextArea);
         if (!body.TextArea.IsKeyboardFocused || GetFocus() == 0) throw new Exception("Code missing native focus");
@@ -100,6 +124,43 @@ internal static partial class Program
         editor.Document.UndoStack.Undo();
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != text || body.Text != lines) throw new Exception("Code undo failed");
+        var prose = string.Concat(Enumerable.Repeat("段落文字\r\n\r\n", 8));
+        editor.Text = prose + "~~~js\r\nconst name = '" + new string('x', 240) + "';\r\n~~~\r\n\r\n" + prose;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var wide = Descendants<MarkdownCodeEditor>(editor).Single();
+        var bar = Descendants<System.Windows.Controls.Primitives.ScrollBar>(wide.Body)
+            .Single(b => b.Orientation == Orientation.Horizontal && b.IsVisible);
+        Capture(window, Path.Combine(output, "wide-code.png"));
+        Console.WriteLine($"Horizontal code bar {bar.ActualHeight} DIP");
+        if (bar.ActualHeight <= 0 || bar.ActualHeight > 8) throw new Exception("Code scrollbar not compact");
+        var outer = editor.TextArea.TextView;
+        var gap = wide.TranslatePoint(new Point(), outer).Y + outer.VerticalOffset -
+            outer.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(15, 1), VisualYPosition.LineMiddle).Y;
+        double drift = 0;
+        int frames = 0;
+        void CheckFrame(object? sender, EventArgs args)
+        {
+            if (!outer.VisualLinesValid || !wide.IsVisible) return;
+            var row = outer.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(15, 1), VisualYPosition.LineMiddle);
+            drift = Math.Max(drift, Math.Abs(wide.TranslatePoint(new Point(), outer).Y - (row.Y - outer.VerticalOffset) - gap));
+            frames++;
+        }
+        System.Windows.Media.CompositionTarget.Rendering += CheckFrame;
+        try
+        {
+            foreach (var delta in new[] { -120, -120, -120, 120, 120, 120 })
+            {
+                wide.Body.TextArea.TextView.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, delta)
+                    { RoutedEvent = Mouse.PreviewMouseWheelEvent });
+                await Task.Delay(24);
+            }
+            await SettleMarkdownAsync(window, editor);
+        }
+        finally { System.Windows.Media.CompositionTarget.Rendering -= CheckFrame; }
+        Console.WriteLine($"Code wheel frames={frames} max drift={drift:F2} DIP");
+        if (drift > 1 || outer.VerticalOffset > 1) throw new Exception("Text and code scrolled out of sync");
         foreach (var marker in new[] { "\x60\x60\x60", "~~~~" })
         {
             var nl = marker[0] == '~' ? "\n" : "\r\n";
@@ -448,8 +509,11 @@ internal static partial class Program
         math.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
         await SettleMarkdownAsync(window, editor);
         await WaitForMarkdownAssetsAsync(window, editor);
-        if (editor.Text != tableText || Descendants<ChatFormula>(table).Count(f => f.Source == sum) != parts.Length)
-            throw new Exception("Cell preview or source changed on exit");
+        // The renderer may schedule the individual slices after its asset task completes.
+        if (editor.Text != tableText) throw new Exception("Cell source changed on exit");
+        await WaitUntilAsync(() => Descendants<ChatFormula>(table).Count(f => f.Source == sum) == parts.Length,
+            "Cell preview did not restore all formula slices on exit");
+        if (editor.Text != tableText || !table.IsVisible) throw new Exception("Cell source or visibility changed after restoring slices");
         editor.Document.Text = tableText.Replace(sum, atom);
         await SettleMarkdownAsync(window, editor);
         await WaitForMarkdownAssetsAsync(window, editor);
