@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using TeXeed.App.Services;
 
 namespace TeXeed.App.AI;
@@ -17,10 +18,13 @@ internal sealed record AiDeferredBody(string Path, string Id, AiBodySummary Summ
     }
 }
 
+internal sealed record AiReadingText(string Segment, string Revision, int Offset, int Length, double Y, double Width);
 internal sealed record AiReadingPosition(double Offset, string? TurnId, double TurnOffset)
 {
-    internal static AiReadingPosition From(AiConversation c) => new(c.ReadingOffset, c.ReadingTurnId, c.ReadingTurnOffset);
-    internal void Apply(AiConversation c) { c.ReadingOffset = Offset; c.ReadingTurnId = TurnId; c.ReadingTurnOffset = TurnOffset; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AiReadingText? Text { get; init; }
+    internal static AiReadingPosition From(AiConversation c) => new(c.ReadingOffset, c.ReadingTurnId, c.ReadingTurnOffset) { Text = c.ReadingText };
+    internal void Apply(AiConversation c) { c.ReadingOffset = Offset; c.ReadingTurnId = TurnId; c.ReadingTurnOffset = TurnOffset; c.ReadingText = Text; }
 }
 
 internal static partial class AiStorage

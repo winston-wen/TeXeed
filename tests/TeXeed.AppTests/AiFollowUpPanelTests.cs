@@ -2,8 +2,14 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
+using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using TeXeed.App;
 using TeXeed.App.AI;
 using TeXeed.App.Controls;
@@ -12,11 +18,13 @@ internal static partial class Program
 {
     private sealed class FollowUpHandler : HttpMessageHandler
     {
+        internal readonly List<string> Bodies = [];
         internal readonly TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal int Requests;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
+            Bodies.Add(await request.Content!.ReadAsStringAsync(token));
             var number = Interlocked.Increment(ref Requests);
             if (number == 1) { Entered.TrySetResult(); await Release.Task.WaitAsync(token); }
             return new(HttpStatusCode.OK) { Content = new StringContent("data: {\"type\":\"response.output_text.delta\",\"delta\":\"done\"}\n\ndata: {\"type\":\"response.completed\",\"response\":{\"output\":[]}}\n\n", Encoding.UTF8, "text/event-stream") };
@@ -51,12 +59,268 @@ internal static partial class Program
         }
     }
 
+    private static async Task CheckAttachmentOnlyAsync(MainWindow owner, string output)
+    {
+        var project = Path.Combine(output, "attachments-only.tex");
+        var file = Path.Combine(output, "first.txt");
+        var next = Path.Combine(output, "next.txt");
+        File.WriteAllText(file, "FIRST_ATTACHMENT_ONLY");
+        File.WriteAllText(next, "QUEUED_ATTACHMENT_ONLY");
+        using var handler = new FollowUpHandler();
+        using var panel = new AiPanel(new AiConnection(handler));
+        await panel.SetProjectAsync(project);
+        var models = (ComboBox)panel.Settings.FindName("Models");
+        models.ItemsSource = new[] { new AiModel("fixture", "测试模型") }; models.SelectedIndex = 0;
+        var host = new Window { Owner = owner, Width = 820, Height = 720, Content = panel, ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.Manual, Left = -3000, Top = -3000, ShowActivated = false };
+        host.Show();
+        try
+        {
+            var send = (Button)panel.FindName("SubmitButton");
+            var composer = (TextBox)panel.FindName("Composer");
+            if (!await panel.AddComposerDropAsync([file], false) || composer.Text != "")
+                throw new Exception("Could not drop a file into the empty composer");
+            var entry = panel.AnnotationEntries.Single();
+            var blob = entry.Files.Single().BlobId;
+            entry.AttachmentSelected = false;
+            await panel.SubmitAsync();
+            if (handler.Requests != 0 || panel.Conversation.Turns.Count != 0 || panel.AnnotationEntries.Single() != entry)
+                throw new Exception("An unchecked attachment made the empty composer sendable");
+            entry.AttachmentSelected = true;
+            if (!send.IsEnabled || !send.IsVisible) throw new Exception("No send button for the selected attachment");
+            send.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await handler.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            if (handler.Requests != 1 || !handler.Bodies[0].Contains("FIRST_ATTACHMENT_ONLY") || panel.AnnotationEntries.Count != 0 ||
+                Field(panel, "_foldingLiveTurn") is not AiTurn { Prompt: "" } live || live.SentAnnotations.Single().Files.Single().BlobId != blob)
+                throw new Exception("The file-only request or the accepted snapshot was incorrect");
+            host.UpdateLayout(); Capture(host, Path.Combine(output, "attachment-only-live.png"));
+            if (!await panel.AddComposerDropAsync([next], false)) throw new Exception("Could not add the next file");
+            ((Button)panel.FindName("QueueButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await WaitUntilAsync(() => !(bool)Field(panel, "_followUpSaving")!, "Attachment queue save did not settle");
+            var pending = AiFollowUpQueue.Load(panel.Conversation).Items.Single();
+            if (pending.Prompt != "" || pending.Entries.Single().Files.Single().Name != "next.txt" || panel.AnnotationEntries.Count != 0)
+                throw new Exception("Wrong file-only queued snapshot or pending attachments");
+            composer.Text = "保留下一条草稿";
+            handler.Release.TrySetResult();
+            await WaitUntilAsync(() => !panel.HasActiveOperation && panel.Conversation.Turns.Count == 2 &&
+                !(bool)Field(panel, "_queueDispatching")!, "File-only queue did not settle");
+            await panel.StopAndSaveAsync();
+            var restored = AiStorage.Load(project);
+            if (handler.Requests != 2 || !handler.Bodies[1].Contains("QUEUED_ATTACHMENT_ONLY") ||
+                restored.Turns.Count != 2 || restored.Turns.Any(t => t.Prompt != "" || t.IsIncomplete) ||
+                restored.Turns[0].SentAnnotations.Single().Files.Single().BlobId != blob ||
+                restored.Turns[1].SentAnnotations.Single().Files.Single().Name != "next.txt" ||
+                restored.Draft != composer.Text || restored.Draft != "保留下一条草稿" || restored.Entries.Count != 0 ||
+                AiFollowUpQueue.Load(restored.Active).Items.Count != 0)
+                throw new Exception("Reopening changed an attachment, its turn, the queue or the unsent draft");
+            Console.WriteLine("PASS: unchecked attachment rejected, file-only button send and queued send each delivered once, snapshots and draft retained on reopen.");
+        }
+        finally { handler.Release.TrySetResult(); host.Close(); }
+    }
+
+    private static async Task CheckAttachmentVariantsAsync(MainWindow owner, string output)
+    {
+        var project = Path.Combine(output, "attachment-variants.tex");
+        var path = Path.Combine(output, "reference.txt");
+        var folder = Directory.CreateDirectory(Path.Combine(output, "attachment-folder")).FullName;
+        var steer = Path.Combine(folder, "steer.txt");
+        File.WriteAllText(steer, "STEER_FILE_BODY");
+        File.WriteAllText(path, "BEFORE_PATH_SEND");
+        using var handler = new FollowUpHandler();
+        using var panel = new AiPanel(new AiConnection(handler));
+        await panel.SetProjectAsync(project);
+        var models = (ComboBox)panel.Settings.FindName("Models");
+        models.ItemsSource = new[] { new AiModel("fixture", "测试模型") }; models.SelectedIndex = 0;
+        var host = new Window { Owner = owner, Width = 820, Height = 720, Content = panel, ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.Manual, Left = -3000, Top = -3000, ShowActivated = false };
+        host.Show();
+        try
+        {
+            var composer = (TextBox)panel.FindName("Composer");
+            void Click(string name)
+            {
+                var button = (Button)panel.FindName(name);
+                if (!button.IsEnabled || !button.IsVisible || composer.Text != "") throw new Exception($"Unavailable empty-text action {name}");
+                button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
+            async Task Sent(int count)
+            {
+                await WaitUntilAsync(() => !panel.HasActiveOperation && !(bool)Field(panel, "_queueDispatching")!,
+                    "Attachment submission did not settle");
+                if (handler.Requests != count || panel.AnnotationEntries.Count != 0 || composer.Text != "")
+                    throw new Exception($"Expected {count} requests for attachment-only submissions, got {handler.Requests}");
+            }
+            JsonArray Parts(int index) => JsonNode.Parse(handler.Bodies[index])!["input"]!.AsArray()
+                .Last(item => item?["role"]?.ToString() == "user")!["content"]!.AsArray();
+            string Text(int index) => string.Join("\n", Parts(index).Select(p => p?["text"]?.ToString()));
+
+            // Use the same PNG encoder and attachment entry as the paste handler, without touching the system clipboard.
+            var image = new AiEntry { Title = "粘贴的图片", EntryKind = "attachment" };
+            var bitmap = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[] { 40, 90, 150, 255 }, 4);
+            if (!AiAnnotationImages.Add(image, bitmap, out var error) || !panel.AddEntry(image)) throw new Exception(error);
+            var encoded = image.Images.Single().ImageBase64;
+            Click("SubmitButton");
+            await handler.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            if (Parts(0).Single(p => p?["type"]?.ToString() == "input_image")!["image_url"]!.ToString() != "data:image/png;base64," + encoded)
+                throw new Exception("Image-only request changed the pasted PNG");
+            if (!await panel.AddComposerDropAsync([steer], false)) throw new Exception("Could not attach a file for steering");
+            Click("SteerButton");
+            await WaitUntilAsync(() => !(bool)Field(panel, "_followUpSaving")!, "Steering was not saved");
+            handler.Release.TrySetResult();
+            await Sent(2);
+            if (!Text(1).Contains("STEER_FILE_BODY") || panel.Conversation.Turns.Count != 1)
+                throw new Exception("File-only steering did not reach the same turn");
+            if (!panel.AddFileReferences([path])) throw new Exception("Could not add a live file reference");
+            File.WriteAllText(path, "CURRENT_PATH_BODY");
+            Click("SubmitButton"); await Sent(3);
+            if (!Text(2).Contains("CURRENT_PATH_BODY") || Text(2).Contains("BEFORE_PATH_SEND"))
+                throw new Exception("A path-only send missed the current file contents");
+            if (!await panel.AddComposerDropAsync([folder], false)) throw new Exception("Could not reference a folder");
+            Click("SubmitButton"); await Sent(4);
+            if (!Text(3).Contains("steer.txt") || Text(3).Contains("STEER_FILE_BODY"))
+                throw new Exception("Folder-only request should send the directory listing");
+            var png = Path.Combine(output, "picture.png");
+            File.WriteAllBytes(png, Convert.FromBase64String(encoded));
+            if (!await panel.AddComposerDropAsync([png], false)) throw new Exception("Could not drop a PNG");
+            Click("SubmitButton"); await Sent(5);
+            if (Parts(4).Single(p => p?["type"]?.ToString() == "input_image")!["image_url"]!.ToString() != "data:image/png;base64," + encoded)
+                throw new Exception("Image-only request changed the PNG file");
+            await panel.StopAndSaveAsync();
+            var saved = AiStorage.Load(project);
+            var steering = AiFollowUpQueue.Load(saved.Active).History.Single();
+            var entries = saved.Turns.Select(turn => turn.SentAnnotations.Single()).ToArray();
+            if (saved.Turns.Count != 4 || saved.Entries.Count != 0 || saved.Turns.Any(t => t.Prompt != "" || t.IsIncomplete) ||
+                steering.Prompt != "" || steering.TargetTurnId != saved.Turns[0].Id || steering.Entries.Single().Files.Single().Name != "steer.txt" ||
+                entries[0].Images.Single().ImageBase64 != encoded || entries[1].Files.Single().ReferencePath != path ||
+                entries[2].Files.Single().ReferenceKind != "directory" || entries[3].Files.Single().Name != "picture.png" ||
+                entries.Concat(steering.Entries).Any(e => e.Question != "") || Enumerable.Range(0, 5).Any(i => Text(i).Contains("统一问题")))
+                throw new Exception("Attachment-only messages acquired a prompt or lost saved content");
+            Console.WriteLine("PASS: pasted PNG, file-only steering, live file, folder and dropped PNG delivered with empty prompts. Five requests, four turns, one steering item on reopen.");
+        }
+        finally { handler.Release.TrySetResult(); host.Close(); }
+    }
+
+    private static async Task CheckQueueDragAsync(MainWindow owner, string output)
+    {
+        var project = Path.Combine(output, "followup-drag.tex");
+        var book = new AiNotebook { Draft = "稍后继续编辑" };
+        var queue = AiFollowUpQueue.Load(book.Active);
+        string[] questions = ["说明边界条件", "比较两种定义", "给出一个反例"];
+        for (var i = 0; i < questions.Length; i++)
+            queue.Enqueue("queue", questions[i], [new AiEntry { Title = "附件", EntryKind = "attachment",
+                Files = [new($"example{i}.txt", "text/plain", Convert.ToBase64String(Encoding.UTF8.GetBytes("SNAPSHOT_" + i)))] }]);
+        queue.Pause("检查发送顺序");
+        queue.Store(book.Active);
+        AiStorage.Save(project, book);
+        using var handler = new FollowUpHandler();
+        using var panel = new AiPanel(new AiConnection(handler));
+        await panel.SetProjectAsync(project);
+        var models = (ComboBox)panel.Settings.FindName("Models");
+        models.ItemsSource = new[] { new AiModel("fixture", "测试模型") }; models.SelectedIndex = 0;
+        var host = new Window { Owner = owner, Width = 820, Height = 720, Content = panel, ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.Manual, Left = -3000, Top = -3000, ShowActivated = false };
+        host.Show();
+        var list = (StackPanel)panel.FindName("FollowUpItems");
+        DockPanel Row(int n) => (DockPanel)list.Children[n];
+        TextBlock Label(int n) => Row(n).Children.OfType<TextBlock>().Single();
+        async Task Drag(int from, int to, bool after = false, bool cancel = false, FrameworkElement? blocked = null)
+        {
+            host.UpdateLayout();
+            var source = (HwndSource)PresentationSource.FromVisual(host)!;
+            var start = blocked ?? Label(from);
+            var end = Row(to);
+            var state = new byte[256];
+            if (!GetKeyboardState(state)) throw new Exception("No keyboard state for queue drag");
+            async Task Input(uint message, bool down, FrameworkElement target, double y)
+            {
+                var keys = (byte[])state.Clone();
+                keys[1] = down ? (byte)128 : (byte)0;
+                SetKeyboardState(keys);
+                var at = target.TranslatePoint(new Point(12, target.ActualHeight * y), (UIElement)source.RootVisual);
+                if (!PostMessage(source.Handle, message, down ? 1 : 0, CaptionPoint(source.CompositionTarget.TransformToDevice.Transform(at))))
+                    throw new Exception("Queue drag input failed");
+                await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            }
+            try
+            {
+                SetCapture(source.Handle);
+                await Input(0x200, false, start, .5);
+                await Input(0x201, true, start, .5);
+                await Input(0x200, true, end, after ? .8 : .2);
+                if (blocked is not null)
+                {
+                    if (Field(panel, "_draggedFollowUp") is not null || Field(panel, "_followUpLine") is not null)
+                        throw new Exception("Queue drag intercepted an editor or button");
+                    await Input(0x202, false, end, after ? .8 : .2);
+                    return;
+                }
+                if (Field(panel, "_followUpLine") is not UIElement { IsVisible: true })
+                    throw new Exception("No insertion line during queue drag");
+                if (cancel)
+                {
+                    Capture(host, Path.Combine(output, "followup-drag.png"));
+                    host.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, Key.Escape)
+                        { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                }
+                await Input(0x202, false, end, after ? .8 : .2);
+                if (Field(panel, "_draggedFollowUp") is not null || Field(panel, "_followUpLine") is not null)
+                    throw new Exception("Queue drag did not release capture or insertion line");
+            }
+            finally { if (GetCapture() == source.Handle) ReleaseCapture(); SetKeyboardState(state); }
+            if (!cancel) await WaitUntilAsync(() => !start.IsLoaded, "Dropped row did not refresh");
+        }
+        try
+        {
+            await WaitUntilAsync(() => list.Children.Count == 3, "Restored rows missing");
+            var edit = Row(0).Children.OfType<Button>().Single(b => Equals(b.Content, "编辑"));
+            await Drag(0, 2, blocked: edit);
+            edit.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var editor = Descendants<TextBox>(Row(0)).Single();
+            editor.Text = questions[0] = "补充说明边界条件";
+            await Drag(0, 2, blocked: editor);
+            await Drag(2, 1, blocked: Label(2));
+            if (!editor.IsLoaded || editor.Text != questions[0]) throw new Exception("Dragging lost an unfinished queue edit");
+            Descendants<Button>(Row(0)).Single(b => Equals(b.Content, "保存")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await WaitUntilAsync(() => !editor.IsLoaded, "Edited queue did not refresh");
+            await Drag(2, 0, cancel: true);
+            if (!Label(0).Text.Contains(questions[0])) throw new Exception("Escape reordered the queue");
+            await Drag(2, 0);
+            if (!Label(0).Text.Contains(questions[2])) throw new Exception("Upward drop failed");
+            await Drag(1, 2, after: true);
+            await panel.SetProjectAsync(project);
+            var expected = questions.Reverse().ToArray();
+            if (!AiFollowUpQueue.Load(panel.Conversation).Items.Select(i => i.Prompt).SequenceEqual(expected) ||
+                Enumerable.Range(0, 3).Any(i => !Label(i).Text.Contains(expected[i])) || handler.Requests != 0)
+                throw new Exception("Reopened queue order or pause state changed");
+            handler.Release.TrySetResult();
+            ((Button)panel.FindName("ResumeQueueButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await WaitUntilAsync(() => handler.Requests >= 3 && !panel.HasActiveOperation && !(bool)Field(panel, "_queueDispatching")!,
+                "Reordered messages were not dispatched");
+            if (!panel.Conversation.Turns.Select(t => t.Prompt).SequenceEqual(expected) || handler.Bodies.Count != 3 ||
+                ((TextBox)panel.FindName("Composer")).Text != "稍后继续编辑" || list.Children.Count != 0)
+                throw new Exception("Reordered prompts, draft or dispatch count changed");
+            for (var i = 0; i < expected.Length; i++)
+            {
+                var content = JsonNode.Parse(handler.Bodies[i])!["input"]!.AsArray()
+                    .Last(item => item?["role"]?.ToString() == "user")!["content"]!.AsArray();
+                var text = string.Join("\n", content.Select(p => p?["text"]?.ToString()));
+                if (!text.Contains(expected[i]) || !text.Contains("SNAPSHOT_" + (2 - i)))
+                    throw new Exception("Reordered request separated a prompt from its attachment");
+            }
+            Console.WriteLine("PASS: queue mouse drag, cancel, reopen, original draft and three reordered requests with matching attachments.");
+        }
+        finally { handler.Release.TrySetResult(); host.Close(); }
+    }
+
     private static async Task CheckFollowUpPanelAsync(MainWindow owner, string output)
     {
         static void Check(bool ok, string message) { if (!ok) throw new Exception(message); }
         Window Host(AiPanel panel) => new() { Owner = owner, Width = 820, Height = 720, Content = panel,
             WindowStartupLocation = WindowStartupLocation.Manual, Left = owner.Left, Top = owner.Top, ShowActivated = owner.Left > -1000 };
         new AiCredentials { ApiKey = "fixture-not-real", UseApiKey = true }.Save();
+        await CheckAttachmentOnlyAsync(owner, output);
+        await CheckAttachmentVariantsAsync(owner, output);
+        await CheckQueueDragAsync(owner, output);
         var crashProject = Path.Combine(output, "followup-crash-recovery.tex");
         var crashBook = new AiNotebook();
         var crashQueue = AiFollowUpQueue.Load(crashBook.Active);
@@ -92,6 +356,11 @@ internal static partial class Program
                 panel.AddEntry(new AiEntry { Title = "引用", Question = "comment " + i, Sources = [new("fixture.tex", 1, 1, 0, "text " + i, "revision")] });
                 panel.AddEntry(new AiEntry { Title = "附件", EntryKind = "attachment", Files = [new("fixture" + i + ".txt", "text/plain", Convert.ToBase64String(Encoding.UTF8.GetBytes("file " + i)))] });
                 await CallAsync(panel, "AddFollowUpAsync", "queue");
+                var rows = ((StackPanel)panel.FindName("FollowUpItems")).Children.OfType<DockPanel>();
+                Check(rows.All(row => row.Children.OfType<Button>().Any(b => Equals(b.Content, "转为引导")) &&
+                      row.Children.OfType<Button>().All(b => b.Content is "转为引导" or "编辑" or "×") &&
+                      row.Children.OfType<TextBlock>().Single().Text.StartsWith("queued ")),
+                    "Active queue still shows reorder buttons or redundant waiting state");
             }
             composer.Text = "new draft";
             var book = (AiNotebook)Field(panel, "_book")!;

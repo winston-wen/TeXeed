@@ -1,0 +1,228 @@
+{
+  "date": "2026-12-15",
+  "environment": "KUMA, Windows 10.0.26300, .NET Desktop 10.0.7 Release win-x64, Ryzen 7 5700X, 192 DPI, ristretto, private desktop",
+  "mode": "--ai-turn-fold-benchmark",
+  "fixture": "Each fresh process runs MeasureFoldedHistoryAsync (820x760 DIP, 120 turns, warm-up plus seven measured samples), then CheckFoldGesturesAsync (620x850 DIP, 120 turns, warm-up plus five pairs). Same test source on both builds. The candidate composer layout leaves 21 individual rows visible instead of 22.",
+  "scope": "Loads, compact and split use ApplicationIdle, UI thread allocations and visible controls inside the panel. Gestures use native window messages. pressed is ms to settle after down. pressBytes covers down. ms measures outbound motion, return and release through three ApplicationIdle layout drains, excluding the deliberate 490 ms hold. uiBytes covers down through release including the hold. controls counts visible controls in the window. Native message dispatch and waiting are included. 0.6.42 does not act on the gesture.",
+  "builds": {
+    "old": "0.6.42 1e06b5a 90248CE8C04966D2EEB41F93E581F49FDB801D587F3494F2EAC28C8C6288CCF3",
+    "run": "0.6.43 working build 0AA7906888822770EAAF76767CCAB21D11F50D56136D4A980EF52187195CFB4D"
+  },
+  "captureProbe": "Separate instrumented working build with same input. GC.GetAllocatedBytesForCurrentThread deltas around each operation, in bytes: CaptureMouse, subscribe, unsubscribe, ReleaseMouseCapture. First pair is warm-up. No probe in timed comparisons.",
+  "captureProbeSamples": [
+    [17984,1528,760,11256],
+    [14464,1088,760,10416],
+    [14464,1088,760,10416],
+    [14464,1088,760,10416],
+    [14464,1088,760,10416],
+    [14464,1088,760,10416],
+    [14464,1088,760,10416],
+    [14464,1088,760,10368],
+    [14416,1088,760,10368],
+    [14416,1088,760,10368],
+    [14416,1088,760,10368],
+    [14416,1088,760,10368]
+  ],
+  "runs": {
+    "old1": {
+      "packedLoad": [
+        {"ms":3.9243,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":4.5946,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":4.6278,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":4.7763,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":4.0758,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":3.981,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":3.7326,"bytes":107992,"visibleTurns":1,"visibleControls":21}
+      ],
+      "individualLoad": [
+        {"ms":32.7926,"bytes":1398928,"visibleTurns":22,"visibleControls":22},
+        {"ms":41.3391,"bytes":1398328,"visibleTurns":22,"visibleControls":22},
+        {"ms":39.9321,"bytes":1399896,"visibleTurns":22,"visibleControls":22},
+        {"ms":44.7588,"bytes":1401064,"visibleTurns":22,"visibleControls":22},
+        {"ms":41.4832,"bytes":1398712,"visibleTurns":22,"visibleControls":22},
+        {"ms":39.8748,"bytes":1398064,"visibleTurns":22,"visibleControls":22},
+        {"ms":41.4928,"bytes":1399624,"visibleTurns":22,"visibleControls":22}
+      ],
+      "compact": [
+        {"ms":6.3936,"bytes":279760,"visibleTurns":1,"visibleControls":21},
+        {"ms":6.0041,"bytes":279760,"visibleTurns":1,"visibleControls":21},
+        {"ms":10.6173,"bytes":279896,"visibleTurns":1,"visibleControls":21},
+        {"ms":9.6271,"bytes":279760,"visibleTurns":1,"visibleControls":21},
+        {"ms":12.2846,"bytes":279760,"visibleTurns":1,"visibleControls":21},
+        {"ms":12.517,"bytes":279760,"visibleTurns":1,"visibleControls":21},
+        {"ms":11.1749,"bytes":279760,"visibleTurns":1,"visibleControls":21}
+      ],
+      "split": [
+        {"ms":39.5665,"bytes":1365120,"visibleTurns":22,"visibleControls":22},
+        {"ms":35.7061,"bytes":1366416,"visibleTurns":22,"visibleControls":22},
+        {"ms":56.2055,"bytes":1362768,"visibleTurns":22,"visibleControls":22},
+        {"ms":32.706,"bytes":1364088,"visibleTurns":22,"visibleControls":22},
+        {"ms":38.9445,"bytes":1364904,"visibleTurns":22,"visibleControls":22},
+        {"ms":27.5915,"bytes":1366080,"visibleTurns":22,"visibleControls":22},
+        {"ms":33.8521,"bytes":1367904,"visibleTurns":22,"visibleControls":22}
+      ],
+      "gestures": [
+        {"kind":"right","pair":1,"pressed":12.1566,"pressBytes":4976,"ms":46.9982,"uiBytes":43472,"ordinal":"[1]","controls":23},
+        {"kind":"left","pair":1,"pressed":27.3077,"pressBytes":4976,"ms":48.4436,"uiBytes":43472,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":2,"pressed":8.976,"pressBytes":4976,"ms":48.1286,"uiBytes":43472,"ordinal":"[1]","controls":23},
+        {"kind":"left","pair":2,"pressed":10.0557,"pressBytes":4976,"ms":46.79,"uiBytes":43408,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":3,"pressed":12.3176,"pressBytes":4976,"ms":47.7607,"uiBytes":43408,"ordinal":"[1]","controls":23},
+        {"kind":"left","pair":3,"pressed":8.817,"pressBytes":4976,"ms":48.1239,"uiBytes":43584,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":4,"pressed":15.807,"pressBytes":4976,"ms":61.0619,"uiBytes":43448,"ordinal":"[1]","controls":23},
+        {"kind":"left","pair":4,"pressed":22.6878,"pressBytes":4976,"ms":38.2661,"uiBytes":43408,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":5,"pressed":23.9058,"pressBytes":4976,"ms":45.1822,"uiBytes":43408,"ordinal":"[1]","controls":23},
+        {"kind":"left","pair":5,"pressed":4.3848,"pressBytes":4976,"ms":42.1527,"uiBytes":43408,"ordinal":"[1]","controls":23}
+      ]
+    },
+    "run1": {
+      "packedLoad": [
+        {"ms":3.6831,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":3.2207,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":5.2822,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":3.2751,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":5.1158,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":4.0425,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":6.1919,"bytes":107928,"visibleTurns":1,"visibleControls":21}
+      ],
+      "individualLoad": [
+        {"ms":36.218,"bytes":1346952,"visibleTurns":21,"visibleControls":22},
+        {"ms":34.8839,"bytes":1346448,"visibleTurns":21,"visibleControls":22},
+        {"ms":43.9354,"bytes":1348056,"visibleTurns":21,"visibleControls":22},
+        {"ms":37.0653,"bytes":1349184,"visibleTurns":21,"visibleControls":22},
+        {"ms":53.9475,"bytes":1345504,"visibleTurns":21,"visibleControls":22},
+        {"ms":45.4431,"bytes":1346272,"visibleTurns":21,"visibleControls":22},
+        {"ms":45.2376,"bytes":1347880,"visibleTurns":21,"visibleControls":22}
+      ],
+      "compact": [
+        {"ms":9.3417,"bytes":275064,"visibleTurns":1,"visibleControls":21},
+        {"ms":8.4665,"bytes":275064,"visibleTurns":1,"visibleControls":21},
+        {"ms":11.4453,"bytes":275064,"visibleTurns":1,"visibleControls":21},
+        {"ms":11.4939,"bytes":275064,"visibleTurns":1,"visibleControls":21},
+        {"ms":14.1989,"bytes":275064,"visibleTurns":1,"visibleControls":21},
+        {"ms":11.8692,"bytes":275064,"visibleTurns":1,"visibleControls":21},
+        {"ms":13.4432,"bytes":275064,"visibleTurns":1,"visibleControls":21}
+      ],
+      "split": [
+        {"ms":33.8341,"bytes":1313848,"visibleTurns":21,"visibleControls":22},
+        {"ms":46.4156,"bytes":1315048,"visibleTurns":21,"visibleControls":22},
+        {"ms":43.2963,"bytes":1311496,"visibleTurns":21,"visibleControls":22},
+        {"ms":51.1487,"bytes":1312088,"visibleTurns":21,"visibleControls":22},
+        {"ms":41.2184,"bytes":1313544,"visibleTurns":21,"visibleControls":22},
+        {"ms":38.6874,"bytes":1314744,"visibleTurns":21,"visibleControls":22},
+        {"ms":42.2595,"bytes":1311360,"visibleTurns":21,"visibleControls":22}
+      ],
+      "gestures": [
+        {"kind":"right","pair":1,"pressed":1.7703,"pressBytes":21648,"ms":45.8631,"uiBytes":289064,"ordinal":"[1 ~ 120]","controls":22},
+        {"kind":"left","pair":1,"pressed":1.5533,"pressBytes":21648,"ms":53.1735,"uiBytes":1476888,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":2,"pressed":1.0179,"pressBytes":21648,"ms":46.6834,"uiBytes":283648,"ordinal":"[1 ~ 120]","controls":22},
+        {"kind":"left","pair":2,"pressed":0.7214,"pressBytes":21648,"ms":62.4466,"uiBytes":1470288,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":3,"pressed":1.0194,"pressBytes":21648,"ms":46.7949,"uiBytes":274152,"ordinal":"[1 ~ 120]","controls":22},
+        {"kind":"left","pair":3,"pressed":0.6651,"pressBytes":21648,"ms":46.8369,"uiBytes":1446992,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":4,"pressed":0.855,"pressBytes":21648,"ms":31.5777,"uiBytes":273880,"ordinal":"[1 ~ 120]","controls":22},
+        {"kind":"left","pair":4,"pressed":0.5245,"pressBytes":21600,"ms":48.2816,"uiBytes":1446488,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":5,"pressed":0.5542,"pressBytes":21600,"ms":22.249,"uiBytes":274104,"ordinal":"[1 ~ 120]","controls":22},
+        {"kind":"left","pair":5,"pressed":1.2933,"pressBytes":21600,"ms":39.4454,"uiBytes":1446120,"ordinal":"[1]","controls":23}
+      ]
+    },
+    "run2": {
+      "packedLoad": [
+        {"ms":3.8305,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":3.5156,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":7.8867,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":3.9459,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":3.7175,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":3.3687,"bytes":107928,"visibleTurns":1,"visibleControls":21},
+        {"ms":4.1146,"bytes":107928,"visibleTurns":1,"visibleControls":21}
+      ],
+      "individualLoad": [
+        {"ms":32.403,"bytes":1346952,"visibleTurns":21,"visibleControls":22},
+        {"ms":47.8605,"bytes":1346448,"visibleTurns":21,"visibleControls":22},
+        {"ms":57.7762,"bytes":1348232,"visibleTurns":21,"visibleControls":22},
+        {"ms":38.333,"bytes":1349224,"visibleTurns":21,"visibleControls":22},
+        {"ms":38.1968,"bytes":1345504,"visibleTurns":21,"visibleControls":22},
+        {"ms":32.0956,"bytes":1346232,"visibleTurns":21,"visibleControls":22},
+        {"ms":47.076,"bytes":1347744,"visibleTurns":21,"visibleControls":22}
+      ],
+      "compact": [
+        {"ms":8.162,"bytes":275200,"visibleTurns":1,"visibleControls":21},
+        {"ms":12.3502,"bytes":275104,"visibleTurns":1,"visibleControls":21},
+        {"ms":11.4253,"bytes":275064,"visibleTurns":1,"visibleControls":21},
+        {"ms":12.1644,"bytes":275064,"visibleTurns":1,"visibleControls":21},
+        {"ms":9.666,"bytes":275064,"visibleTurns":1,"visibleControls":21},
+        {"ms":10.8608,"bytes":275104,"visibleTurns":1,"visibleControls":21},
+        {"ms":9.1771,"bytes":275064,"visibleTurns":1,"visibleControls":21}
+      ],
+      "split": [
+        {"ms":32.4706,"bytes":1313712,"visibleTurns":21,"visibleControls":22},
+        {"ms":40.9667,"bytes":1315008,"visibleTurns":21,"visibleControls":22},
+        {"ms":35.4758,"bytes":1311360,"visibleTurns":21,"visibleControls":22},
+        {"ms":33.7859,"bytes":1312048,"visibleTurns":21,"visibleControls":22},
+        {"ms":34.2658,"bytes":1313544,"visibleTurns":21,"visibleControls":22},
+        {"ms":34.825,"bytes":1314744,"visibleTurns":21,"visibleControls":22},
+        {"ms":29.222,"bytes":1311360,"visibleTurns":21,"visibleControls":22}
+      ],
+      "gestures": [
+        {"kind":"right","pair":1,"pressed":1.4749,"pressBytes":21648,"ms":31.1206,"uiBytes":288888,"ordinal":"[1 ~ 120]","controls":22},
+        {"kind":"left","pair":1,"pressed":0.8504,"pressBytes":21648,"ms":47.7002,"uiBytes":1477024,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":2,"pressed":0.8624,"pressBytes":21648,"ms":31.1966,"uiBytes":289120,"ordinal":"[1 ~ 120]","controls":22},
+        {"kind":"left","pair":2,"pressed":1.0248,"pressBytes":21648,"ms":62.9563,"uiBytes":1475760,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":3,"pressed":0.6347,"pressBytes":21648,"ms":29.6477,"uiBytes":289160,"ordinal":"[1 ~ 120]","controls":22},
+        {"kind":"left","pair":3,"pressed":1.0363,"pressBytes":21648,"ms":62.1943,"uiBytes":1431856,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":4,"pressed":0.7989,"pressBytes":21648,"ms":19.9201,"uiBytes":258880,"ordinal":"[1 ~ 120]","controls":22},
+        {"kind":"left","pair":4,"pressed":0.8553,"pressBytes":21600,"ms":48.5699,"uiBytes":1430104,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":5,"pressed":0.8368,"pressBytes":21600,"ms":21.8533,"uiBytes":258880,"ordinal":"[1 ~ 120]","controls":22},
+        {"kind":"left","pair":5,"pressed":1.0126,"pressBytes":21600,"ms":61.384,"uiBytes":1432184,"ordinal":"[1]","controls":23}
+      ]
+    },
+    "old2": {
+      "packedLoad": [
+        {"ms":5.7481,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":4.5529,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":4.7092,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":7.2932,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":4.5921,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":4.3567,"bytes":107992,"visibleTurns":1,"visibleControls":21},
+        {"ms":4.8751,"bytes":107992,"visibleTurns":1,"visibleControls":21}
+      ],
+      "individualLoad": [
+        {"ms":58.9931,"bytes":1398968,"visibleTurns":22,"visibleControls":22},
+        {"ms":36.0158,"bytes":1398328,"visibleTurns":22,"visibleControls":22},
+        {"ms":43.7666,"bytes":1400032,"visibleTurns":22,"visibleControls":22},
+        {"ms":49.2642,"bytes":1401512,"visibleTurns":22,"visibleControls":22},
+        {"ms":44.7422,"bytes":1398576,"visibleTurns":22,"visibleControls":22},
+        {"ms":43.1411,"bytes":1398024,"visibleTurns":22,"visibleControls":22},
+        {"ms":46.3126,"bytes":1399528,"visibleTurns":22,"visibleControls":22}
+      ],
+      "compact": [
+        {"ms":9.6368,"bytes":279760,"visibleTurns":1,"visibleControls":21},
+        {"ms":19.7168,"bytes":279760,"visibleTurns":1,"visibleControls":21},
+        {"ms":12.0896,"bytes":279760,"visibleTurns":1,"visibleControls":21},
+        {"ms":14.787,"bytes":279760,"visibleTurns":1,"visibleControls":21},
+        {"ms":10.8311,"bytes":279760,"visibleTurns":1,"visibleControls":21},
+        {"ms":14.5335,"bytes":279760,"visibleTurns":1,"visibleControls":21},
+        {"ms":10.1931,"bytes":279760,"visibleTurns":1,"visibleControls":21}
+      ],
+      "split": [
+        {"ms":41.3075,"bytes":1365120,"visibleTurns":22,"visibleControls":22},
+        {"ms":46.8243,"bytes":1366416,"visibleTurns":22,"visibleControls":22},
+        {"ms":48.8709,"bytes":1362768,"visibleTurns":22,"visibleControls":22},
+        {"ms":44.8522,"bytes":1363736,"visibleTurns":22,"visibleControls":22},
+        {"ms":42.2356,"bytes":1364944,"visibleTurns":22,"visibleControls":22},
+        {"ms":47.0961,"bytes":1366216,"visibleTurns":22,"visibleControls":22},
+        {"ms":38.2885,"bytes":1367904,"visibleTurns":22,"visibleControls":22}
+      ],
+      "gestures": [
+        {"kind":"right","pair":1,"pressed":12.5419,"pressBytes":4976,"ms":47.7445,"uiBytes":43512,"ordinal":"[1]","controls":23},
+        {"kind":"left","pair":1,"pressed":4.0425,"pressBytes":4976,"ms":63.8196,"uiBytes":43512,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":2,"pressed":26.5775,"pressBytes":4976,"ms":46.7091,"uiBytes":43408,"ordinal":"[1]","controls":23},
+        {"kind":"left","pair":2,"pressed":12.3531,"pressBytes":4976,"ms":47.0615,"uiBytes":43408,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":3,"pressed":28.6926,"pressBytes":5152,"ms":48.4704,"uiBytes":43624,"ordinal":"[1]","controls":23},
+        {"kind":"left","pair":3,"pressed":7.0451,"pressBytes":4976,"ms":63.1465,"uiBytes":43448,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":4,"pressed":10.7514,"pressBytes":4976,"ms":46.9069,"uiBytes":43408,"ordinal":"[1]","controls":23},
+        {"kind":"left","pair":4,"pressed":28.5779,"pressBytes":4976,"ms":63.0959,"uiBytes":43408,"ordinal":"[1]","controls":23},
+        {"kind":"right","pair":5,"pressed":29.6645,"pressBytes":5152,"ms":63.9043,"uiBytes":43624,"ordinal":"[1]","controls":23},
+        {"kind":"left","pair":5,"pressed":13.6494,"pressBytes":4976,"ms":63.7864,"uiBytes":43408,"ordinal":"[1]","controls":23}
+      ]
+    }
+  }
+}

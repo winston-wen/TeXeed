@@ -127,7 +127,7 @@ public sealed class AiTurnView : StackPanel
                 if (!Equals(FoldGroupHint.Content, hint))
                 {
                     FoldGroupHint.Content = hint;
-                    FoldGroupHint.ToolTip = group ? "双击展开为逐条折叠" : "双击收纳这段连续折叠";
+                    FoldGroupHint.ToolTip = group ? "双击或长按后左右轻抖，展开为逐条折叠" : "双击或长按后左右轻抖，收纳这段连续折叠";
                 }
                 FoldGroupHint.Visibility = Visibility.Visible;
             }
@@ -203,6 +203,9 @@ public sealed class AiTurnView : StackPanel
         {
             e.Handled = true;
             if (e.ClickCount == 2) FoldGroupRequested?.Invoke(hint);
+            else if (e.ClickCount == 1 && e.StylusDevice is null && LeftOnly(e) && Mouse.Captured is null &&
+                Window.GetWindow(hint) is { IsActive: true } host)
+                TrackFoldGesture(host, hint, e);
         };
         hint.PreviewKeyDown += (_, e) =>
         {
@@ -214,6 +217,61 @@ public sealed class AiTurnView : StackPanel
         Grid.SetColumn(hint, 2);
         row.Children.Add(hint);
         return hint;
+    }
+    private static bool LeftOnly(MouseEventArgs e) => e.LeftButton == MouseButtonState.Pressed &&
+        e.RightButton == MouseButtonState.Released && e.MiddleButton == MouseButtonState.Released &&
+        e.XButton1 == MouseButtonState.Released && e.XButton2 == MouseButtonState.Released;
+
+    // Only track a press that started on the hint. Use window DIPs and input timestamps
+    // so a layout pass or a delayed dispatcher callback cannot produce the gesture.
+    private void TrackFoldGesture(Window host, Button hint, MouseButtonEventArgs down)
+    {
+        var origin = down.GetPosition(host);
+        var start = down.Timestamp;
+        var action = hint.Content;
+        var movedOut = false;
+        if (!hint.CaptureMouse()) return;
+        hint.PreviewMouseMove += Move;
+        hint.LostMouseCapture += Cancel;
+        hint.Unloaded += Cancel;
+        host.PreviewMouseDown += Cancel;
+        host.PreviewMouseUp += Cancel;
+        host.PreviewMouseWheel += Cancel;
+        host.PreviewKeyDown += Cancel;
+        host.PreviewLostKeyboardFocus += Cancel;
+        host.Deactivated += Cancel;
+
+        void Cancel(object? sender, EventArgs e)
+        {
+            hint.PreviewMouseMove -= Move;
+            hint.LostMouseCapture -= Cancel;
+            hint.Unloaded -= Cancel;
+            host.PreviewMouseDown -= Cancel;
+            host.PreviewMouseUp -= Cancel;
+            host.PreviewMouseWheel -= Cancel;
+            host.PreviewKeyDown -= Cancel;
+            host.PreviewLostKeyboardFocus -= Cancel;
+            host.Deactivated -= Cancel;
+            if (hint.IsMouseCaptured) hint.ReleaseMouseCapture();
+        }
+        void Move(object sender, MouseEventArgs e)
+        {
+            var elapsed = unchecked((uint)(e.Timestamp - start));
+            var delta = e.GetPosition(host) - origin;
+            var atStart = delta.LengthSquared <= 4 * 4;
+            if (!LeftOnly(e) || !hint.IsVisible || hint != FoldGroupHint || hint.Content != action ||
+                elapsed > 800 || Math.Abs(delta.X) > 28 || Math.Abs(delta.Y) > 8 || elapsed < 450 && !atStart)
+            {
+                Cancel(sender, e);
+                return;
+            }
+            if (elapsed < 450) return;
+            if (Math.Abs(delta.X) >= 8) movedOut = true;
+            if (!movedOut || !atStart) return;
+            Cancel(sender, e);
+            e.Handled = true;
+            FoldGroupRequested?.Invoke(hint);
+        }
     }
     private void Build()
     {

@@ -17,7 +17,13 @@
      <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"><ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="Chrome" Background="Transparent" CornerRadius="5"/><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Hover}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template></ToggleButton>
      <ContentPresenter x:Name="SelectionDisplay" Margin="{TemplateBinding Padding}" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" IsHitTestVisible="False" VerticalAlignment="Center"/>
      <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False"><Border Background="{DynamicResource EditorBackground}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="5" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320"><ScrollViewer><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer></Border></Popup>
-    </Grid><ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger></ControlTemplate.Triggers>
+   </Grid><ControlTemplate.Triggers>
+    <Trigger Property="HasItems" Value="False">
+     <Setter TargetName="SelectionDisplay" Property="ContentTemplate" Value="{x:Null}"/>
+     <Setter TargetName="SelectionDisplay" Property="Content" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+    </Trigger>
+    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+   </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
   <DataTemplate x:Key="SegmentTemplate">
@@ -52,7 +58,14 @@
     </StackPanel>
    </ItemsControl>
   </Grid>
-  <StackPanel Grid.Row="2"><TextBlock x:Name="FontFallbackNotice" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" Margin="26,4,22,0"/><TextBlock x:Name="StatusText" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" MaxHeight="44" Margin="26,4,22,0" Text="" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock></StackPanel>
+  <StackPanel Grid.Row="2"><TextBlock x:Name="FontFallbackNotice" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" Margin="26,4,22,0"/><TextBlock x:Name="StatusText" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" MaxHeight="44" Margin="26,4,22,0" Text="" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,3,0,0">
+      <StackPanel x:Name="ComposerReferences" Margin="21,2,15,2" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+       <Button x:Name="EntriesButton" Height="24" FontSize="13" Content="引用 · 0" Click="Entries_Click" Margin="6,0,0,0" Padding="5,0" BorderThickness="0" Foreground="{DynamicResource Muted}"/>
+       <Button x:Name="AttachmentsButton" Height="24" FontSize="13" Content="附件 · 0" Click="Attachments_Click" Margin="6,0,0,0" Padding="5,0" BorderThickness="0" Foreground="{DynamicResource Muted}"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
   <Border x:Name="ComposerBorder" Grid.Row="3" BorderThickness="0,1,0,0" Background="{DynamicResource ChatQuestionBackground}" Padding="21,0,15,0">
    <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="{DynamicResource Guide}"/><Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource ChatFocus}"/></Trigger></Style.Triggers></Style></Border.Style>
    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -68,23 +81,22 @@
     </Grid>
     <Thumb x:Name="ComposerResize" Grid.Row="1" VerticalAlignment="Top" Height="4" Cursor="SizeNS" DragDelta="ComposerResize_DragDelta" AutomationProperties.Name="调整编辑栏高度"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"/></ControlTemplate></Thumb.Template></Thumb>
     <Border Grid.Row="2" BorderThickness="0" Margin="0" Padding="11,4,11,11" x:Name="ComposerToolbar" TextElement.FontSize="13" TextElement.Foreground="{DynamicResource Muted}">
-     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <Button x:Name="AddButton" Click="Options_Click" Style="{StaticResource ComposerIcon}" ToolTip="添加圈点与对话操作" Margin="0,0,8,0" AutomationProperties.Name="添加圈点与对话操作">
+     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel x:Name="ComposerChoices" Orientation="Horizontal">
+       <Button x:Name="AddButton" Click="Options_Click" Style="{StaticResource ComposerIcon}" ToolTip="添加附件与 AI 设置" Margin="0,0,8,0" AutomationProperties.Name="添加附件与 AI 设置">
        <Path Data="M 8,1 V 15 M 1,8 H 15" Width="16" Height="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-       <Button.ContextMenu><ContextMenu><MenuItem Header="上传文件" ToolTip="保存文本、图片或 PDF 的内容快照。" Click="AttachFiles_Click"/><MenuItem Header="引用文件" ToolTip="引用文件路径，按需读取当前内容。" Click="ReferenceFiles_Click"/><MenuItem Header="引用文件夹" ToolTip="引用文件夹路径，按需查看目录和读取当前文件。" Click="AttachFolder_Click"/><Separator/><MenuItem Header="添加圈点说明" Click="Add_Click"/><MenuItem Header="全选圈点" Click="SelectAll_Click"/><MenuItem Header="清理已完成圈点" Click="ClearDone_Click"/><Separator/><MenuItem Header="刷新模型" Click="RefreshModels_Click"/><MenuItem Header="AI 设置" Click="Settings_Click"/></ContextMenu></Button.ContextMenu>
+       <Button.ContextMenu><ContextMenu><MenuItem Header="上传文件" ToolTip="保存文本、图片或 PDF 的内容快照。" Click="AttachFiles_Click"/><MenuItem Header="引用文件" ToolTip="引用文件路径，按需读取当前内容。" Click="ReferenceFiles_Click"/><MenuItem Header="引用文件夹" ToolTip="引用文件夹路径，按需查看目录和读取当前文件。" Click="AttachFolder_Click"/><Separator/><MenuItem Header="刷新模型" Click="RefreshModels_Click"/><MenuItem Header="AI 设置" Click="Settings_Click"/></ContextMenu></Button.ContextMenu>
       </Button>
-      <ComboBox x:Name="PermissionPicker" Style="{StaticResource ComposerChoice}" Grid.Column="1" SelectionChanged="Permission_Changed" AutomationProperties.Name="会话权限"/>
-      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-       <Button x:Name="EntriesButton" Height="24" FontSize="13" Content="引用 · 0" Click="Entries_Click" Margin="6,0,0,0" Padding="5,0" BorderThickness="0" Foreground="{DynamicResource Muted}"/>
-       <Button x:Name="AttachmentsButton" Height="24" FontSize="13" Content="附件 · 0" Click="Attachments_Click" Margin="6,0,0,0" Padding="5,0" BorderThickness="0" Foreground="{DynamicResource Muted}"/>
+       <ComboBox x:Name="PermissionPicker" Style="{StaticResource ComposerChoice}" SelectionChanged="Permission_Changed" AutomationProperties.Name="会话权限"/>
+       <ComboBox x:Name="EffortPicker" Style="{StaticResource ComposerChoice}" IsEnabled="{Binding IsEnabled, ElementName=ModelControls}" SelectionChanged="ChatEffort_Changed" ToolTip="推理强度" AutomationProperties.Name="AI 推理强度" Margin="5,0,0,0"/>
       </StackPanel>
-      <Grid x:Name="ModelControls" Grid.Column="3" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-       <TextBlock x:Name="ContextUsageText" Text="—" FontSize="11" Foreground="{DynamicResource Muted}" Margin="8,0,7,0" VerticalAlignment="Center" AutomationProperties.Name="上下文使用百分比"/>
-       <TextBlock x:Name="WorkspaceText" Grid.Column="1" Text="未登录" Foreground="{DynamicResource Muted}" Margin="0,0,7,0" VerticalAlignment="Center" MaxWidth="118" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
-       <ComboBox x:Name="ModelPicker" Style="{StaticResource ComposerChoice}" Grid.Column="2" SelectionChanged="ChatModel_Changed" ToolTip="选择模型" AutomationProperties.Name="AI 对话模型" MinWidth="90" MaxWidth="190"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
-       <ComboBox x:Name="EffortPicker" Style="{StaticResource ComposerChoice}" Grid.Column="3" SelectionChanged="ChatEffort_Changed" ToolTip="推理强度" AutomationProperties.Name="AI 推理强度" Margin="5,0,0,0"/>
+      <Grid x:Name="ModelControls" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <Path x:Name="DisconnectedIcon" Width="16" Height="16" VerticalAlignment="Center" Stroke="{DynamicResource Muted}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M 8,4 L 10,2 A 3,3 0 0 1 14,6 L 12,8 M 4,8 L 2,10 A 3,3 0 0 0 6,14 L 8,12 M 2,2 L 14,14 M 5,1 L 5,3 M 1,5 L 3,5" ToolTip="未激活连接" AutomationProperties.Name="未激活连接"/>
+       <TextBlock x:Name="ContextUsageText" Grid.Column="1" Text="—" FontSize="11" Foreground="{DynamicResource Muted}" Margin="8,0,7,0" VerticalAlignment="Center" AutomationProperties.Name="上下文使用百分比"/>
+       <TextBlock x:Name="WorkspaceText" Grid.Column="2" Foreground="{DynamicResource Muted}" Margin="0,0,7,0" VerticalAlignment="Center" MaxWidth="118" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+       <ComboBox x:Name="ModelPicker" Style="{StaticResource ComposerChoice}" Grid.Column="3" Tag="选择模型" SelectionChanged="ChatModel_Changed" ToolTip="选择模型" AutomationProperties.Name="AI 对话模型" MaxWidth="190"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
       </Grid>
-      <Grid x:Name="SendControls" Grid.Column="4" Margin="8,0,0,0">
+      <Grid x:Name="SendControls" Grid.Column="2" Margin="8,0,0,0">
        <Button x:Name="SubmitButton" Click="Submit_Click" ToolTip="发送 · Ctrl+Enter" AutomationProperties.Name="发送问题" Background="{DynamicResource ChatFocus}" Foreground="{DynamicResource EditorBackground}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource ComposerIcon}"><Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></Button.Style><Path Data="M 8,15 V 1 M 2,7 L 8,1 14,7" Width="14" Height="14" Stretch="Uniform" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Button>
        <Button x:Name="StopButton" Click="Stop_Click" ToolTip="停止回答" AutomationProperties.Name="停止回答" Background="{DynamicResource ChatFocus}" IsEnabled="False"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource ComposerIcon}"><Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></Button.Style><Rectangle Width="9" Height="9" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource EditorBackground}"/></Button>
       </Grid>

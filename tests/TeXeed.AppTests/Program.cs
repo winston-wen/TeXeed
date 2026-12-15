@@ -27,6 +27,31 @@ internal static partial class Program
         var output = outputArgument >= 0 && outputArgument + 1 < args.Length
             ? Path.GetFullPath(args[outputArgument + 1]) : Path.Combine(root, "artifacts", "ui-check");
         Directory.CreateDirectory(output);
+        var matchReader = args.Contains("--match-reader-viewport") ? " --match-reader-viewport" : "";
+        if (args.Contains("--ai-reading-restore-perf-only"))
+        {
+            var widthOption = args.Contains("--standard-reader") ? "" : " --narrow-reader";
+            RunOnInputDesktopAsync("AI reading restore benchmark", "--ai-lazy-storage-native --measure-reading-restore" + widthOption + matchReader, output).GetAwaiter().GetResult();
+            return 0;
+        }
+        if (args.Contains("--ai-lazy-storage-only"))
+        {
+            RunOnInputDesktopAsync("AI project reopen", "--ai-lazy-storage-native" + matchReader, Path.Combine(output, "standard")).GetAwaiter().GetResult();
+            RunOnInputDesktopAsync("AI project reopen at 1200 DIP", "--ai-lazy-storage-native --narrow-reader" + matchReader, Path.Combine(output, "narrow")).GetAwaiter().GetResult();
+            return 0;
+        }
+        if (args.Contains("--ai-turn-fold-only") || args.Contains("--ai-turn-fold-benchmark"))
+        {
+            var sample = args.Contains("--ai-turn-fold-benchmark") ? " --sample-folds" : "";
+            RunOnInputDesktopAsync("AI turn folds", "--ai-turn-fold-native" + sample, output).GetAwaiter().GetResult();
+            return 0;
+        }
+        if (args.Contains("--pdf-temporary-colors-only") || args.Contains("--pdf-temporary-colors-benchmark"))
+        {
+            var sample = args.Contains("--pdf-temporary-colors-benchmark") ? " --sample-colors" : "";
+            RunOnInputDesktopAsync("Temporary PDF page colors", "--pdf-temporary-colors-native" + sample, output).GetAwaiter().GetResult();
+            return 0;
+        }
         if (args.Contains("--preview-tab-state-only"))
         {
             RunOnInputDesktopAsync("Preview tab zoom and current page", "--preview-tab-state", output).GetAwaiter().GetResult();
@@ -71,9 +96,10 @@ internal static partial class Program
         }
         if (args.Contains("--preview-tab-state") || args.Contains("--preview-tab-state-baseline") || args.Contains("--mixed-dock-rows-native") || args.Contains("--mixed-dock-native") || args.Contains("--preview-grid-native") || args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native") ||
             args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native") ||
-            args.Contains("--drag-scroll-native") || args.Contains("--drag-scroll-baseline-native") || args.Contains("--bidirectional-follow-native"))
+            args.Contains("--ai-lazy-storage-native") || args.Contains("--ai-storage-reopen") || args.Contains("--ai-turn-fold-native") ||
+            args.Contains("--pdf-temporary-colors-native") || args.Contains("--drag-scroll-native") || args.Contains("--drag-scroll-baseline-native") || args.Contains("--bidirectional-follow-native"))
         {
-            var log = new StreamWriter(Path.Combine(output, "input.log")) { AutoFlush = true };
+            var log = new StreamWriter(Path.Combine(output, args.Contains("--ai-storage-reopen") ? "fresh.log" : "input.log")) { AutoFlush = true };
             Console.SetOut(log);
             Console.SetError(log);
         }
@@ -116,6 +142,11 @@ internal static partial class Program
                     result = 0; return;
                 }
                 await Task.Delay(200);
+                if (args.Contains("--pdf-temporary-colors-native"))
+                {
+                    await CheckTemporaryPdfColorsAsync(window, output, args.Contains("--sample-colors"));
+                    await CloseAndObserveAsync(window, "temporary PDF colors"); result = 0; return;
+                }
                 if (args.Contains("--markdown-document-native"))
                 {
                     await CheckMarkdownDocumentAsync(window, output);
@@ -132,9 +163,10 @@ internal static partial class Program
                     await CheckReaderViewportResizeAsync(window, output);
                     await CloseAndObserveAsync(window, "AI reader viewport resizing"); result = 0; return;
                 }
-                if (args.Contains("--ai-turn-fold-only"))
+                if (args.Contains("--ai-turn-fold-native"))
                 {
-                    await CheckAiTurnFoldingAsync(window, output);
+                    if (args.Contains("--sample-folds")) await MeasureFoldedHistoryAsync(window, output);
+                    await CheckAiTurnFoldingAsync(window, output, args.Contains("--sample-folds"));
                     await CloseAndObserveAsync(window, "AI turn folds"); result = 0; return;
                 }
                 if (args.Contains("--revision-editor-native"))
@@ -342,12 +374,19 @@ internal static partial class Program
                     await CheckAiHeadingAxisAsync(window, output, args.Contains("--assert-heading-axis"));
                     await CloseAndObserveAsync(window, "AI heading marker alignment"); result = 0; return;
                 }
+                if (args.Contains("--ai-lazy-storage-native") || args.Contains("--ai-storage-reopen"))
+                {
+                    var narrow = args.Contains("--narrow-reader");
+                    window.Width = Math.Min(narrow ? 1200 : 1440, SystemParameters.VirtualScreenWidth);
+                    window.Height = Math.Min(narrow ? 800 : 900, SystemParameters.VirtualScreenHeight);
+                    window.UpdateLayout();
+                }
                 if (args.Contains("--ai-storage-reopen"))
                 {
                     await VerifyStorageInFreshWindow(window, output);
                     await CloseAndObserveAsync(window, "fresh process restore"); result = 0; return;
                 }
-                if (args.Contains("--ai-lazy-storage-only"))
+                if (args.Contains("--ai-lazy-storage-native"))
                 {
                     await CheckLazyConversationStorageAsync(window, output);
                     await CloseAndObserveAsync(window, "lazy conversation storage"); result = 0; return;

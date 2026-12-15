@@ -1,0 +1,309 @@
+{
+  "date": "2026-12-15",
+  "environment": "KUMA, Windows 10.0.26300.10251, .NET Desktop 10.0.7, Release win-x64, private WPF desktops, scroll wheel set to 3 lines per notch.",
+  "mode": "--ai-reading-restore-perf-only [--standard-reader] --output <new folder>",
+  "fixture": "CheckLazyConversationStorageAsync. Five 100-turn conversations, each answer 5 x 200 Chinese characters. Restore two side-by-side expanded conversations with drafts after 115 and 206 wheel events (delta -360), while a SQL view forbids reading the other three bodies.",
+  "method": "Two warm-up and seven measured project reopens in each process. Each run restores a byte-identical pair of saved positions. ms and bytes cover OpenAsync through ApplicationIdle, including queued restoration. bytes are managed allocations on the UI thread. controls count controls visible in the window with positive clipped bounds. restored requires both readers to match the original turn, paragraph, character and coordinates (2 DIP tolerance).",
+  "save": "After one further wheel event and ApplicationIdle in the left reader, saveMs and saveBytes cover FlushPositionAsync through the next ApplicationIdle, including the atomic file write but excluding the debounce interval. The two older narrow-window builds start this save from a different position because reopen failed.",
+  "builds": {
+    "v35": "0.6.35 54f3be3, TeXeed.dll SHA256 F26EFDD0B5338CF9D59737A1E6AAD3DB1229C22A56F82073504E56ADDB74C5C6",
+    "v42": "0.6.42 1e06b5a, TeXeed.dll SHA256 309FBDE7A1E6E54234B7DC2715172E865FB95EE7E6224A7E62E04FE4E4E44921",
+    "fixed": "1e06b5a with only the reading restore changes, TeXeed.dll SHA256 71DB581DAD14FB6A47E783F6FDBD012383B3DF07D3EEF594718D47885A23E932"
+  },
+  "order": [
+    "narrow/v35",
+    "narrow/v42",
+    "narrow/fixed",
+    "standard/fixed",
+    "standard/v42",
+    "standard/v35"
+  ],
+  "narrow": {
+    "windowDip": [
+      1200,
+      800
+    ],
+    "chat1": {
+      "Turn": "1-9",
+      "Y": -1508.1533333333336,
+      "Paragraph": 817,
+      "Character": 135,
+      "TextX": 221,
+      "TextY": 159.43999999999977,
+      "Width": 429,
+      "Height": 513.0799999999999
+    },
+    "chat3": {
+      "Turn": "3-16",
+      "Y": -1494,
+      "Paragraph": 817,
+      "Character": 136,
+      "TextX": 221,
+      "TextY": 173.59333333333342,
+      "Width": 429,
+      "Height": 513.0799999999999
+    },
+    "v35": {
+      "matched": 0,
+      "median": { "ms": 406.4575, "bytes": 16819000, "controls": 90, "saveMs": 8.0227, "saveBytes": 5288 },
+      "samples": [
+        { "ms": 406.4575, "bytes": 16929728, "controls": 90, "restored": false, "saveMs": 8.2358, "saveBytes": 5288 },
+        { "ms": 413.7269, "bytes": 17002768, "controls": 90, "restored": false, "saveMs": 7.7811, "saveBytes": 5288 },
+        { "ms": 365.2845, "bytes": 16828064, "controls": 90, "restored": false, "saveMs": 7.9725, "saveBytes": 5288 },
+        { "ms": 392.8854, "bytes": 16722000, "controls": 90, "restored": false, "saveMs": 7.725, "saveBytes": 5288 },
+        { "ms": 407.6137, "bytes": 16819000, "controls": 90, "restored": false, "saveMs": 8.0227, "saveBytes": 5288 },
+        { "ms": 393.0314, "bytes": 16664096, "controls": 90, "restored": false, "saveMs": 8.371, "saveBytes": 5288 },
+        { "ms": 453, "bytes": 16782384, "controls": 90, "restored": false, "saveMs": 8.9145, "saveBytes": 5288 }
+      ]
+    },
+    "v42": {
+      "matched": 0,
+      "median": { "ms": 440.3818, "bytes": 16779112, "controls": 90, "saveMs": 8.1844, "saveBytes": 5288 },
+      "samples": [
+        { "ms": 440.3818, "bytes": 16825160, "controls": 90, "restored": false, "saveMs": 7.9438, "saveBytes": 5288 },
+        { "ms": 364.69, "bytes": 16681368, "controls": 90, "restored": false, "saveMs": 7.9529, "saveBytes": 5288 },
+        { "ms": 433.2559, "bytes": 16866824, "controls": 90, "restored": false, "saveMs": 7.8746, "saveBytes": 5288 },
+        { "ms": 487.7269, "bytes": 16864232, "controls": 90, "restored": false, "saveMs": 9.1706, "saveBytes": 5288 },
+        { "ms": 557.6524, "bytes": 16734352, "controls": 90, "restored": false, "saveMs": 16.8008, "saveBytes": 5288 },
+        { "ms": 503.2549, "bytes": 16760104, "controls": 90, "restored": false, "saveMs": 8.8176, "saveBytes": 5288 },
+        { "ms": 368.8457, "bytes": 16779112, "controls": 90, "restored": false, "saveMs": 8.1844, "saveBytes": 5288 }
+      ]
+    },
+    "fixed": {
+      "matched": 7,
+      "median": { "ms": 466.1381, "bytes": 19622632, "controls": 98, "saveMs": 7.9901, "saveBytes": 17568 },
+      "samples": [
+        { "ms": 474.3081, "bytes": 19681856, "controls": 98, "restored": true, "saveMs": 7.9901, "saveBytes": 17704 },
+        { "ms": 501.7666, "bytes": 19687968, "controls": 98, "restored": true, "saveMs": 8.2566, "saveBytes": 17568 },
+        { "ms": 411.0723, "bytes": 19707688, "controls": 98, "restored": true, "saveMs": 8.5079, "saveBytes": 17568 },
+        { "ms": 466.1381, "bytes": 19581912, "controls": 98, "restored": true, "saveMs": 7.6493, "saveBytes": 17568 },
+        { "ms": 440.3464, "bytes": 19622632, "controls": 98, "restored": true, "saveMs": 7.922, "saveBytes": 17568 },
+        { "ms": 463.2358, "bytes": 19491712, "controls": 98, "restored": true, "saveMs": 9.1141, "saveBytes": 17568 },
+        { "ms": 484.9686, "bytes": 19564872, "controls": 98, "restored": true, "saveMs": 7.9541, "saveBytes": 17568 }
+      ]
+    }
+  },
+  "standard": {
+    "windowDip": [
+      1440,
+      900
+    ],
+    "chat1": {
+      "Turn": "1-12",
+      "Y": -515.0533333333296,
+      "Paragraph": 409,
+      "Character": 111,
+      "TextX": 275,
+      "TextY": 204.36000000000365,
+      "Width": 549,
+      "Height": 639.0799999999999
+    },
+    "chat3": {
+      "Turn": "3-21",
+      "Y": -542.0000000000093,
+      "Paragraph": 409,
+      "Character": 135,
+      "TextX": 275,
+      "TextY": 205.53999999999064,
+      "Width": 549,
+      "Height": 639.0799999999999
+    },
+    "v35": {
+      "matched": 7,
+      "median": { "ms": 328.272, "bytes": 15439904, "controls": 90, "saveMs": 8.1342, "saveBytes": 5288 },
+      "samples": [
+        { "ms": 409.1637, "bytes": 15459176, "controls": 90, "restored": true, "saveMs": 7.2543, "saveBytes": 5288 },
+        { "ms": 381.4932, "bytes": 15525400, "controls": 90, "restored": true, "saveMs": 8.4523, "saveBytes": 5288 },
+        { "ms": 332.4284, "bytes": 15249896, "controls": 90, "restored": true, "saveMs": 7.9994, "saveBytes": 5288 },
+        { "ms": 316.4485, "bytes": 15355368, "controls": 90, "restored": true, "saveMs": 8.5969, "saveBytes": 5288 },
+        { "ms": 308.1451, "bytes": 15439904, "controls": 90, "restored": true, "saveMs": 8.1342, "saveBytes": 5288 },
+        { "ms": 328.272, "bytes": 15569552, "controls": 90, "restored": true, "saveMs": 7.2548, "saveBytes": 5288 },
+        { "ms": 325.4969, "bytes": 15313952, "controls": 90, "restored": true, "saveMs": 9.3036, "saveBytes": 5288 }
+      ]
+    },
+    "v42": {
+      "matched": 7,
+      "median": { "ms": 366.4539, "bytes": 15381744, "controls": 90, "saveMs": 8.7043, "saveBytes": 5288 },
+      "samples": [
+        { "ms": 366.4539, "bytes": 15432168, "controls": 90, "restored": true, "saveMs": 8.1489, "saveBytes": 5288 },
+        { "ms": 382.6589, "bytes": 15330528, "controls": 90, "restored": true, "saveMs": 8.7043, "saveBytes": 5288 },
+        { "ms": 341.7986, "bytes": 15381744, "controls": 90, "restored": true, "saveMs": 8.6959, "saveBytes": 5288 },
+        { "ms": 363.8693, "bytes": 15322368, "controls": 90, "restored": true, "saveMs": 10.8195, "saveBytes": 5288 },
+        { "ms": 292.4458, "bytes": 15363096, "controls": 90, "restored": true, "saveMs": 8.0478, "saveBytes": 5288 },
+        { "ms": 379.6678, "bytes": 15407448, "controls": 90, "restored": true, "saveMs": 11.4713, "saveBytes": 5328 },
+        { "ms": 441.327, "bytes": 15433296, "controls": 90, "restored": true, "saveMs": 38.5209, "saveBytes": 5288 }
+      ]
+    },
+    "fixed": {
+      "matched": 7,
+      "median": { "ms": 334.7499, "bytes": 15451728, "controls": 90, "saveMs": 9.7212, "saveBytes": 53656 },
+      "samples": [
+        { "ms": 332.6443, "bytes": 15514144, "controls": 90, "restored": true, "saveMs": 9.0583, "saveBytes": 53656 },
+        { "ms": 335.9226, "bytes": 15523760, "controls": 90, "restored": true, "saveMs": 8.2578, "saveBytes": 53656 },
+        { "ms": 322.4604, "bytes": 15251872, "controls": 90, "restored": true, "saveMs": 9.8505, "saveBytes": 53656 },
+        { "ms": 326.7002, "bytes": 15365480, "controls": 90, "restored": true, "saveMs": 9.7757, "saveBytes": 53792 },
+        { "ms": 334.7499, "bytes": 15451728, "controls": 90, "restored": true, "saveMs": 16.5534, "saveBytes": 53656 },
+        { "ms": 369.7898, "bytes": 15585784, "controls": 90, "restored": true, "saveMs": 9.4509, "saveBytes": 53656 },
+        { "ms": 336.0227, "bytes": 15329952, "controls": 90, "restored": true, "saveMs": 9.7212, "saveBytes": 53696 }
+      ]
+    }
+  },
+  "layout": {
+    "build": "0.6.43 working tree with the references toolbar, TeXeed.dll SHA256 0AA7906888822770EAAF76767CCAB21D11F50D56136D4A980EF52187195CFB4D",
+    "method": "Same fixture and measurement as above. narrow and standard use the original window dimensions. matched cases add --match-reader-viewport to recover the original reading area at a different window height. Measurements were taken serially while other development work was in progress.",
+    "order": [
+      "narrow",
+      "matched-narrow",
+      "standard",
+      "matched-standard"
+    ],
+    "narrow": {
+      "windowDip": [
+        1200,
+        800
+      ],
+      "chat1": {
+        "Turn": "1-9",
+        "Y": -1508.1533333333336,
+        "Paragraph": 817,
+        "Character": 135,
+        "TextX": 221,
+        "TextY": 159.43999999999977,
+        "Width": 429,
+        "Height": 507.08
+      },
+      "chat3": {
+        "Turn": "3-16",
+        "Y": -1494,
+        "Paragraph": 817,
+        "Character": 118,
+        "TextX": 221,
+        "TextY": 145.46666666666664,
+        "Width": 429,
+        "Height": 507.08
+      },
+      "matched": 7,
+      "median": { "ms": 511.2181, "bytes": 19527832, "controls": 98, "saveMs": 8.5478, "saveBytes": 17568 },
+      "samples": [
+        { "ms": 521.224, "bytes": 19552152, "controls": 98, "restored": true, "saveMs": 8.1715, "saveBytes": 17568 },
+        { "ms": 450.253, "bytes": 19523080, "controls": 98, "restored": true, "saveMs": 8.8012, "saveBytes": 17568 },
+        { "ms": 530.1943, "bytes": 19529040, "controls": 98, "restored": true, "saveMs": 8.5478, "saveBytes": 17568 },
+        { "ms": 511.2181, "bytes": 19466336, "controls": 98, "restored": true, "saveMs": 8.897, "saveBytes": 17568 },
+        { "ms": 485.8746, "bytes": 19527832, "controls": 98, "restored": true, "saveMs": 8.022, "saveBytes": 17608 },
+        { "ms": 546.9025, "bytes": 19698912, "controls": 98, "restored": true, "saveMs": 9.7364, "saveBytes": 17568 },
+        { "ms": 483.6603, "bytes": 19396864, "controls": 98, "restored": true, "saveMs": 8.093, "saveBytes": 17608 }
+      ]
+    },
+    "matched-narrow": {
+      "windowDip": [
+        1200,
+        806
+      ],
+      "chat1": {
+        "Turn": "1-9",
+        "Y": -1508.1533333333336,
+        "Paragraph": 817,
+        "Character": 135,
+        "TextX": 221,
+        "TextY": 159.43999999999977,
+        "Width": 429,
+        "Height": 513.0799999999999
+      },
+      "chat3": {
+        "Turn": "3-16",
+        "Y": -1494,
+        "Paragraph": 817,
+        "Character": 136,
+        "TextX": 221,
+        "TextY": 173.59333333333342,
+        "Width": 429,
+        "Height": 513.0799999999999
+      },
+      "matched": 7,
+      "median": { "ms": 550.5045, "bytes": 19618152, "controls": 98, "saveMs": 8.4078, "saveBytes": 17568 },
+      "samples": [
+        { "ms": 552.0499, "bytes": 19696200, "controls": 98, "restored": true, "saveMs": 8.7267, "saveBytes": 17568 },
+        { "ms": 548.5094, "bytes": 19618152, "controls": 98, "restored": true, "saveMs": 8.9122, "saveBytes": 17568 },
+        { "ms": 545.4857, "bytes": 19634416, "controls": 98, "restored": true, "saveMs": 8.094, "saveBytes": 17608 },
+        { "ms": 550.5045, "bytes": 19611088, "controls": 98, "restored": true, "saveMs": 11.0018, "saveBytes": 17568 },
+        { "ms": 560.3795, "bytes": 19634120, "controls": 98, "restored": true, "saveMs": 7.8555, "saveBytes": 17608 },
+        { "ms": 545.2145, "bytes": 19601216, "controls": 98, "restored": true, "saveMs": 8.4078, "saveBytes": 17568 },
+        { "ms": 585.0148, "bytes": 19577728, "controls": 98, "restored": true, "saveMs": 8.2477, "saveBytes": 17568 }
+      ]
+    },
+    "standard": {
+      "windowDip": [
+        1440,
+        900
+      ],
+      "chat1": {
+        "Turn": "1-12",
+        "Y": -515.0533333333296,
+        "Paragraph": 409,
+        "Character": 111,
+        "TextX": 275,
+        "TextY": 204.36000000000365,
+        "Width": 549,
+        "Height": 607.0799999999999
+      },
+      "chat3": {
+        "Turn": "3-21",
+        "Y": -542.0000000000093,
+        "Paragraph": 409,
+        "Character": 135,
+        "TextX": 275,
+        "TextY": 205.53999999999064,
+        "Width": 549,
+        "Height": 607.0799999999999
+      },
+      "matched": 7,
+      "median": { "ms": 383.2411, "bytes": 15422368, "controls": 90, "saveMs": 9.3635, "saveBytes": 53656 },
+      "samples": [
+        { "ms": 403.4116, "bytes": 15467664, "controls": 90, "restored": true, "saveMs": 9.6457, "saveBytes": 53656 },
+        { "ms": 383.2411, "bytes": 15544744, "controls": 90, "restored": true, "saveMs": 8.7633, "saveBytes": 53656 },
+        { "ms": 357.0494, "bytes": 15232616, "controls": 90, "restored": true, "saveMs": 9.9477, "saveBytes": 53656 },
+        { "ms": 369.2895, "bytes": 15312896, "controls": 90, "restored": true, "saveMs": 9.3635, "saveBytes": 53656 },
+        { "ms": 397.2296, "bytes": 15422368, "controls": 90, "restored": true, "saveMs": 8.3567, "saveBytes": 53656 },
+        { "ms": 385.157, "bytes": 15550664, "controls": 90, "restored": true, "saveMs": 9.1475, "saveBytes": 53656 },
+        { "ms": 313.3949, "bytes": 15294080, "controls": 90, "restored": true, "saveMs": 10.3384, "saveBytes": 53656 }
+      ]
+    },
+    "matched-standard": {
+      "windowDip": [
+        1440,
+        932
+      ],
+      "chat1": {
+        "Turn": "1-12",
+        "Y": -515.0533333333296,
+        "Paragraph": 409,
+        "Character": 111,
+        "TextX": 275,
+        "TextY": 204.36000000000365,
+        "Width": 549,
+        "Height": 639.0799999999999
+      },
+      "chat3": {
+        "Turn": "3-21",
+        "Y": -542.0000000000093,
+        "Paragraph": 409,
+        "Character": 135,
+        "TextX": 275,
+        "TextY": 205.53999999999064,
+        "Width": 549,
+        "Height": 639.0799999999999
+      },
+      "matched": 7,
+      "median": { "ms": 405.8627, "bytes": 15563360, "controls": 90, "saveMs": 9.8314, "saveBytes": 53656 },
+      "samples": [
+        { "ms": 475.8602, "bytes": 15566944, "controls": 90, "restored": true, "saveMs": 9.8314, "saveBytes": 53656 },
+        { "ms": 405.8627, "bytes": 15600040, "controls": 90, "restored": true, "saveMs": 10.3987, "saveBytes": 53656 },
+        { "ms": 507.3004, "bytes": 15367376, "controls": 90, "restored": true, "saveMs": 9.4759, "saveBytes": 53656 },
+        { "ms": 447.1575, "bytes": 15478424, "controls": 90, "restored": true, "saveMs": 10.1162, "saveBytes": 53696 },
+        { "ms": 341.7208, "bytes": 15563360, "controls": 90, "restored": true, "saveMs": 9.9396, "saveBytes": 53656 },
+        { "ms": 325.8259, "bytes": 15649656, "controls": 90, "restored": true, "saveMs": 8.5414, "saveBytes": 53656 },
+        { "ms": 302.3971, "bytes": 15380608, "controls": 90, "restored": true, "saveMs": 8.0069, "saveBytes": 53656 }
+      ]
+    }
+  }
+}

@@ -40,6 +40,17 @@ async function run() {
     assert.deepEqual(await page.locator('[data-fold-run="compact"]').evaluateAll(hints => hints.map(h => h.closest('.turn').id)), ['fold-4', 'fold-7']);
     assert.equal(await hint(12).count(), 0, 'A single collapsed turn needs no run control');
     assert.equal(await hint(5).count(), 0, 'Intermediate lines need no run control');
+    const prose = page.locator('#fold-3 .passage-body').first();
+    await prose.scrollIntoViewIfNeeded();
+    const textBox = await prose.boundingBox();
+    await page.mouse.move(textBox.x + 3, textBox.y + 10);
+    await page.mouse.down();
+    await page.waitForTimeout(480);
+    await page.mouse.move(textBox.x + 64, textBox.y + 10, { steps:5 });
+    await page.mouse.up();
+    assert((await page.evaluate(() => getSelection().toString())).length > 0, 'Long press in prose must allow text selection');
+    assert.deepEqual(await numbers(), ['[5]', '[6]', '[7]', '[8]', '[13]']);
+    await page.evaluate(() => getSelection().removeAllRanges());
     const checkLead = button => {
       const track = button.parentElement, style = getComputedStyle(track,'::before');
       const length = button.getBoundingClientRect().left - track.getBoundingClientRect().left;
@@ -56,6 +67,28 @@ async function run() {
     await line(4).scrollIntoViewIfNeeded();
     if (screenshot) await page.screenshot({ path: path.join(screenshot, 'individual.png') });
 
+    async function shake(target, delay, distance, back=true) {
+      const box = await target.boundingBox();
+      const x = box.x + box.width/2, top = box.y + box.height/2;
+      await page.mouse.move(x, top);
+      await page.mouse.down();
+      if (delay) await page.waitForTimeout(delay);
+      if (distance) await page.mouse.move(x + distance, top);
+      if (back) await page.mouse.move(x, top);
+      await page.mouse.up();
+    }
+    const separate = await numbers();
+    await shake(hint(4), 0, 12);
+    await shake(hint(4), 480, 0);
+    await shake(hint(4), 480, 16, false);
+    await shake(hint(4), 480, 40);
+    await shake(line(5), 480, 12);
+    assert.deepEqual(await numbers(), separate, 'Short motion, holding still, dragging and dividers must not compact a run');
+    await shake(hint(4), 480, 12);
+    assert.deepEqual(await numbers(), ['[5 ~ 8]', '[13]'], 'Hold and shake the run hint to compact');
+    await shake(hint(4), 480, -12);
+    assert.deepEqual(await numbers(), separate, 'Hold and shake to return to individually folded rows');
+    assert.equal(await page.locator('#composer').inputValue(), '不随折叠变化的未发送草稿');
     await page.evaluate(() => { window.unchangedTurn = $('fold-3'); });
     await hint(7).click();
     assert.deepEqual(await numbers(), ['[5]', '[6]', '[7]', '[8]', '[13]'], 'Single click on either hint must not change the group');

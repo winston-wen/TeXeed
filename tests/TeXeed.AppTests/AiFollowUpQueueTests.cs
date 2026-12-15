@@ -59,6 +59,18 @@ internal static partial class Program
         Assert(ordered.MarkDispatching([history.Id], "turn") && ordered.Complete([history.Id]), "Fixture history setup failed");
         Assert(ordered.Move(b.Id, -1) && ordered.NextQueued()!.Id == b.Id, "Moving a queued item must skip invisible accepted history");
         Assert(ordered.MarkDispatching([a.Id], "turn") && !ordered.Move(b.Id, 1), "Moving must not cross an in-flight message");
+        var c = ordered.Enqueue("queue", "c", []);
+        var d = ordered.Enqueue("queue", "d", []);
+        var e = ordered.Enqueue("queue", "e", []);
+        Assert(!ordered.MoveRelative(b.Id, e.Id, true) && !ordered.MoveRelative(a.Id, c.Id, true), "Dragging crossed a dispatch");
+        Assert(ordered.MarkUnknown([a.Id], "unknown") && !ordered.MoveRelative(c.Id, b.Id, false), "Dragging crossed an unknown result");
+        Assert(ordered.Retry(a.Id) && ordered.MarkDispatching([a.Id], "turn") && ordered.MarkFailed([a.Id], "failed") &&
+            !ordered.MoveRelative(b.Id, d.Id, false), "Dragging crossed a failure");
+        Assert(ordered.MoveRelative(e.Id, c.Id, false) && ordered.MoveRelative(c.Id, d.Id, true), "Multi-row move failed");
+        Assert(!ordered.MoveRelative(e.Id, "stale", true) && !ordered.MoveRelative("stale", b.Id, false) &&
+            !ordered.MoveRelative(d.Id, d.Id, true) && !ordered.MoveRelative(c.Id, d.Id, true), "Invalid drop changed the queue");
+        Assert(ordered.Items.Select(i => i.Id).SequenceEqual([b.Id, a.Id, e.Id, d.Id, c.Id]) && ordered.IsPaused &&
+            ordered.History.Single().Id == history.Id, "Reordering corrupted the queue, pause or accepted steering history");
         var different = new AiConversation();
         Assert(AiFollowUpQueue.Load(different).Items.Count == 0, "Queues must be conversation isolated");
         try { queue.Store(different); throw new Exception("Writing to another conversation was allowed"); }

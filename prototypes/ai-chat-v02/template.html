@@ -60,7 +60,7 @@ details[open]>summary:before { transform:rotate(90deg) }
 .app-tab button { width:20px; height:22px; padding:0; border:0; display:grid; place-items:center; color:var(--quiet); flex:none }
 .app-tab button:hover { color:var(--ink); background:#cf8fa021 }
 .app-tab button svg { width:14px; height:14px }
-.chat { --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; padding-top:10px; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto }
+.chat { --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; padding-top:10px; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto auto }
 .chat > .search, .chat > .status { width:min(1100px,calc(100% - 40px)); margin-left:auto; margin-right:auto }
 .bookmark-ball { position:absolute; z-index:20; width:38px; height:38px; padding:0; display:grid; place-items:center; border:1px solid var(--guide); border-radius:50%; background:var(--question); color:var(--accent); box-shadow:0 3px 12px #0005; cursor:grab; touch-action:none }
 .bookmark-ball:active { cursor:grabbing }
@@ -76,11 +76,12 @@ details[open]>summary:before { transform:rotate(90deg) }
 .bookmark-row .bookmark-target[aria-selected=true] { color:var(--accent); background:var(--hover) }
 .bookmark-row .bookmark-remove { flex:none; color:var(--quiet); border:0; padding:4px 7px }
 .bookmark-empty { color:var(--quiet); font-size:12px; padding:4px 5px }
-.search { grid-row:1; display:flex; gap:6px; align-items:center; margin-bottom:10px }
+.search { grid-row:1; display:flex; gap:6px; align-items:center; margin-bottom:10px; line-height:22px }
 .search input { min-width:0; flex:1 }
 .search span { font-size:12px; color:var(--muted) }
 .reading-shell { grid-row:2; position:relative; min-height:0; min-width:0; display:flex; flex-direction:column; overflow:hidden; margin-left:max(8px,calc((100% - 1124px)/2)) }
-.reader { min-height:0; flex:1; overflow:auto; overflow-x:hidden; position:relative; outline:0; scrollbar-gutter:stable }
+/* Keep the reader on the same scrolling layer as the search row opens and closes. */
+.reader { min-height:0; flex:1; overflow:auto; overflow-x:hidden; position:relative; outline:0; scrollbar-gutter:stable; will-change:scroll-position }
 .reader-grabbing, .reader-grabbing * { cursor:grabbing !important; user-select:none !important }
 .reader:focus-visible { outline:1px solid var(--guide); outline-offset:-1px }
 .autoscroll-indicator { position:fixed; z-index:1000; left:0; top:0; width:48px; height:48px; transform:translate(-50%,-50%); border:1px solid #3338; border-radius:50%; background:#dbdbdbeb; pointer-events:none; }
@@ -228,11 +229,10 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .activity-numbers pre { text-align:right; padding-right:8px }
 
 /* Composer uses one shell and one control baseline. */
-.composer-shell { --corner-radius:24px; --control-size:24px; --editor-top:13px; grid-row:4; position:relative; border-top:1px solid var(--guide); background:var(--question); padding:0; margin:0; min-width:0; overflow:hidden }
+.composer-shell { --corner-radius:24px; --control-size:24px; --editor-top:13px; grid-row:5; position:relative; border-top:1px solid var(--guide); background:var(--question); padding:0; margin:0; min-width:0; overflow:hidden }
 .composer-shell:focus-within { border-top-color:#cf8fa09c }
 .composer-input { width:100%; display:block; border:0; background:transparent; min-height:56px; max-height:150px; padding:12px var(--text-inset); font:15px/22px var(--editor-font) }
 .composer-input::placeholder { color:var(--quiet); opacity:1 }
-.composer-shell > .review-pinned-summary { width:min(1100px,calc(100% - 40px)); box-sizing:border-box; margin-left:auto; margin-right:auto }
 .composer-toolbar { width:min(1100px,calc(100% - 40px)); box-sizing:border-box; --edge-inset:calc(var(--corner-radius) - var(--control-size)/2 - 1px); margin:0 auto; padding:4px var(--edge-inset) var(--edge-inset); display:flex; align-items:center; gap:7px }
 .composer-toolbar button,.composer-toolbar select { height:var(--control-size); min-height:var(--control-size); margin:0; padding-top:0; padding-bottom:0; border-radius:5px; box-sizing:border-box; font-size:13px; line-height:18px }
 .composer-toolbar button { display:inline-flex; align-items:center; justify-content:center }
@@ -243,11 +243,17 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .composer-toolbar .send { border-radius:50% }
 .composer-toolbar .send svg { width:14px; height:14px }
 .permission { max-width:126px }
+.composer-references { grid-row:4; width:min(1100px,calc(100% - 40px)); margin:3px auto 0; border-top:1px solid var(--guide); padding:2px 4px; display:flex; flex-wrap:wrap; align-items:center; gap:3px }
+.composer-references > button,.composer-references > select { height:24px; padding:0 5px; font-size:13px; color:var(--muted); border-color:transparent; background:transparent }
+.composer-references > select { appearance:none }
+.composer-references > .review-pinned-summary { padding:0 5px }
+.composer-references button:hover,.composer-references select:hover { background:var(--hover); color:var(--ink) }
 #entries-button { white-space:nowrap; color:var(--muted); border-color:transparent; padding-left:8px; padding-right:8px }
 .models { display:flex; align-items:center; gap:5px; margin-left:auto; min-width:0 }
 .models select { max-width:160px; min-width:0 }
-.models .effort { max-width:100px }
+.composer-toolbar .effort { max-width:100px; min-width:0 }
 .usage { font:11px/18px var(--sans); color:var(--quiet); font-variant-numeric:tabular-nums; white-space:nowrap; margin:0 6px }
+.disconnected { display:inline-flex; color:var(--muted); flex:none }
 .composer-workspace { min-width:0; max-width:104px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font:13px/18px var(--sans) }
 .send { background:var(--focus); color:#261c20!important }
 .send:hover { background:#dfa2b1 }
@@ -381,7 +387,7 @@ dialog textarea { width:100%; height:220px }
  .app-tab { padding-left:10px; gap:6px }
  .app-tab .tab-label { max-width:14em }
  .chat { padding-top:6px }
- .chat > .search, .chat > .status, .composer-shell>.code-editor, .composer-toolbar, .composer-shell > .review-pinned-summary { width:calc(100% - 24px) }
+ .chat > .search, .chat > .status, .chat > .composer-references, .composer-shell>.code-editor, .composer-toolbar { width:calc(100% - 24px) }
  .reading-shell { margin-left:0 }
  .thread { padding-top:16px; padding-right:32px }
  .margin-notes { right:-28px }
@@ -389,10 +395,10 @@ dialog textarea { width:100%; height:220px }
  .composer-toolbar { flex-wrap:wrap; gap:5px; row-gap:4px }
  .composer-toolbar .toolbar-space { flex:1 }
  .models { order:3; margin-left:0; flex:1; justify-content:flex-end; flex-basis:calc(100% - 32px) }
- .models .usage { margin-right:auto; margin-left:8px }
+ .models .usage { margin:0 3px }
  .send,.stop { order:4 }
  .models select { max-width:160px }
- .models .effort { max-width:100px }
+
  .history { padding:14px }
  .history-tools button { padding:5px 6px }
  .history-tools #history-selected { font-size:11px }
@@ -400,8 +406,7 @@ dialog textarea { width:100%; height:220px }
 @media(max-width:380px) {
  .app-tab .tab-label { max-width:10em }
  .models select { max-width:142px }
- .models .effort { max-width:74px }
- .usage { display:none }
+ .composer-toolbar .effort { max-width:100px }
 }
 @media(prefers-reduced-motion:reduce) {
  .thinking-dot { animation:thinking-blink 1s steps(1,end) infinite }
@@ -420,12 +425,13 @@ dialog textarea { width:100%; height:220px }
   <div class="search" id="search" hidden><input id="search-input" aria-label="查找当前 AI 对话"><span id="search-count">0</span><button id="search-prev" aria-label="上一个匹配">↑</button><button id="search-next" aria-label="下一个匹配">↓</button></div>
   <div class="reading-shell" id="reading-shell"><div class="reader" id="reader" tabindex="0" aria-label="AI 对话记录"><div class="thread" id="thread"></div></div></div>
   <div id="status" class="status" role="status" hidden></div>
+  <div class="composer-references"><button id="entries-button" aria-label="编辑本次引用与批注">引用 · 0</button></div>
   <div class="composer-shell">
    <textarea class="composer-input" id="composer" aria-label="AI 对话编辑栏" rows="2" title="Enter / Shift+Enter 换行；Ctrl+Enter 发送"></textarea>
    <div class="composer-toolbar">
-    <button class="icon-button" id="options-button" aria-label="添加圈点与对话操作" title="添加圈点与对话操作"><svg class="icon" viewBox="0 0 16 16"><path d="M8,1 V15 M1,8 H15"/></svg></button>
-    <select class="permission" id="permission" aria-label="会话权限"><option>完全访问</option><option>执行前询问</option><option>只读</option></select><button id="entries-button" aria-label="编辑本次圈点">圈点 · 0</button><span class="toolbar-space"></span>
-    <div class="models" id="models"><span class="usage">6.6%</span><span id="composer-workspace" class="composer-workspace"></span><select id="model" aria-label="AI 对话模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><select class="effort" id="effort" aria-label="AI 推理强度"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
+    <button class="icon-button" id="options-button" aria-label="模型与 AI 设置" title="模型与 AI 设置"><svg class="icon" viewBox="0 0 16 16"><path d="M8,1 V15 M1,8 H15"/></svg></button>
+    <select class="permission" id="permission" aria-label="会话权限"><option>完全访问</option><option>执行前询问</option><option>只读</option></select><select class="effort" id="effort" aria-label="AI 推理强度"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select><span class="toolbar-space"></span>
+    <div class="models" id="models"><span class="disconnected" id="connection-offline" role="img" aria-label="未激活连接" title="未激活连接"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8 4l2-2a3 3 0 0 1 4 4l-2 2M4 8l-2 2a3 3 0 0 0 4 4l2-2M2 2l12 12M5 1v2M1 5h2"/></svg></span><span class="usage">6.6%</span><span id="composer-workspace" class="composer-workspace"></span><select id="model" aria-label="AI 对话模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select></div>
     <button class="icon-button send" id="send" aria-label="发送问题" title="发送 · Ctrl+Enter"><svg class="icon" viewBox="0 0 16 16"><path d="M8,15 V1 M2,7 L8,1 14,7"/></svg></button><button class="icon-button send stop" id="stop" aria-label="停止回答" title="停止回答" hidden><svg class="icon" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg></button>
    </div>
   </div>
@@ -480,7 +486,7 @@ dialog textarea { width:100%; height:220px }
  </form>
 </dialog>
 <div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem">AI 对话</button><button id="ai-settings" role="menuitem">AI 设置</button><button id="ai-recent" role="menuitem" aria-haspopup="menu" aria-expanded="false">AI 历史 ›</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div>
-<div class="menu" id="options" hidden><button data-option="add">添加圈点说明</button><button data-option="all">全选圈点</button><button data-option="clear">清理已完成圈点</button><hr><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
+<div class="menu" id="options" hidden><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
 <div class="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button><button id="bookmark-selection">添加标签</button><span id="bookmark-unavailable" class="menu-note" hidden></span><button id="copy-selection">复制所选</button><button id="copy-answer">复制所在段落</button></div>
 <dialog id="bookmark-dialog" aria-label="添加标签"><form id="bookmark-form"><label for="bookmark-name">标签名称</label><input id="bookmark-name" maxlength="120" autocomplete="off"><div class="row"><button type="button" id="bookmark-cancel">取消</button><button type="submit" id="bookmark-save">添加</button></div></form></dialog>
 <section class="popup" id="annotation-editor" role="dialog" aria-label="原位批注" hidden><div class="annotation-header"><div class="popup-title" id="annotation-title"></div><button id="delete-annotation" class="icon-button" aria-label="双击删除此条批注" title="双击删除此条批注"><svg class="icon" viewBox="0 0 20 20"><path d="M3 5H17M7 5V2H13V5M5 5L6 18H14L15 5M8 8V15M12 8V15"/></svg></button><span id="annotation-delete-hint" class="annotation-delete-hint" role="status" hidden>再点一下删除</span><button id="send-annotation" class="icon-button" aria-label="保存并关闭浮窗" title="保存并关闭浮窗&#10;Ctrl+Enter"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10L8 15L17 5"/></svg><span>完成</span></button></div><textarea id="annotation-input" aria-label="原位批注内容"></textarea></section>

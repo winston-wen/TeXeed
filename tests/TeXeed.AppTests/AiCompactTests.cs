@@ -61,6 +61,16 @@ internal static partial class Program
         var send = (Button)panel.FindName("SubmitButton"); var add = (Button)panel.FindName("AddButton");
         Check(border.CornerRadius == new CornerRadius(0) && border.BorderThickness == new Thickness(0, 1, 0, 0) && toolbar.BorderThickness.Top == 0 && send.ActualWidth == 24 && add.ActualHeight == 24, "Composer region or toolbar geometry diverged");
         var borderOrigin = border.TranslatePoint(new Point(), panel);
+        var entries = (Button)panel.FindName("EntriesButton");
+        var attachments = (Button)panel.FindName("AttachmentsButton");
+        var offline = (FrameworkElement)panel.FindName("DisconnectedIcon");
+        var service = (TextBlock)panel.FindName("WorkspaceText");
+        var usage = (TextBlock)panel.FindName("ContextUsageText");
+        Rect Bounds(FrameworkElement element) => element.TransformToAncestor(panel).TransformBounds(new Rect(element.RenderSize));
+        Check(add.ContextMenu.Items.OfType<MenuItem>().Select(m => m.Header?.ToString()).SequenceEqual(
+            new[] { "上传文件", "引用文件", "引用文件夹", "刷新模型", "AI 设置" }) &&
+            add.ContextMenu.Items.OfType<Separator>().Count() == 1, "Unexpected composer menu actions or separators");
+        Check(offline.IsVisible && !service.IsVisible && Bounds(offline).Right <= Bounds(usage).Left, "Disconnected state must precede context usage");
         var reader = (Grid)panel.FindName("ReadingArea");
         var readerScroll = Descendants<ChatScrollViewer>(reader).Single();
         var scrollBar = (ScrollBar)readerScroll.Template.FindName("PART_VerticalScrollBar", readerScroll);
@@ -77,6 +87,16 @@ internal static partial class Program
         status.Text = ""; host.Width = 380; host.UpdateLayout(); Invoke(panel, "ResizeChoices"); host.UpdateLayout();
         sendBounds = send.TransformToAncestor(border).TransformBounds(new Rect(send.RenderSize));
         Check(Math.Abs(border.ActualWidth - panel.ActualWidth) < .5 && sendBounds.Left >= 0 && sendBounds.Right <= border.ActualWidth && sendBounds.Bottom <= border.ActualHeight, "Narrow layout clipped the composer region or send button");
+        foreach (var (button, popupName) in new[] { (entries, "EntriesPopup"), (attachments, "AttachmentsPopup") })
+        {
+            Check(Bounds(button).Top >= Bounds(reader).Bottom - .5 && Bounds(button).Bottom <= Bounds(border).Top &&
+                Bounds(button).Right <= panel.ActualWidth && input.ActualHeight == 81, "References cover the reading or editing surface");
+            var popup = (Popup)panel.FindName(popupName);
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            host.UpdateLayout();
+            Check(popup.IsOpen && popup.PlacementTarget == button, "List did not open at its button");
+            popup.IsOpen = false;
+        }
         host.Width = 620; host.UpdateLayout(); Invoke(panel, "ResizeChoices"); host.UpdateLayout();
         var effortPicker = (ComboBox)panel.FindName("EffortPicker");
         var originalFontSize = effortPicker.FontSize;
@@ -190,15 +210,37 @@ internal static partial class Program
         await Task.WhenAll(Descendants<MarkdownView>(panel).Select(view => view.RenderTask));
         await AwaitMathAsync(panel);
         await host.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle); host.UpdateLayout();
-        var middles = new List<double>();
         Check(numbers.PaintedNumbers.SequenceEqual(new[] { 1, 2, 3 }) && GlyphBounds(numbers).Length == 3, "The final empty composer does not render all three line-number glyphs");
-        foreach (var name in new[] { "PermissionPicker", "EntriesButton", "ContextUsageText", "ModelPicker", "EffortPicker" })
+        foreach (var toolbarRow in new[] { new[] { "EntriesButton", "AttachmentsButton" }, new[] { "PermissionPicker", "ContextUsageText", "ModelPicker", "EffortPicker" } })
         {
-            var ink = GlyphBounds((FrameworkElement)panel.FindName(name)).Aggregate(Rect.Empty, (total, rect) => { total.Union(rect); return total; });
-            middles.Add(ink.Top + ink.Height / 2); Console.WriteLine($"Populated toolbar {name} ink middle: {middles[^1]:F2}");
+            var middles = new List<double>();
+            foreach (var name in toolbarRow)
+            {
+                var ink = GlyphBounds((FrameworkElement)panel.FindName(name)).Aggregate(Rect.Empty, (total, rect) => { total.Union(rect); return total; });
+                middles.Add(ink.Top + ink.Height / 2); Console.WriteLine($"Populated toolbar {name} ink middle: {middles[^1]:F2}");
+            }
+            Check(middles.Max() - middles.Min() < 1, "Visible toolbar glyph centers differ by a pixel or more");
         }
-        Check(middles.Max() - middles.Min() < 1, "Visible toolbar glyph centers differ by a pixel or more");
         Capture(host, Path.Combine(output, "native-final-conversation.png"));
+        new AiCredentials { ApiKey = "test-only", UseApiKey = true }.Save();
+        panel.Settings.RefreshWorkspaceLabel();
+        Check(!offline.IsVisible && service.IsVisible, "Activating a connection did not replace the disconnected icon");
+        input.Text = "保留这份草稿";
+        service.Text = "日常文稿编辑使用的长服务名称";
+        modelPicker.ItemsSource = new[] { new AiModel("long", "Long model name for the narrow layout test") };
+        modelPicker.SelectedIndex = 0;
+        usage.Text = "100.0%";
+        foreach (var width in new[] { 300, 380, 420, 620, 827 })
+        {
+            host.Width = width;
+            await host.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            host.UpdateLayout();
+            var right = new FrameworkElement[] { usage, service, modelPicker, send }.Select(Bounds).ToArray();
+            Check(right.All(r => r.Width > 0 && r.Left >= 0 && r.Right <= panel.ActualWidth) &&
+                right.Zip(right.Skip(1)).All(pair => pair.First.Right <= pair.Second.Left + .1) &&
+                Math.Abs(right[^1].Right - panel.ActualWidth + 26) < .5, $"Right-aligned selectors overlapped or clipped at {width}");
+            Check(input.ActualHeight == 81 && input.Text == "保留这份草稿", "Resizing changed input or draft");
+        }
         host.Close();
         Console.WriteLine($"AI compact UI: {checks} checks passed (logical lines, scroll, resize, plain activity text, details and live parity).");
     }

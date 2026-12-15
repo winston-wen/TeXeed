@@ -95,7 +95,7 @@ public partial class AiPanel : UserControl, IDisposable
         History.Items.Clear(); _transcriptItems.Add(EmptyConversation); _transcriptItems.Add(LiveContainer);
         History.ItemsSource = _transcriptItems; LiveSegments.ItemsSource = _liveSegments;
         _ownsSettings = sharedSettings is null; Settings = sharedSettings ?? new AiSettingsPanel(connection);
-        WorkspaceText.Text = Settings.WorkspaceLabel;
+        UpdateConnectionLabel();
         PermissionPicker.ItemsSource = AiPermissionChoice.Choices;
         SyncPermission();
         _settingsChanged = (_, _) => SyncModelChoices(); Settings.ConnectionChanged += _settingsChanged;
@@ -172,7 +172,7 @@ public partial class AiPanel : UserControl, IDisposable
     {
         if (_project is null) { StatusText.Text = "请先打开项目。"; return false; }
         if (_book.Conversations.Sum(c => c.SentPdfBytes + c.Entries.Sum(e => e.PdfBlocks.Sum(p => (long)p.ImageBase64.Length))) + entry.PdfBlocks.Sum(p => (long)p.ImageBase64.Length) > 44_000_000) { StatusText.Text = "项目问题截图合计最多约 32 MB，请清除不再需要的条目。"; return false; }
-        if (_book.Entries.Count >= 100) { StatusText.Text = "最多保留 100 个条目，请清除已完成条目。"; return false; }
+        if (_book.Entries.Count >= 100) { StatusText.Text = "最多保留 100 个条目，请先在引用或附件列表中移除不需要的条目。"; return false; }
         entry.Number = _book.Entries.Count + 1;
         _book.Entries.Add(entry); InvalidateAttachmentFeedback(entry); Rebind(); Dirty();
         if (focusComposer) Composer.Focus();
@@ -223,7 +223,7 @@ public partial class AiPanel : UserControl, IDisposable
         {
             if (!_positionDirty || _project is not { } project) return;
             _positionDirty = false;
-            if (IsVisible && !_restoringReading) CaptureReadingAnchor();
+            if (IsVisible && CaptureReadingAnchor() is { } turn) _book.Active.ReadingText = CaptureReadingText(turn);
             var id = ConversationId;
             var position = AiReadingPosition.From(_book.Active);
             try { await Task.Run(() => AiStorage.SavePosition(project, id, position)); }
@@ -242,7 +242,6 @@ public partial class AiPanel : UserControl, IDisposable
         finally { _continuingInputTurn = null; _steering?.Close(); _steering = null; _followUpBuffer = null; _liveQueuedId = null; operation.Dispose(); _operation = null; if (!_disposed) { UpdateComposerAction(); SteerButton.IsEnabled = false; QueueButton.IsEnabled = false; if (_ownsSettings) Settings.IsEnabled = true; ModelControls.IsEnabled = true; PermissionPicker.IsEnabled = true; Entries.IsEnabled = true; Attachments.IsEnabled = true; UpdateRetryActions(); RefreshFollowUps(); } _operationDone = null; done.TrySetResult(); }
     }
     private void ShowError(Exception ex) => StatusText.Text = ex is HttpRequestException ? "网络连接失败，请检查网络后重试。问题已保留。" : ex is CryptographicException ? "加密凭据或登录身份验证失败，请重新登录。" : ex.Message;
-    private void Add_Click(object sender, RoutedEventArgs e) => AddEntry(new());
     private void Remove_Click(object sender, RoutedEventArgs e) { if ((sender as FrameworkElement)?.DataContext is AiEntry entry) RemoveAnnotation(entry); }
     private void RemoveReference_Click(object sender, RoutedEventArgs e)
     {
@@ -267,8 +266,6 @@ public partial class AiPanel : UserControl, IDisposable
         if (!keepReference) { RemoveAnnotation(entry); return; }
         Rebind(); Dirty();
     }
-    private void SelectAll_Click(object sender, RoutedEventArgs e) { foreach (var entry in _book.Entries) { entry.Selected = true; entry.ReferenceSelected = true; entry.AttachmentSelected = true; } Rebind(); Dirty(); }
-    private void ClearDone_Click(object sender, RoutedEventArgs e) { _book.Entries.RemoveAll(e => e.State == "已完成" && !AiSessionExcerptReferences.IsBranchOrigin(_book.Active, e)); Rebind(); Dirty(); }
     private void Entry_Changed(object sender, RoutedEventArgs e) { if ((sender as FrameworkElement)?.DataContext is AiEntry entry) InvalidateAttachmentFeedback(entry); Dirty(); RefreshFormEnabled(); }
     private void Question_Changed(object sender, TextChangedEventArgs e) => Dirty();
     private void AnnotationInput_Loaded(object sender, RoutedEventArgs e)
@@ -332,7 +329,7 @@ public partial class AiPanel : UserControl, IDisposable
     private AiTurn? ComposerWaitingTurn()
     {
         if (!string.IsNullOrWhiteSpace(Composer.Text) || _book.Turns.LastOrDefault(turn => turn.IsWaitingForInput) is not { } waiting) return null;
-        return SelectedEntryParts().Any(part => part.Reference && AiAnnotationSubmission.HasContent(part.Entry)) ? null : waiting;
+        return SelectedEntryParts().Any(part => AiAnnotationSubmission.HasContent(part.Entry, part.Reference, part.Attachment)) ? null : waiting;
     }
 
     private void UpdateComposerAction()
@@ -457,7 +454,7 @@ public partial class AiPanel : UserControl, IDisposable
         if (sentAnnotations.Any(entry => entry.HasUnresolvedAttachmentMetadata))
         { StatusText.Text = "附件经过旧版本处理后无法安全匹配，原数据已保留；请从备份恢复，或在新会话重新添加附件。"; return; }
         if (prompt.Length == 0 && !hasFormResponse && !sentAnnotations.Any(AiAnnotationSubmission.HasContent))
-        { StatusText.Text = "请输入问题，或选择要发送的标注。"; return; }
+        { StatusText.Text = "请输入问题，或选择要发送的批注或附件。"; return; }
         if (sentAnnotations.Count > 20 || sentAnnotations.Sum(e => e.Sources.Sum(s => s.Text.Length) + e.Question.Length + (e.AnswerAnchor?.Quote.Length ?? 0)) + prompt.Length + submittedForms.Sum(form => (long)AiForms.Describe(form).Length + 100) > 80000 || sentAnnotations.Sum(e => e.PdfBlocks.Sum(p => p.ImageBase64.Length)) > 24_000_000)
         { StatusText.Text = "每批最多 20 个问题、8 万字符和约 18 MB 截图，请分批提交。"; return; }
         InitializeConversationModel();

@@ -131,6 +131,15 @@ internal static partial class Program
             note.ReferenceSelected = false;
             Check(stop.IsVisible && !submit.IsVisible, "Unchecked TODO kept the waiting composer in send mode");
             panel.RemoveAnnotation(note);
+            if (!await panel.AddComposerDropAsync([project], false)) throw new Exception("Could not add file while waiting");
+            var attachment = panel.AnnotationEntries.Single();
+            Check(submit.IsVisible && !stop.IsVisible, "An attachment alone should allow a new question while waiting");
+            attachment.AttachmentSelected = false;
+            Check(stop.IsVisible && !submit.IsVisible, "An unchecked attachment should leave Stop available");
+            attachment.AttachmentSelected = true;
+            Check(submit.IsVisible && !stop.IsVisible, "Checking the attachment should restore Send");
+            panel.RemoveAnnotation(attachment);
+            Check(stop.IsVisible && !submit.IsVisible, "Removing the only attachment should restore Stop");
             var end = ButtonOn(shown, "结束本轮");
             end.ApplyTemplate();
             var outline = (Border)end.Template.FindName("Chrome", end);

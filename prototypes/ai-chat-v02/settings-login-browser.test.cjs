@@ -64,6 +64,7 @@ async function snapshot(page, file) {
     assert.equal(await checked(),1);
     assert.equal(await toggle('个人账户').getAttribute('aria-checked'),'false');
     assert.equal(await page.locator('#composer-workspace').textContent(),'研发工作区');
+    assert.equal(await page.locator('#connection-offline').evaluate(el=>el.hidden),true);
     await snapshot(page,'connections-dark.png');
     await page.emulateMedia({colorScheme:'light'});
     await snapshot(page,'connections-light.png');
@@ -89,6 +90,8 @@ async function snapshot(page, file) {
     await page.locator('.editor-actions .connection-back').click();
     await toggle('本机 Magpie').click();
     assert.equal(await checked(),0);
+    assert.equal(await page.locator('#connection-offline').evaluate(el=>el.hidden),false);
+    assert.equal(await page.locator('#composer-workspace').evaluate(el=>el.hidden),true);
     await page.reload(); await settings();
     assert.equal(await checked(),0);
     assert.equal(await page.locator('#composer').inputValue(),'保留未发送的草稿');

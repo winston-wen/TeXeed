@@ -2,6 +2,7 @@ using System.Collections;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using TeXeed.App.Controls;
 using TeXeed.Core;
 
@@ -40,6 +41,20 @@ public partial class MainWindow
     private PdfPreview Preview => _currentPreview ?? InitialPreview;
     private IEnumerable<PdfPreview> ExistingPreviews => _entryPreviews.Values.Select(state => state.View).OfType<PdfPreview>().Append(InitialPreview).Distinct();
     private PdfPreviewFooter PdfStatus => _activePreviewEntry is { } path && EntryState(path).Footer is { } text ? text : PreviewStatusBar;
+
+    private PdfPreview? FocusedPdfPreview()
+    {
+        // A page-number box belongs to its own PDF even when a different entry is the compile target.
+        foreach (var state in _entryPreviews.Values)
+            if (state.View is { IsVisible: true, PageCount: > 0 } view &&
+                (view.IsKeyboardFocusWithin || state.Footer?.IsKeyboardFocusWithin == true)) return view;
+        if (Keyboard.FocusedElement is Button { Tag: string key } && TabWorkspace.IsPreview(key) &&
+            string.Equals(key, _workspaceTabs.FocusedTab, StringComparison.OrdinalIgnoreCase) &&
+            GroupStrip(_workspaceTabs.FocusedSide).IsKeyboardFocusWithin &&
+            PreviewEntryForKey(key) is { } entry && _entryPreviews.TryGetValue(entry, out var selected) &&
+            selected.View is { IsVisible: true, PageCount: > 0 } tabView) return tabView;
+        return null;
+    }
 
     private Grid PreviewContainerForKey(string key)
     {
@@ -202,6 +217,7 @@ public partial class MainWindow
             var path = PreviewEntryForKey(key);
             if (path is null || !_entryPreviews.TryGetValue(path, out var state) || state.View is null) continue;
             _pendingFollowPreviews.Remove(state.View);
+            state.View.TemporaryInversion = false;
             if (ReferenceEquals(state.View, InitialPreview)) continue;
             state.Position = state.View.CaptureReadingPosition() ?? state.Position;
             state.PositionPending = state.Position is not null;

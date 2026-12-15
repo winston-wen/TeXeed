@@ -9,7 +9,7 @@ namespace TeXeed.App.Controls;
 
 public sealed class PdfPreviewFooter : Border
 {
-    private readonly TextBlock _message = new() { Text = "等待首次编译", TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock _message = new() { TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock _total = new();
     private readonly TextBox _page = new()
     {
@@ -20,6 +20,7 @@ public sealed class PdfPreviewFooter : Border
     };
     private readonly StackPanel _navigation = new() { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed };
     private PdfPreview? _preview;
+    private string _status = "等待首次编译";
     private bool _edited, _displaying;
     private int _count;
 
@@ -41,6 +42,7 @@ public sealed class PdfPreviewFooter : Border
         row.Children.Add(_navigation);
         row.Children.Add(_message);
         Child = row;
+        RefreshMessage();
         AutomationProperties.SetName(_page, "当前页码");
         _page.TextChanged += (_, _) => { if (!_displaying) _edited = true; };
         _page.GotKeyboardFocus += (_, _) => _page.SelectAll();
@@ -56,17 +58,24 @@ public sealed class PdfPreviewFooter : Border
 
     internal string Message
     {
-        get => _message.Text;
-        set
-        {
-            _message.Text = value;
-            _message.Margin = new Thickness(value.Length > 0 && _count > 0 ? 10 : 0, 0, 0, 0);
-        }
+        get => _status;
+        set { _status = value; RefreshMessage(); }
+    }
+
+    private void RefreshMessage()
+    {
+        const string hint = "已反色，按 Ctrl+I 还原";
+        _message.Text = _preview?.TemporaryInversion == true
+            ? _status.Length == 0 ? hint : hint + " · " + _status
+            : _status;
+        _message.ToolTip = _message.Text.Length == 0 ? null : _message.Text;
+        _message.Margin = new Thickness(_message.Text.Length > 0 && _count > 0 ? 10 : 0, 0, 0, 0);
     }
 
     internal void Bind(PdfPreview preview)
     {
         _preview = preview;
+        preview.TemporaryInversionChanged += (_, _) => RefreshMessage();
         preview.PagesChanged += (_, pages) => ShowPages(pages.Page, pages.Count);
         ShowPages(preview.ReportedPages.Page, preview.ReportedPages.Count);
     }
@@ -78,7 +87,7 @@ public sealed class PdfPreviewFooter : Border
             _count = count;
             _navigation.Visibility = count == 0 ? Visibility.Collapsed : Visibility.Visible;
             _total.Text = $"/ {count} 页";
-            _message.Margin = new Thickness(count > 0 && Message.Length > 0 ? 10 : 0, 0, 0, 0);
+            RefreshMessage();
         }
         if (!_edited)
             Display(page);

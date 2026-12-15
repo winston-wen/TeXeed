@@ -515,6 +515,65 @@
     selectStoredValue($('conversation-model'), sessionModel()); selectStoredValue($('conversation-effort'), sessionEffort());
     renderComposerContext(); renderReferencesButton(); renderMainAttachments(); renderFollowups();
   }
+  function addQueueGrip(box, row, items, item) {
+    const grip = document.createElement('button');
+    grip.type = 'button'; grip.className = 'queue-grip';
+    grip.title = '拖动调整排队顺序，也可按 Alt 加上下方向键';
+    grip.setAttribute('aria-label', '拖动调整排队顺序');
+    row.appendChild(grip);
+    function move(to) {
+      const from = items.indexOf(item);
+      if (!row.isConnected || items !== state.followups?.[current().id] || from < 0 || from === to || to < 0 || to >= items.length) return;
+      items.splice(from, 1); items.splice(to, 0, item);
+      if (!save()) { items.splice(to, 1); items.splice(from, 0, item); $('status').textContent = '无法保存顺序，已恢复原队列。'; return; }
+      renderFollowups();
+      box.querySelectorAll('.queue-grip')[to]?.focus();
+    }
+    let startY, marked;
+    function clearMark() {
+      marked?.classList.remove('queue-before', 'queue-after');
+      marked = null;
+    }
+    function target(e) {
+      clearMark();
+      const bounds = box.getBoundingClientRect();
+      if (e.clientX < bounds.left || e.clientX > bounds.right || e.clientY < bounds.top || e.clientY > bounds.bottom) return;
+      if (e.type === 'pointermove') {
+        if (e.clientY < bounds.top + 10) box.scrollTop -= 10;
+        else if (e.clientY > bounds.bottom - 10) box.scrollTop += 10;
+      }
+      const rows = Array.from(box.querySelectorAll('.followup-row'));
+      marked = rows.find(r => { const b = r.getBoundingClientRect(); return e.clientY >= b.top && e.clientY <= b.bottom; });
+      if (!marked || marked === row) return;
+      const rect = marked.getBoundingClientRect(), after = e.clientY >= rect.top + rect.height / 2;
+      marked.classList.add(after ? 'queue-after' : 'queue-before');
+      return rows.indexOf(marked) + Number(after) - Number(rows.indexOf(row) < rows.indexOf(marked));
+    }
+    function cancel() { clearMark(); row.classList.remove('queue-dragging'); startY = undefined; }
+    grip.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      grip.focus(); startY = e.clientY; grip.setPointerCapture(e.pointerId);
+    });
+    grip.addEventListener('pointermove', e => {
+      if (startY === undefined || !grip.hasPointerCapture(e.pointerId)) return;
+      if (Math.abs(e.clientY - startY) >= 4) row.classList.add('queue-dragging');
+      if (row.classList.contains('queue-dragging')) target(e);
+    });
+    grip.addEventListener('pointerup', e => {
+      if (!grip.hasPointerCapture(e.pointerId)) return;
+      const to = row.classList.contains('queue-dragging') ? target(e) : undefined;
+      cancel();
+      if (to !== undefined) move(to);
+    });
+    grip.addEventListener('lostpointercapture', cancel);
+    grip.addEventListener('pointercancel', cancel);
+    grip.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+      else if (e.altKey && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault(); cancel(); move(items.indexOf(item) + (e.key === 'ArrowUp' ? -1 : 1));
+      }
+    });
+  }
   function renderFollowups() {
     const active = running.has(current().id), blocked = state.pending?.kind === 'branch';
     $('steer').disabled = $('enqueue').disabled = !active || blocked;
@@ -534,21 +593,24 @@
     }
     for (const item of items) {
       const row = document.createElement('div'); row.className = 'followup-row';
+      if (items.length > 1) addQueueGrip(box, row, items, item);
       const text = document.createElement('input'); text.value = item.question; text.setAttribute('aria-label', '编辑排队消息');
       text.addEventListener('change', () => { const before = item.question; item.question = text.value; if (!save()) { item.question = before; text.value = before; } });
       const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', '移除排队消息');
       remove.addEventListener('click', () => { const index = items.indexOf(item); items.splice(index, 1); if (!save()) { items.splice(index, 0, item); return; } renderFollowups(); });
-      const move = (offset) => { const index = items.indexOf(item), next = index + offset; if (next < 0 || next >= items.length) return; [items[index], items[next]] = [items[next], items[index]]; if (!save()) { [items[index], items[next]] = [items[next], items[index]]; return; } renderFollowups(); };
-      const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.setAttribute('aria-label', '上移排队消息'); up.disabled = items.indexOf(item) === 0; up.addEventListener('click', () => move(-1));
-      const down = document.createElement('button'); down.type = 'button'; down.textContent = '↓'; down.setAttribute('aria-label', '下移排队消息'); down.disabled = items.indexOf(item) === items.length - 1; down.addEventListener('click', () => move(1));
       const convert = document.createElement('button'); convert.type = 'button'; convert.textContent = '转为引导'; convert.disabled = !active; convert.addEventListener('click', () => { const index = items.indexOf(item), turn = current().turns.at(-1); if (!turn) return; turn.steers ||= []; turn.steers.push(item); items.splice(index, 1); if (!save()) { items.splice(index, 0, item); turn.steers.pop(); return; } renderTranscript(); renderFollowups(); $('status').textContent = ''; });
-      row.append(text, convert, up, down, remove); box.appendChild(row);
+      row.append(text, convert, remove); box.appendChild(row);
     }
+  }
+  function composerSubmission() {
+    const question = composer.value.trim(), refs = ensureSession(current()).references;
+    const selected = pendingReferences(current()).filter(ref => ref.selected !== false), files = mainAttachments();
+    return { question, refs, selected, files, hasContent: Boolean(question || selected.length || files.length) };
   }
   function submitFollowup(queued) {
     if (!running.has(current().id) || state.pending?.kind === 'branch' || pendingFileReads) return;
-    const refs = ensureSession(current()).references, selected = pendingReferences(current()).filter(ref => ref.selected !== false), files = mainAttachments();
-    const question = composer.value.trim(); if (!question && !selected.length && !files.length) { composer.focus(); return; }
+    const { question, refs, selected, files, hasContent } = composerSubmission();
+    if (!hasContent) { composer.focus(); return; }
     if (!queued && !current().turns.length) { $('status').textContent = '没有可引导的模拟轮次。'; return; }
     const before = JSON.stringify(state), item = { id: uid(), question, references: structuredClone(selected), attachments: structuredClone(files) };
     current().references = refs.filter(ref => ref.sourceLocked || ref.selected === false); current().references.filter(ref => ref.sourceLocked && ref.selected !== false).forEach(ref => { ref.selected = false; }); current().attachments = []; current().draft = '';
@@ -736,9 +798,9 @@
   function send() {
     if (running.has(current().id)) return;
     if (pendingFileReads) { $('status').textContent = '请等待附件读取完成。'; return; }
-    const question = composer.value.trim(); const refs = ensureSession(current()).references; const selected = pendingReferences(current()).filter(ref => ref.selected !== false); const files = mainAttachments();
+    const { question, refs, selected, files, hasContent } = composerSubmission();
     const openForms = current().turns.filter(turn => turn.formValues && !formState(turn).locked), hasFormValues = openForms.some(turn => Object.values(turn.formValues).some(value => Array.isArray(value) ? value.length : value !== '' && value != null));
-    if (!question && !selected.length && !files.length && !hasFormValues) { composer.focus(); return; }
+    if (!hasContent && !hasFormValues) { composer.focus(); return; }
     dismissFormUnlock?.();
     const pending = state.pending && state.pending.parentId === state.active ? state.pending : null;
     const hadInitialSource = !current().turns.length && Boolean(current().source);

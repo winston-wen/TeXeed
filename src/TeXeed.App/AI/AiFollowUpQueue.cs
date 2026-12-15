@@ -102,11 +102,33 @@ internal sealed class AiFollowUpQueue
     internal bool Move(string id, int delta)
     {
         var index = _data.Items.FindIndex(i => i.Id == id);
-        if (index < 0 || delta is not (-1 or 1) || _data.Items[index].Kind != "queue" || _data.Items[index].State != "pending") return false;
+        if (index < 0 || delta is not (-1 or 1)) return false;
         var other = index + delta;
         while (other >= 0 && other < _data.Items.Count && _data.Items[other].State == "accepted") other += delta;
-        if (other < 0 || other >= _data.Items.Count || _data.Items[other].Kind != "queue" || _data.Items[other].State != "pending") return false;
-        (_data.Items[index], _data.Items[other]) = (_data.Items[other], _data.Items[index]);
+        return other >= 0 && other < _data.Items.Count && MoveRelative(id, _data.Items[other].Id, delta > 0);
+    }
+
+    // Resolve both IDs under the queue's write gate. A dispatch may have changed the visible rows during a drag.
+    internal bool MoveRelative(string id, string targetId, bool after)
+    {
+        var items = _data.Items;
+        var source = items.FindIndex(item => item.Id == id && item is { Kind: "queue", State: "pending" });
+        var target = items.FindIndex(item => item.Id == targetId && item is { Kind: "queue", State: "pending" });
+        if (source < 0 || target < 0 || source == target) return false;
+        var destination = target + (after ? 1 : 0) - (source < target ? 1 : 0);
+        if (destination == source) return false;
+        var step = destination > source ? 1 : -1;
+        var moved = false;
+        for (var i = source + step; i != destination + step; i += step)
+        {
+            if (items[i].State == "accepted") continue;
+            if (items[i] is not { Kind: "queue", State: "pending" }) return false;
+            moved = true;
+        }
+        if (!moved) return false;
+        var item = items[source];
+        items.RemoveAt(source);
+        items.Insert(destination, item);
         return true;
     }
 

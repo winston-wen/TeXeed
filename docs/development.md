@@ -38,9 +38,9 @@ pwsh -NoProfile -File ./scripts/test-windows.ps1 -Suite Formula
 | --- | --- |
 | Core | 锁定依赖还原、解决方案构建、核心、编辑器、PDF 和发布脚本 |
 | Reading | 设置、上下文压缩、编译、滚动、公式布局、焦点及重试 |
-| Workspace | 标签、分栏、追问、改稿、表格、表单与恢复 |
-| Formula | 实际生成公式矢量图，验证批注生命周期与异步排版 |
-| Browser | 原型启动、编辑、折叠、批注、压缩进度及长会话加载 |
+| Workspace | 标签、分栏、PDF 临时配色、追问、改稿、表格、表单、附件、拖动排序与会话重开 |
+| Formula | 实际生成公式矢量图，验证编辑区布局、批注生命周期与异步排版 |
+| Browser | 原型启动、编辑、折叠、批注、附件、排队、压缩进度及长会话加载 |
 | Full | 完整 WPF 集成回归 |
 
 `scripts/setup-test-tex.ps1` 为文档编译准备 Tectonic。公式组使用独立的 TinyTeX、AMS 和 dvisvgm，把 LaTeX 生成的 DVI 转成 SVG。工具放在 `.tools/`，按固定 SHA-256 校验，仅在测试进程内调整搜索路径。公式组在 Actions 缓存下载包，逐次校验再解压。浏览器组在本地目录安装固定版本的 Playwright，优先使用 Chrome，没有时安装 Chromium。

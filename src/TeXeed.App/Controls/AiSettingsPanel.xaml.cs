@@ -47,6 +47,7 @@ public partial class AiSettingsPanel : UserControl, IDisposable
     public event EventHandler? ConnectionChanged;
     internal event EventHandler? WorkspaceLabelChanged;
     internal string WorkspaceLabel => _workspaceLabel;
+    internal bool HasActiveConnection { get; private set; }
     internal bool IsBusy => _operation is not null;
     internal AiModel? SelectedModel => Models.SelectedItem as AiModel;
     internal string SelectedEffort => (Reasoning.SelectedItem as AiEffort)?.Value ?? "";
@@ -138,7 +139,8 @@ public partial class AiSettingsPanel : UserControl, IDisposable
     {
         _workspaceLabelLoaded = true;
         var label = saved.ConnectionWorkspaceLabel();
-        if (_workspaceLabel == label) return;
+        if (_workspaceLabel == label && HasActiveConnection == saved.HasConnection) return;
+        HasActiveConnection = saved.HasConnection;
         _workspaceLabel = label;
         WorkspaceLabelChanged?.Invoke(this, EventArgs.Empty);
     }

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using System.Text.Json;
 using TeXeed.App.AI;
@@ -22,6 +23,7 @@ public partial class AiPanel
     private async Task StopFollowUpsAsync()
     {
         _followUpsClosing = true;
+        CancelFollowUpDrag();
         _operation?.Cancel();
         if (_modelPreferenceIdle is { } preference) await preference.Task;
         if (_followUpIdle is { } pending) await pending.Task;
@@ -89,7 +91,7 @@ public partial class AiPanel
         var prompt = draft.Trim();
         var parts = SelectedEntryParts();
         var entries = parts.Select((x, i) => SnapshotSelectedParts(x.Entry, x.Reference, x.Attachment, i + 1)).ToList();
-        if (prompt.Length == 0 && !entries.Any(AiAnnotationSubmission.HasContent)) { StatusText.Text = "请输入消息，或选择要发送的标注。"; return; }
+        if (prompt.Length == 0 && !entries.Any(AiAnnotationSubmission.HasContent)) { StatusText.Text = "请输入消息，或选择要发送的批注或附件。"; return; }
         if (entries.Any(e => e.HasUnresolvedAttachmentMetadata) || entries.Count > 20 || entries.Sum(e => e.Sources.Sum(s => s.Text.Length) + e.Question.Length + (e.AnswerAnchor?.Quote.Length ?? 0)) + prompt.Length > 80000 || entries.Sum(e => e.PdfBlocks.Sum(p => p.ImageBase64.Length)) > 24_000_000)
         { StatusText.Text = "引用或附件无法安全提交，或超过单批大小限制；请检查后重试。"; return; }
         var book = _book;
@@ -153,10 +155,14 @@ public partial class AiPanel
         FollowUpHeading.Text = queue.IsPaused ? "待处理消息 · 已暂停" : "待处理消息";
         FollowUpHeading.ToolTip = queue.IsPaused ? queue.PauseReason : null;
         ResumeQueueButton.Visibility = queue.IsPaused && items.Any(x => x.Kind == "queue" && x.State == "pending") ? Visibility.Visible : Visibility.Collapsed;
+        CancelFollowUpDrag();
         FollowUpItems.Children.Clear();
+        var reorder = items.Count(x => x is { Kind: "queue", State: "pending" }) > 1;
         foreach (var item in items)
         {
-            var row = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 3, 0, 0) };
+            var pending = item is { Kind: "queue", State: "pending" };
+            var convertible = pending && _operation is not null && _steering is not null && FollowUpTurnId is not null;
+            var row = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 3, 0, 0), Tag = pending ? item.Id : null };
             void AddButton(string text, string tip, Func<Task> action, bool enabled = true)
             {
                 var button = new Button { Content = text, ToolTip = tip, Padding = new Thickness(5, 0, 5, 0), Margin = new Thickness(2, 0, 0, 0), IsEnabled = enabled && item.State != "dispatching" };
@@ -165,22 +171,32 @@ public partial class AiPanel
             }
             AddButton("×", "删除这条待处理消息", async () => await ChangeFollowUpAsync(q => q.Remove(item.Id)), item.Kind != "steer" || item.State != "pending");
             if (item.State is "unknown" or "failed") AddButton("重试", item.Kind == "steer" ? "将此消息作为下一轮排队发送" : "确认后再次发送", async () => { await ChangeFollowUpAsync(q => item.Kind == "steer" ? q.RetryAsQueue(item.Id) : q.Retry(item.Id)); });
-            if (item.State == "pending" && item.Kind == "queue")
+            if (pending)
             {
-                if (_operation is not null && _steering is not null && FollowUpTurnId is not null)
+                if (convertible)
                     AddButton("转为引导", "将排队消息交给当前任务", async () => await ConvertQueuedToSteerAsync(item.Id));
-                AddButton("↓", "下移", async () => await ChangeFollowUpAsync(q => q.Move(item.Id, 1)));
-                AddButton("↑", "上移", async () => await ChangeFollowUpAsync(q => q.Move(item.Id, -1)));
                 AddButton("编辑", "编辑消息文字", async () =>
                 {
+                    CancelFollowUpDrag();
                     var editor = new TextBox { Text = item.Prompt, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 45 };
                     var save = new Button { Content = "保存", HorizontalAlignment = HorizontalAlignment.Right };
                     save.Click += async (_, _) => { try { await ChangeFollowUpAsync(q => q.Edit(item.Id, editor.Text, item.Entries)); } catch (Exception ex) { ShowError(ex); } };
+                    row.Tag = editor;
                     row.Children.Clear(); var panel = new StackPanel(); panel.Children.Add(editor); panel.Children.Add(save); row.Children.Add(panel); editor.Focus();
                     await Task.CompletedTask;
                 });
             }
-            var label = new TextBlock { Text = (item.Kind == "steer" ? "引导" : "排队") + " · " + (item.State switch { "dispatching" when item.Kind == "steer" => "发送中", "unknown" => "结果未知", "failed" => "失败", _ => "等待" }) + "  " + (item.Prompt.Length > 0 ? item.Prompt : "引用与附件") + (item.Entries.Count > 0 ? $"  [引用/附件 {item.Entries.Count}]" : ""), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, ToolTip = item.Error ?? item.Prompt };
+            var state = item.State switch { "dispatching" when item.Kind == "steer" => "发送中", "unknown" => "结果未知", "failed" => "失败", _ => "等待" };
+            var prefix = convertible ? "" : (item.Kind == "steer" ? "引导" : "排队") + " · " + state + "  ";
+            var label = new TextBlock { Text = prefix + (item.Prompt.Length > 0 ? item.Prompt : "引用与附件") + (item.Entries.Count > 0 ? $"  [引用/附件 {item.Entries.Count}]" : ""), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, ToolTip = item.Error ?? item.Prompt };
+            if (pending && reorder)
+            {
+                label.Cursor = DragCursors.Grab;
+                label.Focusable = true;
+                label.ToolTip = label.Text + "\n拖动调整排队顺序，也可按 Alt 加上下方向键";
+                label.MouseLeftButtonDown += FollowUpDragStarted;
+                label.PreviewKeyDown += FollowUpReorderKeyDown;
+            }
             row.Children.Add(label); FollowUpItems.Children.Add(row);
         }
     }

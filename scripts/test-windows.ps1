@@ -50,6 +50,9 @@ function Invoke-BrowserChecks {
         'preview'
         'turn-metadata'
         'settings-login-browser'
+        'composer-grid-browser'
+        'branching-references-browser'
+        'branching-followups-browser'
         'turn-revision-browser'
         'turn-fold-browser'
         'scroll-restore-browser'
@@ -109,10 +112,11 @@ if (!$Suite) {
                 Invoke-WpfCheck '--ai-heading-prompt-only' -Offscreen
             }
             Workspace {
-                Invoke-WpfCheck '--ai-turn-fold-only' -Offscreen
+                Invoke-WpfCheck '--ai-turn-fold-only'
                 Invoke-WpfCheck '--mixed-dock-only'
                 Invoke-WpfCheck '--mixed-dock-rows-only'
                 Invoke-WpfCheck '--preview-grid-only'
+                Invoke-WpfCheck '--pdf-temporary-colors-only'
                 Invoke-WpfCheck '--preview-close-restore-only' -Offscreen
                 Invoke-WpfCheck '--ai-eqref-only' -Offscreen
                 Invoke-WpfCheck '--ai-branches-only'
@@ -126,9 +130,11 @@ if (!$Suite) {
                 Invoke-WpfCheck '--revision-editor-only' -Offscreen
                 Invoke-WpfCheck '--ai-relations-surface-only' -Offscreen
                 Invoke-WpfCheck '--workspace-restore-only' -Offscreen
+                Invoke-WpfCheck '--ai-lazy-storage-only'
                 Invoke-WpfCheck '--tab-cycle-only'
             }
             Formula {
+                Invoke-WpfCheck '--ai-compact-only' -Offscreen
                 Invoke-WpfCheck '--ai-annotations-only' -Offscreen
                 Invoke-WpfCheck '--ai-async-layout-only'
             }

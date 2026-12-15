@@ -16,14 +16,50 @@ public partial class AiPanel
     private AiTurnView? ActiveReadingTurn() => _turnViews.Values.Where(v => v.IsLoaded && v.IsVisible)
         .OrderBy(v => v.TranslatePoint(new Point(), MessagesScroll).Y)
         .FirstOrDefault(v => v.TranslatePoint(new Point(0, v.ActualHeight), MessagesScroll).Y > 0);
-    private void CaptureReadingAnchor()
+    private AiTurnView? CaptureReadingAnchor()
     {
-        if (_restoringReading) return;
-        if (ActiveReadingTurn() is { } active)
+        if (_restoringReading || ActiveReadingTurn() is not { } active) return null;
+        var conversation = _book.Active;
+        var offset = Math.Max(0, -active.TranslatePoint(new Point(), MessagesScroll).Y);
+        if (conversation.ReadingTurnId != active.Turn.Id || Math.Abs(conversation.ReadingTurnOffset - offset) > .1)
+            conversation.ReadingText = null;
+        conversation.ReadingTurnId = active.Turn.Id;
+        conversation.ReadingTurnOffset = offset;
+        return active;
+    }
+    // Only hit-test when flushing the position file, never on each wheel event.
+    private AiReadingText? CaptureReadingText(AiTurnView turn)
+    {
+        if (turn.Turn.Collapsed || MessagesScroll.ViewportHeight <= 0) return null;
+        foreach (var answer in turn.Answers)
         {
-            _book.Active.ReadingTurnId = active.Turn.Id;
-            _book.Active.ReadingTurnOffset = Math.Max(0, -active.TranslatePoint(new Point(), MessagesScroll).Y);
+            if (!answer.IsVisible || !answer.RenderTask.IsCompletedSuccessfully || answer.DataContext is not AiSegment segment) continue;
+            var top = answer.TranslatePoint(new Point(), MessagesScroll).Y;
+            var bottom = top + answer.ActualHeight;
+            if (bottom < 6 || top >= MessagesScroll.ViewportHeight) continue;
+            var y = Math.Clamp(MessagesScroll.ViewportHeight / 3, Math.Max(0, top), Math.Max(top, bottom - 6));
+            var point = MessagesScroll.TranslatePoint(new Point(MessagesScroll.ViewportWidth / 2, y), answer);
+            if (answer.GetPositionFromPoint(point, true) is not { Paragraph: not null } hit ||
+                !TryLayoutAnchorY(answer, hit, out var textY) || textY >= MessagesScroll.ViewportHeight) continue;
+            var start = answer.Document.ContentStart;
+            return new(segment.Id, answer.Revision, start.GetOffsetToPosition(hit),
+                start.GetOffsetToPosition(answer.Document.ContentEnd), textY, answer.ActualWidth);
         }
+        return null;
+    }
+    private double RestoredTurnOffset(AiTurnView turn, AiConversation conversation)
+    {
+        if (turn.Turn.Collapsed) return 0;
+        if (conversation.ReadingText is { } saved && turn.Turn.Id == conversation.ReadingTurnId &&
+            turn.Answers.FirstOrDefault(a => a.DataContext is AiSegment s && s.Id == saved.Segment) is { IsVisible: true } answer &&
+            Math.Abs(answer.ActualWidth - saved.Width) > .1 && answer.Revision == saved.Revision)
+        {
+            var start = answer.Document.ContentStart;
+            if (saved.Offset >= 0 && saved.Offset <= saved.Length && saved.Length == start.GetOffsetToPosition(answer.Document.ContentEnd) &&
+                start.GetPositionAtOffset(saved.Offset) is { } hit && TryLayoutAnchorY(answer, hit, out var textY))
+                return textY - turn.TranslatePoint(new Point(), MessagesScroll).Y - saved.Y;
+        }
+        return conversation.ReadingTurnOffset;
     }
     private void RestoreReadingAnchor()
     {
@@ -50,8 +86,19 @@ public partial class AiPanel
                 await Task.WhenAll(view.Answers.Select(a => a.RenderTask));
                 await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
                 if (version != _readingRestoreVersion || _book.Active != conversation || _disposed) return;
-                var offset = view.Turn.Collapsed ? 0 : conversation.ReadingTurnOffset;
-                MessagesScroll.ScrollToVerticalOffset(MessagesScroll.VerticalOffset + view.TranslatePoint(new Point(), MessagesScroll).Y + offset);
+                var offset = RestoredTurnOffset(view, conversation);
+                // Realizing an adjacent turn can change the estimated heights above this
+                // one. Correct only the remaining displacement in viewport coordinates.
+                for (var pass = 0; pass < 3 && view.IsLoaded && view.IsVisible; pass++)
+                {
+                    var delta = view.TranslatePoint(new Point(), MessagesScroll).Y + offset;
+                    var current = MessagesScroll.VerticalOffset;
+                    var next = Math.Clamp(current + delta, 0, MessagesScroll.ScrollableHeight);
+                    if (Math.Abs(next - current) <= .1) break;
+                    MessagesScroll.ScrollToVerticalOffset(next);
+                    MessagesScroll.UpdateLayout();
+                    if (version != _readingRestoreVersion || _book.Active != conversation || _disposed) return;
+                }
             }
             _restoringReading = false; ScheduleViewportCapture();
         }

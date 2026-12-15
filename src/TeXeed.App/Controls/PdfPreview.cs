@@ -169,18 +169,41 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         catch (Exception ex)
         { if (!_disposed && document == _document) ReportStatus("裁边分析失败：" + ex.Message); }
     }
-    private bool _invertColors;
+    // Settings read the chosen palette. Each open PDF can temporarily show its opposite.
+    private bool _invertColors, _temporaryInversion;
+    private bool DisplayInverted => _invertColors ^ _temporaryInversion;
+    internal event EventHandler? TemporaryInversionChanged;
+    internal bool TemporaryInversion
+    {
+        get => _temporaryInversion;
+        set
+        {
+            if (_disposed || _temporaryInversion == value) return;
+            _temporaryInversion = value;
+            RefreshPageColors();
+            TemporaryInversionChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     public bool InvertColors
     {
         get => _invertColors;
         set
         {
             if (_disposed || _invertColors == value) return;
-            _invertColors = value; _renderVersion++;
-            foreach (var visual in _visuals.Values)
-                ((Grid)visual.Holder.Child).Background = value ? DarkPaperBrush : Brushes.White;
-            ScheduleRender();
+            _invertColors = value;
+            if (_temporaryInversion) TemporaryInversion = false;
+            else RefreshPageColors();
         }
+    }
+
+    private void RefreshPageColors()
+    {
+        _renderVersion++;
+        var brush = DisplayInverted ? DarkPaperBrush : Brushes.White;
+        foreach (var visual in _visuals.Values)
+            ((Grid)visual.Holder.Child).Background = brush;
+        ScheduleRender();
     }
 
     public PdfPreview()
@@ -385,6 +408,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
 
     public void Clear()
     {
+        TemporaryInversion = false;
         _autoScroll.Stop();
         CancelAiSelection();
         _loadVersion++; _renderVersion++;
@@ -657,7 +681,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         var image = new Image { Stretch = Stretch.Fill, SnapsToDevicePixels = true };
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.LowQuality);
         var overlay = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
-        var page = new Grid { Background = _invertColors ? DarkPaperBrush : Brushes.White, Width = layout.Size.Width, Height = layout.Size.Height, ClipToBounds = true };
+        var page = new Grid { Background = DisplayInverted ? DarkPaperBrush : Brushes.White, Width = layout.Size.Width, Height = layout.Size.Height, ClipToBounds = true };
         page.Children.Add(image); page.Children.Add(overlay);
         page.PreviewMouseDown += (_, e) =>
         {
@@ -725,7 +749,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         {
             var document = _document;
             var version = _renderVersion;
-            var inverted = _invertColors;
+            var inverted = DisplayInverted;
             var viewportHeight = _scroll.ViewportHeight > 0 ? _scroll.ViewportHeight : ActualHeight;
             var canvasOffset = _scroll.VerticalOffset - _pages.Margin.Top;
             var firstY = canvasOffset - 300;

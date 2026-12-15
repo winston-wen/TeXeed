@@ -43,7 +43,7 @@ public partial class AiPanel
     private readonly Dictionary<MarkdownView, AiAnnotationLayer> _answerLayers = [];
     private void AnnotationChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(AiEntry.Selected) or nameof(AiEntry.ReferenceSelected) or nameof(AiEntry.Question)) UpdateComposerAction();
+        if (e.PropertyName is nameof(AiEntry.Selected) or nameof(AiEntry.ReferenceSelected) or nameof(AiEntry.AttachmentSelected) or nameof(AiEntry.Question)) UpdateComposerAction();
         Dirty();
     }
     internal async void SaveAnnotationChanges()

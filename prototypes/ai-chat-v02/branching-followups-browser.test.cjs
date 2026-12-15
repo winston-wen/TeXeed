@@ -11,6 +11,17 @@ catch { console.log('SKIP followups browser: Playwright unavailable'); process.e
   try {
     const context = await browser.newContext({ viewport: { width: 1000, height: 800 } });
     const page = await context.newPage(), errors = [];
+    const rows = page.locator('#followup-queue .followup-row');
+    const questions = () => rows.locator('input').evaluateAll(nodes => nodes.map(n => n.value));
+    async function drag(from, to, after = false, cancel = false, selector = '.queue-grip') {
+      const a = await rows.nth(from).locator(selector).boundingBox(), b = await rows.nth(to).boundingBox();
+      const x = a.x + a.width / 2;
+      await page.mouse.move(x, a.y + a.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(x, b.y + b.height * (after ? .8 : .2), { steps: 6 });
+      if (cancel) await page.keyboard.press('Escape');
+      await page.mouse.up();
+    }
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(__dirname, 'branching.html')).href);
     await page.waitForFunction(() => !!window.branchDemo);
@@ -37,6 +48,8 @@ catch { console.log('SKIP followups browser: Playwright unavailable'); process.e
     assert.equal(await page.locator('#composer').inputValue(), '稍后再问');
     await page.locator('#enqueue').click();
     assert.equal(await page.locator('#followup-queue input').inputValue(), '稍后再问');
+    assert.equal(await rows.locator('.queue-grip').count(), 0);
+    assert.equal(await rows.getByRole('button', { name: /上移|下移/ }).count(), 0);
     await page.locator('#followup-queue input').fill('稍后再问具体条件');
     await page.locator('#followup-queue input').blur();
     await page.locator('#composer').fill('请解释这个符号');
@@ -47,7 +60,11 @@ catch { console.log('SKIP followups browser: Playwright unavailable'); process.e
     assert.equal(await page.locator('#status').textContent(), '', '示例引导进入当前轮次后应收起临时提示');
     await page.locator('#composer').fill('转为引导的消息'); await page.locator('#enqueue').click();
     if (process.env.TEXEED_FOLLOWUP_SCREENSHOT) await page.screenshot({ path: process.env.TEXEED_FOLLOWUP_SCREENSHOT.replace('.png', '-queue.png') });
-    await page.getByRole('button', { name: '上移排队消息' }).nth(1).click();
+    assert.equal(await rows.getByRole('button', { name: /上移|下移/ }).count(), 0);
+    assert.equal(await rows.first().evaluate(el => getComputedStyle(el, '::before').content), 'none');
+    await drag(1, 0, false, false, 'input');
+    assert.deepEqual(await questions(), ['稍后再问具体条件', '转为引导的消息']);
+    await drag(1, 0);
     assert.equal(await page.locator('#followup-queue input').first().inputValue(), '转为引导的消息');
     await page.getByRole('button', { name: '转为引导' }).first().click();
     assert(await page.locator('.example-steer').filter({ hasText: '转为引导的消息' }).isVisible());
@@ -92,6 +109,8 @@ catch { console.log('SKIP followups browser: Playwright unavailable'); process.e
         return window.originalStorageSetItem.call(this, key, value);
       };
     });
+    await drag(0, 1, true);
+    assert.deepEqual(await questions(), ['第一条待处理', '第二条待处理'], '重排保存失败时应恢复原顺序');
     await page.locator('#demo-running').click();
     assert.deepEqual(await page.locator('#followup-queue input').evaluateAll(nodes => nodes.map(node => node.value)), ['第一条待处理', '第二条待处理'], '保存失败时等待消息应原样保留');
     assert.equal(await page.locator('.turn-question').filter({ hasText: '第一条待处理' }).count(), 0, '保存失败不得生成一条已发送消息');
@@ -109,6 +128,30 @@ catch { console.log('SKIP followups browser: Playwright unavailable'); process.e
     assert.equal(await page.locator('.turn-question').filter({ hasText: '第一条待处理' }).count(), 1, '重新打开不得重复派发');
     assert.equal(await page.locator('#followup-queue input').inputValue(), '第二条待处理');
     assert.equal(await page.locator('#composer').inputValue(), '另有未发送草稿');
+    await page.evaluate(() => branchDemo.reset());
+    await page.reload();
+    await page.locator('#demo-running').click();
+    const [a, b, c] = ['说明边界条件', '比较两种定义', '给一个反例'];
+    for (const question of [a, b, c]) {
+      await page.locator('#composer').fill(question);
+      await page.locator('#enqueue').click();
+    }
+    await drag(2, 0, false, true);
+    assert.deepEqual(await questions(), [a, b, c], 'Esc 应取消拖动');
+    await drag(2, 0);
+    assert.deepEqual(await questions(), [c, a, b]);
+    await drag(1, 2, true);
+    assert.deepEqual(await questions(), [c, b, a]);
+    await page.reload();
+    assert.deepEqual(await questions(), [c, b, a], '重开应保留重排结果');
+    await page.getByRole('button', { name: '继续', exact: true }).click();
+    await page.locator('#demo-running').click();
+    await page.locator('#demo-running').click();
+    assert(await page.locator('#followup-queue').isHidden());
+    assert.deepEqual(await page.evaluate(() => {
+      const state = branchDemo.getState();
+      return state.sessions.find(s => s.id === state.active).turns.slice(-3).map(turn => turn.question);
+    }), [c, b, a], '送入会话的顺序应与重开时的队列一致');
     assert.equal(errors.length, 0, errors.join('\n'));
     console.log('PASS followups browser');
   } finally { await browser.close(); }

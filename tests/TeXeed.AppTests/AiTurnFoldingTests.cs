@@ -1,7 +1,10 @@
+using System.Diagnostics;
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using TeXeed.App;
 using TeXeed.App.AI;
@@ -10,7 +13,7 @@ using TeXeed.App.Services;
 
 internal static partial class Program
 {
-    private static async Task CheckAiTurnFoldingAsync(MainWindow owner, string output)
+    private static async Task CheckAiTurnFoldingAsync(MainWindow owner, string output, bool sample = false)
     {
         var checks = 0;
         void Check(bool ok, string error) { checks++; if (!ok) throw new Exception(error); }
@@ -28,7 +31,8 @@ internal static partial class Program
             models.ItemsSource = new[] { new AiModel("fixture", "测试模型") }; models.SelectedIndex = 0;
             await panel.Settings.SaveSelectionAsync(CancellationToken.None);
             var book = (AiNotebook)Field(panel, "_book")!;
-            await CheckTurnFoldRangesAsync(host, panel, book, output, Check);
+            await CheckTurnFoldRangesAsync(host, panel, book, output, Check, native: true, sample: sample);
+            if (sample) return;
             await panel.SaveAsync();
             await panel.SetProjectAsync(project);
             book = (AiNotebook)Field(panel, "_book")!;
@@ -112,12 +116,13 @@ internal static partial class Program
             Check(book.Turns.Count == 2 && book.Turns[1].Collapsed && book.Turns[1].FoldGroup == book.Turns[0].FoldGroup &&
                 Descendants<AiTurnView>(panel).Any(view => view.IsVisible && FoldOrdinal(view) == "[1, 2]"),
                 "Completing or stopping a grouped live round lost its fold group");
-            Console.WriteLine($"PASS: {checks} WPF turn-fold checks (individual, compact, hints, navigation, reading position, keyboard, persistence and live replies).");
+            Console.WriteLine($"PASS: {checks} WPF turn-fold checks (individual, compact, gestures, navigation, reading position, keyboard, persistence and live replies).");
         }
         finally { host.Close(); }
     }
 
-    private static async Task CheckTurnFoldRangesAsync(Window host, AiPanel panel, AiNotebook book, string output, Action<bool, string> Check)
+    private static async Task CheckTurnFoldRangesAsync(Window host, AiPanel panel, AiNotebook book, string output, Action<bool, string> Check,
+        bool native = false, bool sample = false)
     {
         book.Turns.Clear();
         for (var n = 1; n <= 120; n++) book.Turns.Add(new("合成轮次 " + n, "合成回答") { SentAt = DateTimeOffset.UnixEpoch, AnsweredAt = DateTimeOffset.UnixEpoch.AddSeconds(1), Collapsed = true });
@@ -148,6 +153,8 @@ internal static partial class Program
         await SettleFoldLayoutAsync(host);
         Check(FoldOrdinal(View(1)) == "[1]" && FoldOrdinal(View(3)) == "[3]" && book.Turns.All(turn => turn.Collapsed && turn.FoldGroup is null),
             "Expanding the compact line must restore the individual collapsed rows");
+        if (native) await CheckFoldGesturesAsync(host, book, () => View(1), sample ? output : null, Check);
+        if (sample) return;
         ClickFoldHint(host, FoldHint(View(1), "收纳"), 2);
         await SettleFoldLayoutAsync(host);
         Check(await panel.NavigateSameConversationTurnAsync(book.Turns[2].Id), "Unable to reach the third turn within a collapsed range");
@@ -203,6 +210,104 @@ internal static partial class Program
             "Restoring the individual dividers moved the first hint away from the compact divider");
         ClickFoldHint(host, restoredHint, 2);
         await SettleFoldLayoutAsync(host);
+    }
+
+    private static async Task CheckFoldGesturesAsync(Window host, AiNotebook book, Func<AiTurnView> first, string? sample, Action<bool, string> Check)
+    {
+        var source = (HwndSource)PresentationSource.FromVisual(host)!;
+        var initial = new byte[256];
+        Check(GetKeyboardState(initial), "Could not read private desktop input state");
+        var side = 1;
+        var samples = new List<object>();
+        async Task Gesture(string kind, int pair = 0)
+        {
+            var compact = book.Turns[0].FoldGroup is not null;
+            var hint = FoldHint(first(), compact ? "展开" : "收纳");
+            // Alternate the press point to keep consecutive trials out of the double-click rectangle.
+            side = -side;
+            var origin = hint.TranslatePoint(new Point(kind == "divider" ? -16 : hint.ActualWidth / 2 + side * 7,
+                hint.ActualHeight / 2), (UIElement)source.RootVisual);
+            async Task Input(uint message, int buttons, double x = 0, double y = 0)
+            {
+                var keys = new byte[256];
+                if ((buttons & 1) != 0) keys[1] = 128;
+                if ((buttons & 2) != 0) keys[2] = 128;
+                var point = source.CompositionTarget.TransformToDevice.Transform(origin + new Vector(x, y));
+                if (!SetKeyboardState(keys) || !PostMessage(source.Handle, message, buttons, CaptionPoint(point)))
+                    throw new Exception("Fold pointer input failed");
+                await SettleFoldLayoutAsync(host);
+            }
+            try
+            {
+                SetCapture(source.Handle);
+                await Input(0x200, 0);
+                var ui = GC.GetAllocatedBytesForCurrentThread();
+                var start = Stopwatch.GetTimestamp();
+                await Input(0x201, 1);
+                if (sample is null)
+                    Check(hint.IsMouseCaptured == (kind != "divider"), $"Unexpected capture for {kind}, active={host.IsActive}, captured={Mouse.Captured}");
+                if (kind == "both")
+                {
+                    await Input(0x204, 3);
+                    Check(Mouse.Captured is ChatScrollViewer, "Two-button drag did not take over from the fold hint");
+                    await Input(0x205, 1);
+                }
+                if (kind == "cancel") hint.ReleaseMouseCapture();
+                if (kind == "early") await Input(0x200, 1, 6);
+                if (kind == "focus") first().FoldTarget.Focus();
+                var pressed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                var pressBytes = GC.GetAllocatedBytesForCurrentThread() - ui;
+                await Task.Delay(kind == "late" ? 850 : 490);
+                var trigger = Stopwatch.GetTimestamp();
+                if (kind == "vertical") await Input(0x200, 1, 0, 11);
+                if (kind == "far") await Input(0x200, 1, 33);
+                if (kind != "hold")
+                {
+                    await Input(0x200, 1, kind == "left" ? -12 : 12);
+                    if (kind != "release") await Input(0x200, 1, 1, 1);
+                }
+                await Input(0x202, 0, kind == "release" ? 12 : 0);
+                if (kind == "release") await Input(0x200, 0);
+                var ms = Stopwatch.GetElapsedTime(trigger).TotalMilliseconds;
+                var uiBytes = GC.GetAllocatedBytesForCurrentThread() - ui;
+                var ordinal = FoldOrdinal(first());
+                Check(Mouse.Captured is null, $"Fold gesture {kind} retained mouse capture");
+                if (sample is not null)
+                {
+                    if (pair > 0) samples.Add(new { kind, pair, pressed, pressBytes, ms, uiBytes, ordinal,
+                        controls = Descendants<Control>(host).Count(c => c.IsVisible && !VisibleBounds(c, host).IsEmpty) });
+                    return;
+                }
+                var expectGroup = kind is "left" or "right" ? !compact : compact;
+                var group = book.Turns[0].FoldGroup;
+                Check(ordinal == (expectGroup ? "[1 ~ 120]" : "[1]") && (group is not null) == expectGroup &&
+                    book.Turns.All(t => t.Collapsed && t.FoldGroup == group), $"Fold gesture {kind} yielded {ordinal}");
+            }
+            finally
+            {
+                SetKeyboardState(initial);
+                if (GetCapture() == source.Handle) ReleaseCapture();
+            }
+        }
+        if (sample is not null)
+        {
+            for (var pair = 0; pair <= 5; pair++)
+            {
+                await Gesture("right", pair);
+                await Gesture("left", pair);
+            }
+            File.WriteAllText(Path.Combine(sample, "fold-gestures.json"), JsonSerializer.Serialize(samples));
+            return;
+        }
+        foreach (var kind in new[] { "hold", "early", "far", "vertical", "late", "release", "cancel", "both", "divider", "focus", "right", "left" })
+            await Gesture(kind);
+        var anchor = FoldHint(first(), "收纳");
+        anchor.RaiseEvent(CreateKey(host, Key.Enter, Keyboard.PreviewKeyDownEvent));
+        await SettleFoldLayoutAsync(host);
+        Check(FoldOrdinal(first()) == "[1 ~ 120]", "Enter did not compact a run after a mouse gesture");
+        FoldHint(first(), "展开").RaiseEvent(CreateKey(host, Key.Space, Keyboard.PreviewKeyDownEvent));
+        await SettleFoldLayoutAsync(host);
+        Check(FoldOrdinal(first()) == "[1]", "Space did not expand a run after a mouse gesture");
     }
 
     private static async Task SettleFoldLayoutAsync(Window host)

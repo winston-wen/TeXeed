@@ -208,7 +208,7 @@ function transcriptRowHtml(turns,row){
  const action=compact?'展开':'收纳';
  const button=compact||hint?'<button type="button" class="fold-run-hint" data-fold-run="'+(compact?'expand':'compact')+
   '" data-fold-first="'+esc(turns[first].id)+'" data-fold-last="'+esc(turns[last].id)+'" aria-label="'+action+'第 '+begin+' 至 '+end+
-  ' 轮的折叠区间" title="双击'+action+'折叠区间">'+action+'</button>':'';
+  ' 轮的折叠区间" title="双击或长按后左右轻抖，'+action+'折叠区间">'+action+'</button>':'';
  const number='<span class="fold-number"'+(compact?'':' data-toggle-turn="'+id+'" role="button" tabindex="0" aria-expanded="false" aria-label="展开第 '+(index+1)+' 轮"')+'>['+label+']</span>';
  return '<article class="turn collapsed-turn'+(!compact&&index<last?' within-fold-run':'')+'" id="'+id+'"><div class="fold-line'+(button?' has-hint':'')+'" id="'+id+'-divider"'+
   (compact?' data-fold-run-line title="双击展开折叠区间"':' data-turn-divider="'+id+'" title="双击展开本轮"')+'>'+
@@ -396,7 +396,7 @@ function contextText(e){return e.quote||(e.sources||[]).map(s=>s.text).join('\n'
 function renderEntries(){
  current().entries.forEach((e,i)=>e.number=i+1);current().next=current().entries.length+1;
  const scroll=$('entries').scrollTop;
- $('entries-button').textContent='圈点 · '+current().entries.length;
+ $('entries-button').textContent='引用 · '+current().entries.length;
  $('entries').innerHTML=current().entries.map(e=>'<section class="entry" data-entry="'+e.id+'"><div class="entry-head"><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+e.id+'" '+(e.selected?'checked':'')+(running||e.sourceLocked?' disabled':'')+'><span class="entry-title">#'+e.number+' · '+esc(e.title)+'</span><button class="entry-remove" data-remove="'+e.id+'" aria-label="移除圈点 '+e.number+'" '+(running||e.sourceLocked?'disabled':'')+'>×</button></div><button class="entry-context-preview '+(e.contextExpanded?'expanded':'')+'" data-preview="'+e.id+'" aria-expanded="'+!!e.contextExpanded+'" aria-label="圈点 '+e.number+' 原文；双击展开或收起">'+esc(contextText(e))+'</button>'+(e.pdf?.length?'<div class="context-body">'+e.pdf.map(p=>'<img class="zoomable-image" tabindex="0" role="button" aria-haspopup="dialog" alt="PDF 圈选快照" src="data:image/png;base64,'+p.image+'">').join('')+'</div>':'')+'<textarea class="entry-question" rows="2" data-question="'+e.id+'" aria-label="圈点 '+e.number+' 的单独说明" '+(running?'disabled':'')+'>'+esc(e.question)+'</textarea></section>').join('')||'<p class="muted">本次尚未添加圈点。右键选择回答内容可添加。</p>';
  mountEditors($('entries'));$('entries').scrollTop=scroll;renderBubbles();updateComposerAction();
 }
@@ -689,7 +689,7 @@ window.addEventListener('pagehide',saveReading);
 $('composer').oninput=()=>{current().draft=$('composer').value;updateComposerAction();persist();};$('composer').onkeydown=e=>{if(e.key==='Enter'&&e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(!e.repeat&&!e.isComposing)send();}};
 $('send').onclick=()=>send();$('stop').onclick=()=>{if(running)stopConversation();else{const waiting=composerWaitingTurn();if(waiting)turnDecision.end(waiting);}};
 $('options-button').onclick=()=>{const was=$('options').hidden;closePopups();if(was)placePopup('options',$('options-button'),true);};
-$('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePopups();if(op==='add'){const c=current();c.entries.push({id:'e'+Date.now(),number:c.next++,title:'问题',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:''});renderEntries();record('add-entry');$('entries-dialog').showModal();refreshEditors();}if(op==='all'){current().entries.forEach(e=>e.selected=true);renderEntries();record('select-all');}if(op==='clear'){current().entries=current().entries.filter(e=>e.state!=='已完成');renderEntries();record('clear-done');}if(op==='settings')showSettings();if(op==='refresh')status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');};
+$('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePopups();if(op==='settings')showSettings();if(op==='refresh')status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');};
 $('permission').onchange=()=>{current().permission=$('permission').value;record('permission',{value:current().permission});};
 $('model').onchange=()=>{const c=current(),before=c.model;c.model=$('model').value;if(!persist()){c.model=before;selectStoredValue($('model'),conversationModel(c));return;}record('model',{value:c.model});};
 $('effort').onchange=()=>{const c=current(),before=c.effort;c.effort=$('effort').value;if(!persist()){c.effort=before;selectStoredValue($('effort'),conversationEffort(c));return;}record('effort',{value:c.effort});};
@@ -798,6 +798,32 @@ $('entries').addEventListener('pointerover',event=>{const b=event.target.closest
 $('entries').addEventListener('pointerout',()=>{clearTimeout(tooltipTimer);$('context-tooltip').hidden=true;});
 $('entries-dialog').addEventListener('close',()=>{clearTimeout(tooltipTimer);$('context-tooltip').hidden=true;document.body.append($('context-tooltip'));});
 $('thread').addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.dataset.openChild){openConversation(b.dataset.openChild);return;}if(b.id==='branch-origin-return'||b.hasAttribute('data-back-origin')){returnBranchOrigin();return;}if(b.dataset.retryTurn){const t=current().turns.at(-1);if(!running&&t?.id===b.dataset.retryTurn&&turnEnd(t).incomplete)send(t);return;}if(b.dataset.file){openSource(b.dataset.file);return;}if(b.dataset.section){const answer=b.closest('.answer'),turn=current().turns.find(t=>t.id===answer.dataset.turn),p=$(b.dataset.section),offset=p.getBoundingClientRect().top;turn.sections||={};turn.sections[p.id]=!turn.sections[p.id];renderTurns();$('reader').scrollTop+=$(p.id).getBoundingClientRect().top-offset;persist(current());saveReading();}});
+// Only a run hint can start this gesture. A press, a straight drag and a text
+// selection must not change the folded range.
+$('thread').addEventListener('pointerdown',start=>{
+ const hint=start.target.closest('[data-fold-run]');
+ if(!hint||start.pointerType!=='mouse'||start.buttons!==1||start.button!==0||start.detail>1)return;
+ const id=start.pointerId, lifetime=new AbortController(), options={capture:true,signal:lifetime.signal};
+ let moved=false;
+ function cancel(){
+  lifetime.abort();
+  if(hint.hasPointerCapture(id))hint.releasePointerCapture(id);
+ }
+ hint.setPointerCapture(id);
+ window.addEventListener('blur',cancel,{signal:lifetime.signal});
+ hint.addEventListener('blur',cancel,options);
+ $('reader').addEventListener('scroll',cancel,options);
+ for(const type of ['pointerup','pointercancel','lostpointercapture','keydown','wheel','pointerdown'])
+  window.addEventListener(type,cancel,options);
+ window.addEventListener('pointermove',e=>{
+  const elapsed=e.timeStamp-start.timeStamp, dx=Math.abs(e.clientX-start.clientX), dy=Math.abs(e.clientY-start.clientY);
+  const atStart=dx*dx+dy*dy<=16;
+  if(e.pointerId!==id||!hint.isConnected||e.buttons!==1||elapsed>800||dy>8||dx>28||(elapsed<450&&!atStart))return cancel();
+  if(elapsed<450)return;
+  if(dx>=8)moved=true;
+  if(moved&&atStart){cancel();changeFoldRun(hint,false);}
+ },options);
+});
 // Persist answer and heading folds independently of activity disclosures.
 $('thread').addEventListener('dblclick',event=>{
  const hint=event.target.closest('[data-fold-run]')||event.target.closest('[data-fold-run-line]')?.querySelector('[data-fold-run]');

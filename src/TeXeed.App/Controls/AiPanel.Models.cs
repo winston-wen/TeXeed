@@ -165,9 +165,14 @@ public partial class AiPanel
     }
     private void WorkspaceLabel_Changed(object? sender, EventArgs e)
     {
-        if (WorkspaceText.Text == Settings.WorkspaceLabel) return;
-        WorkspaceText.Text = Settings.WorkspaceLabel;
+        UpdateConnectionLabel();
         ResizeChoices();
+    }
+    private void UpdateConnectionLabel()
+    {
+        WorkspaceText.Text = Settings.HasActiveConnection ? Settings.WorkspaceLabel : "";
+        WorkspaceText.Visibility = Settings.HasActiveConnection ? Visibility.Visible : Visibility.Collapsed;
+        DisconnectedIcon.Visibility = Settings.HasActiveConnection ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private readonly record struct ChoiceTextFormat(string Label, CultureInfo Culture, FontFamily Family,
@@ -199,15 +204,24 @@ public partial class AiPanel
     private void ResizeChoices()
     {
         var pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        ModelPicker.Width = Math.Clamp(_modelWidth.Measure(ModelPicker, pixelsPerDip), 94, ActualWidth > 0 && ActualWidth < 420 ? 134 : 190);
+        var model = Math.Clamp(_modelWidth.Measure(ModelPicker, pixelsPerDip), 74, 190);
         EffortPicker.Width = Math.Clamp(_effortWidth.Measure(EffortPicker, pixelsPerDip), 48, 112);
         PermissionPicker.Width = Math.Clamp(_permissionWidth.Measure(PermissionPicker, pixelsPerDip), 65, 122);
-        WorkspaceText.MaxWidth = ActualWidth > 0 ? Math.Clamp(ActualWidth - ModelPicker.Width - EffortPicker.Width - 114, 0, 118) : 118;
-        WorkspaceText.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var compact = ActualWidth > 0 && ActualWidth < PermissionPicker.Width + ModelPicker.Width + EffortPicker.Width + WorkspaceText.DesiredSize.Width + 175;
-        Grid.SetRow(ModelControls, compact ? 1 : 0); Grid.SetColumn(ModelControls, compact ? 0 : 3); Grid.SetColumnSpan(ModelControls, compact ? 4 : 1);
-        ModelControls.HorizontalAlignment = HorizontalAlignment.Right;
-        ModelControls.Margin = new Thickness(0, compact ? 2 : 0, 0, 0);
+        // Keep the send/stop slot pinned. Only the service and model names may shrink.
+        var padding = ComposerBorder.Padding.Left + ComposerBorder.Padding.Right + ComposerToolbar.Padding.Left + ComposerToolbar.Padding.Right;
+        var available = (ActualWidth > 0 ? ActualWidth : 800) - padding - SubmitButton.Width - SendControls.Margin.Left;
+        var left = AddButton.Width + AddButton.Margin.Right + PermissionPicker.Width + EffortPicker.Margin.Left + EffortPicker.Width;
+        var service = Settings.HasActiveConnection;
+        const double usage = 54; // Includes both margins and space for 100.0%.
+        var labels = available - usage - (service ? WorkspaceText.Margin.Right : DisconnectedIcon.Width);
+        var compact = labels - left < Math.Min(model, 102) + (service ? 60 : 0);
+        if (!compact) labels -= left;
+        var serviceWidth = service ? Math.Clamp(labels * .38, 0, 118) : 0;
+        ModelPicker.Width = Math.Clamp(labels - serviceWidth, 0, model);
+        WorkspaceText.MaxWidth = Math.Clamp(labels - ModelPicker.Width, 0, 118);
+        Grid.SetRow(ModelControls, compact ? 1 : 0);
+        Grid.SetColumn(ModelControls, compact ? 0 : 1);
+        Grid.SetColumnSpan(ModelControls, compact ? 2 : 1);
         Grid.SetRow(SendControls, compact ? 1 : 0);
     }
 }

@@ -263,6 +263,22 @@ const artifact = name => path.join(__dirname, '../../artifacts', name);
     await page.setViewportSize({ width: 1000, height: 800 }); await wait(100);
     console.log('PASS image/file selection, synthetic file paste, directory input and persistence');
 
+    await page.evaluate(() => branchDemo.reset());
+    const initialTurns = (await session()).turns.length;
+    await page.locator('#composer').fill('');
+    await page.locator('#send').click();
+    assert.equal((await session()).turns.length, initialTurns, '空消息不增加轮次');
+    await page.locator('#file-input').setInputFiles({ name: 'only.txt', mimeType: 'text/plain', buffer: Buffer.from('file only') });
+    await page.waitForFunction(() => document.getElementById('attachments-toggle').textContent.includes('1'));
+    await page.locator('#send').click();
+    await page.reload();
+    const fileOnly = await session();
+    assert.equal(fileOnly.turns.length, initialTurns + 1);
+    assert.equal(fileOnly.turns.at(-1).question, '');
+    assert.deepEqual(fileOnly.turns.at(-1).attachments.map(file => file.name), ['only.txt']);
+    assert.equal(fileOnly.attachments.length, 0);
+    console.log('PASS empty send rejected and file-only message restored exactly once');
+
     await page.evaluate(() => { const fixture = branchDemo.makeFixture(1, 3); branchDemo.setState(fixture); }); await wait(100);
     await page.locator('#map-toggle').click();
     const boxes = await Promise.all([0,1,2].map(i => page.locator(`[data-node-id="fixture-branch-${i}"]`).boundingBox()));

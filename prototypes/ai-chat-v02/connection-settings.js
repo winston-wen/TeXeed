@@ -65,7 +65,9 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
   }
   function updateActive() {
     const current = active();
-    composerLabel.textContent = current?.name || '未激活连接';
+    byId('connection-offline').hidden = !!current;
+    composerLabel.hidden = !current;
+    composerLabel.textContent = current?.name || '';
     composerLabel.title = current ? current.name + ' · ' + types[current.type] : '未激活连接';
     const identity = JSON.stringify([current?.id, current?.type, current?.model, current?.effort]);
     if (catalogState !== identity) { catalogState = identity; modelsChanged(current); }

@@ -331,6 +331,7 @@ public sealed class AiConversation
     public double ReadingOffset { get; set; }
     public string? ReadingTurnId { get; set; }
     public double ReadingTurnOffset { get; set; }
+    internal AiReadingText? ReadingText { get; set; }
     public List<AiUserBookmark> Bookmarks { get; set; } = [];
     public string BookmarkSort { get; set; } = "document";
     public double? BookmarkBallX { get; set; }
@@ -388,6 +389,7 @@ public sealed class AiConversation
     }
     internal AiConversation Snapshot() => new()
     {
+        ReadingText = ReadingText,
         Id = Id, Title = Title, UpdatedAt = UpdatedAt, LastSentAt = LastSentAt, Draft = Draft, HeaderPinned = HeaderPinned, ReadingOffset = ReadingOffset, ReadingTurnId = ReadingTurnId, ReadingTurnOffset = ReadingTurnOffset, BookmarkBallX = BookmarkBallX, BookmarkBallY = BookmarkBallY, BookmarkSort = BookmarkSort, Bookmarks = Bookmarks.Select(b => b with { FoldKeys = [.. b.FoldKeys] }).ToList(), Turns = _turns.Select(t => t.Snapshot()).ToList(), DeferredBody = DeferredBody, PendingRecovery = [.. PendingRecovery], Permission = Permission, ContextUsage = ContextUsage, ContextMemory = ContextMemory,
         Entries = Entries.Select(e => e.Snapshot()).ToList(), ParentConversationId = ParentConversationId, BranchAnchor = BranchAnchor, BranchContextBefore = BranchContextBefore, BranchContextAfter = BranchContextAfter,
         SelectedModelId = SelectedModelId, SelectedReasoningEffort = SelectedReasoningEffort, ModelPreferenceExplicit = ModelPreferenceExplicit,
