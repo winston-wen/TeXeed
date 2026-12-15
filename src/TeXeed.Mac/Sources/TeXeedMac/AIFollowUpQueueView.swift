@@ -213,15 +213,16 @@ import CoreText
         row.setAccessibilityIdentifier("TeXeed.AI.FollowUp.\(item.id)")
         var buttons: [AIQueueDockRow.Button] = []
         // A WPF DockPanel consumes the right edge in this logical order.
-        func add(_ title: String, _ tip: String, available: Bool = true, fire: @escaping () -> Void) {
+        func add(_ title: String, _ tip: String, available: Bool = true, allowsSpace: Bool = true, fire: @escaping () -> Void) {
             let button = AIQueueCommand(title, fire: fire)
+            button.allowsSpace = allowsSpace
             button.toolTip = tip
             button.setAccessibilityLabel(tip)
             buttons.append(.init(button, available: available && status != "dispatching", margin: 2))
         }
         add("×", "删除这条待处理消息", available: item.kind != "steer" || item.state != "pending") { [weak self] in self?.onChange?(.remove(item.id)) }
         if item.state == "unknown" || item.state == "failed" {
-            add("重试", item.kind == "steer" ? "将此消息作为下一轮排队发送" : "确认后再次发送") { [weak self] in self?.onChange?(.retry(item.id)) }
+            add("重试", item.kind == "steer" ? "将此消息作为下一轮排队发送" : "确认后再次发送", allowsSpace: false) { [weak self] in self?.onChange?(.retry(item.id)) }
         }
         if item.kind == "queue", item.state == "pending" {
             if allowsSteering {
@@ -378,6 +379,14 @@ import CoreText
 }
 
 @MainActor private final class AIQueueCommand: AIBranchNavigationButton {
+    var allowsSpace = true
+    override var handlesKeyboardActivation: Bool { true }
+
+    override func keyUp(with event: NSEvent) {
+        if event.keyCode == 49 && !allowsSpace { return }
+        super.keyUp(with: event)
+    }
+
     override func titleColor(_ palette: Palette) -> NSColor { palette.chatInk }
     var tab: ((Bool) -> Bool)?
     override var acceptsFirstResponder: Bool { isEnabled }
@@ -388,6 +397,7 @@ import CoreText
     }
 
     override func keyDown(with event: NSEvent) {
+        if event.keyCode == 49 && !allowsSpace { return }
         if event.keyCode == 48, tab?(event.modifierFlags.contains(.shift)) == true { return }
         super.keyDown(with: event)
     }

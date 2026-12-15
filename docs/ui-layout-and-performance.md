@@ -3589,3 +3589,7 @@ Ctrl+PageUp、Ctrl+PageDown 在只读来源中滚动一个正文视口。普通�
 ### macOS 0.6.42 build 358 对齐排队编辑框的换行全选和焦点切换
 
 Enter 插入换行，Ctrl+Enter 与 Esc 不提交也不丢弃文字，Ctrl+A 全选，Tab 聚焦保存。输入法组字期间沿用原控件处理。[测量与回归](../tests/performance-baselines/macos-ai-queue-editor-keys-20261215/)
+
+### macOS 0.6.42 build 359 禁止空格触发队列重试并保留普通按钮键盘操作
+
+重试按钮忽略空格按下和松开，仍接受 Enter 和点击。普通队列操作支持 Enter，空格松开时执行。[测量与回归](../tests/performance-baselines/macos-ai-queue-action-keys-20261215/)

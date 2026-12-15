@@ -5241,12 +5241,14 @@ function navigateReadingStops(event,start=event.target){
  }else if(!((heading||table)&&back)&&$('reader').contains(target))target.scrollIntoView({block:'nearest'});
 }
 function ignoreRetrySpace(event){
- if(event.key===' '&&event.target.closest('[data-retry-turn]')){
+ if(event.key===' '&&event.target.closest('[data-retry-turn],.composer-queue-row [data-action=retry]')){
   event.preventDefault();event.stopPropagation();
  }
 }
 $('thread').addEventListener('keydown',ignoreRetrySpace,true);
 $('thread').addEventListener('keyup',ignoreRetrySpace,true);
+$('composer-queue-items').addEventListener('keydown',ignoreRetrySpace,true);
+$('composer-queue-items').addEventListener('keyup',ignoreRetrySpace,true);
 $('thread').addEventListener('keydown',navigateReadingStops);
 $('reader').addEventListener('keydown',event=>{
  if(event.target!==$('reader'))return;

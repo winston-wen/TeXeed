@@ -150,6 +150,32 @@ import AppKit
             precondition(list.contentView.bounds.minY == 48)
             wheel(1)
             precondition(list.contentView.bounds.minY == 0)
+            func key(_ type: NSEvent.EventType, _ code: UInt16) -> NSEvent {
+                let text = code == 49 ? " " : "\r"
+                return NSEvent.keyEvent(with:type,location:.zero,modifierFlags:[],timestamp:0,
+                    windowNumber:window.windowNumber,context:nil,characters:text,
+                    charactersIgnoringModifiers:text,isARepeat:false,keyCode:code)!
+            }
+            var calls = 0
+            dock.onChange = { _ in calls += 1 }
+            let down = button("↓")
+            window.makeFirstResponder(down)
+            down.keyDown(with:key(.keyDown,49))
+            precondition(calls == 0)
+            down.keyUp(with:key(.keyUp,49))
+            precondition(calls == 1)
+            let failed = AIFollowUpItem(id:"q0",kind:"queue",prompt:"失败消息",
+                state:"failed",entryCount:0,error:nil,targetTurnId:nil)
+            dock.display(AIFollowUpState(paused:true,pauseReason:nil,canDispatch:false,items:[failed],error:nil),reset:true)
+            layout()
+            let retry = button("重试")
+            window.makeFirstResponder(retry)
+            retry.keyDown(with:key(.keyDown,49))
+            retry.keyUp(with:key(.keyUp,49))
+            precondition(calls == 1)
+            retry.keyDown(with:key(.keyDown,36))
+            precondition(calls == 2)
+            dock.onChange = nil
             let emoji = AIFollowUpItem(id:"q0",kind:"queue",prompt:"🌱 中文 👩‍💻 🇨🇳 1️⃣ ✨",
                 state:"pending",entryCount:0,error:nil,targetTurnId:nil)
             dock.display(AIFollowUpState(paused:false,pauseReason:nil,canDispatch:false,items:[emoji],error:nil),reset:true)

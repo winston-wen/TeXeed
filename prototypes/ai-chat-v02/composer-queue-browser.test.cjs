@@ -174,6 +174,15 @@ catch { console.log('SKIP composer queue browser: Playwright unavailable'); proc
     await rows.nth(1).getByRole('button',{name:'保存消息文字'}).click();
     assert.equal(await rows.nth(0).locator('textarea').inputValue(),'保留第一条草稿');
     assert.deepEqual(await page.evaluate(()=>current().prototypeFollowUps.slice(0,2).map(m=>m.prompt)),['消息','只保存第二条']);
+    await page.evaluate(()=>{
+      current().prototypeFollowUps=[{id:'failed',prompt:'失败消息',state:'failed',kind:'queue'}];
+      renderComposerFollowUps();
+    });
+    const retry=rows.locator('[data-action=retry]');
+    await retry.press('Space');
+    assert.equal(await page.evaluate(()=>current().prototypeFollowUps[0].state),'failed');
+    await retry.press('Enter');
+    assert.equal(await page.evaluate(()=>current().prototypeFollowUps[0].state),'pending');
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({one,two,paused}));
   } finally { await browser.close(); }
