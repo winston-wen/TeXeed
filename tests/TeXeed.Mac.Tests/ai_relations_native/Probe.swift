@@ -240,6 +240,15 @@ private struct Probe {
         try key(123,"\u{f702}")
         try check(clip.bounds.minX == 16 && clip.bounds.minY == 96 && window.firstResponder === canvas,
                   "scrolled graph left arrow")
+        window.makeFirstResponder(scroll)
+        for (code,point) in [(124, NSPoint(x:32,y:96)),(125,NSPoint(x:32,y:112)),
+                             (123, NSPoint(x:16,y:112)),(126,NSPoint(x:16,y:96))] {
+            let arrow = try require(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:[],
+                timestamp:0,windowNumber:window.windowNumber,context:nil,characters:"",charactersIgnoringModifiers:"",
+                isARepeat:false,keyCode:UInt16(code)),"viewport key")
+            scroll.keyDown(with:arrow)
+            try check(clip.bounds.origin == point && canvas.accessibilityValue() as? String == selected,"viewport arrow")
+        }
         scroll.setFrameSize(normalSize)
         (scroll as? AIReadingDocumentScrollView)?.adjustRails(to: canvas.frame.size)
         clip.scroll(to: .zero)

@@ -68,6 +68,10 @@ window.TeXeedBranchNavigation = (() => {
    }
   });
   graphScroll.addEventListener('keydown',event=>{
+   if(event.target===graphScroll&&!event.metaKey&&!event.ctrlKey&&!event.altKey&&!event.shiftKey){
+    const step={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[event.key];
+    if(step){event.preventDefault();graphScroll.scrollBy(...step);return;}
+   }
    if(event.key==='Tab'&&event.shiftKey&&!event.metaKey&&!event.ctrlKey&&!event.altKey){
     event.preventDefault();
     document.querySelector('#workspace-tabs [aria-selected="true"]')?.focus({preventScroll:true});

@@ -3745,3 +3745,7 @@ Shift+Tab 聚焦所在分栏的关系标签，Tab 进入侧栏分隔条，侧栏
 ### macOS 0.6.42 build 397 校准关系节点透明角命中和指针退出
 
 圆角节点按完整矩形命中。离开画布清空提示并释放手形指针。核对四角、左侧界外一点和重新悬停。复用原有指针跟踪区域。[测量与回归](../tests/performance-baselines/macos-ai-graph-node-hit-20261215/)
+
+### macOS 0.6.42 build 398 对齐关系图空白处方向键滚动
+
+KUMA 0.6.42 的外层滚动区从 (80,160) 按四个方向键分别移动 16 DIP，选择索引保持 12。原生逐键检查两轴位移和选择，原型复核左右键。复用原裁剪视图。[测量与回归](../tests/performance-baselines/macos-ai-graph-viewport-20261215/)

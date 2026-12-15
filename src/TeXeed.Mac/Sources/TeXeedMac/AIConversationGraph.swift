@@ -125,7 +125,21 @@ struct AIConversationGraphLayout {
         }
 
         override func keyDown(with event: NSEvent) {
-            if event.keyCode != 53 { super.keyDown(with: event) }
+            if event.keyCode == 53 { return }
+            guard event.modifierFlags.intersection([.command,.control,.shift,.option]).isEmpty else {
+                super.keyDown(with: event)
+                return
+            }
+            var target = contentView.bounds
+            switch event.keyCode {
+            case 123: target.origin.x -= 16
+            case 124: target.origin.x += 16
+            case 125: target.origin.y += 16
+            case 126: target.origin.y -= 16
+            default: super.keyDown(with: event); return
+            }
+            contentView.scroll(to: contentView.constrainBoundsRect(target).origin)
+            reflectScrolledClipView(contentView)
         }
     }
 

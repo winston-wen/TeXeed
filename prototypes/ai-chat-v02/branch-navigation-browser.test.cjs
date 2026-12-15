@@ -244,6 +244,10 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   await page.locator('.relation-scroll').click({position:{x:22,y:86}});
   await page.keyboard.press('Escape');
   assert(await page.locator('.relation-scroll').evaluate(n=>document.activeElement===n));
+  await page.keyboard.press('ArrowRight');
+  assert.equal((await graphLayout()).x,16);
+  await page.keyboard.press('ArrowLeft');
+  assert.equal((await graphLayout()).x,0);
   assert.equal((await graphLayout()).active,'relation-node-1');
   await long.click({position:{x:20,y:20}});
   await page.keyboard.press('Shift+Tab');
