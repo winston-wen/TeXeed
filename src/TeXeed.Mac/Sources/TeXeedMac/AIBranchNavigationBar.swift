@@ -170,6 +170,10 @@ import CoreText
     }
 }
 
+@MainActor final class AIConversationNavigationButton: AIBranchNavigationButton {
+    override func titleColor(_ palette: Palette) -> NSColor { palette.chatInk }
+}
+
 @MainActor final class AIBranchNavigationBar: NSView {
     static let controlHeight: CGFloat = 25.29
     static let height: CGFloat = 35.29

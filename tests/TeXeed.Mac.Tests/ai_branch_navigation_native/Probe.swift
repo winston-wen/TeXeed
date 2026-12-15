@@ -247,6 +247,15 @@ import Darwin
                             "searchNetHeap": allocated - deltaHeap,
                             "visibleControls": views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]]
         if !control {
+            for dark in [false,true] {
+                pane.applyTheme(dark:dark)
+                pane.layoutSubtreeIfNeeded()
+                let palette = Palette(dark:dark)
+                for button in [up,down,map] {
+                    let command = try need(button as? AIBranchNavigationButton,"missing branch command")
+                    try check(command.titleColor(palette) == palette.chatInk, "incorrect navigation foreground")
+                }
+            }
             // The standalone window enforces the composer's minimum width.
             // Exercise the same dock independently at split-pane widths.
             toolbar.removeFromSuperview()

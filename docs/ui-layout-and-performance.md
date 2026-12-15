@@ -3605,3 +3605,7 @@ Enter 插入换行，Ctrl+Enter 与 Esc 不提交也不丢弃文字，Ctrl+A 全
 ### macOS 0.6.42 build 362 对齐窄栏会话导航按钮的裁切顺序
 
 右侧优先保留会话关系，下游按钮到它的间隔 3 DIP。260 DIP 面板下游宽 58.30，200 DIP 时宽度为零。缩窄时文字保持原位。[测量与回归](../tests/performance-baselines/macos-ai-nav-narrow-20261215/)
+
+### macOS 0.6.42 build 363 对齐会话导航按钮深浅主题
+
+三个导航按钮使用会话正文颜色，悬停填充与禁用透明度跟随 KUMA。[测量与回归](../tests/performance-baselines/macos-ai-nav-theme-20261215/)

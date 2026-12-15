@@ -91,9 +91,13 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .app-tab button:hover { color:var(--ink); background:#cf8fa021 }
 .app-tab button svg { width:14px; height:14px }
 .chat { --branch-height:25.29px; --find-height:30.25px; --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:calc(7px + var(--branch-height) + 3px) auto minmax(0,1fr) auto auto }
+.branch-toolbar { --ink:#fff1f3; --hover:#4b4242; --line:#403838 }
+[data-theme="light"] .branch-toolbar { --ink:#1f2328; --hover:#ddf4ff; --line:#d0d7de }
 .branch-toolbar { grid-row:1; position:relative; display:flex; align-items:center; margin:7px 14px 3px 20px; height:var(--branch-height) }
 .branch-toolbar button { flex:none; height:var(--branch-height); box-sizing:border-box; padding:0 8px; border:1px solid var(--line);
   border-radius:4px; color:var(--ink); font:13px var(--sans); line-height:1; white-space:nowrap; cursor:pointer }
+.branch-toolbar button { background:transparent }
+.branch-toolbar button:hover:enabled { background:var(--hover) }
 .branch-toolbar button:disabled { opacity:.4; cursor:default }
 .branch-toolbar button:active:not(:disabled) { opacity:.7 }
 .branch-toolbar button > span { display:inline-block; transform:translate(.33px,.88px) }

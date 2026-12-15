@@ -37,6 +37,15 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.ok([8,39.29,868].every((v,i)=>close(before.reader[i],v)),JSON.stringify(before));
   assert.equal(await page.locator('#reader').evaluate(node=>node.clientWidth),854);
   assert.ok(await upstream.isDisabled()&&await downstream.isDisabled()&&await map.isEnabled());
+  const original=await page.evaluate(()=>document.documentElement.dataset.theme);
+  for(const [theme,ink,hover] of [['dark','rgb(255, 241, 243)','rgb(75, 66, 66)'],['light','rgb(31, 35, 40)','rgb(221, 244, 255)']]){
+   await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+   await map.hover();
+   assert.deepEqual(await map.evaluate(n=>[getComputedStyle(n).color,getComputedStyle(n).backgroundColor]),[ink,hover]);
+   assert.equal(await upstream.evaluate(n=>getComputedStyle(n).opacity),'0.4');
+   assert.deepEqual(await geometry(),before);
+  }
+  await page.evaluate(theme=>{if(theme)document.documentElement.dataset.theme=theme;else delete document.documentElement.dataset.theme;},original);
   for(const [width,expected] of [[860,79.70],[380,79.70],[300,79.70],[260,58.30],[200,0]]){
    await page.locator('#branch-toolbar').evaluate((bar,width)=>bar.style.width=(width-34)+'px',width);
    const rect=await geometry();

@@ -205,9 +205,9 @@ private extension NSAttributedString.Key {
         shelf.workspace = self
         return shelf
     }()
-    private let relationButton = AIBranchNavigationButton("会话关系", fire: {})
-    private let sourceButton = AIBranchNavigationButton("↑ 上游会话", fire: {})
-    private let downstreamButton = AIBranchNavigationButton("↓ 下游会话", fire: {})
+    private let relationButton = AIConversationNavigationButton("会话关系", fire: {})
+    private let sourceButton = AIConversationNavigationButton("↑ 上游会话", fire: {})
+    private let downstreamButton = AIConversationNavigationButton("↓ 下游会话", fire: {})
     private var downstream: [AIConversationRelation] = []
     private let permissionButton = AIComposerKeyboardButton("只读", fire: {})
     private var visibleReferences: [String: AIReference] = [:]
