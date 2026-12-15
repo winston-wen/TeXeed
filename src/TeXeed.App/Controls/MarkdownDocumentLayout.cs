@@ -256,15 +256,27 @@ internal sealed class MarkdownDocumentLayout
                 if (markerEnd < end && source[markerEnd] == (list.IsOrdered ? list.OrderedDelimiter : list.BulletType))
                 {
                     var marker = list.IsOrdered ? order.ToString(CultureInfo.InvariantCulture) + "." : "•";
-                    AddBlock(start, end, MarkdownBlockKind.ListItem, value: marker);
+                    var prefix = LineStart(start);
+                    var depth = 0;
+                    if (source.AsSpan(prefix, start - prefix).Trim().IsEmpty)
+                    {
+                        for (Block? parent = item; parent != null; parent = parent.Parent)
+                            if (parent is ListItemBlock) depth++;
+                    }
+                    AddBlock(start, end, MarkdownBlockKind.ListItem, depth, marker);
+                    void AddMarker(int after, MarkdownInlineKind kind, string label)
+                    {
+                        if (depth == 0) AddInline(start, after, kind, label, start, after);
+                        else AddInline(prefix, SkipSpace(after, LineEnd(after)), kind, label, prefix, after);
+                    }
                     if (task is not null && TryInlineBounds(task.Span, out var taskStart, out var taskEnd) &&
                         taskStart > markerEnd && SkipSpace(markerEnd + 1, taskStart) == taskStart)
                     {
                         taskRendered = true;
-                        AddInline(start, taskEnd, MarkdownInlineKind.Task, task.Checked ? "☑" : "☐", start, taskEnd);
+                        AddMarker(taskEnd, MarkdownInlineKind.Task, task.Checked ? "☑" : "☐");
                     }
                     else
-                        AddInline(start, markerEnd + 1, MarkdownInlineKind.Marker, marker);
+                        AddMarker(markerEnd + 1, MarkdownInlineKind.Marker, marker);
                 }
                 order++;
                 foreach (var nested in item)

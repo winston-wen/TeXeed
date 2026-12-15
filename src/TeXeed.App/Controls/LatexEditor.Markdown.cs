@@ -438,11 +438,16 @@ public sealed partial class LatexEditor
                     }
                     continue;
                 }
+                if (block.Kind == MarkdownBlockKind.ListItem)
+                {
+                    At(first).ListDepth = (ushort)block.Level;
+                    continue;
+                }
                 if (block.Kind is not (MarkdownBlockKind.Heading or MarkdownBlockKind.Code or MarkdownBlockKind.Quote)) continue;
                 for (var line = first; line is not null; line = line.NextLine)
                 {
                     var decoration = At(line);
-                    if (block.Kind == MarkdownBlockKind.Heading) decoration.Heading = block.Level;
+                    if (block.Kind == MarkdownBlockKind.Heading) decoration.Heading = (byte)block.Level;
                     if (block.Kind == MarkdownBlockKind.Code)
                     {
                         // Nested fences and indented blocks keep their original
@@ -533,7 +538,7 @@ public sealed partial class LatexEditor
 
         private static bool SamePresentation(LineDecoration old, LineDecoration next, int oldCaret, int caret)
         {
-            if (old.Heading != next.Heading || old.CodeLine != next.CodeLine ||
+            if (old.Heading != next.Heading || old.ListDepth != next.ListDepth || old.CodeLine != next.CodeLine ||
                 old.QuoteDepth != next.QuoteDepth || old.QuotePrefix != next.QuotePrefix) return false;
             if (old.Rich is { } rich)
                 return next.Rich is { } current && current.First == rich.First && current.Last == rich.Last &&
@@ -1296,9 +1301,10 @@ public sealed partial class LatexEditor
             internal int LayoutOffset { get; } = line.Offset;
             internal int LayoutEnd { get; } = line.EndOffset;
             internal int OffsetDelta => Line.Offset - LayoutOffset;
-            internal int Heading { get; set; }
+            internal byte Heading { get; set; }
             internal int QuoteDepth { get; set; }
             internal int QuotePrefix { get; set; }
+            internal ushort ListDepth { get; set; }
             internal int CodeLine { get; set; }
             internal bool Code => CodeLine != 0;
             internal RichBlock? Rich { get; set; }
@@ -1449,6 +1455,9 @@ public sealed partial class LatexEditor
                     { Kind: MarkdownInlineKind.Code } code => new InlineCodeText(owner._editor, CurrentContext.VisualLine, code.Length),
                     { Kind: MarkdownInlineKind.Hidden } item => new HiddenMarker(item.Length),
                     { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.QuoteIndent } indent => new QuoteIndentElement(indent.Length),
+                    { Kind: MarkdownInlineKind.Marker or MarkdownInlineKind.Task } item
+                        when _line is { ListDepth: > 0 } && item.Start == _line.LayoutOffset =>
+                        new ListMarker(item.Length, item.Value!, _line.ListDepth, owner.VisualSize),
                     { Kind: MarkdownInlineKind.Marker } item => new FormattedTextElement(item.Value ?? "", item.Length),
                     { Kind: MarkdownInlineKind.Task } item => new TaskMarker(item.Value ?? "", item.Length),
                     { Kind: MarkdownInlineKind.Image } item => new InlineObjectElement(item.Length, owner.RenderInline(_line!, item)),

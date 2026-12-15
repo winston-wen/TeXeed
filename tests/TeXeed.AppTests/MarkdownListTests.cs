@@ -93,7 +93,15 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         var source = editor.Text;
         var view = editor.TextArea.TextView;
-        var point = view.GetVisualPosition(new(3, 1), VisualYPosition.LineMiddle) - view.ScrollOffset + new Vector(5, 0);
+        for (var row = 3; row <= 6; row++)
+        {
+            var line = editor.Document.GetLineByNumber(row);
+            var bodyColumn = editor.Document.GetText(line).LastIndexOf(' ') + 2;
+            var pointX = view.GetVisualPosition(new(row, bodyColumn), VisualYPosition.LineMiddle).X;
+            var expectedX = (row - 2) * 36;
+            if (Math.Abs(pointX - expectedX) > 1) throw new Exception($"List body {row} at {pointX}, expected {expectedX}");
+        }
+        var point = view.GetVisualPosition(new(3, 1), VisualYPosition.LineMiddle) - view.ScrollOffset + new Vector(20, 0);
         await MarkdownDragAsync(window, view, point, new Vector(), null);
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != source.Replace("[ ]", "[x]")) throw new Exception("Task click missed: " + editor.Text);

@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.TextFormatting;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 
@@ -130,6 +132,31 @@ public sealed partial class LatexEditor
             return (number == 999999999 ? 1 : number + 1).ToString(CultureInfo.InvariantCulture) + marker[^1];
         }
 
+        private sealed class ListMarker(int length, string marker, int depth, double size) : VisualLineElement(1, length)
+        {
+            public override bool IsWhitespace(int visualColumn) => true;
+            public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) =>
+                new MarkerRun(marker, depth, size, TextRunProperties, context.TextView);
+        }
+
+        private sealed class MarkerRun(string marker, int depth, double size, TextRunProperties properties, TextView view) : TextEmbeddedObject
+        {
+            private readonly FormattedText _label = new(marker, properties.CultureInfo, FlowDirection.LeftToRight,
+                marker is "☑" or "☐" ? CheckBoxTypeface : ReadingTypeface, size,
+                properties.ForegroundBrush, VisualTreeHelper.GetDpi(view).PixelsPerDip);
+            private double Width => Math.Max(depth * size * 2, _label.Width + size * .45);
+            public override LineBreakCondition BreakBefore => LineBreakCondition.BreakRestrained;
+            public override LineBreakCondition BreakAfter => LineBreakCondition.BreakRestrained;
+            public override bool HasFixedSize => true;
+            public override CharacterBufferReference CharacterBufferReference => new();
+            public override int Length => 1;
+            public override TextRunProperties Properties => properties;
+            public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth) => new(Width, _label.Height, _label.Baseline);
+            public override Rect ComputeBoundingBox(bool rightToLeft, bool sideways) => new(0, -_label.Baseline, Width, _label.Height);
+            public override void Draw(DrawingContext context, Point origin, bool rightToLeft, bool sideways) =>
+                context.DrawText(_label, new Point(origin.X + Width - size * .45 - _label.Width, origin.Y - _label.Baseline));
+        }
+
         internal int TaskAt(Point point)
         {
             if (!Current || _editor.IsReadOnly || point.X < 0 || point.Y < 0 ||
@@ -143,7 +170,8 @@ public sealed partial class LatexEditor
                 var start = _view.GetVisualPosition(new(position.Line, column), VisualYPosition.LineMiddle);
                 var end = _view.GetVisualPosition(new(position.Line, column + item.Length), VisualYPosition.LineMiddle);
                 var x = point.X + _view.ScrollOffset.X;
-                if (x >= start.X && x < end.X) return item.End + info.OffsetDelta - 2;
+                if (x >= Math.Max(start.X, end.X - 2 * VisualSize) && x < end.X)
+                    return item.RevealStart + item.RevealLength + info.OffsetDelta - 2;
             }
             return -1;
         }
