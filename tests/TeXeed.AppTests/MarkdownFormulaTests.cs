@@ -373,7 +373,7 @@ internal static partial class Program
         editor.ScrollToLine(99);
         await SettleMarkdownAsync(window, editor);
         if (Descendants<MarkdownCodeEditor>(editor).Any())
-            throw new Exception("The approach to a code block created an editor outside the viewport");
+            throw new Exception("The approach to a code block attached an offscreen editor");
         editor.Document.Replace(lead.Length + snippet.IndexOf("original", StringComparison.Ordinal), 8, "changed");
         editor.ScrollToLine(111);
         await SettleMarkdownAsync(window, editor);
@@ -384,6 +384,36 @@ internal static partial class Program
             !highlighter.HighlightLine(4).Sections.Any(s => s.Offset == liveCode.Document.GetLineByNumber(4).Offset && s.Length == 3))
             throw new Exception("C code did not highlight the current source after a multiline comment");
         Capture(window, Path.Combine(output, "code-approach.png"));
+
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var tallFence = "~~~c\n" + string.Concat(Enumerable.Repeat("int counter;\n", 100)) + "~~~";
+        editor.Text = lead + tallFence;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        editor.ScrollToLine(99);
+        await SettleMarkdownAsync(window, editor);
+        editor.ScrollToLine(101);
+        await SettleMarkdownAsync(window, editor);
+        var presentation = Field(editor, "_markdown")!;
+        if (Field(presentation, "_pendingCode") is not { } pending ||
+            Field(pending, "Editor") is not MarkdownCodeEditor detached || detached.IsLoaded ||
+            !detached.Body.TextArea.TextView.VisualLinesValid)
+            throw new Exception($"Expected a partially measured editor near the fence: {editor.VisibleSourceRange}");
+        var measured = detached.Body.TextArea.TextView.VisualLines.ToArray();
+        if (measured.Length is < 1 or > 34)
+            throw new Exception($"Unexpected speculative line count: {measured.Length}");
+        editor.ScrollToLine(111);
+        await SettleMarkdownAsync(window, editor);
+        var attached = Descendants<MarkdownCodeEditor>(editor).Single();
+        var full = attached.Body.TextArea.TextView;
+        if (attached != detached || full.VisualLines.Count != 102 ||
+            !full.VisualLines.Intersect(measured).Any() || attached.Body.VerticalOffset != 0 ||
+            attached.Body.Text != tallFence || Field(presentation, "_pendingCode") != null)
+            throw new Exception($"Failed to reuse a partial code layout: rows {full.VisualLines.Count}, retained {full.VisualLines.Intersect(measured).Count()}");
+        Console.WriteLine($"Prepared {measured.Length} rows, reused {full.VisualLines.Intersect(measured).Count()} of them in a {full.VisualLines.Count}-line fence.");
+        Capture(window, Path.Combine(output, "code-staged.png"));
         var prefix = "普通文本普通文本普通文本普通文本普通文本 ";
         var token = "a.b(" + new string('m', 125) + ").foo(123456789);";
         var middle = "前文\n\n" + prefix + "\x60" + token + "\x60 后文\n\n代码与链接 \u0060example(x)\u0060 和 [示例](https://example.org)\n\n末尾";

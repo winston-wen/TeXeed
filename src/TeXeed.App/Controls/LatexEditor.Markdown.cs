@@ -413,6 +413,7 @@ public sealed partial class LatexEditor
                 return decoration;
             }
 
+            _pendingCode = null;
             _upcomingBlocks?.Clear();
             _lineLayout.HasGuides = false;
             _pendingFenceHeader = _typedFence;
@@ -452,8 +453,10 @@ public sealed partial class LatexEditor
                     if (first.LineNumber > 12 &&
                         (block.Kind == MarkdownBlockKind.Table && content.Length <= 4096 &&
                          content.IndexOfAny('$', '\\') >= 0 && content.Count('|') <= 64 ||
-                         block is { Kind: MarkdownBlockKind.Code, Value: { Length: > 0 and <= 32 } token } &&
-                         _preparedLanguages is not { Count: >= 16 } && _preparedLanguages?.Contains(token) != true))
+                         block.Kind == MarkdownBlockKind.Code &&
+                         (content.Length <= BackgroundParseThreshold ||
+                          block.Value is { Length: > 0 and <= 32 } token && _preparedLanguages is not { Count: >= 16 } &&
+                          _preparedLanguages?.Contains(token) != true)))
                         (_upcomingBlocks ??= [])[_document.GetLineByNumber(first.LineNumber - 12)] = rich;
                     for (var line = first; line is not null; line = line.NextLine)
                     {
@@ -724,9 +727,72 @@ public sealed partial class LatexEditor
                     RenderRich(block);
                 }, DispatcherPriority.Background);
             }
-            else if (_preparedLanguages is not { Count: >= 16 } && block.Decoration.Value is { } token &&
-                (_preparedLanguages ??= new(StringComparer.OrdinalIgnoreCase)).Add(token))
-                MarkdownCodeEditor.PrepareLanguage(token, block.Source);
+            else
+            {
+                if (_preparedLanguages is not { Count: >= 16 } && block.Decoration.Value is { Length: > 0 and <= 32 } token &&
+                    (_preparedLanguages ??= new(StringComparer.OrdinalIgnoreCase)).Add(token))
+                    MarkdownCodeEditor.PrepareLanguage(token, block.Source);
+                if (block.Source.Length <= BackgroundParseThreshold && block.Preview?.TryGetTarget(out _) != true)
+                    _pendingCode ??= new PendingCode(block);
+            }
+        }
+
+        private sealed class PendingCode(RichBlock block)
+        {
+            internal readonly RichBlock Block = block;
+            internal MarkdownCodeEditor? Editor;
+            internal int Rows;
+        }
+
+        private PendingCode? _pendingCode;
+        private DispatcherOperation? _codeMeasure;
+        private long _wheelStarted;
+
+        // A single upcoming editor may reuse measured visual lines when it enters
+        // the document. Do not loop or finish an offscreen block on a timer.
+        private void ScheduleCodeMeasure()
+        {
+            var started = _wheelStarted;
+            _wheelStarted = 0;
+            if (_pendingCode == null || _codeMeasure != null) return;
+            _codeMeasure = _view.Dispatcher.InvokeAsync(MeasureCodeBatch, DispatcherPriority.Background);
+            _batchStarted = started;
+        }
+
+        private long _batchStarted;
+
+        private void MeasureCodeBatch()
+        {
+            _codeMeasure = null;
+            if (_pendingCode is not { } pending) return;
+            var block = pending.Block;
+            if (!_attached || !Current || !_view.IsVisible || !_view.VisualLinesValid ||
+                _view.VisualLines.Count == 0 || block.First.IsDeleted ||
+                _lines.GetValueOrDefault(block.First)?.Rich != block)
+            {
+                _pendingCode = null;
+                return;
+            }
+            var distance = block.First.LineNumber - _view.VisualLines[^1].LastDocumentLine.LineNumber;
+            if (distance is <= 0 or > 12)
+            {
+                _pendingCode = null;
+                return;
+            }
+            // Avoid adding speculative layout to an already expensive wheel event.
+            if (_batchStarted != 0 && Stopwatch.GetElapsedTime(_batchStarted).TotalMilliseconds >= 5) return;
+            if (pending.Editor == null)
+            {
+                if (RenderRich(block) is Border { Child: MarkdownCodeEditor code })
+                    pending.Editor = code;
+                else _pendingCode = null;
+                return;
+            }
+            var editor = pending.Editor;
+            var limit = Math.Min(editor.Body.Document.LineCount, 32);
+            if (pending.Rows >= limit) return;
+            pending.Rows = Math.Min(limit, pending.Rows == 0 ? 3 : pending.Rows + 7);
+            editor.Measure(new Size(editor.Width, pending.Rows * editor.Body.TextArea.TextView.DefaultLineHeight));
         }
 
         private FrameworkElement RenderRich(RichBlock block)
@@ -1171,6 +1237,7 @@ public sealed partial class LatexEditor
         // its formula loads. Anchor the previously visible text across them.
         internal void TrackWheel(double target)
         {
+            _wheelStarted = Stopwatch.GetTimestamp();
             if (target <= 0 || target >= _view.VerticalOffset || !Current)
             {
                 _wheelLine = null;
@@ -1258,6 +1325,7 @@ public sealed partial class LatexEditor
         private void AlignInlineObjects(object? sender, EventArgs e)
         {
             if (!_view.VisualLinesValid || !Current) return;
+            ScheduleCodeMeasure();
             PositionCaret(sender, e);
             var lines = _view.VisualLines;
             for (var i = 0; i < lines.Count; i++)
@@ -1380,6 +1448,9 @@ public sealed partial class LatexEditor
             _wheelUpdate?.Abort();
             _wheelUpdate = null;
             _wheelLine = null;
+            _pendingCode = null;
+            _codeMeasure?.Abort();
+            _codeMeasure = null;
             _view.VisualLinesChanged -= AlignInlineObjects;
             _view.ScrollOffsetChanged -= PositionCaret;
             _editor.TextArea.Caret.PositionChanged -= PositionCaret;
