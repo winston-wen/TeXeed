@@ -1121,6 +1121,20 @@ enum WorkspaceTabLocation: Hashable {
         return true
     }
 
+    func moveFromRelationship(_ source: NSView, reverse: Bool) -> Bool {
+        guard let window, let location = tabLocation(containing: source) else { return false }
+        if reverse {
+            guard let key = activeTab(in: location) else { return false }
+            switch location {
+            case let .base(group): (group == .left ? leftTabsScroll : rightTabsScroll).focusTitle(for: key)
+            case let .dock(id): additionalDocks.focusTitle(for: key, in: id)
+            }
+            return (window.firstResponder as? PDFDockTab)?.tabKey == key
+        }
+        let divider = sidebarDivider.isHiddenOrHasHiddenAncestor ? split.grip : sidebarDivider
+        return !divider.isHiddenOrHasHiddenAncestor && window.makeFirstResponder(divider)
+    }
+
     func activeBaseTab(in group: WorkspaceTabGroup) -> String? { baseTabLayout[group].active }
 
     var dockTabLocations: [WorkspaceTabLocation] { additionalDocks.layoutState?.groups.map { .dock($0.id) } ?? [] }

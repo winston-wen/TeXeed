@@ -3729,3 +3729,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 393 对齐关系图的鼠标滚轮步长
 
 普通滚轮每格纵移 48 DIP，Shift 滚轮仍纵移，触控板保留连续滚动。固定横向偏移 32，纵向依次为 48、96、48、96。滚动复用原裁剪视图。[测量与回归](../tests/performance-baselines/macos-ai-graph-wheel-20261215/)
+
+### macOS 0.6.42 build 394 接通关系图到标签和分隔条的键盘路径
+
+Shift+Tab 聚焦所在分栏的关系标签，Tab 进入侧栏分隔条，侧栏隐藏时选择可见的预览分隔条。原型仅有标签入口。仅在按键时查找现有控件。[测量与回归](../tests/performance-baselines/macos-ai-graph-tab-focus-20261215/)

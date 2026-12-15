@@ -68,6 +68,10 @@ window.TeXeedBranchNavigation = (() => {
    }
   });
   graphScroll.addEventListener('keydown',event=>{
+   if(event.key==='Tab'&&event.shiftKey&&!event.metaKey&&!event.ctrlKey&&!event.altKey){
+    event.preventDefault();
+    document.querySelector('#workspace-tabs [aria-selected="true"]')?.focus({preventScroll:true});
+   }
    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();}
   });
   let currentGraph;

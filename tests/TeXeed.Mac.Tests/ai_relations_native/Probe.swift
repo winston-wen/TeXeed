@@ -234,6 +234,16 @@ private struct Probe {
         scroll.reflectScrolledClipView(clip)
         canvas.mouseDown(with: mouse(at: nodePoint(1), view: canvas, clicks: 1, in: window))
         let singleClickOffset = clip.bounds.minX
+        let backtab = try require(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:.shift,
+            timestamp:0,windowNumber:window.windowNumber,context:nil,characters:"\t",
+            charactersIgnoringModifiers:"\t",isARepeat:false,keyCode:48),"graph backtab")
+        canvas.keyDown(with:backtab)
+        try check((window.firstResponder as? PDFDockTab)?.tabKey == rootGraph,"reverse tab to graph title")
+        window.makeFirstResponder(canvas)
+        try key(48,"\t")
+        let divider = (window.firstResponder as? NSView)?.accessibilityIdentifier()
+        try check(divider == "TeXeed.SidebarDivider" || divider == "TeXeed.PreviewDivider","forward tab")
+        window.makeFirstResponder(canvas)
         canvas.mouseDown(with: mouse(at: NSPoint(x:22,y:86), view:canvas, clicks:1, in:window))
         try check(window.firstResponder === scroll && canvas.accessibilityValue() as? String == selected,"blank focus \(String(describing:window.firstResponder)), selected \(String(describing:canvas.accessibilityValue()))")
         try key(53,"\u{1b}")

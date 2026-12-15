@@ -326,6 +326,16 @@ struct AIConversationGraphLayout {
         override func keyDown(with event: NSEvent) {
             guard !layoutData.nodes.isEmpty else { return }
             switch event.keyCode {
+            case 48:
+                if event.modifierFlags.intersection([.control,.option,.command]).isEmpty {
+                    var view = superview
+                    while let ancestor = view {
+                        if let workspace = ancestor as? WorkspaceView,
+                           workspace.moveFromRelationship(self, reverse: event.modifierFlags.contains(.shift)) { return }
+                        view = ancestor.superview
+                    }
+                }
+                super.keyDown(with: event)
             case 53: return
             case 36: open(layoutData.nodes[selected].id)
             case 123, 124:
