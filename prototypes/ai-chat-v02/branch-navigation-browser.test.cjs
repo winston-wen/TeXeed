@@ -78,6 +78,12 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
    await page.keyboard.press(key);
    assert.equal(await page.evaluate(()=>[...document.querySelector('#branch-children').children].indexOf(document.activeElement)),index,key);
   }
+  const options=page.locator('#branch-children [role=menuitem]');
+  await options.nth(1).hover();
+  assert.ok(await options.nth(1).evaluate(n=>document.activeElement===n));
+  await page.keyboard.press('ArrowUp');
+  assert.ok(await options.first().evaluate(n=>document.activeElement===n));
+  assert.equal(await options.nth(1).evaluate(n=>getComputedStyle(n).backgroundColor),'rgba(0, 0, 0, 0)');
   await page.keyboard.press('Escape');
   await page.evaluate(()=>state.conversations.pop());
   await downstream.focus();

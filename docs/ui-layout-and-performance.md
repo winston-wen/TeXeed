@@ -3629,3 +3629,7 @@ Enter 在按下时触发，空格在松开时触发。失焦或停用取消按�
 ### macOS 0.6.42 build 368 统一下游菜单键盘循环和空格行为
 
 Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当前位置，Esc 退出已聚焦的菜单并还原焦点。[测量与回归](../tests/performance-baselines/macos-ai-nav-menu-keys-20261215/)
+
+### macOS 0.6.42 build 369 下游菜单中鼠标接管键盘高亮
+
+移动鼠标进入菜单项时把焦点与高亮移到该行，方向键从当前行继续，菜单不激活为主窗口。[测量与回归](../tests/performance-baselines/macos-ai-nav-menu-hover-20261215/)

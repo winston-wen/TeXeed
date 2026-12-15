@@ -506,8 +506,7 @@ import CoreText
         case .mouseMoved, .leftMouseDragged:
             if let row = pointRow(event) {
                 if isCommandMenu && !entries[row].isAvailable { return pressed != nil }
-                if isShowingBranches && event.type == .mouseMoved && focused == nil { highlight(row) }
-                else if isCommandMenu && focused != row { focusRow(row, scrollIntoView: false) }
+                if isCommandMenu && focused != row { focusRow(row, scrollIntoView: false) }
                 else { highlight(row) }
                 if isReadingMenu, !isChildMenu { queueSubmenu(row) }
             }

@@ -112,7 +112,7 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .branch-children button { display:block; width:100%; height:25.24px; box-sizing:border-box; border:0;
   text-align:left; padding:5px 32px 5px 28px; white-space:nowrap; font:12px/15.24px var(--history-menu-face);
   border-radius:0; overflow:hidden; text-overflow:clip; color:var(--ink); background:transparent; cursor:default }
-.branch-children button:is(:hover,:focus) { background:var(--hover) }
+.branch-children button:focus { background:var(--hover); outline:none }\n.branch-children button:hover:not(:focus) { background:transparent }
 .relations-view { --relation-paper:#2c2525; --relation-panel:#403838; --relation-ink:#fff1f3;
   --relation-muted:#c3b7b8; --relation-border:#5b5353; --relation-focus:#c9798c;
   display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--relation-paper); color:var(--relation-ink) }

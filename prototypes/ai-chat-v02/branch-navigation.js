@@ -97,6 +97,10 @@ window.TeXeedBranchNavigation = (() => {
     e.preventDefault();(e.key==='ArrowDown'?menu.firstElementChild:menu.lastElementChild)?.focus({preventScroll:true});
    }
   };
+  menu.onmousemove=e=>{
+   const row=e.target.closest('[role=menuitem]');
+   if(row&&document.activeElement!==row)row.focus({preventScroll:true});
+  };
   menu.onkeydown=e=>{
    const rows=[...menu.children],i=rows.indexOf(document.activeElement);
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return;}

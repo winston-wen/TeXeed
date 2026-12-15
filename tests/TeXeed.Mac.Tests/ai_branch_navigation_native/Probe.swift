@@ -184,6 +184,11 @@ import Darwin
             try await until("reverse Tab wrapped") { popup.firstResponder === second }
             try key(125, "\u{F701}")
             try await until("keyboard entered first menu item") { popup.firstResponder === row }
+            try click(second, in:popup, type:.mouseMoved)
+            try await until("pointer took over second menu item") { popup.firstResponder === second }
+            try check(window.firstResponder === down && !popup.isKeyWindow, "pointer activated menu window")
+            try key(126, "\u{F700}")
+            try await until("Up followed pointer position") { popup.firstResponder === row }
             try key(53, "\u{001B}")
             try await until("Esc closed focused menu") { menuWindow() == nil }
             try check(window.firstResponder === down, "Esc did not restore downstream focus")
