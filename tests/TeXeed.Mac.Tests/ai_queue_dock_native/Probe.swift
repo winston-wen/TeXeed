@@ -102,6 +102,23 @@ import AppKit
         }
         if verify {
             let first = field()
+            window.makeFirstResponder(first)
+            func press(_ code: UInt16, _ text: String, _ flags: NSEvent.ModifierFlags = []) {
+                first.keyDown(with:NSEvent.keyEvent(with:.keyDown, location:.zero, modifierFlags:flags,
+                    timestamp:0,windowNumber:window.windowNumber,context:nil,characters:text,
+                    charactersIgnoringModifiers:text,isARepeat:false,keyCode:code)!)
+            }
+            first.string = "abc"
+            first.setSelectedRange(NSRange(location:1,length:0))
+            press(36,"\r",.control)
+            press(53,"\u{1b}")
+            precondition(first.string == "abc" && first.selectedRange().location == 1 && window.firstResponder === first)
+            press(36,"\r")
+            precondition(first.string == "a\nbc")
+            press(0,"a",.control)
+            precondition(first.selectedRange() == NSRange(location:0,length:4))
+            press(48,"\t")
+            precondition(window.firstResponder === button("保存"))
             first.string = "保留一"
             let edit = button("编辑")
             _ = edit.sendAction(edit.action,to:edit.target)

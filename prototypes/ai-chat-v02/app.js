@@ -1594,6 +1594,15 @@ function renderComposerFollowUps(){
    add('edit','编辑','编辑消息文字',()=>{
     const editor=document.createElement('div');editor.className='composer-queue-edit';
     const input=document.createElement('textarea');input.rows=1;input.value=entry.prompt;input.setAttribute('aria-label','编辑排队消息');
+    input.onkeydown=event=>{
+     if(event.isComposing||event.shiftKey||event.altKey||event.metaKey)return;
+     if(event.ctrlKey&&event.key.toLowerCase()==='a'){
+      event.preventDefault();event.stopPropagation();input.select();return;
+     }
+     if((event.ctrlKey&&event.key==='Enter')||(!event.ctrlKey&&event.key==='Escape')){
+      event.preventDefault();event.stopPropagation();
+     }
+    };
     const save=document.createElement('button');save.type='button';save.textContent='保存';save.setAttribute('aria-label','保存消息文字');
     save.onclick=()=>{
      row.dataset.editing='false';delete row.dataset.stamp;

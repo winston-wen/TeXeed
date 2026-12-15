@@ -3585,3 +3585,7 @@ Ctrl+PageUp、Ctrl+PageDown 在只读来源中滚动一个正文视口。普通�
 ### macOS 0.6.42 build 357 保留同时编辑的多条排队消息草稿
 
 可同时展开多条排队消息编辑框，保存其中一条时其余待处理行保持草稿。KUMA 0.6.42 保存时会清空其他编辑框，Mac 和原型按保留草稿的要求处理。[测量与回归](../tests/performance-baselines/macos-ai-queue-multi-edit-20261215/)
+
+### macOS 0.6.42 build 358 对齐排队编辑框的换行全选和焦点切换
+
+Enter 插入换行，Ctrl+Enter 与 Esc 不提交也不丢弃文字，Ctrl+A 全选，Tab 聚焦保存。输入法组字期间沿用原控件处理。[测量与回归](../tests/performance-baselines/macos-ai-queue-editor-keys-20261215/)

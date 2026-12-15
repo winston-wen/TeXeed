@@ -96,6 +96,19 @@ catch { console.log('SKIP composer queue browser: Playwright unavailable'); proc
     await inline.hover();
     assert.equal(await inline.evaluate(n=>getComputedStyle(n).borderColor),'rgb(126, 180, 234)');
     await inline.focus();
+    await inline.fill('abc');
+    await inline.evaluate(n=>n.setSelectionRange(1,1));
+    await inline.press('Control+Enter');
+    await inline.press('Escape');
+    assert.deepEqual(await inline.evaluate(n=>[n.value,n.selectionStart,n===document.activeElement]),['abc',1,true]);
+    await inline.press('Enter');
+    assert.equal(await inline.inputValue(),'a\nbc');
+    await inline.press('Control+a');
+    assert.deepEqual(await inline.evaluate(n=>[n.selectionStart,n.selectionEnd]),[0,4]);
+    await inline.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),'保存');
+    await page.keyboard.press('Shift+Tab');
+    assert(await inline.evaluate(n=>document.activeElement===n));
     for(const [value,height] of [['a\nb',46.5],['a\nb\n',62.75],['1\n2\n3\n4\n5',95.25],['abc',45]]){
       await inline.fill(value);
       near((await inline.boundingBox()).height,height);

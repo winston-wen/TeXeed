@@ -396,7 +396,16 @@ import CoreText
 @MainActor private final class AIQueueTextArea: NSTextView {
     var tab: ((Bool) -> Bool)?
     override func keyDown(with event: NSEvent) {
-        if event.keyCode == 48, tab?(event.modifierFlags.contains(.shift)) == true { return }
+        let flags = event.modifierFlags.intersection([.control, .command, .shift, .option])
+        if !hasMarkedText() {
+            switch (event.keyCode, flags) {
+            case (0, .control): selectAll(nil); return
+            case (36, .control), (76, .control), (53, []): return
+            case (48, []), (48, .shift):
+                if tab?(flags == .shift) == true { return }
+            default: break
+            }
+        }
         super.keyDown(with: event)
     }
     override func becomeFirstResponder() -> Bool {
