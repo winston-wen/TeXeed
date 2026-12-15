@@ -106,6 +106,20 @@ struct AIConversationGraphLayout {
         // NSScrollView normally forwards focus back to the document.
         override func becomeFirstResponder() -> Bool { true }
 
+        override func scrollWheel(with event: NSEvent) {
+            if event.hasPreciseScrollingDeltas {
+                super.scrollWheel(with: event)
+                return
+            }
+            // AppKit can report a Shift-wheel notch on the horizontal axis.
+            let delta = event.deltaY != 0 ? event.deltaY : event.modifierFlags.contains(.shift) ? event.deltaX : 0
+            guard delta != 0, hasVerticalScroller else { return }
+            var target = contentView.bounds
+            target.origin.y -= delta.rounded(.awayFromZero) * 48
+            contentView.scroll(to: contentView.constrainBoundsRect(target).origin)
+            reflectScrolledClipView(contentView)
+        }
+
         override func mouseDown(with event: NSEvent) {
             window?.makeFirstResponder(self)
         }

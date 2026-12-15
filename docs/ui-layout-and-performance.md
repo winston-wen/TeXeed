@@ -3725,3 +3725,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 392 区分关系图空白处与节点的焦点
 
 单击节点聚焦图形，单击空白聚焦外层滚动区并保留选择。Esc 保留标签和位置。[测量与回归](../tests/performance-baselines/macos-ai-graph-blank-focus-20261215/)
+
+### macOS 0.6.42 build 393 对齐关系图的鼠标滚轮步长
+
+普通滚轮每格纵移 48 DIP，Shift 滚轮仍纵移，触控板保留连续滚动。固定横向偏移 32，纵向依次为 48、96、48、96。滚动复用原裁剪视图。[测量与回归](../tests/performance-baselines/macos-ai-graph-wheel-20261215/)

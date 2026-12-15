@@ -217,6 +217,19 @@ private struct Probe {
             canvas.keyDown(with: event)
         }
         let clip = scroll.contentView
+        let normalSize = scroll.frame.size
+        scroll.setFrameSize(NSSize(width:330,height:140))
+        (scroll as? AIReadingDocumentScrollView)?.adjustRails(to: canvas.frame.size)
+        clip.scroll(to:NSPoint(x:32,y:0))
+        for (index, y) in [48,96,48,96].enumerated() {
+            let cg = try require(CGEvent(scrollWheelEvent2Source:nil,units:.line,wheelCount:1,
+                                         wheel1:index == 2 ? 1 : -1,wheel2:0,wheel3:0),"wheel")
+            if index == 3 { cg.flags = .maskShift }
+            scroll.scrollWheel(with:try require(NSEvent(cgEvent:cg),"wheel event"))
+            try check(clip.bounds.minY == CGFloat(y) && clip.bounds.minX == 32,"graph wheel \(clip.bounds)")
+        }
+        scroll.setFrameSize(normalSize)
+        (scroll as? AIReadingDocumentScrollView)?.adjustRails(to: canvas.frame.size)
         clip.scroll(to: .zero)
         scroll.reflectScrolledClipView(clip)
         canvas.mouseDown(with: mouse(at: nodePoint(1), view: canvas, clicks: 1, in: window))

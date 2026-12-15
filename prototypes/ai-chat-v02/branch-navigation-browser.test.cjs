@@ -223,6 +223,15 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.ok(await long.evaluate(node=>node.firstElementChild.scrollWidth>node.firstElementChild.clientWidth));
   assert.equal(wide.canvasFocused,false);
   await relations.evaluate(view=>{view.style.width='330px';});
+  const wheelOffsets=await relations.evaluate(view=>{
+   const scroll=view.querySelector('.relation-scroll');view.style.height='210px';
+   const offsets=[1,1,-1,1].map((deltaY,i)=>{
+    scroll.dispatchEvent(new WheelEvent('wheel',{deltaMode:1,deltaY,shiftKey:i===3,cancelable:true}));
+    return [scroll.scrollLeft,scroll.scrollTop];
+   });
+   scroll.scrollTop=0;view.style.height='727px';return offsets;
+  });
+  assert.deepEqual(wheelOffsets,[[0,48],[0,96],[0,48],[0,96]]);
   const narrowGraph=await graphLayout();
   assert.equal(narrowGraph.extent[0]-narrowGraph.scroll[2],138,JSON.stringify(narrowGraph));
   assert.equal(wide.scroll[3]-narrowGraph.scroll[3],12,JSON.stringify({wide,narrowGraph}));

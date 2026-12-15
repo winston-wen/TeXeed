@@ -55,6 +55,12 @@ window.TeXeedBranchNavigation = (() => {
    rect.setAttribute('width','100%');rect.setAttribute('height','100%');focus.append(rect);button.append(focus);
   }
   const graphScroll=canvas.parentElement,graphStates=new Map();
+  graphScroll.addEventListener('wheel',event=>{
+   if(event.deltaMode!==WheelEvent.DOM_DELTA_LINE||event.ctrlKey||event.metaKey)return;
+   const steps=event.deltaY||(event.shiftKey?event.deltaX:0);
+   event.preventDefault();
+   graphScroll.scrollTop+=Math.sign(steps)*Math.ceil(Math.abs(steps))*48;
+  },{passive:false});
   graphScroll.addEventListener('mousedown',event=>{
    if(event.button===0&&!event.target.closest('.relation-node')){
     event.preventDefault();
