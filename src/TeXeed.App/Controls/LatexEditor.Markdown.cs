@@ -474,7 +474,7 @@ public sealed partial class LatexEditor
                     var codeTable = smallTable && !mathTable && content.Contains('`');
                     var lead = codeTable ? 8 : 12;
                     if (first.LineNumber > lead &&
-                        (mathTable || codeTable ||
+                        (mathTable || codeTable || block.Kind == MarkdownBlockKind.Image ||
                          block.Kind == MarkdownBlockKind.Code &&
                          (content.Length <= BackgroundParseThreshold ||
                           block.Value is { Length: > 0 and <= 32 } token && _preparedLanguages is not { Count: >= 16 } &&
@@ -735,6 +735,13 @@ public sealed partial class LatexEditor
 
         private void PrepareBlock(DocumentLine trigger, RichBlock block)
         {
+            if (block.Decoration.Kind == MarkdownBlockKind.Image)
+            {
+                if (_pictureProbe.IsCompleted && block.PictureSize == null &&
+                    MarkdownView.TryResolveImage(block.Decoration.Value, Path.GetDirectoryName(_editor.CurrentFilePath), true, out var uri, out _))
+                    _pictureProbe = PreparePictureAsync(block, uri);
+                return;
+            }
             if (block.Decoration.Kind == MarkdownBlockKind.Table)
             {
                 // Build small code and equation tables between input events. Let the first
@@ -757,6 +764,18 @@ public sealed partial class LatexEditor
                 if (block.Source.Length <= BackgroundParseThreshold && block.Preview?.TryGetTarget(out _) != true)
                     _pendingCode ??= new PendingCode(block);
             }
+        }
+
+        private Task _pictureProbe = Task.CompletedTask;
+
+        // Only probe one nearby image at a time. Direct jumps and edits can
+        // render immediately without waiting for metadata or reusing stale sizes.
+        private async Task PreparePictureAsync(RichBlock block, Uri uri)
+        {
+            var size = await Task.Run(() => MarkdownPicture.ReadDimensions(uri));
+            if (size != null && block.PictureSize == null && _attached && Current && !block.First.IsDeleted &&
+                _lines.GetValueOrDefault(block.First)?.Rich == block)
+                block.PictureSize = size;
         }
 
         private sealed class PendingCode(RichBlock block)

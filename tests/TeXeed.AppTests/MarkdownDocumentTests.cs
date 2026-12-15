@@ -494,16 +494,36 @@ internal static partial class Program
         if (dimensions == null || loaded.Child is not Image { Source: { } bitmap } ||
             dimensions.Intrinsic != new Size(bitmap.Width, bitmap.Height))
             throw new Exception("Loaded Markdown image did not retain its intrinsic dimensions");
+        var originalPixels = ImagePreview.LoadBitmap(File.OpenRead(loaded.SourceUri.LocalPath));
         using (File.Open(loaded.SourceUri.LocalPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
             if (bitmap is not BitmapSource { IsFrozen: true } pixels)
                 throw new Exception("Expected an independently decoded Markdown picture");
             var bgra = new FormatConvertedBitmap(pixels, PixelFormats.Bgra32, null, 0);
+            if (pixels.PixelWidth != originalPixels.PixelWidth || pixels.PixelHeight != originalPixels.PixelHeight)
+                throw new Exception("Standalone PNG resolution changed");
+            var stride = bgra.PixelWidth * 4;
+            var expected = new byte[stride * bgra.PixelHeight];
+            var actual = new byte[expected.Length];
+            new FormatConvertedBitmap(originalPixels, PixelFormats.Bgra32, null, 0).CopyPixels(expected, stride, 0);
+            bgra.CopyPixels(actual, stride, 0);
+            if (!actual.SequenceEqual(expected)) throw new Exception("Standalone PNG changed pixels");
             var pixel = new byte[4];
             bgra.CopyPixels(new Int32Rect(24, 30, 1, 1), pixel, 4, 0);
             if (Color.FromArgb(pixel[3], pixel[2], pixel[1], pixel[0]) != Colors.SteelBlue)
                 throw new Exception("Incorrect image pixels after releasing the source file");
         }
+        var probed = await Task.Run(() => MarkdownPicture.ReadDimensions(loaded.SourceUri));
+        if (probed?.Intrinsic != dimensions.Intrinsic)
+            throw new Exception($"Image metadata disagreed with decoded size: {probed?.Intrinsic}");
+        using (File.Open(loaded.SourceUri.LocalPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            if (await Task.Run(() => MarkdownPicture.ReadDimensions(loaded.SourceUri)) != null)
+                throw new Exception("Locked image metadata reused a cached file");
+        }
+        if (MarkdownPicture.ReadDimensions(new Uri(file)) != null ||
+            MarkdownPicture.ReadDimensions(new Uri("https://example.invalid/pic.png")) != null)
+            throw new Exception("Unexpected dimensions for a non-image or remote URI");
         var reentered = new MarkdownPicture(loaded.SourceUri, "进度图", () => { }, dimensions);
         foreach (var width in new[] { 90d, 360d })
         {
@@ -988,8 +1008,67 @@ internal static partial class Program
         if (editor.CurrentFilePath != main || editor.Text != texDocument.Text || editor.Text != tex + "% a pending TeX edit\n")
             throw new Exception("Switching from Markdown lost the unsaved TeX tab.");
         await CallAsync(window, "HandleShortcutAsync", CreateKey(window, Key.S, Keyboard.PreviewKeyDownEvent), ModifierKeys.Control);
+        await CheckUpcomingPictureAsync(window, editor, folder);
         await CheckMarkdownLinksAsync(window, folder);
         Console.WriteLine("PASS: Markdown in a TeX project kept the PDF tab and the TeX draft, and saved independently.");
+    }
+
+    private static async Task CheckUpcomingPictureAsync(MainWindow window, LatexEditor editor, string folder)
+    {
+        var path = Path.Combine(folder, "approach.md");
+        var approach = string.Concat(Enumerable.Repeat(new string('文', 220) + "\n", 36));
+        File.WriteAllText(path, approach + "\n![进度图](sample.png)\n\n后文");
+        await CallAsync(window, "OpenExplorerFileAsync", path);
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var view = editor.TextArea.TextView;
+        editor.ScrollToLine(26);
+        await SettleMarkdownAsync(window, editor);
+        var probe = (Task)Field(Field(editor, "_markdown")!, "_pictureProbe")!;
+        await probe.WaitAsync(TimeSpan.FromSeconds(10));
+        if (Descendants<MarkdownPicture>(editor).Any()) throw new Exception("Upcoming image was already visible");
+
+        double? initialHeight = null;
+        void Observe(object? sender, EventArgs e)
+        {
+            if (initialHeight == null && view.GetVisualLine(38) is { } line)
+                initialHeight = line.Height;
+        }
+        view.VisualLinesChanged += Observe;
+        try
+        {
+            editor.ScrollToLine(38);
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+        }
+        finally { view.VisualLinesChanged -= Observe; }
+        if (initialHeight == null || view.GetVisualLine(38) is not { } final ||
+            Math.Abs(final.Height - initialHeight.Value) > .01 ||
+            Descendants<MarkdownPicture>(editor).Single().Child is not Image { Source: not null })
+            throw new Exception($"First image layout did not reserve its final height: {initialHeight} vs {view.GetVisualLine(38)?.Height}");
+        Console.WriteLine($"PASS: First image layout and final height agree at {initialHeight} DIP.");
+
+        var changed = Path.Combine(folder, "changed.png");
+        WriteMarkdownSampleImage(changed);
+        editor.ScrollToHome();
+        editor.Document.Replace(0, editor.Document.TextLength, approach + "\n![替换图](changed.png)\n\n后文");
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        editor.ScrollToLine(26);
+        await SettleMarkdownAsync(window, editor);
+        var second = (Task)Field(Field(editor, "_markdown")!, "_pictureProbe")!;
+        if (second == probe) throw new Exception("Replacement image reused a prior metadata task");
+        await second.WaitAsync(TimeSpan.FromSeconds(10));
+        File.WriteAllText(changed, "invalid image");
+        editor.ScrollToLine(38);
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        if (Descendants<MarkdownPicture>(editor).Single().Child is not TextBlock error ||
+            !error.Text.Contains("无法读取")) throw new Exception("Changed file retained a stale image");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != File.ReadAllText(path)) throw new Exception("Image fixture undo changed the source");
     }
 
     private static async Task CheckMarkdownLinksAsync(MainWindow window, string folder)

@@ -57,7 +57,7 @@ internal static partial class Program
         await WaitForMarkdownAssetsAsync(window, editor);
         var step = System.Windows.SystemParameters.WheelScrollLines * view.DefaultLineHeight;
         if (step <= 0 || step >= editor.ViewportHeight) throw new Exception("Sample probe requires line wheel scrolling");
-        var rows = new List<string> { "direction,step,startMs,layoutMs,bytes,offset,delta,line,moved,extent,layouts" };
+        var rows = new List<string> { "direction,step,startMs,layoutMs,bytes,offset,delta,line,moved,extent,layouts,gcPauseMs,gen2Collections" };
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var errors = 0;
         var layouts = 0;
@@ -72,6 +72,8 @@ internal static partial class Program
                 var prior = view.VisualLines.ToDictionary(l => l.FirstDocumentLine.LineNumber, l => l.VisualTop - view.VerticalOffset);
                 var offset = view.VerticalOffset;
                 layouts = 0;
+                var pause = GC.GetTotalPauseDuration();
+                var gen2 = GC.CollectionCount(2);
                 var start = clock.Elapsed.TotalMilliseconds;
                 var allocated = GC.GetAllocatedBytesForCurrentThread();
                 var wheel = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, -120 * direction)
@@ -89,7 +91,7 @@ internal static partial class Program
                     .MinBy(l => Math.Abs(l.VisualTop - view.VerticalOffset - editor.ViewportHeight * .4));
                 var number = line?.FirstDocumentLine.LineNumber ?? -1;
                 var moved = line == null ? double.NaN : prior[number] - line.VisualTop + view.VerticalOffset;
-                rows.Add(FormattableString.Invariant($"{direction},{n},{start:F2},{ms:F2},{bytes},{view.VerticalOffset:F2},{view.VerticalOffset-offset:F2},{number},{moved:F2},{editor.ExtentHeight:F2},{layouts}"));
+                rows.Add(FormattableString.Invariant($"{direction},{n},{start:F2},{ms:F2},{bytes},{view.VerticalOffset:F2},{view.VerticalOffset-offset:F2},{number},{moved:F2},{editor.ExtentHeight:F2},{layouts},{(GC.GetTotalPauseDuration()-pause).TotalMilliseconds:F2},{GC.CollectionCount(2)-gen2}"));
                 var edge = direction > 0 ? view.VerticalOffset + editor.ViewportHeight >= editor.ExtentHeight - .1 : view.VerticalOffset <= .1;
                 if (line == null || (!edge && Math.Abs(moved * direction - step) > 1)) errors++;
                 if (edge) break;

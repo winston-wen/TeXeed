@@ -374,6 +374,24 @@ internal sealed class MarkdownPicture : Border
     // Keep only intrinsic dimensions with the document when the offscreen
     // image and its decoded pixels have been collected.
     internal sealed class Dimensions { internal Size Intrinsic { get; set; } }
+    // Read the first frame's logical size only. The visible image still
+    // decodes from the current file and replaces the estimate on load.
+    internal static Dimensions? ReadDimensions(Uri uri)
+    {
+        if (!uri.IsFile || uri.IsUnc) return null;
+        try
+        {
+            using var stream = File.Open(uri.LocalPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var frame = BitmapFrame.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+            return new Dimensions { Intrinsic = new Size(frame.Width, frame.Height) };
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or
+            FormatException or ArgumentException or InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            return null;
+        }
+    }
+
     private readonly Dimensions? _dimensions;
     internal MarkdownPicture(Uri uri, string alt, Action changed, Dimensions? dimensions = null)
     {
@@ -408,7 +426,15 @@ internal sealed class MarkdownPicture : Border
                 // The decoder reads the seekable file directly and closes it after
                 // OnLoad. Avoid keeping a second copy of large images in memory.
                 var path = _uri.LocalPath;
-                bitmap = await Task.Run(() => ImagePreview.LoadBitmap(File.OpenRead(path)), cancellation.Token);
+                var standalonePng = _dimensions != null && path.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
+                bitmap = await Task.Run<BitmapSource>(() =>
+                {
+                    if (!standalonePng) return ImagePreview.LoadBitmap(File.OpenRead(path));
+                    using var stream = File.OpenRead(path);
+                    var frame = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                    frame.Freeze();
+                    return frame;
+                }, cancellation.Token);
             }
             else
             {
@@ -423,7 +449,7 @@ internal sealed class MarkdownPicture : Border
             Child = image; _loaded = true; _changed();
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or OperationCanceledException or NotSupportedException or ArgumentException or System.Runtime.InteropServices.COMException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or OperationCanceledException or NotSupportedException or FormatException or ArgumentException or System.Runtime.InteropServices.COMException)
         { Child = Placeholder("无法读取此图片格式或地址"); _loaded = true; _changed(); }
         finally { _loading = null; }
     }
