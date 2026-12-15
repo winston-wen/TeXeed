@@ -108,7 +108,10 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .branch-children { --panel:#2c2525; --guide:#5b5353; --ink:#fff1f3; --hover:#4b4242 }
 [data-theme="light"] .branch-children { --panel:white; --guide:#d8dee4; --ink:#1f2328; --hover:#ddf4ff }
 .branch-children { position:fixed; z-index:75; width:max-content; min-width:min(70px,100vw); max-width:100vw; box-sizing:border-box;
-  border:1px solid var(--guide); background:var(--panel); padding:4px; overflow-x:hidden; overflow-y:auto }
+  border:1px solid var(--guide); background:var(--panel); padding:0; border-width:5px; border-color:var(--panel); outline:1px solid var(--guide); outline-offset:-1px;
+  max-height:min(570px,100vh); overflow-x:hidden; overflow-y:auto }
+.branch-children::-webkit-scrollbar { width:14px }
+.branch-children::-webkit-scrollbar-thumb { background:var(--guide) }
 .branch-children button { display:block; width:100%; height:25.24px; box-sizing:border-box; border:0;
   text-align:left; padding:5px 32px 5px 28px; white-space:nowrap; font:12px/15.24px var(--history-menu-face);
   border-radius:0; overflow:hidden; text-overflow:clip; color:var(--ink); background:transparent; cursor:default }

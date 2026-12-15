@@ -3633,3 +3633,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 369 下游菜单中鼠标接管键盘高亮
 
 移动鼠标进入菜单项时把焦点与高亮移到该行，方向键从当前行继续，菜单不激活为主窗口。[测量与回归](../tests/performance-baselines/macos-ai-nav-menu-hover-20261215/)
+
+### macOS 0.6.42 build 370 固定下游长菜单的滚动区域与外边距
+
+菜单外框与内边距不随内容滚动，60 项时视口 560 DIP，滚动条在四周 5 DIP 内侧。[测量与回归](../tests/performance-baselines/macos-ai-nav-menu-scroll-20261215/)

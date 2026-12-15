@@ -86,6 +86,12 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   assert.equal(await options.nth(1).evaluate(n=>getComputedStyle(n).backgroundColor),'rgba(0, 0, 0, 0)');
   await page.keyboard.press('Escape');
   await page.evaluate(()=>state.conversations.pop());
+  await page.evaluate(()=>state.conversations.push(...Array.from({length:59},(_,i)=>({id:'many'+i,title:'下游',branchSource:{parentId:'root'}}))));
+  await downstream.click();
+  const longMenu=page.locator('#branch-children');
+  assert.deepEqual(await longMenu.evaluate(n=>[n.offsetHeight,n.clientHeight,n.offsetWidth-n.clientWidth]),[570,560,24]);
+  await downstream.click();
+  await page.evaluate(()=>state.conversations.splice(-59));
   await downstream.focus();
   const menu=page.locator('#branch-children');
   await page.keyboard.down('Space');

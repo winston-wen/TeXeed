@@ -283,6 +283,17 @@ import Darwin
                             "searchNetHeap": allocated - deltaHeap,
                             "visibleControls": views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]]
         if !control {
+            let longMenu = AIComposerChoicesPopup()
+            let choices = (0..<60).map { AIComposerChoice(id:"item\($0)",label:"下游",isAvailable:true,help:"下游") }
+            longMenu.show(choices,selectedID:nil,anchor:down,workspace:pane,openedFromMouse:false,
+                          commandPoint:.zero,readingLayout:.init(width:108,captionHeight:15.24,branchNavigation:true)) { _ in }
+            let panel = try need(menuWindow(),"missing long menu")
+            let surface = try need(panel.contentView,"missing menu surface")
+            let list = try need(views(surface).compactMap { $0 as? NSScrollView }.first,"missing menu scroll")
+            try near([panel.frame.width,panel.frame.height,list.frame.minX,list.frame.minY,list.frame.width,list.frame.height],
+                     [122,570,5,5,112,560],"60-item menu")
+            try near([list.contentSize.width,list.documentView!.frame.height],[98,1514.4],"scroll document")
+            longMenu.close()
             for (name, button) in [("up",up),("down",down),("map",map)] {
                 let pdf = button.dataWithPDF(inside: button.bounds)
                 try pdf.write(to: URL(fileURLWithPath:root).appendingPathComponent(name + ".pdf"))

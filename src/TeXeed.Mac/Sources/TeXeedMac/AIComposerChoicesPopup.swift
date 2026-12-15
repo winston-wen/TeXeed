@@ -43,6 +43,8 @@ import CoreText
     private let surface = NSView()
     private var standardChrome: CALayer?
     private var standardRail: CAGradientLayer?
+    private var scrollTop: NSLayoutConstraint?
+    private var scrollLeading: NSLayoutConstraint?
     private var scrollBottom: NSLayoutConstraint?
     private var scrollTrailing: NSLayoutConstraint?
     private let rail = AIStableScrollRail()
@@ -93,7 +95,7 @@ import CoreText
         return readingLayout.map { $0.captionHeight + ($0.locked ? 0 : 10) } ??
             (isCommandMenu ? 25.24 : pickerStyle?.rowHeight ?? Self.rowHeight)
     }
-    private var margin: CGFloat { isLockedMenu || isStandardEditMenu ? 2 : isChildMenu && !isAnnotationChild ? 3 : isCommandMenu ? 4 : 0 }
+    private var margin: CGFloat { isBranchMenu ? 0 : isLockedMenu || isStandardEditMenu ? 2 : isChildMenu && !isAnnotationChild ? 3 : isCommandMenu ? 4 : 0 }
 
     var isOpen: Bool { panel?.parent != nil }
     var isShowingOptions: Bool { isOpen && isCommandMenu && !isReadingMenu }
@@ -116,12 +118,11 @@ import CoreText
         let trailing = scroll.trailingAnchor.constraint(equalTo: surface.trailingAnchor, constant: -1)
         scrollBottom = bottom
         scrollTrailing = trailing
-        NSLayoutConstraint.activate([
-            scroll.topAnchor.constraint(equalTo: surface.topAnchor, constant: 1),
-            bottom,
-            scroll.leadingAnchor.constraint(equalTo: surface.leadingAnchor, constant: 1),
-            trailing
-        ])
+        let top = scroll.topAnchor.constraint(equalTo: surface.topAnchor, constant: 1)
+        let leading = scroll.leadingAnchor.constraint(equalTo: surface.leadingAnchor, constant: 1)
+        scrollTop = top
+        scrollLeading = leading
+        NSLayoutConstraint.activate([top, bottom, leading, trailing])
         scroll.drawsBackground = false
         scroll.automaticallyAdjustsContentInsets = false
         scroll.scrollerStyle = .legacy
@@ -315,7 +316,9 @@ import CoreText
         let hostScreen = menuPoint.flatMap { pointer in NSScreen.screens.first { $0.frame.contains(pointer) } }
             ?? owner.screen ?? NSScreen.screens.first { $0.frame.intersects(button) }
         let available = hostScreen.flatMap { menuPoint != nil || $0.visibleFrame.intersects(button) ? $0.visibleFrame : nil }
-        let fullHeight = 2 + documentHeight + shadowInset
+        // The four-point branch menu padding stays outside the scrolling clip.
+        let inset: CGFloat = isBranchMenu ? 5 : 1
+        let fullHeight = 2 * inset + documentHeight + shadowInset
         let idealHeight = min(isCommandMenu ? 570 : Self.maxHeight, fullHeight)
         let lowerEdge = menuPoint?.y ?? button.minY, upperEdge = menuPoint?.y ?? button.maxY
         let leading = menuPoint?.x ?? button.minX
@@ -354,9 +357,11 @@ import CoreText
         let frame = NSRect(x: x, y: bottom, width: width, height: height)
         scroll.hasVerticalScroller = overflows
         if panel.frame != frame { panel.setFrame(frame, display: true) }
-        scrollBottom?.constant = -1 - shadowInset - (isStandardEditMenu ? panel.frame.height - height : 0)
+        scrollTop?.constant = inset
+        scrollLeading?.constant = inset
+        scrollBottom?.constant = -inset - shadowInset - (isStandardEditMenu ? panel.frame.height - height : 0)
         let windowRounding = readingLayout?.typography == nil ? 0 : panel.frame.width - width
-        scrollTrailing?.constant = -1 - shadowInset - windowRounding
+        scrollTrailing?.constant = -inset - shadowInset - windowRounding
         if isStandardEditMenu {
             let chromeHeight = max(0, height - shadowInset)
             standardChrome?.frame = NSRect(x: 0, y: panel.frame.height - chromeHeight,
