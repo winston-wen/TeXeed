@@ -192,6 +192,25 @@ catch { console.log('SKIP composer queue browser: Playwright unavailable'); proc
       near((await rows.locator('button').first().boundingBox()).height,51.87);
       assert.equal(await label.getAttribute('title'),prompt);
     }
+    const editRow=()=>rows.locator('[data-action=edit]').click();
+    const saveRow=()=>rows.getByRole('button',{name:'保存消息文字'}).click();
+    await editRow();
+    assert.deepEqual(await inline.evaluate(n=>[n.selectionStart,n.selectionEnd]),[0,0]);
+    await inline.fill(' \t ');
+    await saveRow();
+    assert(await inline.isVisible());
+    await inline.fill('  abc  \n尾行  ');
+    await saveRow();
+    assert.equal(await label.getAttribute('title'),'  abc  \n尾行  ');
+    await page.evaluate(()=>{
+      Object.assign(current().prototypeFollowUps[0],{annotations:[{id:'a'}],prototypeAttachments:[{},{}]});
+      renderComposerFollowUps();
+    });
+    await editRow();
+    await inline.fill('');
+    await saveRow();
+    assert.equal(await label.textContent(),'排队 · 等待  引用与附件  [引用/附件 2]');
+    assert.equal(await label.getAttribute('title'),'');
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({one,two,paused}));
   } finally { await browser.close(); }

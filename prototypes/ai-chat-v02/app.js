@@ -1573,7 +1573,8 @@ function renderComposerFollowUps(){
   if(row?.dataset.editing==='true'&&row.dataset.conversation===conversation.id&&
      (entry.state||'pending')==='pending')return row;
   const phase=entry.state==='dispatching'&&!running?'unknown':entry.state||'pending',kind=entry.kind||'queue',canSteer=!!running&&kind==='queue'&&phase==='pending';
-  const stamp=JSON.stringify([entry.prompt,phase,kind,canSteer]);
+  const count=entry.entryCount??((entry.annotations?.length||0)+(entry.prototypeAttachments?.length?1:0));
+  const stamp=JSON.stringify([entry.prompt,phase,kind,canSteer,count,entry.error]);
   if(row?.dataset.stamp===stamp)return row;
   row=document.createElement('li');row.className='composer-queue-row';row.dataset.id=entry.id;row.dataset.stamp=stamp;row.dataset.conversation=conversation.id;
   const add=(action,text,label,fire,enabled=true)=>{
@@ -1605,15 +1606,16 @@ function renderComposerFollowUps(){
     };
     const save=document.createElement('button');save.type='button';save.textContent='保存';save.setAttribute('aria-label','保存消息文字');
     save.onclick=()=>{
+     if(!count&&!input.value.trim())return;
      row.dataset.editing='false';delete row.dataset.stamp;
-     if(!change(items=>items.map(item=>item.id===entry.id?{...item,prompt:input.value.trim()}:item)))row.dataset.editing='true';
+     if(!change(items=>items.map(item=>item.id===entry.id?{...item,prompt:input.value}:item)))row.dataset.editing='true';
     };
-    editor.append(input,save);row.replaceChildren(editor);row.dataset.editing='true';input.focus();
+    editor.append(input,save);row.replaceChildren(editor);row.dataset.editing='true';input.focus();input.setSelectionRange(0,0);
    });
   }
   const name=document.createElement('span');name.className='composer-queue-label';name.title=entry.error??entry.prompt;
-  name.textContent=(kind==='steer'?'引导':'排队')+' · '+(phase==='unknown'?'结果未知':phase==='failed'?'失败':kind==='steer'&&phase==='dispatching'?'发送中':'等待')+'  '+(entry.prompt||'引用与附件');
-  if(entry.prompt?.endsWith('\n')||entry.prompt?.endsWith('\r'))name.classList.add('ends-break');
+  name.textContent=(kind==='steer'?'引导':'排队')+' · '+(phase==='unknown'?'结果未知':phase==='failed'?'失败':kind==='steer'&&phase==='dispatching'?'发送中':'等待')+'  '+(entry.prompt||'引用与附件')+(count?'  [引用/附件 '+count+']':'');
+  if(!count&&(entry.prompt?.endsWith('\n')||entry.prompt?.endsWith('\r')))name.classList.add('ends-break');
   row.append(name);return row;
  });
  for(let index=0;index<rows.length;index++)if(list.children[index]!==rows[index])list.insertBefore(rows[index],list.children[index]??null);

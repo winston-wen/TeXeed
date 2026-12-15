@@ -77,6 +77,20 @@ import AppKit
         if verify { precondition(field().textColor == Palette(dark:false).chatInk) }
         if verify {
             let input = field()
+            precondition(input.selectedRange() == NSRange(location:0,length:0))
+            var changes: [String] = []
+            dock.onChange = { if case let .edit(_,text) = $0 { changes.append(text) } }
+            func submit(_ value:String) {
+                field().string = value
+                let save = button("保存")
+                window.makeFirstResponder(save)
+                _ = save.sendAction(save.action,to:save.target)
+            }
+            submit(" \t ")
+            submit("")
+            precondition(changes.isEmpty && window.firstResponder === button("保存"))
+            submit("  abc  \n尾行  ")
+            precondition(changes == ["  abc  \n尾行  "])
             let scroll = input.enclosingScrollView!
             let outline = scroll.layer!.sublayers!.first { $0.name == "TeXeed.AI.ReferenceCommentBorder" }!
             for dark in [true,false] {
@@ -99,8 +113,6 @@ import AppKit
                 precondition(input.textContainerOrigin.x + input.textContainer!.lineFragmentPadding == 11)
                 precondition(input.textContainerInset.height == (height == 45 ? 14.375 : 7))
             }
-        }
-        if verify {
             let first = field()
             window.makeFirstResponder(first)
             func press(_ code: UInt16, _ text: String, _ flags: NSEvent.ModifierFlags = []) {
@@ -131,6 +143,9 @@ import AppKit
             dock.finishEdit("q0")
             layout()
             precondition(field() === second && second.string == "保留二")
+            submit("")
+            precondition(changes.last == "")
+            dock.onChange = nil
             dock.finishEdit("q1")
             precondition(all(dock).compactMap { $0 as? NSTextView }.isEmpty)
         }

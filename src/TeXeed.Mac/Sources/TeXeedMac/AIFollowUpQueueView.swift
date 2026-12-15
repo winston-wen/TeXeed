@@ -240,8 +240,9 @@ import CoreText
     private func beginEdit(_ item: AIFollowUpItem) {
         let input = AIQueueTextArea()
         let panel = AIQueueEditor(input: input, text: item.prompt, palette: palette)
-        panel.save = { [weak self, weak panel, id = item.id] in
+        panel.save = { [weak self, weak panel, id = item.id, hasEntries = item.entryCount > 0] in
             guard let self, let panel, editors[id] === panel else { return }
+            guard hasEntries || input.string.contains(where: { !$0.isWhitespace }) else { return }
             onChange?(.edit(id, input.string))
         }
         panel.onHeightChanged = { [weak self] in self?.recalculate() }
@@ -249,6 +250,8 @@ import CoreText
         render()
         layoutSubtreeIfNeeded()
         window?.makeFirstResponder(input)
+        input.setSelectedRange(NSRange(location: 0, length: 0))
+        input.scrollRangeToVisible(input.selectedRange())
     }
 
     func finishEdit(_ id: String) {

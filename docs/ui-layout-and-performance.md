@@ -3597,3 +3597,7 @@ Enter 插入换行，Ctrl+Enter 与 Esc 不提交也不丢弃文字，Ctrl+A 全
 ### macOS 0.6.42 build 360 保留排队消息换行并扩展同排按钮命中区
 
 显式换行、连续空行和空末行每行占 17.29 DIP，单行最小行高 19.29，按钮拉伸到整行，长句逐行末尾省略。[测量与回归](../tests/performance-baselines/macos-ai-queue-multiline-20261215/)
+
+### macOS 0.6.42 build 361 对齐排队编辑光标、空白校验与引用附件计数
+
+进入编辑时光标在开头。普通消息清空后点击保存仍保留编辑框，带引用或附件时允许清空正文。保存非空消息时保留首尾空白，计数不写入提示。[测量与回归](../tests/performance-baselines/macos-ai-queue-edit-save-20261215/)

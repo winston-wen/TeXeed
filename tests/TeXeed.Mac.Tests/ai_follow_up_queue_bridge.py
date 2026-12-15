@@ -116,6 +116,9 @@ def verify(directory, bridge):
             revision=sha256(source.read_bytes()).hexdigest())]))
         call('aiAttachmentAdd', attachments=[dict(kind='upload', path=str(upload))])
         queue_a = enqueue('queued one')
+        for prompt in ('', ' \t ', '  abc  \n尾行  ', 'queued one'):
+            updated = update('edit', queueItemId=queue_a, text=prompt)['followUps']['items'][0]
+            assert updated['prompt'] == prompt and updated['entryCount'] == 2
         queue_b = enqueue('queued two')
         assert ids(update('move', queueItemId=queue_b, queueMove=-1)) == [queue_b, queue_a]
         assert update('edit', queueItemId=queue_b, text='queued two edited')['followUps']['items'][0]['prompt'] == 'queued two edited'
