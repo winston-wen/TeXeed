@@ -3697,3 +3697,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 385 对齐查找箭头的按住和重复激活
 
 聚焦箭头时 Enter 按下和重复均跳转，空格按住仅显示按下状态，释放跳转一次。输入框、重试按钮的按键规则保持独立。[测量与回归](../tests/performance-baselines/macos-ai-search-arrow-keys-20261215/)
+
+### macOS 0.6.42 build 386 限定书签浮球的圆形命中区域
+
+浮球圆外的透明角让出点击。手形指针按屏幕像素行覆盖圆内，按住时维持原色。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-circle-20261215/)

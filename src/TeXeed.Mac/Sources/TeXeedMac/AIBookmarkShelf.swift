@@ -93,7 +93,7 @@ import AppKit
                     }
                 } else {
                     let point = convert(event.locationInWindow, from: nil)
-                    if bounds.contains(point), !ball.frame.contains(point), !panel.frame.contains(point) { dismiss() }
+                    if bounds.contains(point), !ball.containsPoint(point), !panel.frame.contains(point) { dismiss() }
                 }
                 return event
             }
@@ -258,7 +258,26 @@ import AppKit
     required init?(coder: NSCoder) { nil }
 
     override var acceptsFirstResponder: Bool { isEnabled }
-    override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
+    func containsPoint(_ point: NSPoint) -> Bool {
+        let dx = point.x - frame.midX, dy = point.y - frame.midY
+        return dx * dx + dy * dy <= frame.width * frame.width / 4
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        containsPoint(point) ? super.hitTest(point) : nil
+    }
+
+    override func resetCursorRects() {
+        // AppKit cursor rectangles are axis-aligned. Cover only the circle at backing resolution.
+        let scale = window?.backingScaleFactor ?? 1
+        let step = 1 / scale
+        let radius = bounds.width / 2
+        for y in stride(from: bounds.minY, to: bounds.maxY, by: step) {
+            let dy = y + step / 2 - bounds.midY
+            let half = sqrt(max(0, radius * radius - dy * dy))
+            addCursorRect(NSRect(x: bounds.midX - half, y: y, width: half * 2, height: step), cursor: .pointingHand)
+        }
+    }
 
     func applyTheme(_ palette: Palette) {
         layer?.backgroundColor = palette.panel.cgColor
@@ -269,7 +288,6 @@ import AppKit
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        super.draw(dirtyRect)
         let stroke: CGFloat = 1.4
         let scale = (16 - stroke) / 13
         let vertical = isFlipped ? scale : -scale

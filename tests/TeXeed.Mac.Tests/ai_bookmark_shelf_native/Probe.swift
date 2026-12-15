@@ -65,6 +65,13 @@ import AppKit
         }
         let ball = try need(find("TeXeed.AIBookmarkBall", in: pane, as: NSButton.self), "missing bookmark ball")
         let originalFrame = frame(ball, in: pane)
+        if ProcessInfo.processInfo.environment["BOOKMARK_CAPTURE"] != nil {
+            for (x,y,hit) in [(5.0,5.0,false),(31,31,false),(5.5,5.5,true),(30.5,30.5,true),
+                              (0.1,18,true),(35.9,18,true),(18,0.1,true),(18,35.9,true)] {
+                let point = ball.convert(NSPoint(x:x,y:y),to:ball.superview)
+                try check((ball.hitTest(point) === ball) == hit, "bookmark circle")
+            }
+        }
         try check(abs(originalFrame.width - 36) < 0.25 && abs(originalFrame.height - 36) < 0.25, "ball should be 36 × 36")
         try check(abs(originalFrame.minX - 3 - (pane.bounds.width - 36) * 0.98) < 0.1 &&
                   abs(originalFrame.minY - 35.29 - (pane.bounds.height - 35.29 - 36) * 0.45) < 0.1, "wrong default ball position")
