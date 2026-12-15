@@ -323,6 +323,21 @@ import Darwin
                     try check(command.titleColor(palette) == palette.chatInk, "incorrect navigation foreground")
                 }
             }
+            owner.show(root:root, selecting:"empty")
+            let ball = try need(views(pane).first { $0.accessibilityIdentifier() == "TeXeed.AIBookmarkBall" },"missing bookmark ball")
+            try await until("empty conversation") {
+                owner.currentConversationID == "empty" && map.isEnabled && !down.isEnabled && !ball.isHiddenOrHasHiddenAncestor
+            }
+            pane.layoutSubtreeIfNeeded()
+            pane.focusComposer()
+            let editor = window.firstResponder
+            _ = window.makeFirstResponder(map)
+            for (back, target) in [(false,ball),(false,reader),(true,ball),(true,map),(false,ball),(false,reader)] {
+                let source = window.firstResponder
+                let changed = pane.moveConversationFocus(reverse:back)
+                try check(changed && window.firstResponder === target,"empty focus sequence \(String(describing:source)) -> \(target), \(changed) got \(String(describing:window.firstResponder))")
+            }
+            try check(pane.moveConversationFocus(reverse:false) && window.firstResponder === editor,"empty editor target")
             // The standalone window enforces the composer's minimum width.
             // Exercise the same dock independently at split-pane widths.
             toolbar.removeFromSuperview()

@@ -218,6 +218,17 @@ private extension NSAttributedString.Key {
         if let target = searchBar?.tabTarget(from: responder, reverse: reverse, reader: transcript) {
             return window.makeFirstResponder(target)
         }
+        if responder === bookmarkShelf?.keyboardButton && !reverse {
+            return window.makeFirstResponder(transcript)
+        }
+        if responder === transcript {
+            // Populated conversations route Tab through their own reading stops.
+            guard current?.turns.isEmpty == true, current?.branchAnchor == nil, pendingQuestion == nil else { return false }
+            if !reverse { return window.makeFirstResponder(composer) }
+            guard let ball = bookmarkShelf?.keyboardButton, window.makeFirstResponder(ball) else { return false }
+            (ball as? AIItemsFocusable)?.keyboardFocus = true
+            return true
+        }
         // Windows visits the composer controls before the navigation dock and bookmark button.
         var controls: [NSView] = [composer, steerButton, queueButton, addAttachment, permissionButton,
                                  referencesButton, attachmentsButton, modelButton, effortButton, sendButton,

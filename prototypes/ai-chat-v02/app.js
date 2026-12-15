@@ -3320,6 +3320,12 @@ function advanceComposerFocus(event){
  if(event.defaultPrevented||event.key!=='Tab'||event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
  const source=event.target.id;
  if(source==='composer')return;
+ if(source==='bookmark-ball'&&!event.shiftKey){
+  event.preventDefault();$('reader').focus({preventScroll:true});return;
+ }
+ if(source==='reader'&&!current().turns.length&&!current().branchSource&&!running){
+  event.preventDefault();$(event.shiftKey?'bookmark-ball':'composer').focus({preventScroll:true});return;
+ }
  const stops=composerTabOrder.map($).filter(control=>control.getClientRects().length&&!control.disabled);
  const index=stops.indexOf(event.target);
  if(index<0)return;

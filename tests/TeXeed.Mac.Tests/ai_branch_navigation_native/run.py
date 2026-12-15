@@ -33,6 +33,8 @@ def seed(project, core, short_title=False):
             entry.update(ParentConversationId=parent, BranchAnchor=dict(TurnId="turn-"+parent,
                          SegmentId="answer", Quote=quote, Offset=0, Length=len(quote), Revision=""))
         values.append(entry)
+    if short_title:
+        values.append(dict(Id="empty", Title="无轮次", Draft="保留无轮次", Turns=[]))
     project.mkdir(parents=True)
     location = core / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper()+".json")
     location.parent.mkdir(parents=True)

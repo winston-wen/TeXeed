@@ -3645,3 +3645,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 372 对齐顶部导航与书签的键盘焦点框
 
 键盘遍历使用内缩 2 DIP、线宽 1 的矩形焦点框，虚线长 1、间隔 2，鼠标点击和失焦撤掉装饰。[测量与回归](../tests/performance-baselines/macos-ai-nav-keyboard-focus-20261215/)
+
+### macOS 0.6.42 build 373 补齐空会话阅读区的正反向焦点遍历
+
+从书签浮球按 Tab 进入阅读区。空会话继续按 Tab 进入主输入框，反向回到书签，再按导航顺序逆行。正文已有的焦点目标继续自行处理。[测量与回归](../tests/performance-baselines/macos-ai-nav-reader-tab-20261215/)

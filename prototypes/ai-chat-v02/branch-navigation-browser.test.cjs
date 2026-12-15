@@ -166,6 +166,16 @@ const relationFixture=require('../../tests/performance-fixtures/ai-conversation-
   await page.locator('#chat').evaluate(node=>{node.style.removeProperty('width');});
   await page.waitForSelector('.composer-toolbar:not([data-compact])');
   assert.deepEqual(await geometry(),branch);
+  await page.evaluate(()=>{
+   state.conversations.push({id:'empty',title:'无轮次',draft:'保留无轮次',entries:[],turns:[],next:1});
+   openConversation('empty');
+  });
+  await map.focus();
+  for(const [key,id] of [['Tab','bookmark-ball'],['Tab','reader'],['Shift+Tab','bookmark-ball'],['Shift+Tab','branch-relations'],
+   ['Tab','bookmark-ball'],['Tab','reader'],['Tab','composer']]){
+   await page.keyboard.press(key);assert.equal(await focus(),id);
+  }
+  assert.equal(await page.locator('#composer').inputValue(),'保留无轮次');
   const cyclic=await page.evaluate(()=>TeXeedBranchNavigation.layout([
    {id:'a',title:'甲',branchSource:{parentId:'b'}},{id:'b',title:'乙',branchSource:{parentId:'a'}},
    {id:'other',title:'不连通'}],'a'));
