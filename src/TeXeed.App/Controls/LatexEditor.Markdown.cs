@@ -492,14 +492,14 @@ public sealed partial class LatexEditor
             foreach (var style in info.Inlines)
             {
                 if (style.Kind != MarkdownInlineKind.Link || offset > style.End) continue;
-                if (offset < style.Start)
+                if (offset <= style.Start)
                 {
-                    // At the first pixel AvalonEdit can hit the invisible opening
-                    // bracket. Do not extend the link into the preceding space.
-                    if (style.RevealStart != offset || Reveals(info, style, _caret)) continue;
+                    // A mouse message addresses a whole device pixel. AvalonEdit
+                    // may return the hidden bracket or first letter for that pixel.
+                    if (offset < style.Start && (style.RevealStart != offset || Reveals(info, style, _caret))) continue;
                     var left = _view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(
-                        line.LineNumber, style.Start - info.LayoutOffset + 1), VisualYPosition.LineMiddle).X;
-                    if (point.X + _view.HorizontalOffset < left - .5) continue;
+                        line.LineNumber, style.Start - info.LayoutOffset + 1), VisualYPosition.LineMiddle) - _view.ScrollOffset;
+                    if ((left.X - point.X) * VisualTreeHelper.GetDpi(_view).DpiScaleX >= 1) continue;
                 }
                 if (string.IsNullOrWhiteSpace(style.Value)) return false;
                 if (!Uri.TryCreate(style.Value, UriKind.Absolute, out var uri))

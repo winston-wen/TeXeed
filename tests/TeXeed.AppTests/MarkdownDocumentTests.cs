@@ -552,10 +552,8 @@ internal static partial class Program
         var target = references.IndexOf("另 一篇.md", StringComparison.Ordinal);
         editor.Document.Replace(target, "另 一篇.md".Length, "links.md");
         await SettleMarkdownAsync(window, editor);
-        async Task Follow(int row, int column, string expected)
+        async Task CtrlClick(Point location)
         {
-            var location = At(row, column);
-            Console.WriteLine($"Reference at {row}:{column} screen={location} hit={view.GetPosition(location + view.ScrollOffset)}");
             try
             {
                 var ctrl = new byte[256];
@@ -564,6 +562,13 @@ internal static partial class Program
                 await MarkdownDragAsync(window, view, location, new Vector(), null);
             }
             finally { SetKeyboardState(keys); }
+            await SettleMarkdownAsync(window, editor);
+        }
+        async Task Follow(int row, int column, string expected)
+        {
+            var location = At(row, column);
+            Console.WriteLine($"Reference at {row}:{column} dpi={VisualTreeHelper.GetDpi(view).PixelsPerInchX} point={location}");
+            await CtrlClick(location);
             await WaitUntilAsync(() => editor.CurrentFilePath == expected, "Reference target did not update");
             await SettleMarkdownAsync(window, editor);
         }
@@ -574,6 +579,13 @@ internal static partial class Program
         editor.CaretOffset = 0;
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != references) throw new Exception("Reference undo lost source");
+        // Native messages truncate a fractional device coordinate. Keep
+        // the same fraction for the sample one physical pixel to the left.
+        await CtrlClick(At(3, 19) - new Vector(1 / VisualTreeHelper.GetDpi(view).DpiScaleX, 0));
+        if (editor.CurrentFilePath != refs) throw new Exception("Space before a reference followed the link");
+        editor.Select(0, 0);
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
         await Follow(3, 19, other);
         if (editor.Document.GetLineByOffset(editor.CaretOffset).LineNumber != 3)
             throw new Exception("Collapsed reference missed target heading");
