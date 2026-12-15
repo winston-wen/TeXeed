@@ -3709,3 +3709,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 388 矮窗口中按键盘焦点滚动书签弹层
 
 列表键盘移动时按完整行揭示被挡住的内容。返回排序和搜索框时只滚动所需距离。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-reveal-20261215/)
+
+### macOS 0.6.42 build 389 对齐书签排序菜单尺寸并解除空结果裁切
+
+原型将排序列表放入浏览器顶层。原生子窗口单独取整顶边，菜单内保留分数行高。[测量与回归](../tests/performance-baselines/macos-ai-nav-bookmark-order-popup-20261215/)

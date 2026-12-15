@@ -115,11 +115,16 @@
  }
  function close(){closeOrder();panel.hidden=true;ball.setAttribute('aria-expanded','false');}
  function closeOrder(focus=false){
+  if(orderOptions.matches(':popover-open'))orderOptions.hidePopover();
   orderOptions.hidden=true;order.setAttribute('aria-expanded','false');
   if(focus)order.focus();
  }
  function openOrder(){
   orderOptions.hidden=false;order.setAttribute('aria-expanded','true');
+  const box=order.getBoundingClientRect();
+  orderOptions.style.left=Math.max(0,Math.min(innerWidth-120,box.left))+'px';
+  orderOptions.style.top=(box.bottom+53.92<=innerHeight?box.bottom:Math.max(0,box.top-53.92))+'px';
+  orderOptions.showPopover();
   (orderRows.find(row=>row.getAttribute('aria-selected')==='true')||orderRows[0]).focus();
  }
  function commitOrder(row){

@@ -56,6 +56,13 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  await checkBox(page.locator('.bookmark-empty'),13,119.16,334,15.96);
  await page.keyboard.press('Tab');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'bookmark-sort');
+ await page.keyboard.press('F4');
+ const popupBox=await page.locator('#bookmark-sort-options').boundingBox();
+ assert(Math.abs(popupBox.height-53.92)<.05 && popupBox.width===120);
+ assert(await page.locator('[data-order=dictionary]').evaluate(n=>{
+  const box=n.getBoundingClientRect();return n.contains(document.elementFromPoint(box.left+10,box.bottom-2));
+ }));
+ await page.keyboard.press('F4');
  await search.fill('第一处选择');
  assert.equal(await page.locator('.bookmark-target:visible').count(),1,'search uses the actual excerpt');
  await page.keyboard.press('Meta+g');

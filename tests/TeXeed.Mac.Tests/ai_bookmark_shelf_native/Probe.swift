@@ -394,11 +394,16 @@ import AppKit
             order.keyDown(with: try key(118, "\u{f707}", modifiers: .function, in: window))
             let popup = try need(window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.BookmarkSortChoices" },
                                  "F4 did not open the bookmark sorter")
+            if capture != nil {
+                let option = try need(popup.firstResponder as? NSView,"order option")
+                try check(abs(option.frame.height - 25.96) < 0.005 && abs(option.frame.width - 118) < 0.005,
+                          "sort option geometry \(option.frame)")
+            }
             let anchor = window.convertToScreen(order.convert(order.bounds, to: nil))
             evidence["popup"] = [popup.frame.minX - anchor.minX, anchor.maxY - popup.frame.maxY,
                                  popup.frame.width, popup.frame.height]
             try check(abs(popup.frame.minX - anchor.minX) < 0.6 && abs(popup.frame.maxY - anchor.minY) < 0.6 &&
-                      abs(popup.frame.width - 120) < 0.6 && abs(popup.frame.height - 54) < 0.6,
+                      abs(popup.frame.width - 120) < 0.6 && abs(popup.frame.height - 53.92) < 0.6,
                       "sort popup \(popup.frame), anchor \(anchor), geometry \(evidence["geometry"] ?? "")")
             NSApp.postEvent(try key(119, "\u{f72b}", modifiers: .function, in: window), atStart: true)
             try await Task.sleep(for: .milliseconds(25))

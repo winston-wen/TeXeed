@@ -171,8 +171,8 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .bookmark-section-head { position:relative; display:flex; align-items:center; justify-content:flex-end; min-height:21.96px; margin-bottom:4px }
 .bookmark-section-head > button { display:flex; align-items:center; justify-content:space-between; width:min(120px,100%); height:21.96px; padding:0 9px 0 6px; border-radius:3px; background:var(--sidebar); font-size:12px }
 .bookmark-section-head > button svg { width:8px; height:5px; fill:none; stroke:var(--muted); stroke-width:1.5 }
-.bookmark-sort-options { position:absolute; z-index:1; top:100%; right:0; width:min(120px,100%); border:1px solid var(--line); background:var(--bg) }
-.bookmark-sort-options button { width:100%; min-height:26px; padding:5px 8px; border:0; border-radius:0; text-align:left; font-size:12px }
+.bookmark-sort-options { position:fixed; inset:auto; margin:0; padding:0; color:inherit; width:120px; border:1px solid var(--line); background:var(--bg) }
+.bookmark-sort-options button { width:100%; display:block; height:25.96px; line-height:15.96px; padding:5px 8px; border:0; border-radius:0; text-align:left; font-size:12px }
 .bookmark-sort-options [aria-selected=true] { color:var(--accent) }
 .bookmark-sort-options button:is(:focus,:hover) { background:var(--hover) }
 .bookmark-row { display:flex; min-width:0; height:39.29px; padding:8px 10px; color:var(--chat-ink,#fff1f3) }
@@ -1023,7 +1023,7 @@ dialog textarea { width:100%; height:220px }
    </div>
    <div class="bookmark-section-head">
     <button id="bookmark-sort" type="button" aria-label="书签排序" aria-controls="bookmark-sort-options" aria-haspopup="listbox" aria-expanded="false"><span>按行文顺序</span><svg viewBox="0 0 8 5" aria-hidden="true"><path d="M0 .5L4 4.5 8 .5"/></svg></button>
-    <div id="bookmark-sort-options" class="bookmark-sort-options" role="listbox" aria-label="书签排序" hidden>
+    <div id="bookmark-sort-options" popover="manual" class="bookmark-sort-options" role="listbox" aria-label="书签排序" hidden>
      <button type="button" role="option" tabindex="-1" data-order="document" aria-selected="true">按行文顺序</button>
      <button type="button" role="option" tabindex="-1" data-order="dictionary" aria-selected="false">按字典序</button>
     </div>

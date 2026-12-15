@@ -31,7 +31,7 @@ import CoreText
         case historyVersion, bookmarkOrder
 
         var fontSize: CGFloat { self == .bookmarkOrder ? 12 : 13 }
-        var rowHeight: CGFloat { self == .bookmarkOrder ? 26 : AIComposerChoicesPopup.rowHeight }
+        var rowHeight: CGFloat { self == .bookmarkOrder ? 25.96 : AIComposerChoicesPopup.rowHeight }
     }
     nonisolated static let rowHeight: CGFloat = 27.29
     private static let maxHeight: CGFloat = 320
@@ -352,8 +352,10 @@ import CoreText
             if isReadingMenu { bottom = max(available.minY, min(bottom, available.maxY - height)) }
         }
         if pickerStyle == .bookmarkOrder {
+            // The child window has integral screen coordinates. Anchor its upper edge
+            // independently of the fractional row heights inside it.
             x = x.rounded()
-            bottom = bottom.rounded()
+            bottom = (bottom + height).rounded() - height.rounded()
         }
         let frame = NSRect(x: x, y: bottom, width: width, height: height)
         scroll.hasVerticalScroller = overflows
