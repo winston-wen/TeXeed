@@ -101,7 +101,21 @@ struct AIConversationGraphLayout {
 @MainActor final class AIConversationGraph: NSView {
     private let canvas: Canvas
     private let current: String
-    private let scroll = AIReadingDocumentScrollView()
+    private final class GraphScroll: AIReadingDocumentScrollView {
+        override var acceptsFirstResponder: Bool { true }
+        // NSScrollView normally forwards focus back to the document.
+        override func becomeFirstResponder() -> Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            window?.makeFirstResponder(self)
+        }
+
+        override func keyDown(with event: NSEvent) {
+            if event.keyCode != 53 { super.keyDown(with: event) }
+        }
+    }
+
+    private let scroll = GraphScroll()
     private let header = NSView()
     private let title = Heading(labelWithString: "会话关系")
     private let help = Heading(labelWithString: "双击打开会话")
@@ -286,7 +300,10 @@ struct AIConversationGraphLayout {
 
         override func mouseDown(with event: NSEvent) {
             let point = convert(event.locationInWindow, from: nil)
-            guard let index = layoutData.nodeIndex(at: point) else { return }
+            guard let index = layoutData.nodeIndex(at: point) else {
+                window?.makeFirstResponder(enclosingScrollView)
+                return
+            }
             window?.makeFirstResponder(self)
             select(index)
             if event.clickCount == 2 { open(layoutData.nodes[index].id) }
@@ -295,6 +312,7 @@ struct AIConversationGraphLayout {
         override func keyDown(with event: NSEvent) {
             guard !layoutData.nodes.isEmpty else { return }
             switch event.keyCode {
+            case 53: return
             case 36: open(layoutData.nodes[selected].id)
             case 123, 124:
                 guard let scroll = enclosingScrollView, scroll.hasHorizontalScroller,

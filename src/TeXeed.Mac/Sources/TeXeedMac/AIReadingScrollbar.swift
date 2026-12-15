@@ -297,7 +297,7 @@ import AppKit
     }
 }
 
-@MainActor final class AIReadingDocumentScrollView: NSScrollView {
+@MainActor class AIReadingDocumentScrollView: NSScrollView {
     private lazy var xRail = AIReadingScrollbar(axis: .horizontal, owner: self)
     private lazy var yRail = AIReadingScrollbar(axis: .vertical, owner: self)
     private var dark = true

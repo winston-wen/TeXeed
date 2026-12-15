@@ -128,7 +128,7 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
   --relation-muted:#656d76; --relation-border:#d8dee4; --relation-focus:#0969da }
 .relations-view h2 { margin:16px 20px 0; font:17px/22.61px "Microsoft YaHei UI",var(--sans) }
 .relations-view p { margin:4px 20px 0; font:12px/15.96px "Microsoft YaHei UI",var(--sans); color:var(--relation-muted) }
-.relation-scroll { flex:1; min-height:0; overflow:auto }
+.relation-scroll { outline:none; flex:1; min-height:0; overflow:auto }
 .relation-scroll::-webkit-scrollbar { width:14px; height:12px }
 #relation-canvas { position:relative; width:max-content; outline:none }
 #relation-canvas svg { position:absolute; top:0; left:0; fill:none; stroke:var(--relation-muted); stroke-width:1.1 }
@@ -1036,7 +1036,7 @@ dialog textarea { width:100%; height:220px }
  </section>
  <section class="relations-view" id="relations-view" aria-label="会话关系" hidden>
   <h2>会话关系</h2><p>双击打开会话</p>
-  <div class="relation-scroll"><div id="relation-canvas" tabindex="0" aria-label="会话关系图。使用上下键选择，回车打开会话。"></div></div>
+  <div class="relation-scroll" tabindex="-1"><div id="relation-canvas" tabindex="0" aria-label="会话关系图。使用上下键选择，回车打开会话。"></div></div>
  </section>
  <section class="settings" id="settings" hidden aria-label="AI 设置">
   <div id="connection-overview">

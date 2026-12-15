@@ -180,6 +180,10 @@ private struct Probe {
             canvas.mouseMoved(with: event)
             return ["hand": NSCursor.current == NSCursor.pointingHand, "tip": canvas.toolTip ?? ""]
         }
+        // A visible tab can be attached before the split view has positioned its clip.
+        workspace.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        try check(canvas.visibleRect.contains(nodePoint(1)), "hover outside viewport \(canvas.visibleRect)")
         let initialFocus = window.firstResponder === window
         let blank = try move(NSPoint(x: 22, y: 86))
         let hovered = try move(nodePoint(1))
@@ -217,6 +221,11 @@ private struct Probe {
         scroll.reflectScrolledClipView(clip)
         canvas.mouseDown(with: mouse(at: nodePoint(1), view: canvas, clicks: 1, in: window))
         let singleClickOffset = clip.bounds.minX
+        canvas.mouseDown(with: mouse(at: NSPoint(x:22,y:86), view:canvas, clicks:1, in:window))
+        try check(window.firstResponder === scroll && canvas.accessibilityValue() as? String == selected,"blank focus \(String(describing:window.firstResponder)), selected \(String(describing:canvas.accessibilityValue()))")
+        try key(53,"\u{1b}")
+        canvas.mouseDown(with: mouse(at: nodePoint(1), view: canvas, clicks: 1, in: window))
+        try check(window.firstResponder === canvas && clip.bounds.minX == 0,"node refocus")
         try key(124,"\u{f703}")
         try check(clip.bounds.minX == 16 && canvas.accessibilityValue() as? String == selected,"right arrow")
         try key(123,"\u{f702}")

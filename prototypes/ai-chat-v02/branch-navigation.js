@@ -55,6 +55,15 @@ window.TeXeedBranchNavigation = (() => {
    rect.setAttribute('width','100%');rect.setAttribute('height','100%');focus.append(rect);button.append(focus);
   }
   const graphScroll=canvas.parentElement,graphStates=new Map();
+  graphScroll.addEventListener('mousedown',event=>{
+   if(event.button===0&&!event.target.closest('.relation-node')){
+    event.preventDefault();
+    graphScroll.focus({preventScroll:true});
+   }
+  });
+  graphScroll.addEventListener('keydown',event=>{
+   if(event.key==='Escape'){event.preventDefault();event.stopPropagation();}
+  });
   let currentGraph;
   function rememberGraph(){
    if(currentGraph && !graphScroll.closest('.relations-view').hidden){

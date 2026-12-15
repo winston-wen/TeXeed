@@ -3721,3 +3721,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 391 会话关系图的横向按键滚动
 
 节点保持选中时左右键按 16 DIP 水平移动。顶边有相邻分隔条时的方向焦点另行验证。[测量与回归](../tests/performance-baselines/macos-ai-graph-arrow-scroll-20261215/)
+
+### macOS 0.6.42 build 392 区分关系图空白处与节点的焦点
+
+单击节点聚焦图形，单击空白聚焦外层滚动区并保留选择。Esc 保留标签和位置。[测量与回归](../tests/performance-baselines/macos-ai-graph-blank-focus-20261215/)
