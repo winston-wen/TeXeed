@@ -186,19 +186,30 @@ internal static partial class Program
                 Math.Abs(reentered.DesiredSize.Width - reference.DesiredSize.Width) > .01)
                 throw new Exception($"Image reentry placeholder {reentered.DesiredSize} vs {reference.DesiredSize}");
         }
-        await MarkdownDragAsync(window, picture, new Point(20, 20), new Vector(), null);
+        void CheckCenteredPicture()
+        {
+            var x = loaded.TranslatePoint(new Point(), picture).X;
+            if (picture.ActualWidth < 300 || Math.Abs(2 * x + loaded.ActualWidth - picture.ActualWidth) > 2)
+                throw new Exception($"Standalone image shifted: {x}, {loaded.ActualWidth}, {picture.ActualWidth}");
+        }
+        CheckCenteredPicture();
+        await MarkdownDragAsync(window, picture, loaded.TranslatePoint(new Point(20, 20), picture), new Vector(), null);
         await SettleMarkdownAsync(window, editor);
         if (editor.SelectedText != "进度图") throw new Exception($"Image click selected '{editor.SelectedText}'.");
         editor.Select(imageOffset + 3, 0);
         editor.CaretOffset = imageOffset + 3;
         await SettleMarkdownAsync(window, editor);
         await WaitForMarkdownAssetsAsync(window, editor);
+        CheckCenteredPicture();
         Capture(window, Path.Combine(output, "picture-edit.png"));
         if (!ReadLine(imageLine).Elements.OfType<InlineObjectElement>().Any(e => e.DocumentLength == 0) ||
             ReadLine(imageLine).TextLines.Count < 2 || !Descendants<MarkdownPicture>(editor).Any(p => p.Child is Image { Source: not null }))
             throw new Exception("Image editing lost its preview or covered the source.");
         editor.TextArea.PerformTextInput("新");
         await SettleMarkdownAsync(window, editor);
+        var editedPicture = Descendants<Image>(ReadLine(imageLine).Elements.OfType<InlineObjectElement>().Single().Element).Single();
+        if (editedPicture.Source != bitmap || editedPicture.ToolTip as string != "进新度图")
+            throw new Exception("Standalone alt edit reloaded the image or lost its label");
         if (!document.Text.Contains("![进新度图](sample.png)")) throw new Exception("Image source edit landed at the wrong offset.");
         editor.Undo();
         editor.CaretOffset = 0;
@@ -672,7 +683,7 @@ internal static partial class Program
             throw new Exception("Failed to reveal the clicked reference link");
         Capture(window, Path.Combine(folder, "references-active.png"));
         var picture = Row(5).Elements.OfType<InlineObjectElement>().Single().Element;
-        await MarkdownDragAsync(window, (FrameworkElement)picture, new Point(14, 12), new Vector(), null);
+        await MarkdownDragAsync(window, (FrameworkElement)picture, Descendants<Image>(picture).Single().TranslatePoint(new Point(14, 12), picture), new Vector(), null);
         await SettleMarkdownAsync(window, editor);
         if (editor.SelectedText != "进度图" || Math.Abs(Width(3) - width) > .1)
             throw new Exception($"Bad reference picture entry: {editor.SelectedText}");
@@ -687,6 +698,85 @@ internal static partial class Program
         await MarkdownDragAsync(window, inline, new Point(12, 10), new Vector(), null);
         await SettleMarkdownAsync(window, editor);
         if (editor.SelectedText != "同一图片") throw new Exception($"Inline image alt selection: {editor.SelectedText}");
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var activeImage = Row(10).Elements.OfType<InlineObjectElement>().Single();
+        var imageEnd = references.IndexOf(" 后文", StringComparison.Ordinal);
+        if (activeImage.DocumentLength != 0 || Row(10).StartOffset + activeImage.RelativeTextOffset != imageEnd ||
+            Pictures() != 2 || editor.Text != references)
+            throw new Exception($"Missing inline preview after markup: {activeImage.RelativeTextOffset}, {imageEnd}, {Pictures()}");
+        Capture(window, Path.Combine(folder, "references-image-edit.png"));
+        var row = Row(10);
+        var visual = row.GetTextLine(activeImage.VisualColumn, false);
+        var imageCenter = activeImage.Element.TranslatePoint(new Point(0, activeImage.Element.RenderSize.Height / 2), view).Y;
+        var middle = row.GetTextLineVisualYPosition(visual, VisualYPosition.LineTop) - view.VerticalOffset + visual.Baseline - 18 * .38;
+        if (Math.Abs(imageCenter - middle) > 1.2) throw new Exception($"Inline image center {imageCenter} vs text {middle}");
+        editor.TextArea.PerformTextInput("新图");
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        if (editor.Text != references.Replace("同一图片", "新图") || Pictures() != 2 ||
+            Descendants<Image>(Row(10).Elements.OfType<InlineObjectElement>().Single().Element).Single() != bitmap ||
+            bitmap.ToolTip as string != "新图")
+            throw new Exception("Editing inline picture changed its surroundings or removed preview");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != references) throw new Exception("Inline alt undo changed Markdown");
+        async Task CheckImageArrow(bool right, int offset)
+        {
+            var handle = GetFocus();
+            int vk = right ? 0x27 : 0x25;
+            int flags = right ? 0x014d0001 : 0x014b0001;
+            if (!PostMessage(handle, 0x100, vk, flags) ||
+                !PostMessage(handle, 0x101, vk, flags | unchecked((int)0xc0000000)))
+                throw new Exception("Could not send picture navigation keys");
+            await SettleMarkdownAsync(window, editor);
+            if (editor.CaretOffset != offset)
+                throw new Exception($"Arrow at image boundary: {editor.CaretOffset} vs {offset}, right={right}");
+        }
+        editor.Select(imageEnd - 1, 0);
+        editor.CaretOffset = imageEnd - 1;
+        await SettleMarkdownAsync(window, editor);
+        await CheckImageArrow(true, imageEnd);
+        await CheckImageArrow(true, imageEnd + 1);
+        await CheckImageArrow(false, imageEnd);
+        await CheckImageArrow(false, imageEnd - 1);
+        var longAlt = new string('图', 56);
+        var altStart = references.IndexOf("同一图片", StringComparison.Ordinal);
+        editor.Document.Insert(altStart, longAlt);
+        editor.CaretOffset = altStart + 1;
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var wrappedImage = Row(10);
+        if (wrappedImage.TextLines.Count < 2 || Pictures() != 2) throw new Exception("Missing wrapped picture preview");
+        var afterImage = imageEnd + longAlt.Length + 2;
+        var suffixPoint = At(10, afterImage - wrappedImage.StartOffset + 1);
+        await MarkdownDragAsync(window, view, suffixPoint, new Vector(), null);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.CaretOffset != afterImage || Row(10).Elements.OfType<InlineObjectElement>().Single().DocumentLength == 0)
+            throw new Exception($"Click after wrapped preview landed at {editor.CaretOffset} instead of {afterImage}");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        var adjacent = "![第二张](ref-sample.png)";
+        editor.Document.Insert(imageEnd, adjacent);
+        editor.Select(imageEnd - 3, 0);
+        editor.CaretOffset = imageEnd - 3;
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        if (Pictures() != 3 || Row(10).Elements.OfType<InlineObjectElement>().Count() != 2)
+            throw new Exception($"Lost adjacent image, pictures={Pictures()}");
+        editor.CaretOffset = imageEnd;
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        if (Pictures() != 3) throw new Exception("Adjacent images disappeared at shared boundary");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        editor.Document.Insert(imageEnd, "$a+b$");
+        editor.CaretOffset = imageEnd - 3;
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        if (Pictures() != 2 || !Row(10).Elements.OfType<InlineObjectElement>().Any(e => e.DocumentLength > 0 &&
+            Descendants<ChatFormula>(e.Element).Any())) throw new Exception("Formula directly after inline picture disappeared");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
         editor.Select(0, 0);
         editor.CaretOffset = 0;
         await SettleMarkdownAsync(window, editor);

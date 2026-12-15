@@ -354,8 +354,18 @@ internal sealed class MarkdownPicture : Border
     internal Uri SourceUri => _uri;
     private static readonly HttpClient Client = new();
     private readonly Uri _uri;
-    private readonly string _alt;
+    private string _alt;
     private readonly Action _changed;
+
+    internal void UpdateAlt(string alt)
+    {
+        if (alt == _alt) return;
+        _alt = alt;
+        if (Child is not Image image) return;
+        image.ToolTip = alt;
+        ImagePreview.Enable(image, alt);
+    }
+
     private CancellationTokenSource? _loading;
     private bool _loaded;
     internal Task LoadTask { get; private set; } = Task.CompletedTask;

@@ -148,25 +148,45 @@ public sealed partial class LatexEditor
             return true;
         }
 
-        // A lazy continuation has no physical prefix. A separate generator leaves
-        // the first source character available to the inline renderer at offset 0.
-        private sealed class QuoteLayout(MarkdownPresentation owner) : VisualLineElementGenerator, IBackgroundRenderer
+        // AvalonEdit asks each generator only once per offset. Emit the indent
+        // or live preview here so the ordinary inline generator can still render
+        // an image, formula or other markup starting at that same offset.
+        private sealed class MarkdownLineLayout(MarkdownPresentation owner) : VisualLineElementGenerator, IBackgroundRenderer
         {
             private LineDecoration? _line;
+            private int _imageIndex;
+            private bool _indentPending;
 
             public override void StartGeneration(ITextRunConstructionContext context)
             {
                 base.StartGeneration(context);
                 _line = owner.Current ? owner._lines.GetValueOrDefault(context.VisualLine.FirstDocumentLine) : null;
+                _indentPending = _line is { QuoteDepth: > 0 } or { CodeLine: > 0 };
+                _imageIndex = _line is { Rich: null } && _line == owner._caretLine ? 0 : -1;
             }
 
-            public override int GetFirstInterestedOffset(int startOffset) =>
-                _line is ({ QuoteDepth: > 0 } or { CodeLine: > 0 }) && startOffset == _line.Line.Offset ? startOffset : -1;
+            public override int GetFirstInterestedOffset(int startOffset)
+            {
+                if (_indentPending && startOffset == _line!.Line.Offset) return startOffset;
+                if (_imageIndex < 0) return -1;
+                var line = _line!;
+                var items = line.Inlines;
+                for (; _imageIndex < items.Length; _imageIndex++)
+                {
+                    var item = items[_imageIndex];
+                    if (item.Kind == MarkdownInlineKind.Image && item.End + line.OffsetDelta >= startOffset &&
+                        Reveals(line, item, owner._caret)) return item.End + line.OffsetDelta;
+                }
+                _imageIndex = -1;
+                return -1;
+            }
 
             public override VisualLineElement? ConstructElement(int offset)
             {
                 if (_line is not { } line) return null;
-                _line = null;
+                if (offset != line.Line.Offset)
+                    return new InlineObjectElement(0, owner.RenderInline(line, line.Inlines[_imageIndex++]));
+                _indentPending = false;
                 double width = line.QuoteDepth == 0 ? 0 : Width(line.QuoteDepth);
                 if (line.CodeLine > 0)
                 {

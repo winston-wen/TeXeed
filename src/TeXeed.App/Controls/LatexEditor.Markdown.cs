@@ -84,6 +84,8 @@ public sealed partial class LatexEditor
                 return;
             }
             if (_markdown is null) return;
+            if (e.Key is Key.Left or Key.Right && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift)
+                _markdown.SkipImagePreview(e.Key);
             if (Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Left or Key.Right or Key.Up or Key.Down &&
                 _markdown.TryEnterBlock(e.Key))
             {
@@ -269,7 +271,7 @@ public sealed partial class LatexEditor
         private readonly TextDocument _document;
         private readonly string? _path;
         private readonly MarkdownElements _elements;
-        private readonly QuoteLayout _quotes;
+        private readonly MarkdownLineLayout _lineLayout;
         private DocumentLine? _pendingFenceHeader;
         private DocumentLine? _typedFence;
         private readonly MarkdownTypography _typography;
@@ -293,7 +295,7 @@ public sealed partial class LatexEditor
             _document = editor.Document;
             _path = editor.CurrentFilePath;
             _elements = new MarkdownElements(this);
-            _quotes = new QuoteLayout(this);
+            _lineLayout = new MarkdownLineLayout(this);
             _typography = new MarkdownTypography(this);
         }
 
@@ -304,10 +306,10 @@ public sealed partial class LatexEditor
         {
             _attached = true;
             _view.ElementGenerators.Insert(0, _elements);
-            _view.ElementGenerators.Insert(0, _quotes);
-            _view.BackgroundRenderers.Add(_quotes);
+            _view.ElementGenerators.Insert(0, _lineLayout);
+            _view.BackgroundRenderers.Add(_lineLayout);
             _view.LineTransformers.Add(_typography);
-            _view.VisualLinesChanged += AlignFormulas;
+            _view.VisualLinesChanged += AlignInlineObjects;
             _view.ScrollOffsetChanged += PositionCaret;
             _editor.TextArea.Caret.PositionChanged += PositionCaret;
             _editor.TextArea.IsKeyboardFocusedChanged += FocusCaret;
@@ -409,7 +411,7 @@ public sealed partial class LatexEditor
                 return decoration;
             }
 
-            _quotes.HasGuides = false;
+            _lineLayout.HasGuides = false;
             _pendingFenceHeader = _typedFence;
             foreach (var block in layout.Blocks)
             {
@@ -464,13 +466,13 @@ public sealed partial class LatexEditor
                     {
                         // Nested fences and indented blocks keep their original
                         // container markers. Number the body without numbering either fence.
-                        _quotes.HasGuides = true;
+                        _lineLayout.HasGuides = true;
                         decoration.CodeLine = block.Fenced && (line == first || line == last && !block.OpenFence)
                             ? -1 : line.LineNumber - first.LineNumber + (block.Fenced ? 0 : 1);
                     }
                     if (block.Kind == MarkdownBlockKind.Quote)
                     {
-                        if (++decoration.QuoteDepth > 1) _quotes.HasGuides = true;
+                        if (++decoration.QuoteDepth > 1) _lineLayout.HasGuides = true;
                         decoration.QuotePrefix = QuotePrefixLength(source.AsSpan(line.Offset, line.Length), decoration.QuoteDepth);
                     }
                     if (line == last) break;
@@ -485,7 +487,7 @@ public sealed partial class LatexEditor
                 var endOffset = line.EndOffset;
                 do
                 {
-                    if (inlines[index].Kind == MarkdownInlineKind.Code) _quotes.HasGuides = true;
+                    if (inlines[index].Kind == MarkdownInlineKind.Code) _lineLayout.HasGuides = true;
                     index++;
                 } while (index < inlines.Length && inlines[index].Start < endOffset);
                 At(line).SetInlines(layout, start, index - start);
@@ -692,7 +694,7 @@ public sealed partial class LatexEditor
             item.RevealStart >= 0 ? caret >= item.RevealStart && caret <= item.RevealStart + item.RevealLength
                 : caret >= start && caret <= end;
 
-        private double VisualSize => 18;
+        private double VisualSize => AiChatTypography.FontSize;
 
         private double PreviewWidth => Math.Max(60, _editor.ActualWidth - _editor.Padding.Left - _editor.Padding.Right - 24);
 
@@ -702,6 +704,11 @@ public sealed partial class LatexEditor
             var width = PreviewWidth;
             if (block.Preview?.TryGetTarget(out var preview) == true)
             {
+                if (decoration.Kind == MarkdownBlockKind.Image)
+                {
+                    if (preview.Width != width) preview.Width = preview.MaxWidth = width;
+                    return preview;
+                }
                 preview.MaxWidth = width;
                 if (preview.Child is MarkdownCodeEditor code)
                 {
@@ -720,7 +727,6 @@ public sealed partial class LatexEditor
                 }
                 else
                 {
-                    if (decoration.Kind == MarkdownBlockKind.Image) return preview;
                     if (preview.Child is MarkdownView or Border or ChatFormulaHost or Grid && preview.Child is FrameworkElement sized) sized.Width = width;
                     return preview;
                 }
@@ -768,6 +774,11 @@ public sealed partial class LatexEditor
             preview = decoration.Kind == MarkdownBlockKind.Math && block.First.NextLine is { } body
                 ? EditableObject(content, body, 0, width)
                 : EditableObject(content, block.First, decoration.Start - block.LayoutStart, width);
+            if (decoration.Kind == MarkdownBlockKind.Image)
+            {
+                preview.Width = width;
+                content.HorizontalAlignment = HorizontalAlignment.Center;
+            }
             block.Preview = new(preview);
             return preview;
         }
@@ -972,6 +983,22 @@ public sealed partial class LatexEditor
             return next;
         }
 
+        // Both sides of an editing preview have the same document offset. Start
+        // native navigation on its far side so one arrow still moves one character.
+        internal void SkipImagePreview(Key key)
+        {
+            if (_caretLine?.InlinePreviews == null || !Current || !_view.VisualLinesValid) return;
+            var line = _view.GetVisualLine(_caretLine.Line.LineNumber);
+            if (line == null) return;
+            foreach (var element in line.Elements)
+            {
+                if (element is not InlineObjectElement { DocumentLength: 0 } ||
+                    line.StartOffset + element.RelativeTextOffset != _editor.CaretOffset) continue;
+                _editor.TextArea.Caret.VisualColumn = element.VisualColumn + (key == Key.Right ? element.VisualLength : 0);
+                return;
+            }
+        }
+
         internal bool TryEnterBlock(Key key)
         {
             if (!Current || _editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
@@ -1031,7 +1058,12 @@ public sealed partial class LatexEditor
             var column = item.Start - line.LayoutOffset;
             if (line.InlinePreviews?.GetValueOrDefault(column)?.TryGetTarget(out var preview) == true)
             {
-                if (item.Kind == MarkdownInlineKind.Image) preview.MaxWidth = Math.Min(320, PreviewWidth);
+                if (item.Kind == MarkdownInlineKind.Image)
+                {
+                    preview.MaxWidth = Math.Min(320, PreviewWidth);
+                    if (preview.Child is MarkdownPicture picture)
+                        picture.UpdateAlt(PictureAlt(_document.GetText(line.Line.Offset + column, item.Length)));
+                }
                 return preview;
             }
             var content = item.Kind == MarkdownInlineKind.Math
@@ -1080,13 +1112,18 @@ public sealed partial class LatexEditor
                 _view.Redraw(line.Offset, line.Length);
         }
 
+        private static string PictureAlt(string source)
+        {
+            var text = source.TrimStart();
+            var end = ImageAltEnd(text);
+            return end >= 2 ? text[2..end] : "";
+        }
+
         private FrameworkElement DocumentPicture(string source, string? target, MarkdownPicture.Dimensions? dimensions = null)
         {
             // Use the parsed destination for direct and reference images alike.
             // The inline object measures the actual bitmap, not a paragraph-wide viewer.
-            var text = source.TrimStart();
-            var end = ImageAltEnd(text);
-            var alt = end >= 2 ? text[2..end] : "";
+            var alt = PictureAlt(source);
             if (!MarkdownView.TryResolveImage(target, Path.GetDirectoryName(_editor.CurrentFilePath), true, out var uri, out _))
                 return new TextBlock { Text = "[图片] " + alt, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap };
             return new MarkdownPicture(uri, alt, static () => { }, dimensions) { IsHitTestVisible = false };
@@ -1186,8 +1223,8 @@ public sealed partial class LatexEditor
         }
 
         // AvalonEdit measures the embedded baseline but arranges the control
-        // at the row top. Align its visible TeX baseline on each wrapped row.
-        private void AlignFormulas(object? sender, EventArgs e)
+        // at the row top. Match the baseline of the actual wrapped row.
+        private void AlignInlineObjects(object? sender, EventArgs e)
         {
             if (!_view.VisualLinesValid || !Current) return;
             PositionCaret(sender, e);
@@ -1199,9 +1236,10 @@ public sealed partial class LatexEditor
                 var elements = line.Elements;
                 for (var j = 0; j < elements.Count; j++)
                 {
-                    if (elements[j] is not InlineObjectElement { Element: MarkdownObjectBorder { Child: ChatFormula } box } item) continue;
+                    if (elements[j] is not InlineObjectElement { Element: MarkdownObjectBorder box } item ||
+                        box.Child is not (ChatFormula or MarkdownPicture)) continue;
                     // Small optical lift for TeX against the CJK reading face.
-                    var y = line.GetTextLine(item.VisualColumn, false).Baseline - TextBlock.GetBaselineOffset(box) - .75;
+                    var y = line.GetTextLine(item.VisualColumn, false).Baseline - TextBlock.GetBaselineOffset(box) - (box.Child is ChatFormula ? .75 : 0);
                     if (!double.IsFinite(y)) continue;
                     if (box.RenderTransform is TranslateTransform shift)
                     {
@@ -1214,10 +1252,22 @@ public sealed partial class LatexEditor
 
         private sealed class MarkdownObjectBorder : Border
         {
+            // The side margins of a centered image belong to the document.
+            protected override HitTestResult? HitTestCore(PointHitTestParameters hit)
+            {
+                if (Child is FrameworkElement { HorizontalAlignment: HorizontalAlignment.Center } child &&
+                    child is MarkdownPicture or TextBlock &&
+                    !new Rect(child.TranslatePoint(new Point(), this), child.RenderSize).Contains(hit.HitPoint))
+                    return null;
+                return base.HitTestCore(hit);
+            }
+
             protected override Size MeasureOverride(Size constraint)
             {
                 var size = base.MeasureOverride(constraint);
                 if (Child is ChatFormula formula) TextBlock.SetBaselineOffset(this, TextBlock.GetBaselineOffset(formula));
+                else if (Child is MarkdownPicture && double.IsNaN(Width))
+                    TextBlock.SetBaselineOffset(this, Math.Min(size.Height, size.Height / 2 + AiChatTypography.FontSize * .38));
                 return size;
             }
         }
@@ -1293,13 +1343,13 @@ public sealed partial class LatexEditor
                 .OfType<InlineObjectElement>().Select(item => item.Element).ToArray() : [];
             ClearCollapsed();
             _view.ElementGenerators.Remove(_elements);
-            _view.ElementGenerators.Remove(_quotes);
-            _view.BackgroundRenderers.Remove(_quotes);
+            _view.ElementGenerators.Remove(_lineLayout);
+            _view.BackgroundRenderers.Remove(_lineLayout);
             _view.LineTransformers.Remove(_typography);
             _wheelUpdate?.Abort();
             _wheelUpdate = null;
             _wheelLine = null;
-            _view.VisualLinesChanged -= AlignFormulas;
+            _view.VisualLinesChanged -= AlignInlineObjects;
             _view.ScrollOffsetChanged -= PositionCaret;
             _editor.TextArea.Caret.PositionChanged -= PositionCaret;
             _editor.TextArea.IsKeyboardFocusedChanged -= FocusCaret;
@@ -1340,21 +1390,37 @@ public sealed partial class LatexEditor
                 // be collected with the visual line.
                 if (old.Rich is { } rich && Rich is { } current && rich.First == current.First &&
                     (rich.Last == current.Last || current.Decoration.Kind == MarkdownBlockKind.Code) &&
-                    (rich.Decoration.Kind == current.Decoration.Kind && (rich.Source == current.Source && rich.Decoration.Value == current.Decoration.Value || current.Decoration.Kind is MarkdownBlockKind.Table or MarkdownBlockKind.Code)))
+                    rich.Decoration.Kind == current.Decoration.Kind && CanReuse(rich, current))
                 {
                     current.Preview = rich.Preview;
                     current.PictureSize = rich.PictureSize;
+                    if (current.Decoration.Kind == MarkdownBlockKind.Image && rich.Source != current.Source &&
+                        current.Preview?.TryGetTarget(out var frame) == true && frame.Child is MarkdownPicture picture)
+                        picture.UpdateAlt(PictureAlt(current.Source));
                 }
+                static bool CanReuse(RichBlock oldBlock, RichBlock next)
+                {
+                    if (next.Decoration.Kind is MarkdownBlockKind.Table or MarkdownBlockKind.Code) return true;
+                    if (oldBlock.Decoration.Value != next.Decoration.Value) return false;
+                    if (oldBlock.Source == next.Source) return true;
+                    return next.Decoration.Kind == MarkdownBlockKind.Image && LoadedImage(oldBlock.Preview) &&
+                        oldBlock.Decoration.Start - oldBlock.LayoutStart == next.Decoration.Start - next.LayoutStart;
+                }
+
+                static bool LoadedImage(WeakReference<Border>? box) =>
+                    box?.TryGetTarget(out var preview) == true && preview.Child is MarkdownPicture { Child: Image };
+
                 if (old.InlinePreviews is not { } previews) return;
                 foreach (var item in Inlines)
                 {
-                    if (item.Kind != MarkdownInlineKind.Math) continue;
+                    if (item.Kind is not (MarkdownInlineKind.Math or MarkdownInlineKind.Image)) continue;
                     var column = item.Start - LayoutOffset;
                     if (!previews.TryGetValue(column, out var retained)) continue;
                     foreach (var candidate in old.Inlines)
                     {
                         if (candidate.Start - old.LayoutOffset != column || candidate.Kind != item.Kind ||
-                            candidate.Length != item.Length || candidate.Value != item.Value) continue;
+                            candidate.Value != item.Value) continue;
+                        if (item.Kind == MarkdownInlineKind.Image ? !LoadedImage(retained) : candidate.Length != item.Length) continue;
                         (InlinePreviews ??= [])[column] = retained;
                         break;
                     }
