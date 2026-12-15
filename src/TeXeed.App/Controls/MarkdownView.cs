@@ -352,7 +352,7 @@ public sealed partial class MarkdownView : RichTextBox
                     if (emphasis.DelimiterChar == '~') span.TextDecorations = TextDecorations.Strikethrough;
                     else if (emphasis.DelimiterCount >= 2)
                     {
-                        if (UsesChatTypography) ApplyChatEmphasis(span);
+                        if (UsesChatTypography && !_renderDocumentCell) ApplyChatEmphasis(span);
                         else span.FontWeight = FontWeights.Bold;
                     }
                     else span.FontStyle = FontStyles.Italic;

@@ -222,6 +222,18 @@ internal static partial class Program
             finally { DataObject.RemoveCopyingHandler(Table(), Copy); }
             if (copied != "cdef\tghi\tjkl\r\nmno\tpq" || editor.Text != source)
                 throw new Exception($"Cross-cell copy changed source or text: {copied}");
+            var styled = source.Replace("abcdef | ghi | jkl", "ab**cdef** | **ghi** | **jkl**")
+                .Replace("mno | pqrstu", "**mno** | **pq**rstu");
+            RevisionShortcut(window, input, Key.B);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != styled || !input.IsKeyboardFocused)
+                throw new Exception($"Cross-cell emphasis lost text or focus: {editor.Text}");
+            Range(3, 4, 7, 4);
+            Capture(window, Path.Combine(output, $"table-emphasis-{reverse}.png"));
+            RevisionShortcut(window, input, Key.B);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != source) throw new Exception($"Table bold toggle lost source: {editor.Text}");
+            Range(3, 2, 7, 2);
             if (reverse) TextCompositionManager.StartComposition(new TextComposition(InputManager.Current, input, "替换"));
             else input.RaiseEvent(CreateKey(window, Key.Delete, Keyboard.PreviewKeyDownEvent));
             await SettleMarkdownAsync(window, editor);
@@ -234,6 +246,14 @@ internal static partial class Program
             editor.TextArea.Focus();
             await SettleMarkdownAsync(window, editor);
         }
+        await MarkdownDragAsync(window, Table(), first, last - first, null);
+        RevisionShortcut(window, ActiveInput(), Key.I);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source.Replace("abcdef | ghi | jkl", "ab*cdef* | *ghi* | *jkl*")
+            .Replace("mno | pqrstu", "*mno* | *pq*rstu")) throw new Exception("Cross-row italic failed");
+        ApplicationCommands.Undo.Execute(null, ActiveInput());
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("One undo did not restore all styled cells");
         Table().FocusCell(1, 0);
         await SettleMarkdownAsync(window, editor);
         await MarkdownDragAsync(window, Table(), first, last - first, null);
@@ -467,6 +487,7 @@ internal static partial class Program
         editor.ScrollToHome();
         await SettleMarkdownAsync(window, editor);
         Console.WriteLine("PASS: arrow traversal of table, adjacent numbered fence and prose.");
+        await CheckMarkdownEmphasisAsync(window, editor, output);
         await CheckTableRangeAsync(window, editor, output);
         Keyboard.Focus(editor.TextArea);
         editor.Document.Text = original;

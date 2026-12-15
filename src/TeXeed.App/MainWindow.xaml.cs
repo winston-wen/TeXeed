@@ -944,6 +944,9 @@ public partial class MainWindow : Window
         if (e.Key == Key.F11 && modifiers == ModifierKeys.None)
         { e.Handled = true; if (!e.IsRepeat) ToggleFullscreen(); return; }
         if (modifiers != ModifierKeys.Control) return;
+        // The focused Markdown surface owns emphasis, including in a table.
+        if (e.Key is Key.B or Key.I && (Editor.MarkdownTextFocused ||
+            Keyboard.FocusedElement is TextBox { Tag: MarkdownTableEditor })) return;
         if (e.Key == Key.I)
         {
             if (!_transitioning && !_closing && FocusedPdfPreview() is { } pdf)

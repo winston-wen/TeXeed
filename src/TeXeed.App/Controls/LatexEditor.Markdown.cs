@@ -76,6 +76,12 @@ public sealed partial class LatexEditor
         PreviewKeyDown += (_, e) =>
         {
             if (!TextArea.IsKeyboardFocused || !IsMarkdownDocument) return;
+            if (_markdown != null && Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.B or Key.I)
+            {
+                e.Handled = true;
+                if (!e.IsRepeat) _markdown.ToggleEmphasis(e.Key);
+                return;
+            }
             if (_markdown?.TryListKey(e.Key, Keyboard.Modifiers) == true)
             {
                 e.Handled = true;
@@ -972,7 +978,7 @@ public sealed partial class LatexEditor
             if (decoration.Kind == MarkdownBlockKind.Table && MarkdownTableLayout.Parse(block.Source) is { } layout)
             {
                 var table = new MarkdownTableEditor(layout, width, ReadingFont, VisualSize, SourceFace, _editor.FontSize, Path.GetDirectoryName(_editor.CurrentFilePath),
-                    (source, edit, next) => ReplaceTableCell(block, source, edit, next), UndoTable, key => LeaveBlock(block, key),
+                    (source, edits, next) => ReplaceTableCells(block, source, edits, next), UndoTable, key => LeaveBlock(block, key),
                     (source, change) => RestructureTable(block, source, change));
                 preview = new Border { MaxWidth = width, Focusable = false,
                     Padding = new Thickness(0, block.First.PreviousLine is { Length: 0 } ? 12 : 28, 0, 0) };
@@ -1167,7 +1173,7 @@ public sealed partial class LatexEditor
             }, DispatcherPriority.Loaded);
         }
 
-        private bool ReplaceTableCell(RichBlock anchor, string source, MarkdownTableEdit edit, string next)
+        private bool ReplaceTableCells(RichBlock anchor, string source, ReadOnlySpan<MarkdownTableEdit> edits, string next)
         {
             if (!_attached || !Current || _editor.IsReadOnly ||
                 _lines.GetValueOrDefault(anchor.First)?.Rich is not { } block || block.Last != anchor.Last ||
@@ -1175,7 +1181,17 @@ public sealed partial class LatexEditor
             var start = block.First.Offset + block.Decoration.Start - block.LayoutStart;
             if (next == source) return true;
             _cellUpdate = (block, next);
-            try { _document.Replace(start + edit.Start, edit.Length, edit.Text); }
+            try
+            {
+                // Keep each physical DocumentLine alive for the active table.
+                // Replacing its separators would invalidate the cached last row.
+                using var update = edits.Length > 1 ? _document.RunUpdate() : null;
+                for (int i = edits.Length - 1; i >= 0; i--)
+                {
+                    var edit = edits[i];
+                    _document.Replace(start + edit.Start, edit.Length, edit.Text);
+                }
+            }
             finally { _cellUpdate = null; }
             return true;
         }

@@ -19,7 +19,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     private Border? _frame;
     private bool _fitPending;
     private readonly string? _imageBaseDirectory;
-    private readonly Func<string, MarkdownTableEdit, string, bool> _replace;
+    private readonly Func<string, ReadOnlySpan<MarkdownTableEdit>, string, bool> _replace;
     private readonly Action<bool> _undoOrRedo;
     private readonly Action<Key> _returnToDocument;
     private readonly List<Cell> _cells = [];
@@ -30,7 +30,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     private (Cell Cell, Point Point)? _press;
 
     internal MarkdownTableEditor(MarkdownTableLayout layout, double width, FontFamily font, double fontSize, Typeface codeFace, double codeSize, string? imageBaseDirectory,
-        Func<string, MarkdownTableEdit, string, bool> replace, Action<bool> undoOrRedo, Action<Key> returnToDocument, Action<string, TableChange> restructure)
+        Func<string, ReadOnlySpan<MarkdownTableEdit>, string, bool> replace, Action<bool> undoOrRedo, Action<Key> returnToDocument, Action<string, TableChange> restructure)
     {
         _restructure = restructure;
         _layout = layout;
@@ -500,6 +500,12 @@ internal sealed partial class MarkdownTableEditor : Grid
     {
         if (_activeCell is not { } current) return;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (Keyboard.Modifiers == ModifierKeys.Control && key is Key.B or Key.I && sender is TextBox formatting)
+        {
+            e.Handled = true;
+            if (!e.IsRepeat) ToggleEmphasis(current, formatting, key);
+            return;
+        }
         if (sender is TextBox editor && HandleRangeKey(current, editor, key, Keyboard.Modifiers))
         {
             e.Handled = true;
@@ -590,7 +596,7 @@ internal sealed partial class MarkdownTableEditor : Grid
             _updating = true;
             try
             {
-                if (_replace(_layout.Source, edit, next!.Source))
+                if (_replace(_layout.Source, [edit], next!.Source))
                 {
                     UpdateLayoutSource(next);
                     MarkdownTableBreaks.Refresh(input, value);
