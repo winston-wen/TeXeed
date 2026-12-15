@@ -3320,6 +3320,10 @@ function advanceComposerFocus(event){
  if(event.defaultPrevented||event.key!=='Tab'||event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
  const source=event.target.id;
  if(source==='composer')return;
+ if(!$('search').hidden && $('bookmark-panel').hidden &&
+    ((source==='bookmark-ball'&&!event.shiftKey)||(source==='search-next'&&event.shiftKey))){
+  event.preventDefault();$(event.shiftKey?'bookmark-ball':'search-next').focus({preventScroll:true});return;
+ }
  if(source==='bookmark-ball'&&!event.shiftKey){
   event.preventDefault();($('bookmark-panel').hidden?$('reader'):$('bookmark-search')).focus();return;
  }

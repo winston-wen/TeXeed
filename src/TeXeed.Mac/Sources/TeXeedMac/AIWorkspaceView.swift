@@ -215,7 +215,7 @@ private extension NSAttributedString.Key {
     func moveConversationFocus(reverse: Bool) -> Bool {
         guard let window, let responder = window.firstResponder, responder !== composer else { return false }
         if bookmarkShelf?.moveFocusInPanel(reverse: reverse, reader: transcript) == true { return true }
-        if let target = searchBar?.tabTarget(from: responder, reverse: reverse, reader: transcript) {
+        if let target = searchBar?.tabTarget(from: responder, reverse: reverse, reader: transcript, bookmark: bookmarkShelf?.keyboardButton) {
             guard window.makeFirstResponder(target) else { return false }
             (target as? AIItemsFocusable)?.keyboardFocus = true
             return true

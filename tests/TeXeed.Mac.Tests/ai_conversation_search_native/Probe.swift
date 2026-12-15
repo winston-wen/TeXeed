@@ -199,6 +199,13 @@ private struct ConversationSearchProbe {
             _ = try search(left)
             for reverse in [true,true,false,false,false] {
                 try key(48,"\t",reverse ? .shift : [])
+                if reverse && window.firstResponder === next {
+                    try key(48,"\t",.shift)
+                    let ball = try get(window.firstResponder as? NSButton,"bookmark stop")
+                    try check(ball.accessibilityIdentifier() == "TeXeed.AIBookmarkBall", "reverse Tab skipped bookmark")
+                    try key(48,"\t")
+                    try check(window.firstResponder === next, "Tab skipped find arrows")
+                }
                 order.append(focused())
                 for arrow in [previous, next] {
                     let marked = (arrow as? AIItemsFocusable)?.keyboardFocus == true

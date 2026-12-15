@@ -3689,3 +3689,7 @@ Tab、Shift+Tab 和上下键在菜单内循环。Home、End 和空格保留当�
 ### macOS 0.6.42 build 383 查找箭头沿用导航键盘焦点框
 
 用键盘移入查找箭头时绘制内缩 2 DIP 的 1、2 虚线，鼠标按下与失焦清除标记。[测量与回归](../tests/performance-baselines/macos-ai-search-arrow-focus-20261215/)
+
+### macOS 0.6.42 build 384 接通查找栏和书签的双向 Tab 路径
+
+查找栏打开时，从输入框反向依次进入上箭头、下箭头、书签。书签正向返回下箭头，弹层打开时优先进入弹层。[测量与回归](../tests/performance-baselines/macos-ai-search-keyboard-route-20261215/)

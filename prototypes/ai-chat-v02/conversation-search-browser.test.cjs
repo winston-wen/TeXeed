@@ -67,6 +67,7 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
   await input.fill('回环词');
   assert.equal(await status.textContent(), '1/2');
   for (const [key, target] of [['Enter','search-input'],['Shift+Tab','search-prev'],['Shift+Tab','search-next'],
+   ['Shift+Tab','bookmark-ball'],['Shift+Tab','branch-relations'],['Tab','bookmark-ball'],['Tab','search-next'],
    ['Tab','search-prev'],['Tab','search-input'],['Tab','reader']]) {
    await page.keyboard.press(key);
    assert.equal(await page.evaluate(() => document.activeElement.id), target);

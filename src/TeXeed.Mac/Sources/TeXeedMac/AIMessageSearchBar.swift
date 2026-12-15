@@ -59,9 +59,11 @@ import CoreText
 
     func clear() { query.clearSearchQuery() }
 
-    func tabTarget(from responder: NSResponder, reverse: Bool, reader: NSView) -> NSView? {
+    func tabTarget(from responder: NSResponder, reverse: Bool, reader: NSView, bookmark: NSView?) -> NSView? {
         guard !isHidden else { return nil }
         let focused = responder === query.currentEditor() ? query : responder
+        if focused === next && reverse { return bookmark }
+        if focused === bookmark && !reverse { return next }
         let order: [NSView] = [next, previous, query, reader]
         guard let index = order.firstIndex(where: { $0 === focused }) else { return nil }
         let destination = index + (reverse ? -1 : 1)
