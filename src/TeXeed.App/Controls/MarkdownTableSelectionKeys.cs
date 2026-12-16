@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -43,12 +44,13 @@ internal sealed partial class MarkdownTableEditor
         }
         if (key is not (Key.Left or Key.Right or Key.Up or Key.Down))
         {
-            if (key is not (Key.LeftShift or Key.RightShift)) _localAnchor = null;
+            if (key is not (Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl)) _localAnchor = null;
             return false;
         }
 
         bool backward = key is Key.Left or Key.Up;
-        if (modifiers != ModifierKeys.Shift)
+        bool word = modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && key is Key.Left or Key.Right;
+        if (!word && modifiers != ModifierKeys.Shift)
         {
             _localAnchor = null;
             if (modifiers != ModifierKeys.None || _endCell == null) return false;
@@ -91,8 +93,10 @@ internal sealed partial class MarkdownTableEditor
         }
         if (!vertical && (backward ? offset > 0 : offset < text.Length))
         {
+            if (word && WordBoundary(text, offset, backward) is int boundary)
+                offset = boundary;
             // Stop on grapheme boundaries, including CRLF and emoji sequences.
-            if (backward)
+            else if (backward)
             {
                 var starts = StringInfo.ParseCombiningCharacters(text);
                 int i = Array.BinarySearch(starts, offset);
@@ -128,6 +132,58 @@ internal sealed partial class MarkdownTableEditor
         }
         return true;
     }
+
+    // The moving end can be a rendered cell with no TextBox. Use the same
+    // Unicode word boundaries on both sides, including CJK dictionary breaks.
+    private static unsafe int? WordBoundary(string text, int offset, bool backward)
+    {
+        if (!_hasWordBreaks) return null;
+        try
+        {
+            fixed (char* characters = text)
+            {
+                int status = 0;
+                var iterator = ubrk_open(1 /* UBRK_WORD */, null, characters, text.Length, ref status);
+                if (iterator == 0) return null;
+                try
+                {
+                    if (status > 0) return null;
+                    // Spaces following a word travel with the word. Do not
+                    // consume a hard line break as trailing whitespace.
+                    static bool Space(char c) => c is not ('\r' or '\n') && char.IsWhiteSpace(c);
+                    if (backward)
+                    {
+                        while (offset > 0 && Space(text[offset - 1])) offset--;
+                        return offset == 0 ? 0 : Math.Max(0, ubrk_preceding(iterator, offset));
+                    }
+                    var next = ubrk_following(iterator, offset);
+                    if (next < 0) return text.Length;
+                    while (next < text.Length && Space(text[next])) next++;
+                    return next;
+                }
+                finally { ubrk_close(iterator); }
+            }
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+        {
+            _hasWordBreaks = false;
+            return null;
+        }
+    }
+
+    private static bool _hasWordBreaks = true;
+    [DllImport("icu.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern unsafe nint ubrk_open(int type, byte* locale, char* text, int length, ref int status);
+    [DllImport("icu.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int ubrk_following(nint iterator, int offset);
+    [DllImport("icu.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int ubrk_preceding(nint iterator, int offset);
+    [DllImport("icu.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern void ubrk_close(nint iterator);
 
     private int? NextEndpointLine(int offset, bool backward)
     {

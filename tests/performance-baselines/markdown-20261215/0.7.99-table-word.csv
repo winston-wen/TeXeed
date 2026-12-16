@@ -1,0 +1,7 @@
+version,run,total_ms,allocated_bytes,visible_controls,selected_word
+0.7.98,a,47.063,95264,32,False
+0.7.99,a,63.655,181424,32,True
+0.7.99,b,64.231,181112,32,True
+0.7.98,b,38.606,95264,32,False
+0.7.98,c,58.316,97920,32,False
+0.7.99,c,38.636,181424,32,True

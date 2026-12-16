@@ -176,6 +176,7 @@ internal static partial class Program
                     await CheckDocumentCodeBlockAsync(window, output);
                     await CheckFormattedParagraphInputAsync(window, output);
                     await CheckTableCellShortcutsAsync(window, output);
+                    await CheckTableWordSelectionAsync(window, output);
                     await CheckCellGlyphPositionAsync(window, output);
                     await CheckTableMoveSelectionAsync(window, output);
                     await CheckTableStructureAsync(window, output);

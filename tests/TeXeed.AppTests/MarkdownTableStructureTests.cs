@@ -633,6 +633,71 @@ internal static partial class Program
         Console.WriteLine("PASS: unedited table previews reused, active cell edit and undo refreshed.");
     }
 
+    private static async Task CheckTableWordSelectionAsync(MainWindow window, string output)
+    {
+        const string source = "Intro\n\n| Head1 | Head2 | Head3 |\n| --- | --- | --- |\n" +
+            "| Alpha one | Bravo two | Charlie three |\n| Delta four | Echo five | Foxtrot six |\n" +
+            "| 中文测试，一二三。hello_world + 42 | Hotel eight | India nine |\n\nEnd";
+        var path = Path.Combine(output, "word-selection.md");
+        File.WriteAllText(path, source);
+        var editor = await OpenMarkdownFixtureAsync(window, path, source);
+        var table = Descendants<MarkdownTableEditor>(editor).Single();
+        table.FocusCell(2, 1);
+        await SettleMarkdownAsync(window, editor);
+        var input = (TextBox)Keyboard.FocusedElement;
+        var failures = new List<string>();
+        async Task Step(Key key, int cell, int offset, int anchor = 2)
+        {
+            await SendMarkdownArrow(window, editor, key, shift: true, control: true);
+            var range = Field(table, "_selection");
+            var ok = cell == 7 ? range == null && input.SelectionStart == Math.Min(anchor, offset) &&
+                    input.SelectionLength == Math.Abs(offset - anchor)
+                : Equals(range, cell < 7 ? new TableTextRange(cell, offset, 7, anchor) : new TableTextRange(7, anchor, cell, offset));
+            if (!ok || !input.IsKeyboardFocused)
+                failures.Add($"{key} expected {cell}:{offset}, got {range} and {input.SelectionStart}+{input.SelectionLength}");
+        }
+
+        input.CaretIndex = 9;
+        var before = GC.GetTotalAllocatedBytes(true);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        await Step(Key.Right, 8, 0, 9);
+        await Step(Key.Right, 8, 8, 9);
+        watch.Stop();
+        var bytes = GC.GetTotalAllocatedBytes(true) - before;
+        var visible = Descendants<FrameworkElement>(table).Count(e => e.IsVisible);
+        Console.WriteLine($"WordSelection,{watch.Elapsed.TotalMilliseconds:F3},{bytes},{visible},{failures.Count == 0}");
+        Capture(window, Path.Combine(output, "table-word.png"));
+        await Step(Key.Left, 8, 0, 9);
+        await Step(Key.Left, 7, 9, 9);
+        input.CaretIndex = 2;
+        await Step(Key.Right, 7, 5);
+        await Step(Key.Right, 7, 9);
+        await Step(Key.Right, 8, 0);
+        await Step(Key.Right, 8, 8);
+        await Step(Key.Left, 8, 0);
+        await Step(Key.Left, 7, 9);
+        await Step(Key.Left, 7, 5);
+        await Step(Key.Left, 7, 0);
+        await Step(Key.Left, 6, 10);
+        await Step(Key.Left, 6, 6);
+        await Step(Key.Left, 6, 0);
+        await Step(Key.Right, 6, 6);
+        await Step(Key.Right, 6, 10);
+        await Step(Key.Right, 7, 0);
+        await Step(Key.Right, 7, 5);
+        await Step(Key.Right, 7, 9);
+        await Step(Key.Right, 8, 0);
+        await Step(Key.Right, 8, 8);
+        await Step(Key.Right, 8, 11);
+        foreach (var offset in new[] { 0, 2, 4, 5, 8, 9, 21, 23, 25 }) await Step(Key.Right, 9, offset);
+        Capture(window, Path.Combine(output, "table-word-row.png"));
+        if (failures.Count > 0 || editor.Text != source || editor.Document.UndoStack.CanUndo)
+            throw new Exception("Ctrl+Shift word selection: " + string.Join("; ", failures.Take(5)));
+        await SendMarkdownArrow(window, editor, Key.Right);
+        if (!Equals((input.Parent as Border)?.Tag, (3, 0)) || input.CaretIndex != 25 || input.SelectionLength != 0)
+            throw new Exception("Word selection did not collapse at the endpoint");
+    }
+
     private static async Task CheckTableCellShortcutsAsync(MainWindow window, string output)
     {
         const string source = "Intro\n\n| Head1 | Head2 | Head3 |\n| --- | --- | --- |\n" +
