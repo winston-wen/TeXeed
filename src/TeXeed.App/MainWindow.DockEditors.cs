@@ -31,7 +31,8 @@ public partial class MainWindow
         log.SetBinding(ToggleButton.IsCheckedProperty, new Binding("IsExpanded") { Source = LogExpander, Mode = BindingMode.TwoWay });
         log.Click += (_, _) => MoveLogTo(dock.Side);
         editor.FontSize = LeftEditor.FontSize;
-        editor.IsEnabled = !_transitioning && !_aiShellRunning && !_closing;
+        editor.IsEnabled = !_transitioning && !_closing;
+        if (_aiShellRunning) editor.SetAiCommandRunning(true, editor.IsEnabled);
         editor.FontFamily = LeftEditor.FontFamily;
         editor.FontWeight = LeftEditor.FontWeight;
         editor.SetWordWrap(_settings.WordWrap);

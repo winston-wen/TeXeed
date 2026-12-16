@@ -645,6 +645,18 @@ internal sealed partial class MarkdownTableEditor : Grid
         finally { _updating = false; }
     }
 
+    internal void SetReadOnly(bool value)
+    {
+        if (IsHitTestVisible == !value) return;
+        if (value)
+        {
+            CancelTracking();
+            CloseCell();
+        }
+        // Leave the surrounding horizontal ScrollViewer and its thumb active.
+        IsHitTestVisible = !value;
+    }
+
     private void CloseCell(bool hide = true)
     {
         ClearRange();

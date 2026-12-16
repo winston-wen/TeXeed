@@ -296,7 +296,7 @@ public sealed partial class LatexEditor
 
     partial void ToggleMarkdownPresentation()
     {
-        if (!IsMarkdownDocument || CurrentFilePath is not { } path || !_sessions.TryGetValue(path, out var session)) return;
+        if (IsAiReadOnlyPreview || !IsMarkdownDocument || CurrentFilePath is not { } path || !_sessions.TryGetValue(path, out var session)) return;
         var view = TextArea.TextView;
         var anchor = view.VisualLinesValid ? view.VisualLines.FirstOrDefault(line => line.VisualTop + line.Height > view.ScrollOffset.Y) : null;
         var top = anchor?.FirstDocumentLine;
@@ -893,6 +893,20 @@ public sealed partial class LatexEditor
             return true;
         }
 
+        internal void RefreshBlockAccess()
+        {
+            // Cover both mounted and cached controls. Newly materialized blocks
+            // also inherit the current access state in RenderRich.
+            foreach (var line in _lines.Values)
+            {
+                if (line.Rich is not { } block || block.First != line.Line ||
+                    block.Preview is not { } preview || !preview.TryGetTarget(out var frame)) continue;
+                if (frame.Child is MarkdownCodeEditor code) code.Body.IsReadOnly = _editor.IsReadOnly;
+                else if ((frame.Child as MarkdownTableEditor ?? (frame.Child as ScrollViewer)?.Content as MarkdownTableEditor) is { } table)
+                    table.SetReadOnly(_editor.IsReadOnly);
+            }
+        }
+
         internal void MoveCaret(int caret)
         {
             if (!Current) return;
@@ -1200,6 +1214,7 @@ public sealed partial class LatexEditor
                 preview.MaxWidth = width;
                 if (preview.Child is MarkdownCodeEditor code)
                 {
+                    code.Body.IsReadOnly = _editor.IsReadOnly;
                     code.Width = width;
                     PadCode(preview, block, _lines);
                     code.Sync(block.Source);
@@ -1209,6 +1224,7 @@ public sealed partial class LatexEditor
                 {
                     if (table.Source == block.Source || MarkdownTableLayout.Parse(block.Source) is { } model && UpdateTable(table, model))
                     {
+                        table.SetReadOnly(_editor.IsReadOnly);
                         table.FitColumns(preview, width);
                         return preview;
                     }
@@ -1242,6 +1258,7 @@ public sealed partial class LatexEditor
                     (source, change) => RestructureTable(block, source, change));
                 preview = new Border { MaxWidth = width, Focusable = false,
                     Padding = new Thickness(0, block.First.PreviousLine is { Length: 0 } ? 12 : 28, 0, 0) };
+                table.SetReadOnly(_editor.IsReadOnly);
                 table.FitColumns(preview, width);
                 block.Preview = new(preview);
                 return preview;

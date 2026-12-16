@@ -65,20 +65,24 @@ public partial class MainWindow
         var markdown = Editor.IsMarkdownDocument;
         SaveMenuItem.Header = markdown || _project?.IsMarkdown == true ? "保存" : "保存并编译";
         SourceModeMenuItem.Header = markdown ? ModeAction(Editor) : "切换注释";
+        SourceModeMenuItem.IsEnabled = !Editor.IsAiReadOnlyPreview;
         FormatDocumentMenuItem.IsEnabled = !markdown;
-        InsertMarkdownTableMenuItem.Visibility = markdown && !Editor.IsMarkdownSourceMode
+        InsertMarkdownTableMenuItem.Visibility = markdown && !Editor.IsMarkdownSourceMode && !Editor.IsAiReadOnlyPreview
             ? Visibility.Visible : Visibility.Collapsed;
 
         static string ModeAction(Controls.LatexEditor editor) =>
-            editor.IsMarkdownSourceMode ? "切换到即时编辑" : "切换到源码";
+            editor.IsAiReadOnlyPreview ? "只读预览" : editor.IsMarkdownSourceMode ? "切换到即时编辑" : "切换到源码";
 
-        static void Update(Controls.LatexEditor editor, Button button)
+        void Update(Controls.LatexEditor editor, Button button)
         {
+            editor.SetAiReplacingFile(_markdownWrites.Count != 0 && editor.CurrentFilePath is { } path &&
+                _markdownWrites.Contains(path, StringComparer.OrdinalIgnoreCase));
             button.Visibility = editor.IsMarkdownDocument ? Visibility.Visible : Visibility.Collapsed;
             if (!editor.IsMarkdownDocument) return;
             var action = ModeAction(editor);
             button.Content = action;
-            button.ToolTip = action + "（Ctrl+/）";
+            button.IsEnabled = !editor.IsAiReadOnlyPreview;
+            button.ToolTip = editor.IsAiReadOnlyPreview ? "AI 正在处理文件，仍可阅读和滚动" : action + "（Ctrl+/）";
             AutomationProperties.SetName(button, action);
         }
     }

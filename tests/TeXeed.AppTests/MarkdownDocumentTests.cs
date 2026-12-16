@@ -501,6 +501,7 @@ internal static partial class Program
 
     private static async Task CheckMarkdownDocumentAsync(MainWindow window, string output)
     {
+        await CheckMarkdownAiReadingAsync(window, output);
         CheckDocumentFormulas();
         var folder = Path.Combine(output, "markdown-fixture");
         Directory.CreateDirectory(folder);

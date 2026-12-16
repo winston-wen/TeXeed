@@ -13,6 +13,26 @@ public partial class MainWindow
     private bool _aiShellRunning;
     private CompileResult? _lastCompileResult;
 
+    // Different conversations can be waiting to write the same file.
+    private readonly List<string> _markdownWrites = [];
+
+    private sealed class MarkdownWrite(MainWindow owner, string path) : IDisposable
+    {
+        public void Dispose()
+        {
+            owner._markdownWrites.Remove(path);
+            owner.UpdateMarkdownChrome();
+        }
+    }
+
+    private IDisposable? BeginMarkdownWrite(string path)
+    {
+        if (!ProjectFile.IsMarkdownPath(path)) return null;
+        _markdownWrites.Add(path);
+        UpdateMarkdownChrome();
+        return new MarkdownWrite(this, path);
+    }
+
     internal AiToolRunner CreateAiToolRunner()
         => CreateAiToolRunner(_aiPanel.Permission, _aiPanel.ShellApprovals);
 
@@ -99,9 +119,10 @@ public partial class MainWindow
                 _aiToolBusy = true;
                 _aiShellRunning = true;
                 var editorStates = Editors.Select(e => (Editor: e, Enabled: e.IsEnabled)).ToArray();
-                foreach (var state in editorStates) state.Editor.IsEnabled = false;
                 try
                 {
+                    foreach (var state in editorStates) state.Editor.SetAiCommandRunning(true, state.Enabled);
+                    UpdateMarkdownChrome();
                     if (!await SaveAsync(reportErrors: false) || _changes.Count > 0)
                         throw new InvalidOperationException("当前源码尚未安全保存，Shell 未执行；请先处理保存冲突。");
                     CheckSession(token);
@@ -127,10 +148,12 @@ public partial class MainWindow
                     }
                     finally
                     {
-                        foreach (var state in editorStates) state.Editor.IsEnabled = state.Enabled;
-                        foreach (var editor in Editors.Where(editor => !editorStates.Any(old => old.Editor == editor)))
-                            editor.IsEnabled = !_closing && !_transitioning;
                         _aiToolBusy = false;
+                        foreach (var state in editorStates)
+                            state.Editor.SetAiCommandRunning(false, state.Enabled && !_closing && !_transitioning);
+                        foreach (var editor in Editors.Where(editor => !editorStates.Any(old => old.Editor == editor)))
+                            editor.SetAiCommandRunning(false, !_closing && !_transitioning);
+                        UpdateMarkdownChrome();
                     }
                 }
             }
@@ -184,6 +207,7 @@ public partial class MainWindow
                 if (offset < 0 || file.Content.IndexOf(before, offset + 1, StringComparison.Ordinal) >= 0)
                     throw new InvalidOperationException("定位原文必须准确匹配且只出现一次，请扩大上下文后重试。");
                 if (before == after) return "内容相同，无需修改。";
+                using var writing = BeginMarkdownWrite(file.Path);
                 if (!backedUp.Contains(file.Path))
                 {
                     var directory = Path.Combine(AiStorage.Home, "backups", backupId);

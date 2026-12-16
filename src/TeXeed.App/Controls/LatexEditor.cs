@@ -49,6 +49,20 @@ public sealed partial class LatexEditor : TextEditor
 
     public LatexEditor()
     {
+        // AvalonEdit can undo a previous edit even when its text area is read-only.
+        CommandManager.AddPreviewCanExecuteHandler(this, (_, e) =>
+        {
+            if ((e.Command == ApplicationCommands.Undo || e.Command == ApplicationCommands.Redo) && IsAiReadOnlyPreview)
+            {
+                e.CanExecute = false;
+                e.Handled = true;
+            }
+        });
+        CommandManager.AddPreviewExecutedHandler(this, (_, e) =>
+        {
+            if ((e.Command == ApplicationCommands.Undo || e.Command == ApplicationCommands.Redo) && IsAiReadOnlyPreview)
+                e.Handled = true;
+        });
         ShowLineNumbers = true;
         FontFamily = EditorTypography.DefaultFamily;
         FontWeight = EditorTypography.DefaultWeight;
@@ -196,6 +210,39 @@ public sealed partial class LatexEditor : TextEditor
         ResetViewportTracking();
     }
 
+    private bool _aiCommandRunning, _aiReplacingFile, _fileReadOnly;
+    internal bool IsAiReadOnlyPreview => (_aiCommandRunning || _aiReplacingFile) && IsMarkdownDocument;
+
+    internal void SetAiCommandRunning(bool running, bool enabled)
+    {
+        _aiCommandRunning = running;
+        IsEnabled = enabled && (!running || IsMarkdownDocument);
+        UpdateWriteAccess();
+    }
+
+    internal void SetAiReplacingFile(bool replacing)
+    {
+        if (_aiReplacingFile == replacing) return;
+        _aiReplacingFile = replacing;
+        UpdateWriteAccess();
+    }
+
+    private void UpdateWriteAccess()
+    {
+        var readOnly = _aiCommandRunning || _aiReplacingFile || _fileReadOnly;
+        if (IsReadOnly == readOnly) return;
+        IsReadOnly = readOnly;
+        if (readOnly) CloseCompletion();
+        _markdown?.RefreshBlockAccess();
+    }
+
+    private void ApplyFileAccess(bool readOnly)
+    {
+        _fileReadOnly = readOnly;
+        if (_aiCommandRunning) IsEnabled = IsMarkdownDocument;
+        UpdateWriteAccess();
+    }
+
     public void ShowFile(ProjectFile file, string content)
     {
         if (IsAiMarking && !string.Equals(CurrentFilePath, file.Path, StringComparison.OrdinalIgnoreCase)) SetAiMarking(false);
@@ -203,7 +250,7 @@ public sealed partial class LatexEditor : TextEditor
         // selection (including independent carets) when its document has not changed.
         if (string.Equals(CurrentFilePath, file.Path, StringComparison.OrdinalIgnoreCase) && Document.Text == content)
         {
-            IsReadOnly = !file.IsEditable;
+            ApplyFileAccess(!file.IsEditable);
             return;
         }
         CloseCompletion();
@@ -226,7 +273,7 @@ public sealed partial class LatexEditor : TextEditor
             }
             CurrentFilePath = file.Path;
             Document = session.Document;
-            IsReadOnly = !file.IsEditable;
+            ApplyFileAccess(!file.IsEditable);
             SyntaxHighlighting = IsMarkdownDocument ? null :
                 file.Kind == ProjectFileKind.Bibliography ? BibHighlighting.Value : LatexHighlighting.Value;
             var caret = Math.Clamp(session.CaretOffset, 0, Document.TextLength);
