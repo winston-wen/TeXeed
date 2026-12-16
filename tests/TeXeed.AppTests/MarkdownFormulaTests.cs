@@ -412,6 +412,57 @@ internal static partial class Program
         if (editor.Text != open || Descendants<MarkdownCodeEditor>(editor).Any() ||
             !editor.TextArea.IsKeyboardFocused || editor.CaretOffset != open.Length || Math.Abs(Baseline(editor, 4, editor) - positionBefore) > 1)
             throw new Exception($"Unclosing fence lost position or focus {editor.CaretOffset}, {Keyboard.FocusedElement}");
+        Rect OutsideCaret()
+        {
+            var view = editor.TextArea.TextView;
+            var layer = view.Layers.OfType<UIElement>().Single(l => l.GetType().Name == "CaretLayer");
+            var rect = editor.TextArea.Caret.CalculateCaretRectangle();
+            rect.Offset(-view.HorizontalOffset, -view.VerticalOffset);
+            return layer.RenderTransform.TransformBounds(rect);
+        }
+
+        void CheckOutside(Rect prior, string scenario)
+        {
+            var typed = OutsideCaret();
+            Console.WriteLine($"Outside {scenario}: {prior} -> {typed}");
+            if (Math.Abs(prior.Left) > 1 || Math.Abs(prior.Height - AiChatTypography.FontSize) > .1 ||
+                Math.Abs(prior.Top - typed.Top) > 1 || Math.Abs(prior.Height - typed.Height) > .1 ||
+                prior.Top < -1 || prior.Bottom > editor.TextArea.TextView.ActualHeight + 1)
+                throw new Exception($"Outside caret displaced at {scenario}: {prior} -> {typed}");
+        }
+        Keyboard.Focus(editor.TextArea);
+        editor.Text = fenced;
+        editor.CaretOffset = 0;
+        editor.ScrollToEnd();
+        await SettleMarkdownAsync(window, editor);
+        var finalCode = Descendants<MarkdownCodeEditor>(editor).Single().Body;
+        finalCode.TextArea.Focus();
+        finalCode.CaretOffset = finalCode.Document.TextLength;
+        finalCode.TextArea.Caret.BringCaretToView();
+        await SettleMarkdownAsync(window, editor);
+        var endOfCode = finalCode.TranslatePoint(new Point(0, finalCode.ActualHeight), outer).Y;
+        editor.ScrollToVerticalOffset(outer.VerticalOffset + endOfCode - outer.ActualHeight + 48);
+        await SettleMarkdownAsync(window, editor);
+        var lastCodeY = finalCode.TranslatePoint(new Point(0, finalCode.ActualHeight), outer).Y;
+        if (Math.Abs(lastCodeY - outer.ActualHeight + 48) > 2)
+            throw new Exception($"Long code fixture failed to position last row: {lastCodeY}/{outer.ActualHeight}");
+        finalCode.TextArea.RaiseEvent(CreateKey(window, Key.Down, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != fenced || editor.CaretOffset != fenced.Length || !editor.TextArea.IsKeyboardFocused)
+            throw new Exception("Exiting long code changed the document or did not return focus");
+        var belowLongBlock = OutsideCaret();
+        if (Math.Abs(finalCode.TranslatePoint(new Point(0, finalCode.ActualHeight), outer).Y - lastCodeY) > 1)
+            throw new Exception("Leaving a visible code block jumped the document");
+        Capture(window, Path.Combine(output, "markdown-long-code-exit.png"));
+        editor.TextArea.PerformTextInput("正文");
+        await SettleMarkdownAsync(window, editor);
+        CheckOutside(belowLongBlock, "long code");
+        if (editor.Text != fenced + "\r\n正文") throw new Exception("Long fence exit did not retain source");
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != fenced) throw new Exception("Long fence exit undo failed");
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
         foreach (var marker in new[] { "\x60\x60\x60", "~~~~" })
         {
             var nl = marker[0] == '~' ? "\n" : "\r\n";
@@ -614,8 +665,11 @@ internal static partial class Program
                 if (editor.Text != original || !editor.TextArea.IsKeyboardFocused ||
                     editor.CaretOffset != (beforeBlock ? 0 : original.Length))
                     throw new Exception($"Leaving with {direction} changed source or position");
+                var outside = OutsideCaret();
+                if (direction == Key.Down) Capture(window, Path.Combine(output, "code-before-edge.png"));
                 editor.TextArea.PerformTextInput("正文");
                 await SettleMarkdownAsync(window, editor);
+                if (!beforeBlock) CheckOutside(outside, direction.ToString());
                 var expectedEdge = beforeBlock ? "正文" + nl + original : original + nl + "正文";
                 if (editor.Text != expectedEdge || editor.CaretOffset != (beforeBlock ? 2 : expectedEdge.Length) ||
                     Descendants<MarkdownCodeEditor>(editor).Single().Body.Text != original)
@@ -658,8 +712,10 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             if (!editor.TextArea.IsKeyboardFocused || editor.Text != edgeTable || editor.CaretOffset != edgeTable.Length)
                 throw new Exception("Exiting table at EOF changed selection or source");
+            var afterTable = OutsideCaret();
             editor.TextArea.PerformTextInput("表后");
             await SettleMarkdownAsync(window, editor);
+            CheckOutside(afterTable, "table");
             if (editor.Text != edgeTable + nl + nl + "表后" ||
                 Descendants<MarkdownTableEditor>(editor).Single().Source != edgeTable)
                 throw new Exception("Text became part of the last table row: " + editor.Text);

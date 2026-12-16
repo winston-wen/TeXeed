@@ -1212,7 +1212,13 @@ public sealed partial class LatexEditor
                 separator = separator.Length == newline.Length || value.AsSpan(newline.Length).StartsWith(newline) ? "" : newline;
             _document.Insert(offset, before ? value + separator : separator + value);
             _editor.CaretOffset = offset + (before ? 0 : separator.Length) + (caretInText ?? value.Length);
-            _editor.TextArea.Caret.BringCaretToView();
+            if (!before && Current && !block.First.IsDeleted)
+            {
+                // Retire the virtual row before measuring the actual paragraph.
+                _view.GetOrConstructVisualLine(block.First);
+                _view.MakeVisible(_editor.TextArea.Caret.CalculateCaretRectangle());
+            }
+            else _editor.TextArea.Caret.BringCaretToView();
             return true;
         }
 
@@ -1536,7 +1542,10 @@ public sealed partial class LatexEditor
             _editor.TextArea.Focus();
             _editor.TextArea.ClearSelection();
             _editor.CaretOffset = back ? next?.EndOffset ?? block.First.Offset : next?.Offset ?? block.Last.EndOffset;
-            _editor.TextArea.Caret.BringCaretToView();
+            if (!back && next == null)
+                _view.MakeVisible(_editor.TextArea.Caret.CalculateCaretRectangle());
+            else
+                _editor.TextArea.Caret.BringCaretToView();
         }
 
         private Border RenderInline(LineDecoration line, MarkdownInlineDecoration item)
@@ -1702,14 +1711,22 @@ public sealed partial class LatexEditor
             if (_caretLayer == null || !_view.VisualLinesValid || !area.IsKeyboardFocused || !Current) return;
             var caret = area.Caret;
             var line = _view.GetVisualLine(caret.Line);
-            if (line == null || line.FirstDocumentLine.LineNumber != caret.Line || area.OverstrikeMode)
+            var outside = line is { Elements.Count: > 0 } ? line.Elements[^1] as OutsideRow : null;
+            if (line == null || (line.FirstDocumentLine.LineNumber != caret.Line && outside == null) || area.OverstrikeMode)
             {
                 if (!_caretTransform.Matrix.IsIdentity) _caretTransform.Matrix = Matrix.Identity;
                 return;
             }
-            // Source end and preview start share the same offset. Keep the
-            // native caret (including IME placement) on the last source row.
+            // At a shared offset choose the outside row for embedded editors,
+            // but keep the caret in source when a live preview follows it.
             var position = caret.Position;
+            if (outside != null && caret.Offset == _document.TextLength &&
+                (position.VisualColumn != outside.VisualColumn || position.IsAtEndOfLine))
+            {
+                position.VisualColumn = outside.VisualColumn;
+                position.IsAtEndOfLine = false;
+                caret.Position = position;
+            }
             if (line.Elements.Count > 0 && line.Elements[^1] is PreviewRow preview &&
                 position.VisualColumn >= preview.VisualColumn &&
                 (!position.IsAtEndOfLine || position.VisualColumn != preview.VisualColumn))
@@ -2042,6 +2059,7 @@ public sealed partial class LatexEditor
             {
                 if (_pieces != null && _offset == startOffset) return startOffset;
                 if (_rich is { } rich && rich.First.Offset == startOffset) return startOffset;
+                if (_rich is { RevealOnCaret: false } && startOffset == owner._document.TextLength) return startOffset;
                 if (_line is null) return -1;
                 // A zero-length object at the end keeps the live preview below
                 // the editable source without adding a document character.
@@ -2068,6 +2086,8 @@ public sealed partial class LatexEditor
                     if (element is Border frame) owner.RememberBlock(rich, frame);
                     return new InlineObjectElement(rich.Last.EndOffset - offset, element);
                 }
+                if (_rich is { RevealOnCaret: false } end && offset == owner._document.TextLength)
+                    return new OutsideRow(end.Decoration.Kind == MarkdownBlockKind.Table);
                 if (_line?.Rich is { Decoration.Kind: MarkdownBlockKind.Image or MarkdownBlockKind.Math } block && offset == block.Last.EndOffset)
                     return new PreviewRow(owner.RenderRich(block), owner._view.ActualWidth);
                 if (_item is { Kind: MarkdownInlineKind.Math } math)
@@ -2152,6 +2172,45 @@ public sealed partial class LatexEditor
                 var glyph = ascii ? Ascii[_text[index] - ' '] : _text.Substring(index, count);
                 var cells = ascii ? 1 : FixedGridUnicode.CellCount(glyph, index, editor.Options.IndentationSize);
                 return new FixedGridRun(editor, glyph, cells, editor.GridCellWidth, TextRunProperties, context.TextView, inlineCode: true);
+            }
+        }
+
+        // The file ends at the block's closing delimiter. Reserve the next
+        // baseline without inserting a newline or moving any existing row.
+        private sealed class OutsideRow(bool table) : VisualLineElement(1, 0)
+        {
+            private static readonly (double Height, double Baseline) Metrics = MeasureText();
+
+            private static (double, double) MeasureText()
+            {
+                var sample = new FormattedText("字", System.Globalization.CultureInfo.CurrentCulture,
+                    FlowDirection.LeftToRight, ReadingTypeface, AiChatTypography.FontSize, Brushes.Black, 1);
+                return (sample.Height, sample.Baseline);
+            }
+
+            public override int GetVisualColumn(int relativeTextOffset) => VisualColumn;
+            public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context)
+            {
+                TextRunProperties.SetTypeface(ReadingTypeface);
+                TextRunProperties.SetFontRenderingEmSize(AiChatTypography.FontSize);
+                return new OutsideRun(TextRunProperties, context.TextView, table);
+            }
+
+            private sealed class OutsideRun(TextRunProperties properties, TextView view, bool table) : TextEmbeddedObject
+            {
+                public override LineBreakCondition BreakBefore => LineBreakCondition.BreakAlways;
+                public override LineBreakCondition BreakAfter => LineBreakCondition.BreakRestrained;
+                public override bool HasFixedSize => true;
+                public override CharacterBufferReference CharacterBufferReference => new();
+                public override int Length => 1;
+                public override TextRunProperties Properties => properties;
+                public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth)
+                {
+                    var gap = table ? view.DefaultLineHeight : 0;
+                    return new(Math.Max(1, view.ActualWidth - 1), gap + Metrics.Height, gap + Metrics.Baseline);
+                }
+                public override Rect ComputeBoundingBox(bool rightToLeft, bool sideways) => Rect.Empty;
+                public override void Draw(DrawingContext drawingContext, Point origin, bool rightToLeft, bool sideways) { }
             }
         }
 
