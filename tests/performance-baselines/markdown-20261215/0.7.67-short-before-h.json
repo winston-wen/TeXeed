@@ -1,0 +1,369 @@
+{
+  "version": "0.7.67\u002B81ef767dbd2c9fcc6b1df47cfda202a42cd7b6a4",
+  "repetitions": 36,
+  "editorWidth": 548.2051282051283,
+  "editorHeight": 754,
+  "dpi": 192,
+  "operatingSystem": "Microsoft Windows NT 10.0.26300.0",
+  "runtime": "10.0.7",
+  "documentLength": 10402,
+  "liveLayout": true,
+  "keyboardFocus": false,
+  "firstOpen": {
+    "layoutMs": 119.0679,
+    "assetsMs": 1818.3421,
+    "settledMs": 1819.0068,
+    "allocatedBytes": 5706104
+  },
+  "hasCellEditor": true,
+  "scenarios": {
+    "open": [
+      {
+        "layoutMs": 13.0041,
+        "assetsMs": 13.1106,
+        "settledMs": 13.111,
+        "allocatedBytes": 961464,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 13.6129,
+        "assetsMs": 13.7878,
+        "settledMs": 13.7883,
+        "allocatedBytes": 961512,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 13.98,
+        "assetsMs": 14.1049,
+        "settledMs": 14.1053,
+        "allocatedBytes": 961168,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 15.6091,
+        "assetsMs": 15.7522,
+        "settledMs": 15.7529,
+        "allocatedBytes": 961560,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 20.2105,
+        "assetsMs": 20.3626,
+        "settledMs": 20.3634,
+        "allocatedBytes": 962096,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 13.9276,
+        "assetsMs": 14.0688,
+        "settledMs": 14.0693,
+        "allocatedBytes": 1002112,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 13.5442,
+        "assetsMs": 13.6576,
+        "settledMs": 13.658,
+        "allocatedBytes": 959856,
+        "visibleControls": 59,
+        "visibleLines": 24
+      }
+    ],
+    "caret": [
+      {
+        "layoutMs": 4.6299,
+        "assetsMs": 4.7419,
+        "settledMs": 4.7423,
+        "allocatedBytes": 210784,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 4.5712,
+        "assetsMs": 4.685,
+        "settledMs": 4.6854,
+        "allocatedBytes": 211224,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 4.229,
+        "assetsMs": 4.3409,
+        "settledMs": 4.3413,
+        "allocatedBytes": 211272,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 5.857,
+        "assetsMs": 6.0068,
+        "settledMs": 6.0073,
+        "allocatedBytes": 210784,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 4.3158,
+        "assetsMs": 4.4275,
+        "settledMs": 4.428,
+        "allocatedBytes": 211416,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 4.2764,
+        "assetsMs": 4.4089,
+        "settledMs": 4.4093,
+        "allocatedBytes": 211464,
+        "visibleControls": 59,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 4.6099,
+        "assetsMs": 4.7488,
+        "settledMs": 4.7493,
+        "allocatedBytes": 210784,
+        "visibleControls": 59,
+        "visibleLines": 24
+      }
+    ],
+    "edit": [
+      {
+        "layoutMs": 6.9699,
+        "assetsMs": 7.0916,
+        "settledMs": 7.092,
+        "allocatedBytes": 261728,
+        "visibleControls": 59,
+        "visibleLines": 25
+      },
+      {
+        "layoutMs": 7.6551,
+        "assetsMs": 7.7711,
+        "settledMs": 7.7714,
+        "allocatedBytes": 261976,
+        "visibleControls": 59,
+        "visibleLines": 25
+      },
+      {
+        "layoutMs": 7.4208,
+        "assetsMs": 7.538,
+        "settledMs": 7.5383,
+        "allocatedBytes": 261728,
+        "visibleControls": 59,
+        "visibleLines": 25
+      },
+      {
+        "layoutMs": 7.1927,
+        "assetsMs": 7.3083,
+        "settledMs": 7.3087,
+        "allocatedBytes": 261728,
+        "visibleControls": 59,
+        "visibleLines": 25
+      },
+      {
+        "layoutMs": 6.9422,
+        "assetsMs": 7.0593,
+        "settledMs": 7.0596,
+        "allocatedBytes": 262072,
+        "visibleControls": 59,
+        "visibleLines": 25
+      },
+      {
+        "layoutMs": 7.5388,
+        "assetsMs": 7.6533,
+        "settledMs": 7.6536,
+        "allocatedBytes": 261728,
+        "visibleControls": 59,
+        "visibleLines": 25
+      },
+      {
+        "layoutMs": 7.233,
+        "assetsMs": 7.3761,
+        "settledMs": 7.3766,
+        "allocatedBytes": 261728,
+        "visibleControls": 59,
+        "visibleLines": 25
+      }
+    ],
+    "scroll": [
+      {
+        "layoutMs": 5.8764,
+        "assetsMs": 6.0055,
+        "settledMs": 6.0059,
+        "allocatedBytes": 279176,
+        "visibleControls": 65,
+        "visibleLines": 23
+      },
+      {
+        "layoutMs": 5.9751,
+        "assetsMs": 6.1125,
+        "settledMs": 6.113,
+        "allocatedBytes": 279608,
+        "visibleControls": 65,
+        "visibleLines": 23
+      },
+      {
+        "layoutMs": 5.7803,
+        "assetsMs": 5.9473,
+        "settledMs": 5.9478,
+        "allocatedBytes": 280040,
+        "visibleControls": 65,
+        "visibleLines": 23
+      },
+      {
+        "layoutMs": 5.2602,
+        "assetsMs": 5.4105,
+        "settledMs": 5.411,
+        "allocatedBytes": 280472,
+        "visibleControls": 65,
+        "visibleLines": 23
+      },
+      {
+        "layoutMs": 5.1228,
+        "assetsMs": 5.2895,
+        "settledMs": 5.2899,
+        "allocatedBytes": 280904,
+        "visibleControls": 65,
+        "visibleLines": 23
+      },
+      {
+        "layoutMs": 5.6962,
+        "assetsMs": 5.8597,
+        "settledMs": 5.8602,
+        "allocatedBytes": 281336,
+        "visibleControls": 65,
+        "visibleLines": 23
+      },
+      {
+        "layoutMs": 5.1025,
+        "assetsMs": 5.2657,
+        "settledMs": 5.2662,
+        "allocatedBytes": 281768,
+        "visibleControls": 65,
+        "visibleLines": 23
+      }
+    ],
+    "tableFocus": [
+      {
+        "layoutMs": 4.1125,
+        "assetsMs": 4.2448,
+        "settledMs": 4.2452,
+        "allocatedBytes": 155184,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 3.7728,
+        "assetsMs": 3.8998,
+        "settledMs": 3.9002,
+        "allocatedBytes": 154816,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 3.7659,
+        "assetsMs": 3.895,
+        "settledMs": 3.8954,
+        "allocatedBytes": 154736,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 3.7376,
+        "assetsMs": 3.8737,
+        "settledMs": 3.8741,
+        "allocatedBytes": 155280,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 3.9679,
+        "assetsMs": 4.095,
+        "settledMs": 4.0953,
+        "allocatedBytes": 154920,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 3.8717,
+        "assetsMs": 3.9997,
+        "settledMs": 4.0001,
+        "allocatedBytes": 154648,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 4.1115,
+        "assetsMs": 4.2683,
+        "settledMs": 4.2688,
+        "allocatedBytes": 155528,
+        "visibleControls": 93,
+        "visibleLines": 24
+      }
+    ],
+    "tableEdit": [
+      {
+        "layoutMs": 4.1877,
+        "assetsMs": 4.3208,
+        "settledMs": 4.3213,
+        "allocatedBytes": 204976,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 5.0054,
+        "assetsMs": 5.1457,
+        "settledMs": 5.1463,
+        "allocatedBytes": 206048,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 3.7361,
+        "assetsMs": 3.8666,
+        "settledMs": 3.8671,
+        "allocatedBytes": 204976,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 3.7058,
+        "assetsMs": 3.8436,
+        "settledMs": 3.8441,
+        "allocatedBytes": 204976,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 29.7425,
+        "assetsMs": 29.8752,
+        "settledMs": 29.8757,
+        "allocatedBytes": 221624,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 4.5806,
+        "assetsMs": 4.7641,
+        "settledMs": 4.7647,
+        "allocatedBytes": 204976,
+        "visibleControls": 93,
+        "visibleLines": 24
+      },
+      {
+        "layoutMs": 3.6634,
+        "assetsMs": 3.7853,
+        "settledMs": 3.7857,
+        "allocatedBytes": 204976,
+        "visibleControls": 93,
+        "visibleLines": 24
+      }
+    ]
+  }
+}

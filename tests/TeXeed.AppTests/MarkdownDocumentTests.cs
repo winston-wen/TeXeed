@@ -1008,19 +1008,20 @@ internal static partial class Program
         if (editor.CurrentFilePath != main || editor.Text != texDocument.Text || editor.Text != tex + "% a pending TeX edit\n")
             throw new Exception("Switching from Markdown lost the unsaved TeX tab.");
         await CallAsync(window, "HandleShortcutAsync", CreateKey(window, Key.S, Keyboard.PreviewKeyDownEvent), ModifierKeys.Control);
-        await CheckLongParagraphAsync(window, editor, folder);
+        await CheckParagraphAsync(window, editor, folder, 30);
+        await CheckParagraphAsync(window, editor, folder, 3000);
         await CheckUpcomingPictureAsync(window, editor, folder);
         await CheckMarkdownLinksAsync(window, folder);
         Console.WriteLine("PASS: Markdown in a TeX project kept the PDF tab and the TeX draft, and saved independently.");
     }
 
-    private static async Task CheckLongParagraphAsync(MainWindow window, LatexEditor editor, string folder)
+    private static async Task CheckParagraphAsync(MainWindow window, LatexEditor editor, string folder, int repetitions)
     {
-        var path = Path.Combine(folder, "typing.md");
+        var path = Path.Combine(folder, $"typing-{repetitions}.md");
         var paragraph = "这是**粗体**、*斜体*、\u0060a.b\u0060 和 [链接](https://example.com/" + new string('a', 150) + ")。";
         var prefix = "开头\n\n";
         var source = prefix + paragraph + "\n\n| 项目 | 数量 |\n|---|---|\n| 笔 | 2 |\n\n" +
-            string.Concat(Enumerable.Repeat("后文段落\n\n", 3000));
+            string.Concat(Enumerable.Repeat("后文段落\n\n", repetitions));
         File.WriteAllText(path, source);
         await CallAsync(window, "OpenExplorerFileAsync", path);
         Keyboard.Focus(editor.TextArea);
@@ -1030,6 +1031,8 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         var view = editor.TextArea.TextView;
         var tableTop = view.GetVisualLine(5)!.VisualTop - view.VerticalOffset;
+        var presentation = Field(editor, "_markdown")!;
+        var lines = Field(presentation, "_lines");
         var frames = new List<(int Runs, double Top)>();
         void Observe(object? sender, EventArgs e) =>
             frames.Add((view.GetVisualLine(3)?.Elements.Count ?? 0,
@@ -1044,6 +1047,8 @@ internal static partial class Program
                 editor.TextArea.PerformTextInput("新");
                 window.UpdateLayout();
                 if (editor.Text != source.Insert(insertion, "新")) throw new Exception("Paragraph edit changed other text");
+                if (!ReferenceEquals(lines, Field(presentation, "_lines")))
+                    throw new Exception("An isolated paragraph edit rebuilt unrelated paragraphs");
                 if (i == 0) await SettleMarkdownAsync(window, editor);
                 editor.Undo();
                 window.UpdateLayout();
@@ -1054,6 +1059,35 @@ internal static partial class Program
         finally { view.VisualLinesChanged -= Observe; }
         if (frames.Count == 0 || frames.Any(f => f.Runs < 2 || Math.Abs(f.Top - tableTop) > .1))
             throw new Exception($"Paragraph flashed raw markup or shifted the table from {tableTop}: {string.Join(", ", frames)}");
+
+        // Move the link beyond its former range without reparsing its row.
+        // A subsequent structural edit must still hide and reveal its URL.
+        var advance = new string('前', 24);
+        editor.CaretOffset = 1;
+        editor.TextArea.PerformTextInput(advance);
+        await SettleMarkdownAsync(window, editor);
+        var link = editor.Text.IndexOf("链接", StringComparison.Ordinal);
+        void CheckLink(bool revealed)
+        {
+            var row = view.GetVisualLine(3) ?? throw new Exception("Missing shifted link row");
+            var url = editor.Text.IndexOf("https:", StringComparison.Ordinal) - row.FirstDocumentLine.Offset;
+            var visible = row.GetVisualColumn(url + 8) - row.GetVisualColumn(url) >= 8;
+            if (visible != revealed) throw new Exception($"Shifted URL visibility mismatch at {editor.CaretOffset}");
+        }
+        CheckLink(false);
+        editor.CaretOffset = link + 1;
+        await SettleMarkdownAsync(window, editor);
+        CheckLink(true);
+        editor.Document.Insert(editor.Document.TextLength, "\n# 末尾");
+        await SettleMarkdownAsync(window, editor);
+        CheckLink(true);
+        editor.CaretOffset = 1;
+        await SettleMarkdownAsync(window, editor);
+        CheckLink(false);
+        editor.Undo();
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("Undo after shifted link failed");
 
         // Positions are in document coordinates even after updating only this paragraph.
         foreach (var sample in new[] { paragraph, "取 $[0,1)$ 和 `a[i]`，见 [甲](a) 和 [乙](b)。" })
@@ -1411,7 +1445,7 @@ internal static partial class Program
         Directory.CreateDirectory(folder);
         var main = Path.Combine(folder, "main.tex");
         var markdown = Path.Combine(folder, "notes.md");
-        const int repetitions = 72;
+        var repetitions = Environment.GetEnvironmentVariable("TEXEED_MARKDOWN_SHORT_FIXTURE") == "1" ? 36 : 72;
         var source = string.Join("\n\n", Enumerable.Repeat(MarkdownDocumentSample, repetitions));
         File.WriteAllText(main, "\\documentclass{article}\n\\begin{document}Example\\end{document}\n");
         File.WriteAllText(markdown, source);

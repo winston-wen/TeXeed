@@ -319,6 +319,7 @@ public sealed partial class LatexEditor
         private ITextSourceVersion? _layoutVersion;
         private int _request;
         private int _caret = -1;
+        private int _caretColumn;
         private LineDecoration? _caretLine;
         private bool _attached;
         private bool _tableChange;
@@ -476,10 +477,14 @@ public sealed partial class LatexEditor
         internal void Reparse()
         {
             if (!_attached || !ReferenceEquals(_editor.Document, _document)) return;
-            if (_recentCode != null) Array.Clear(_recentCode);
-            if (_recentTables != null) Array.Clear(_recentTables);
             var request = ++_request;
             var version = _document.Version;
+            // A local paragraph edit leaves all other blocks and their live
+            // DocumentLine anchors intact, including the offscreen previews.
+            if (_cellUpdate == null && !_tableChange && _pendingFenceHeader == null && TryUpdateParagraph(version))
+                return;
+            if (_recentCode != null) Array.Clear(_recentCode);
+            if (_recentTables != null) Array.Clear(_recentTables);
             if (_cellUpdate is { } update)
             {
                 // Validated cell edits retain physical rows and the table grammar.
@@ -491,9 +496,6 @@ public sealed partial class LatexEditor
                 LayoutTask = Task.CompletedTask;
                 return;
             }
-            if (!_tableChange && _pendingFenceHeader == null &&
-                _document.TextLength > BackgroundParseThreshold && TryUpdateParagraph(version))
-                return;
             var draft = FenceDrafts();
             if (_document.TextLength <= BackgroundParseThreshold || _tableChange)
             {
@@ -696,7 +698,10 @@ public sealed partial class LatexEditor
             }
 
             var previous = _lines;
-            var previousCaret = _caret;
+            // Earlier local edits may have shifted each retained paragraph by
+            // a different amount. Compare the caret in its own layout snapshot.
+            var previousLine = _caretLine;
+            var previousColumn = _caretColumn;
             var firstLayout = _layoutVersion is null || _document.TextLength > BackgroundParseThreshold && !_tableChange;
             foreach (var (line, next) in lines)
                 if (previous.TryGetValue(line, out var old))
@@ -718,7 +723,7 @@ public sealed partial class LatexEditor
             // AvalonEdit already invalidates the changed text. Keep the other visual
             // lines and their decoded images/formulas if the source mapping only moved.
             foreach (var (line, old) in previous)
-                if (!line.IsDeleted && (!lines.TryGetValue(line, out var next) || !SamePresentation(old, next, previousCaret, _caret)))
+                if (!line.IsDeleted && (!lines.TryGetValue(line, out var next) || !SamePresentation(old, next, previousLine, previousColumn, _caret)))
                     RedrawLine(old, next);
             foreach (var (line, next) in lines)
                 if (!previous.ContainsKey(line)) RedrawLine(next);
@@ -728,6 +733,7 @@ public sealed partial class LatexEditor
         {
             _caret = _editor.TextArea.IsKeyboardFocused ? _editor.CaretOffset : -1;
             _caretLine = LineAt(_caret);
+            _caretColumn = _caretLine == null ? 0 : _caret - _caretLine.Line.Offset;
             // A detached or asynchronously reparsed view has already released its
             // folds. Refill its empty map, keeping the capacity from the last layout.
             var previous = _collapsed.Count == 0 ? null : _collapsed;
@@ -758,14 +764,15 @@ public sealed partial class LatexEditor
             else _view.Redraw(line.Line.Offset, line.Line.Length);
         }
 
-        private static bool SamePresentation(LineDecoration old, LineDecoration next, int oldCaret, int caret)
+        private static bool SamePresentation(LineDecoration old, LineDecoration next, LineDecoration? previousLine, int previousColumn, int caret)
         {
             if (old.Heading != next.Heading || old.ListDepth != next.ListDepth || old.CodeLine != next.CodeLine ||
                 old.QuoteDepth != next.QuoteDepth || old.QuotePrefix != next.QuotePrefix) return false;
             if (old.Rich is { } rich)
                 return next.Rich is { } current && current.First == rich.First && current.Last == rich.Last &&
                     current.Source == rich.Source && current.Decoration.Value == rich.Decoration.Value && (!rich.RevealOnCaret ||
-                        (oldCaret >= rich.LayoutStart && oldCaret <= rich.LayoutEnd) == current.Contains(caret));
+                        rich.RevealedAt(previousLine?.Rich) == current.Contains(caret));
+            var oldCaret = old == previousLine ? old.LayoutOffset + previousColumn : -1;
             var oldInlines = old.Inlines;
             var nextInlines = next.Inlines;
             if (next.Rich is not null || oldInlines.Length != nextInlines.Length) return false;
@@ -849,6 +856,7 @@ public sealed partial class LatexEditor
             var before = _caretLine;
             var after = LineAt(caret);
             var oldCaret = _caret;
+            _caretColumn = after == null ? 0 : caret - after.Line.Offset;
             if (oldCaret == caret) return;
             _caret = caret;
             _caretLine = after;
@@ -2040,7 +2048,6 @@ public sealed partial class LatexEditor
             internal MarkdownBlockDecoration Decoration { get; } = decoration;
             internal string Source { get; set; } = source;
             internal int LayoutStart { get; } = first.Offset;
-            internal int LayoutEnd { get; } = last.EndOffset;
             internal WeakReference<Border>? Preview { get; set; }
             internal MarkdownPicture.Dimensions? PictureSize { get; set; }
             internal bool RevealOnCaret => Decoration.Kind is not (MarkdownBlockKind.Table or MarkdownBlockKind.Code);
