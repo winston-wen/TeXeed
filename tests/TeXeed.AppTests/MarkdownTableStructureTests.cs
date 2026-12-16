@@ -731,11 +731,11 @@ internal static partial class Program
         Console.WriteLine($"PASS: vertical table selection, {lines} wrapped lines, both directions, return to anchor.");
     }
 
-    private static async Task CheckTableBoundaryAsync(MainWindow window, string output, bool fromProse = false, bool through = false)
+    private static async Task CheckTableBoundaryAsync(MainWindow window, string output, bool fromProse = false, bool through = false, bool vertical = false)
     {
         const string source = "Intro\r\n\r\n| Head1 | Head2 | Head3 |\r\n| --- | --- | --- |\r\n" +
             "| Golf seven | Hotel eight | India nine |\r\n\r\nEnd";
-        var path = Path.Combine(output, through ? "through.md" : fromProse ? "prose-to-table.md" : "boundary.md");
+        var path = Path.Combine(output, vertical ? "vertical-boundary.md" : through ? "through.md" : fromProse ? "prose-to-table.md" : "boundary.md");
         File.WriteAllText(path, source);
         var editor = await OpenMarkdownFixtureAsync(window, path, source);
         MarkdownTableEditor Table() => Descendants<MarkdownTableEditor>(editor).Single();
@@ -777,6 +777,94 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             if (editor.Text != source || editor.Document.UndoStack.CanUndo)
                 throw new Exception("Table and prose did not undo together");
+        }
+
+        if (vertical)
+        {
+            var last = await Start(1, 2, 3);
+            var initialBytes = GC.GetTotalAllocatedBytes(true);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            await Extend(Key.Down);
+            clock.Stop();
+            var used = GC.GetTotalAllocatedBytes(true) - initialBytes;
+            var elements = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+            var value = Field(Table(), "_selection") == null ? null : Copy(last);
+            Console.WriteLine($"VerticalBoundary,{clock.Elapsed.TotalMilliseconds:F3},{used},{elements},{value == "ia nine\r\nEnd"}");
+            Capture(window, Path.Combine(output, "vertical-end.png"));
+            if (value != "ia nine\r\nEnd") throw new Exception($"Vertical exit [{value}]");
+            await Extend(Key.Up);
+            if (last.CaretIndex != 3 || last.SelectionLength != 0 || Field(Table(), "_selection") != null)
+                throw new Exception("Vertical exit did not retract to original position");
+            await Extend(Key.Down);
+            await Remove(last, Key.Delete, "Intro\r\n\r\n| Head1", "Ind |\r\n\r\n");
+            var first = await Start(0, 0, 3);
+            await Extend(Key.Up);
+            if (Copy(first) != "\r\nHea") throw new Exception($"Vertical header exit [{Copy(first)}]");
+            await Extend(Key.Up);
+            if (Copy(first) != "Intro\r\nHea") throw new Exception("Did not reach document start");
+            await Extend(Key.Down);
+            if (first.SelectionLength != 0 || first.CaretIndex != 3) throw new Exception("Did not return to header");
+            foreach (bool beforeTable in new[] { true, false })
+            {
+                int origin = beforeTable ? 5 : source.Length - 1;
+                Keyboard.Focus(editor.TextArea);
+                editor.Select(origin, 0);
+                await SettleMarkdownAsync(window, editor);
+                Key direction = beforeTable ? Key.Down : Key.Up;
+                Key reverse = beforeTable ? Key.Up : Key.Down;
+                await Extend(direction);
+                if (Keyboard.FocusedElement is not TextBox box) throw new Exception("Shift from prose missed table");
+                string entry = Copy(box) ?? "";
+                if (beforeTable ? !entry.StartsWith("\r\nHe") : entry != "India nine\r\nEn")
+                    throw new Exception($"Vertical entry {beforeTable} [{entry}]");
+                await Extend(direction);
+                if (Copy(box) != (beforeTable ? "\r\nHead1\t" : "Hotel eight\tIndia nine\r\nEn"))
+                    throw new Exception($"Vertical second cell [{Copy(box)}]");
+                await Extend(reverse);
+                if (Copy(box) != entry) throw new Exception($"Vertical reversal [{Copy(box)}] vs [{entry}]");
+                await Extend(reverse);
+                if (!editor.TextArea.IsKeyboardFocused || editor.CaretOffset != origin || editor.SelectionLength != 0)
+                    throw new Exception("Did not retract to paragraph");
+            }
+            editor.Select(2, 0);
+            await SettleMarkdownAsync(window, editor);
+            for (int i = 0; i < 7; i++) await Extend(Key.Down);
+            if (Keyboard.FocusedElement is not TextBox span || Copy(span) is not string joined ||
+                !joined.StartsWith("tro\r\nHead1\tHead2\tHead3\r\nGolf seven\tHotel eight\tIndia nine\r\nE"))
+                throw new Exception("Vertical traversal dropped the anchor or part of the table");
+            for (int i = 0; i < 7; i++) await Extend(Key.Up);
+            if (!editor.TextArea.IsKeyboardFocused || editor.CaretOffset != 2 || editor.SelectionLength != 0)
+                throw new Exception("Through-table vertical reversal missed the origin");
+            var longText = string.Concat(Enumerable.Repeat("word ", 110));
+            var wrapped = longText + source[5..^3] + longText;
+            var wrappedPath = Path.Combine(output, "vertical-boundary-wrap.md");
+            File.WriteAllText(wrappedPath, wrapped);
+            editor = await OpenMarkdownFixtureAsync(window, wrappedPath, wrapped);
+            foreach (bool above in new[] { true, false })
+            {
+                var box = await Start(above ? 0 : 1, above ? 0 : 2, 3);
+                var outward = above ? Key.Up : Key.Down;
+                var inward = above ? Key.Down : Key.Up;
+                await Extend(outward);
+                var one = Copy(box) ?? "";
+                await Extend(outward);
+                var two = Copy(box) ?? "";
+                if (one.Length < 6 || two.Length <= one.Length || two.Length >= longText.Length ||
+                    !(above ? two.EndsWith(one) : two.StartsWith(one)))
+                    throw new Exception($"Wrapped boundary {above} {one.Length} {two.Length}");
+                Capture(window, Path.Combine(output, above ? "vertical-above.png" : "vertical-below.png"));
+                await Extend(inward);
+                if (Copy(box) != one) throw new Exception("Wrapped line shifted on reversal");
+                await Extend(inward);
+                if (box.SelectionLength != 0 || box.CaretIndex != 3 || editor.Text != wrapped)
+                    throw new Exception("Did not retract through wrapped prose");
+                await Extend(above ? Key.Left : Key.Right);
+                await Extend(above ? Key.Left : Key.Right);
+                await Extend(outward);
+                if ((Copy(box)?.Length ?? 0) <= 10)
+                    throw new Exception("Horizontal-to-vertical change lost the paragraph");
+            }
+            return;
         }
 
         if (fromProse)

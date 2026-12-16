@@ -130,9 +130,10 @@ public sealed partial class LatexEditor
                 return;
             }
             if (_markdown is null) return;
-            if (e.Key is Key.Left or Key.Right &&
-                Keyboard.Modifiers is ModifierKeys.Shift or (ModifierKeys.Control | ModifierKeys.Shift) &&
-                _markdown.TrySelectIntoTable(e.Key == Key.Left))
+            if ((e.Key is Key.Left or Key.Right &&
+                 Keyboard.Modifiers is ModifierKeys.Shift or (ModifierKeys.Control | ModifierKeys.Shift) ||
+                 e.Key is Key.Up or Key.Down && Keyboard.Modifiers == ModifierKeys.Shift) &&
+                _markdown.TrySelectIntoTable(e.Key))
             {
                 e.Handled = true;
                 return;
@@ -1682,7 +1683,30 @@ public sealed partial class LatexEditor
                 area.Caret.BringCaretToView();
             }
 
-            return new(text, before, Hit, Highlight, Clear, Collapse, Replace, start, Retract, ReplaceAcross);
+            (double X, int? Offset) Vertical(MarkdownTableEditor table, MarkdownTableEditor.ProseSelection prose,
+                double? tableX, bool up, bool entering)
+            {
+                if (!Valid()) return (0, null);
+                var visual = _view.GetOrConstructVisualLine(line);
+                int last = visual.TextLines.Count - 1;
+                if (tableX == null)
+                {
+                    // A horizontal step or a mouse drag establishes a new preferred X.
+                    var position = new ICSharpCode.AvalonEdit.TextViewPosition(_document.GetLocation(prose.Position));
+                    var point = _view.GetVisualPosition(position, VisualYPosition.LineMiddle) - _view.ScrollOffset;
+                    tableX = _view.TranslatePoint(point, table).X;
+                    var current = visual.GetTextLine(visual.GetVisualColumn(prose.Offset), false);
+                    prose.Row = visual.TextLines.IndexOf(current);
+                }
+                int row = entering ? before ? last : 0 : prose.Row + (up ? -1 : 1);
+                if (row < 0 || row > last) return (tableX.Value, null);
+                prose.Row = row;
+                double x = table.TranslatePoint(new Point(tableX.Value, 0), _view).X + _view.ScrollOffset.X;
+                int column = visual.GetVisualColumn(visual.TextLines[row], x, false);
+                return (tableX.Value, Math.Clamp(visual.GetRelativeOffset(column), 0, text.Length));
+            }
+
+            return new(text, before, Hit, Highlight, Clear, Collapse, Replace, start, Retract, ReplaceAcross, Vertical);
         }
 
         private void RestructureTable(RichBlock anchor, string source, TableChange change)
@@ -1856,19 +1880,31 @@ public sealed partial class LatexEditor
             return preview?.Child as MarkdownTableEditor ?? (preview?.Child as ScrollViewer)?.Content as MarkdownTableEditor;
         }
 
-        internal bool TrySelectIntoTable(bool back)
+        internal bool TrySelectIntoTable(Key key)
         {
+            bool back = key is Key.Left or Key.Up;
+            bool vertical = key is Key.Up or Key.Down;
             if (!Current || _editor.IsReadOnly || _editor.HasMultipleCarets) return false;
             int offset = _editor.CaretOffset;
             var line = _document.GetLineByOffset(offset);
-            if (offset != (back ? line.Offset : line.EndOffset) ||
+            if (!vertical && offset != (back ? line.Offset : line.EndOffset) ||
                 AdjacentLine(line, back) is not { } adjacent ||
                 _lines.GetValueOrDefault(adjacent)?.Rich is not { Decoration.Kind: MarkdownBlockKind.Table } target)
                 return false;
             int anchor = _editor.SelectionStart + (back ? _editor.SelectionLength : 0);
             if (anchor < line.Offset || anchor > line.EndOffset) return false;
+            var caret = _editor.TextArea.Caret;
+            if (vertical)
+            {
+                var source = _view.GetOrConstructVisualLine(line);
+                if (source.GetTextLine(caret.VisualColumn, caret.Position.IsAtEndOfLine) !=
+                    source.TextLines[back ? 0 : source.TextLines.Count - 1]) return false;
+            }
             var visual = _view.GetOrConstructVisualLine(target.First);
-            return MountedTable(visual)?.SelectFromProse(!back, anchor) == true;
+            if (MountedTable(visual) is not { } table) return false;
+            if (!vertical) return table.SelectFromProse(!back, anchor);
+            var point = _view.GetVisualPosition(caret.Position, VisualYPosition.LineMiddle) - _view.ScrollOffset;
+            return table.SelectFromProse(!back, anchor, _view.TranslatePoint(point, table).X, offset);
         }
 
         internal bool TryEnterBlock(Key key)
