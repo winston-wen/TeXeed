@@ -328,6 +328,38 @@ internal static partial class Program
         editor.Document.Text = source;
         await SettleMarkdownAsync(window, editor);
         Console.WriteLine("PASS: Shift arrows, boundary selection, reversal, collapse, Ctrl+A and undo.");
+        async Task CopyGridAsync()
+        {
+            var end = await At(1, 2, 2);
+            Table().FocusCell(1, 0, 2);
+            await SettleMarkdownAsync(window, editor);
+            await MarkdownDragAsync(window, Table(), end, default, null, shift: true);
+            Range(3, 2, 5, 2);
+            IDataObject? data = null;
+            void Copy(object sender, DataObjectCopyingEventArgs args)
+            {
+                data = args.DataObject;
+                args.CancelCommand();
+            }
+            DataObject.AddCopyingHandler(Table(), Copy);
+            try { ApplicationCommands.Copy.Execute(null, ActiveInput()); }
+            finally { DataObject.RemoveCopyingHandler(Table(), Copy); }
+            if (data?.GetData(DataFormats.UnicodeText) as string != "cdef\tghi\tjk" ||
+                data.GetData(DataFormats.Html, false) is not string html || html.Contains("abcdef") || html.Contains("jkl"))
+                throw new Exception("Cross-cell copy missing grid or included unselected text");
+            ActiveInput().RaiseEvent(CreateKey(window, Key.Right, Keyboard.PreviewKeyDownEvent));
+            Table().FocusCell(2, 0, 1);
+            await SettleMarkdownAsync(window, editor);
+            ActiveInput().RaiseEvent(new DataObjectPastingEventArgs(data, false, DataFormats.UnicodeText));
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != source.Replace("mno | pqrstu | vwx", "mcdefno | ghipqrstu | jkvwx"))
+                throw new Exception("Copy did not paste across three cells: " + editor.Text);
+            Capture(window, Path.Combine(output, "table-grid-paste.png"));
+            editor.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != source) throw new Exception("Grid paste undo changed source");
+        }
+        await CopyGridAsync();
         var beforeStart = await At(1, 0, 1);
         var afterEnd = await At(2, 1, 4);
         var selectedStart = await At(1, 0, 4);

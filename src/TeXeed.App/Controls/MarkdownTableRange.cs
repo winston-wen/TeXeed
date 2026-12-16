@@ -11,18 +11,28 @@ internal sealed partial class MarkdownTableLayout
 {
     private MarkdownTableCell AtIndex(int index) => Rows[index / Columns.Count].Cells[index % Columns.Count];
 
-    internal string SelectedText(TableTextRange range)
+    internal (string Text, string? Html) SelectedContent(TableTextRange range)
     {
         var result = new StringBuilder();
+        // A reading-order selection crossing rows only forms a grid when it spans full rows.
+        var width = Columns.Count;
+        var rectangular = range.First / width == range.Last / width ||
+            (range.First % width == 0 && range.Last % width == width - 1);
+        var table = rectangular ? new StringBuilder("<table><tr>") : null;
         for (var i = range.First; i <= range.Last; i++)
         {
             if (i != range.First) result.Append(i % Columns.Count == 0 ? "\r\n" : "\t");
             var text = AtIndex(i).Text;
             var start = i == range.First ? range.Start : 0;
             var end = i == range.Last ? range.End : text.Length;
-            result.Append(text.AsSpan(start, end - start));
+            var value = text.AsSpan(start, end - start);
+            result.Append(value);
+            if (table == null) continue;
+            if (i != range.First && i % width == 0) table.Append("</tr><tr>");
+            table.Append("<td>").Append(System.Net.WebUtility.HtmlEncode(value.ToString())).Append("</td>");
         }
-        return result.ToString();
+        return (result.ToString(), table == null ? null :
+            MarkdownTableClipboard.WrapHtml(table.Append("</tr></table>").ToString()));
     }
 
     internal TableChange? ReplaceSelection(TableTextRange range, string inserted)

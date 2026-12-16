@@ -858,6 +858,18 @@ internal static partial class Program
             MarkdownTableClipboard.Read("<table><tr><td><script>alert()</script></td></tr></table>") != null ||
             MarkdownTableClipboard.Read("<table><tr><td>x") != null)
             throw new Exception("Unsafe grid paste fallback");
+        var gridSource = MarkdownTableLayout.Parse("| 甲🙂 | a\\|b |\n|---|---|\n| <br> | **&** |")!;
+        var (gridPlain, copiedGridHtml) = gridSource.SelectedContent(new(0, 0, 3, 5));
+        if (gridPlain != "甲🙂\ta|b\r\n<br>\t**&**" || copiedGridHtml == null || copiedGridHtml.Contains("<br>") ||
+            MarkdownTableClipboard.Read(copiedGridHtml) is not [["甲🙂", "a|b"], ["<br>", "**&**"]] ||
+            gridSource.SelectedContent(new(0, 1, 2, 2)).Html != null)
+            throw new Exception($"Invalid grid clipboard: {gridPlain} {copiedGridHtml}");
+        var utf8 = System.Text.Encoding.UTF8.GetBytes(copiedGridHtml);
+        int GridOffset(string name) => int.Parse(copiedGridHtml.AsSpan(copiedGridHtml.IndexOf(name + ":", StringComparison.Ordinal) + name.Length + 1, 10));
+        if (GridOffset("EndHTML") != utf8.Length || !utf8.AsSpan(GridOffset("StartHTML")).StartsWith("<html>"u8) ||
+            !utf8.AsSpan(GridOffset("StartFragment")).StartsWith("<table>"u8) ||
+            !utf8.AsSpan(GridOffset("EndFragment")).StartsWith("<!--EndFragment-->"u8))
+            throw new Exception("Invalid CF_HTML byte offsets");
         var ragged = MarkdownTableLayout.Parse("| x | y | z |\n|---|---|---|\n| a |")!;
         if (ragged.PasteGrid(1, 1, "", 0, 0, [["b", "c"]])?.Markdown != "| x | y | z |\n|---|---|---|\n| a | b | c |" ||
             MarkdownTableClipboard.Read("leading text<table><tr><td>1</td></tr></table>") != null)

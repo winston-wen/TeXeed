@@ -290,7 +290,8 @@ internal sealed partial class MarkdownTableEditor
         if (e.Command == ApplicationCommands.Copy || e.Command == ApplicationCommands.Cut)
         {
             e.Handled = true;
-            if (CopyText(_layout.SelectedText(range)) && e.Command == ApplicationCommands.Cut) ReplaceRange("");
+            var (text, html) = _layout.SelectedContent(range);
+            if (CopyText(text, html) && e.Command == ApplicationCommands.Cut) ReplaceRange("");
         }
         else if (e.Command == ApplicationCommands.SelectAll)
         {

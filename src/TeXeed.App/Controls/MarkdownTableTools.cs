@@ -49,9 +49,10 @@ internal sealed partial class MarkdownTableEditor
 
     private void CopyTable() => CopyText(Source);
 
-    private bool CopyText(string text)
+    private bool CopyText(string text, string? html = null)
     {
         var data = new DataObject(DataFormats.UnicodeText, text);
+        if (html != null) data.SetData(DataFormats.Html, html, false);
         var copying = new DataObjectCopyingEventArgs(data, false);
         RaiseEvent(copying);
         if (copying.CommandCancelled) return false;

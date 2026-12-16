@@ -6,6 +6,19 @@ namespace TeXeed.App.Controls;
 
 internal static partial class MarkdownTableClipboard
 {
+    // Windows CF_HTML offsets count UTF-8 bytes from the beginning of the ASCII header.
+    internal static string WrapHtml(string fragment)
+    {
+        const string header = "Version:1.0\r\nStartHTML:{0:D10}\r\nEndHTML:{1:D10}\r\nStartFragment:{2:D10}\r\nEndFragment:{3:D10}\r\n";
+        const string prefix = "<html><body><!--StartFragment-->";
+        const string suffix = "<!--EndFragment--></body></html>";
+        var start = string.Format(header, 0, 0, 0, 0).Length;
+        var first = start + prefix.Length;
+        var last = first + Encoding.UTF8.GetByteCount(fragment);
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, header,
+            start, last + suffix.Length, first, last) + prefix + fragment + suffix;
+    }
+
     // Accept a single rectangular HTML table. Never instantiate an HTML view or resolve URLs.
     // Unsupported structures keep the ordinary plain-text paste path.
     [GeneratedRegex("""<!--.*?-->|</?[A-Za-z][\w:-]*(?:"[^"]*"|'[^']*'|[^'"><])*>|[^<]+|<""",
