@@ -223,7 +223,7 @@ internal sealed class MarkdownDocumentLayout
                     return;
                 case ParagraphBlock { Parent: QuoteBlock } quoted when source.AsSpan(start, end - start).Contains('|') &&
                     TryQuotedTable(quoted, start, LineEnd(end)):
-                case ParagraphBlock paragraph when topLevel && TryRichParagraph(paragraph, start, end):
+                case ParagraphBlock paragraph when (topLevel || paragraph.Parent is QuoteBlock) && TryRichParagraph(paragraph, start, end):
                     return;
                 case HeadingBlock heading:
                     AddHeading(heading, start, end);
@@ -265,12 +265,19 @@ internal sealed class MarkdownDocumentLayout
 
         private bool TryRichParagraph(ParagraphBlock paragraph, int start, int end)
         {
-            if (!TryLineRange(start, end, out var lineStart, out var lineEnd)) return false;
+            int depth = 0;
+            if (paragraph.Parent is QuoteBlock)
+            {
+                if (FirstContent(paragraph) is not LinkInline { IsImage: true }) return false;
+                depth = DocumentQuoteDepth(paragraph);
+                if (depth == 0) return false;
+            }
+            if (!TryLineRange(start, end, out var lineStart, out var lineEnd, depth)) return false;
             // With trivia tracking, Markdig can classify a header and divider
             // followed by a newline as prose. Verify the two lines in isolation.
             var text = source.AsSpan(lineStart, lineEnd - lineStart);
             var split = text.IndexOfAny('\r', '\n');
-            if (split > 0 && text[..split].Contains('|'))
+            if (depth == 0 && split > 0 && text[..split].Contains('|'))
             {
                 var divider = text[(split + 1)..];
                 if (text[split] == '\r' && divider.StartsWith("\n")) divider = divider[1..];
@@ -288,7 +295,7 @@ internal sealed class MarkdownDocumentLayout
             switch (inline)
             {
                 case LinkInline { IsImage: true } image when !string.IsNullOrEmpty(image.Url) && HasImageTarget(image):
-                    AddBlock(lineStart, lineEnd, MarkdownBlockKind.Image, value: image.Url);
+                    AddBlock(lineStart, lineEnd, MarkdownBlockKind.Image, depth, image.Url);
                     return true;
                 default:
                     return false;
@@ -571,19 +578,32 @@ internal sealed class MarkdownDocumentLayout
             TryBounds(span, out start, out end) && end == span.End + 1 &&
             source.AsSpan(start, end - start).IndexOfAny('\r', '\n') < 0;
 
-        private bool TryLineRange(int start, int end, out int lineStart, out int lineEnd)
+        private bool TryLineRange(int start, int end, out int lineStart, out int lineEnd, int quoteDepth = 0)
         {
             lineStart = LineStart(start);
             lineEnd = LineEnd(end);
+            if (quoteDepth > 0)
+            {
+                var leading = source.AsSpan(lineStart, start - lineStart);
+                var prefix = QuotePrefixLength(leading, quoteDepth);
+                if (leading[..prefix].Count('>') != quoteDepth) return false;
+                lineStart += prefix;
+            }
             return SkipSpace(lineStart, start) == start && SkipSpace(end, lineEnd) == lineEnd;
         }
 
-        private bool TryQuotedTable(Block block, int start, int end)
+        private static int DocumentQuoteDepth(Block block)
         {
             int depth = 0;
             ContainerBlock? parent = block.Parent;
             while (parent is QuoteBlock) { depth++; parent = parent.Parent; }
-            if (parent is not MarkdownDocument) return false;
+            return parent is MarkdownDocument ? depth : 0;
+        }
+
+        private bool TryQuotedTable(Block block, int start, int end)
+        {
+            int depth = DocumentQuoteDepth(block);
+            if (depth == 0) return false;
             int first = LineStart(start);
             var body = new StringBuilder();
             for (int offset = first; offset < end;)

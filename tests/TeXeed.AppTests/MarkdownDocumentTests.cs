@@ -142,15 +142,108 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
     }
 
-    private static void WriteMarkdownSampleImage(string path)
+    private static async Task CheckQuotedPicturesAsync(MainWindow window, string output)
+    {
+        WriteMarkdownSampleImage(Path.Combine(output, "quoted.png"), 536);
+        foreach (var nested in new[] { false, true })
+        {
+            var name = nested ? "nested-picture" : "quoted-picture";
+            var prefix = nested ? "> > " : "> ";
+            var image = nested ? "![进度图][pic]" : "![进度图](quoted.png)";
+            var source = $"Intro\n\n{prefix}进度\n{prefix.TrimEnd()}\n{prefix}{image}\n{prefix.TrimEnd()}\n{prefix}末尾\n\nEnd";
+            if (nested) source += "\n\n[pic]: quoted.png";
+            else source = source.Replace("\n", "\r\n");
+            var file = Path.Combine(output, name + ".md");
+            File.WriteAllText(file, source);
+            var editor = await OpenMarkdownFixtureAsync(window, file, source);
+            editor.CaretOffset = 0;
+            editor.ScrollToHome();
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+            var view = editor.TextArea.TextView;
+            for (int i = 0; i < 6; i++)
+            {
+                var before = GC.GetTotalAllocatedBytes(true);
+                var watch = Stopwatch.StartNew();
+                view.Redraw();
+                await SettleMarkdownAsync(window, editor);
+                watch.Stop();
+                var bytes = GC.GetTotalAllocatedBytes(true) - before;
+                var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+                Console.WriteLine($"QuotedPicture,{name},{i},{watch.Elapsed.TotalMilliseconds:F3},{bytes},{visible}");
+            }
+            Capture(window, Path.Combine(output, name + ".png"));
+            var picture = Descendants<MarkdownPicture>(editor).Single();
+            var box = (Border)picture.Parent;
+            var x = picture.TranslatePoint(default, view).X;
+            void CheckImage()
+            {
+                var current = Descendants<MarkdownPicture>(editor).Single();
+                var frame = (Border)current.Parent;
+                var left = current.TranslatePoint(default, frame).X;
+                if (Math.Abs(current.ActualWidth - Math.Min(536, frame.ActualWidth)) > 1 ||
+                    Math.Abs(2 * left + current.ActualWidth - frame.ActualWidth) > 2 ||
+                    Math.Abs(current.TranslatePoint(default, view).X - x) > 1 ||
+                    frame.TranslatePoint(default, view).X < 30)
+                    throw new Exception($"Quoted picture width={current.ActualWidth} frame={frame.ActualWidth} left={left} x={x}");
+            }
+            CheckImage();
+            var bitmap = ((Image)picture.Child).Source;
+            await MarkdownDragAsync(window, box, picture.TranslatePoint(new Point(30, 20), box), default, null);
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+            Capture(window, Path.Combine(output, name + "-active.png"));
+            CheckImage();
+            var line = view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(5));
+            if (editor.SelectedText != "进度图" || line.TextLines.Count < 2 || line.TextLines[0].Height > 40)
+                throw new Exception($"Quoted image selection '{editor.SelectedText}', height {line.TextLines[0].Height}");
+            editor.TextArea.PerformTextInput("更新");
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != source.Replace("进度图", "更新") ||
+                Descendants<MarkdownPicture>(editor).Single().Child is not Image loaded ||
+                loaded.Source != bitmap || loaded.ToolTip as string != "更新") throw new Exception("Quoted image edit");
+            editor.Undo();
+            editor.CaretOffset = 0;
+            await SettleMarkdownAsync(window, editor);
+            CheckImage();
+            if (editor.Text != source) throw new Exception("Quoted image undo");
+
+            var originalWidth = editor.MaxWidth;
+            try
+            {
+                editor.MaxWidth = 470;
+                await SettleMarkdownAsync(window, editor);
+                var small = Descendants<MarkdownPicture>(editor).Single();
+                if (small.ActualWidth >= 536 || Math.Abs(small.ActualWidth - ((Border)small.Parent).ActualWidth) > 1 ||
+                    Math.Abs(small.ActualHeight - small.ActualWidth * 60 / 536) > 1)
+                    throw new Exception($"Quoted image resize {small.RenderSize} in {editor.ActualWidth}");
+                Capture(window, Path.Combine(output, name + "-narrow.png"));
+            }
+            finally { editor.MaxWidth = originalWidth; }
+            await SettleMarkdownAsync(window, editor);
+            CheckImage();
+            editor.Document.Insert(source.IndexOf("![", StringComparison.Ordinal) + image.Length, " 后文");
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+            if (Descendants<MarkdownPicture>(editor).Single().ActualWidth > 321)
+                throw new Exception("Text following a quoted image lost its inline layout");
+            editor.Undo();
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+            CheckImage();
+            if (editor.Text != source) throw new Exception("Inline image undo");
+        }
+    }
+
+    private static void WriteMarkdownSampleImage(string path, int width = 180)
     {
         // Keep the progress-bar fixture identical even without a display device.
-        const int width = 180, height = 60;
+        const int height = 60;
         var data = new byte[width * height * 4];
         for (var y = 0; y < height; y++)
         for (var x = 0; x < width; x++)
         {
-            var color = y is < 24 or >= 36 || x is < 12 or >= 168 ? Colors.AliceBlue
+            var color = y is < 24 or >= 36 || x < 12 || x >= width - 12 ? Colors.AliceBlue
                 : x < 122 ? Colors.SteelBlue : Colors.LightSteelBlue;
             var offset = (y * width + x) * 4;
             data[offset] = color.B;

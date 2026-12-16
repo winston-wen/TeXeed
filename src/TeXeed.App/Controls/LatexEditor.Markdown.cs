@@ -715,7 +715,10 @@ public sealed partial class LatexEditor
                 {
                     // A replacement can cover complete logical lines only. Leading
                     // indentation is part of the block, as is any trailing whitespace.
-                    if (!source.AsSpan(first.Offset, block.Start - first.Offset).Trim().IsEmpty ||
+                    var leading = source.AsSpan(first.Offset, block.Start - first.Offset);
+                    if (block is { Kind: MarkdownBlockKind.Image, Level: > 0 })
+                        leading = leading[QuotePrefixLength(leading, block.Level)..];
+                    if (!leading.Trim().IsEmpty ||
                         !source.AsSpan(block.End, last.EndOffset - block.End).Trim().IsEmpty) continue;
                     var quotedTable = block.Kind == MarkdownBlockKind.Table ? block.Value : null;
                     var content = quotedTable != null ? quotedTable.AsSpan() : source.AsSpan(block.Start, block.Length);
@@ -1262,15 +1265,15 @@ public sealed partial class LatexEditor
         private FrameworkElement RenderRich(RichBlock block)
         {
             var decoration = block.Decoration;
-            double indent = decoration is { Kind: MarkdownBlockKind.Table or MarkdownBlockKind.Math, Level: > 0 }
+            double indent = decoration is { Kind: MarkdownBlockKind.Table or MarkdownBlockKind.Math or MarkdownBlockKind.Image, Level: > 0 }
                 ? _lineLayout.Width(decoration.Level) : 0;
             var width = Math.Max(60, PreviewWidth - indent);
             // The source line already indents its wrapped preview while editing.
-            var mathLeft = indent > 0 && !block.RevealedAt(_caretLine?.Rich) ? indent : 0;
+            var previewLeft = indent > 0 && !block.RevealedAt(_caretLine?.Rich) ? indent : 0;
             if (block.Preview?.TryGetTarget(out var preview) == true)
             {
-                if (decoration.Kind == MarkdownBlockKind.Math && preview.Margin.Left != mathLeft)
-                    preview.Margin = new Thickness(mathLeft, 0, 0, 0);
+                if (decoration.Kind is MarkdownBlockKind.Math or MarkdownBlockKind.Image && preview.Margin.Left != previewLeft)
+                    preview.Margin = new Thickness(previewLeft, 0, 0, 0);
                 if (decoration.Kind == MarkdownBlockKind.Image)
                 {
                     if (preview.Width != width) preview.Width = preview.MaxWidth = width;
@@ -1349,7 +1352,7 @@ public sealed partial class LatexEditor
             preview = decoration.Kind == MarkdownBlockKind.Math && block.First.NextLine is { } body
                 ? EditableObject(content, body, _lines.GetValueOrDefault(body)?.QuotePrefix ?? 0, width)
                 : EditableObject(content, block.First, decoration.Start - block.LayoutStart, width);
-            if (mathLeft > 0) preview.Margin = new Thickness(mathLeft, 0, 0, 0);
+            if (previewLeft > 0) preview.Margin = new Thickness(previewLeft, 0, 0, 0);
             if (decoration.Kind == MarkdownBlockKind.Image)
             {
                 preview.Width = width;
@@ -2583,9 +2586,11 @@ public sealed partial class LatexEditor
                     if (next.Decoration.Kind == MarkdownBlockKind.Table) return oldBlock.Decoration.Level == next.Decoration.Level;
                     if (next.Decoration.Kind == MarkdownBlockKind.Code) return true;
                     if (oldBlock.Decoration.Value != next.Decoration.Value) return false;
-                    if (oldBlock.Source == next.Source) return true;
-                    return next.Decoration.Kind == MarkdownBlockKind.Image && LoadedImage(oldBlock.Preview) &&
-                        oldBlock.Decoration.Start - oldBlock.LayoutStart == next.Decoration.Start - next.LayoutStart;
+                    // The click handler captures the image column after any quote markers.
+                    if (next.Decoration.Kind == MarkdownBlockKind.Image &&
+                        oldBlock.Decoration.Start - oldBlock.LayoutStart != next.Decoration.Start - next.LayoutStart) return false;
+                    return oldBlock.Source == next.Source ||
+                        next.Decoration.Kind == MarkdownBlockKind.Image && LoadedImage(oldBlock.Preview);
                 }
 
                 static bool LoadedImage(WeakReference<Border>? box) =>
