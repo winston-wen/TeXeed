@@ -1713,9 +1713,7 @@ public sealed partial class LatexEditor
                 var info = _lines.GetValueOrDefault(line);
                 if (block.Decoration.Container is { } container)
                 {
-                    // Stay inside the item. A new bullet begins a different paragraph group.
-                    if (info?.ListDepth != container.ListDepth || info.QuoteDepth != container.Quotes ||
-                        (before ? container.Label.Length > 0 : info.PreviousListColumn != -1)) return null;
+                    if (info?.ListDepth != container.ListDepth || info.QuoteDepth != container.Quotes) return null;
                 }
                 else if (info?.QuoteDepth != block.Decoration.Level || info.ListDepth != 0) return null;
             }
@@ -1829,8 +1827,11 @@ public sealed partial class LatexEditor
             string ContinueParagraph(string value)
             {
                 if (!nested || !value.AsSpan().ContainsAny('\r', '\n')) return value;
-                var prefix = block.Decoration.Container?.Continuation ??
-                    _document.GetText(block.First.Offset, TablePrefix(block, block.First));
+                // A neighboring item may have a different marker width (9. vs 10.).
+                var first = before ? line : TableNeighbor(block.First, true);
+                var prefix = block.Decoration.Container != null && first != null
+                    ? MarkdownBlockContainer.Continue(_document.GetText(first.Offset, ProseStart(first) - first.Offset))
+                    : _document.GetText(block.First.Offset, TablePrefix(block, block.First));
                 return value.ReplaceLineEndings(TextUtilities.GetNewLineFromDocument(_document, block.First.LineNumber) + prefix);
             }
 

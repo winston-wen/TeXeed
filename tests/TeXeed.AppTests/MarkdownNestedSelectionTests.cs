@@ -15,10 +15,21 @@ internal static partial class Program
             ("quote", "> ", "> ", ">", "\n"),
             ("ordered", "1. ", "   ", "", "\n"),
             ("deep", "- Parent\n  1. ", "     ", "", "\n"),
-            ("double", "> > ", "> > ", "> >", "\r\n") })
+            ("double", "> > ", "> > ", "> >", "\r\n"),
+            ("siblings", "- ", "  ", "", "\n"),
+            ("digits", "9. ", "    ", "", "\r\n"),
+            ("nested-items", "- Parent\n  1. ", "     ", "", "\n") })
         {
-            var source = string.Join(nl, "Intro", "", lead + "List", gap, indent + "| A | B |",
-                indent + "|---|---|", indent + "| Alpha | Bravo |", gap, indent + "Next", "", "End");
+            var (marker, next) = name switch
+            {
+                "siblings" => ("- ", "- "),
+                "digits" => ("10. ", "11. "),
+                "nested-items" => ("  2. ", "  3. "),
+                _ => (indent, indent)
+            };
+            var between = name == "siblings" ? nl : nl + gap + nl;
+            var source = "Intro" + nl + nl + lead + "List" + between + marker + "| A | B |" + nl +
+                indent + "|---|---|" + nl + indent + "| Alpha | Bravo |" + between + next + "Next" + nl + nl + "End";
             var path = Path.Combine(output, "selection-" + name + ".md");
             File.WriteAllText(path, source);
             var editor = await OpenMarkdownFixtureAsync(window, path, source);
@@ -49,6 +60,41 @@ internal static partial class Program
                 await SettleMarkdownAsync(window, editor);
                 if (editor.Text != source || editor.Document.UndoStack.CanUndo) throw new Exception(name + " mixed undo " + editor.Text);
             }
+            void CheckMarker(string phase)
+            {
+                var grid = Table();
+                var surface = editor.TextArea.TextView;
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)surface.ActualWidth,
+                    (int)surface.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(surface);
+                var top = grid.TranslatePoint(default, surface);
+                int x = (int)top.X, y = (int)top.Y, height = (int)grid.RowDefinitions[0].ActualHeight;
+                // Compare marker ink to the unselected second header, even while A is highlighted.
+                double Center(int left, int width)
+                {
+                    var rect = new Int32Rect(left, y + 2, width, height - 4);
+                    var pixels = new byte[rect.Width * rect.Height * 4];
+                    bitmap.CopyPixels(rect, pixels, width * 4, 0);
+                    int low = height, high = -1;
+                    for (var i = 0; i < pixels.Length; i += 4)
+                    {
+                        if (Math.Abs(pixels[i + 1] - pixels[1]) < 72) continue;
+                        int row = i / (4 * width);
+                        low = Math.Min(low, row);
+                        high = Math.Max(high, row);
+                    }
+                    if (high < low) throw new Exception($"{name} {phase} missing ink at {left}, {y}");
+                    return (low + high) / 2d;
+                }
+                var delta = Center(x - 35, 34) - Center(x + (int)grid.ColumnDefinitions[1].Offset + 3, 28);
+                Console.WriteLine($"TableMarker,{name},{phase},{delta}");
+                if (Math.Abs(delta) > 2) throw new Exception($"{name} {phase} marker off by {delta}");
+            }
+            if (marker != indent)
+            {
+                Capture(window, Path.Combine(output, name + "-idle.png"));
+                CheckMarker("idle");
+            }
             for (int i = 0; i < 6; i++)
             {
                 Table().FocusCell(0, 0, 1);
@@ -67,6 +113,7 @@ internal static partial class Program
                     throw new Exception($"{name} reverse [{editor.SelectedText}] [{box.SelectedText}]");
                 if (i == 0)
                 {
+                    if (marker != indent) CheckMarker("editing");
                     if (Copy(box) != "t\r\nA") throw new Exception(name + " copy");
                     await Shift(Key.Right);
                     await Shift(Key.Right);
@@ -78,7 +125,7 @@ internal static partial class Program
                     box.RaiseEvent(new DataObjectPastingEventArgs(new DataObject(DataFormats.UnicodeText, "甲\r\n乙"), false, DataFormats.UnicodeText));
                 else box.RaiseEvent(CreateKey(window, Key.Delete, Keyboard.PreviewKeyDownEvent));
                 await SettleMarkdownAsync(window, editor);
-                if (editor.Text != source.Replace("List", i == 5 ? "Lis甲" + nl + indent + "乙" : "Lis").Replace("| A |", "|  |"))
+                if (editor.Text != source.Replace("List", i == 5 ? "Lis甲" + nl + (name == "digits" ? "   " : indent) + "乙" : "Lis").Replace("| A |", "|  |"))
                     throw new Exception(name + " delete " + editor.Text);
                 await Undo();
             }

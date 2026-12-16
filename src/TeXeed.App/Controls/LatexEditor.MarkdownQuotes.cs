@@ -221,8 +221,20 @@ public sealed partial class LatexEditor
                         var label = new FormattedText(text, System.Globalization.CultureInfo.CurrentCulture,
                             FlowDirection.LeftToRight, ReadingTypeface, owner.VisualSize, Brush("EditorForeground"),
                             VisualTreeHelper.GetDpi(view).PixelsPerDip);
-                        drawing.DrawText(label, new Point(owner.BlockIndent(block.Decoration) - label.Width - 6 - view.HorizontalOffset,
-                            visual.VisualTop - view.VerticalOffset));
+                        var top = visual.VisualTop - view.VerticalOffset;
+                        var gap = 6d;
+                        if (block.Decoration.Kind == MarkdownBlockKind.Table &&
+                            block.Preview?.TryGetTarget(out var frame) == true && MountedTable(visual) is { } table)
+                        {
+                            // The action strip occupies the padding above the header.
+                            var header = table.RowDefinitions[0];
+                            // Match the line box inside the cell, above its bottom rule.
+                            top += frame.Padding.Top + header.Offset + (header.ActualHeight - 1 - AiChatTypography.LineHeight) / 2;
+                            // The bullet sits lower than digits in the reading face.
+                            top -= owner.VisualSize * (text == "•" ? .19 : .11);
+                            gap = owner.VisualSize * .45;
+                        }
+                        drawing.DrawText(label, new Point(owner.BlockIndent(block.Decoration) - label.Width - gap - view.HorizontalOffset, top));
                     }
                     if (line is { CodeLine: > 0 })
                     {
