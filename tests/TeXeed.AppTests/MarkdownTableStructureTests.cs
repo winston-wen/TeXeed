@@ -589,6 +589,50 @@ internal static partial class Program
         Console.WriteLine("PASS: Forward and backward cross-cell selection, copy, delete, replacement and undo.");
     }
 
+    private static async Task CheckTableFormulaPreviewAsync(MainWindow window, string output)
+    {
+        const string original = "正文\r\n\r\n| 项目 | 编号 | 说明 |\r\n| :--- | :---: | ---: |\r\n| 左\\|右 | 1 | $x^2$ |\r\n| [链接](a.md) | 2 | 文字 |\r\n\r\n后文";
+        var path = Path.Combine(output, "table-preview.md");
+        File.WriteAllText(path, original);
+        var editor = await OpenMarkdownFixtureAsync(window, path, original);
+        editor.CaretOffset = 1;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        MarkdownTableEditor Table() => Descendants<MarkdownTableEditor>(editor).Single();
+        UIElement PreviewAt(int index) => ((Border)Table().Children[index]).Child;
+        var previews = Enumerable.Range(0, 9).Select(PreviewAt).ToArray();
+        for (int index = 0; index < previews.Length; index++)
+        {
+            Table().FocusCell(index / 3, index % 3);
+            await SettleMarkdownAsync(window, editor);
+        }
+        Keyboard.Focus(editor.TextArea);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != original || previews.Where((view, i) => !ReferenceEquals(view, PreviewAt(i))).Any())
+            throw new Exception("Navigating unedited cells rebuilt text, formula or link previews");
+        async Task CheckFormulaPreview(string stage)
+        {
+            await WaitForMarkdownAssetsAsync(window, editor);
+            if (!Descendants<ChatFormula>(PreviewAt(5)).Any(f => f.Source == "x^2" && f.Asset != null && f.IsVisible))
+                throw new Exception($"Missing rendered formula after {stage}");
+            Capture(window, Path.Combine(output, $"table-preview-{stage}.png"));
+        }
+        await CheckFormulaPreview("navigation");
+        Table().FocusCell(1, 2);
+        await SettleMarkdownAsync(window, editor);
+        ((TextBox)PreviewAt(5)).Text = "改为正文";
+        await SettleMarkdownAsync(window, editor);
+        await SendMarkdownArrow(window, editor, Key.Home, control: true);
+        if (PreviewAt(5) is not TextBlock { Text: "改为正文" } || editor.Text != original.Replace("$x^2$", "改为正文"))
+            throw new Exception("The previous formula survived a cell edit");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != original || PreviewAt(5) is TextBlock { Text: "改为正文" })
+            throw new Exception("Undo left a stale text preview");
+        await CheckFormulaPreview("undo");
+        Console.WriteLine("PASS: unedited table previews reused, active cell edit and undo refreshed.");
+    }
+
     private static async Task CheckTableStructureAsync(MainWindow window, string output)
     {
         var path = Path.Combine(Directory.CreateDirectory(Path.Combine(output, "table-fixture")).FullName, "table.md");

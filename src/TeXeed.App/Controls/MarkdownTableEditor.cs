@@ -26,6 +26,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     private MarkdownTableLayout _layout;
     private TextBox? _sourceEditor;
     private Cell? _activeCell;
+    private UIElement? _activePreview;
     private bool _updating;
     private (Cell Cell, Point Point)? _press;
 
@@ -118,12 +119,18 @@ internal sealed partial class MarkdownTableEditor : Grid
             var next = layout.Rows[cell.Row].Cells[cell.Column];
             var prior = old.Rows[cell.Row].Cells[cell.Column];
             cell.Container.Cursor = next.CanEdit ? Cursors.IBeam : null;
+            var changed = prior.Text != next.Text || prior.Markdown != next.Markdown;
             if (ReferenceEquals(cell, _activeCell))
             {
+                if (changed)
+                {
+                    _activePreview = null;
+                    cell.PreviewView = null;
+                }
                 if (!_updating && _sourceEditor is { } editor && prior.Text != next.Text && editor.Text != next.Text)
                     SetInput(editor, next.Text);
             }
-            else if (prior.PreviewText != next.PreviewText || prior.Text != next.Text)
+            else if (changed)
                 cell.Container.Child = Preview(cell);
         }
     }
@@ -387,7 +394,9 @@ internal sealed partial class MarkdownTableEditor : Grid
         input.FontFamily = useCode ? _codeFace.FontFamily : _font;
         input.FontSize = useCode ? _codeSize : _fontSize;
         if (useCode) input.FontWeight = _codeFace.Weight;
-        cell.PreviewView = null;
+        // The shared editor displaces just one preview. Keep its measured
+        // content until a source change invalidates it, including during undo.
+        _activePreview = cell.Container.Child;
         SetInput(input, source);
         cell.Container.Child = input;
         SetCellAppearance(cell, true);
@@ -687,7 +696,9 @@ internal sealed partial class MarkdownTableEditor : Grid
         if (hide) HideTools();
         if (_activeCell is not { } cell) return;
         _activeCell = null;
-        cell.Container.Child = Preview(cell);
+        var preview = _activePreview;
+        _activePreview = null;
+        cell.Container.Child = preview ?? Preview(cell);
         SetCellAppearance(cell, false);
     }
 

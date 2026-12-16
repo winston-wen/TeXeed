@@ -162,6 +162,7 @@ internal static partial class Program
                         // Display editing verifies actual TeX output and needs the
                         // same latex and dvisvgm tools as long-formula rendering.
                         await CheckFormulaEditingAsync(window, output);
+                        await CheckTableFormulaPreviewAsync(window, output);
                     }
                     await CloseAndObserveAsync(window, "Markdown formulas"); result = 0; return;
                 }
