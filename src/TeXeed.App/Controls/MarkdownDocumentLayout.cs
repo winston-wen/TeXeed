@@ -33,6 +33,7 @@ internal readonly record struct MarkdownHeading(int Line, int Level, string Titl
 internal sealed class MarkdownDocumentLayout
 {
     internal const string ListIndent = "\u200b";
+    internal const string CodePadding = "\u00a0";
     internal const string QuoteIndent = "\u3000\u3000\u3000";
     internal static readonly MarkdownPipeline Pipeline = CreatePipeline();
 
@@ -504,11 +505,14 @@ internal sealed class MarkdownDocumentLayout
         private void AddDelimited(int start, int end, int delimiter, MarkdownInlineKind kind, string? value = null)
         {
             if (delimiter <= 0 || end - start <= delimiter * 2) return;
-            AddInline(start, start + delimiter, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);
+            // Use the two existing marker positions for preview spacing, keeping
+            // both the source and the caret stops unchanged.
+            var padding = kind == MarkdownInlineKind.Code ? CodePadding : null;
+            AddInline(start, start + delimiter, MarkdownInlineKind.Hidden, padding, start, end);
             if (kind is MarkdownInlineKind.Code or MarkdownInlineKind.Link)
                 AddInline(start + delimiter, end - delimiter, kind, value, start, end);
             else AddInline(start + delimiter, end - delimiter, kind, value);
-            AddInline(end - delimiter, end, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);
+            AddInline(end - delimiter, end, MarkdownInlineKind.Hidden, padding, start, end);
         }
 
         private void AddInline(int start, int end, MarkdownInlineKind kind, string? value = null,

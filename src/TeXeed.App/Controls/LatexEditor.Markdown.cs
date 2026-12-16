@@ -2316,7 +2316,7 @@ public sealed partial class LatexEditor
                     if (position < startOffset) continue;
                     var code = item.Kind == MarkdownInlineKind.Code;
                     if (!item.IsReplacement && !code) continue;
-                    if (code ? !NeedsCodeWrapping(item) : Reveals(_line, item, owner._caret)) continue;
+                    if (!code && Reveals(_line, item, owner._caret)) continue;
                     _item = item;
                     return position;
                 }
@@ -2351,8 +2351,9 @@ public sealed partial class LatexEditor
                 }
                 return _item switch
                 {
-                    { Kind: MarkdownInlineKind.Code } code => new InlineCodeText(owner._editor, CurrentContext.VisualLine, code.Length),
-                    { Kind: MarkdownInlineKind.Hidden } item => new HiddenMarker(item.Length),
+                    { Kind: MarkdownInlineKind.Code } code => new InlineCodeText(owner._editor, CurrentContext.VisualLine,
+                        code.Length, NeedsCodeWrapping(code), Reveals(_line!, code, owner._caret)),
+                    { Kind: MarkdownInlineKind.Hidden } item => new HiddenMarker(item.Length, item.Value == MarkdownDocumentLayout.CodePadding, item.Start == item.RevealStart),
                     { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.QuoteIndent } indent => new QuoteIndentElement(indent.Length),
                     { Kind: MarkdownInlineKind.Marker or MarkdownInlineKind.Task } item
                         when _line is { ListDepth: > 0 } && item.Start == _line.LayoutOffset =>
@@ -2367,49 +2368,90 @@ public sealed partial class LatexEditor
 
         // Keep one editable AvalonEdit span and its UTF-16 offsets. Only the
         // formatter gets grapheme-sized runs, so identifiers can fill a partial row.
-        private sealed class InlineCodeText(LatexEditor editor, VisualLine line, int length) : VisualLineText(line, length)
+        private sealed class InlineCodeText(LatexEditor editor, VisualLine line, int length, bool grid, bool editing) : VisualLineText(line, length)
         {
             private string? _text;
             private static readonly string[] Ascii = Enumerable.Range(32, 95).Select(i => ((char)i).ToString()).ToArray();
 
             // Glyph bounds are stable for the lifetime of this formatted line.
             // Reuse them when only the outer viewport offset changes.
-            private List<Rect>? _background;
+            private Rect _first;
+            private List<Rect>? _continuations;
 
             internal void DrawBackground(DrawingContext drawing, Brush fill, Vector scroll)
             {
                 var visual = ParentVisualLine;
-                if (_background == null)
+                if (_first.Width == 0)
                 {
-                    _background = [];
                     var column = 0;
                     double y = 0;
-                    foreach (var row in visual.TextLines)
+                    var rows = visual.TextLines;
+                    var em = TextRunProperties.FontRenderingEmSize;
+                    // Code-only rows have a shorter ascent than mixed prose.
+                    double Center(TextLine line) => line.Baseline - Math.Min(em * .45, line.Height * .285);
+                    for (int i = 0; i < rows.Count; i++)
                     {
+                        var row = rows[i];
                         int start = Math.Max(VisualColumn, column);
                         int end = Math.Min(VisualColumn + VisualLength, column + row.Length);
                         if (end > start)
                         {
                             var left = row.GetDistanceFromCharacterHit(new CharacterHit(start, 0));
                             var right = row.GetDistanceFromCharacterHit(new CharacterHit(end - 1, 1));
-                            var em = TextRunProperties.FontRenderingEmSize;
-                            var height = Math.Min(row.Height, em * 1.6);
-                            var top = Math.Clamp(row.Baseline - em * 1.15, 0, row.Height - height);
-                            _background.Add(new Rect(Math.Min(left, right), y + top, Math.Abs(right - left), height));
+                            // Keep a two-DIP gap centered between adjacent rows,
+                            // even when only one of them contains Chinese prose.
+                            var center = Center(row);
+                            var half = em * .68;
+                            var top = center - half;
+                            var bottom = center + half;
+                            if (i > 0)
+                                top = Math.Max(top, (center + Center(rows[i - 1]) - rows[i - 1].Height) / 2 + 1);
+                            if (i + 1 < rows.Count)
+                                bottom = Math.Min(bottom, (center + row.Height + Center(rows[i + 1])) / 2 - 1);
+                            if (start == VisualColumn && start > column && RelativeTextOffset > 0)
+                                left = editing ? left - em * .22 : row.GetDistanceFromCharacterHit(new CharacterHit(start - 1, 0));
+                            if (end == VisualColumn + VisualLength && end < column + row.Length &&
+                                RelativeTextOffset + DocumentLength < visual.FirstDocumentLine.Length)
+                                right = editing ? right + em * .22 : row.GetDistanceFromCharacterHit(new CharacterHit(end, 1));
+                            var rect = new Rect(Math.Min(left, right), y + top, Math.Abs(right - left), bottom - top);
+                            if (_first.Width == 0) _first = rect;
+                            else (_continuations ??= []).Add(rect);
                         }
                         column += row.Length;
                         if (column >= VisualColumn + VisualLength) break;
                         y += row.Height;
                     }
                 }
-                foreach (var rect in _background)
-                    drawing.DrawRoundedRectangle(fill, null, Rect.Offset(rect, -scroll.X, visual.VisualTop - scroll.Y), 3, 3);
+                // A round end marks a delimiter. At a soft wrap, keep both
+                // sides of the break square, including every intermediate row.
+                var first = RelativeTextOffset > 0;
+                var last = RelativeTextOffset + DocumentLength < visual.FirstDocumentLine.Length;
+                Paint(_first, first, last && _continuations == null);
+                if (_continuations == null) return;
+                for (var i = 0; i < _continuations.Count; i++)
+                    Paint(_continuations[i], false, last && i == _continuations.Count - 1);
+
+                void Paint(Rect bounds, bool roundLeft, bool roundRight)
+                {
+                    bounds.Offset(-scroll.X, visual.VisualTop - scroll.Y);
+                    if (!roundLeft && !roundRight)
+                    {
+                        drawing.DrawRectangle(fill, null, bounds);
+                        return;
+                    }
+                    var radius = Math.Min(4.5, bounds.Width / 2);
+                    drawing.DrawRoundedRectangle(fill, null, bounds, radius, radius);
+                    if (roundLeft && roundRight) return;
+                    var x = roundLeft ? bounds.Right - radius : bounds.Left;
+                    drawing.DrawRectangle(fill, null, new Rect(x, bounds.Top, radius, bounds.Height));
+                }
             }
 
-            protected override VisualLineText CreateInstance(int length) => new InlineCodeText(editor, ParentVisualLine, length);
+            protected override VisualLineText CreateInstance(int length) => new InlineCodeText(editor, ParentVisualLine, length, grid, editing);
 
             public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context)
             {
+                if (!grid) return base.CreateTextRun(startVisualColumn, context);
                 _text ??= ParentVisualLine.Document.GetText(ParentVisualLine.StartOffset + RelativeTextOffset, DocumentLength);
                 var index = startVisualColumn - VisualColumn;
                 var count = System.Globalization.StringInfo.GetNextTextElementLength(_text, index);
@@ -2482,14 +2524,30 @@ public sealed partial class LatexEditor
             public override bool IsWhitespace(int visualColumn) => true;
         }
 
-        private sealed class HiddenMarker(int length) : VisualLineElement(1, length)
+        private sealed class HiddenMarker(int length, bool codePadding, bool opening) : VisualLineElement(1, length)
         {
             public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) =>
+                codePadding && RelativeTextOffset > 0 && RelativeTextOffset + DocumentLength < context.VisualLine.FirstDocumentLine.Length
+                    ? new PaddingRun(TextRunProperties, opening) :
+                codePadding ? new TextCharacters(MarkdownDocumentLayout.CodePadding, TextRunProperties) :
                 // The outer markers supply the reading font metrics on rows
                 // made entirely of code. Interior markers need no glyph shaping.
                 RelativeTextOffset == 0 || RelativeTextOffset + DocumentLength == context.VisualLine.FirstDocumentLine.Length
                     ? new TextCharacters("\u2060", TextRunProperties)
                     : new TextHidden(1);
+        }
+
+        private sealed class PaddingRun(TextRunProperties props, bool opening) : TextEmbeddedObject
+        {
+            public override LineBreakCondition BreakBefore => opening ? LineBreakCondition.BreakPossible : LineBreakCondition.BreakRestrained;
+            public override LineBreakCondition BreakAfter => opening ? LineBreakCondition.BreakRestrained : LineBreakCondition.BreakPossible;
+            public override bool HasFixedSize => true;
+            public override CharacterBufferReference CharacterBufferReference => new();
+            public override int Length => 1;
+            public override TextRunProperties Properties => props;
+            public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth) => new(4.25, 0, 0);
+            public override Rect ComputeBoundingBox(bool rightToLeft, bool sideways) => Rect.Empty;
+            public override void Draw(DrawingContext drawingContext, Point origin, bool rightToLeft, bool sideways) { }
         }
 
         private sealed class TaskMarker(string text, int length) : FormattedTextElement(text, length)
@@ -2594,7 +2652,6 @@ public sealed partial class LatexEditor
                     case MarkdownInlineKind.Code:
                         props.SetTypeface(owner.SourceFace);
                         props.SetFontRenderingEmSize(owner._editor.FontSize);
-                        if (element is not InlineCodeText) props.SetBackgroundBrush(Brush("PanelBackground"));
                         break;
                     case MarkdownInlineKind.Link:
                         props.SetForegroundBrush(Brush("Accent")); props.SetTextDecorations(TextDecorations.Underline); break;
