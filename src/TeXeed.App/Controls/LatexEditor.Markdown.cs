@@ -1283,7 +1283,10 @@ public sealed partial class LatexEditor
             {
                 var table = new MarkdownTableEditor(layout, width, ReadingFont, VisualSize, SourceFace, _editor.FontSize, Path.GetDirectoryName(_editor.CurrentFilePath),
                     (source, edits, next) => ReplaceTableCells(block, source, edits, next), UndoTable, (key, control) => LeaveBlock(block, key, control),
-                    (source, change) => RestructureTable(block, source, change));
+                    (source, change) => RestructureTable(block, source, change))
+                {
+                    AdjacentProse = before => SelectTableProse(block, before)
+                };
                 preview = new Border { MaxWidth = width, Focusable = false,
                     Padding = new Thickness(0, block.First.PreviousLine is { Length: 0 } ? 12 : 28, 0, 0) };
                 table.SetReadOnly(_editor.IsReadOnly);
@@ -1500,6 +1503,91 @@ public sealed partial class LatexEditor
             return true;
         }
 
+        private MarkdownTableEditor.ProseSelection? SelectTableProse(RichBlock anchor, bool before)
+        {
+            if (!_attached || !Current || anchor.First.IsDeleted ||
+                _lines.GetValueOrDefault(anchor.First)?.Rich is not { } block) return null;
+            var line = AdjacentLine(before ? block.First : block.Last, before);
+            if (line is not { Length: > 0 } ||
+                _lines.GetValueOrDefault(line) is { Rich: not null } or { Code: true }) return null;
+            var version = _document.Version;
+            var text = _document.GetText(line);
+            var start = line.Offset;
+            var edge = before ? line.EndOffset : start;
+            var area = _editor.TextArea;
+            ICSharpCode.AvalonEdit.Editing.Selection? owned = null;
+            bool Valid() => _attached && Current && _document.Version == version;
+
+            int? Hit(MouseEventArgs e)
+            {
+                if (!Valid() || _view.GetPosition(e.GetPosition(_view) + _view.ScrollOffset) is not { } pos)
+                    return null;
+                return pos.Line == line.LineNumber ? Math.Clamp(pos.Column - 1, 0, text.Length) : null;
+            }
+
+            var background = area.SelectionBrush;
+            var foreground = area.SelectionForeground;
+            var tint = Brush("TextSelectionBackground");
+            var ink = Brush("TextSelectionForeground");
+            void Highlight(int offset)
+            {
+                if (!Valid()) return;
+                var end = start + offset;
+                // The first keyboard step crosses only the separator. Do not
+                // invalidate the text layer until a prose glyph is selected.
+                if (end == edge && owned == null) return;
+                if (owned == null)
+                {
+                    area.SelectionBrush = tint;
+                    area.SelectionForeground = ink;
+                }
+                area.Caret.Offset = end;
+                area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, edge, end);
+                owned = area.Selection;
+                area.Caret.BringCaretToView();
+            }
+
+            void Clear()
+            {
+                if (ReferenceEquals(area.Selection, owned)) area.ClearSelection();
+                if (ReferenceEquals(area.SelectionBrush, tint)) area.SelectionBrush = background;
+                if (ReferenceEquals(area.SelectionForeground, ink)) area.SelectionForeground = foreground;
+            }
+
+            void Collapse(int offset)
+            {
+                if (!Valid()) return;
+                area.Focus();
+                _editor.Select(start + offset, 0);
+                area.Caret.BringCaretToView();
+            }
+
+            void Replace(int offset, TableChange change, string inserted)
+            {
+                if (!Valid() || _editor.IsReadOnly) return;
+                int tableStart = block.First.Offset;
+                int from = before ? start + offset : start;
+                int count = Math.Abs(start + offset - edge);
+                area.Focus();
+                area.ClearSelection();
+                // Apply both parts from the end of the document, preserving
+                // the separators and every cell outside the selected range.
+                ChangeTable(() =>
+                {
+                    using var update = _document.RunUpdate();
+                    if (before && change.Markdown != block.Source)
+                        _document.Replace(tableStart, block.Source.Length, change.Markdown);
+                    if (count > 0 || inserted.Length > 0) _document.Replace(from, count, inserted);
+                    if (!before && change.Markdown != block.Source)
+                        _document.Replace(tableStart, block.Source.Length, change.Markdown);
+                });
+                if (before) _editor.CaretOffset = from + inserted.Length;
+                else FocusTableChange(tableStart, change);
+            }
+
+            return new(text, before, Hit, Highlight, Clear, Collapse, Replace);
+        }
+
         private void RestructureTable(RichBlock anchor, string source, TableChange change)
         {
             if (!_attached || !Current || _editor.IsReadOnly || anchor.First.IsDeleted ||
@@ -1512,7 +1600,11 @@ public sealed partial class LatexEditor
             _editor.TextArea.Focus();
             _editor.TextArea.ClearSelection();
             ChangeTable(() => _document.Replace(start, length, change.Markdown));
-            start += prefix;
+            FocusTableChange(start + prefix, change);
+        }
+
+        private void FocusTableChange(int start, TableChange change)
+        {
             if (change.Markdown.Length == 0) { _editor.CaretOffset = start; return; }
             FocusInsertedBlock(start, preview =>
             {

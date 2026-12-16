@@ -633,6 +633,127 @@ internal static partial class Program
         Console.WriteLine("PASS: unedited table previews reused, active cell edit and undo refreshed.");
     }
 
+    private static async Task CheckTableBoundaryAsync(MainWindow window, string output)
+    {
+        const string source = "Intro\r\n\r\n| Head1 | Head2 | Head3 |\r\n| --- | --- | --- |\r\n" +
+            "| Golf seven | Hotel eight | India nine |\r\n\r\nEnd";
+        var path = Path.Combine(output, "boundary.md");
+        File.WriteAllText(path, source);
+        var editor = await OpenMarkdownFixtureAsync(window, path, source);
+        MarkdownTableEditor Table() => Descendants<MarkdownTableEditor>(editor).Single();
+        async Task<TextBox> Start(int row, int column, int offset)
+        {
+            Table().FocusCell(row, column);
+            await SettleMarkdownAsync(window, editor);
+            var box = (TextBox)Keyboard.FocusedElement;
+            box.CaretIndex = offset;
+            return box;
+        }
+        Task Extend(Key key, bool word = false) => SendMarkdownArrow(window, editor, key, shift: true, control: word);
+        string? Copy(TextBox input)
+        {
+            string? copied = null;
+            void Intercept(object sender, DataObjectCopyingEventArgs e)
+            {
+                e.CancelCommand();
+                copied = e.DataObject.GetData(DataFormats.UnicodeText) as string;
+            }
+            DataObject.AddCopyingHandler(input, Intercept);
+            DataObject.AddCopyingHandler(Table(), Intercept);
+            try { ApplicationCommands.Copy.Execute(null, input); }
+            finally
+            {
+                DataObject.RemoveCopyingHandler(input, Intercept);
+                DataObject.RemoveCopyingHandler(Table(), Intercept);
+            }
+            return copied;
+        }
+        async Task Remove(TextBox input, Key key, string first, string last)
+        {
+            input.RaiseEvent(CreateKey(window, key, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (!editor.Text.StartsWith(first) || !editor.Text.EndsWith(last) ||
+                !editor.Text.Contains("| --- | --- | --- |") || Table().Source.Count(c => c == '|') != 12)
+                throw new Exception($"Table boundary deletion {editor.Text}");
+            editor.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != source || editor.Document.UndoStack.CanUndo)
+                throw new Exception("Table and prose did not undo together");
+        }
+
+        var input = await Start(1, 1, 6);
+        for (var step = 0; step < 4; step++) await Extend(Key.Right, true);
+        var before = GC.GetTotalAllocatedBytes(true);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        await Extend(Key.Right, true);
+        await Extend(Key.Right);
+        watch.Stop();
+        var bytes = GC.GetTotalAllocatedBytes(true) - before;
+        var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+        var copy = Copy(input);
+        Console.WriteLine($"TableBoundary,{watch.Elapsed.TotalMilliseconds:F3},{bytes},{visible},{copy == "eight\tIndia nine\r\nE"}");
+        Capture(window, Path.Combine(output, "boundary-after.png"));
+        if (copy != "eight\tIndia nine\r\nE" || editor.Text != source) throw new Exception($"Forward copy [{copy}]");
+        await Extend(Key.Left);
+        await Extend(Key.Left);
+        if (Copy(input) != "eight\tIndia nine") throw new Exception("Did not retract to last cell");
+        await Extend(Key.Right);
+        await Extend(Key.Right);
+        await Remove(input, Key.Delete, "Intro\r\n\r\n| Head1 | Head2 | Head3 |", "\r\n\r\nnd");
+        input = await Start(0, 1, 1);
+        for (var step = 0; step < 4; step++) await Extend(Key.Left, true);
+        await Extend(Key.Left);
+        Capture(window, Path.Combine(output, "boundary-before.png"));
+        if (Copy(input) != "o\r\nHead1\tH") throw new Exception($"Backward copy [{Copy(input)}]");
+        await Remove(input, Key.Back, "Intr\r\n\r\n|", "India nine |\r\n\r\nEnd");
+        input = await Start(1, 2, 5);
+        await Extend(Key.Right, true);
+        await Extend(Key.Right, true);
+        await Extend(Key.Right, true);
+        await Extend(Key.Right);
+        if (Copy(input) != " nine\r\nE") throw new Exception($"Last cell copy [{Copy(input)}]");
+        SendUnicodeInput(GetFocus(), 0x0102, 'X', 1);
+        await SettleMarkdownAsync(window, editor);
+        if (!editor.Text.Contains("IndiaX") || !editor.Text.EndsWith("\r\n\r\nnd")) throw new Exception(editor.Text);
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("Replacement undo lost source");
+        input = await Start(0, 0, 1);
+        await Extend(Key.Left);
+        await Extend(Key.Left);
+        await Extend(Key.Left);
+        var paste = new DataObjectPastingEventArgs(new DataObject(DataFormats.UnicodeText, "甲\r\n乙"), false, DataFormats.UnicodeText);
+        input.RaiseEvent(paste);
+        await SettleMarkdownAsync(window, editor);
+        if (!paste.CommandCancelled || editor.Text != source.Replace("Intro", "Intr甲\r\n乙").Replace("Head1", "ead1") ||
+            !editor.TextArea.IsKeyboardFocused || editor.CaretOffset != "Intr甲\r\n乙".Length)
+            throw new Exception("Paste into preceding paragraph " + editor.Text);
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("Paste undo lost source");
+        var view = editor.TextArea.TextView;
+        var background = editor.TextArea.SelectionBrush;
+        foreach (var beforeTable in new[] { false, true })
+        {
+            input = await Start(beforeTable ? 0 : 1, 1, beforeTable ? 1 : 6);
+            var box = input.GetRectFromCharacterIndex(input.CaretIndex);
+            var begin = input.TranslatePoint(new Point(box.X + .25, box.Y + box.Height / 2), Table());
+            var dest = beforeTable ? 4 : source.Length - 2;
+            var location = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(
+                editor.Document.GetLocation(dest)), ICSharpCode.AvalonEdit.Rendering.VisualYPosition.LineMiddle) - view.ScrollOffset;
+            var stop = view.TranslatePoint(location, Table());
+            await MarkdownDragAsync(window, Table(), begin, stop - begin, null, steps: 12);
+            await SettleMarkdownAsync(window, editor);
+            var expected = beforeTable ? "o\r\nHead1\tH" : "eight\tIndia nine\r\nE";
+            if (Copy(input) != expected || editor.SelectedText != (beforeTable ? "o" : "E"))
+                throw new Exception($"Drag {beforeTable} selected [{Copy(input)}], prose [{editor.SelectedText}]");
+            await SendMarkdownArrow(window, editor, beforeTable ? Key.Left : Key.Right);
+            if (!editor.TextArea.IsKeyboardFocused || editor.CaretOffset != dest || editor.SelectionLength != 0 ||
+                !ReferenceEquals(background, editor.TextArea.SelectionBrush) || editor.Text != source)
+                throw new Exception($"Collapse {beforeTable} missed {dest}, got {editor.CaretOffset}");
+        }
+    }
+
     private static async Task CheckTableWordSelectionAsync(MainWindow window, string output)
     {
         const string source = "Intro\n\n| Head1 | Head2 | Head3 |\n| --- | --- | --- |\n" +

@@ -41,7 +41,8 @@ internal sealed partial class MarkdownTableLayout
     private TableChange? ReplaceSelection(TableTextRange range, string inserted, out MarkdownTableLayout? parsed)
     {
         parsed = null;
-        if (range.First < 0 || range.Last <= range.First || range.Last >= Rows.Count * Columns.Count ||
+        if (range.First < 0 || range.Last < range.First ||
+            range.First == range.Last && range.Start > range.End || range.Last >= Rows.Count * Columns.Count ||
             (uint)range.Start > AtIndex(range.First).Text.Length || (uint)range.End > AtIndex(range.Last).Text.Length ||
             Rows.Any(r => r.SourceCellCount > Columns.Count)) return null;
 
@@ -53,6 +54,7 @@ internal sealed partial class MarkdownTableLayout
         var right = opening + last[end..];
         var caret = MarkdownTableBreaks.Expand(left.TrimStart(' ', '\t')).Length;
         left += closing;
+        if (range.First == range.Last) left += right;
         var result = new StringBuilder(Source.Length);
         var offset = 0;
         for (int i = range.First; i <= range.Last; i++)

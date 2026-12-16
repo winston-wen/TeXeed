@@ -1,0 +1,10 @@
+version,run,total_ms,allocated_bytes,visible_controls,copied_prose
+0.7.99,e,30.483,29840,67,False
+initial,e,110.212,144248,67,True
+initial,f,94.277,144328,67,True
+0.7.99,f,47.213,29840,67,False
+0.7.99,g,31.013,29720,67,False
+initial,g,92.760,144248,67,True
+0.7.100,h,79.823,107208,67,True
+0.7.100,i,47.185,107168,67,True
+0.7.100,j,47.458,107168,67,True

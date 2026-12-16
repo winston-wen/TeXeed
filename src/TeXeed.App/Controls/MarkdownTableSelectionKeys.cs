@@ -18,12 +18,46 @@ internal sealed partial class MarkdownTableEditor
     {
         CancelTracking();
         if (_endCell is { } target) Activate(target);
+        else ClearRange();
         _sourceEditor!.SelectAll();
         _localAnchor = 0;
     }
 
     private bool HandleRangeKey(Cell current, TextBox input, Key key, ModifierKeys modifiers)
     {
+        if (_prose is { } prose && key is Key.Left or Key.Right)
+        {
+            bool towards = (key == Key.Left) == prose.Before;
+            if (modifiers == ModifierKeys.None)
+            {
+                var origin = _rangeAnchor;
+                ClearRange();
+                if (towards) prose.Collapse(prose.Offset);
+                else input.CaretIndex = origin;
+                return true;
+            }
+            if (modifiers == ModifierKeys.Shift || modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+            {
+                if (!towards && prose.Offset == prose.Edge)
+                {
+                    ReleaseProse();
+                    if (_endCell == null)
+                    {
+                        var origin = _rangeAnchor;
+                        ClearRange();
+                        _localAnchor = origin;
+                    }
+                }
+                else if (key == Key.Left ? prose.Offset > 0 : prose.Offset < prose.Text.Length)
+                {
+                    prose.Offset = StepText(prose.Text, prose.Offset, key == Key.Left, modifiers.HasFlag(ModifierKeys.Control));
+                    prose.Highlight(prose.Offset);
+                }
+                return true;
+            }
+        }
+        if (_prose != null && key is Key.Home or Key.End or Key.PageUp or Key.PageDown) ClearRange();
+        if (_prose != null && key is Key.Up or Key.Down or Key.Left or Key.Right) ReleaseProse();
         if (modifiers == (ModifierKeys.Control | ModifierKeys.Alt) && key is Key.Left or Key.Right)
         {
             // Jump outside the selection in reading order. A selection ending
@@ -93,21 +127,19 @@ internal sealed partial class MarkdownTableEditor
         }
         if (!vertical && (backward ? offset > 0 : offset < text.Length))
         {
-            if (word && WordBoundary(text, offset, backward) is int boundary)
-                offset = boundary;
-            // Stop on grapheme boundaries, including CRLF and emoji sequences.
-            else if (backward)
-            {
-                var starts = StringInfo.ParseCombiningCharacters(text);
-                int i = Array.BinarySearch(starts, offset);
-                offset = starts[(i < 0 ? ~i : i) - 1];
-            }
-            else offset += StringInfo.GetNextTextElementLength(text.AsSpan(offset));
+            offset = StepText(text, offset, backward, word);
         }
         else
         {
             b += backward ? -1 : 1;
-            if ((uint)b >= _cells.Count) return true;
+            if ((uint)b >= _cells.Count)
+            {
+                if (!vertical && AdjacentProse?.Invoke(backward) is { } outside)
+                {
+                    ExtendIntoProse(input, a, anchor, outside, outside.Edge);
+                }
+                return true;
+            }
             var target = _cells[b];
             if (b != a) PrepareEndpoint(a, target, null);
             // Vertical extension follows reading order. At a row boundary the
@@ -131,6 +163,32 @@ internal sealed partial class MarkdownTableEditor
             _endCell!.Container.BringIntoView();
         }
         return true;
+    }
+
+    internal sealed record ProseSelection(string Text, bool Before, Func<MouseEventArgs, int?> Hit, Action<int> Highlight, Action Clear,
+        Action<int> Collapse, Action<int, TableChange, string> Replace)
+    {
+        internal int Edge => Before ? Text.Length : 0;
+        internal int Offset { get; set; } = Before ? Text.Length : 0;
+    }
+
+    internal Func<bool, ProseSelection?>? AdjacentProse { get; init; }
+    private ProseSelection? _prose;
+
+    private void ReleaseProse()
+    {
+        var outside = _prose;
+        _prose = null;
+        outside?.Clear();
+    }
+
+    private static int StepText(string text, int offset, bool backward, bool word)
+    {
+        if (word && WordBoundary(text, offset, backward) is int boundary) return boundary;
+        if (!backward) return offset + StringInfo.GetNextTextElementLength(text.AsSpan(offset));
+        var starts = StringInfo.ParseCombiningCharacters(text);
+        int i = Array.BinarySearch(starts, offset);
+        return starts[(i < 0 ? ~i : i) - 1];
     }
 
     // The moving end can be a rendered cell with no TextBox. Use the same

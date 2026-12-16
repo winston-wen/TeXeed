@@ -429,7 +429,7 @@ internal sealed partial class MarkdownTableEditor : Grid
         {
             if (_selection == null || string.IsNullOrEmpty(e.Text)) return;
             e.Handled = true;
-            ReplaceRange(MarkdownTableBreaks.Paste(e.Text).ReplaceLineEndings(""));
+            ReplaceRange(_prose?.Before == true ? e.Text : MarkdownTableBreaks.Paste(e.Text).ReplaceLineEndings(""));
         };
         CommandManager.AddPreviewExecutedHandler(input, RangeCommand);
         CommandManager.AddPreviewCanExecuteHandler(input, (_, e) =>
@@ -445,9 +445,9 @@ internal sealed partial class MarkdownTableEditor : Grid
             if (_selection is { } range)
             {
                 e.CancelCommand();
-                if (grid != null) ApplyRangeChange(_layout.PasteGrid(range, grid));
+                if (grid != null && _prose == null) ApplyRangeChange(_layout.PasteGrid(range, grid));
                 else if (e.DataObject.GetData(DataFormats.UnicodeText) is string selected)
-                    ReplaceRange(MarkdownTableBreaks.Paste(selected).ReplaceLineEndings(""));
+                    ReplaceRange(_prose?.Before == true ? selected : MarkdownTableBreaks.Paste(selected).ReplaceLineEndings(""));
                 return;
             }
             if (grid != null && _activeCell is { } cell &&
@@ -515,7 +515,7 @@ internal sealed partial class MarkdownTableEditor : Grid
         if (Keyboard.Modifiers == ModifierKeys.Control && key is Key.B or Key.I or Key.U && sender is TextBox formatting)
         {
             e.Handled = true;
-            if (!e.IsRepeat) ToggleEmphasis(current, formatting, key);
+            if (!e.IsRepeat && _prose == null) ToggleEmphasis(current, formatting, key);
             return;
         }
         if (sender is TextBox editor && HandleRangeKey(current, editor, key, Keyboard.Modifiers))

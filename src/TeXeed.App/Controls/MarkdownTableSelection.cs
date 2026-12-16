@@ -83,9 +83,15 @@ internal sealed partial class MarkdownTableEditor
         if (_anchor != null && point == _lastPointer) { e.Handled = true; return; }
         _lastPointer = point;
         var target = CellAt(point);
+        var before = point.Y < 0;
+        if (_prose != null && before != _prose.Before) ReleaseProse();
+        var prose = before || point.Y >= ActualHeight
+            ? _prose ?? AdjacentProse?.Invoke(before) : null;
+        var hit = prose?.Hit(e);
+        if (hit == null) ReleaseProse();
         if (_anchor == null)
         {
-            if (_activeCell == press.Cell && target == press.Cell) return;
+            if (hit == null && _activeCell == press.Cell && target == press.Cell) return;
             var origin = PreviewOffset(press.Cell, press.Point);
             if (!CaptureMouse()) return;
             if (_activeCell != press.Cell) Activate(press.Cell);
@@ -94,6 +100,11 @@ internal sealed partial class MarkdownTableEditor
         }
         e.Handled = true;
         var input = _sourceEditor!;
+        if (hit is int position)
+        {
+            ExtendIntoProse(input, Index(press.Cell), _anchor.Value, prose!, position);
+            return;
+        }
         if (target == press.Cell)
         {
             ClearRange();
@@ -111,6 +122,32 @@ internal sealed partial class MarkdownTableEditor
             offset = HitEndpoint(e.GetPosition(other));
         }
         PaintRange(input, _anchor.Value, a, Index(target), offset.Value);
+    }
+
+    private void ExtendIntoProse(TextBox input, int origin, int anchor, ProseSelection prose, int position)
+    {
+        if (_prose != prose)
+        {
+            var last = prose.Before ? 0 : _cells.Count - 1;
+            if (last == origin)
+            {
+                ClearRange();
+                _rangeAnchor = anchor;
+                var start = prose.Before ? 0 : anchor;
+                var end = prose.Before ? anchor : input.Text.Length;
+                input.Select(start, end - start);
+                input.CaretBrush = Brushes.Transparent;
+                _selection = new(origin, SourceIndex(input.Text, start), origin, SourceIndex(input.Text, end));
+            }
+            else
+            {
+                PrepareEndpoint(origin, _cells[last], null);
+                PaintRange(input, anchor, origin, last, prose.Before ? 0 : _endSource.Length);
+            }
+            _prose = prose;
+        }
+        prose.Offset = position;
+        prose.Highlight(position);
     }
 
     private int HitEndpoint(Point point)
@@ -243,6 +280,7 @@ internal sealed partial class MarkdownTableEditor
 
     private void ClearRange()
     {
+        ReleaseProse();
         if (_selection is { } range)
         {
             _sourceEditor!.SetResourceReference(TextBox.CaretBrushProperty, "EditorForeground");
@@ -269,7 +307,16 @@ internal sealed partial class MarkdownTableEditor
     private void ReplaceRange(string value)
     {
         if (_selection is not { } range) return;
-        ApplyRangeChange(_layout.ReplaceSelection(range, value));
+        var prose = _prose;
+        var result = _layout.ReplaceSelection(range, prose?.Before == true ? "" : value);
+        if (prose == null || result == null) ApplyRangeChange(result);
+        else
+        {
+            CancelTracking();
+            ClearRange();
+            HideTools();
+            prose.Replace(prose.Offset, result.Value, prose.Before ? value : "");
+        }
     }
 
     private void ApplyRangeChange(TableChange? result)
@@ -296,6 +343,12 @@ internal sealed partial class MarkdownTableEditor
         {
             e.Handled = true;
             var (text, html) = _layout.SelectedContent(range);
+            if (_prose is { } outside)
+            {
+                html = null;
+                text = outside.Before ? outside.Text[outside.Offset..] + "\r\n" + text :
+                    text + "\r\n" + outside.Text[..outside.Offset];
+            }
             if (CopyText(text, html) && e.Command == ApplicationCommands.Cut) ReplaceRange("");
         }
         else if (e.Command == ApplicationCommands.SelectAll)
