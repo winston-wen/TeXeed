@@ -1,0 +1,10 @@
+version,run,fixture,total_ms,allocated_bytes,visible_controls,picture_dip
+0.7.108,g,quoted-picture,3.166,81192,17,536.07
+0.7.109,g,quoted-picture,2.195,95032,17,338.50
+0.7.109,g,nested-picture,3.190,118504,17,321.40
+0.7.108,h,quoted-picture,2.950,81192,17,536.07
+0.7.109,h,quoted-picture,3.302,95032,17,338.50
+0.7.109,h,nested-picture,3.833,118504,17,321.40
+0.7.108,i,quoted-picture,2.874,81192,17,536.07
+0.7.109,i,quoted-picture,2.824,95032,17,338.50
+0.7.109,i,nested-picture,3.932,118504,17,321.40

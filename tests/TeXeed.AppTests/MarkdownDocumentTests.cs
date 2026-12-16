@@ -211,13 +211,29 @@ internal static partial class Program
             var originalWidth = editor.MaxWidth;
             try
             {
+                editor.MaxWidth = 780;
+                await SettleMarkdownAsync(window, editor);
+                var before = GC.GetTotalAllocatedBytes(true);
+                var watch = Stopwatch.StartNew();
                 editor.MaxWidth = 470;
                 await SettleMarkdownAsync(window, editor);
+                watch.Stop();
+                var bytes = GC.GetTotalAllocatedBytes(true) - before;
+                var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
                 var small = Descendants<MarkdownPicture>(editor).Single();
+                Console.WriteLine($"PictureResize,{name},{watch.Elapsed.TotalMilliseconds:F3},{bytes},{visible},{small.ActualWidth:F2}");
                 if (small.ActualWidth >= 536 || Math.Abs(small.ActualWidth - ((Border)small.Parent).ActualWidth) > 1 ||
                     Math.Abs(small.ActualHeight - small.ActualWidth * 60 / 536) > 1)
-                    throw new Exception($"Quoted image resize {small.RenderSize} in {editor.ActualWidth}");
+                    throw new Exception($"Quoted image resize {small.RenderSize} frame={((Border)small.Parent).Width} in {editor.ActualWidth} view={view.ActualWidth}");
                 Capture(window, Path.Combine(output, name + "-narrow.png"));
+                editor.CaretOffset = source.IndexOf("![", StringComparison.Ordinal) + 2;
+                await SettleMarkdownAsync(window, editor);
+                editor.MaxWidth = 780;
+                await SettleMarkdownAsync(window, editor);
+                var expanded = Descendants<MarkdownPicture>(editor).Single();
+                if (Math.Abs(expanded.ActualWidth - 536) > 1 || editor.Text != source)
+                    throw new Exception($"Active image stayed narrow at {expanded.ActualWidth}");
+                editor.CaretOffset = 0;
             }
             finally { editor.MaxWidth = originalWidth; }
             await SettleMarkdownAsync(window, editor);

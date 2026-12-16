@@ -237,7 +237,12 @@ public sealed partial class LatexEditor
             if (Keyboard.Modifiers == ModifierKeys.Control && _markdown?.OpenLink(e.GetPosition(TextArea.TextView)) == true)
                 e.Handled = true;
         };
-        SizeChanged += (_, e) => { if (e.WidthChanged && IsLiveMarkdown) UpdateMarkdownPadding(); };
+        SizeChanged += (_, e) =>
+        {
+            if (!e.WidthChanged || !IsLiveMarkdown) return;
+            UpdateMarkdownPadding();
+            _markdown?.ResizeVisibleBlocks();
+        };
     }
 
     partial void RefreshMarkdownPresentation()
@@ -1262,11 +1267,29 @@ public sealed partial class LatexEditor
                 LeaveBlock(block, key);
         }
 
+        private double BlockIndent(MarkdownBlockDecoration decoration) =>
+            decoration is { Kind: MarkdownBlockKind.Table or MarkdownBlockKind.Math or MarkdownBlockKind.Image, Level: > 0 }
+                ? _lineLayout.Width(decoration.Level) : 0;
+
+        internal void ResizeVisibleBlocks()
+        {
+            // AvalonEdit may have measured the new viewport before ActualWidth
+            // changed. With constant padding there is no second layout pass.
+            if (!_view.VisualLinesValid || !Current) return;
+            var width = PreviewWidth;
+            foreach (var line in _view.VisualLines)
+            {
+                if (_lines.GetValueOrDefault(line.FirstDocumentLine)?.Rich is not { } block ||
+                    block.First != line.FirstDocumentLine || block.Preview?.TryGetTarget(out var frame) != true ||
+                    !frame.IsVisible || frame.MaxWidth == Math.Max(60, width - BlockIndent(block.Decoration))) continue;
+                RenderRich(block);
+            }
+        }
+
         private FrameworkElement RenderRich(RichBlock block)
         {
             var decoration = block.Decoration;
-            double indent = decoration is { Kind: MarkdownBlockKind.Table or MarkdownBlockKind.Math or MarkdownBlockKind.Image, Level: > 0 }
-                ? _lineLayout.Width(decoration.Level) : 0;
+            var indent = BlockIndent(decoration);
             var width = Math.Max(60, PreviewWidth - indent);
             // The source line already indents its wrapped preview while editing.
             var previewLeft = indent > 0 && !block.RevealedAt(_caretLine?.Rich) ? indent : 0;
