@@ -1386,12 +1386,23 @@ internal static partial class Program
                 if (home != start || editor.Text != expected || editor.CaretOffset != expected.IndexOf(target, StringComparison.Ordinal))
                     failures.Add($"{name} Home {home}/{start} Backspace {editor.CaretOffset}: {editor.Text}");
                 if (nl == "\n") Capture(window, Path.Combine(output, $"back-{name}.png"));
-                if (name is "peer" or "ordered" or "middle" && editor.Text == expected)
+                if (name is "nested" or "ordered-child" or "four")
+                {
+                    var tree = Markdig.Markdown.Parse(editor.Text, MarkdownDocumentLayout.Pipeline);
+                    var parent = (Markdig.Syntax.ListItemBlock)((Markdig.Syntax.ListBlock)tree[0])[0];
+                    if (name == "four")
+                        for (var depth = 1; depth < 3; depth++)
+                            parent = (Markdig.Syntax.ListItemBlock)((Markdig.Syntax.ListBlock)parent[1])[0];
+                    if (parent.Count < 2 || parent[1] is not Markdig.Syntax.ParagraphBlock ||
+                        name != "four" && (parent.Count != 3 || parent[2] is not Markdig.Syntax.ListBlock))
+                        failures.Add($"{name} lost parent paragraph or remaining children");
+                }
+                if (name is "peer" or "ordered" or "middle" or "nested" or "ordered-child" && editor.Text == expected)
                 {
                     var previous = editor.Document.GetLineByNumber(1);
                     var next = editor.Document.GetLineByNumber(3);
                     var joinAt = previous.Length;
-                    var firstText = joinAt - (name == "middle" ? 4 : 5);
+                    var firstText = joinAt - (name is "middle" or "nested" or "ordered-child" ? 4 : 5);
                     if (Math.Abs(X(1, firstText + 1) - X(3, editor.CaretOffset - next.Offset + 1)) > 1)
                         failures.Add($"{name} continuation not aligned");
                     editor.CaretOffset = next.EndOffset;
@@ -1408,8 +1419,9 @@ internal static partial class Program
             }
             await ListBack("task", $"- [x] Done{nl}- [ ] Later", $"Done{nl}{nl}- [ ] Later", "Done");
             await ListBack("peer", $"- First{nl}- Second{nl}- Third", $"- First{nl}{nl}  Second{nl}- Third", "Second");
-            await ListBack("nested", $"1. Root{nl}   - Child{nl}   - Other", $"1. Root{nl}2. Child{nl}   - Other", "Child");
-            await ListBack("four", $"- A{nl}  - B{nl}    - C{nl}      1. D", $"- A{nl}  - B{nl}    - C{nl}    - D", "D");
+            await ListBack("nested", $"1. Root{nl}   - Child{nl}   - Other", $"1. Root{nl}{nl}   Child{nl}{nl}   - Other", "Child");
+            await ListBack("ordered-child", $"1. Root{nl}   1. Child{nl}   2. Other", $"1. Root{nl}{nl}   Child{nl}{nl}   2. Other", "Child");
+            await ListBack("four", $"- A{nl}  - B{nl}    - C{nl}      1. D", $"- A{nl}  - B{nl}    - C{nl}{nl}      D", "D");
             await ListBack("ordered", $"10. First{nl}11. Second", $"10. First{nl}{nl}    Second", "Second");
             await ListBack("middle", $"- [x] Done{nl}- [ ] Later", $"- [x] Done{nl}{nl}  Later", "Later");
             await ListBack("solo", "1. Single", "Single", "Single");

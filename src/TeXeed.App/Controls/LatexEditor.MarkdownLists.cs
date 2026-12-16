@@ -52,26 +52,24 @@ public sealed partial class LatexEditor
                         return false;
                     return RemoveJoin(prior.EndOffset, offset);
                 }
-                if (info.PreviousListColumn > 0 || info.ListDepth == 1)
+                var nl = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
+                var before = line.PreviousLine is { } prev && !Blank(prev) ? nl : "";
+                // Keep a nested first item's text under its parent, without a new bullet.
+                var indentText = info.PreviousListColumn == 0 && info.ListDepth > 1
+                    ? LeadingWhitespace(_document.GetText(line.Offset, prefix.Length))
+                    : new string(' ', info.PreviousListColumn);
+                var after = info.PreviousListColumn == 0 &&
+                    line.NextLine is { } nextRow && !Blank(nextRow) ? nl : "";
+                var from = line.Offset;
+                var end = line.EndOffset;
+                using (_document.RunUpdate())
                 {
-                    var nl = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
-                    var before = line.PreviousLine is { } prev && !Blank(prev) ? nl : "";
-                    var indentText = new string(' ', info.PreviousListColumn);
-                    var after = info.ListDepth == 1 && info.PreviousListColumn == 0 &&
-                        line.NextLine is { } nextRow && !Blank(nextRow) ? nl : "";
-                    var from = line.Offset;
-                    var end = line.EndOffset;
-                    using (_document.RunUpdate())
-                    {
-                        if (after.Length > 0) _document.Insert(end, after);
-                        _document.Replace(from, prefix.Length, before + indentText);
-                    }
-                    _editor.CaretOffset = from + before.Length + indentText.Length;
-                    _editor.TextArea.Caret.BringCaretToView();
-                    return true;
+                    if (after.Length > 0) _document.Insert(end, after);
+                    _document.Replace(from, prefix.Length, before + indentText);
                 }
-                // The first nested item becomes a sibling of its parent.
-                modifiers = ModifierKeys.Shift;
+                _editor.CaretOffset = from + before.Length + indentText.Length;
+                _editor.TextArea.Caret.BringCaretToView();
+                return true;
             }
             var text = _document.GetText(line);
             var match = ItemPrefix.Match(text);
@@ -127,9 +125,7 @@ public sealed partial class LatexEditor
                     break;
                 }
                 if (indent == target) return true;
-                if (key == Key.Back && previousMarker.Length > 0)
-                    newMarker = previousMarker.Length > 1 ? NextNumber(previousMarker) : previousMarker;
-                else if (marker.Length > 1)
+                if (marker.Length > 1)
                 {
                     // A new ordered child must start at 1 to interrupt the parent's paragraph.
                     var sibling = outdent ? previousMarker : "";
@@ -175,6 +171,9 @@ public sealed partial class LatexEditor
             _editor.TextArea.Caret.BringCaretToView();
             return true;
         }
+
+        private static string LeadingWhitespace(string prefix) =>
+            prefix[..(prefix.Length - prefix.AsSpan().TrimStart().Length)];
 
         private static string NextNumber(string marker)
         {
