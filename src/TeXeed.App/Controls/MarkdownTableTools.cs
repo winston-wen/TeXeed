@@ -29,6 +29,13 @@ internal sealed partial class MarkdownTableEditor
     internal void Execute(TableAction action, int target = 0, int width = 0, bool firstColumn = false)
     {
         if (_activeCell is not { } cell) return;
+        ExecuteAt(StructureTarget(cell), action, target, width, firstColumn);
+    }
+
+    private Cell StructureTarget(Cell fallback) => _selection is { } range ? _cells[range.First] : fallback;
+
+    private void ExecuteAt(Cell cell, TableAction action, int target = 0, int width = 0, bool firstColumn = false)
+    {
         var result = _layout.Change(action, cell.Row, cell.Column, target, width);
         if (result is not { } change)
         {
@@ -107,51 +114,129 @@ internal sealed partial class MarkdownTableEditor
         }
     }
 
-    private void ShowMenu(Cell cell, FrameworkElement origin, bool pointer)
+    // Hit-test before opening the source editor. The selection may start
+    // in a different cell or at a separator with no selected anchor text.
+    private void PositionForMenu(Cell cell, Point point)
+    {
+        int? position = null;
+        var index = Index(cell);
+        if (_selection is { } range && index > range.First && index < range.Last) return;
+        if (cell == _activeCell && _sourceEditor is { } input)
+        {
+            var hit = Position(input, TranslatePoint(point, input));
+            // WPF can already have collapsed the TextBox selection on mouse-up.
+            // The table still holds the original anchor and its direction.
+            if (_selection is { } selected)
+            {
+                if (index == selected.First ? hit >= _rangeAnchor : hit <= _rangeAnchor) return;
+            }
+            else if (input.SelectionLength > 0 && hit >= input.SelectionStart &&
+                     hit <= input.SelectionStart + input.SelectionLength) return;
+            ClearRange();
+            input.Select(hit, 0);
+            return;
+        }
+        if (cell == _endCell && _endText != null && _selection is { } selection)
+        {
+            var hit = HitEndpoint(TranslatePoint(point, _endText));
+            if (index == selection.Last ? hit <= _rangeEndpoint : hit >= _rangeEndpoint) return;
+            position = hit;
+        }
+        position ??= PreviewOffset(cell, point);
+        Activate(cell);
+        var editor = _sourceEditor!;
+        editor.UpdateLayout();
+        var offset = position ?? Position(editor, TranslatePoint(point, editor));
+        editor.Select(Math.Min(editor.Text.Length, offset), 0);
+    }
+
+    private TableMenu? _tableMenu;
+
+    private void ShowMenu(Cell cell, FrameworkElement origin, bool pointer, Point? point = null)
     {
         if (_menuOpen) return;
-        if (_activeCell != cell) Activate(cell);
-        var menu = new ContextMenu { PlacementTarget = origin, Placement = pointer ? PlacementMode.MousePoint : PlacementMode.Bottom };
-        void Add(string title, Action run, bool enabled = true, string shortcut = "")
+        if (point.HasValue) PositionForMenu(cell, point.Value);
+        else if (_activeCell != cell) Activate(cell);
+        (_tableMenu ??= new TableMenu(this)).Open(cell, origin, pointer);
+    }
+
+    // The text selection belongs to the anchor editor. Structural commands
+    // use the first selected cell in reading order, including reverse drags.
+    private sealed class TableMenu
+    {
+        private readonly MarkdownTableEditor _owner;
+        private readonly ContextMenu _menu = new();
+        private Cell _target = null!;
+        private readonly MenuItem _cut, _copy, _paste, _clear, _insertAbove, _up, _down, _deleteRow;
+        private readonly MenuItem _left, _right, _deleteColumn;
+        private readonly Separator _textSeparator = new();
+
+        internal TableMenu(MarkdownTableEditor owner)
         {
-            var item = new MenuItem { Header = title, IsEnabled = enabled, InputGestureText = shortcut };
-            item.Click += (_, _) => run();
-            menu.Items.Add(item);
+            _owner = owner;
+            MenuItem Add(string title, Action run, string shortcut = "")
+            {
+                var item = new MenuItem { Header = title, InputGestureText = shortcut };
+                item.Click += (_, _) => run();
+                _menu.Items.Add(item);
+                return item;
+            }
+            void Change(TableAction action, int target = 0) => owner.ExecuteAt(_target, action, target);
+            _cut = Add("剪切", () => ApplicationCommands.Cut.Execute(null, owner._sourceEditor), "Ctrl+X");
+            _copy = Add("复制", () => ApplicationCommands.Copy.Execute(null, owner._sourceEditor), "Ctrl+C");
+            _paste = Add("粘贴", () => owner._sourceEditor!.Paste(), "Ctrl+V");
+            _clear = Add("删除所选内容", () => owner.ReplaceRange(""), "Del");
+            _menu.Items.Add(_textSeparator);
+            _insertAbove = Add("在上方插入行", () => Change(TableAction.InsertAbove));
+            Add("在下方插入行", () => Change(TableAction.InsertBelow), "Ctrl+Enter");
+            _up = Add("上移行", () => Change(TableAction.MoveRow, _target.Row - 1), "Alt+↑");
+            _down = Add("下移行", () => Change(TableAction.MoveRow, _target.Row + 1), "Alt+↓");
+            _deleteRow = Add("删除行", () => Change(TableAction.DeleteRow), "Ctrl+Shift+Backspace");
+            _menu.Items.Add(new Separator());
+            Add("在左侧插入列", () => Change(TableAction.InsertLeft));
+            Add("在右侧插入列", () => Change(TableAction.InsertRight));
+            _left = Add("左移列", () => Change(TableAction.MoveColumn, _target.Column - 1), "Alt+←");
+            _right = Add("右移列", () => Change(TableAction.MoveColumn, _target.Column + 1), "Alt+→");
+            _deleteColumn = Add("删除列", () => Change(TableAction.DeleteColumn));
+            _menu.Items.Add(new Separator());
+            Add("默认对齐", () => Change(TableAction.AlignDefault));
+            Add("调整表格大小", owner.ResizeTable);
+            Add("复制表格", owner.CopyTable);
+            Add("格式化表格源码", () => Change(TableAction.Format));
+            _menu.Items.Add(new Separator());
+            Add("删除表格", () => Change(TableAction.DeleteTable));
+            _menu.Closed += (_, _) =>
+            {
+                owner._menuOpen = false;
+                _menu.PlacementTarget = null;
+                if (owner._tools != null && owner.IsVisible) owner._sourceEditor?.Focus();
+            };
         }
-        var r = cell.Row;
-        var c = cell.Column;
-        if (pointer && _sourceEditor is { } input)
+
+        internal void Open(Cell cell, FrameworkElement origin, bool pointer)
         {
-            Add("剪切", input.Cut, input.SelectionLength > 0);
-            Add("复制", input.Copy, input.SelectionLength > 0);
-            Add("粘贴", input.Paste);
-            menu.Items.Add(new Separator());
+            cell = _owner.StructureTarget(cell);
+            _target = cell;
+            _deleteRow.Header = _owner._selection != null ? $"删除第 {cell.Row + 1} 行" : "删除行";
+            _deleteColumn.Header = _owner._selection != null ? $"删除第 {cell.Column + 1} 列" : "删除列";
+            var rows = _owner._layout.Rows.Count;
+            var columns = _owner._layout.Columns.Count;
+            _insertAbove.IsEnabled = cell.Row > 0;
+            _up.IsEnabled = cell.Row > 1;
+            _down.IsEnabled = cell.Row > 0 && cell.Row + 1 < rows;
+            _deleteRow.IsEnabled = rows > 1;
+            _left.IsEnabled = cell.Column > 0;
+            _right.IsEnabled = cell.Column + 1 < columns;
+            _deleteColumn.IsEnabled = columns > 1;
+            _cut.Visibility = _copy.Visibility = _paste.Visibility = _textSeparator.Visibility =
+                pointer ? Visibility.Visible : Visibility.Collapsed;
+            _cut.IsEnabled = _copy.IsEnabled = _owner._selection != null || _owner._sourceEditor?.SelectionLength > 0;
+            _clear.Visibility = pointer && _owner._selection != null ? Visibility.Visible : Visibility.Collapsed;
+            _menu.PlacementTarget = origin;
+            _menu.Placement = pointer ? PlacementMode.MousePoint : PlacementMode.Bottom;
+            _owner._menuOpen = true;
+            _menu.IsOpen = true;
         }
-        Add("在上方插入行", () => Execute(TableAction.InsertAbove), r > 0);
-        Add("在下方插入行", () => Execute(TableAction.InsertBelow), true, "Ctrl+Enter");
-        Add("上移行", () => Execute(TableAction.MoveRow, r - 1), r > 1, "Alt+↑");
-        Add("下移行", () => Execute(TableAction.MoveRow, r + 1), r > 0 && r + 1 < _layout.Rows.Count, "Alt+↓");
-        Add("删除行", () => Execute(TableAction.DeleteRow), _layout.Rows.Count > 1, "Ctrl+Shift+Backspace");
-        menu.Items.Add(new Separator());
-        Add("在左侧插入列", () => Execute(TableAction.InsertLeft));
-        Add("在右侧插入列", () => Execute(TableAction.InsertRight));
-        Add("左移列", () => Execute(TableAction.MoveColumn, c - 1), c > 0, "Alt+←");
-        Add("右移列", () => Execute(TableAction.MoveColumn, c + 1), c + 1 < _layout.Columns.Count, "Alt+→");
-        Add("删除列", () => Execute(TableAction.DeleteColumn), _layout.Columns.Count > 1);
-        menu.Items.Add(new Separator());
-        Add("默认对齐", () => Execute(TableAction.AlignDefault));
-        Add("调整表格大小", ResizeTable);
-        Add("复制表格", CopyTable);
-        Add("格式化表格源码", () => Execute(TableAction.Format));
-        menu.Items.Add(new Separator());
-        Add("删除表格", () => Execute(TableAction.DeleteTable));
-        _menuOpen = true;
-        menu.Closed += (_, _) =>
-        {
-            _menuOpen = false;
-            if (_tools != null && IsVisible) _sourceEditor?.Focus();
-        };
-        menu.IsOpen = true;
     }
 
     private static bool? Edge(Cell cell, MouseEventArgs e)

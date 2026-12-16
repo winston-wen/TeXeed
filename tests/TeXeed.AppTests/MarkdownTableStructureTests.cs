@@ -9,7 +9,7 @@ using TeXeed.App.Controls;
 
 internal static partial class Program
 {
-    private static async Task MarkdownDragAsync(MainWindow window, FrameworkElement target, Point start, Vector delta, bool? rightFirst, int steps = 1, bool shift = false)
+    private static async Task MarkdownDragAsync(MainWindow window, FrameworkElement target, Point start, Vector delta, bool? rightFirst, int steps = 1, bool shift = false, bool contextMenu = false)
     {
         var source = (HwndSource)PresentationSource.FromVisual(window)!;
         var keys = new byte[256];
@@ -38,6 +38,12 @@ internal static partial class Program
                 throw new Exception($"Drag point {p} missed {target} ({target.RenderSize}) and hit {hit}");
             SetCapture(source.Handle);
             await Send(0x200, 0, p);
+            if (contextMenu)
+            {
+                await Send(0x204, 2, p);
+                await Send(0x205, 0, p);
+                return;
+            }
             var right = rightFirst == true;
             await Send(right ? 0x204u : 0x201u, right ? 2 : 1, p);
             if (rightFirst != null)
@@ -55,7 +61,7 @@ internal static partial class Program
         finally
         {
             SetKeyboardState(keys);
-            Mouse.Capture(null);
+            if (!contextMenu) Mouse.Capture(null);
             if (GetCapture() == source.Handle) ReleaseCapture();
         }
     }
@@ -96,12 +102,12 @@ internal static partial class Program
         editor.ScrollToHome();
         await SettleMarkdownAsync(window, editor);
         MarkdownTableEditor Table() => Descendants<MarkdownTableEditor>(editor).Single();
-        async Task<Point> At(int row, int col)
+        async Task<Point> At(int row, int col, int offset = 2)
         {
             Table().FocusCell(row, col);
             await SettleMarkdownAsync(window, editor);
             var input = (TextBox)Keyboard.FocusedElement;
-            var rect = input.GetRectFromCharacterIndex(2);
+            var rect = input.GetRectFromCharacterIndex(offset);
             var result = input.TranslatePoint(new Point(rect.X, rect.Y + rect.Height / 2), Table());
             editor.TextArea.Focus();
             await SettleMarkdownAsync(window, editor);
@@ -131,6 +137,52 @@ internal static partial class Program
             if (actual is not TableTextRange r || r != new TableTextRange(a, start, b, end))
                 throw new Exception($"Expected {a}:{start} to {b}:{end}, got {actual} ({ActiveInput().SelectedText})");
         }
+        async Task Menu(Point hit, string command, string? expectedText, bool edit = false)
+        {
+            var tableControl = Table();
+            var range = Field(tableControl, "_selection");
+            string? copied = null;
+            void Copy(object sender, DataObjectCopyingEventArgs e)
+            {
+                e.CancelCommand();
+                copied = e.DataObject.GetData(DataFormats.UnicodeText) as string;
+            }
+            DataObject.AddCopyingHandler(tableControl, Copy);
+            try
+            {
+                await MarkdownDragAsync(window, tableControl, hit, default, null, contextMenu: true);
+                await SettleMarkdownAsync(window, editor);
+                var menu = PresentationSource.CurrentSources.OfType<HwndSource>()
+                    .Where(s => s.Dispatcher == window.Dispatcher && s.RootVisual != null)
+                    .SelectMany(s => Descendants<ContextMenu>(s.RootVisual)).SingleOrDefault(m => m.IsOpen)
+                    ?? throw new Exception("Table right click did not open a menu");
+                try
+                {
+                    var item = menu.Items.OfType<MenuItem>().Single(i => Equals(i.Header, command));
+                    if (expectedText != null && (!item.IsEnabled || !Equals(Field(tableControl, "_selection"), range)))
+                        throw new Exception($"Right click lost {range}, got {Field(tableControl, "_selection")}, {command} enabled={item.IsEnabled}");
+                    if (edit)
+                    {
+                        if (!item.IsEnabled) throw new Exception($"Disabled {command}");
+                        item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                    }
+                    else if (expectedText == null)
+                    {
+                        if (item.IsEnabled || Field(tableControl, "_selection") != null)
+                            throw new Exception("Right click outside selection retained stale commands");
+                    }
+                    else item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                }
+                finally { menu.IsOpen = false; }
+                await SettleMarkdownAsync(window, editor);
+                if (edit) return;
+                if (copied != expectedText || editor.Text != source ||
+                    expectedText != null && !Equals(range, Field(tableControl, "_selection")))
+                    throw new Exception($"Range menu changed selection or text, exported '{copied}'");
+            }
+            finally { DataObject.RemoveCopyingHandler(tableControl, Copy); }
+        }
+
         CheckMarkdownHeaderChanges();
         Table().FocusCell(0, 1);
         await SettleMarkdownAsync(window, editor);
@@ -276,8 +328,57 @@ internal static partial class Program
         editor.Document.Text = source;
         await SettleMarkdownAsync(window, editor);
         Console.WriteLine("PASS: Shift arrows, boundary selection, reversal, collapse, Ctrl+A and undo.");
+        var beforeStart = await At(1, 0, 1);
+        var afterEnd = await At(2, 1, 4);
+        var selectedStart = await At(1, 0, 4);
+        var selectedEnd = await At(2, 1, 1);
+        var middle = await At(1, 1);
         var first = await At(1, 0);
         var last = await At(2, 1);
+        async Task SelectThroughMiddle(int start = 2)
+        {
+            Table().FocusCell(1, 0, start);
+            await SettleMarkdownAsync(window, editor);
+            await MarkdownDragAsync(window, Table(), last, default, null, shift: true);
+            Range(3, start, 7, 2);
+        }
+        await SelectThroughMiddle(6);
+        await Menu(middle, "复制", "\tghi\tjkl\r\nmno\tpq");
+        await SelectThroughMiddle();
+        await Menu(selectedEnd, "复制", "cdef\tghi\tjkl\r\nmno\tpq");
+        await Menu(selectedStart, "复制", "cdef\tghi\tjkl\r\nmno\tpq");
+        await Menu(beforeStart, "复制", null);
+        if (ActiveInput().Text != "abcdef" || ActiveInput().CaretIndex != 1)
+            throw new Exception($"Right click before range missed caret: {ActiveInput().CaretIndex}");
+        await SelectThroughMiddle();
+        await Menu(afterEnd, "复制", null);
+        if (ActiveInput().Text != "pqrstu" || ActiveInput().CaretIndex != 4)
+            throw new Exception($"Right click after range missed caret: {ActiveInput().CaretIndex}");
+        await SelectThroughMiddle();
+        await Menu(middle, "删除所选内容", null, edit: true);
+        if (editor.Text != source.Replace("abcdef | ghi | jkl", "ab |  | ").Replace("mno | pqrstu", " | rstu"))
+            throw new Exception("Range menu deleted the wrong text");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("Range menu delete was not one undo");
+        await SelectThroughMiddle();
+        await Menu(middle, "删除第 1 列", null, edit: true);
+        if (!editor.Text.Contains("| B | C |") || !editor.Text.Contains("ghi") || editor.Text.Contains("abcdef"))
+            throw new Exception("Range menu column command targeted the wrong cell: " + editor.Text);
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("Column menu delete was not one undo");
+        Table().FocusCell(2, 1, 2);
+        await SettleMarkdownAsync(window, editor);
+        await MarkdownDragAsync(window, Table(), first, default, null, shift: true);
+        Range(3, 2, 7, 2);
+        await Menu(last, "删除第 2 行", null, edit: true);
+        if (editor.Text != source.Replace("| abcdef | ghi | jkl |\r\n", ""))
+            throw new Exception("Reverse selection deleted the wrong row: " + editor.Text);
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("Row menu delete was not one undo");
+        Console.WriteLine("PASS: cross-cell menu hit testing, empty anchor, range deletion and row/column targets.");
         Table().FocusCell(1, 0, 2);
         await SettleMarkdownAsync(window, editor);
         await MarkdownDragAsync(window, Table(), last, new Vector(), null, shift: true);
@@ -313,6 +414,8 @@ internal static partial class Program
             finally { DataObject.RemoveCopyingHandler(Table(), Copy); }
             if (copied != "cdef\tghi\tjkl\r\nmno\tpq" || editor.Text != source)
                 throw new Exception($"Cross-cell copy changed source or text: {copied}");
+            await Menu(middle, "复制", "cdef\tghi\tjkl\r\nmno\tpq");
+            await Menu(middle, "剪切", "cdef\tghi\tjkl\r\nmno\tpq");
             var styled = source.Replace("abcdef | ghi | jkl", "ab**cdef** | **ghi** | **jkl**")
                 .Replace("mno | pqrstu", "**mno** | **pq**rstu");
             RevisionShortcut(window, input, Key.B);

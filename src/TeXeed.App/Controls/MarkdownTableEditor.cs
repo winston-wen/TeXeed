@@ -190,7 +190,7 @@ internal sealed partial class MarkdownTableEditor : Grid
                 container.ContextMenuOpening += (_, e) =>
                 {
                     e.Handled = true;
-                    ShowMenu(cell, container, true);
+                    ShowMenu(cell, container, true, e.CursorLeft >= 0 ? Mouse.GetPosition(this) : null);
                 };
                 SetRow(container, row);
                 SetColumn(container, column);
@@ -404,7 +404,8 @@ internal sealed partial class MarkdownTableEditor : Grid
             FontFamily = _font, FontSize = _fontSize,
             Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0),
             TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, IsUndoEnabled = false,
-            AcceptsReturn = true, Tag = this
+            // Let the cell own right-click commands even over the active text.
+            ContextMenu = null, AcceptsReturn = true, Tag = this
         };
         TextBlock.SetLineHeight(input, AiChatTypography.LineHeight);
         TextBlock.SetLineStackingStrategy(input, LineStackingStrategy.BlockLineHeight);
@@ -511,6 +512,7 @@ internal sealed partial class MarkdownTableEditor : Grid
             e.Handled = true;
             return;
         }
+        var structure = StructureTarget(current);
         if (_selection != null)
         {
             if (key == Key.Escape) CancelTracking();
@@ -529,11 +531,11 @@ internal sealed partial class MarkdownTableEditor : Grid
             var delta = key is Key.Up or Key.Left ? -1 : 1;
             if (key is Key.Up or Key.Down)
             {
-                var row = current.Row + delta;
-                if (current.Row > 0 && row > 0 && row < _layout.Rows.Count) Execute(TableAction.MoveRow, row);
+                var row = structure.Row + delta;
+                if (structure.Row > 0 && row > 0 && row < _layout.Rows.Count) ExecuteAt(structure, TableAction.MoveRow, row);
             }
-            else if ((uint)(current.Column + delta) < _layout.Columns.Count)
-                Execute(TableAction.MoveColumn, current.Column + delta);
+            else if ((uint)(structure.Column + delta) < _layout.Columns.Count)
+                ExecuteAt(structure, TableAction.MoveColumn, structure.Column + delta);
         }
         else if (Keyboard.Modifiers == ModifierKeys.Shift && e.Key == Key.Enter && sender is TextBox target)
         {
@@ -545,7 +547,7 @@ internal sealed partial class MarkdownTableEditor : Grid
             e.Handled = true;
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Enter)
         {
-            Execute(TableAction.InsertBelow, firstColumn: true);
+            ExecuteAt(structure, TableAction.InsertBelow, firstColumn: true);
             e.Handled = true;
         }
         else if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.Back ||
