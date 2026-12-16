@@ -20,6 +20,14 @@ public sealed partial class LatexEditor
 
     private void EnableMarkdownImagePaste()
     {
+        DataObject.AddPastingHandler(TextArea, (_, e) =>
+        {
+            if (MarkdownPasteTarget && (CaretOffset == 0 || CaretOffset == Document.TextLength) &&
+                (e.FormatToApply == DataFormats.UnicodeText || e.FormatToApply == DataFormats.Text) &&
+                e.DataObject.GetData(e.FormatToApply) is string { Length: > 0 } text &&
+                _markdown?.TryInsertOutsideBlock(text) == true)
+                e.CancelCommand();
+        });
         // AvalonEdit normally enables Paste only for text. Check format IDs
         // without opening the clipboard or requesting delayed bitmap data.
         CommandManager.AddPreviewCanExecuteHandler(this, (_, e) =>
@@ -88,7 +96,8 @@ public sealed partial class LatexEditor
             if (!MarkdownPasteTarget || Document != document || document.Version != version || file != CurrentFilePath ||
                 SelectionStart != start || SelectionLength != length || !CanReplaceRange(start, length, true)) return true;
             markdown ??= SavePastedImage(file, bitmap!);
-            TextArea.Selection.ReplaceSelectionWithText(markdown);
+            if (_markdown?.TryInsertOutsideBlock(markdown) != true)
+                TextArea.Selection.ReplaceSelectionWithText(markdown);
             TextArea.Caret.BringCaretToView();
             return true;
         }

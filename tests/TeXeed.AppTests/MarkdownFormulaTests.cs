@@ -596,6 +596,84 @@ internal static partial class Program
                 throw new Exception("Closing draft above existing code shifted rows");
             Capture(window, Path.Combine(output, "fence-closed-" + nl.Length + ".png"));
             Keyboard.Focus(editor.TextArea);
+            foreach (var direction in new[] { Key.Up, Key.Left, Key.Down, Key.Right, Key.Escape })
+            {
+                bool beforeBlock = direction is Key.Up or Key.Left;
+                var original = marker + "js" + nl + "abc" + nl + marker;
+                Keyboard.Focus(editor.TextArea);
+                editor.Text = original;
+                editor.CaretOffset = 0;
+                await SettleMarkdownAsync(window, editor);
+                var bodyAtEdge = Descendants<MarkdownCodeEditor>(editor).Single().Body;
+                bodyAtEdge.TextArea.Focus();
+                bodyAtEdge.CaretOffset = beforeBlock ? 0 : original.Length;
+                await SettleMarkdownAsync(window, editor);
+                if (!bodyAtEdge.TextArea.IsKeyboardFocused) throw new Exception("Edge code focus");
+                bodyAtEdge.TextArea.RaiseEvent(CreateKey(window, direction, Keyboard.PreviewKeyDownEvent));
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != original || !editor.TextArea.IsKeyboardFocused ||
+                    editor.CaretOffset != (beforeBlock ? 0 : original.Length))
+                    throw new Exception($"Leaving with {direction} changed source or position");
+                editor.TextArea.PerformTextInput("正文");
+                await SettleMarkdownAsync(window, editor);
+                var expectedEdge = beforeBlock ? "正文" + nl + original : original + nl + "正文";
+                if (editor.Text != expectedEdge || editor.CaretOffset != (beforeBlock ? 2 : expectedEdge.Length) ||
+                    Descendants<MarkdownCodeEditor>(editor).Single().Body.Text != original)
+                    throw new Exception($"Typing after {direction} damaged fence: {editor.Text}");
+                if (direction == Key.Down) Capture(window, Path.Combine(output, "code-after-edge.png"));
+                editor.Document.UndoStack.Undo();
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != original) throw new Exception("Undo left an extra outside row");
+                editor.CaretOffset = beforeBlock ? 0 : original.Length;
+                Keyboard.Focus(editor.TextArea);
+                if (direction is Key.Left or Key.Right)
+                {
+                    var data = new DataObject(DataFormats.UnicodeText, "甲\n乙");
+                    var paste = new DataObjectPastingEventArgs(data, false, DataFormats.UnicodeText);
+                    editor.TextArea.RaiseEvent(paste);
+                    var chunk = "甲" + nl + "乙";
+                    if (!paste.CommandCancelled || editor.Text != (beforeBlock ? chunk + nl + original : original + nl + chunk))
+                        throw new Exception($"Paste after {direction} failed: {editor.Text}");
+                }
+                else
+                {
+                    editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+                    editor.TextArea.PerformTextInput("正文");
+                    if (editor.Text != expectedEdge) throw new Exception("Enter introduced a duplicate line: " + editor.Text);
+                }
+                await SettleMarkdownAsync(window, editor);
+            }
+            Console.WriteLine("PASS: code at file edges, arrows, Esc, typing, paste, Enter and undo.");
+            var edgeTable = "| A | B |" + nl + "|---|---|" + nl + "| 1 | 2 |";
+            Keyboard.Focus(editor.TextArea);
+            editor.Text = edgeTable;
+            editor.CaretOffset = 0;
+            await SettleMarkdownAsync(window, editor);
+            var lastTable = Descendants<MarkdownTableEditor>(editor).Single();
+            lastTable.FocusCell(1, 1);
+            await SettleMarkdownAsync(window, editor);
+            if (Keyboard.FocusedElement is not TextBox { Text: "2" } lastCell)
+                throw new Exception("Cannot enter table at EOF");
+            lastCell.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (!editor.TextArea.IsKeyboardFocused || editor.Text != edgeTable || editor.CaretOffset != edgeTable.Length)
+                throw new Exception("Exiting table at EOF changed selection or source");
+            editor.TextArea.PerformTextInput("表后");
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != edgeTable + nl + nl + "表后" ||
+                Descendants<MarkdownTableEditor>(editor).Single().Source != edgeTable)
+                throw new Exception("Text became part of the last table row: " + editor.Text);
+            editor.Document.UndoStack.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != edgeTable) throw new Exception("Table edge undo failed");
+            editor.CaretOffset = 0;
+            Keyboard.Focus(editor.TextArea);
+            editor.TextArea.PerformTextInput("表前");
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != "表前" + nl + nl + edgeTable || editor.CaretOffset != 2 ||
+                Descendants<MarkdownTableEditor>(editor).Single().Source != edgeTable)
+                throw new Exception("Text became part of a table header");
+            Console.WriteLine("PASS: typing before and after a table without touching its cells.");
             var longTail = following + nl + nl + new string('文', 17000);
             editor.Text = beforeFence + longTail;
             editor.CaretOffset = beforeFence.Length;

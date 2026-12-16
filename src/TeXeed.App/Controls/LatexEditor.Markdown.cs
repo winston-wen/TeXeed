@@ -82,6 +82,12 @@ public sealed partial class LatexEditor
                 if (!e.IsRepeat) _markdown.ToggleEmphasis(e.Key);
                 return;
             }
+            if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None &&
+                _markdown?.TryInsertOutsideBlock("") == true)
+            {
+                e.Handled = true;
+                return;
+            }
             if (_markdown?.TryListKey(e.Key, Keyboard.Modifiers) == true)
             {
                 e.Handled = true;
@@ -125,6 +131,7 @@ public sealed partial class LatexEditor
                 if (label.AsSpan().IndexOfAny('\r', '\n') >= 0) return;
                 var url = Uri.TryCreate(label, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https";
                 var link = url ? "[](" + label + ")" : "[" + label + "]()";
+                if (_markdown.TryInsertOutsideBlock(link, 1)) return;
                 Document.Replace(start, label.Length, link);
                 TextArea.ClearSelection();
                 CaretOffset = start + (url || label.Length == 0 ? 1 : link.Length - 1);
@@ -135,7 +142,12 @@ public sealed partial class LatexEditor
                 (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && _markdown.TrySplitParagraph()))
                 e.Handled = true;
         };
-        TextArea.TextEntering += (_, e) => _markdown?.BeginFence(e.Text);
+        TextArea.TextEntering += (_, e) =>
+        {
+            if (_markdown == null || e.Handled || e.Text.Length == 0) return;
+            if (_markdown.TryInsertOutsideBlock(e.Text)) e.Handled = true;
+            else _markdown.BeginFence(e.Text);
+        };
         TextChanged += (_, _) => _markdown?.Reparse();
         TextArea.Caret.PositionChanged += (_, _) => QueueMarkdownCaretUpdate();
         TextArea.LostMouseCapture += (_, _) =>
@@ -1178,6 +1190,29 @@ public sealed partial class LatexEditor
         {
             if (!table.CanReuse(layout)) return false;
             table.UpdateLayoutSource(layout);
+            return true;
+        }
+
+        // Arrow/Esc can leave an embedded editor at the very start or end
+        // of the file. Materialize the outside line only on the first edit.
+        internal bool TryInsertOutsideBlock(string text, int? caretInText = null)
+        {
+            var offset = _editor.CaretOffset;
+            if (offset != 0 && offset != _document.TextLength) return false;
+            if (!Current || _editor.IsReadOnly || _editor.HasMultipleCarets || _editor.SelectionLength != 0 ||
+                !_editor.TextArea.IsKeyboardFocused || !_editor.CanReplaceRange(offset, 0, true)) return false;
+            var line = _document.GetLineByOffset(offset);
+            if (_lines.GetValueOrDefault(line)?.Rich is not { RevealOnCaret: false } block) return false;
+            var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
+            var separator = block.Decoration.Kind == MarkdownBlockKind.Table ? newline + newline : newline;
+            var before = offset == 0;
+            var value = text.ReplaceLineEndings(newline);
+            // Keep a separator beyond the caret when pasting before a block.
+            if (!before && value.StartsWith(newline, StringComparison.Ordinal))
+                separator = separator.Length == newline.Length || value.AsSpan(newline.Length).StartsWith(newline) ? "" : newline;
+            _document.Insert(offset, before ? value + separator : separator + value);
+            _editor.CaretOffset = offset + (before ? 0 : separator.Length) + (caretInText ?? value.Length);
+            _editor.TextArea.Caret.BringCaretToView();
             return true;
         }
 
