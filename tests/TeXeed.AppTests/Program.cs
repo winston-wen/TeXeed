@@ -165,6 +165,7 @@ internal static partial class Program
                         await CheckTableFormulaPreviewAsync(window, output);
                         await CheckLateMarkdownMathAsync(window, output);
                         await CheckReferenceParagraphAsync(window, output);
+                        await CheckQuotedMathAsync(window, output);
                     }
                     await CloseAndObserveAsync(window, "Markdown formulas"); result = 0; return;
                 }
@@ -179,7 +180,6 @@ internal static partial class Program
                     await CheckTableWordSelectionAsync(window, output);
                     await CheckVerticalTableSelectionAsync(window, output);
                     await CheckQuotedTablesAsync(window, output);
-                    await CheckQuotedMathAsync(window, output);
                     await CheckTableBoundaryAsync(window, output, vertical: true);
                     await CheckTableBoundaryAsync(window, output, multiple: true);
                     await CheckTableBoundaryAsync(window, output);

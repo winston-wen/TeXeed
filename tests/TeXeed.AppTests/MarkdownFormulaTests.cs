@@ -40,7 +40,7 @@ internal static partial class Program
             var host = Descendants<ChatFormulaHost>(editor).SingleOrDefault();
             if (host == null || host.Formula.Asset == null ||
                 host.Formula.Source.Replace("\r","").Replace("\n","") != (nested ? sum : "x^2+y^2"))
-                throw new Exception("Quoted display math missing or contains markers: " + host?.Formula.Source);
+                throw new Exception($"Quoted display math: {host?.Formula.Source}, asset={host?.Formula.Asset != null}, error={host?.Formula.Error}");
             if (nested)
             {
                 if (host.Child is not ScrollViewer { ScrollableWidth: > 60 } viewer) throw new Exception("No quoted overflow");
