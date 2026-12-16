@@ -279,28 +279,34 @@ public sealed partial class LatexEditor
         _markdown = null;
     }
 
-    private bool TryCompleteMarkdownDisplay()
+    private bool TryCompleteMarkdownDisplay(int quotePrefix = 0)
     {
         if (IsReadOnly || SelectionLength != 0 || HasMultipleCarets) return false;
         var offset = CaretOffset;
         var line = Document.GetLineByOffset(offset);
         var column = offset - line.Offset;
-        if (column is < 2 or > 5 || line.Length > column + 2) return false;
+        if (column - quotePrefix is < 2 or > 5 || line.Length > column + 2) return false;
         var text = Document.GetText(line);
         var prefix = text[..(column - 2)];
-        if (prefix.Any(ch => ch != ' ')) return false;
+        if (prefix.AsSpan(quotePrefix).IndexOfAnyExcept(' ') >= 0) return false;
         var close = text.Substring(column - 2, 2) switch { "$$" => "$$", @"\[" => @"\]", _ => null };
         if (close == null || line.Length != column && text[column..] != close) return false;
 
         // A closing $$ looks exactly like an opener. Check the current snapshot,
         // even when the asynchronous reading layout still shows the previous edit.
         var blocks = Markdig.Markdown.Parse(Document.Text, MarkdownDocumentLayout.Pipeline);
-        foreach (var block in blocks)
+        bool CanComplete(Markdig.Syntax.ContainerBlock container)
         {
-            if (block.Span.Start > line.EndOffset) break;
-            if (block.Span.End < line.Offset) continue;
-            if (block is not Markdig.Syntax.ParagraphBlock) return false;
+            foreach (var block in container)
+            {
+                if (block.Span.Start > line.EndOffset) break;
+                if (block.Span.End < line.Offset) continue;
+                if (quotePrefix > 0 && block is Markdig.Syntax.QuoteBlock quote) return CanComplete(quote);
+                return block is Markdig.Syntax.ParagraphBlock;
+            }
+            return true;
         }
+        if (!CanComplete(blocks)) return false;
         var newline = TextUtilities.GetNewLineFromDocument(Document, line.LineNumber);
         var next = newline + prefix;
         Document.Insert(offset, next + next + (line.Length == column ? close : ""));
@@ -1256,11 +1262,15 @@ public sealed partial class LatexEditor
         private FrameworkElement RenderRich(RichBlock block)
         {
             var decoration = block.Decoration;
-            double indent = decoration is { Kind: MarkdownBlockKind.Table, Level: > 0 }
+            double indent = decoration is { Kind: MarkdownBlockKind.Table or MarkdownBlockKind.Math, Level: > 0 }
                 ? _lineLayout.Width(decoration.Level) : 0;
             var width = Math.Max(60, PreviewWidth - indent);
+            // The source line already indents its wrapped preview while editing.
+            var mathLeft = indent > 0 && !block.RevealedAt(_caretLine?.Rich) ? indent : 0;
             if (block.Preview?.TryGetTarget(out var preview) == true)
             {
+                if (decoration.Kind == MarkdownBlockKind.Math && preview.Margin.Left != mathLeft)
+                    preview.Margin = new Thickness(mathLeft, 0, 0, 0);
                 if (decoration.Kind == MarkdownBlockKind.Image)
                 {
                     if (preview.Width != width) preview.Width = preview.MaxWidth = width;
@@ -1337,8 +1347,9 @@ public sealed partial class LatexEditor
                 }
             };
             preview = decoration.Kind == MarkdownBlockKind.Math && block.First.NextLine is { } body
-                ? EditableObject(content, body, 0, width)
+                ? EditableObject(content, body, _lines.GetValueOrDefault(body)?.QuotePrefix ?? 0, width)
                 : EditableObject(content, block.First, decoration.Start - block.LayoutStart, width);
+            if (mathLeft > 0) preview.Margin = new Thickness(mathLeft, 0, 0, 0);
             if (decoration.Kind == MarkdownBlockKind.Image)
             {
                 preview.Width = width;

@@ -52,6 +52,8 @@ internal sealed class DocumentFormulaInlineParser : InlineParser
 
 internal sealed class DocumentFormulaBlock(BlockParser parser, string close, int contentStart) : LeafBlock(parser)
 {
+    public int QuoteDepth { get; init; }
+    public System.Text.StringBuilder? QuotedBody { get; init; }
     public string CloseMarker { get; } = close;
     public int ContentStart { get; } = contentStart;
     public int ContentEnd { get; set; }
@@ -63,23 +65,37 @@ internal sealed class DocumentFormulaBlockParser : BlockParser
 
     public override BlockState TryOpen(BlockProcessor processor)
     {
-        if (processor.IsCodeIndent || processor.CurrentContainer is not MarkdownDocument) return BlockState.None;
+        if (processor.IsCodeIndent) return BlockState.None;
+        int depth = 0;
+        ContainerBlock? container = processor.CurrentContainer;
+        while (container is QuoteBlock) { depth++; container = container.Parent; }
+        if (container is not MarkdownDocument) return BlockState.None;
         var line = processor.Line;
         var marker = line.AsSpan().TrimEnd();
         var close = marker.SequenceEqual("$$") ? "$$" : marker.SequenceEqual(@"\[") ? @"\]" : null;
         if (close == null) return BlockState.None;
         // During typing an unmatched opener must not turn every later paragraph into math.
         var remaining = line.Text.AsSpan(line.End + 1);
+        if (remaining.StartsWith("\r\n")) remaining = remaining[2..];
+        else if (!remaining.IsEmpty) remaining = remaining[1..];
         var found = false;
         foreach (var following in remaining.EnumerateLines())
         {
             var trimmed = following.TrimEnd();
+            if (depth > 0)
+            {
+                // Never close an unfinished quote with a delimiter in the next paragraph.
+                var prefix = MarkdownDocumentLayout.QuotePrefixLength(trimmed, depth);
+                if (trimmed[..prefix].Count('>') != depth) break;
+                trimmed = trimmed[prefix..];
+            }
             if (trimmed.EndsWith(close)) { found = true; break; }
             if (trimmed.TrimStart().SequenceEqual(marker)) break;
         }
         if (!found) return BlockState.None;
         processor.NewBlocks.Push(new DocumentFormulaBlock(this, close, line.End + 1)
         {
+            QuoteDepth = depth, QuotedBody = depth > 0 ? new() : null,
             Span = new SourceSpan(line.Start, line.End),
             Line = processor.LineIndex, Column = processor.Column
         });
@@ -91,7 +107,11 @@ internal sealed class DocumentFormulaBlockParser : BlockParser
         var formula = (DocumentFormulaBlock)block;
         var line = processor.Line;
         var content = line.AsSpan().TrimEnd();
-        if (!content.EndsWith(formula.CloseMarker)) return BlockState.ContinueDiscard;
+        var closes = content.EndsWith(formula.CloseMarker);
+        // Markdig has consumed this line's quote markers, including optional spaces.
+        if (formula.QuotedBody is { } body)
+            body.Append(closes ? content[..^formula.CloseMarker.Length] : line.AsSpan()).Append('\n');
+        if (!closes) return BlockState.ContinueDiscard;
         formula.ContentEnd = line.Start + content.Length - formula.CloseMarker.Length;
         formula.Span.End = line.End;
         return BlockState.BreakDiscard;

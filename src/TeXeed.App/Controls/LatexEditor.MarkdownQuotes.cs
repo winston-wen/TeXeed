@@ -89,31 +89,33 @@ public sealed partial class LatexEditor
             var depth = info?.QuoteDepth ?? 0;
             if (Current && depth == 0) return false;
             var source = _document.GetText(line);
-            var code = info?.Code == true;
+            var singleBreak = info?.Code == true || info?.Rich?.Decoration.Kind == MarkdownBlockKind.Math &&
+                (line != info.Rich.Last || offset < line.EndOffset);
             if (!Current)
             {
                 if (depth == 0 && QuotePrefixLength(source, 1) == 0) return false;
                 // A fast Enter can precede the background parse of a newly typed marker.
                 depth = 0;
-                code = false;
+                singleBreak = false;
                 foreach (var block in MarkdownDocumentLayout.Parse(_document.Text).Blocks)
                 {
                     if (block.Start > line.EndOffset) break;
                     if (block.End < line.Offset) continue;
                     if (block.Kind == MarkdownBlockKind.Quote) depth++;
-                    if (block.Kind == MarkdownBlockKind.Code) code = true;
+                    if (block.Kind == MarkdownBlockKind.Code || block.Kind == MarkdownBlockKind.Math && block.End > offset) singleBreak = true;
                 }
             }
             if (depth == 0) return false;
             var prefix = QuotePrefixLength(source, depth);
             if (offset < line.Offset + prefix) return false;
-            if (!code && offset == line.EndOffset && prefix > 0 && source.AsSpan(prefix).StartsWith("|") &&
+            if (!singleBreak && prefix > 0 && _editor.TryCompleteMarkdownDisplay(prefix)) return true;
+            if (!singleBreak && offset == line.EndOffset && prefix > 0 && source.AsSpan(prefix).StartsWith("|") &&
                 source.EndsWith('|') && TryInsertTable(Key.Enter, ModifierKeys.None)) return true;
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
             var start = offset;
             var count = 0;
             string replacement;
-            if (!code && source.AsSpan(prefix).Trim().IsEmpty)
+            if (!singleBreak && source.AsSpan(prefix).Trim().IsEmpty)
             {
                 // Remove one level, including the empty separator of the new paragraph.
                 start = line.Offset;
@@ -132,7 +134,7 @@ public sealed partial class LatexEditor
                 var missing = depth - marker.Count(ch => ch == '>');
                 if (marker.Length > 0 && marker[^1] == '>') marker += " ";
                 if (missing > 0) marker += string.Concat(Enumerable.Repeat("> ", missing));
-                replacement = code ? newline + marker : newline + marker.TrimEnd() + newline + marker;
+                replacement = singleBreak ? newline + marker : newline + marker.TrimEnd() + newline + marker;
             }
             _document.Replace(start, count, replacement);
             _editor.CaretOffset = start + replacement.Length;
@@ -153,7 +155,8 @@ public sealed partial class LatexEditor
             {
                 base.StartGeneration(context);
                 _line = owner.Current ? owner._lines.GetValueOrDefault(context.VisualLine.FirstDocumentLine) : null;
-                _indentPending = _line is { QuoteDepth: > 0, Rich: null } or { CodeLine: > 0 };
+                _indentPending = _line is { QuoteDepth: > 0, Rich: null } or { CodeLine: > 0 } ||
+                    _line is { QuoteDepth: > 0, Rich: { } rich } && rich.RevealedAt(owner._caretLine?.Rich);
                 _imageIndex = _line is { Rich: null } && _line == owner._caretLine ? 0 : -1;
             }
 

@@ -8,6 +8,80 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 internal static partial class Program
 {
+    private static async Task CheckQuotedMathAsync(MainWindow window, string output)
+    {
+        var sum = string.Join("+", Enumerable.Repeat("x^2", 52));
+        var original = "Intro\r\n\r\n> 公式\r\n>\r\n> $$\r\n>x^2+\r\n> y^2\r\n> $$\r\n>\r\n> 末尾\r\n\r\nEnd";
+        var file = Path.Combine(output, "quoted-math.md");
+        File.WriteAllText(file, original);
+        var editor = await OpenMarkdownFixtureAsync(window, file, original);
+        foreach (var nested in new[] { false, true })
+        {
+            var source = nested ? "Intro\n\n> > 公式\n> >\n> > \\[\n>> " + sum + "\\]\n> >\n> > 末尾\n\nEnd" : original;
+            editor.Text = source;
+            editor.CaretOffset = 0;
+            editor.ScrollToHome();
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+            var view = editor.TextArea.TextView;
+            var name = nested ? "nested-math" : "quoted-math";
+            for (int i = 0; i < 6; i++)
+            {
+                var before = GC.GetTotalAllocatedBytes(true);
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                view.Redraw();
+                await SettleMarkdownAsync(window, editor);
+                watch.Stop();
+                var bytes = GC.GetTotalAllocatedBytes(true) - before;
+                var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+                Console.WriteLine($"QuotedMath,{name},{i},{watch.Elapsed.TotalMilliseconds:F3},{bytes},{visible}");
+            }
+            Capture(window, Path.Combine(output, name + ".png"));
+            var host = Descendants<ChatFormulaHost>(editor).SingleOrDefault();
+            if (host == null || host.Formula.Asset == null ||
+                host.Formula.Source.Replace("\r","").Replace("\n","") != (nested ? sum : "x^2+y^2"))
+                throw new Exception("Quoted display math missing or contains markers: " + host?.Formula.Source);
+            if (nested)
+            {
+                if (host.Child is not ScrollViewer { ScrollableWidth: > 60 } viewer) throw new Exception("No quoted overflow");
+                await MarkdownDragAsync(window, viewer, new Point(140, 10), new Vector(-46, 0), true);
+                if (Math.Abs(viewer.HorizontalOffset - 46) > 1) throw new Exception("Quoted formula drag");
+            }
+            var left = host.TranslatePoint(default, editor).X;
+            await MarkdownDragAsync(window, (Border)host.Parent, new Point(host.ActualWidth / 2, 12), default, null);
+            await SettleMarkdownAsync(window, editor);
+            Capture(window, Path.Combine(output, name + "-active.png"));
+            var active = Descendants<ChatFormulaHost>(editor).Single();
+            if (Math.Abs(active.TranslatePoint(default, editor).X - left) > 1)
+                throw new Exception($"Quoted formula shifted from {left} to {active.TranslatePoint(default, editor).X}");
+            if (editor.CaretOffset != source.IndexOf("x^", StringComparison.Ordinal))
+                throw new Exception($"Quoted formula caret {editor.CaretOffset}");
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            var split = nested ? source.Replace(">> x^", ">> \n>> x^") : source.Replace(">x^", ">\r\n> x^");
+            if (editor.Text != split) throw new Exception("Quoted math line split: " + editor.Text);
+            editor.Undo();
+            editor.CaretOffset = 0;
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != source || !Descendants<ChatFormulaHost>(editor).Any()) throw new Exception("Quoted math exit");
+        }
+        foreach (var (marker, close) in new[] { ("$$", "$$"), (@"\[", @"\]") })
+        {
+            var start = "Intro\n\n> > " + marker;
+            editor.Text = start;
+            editor.CaretOffset = start.Length;
+            await SettleMarkdownAsync(window, editor);
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != start + "\n> > \n> > " + close || editor.CaretOffset != start.Length + 5)
+                throw new Exception("Quoted math completion: " + editor.Text);
+            editor.Undo();
+            if (editor.Text != start) throw new Exception("Quoted completion undo");
+        }
+        editor.Text = original;
+        await SettleMarkdownAsync(window, editor);
+    }
+
     private static async Task CheckProseSpacingAsync(MainWindow window, LatexEditor editor, string output)
     {
         const string chinese = "在同一段里，正文应当顺着栏宽自然折行。看完这一行再往下读，仍然能找到上一句说到的地方。";

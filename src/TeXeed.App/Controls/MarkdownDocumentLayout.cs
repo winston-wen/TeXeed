@@ -214,7 +214,9 @@ internal sealed class MarkdownDocumentLayout
                     // Table cells keep their source markers when the table cannot be rendered as a unit.
                     return;
                 case DocumentFormulaBlock math:
-                    if (topLevel && math.ContentEnd > math.ContentStart &&
+                    if (math.QuotedBody is { } body && math.ContentEnd > math.ContentStart)
+                        AddBlock(LineStart(start), LineEnd(end), MarkdownBlockKind.Math, math.QuoteDepth, body.ToString().Trim());
+                    else if (topLevel && math.ContentEnd > math.ContentStart &&
                         TryLineRange(start, end, out var mathStart, out var mathEnd))
                         AddBlock(mathStart, mathEnd, MarkdownBlockKind.Math,
                             value: source[math.ContentStart..math.ContentEnd].Trim());
