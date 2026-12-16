@@ -949,6 +949,7 @@ internal static partial class Program
             throw new Exception("Tall Markdown editor was retained as a short fence");
         await CheckNeighboringCodeAsync(window, editor, output);
         await CheckCodeSpacingAsync(window, editor, output);
+        await CheckMarkdownCodeMenuAsync(window, editor, output);
         await CheckMarkdownBlockReturnAsync(window, editor, output);
         await CheckCodeEmojiAsync(window, editor, output);
         var prefix = "普通文本普通文本普通文本普通文本普通文本 ";

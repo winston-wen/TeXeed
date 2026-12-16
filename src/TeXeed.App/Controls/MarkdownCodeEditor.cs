@@ -8,7 +8,7 @@ using ICSharpCode.AvalonEdit.Highlighting;
 
 namespace TeXeed.App.Controls;
 
-internal sealed class MarkdownCodeEditor : DockPanel
+internal sealed partial class MarkdownCodeEditor : DockPanel
 {
     internal TextEditor Body { get; } = new();
     private string? _token;
@@ -16,6 +16,7 @@ internal sealed class MarkdownCodeEditor : DockPanel
     private string _source = "";
     private bool _syncing;
     private bool _interacted;
+    private readonly Action<bool> _undo;
     internal DocumentLine Anchor { get; private set; }
 
     // Only recycle passive previews. An editor the user entered may still
@@ -102,6 +103,7 @@ internal sealed class MarkdownCodeEditor : DockPanel
         Func<DocumentLine, string, int, int, string, bool> replace, Action<bool> undo, Action<DocumentLine, Key> exit)
     {
         Anchor = anchor;
+        _undo = undo;
         Body.Loaded += (_, _) => SizeHorizontalBar(Body);
         static bool SizeHorizontalBar(DependencyObject node)
         {
@@ -164,7 +166,12 @@ internal sealed class MarkdownCodeEditor : DockPanel
         Sync(source);
         Body.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape || Keyboard.Modifiers == ModifierKeys.None && Body.SelectionLength == 0 &&
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.A)
+            {
+                e.Handled = true;
+                SelectContent();
+            }
+            else if (e.Key == Key.Escape || Keyboard.Modifiers == ModifierKeys.None && Body.SelectionLength == 0 &&
                 (e.Key switch
                 {
                     Key.Left => Body.CaretOffset == 0,
@@ -180,7 +187,7 @@ internal sealed class MarkdownCodeEditor : DockPanel
             else if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && e.Key is Key.Z or Key.Y)
             {
                 e.Handled = true;
-                undo(e.Key == Key.Y || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+                _undo(e.Key == Key.Y || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
             }
         };
         Body.TextChanged += (_, _) =>
@@ -258,6 +265,8 @@ internal sealed class MarkdownCodeEditor : DockPanel
         while (end < header.Length && !char.IsWhiteSpace(header[end])) end++;
         if (_token is null || !header[..end].SequenceEqual(_token))
         {
+            _menu = null;
+            _refreshMenu = null;
             _token = header[..end].ToString();
             var language = ResolveLanguage(_token);
             if (language != Body.SyntaxHighlighting)

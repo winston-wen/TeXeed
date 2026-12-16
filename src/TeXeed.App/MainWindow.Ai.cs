@@ -75,6 +75,21 @@ public partial class MainWindow
         foreach (var (title, action) in new[] { ("切换注释", "comment"), ("增加缩进", "indent"), ("减少缩进", "outdent"), ("查找", "find"), ("替换", "replace"), ("格式化文档", "format") })
         { var item = new MenuItem { Header = title }; item.Click += (_, _) => editor.ExecuteCommand(action); menu.Items.Add(item); }
         editor.ContextMenu = menu;
+        editor.ContextMenuOpening += (_, e) =>
+        {
+            for (var node = e.OriginalSource as DependencyObject; node is System.Windows.Media.Visual && node != editor;
+                 node = System.Windows.Media.VisualTreeHelper.GetParent(node))
+            {
+                if (node is not MarkdownCodeEditor code) continue;
+                e.Handled = true;
+                code.OpenCodeMenu(editor, e.CursorLeft >= 0, m =>
+                    AiAnnotationMenu.Add(m, "批注到当前会话", () => AnnotationTargets(_aiPanel),
+                        () => _project is not null && editor.CurrentFilePath is not null && !_transitioning,
+                        target => AnnotateSource(editor, target ?? _aiPanel, code)),
+                    () => Status("剪贴板暂时无法访问，请重试。"));
+                break;
+            }
+        };
     }
     private void RegisterPdfAi(PdfPreview view)
     {
@@ -108,10 +123,14 @@ public partial class MainWindow
             if (!ReferenceEquals(panel, keepAnswer)) panel.CancelAnswerMarking();
         _aiMarking = keepPdf is not null && ReferenceEquals(keepPdf, Preview) && keepPdf.IsAiSelecting;
     }
-    private void AnnotateSource(LatexEditor editor, AiPanel target)
+    private void AnnotateSource(LatexEditor editor, AiPanel target, MarkdownCodeEditor? code = null)
     {
         if (_project is null || _transitioning || editor.CurrentFilePath is not { } path || editor.Document is null) return;
-        var segments = editor.TextArea.Selection.Segments.Where(segment => segment.Length > 0).ToArray();
+        if (code != null && (!code.IsLoaded || code.Anchor.IsDeleted)) return;
+        var area = code?.Body.TextArea ?? editor.TextArea;
+        var origin = code?.Anchor.Offset ?? 0;
+        var segments = area.Selection.Segments.Where(segment => segment.Length > 0)
+            .Select(s => (StartOffset: origin + s.StartOffset, EndOffset: origin + s.EndOffset, s.Length)).ToArray();
         CancelOtherMarkingModes(keepEditor: editor);
         if (segments.Length == 0)
         {
