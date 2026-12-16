@@ -368,7 +368,7 @@ internal static partial class Program
 
         foreach (var nl in new[] { "\r\n", "\n" })
         {
-            var tail = nl + "Before" + nl + nl + nl + "![end](sample.png)";
+            var tail = nl + "Before" + nl + nl + nl + nl + "![end](sample.png)";
             editor.Document.Insert(original.Length, tail);
             var start = original.Length + tail.IndexOf("![", StringComparison.Ordinal);
             var finish = original.Length + tail.Length;
@@ -400,6 +400,103 @@ internal static partial class Program
             if (editor.Text != original) throw new Exception("Image traversal damaged undo");
         }
         Console.WriteLine("PASS: display math and image traversal, label selection, extra blank, EOF and undo.");
+    }
+
+    private static async Task CheckParagraphGapsAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        var original = editor.Text;
+        var view = editor.TextArea.TextView;
+        foreach (var nl in new[] { "\r\n", "\n" })
+        {
+            for (int count = 1; count <= 5; count++)
+            {
+                var source = "甲" + string.Concat(Enumerable.Repeat(nl, count + 1)) + "乙";
+                editor.Text = source;
+                editor.CaretOffset = 1;
+                await SettleMarkdownAsync(window, editor);
+                var lines = Enumerable.Range(3, Math.Max(0, count - 2)).Append(count + 2).ToArray();
+                foreach (var number in lines)
+                {
+                    await SendMarkdownArrow(window, editor, Key.Right);
+                    if (editor.CaretOffset != editor.Document.GetLineByNumber(number).Offset)
+                        throw new Exception($"Right arrow crossed {count} blanks to {editor.TextArea.Caret.Line}, expected {number}");
+                }
+                foreach (var number in lines.SkipLast(1).Reverse().Append(1))
+                {
+                    await SendMarkdownArrow(window, editor, Key.Left);
+                    if (editor.CaretOffset != editor.Document.GetLineByNumber(number).EndOffset)
+                        throw new Exception($"Left arrow crossed {count} blanks to {editor.TextArea.Caret.Line}, expected {number}");
+                }
+                for (int i = 1; i <= count; i++)
+                {
+                    var pos = new ICSharpCode.AvalonEdit.TextViewPosition(i + 1, 1);
+                    var point = view.GetVisualPosition(pos, VisualYPosition.LineMiddle) - view.ScrollOffset;
+                    await MarkdownDragAsync(window, view, point + new Vector(30, 0), default, null);
+                    await SettleMarkdownAsync(window, editor);
+                    var expected = i == 1 ? 1 : i == count ? count + 2 : i + 1;
+                    if (editor.TextArea.Caret.Line != expected || editor.Text != source)
+                        throw new Exception($"Click {i}/{count} landed at {editor.TextArea.Caret.Line}, expected {expected}");
+                    if (i > 1 && i < count)
+                    {
+                        var offset = editor.Document.GetLineByNumber(i + 1).Offset;
+                        for (var pass = 0; pass < 2; pass++)
+                        {
+                            RevisionShortcut(window, editor.TextArea, Key.Oem2);
+                            await SettleMarkdownAsync(window, editor);
+                            if (editor.CaretOffset != offset || editor.IsMarkdownSourceMode != (pass == 0))
+                                throw new Exception($"Empty paragraph {i}/{count}, source={editor.IsMarkdownSourceMode}, {editor.CaretOffset} vs {offset}");
+                        }
+                        editor.TextArea.PerformTextInput("新");
+                        if (editor.Text != source.Insert(offset, "新")) throw new Exception("Wrong empty paragraph changed");
+                        editor.Undo();
+                        await SettleMarkdownAsync(window, editor);
+                    }
+                }
+            }
+            foreach (var blanks in new[] { 2, 3, 4 })
+            {
+                editor.Text = "甲" + string.Concat(Enumerable.Repeat(nl, blanks + 1)) + "乙";
+                editor.CaretOffset = 1;
+                await SettleMarkdownAsync(window, editor);
+                editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+                await SettleMarkdownAsync(window, editor);
+                if (editor.TextArea.Caret.Line != 3 || editor.Document.LineCount != blanks + 3)
+                    throw new Exception($"Enter created more than one new paragraph after {blanks} blanks");
+            }
+            editor.Text = "甲" + nl + nl + "乙";
+            editor.CaretOffset = 1;
+            await SettleMarkdownAsync(window, editor);
+            await SendMarkdownArrow(window, editor, Key.Down);
+            if (editor.TextArea.Caret.Line != 3) throw new Exception("Down stopped inside a paragraph gap");
+            await SendMarkdownArrow(window, editor, Key.Up);
+            if (editor.TextArea.Caret.Line != 1) throw new Exception("Up stopped inside a paragraph gap");
+            editor.CaretOffset = 1;
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (editor.TextArea.Caret.Line != 3 || editor.Document.LineCount != 5) throw new Exception("Enter lost the new paragraph");
+            Capture(window, Path.Combine(output, "paragraph-gap.png"));
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Back, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != "甲" + nl + nl + "乙" || editor.CaretOffset != 1) throw new Exception("Backspace did not restore paragraph gap");
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Delete, Keyboard.PreviewKeyDownEvent));
+            if (editor.Text != "甲乙" || editor.CaretOffset != 1) throw new Exception("Delete failed to join paragraphs");
+        }
+        RevisionShortcut(window, editor.TextArea, Key.Oem2);
+        var large = "甲\n\n乙\n\n" + new string('文', 17000);
+        editor.Text = large;
+        editor.CaretOffset = 2;
+        await SettleMarkdownAsync(window, editor);
+        if (!editor.IsMarkdownSourceMode || editor.CaretOffset != 2)
+            throw new Exception("Source mode disallowed an edit on the separator");
+        RevisionShortcut(window, editor.TextArea, Key.Oem2);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.IsMarkdownSourceMode || editor.CaretOffset != 1 || editor.Text != large)
+            throw new Exception($"Deferred layout left a live caret on the separator: {editor.CaretOffset}");
+        Console.WriteLine("PASS: source separator remains editable, asynchronous live layout skips it.");
+        editor.Text = original;
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        Console.WriteLine("PASS: 1-5 paragraph blanks, click, arrows, source mapping, input, Enter, merge and undo.");
     }
 
     private static async Task CheckMarkdownDocumentAsync(MainWindow window, string output)
@@ -438,6 +535,7 @@ internal static partial class Program
                 $"matches source={document.Text.ReplaceLineEndings("\r\n") == original}.");
         }
 
+        await CheckParagraphGapsAsync(window, editor, output);
         await CheckMarkdownImageDropAsync(window, editor, folder, output);
 
         VisualLine ReadLine(int number) => editor.TextArea.TextView.GetOrConstructVisualLine(document.GetLineByNumber(number));

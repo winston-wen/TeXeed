@@ -123,6 +123,7 @@ public sealed partial class LatexEditor
             if (Keyboard.Modifiers == ModifierKeys.None &&
                 (e.Key == Key.Home && _markdown?.TryQuoteHome() == true ||
                  e.Key == Key.Back && _markdown?.TryBackspaceQuote() == true ||
+                 e.Key is Key.Back or Key.Delete && _markdown?.TryJoinParagraph(e.Key) == true ||
                  e.Key == Key.Enter && (_markdown?.TryContinueQuote() == true || TryCompleteMarkdownDisplay())))
             {
                 e.Handled = true;
@@ -609,7 +610,13 @@ public sealed partial class LatexEditor
                 return (MarkdownDocumentLayout.Parse(MaskDrafts(text, draft)), text);
             });
             if (_attached && request == _request && ReferenceEquals(_editor.Document, _document) && version == _document.Version)
+            {
                 Apply(layout, source, version, draft);
+                // The first caret update after switching from source may have
+                // preceded the layout that distinguishes prose from code.
+                if (_editor.TextArea.IsKeyboardFocused && IsSeparator(_document.GetLineByOffset(_editor.CaretOffset)))
+                    _editor.QueueMarkdownCaretUpdate();
+            }
         }
 
         private void Apply(MarkdownDocumentLayout layout, string source, ITextSourceVersion version, FenceDraft[] drafts)
@@ -889,6 +896,8 @@ public sealed partial class LatexEditor
         internal void MoveCaret(int caret)
         {
             if (!Current) return;
+            if (caret >= 0 && _editor.SelectionLength == 0 && !_editor.HasMultipleCarets)
+                caret = SnapParagraphCaret(caret);
             if (_pendingFenceHeader is { IsDeleted: false } header &&
                 (caret < header.Offset || caret > header.EndOffset))
             {
@@ -1292,19 +1301,22 @@ public sealed partial class LatexEditor
             return true;
         }
 
-        // Arrow/Esc can leave an embedded editor at the very start or end
-        // of the file. Materialize the outside line only on the first edit.
+        // Leaving a block can put the outer caret on a file edge or between
+        // two embedded blocks. Keep any new prose outside both blocks.
         internal bool TryInsertOutsideBlock(string text, int? caretInText = null)
         {
             var offset = _editor.CaretOffset;
-            if (offset != 0 && offset != _document.TextLength) return false;
+            var interior = offset != 0 && offset != _document.TextLength;
+            if (interior && _document.GetCharAt(offset - 1) is not ('\r' or '\n') &&
+                _document.GetCharAt(offset) is not ('\r' or '\n')) return false;
             if (!Current || _editor.IsReadOnly || _editor.HasMultipleCarets || _editor.SelectionLength != 0 ||
                 !_editor.TextArea.IsKeyboardFocused || !_editor.CanReplaceRange(offset, 0, true)) return false;
             var line = _document.GetLineByOffset(offset);
             if (_lines.GetValueOrDefault(line)?.Rich is not { RevealOnCaret: false } block) return false;
+            var before = offset == block.First.Offset;
+            if (!before && offset != block.Last.EndOffset) return false;
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
-            var separator = block.Decoration.Kind == MarkdownBlockKind.Table ? newline + newline : newline;
-            var before = offset == 0;
+            var separator = interior || block.Decoration.Kind == MarkdownBlockKind.Table ? newline + newline : newline;
             var value = text.ReplaceLineEndings(newline);
             // Keep a separator beyond the caret when pasting before a block.
             if (!before && value.StartsWith(newline, StringComparison.Ordinal))
@@ -1332,8 +1344,15 @@ public sealed partial class LatexEditor
             if (string.IsNullOrWhiteSpace(text) || text.StartsWith("    ", StringComparison.Ordinal) ||
                 System.Text.RegularExpressions.Regex.IsMatch(text, @"^\s*(?:>|[-+*]\s|\d+[.)]\s|~~~|\x60\x60\x60)")) return false;
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
-            _document.Insert(offset, newline + newline);
-            _editor.CaretOffset = offset + 2 * newline.Length;
+            // A run already bounded by two separators needs just one extra
+            // source line to create one more editable paragraph.
+            var atEnd = offset == line.EndOffset && line.NextLine is { NextLine: { } second } first &&
+                Blank(first) && Blank(second);
+            var atStart = offset == line.Offset && line.PreviousLine is { PreviousLine: { } prior } last &&
+                Blank(last) && Blank(prior);
+            _document.Insert(offset, atEnd || atStart ? newline : newline + newline);
+            _editor.CaretOffset = atEnd ? line.NextLine!.NextLine!.Offset :
+                offset + (atStart ? 1 : 2) * newline.Length;
             _editor.TextArea.Caret.BringCaretToView();
             return true;
         }
@@ -1507,13 +1526,11 @@ public sealed partial class LatexEditor
             finally { _tableChange = false; }
         }
 
-        private static DocumentLine? AdjacentLine(DocumentLine line, bool backwards)
+        private DocumentLine? AdjacentLine(DocumentLine line, bool backwards)
         {
             var next = backwards ? line.PreviousLine : line.NextLine;
-            // Markdown uses one blank line to separate blocks. Keep any further
-            // blank lines available as individual insertion points.
-            if (next is { Length: 0 })
-                return (backwards ? next.PreviousLine : next.NextLine) ?? next;
+            while (next != null && IsSeparator(next))
+                next = backwards ? next.PreviousLine : next.NextLine;
             return next;
         }
 
@@ -1593,7 +1610,8 @@ public sealed partial class LatexEditor
             var neighbor = _lines.GetValueOrDefault(adjacent)?.Rich;
             var embedded = neighbor is { RevealOnCaret: false };
             if (embedded && _editor.IsReadOnly) return false;
-            if (!embedded && (ReferenceEquals(block, neighbor) ||
+            var crossedGap = adjacent != (back ? line.PreviousLine : line.NextLine);
+            if (!crossedGap && !embedded && (ReferenceEquals(block, neighbor) ||
                 (block?.Decoration.Kind is not (MarkdownBlockKind.Image or MarkdownBlockKind.Math) &&
                  neighbor?.Decoration.Kind is not (MarkdownBlockKind.Image or MarkdownBlockKind.Math)))) return false;
 
@@ -1616,7 +1634,7 @@ public sealed partial class LatexEditor
             }
             if (embedded) return EnterBlock(neighbor!, back);
 
-            // Cross the paragraph separator, leaving any extra blank lines editable.
+            // Leave only the interior of a blank run available for editing.
             _editor.CaretOffset = destination;
             caret.BringCaretToView();
             return true;
@@ -1645,7 +1663,7 @@ public sealed partial class LatexEditor
             if (block.Last.IsDeleted) return;
             var back = key is Key.Left or Key.Up;
             var arrow = key is Key.Left or Key.Right or Key.Up or Key.Down;
-            var next = arrow ? AdjacentLine(back ? block.First : block.Last, back) : block.Last.NextLine;
+            var next = AdjacentLine(back ? block.First : block.Last, back);
             if (arrow && next != null && _lines.GetValueOrDefault(next)?.Rich is { RevealOnCaret: false } adjacent &&
                 EnterBlock(adjacent, back)) return;
             _editor.TextArea.Focus();

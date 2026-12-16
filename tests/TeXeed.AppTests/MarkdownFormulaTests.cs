@@ -269,7 +269,9 @@ internal static partial class Program
         }
 
         var original = CheckFrames("blank", source, false, 9);
-        editor.TextArea.PerformTextInput("中间文字");
+        // Exercise the single-gap layout after a source edit. The separator
+        // itself cannot receive a live insertion caret.
+        editor.Document.Insert(split, "中间文字");
         await SettleMarkdownAsync(window, editor);
         var typed = CheckFrames("typed", source.Insert(split, "中间文字"), true, 0);
         if (Math.Abs(typed.First - original.First) > 1) throw new Exception("Typing moved the preceding code");
@@ -398,7 +400,9 @@ internal static partial class Program
         passive.Body.TextArea.Focus();
         passive.Body.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
         await SettleMarkdownAsync(window, editor);
-        if (!editor.TextArea.IsKeyboardFocused || editor.TextArea.Caret.Line != 4 + 13 * 88)
+        // Escape lands before the table, skipping the non-editable separator.
+        if (!editor.TextArea.IsKeyboardFocused || editor.TextArea.Caret.Line != 5 + 13 * 88 ||
+            editor.CaretOffset != editor.Document.GetLineByNumber(5 + 13 * 88).Offset)
             throw new Exception($"Escape from recycled code reached line {editor.TextArea.Caret.Line}");
         Console.WriteLine("PASS: passive code frame reuse, independent document, language reset, protected selection and exit.");
         var codeFrames = Cache("_recentCode");
@@ -949,8 +953,10 @@ internal static partial class Program
                 throw new Exception("Returning to an indented opener lost the paragraph: " + editor.Text);
             Console.WriteLine("PASS: fence insertion before prose, following block, undo, indent and caret return.");
             Keyboard.Focus(editor.TextArea);
-            editor.Text = beforeFence + nl + "manual" + nl + following;
-            editor.CaretOffset = beforeFence.Length;
+            // Replace a placeholder on its own source line. A paragraph separator
+            // no longer provides an insertion point for a fence opener.
+            editor.Text = beforeFence + "x" + nl + "manual" + nl + following;
+            editor.Select(beforeFence.Length, 1);
             await SettleMarkdownAsync(window, editor);
             foreach (var ch in marker + "js") editor.TextArea.PerformTextInput(ch.ToString());
             editor.CaretOffset = editor.Text.IndexOf("manual", StringComparison.Ordinal) + "manual".Length + nl.Length;
