@@ -8,7 +8,9 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.TextFormatting;
 using System.Windows.Threading;
+using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Indentation;
 using ICSharpCode.AvalonEdit.Rendering;
 
@@ -24,6 +26,45 @@ public sealed partial class LatexEditor
     internal Task MarkdownLayoutTask => _markdown?.LayoutTask ?? Task.CompletedTask;
     internal event EventHandler? MarkdownModeChanged;
     internal event Action<string>? MarkdownLinkRequested;
+
+    // The first press still behaves like a normal click. Save the active edit
+    // position before either AvalonEdit or the annotation menu can move it.
+    private (TextArea Area, ITextSourceVersion Version, TextViewPosition Position,
+        Selection Selection, MouseButton Button)? _beforeMarkdownPan;
+
+    protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || e.RightButton != MouseButtonState.Pressed)
+        {
+            _beforeMarkdownPan = null;
+            if (e.ChangedButton is MouseButton.Left or MouseButton.Right && IsMarkdownDocument &&
+                Keyboard.FocusedElement is TextArea area && IsAncestorOf(area) &&
+                area.Document != null && !HasMultipleCarets)
+                _beforeMarkdownPan = (area, area.Document.Version, MarkdownPanCaret(area), area.Selection, e.ChangedButton);
+        }
+        base.OnPreviewMouseDown(e);
+    }
+
+    // Asking for the visual column of a distant caret can measure a cold row
+    // above the viewport and shift the page before the first pointer move.
+    private static TextViewPosition MarkdownPanCaret(TextArea area)
+    {
+        var caret = area.Caret;
+        return area.TextView.VisualLinesValid && area.TextView.GetVisualLine(caret.Line) != null
+            ? caret.Position : new TextViewPosition(caret.Line, caret.Column);
+    }
+
+    internal void RestoreMarkdownPanPosition(MouseButton secondButton)
+    {
+        if (_beforeMarkdownPan is not { } saved) return;
+        _beforeMarkdownPan = null;
+        var area = saved.Area;
+        if (saved.Button == secondButton || !area.IsVisible || !IsAncestorOf(area) ||
+            area.Document?.Version != saved.Version) return;
+        if (!area.IsKeyboardFocused) Keyboard.Focus(area);
+        if (MarkdownPanCaret(area) != saved.Position) area.Caret.Position = saved.Position;
+        if (area.Selection != saved.Selection) area.Selection = saved.Selection;
+    }
 
     // Resolve both pointer gestures against the same text before newly visible rows change height.
     internal void ScrollMarkdownViewport(ScrollViewer? viewer, double target)
@@ -46,7 +87,8 @@ public sealed partial class LatexEditor
         PreviewDragOver += MarkdownImageDrag;
         PreviewDrop += MarkdownImageDrag;
         PreviewDragLeave += (_, _) => HideImageDropCaret();
-        Unloaded += (_, _) => { HideImageDropCaret(); _markdown?.CloseFormulaTip(); };
+        Unloaded += (_, _) => { HideImageDropCaret(); _markdown?.CloseFormulaTip(); _beforeMarkdownPan = null; };
+        AddHandler(Mouse.PreviewMouseUpEvent, new MouseButtonEventHandler((_, _) => _beforeMarkdownPan = null), true);
         ScrollViewer? attached = null;
         TextArea.TextView.Loaded += (_, _) =>
         {

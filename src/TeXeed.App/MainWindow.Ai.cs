@@ -56,7 +56,10 @@ public partial class MainWindow
         _sourceAnnotations[editor] = annotations;
         editor.AiMarked += (_, mark) => CollectSourceMark(editor, mark);
         editor.AiMarkingEnded += (_, _) => { if (_sourceMarkTarget?.Editor == editor) _sourceMarkTarget = null; };
-        editor.PreviewMouseRightButtonDown += (_, e) => editor.CaptureAnnotationContext(e.GetPosition(editor.TextArea.TextView));
+        editor.PreviewMouseRightButtonDown += (_, e) =>
+        {
+            if (!editor.IsMarkdownDocument) editor.CaptureAnnotationContext(e.GetPosition(editor.TextArea.TextView));
+        };
         var menu = new ContextMenu();
         AiAnnotationMenu.Add(menu, "批注到当前会话", () => AnnotationTargets(_aiPanel),
             () => _project is not null && editor.CurrentFilePath is not null && !_transitioning,
@@ -77,6 +80,10 @@ public partial class MainWindow
         editor.ContextMenu = menu;
         editor.ContextMenuOpening += (_, e) =>
         {
+            // A right press in Markdown can still become a pan. Resolve the
+            // annotation target only when a pointer menu actually opens.
+            if (editor.IsMarkdownDocument && e.CursorLeft >= 0)
+                editor.CaptureAnnotationContext(Mouse.GetPosition(editor.TextArea.TextView));
             for (var node = e.OriginalSource as DependencyObject; node is System.Windows.Media.Visual && node != editor;
                  node = System.Windows.Media.VisualTreeHelper.GetParent(node))
             {

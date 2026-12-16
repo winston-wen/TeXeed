@@ -259,6 +259,63 @@ internal static partial class Program
         Console.WriteLine("PASS: alternating repeat pan over text and trailing space, click, word, line and drag selection.");
     }
 
+    private static async Task CheckPanSelectionAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        var source = string.Concat(Enumerable.Repeat("相邻文字 abcdef\r\n\r\n", 40));
+        editor.Text = source;
+        var area = editor.TextArea;
+        var view = area.TextView;
+        foreach (var raw in new[] { false, true })
+        {
+            if (raw) editor.ToggleMarkdownSourceMode();
+            foreach (var rightFirst in new[] { false, true })
+            foreach (var reverse in new[] { false, true })
+            {
+                Keyboard.Focus(area);
+                editor.ScrollToHome();
+                var start = editor.Document.GetLineByNumber(reverse ? 7 : 1).Offset + 1;
+                area.Caret.Offset = reverse ? start : start + 3;
+                area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, reverse ? start + 3 : start, area.Caret.Offset);
+                await SettleMarkdownAsync(window, editor);
+                double Y(int line) => view.GetVisualPosition(new(line, 1), VisualYPosition.LineMiddle).Y - view.VerticalOffset;
+                var y = Y(9);
+                await MarkdownDragAsync(window, view, new Point(100, Y(11)), new Vector(0, -84), rightFirst, steps: 12);
+                await SettleMarkdownAsync(window, editor);
+                if (!area.IsKeyboardFocused || editor.CaretOffset != (reverse ? start : start + 3) ||
+                    editor.SelectedText != "邻文字" || editor.Text != source || Math.Abs(y - Y(9) - 84) > 1)
+                    throw new Exception($"Pan changed selection or location: source={raw}, right={rightFirst}, reverse={reverse}");
+                if (reverse && !rightFirst) Capture(window, Path.Combine(output, raw ? "pan-source.png" : "pan-live.png"));
+                SendUnicodeInput(GetFocus(), 0x0102, 'Z', 1);
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != source.Remove(start, 3).Insert(start, "Z") || !editor.Undo() || editor.Text != source)
+                    throw new Exception("Typing after a pan missed the original selection or failed to undo");
+            }
+            // Observe the real right-click route after the editor resolves its
+            // annotation target, without executing commands on the clipboard.
+            var menus = 0;
+            void ObserveMenu(object sender, ContextMenuEventArgs e) { menus++; e.Handled = true; }
+            editor.ContextMenuOpening += ObserveMenu;
+            try
+            {
+                foreach (var inside in new[] { true, false })
+                {
+                    editor.ScrollToHome();
+                    editor.Select(editor.Document.GetLineByNumber(7).Offset + 1, 3);
+                    await SettleMarkdownAsync(window, editor);
+                    var hit = view.GetVisualPosition(new(inside ? 7 : 9, 3), VisualYPosition.LineMiddle) - view.ScrollOffset;
+                    await MarkdownDragAsync(window, view, hit, default, null, contextMenu: true);
+                    await SettleMarkdownAsync(window, editor);
+                    if (menus != (inside ? 1 : 2) || editor.SelectedText != (inside ? "邻文字" : ""))
+                        throw new Exception($"Right-click selection mismatch, source={raw}, inside={inside}");
+                }
+            }
+            finally { editor.ContextMenuOpening -= ObserveMenu; }
+            if (raw) editor.ToggleMarkdownSourceMode();
+        }
+        await SettleMarkdownAsync(window, editor);
+        Console.WriteLine("PASS: live and source pans keep forward and reverse selections, input and undo.");
+    }
+
     private static async Task CheckColdDragAsync(MainWindow window, LatexEditor editor)
     {
         const int distance = 56;
@@ -286,7 +343,7 @@ internal static partial class Program
                 await SettleMarkdownAsync(window, editor);
                 if (view.GetVisualLine(number) is not { } after) throw new Exception($"Lost dragged paragraph {number}");
                 var moved = after.VisualTop - view.VerticalOffset - origin;
-                if (Math.Abs(moved - distance) > 1 || editor.Text != source)
+                if (Math.Abs(moved - distance) > 1 || editor.Text != source || editor.CaretOffset != 0)
                     throw new Exception($"Cold drag {i} right first={rightFirst}: line {number} moved {moved:F3} DIP");
                 if (Math.Abs(offset - view.VerticalOffset - distance) > 1) changes++;
             }
@@ -823,6 +880,25 @@ internal static partial class Program
                 throw new Exception($"Code drag missed outer document: {editor.VerticalOffset}, right first {right}");
         }
         Capture(window, Path.Combine(output, "code-expanded.png"));
+        foreach (var right in new[] { true, false })
+        {
+            foreach (var owner in new ICSharpCode.AvalonEdit.TextEditor[] { editor, body })
+            {
+                editor.ScrollToHome();
+                Keyboard.Focus(owner.TextArea);
+                var start = owner == editor ? 1 : body.Document.GetLineByNumber(2).Offset;
+                owner.Select(start, 3);
+                var selected = owner.SelectedText;
+                await SettleMarkdownAsync(window, editor);
+                await MarkdownDragAsync(window, body, new Point(120, 115), new Vector(0, -35), right, steps: 4);
+                await SettleMarkdownAsync(window, editor);
+                if (selected.Length != 3 || owner.SelectedText != selected || !owner.TextArea.IsKeyboardFocused ||
+                    owner.CaretOffset != start + 3 || Math.Abs(editor.VerticalOffset - 35) > 1 || editor.Text != text)
+                    throw new Exception($"Code pan lost focus or selection: owner={owner.GetType().Name}, right first={right}");
+                owner.Select(start, 0);
+            }
+        }
+        await SettleMarkdownAsync(window, editor);
         var margin = body.TextArea.LeftMargins.OfType<ICSharpCode.AvalonEdit.Editing.LineNumberMargin>().Single();
         var labels = GlyphRuns(System.Windows.Media.VisualTreeHelper.GetDrawing(margin)).ToArray();
         if (labels.Length != 100) throw new Exception($"Expected body lines 1–100 without fences, got {labels.Length}");
@@ -841,8 +917,7 @@ internal static partial class Program
         window.Activate();
         Keyboard.Focus(body.TextArea);
         if (!body.TextArea.IsKeyboardFocused || GetFocus() == 0) throw new Exception("Code missing native focus");
-        // Start a fresh insertion after the pointer test, including when
-        // AvalonEdit retained a selection from the first mouse button.
+        // Start a fresh insertion after the pointer test.
         var contentEnd = body.Document.GetLineByNumber(101).EndOffset;
         body.Select(contentEnd, 0);
         body.CaretOffset = contentEnd;
@@ -1391,6 +1466,7 @@ internal static partial class Program
         await CheckMarkdownMiddleAsync(window, editor, output, editor.TextArea.TextView, new Point(180, 100));
         await CheckColdDragAsync(window, editor);
         await CheckRepeatPanAsync(window, editor);
+        await CheckPanSelectionAsync(window, editor, output);
         await CheckLongMarkdownOutlineAsync(window, editor, output);
         await CheckProseSpacingAsync(window, editor, output);
         await CheckInlineCodeFrameAsync(window, editor, output);

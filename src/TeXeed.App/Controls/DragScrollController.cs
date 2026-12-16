@@ -60,6 +60,7 @@ internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScr
             viewer.QueryCursor += QueryCursor;
         }
 
+        markdown?.RestoreMarkdownPanPosition(e.ChangedButton);
         _pointer = position;
         _horizontal = horizontal;
         _vertical = vertical;
