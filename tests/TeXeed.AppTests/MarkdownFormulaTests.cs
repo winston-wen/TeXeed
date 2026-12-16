@@ -8,6 +8,91 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 internal static partial class Program
 {
+    private static async Task CheckMarkdownBlockReturnAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        Keyboard.Focus(editor.TextArea);
+        var gap = string.Concat(Enumerable.Repeat("正文\n\n", 40));
+        string Pair(int i) => $"~~~js\nconst value = {i};\n~~~\n\n| A | B |\n|---|---|\n| 第{i}项 | 乙 |\n\n";
+        var source = string.Concat(Enumerable.Range(0, 14).Select(i => Pair(i) + gap));
+        editor.Text = source;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var presentation = Field(editor, "_markdown")!;
+        Border?[] Cache(string key) => (Border?[])Field(presentation, key)!;
+        async Task Visit(int i)
+        {
+            editor.ScrollToLine(1 + i * 88);
+            await SettleMarkdownAsync(window, editor);
+            var code = Descendants<MarkdownCodeEditor>(editor).Single();
+            var table = Descendants<MarkdownTableEditor>(editor).Single();
+            if (!code.Body.Text.Contains($"value = {i};") || !table.Source.Contains($"第{i}项"))
+                throw new Exception($"Incorrect content on returning to block {i}");
+        }
+        for (int i = 0; i < 14; i++) await Visit(i);
+        var codeFrames = Cache("_recentCode");
+        var tableFrames = Cache("_recentTables");
+        if (codeFrames.Length != 12 || codeFrames.Any(f => f == null) ||
+            tableFrames.Length != 6 || tableFrames.Any(f => f == null))
+            throw new Exception("Unexpected size of the recent Markdown block cache");
+        var codeFrame = codeFrames[0]!;
+        var tableFrame = tableFrames[0]!;
+        editor.ScrollToEnd();
+        await SettleMarkdownAsync(window, editor);
+        if (codeFrame.IsLoaded || tableFrame.IsLoaded ||
+            Descendants<MarkdownCodeEditor>(editor).Any() || Descendants<MarkdownTableEditor>(editor).Any())
+            throw new Exception("Offscreen blocks remained mounted");
+        await Visit(11);
+        await Visit(13);
+        if (codeFrames[0] != codeFrame || tableFrames[0] != tableFrame ||
+            !codeFrame.IsLoaded || !tableFrame.IsLoaded)
+            throw new Exception("Revisiting a recent Markdown block recreated its frame");
+        Capture(window, Path.Combine(output, "markdown-return.png"));
+        var body = Descendants<MarkdownCodeEditor>(editor).Single().Body;
+        body.TextArea.Focus();
+        body.CaretOffset = body.Text.IndexOf("13;", StringComparison.Ordinal);
+        body.TextArea.PerformTextInput("2");
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source.Replace("value = 13;", "value = 213;"))
+            throw new Exception("Returning to code changed the wrong block");
+        editor.Document.UndoStack.Undo();
+        Keyboard.Focus(editor.TextArea);
+        await SettleMarkdownAsync(window, editor);
+        await Visit(13);
+        var shown = Descendants<MarkdownTableEditor>(editor).Single();
+        shown.FocusCell(1, 0);
+        await SettleMarkdownAsync(window, editor);
+        if (Keyboard.FocusedElement is not TextBox { Text: "第13项" } input)
+            throw new Exception("Returned cell failed to focus");
+        input.Text = "改";
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source.Replace("第13项", "改"))
+            throw new Exception("Wrong table updated after returning");
+        input.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("Undo did not restore both blocks");
+        Keyboard.Focus(editor.TextArea);
+        editor.ScrollToEnd();
+        await SettleMarkdownAsync(window, editor);
+        editor.Document.Insert(editor.Text.Length, "末段");
+        await SettleMarkdownAsync(window, editor);
+        if (Cache("_recentCode").Any(f => f != null) || Cache("_recentTables").Any(f => f != null))
+            throw new Exception("Editing away from visible blocks retained obsolete editors");
+        await Visit(8);
+        RevisionShortcut(window, editor.TextArea, Key.Oem2);
+        await SettleMarkdownAsync(window, editor);
+        if (!editor.IsMarkdownSourceMode || Field(presentation, "_recentCode") != null ||
+            Field(presentation, "_recentTables") != null)
+            throw new Exception("Source mode retained recent Markdown editors");
+        RevisionShortcut(window, editor.TextArea, Key.Oem2);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.IsMarkdownSourceMode || editor.Text != source + "末段")
+            throw new Exception("Returning from source lost Markdown edits");
+        await Visit(8);
+        Console.WriteLine("PASS: bounded Markdown block retention, detachment, return, edits and undo.");
+    }
+
     private static async Task CheckCodeEmojiAsync(MainWindow window, LatexEditor editor, string output)
     {
         using (var stream = typeof(EmojiSprite).Assembly.GetManifestResourceStream("TeXeed.App.Assets.Emoji.index.json")!)
@@ -534,6 +619,9 @@ internal static partial class Program
             throw new Exception($"Failed to reuse a partial code layout: rows {full.VisualLines.Count}, retained {full.VisualLines.Intersect(measured).Count()}");
         Console.WriteLine($"Prepared {measured.Length} rows, reused {full.VisualLines.Intersect(measured).Count()} of them in a {full.VisualLines.Count}-line fence.");
         Capture(window, Path.Combine(output, "code-staged.png"));
+        if (Field(presentation, "_recentCode") is Border?[] recent && recent.Any(f => f?.Child == attached))
+            throw new Exception("Tall Markdown editor was retained as a short fence");
+        await CheckMarkdownBlockReturnAsync(window, editor, output);
         await CheckCodeEmojiAsync(window, editor, output);
         var prefix = "普通文本普通文本普通文本普通文本普通文本 ";
         var token = "a.b(" + new string('m', 125) + ").foo(123456789);";

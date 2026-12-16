@@ -460,6 +460,8 @@ public sealed partial class LatexEditor
         internal void Reparse()
         {
             if (!_attached || !ReferenceEquals(_editor.Document, _document)) return;
+            if (_recentCode != null) Array.Clear(_recentCode);
+            if (_recentTables != null) Array.Clear(_recentTables);
             var request = ++_request;
             var version = _document.Version;
             if (_cellUpdate is { } update)
@@ -1012,6 +1014,30 @@ public sealed partial class LatexEditor
             }
             if (frame.IsMeasureValid) frame.Arrange(new Rect(frame.DesiredSize));
             _pendingTable = null;
+        }
+
+        // Bound retention to recently visible small blocks. Lookup and
+        // validation still use each block's own weak reference.
+        private Border?[]? _recentCode, _recentTables;
+
+        private static void Remember(Border?[] recent, Border frame)
+        {
+            int index = Array.IndexOf(recent, frame);
+            if (index == 0) return;
+            if (index < 0) index = recent.Length - 1;
+            Array.Copy(recent, 0, recent, 1, index);
+            recent[0] = frame;
+        }
+
+        private void RememberBlock(RichBlock block, Border frame)
+        {
+            if (block.Source.Length > 4096) return;
+            if (block.Decoration.Kind == MarkdownBlockKind.Code && block.Last.LineNumber - block.First.LineNumber < 32)
+                Remember(_recentCode ??= new Border?[12], frame);
+            else if (block.Decoration.Kind == MarkdownBlockKind.Table && !block.Source.Contains("![", StringComparison.Ordinal) &&
+                (frame.Child as MarkdownTableEditor ?? (frame.Child as ScrollViewer)?.Content as MarkdownTableEditor)
+                    is { } table && table.RowDefinitions.Count * table.ColumnDefinitions.Count <= 32)
+                Remember(_recentTables ??= new Border?[6], frame);
         }
 
         private FrameworkElement RenderRich(RichBlock block)
@@ -1768,6 +1794,7 @@ public sealed partial class LatexEditor
         internal void Detach()
         {
             CloseFootnote();
+            _recentCode = _recentTables = null;
             _attached = false;
             _request++;
             // Keep at most the most recently used Markdown layout and its visible
@@ -1956,7 +1983,11 @@ public sealed partial class LatexEditor
             public override VisualLineElement? ConstructElement(int offset)
             {
                 if (_rich is { } rich && offset == rich.First.Offset)
-                    return new InlineObjectElement(rich.Last.EndOffset - offset, owner.RenderRich(rich));
+                {
+                    var element = owner.RenderRich(rich);
+                    if (element is Border frame) owner.RememberBlock(rich, frame);
+                    return new InlineObjectElement(rich.Last.EndOffset - offset, element);
+                }
                 if (_line?.Rich is { Decoration.Kind: MarkdownBlockKind.Image or MarkdownBlockKind.Math } block && offset == block.Last.EndOffset)
                     return new PreviewRow(owner.RenderRich(block), owner._view.ActualWidth);
                 if (_item is { Kind: MarkdownInlineKind.Math } math)
