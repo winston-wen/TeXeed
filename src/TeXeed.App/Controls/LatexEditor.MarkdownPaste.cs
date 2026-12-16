@@ -77,6 +77,7 @@ public sealed partial class LatexEditor
         {
             if ((supplied ?? Clipboard.GetDataObject()) is not { } data) return false;
             string? markdown = null;
+            PastedBlocks? blocks = null;
             BitmapSource? bitmap = null;
             if (data.GetData(DataFormats.FileDrop, false) is string[] { Length: > 0 } files)
             {
@@ -88,7 +89,7 @@ public sealed partial class LatexEditor
                 if (data.GetData(DataFormats.Html, false) is string html)
                 {
                     var hasText = data.GetDataPresent(DataFormats.UnicodeText) || data.GetDataPresent(DataFormats.Text);
-                    markdown = ReadMarkdownHtml(html, hasText, out var mixed);
+                    markdown = ReadMarkdownHtml(html, hasText, out var mixed, out blocks);
                     if (markdown == null && hasText) return false;
                     if (markdown == null && mixed)
                     {
@@ -113,6 +114,8 @@ public sealed partial class LatexEditor
             markdown ??= SavePastedImage(file, bitmap!);
             if (markdown.Contains('\n'))
                 markdown = markdown.ReplaceLineEndings(TextUtilities.GetNewLineFromDocument(document, document.GetLineByOffset(start).LineNumber));
+            if (blocks is { } code)
+                return _markdown?.PasteBlocks(start, length, markdown, code) == true;
             if (_markdown?.TryInsertOutsideBlock(markdown) != true)
                 TextArea.Selection.ReplaceSelectionWithText(markdown);
             TextArea.Caret.BringCaretToView();
