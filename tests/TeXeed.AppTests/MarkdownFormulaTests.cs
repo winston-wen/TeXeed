@@ -1873,6 +1873,11 @@ internal static partial class Program
             editor.TextArea.TextView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3)).Elements.OfType<InlineObjectElement>().Any())
             throw new Exception($"Wrapped equation failed to reveal as one source span, caret={editor.CaretOffset}, focus={Keyboard.FocusedElement}, loaded={last.IsLoaded}");
         if (editor.SelectedText != sum) throw new Exception("A click on the last slice must select the whole inline formula body");
+        var floating = await CheckFormulaTipAsync(editor, sum);
+        var sourceEnd = editor.TextArea.TextView.GetVisualPosition(new(3, editor.Document.GetLineByNumber(3).Length),
+            VisualYPosition.TextBottom) - editor.TextArea.TextView.ScrollOffset;
+        if (floating.PreviewBounds.Top < sourceEnd.Y - 1 || floating.PreviewBounds.Height < 40)
+            throw new Exception($"Long preview overlapped the source or did not wrap: {floating.PreviewBounds}, {sourceEnd}");
         Capture(window, Path.Combine(output, "wrapped-math-selected.png"));
         await SendMarkdownArrow(window, editor, Key.Right);
         if (editor.SelectionLength != 0 || editor.CaretOffset != text.IndexOf('$') + 1 + sum.Length)
@@ -2242,6 +2247,7 @@ internal static partial class Program
                 CheckToken(offset, "SyntaxMath");
                 CheckToken(offset + value.Length, "Muted");
                 if (editor.SelectedText != value) throw new Exception($"Click selected [{editor.SelectedText}] for {value}");
+                await CheckFormulaTipAsync(editor, value);
                 Capture(window, Path.Combine(output, $"formula-selected-{i}.png"));
                 var right = i % 2 == 0;
                 await SendMarkdownArrow(window, editor, right ? Key.Right : Key.Left);
@@ -2375,6 +2381,97 @@ internal static partial class Program
         doc.Text = text;
         Console.WriteLine("PASS: display completion, CRLF/LF, both editor modes, existing closure and same-line label.");
         Console.WriteLine("PASS: six formula forms enter inside delimiters and restore without changing Markdown.");
+        await CheckFormulaTipEditingAsync(window, editor, output);
+    }
+
+    private static MarkdownFormulaTip? ActiveFormulaTip(LatexEditor editor)
+    {
+        var view = editor.TextArea.TextView;
+        return System.Windows.Documents.AdornerLayer.GetAdornerLayer(view)?.GetAdorners(view)?
+            .OfType<MarkdownFormulaTip>().SingleOrDefault();
+    }
+
+    private static async Task<MarkdownFormulaTip> CheckFormulaTipAsync(LatexEditor editor, string source)
+    {
+        var view = editor.TextArea.TextView;
+        await WaitUntilAsync(() => ActiveFormulaTip(editor) is { HasFormula: true, PreviewBounds.IsEmpty: false } tip &&
+            tip.Source == source, "Missing inline preview for " + source);
+        var preview = ActiveFormulaTip(editor)!;
+        var frame = preview.PreviewBounds;
+        if (preview.IsHitTestVisible || frame.Width < 18 || frame.Height < 10 ||
+            !new Rect(view.RenderSize).Contains(frame) || !editor.TextArea.IsKeyboardFocused)
+            throw new Exception($"Unexpected formula tip size, focus or hit test: {frame}, view {view.RenderSize}");
+        return preview;
+    }
+
+    private static async Task CheckFormulaTipEditingAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        var original = editor.Text;
+        var view = editor.TextArea.TextView;
+        var prose = string.Concat(Enumerable.Repeat("正文段落\r\n\r\n", 28));
+        var src = prose + @"正文 Before \(p+q\) after $a^2$。" + "\r\n\r\n" + prose;
+        var start = src.IndexOf("p+q", StringComparison.Ordinal);
+        editor.Text = src;
+        var line = editor.Document.GetLineByOffset(start).LineNumber;
+        editor.Select(start + 2, 0);
+        editor.TextArea.Caret.BringCaretToView();
+        await SettleMarkdownAsync(window, editor);
+        double RowTop() => view.GetVisualPosition(new(line, 2), VisualYPosition.TextTop).Y;
+        editor.ScrollToVerticalOffset(RowTop() - view.ActualHeight / 2);
+        await SettleMarkdownAsync(window, editor);
+        var tip = await CheckFormulaTipAsync(editor, "p+q");
+        var before = tip.PreviewBounds;
+        var old = view.VerticalOffset;
+        editor.ScrollToVerticalOffset(old + 64);
+        await SettleMarkdownAsync(window, editor);
+        await WaitUntilAsync(() => Math.Abs(before.Top - tip.PreviewBounds.Top - 64) < 1, "Formula tip failed to follow scroll");
+        // Revealing previously unmeasured paragraphs changes the document
+        // coordinate. Position this case from the actual row on screen.
+        editor.ScrollToVerticalOffset(RowTop() - view.ActualHeight + 30);
+        await SettleMarkdownAsync(window, editor);
+        var gap = view.ActualHeight - (RowTop() - view.VerticalOffset);
+        if (Math.Abs(gap - 30) > 1) throw new Exception($"Bottom row is {gap} DIP from the viewport edge");
+        await WaitUntilAsync(() => !tip.PreviewBounds.IsEmpty && tip.PreviewBounds.Bottom < RowTop() - view.VerticalOffset,
+            "Formula preview not above the bottom row");
+        Capture(window, Path.Combine(output, "formula-tip-bottom.png"));
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        await WaitUntilAsync(() => tip.PreviewBounds.IsEmpty, "Offscreen formula preview remained visible");
+        editor.ScrollToVerticalOffset(old);
+        await SettleMarkdownAsync(window, editor);
+        await CheckFormulaTipAsync(editor, "p+q");
+        editor.CaretOffset = start + 3;
+        editor.TextArea.PerformTextInput("^2");
+        await SettleMarkdownAsync(window, editor);
+        var extent = editor.ExtentHeight;
+        var rowY = RowTop() - view.VerticalOffset;
+        await CheckFormulaTipAsync(editor, "p+q^2");
+        if (Math.Abs(extent - editor.ExtentHeight) > 1 || Math.Abs(RowTop() - view.VerticalOffset - rowY) > 1)
+            throw new Exception("Preview changed the document extent or formula position");
+        if (editor.Text != src.Insert(start + 3, "^2") || editor.CaretOffset != start + 5)
+            throw new Exception("Edited preview changed source or caret");
+        Capture(window, Path.Combine(output, "formula-tip-edit.png"));
+        if (!editor.Undo() || editor.Text != src) throw new Exception("Undo after editing in preview");
+        editor.CaretOffset = start + 1;
+        await SettleMarkdownAsync(window, editor);
+        await CheckFormulaTipAsync(editor, "p+q");
+        editor.TextArea.PerformTextInput("x");
+        await SettleMarkdownAsync(window, editor);
+        editor.CaretOffset = editor.Text.IndexOf("a^2", StringComparison.Ordinal) + 1;
+        await SettleMarkdownAsync(window, editor);
+        await CheckFormulaTipAsync(editor, "a^2");
+        await Task.Delay(360);
+        if (ActiveFormulaTip(editor)?.Source != "a^2") throw new Exception("Stale preview replaced a different formula");
+        editor.ToggleMarkdownSourceMode();
+        await SettleMarkdownAsync(window, editor);
+        if (ActiveFormulaTip(editor) != null) throw new Exception("Formula preview survived source mode");
+        editor.ToggleMarkdownSourceMode();
+        editor.Select(1, 0);
+        editor.Text = original;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        if (ActiveFormulaTip(editor) != null) throw new Exception("Preview remained over ordinary prose");
+        Console.WriteLine("PASS: four inline preview forms, scroll, edge placement, updates, undo, switching and source mode.");
     }
 
     private static void CheckMarkdownBaselines(LatexEditor editor, int number)

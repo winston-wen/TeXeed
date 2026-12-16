@@ -46,7 +46,7 @@ public sealed partial class LatexEditor
         PreviewDragOver += MarkdownImageDrag;
         PreviewDrop += MarkdownImageDrag;
         PreviewDragLeave += (_, _) => HideImageDropCaret();
-        Unloaded += (_, _) => HideImageDropCaret();
+        Unloaded += (_, _) => { HideImageDropCaret(); _markdown?.CloseFormulaTip(); };
         ScrollViewer? attached = null;
         TextArea.TextView.Loaded += (_, _) =>
         {
@@ -626,6 +626,7 @@ public sealed partial class LatexEditor
                 // Folding offsets belong to one document version. Release them before
                 // AvalonEdit can ask for a visual line against a newer document.
                 ClearCollapsed();
+                CloseFormulaTip();
                 LayoutTask = ParseLaterAsync(_document.CreateSnapshot(), version, request, draft);
             }
         }
@@ -875,6 +876,7 @@ public sealed partial class LatexEditor
             _caret = _editor.TextArea.IsKeyboardFocused ? _editor.CaretOffset : -1;
             _caretLine = LineAt(_caret);
             _caretColumn = _caretLine == null ? 0 : _caret - _caretLine.Line.Offset;
+            RefreshFormulaTip(_caretLine, _caret);
             // A detached or asynchronously reparsed view has already released its
             // folds. Refill its empty map, keeping the capacity from the last layout.
             var previous = _collapsed.Count == 0 ? null : _collapsed;
@@ -987,6 +989,7 @@ public sealed partial class LatexEditor
 
         internal void RefreshBlockAccess()
         {
+            RefreshFormulaTip(_caretLine, _caret);
             // Cover both mounted and cached controls. Newly materialized blocks
             // also inherit the current access state in RenderRich.
             foreach (var line in _lines.Values)
@@ -1014,6 +1017,7 @@ public sealed partial class LatexEditor
             var after = LineAt(caret);
             var oldCaret = _caret;
             _caretColumn = after == null ? 0 : caret - after.Line.Offset;
+            RefreshFormulaTip(after, caret);
             if (oldCaret == caret) return;
             _caret = caret;
             _caretLine = after;
@@ -2491,6 +2495,7 @@ public sealed partial class LatexEditor
 
         private void PositionCaret(object? sender, EventArgs e)
         {
+            _formulaEdit?.Tip?.InvalidateVisual();
             var area = _editor.TextArea;
             if (_caretLayer == null || !_view.VisualLinesValid || !area.IsKeyboardFocused || !Current) return;
             var caret = area.Caret;
@@ -2686,6 +2691,7 @@ public sealed partial class LatexEditor
 
         internal void Detach()
         {
+            CloseFormulaTip();
             CloseFootnote();
             _recentCode = _recentTables = null;
             _attached = false;
