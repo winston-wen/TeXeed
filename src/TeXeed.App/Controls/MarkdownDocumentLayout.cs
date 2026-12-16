@@ -50,18 +50,24 @@ internal sealed class MarkdownDocumentLayout
     internal ReadOnlySpan<MarkdownInlineDecoration> Inlines => CollectionsMarshal.AsSpan(_inlines);
     internal IReadOnlyList<MarkdownBlockDecoration> Blocks { get; }
 
-    private MarkdownDocumentLayout(List<MarkdownInlineDecoration> inlines, List<MarkdownBlockDecoration> blocks)
+    internal IReadOnlyDictionary<string, string> EquationLabels { get; }
+
+    private MarkdownDocumentLayout(List<MarkdownInlineDecoration> inlines, List<MarkdownBlockDecoration> blocks,
+        IReadOnlyDictionary<string, string> labels)
     {
         _inlines = inlines;
         Blocks = blocks;
+        EquationLabels = labels;
     }
 
-    internal static MarkdownDocumentLayout Parse(string source)
+    internal static MarkdownDocumentLayout Parse(string source) => Parse(source, null);
+
+    private static MarkdownDocumentLayout Parse(string source, IReadOnlyDictionary<string, string>? documentLabels)
     {
         var builder = new Builder(source);
         foreach (var block in Markdig.Markdown.Parse(source, Pipeline))
             builder.Add(block, topLevel: true);
-        return builder.Build();
+        return builder.Build(documentLabels);
     }
 
     // A prefix must rule out block openers on its own, even when only the
@@ -85,12 +91,13 @@ internal sealed class MarkdownDocumentLayout
         return count <= (first == '\u0060' ? 2 : 3) && count < text.Length && char.IsLetterOrDigit(text[count]);
     }
 
-    // An isolated paragraph can use the ordinary parser without looking up
-    // document-wide equation numbers or reference link definitions.
-    internal static MarkdownDocumentLayout? ParseParagraph(string text, int offset)
+    // Only display blocks define equation labels. An isolated paragraph can
+    // read the last full layout's labels but cannot change them.
+    internal static MarkdownDocumentLayout? ParseParagraph(string text, int offset,
+        IReadOnlyDictionary<string, string>? documentLabels = null)
     {
-        if (text.Contains(@"\ref") || text.Contains(@"\eqref")) return null;
-        var layout = Parse(text);
+        if (documentLabels == null && (text.Contains(@"\ref") || text.Contains(@"\eqref"))) return null;
+        var layout = Parse(text, documentLabels);
         if (layout.Blocks.Count != 0) return null;
         var bracket = text.IndexOf('[');
         for (var i = 0; i < layout._inlines.Count; i++)
@@ -171,12 +178,12 @@ internal sealed class MarkdownDocumentLayout
         private readonly List<MarkdownInlineDecoration> _inlines = [];
         private readonly List<MarkdownBlockDecoration> _blocks = [];
 
-        internal MarkdownDocumentLayout Build()
+        internal MarkdownDocumentLayout Build(IReadOnlyDictionary<string, string>? documentLabels)
         {
-            MarkdownMathNotation.Prepare(_blocks, _inlines);
+            var labels = MarkdownMathNotation.Prepare(_blocks, _inlines, documentLabels);
             _inlines.Sort(static (left, right) => left.Start.CompareTo(right.Start));
             _blocks.Sort(static (left, right) => left.Start.CompareTo(right.Start));
-            return new(_inlines, _blocks);
+            return new(_inlines, _blocks, labels);
         }
 
         internal void Add(Block block, bool topLevel = false)

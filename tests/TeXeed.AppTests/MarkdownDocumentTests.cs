@@ -54,6 +54,75 @@ internal static partial class Program
     private static readonly PropertyInfo? MarkdownLayoutTask = typeof(LatexEditor).GetProperty(
         "MarkdownLayoutTask", BindingFlags.Instance | BindingFlags.NonPublic);
 
+    private static async Task CheckReferenceParagraphAsync(MainWindow window, string output)
+    {
+        const string prose = @"(1) 由公式 $\eqref{eq:a}$ 可得，第二个编号为 $\ref{eq:b}$。";
+        const string first = "$$\nx=1\\label{eq:a}\\tag{A}\n$$\n\n";
+        const string second = "$$\ny=2\\label{eq:b}\\tag{B}\n$$\n\n";
+        var source = prose + "\n\n" + first + second + string.Concat(Enumerable.Repeat("正文 **文字** 与行内代码 \u0060x\u0060。\n\n", 1200));
+        var path = Path.Combine(Directory.CreateDirectory(Path.Combine(output, "references")).FullName, "numbers.md");
+        File.WriteAllText(path, source);
+        var editor = await OpenMarkdownFixtureAsync(window, path, source);
+        var timer = (DispatcherTimer)Field(window, "_indexTimer")!;
+        async Task Settle()
+        {
+            await SettleMarkdownAsync(window, editor);
+            if (timer.IsEnabled) await WaitUntilAsync(() => !timer.IsEnabled, "Waiting for reference index");
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+        }
+        async Task Verify(string number)
+        {
+            await Settle();
+            var rendered = Descendants<ChatFormula>(editor).Where(f => f.IsVisible && f.Asset != null).Select(f => f.Source).ToArray();
+            if (!rendered.Contains(@"\text{(" + number + ")}") || !rendered.Contains(@"\text{B}"))
+                throw new Exception($"Expected reference {number} and B, rendered {string.Join(", ", rendered)}");
+        }
+        editor.CaretOffset = 4;
+        await Verify("A");
+        var presentation = Field(editor, "_markdown")!;
+        var lines = Field(presentation, "_lines");
+        bool Local() => ReferenceEquals(lines, Field(presentation, "_lines"));
+        var before = GC.GetTotalAllocatedBytes(true);
+        var watch = Stopwatch.StartNew();
+        editor.TextArea.PerformTextInput("新");
+        await SettleMarkdownAsync(window, editor);
+        var layout = watch.Elapsed.TotalMilliseconds;
+        await Settle();
+        watch.Stop();
+        var bytes = GC.GetTotalAllocatedBytes(true) - before;
+        var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+        Console.WriteLine($"ReferenceInput,{layout:F2},{watch.Elapsed.TotalMilliseconds:F2},{bytes},{visible},{Local()}");
+        if (editor.Text != source.Insert(4, "新") || editor.CaretOffset != 5) throw new Exception("Reference paragraph input drift");
+        await Verify("A");
+        editor.Undo();
+        await Verify("A");
+        editor.Document.Replace(prose.IndexOf("eq:a", StringComparison.Ordinal) + 3, 1, "b");
+        await Verify("B");
+        editor.Undo();
+        await Verify("A");
+        if (!Local()) throw new Exception("Rebuilt whole document for inline references");
+        var start = prose.Length + 2;
+        editor.Document.Replace(start + first.IndexOf("{A}", StringComparison.Ordinal) + 1, 1, "C");
+        await Verify("C");
+        editor.TextArea.PerformTextInput("新");
+        await Verify("C");
+        editor.Undo();
+        await Verify("C");
+        editor.Undo();
+        await Verify("A");
+        editor.Document.Replace(start, first.Length + second.Length, second + first);
+        await Verify("A");
+        Capture(window, Path.Combine(output, "reference-order.png"));
+        editor.Document.Remove(start + second.Length, first.Length);
+        await Verify("??");
+        editor.Undo();
+        await Verify("A");
+        editor.Undo();
+        await Verify("A");
+        if (editor.Text != source) throw new Exception("Equation reference undo lost Markdown source");
+    }
+
     private static async Task SettleMarkdownAsync(MainWindow window, LatexEditor editor)
     {
         window.UpdateLayout();

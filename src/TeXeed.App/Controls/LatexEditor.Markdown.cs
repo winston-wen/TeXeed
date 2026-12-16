@@ -362,6 +362,7 @@ public sealed partial class LatexEditor
         private HashSet<string>? _preparedLanguages;
         private Dictionary<(DocumentLine First, DocumentLine Last), CollapsedLineSection> _collapsed = [];
         private ITextSourceVersion? _layoutVersion;
+        private IReadOnlyDictionary<string, string>? _equationLabels;
         private int _request;
         private int _caret = -1;
         private int _caretColumn;
@@ -589,7 +590,7 @@ public sealed partial class LatexEditor
                 else if (!MarkdownDocumentLayout.StartsProse(string.Concat(prefix, edit.RemovedText.Text.AsSpan(), tail)))
                     return false;
             }
-            var layout = MarkdownDocumentLayout.ParseParagraph(text, line.Offset);
+            var layout = MarkdownDocumentLayout.ParseParagraph(text, line.Offset, _equationLabels);
             if (layout == null) return false;
             LineDecoration? next = null;
             if (layout.Inlines.Length > 0)
@@ -774,6 +775,7 @@ public sealed partial class LatexEditor
                         PadCode(frame, code, lines);
                 }
             _lines = lines;
+            _equationLabels = layout.EquationLabels;
             _layoutVersion = version;
             RestoreCollapsed();
             if (firstLayout)

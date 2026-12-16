@@ -34,7 +34,8 @@ internal static partial class MarkdownMathNotation
         return 0;
     }
 
-    internal static void Prepare(List<MarkdownBlockDecoration> blocks, List<MarkdownInlineDecoration> inlines)
+    internal static IReadOnlyDictionary<string, string> Prepare(List<MarkdownBlockDecoration> blocks,
+        List<MarkdownInlineDecoration> inlines, IReadOnlyDictionary<string, string>? documentLabels)
     {
         Dictionary<string, string>? labels = null;
         for (var i = 0; i < blocks.Count; i++)
@@ -67,7 +68,7 @@ internal static partial class MarkdownMathNotation
             return Reference().Replace(source, m =>
             {
                 var key = m.Groups["name"].Value;
-                var number = labels?.GetValueOrDefault(key) ?? "??";
+                var number = labels?.GetValueOrDefault(key) ?? documentLabels?.GetValueOrDefault(key) ?? "??";
                 if (m.Groups["key"].Value == "eqref") number = "(" + number + ")";
                 return @"\text{" + number.Replace("_", @"\_") + "}";
             });
@@ -79,5 +80,6 @@ internal static partial class MarkdownMathNotation
         for (var i = 0; i < inlines.Count; i++)
             if (inlines[i] is { Kind: MarkdownInlineKind.Math, Value: { } value } && value.Contains('\\'))
                 inlines[i] = inlines[i] with { Value = Translate(value) };
+        return labels is null ? System.Collections.ObjectModel.ReadOnlyDictionary<string, string>.Empty : labels;
     }
 }
