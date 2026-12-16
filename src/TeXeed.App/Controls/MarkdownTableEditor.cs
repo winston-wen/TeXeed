@@ -381,7 +381,7 @@ internal sealed partial class MarkdownTableEditor : Grid
         else cell.Container.Background = Brushes.Transparent;
     }
 
-    private void Activate(Cell cell)
+    private void Activate(Cell cell, int? caret = null, int selectionLength = 0)
     {
         CloseCell(false);
         var input = _sourceEditor ??= CreateInput();
@@ -397,11 +397,10 @@ internal sealed partial class MarkdownTableEditor : Grid
         // The shared editor displaces just one preview. Keep its measured
         // content until a source change invalidates it, including during undo.
         _activePreview = cell.Container.Child;
-        SetInput(input, source);
+        SetInput(input, source, caret ?? int.MaxValue, selectionLength);
         cell.Container.Child = input;
         SetCellAppearance(cell, true);
         input.Focus();
-        input.CaretIndex = input.Text.Length;
         cell.Container.BringIntoView();
         ShowTools(cell);
     }
@@ -487,8 +486,7 @@ internal sealed partial class MarkdownTableEditor : Grid
         if ((uint)index >= _cells.Count) return false;
         var target = _cells[index];
         if (!_layout.Rows[target.Row].Cells[target.Column].CanEdit) return false;
-        Activate(target);
-        if (!backwards) _sourceEditor!.CaretIndex = 0;
+        Activate(target, backwards ? null : 0);
         return true;
     }
 
@@ -673,11 +671,16 @@ internal sealed partial class MarkdownTableEditor : Grid
         return escaped.ToString();
     }
 
-    private void SetInput(TextBox input, string text)
+    private void SetInput(TextBox input, string text, int? position = null, int selectionLength = 0)
     {
-        var caret = input.CaretIndex;
+        var caret = position ?? input.CaretIndex;
         _updating = true;
-        try { input.Text = MarkdownTableBreaks.Expand(text); input.CaretIndex = Math.Min(caret, input.Text.Length); }
+        try
+        {
+            input.Text = MarkdownTableBreaks.Expand(text);
+            // Position the new selection before attaching the shared editor.
+            input.Select(Math.Min(caret, input.Text.Length), selectionLength);
+        }
         finally { _updating = false; }
     }
 

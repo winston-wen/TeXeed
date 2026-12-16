@@ -24,9 +24,7 @@ internal sealed partial class MarkdownTableEditor
     internal void FocusCell(int row, int column, int? caret, int selectionLength)
     {
         if ((uint)row >= _layout.Rows.Count || (uint)column >= _layout.Columns.Count) return;
-        Activate(_cells[row * _layout.Columns.Count + column]);
-        if (caret.HasValue && _sourceEditor is { } input)
-            input.Select(Math.Min(caret.Value, input.Text.Length), selectionLength);
+        Activate(_cells[row * _layout.Columns.Count + column], caret, selectionLength);
     }
 
     internal void Execute(TableAction action, int target = 0, int width = 0, bool firstColumn = false)

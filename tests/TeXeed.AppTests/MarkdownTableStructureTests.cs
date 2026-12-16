@@ -633,6 +633,60 @@ internal static partial class Program
         Console.WriteLine("PASS: unedited table previews reused, active cell edit and undo refreshed.");
     }
 
+    private static async Task CheckTableCellShortcutsAsync(MainWindow window, string output)
+    {
+        const string source = "Intro\n\n| Head1 | Head2 | Head3 |\n| --- | --- | --- |\n" +
+            "| Alpha one | Bravo two | Charlie three |\n| Delta four | Echo five | Foxtrot six |\n" +
+            "| Golf seven | Hotel eight | India nine |\n\nEnd";
+        var path = Path.Combine(output, "cell-shortcuts.md");
+        File.WriteAllText(path, source);
+        var editor = await OpenMarkdownFixtureAsync(window, path, source);
+        var table = Descendants<MarkdownTableEditor>(editor).Single();
+        var failures = new List<string>();
+        async Task Check(int start, Key key, int expected, int offset, int length = 0, int expand = 0)
+        {
+            table.FocusCell(start / 3, start % 3);
+            await SettleMarkdownAsync(window, editor);
+            var input = (TextBox)Keyboard.FocusedElement;
+            input.Select(2, length);
+            if (expand != 0)
+            {
+                input.CaretIndex = expand > 0 ? input.Text.Length : 0;
+                for (int i = 0; i < Math.Abs(expand); i++)
+                    await SendMarkdownArrow(window, editor, expand > 0 ? Key.Right : Key.Left, shift: true);
+            }
+            var range = Field(table, "_selection");
+            if (expand != 0 && range == null) throw new Exception("Expected a cross-cell selection");
+            var startBytes = GC.GetTotalAllocatedBytes(true);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            await SendMarkdownArrow(window, editor, key, alt: true, control: true);
+            clock.Stop();
+            var bytes = GC.GetTotalAllocatedBytes(true) - startBytes;
+            var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+            var active = Keyboard.FocusedElement as TextBox;
+            var tag = (active?.Parent as Border)?.Tag;
+            var ok = Equals(tag, (expected / 3, expected % 3)) && active?.SelectionStart == offset &&
+                active.SelectionLength == (expected == start ? length : 0) &&
+                Equals(Field(table, "_selection"), expected == start ? range : null);
+            Console.WriteLine($"CellJump,{start},{key},{length},{expand},{clock.Elapsed.TotalMilliseconds:F3},{bytes},{visible},{ok}");
+            if (!ok) failures.Add($"{start} {key} expand={expand} got {tag} {active?.SelectionStart}+{active?.SelectionLength}");
+        }
+        await Check(7, Key.Right, 8, 0);
+        await Check(7, Key.Left, 6, 10, 2);
+        await Check(2, Key.Right, 3, 0);
+        await Check(3, Key.Left, 2, 5);
+        await Check(8, Key.Right, 9, 0);
+        await Check(9, Key.Left, 8, 11);
+        await Check(0, Key.Left, 0, 2, 2);
+        await Check(11, Key.Right, 11, 2, 2);
+        await Check(7, Key.Right, 9, 0, expand: 2);
+        await Check(7, Key.Left, 5, 13, expand: -2);
+        await Check(7, Key.Right, 7, 9, expand: 1);
+        if (editor.Text != source || editor.Document.UndoStack.CanUndo || failures.Count != 0)
+            throw new Exception("Ctrl+Alt cell navigation failed " + string.Join("; ", failures));
+        Console.WriteLine("PASS: Ctrl+Alt arrows from mid-word, cell selection, header, row edges and range endpoints.");
+    }
+
     private static async Task CheckCellGlyphPositionAsync(MainWindow window, string output)
     {
         const string label = "Echo 参数 five";

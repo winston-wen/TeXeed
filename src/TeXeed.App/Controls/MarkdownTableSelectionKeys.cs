@@ -23,6 +23,19 @@ internal sealed partial class MarkdownTableEditor
 
     private bool HandleRangeKey(Cell current, TextBox input, Key key, ModifierKeys modifiers)
     {
+        if (modifiers == (ModifierKeys.Control | ModifierKeys.Alt) && key is Key.Left or Key.Right)
+        {
+            // Jump outside the selection in reading order. A selection ending
+            // just before the first glyph already reaches that cell's start.
+            var backwards = key == Key.Left;
+            if (!backwards && _selection is { End: 0 }) return true;
+            var edge = _selection is { } range
+                ? backwards ? range.First : range.Last
+                : Index(current);
+            CancelTracking();
+            MoveTo(edge + (backwards ? -1 : 1), backwards);
+            return true;
+        }
         if (modifiers == ModifierKeys.Control && key == Key.A)
         {
             SelectEndpointCell();
