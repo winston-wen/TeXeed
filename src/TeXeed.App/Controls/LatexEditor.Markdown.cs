@@ -711,10 +711,11 @@ public sealed partial class LatexEditor
                     // indentation is part of the block, as is any trailing whitespace.
                     if (!source.AsSpan(first.Offset, block.Start - first.Offset).Trim().IsEmpty ||
                         !source.AsSpan(block.End, last.EndOffset - block.End).Trim().IsEmpty) continue;
-                    var content = source.AsSpan(block.Start, block.Length);
+                    var quotedTable = block.Kind == MarkdownBlockKind.Table ? block.Value : null;
+                    var content = quotedTable != null ? quotedTable.AsSpan() : source.AsSpan(block.Start, block.Length);
                     var retained = _lines.GetValueOrDefault(first)?.Rich?.Source;
                     var rich = new RichBlock(first, last, block, retained is not null && content.SequenceEqual(retained)
-                        ? retained : content.ToString());
+                        ? retained : quotedTable ?? content.ToString());
                     // Schedule only as the preceding lines come into view.
                     var smallTable = block.Kind == MarkdownBlockKind.Table && content.Length <= 4096 &&
                         content.Count('|') <= 64 && !content.Contains("![", StringComparison.Ordinal);
@@ -1255,7 +1256,9 @@ public sealed partial class LatexEditor
         private FrameworkElement RenderRich(RichBlock block)
         {
             var decoration = block.Decoration;
-            var width = PreviewWidth;
+            double indent = decoration is { Kind: MarkdownBlockKind.Table, Level: > 0 }
+                ? _lineLayout.Width(decoration.Level) : 0;
+            var width = Math.Max(60, PreviewWidth - indent);
             if (block.Preview?.TryGetTarget(out var preview) == true)
             {
                 if (decoration.Kind == MarkdownBlockKind.Image)
@@ -1309,10 +1312,12 @@ public sealed partial class LatexEditor
                     (source, edits, next) => ReplaceTableCells(block, source, edits, next), UndoTable, (key, control) => LeaveBlock(block, key, control),
                     (source, change) => RestructureTable(block, source, change))
                 {
-                    AdjacentProse = before => SelectTableProse(block, before)
+                    AdjacentProse = block.Decoration.Level == 0 ? before => SelectTableProse(block, before) : null
                 };
-                preview = new Border { MaxWidth = width, Focusable = false,
-                    Padding = new Thickness(0, block.First.PreviousLine is { Length: 0 } ? 12 : 28, 0, 0) };
+                preview = new Border { MaxWidth = width, Focusable = false, Margin = new Thickness(indent, 0, 0, 0),
+                    Padding = new Thickness(0, block.First.PreviousLine is { Length: 0 } ||
+                        indent > 0 && block.First.PreviousLine is { } previous &&
+                        _lines.GetValueOrDefault(previous)?.QuotePrefix == previous.Length ? 12 : 28, 0, 0) };
                 table.SetReadOnly(_editor.IsReadOnly);
                 table.FitColumns(preview, width);
                 block.Preview = new(preview);
@@ -1498,8 +1503,10 @@ public sealed partial class LatexEditor
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
             if (!dialog)
             {
-                if (offset != line.EndOffset || line.Length < 3 || _document.GetCharAt(line.Offset) != '|') return false;
-                var header = _document.GetText(line);
+                var quoteLength = _lines.GetValueOrDefault(line)?.QuotePrefix ?? 0;
+                if (offset != line.EndOffset || line.Length - quoteLength < 3 ||
+                    _document.GetCharAt(line.Offset + quoteLength) != '|') return false;
+                var header = _document.GetText(line.Offset + quoteLength, line.Length - quoteLength);
                 if (!header.EndsWith('|')) return false;
                 var count = 0;
                 var escaped = false;
@@ -1513,6 +1520,11 @@ public sealed partial class LatexEditor
                 var markdown = header + blank[blank.IndexOf(newline, StringComparison.Ordinal)..];
                 if (MarkdownTableLayout.Parse(markdown) is not { } layout || layout.Columns.Count != count ||
                     layout.Rows[0].SourceCellCount != count) return false;
+                if (quoteLength > 0)
+                {
+                    var marker = _document.GetText(line.Offset, quoteLength);
+                    markdown = marker + markdown.Replace(newline, newline + marker);
+                }
                 ApplyTableChange(line.Offset, line.Length, new(markdown, 1, 0));
                 return true;
             }
@@ -1522,6 +1534,14 @@ public sealed partial class LatexEditor
                 var prefix = offset == line.Offset ? "" : newline + newline;
                 var suffix = offset == line.EndOffset ? "" : newline + newline;
                 var table = MarkdownTableLayout.EmptyTable(size.Rows, size.Columns, newline);
+                if (_lines.GetValueOrDefault(line) is { QuotePrefix: > 0 } quote && offset >= line.Offset + quote.QuotePrefix)
+                {
+                    var marker = _document.GetText(line.Offset, quote.QuotePrefix);
+                    var separator = newline + marker.TrimEnd() + newline;
+                    prefix = offset == line.Offset + quote.QuotePrefix ? "" : separator + marker;
+                    if (suffix.Length > 0) suffix = separator + marker;
+                    table = table.Replace(newline, newline + marker);
+                }
                 ApplyTableChange(offset, 0, new(prefix + table + suffix, 0, 0), prefix.Length);
             }
             return true;
@@ -1774,7 +1794,27 @@ public sealed partial class LatexEditor
         {
             if (!_attached || !Current || _editor.IsReadOnly || anchor.First.IsDeleted ||
                 _lines.GetValueOrDefault(anchor.First)?.Rich is not { } block || block.Source != source) return;
-            ApplyTableChange(block.First.Offset, source.Length, change);
+            int length = block.Decoration.Level == 0 ? source.Length : block.Last.EndOffset - block.First.Offset;
+            if (block.Decoration.Level > 0 && change.Markdown.Length > 0)
+                change = change with { Markdown = RestoreQuotePrefixes(block, change.Markdown) };
+            ApplyTableChange(block.First.Offset, length, change);
+        }
+
+        private string RestoreQuotePrefixes(RichBlock block, string body)
+        {
+            var result = new System.Text.StringBuilder();
+            var row = block.First;
+            for (int i = 0; i < body.Length;)
+            {
+                var prefix = _lines[row].QuotePrefix;
+                result.Append(_document.GetText(row.Offset, prefix));
+                var end = body.IndexOf('\n', i);
+                int next = end < 0 ? body.Length : end + 1;
+                result.Append(body, i, next - i);
+                i = next;
+                if (row != block.Last) row = row.NextLine!;
+            }
+            return result.ToString();
         }
 
         private void ApplyTableChange(int start, int length, TableChange change, int prefix = 0)
@@ -1826,7 +1866,14 @@ public sealed partial class LatexEditor
                 for (int i = edits.Length - 1; i >= 0; i--)
                 {
                     var edit = edits[i];
-                    _document.Replace(start + edit.Start, edit.Length, edit.Text);
+                    var offset = start + edit.Start;
+                    if (block.Decoration.Level > 0)
+                    {
+                        var preceding = source.AsSpan(0, edit.Start);
+                        var row = _document.GetLineByNumber(block.First.LineNumber + preceding.Count('\n'));
+                        offset = row.Offset + _lines[row].QuotePrefix + edit.Start - preceding.LastIndexOf('\n') - 1;
+                    }
+                    _document.Replace(offset, edit.Length, edit.Text);
                 }
             }
             finally { _cellUpdate = null; }
@@ -2522,7 +2569,8 @@ public sealed partial class LatexEditor
                 }
                 static bool CanReuse(RichBlock oldBlock, RichBlock next)
                 {
-                    if (next.Decoration.Kind is MarkdownBlockKind.Table or MarkdownBlockKind.Code) return true;
+                    if (next.Decoration.Kind == MarkdownBlockKind.Table) return oldBlock.Decoration.Level == next.Decoration.Level;
+                    if (next.Decoration.Kind == MarkdownBlockKind.Code) return true;
                     if (oldBlock.Decoration.Value != next.Decoration.Value) return false;
                     if (oldBlock.Source == next.Source) return true;
                     return next.Decoration.Kind == MarkdownBlockKind.Image && LoadedImage(oldBlock.Preview) &&

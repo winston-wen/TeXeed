@@ -173,6 +173,20 @@ internal sealed class MarkdownDocumentLayout
             }
     }
 
+    internal static int QuotePrefixLength(ReadOnlySpan<char> source, int depth)
+    {
+        var end = 0;
+        for (var level = 0; level < depth; level++)
+        {
+            var i = end;
+            while (i < source.Length && i - end < 3 && source[i] == ' ') i++;
+            if (i >= source.Length || source[i] != '>') break;
+            end = i + 1;
+            if (end < source.Length && source[end] is ' ' or '\t') end++;
+        }
+        return end;
+    }
+
     private sealed class Builder(string source)
     {
         private readonly bool _hasUnderline = source.Contains("<u>", StringComparison.Ordinal);
@@ -195,6 +209,8 @@ internal sealed class MarkdownDocumentLayout
                 case MdTable table:
                     if (topLevel && TryLineRange(start, TableEnd(table, start, end), out var tableStart, out var tableEnd))
                         AddBlock(tableStart, tableEnd, MarkdownBlockKind.Table);
+                    else if (table.Parent is QuoteBlock)
+                        TryQuotedTable(table, start, TableEnd(table, start, start));
                     // Table cells keep their source markers when the table cannot be rendered as a unit.
                     return;
                 case DocumentFormulaBlock math:
@@ -203,6 +219,8 @@ internal sealed class MarkdownDocumentLayout
                         AddBlock(mathStart, mathEnd, MarkdownBlockKind.Math,
                             value: source[math.ContentStart..math.ContentEnd].Trim());
                     return;
+                case ParagraphBlock { Parent: QuoteBlock } quoted when source.AsSpan(start, end - start).Contains('|') &&
+                    TryQuotedTable(quoted, start, LineEnd(end)):
                 case ParagraphBlock paragraph when topLevel && TryRichParagraph(paragraph, start, end):
                     return;
                 case HeadingBlock heading:
@@ -556,6 +574,34 @@ internal sealed class MarkdownDocumentLayout
             lineStart = LineStart(start);
             lineEnd = LineEnd(end);
             return SkipSpace(lineStart, start) == start && SkipSpace(end, lineEnd) == lineEnd;
+        }
+
+        private bool TryQuotedTable(Block block, int start, int end)
+        {
+            int depth = 0;
+            ContainerBlock? parent = block.Parent;
+            while (parent is QuoteBlock) { depth++; parent = parent.Parent; }
+            if (parent is not MarkdownDocument) return false;
+            int first = LineStart(start);
+            var body = new StringBuilder();
+            for (int offset = first; offset < end;)
+            {
+                var lineEnd = LineEnd(offset);
+                var physical = source.AsSpan(offset, lineEnd - offset);
+                var prefix = QuotePrefixLength(physical, depth);
+                // A lazy continuation has no reversible mapping to quote markers.
+                if (physical[..prefix].Count('>') != depth) return false;
+                int content = offset + prefix;
+                offset = lineEnd;
+                if (offset < end && source[offset] == '\r') offset++;
+                if (offset < end && source[offset] == '\n') offset++;
+                body.Append(source, content, offset - content);
+            }
+            var stripped = body.ToString();
+            if (MarkdownTableLayout.Parse(stripped) is not { } layout ||
+                block is ParagraphBlock && layout.Rows.Count != 1) return false;
+            AddBlock(first, end, MarkdownBlockKind.Table, depth, stripped);
+            return true;
         }
 
         private int TableEnd(MdTable table, int start, int end)

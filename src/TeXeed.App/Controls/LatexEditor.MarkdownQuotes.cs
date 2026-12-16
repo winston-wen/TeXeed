@@ -2,6 +2,7 @@ using System.Text;
 using Markdig;
 using Markdig.Syntax;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.TextFormatting;
 using ICSharpCode.AvalonEdit.Document;
@@ -13,19 +14,8 @@ public sealed partial class LatexEditor
 {
     private sealed partial class MarkdownPresentation
     {
-        private static int QuotePrefixLength(ReadOnlySpan<char> source, int depth)
-        {
-            var end = 0;
-            for (var level = 0; level < depth; level++)
-            {
-                var i = end;
-                while (i < source.Length && i - end < 3 && source[i] == ' ') i++;
-                if (i >= source.Length || source[i] != '>') break;
-                end = i + 1;
-                if (end < source.Length && source[end] is ' ' or '\t') end++;
-            }
-            return end;
-        }
+        private static int QuotePrefixLength(ReadOnlySpan<char> source, int depth) =>
+            MarkdownDocumentLayout.QuotePrefixLength(source, depth);
 
         internal bool TryQuoteHome()
         {
@@ -117,6 +107,8 @@ public sealed partial class LatexEditor
             if (depth == 0) return false;
             var prefix = QuotePrefixLength(source, depth);
             if (offset < line.Offset + prefix) return false;
+            if (!code && offset == line.EndOffset && prefix > 0 && source.AsSpan(prefix).StartsWith("|") &&
+                source.EndsWith('|') && TryInsertTable(Key.Enter, ModifierKeys.None)) return true;
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
             var start = offset;
             var count = 0;
@@ -161,7 +153,7 @@ public sealed partial class LatexEditor
             {
                 base.StartGeneration(context);
                 _line = owner.Current ? owner._lines.GetValueOrDefault(context.VisualLine.FirstDocumentLine) : null;
-                _indentPending = _line is { QuoteDepth: > 0 } or { CodeLine: > 0 };
+                _indentPending = _line is { QuoteDepth: > 0, Rich: null } or { CodeLine: > 0 };
                 _imageIndex = _line is { Rich: null } && _line == owner._caretLine ? 0 : -1;
             }
 
@@ -196,7 +188,7 @@ public sealed partial class LatexEditor
                 return new Indent(line.QuotePrefix, width, line.CodeLine);
             }
 
-            private double Width(int depth) => owner.VisualSize * (3.75 + (depth - 1) * .95);
+            internal double Width(int depth) => owner.VisualSize * (3.75 + (depth - 1) * .95);
 
             internal bool HasGuides { get; set; }
             public KnownLayer Layer => KnownLayer.Background;

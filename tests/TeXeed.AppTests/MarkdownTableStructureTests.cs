@@ -638,6 +638,114 @@ internal static partial class Program
         Console.WriteLine("PASS: unedited table previews reused, active cell edit and undo refreshed.");
     }
 
+    private static async Task InsertTableRowAsync(MainWindow window, LatexEditor editor)
+    {
+        var oldKeys = new byte[256];
+        if (!GetKeyboardState(oldKeys)) throw new Exception("Missing table keyboard state");
+        try
+        {
+            var handle = GetFocus();
+            var keys = new byte[256];
+            keys[0x11] = keys[0xA2] = keys[0x0D] = 128;
+            if (!SetKeyboardState(keys) || !PostMessage(handle, 0x100, 0x0D, 0x1c0001))
+                throw new Exception("Ctrl+Enter key down failed");
+            await SettleMarkdownAsync(window, editor);
+            keys[0x0D] = 0;
+            if (!SetKeyboardState(keys) || !PostMessage(handle, 0x101, 0x0D, unchecked((int)0xc01c0001)))
+                throw new Exception("Ctrl+Enter key up failed");
+            await SettleMarkdownAsync(window, editor);
+        }
+        finally { SetKeyboardState(oldKeys); }
+    }
+
+    private static async Task CheckQuotedTablesAsync(MainWindow window, string output)
+    {
+        foreach (var (prefix, nl) in new[] { ("> ", "\r\n"), ("> > ", "\n") })
+        {
+            var name = prefix.Length == 2 ? "quoted-table" : "nested-table";
+            var source = string.Join(nl, "Intro", "", prefix + "Quoted", prefix.TrimEnd(),
+                prefix + "| Head1 | Head2 | Head3 |", prefix.TrimEnd() + "| --- | --- | --- |",
+                prefix + "| Alpha | Bravo | Charlie |", prefix.TrimEnd(), prefix + "End", "", "Last");
+            var file = Path.Combine(output, name + ".md");
+            File.WriteAllText(file, source);
+            var editor = await OpenMarkdownFixtureAsync(window, file, source);
+            var before = GC.GetTotalAllocatedBytes(true);
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            editor.TextArea.TextView.Redraw();
+            await SettleMarkdownAsync(window, editor);
+            timer.Stop();
+            var bytes = GC.GetTotalAllocatedBytes(true) - before;
+            var count = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+            MarkdownTableEditor? Table() => Descendants<MarkdownTableEditor>(editor).SingleOrDefault();
+            var grid = Table();
+            Console.WriteLine($"QuotedTable,{name},{timer.Elapsed.TotalMilliseconds:F3},{bytes},{count},{grid != null}");
+            Capture(window, Path.Combine(output, name + ".png"));
+            if (grid == null || grid.ColumnDefinitions.Count != 3 || grid.RowDefinitions.Count != 2)
+                throw new Exception("No editable table in " + name);
+            var view = editor.TextArea.TextView;
+            var quotedX = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(3, prefix.Length + 1),
+                ICSharpCode.AvalonEdit.Rendering.VisualYPosition.LineMiddle).X - view.ScrollOffset.X;
+            if (Math.Abs(grid.TranslatePoint(default, view).X - quotedX) > 1)
+                throw new Exception("Quoted table is not aligned with quoted text");
+            grid.FocusCell(1, 1, 5);
+            await SettleMarkdownAsync(window, editor);
+            SendUnicodeInput(GetFocus(), 0x0102, 'X', 1);
+            await SettleMarkdownAsync(window, editor);
+            var revised = source.Replace("Bravo", "BravoX");
+            if (editor.Text != revised) throw new Exception("Quoted cell offset " + editor.Text);
+            await InsertTableRowAsync(window, editor);
+            SendUnicodeInput(GetFocus(), 0x0102, '新', 1);
+            await SettleMarkdownAsync(window, editor);
+            Capture(window, Path.Combine(output, name + "-active.png"));
+            var lines = editor.Text.Split(nl);
+            if (lines.Length != 12 || !lines[7].StartsWith(prefix + "| 新") || Table()?.RowDefinitions.Count != 3 ||
+                string.Join(nl, lines.Where((_, i) => i != 7)) != revised)
+                throw new Exception("Quoted row insertion " + editor.Text);
+            editor.TextArea.Focus();
+            for (int i = 0; i < 3; i++)
+            {
+                editor.Undo();
+                await SettleMarkdownAsync(window, editor);
+                if (i == 1 && editor.Text != revised) throw new Exception("Quoted structure undo");
+            }
+            if (editor.Text != source || Table() == null) throw new Exception("Quoted table undo lost markup");
+
+            var header = prefix + "| A | B |";
+            var createPath = Path.Combine(output, name + "-create.md");
+            var create = "Intro" + nl + nl + header + nl + nl + "Last";
+            File.WriteAllText(createPath, create);
+            editor = await OpenMarkdownFixtureAsync(window, createPath, create);
+            editor.TextArea.Focus();
+            editor.CaretOffset = create.IndexOf(header) + header.Length;
+            var enter = CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent);
+            editor.TextArea.RaiseEvent(enter);
+            await SettleMarkdownAsync(window, editor);
+            if (!enter.Handled || Table()?.RowDefinitions.Count != 2 ||
+                !editor.Text.Contains(header + nl + prefix + "| --- | --- |" + nl + prefix + "|") ||
+                Keyboard.FocusedElement is not TextBox { Parent: Border cell } || !Equals(cell.Tag, (1, 0)))
+                throw new Exception($"Quote header completion [{editor.Text}]");
+            editor.TextArea.Focus();
+            editor.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != create) throw new Exception("Quote completion undo changed source");
+
+            var minimal = create.Replace(header, header + nl + prefix + "| --- | --- |");
+            var minimalPath = Path.Combine(output, name + "-minimal.md");
+            File.WriteAllText(minimalPath, minimal);
+            editor = await OpenMarkdownFixtureAsync(window, minimalPath, minimal);
+            if (Table()?.RowDefinitions.Count != 1) throw new Exception("Missing quoted header-only table");
+            Table()!.FocusCell(0, 1, 1);
+            await SettleMarkdownAsync(window, editor);
+            SendUnicodeInput(GetFocus(), 0x0102, 'Z', 1);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != minimal.Replace("| B |", "| BZ |")) throw new Exception("Quote header write missed cell");
+            editor.TextArea.Focus();
+            editor.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != minimal) throw new Exception("Header-only undo failed");
+        }
+    }
+
     private static async Task CheckVerticalTableSelectionAsync(MainWindow window, string output)
     {
         const string source = "Intro\r\n\r\n| Head1 | Head2 | Head3 |\r\n| --- | --- | --- |\r\n" +
@@ -1743,22 +1851,7 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         Descendants<TextBox>(Table()).Single().Select(0, 0);
         RequireCell(1, 2);
-        var oldKeys = new byte[256];
-        if (!GetKeyboardState(oldKeys)) throw new Exception("Missing table keyboard state");
-        try
-        {
-            var handle = GetFocus();
-            var keys = new byte[256];
-            keys[0x11] = keys[0xA2] = keys[0x0D] = 128;
-            if (!SetKeyboardState(keys) || !PostMessage(handle, 0x100, 0x0D, 0x1c0001))
-                throw new Exception("Ctrl+Enter key down failed");
-            await SettleMarkdownAsync(window, editor);
-            keys[0x0D] = 0;
-            if (!SetKeyboardState(keys) || !PostMessage(handle, 0x101, 0x0D, unchecked((int)0xc01c0001)))
-                throw new Exception("Ctrl+Enter key up failed");
-            await SettleMarkdownAsync(window, editor);
-        }
-        finally { SetKeyboardState(oldKeys); }
+        await InsertTableRowAsync(window, editor);
         RequireCell(2, 0);
         SendUnicodeInput(GetFocus(), 0x0102, '新', 1);
         await SettleMarkdownAsync(window, editor);

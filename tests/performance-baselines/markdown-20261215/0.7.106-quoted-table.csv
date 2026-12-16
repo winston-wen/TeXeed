@@ -1,0 +1,10 @@
+version,run,fixture,total_ms,allocated_bytes,visible_controls,editable_table
+0.7.105,g,quoted-table,2.415,82504,14,False
+0.7.106,g,quoted-table,1.573,57240,33,True
+0.7.106,g,nested-table,1.798,65008,28,True
+0.7.106,h,quoted-table,1.421,57240,33,True
+0.7.106,h,nested-table,1.200,65008,28,True
+0.7.105,h,quoted-table,2.271,82504,14,False
+0.7.105,i,quoted-table,2.085,82504,14,False
+0.7.106,i,quoted-table,2.143,57240,33,True
+0.7.106,i,nested-table,1.563,65008,28,True
