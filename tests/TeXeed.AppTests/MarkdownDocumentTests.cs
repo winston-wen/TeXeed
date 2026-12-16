@@ -144,6 +144,7 @@ internal static partial class Program
 
     private static async Task CheckQuotedPicturesAsync(MainWindow window, string output)
     {
+        await CheckBrokenPictureEditingAsync(window, output);
         WriteMarkdownSampleImage(Path.Combine(output, "quoted.png"), 536);
         foreach (var nested in new[] { false, true })
         {
@@ -249,6 +250,104 @@ internal static partial class Program
             CheckImage();
             if (editor.Text != source) throw new Exception("Inline image undo");
         }
+    }
+
+    private static async Task CheckBrokenPictureEditingAsync(MainWindow window, string output)
+    {
+        var file = Path.Combine(output, "repair-image.md");
+        WriteMarkdownSampleImage(Path.Combine(output, "small.png"));
+        const string source = "Intro\r\n\r\n![chart](mall.png)\r\n\r\nEnd";
+        File.WriteAllText(file, source);
+        var editor = await OpenMarkdownFixtureAsync(window, file, source);
+        var view = editor.TextArea.TextView;
+        async Task Ready()
+        {
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+            await SettleMarkdownAsync(window, editor);
+        }
+        Point At(int offset) => view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(
+            editor.Document.GetLocation(offset)), VisualYPosition.LineMiddle) - view.ScrollOffset;
+        async Task Click(int offset)
+        {
+            await MarkdownDragAsync(window, view, At(offset) + new Vector(1, 0), default, null);
+            await Ready();
+            if (editor.SelectionLength != 0 || editor.CaretOffset != offset)
+                throw new Exception($"Image source click expected {offset}, got {editor.CaretOffset}/{editor.SelectionLength}");
+        }
+        void Verify(string text, bool loaded)
+        {
+            var picture = Descendants<MarkdownPicture>(view).Single(p => p.IsVisible);
+            if (editor.Text != text || (loaded ? picture.Child is not Image { Source: not null } :
+                picture.Child is not TextBlock { Text: "无法读取" }))
+                throw new Exception($"Wrong image state for {text}, loaded={loaded}");
+        }
+
+        Keyboard.Focus(editor.TextArea);
+        editor.Select(1, 0);
+        editor.ScrollToHome();
+        await Ready();
+        Verify(source, false);
+        var path = source.IndexOf("mall.png", StringComparison.Ordinal);
+        var end = At(source.Length).Y;
+        Capture(window, Path.Combine(output, "missing-image.png"));
+        await Click(path);
+        if (Math.Abs(end - At(source.Length).Y) > 1) throw new Exception("Clicking a missing image moved the next paragraph");
+        SendUnicodeInput(GetFocus(), 0x0102, 's', 1);
+        await Ready();
+        var corrected = source.Insert(path, "s");
+        Verify(corrected, true);
+        await Click(1);
+        Verify(corrected, true);
+        if (!editor.Undo()) throw new Exception("Image repair did not undo");
+        await Ready();
+        Verify(source, false);
+        if (!editor.Redo()) throw new Exception("Image repair did not redo");
+        await Ready();
+        Verify(corrected, true);
+
+        foreach (var fragment in new[] { "![chart](mall.png)", "Before ![chart](mall.png) after",
+            "> > ![图](mall.png)", "![](very-long-" + new string('a', 180) + "/mall.png)" })
+        {
+            var text = $"Intro\r\n\r\n{fragment}\r\n\r\nEnd";
+            editor.Text = text;
+            editor.Select(1, 0);
+            editor.ScrollToHome();
+            await Ready();
+            Verify(text, false);
+            var start = text.IndexOf("mall.png", StringComparison.Ordinal);
+            if (fragment.Length > 100 && At(start).Y - At(text.IndexOf('!')).Y < 26)
+                throw new Exception("Long image destination did not wrap");
+            await Click(start + 3);
+            var origin = view.GetVisualLine(5)!.VisualTop - view.VerticalOffset;
+            double peak = 0;
+            void Track(object? sender, EventArgs e)
+            {
+                if (view.VisualLinesValid && view.GetVisualLine(5) is { } row)
+                    peak = Math.Max(peak, Math.Abs(row.VisualTop - view.VerticalOffset - origin));
+            }
+            view.VisualLinesChanged += Track;
+            try
+            {
+                for (var i = 1; i <= 4; i++)
+                {
+                    SendUnicodeInput(GetFocus(), 0x0102, 'z', 1);
+                    await Ready();
+                    Verify(text.Insert(start + 3, new string('z', i)), false);
+                }
+            }
+            finally { view.VisualLinesChanged -= Track; }
+            if (peak > 1) throw new Exception($"Image path edit moved the next paragraph by {peak:F3} DIP");
+            editor.Select(1, 0);
+            await Ready();
+            var left = At(start) + new Vector(1, 0);
+            await MarkdownDragAsync(window, view, left, At(start + 5) + new Vector(1, 0) - left, null, steps: 4);
+            if (editor.SelectedText != "malzz") throw new Exception($"Image path drag selected '{editor.SelectedText}'");
+        }
+        editor.Text = source;
+        editor.Select(1, 0);
+        await Ready();
+        Console.WriteLine("PASS: missing image source, path hit, repair, exit, undo/redo, wrapping, drag and stable typing.");
     }
 
     private static void WriteMarkdownSampleImage(string path, int width = 180)

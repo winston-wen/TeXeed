@@ -158,7 +158,7 @@ public sealed partial class LatexEditor
                 _indentPending = _line is { QuoteDepth: > 0, Rich: null } or { CodeLine: > 0 } ||
                     _line?.Rich is { } rich && (_line.QuoteDepth > 0 || rich.Decoration.Container != null) &&
                     rich.RevealedAt(owner._caretLine?.Rich);
-                _imageIndex = _line is { Rich: null } && _line == owner._caretLine ? 0 : -1;
+                _imageIndex = _line is { Rich: null } && (_line == owner._caretLine || _line.HasBrokenImage) ? 0 : -1;
             }
 
             public override int GetFirstInterestedOffset(int startOffset)

@@ -381,6 +381,7 @@ internal sealed class MarkdownPicture : Border
 
     private CancellationTokenSource? _loading;
     private bool _loaded;
+    internal Action? LoadFinished { get; set; }
     internal Task LoadTask { get; private set; } = Task.CompletedTask;
     // Keep only intrinsic dimensions with the document when the offscreen
     // image and its decoded pixels have been collected.
@@ -457,11 +458,18 @@ internal sealed class MarkdownPicture : Border
                 HorizontalAlignment = HorizontalAlignment.Left, ToolTip = _alt };
             if (_dimensions != null) _dimensions.Intrinsic = new Size(bitmap.Width, bitmap.Height);
             ImagePreview.Enable(image, _alt);
-            Child = image; _loaded = true; _changed();
+            Child = image; _loaded = true;
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or OperationCanceledException or NotSupportedException or FormatException or ArgumentException or System.Runtime.InteropServices.COMException)
-        { Child = Placeholder("无法读取此图片格式或地址"); _loaded = true; _changed(); }
+        {
+            if (cancellation.IsCancellationRequested) return;
+            if (LoadFinished == null || Child is not TextBlock) Child = Placeholder("无法读取此图片格式或地址");
+            _loaded = true;
+        }
         finally { _loading = null; }
+        if (!_loaded) return;
+        LoadFinished?.Invoke();
+        _changed();
     }
 }
