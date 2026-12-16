@@ -801,7 +801,8 @@ public sealed partial class LatexEditor
                     }
                     if (block.Kind == MarkdownBlockKind.Quote)
                     {
-                        if (++decoration.QuoteDepth > 1) _lineLayout.HasGuides = true;
+                        decoration.QuoteDepth++;
+                        _lineLayout.HasGuides = true;
                         decoration.QuotePrefix = QuotePrefixLength(source.AsSpan(line.Offset, line.Length), decoration.QuoteDepth);
                     }
                     if (line == last) break;

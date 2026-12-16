@@ -1491,6 +1491,49 @@ internal static partial class Program
         if (end == 0) throw new Exception("Long combined text did not wrap");
         await ClickText(editor.Document.GetLineByNumber(3).Offset + 1 + "e\u0301👩‍💻".Length);
         Capture(window, Path.Combine(output, "inline-graphemes.png"));
+        void CheckQuoteGuides(double firstText, double nestedText, bool nestedBlock)
+        {
+            var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(view);
+            var width = (int)(nestedText * dpi.DpiScaleX);
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(width,
+                (int)(view.ActualHeight * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, System.Windows.Media.PixelFormats.Pbgra32);
+            bitmap.Render(view);
+            var color = ((System.Windows.Media.SolidColorBrush)view.FindResource("Guide")).Color;
+            var pixels = new byte[width * bitmap.PixelHeight * 4];
+            bitmap.CopyPixels(new Int32Rect(0, 0, width, bitmap.PixelHeight), pixels, width * 4, 0);
+            bool Ink(int x, int y)
+            {
+                var p = (y * width + x) * 4;
+                return Math.Abs(pixels[p] - color.B) <= 3 && Math.Abs(pixels[p + 1] - color.G) <= 3 &&
+                    Math.Abs(pixels[p + 2] - color.R) <= 3;
+            }
+            int Middle(int line)
+            {
+                var visual = view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(line));
+                return (int)((visual.VisualTop + visual.Height / 2 - view.VerticalOffset) * dpi.DpiScaleY);
+            }
+            int Guide(int from, int to, int y)
+            {
+                var positions = Enumerable.Range(from, to - from).Where(x => Ink(x, y)).ToArray();
+                if (positions.Length / dpi.DpiScaleX is < 2 or > 4) throw new Exception($"Quote guide width {positions.Length} at y={y}");
+                return positions[positions.Length / 2];
+            }
+            var outer = Guide(0, (int)(firstText * dpi.DpiScaleX), Middle(3));
+            var last = nestedBlock ? 7 : 4;
+            for (int y = Middle(3); y <= Middle(last); y++)
+                if (!Ink(outer, y)) throw new Exception($"Broken outer quote guide at y={y}");
+            if (Ink(outer, Middle(1)) || Ink(outer, Middle(last + 2))) throw new Exception("Guide leaked into prose");
+            if (!nestedBlock) return;
+            var inner = Guide((int)((firstText - 5) * dpi.DpiScaleX), width, Middle(6));
+            if (inner <= outer || !Ink(inner, Middle(7))) throw new Exception("Missing nested quote guide");
+        }
+        editor.Text = "正文\n\n> First\n> Second\n\n后文";
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var firstTextX = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(3, 3), VisualYPosition.LineMiddle).X;
+        CheckQuoteGuides(firstTextX, firstTextX, false);
+        Capture(window, Path.Combine(output, "quote-single.png"));
         foreach (var nl in new[] { "\n", "\r\n" })
         {
             var sample = string.Join(nl, "正文", "", "> Alpha 引用的第一行", "没有大于号的第二行", ">",
@@ -1508,6 +1551,7 @@ internal static partial class Program
             Console.WriteLine($"Quotes: first={left}, continuation={continuation}, nested={nested}");
             if (Math.Abs(left - continuation) > 1 || left < 45 || nested - left is < 14 or > 24 || Math.Abs(X(7, 5) - nested) > 1)
                 throw new Exception("Quoted text margins diverged");
+            CheckQuoteGuides(left, nested, true);
             async Task EnterQuote(string expected)
             {
                 var enter = CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent);

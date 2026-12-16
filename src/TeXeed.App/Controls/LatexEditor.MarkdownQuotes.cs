@@ -204,7 +204,7 @@ public sealed partial class LatexEditor
             {
                 if (!HasGuides || !owner.Current || !view.VisualLinesValid) return;
                 var background = (Brush)view.FindResource("PanelBackground");
-                var guide = (Brush)view.FindResource("Muted");
+                var guide = (Brush)view.FindResource("Guide");
                 foreach (var visual in view.VisualLines)
                 {
                     var line = owner._lines.GetValueOrDefault(visual.FirstDocumentLine);
@@ -246,9 +246,17 @@ public sealed partial class LatexEditor
                         drawing.DrawRectangle(background, null, new Rect(x - view.HorizontalOffset,
                             visual.VisualTop - view.VerticalOffset, Math.Max(0, view.ActualWidth - x), visual.Height));
                     }
-                    for (var level = 1; level < depth; level++)
-                        drawing.DrawRectangle(guide, null, new Rect(Width(level) - 2 - view.HorizontalOffset,
-                            visual.VisualTop - view.VerticalOffset, 2, visual.Height));
+                    if (depth == 0) continue;
+                    // Snap both ends to the same pixel at a shared line boundary.
+                    var dpi = VisualTreeHelper.GetDpi(view);
+                    var y = visual.VisualTop - view.VerticalOffset;
+                    var first = Math.Round(y * dpi.DpiScaleY) / dpi.DpiScaleY;
+                    var last = Math.Round((y + visual.Height) * dpi.DpiScaleY) / dpi.DpiScaleY;
+                    for (var level = 0; level < depth; level++)
+                    {
+                        var x = Math.Round((Width(level) - view.HorizontalOffset) * dpi.DpiScaleX) / dpi.DpiScaleX;
+                        drawing.DrawRectangle(guide, null, new Rect(x - 3, first, 3, last - first));
+                    }
                 }
             }
 
