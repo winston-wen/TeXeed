@@ -156,6 +156,12 @@ public sealed partial class LatexEditor
                 if (!e.IsRepeat) _markdown.ToggleEmphasis(e.Key);
                 return;
             }
+            if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Shift && _markdown?.TrySoftBreak() == true ||
+                e.Key == Key.Back && Keyboard.Modifiers == ModifierKeys.None && _markdown?.TryRemoveSoftBreak() == true)
+            {
+                e.Handled = true;
+                return;
+            }
             if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None &&
                 (_markdown?.TryInsertOutsideBlock("") == true || _markdown?.TryInsertFence() == true ||
                  _markdown?.TrySplitInline() == true))
@@ -163,7 +169,8 @@ public sealed partial class LatexEditor
                 e.Handled = true;
                 return;
             }
-            if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && _markdown?.TryListBlockEnter() == true ||
+            if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None &&
+                (_markdown?.TryListBlockEnter() == true || _markdown?.TryContinueAfterSoftBreak() == true) ||
                 _markdown?.TryListKey(e.Key, Keyboard.Modifiers) == true)
             {
                 e.Handled = true;
@@ -712,6 +719,9 @@ public sealed partial class LatexEditor
         internal void Reparse()
         {
             if (!_attached || !ReferenceEquals(_editor.Document, _document)) return;
+            // Replacing the whole text can detach a row without marking it deleted.
+            if (_softRow is { } row && (row.IsDeleted || row.Offset > _document.TextLength ||
+                _document.GetLineByOffset(row.Offset) != row)) _softRow = null;
             var request = ++_request;
             var version = _document.Version;
             // A local paragraph edit leaves all other blocks and their live
@@ -1122,6 +1132,12 @@ public sealed partial class LatexEditor
         internal void MoveCaret(int caret)
         {
             if (!Current) return;
+            if (_softRow is { } row && (row.IsDeleted || caret >= 0 && (caret < row.Offset || caret > row.EndOffset)))
+            {
+                var redraw = !row.IsDeleted && _softDepth > 0 && PendingSoftRow(row);
+                _softRow = null;
+                if (redraw) _view.Redraw(row);
+            }
             if (caret >= 0 && _editor.SelectionLength == 0 && !_editor.HasMultipleCarets)
                 caret = SnapParagraphCaret(caret);
             if (_pendingFenceHeader is { IsDeleted: false } header &&
@@ -1849,8 +1865,8 @@ public sealed partial class LatexEditor
             var info = _lines.GetValueOrDefault(line);
             if (info is { ListDepth: > 0 })
                 foreach (var item in info.Inlines)
-                    if (item.Start == info.LayoutOffset && item.Kind is MarkdownInlineKind.Marker or MarkdownInlineKind.Task)
-                        return line.Offset + item.Length;
+                    if (item.Start == info.LayoutOffset + info.QuotePrefix && item.Kind is MarkdownInlineKind.Marker or MarkdownInlineKind.Task)
+                        return line.Offset + info.QuotePrefix + item.Length;
             return line.Offset + (info?.QuotePrefix ?? 0);
         }
 
@@ -3229,7 +3245,7 @@ public sealed partial class LatexEditor
                             ? null : item.Start == item.RevealStart),
                     { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.QuoteIndent } indent => new QuoteIndentElement(indent.Length),
                     { Kind: MarkdownInlineKind.Marker or MarkdownInlineKind.Task } item
-                        when _line is { ListDepth: > 0 } && item.Start == _line.LayoutOffset =>
+                        when _line is { ListDepth: > 0 } && item.Start == _line.LayoutOffset + _line.QuotePrefix =>
                         new ListMarker(item.Length, item.Value!, _line.ListDepth, owner.VisualSize),
                     { Kind: MarkdownInlineKind.Marker } item => new FormattedTextElement(item.Value ?? "", item.Length),
                     { Kind: MarkdownInlineKind.Task } item => new TaskMarker(item.Value ?? "", item.Length),

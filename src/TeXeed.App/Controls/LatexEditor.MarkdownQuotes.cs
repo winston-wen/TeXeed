@@ -150,12 +150,15 @@ public sealed partial class LatexEditor
             private LineDecoration? _line;
             private int _imageIndex;
             private bool _indentPending;
+            private int _softIndent;
 
             public override void StartGeneration(ITextRunConstructionContext context)
             {
                 base.StartGeneration(context);
-                _line = owner.Current ? owner._lines.GetValueOrDefault(context.VisualLine.FirstDocumentLine) : null;
-                _indentPending = _line is { QuoteDepth: > 0, Rich: null } or { CodeLine: > 0 } ||
+                var row = context.VisualLine.FirstDocumentLine;
+                _line = owner.Current ? owner._lines.GetValueOrDefault(row) : null;
+                _softIndent = owner._softDepth > 0 && owner.PendingSoftRow(row) ? owner._softDepth : 0;
+                _indentPending = _softIndent > 0 || _line is { QuoteDepth: > 0, Rich: null } or { CodeLine: > 0 } ||
                     _line?.Rich is { } rich && (_line.QuoteDepth > 0 || rich.Decoration.Container != null) &&
                     rich.RevealedAt(owner._caretLine?.Rich);
                 _imageIndex = _line is { Rich: null } && (_line == owner._caretLine || _line.HasBrokenImage) ? 0 : -1;
@@ -163,7 +166,7 @@ public sealed partial class LatexEditor
 
             public override int GetFirstInterestedOffset(int startOffset)
             {
-                if (_indentPending && startOffset == _line!.Line.Offset) return startOffset;
+                if (_indentPending && startOffset == CurrentContext.VisualLine.FirstDocumentLine.Offset) return startOffset;
                 if (_imageIndex < 0) return -1;
                 var line = _line!;
                 var items = line.Inlines;
@@ -179,6 +182,13 @@ public sealed partial class LatexEditor
 
             public override VisualLineElement? ConstructElement(int offset)
             {
+                if (_indentPending && _softIndent > 0)
+                {
+                    _indentPending = false;
+                    var quote = _line is { QuoteDepth: > 0 } quoted ? Width(quoted.QuoteDepth) : 0;
+                    return new Indent(CurrentContext.VisualLine.FirstDocumentLine.Length,
+                        quote + owner.VisualSize * 2 * _softIndent, 0);
+                }
                 if (_line is not { } line) return null;
                 if (offset != line.Line.Offset)
                     return new InlineObjectElement(0, owner.RenderInline(line, line.Inlines[_imageIndex++]));
@@ -269,7 +279,7 @@ public sealed partial class LatexEditor
                     new Space(VisualLength, width, TextRunProperties, context.TextView, number);
             }
 
-            private sealed class Space(int length, double width, TextRunProperties properties, TextView view, int number) : TextEmbeddedObject
+            internal sealed class Space(int length, double width, TextRunProperties properties, TextView view, int number) : TextEmbeddedObject
             {
                 public override LineBreakCondition BreakBefore => LineBreakCondition.BreakRestrained;
                 public override LineBreakCondition BreakAfter => LineBreakCondition.BreakRestrained;

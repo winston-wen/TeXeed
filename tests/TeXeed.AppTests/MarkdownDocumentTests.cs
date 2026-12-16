@@ -908,7 +908,7 @@ internal static partial class Program
     {
         var area = editor.TextArea;
         // Bars mark the caret or the two selection boundaries.
-        async Task Check(string before, string after, bool backwards = false, string nl = "\r\n")
+        async Task Check(string before, string after, bool backwards = false, string nl = "\r\n", bool soft = false)
         {
             var first = before.IndexOf('|');
             var last = Math.Max(first, before.LastIndexOf('|') - 1);
@@ -922,7 +922,7 @@ internal static partial class Program
             area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, backwards ? last : first, area.Caret.Offset);
             await SettleMarkdownAsync(window, editor);
             if (!area.IsKeyboardFocused || editor.SelectedText != source[first..last]) throw new Exception("Inline selection lost");
-            await SendMarkdownArrow(window, editor, Key.Enter);
+            await SendMarkdownArrow(window, editor, Key.Enter, shift: soft);
             if (editor.Text != split || editor.SelectionLength != 0 || editor.CaretOffset != caret)
                 throw new Exception($"Inline Enter {before} gave {editor.Text} at {editor.CaretOffset}, expected {result}");
             if (before == "甲 `be|ta` 乙") Capture(window, Path.Combine(output, "inline-code-enter.png"));
@@ -949,6 +949,15 @@ internal static partial class Program
             await Check("Alp|ha `Br|avo`", "Alp\n\n|avo`", backwards, nl);
         }
         await Check("甲 **ab|cd** 乙", "甲 **ab**\n\n**|cd** 乙");
+        await Check("甲 **ab|cd** 乙", "甲 **ab**\n|**cd** 乙", soft: true);
+        await Check("> *ab|cd*", "> *ab*\n> |*cd*", soft: true);
+        await Check("- `ab|cd`", "- `ab`\n  |`cd`", soft: true);
+        await Check("甲 `ab|`", "甲 `ab`\n|", soft: true);
+        await Check("~~ab|cd~~", "~~ab~~\n|~~cd~~", soft: true);
+        await Check("<u>ab|cd</u>", "<u>ab</u>\n|<u>cd</u>", soft: true);
+        await Check("## ab|cd", "## ab\n\n## |cd", soft: true);
+        await Check("[ab|cd](demo.md)", "[ab](demo.md)\n|[cd](demo.md)", soft: true);
+        await Check("A `a|bc|d` B", "A `a`\n|`d` B", backwards: true, soft: true);
         foreach (var (open, close) in new[] { ("$", "$"), ("$$", "$$"), (@"\(", @"\)"), (@"\[", @"\]") })
         {
             await Check($"A {open}|p+q|{close} B", $"A {open}\n\n|{close} B");
@@ -1038,6 +1047,7 @@ internal static partial class Program
         await CheckSelectedProseAsync(window, editor, output);
         await CheckInlineClickAsync(window, editor, output);
         await CheckInlineBreaksAsync(window, editor, output);
+        await CheckSoftBreaksAsync(window, editor, output);
         await CheckProsePairsAsync(window, editor, output);
         var view = editor.TextArea.TextView;
         foreach (var nl in new[] { "\r\n", "\n" })

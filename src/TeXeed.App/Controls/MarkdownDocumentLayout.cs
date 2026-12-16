@@ -262,6 +262,10 @@ internal sealed class MarkdownDocumentLayout
                 case QuoteBlock quote:
                     AddQuote(quote, start, end);
                     break;
+                case ParagraphBlock when topLevel && source[start] is '-' or '*' or '+' or >= '0' and <= '9':
+                    if (LineStart(start) == start && TryEmptyMarker(start, end, 1, out var next))
+                        AddContinuationRows(next, end, 1, 0);
+                    break;
                 case FencedCodeBlock fence:
                     // An unclosed top-level fence owns the rest of the file, including
                     // trailing blank lines. A lone opener is still being typed.
@@ -415,6 +419,55 @@ internal sealed class MarkdownDocumentLayout
             }
         }
 
+        // An empty marker followed by indented text can be returned as one
+        // ordinary paragraph. Keep a lone marker or a thematic break untouched.
+        private bool TryEmptyMarker(int row, int end, int depth, out int next)
+        {
+            next = row;
+            var start = SkipSpace(row, end);
+            if (start == end || source[start] is not ('-' or '+' or '*' or >= '0' and <= '9')) return false;
+            var markerEnd = start;
+            var ordered = char.IsAsciiDigit(source[start]);
+            if (ordered)
+            {
+                while (markerEnd < end && char.IsAsciiDigit(source[markerEnd])) markerEnd++;
+                if (markerEnd - start > 9 || markerEnd >= end || source[markerEnd] is not ('.' or ')')) return false;
+            }
+            var right = markerEnd + 2;
+            if (right >= end || source[right - 1] != ' ' || !IsLineBreak(source[right])) return false;
+            next = AfterDelimiter(right, end);
+            if (SkipSpace(next, end) - next < right - row) return false;
+            var marker = ordered ? source[start..markerEnd] + "." : "•";
+            AddBlock(start, end, MarkdownBlockKind.ListItem, depth, marker);
+            AddInline(row, right, MarkdownInlineKind.Marker, marker, row, markerEnd + 1);
+            return true;
+        }
+
+        private int AfterDelimiter(int right, int limit) =>
+            right + 1 < limit && source[right] == '\r' && source[right + 1] == '\n' ? right + 2 : right + 1;
+
+        private void AddContinuationRows(int row, int limit, int depth, int quoteDepth)
+        {
+            while (row < limit)
+            {
+                var right = LineEnd(row);
+                var left = row + QuotePrefixLength(source.AsSpan(row, right - row), quoteDepth);
+                var content = SkipSpace(left, right);
+                if (left < content && content < right)
+                {
+                    if (quoteDepth == 0 && TryEmptyMarker(row, limit, depth + 1, out var next))
+                    {
+                        depth++;
+                        row = next;
+                        continue;
+                    }
+                    _blocks.Add(new(left, content - left, MarkdownBlockKind.ListItem, depth, PreviousListColumn: -1));
+                    AddInline(left, content, MarkdownInlineKind.Marker, ListIndent);
+                }
+                row = AfterDelimiter(right, limit);
+            }
+        }
+
         private void AddList(ListBlock list)
         {
             long order = long.TryParse(list.OrderedStart, NumberStyles.None, CultureInfo.InvariantCulture, out var first) ? first : 1;
@@ -426,6 +479,7 @@ internal sealed class MarkdownDocumentLayout
                 var task = paragraph is null ? null : FirstContent(paragraph) as TaskList;
                 var taskRendered = false;
                 var depth = 0;
+                var quoteDepth = 0;
                 var markerEnd = start;
                 if (list.IsOrdered)
                     while (markerEnd < end && char.IsAsciiDigit(source[markerEnd])) markerEnd++;
@@ -433,6 +487,8 @@ internal sealed class MarkdownDocumentLayout
                 {
                     var marker = list.IsOrdered ? order.ToString(CultureInfo.InvariantCulture) + "." : "•";
                     var prefix = LineStart(start);
+                    quoteDepth = source.AsSpan(prefix, start - prefix).Count('>');
+                    prefix += QuotePrefixLength(source.AsSpan(prefix, start - prefix), quoteDepth);
                     if (source.AsSpan(prefix, start - prefix).Trim().IsEmpty)
                     {
                         for (Block? parent = item; parent != null; parent = parent.Parent)
@@ -457,15 +513,29 @@ internal sealed class MarkdownDocumentLayout
                         AddMarker(markerEnd + 1, MarkdownInlineKind.Marker, marker);
                 }
                 order++;
+                var childRow = -1;
                 foreach (var nested in item)
                 {
-                    // A paragraph under the same bullet has no visible marker.
-                    if (depth > 0 && nested is ParagraphBlock && !ReferenceEquals(nested, paragraph) &&
-                        TryBounds(nested.Span, out var body, out _) && LineStart(body) is var left &&
-                        left < body && source.AsSpan(left, body - left).Trim().IsEmpty)
+                    // A single empty "-" child can be parsed as a Setext underline.
+                    // A continuation indented past that marker belongs to the child.
+                    if (depth > 0 && quoteDepth == 0 && nested is HeadingBlock { IsSetext: true } heading &&
+                        TryEmptyMarker(LineStart(heading.Span.End), end, depth + 1, out var next))
                     {
-                        _blocks.Add(new(left, body - left, MarkdownBlockKind.ListItem, depth, PreviousListColumn: -1));
-                        AddInline(left, body, MarkdownInlineKind.Marker, ListIndent);
+                        if (heading.Inline != null) AddChildren(heading.Inline);
+                        childRow = next;
+                        continue;
+                    }
+                    // Each physical continuation shares the visual text column of the
+                    // item, even when the source uses two spaces for a checkbox.
+                    if (depth > 0 && nested is ParagraphBlock && TryBounds(nested.Span, out var body, out var limit))
+                    {
+                        var row = LineStart(body);
+                        if (row <= start)
+                        {
+                            var right = source.AsSpan(body, limit - body).IndexOfAny('\r', '\n');
+                            row = right < 0 ? limit : AfterDelimiter(body + right, limit);
+                        }
+                        AddContinuationRows(row, limit, row == childRow ? depth + 1 : depth, quoteDepth);
                     }
                     if (taskRendered && ReferenceEquals(nested, paragraph)) AddChildren(paragraph!.Inline!, task);
                     else Add(nested);

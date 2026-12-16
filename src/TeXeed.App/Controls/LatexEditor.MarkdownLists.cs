@@ -39,8 +39,9 @@ public sealed partial class LatexEditor
                 if (!Current || info is not { ListDepth: > 0, Code: false, Rich: null } ||
                     info.Inlines.IsEmpty || info.Inlines[0] is not
                         { Kind: MarkdownInlineKind.Task or MarkdownInlineKind.Marker } prefix ||
-                    prefix.Start != info.LayoutOffset) return false;
-                var start = line.Offset + prefix.Length;
+                    prefix.Start != info.LayoutOffset + info.QuotePrefix ||
+                    (info.QuotePrefix > 0 && key == Key.Back)) return false;
+                var start = line.Offset + info.QuotePrefix + prefix.Length;
                 if (key == Key.Home)
                 {
                     var visual = _view.GetOrConstructVisualLine(line);
@@ -187,7 +188,9 @@ public sealed partial class LatexEditor
         {
             public override bool IsWhitespace(int visualColumn) => true;
             public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) =>
-                new MarkerRun(marker, depth, size, TextRunProperties, context.TextView);
+                marker == MarkdownDocumentLayout.ListIndent
+                    ? new MarkdownLineLayout.Space(1, depth * size * 2, TextRunProperties, context.TextView, 0)
+                    : new MarkerRun(marker, depth, size, TextRunProperties, context.TextView);
         }
 
         private sealed class MarkerRun(string marker, int depth, double size, TextRunProperties properties, TextView view) : TextEmbeddedObject

@@ -8,7 +8,7 @@ public sealed partial class LatexEditor
 {
     private sealed partial class MarkdownPresentation
     {
-        internal bool TrySplitInline()
+        internal bool TrySplitInline(string? softBreak = null)
         {
             if (_editor.IsReadOnly || _editor.HasMultipleCarets ||
                 _editor.TextArea.Selection is RectangleSelection) return false;
@@ -33,7 +33,7 @@ public sealed partial class LatexEditor
                 if (span.Kind != MarkdownInlineKind.Code || span.End + growth < from + length ||
                     span.RevealStart < info.LayoutOffset || span.RevealStart + span.RevealLength > info.LayoutEnd) continue;
                 if (!Current && !PendingInlineInput(span, info.OffsetDelta, growth)) continue;
-                return SplitInlineSpan(info, span, from, from + length, growth);
+                return SplitInlineSpan(info, span, from, from + length, growth, softBreak: softBreak);
             }
             if (link is not { } label || !Current && !PendingInlineInput(label, info.OffsetDelta, growth)) return false;
             if (from + length > label.End + growth)
@@ -43,7 +43,7 @@ public sealed partial class LatexEditor
                 var end = label.RevealStart + label.RevealLength + growth;
                 if (length > 0 && (from < label.End + growth + 2 || from + length >= end ||
                     !_editor.CanReplaceRange(start, length, true))) return false;
-                return SplitInlineSpan(info, label, end, end, growth, length);
+                return SplitInlineSpan(info, label, end, end, growth, length, softBreak);
             }
             if (length == 0)
             {
@@ -57,7 +57,7 @@ public sealed partial class LatexEditor
                 while (prefix > label.Start && _document.GetCharAt(prefix - 1 + info.OffsetDelta) == '\\') prefix--;
                 if (((from - prefix) & 1) != 0) from--;
             }
-            return SplitInlineSpan(info, label, from, from + length, growth);
+            return SplitInlineSpan(info, label, from, from + length, growth, softBreak: softBreak);
         }
 
         // Enter can arrive before a long document has parsed the previous
@@ -80,7 +80,7 @@ public sealed partial class LatexEditor
         }
 
         private bool SplitInlineSpan(LineDecoration info, MarkdownInlineDecoration span, int from, int to, int growth,
-            int removeInTarget = 0)
+            int removeInTarget = 0, string? softBreak = null)
         {
             var delta = info.OffsetDelta;
             var code = span.Kind == MarkdownInlineKind.Code;
@@ -136,8 +136,9 @@ public sealed partial class LatexEditor
                 }
             }
 
-            var breakText = InlineParagraphBreak(info);
+            var breakText = softBreak ?? InlineParagraphBreak(info);
             var start = from + delta;
+            var atEnd = softBreak != null && reopen.Length == 0 && to + delta == info.Line.EndOffset;
             if (!_editor.CanReplaceRange(start, to - from, true) ||
                 reference != null && !_editor.CanReplaceRange(referenceOffset, 0, true) ||
                 padLeft && !_editor.CanReplaceRange(span.Start + delta, 0, true) ||
@@ -150,10 +151,13 @@ public sealed partial class LatexEditor
                 _document.Replace(start, to - from, close + breakText + reopen);
                 if (padLeft) _document.Insert(span.Start + delta, " ");
                 if (removeInTarget > 0) _document.Remove(removeStart, removeInTarget);
+                if (atEnd)
+                    TrackSoftRow(start - removeInTarget + (padLeft ? 1 : 0) + close.Length + breakText.Length,
+                        info.ListDepth, breakText.TrimStart('\r', '\n'));
             }
             _editor.TextArea.ClearSelection();
             _editor.CaretOffset = start - removeInTarget + (padLeft ? 1 : 0) + close.Length + breakText.Length +
-                (atStart ? 0 : reopen.Length);
+                (atStart || softBreak != null ? 0 : reopen.Length);
             _editor.TextArea.Caret.BringCaretToView();
             return true;
         }
@@ -372,7 +376,7 @@ public sealed partial class LatexEditor
         private int SnapParagraphCaret(int offset)
         {
             var line = _document.GetLineByOffset(offset);
-            if (!IsSeparator(line) || BesideFence(line)) return offset;
+            if (line == _softRow || !IsSeparator(line) || BesideFence(line)) return offset;
             var previous = line.PreviousLine!;
             var next = line.NextLine!;
             var destination = Blank(previous) || _lines.GetValueOrDefault(previous)?.Rich != null && !Blank(next)
