@@ -1258,7 +1258,7 @@ public sealed partial class LatexEditor
             if (decoration.Kind == MarkdownBlockKind.Table && MarkdownTableLayout.Parse(block.Source) is { } layout)
             {
                 var table = new MarkdownTableEditor(layout, width, ReadingFont, VisualSize, SourceFace, _editor.FontSize, Path.GetDirectoryName(_editor.CurrentFilePath),
-                    (source, edits, next) => ReplaceTableCells(block, source, edits, next), UndoTable, key => LeaveBlock(block, key),
+                    (source, edits, next) => ReplaceTableCells(block, source, edits, next), UndoTable, (key, control) => LeaveBlock(block, key, control),
                     (source, change) => RestructureTable(block, source, change));
                 preview = new Border { MaxWidth = width, Focusable = false,
                     Padding = new Thickness(0, block.First.PreviousLine is { Length: 0 } ? 12 : 28, 0, 0) };
@@ -1680,19 +1680,44 @@ public sealed partial class LatexEditor
             return table?.EnterFromEdge(back) == true;
         }
 
-        private void LeaveBlock(RichBlock anchor, Key key)
+        private void LeaveBlock(RichBlock anchor, Key key, bool control = false)
         {
             if (!_attached || anchor.First.IsDeleted) return;
             var block = _lines.GetValueOrDefault(anchor.First)?.Rich ?? anchor;
             if (block.Last.IsDeleted) return;
+            if (control && key is Key.Home or Key.End)
+            {
+                if (key == Key.End && _lines.GetValueOrDefault(_document.Lines[^1])?.Rich is { RevealOnCaret: false } last &&
+                    EnterBlock(last, true)) return;
+                _editor.TextArea.Focus();
+                _editor.TextArea.ClearSelection();
+                _editor.CaretOffset = key == Key.Home ? 0 : _document.TextLength;
+                _editor.TextArea.Caret.BringCaretToView();
+                return;
+            }
             var back = key is Key.Left or Key.Up;
             var arrow = key is Key.Left or Key.Right or Key.Up or Key.Down;
             var next = AdjacentLine(back ? block.First : block.Last, back);
+            if (control && next == null && key != Key.Up && EnterBlock(block, !back)) return;
             if (arrow && next != null && _lines.GetValueOrDefault(next)?.Rich is { RevealOnCaret: false } adjacent &&
                 EnterBlock(adjacent, back)) return;
+            var destination = back ? next?.EndOffset ?? block.First.Offset : next?.Offset ?? block.Last.EndOffset;
+            if (control && next != null)
+            {
+                if (key == Key.Down) destination = next.EndOffset;
+                // Leaving the first cell upward is a visual line movement.
+                if (key == Key.Up && Keyboard.FocusedElement is TextBox input &&
+                    input.GetRectFromCharacterIndex(input.CaretIndex) is { IsEmpty: false } rect)
+                {
+                    var x = input.TranslatePoint(rect.TopLeft, _view).X + _view.ScrollOffset.X;
+                    var visual = _view.GetOrConstructVisualLine(next);
+                    var column = visual.GetVisualColumn(visual.TextLines[^1], x, false);
+                    destination = visual.StartOffset + visual.GetRelativeOffset(column);
+                }
+            }
             _editor.TextArea.Focus();
             _editor.TextArea.ClearSelection();
-            _editor.CaretOffset = back ? next?.EndOffset ?? block.First.Offset : next?.Offset ?? block.Last.EndOffset;
+            _editor.CaretOffset = destination;
             if (!back && next == null)
                 _view.MakeVisible(_editor.TextArea.Caret.CalculateCaretRectangle());
             else

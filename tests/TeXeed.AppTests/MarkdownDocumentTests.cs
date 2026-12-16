@@ -115,12 +115,12 @@ internal static partial class Program
         return editor;
     }
 
-    private static async Task SendMarkdownArrow(MainWindow window, LatexEditor editor, Key key, bool alt = false, bool shift = false)
+    private static async Task SendMarkdownArrow(MainWindow window, LatexEditor editor, Key key, bool alt = false, bool shift = false, bool control = false)
     {
         var old = new byte[256];
         if (!GetKeyboardState(old)) throw new Exception("Cannot read arrow key state");
         var vk = KeyInterop.VirtualKeyFromKey(key);
-        var scan = key switch { Key.Left => 0x4b, Key.Right => 0x4d, Key.Up => 0x48, Key.Down => 0x50, _ => throw new ArgumentException() };
+        var scan = key switch { Key.Left => 0x4b, Key.Right => 0x4d, Key.Up => 0x48, Key.Down => 0x50, Key.Home => 0x47, Key.End => 0x4f, _ => throw new ArgumentException() };
         var handle = GetFocus();
         try
         {
@@ -128,6 +128,7 @@ internal static partial class Program
             var data = (scan << 16) | 0x01000001;
             state[vk] = 128;
             if (shift) state[0x10] = state[0xa0] = 128;
+            if (control) state[0x11] = state[0xa2] = 128;
             if (alt)
             {
                 state[0x12] = state[0xa4] = 128;

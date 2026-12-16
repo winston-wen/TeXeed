@@ -654,6 +654,41 @@ internal static partial class Program
         editor.CaretOffset = 4;
         await Arrow(Key.Right);
         var headerInput = RequireCell(0, 0);
+        var navigationErrors = new List<string>();
+        async Task ControlKey(Key key, int row, int column, bool end, int documentOffset = -1)
+        {
+            Table().EnterFromEdge(false);
+            await SettleMarkdownAsync(window, editor);
+            await Arrow(Key.Down);
+            var firstBody = RequireCell(1, 0);
+            firstBody.CaretIndex = firstBody.Text.Length;
+            await Arrow(Key.Right);
+            var input = RequireCell(1, 1);
+            input.CaretIndex = key == Key.Right ? input.Text.Length : 0;
+            var bytes = GC.GetTotalAllocatedBytes(true);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            await SendMarkdownArrow(window, editor, key, control: true);
+            clock.Stop();
+            var allocated = GC.GetTotalAllocatedBytes(true) - bytes;
+            Console.WriteLine($"TableCtrl,{key},{clock.Elapsed.TotalMilliseconds:F2},{allocated},{Descendants<FrameworkElement>(editor).Count(x => x.IsVisible)}");
+            var actual = Keyboard.FocusedElement as TextBox;
+            var tag = (actual?.Parent as Border)?.Tag;
+            if (editor.Text != original || (documentOffset >= 0
+                ? !editor.TextArea.IsKeyboardFocused || editor.CaretOffset != documentOffset
+                : actual == null || !Equals(tag, (row, column)) || actual.CaretIndex != (end ? actual.Text.Length : 0)))
+                navigationErrors.Add($"Ctrl+{key} got {tag} at {actual?.CaretIndex}, outer {editor.CaretOffset}");
+            if (key is Key.Down or Key.End) Capture(window, Path.Combine(output, $"table-ctrl-{key}.png"));
+        }
+        await ControlKey(Key.Left, 1, 0, true);
+        await ControlKey(Key.Right, 1, 2, false);
+        await ControlKey(Key.Up, 1, 0, true);
+        await ControlKey(Key.Down, 1, 2, false);
+        await ControlKey(Key.Home, -1, -1, false, 0);
+        await ControlKey(Key.End, -1, -1, false, original.Length);
+        if (navigationErrors.Count > 0) throw new Exception(string.Join(Environment.NewLine, navigationErrors));
+        Table().EnterFromEdge(false);
+        await SettleMarkdownAsync(window, editor);
+        headerInput = RequireCell(0, 0);
         headerInput.SelectAll();
         var collapse = CreateKey(window, Key.Right, Keyboard.PreviewKeyDownEvent);
         headerInput.RaiseEvent(collapse);
@@ -674,6 +709,42 @@ internal static partial class Program
         await Arrow(Key.Right);
         if (!editor.TextArea.IsKeyboardFocused || editor.CaretOffset != original.Length - 4)
             throw new Exception("Right missed following paragraph");
+        var edgeText = "The preceding text\r\n\r\n" + tableText.Replace("项目", "Echo five") + after;
+        editor.Document.Text = edgeText;
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        Table().EnterFromEdge(false);
+        await SettleMarkdownAsync(window, editor);
+        var wordCell = RequireCell(0, 0);
+        wordCell.CaretIndex = 2;
+        await SendMarkdownArrow(window, editor, Key.Right, control: true);
+        if (!wordCell.IsKeyboardFocused || wordCell.CaretIndex != 5) throw new Exception("Ctrl+Right skipped cell word");
+        wordCell.CaretIndex = 1;
+        var edgeView = editor.TextArea.TextView;
+        var cellX = wordCell.TranslatePoint(wordCell.GetRectFromCharacterIndex(1).TopLeft, edgeView).X;
+        await SendMarkdownArrow(window, editor, Key.Up, control: true);
+        var exitX = edgeView.GetVisualPosition(editor.TextArea.Caret.Position, ICSharpCode.AvalonEdit.Rendering.VisualYPosition.LineMiddle).X;
+        if (!editor.TextArea.IsKeyboardFocused || editor.TextArea.Caret.Line != 1 || Math.Abs(cellX - exitX) > 12)
+            throw new Exception($"Ctrl+Up left table at {exitX} instead of {cellX}");
+        Table().EnterFromEdge(true);
+        await SettleMarkdownAsync(window, editor);
+        await SendMarkdownArrow(window, editor, Key.Down, control: true);
+        if (!editor.TextArea.IsKeyboardFocused || editor.CaretOffset != edgeText.Length || editor.Text != edgeText)
+            throw new Exception("Ctrl+Down missed following paragraph end");
+        editor.Document.Text = tableText;
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        Table().EnterFromEdge(false);
+        await SettleMarkdownAsync(window, editor);
+        await SendMarkdownArrow(window, editor, Key.Left, control: true);
+        RequireCell(0, 0);
+        await SendMarkdownArrow(window, editor, Key.End, control: true);
+        RequireCell(2, 2, true);
+        await SendMarkdownArrow(window, editor, Key.Right, control: true);
+        RequireCell(2, 2, true);
+        await SendMarkdownArrow(window, editor, Key.Home, control: true);
+        if (!editor.TextArea.IsKeyboardFocused || editor.CaretOffset != 0 || editor.Text != tableText)
+            throw new Exception("Ctrl+Home failed at a table-only document");
         var mixed = before + tableText + "\r\n\r\n~~~js\r\nabc\r\ndef\r\n~~~" + after;
         editor.Document.Text = mixed;
         editor.CaretOffset = mixed.Length - 4;

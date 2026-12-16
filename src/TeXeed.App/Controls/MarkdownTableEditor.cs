@@ -21,7 +21,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     private readonly string? _imageBaseDirectory;
     private readonly Func<string, ReadOnlySpan<MarkdownTableEdit>, string, bool> _replace;
     private readonly Action<bool> _undoOrRedo;
-    private readonly Action<Key> _returnToDocument;
+    private readonly Action<Key, bool> _returnToDocument;
     private readonly List<Cell> _cells = [];
     private MarkdownTableLayout _layout;
     private TextBox? _sourceEditor;
@@ -30,7 +30,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     private (Cell Cell, Point Point)? _press;
 
     internal MarkdownTableEditor(MarkdownTableLayout layout, double width, FontFamily font, double fontSize, Typeface codeFace, double codeSize, string? imageBaseDirectory,
-        Func<string, ReadOnlySpan<MarkdownTableEdit>, string, bool> replace, Action<bool> undoOrRedo, Action<Key> returnToDocument, Action<string, TableChange> restructure)
+        Func<string, ReadOnlySpan<MarkdownTableEdit>, string, bool> replace, Action<bool> undoOrRedo, Action<Key, bool> returnToDocument, Action<string, TableChange> restructure)
     {
         _restructure = restructure;
         _layout = layout;
@@ -513,6 +513,30 @@ internal sealed partial class MarkdownTableEditor : Grid
             e.Handled = true;
             return;
         }
+        if (Keyboard.Modifiers == ModifierKeys.Control && sender is TextBox text)
+        {
+            if (key is Key.Home or Key.End)
+            {
+                e.Handled = true;
+                CancelTracking();
+                ClearRange();
+                ReturnToDocument(key, true);
+                return;
+            }
+            // Keep native word movement inside the cell. At its edges and
+            // for paragraph navigation, traverse the grid in reading order.
+            if (_selection == null && text.SelectionLength == 0 &&
+                (key is Key.Up or Key.Down || key == Key.Left && text.CaretIndex == 0 ||
+                 key == Key.Right && text.CaretIndex == text.Text.Length))
+            {
+                e.Handled = true;
+                var backwards = key is Key.Left or Key.Up;
+                var index = Index(current) + (backwards ? -1 : 1);
+                if ((uint)index < _cells.Count) MoveTo(index, backwards);
+                else ReturnToDocument(key, true);
+                return;
+            }
+        }
         var structure = StructureTarget(current);
         if (_selection != null)
         {
@@ -667,10 +691,11 @@ internal sealed partial class MarkdownTableEditor : Grid
         SetCellAppearance(cell, false);
     }
 
-    private void ReturnToDocument(Key key = Key.None)
+    private void ReturnToDocument(Key key = Key.None, bool control = false)
     {
-        _returnToDocument(key);
-        CloseCell();
+        _returnToDocument(key, control);
+        // Ctrl+End may land in the last cell of this same table.
+        if (!control || _sourceEditor?.IsKeyboardFocused != true) CloseCell();
     }
 
     private sealed record Cell(int Row, int Column, CellBorder Container, bool Header, TextAlignment Alignment)
