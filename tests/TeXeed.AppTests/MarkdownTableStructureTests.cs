@@ -638,11 +638,11 @@ internal static partial class Program
         Console.WriteLine("PASS: unedited table previews reused, active cell edit and undo refreshed.");
     }
 
-    private static async Task CheckTableBoundaryAsync(MainWindow window, string output, bool fromProse = false)
+    private static async Task CheckTableBoundaryAsync(MainWindow window, string output, bool fromProse = false, bool through = false)
     {
         const string source = "Intro\r\n\r\n| Head1 | Head2 | Head3 |\r\n| --- | --- | --- |\r\n" +
             "| Golf seven | Hotel eight | India nine |\r\n\r\nEnd";
-        var path = Path.Combine(output, fromProse ? "prose-to-table.md" : "boundary.md");
+        var path = Path.Combine(output, through ? "through.md" : fromProse ? "prose-to-table.md" : "boundary.md");
         File.WriteAllText(path, source);
         var editor = await OpenMarkdownFixtureAsync(window, path, source);
         MarkdownTableEditor Table() => Descendants<MarkdownTableEditor>(editor).Single();
@@ -695,6 +695,84 @@ internal static partial class Program
                 await SettleMarkdownAsync(window, editor);
             }
             string? Selected() => Keyboard.FocusedElement is TextBox box ? Copy(box) : null;
+            if (through)
+            {
+                const string gridText = "Head1\tHead2\tHead3\r\nGolf seven\tHotel eight\tIndia nine";
+                const string entire = "o\r\n" + gridText + "\r\nE";
+                var brush = editor.TextArea.SelectionBrush;
+                var layers = editor.TextArea.TextView.BackgroundRenderers.Count;
+                void VerifyReset()
+                {
+                    if (editor.TextArea.TextView.BackgroundRenderers.Count != layers ||
+                        !ReferenceEquals(brush, editor.TextArea.SelectionBrush))
+                        throw new Exception("Through table selection left highlight behind");
+                }
+                async Task VerifyEdit(string expected)
+                {
+                    await SettleMarkdownAsync(window, editor);
+                    if (editor.Text != expected || !editor.TextArea.IsKeyboardFocused ||
+                        editor.CaretOffset != expected.Length - 2 || Descendants<MarkdownTableEditor>(editor).Any())
+                        throw new Exception($"Through table edit [{editor.Text}] at {editor.CaretOffset}");
+                    editor.Undo();
+                    await SettleMarkdownAsync(window, editor);
+                    if (editor.Text != source || editor.Document.UndoStack.CanUndo || Table() == null)
+                        throw new Exception("Whole table undo lost source");
+                }
+                foreach (bool forward in new[] { true, false })
+                {
+                    var direction = forward ? Key.Right : Key.Left;
+                    var opposite = forward ? Key.Left : Key.Right;
+                    int anchor = forward ? 4 : source.Length - 2;
+                    await Place(anchor);
+                    await Extend(direction);
+                    string partial = forward ? "o\r\n" + gridText : gridText + "\r\nE";
+                    for (int step = 0; step < 24 && Selected() != partial; step++)
+                        await Extend(direction, true);
+                    if (Selected() != partial) throw new Exception($"Failed to reach far cell [{Selected()}]");
+                    var startBytes = GC.GetTotalAllocatedBytes(true);
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    await Extend(direction, true);
+                    await Extend(direction);
+                    clock.Stop();
+                    var deltaBytes = GC.GetTotalAllocatedBytes(true) - startBytes;
+                    var elements = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+                    Console.WriteLine($"ThroughTable,{forward},{clock.Elapsed.TotalMilliseconds:F3},{deltaBytes},{elements},{Selected() == entire}");
+                    Capture(window, Path.Combine(output, forward ? "through-forward.png" : "through-backward.png"));
+                    if (Selected() != entire) throw new Exception($"Stopped at edge [{Selected()}]");
+                    await Extend(opposite);
+                    await Extend(opposite);
+                    if (Selected() != partial) throw new Exception($"Through retraction [{Selected()}]");
+                    await Extend(direction);
+                    await Extend(direction);
+                    if (forward) ((TextBox)Keyboard.FocusedElement).RaiseEvent(CreateKey(window, Key.Delete, Keyboard.PreviewKeyDownEvent));
+                    else SendUnicodeInput(GetFocus(), 0x0102, 'X', 1);
+                    await VerifyEdit(forward ? "Intrnd" : "IntrXnd");
+                    await Place(anchor);
+                    var surface = editor.TextArea.TextView;
+                    Point At(int offset) => surface.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(
+                        editor.Document.GetLocation(offset)), ICSharpCode.AvalonEdit.Rendering.VisualYPosition.LineMiddle) - surface.ScrollOffset;
+                    var begin = At(anchor);
+                    var end = At(forward ? source.Length - 2 : 4);
+                    VerifyReset();
+                    await MarkdownDragAsync(window, surface, begin, end - begin, null, steps: forward ? 1 : 16);
+                    await SettleMarkdownAsync(window, editor);
+                    if (Selected() != entire) throw new Exception($"Through drag [{Selected()}]");
+                    if (forward)
+                    {
+                        await SendMarkdownArrow(window, editor, direction);
+                        if (!editor.TextArea.IsKeyboardFocused || editor.CaretOffset != source.Length - 2 || editor.SelectionLength != 0)
+                            throw new Exception("Through collapse");
+                    }
+                    else
+                    {
+                        var data = new DataObjectPastingEventArgs(new DataObject(DataFormats.UnicodeText, "甲\r\n乙"), false, DataFormats.UnicodeText);
+                        ((TextBox)Keyboard.FocusedElement).RaiseEvent(data);
+                        await VerifyEdit("Intr甲\r\n乙nd");
+                    }
+                    VerifyReset();
+                }
+                return;
+            }
             await Place(4);
             await Extend(Key.Right);
             var initial = GC.GetTotalAllocatedBytes(true);

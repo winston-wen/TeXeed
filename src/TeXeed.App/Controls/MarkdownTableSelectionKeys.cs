@@ -56,6 +56,24 @@ internal sealed partial class MarkdownTableEditor
     {
         var fromProse = _prose is { FromProse: true } && key is Key.Left or Key.Right &&
             modifiers is ModifierKeys.Shift or (ModifierKeys.Control | ModifierKeys.Shift);
+        if (_farProse is { } far && key is Key.Left or Key.Right)
+        {
+            bool left = key == Key.Left;
+            if (fromProse)
+            {
+                if (left != far.Before && far.Offset == far.Edge) RetractToTable();
+                else if (left ? far.Offset > 0 : far.Offset < far.Text.Length)
+                    SpanTable(far, StepText(far.Text, far.Offset, left, modifiers.HasFlag(ModifierKeys.Control)));
+                return true;
+            }
+            if (modifiers == ModifierKeys.None)
+            {
+                var destination = left == far.Before ? far : _prose!;
+                ClearRange();
+                destination.Collapse(destination.Offset);
+                return true;
+            }
+        }
         if (!fromProse && _prose is { } prose && key is Key.Left or Key.Right)
         {
             bool towards = (key == Key.Left) == prose.Before;
@@ -175,6 +193,8 @@ internal sealed partial class MarkdownTableEditor
                         ClearRange();
                         outsideAnchor.Retract(outsideAnchor.Offset, outsideAnchor.Edge, true);
                     }
+                    else if (AdjacentProse?.Invoke(backward) is { } farSide)
+                        SpanTable(farSide, farSide.Edge);
                     return true;
                 }
                 if (!vertical && AdjacentProse?.Invoke(backward) is { } outside)
@@ -215,19 +235,38 @@ internal sealed partial class MarkdownTableEditor
     }
 
     internal sealed record ProseSelection(string Text, bool Before, Func<MouseEventArgs, int?> Hit, Action<int> Highlight, Action Clear,
-        Action<int> Collapse, Action<int, TableChange, string> Replace, int Start, Action<int, int, bool> Retract)
+        Action<int> Collapse, Action<int, TableChange, string> Replace, int Start, Action<int, int, bool> Retract, Action<int, int, string> ReplaceAcross)
     {
         internal bool FromProse { get; set; }
+        internal int Position => Start + Offset;
         internal int Edge => Before ? Text.Length : 0;
         internal int Offset { get; set; } = Before ? Text.Length : 0;
     }
 
     internal Func<bool, ProseSelection?>? AdjacentProse { get; init; }
     private ProseSelection? _prose;
+    private ProseSelection? _farProse;
+
+    // Keep the table range at the last boundary while the moving end
+    // traverses the opposite paragraph. Reversing can then resume in-cell.
+    private void SpanTable(ProseSelection end, int offset)
+    {
+        var origin = _prose!;
+        _farProse = end;
+        end.Offset = offset;
+        origin.Retract(origin.Offset, end.Position - origin.Start, false);
+    }
+
+    private void RetractToTable()
+    {
+        _farProse = null;
+        _prose!.Highlight(_prose.Offset);
+    }
 
     private void ReleaseProse()
     {
         var outside = _prose;
+        _farProse = null;
         _prose = null;
         outside?.Clear();
     }

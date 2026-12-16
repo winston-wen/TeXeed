@@ -100,6 +100,25 @@ internal sealed partial class MarkdownTableEditor
         {
             e.Handled = true;
             var box = _sourceEditor!;
+            if ((originProse.Before ? point.Y >= ActualHeight : point.Y < 0) &&
+                (_farProse ?? AdjacentProse?.Invoke(!originProse.Before)) is { } far &&
+                far.Hit(e) is int farOffset)
+            {
+                _returnOffset = null;
+                if (_farProse == null)
+                {
+                    int a = Index(press.Cell), b = originProse.Before ? _cells.Count - 1 : 0;
+                    if (a == b) PaintEntry(box, a, originProse.Before ? box.Text.Length : 0);
+                    else
+                    {
+                        PrepareEndpoint(a, _cells[b], null);
+                        PaintRange(box, _rangeAnchor, a, b, originProse.Before ? _endSource.Length : 0);
+                    }
+                }
+                SpanTable(far, farOffset);
+                return;
+            }
+            if (_farProse != null) RetractToTable();
             if ((originProse.Before ? point.Y < 0 : point.Y >= ActualHeight) &&
                 originProse.Hit(e) is int local)
             {
@@ -355,6 +374,14 @@ internal sealed partial class MarkdownTableEditor
     {
         if (_selection is not { } range) return;
         var prose = _prose;
+        if (prose != null && _farProse is { } far)
+        {
+            CancelTracking();
+            ClearRange();
+            HideTools();
+            prose.ReplaceAcross(Math.Min(prose.Position, far.Position), Math.Max(prose.Position, far.Position), value);
+            return;
+        }
         var result = _layout.ReplaceSelection(range, prose?.Before == true ? "" : value);
         if (prose == null || result == null) ApplyRangeChange(result);
         else
@@ -395,6 +422,8 @@ internal sealed partial class MarkdownTableEditor
                 html = null;
                 text = outside.Before ? outside.Text[outside.Offset..] + "\r\n" + text :
                     text + "\r\n" + outside.Text[..outside.Offset];
+                if (_farProse is { } far)
+                    text = far.Before ? far.Text[far.Offset..] + "\r\n" + text : text + "\r\n" + far.Text[..far.Offset];
             }
             if (CopyText(text, html) && e.Command == ApplicationCommands.Cut) ReplaceRange("");
         }

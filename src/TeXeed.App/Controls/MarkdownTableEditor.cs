@@ -435,7 +435,7 @@ internal sealed partial class MarkdownTableEditor : Grid
         {
             if (_selection == null || string.IsNullOrEmpty(e.Text)) return;
             e.Handled = true;
-            ReplaceRange(_prose?.Before == true ? e.Text : MarkdownTableBreaks.Paste(e.Text).ReplaceLineEndings(""));
+            ReplaceRange(_farProse != null || _prose?.Before == true ? e.Text : MarkdownTableBreaks.Paste(e.Text).ReplaceLineEndings(""));
         };
         CommandManager.AddPreviewExecutedHandler(input, RangeCommand);
         CommandManager.AddPreviewCanExecuteHandler(input, (_, e) =>
@@ -453,7 +453,7 @@ internal sealed partial class MarkdownTableEditor : Grid
                 e.CancelCommand();
                 if (grid != null && _prose == null) ApplyRangeChange(_layout.PasteGrid(range, grid));
                 else if (e.DataObject.GetData(DataFormats.UnicodeText) is string selected)
-                    ReplaceRange(_prose?.Before == true ? selected : MarkdownTableBreaks.Paste(selected).ReplaceLineEndings(""));
+                    ReplaceRange(_farProse != null || _prose?.Before == true ? selected : MarkdownTableBreaks.Paste(selected).ReplaceLineEndings(""));
                 return;
             }
             if (grid != null && _activeCell is { } cell &&

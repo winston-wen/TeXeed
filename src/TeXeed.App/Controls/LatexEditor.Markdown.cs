@@ -203,14 +203,15 @@ public sealed partial class LatexEditor
                 e.LeftButton != MouseButtonState.Pressed || e.RightButton != MouseButtonState.Released ||
                 Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) || HasMultipleCarets) return;
             var point = e.GetPosition(view);
+            int anchor = SelectionStart + (CaretOffset == SelectionStart ? SelectionLength : 0);
             for (var node = VisualTreeHelper.HitTest(view, point)?.VisualHit;
                  node != null && node != view; node = VisualTreeHelper.GetParent(node))
             {
                 if (node is not MarkdownTableEditor table) continue;
-                int anchor = SelectionStart + (CaretOffset == SelectionStart ? SelectionLength : 0);
                 if (table.DragFromProse(anchor, e)) e.Handled = true;
-                break;
+                return;
             }
+            if (_markdown.DragAcrossTable(anchor, point, e)) e.Handled = true;
         };
         view.MouseHover += (_, e) => _markdown?.PreviewFootnote(e.GetPosition(view));
         view.MouseHoverStopped += (_, _) => _markdown?.CloseFootnote();
@@ -1525,6 +1526,27 @@ public sealed partial class LatexEditor
             return true;
         }
 
+        // The native selection also paints the inline table's bounding box.
+        // Paint only the two prose fragments here. Cells own their highlights.
+        private sealed class TableProseHighlight(Brush tint) : IBackgroundRenderer
+        {
+            public KnownLayer Layer => KnownLayer.Selection;
+            internal readonly TextSegment First = new(), Last = new();
+
+            public void Draw(TextView view, DrawingContext context)
+            {
+                if (!view.VisualLinesValid) return;
+                Paint(First);
+                Paint(Last);
+                void Paint(TextSegment part)
+                {
+                    if (part.Length == 0) return;
+                    foreach (var rect in BackgroundGeometryBuilder.GetRectsForSegment(view, part, false))
+                        context.DrawRoundedRectangle(tint, null, rect, 2, 2);
+                }
+            }
+        }
+
         private MarkdownTableEditor.ProseSelection? SelectTableProse(RichBlock anchor, bool before)
         {
             if (!_attached || !Current || anchor.First.IsDeleted ||
@@ -1551,9 +1573,19 @@ public sealed partial class LatexEditor
             var foreground = area.SelectionForeground;
             var tint = Brush("TextSelectionBackground");
             var ink = Brush("TextSelectionForeground");
+            TableProseHighlight? spanning = null;
+            void StopSpanning()
+            {
+                if (spanning == null) return;
+                _view.BackgroundRenderers.Remove(spanning);
+                spanning = null;
+                if (ReferenceEquals(area.SelectionBrush, Brushes.Transparent)) area.SelectionBrush = tint;
+            }
+
             void Highlight(int offset)
             {
                 if (!Valid()) return;
+                StopSpanning();
                 var end = start + offset;
                 // The first keyboard step crosses only the separator. Do not
                 // invalidate the text layer until a prose glyph is selected.
@@ -1571,6 +1603,7 @@ public sealed partial class LatexEditor
 
             void Clear()
             {
+                StopSpanning();
                 if (ReferenceEquals(area.Selection, owned)) area.ClearSelection();
                 if (ReferenceEquals(area.SelectionBrush, tint)) area.SelectionBrush = background;
                 if (ReferenceEquals(area.SelectionForeground, ink)) area.SelectionForeground = foreground;
@@ -1611,13 +1644,45 @@ public sealed partial class LatexEditor
             {
                 if (!Valid()) return;
                 if (finish) area.Focus();
+                else if (owned == null)
+                {
+                    area.SelectionBrush = tint;
+                    area.SelectionForeground = ink;
+                }
+                if (!finish && (uint)endpoint > text.Length)
+                {
+                    int moving = start + endpoint;
+                    var other = _document.GetLineByOffset(moving);
+                    if (spanning == null)
+                    {
+                        spanning = new TableProseHighlight(tint);
+                        area.SelectionBrush = Brushes.Transparent;
+                        _view.BackgroundRenderers.Add(spanning);
+                    }
+                    spanning.First.StartOffset = Math.Min(start + offset, edge);
+                    spanning.First.Length = Math.Abs(start + offset - edge);
+                    spanning.Last.StartOffset = before ? other.Offset : moving;
+                    spanning.Last.Length = before ? moving - other.Offset : other.EndOffset - moving;
+                    _view.InvalidateLayer(KnownLayer.Selection);
+                }
+                else StopSpanning();
                 area.Caret.Offset = start + endpoint;
                 area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, start + offset, start + endpoint);
                 if (!finish) owned = area.Selection;
                 area.Caret.BringCaretToView();
             }
 
-            return new(text, before, Hit, Highlight, Clear, Collapse, Replace, start, Retract);
+            void ReplaceAcross(int from, int to, string value)
+            {
+                if (!Valid() || _editor.IsReadOnly) return;
+                area.Focus();
+                area.ClearSelection();
+                _document.Replace(from, to - from, value);
+                _editor.Select(from + value.Length, 0);
+                area.Caret.BringCaretToView();
+            }
+
+            return new(text, before, Hit, Highlight, Clear, Collapse, Replace, start, Retract, ReplaceAcross);
         }
 
         private void RestructureTable(RichBlock anchor, string source, TableChange change)
@@ -1767,6 +1832,30 @@ public sealed partial class LatexEditor
             }
         }
 
+        internal bool DragAcrossTable(int anchor, Point point, MouseEventArgs e)
+        {
+            // Coalesced mouse moves can skip every cell between paragraphs.
+            if (!Current || !_view.VisualLinesValid) return false;
+            var line = _document.GetLineByOffset(anchor);
+            if (_view.GetVisualLine(line.LineNumber) is not { } visual) return false;
+            double y = point.Y + _view.ScrollOffset.Y;
+            bool back = y < visual.VisualTop;
+            if (!back && y < visual.VisualTop + visual.Height) return false;
+            if (AdjacentLine(line, back) is not { } adjacent ||
+                _lines.GetValueOrDefault(adjacent)?.Rich is not { Decoration.Kind: MarkdownBlockKind.Table } block ||
+                AdjacentLine(back ? block.First : block.Last, back) is not { } other ||
+                _view.GetVisualLine(other.LineNumber) is not { } end ||
+                y < end.VisualTop || y >= end.VisualTop + end.Height ||
+                _view.GetVisualLine(block.First.LineNumber) is not { } tableLine) return false;
+            return MountedTable(tableLine)?.DragFromProse(anchor, e) == true;
+        }
+
+        private static MarkdownTableEditor? MountedTable(VisualLine visual)
+        {
+            var preview = visual.Elements.OfType<InlineObjectElement>().FirstOrDefault()?.Element as Border;
+            return preview?.Child as MarkdownTableEditor ?? (preview?.Child as ScrollViewer)?.Content as MarkdownTableEditor;
+        }
+
         internal bool TrySelectIntoTable(bool back)
         {
             if (!Current || _editor.IsReadOnly || _editor.HasMultipleCarets) return false;
@@ -1779,9 +1868,7 @@ public sealed partial class LatexEditor
             int anchor = _editor.SelectionStart + (back ? _editor.SelectionLength : 0);
             if (anchor < line.Offset || anchor > line.EndOffset) return false;
             var visual = _view.GetOrConstructVisualLine(target.First);
-            var preview = visual.Elements.OfType<InlineObjectElement>().FirstOrDefault()?.Element as Border;
-            var table = preview?.Child as MarkdownTableEditor ?? (preview?.Child as ScrollViewer)?.Content as MarkdownTableEditor;
-            return table?.SelectFromProse(!back, anchor) == true;
+            return MountedTable(visual)?.SelectFromProse(!back, anchor) == true;
         }
 
         internal bool TryEnterBlock(Key key)
