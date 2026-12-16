@@ -166,7 +166,9 @@ internal sealed partial class MarkdownCodeEditor : DockPanel
         Sync(source);
         Body.PreviewKeyDown += (_, e) =>
         {
-            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.A)
+            if (e.Key == Key.Back && Keyboard.Modifiers == ModifierKeys.None && RemoveEmptyPair())
+                e.Handled = true;
+            else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.A)
             {
                 e.Handled = true;
                 SelectContent();

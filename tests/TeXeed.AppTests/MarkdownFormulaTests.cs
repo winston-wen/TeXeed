@@ -1472,6 +1472,7 @@ internal static partial class Program
         await CheckInlineCodeFrameAsync(window, editor, output);
         await CheckDenseInlineAsync(window, editor, output);
         await CheckMarkdownCodeMenuAsync(window, editor, output);
+        await CheckCodePairsAsync(window, editor, output);
         await CheckMarkdownBlockReturnAsync(window, editor, output);
         await CheckCodeEmojiAsync(window, editor, output);
         var prefix = "普通文本普通文本普通文本普通文本普通文本 ";
