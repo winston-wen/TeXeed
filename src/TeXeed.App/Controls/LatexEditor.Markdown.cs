@@ -1563,11 +1563,53 @@ public sealed partial class LatexEditor
             ICSharpCode.AvalonEdit.Editing.Selection? owned = null;
             bool Valid() => _attached && Current && _document.Version == version;
 
+            MarkdownTableEditor.ProseSelection? selection = null;
+            bool Ordinary(DocumentLine? candidate) => candidate is { Length: > 0 } &&
+                _lines.GetValueOrDefault(candidate) is not ({ Rich: not null } or { Code: true });
+
+            void MoveToLine(DocumentLine target)
+            {
+                line = target;
+                selection!.Start = start = line.Offset;
+                selection.Text = text = _document.GetText(line);
+            }
+
+            DocumentLine? Reach(int number)
+            {
+                var candidate = line;
+                bool up = number < line.LineNumber;
+                while (candidate.LineNumber != number)
+                {
+                    var next = AdjacentLine(candidate, up);
+                    if (next == null || !Ordinary(next) ||
+                        (up ? next.LineNumber < number : next.LineNumber > number)) return null;
+                    candidate = next;
+                }
+                return candidate;
+            }
+
+            bool Seek(int position)
+            {
+                if (!Valid() || (before ? position > edge : position < edge)) return false;
+                if ((uint)(position - start) <= text.Length) return true;
+                if (Reach(_document.GetLineByOffset(position).LineNumber) is not { } target) return false;
+                MoveToLine(target);
+                return true;
+            }
+
             int? Hit(MouseEventArgs e)
             {
                 if (!Valid() || _view.GetPosition(e.GetPosition(_view) + _view.ScrollOffset) is not { } pos)
                     return null;
-                return pos.Line == line.LineNumber ? Math.Clamp(pos.Column - 1, 0, text.Length) : null;
+                var target = Reach(pos.Line);
+                if (target == null)
+                {
+                    // Do not jump back into a cell while crossing paragraph whitespace.
+                    if (_document.GetLineByNumber(pos.Line).Length != 0) return null;
+                    return pos.Line < line.LineNumber ? 0 : text.Length;
+                }
+                if (!selection!.FromProse && target != line) MoveToLine(target);
+                return target.Offset - start + Math.Clamp(pos.Column - 1, 0, target.Length);
             }
 
             var background = area.SelectionBrush;
@@ -1622,8 +1664,19 @@ public sealed partial class LatexEditor
             {
                 if (!Valid() || _editor.IsReadOnly) return;
                 int tableStart = block.First.Offset;
-                int from = before ? start + offset : start;
+                int from = before ? start + offset : edge;
                 int count = Math.Abs(start + offset - edge);
+                // When a whole paragraph disappears, keep just one separator
+                // between the surviving blocks and leave extra blank lines alone.
+                if (inserted.Length == 0 && before && offset == 0 &&
+                    (line.PreviousLine == null || line.PreviousLine.Length == 0))
+                {
+                    var separator = block.First.PreviousLine;
+                    if (separator is { Length: 0 } && separator.PreviousLine?.EndOffset == edge)
+                        count = tableStart - from;
+                }
+                if (!before && offset == text.Length && line.NextLine is { Length: 0, NextLine: not null } gap)
+                    count = gap.NextLine.Offset - from;
                 area.Focus();
                 area.ClearSelection();
                 // Apply both parts from the end of the document, preserving
@@ -1650,10 +1703,10 @@ public sealed partial class LatexEditor
                     area.SelectionBrush = tint;
                     area.SelectionForeground = ink;
                 }
-                if (!finish && (uint)endpoint > text.Length)
+                if (!finish && (before ? start + endpoint > edge : start + endpoint < edge))
                 {
                     int moving = start + endpoint;
-                    var other = _document.GetLineByOffset(moving);
+                    var other = AdjacentLine(before ? block.Last : block.First, !before)!;
                     if (spanning == null)
                     {
                         spanning = new TableProseHighlight(tint);
@@ -1699,14 +1752,22 @@ public sealed partial class LatexEditor
                     prose.Row = visual.TextLines.IndexOf(current);
                 }
                 int row = entering ? before ? last : 0 : prose.Row + (up ? -1 : 1);
-                if (row < 0 || row > last) return (tableX.Value, null);
+                if (row < 0 || row > last)
+                {
+                    var next = AdjacentLine(line, up);
+                    if (next == null || !Ordinary(next)) return (tableX.Value, null);
+                    MoveToLine(next);
+                    visual = _view.GetOrConstructVisualLine(next);
+                    row = up ? visual.TextLines.Count - 1 : 0;
+                }
                 prose.Row = row;
                 double x = table.TranslatePoint(new Point(tableX.Value, 0), _view).X + _view.ScrollOffset.X;
                 int column = visual.GetVisualColumn(visual.TextLines[row], x, false);
                 return (tableX.Value, Math.Clamp(visual.GetRelativeOffset(column), 0, text.Length));
             }
 
-            return new(text, before, Hit, Highlight, Clear, Collapse, Replace, start, Retract, ReplaceAcross, Vertical);
+            return selection = new(text, before, Hit, Highlight, Clear, Collapse, Replace, start, Retract,
+                ReplaceAcross, Vertical, _document.GetText, Seek);
         }
 
         private void RestructureTable(RichBlock anchor, string source, TableChange change)
@@ -1891,8 +1952,7 @@ public sealed partial class LatexEditor
                 AdjacentLine(line, back) is not { } adjacent ||
                 _lines.GetValueOrDefault(adjacent)?.Rich is not { Decoration.Kind: MarkdownBlockKind.Table } target)
                 return false;
-            int anchor = _editor.SelectionStart + (back ? _editor.SelectionLength : 0);
-            if (anchor < line.Offset || anchor > line.EndOffset) return false;
+            int anchor = _editor.SelectionStart + (offset == _editor.SelectionStart ? _editor.SelectionLength : 0);
             var caret = _editor.TextArea.Caret;
             if (vertical)
             {

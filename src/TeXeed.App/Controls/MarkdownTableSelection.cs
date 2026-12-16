@@ -422,10 +422,9 @@ internal sealed partial class MarkdownTableEditor
             if (_prose is { } outside)
             {
                 html = null;
-                text = outside.Before ? outside.Text[outside.Offset..] + "\r\n" + text :
-                    text + "\r\n" + outside.Text[..outside.Offset];
+                text = outside.Before ? outside.SelectedText + "\r\n" + text : text + "\r\n" + outside.SelectedText;
                 if (_farProse is { } far)
-                    text = far.Before ? far.Text[far.Offset..] + "\r\n" + text : text + "\r\n" + far.Text[..far.Offset];
+                    text = far.Before ? far.SelectedText + "\r\n" + text : text + "\r\n" + far.SelectedText;
             }
             if (CopyText(text, html) && e.Command == ApplicationCommands.Cut) ReplaceRange("");
         }

@@ -1,0 +1,7 @@
+version,run,total_ms,allocated_bytes,visible_controls,second_paragraph
+0.7.104,f,6.926,16792,86,False
+0.7.105,f,40.534,99608,86,True
+0.7.105,g,39.588,99648,86,True
+0.7.104,g,24.163,16792,86,False
+0.7.104,h,23.053,16912,86,False
+0.7.105,h,22.653,99568,86,True

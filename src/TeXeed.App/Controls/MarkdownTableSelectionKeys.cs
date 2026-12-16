@@ -27,8 +27,7 @@ internal sealed partial class MarkdownTableEditor
 
     internal bool SelectFromProse(bool before, int anchor, double? x = null, int? entry = null)
     {
-        if (AdjacentProse?.Invoke(before) is not { } prose ||
-            (uint)(anchor - prose.Start) > prose.Text.Length) return false;
+        if (AdjacentProse?.Invoke(before) is not { } prose || !prose.Seek(anchor)) return false;
         var origin = before ? 0 : _cells.Count - 1;
         Activate(_cells[origin], 0);
         _prose = prose;
@@ -344,16 +343,20 @@ internal sealed partial class MarkdownTableEditor
         return prose.Vertical(this, prose, x, prose.Before, true).Offset ?? prose.Edge;
     }
 
-    internal sealed record ProseSelection(string Text, bool Before, Func<MouseEventArgs, int?> Hit, Action<int> Highlight, Action Clear,
-        Action<int> Collapse, Action<int, TableChange, string> Replace, int Start, Action<int, int, bool> Retract, Action<int, int, string> ReplaceAcross,
-        Func<MarkdownTableEditor, ProseSelection, double?, bool, bool, (double X, int? Offset)> Vertical)
+    internal sealed record ProseSelection(string InitialText, bool Before, Func<MouseEventArgs, int?> Hit, Action<int> Highlight, Action Clear,
+        Action<int> Collapse, Action<int, TableChange, string> Replace, int InitialStart, Action<int, int, bool> Retract, Action<int, int, string> ReplaceAcross,
+        Func<MarkdownTableEditor, ProseSelection, double?, bool, bool, (double X, int? Offset)> Vertical,
+        Func<int, int, string> Read, Func<int, bool> Seek)
     {
+        internal int Start { get; set; } = InitialStart;
+        internal string Text { get; set; } = InitialText;
         internal int Row { get; set; }
         internal int? Entry { get; set; }
         internal bool FromProse { get; set; }
         internal int Position => Start + Offset;
-        internal int Edge => Before ? Text.Length : 0;
-        internal int Offset { get; set; } = Before ? Text.Length : 0;
+        internal int Edge => InitialStart + (Before ? InitialText.Length : 0) - Start;
+        internal int Offset { get; set; } = Before ? InitialText.Length : 0;
+        internal string SelectedText => Read(Start + Math.Min(Edge, Offset), Math.Abs(Edge - Offset)).ReplaceLineEndings("\r\n");
     }
 
     internal Func<bool, ProseSelection?>? AdjacentProse { get; init; }

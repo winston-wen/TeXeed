@@ -731,14 +731,18 @@ internal static partial class Program
         Console.WriteLine($"PASS: vertical table selection, {lines} wrapped lines, both directions, return to anchor.");
     }
 
-    private static async Task CheckTableBoundaryAsync(MainWindow window, string output, bool fromProse = false, bool through = false, bool vertical = false)
+    private static async Task CheckTableBoundaryAsync(MainWindow window, string output, bool fromProse = false, bool through = false, bool vertical = false, bool multiple = false)
     {
         const string source = "Intro\r\n\r\n| Head1 | Head2 | Head3 |\r\n| --- | --- | --- |\r\n" +
             "| Golf seven | Hotel eight | India nine |\r\n\r\nEnd";
-        var path = Path.Combine(output, vertical ? "vertical-boundary.md" : through ? "through.md" : fromProse ? "prose-to-table.md" : "boundary.md");
-        File.WriteAllText(path, source);
-        var editor = await OpenMarkdownFixtureAsync(window, path, source);
-        MarkdownTableEditor Table() => Descendants<MarkdownTableEditor>(editor).Single();
+        const string gap = "\r\n\r\n";
+        const string second = "| A | B | C |\r\n| --- | --- | --- |\r\n| D | E | F |";
+        const string many = "First" + gap + source + gap + "Next" + gap + second + gap + "Last";
+        var path = Path.Combine(output, multiple ? "multiple-boundary.md" : vertical ? "vertical-boundary.md" : through ? "through.md" : fromProse ? "prose-to-table.md" : "boundary.md");
+        File.WriteAllText(path, multiple ? many : source);
+        var editor = await OpenMarkdownFixtureAsync(window, path, multiple ? many : source);
+        MarkdownTableEditor Table() => multiple ? Descendants<MarkdownTableEditor>(editor).Single(t => t.Source.Contains("Head2"))
+            : Descendants<MarkdownTableEditor>(editor).Single();
         async Task<TextBox> Start(int row, int column, int offset)
         {
             Table().FocusCell(row, column);
@@ -779,6 +783,78 @@ internal static partial class Program
                 throw new Exception("Table and prose did not undo together");
         }
 
+        if (multiple)
+        {
+            async Task DeleteAndUndo(TextBox box, string expected)
+            {
+                box.RaiseEvent(CreateKey(window, Key.Delete, Keyboard.PreviewKeyDownEvent));
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != expected || Descendants<MarkdownTableEditor>(editor).Count() != 2)
+                    throw new Exception($"Multi-paragraph deletion [{editor.Text}] expected [{expected}]");
+                editor.Undo();
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != many || editor.Document.UndoStack.CanUndo)
+                    throw new Exception("Multi-paragraph undo did not restore the exact source");
+            }
+            var last = await Start(1, 2, 9);
+            await Extend(Key.Down);
+            if (Copy(last) != "e\r\nEnd") throw new Exception("Missed adjacent paragraph");
+            var bytesAtStart = GC.GetTotalAllocatedBytes(true);
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            await Extend(Key.Down);
+            timer.Stop();
+            var allocated = GC.GetTotalAllocatedBytes(true) - bytesAtStart;
+            var controls = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+            string expectedCopy = "e\r\nEnd" + gap + "Next";
+            var content = Copy(last);
+            Console.WriteLine($"MultiParagraph,{timer.Elapsed.TotalMilliseconds:F3},{allocated},{controls},{content == expectedCopy}");
+            Capture(window, Path.Combine(output, "between-tables.png"));
+            if (content != expectedCopy) throw new Exception($"Second paragraph missing [{content}]");
+            await Extend(Key.Up);
+            if (Copy(last) != "e\r\nEnd") throw new Exception("Failed to retract one paragraph");
+            await Extend(Key.Up);
+            if (last.CaretIndex != 9 || last.SelectionLength != 0) throw new Exception("Did not retract to last cell");
+            await Extend(Key.Down);
+            await Extend(Key.Down);
+            await Extend(Key.Down);
+            if (Copy(last) != expectedCopy) throw new Exception("Unexpected selection into next table");
+            await DeleteAndUndo(last, many.Replace("nine |" + gap + "End" + gap + "Next", "nin |"));
+            var head = await Start(0, 0, 4);
+            for (int i = 0; i < 3; i++) await Extend(Key.Up);
+            if (Copy(head) != "First" + gap + "Intro\r\nHead") throw new Exception($"Reverse copy [{Copy(head)}]");
+            await DeleteAndUndo(head, many[many.IndexOf('|')..].Replace("Head1", "1"));
+            last = await Start(1, 2, 9);
+            await Extend(Key.Down);
+            await Extend(Key.Down);
+            await Extend(Key.Left);
+            if (Copy(last) != "e\r\nEnd" + gap + "Nex") throw new Exception($"Failed to shrink [{Copy(last)}]");
+            await DeleteAndUndo(last, many.Replace("nine |" + gap + "End" + gap + "Nex", "nin |" + gap));
+            last = await Start(1, 2, 9);
+            var grid = Table();
+            var viewForDrag = editor.TextArea.TextView;
+            var caret = last.GetRectFromCharacterIndex(9);
+            var begin = last.TranslatePoint(new Point(caret.X, caret.Y + caret.Height / 2), grid);
+            var finish = viewForDrag.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(
+                editor.Document.GetLocation(many.IndexOf("Next") + 3)), ICSharpCode.AvalonEdit.Rendering.VisualYPosition.LineMiddle)
+                - viewForDrag.ScrollOffset;
+            await MarkdownDragAsync(window, grid, begin, viewForDrag.TranslatePoint(finish, grid) - begin, null, steps: 28);
+            await SettleMarkdownAsync(window, editor);
+            if (Copy(last) != "e\r\nEnd" + gap + "Nex") throw new Exception($"Multi drag [{Copy(last)}]");
+            await SendMarkdownArrow(window, editor, Key.Right);
+            editor.Select(2, "rst".Length + gap.Length + "Intro".Length);
+            await SettleMarkdownAsync(window, editor);
+            await Extend(Key.Right);
+            await Extend(Key.Right);
+            if (Keyboard.FocusedElement is not TextBox header || Copy(header) != "rst" + gap + "Intro\r\nH")
+                throw new Exception("Multi-paragraph anchor did not enter table");
+            for (int i = 0; i < 7; i++) await Extend(Key.Down);
+            Capture(window, Path.Combine(output, "multi-through.png"));
+            var joined = Copy(header);
+            if (joined == null || !joined.StartsWith("rst" + gap + "Intro\r\nHead1\t") ||
+                !joined.Contains("India nine\r\nEnd" + gap + "N"))
+                throw new Exception($"Through multiple paragraphs [{joined}]");
+            return;
+        }
         if (vertical)
         {
             var last = await Start(1, 2, 3);
