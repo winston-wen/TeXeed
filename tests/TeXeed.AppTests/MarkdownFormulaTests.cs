@@ -54,6 +54,53 @@ internal static partial class Program
         Console.WriteLine("PASS: dense mixed inline offsets, first/middle/last caret, selection and undo.");
     }
 
+    private static async Task CheckRepeatPanAsync(MainWindow window, LatexEditor editor)
+    {
+        Keyboard.Focus(editor.TextArea);
+        var source = string.Concat(Enumerable.Repeat("first second third fourth fifth sixth\r\n\r\n", 140));
+        editor.Text = source;
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        var view = editor.TextArea.TextView;
+        foreach (var blank in new[] { true, false })
+        {
+            if (blank) editor.ScrollToEnd();
+            else editor.ScrollToVerticalOffset(editor.ExtentHeight * .55);
+            await SettleMarkdownAsync(window, editor);
+            var point = new Point(blank ? view.ActualWidth - 18 : 80, view.ActualHeight * .25);
+            for (int i = 0; i < 6; i++)
+            {
+                var anchor = view.VisualLines.MinBy(l => Math.Abs(l.VisualTop - view.VerticalOffset - view.ActualHeight * .4))!;
+                var origin = anchor.VisualTop - view.VerticalOffset;
+                var number = anchor.FirstDocumentLine.LineNumber;
+                await MarkdownDragAsync(window, view, point, new Vector(0, 56), i % 2 == 0, steps: 4);
+                await SettleMarkdownAsync(window, editor);
+                var line = view.GetVisualLine(number);
+                if (line == null || Math.Abs(line.VisualTop - view.VerticalOffset - origin - 56) > 1 ||
+                    editor.SelectionLength != 0 || editor.Text != source)
+                    throw new Exception($"Repeat pan {i}, blank={blank}, selected={editor.SelectionLength}, line={number}");
+            }
+        }
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        Point At(int column) => view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(1, column),
+            VisualYPosition.LineMiddle) - view.ScrollOffset;
+        var word = At(10);
+        // Start the next click sequence at the exact point where the chord began.
+        await MarkdownDragAsync(window, view, word, new Vector(0, -1), true);
+        await MarkdownDragAsync(window, view, word, default, null);
+        if (editor.CaretOffset != 9 || editor.SelectionLength != 0) throw new Exception("Single click after pan missed caret");
+        await MarkdownDragAsync(window, view, word, default, null);
+        if (editor.SelectedText != "second") throw new Exception($"Double click after pan selected '{editor.SelectedText}'");
+        await MarkdownDragAsync(window, view, word, default, null);
+        if (editor.SelectedText != "first second third fourth fifth sixth")
+            throw new Exception($"Triple click after pan selected '{editor.SelectedText}'");
+        await MarkdownDragAsync(window, view, At(2), default, null);
+        await MarkdownDragAsync(window, view, At(14), At(19) - At(14), null, steps: 4);
+        if (editor.SelectedText != "third") throw new Exception($"Ordinary drag after pan selected '{editor.SelectedText}'");
+        Console.WriteLine("PASS: alternating repeat pan over text and trailing space, click, word, line and drag selection.");
+    }
+
     private static async Task CheckColdDragAsync(MainWindow window, LatexEditor editor)
     {
         const int distance = 56;
@@ -1089,6 +1136,7 @@ internal static partial class Program
         await CheckCodeSpacingAsync(window, editor, output);
         await CheckColdWheelFramesAsync(window, editor);
         await CheckColdDragAsync(window, editor);
+        await CheckRepeatPanAsync(window, editor);
         await CheckDenseInlineAsync(window, editor, output);
         await CheckMarkdownCodeMenuAsync(window, editor, output);
         await CheckMarkdownBlockReturnAsync(window, editor, output);

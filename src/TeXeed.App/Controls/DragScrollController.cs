@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using ICSharpCode.AvalonEdit.Rendering;
 
 namespace TeXeed.App.Controls;
 
@@ -12,6 +13,13 @@ internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScr
     private Point _pointer;
     private Axis _x, _y;
     private bool _captured, _dragging;
+    private int _panClicks;
+
+    // WPF counts the press that completed a pan in the next click sequence.
+    // Its internal setter lets AvalonEdit keep handling word and line selection itself.
+    private static readonly Action<MouseButtonEventArgs, int>? SetClickCount =
+        typeof(MouseButtonEventArgs).GetProperty(nameof(MouseButtonEventArgs.ClickCount))?.GetSetMethod(true)
+            ?.CreateDelegate<Action<MouseButtonEventArgs, int>>();
 
     internal static void Attach(ScrollViewer viewer, Action beforeScroll, LatexEditor? markdown = null)
     {
@@ -22,7 +30,14 @@ internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScr
 
     private void MouseDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton is not (MouseButton.Left or MouseButton.Right) || !BothPressed(e)) return;
+        if (e.ChangedButton is not (MouseButton.Left or MouseButton.Right)) return;
+        if (e.ChangedButton != MouseButton.Left || e.ClickCount <= _panClicks) _panClicks = 0;
+        if (!BothPressed(e))
+        {
+            if (_panClicks > 0 && e.OriginalSource is TextView && markdown?.IsMarkdownDocument == true)
+                SetClickCount?.Invoke(e, e.ClickCount - _panClicks);
+            return;
+        }
         if (markdown != null && !markdown.IsMarkdownDocument) return;
         var position = e.GetPosition(viewer);
         var horizontal = FindHorizontalScroller(position);
@@ -51,6 +66,7 @@ internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScr
         _x = new Axis(horizontal?.HorizontalOffset ?? 0);
         _y = new Axis(vertical.VerticalOffset);
         _dragging = true;
+        if (markdown != null && e.ChangedButton == MouseButton.Left) _panClicks = e.ClickCount;
         e.Handled = true;
         Mouse.UpdateCursor();
     }
