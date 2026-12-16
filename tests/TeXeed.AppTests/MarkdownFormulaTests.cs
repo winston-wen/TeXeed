@@ -2564,10 +2564,17 @@ internal static partial class Program
     {
         var view = editor.TextArea.TextView;
         var sum = string.Join("+", Enumerable.Range(1, 42).Select(i => $"x_{{{i}}}"));
-        foreach (var formula in new[] { @"\sqrt{1+\frac{x_i^2}{2}}", @"\frac{p+q}{2}", sum })
+        const string conclusion = "后得到结论。";
+        const string explanation = "后得到结论。将各项代入上式，检查每一项的下标和对应系数。";
+        foreach (var (formula, after) in new[]
         {
-            var after = formula.StartsWith(@"\frac", StringComparison.Ordinal)
-                ? string.Concat(Enumerable.Repeat("公式后面的文字继续折行。", 8)) : "后得到结论。";
+            (@"\sqrt{1+\frac{x_i^2}{2}}", conclusion),
+            (@"\frac{p+q}{2}", string.Concat(Enumerable.Repeat("公式后面的文字继续折行。", 8))),
+            (sum, conclusion),
+            (sum, explanation),
+            (sum, explanation + "还要核对第一项与最后一项之间的加号。")
+        })
+        {
             var source = "开头\r\n\r\n样本 5 代入 $" + formula + "$ " + after +
                 "\r\n\r\n下一段解释符号的含义，编辑公式时仍需看清这行字。\r\n\r\n尾段\r\n\r\n" +
                 string.Concat(Enumerable.Repeat("继续阅读下面的内容。\r\n\r\n", 8));
@@ -2590,7 +2597,7 @@ internal static partial class Program
                 {
                     var occupied = new Rect(row.Start - view.HorizontalOffset, y, row.Width, row.Height);
                     if (row.Width > 0 && frame.IntersectsWith(occupied))
-                        throw new Exception($"Preview {frame} obscured row {occupied} for {formula}");
+                        throw new Exception($"Preview {frame} in {view.RenderSize} obscured row {occupied} for {formula}");
                     y += row.Height;
                 }
             }
@@ -2600,7 +2607,8 @@ internal static partial class Program
             {
                 if (layout == "narrow" && view.ActualWidth > 495)
                     throw new Exception($"Expected a narrow editor, got {view.ActualWidth}");
-                Capture(window, Path.Combine(output, $"formula-tip-clearance-{layout}.png"));
+                var suffix = after == conclusion ? "" : after == explanation ? "-continuation" : "-two-rows";
+                Capture(window, Path.Combine(output, $"formula-tip-clearance-{layout}{suffix}.png"));
             }
             editor.Select(1, 0);
         }

@@ -204,7 +204,7 @@ internal sealed class MarkdownFormulaTip : Adorner
 
     // Reflow a long preview beside the next paragraph only if all slices
     // fit at full scale. Do not create a second drawing to try this layout.
-    private double PreviewWidth(Size size, double y)
+    private double PreviewWidth(Size size, double y, double searchDistance)
     {
         var full = size.Width - 28;
         if (_asset is not { InlineSlices.Count: > 1 } svg || svg.Bounds.Width * PreviewScale <= full)
@@ -212,7 +212,7 @@ internal sealed class MarkdownFormulaTip : Adorner
         var row = Math.Max(1, svg.Bounds.Height * PreviewScale);
         var minRows = Math.Ceiling(svg.Bounds.Width * PreviewScale / full);
         var minHeight = minRows * (row + RowGap) - RowGap + 12;
-        for (var gap = 0d; gap <= 2 * ProseRow; gap += ProseRow)
+        for (var gap = 0d; gap <= searchDistance; gap += ProseRow)
         {
             var side = FreeSpaceStart(y + gap, minHeight);
             if (side <= 4) return full;
@@ -253,7 +253,11 @@ internal sealed class MarkdownFormulaTip : Adorner
         if (bottom.Y <= 0 || top.Y >= size.Height) return;
         var left = At(_start, VisualYPosition.LineTop);
         var right = At(_end, VisualYPosition.LineBottom);
-        var available = PreviewWidth(size, right.Y + 3);
+        // A font or scrollbar change can push the prose after the closing
+        // delimiter onto its own row. Keep the next paragraph in range.
+        var continuation = line.VisualTop + line.Height - _view.VerticalOffset - right.Y;
+        var searchDistance = 2 * ProseRow + Math.Clamp(Math.Round(continuation), 0, 2 * ProseRow);
+        var available = PreviewWidth(size, right.Y + 3, searchDistance);
         if (_drawing == null || _available != available) BuildDrawing(available);
         var zoom = Math.Min(1, Math.Min(available / _content.Width, (size.Height / 2 - 24) / _content.Height));
         // Multiplying back after scale-to-fit can exceed the limit by one ULP.
@@ -277,11 +281,11 @@ internal sealed class MarkdownFormulaTip : Adorner
             return true;
         }
         // Prefer the end of a short line. Near the bottom keep the tip
-        // above the source. Allow up to two rows of clearance for prose.
+        // above the source.
         if (!(line.TextLines.Count == 1 && y > top.Y && TryPlace((top.Y + bottom.Y - h) / 2)) &&
             !TryPlace(y) && !TryPlace(left.Y - 3 - h))
         {
-            for (var gap = ProseRow; gap <= 2 * ProseRow; gap += ProseRow)
+            for (var gap = ProseRow; gap <= searchDistance; gap += ProseRow)
                 if (TryPlace(right.Y + 3 + gap) || TryPlace(left.Y - 3 - h - gap)) break;
         }
         if (y < 0) return;
