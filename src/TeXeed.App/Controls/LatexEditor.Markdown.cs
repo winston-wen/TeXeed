@@ -294,6 +294,8 @@ public sealed partial class LatexEditor
         if (Padding != padding) Padding = padding;
     }
 
+    partial void RefreshMarkdownBlockAccess() => _markdown?.RefreshBlockAccess();
+
     partial void ToggleMarkdownPresentation()
     {
         if (IsAiReadOnlyPreview || !IsMarkdownDocument || CurrentFilePath is not { } path || !_sessions.TryGetValue(path, out var session)) return;

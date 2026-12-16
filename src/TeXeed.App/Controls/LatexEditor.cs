@@ -44,6 +44,7 @@ public sealed partial class LatexEditor : TextEditor
     partial void InitializeMarkdownEditing();
     partial void RefreshMarkdownPresentation();
     partial void StopMarkdownPresentation();
+    partial void RefreshMarkdownBlockAccess();
     partial void ToggleMarkdownPresentation();
     internal void ToggleMarkdownSourceMode() => ToggleMarkdownPresentation();
 
@@ -233,7 +234,7 @@ public sealed partial class LatexEditor : TextEditor
         if (IsReadOnly == readOnly) return;
         IsReadOnly = readOnly;
         if (readOnly) CloseCompletion();
-        _markdown?.RefreshBlockAccess();
+        RefreshMarkdownBlockAccess();
     }
 
     private void ApplyFileAccess(bool readOnly)
