@@ -141,7 +141,7 @@ public sealed partial class LatexEditor
             }
             if (e.Key is Key.Left or Key.Right && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift)
             {
-                if (Keyboard.Modifiers == ModifierKeys.None && _markdown.CollapseImageLabel(e.Key))
+                if (Keyboard.Modifiers == ModifierKeys.None && _markdown.CollapseObjectSelection(e.Key))
                 {
                     e.Handled = true;
                     return;
@@ -2061,13 +2061,37 @@ public sealed partial class LatexEditor
             return next;
         }
 
-        // Clicking a picture selects its label. The first plain arrow collapses
-        // that selection without also consuming a character of the syntax.
-        internal bool CollapseImageLabel(Key key)
+        // A wrapped formula has several visual objects but one source range.
+        private bool InlineMathBody(int position, out int left, out int right)
+        {
+            left = right = 0;
+            if (!Current || LineAt(position) is not { } line) return false;
+            var offset = position - line.OffsetDelta;
+            foreach (var item in line.Inlines)
+            {
+                if (item.Kind != MarkdownInlineKind.Math || offset < item.Start || offset >= item.End) continue;
+                var start = item.Start + line.OffsetDelta;
+                var delimiter = MathOpeningLength(start);
+                left = start + delimiter;
+                right = start + item.Length - delimiter;
+                return right > left;
+            }
+            return false;
+        }
+
+        // Collapse the selected body without stepping into a delimiter.
+        internal bool CollapseObjectSelection(Key key)
         {
             if (_editor.SelectionLength == 0 || _editor.HasMultipleCarets || !Current) return false;
             var start = _editor.SelectionStart;
             var end = start + _editor.SelectionLength;
+            if (start > 0 && _document.GetCharAt(start - 1) is '$' or '(' or '[' &&
+                InlineMathBody(start, out var left, out var right) && left == start && right == end)
+            {
+                _editor.Select(key == Key.Left ? start : end, 0);
+                _editor.TextArea.Caret.BringCaretToView();
+                return true;
+            }
             if (start < 2 || end >= _document.TextLength || _document.GetCharAt(start - 2) != '!' ||
                 _document.GetCharAt(start - 1) != '[' || _document.GetCharAt(end) != ']') return false;
             var info = LineAt(start);
@@ -2589,7 +2613,13 @@ public sealed partial class LatexEditor
                 _editor.TextArea.Focus();
                 _editor.TextArea.ClearSelection();
                 _editor.CaretOffset = line.Offset + Math.Min(line.Length, column);
-                if (content is MarkdownPicture or TextBlock)
+                if (content is ChatFormula && InlineMathBody(_editor.CaretOffset, out var left, out var right))
+                {
+                    var area = _editor.TextArea;
+                    area.Caret.Offset = left;
+                    area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, right, left);
+                }
+                else if (content is MarkdownPicture or TextBlock)
                 {
                     var text = _document.GetText(line);
                     var imageStart = column;

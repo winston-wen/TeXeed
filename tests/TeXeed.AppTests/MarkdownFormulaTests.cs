@@ -1828,6 +1828,11 @@ internal static partial class Program
         if (editor.Text != text || editor.CaretOffset <= text.IndexOf('$') ||
             editor.TextArea.TextView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3)).Elements.OfType<InlineObjectElement>().Any())
             throw new Exception($"Wrapped equation failed to reveal as one source span, caret={editor.CaretOffset}, focus={Keyboard.FocusedElement}, loaded={last.IsLoaded}");
+        if (editor.SelectedText != sum) throw new Exception("A click on the last slice must select the whole inline formula body");
+        Capture(window, Path.Combine(output, "wrapped-math-selected.png"));
+        await SendMarkdownArrow(window, editor, Key.Right);
+        if (editor.SelectionLength != 0 || editor.CaretOffset != text.IndexOf('$') + 1 + sum.Length)
+            throw new Exception("Right arrow did not collapse the long formula selection before its closing delimiter");
         Console.WriteLine($"PASS: {parts.Length} inline pieces, editable as one formula, independent display scroll.");
         var atom = @"\frac{" + new string('W', 48) + "}{x}";
         var tableText = "前文\n\n| 类别 | 内容 | 注释 |\n| --- | --- | --- |\n" +
@@ -2192,6 +2197,30 @@ internal static partial class Program
                 CheckToken(offset - 1, "Muted");
                 CheckToken(offset, "SyntaxMath");
                 CheckToken(offset + value.Length, "Muted");
+                if (editor.SelectedText != value) throw new Exception($"Click selected [{editor.SelectedText}] for {value}");
+                Capture(window, Path.Combine(output, $"formula-selected-{i}.png"));
+                var right = i % 2 == 0;
+                await SendMarkdownArrow(window, editor, right ? Key.Right : Key.Left);
+                if (editor.SelectionLength != 0 || editor.CaretOffset != offset + (right ? value.Length : 0))
+                    throw new Exception($"Arrow crossed a delimiter in {value}");
+                editor.Select(1, 0);
+                await SettleMarkdownAsync(window, editor);
+                var box = Objects(first)[i];
+                await MarkdownDragAsync(window, box, new Point(box.ActualWidth / 2, box.ActualHeight / 2), new Vector(), null);
+                await SettleMarkdownAsync(window, editor);
+                if (!editor.TextArea.IsKeyboardFocused || editor.SelectedText != value)
+                    throw new Exception($"Native click lost formula selection {value}");
+                SendUnicodeInput(GetFocus(), 0x0102, 'z', 1);
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != text.Remove(offset, value.Length).Insert(offset, "z"))
+                    throw new Exception($"Typing did not replace just the body of {value}");
+                if (!editor.Undo() || editor.Text != text) throw new Exception($"Undo failed for {value}");
+                editor.Select(offset - 1, 0);
+                await SettleMarkdownAsync(window, editor);
+                await SendMarkdownArrow(window, editor, Key.Right);
+                if (editor.SelectionLength != 0 || editor.CaretOffset != offset)
+                    throw new Exception($"Keyboard entry selected {value}");
+                await WaitForMarkdownAssetsAsync(window, editor);
             }
             else
             {
