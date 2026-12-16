@@ -181,7 +181,7 @@ public sealed partial class LatexEditor
         TextArea.TextEntering += (_, e) =>
         {
             if (_markdown == null || e.Handled || e.Text.Length == 0) return;
-            if (_markdown.TryInsertOutsideBlock(e.Text)) e.Handled = true;
+            if (_markdown.TryInsertOutsideBlock(e.Text) || _markdown.TryWrapProseSelection(e.Text)) e.Handled = true;
             else _markdown.BeginFence(e.Text);
         };
         TextChanged += (_, _) => _markdown?.Reparse();
@@ -1489,9 +1489,11 @@ public sealed partial class LatexEditor
 
         internal bool TrySplitParagraph()
         {
-            if (_editor.IsReadOnly || _editor.HasMultipleCarets || _editor.SelectionLength != 0) return false;
-            var offset = _editor.CaretOffset;
+            if (_editor.IsReadOnly || _editor.HasMultipleCarets) return false;
+            var length = _editor.SelectionLength;
+            var offset = length == 0 ? _editor.CaretOffset : _editor.SelectionStart;
             var line = _document.GetLineByOffset(offset);
+            if (length != 0 && !IsProseSelection(line, offset, length, split: true)) return false;
             if (line.Length == 0 || _lines.GetValueOrDefault(line) is { Code: true } or { Rich: not null } or { QuoteDepth: > 0 })
                 return false;
             var text = _document.GetText(line);
@@ -1500,11 +1502,12 @@ public sealed partial class LatexEditor
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
             // A run already bounded by two separators needs just one extra
             // source line to create one more editable paragraph.
-            var atEnd = offset == line.EndOffset && line.NextLine is { NextLine: { } second } first &&
+            var atEnd = offset + length == line.EndOffset && line.NextLine is { NextLine: { } second } first &&
                 Blank(first) && Blank(second);
             var atStart = offset == line.Offset && line.PreviousLine is { PreviousLine: { } prior } last &&
                 Blank(last) && Blank(prior);
-            _document.Insert(offset, atEnd || atStart ? newline : newline + newline);
+            _document.Replace(offset, length, atEnd || atStart ? newline : newline + newline);
+            if (length != 0) _editor.TextArea.ClearSelection();
             _editor.CaretOffset = atEnd ? line.NextLine!.NextLine!.Offset :
                 offset + (atStart ? 1 : 2) * newline.Length;
             _editor.TextArea.Caret.BringCaretToView();

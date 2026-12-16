@@ -298,7 +298,7 @@ internal static partial class Program
         var old = new byte[256];
         if (!GetKeyboardState(old)) throw new Exception("Cannot read arrow key state");
         var vk = KeyInterop.VirtualKeyFromKey(key);
-        var scan = key switch { Key.Left => 0x4b, Key.Right => 0x4d, Key.Up => 0x48, Key.Down => 0x50, Key.Home => 0x47, Key.End => 0x4f, _ => throw new ArgumentException() };
+        var scan = key switch { Key.Enter => 0x1c, Key.Left => 0x4b, Key.Right => 0x4d, Key.Up => 0x48, Key.Down => 0x50, Key.Home => 0x47, Key.End => 0x4f, _ => throw new ArgumentException() };
         var handle = GetFocus();
         try
         {
@@ -581,9 +581,64 @@ internal static partial class Program
         Console.WriteLine("PASS: display math and image traversal, label selection, extra blank, EOF and undo.");
     }
 
+    private static async Task CheckSelectedProseAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        var area = editor.TextArea;
+        async Task Select(string text, string target, bool backwards)
+        {
+            editor.Text = text;
+            Keyboard.Focus(area);
+            var left = text.IndexOf(target, StringComparison.Ordinal);
+            var right = left + target.Length;
+            area.Caret.Offset = backwards ? left : right;
+            area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, backwards ? right : left, area.Caret.Offset);
+            await SettleMarkdownAsync(window, editor);
+            if (!area.IsKeyboardFocused || editor.SelectedText != target) throw new Exception("Missing Markdown selection");
+        }
+        async Task Undo(string text)
+        {
+            if (!editor.Undo() || editor.Text != text) throw new Exception("Selected prose did not undo as one edit");
+            await SettleMarkdownAsync(window, editor);
+        }
+        foreach (var nl in new[] { "\r\n", "\n" })
+        {
+            var source = "甲乙丙丁" + nl + nl + "后文";
+            await Select(source, "乙丙", nl.Length == 1);
+            await SendMarkdownArrow(window, editor, Key.Enter);
+            if (editor.Text != "甲" + nl + nl + "丁" + nl + nl + "后文" ||
+                editor.SelectionLength != 0 || editor.CaretOffset != 1 + 2 * nl.Length)
+                throw new Exception("Selection Enter did not create a paragraph: " + editor.Text);
+            Capture(window, Path.Combine(output, "selection-enter.png"));
+            await Undo(source);
+        }
+        foreach (var pair in new[] { "()", "[]", "{}", "\"\"", "''" })
+        {
+            const string source = "甲中文 text 乙";
+            var backwards = pair[0] is '[' or '\'';
+            await Select(source, "中文 text", backwards);
+            SendUnicodeInput(GetFocus(), 0x0102, pair[0], 1);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != "甲" + pair[0] + "中文 text" + pair[1] + " 乙" ||
+                editor.SelectedText != "中文 text" || editor.CaretOffset != (backwards ? 2 : 9))
+                throw new Exception($"Pair {pair}: {editor.Text} [{editor.SelectedText}] at {editor.CaretOffset}");
+            if (pair == "()") Capture(window, Path.Combine(output, "selection-wrap.png"));
+            await Undo(source);
+        }
+        foreach (var source in new[] { "甲 `abc` 乙", "甲 $abc$ 乙", "甲 [abc](intro.md) 乙", "甲 [示例](abc) 乙" })
+        {
+            await Select(source, "abc", false);
+            SendUnicodeInput(GetFocus(), 0x0102, '(', 1);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != source.Replace("abc", "(")) throw new Exception("Unexpected pairing in " + source);
+            await Undo(source);
+        }
+        Console.WriteLine("PASS: Enter over a prose selection, wrapping in either direction, inline source edits and undo.");
+    }
+
     private static async Task CheckParagraphGapsAsync(MainWindow window, LatexEditor editor, string output)
     {
         var original = editor.Text;
+        await CheckSelectedProseAsync(window, editor, output);
         var view = editor.TextArea.TextView;
         foreach (var nl in new[] { "\r\n", "\n" })
         {

@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
 
 namespace TeXeed.App.Controls;
 
@@ -7,6 +8,46 @@ public sealed partial class LatexEditor
 {
     private sealed partial class MarkdownPresentation
     {
+        private bool IsProseSelection(DocumentLine line, int start, int length, bool split)
+        {
+            if (!Current || start + length > line.EndOffset ||
+                _editor.TextArea.Selection is RectangleSelection || start < ProseStart(line)) return false;
+            if (_lines.GetValueOrDefault(line) is { } info)
+            {
+                if (info.Code || info.Rich != null || (split && (info.ListDepth > 0 || info.Heading > 0))) return false;
+                // Keep source editing inside inline objects. A paragraph break
+                // must also leave matching emphasis markers on the same line.
+                var from = start - info.OffsetDelta;
+                foreach (var item in info.Inlines)
+                    if (item.Start < from + length && item.End > from &&
+                        (split || item.Kind is MarkdownInlineKind.Math or MarkdownInlineKind.Code or
+                            MarkdownInlineKind.Link or MarkdownInlineKind.Image or MarkdownInlineKind.Hidden or
+                            MarkdownInlineKind.Marker or MarkdownInlineKind.Task)) return false;
+            }
+            return _editor.CanReplaceRange(start, length, true);
+        }
+
+        internal bool TryWrapProseSelection(string text)
+        {
+            var close = text switch
+            {
+                "(" => ")", "[" => "]", "{" => "}", "\"" or "'" => text, _ => null
+            };
+            if (close == null || _editor.TextArea.Selection.IsEmpty || _editor.IsReadOnly || _editor.HasMultipleCarets) return false;
+            var start = _editor.SelectionStart;
+            var length = _editor.SelectionLength;
+            if (!IsProseSelection(_document.GetLineByOffset(start), start, length, split: false)) return false;
+            var backwards = _editor.CaretOffset == start;
+            _document.Replace(start, length, text + _editor.SelectedText + close);
+            var area = _editor.TextArea;
+            var left = start + 1;
+            var right = left + length;
+            area.Caret.Offset = backwards ? left : right;
+            area.Selection = Selection.Create(area, backwards ? right : left, area.Caret.Offset);
+            area.Caret.BringCaretToView();
+            return true;
+        }
+
         private bool Blank(DocumentLine line)
         {
             if (line.Length == 0) return true;
