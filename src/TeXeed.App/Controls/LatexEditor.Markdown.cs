@@ -1234,6 +1234,8 @@ public sealed partial class LatexEditor
                     MarkdownCodeEditor.PrepareLanguage(token, block.Source);
                 if (block.Source.Length <= BackgroundParseThreshold && block.Preview?.TryGetTarget(out _) != true)
                 {
+                    if (MarkdownCodeEditor.NeedsTabLayout(block.Source))
+                        MarkdownCodeEditor.PrepareTabLayout(SourceFace, _editor.FontSize);
                     // More than one opening row can enter the look-ahead range
                     // before the first prepared block is actually on screen.
                     ref var slot = ref _pendingCode;

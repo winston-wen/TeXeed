@@ -283,6 +283,31 @@ internal sealed partial class MarkdownCodeEditor : DockPanel
                 def => string.Equals(def.Name, token, StringComparison.OrdinalIgnoreCase));
     }
 
+    private static int _tabLayoutQueued;
+
+    internal static bool NeedsTabLayout(string source) =>
+        Volatile.Read(ref _tabLayoutQueued) == 0 && source.Contains('\t');
+
+    // WPF's first tab incurs a font-specific shaping cost. Use the source
+    // face without retaining the editor or passing document text to the worker.
+    internal static void PrepareTabLayout(Typeface face, double size)
+    {
+        if (Interlocked.Exchange(ref _tabLayoutQueued, 1) != 0) return;
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                var sample = new FormattedText("x\tx", System.Globalization.CultureInfo.InvariantCulture,
+                    FlowDirection.LeftToRight, face, size, Brushes.Black, 1);
+                _ = sample.Width;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
+        });
+    }
+
     // The first match loads the grammar and initializes its regular expressions.
     // Work on an isolated, bounded prefix. The editor always highlights live text.
     internal static void PrepareLanguage(string token, string source)

@@ -1458,6 +1458,7 @@ internal static partial class Program
         Capture(window, Path.Combine(output, "code-staged.png"));
         if (Field(presentation, "_recentCode") is Border?[] recent && recent.Any(f => f?.Child == attached))
             throw new Exception("Tall Markdown editor was retained as a short fence");
+        await CheckTabbedCodeApproachAsync(window, editor, output, lead);
         await CheckNeighboringCodeAsync(window, editor, output);
         await CheckCodeSpacingAsync(window, editor, output);
         await CheckColdWheelFramesAsync(window, editor);

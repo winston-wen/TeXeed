@@ -9,6 +9,47 @@ using TeXeed.App.Services;
 
 internal static partial class Program
 {
+    private static async Task CheckTabbedCodeApproachAsync(MainWindow window, LatexEditor editor, string output, string lead)
+    {
+        const string block = "~~~c\n\tint count = 1;\n    int total = 2;\n\treturn count + total;\n~~~";
+        var source = lead + block + "\n\n下文";
+        Keyboard.Focus(editor.TextArea);
+        editor.Text = source;
+        editor.Select(0, 0);
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        editor.ScrollToLine(99);
+        await SettleMarkdownAsync(window, editor);
+        editor.ScrollToLine(111);
+        await SettleMarkdownAsync(window, editor);
+        var body = Descendants<MarkdownCodeEditor>(editor).Single().Body;
+        var view = body.TextArea.TextView;
+        double X(int row, int column) => view.GetVisualPosition(new TextViewPosition(row, column),
+            ICSharpCode.AvalonEdit.Rendering.VisualYPosition.LineMiddle).X;
+        var tab = X(2, 2) - X(2, 1);
+        var spaces = X(3, 5) - X(3, 1);
+        if (body.Text != block || editor.Text != source || body.SyntaxHighlighting == null ||
+            !body.ShowLineNumbers || body.VerticalOffset != 0 || view.VisualLines.Count != 5 ||
+            tab <= 0 || Math.Abs(tab - spaces) > 1)
+            throw new Exception($"Tab and four-space indentation after scrolling: {tab} / {spaces}");
+        Keyboard.Focus(body.TextArea);
+        body.CaretOffset = body.Document.GetLineByNumber(2).Offset;
+        await SendMarkdownArrow(window, editor, Key.Right, shift: true);
+        if (body.SelectedText != "\t" || body.CaretOffset != body.Document.GetLineByNumber(2).Offset + 1)
+            throw new Exception("The first tab was not selected as one character");
+        Capture(window, Path.Combine(output, "code-tab-selection.png"));
+        SendUnicodeInput(GetFocus(), 0x0102, ' ', 1);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source.Replace("\tint", " int", StringComparison.Ordinal))
+            throw new Exception("Replacing the selected tab changed the wrong text");
+        RevisionShortcut(window, body.TextArea, Key.Z);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source || Descendants<MarkdownCodeEditor>(editor).Single().Body.Text != block)
+            throw new Exception("Code tab replacement did not undo in one step");
+        Keyboard.Focus(editor.TextArea);
+        Console.WriteLine($"PASS: tabbed C block after scroll, tab={tab:F2} DIP, four spaces={spaces:F2} DIP, selection and undo.");
+    }
+
     private static async Task CheckMarkdownCodeColorsAsync(MainWindow window, LatexEditor editor, string output)
     {
         static double Luminance(Color c) => .2126 * c.ScR + .7152 * c.ScG + .0722 * c.ScB + .05;
