@@ -64,19 +64,20 @@ public partial class MainWindow
             if (dock.Editor is not null) Update(dock.Editor, dock.MarkdownMode!);
         var markdown = Editor.IsMarkdownDocument;
         SaveMenuItem.Header = markdown || _project?.IsMarkdown == true ? "保存" : "保存并编译";
-        SourceModeMenuItem.Header = markdown
-            ? Editor.IsMarkdownSourceMode ? "切换到就地编辑" : "切换到 Markdown 源码"
-            : "切换注释";
+        SourceModeMenuItem.Header = markdown ? ModeAction(Editor) : "切换注释";
         FormatDocumentMenuItem.IsEnabled = !markdown;
         InsertMarkdownTableMenuItem.Visibility = markdown && !Editor.IsMarkdownSourceMode
             ? Visibility.Visible : Visibility.Collapsed;
+
+        static string ModeAction(Controls.LatexEditor editor) =>
+            editor.IsMarkdownSourceMode ? "切换到即时编辑" : "切换到源码";
 
         static void Update(Controls.LatexEditor editor, Button button)
         {
             button.Visibility = editor.IsMarkdownDocument ? Visibility.Visible : Visibility.Collapsed;
             if (!editor.IsMarkdownDocument) return;
-            button.Content = editor.IsMarkdownSourceMode ? "源码" : "就地编辑";
-            var action = editor.IsMarkdownSourceMode ? "切换到就地编辑" : "切换到 Markdown 源码";
+            var action = ModeAction(editor);
+            button.Content = action;
             button.ToolTip = action + "（Ctrl+/）";
             AutomationProperties.SetName(button, action);
         }

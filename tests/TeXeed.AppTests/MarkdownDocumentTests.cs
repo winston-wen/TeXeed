@@ -613,6 +613,15 @@ internal static partial class Program
             if (!ReferenceEquals(document, editor.Document) || document.Text != edited || editor.CaretOffset != editedOffset ||
                 editor.IsMarkdownSourceMode != (i == 0))
                 throw new Exception("Ctrl+/ did not toggle source mode while preserving the document and caret.");
+            var action = i == 0 ? "切换到即时编辑" : "切换到源码";
+            var toggle = new[] { "LeftMarkdownMode", "RightMarkdownMode" }
+                .Select(name => (Button)window.FindName(name)).Single(button => button.IsVisible);
+            if (!Equals(toggle.Content, action) || !Equals(toggle.ToolTip, action + "（Ctrl+/）") ||
+                System.Windows.Automation.AutomationProperties.GetName(toggle) != action ||
+                !Equals(((MenuItem)window.FindName("SourceModeMenuItem")).Header, action) ||
+                toggle.ActualWidth + toggle.Margin.Left + toggle.Margin.Right < toggle.DesiredSize.Width - 0.5)
+                throw new Exception($"Markdown mode action missing or clipped: {action} vs {toggle.Content}, {toggle.ToolTip}, {System.Windows.Automation.AutomationProperties.GetName(toggle)}, {((MenuItem)window.FindName("SourceModeMenuItem")).Header}, {toggle.ActualWidth}/{toggle.DesiredSize.Width}");
+            if (i == 1) Capture(window, Path.Combine(output, "markdown-instant.png"));
             if (i == 0)
             {
                 if (!caretLayer.RenderTransform.Value.IsIdentity) throw new Exception("Live caret transform leaked into source mode");

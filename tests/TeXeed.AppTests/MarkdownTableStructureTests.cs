@@ -9,7 +9,7 @@ using TeXeed.App.Controls;
 
 internal static partial class Program
 {
-    private static async Task MarkdownDragAsync(MainWindow window, FrameworkElement target, Point start, Vector delta, bool? rightFirst, int steps = 1, bool shift = false, bool contextMenu = false)
+    private static async Task MarkdownDragAsync(MainWindow window, FrameworkElement target, Point start, Vector delta, bool? rightFirst, int steps = 1, bool shift = false, bool contextMenu = false, bool middle = false)
     {
         var source = (HwndSource)PresentationSource.FromVisual(window)!;
         var keys = new byte[256];
@@ -19,6 +19,7 @@ internal static partial class Program
             var state = (byte[])keys.Clone();
             state[1] = (byte)((flags & 1) != 0 ? 128 : 0);
             state[2] = (byte)((flags & 2) != 0 ? 128 : 0);
+            if (middle) state[4] = (byte)((flags & 16) != 0 ? 128 : 0);
             if (shift)
             {
                 state[0x10] = state[0xa0] = 128;
@@ -38,6 +39,13 @@ internal static partial class Program
                 throw new Exception($"Drag point {p} missed {target} ({target.RenderSize}) and hit {hit}");
             SetCapture(source.Handle);
             await Send(0x200, 0, p);
+            if (middle)
+            {
+                await Send(0x207, 16, p);
+                if (delta.Length > 0) await Send(0x200, 16, p + delta);
+                await Send(0x208, 0, p + delta);
+                return;
+            }
             if (contextMenu)
             {
                 await Send(0x204, 2, p);
@@ -61,8 +69,8 @@ internal static partial class Program
         finally
         {
             SetKeyboardState(keys);
-            if (!contextMenu) Mouse.Capture(null);
-            if (GetCapture() == source.Handle) ReleaseCapture();
+            if (!middle && !contextMenu) Mouse.Capture(null);
+            if ((!middle || Mouse.Captured == null) && GetCapture() == source.Handle) ReleaseCapture();
         }
     }
 
@@ -328,6 +336,31 @@ internal static partial class Program
         editor.Document.Text = source;
         await SettleMarkdownAsync(window, editor);
         Console.WriteLine("PASS: Shift arrows, boundary selection, reversal, collapse, Ctrl+A and undo.");
+        async Task PasteOverSelectionAsync(bool reverse)
+        {
+            var end = await At(1, reverse ? 0 : 2, 2);
+            Table().FocusCell(1, reverse ? 2 : 0, 2);
+            await SettleMarkdownAsync(window, editor);
+            await MarkdownDragAsync(window, Table(), end, default, null, shift: true);
+            Range(3, 2, 5, 2);
+            var data = new DataObject(DataFormats.UnicodeText, "X\tY\tZ\r\nU\tV\tW");
+            data.SetData(DataFormats.Html, MarkdownTableClipboard.WrapHtml(
+                "<table><tr><td>X</td><td>Y</td><td>Z</td></tr><tr><td>U</td><td>V</td><td>W</td></tr></table>"));
+            var paste = new DataObjectPastingEventArgs(data, false, DataFormats.UnicodeText);
+            ActiveInput().RaiseEvent(paste);
+            await SettleMarkdownAsync(window, editor);
+            if (!paste.CommandCancelled || editor.Text != source.Replace("abcdef | ghi | jkl", "abX | Y | Zl")
+                    .Replace("mno | pqrstu | vwx", "Umno | Vpqrstu | Wvwx") ||
+                ActiveInput().Text != "Wvwx" || ActiveInput().CaretIndex != 1)
+                throw new Exception($"Grid over selection (reverse={reverse}): {editor.Text}");
+            if (reverse) Capture(window, Path.Combine(output, "table-grid-replacement.png"));
+            editor.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != source) throw new Exception("Grid replacement needs more than one undo");
+        }
+        await PasteOverSelectionAsync(false);
+        await PasteOverSelectionAsync(true);
+        Console.WriteLine("PASS: forward and backward grid replacement, caret and single undo.");
         async Task CopyGridAsync()
         {
             var end = await At(1, 2, 2);

@@ -40,7 +40,7 @@ internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScr
         }
         if (markdown != null && !markdown.IsMarkdownDocument) return;
         var position = e.GetPosition(viewer);
-        var horizontal = FindHorizontalScroller(position);
+        var horizontal = FindHorizontalScroller(viewer, position);
         var vertical = viewer;
         if (markdown != null)
             for (var node = VisualTreeHelper.HitTest(viewer, position)?.VisualHit;
@@ -71,7 +71,7 @@ internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScr
         Mouse.UpdateCursor();
     }
 
-    private ScrollViewer? FindHorizontalScroller(Point position)
+    internal static ScrollViewer? FindHorizontalScroller(ScrollViewer viewer, Point position)
     {
         for (DependencyObject? node = VisualTreeHelper.HitTest(viewer, position)?.VisualHit;
              node is not null; node = VisualTreeHelper.GetParent(node))

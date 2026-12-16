@@ -16,6 +16,7 @@ namespace TeXeed.App.Controls;
 
 public sealed partial class LatexEditor
 {
+    private AutoScrollController? _markdownAutoScroll;
     private MarkdownPresentation? _markdown;
     private MarkdownPresentation? _retainedMarkdown;
     private DispatcherOperation? _markdownCaretUpdate;
@@ -54,11 +55,24 @@ public sealed partial class LatexEditor
                 if (node is not ScrollViewer viewer) continue;
                 if (attached != viewer)
                 {
+                    _markdownAutoScroll?.Dispose();
+                    _markdownAutoScroll = null;
                     attached = viewer;
                     DragScrollController.Attach(viewer, () => { }, this);
                 }
                 break;
             }
+        };
+        // Set up middle scrolling only on demand, before the event reaches the viewer.
+        PreviewMouseDown += (_, e) =>
+        {
+            if (e.ChangedButton != MouseButton.Middle || !IsLiveMarkdown || attached == null ||
+                Keyboard.Modifiers != ModifierKeys.None || _markdownAutoScroll != null ||
+                e.OriginalSource is not DependencyObject source || !attached.IsAncestorOf(source)) return;
+            _markdownAutoScroll = new AutoScrollController(attached, markdown: this);
+            // WPF builds the route before tunnelling. Newly registered viewer
+            // handlers will only receive subsequent presses.
+            _markdownAutoScroll.HandleMouseDown(attached, e);
         };
         // Auto probes the full width before reserving the scrollbar on each
         // remeasure. That invalidates every wrapped line twice. Keep the gutter
@@ -77,6 +91,7 @@ public sealed partial class LatexEditor
         {
             if (!IsLiveMarkdown || e.Handled || Keyboard.Modifiers != ModifierKeys.None || e.Delta == 0) return;
             var view = TextArea.TextView;
+            _markdownAutoScroll?.Stop();
             var lines = SystemParameters.WheelScrollLines;
             if (lines == 0 || view.Document is null) return;
             var step = lines < 0 ? view.ActualHeight : lines * view.DefaultLineHeight;
@@ -226,6 +241,8 @@ public sealed partial class LatexEditor
 
     partial void StopMarkdownPresentation()
     {
+        _markdownAutoScroll?.Dispose();
+        _markdownAutoScroll = null;
         _markdownCaretUpdate?.Abort();
         _markdownCaretUpdate = null;
         if (_markdown is { } active)
@@ -1751,16 +1768,27 @@ public sealed partial class LatexEditor
         internal void TrackViewportMove(double target, double? pointerY = null)
         {
             _gestureStarted = pointerY == null ? Stopwatch.GetTimestamp() : 0;
-            if (target <= 0 || (pointerY == null && target >= _view.VerticalOffset) || !Current)
+            if (target <= 0 || !Current)
             {
                 ClearViewportAnchor();
                 return;
             }
+            // A single frame may include fractional ticks and a partial reversal.
+            // Keep the original text reference and add only the new input distance,
+            // even if a prior correction already changed the absolute offset.
+            if (_gestureLine != null && pointerY == null && _gestureTarget == _view.VerticalOffset &&
+                _gestureVersion == _document.Version)
+            {
+                _gestureOrigin += target - _gestureTarget;
+                _gestureTarget = target;
+                _gesturePasses = 0;
+                return;
+            }
+            ClearViewportAnchor();
+            if (!_view.VisualLinesValid || _view.VisualLines.Count == 0) return;
             _gestureOrigin = _gestureTarget = target;
             _gesturePasses = 0;
-            if (_gestureLine != null || !_view.VisualLinesValid || _view.VisualLines.Count == 0) return;
             var lines = _view.VisualLines;
-            if (pointerY == null && target >= lines[0].VisualTop) return;
             // The top row can itself be replaced when the preceding block
             // comes into view. Follow the paragraph that will occupy the
             // center after the gesture, before any formula changes its height.

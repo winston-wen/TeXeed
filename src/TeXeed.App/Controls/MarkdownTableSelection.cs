@@ -269,8 +269,13 @@ internal sealed partial class MarkdownTableEditor
     private void ReplaceRange(string value)
     {
         if (_selection is not { } range) return;
+        ApplyRangeChange(_layout.ReplaceSelection(range, value));
+    }
+
+    private void ApplyRangeChange(TableChange? result)
+    {
         CancelTracking();
-        if (_layout.ReplaceSelection(range, value) is not { } change)
+        if (result is not { } change)
         {
             System.Media.SystemSounds.Beep.Play();
             return;

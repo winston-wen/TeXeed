@@ -100,22 +100,34 @@ internal static partial class MarkdownTableClipboard
 
 internal sealed partial class MarkdownTableLayout
 {
-    internal TableChange? PasteGrid(int row, int column, string input, int start, int length, List<List<string>> grid)
+    internal TableChange? PasteGrid(TableTextRange range, List<List<string>> grid)
+    {
+        // Replace in reading order first, balancing any formatting cut at the endpoints.
+        // Only the final table reaches the document, as a single undoable edit.
+        if (ReplaceSelection(range, grid[0][0], out var cleared) is not { } first || cleared == null)
+            return null;
+        if (grid.Count == 1 && grid[0].Count == 1) return first;
+        return cleared.PasteGrid(first.Row, first.Column, "", 0, 0, grid, first);
+    }
+
+    internal TableChange? PasteGrid(int row, int column, string input, int start, int length,
+        List<List<string>> grid, TableChange? replaced = null)
     {
         var bottom = Math.Min(Rows.Count, row + grid.Count) - 1;
         var right = Math.Min(Columns.Count, column + grid[0].Count) - 1;
         var result = new StringBuilder(Source.Length);
         if (Rows.Any(r => r.SourceCellCount > Columns.Count)) return null;
         var counts = Rows.Select(r => r.SourceCellCount).ToArray();
-        int offset = 0, caret = 0;
+        int offset = 0, caret = replaced?.Caret ?? 0;
         for (int r = row; r <= bottom; r++)
         {
             int nextMissing = counts[r];
             for (int c = column; c <= right; c++)
             {
+                bool first = r == row && c == column;
+                if (first && replaced.HasValue) continue;
                 var cell = Rows[r].Cells[c];
                 var inserted = grid[r - row][c - column];
-                bool first = r == row && c == column;
                 var prefix = first ? input[..start].ReplaceLineEndings("") : "";
                 var suffix = first ? input[(start + length)..].ReplaceLineEndings("") : cell.Text;
                 var before = prefix + inserted;

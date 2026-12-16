@@ -137,6 +137,41 @@ internal static partial class Program
         }
     }
 
+    private static async Task CheckMarkdownMiddleAsync(MainWindow window, LatexEditor editor, string output,
+        FrameworkElement target, Point point, ScrollViewer? horizontal = null)
+    {
+        var text = editor.Text;
+        var offset = editor.CaretOffset;
+        await MarkdownDragAsync(window, target, point, default, null, middle: true);
+        if (Field(editor, "_markdownAutoScroll") is not AutoScrollController { IsActive: true } auto ||
+            Mouse.Captured is not ScrollViewer viewport)
+            throw new Exception($"Markdown middle button failed to capture: {Mouse.Captured}");
+        var origin = (Point)Field(auto, "_anchor")!;
+        var start = horizontal?.HorizontalOffset ?? viewport.VerticalOffset;
+        auto.UpdatePointer(origin + new Vector(6, 6));
+        auto.Advance(TimeSpan.FromMilliseconds(100));
+        window.UpdateLayout();
+        if ((horizontal?.HorizontalOffset ?? viewport.VerticalOffset) != start)
+            throw new Exception("Middle button drift inside dead zone");
+        CaptureWithAdorners(window, viewport, Path.Combine(output, horizontal == null ? "middle-prose.png" : "middle-formula.png"));
+        auto.UpdatePointer(origin + (horizontal == null ? new Vector(0, 92) : new Vector(92, 0)));
+        auto.Advance(TimeSpan.FromMilliseconds(100));
+        auto.UpdatePointer(origin);
+        await SettleMarkdownAsync(window, editor);
+        var moved = (horizontal?.HorizontalOffset ?? viewport.VerticalOffset) - start;
+        if (Math.Abs(moved - 32) > 1 || !auto.IsActive || editor.CaretOffset != offset || editor.Text != text)
+            throw new Exception($"Middle scrolling changed content, focus or distance: {moved}");
+        if (horizontal != null) await MarkdownDragAsync(window, target, point, default, null, middle: true);
+        else
+        {
+            viewport.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+            if (auto.IsActive || Mouse.Captured != null) throw new Exception("Esc left middle scrolling active");
+            await MarkdownDragAsync(window, target, point, new Vector(0, 60), null, middle: true);
+        }
+        if (auto.IsActive || Mouse.Captured != null) throw new Exception("Middle scrolling did not release");
+        Console.WriteLine($"PASS: middle scroll horizontal={horizontal != null}, movement={moved} DIP.");
+    }
+
     private static async Task CheckColdWheelFramesAsync(MainWindow window, LatexEditor editor)
     {
         Keyboard.Focus(editor.TextArea);
@@ -158,7 +193,7 @@ internal static partial class Program
         }
         double maxError = 0;
         int frames = 0, changes = 0;
-        for (int i = 0; i < 24; i++)
+        for (int i = 0; i < 48; i++)
         {
             var anchor = view.VisualLines.MinBy(l => Math.Abs(l.VisualTop - view.VerticalOffset - view.ActualHeight * .4))!;
             var id = anchor.FirstDocumentLine.LineNumber;
@@ -180,8 +215,11 @@ internal static partial class Program
             System.Windows.Media.CompositionTarget.Rendering += Frame;
             try
             {
-                view.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, 120)
-                    { RoutedEvent = Mouse.PreviewMouseWheelEvent });
+                // Several high-resolution inputs can arrive before the next layout.
+                int[] deltas = i < 24 ? [120] : i % 2 == 0 ? [30, 30, 30, 30] : [60, 90, -30];
+                foreach (var delta in deltas)
+                    view.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, delta)
+                        { RoutedEvent = Mouse.PreviewMouseWheelEvent });
                 await Task.Delay(24);
                 await SettleMarkdownAsync(window, editor);
                 if (Math.Abs(view.VerticalOffset - offset + step) > 1) changes++;
@@ -1135,6 +1173,9 @@ internal static partial class Program
         await CheckNeighboringCodeAsync(window, editor, output);
         await CheckCodeSpacingAsync(window, editor, output);
         await CheckColdWheelFramesAsync(window, editor);
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        await CheckMarkdownMiddleAsync(window, editor, output, editor.TextArea.TextView, new Point(180, 100));
         await CheckColdDragAsync(window, editor);
         await CheckRepeatPanAsync(window, editor);
         await CheckLongMarkdownOutlineAsync(window, editor, output);
@@ -1474,6 +1515,7 @@ internal static partial class Program
             if (!viewer.IsVisible || Math.Abs(viewer.HorizontalOffset - x - 48) > 1)
                 throw new Exception($"Display chord switched to source or missed movement: {viewer.HorizontalOffset} vs {x}");
         }
+        await CheckMarkdownMiddleAsync(window, editor, output, viewer, new Point(200, 12), viewer);
         viewer.ScrollToRightEnd();
         await SettleMarkdownAsync(window, editor);
         if (viewer.HorizontalOffset <= 0) throw new Exception("Unable to scroll display math");

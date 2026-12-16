@@ -429,16 +429,17 @@ internal sealed partial class MarkdownTableEditor : Grid
         });
         DataObject.AddPastingHandler(input, (_, e) =>
         {
-            if (_selection != null)
+            var grid = !e.IsDragDrop && e.DataObject.GetData(DataFormats.Html, false) is string html
+                ? MarkdownTableClipboard.Read(html) : null;
+            if (_selection is { } range)
             {
                 e.CancelCommand();
-                if (e.DataObject.GetData(DataFormats.UnicodeText) is string selected)
+                if (grid != null) ApplyRangeChange(_layout.PasteGrid(range, grid));
+                else if (e.DataObject.GetData(DataFormats.UnicodeText) is string selected)
                     ReplaceRange(MarkdownTableBreaks.Paste(selected).ReplaceLineEndings(""));
                 return;
             }
-            if (!e.IsDragDrop && _activeCell is { } cell &&
-                e.DataObject.GetData(DataFormats.Html, false) is string html &&
-                MarkdownTableClipboard.Read(html) is { } grid &&
+            if (grid != null && _activeCell is { } cell &&
                 _layout.PasteGrid(cell.Row, cell.Column, input.Text, input.SelectionStart, input.SelectionLength, grid) is { } change)
             {
                 e.CancelCommand();

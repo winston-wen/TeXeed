@@ -35,8 +35,12 @@ internal sealed partial class MarkdownTableLayout
             MarkdownTableClipboard.WrapHtml(table.Append("</tr></table>").ToString()));
     }
 
-    internal TableChange? ReplaceSelection(TableTextRange range, string inserted)
+    internal TableChange? ReplaceSelection(TableTextRange range, string inserted) =>
+        ReplaceSelection(range, inserted, out _);
+
+    private TableChange? ReplaceSelection(TableTextRange range, string inserted, out MarkdownTableLayout? parsed)
     {
+        parsed = null;
         if (range.First < 0 || range.Last <= range.First || range.Last >= Rows.Count * Columns.Count ||
             (uint)range.Start > AtIndex(range.First).Text.Length || (uint)range.End > AtIndex(range.Last).Text.Length ||
             Rows.Any(r => r.SourceCellCount > Columns.Count)) return null;
@@ -59,7 +63,7 @@ internal sealed partial class MarkdownTableLayout
             offset = edit.Start + edit.Length;
         }
         var next = result.Append(Source.AsSpan(offset)).ToString();
-        var parsed = Parse(next);
+        parsed = Parse(next);
         if (parsed == null || parsed.Rows.Count != Rows.Count || !parsed.Columns.SequenceEqual(Columns)) return null;
         for (int i = 0; i < Rows.Count * Columns.Count; i++)
         {

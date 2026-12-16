@@ -292,6 +292,7 @@ public sealed partial class LatexEditor
             return false;
         }
         if (_changingDocument || Document is null || CurrentFilePath is null
+            || (button == MouseButton.Middle && IsLiveMarkdown && modifiers == ModifierKeys.None)
             || !(button == MouseButton.Middle || button == MouseButton.Left && modifiers == ModifierKeys.Alt)) return false;
         var view = TextArea.TextView;
         view.EnsureVisualLines();
