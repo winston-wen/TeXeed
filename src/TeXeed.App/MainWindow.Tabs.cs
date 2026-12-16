@@ -92,8 +92,8 @@ public partial class MainWindow
         _workspaceTabs.Focus(SideForEditor(editor));
         UpdateMarkdownChrome();
         RefreshOutlineTarget();
-        OutlineTree.MarkCaret(editor.CurrentLocation); BookmarkTree.MarkCaret(editor.CurrentLocation);
-        OutlineTree.HighlightViewport(editor.VisibleSourceRange); BookmarkTree.HighlightViewport(editor.VisibleSourceRange);
+        ActiveOutline.MarkCaret(editor.CurrentLocation); BookmarkTree.MarkCaret(editor.CurrentLocation);
+        ActiveOutline.HighlightViewport(editor.VisibleSourceRange); BookmarkTree.HighlightViewport(editor.VisibleSourceRange);
         MoveLogTo(SideForEditor(editor));
         QueueFollowSync();
     }
@@ -344,8 +344,8 @@ public partial class MainWindow
         finally { _updatingWorkspace = false; }
         if (!Editor.IsVisible && Editors.FirstOrDefault(editor => editor.IsVisible) is { } visible) _activeEditor = visible;
         RefreshOutlineTarget();
-        OutlineTree.MarkCaret(Editor.CurrentLocation); BookmarkTree.MarkCaret(Editor.CurrentLocation);
-        OutlineTree.HighlightViewport(Editor.IsVisible ? Editor.VisibleSourceRange : null); BookmarkTree.HighlightViewport(Editor.IsVisible ? Editor.VisibleSourceRange : null);
+        ActiveOutline.MarkCaret(Editor.CurrentLocation); BookmarkTree.MarkCaret(Editor.CurrentLocation);
+        ActiveOutline.HighlightViewport(Editor.IsVisible ? Editor.VisibleSourceRange : null); BookmarkTree.HighlightViewport(Editor.IsVisible ? Editor.VisibleSourceRange : null);
     }
     private enum DropAction { Insert, Merge, Split, BaseSplit, Corner, OuterEdge }
     private readonly record struct TabDrop(TabSide Side, DropAction Action, Rect Bounds, Dock Edge = Dock.Left, PreviewCorner Corner = default, int Index = 0);

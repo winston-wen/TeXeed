@@ -113,7 +113,7 @@ public partial class MainWindow : Window
             if (_updatingWorkspace) return;
             if (BidirectionalFollow) QueueBidirectionalSource(owner, caret: true);
             if (!ReferenceEquals(owner, Editor)) return;
-            OutlineTree.MarkCaret(location);
+            ActiveOutline.MarkCaret(location);
             BookmarkTree.MarkCaret(location);
             UpdateCursorStatus();
             if (_settings.FollowMode == PreviewFollowMode.Cursor) QueueFollowSync();
@@ -129,7 +129,7 @@ public partial class MainWindow : Window
         {
             if (_updatingWorkspace || !ReferenceEquals(owner, Editor)) return;
             var range = owner.VisibleSourceRange;
-            OutlineTree.HighlightViewport(range);
+            ActiveOutline.HighlightViewport(range);
             BookmarkTree.HighlightViewport(range);
         };
     }
@@ -191,8 +191,8 @@ public partial class MainWindow : Window
             if (!project.IsMarkdown) PreviewContainerForKey(TabWorkspace.PreviewKey);
             ResetDirectoryCatalog();
             RestoreSidebarOrder(iconOrder);
-            _sidebarIndex = preparedIndex; _outlineIndex = null;
-            OutlineTree.ResetDocumentFolds();
+            _sidebarIndex = preparedIndex;
+            ResetOutlineViews();
             foreach (var sourceEditor in Editors) sourceEditor.ClearSession(); Preview.Clear();
             CloseWelcomeSettings(); Workspace.Visibility = Visibility.Visible; Welcome.Visibility = Visibility.Collapsed;
             Title = project.Name + " — TeXeed";
@@ -638,24 +638,21 @@ public partial class MainWindow : Window
     private void RefreshIndex()
     {
         if (_project == null) return;
-        var files = CurrentFiles().ToArray(); var index = WithMarkdownOutline(_sidebarIndex.Update(files), files);
+        var files = CurrentFiles().ToArray();
+        var projectIndex = _sidebarIndex.Update(files);
+        var index = WithMarkdownOutline(projectIndex, files);
         foreach (var sourceEditor in Editors) sourceEditor.SetProjectFiles(files);
         SidebarTitle.ContextMenu = _sidebar == "files" ? ExplorerFileMenu(_project.Root, directory: true) : null;
         SidebarTitle.ToolTip = (_sidebar == "files" ? _project.Root + "\n" : "") + $"{files.Length} 个依赖文件 · {index.Labels.Count} 个标签\n{index.Citations.Count} 条参考文献";
         if (_project.Warnings.Count > 0) SidebarTitle.ToolTip += "\n" + string.Join(Environment.NewLine, _project.Warnings);
         FileTree.Visibility = _sidebar == "files" ? Visibility.Visible : Visibility.Collapsed;
         FileExplorer.Visibility = FileTree.Visibility;
-        OutlineTree.Visibility = _sidebar == "outline" ? Visibility.Visible : Visibility.Collapsed;
         BookmarkTree.Visibility = _sidebar == "bookmarks" ? Visibility.Visible : Visibility.Collapsed;
         BookmarkSearchPanel.Visibility = _sidebar == "bookmarks" ? Visibility.Visible : Visibility.Collapsed;
-        RefreshBookmarks(index);
-        if (!ReferenceEquals(_outlineIndex, index))
-        {
-            OutlineTree.Update(index.Outline, _outlineDocument ?? _project.MainPath, _outlineDocument == null ? index.Todos : null);
-            _outlineIndex = index;
-        }
-        OutlineTree.MarkCaret(Editor.CurrentLocation);
-        OutlineTree.HighlightViewport(Editor.VisibleSourceRange);
+        RefreshBookmarks(projectIndex);
+        ShowOutline(index, _project.MainPath);
+        ActiveOutline.MarkCaret(Editor.CurrentLocation);
+        ActiveOutline.HighlightViewport(Editor.VisibleSourceRange);
         IndexList.Visibility = _sidebar is "files" or "outline" or "bookmarks" ? Visibility.Collapsed : Visibility.Visible;
         SearchBox.Visibility = _sidebar is "search" or "labels" ? Visibility.Visible : Visibility.Collapsed;
         FileSearchPanel.Visibility = _sidebar == "files" ? Visibility.Visible : Visibility.Collapsed;

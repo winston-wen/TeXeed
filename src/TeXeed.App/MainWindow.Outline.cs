@@ -1,3 +1,5 @@
+using System.Windows;
+using System.Windows.Controls;
 using TeXeed.App.Controls;
 using TeXeed.Core;
 
@@ -44,6 +46,50 @@ public partial class MainWindow
             oldText[(start + oldLength)..].SequenceEqual(newText[(start + newLength)..]);
     }
 
+    // Keep the project outline and at most one Markdown view in a mixed
+    // workspace. A tab switch should not recreate every visible heading.
+    private DocumentOutline? _mixedMarkdownTree;
+    private ProjectIndex? _mixedMarkdownIndex;
+    private DocumentOutline ActiveOutline => _outlineDocument != null && _mixedMarkdownTree != null
+        ? _mixedMarkdownTree : OutlineTree;
+
+    private void ResetOutlineViews()
+    {
+        if (_mixedMarkdownTree != null)
+        {
+            ((Panel)OutlineTree.Parent).Children.Remove(_mixedMarkdownTree);
+            _mixedMarkdownTree = null;
+        }
+        _outlineDocument = null;
+        _mixedMarkdownIndex = _outlineIndex = null;
+        _markdownOutlineFiles.Clear();
+        _markdownOutlineSources = [];
+        _markdownOutlineBase = _markdownOutline = null;
+        OutlineTree.ResetDocumentFolds();
+    }
+
+    private void ShowOutline(ProjectIndex index, string mainPath)
+    {
+        var mixed = _outlineDocument != null && !ProjectFile.IsMarkdownPath(mainPath);
+        if (mixed && _mixedMarkdownTree == null)
+        {
+            _mixedMarkdownTree = new DocumentOutline();
+            _mixedMarkdownTree.NavigateRequested += Outline_NavigateRequested;
+            ((Panel)OutlineTree.Parent).Children.Add(_mixedMarkdownTree);
+        }
+        var visible = _sidebar == "outline";
+        OutlineTree.Visibility = visible && !mixed ? Visibility.Visible : Visibility.Collapsed;
+        if (_mixedMarkdownTree != null)
+            _mixedMarkdownTree.Visibility = visible && mixed ? Visibility.Visible : Visibility.Collapsed;
+
+        ref var previous = ref (mixed ? ref _mixedMarkdownIndex : ref _outlineIndex);
+        if (!ReferenceEquals(previous, index))
+        {
+            ActiveOutline.Update(index.Outline, _outlineDocument ?? mainPath, _outlineDocument == null ? index.Todos : null);
+            previous = index;
+        }
+    }
+
     private string? _outlineDocument;
     private string? MarkdownOutlineTarget => Editor.IsMarkdownDocument ? Editor.CurrentFilePath : null;
 
@@ -57,13 +103,7 @@ public partial class MainWindow
     private ProjectIndex WithMarkdownOutline(ProjectIndex index, IReadOnlyList<ProjectFile> files)
     {
         _outlineDocument = MarkdownOutlineTarget;
-        if (_outlineDocument is null)
-        {
-            _markdownOutlineFiles.Clear();
-            _markdownOutlineSources = [];
-            _markdownOutlineBase = _markdownOutline = null;
-            return index;
-        }
+        if (_outlineDocument is null) return index;
         var sources = files.Where(file => file.Kind == ProjectFileKind.Markdown &&
             file.Path.Equals(_outlineDocument, StringComparison.OrdinalIgnoreCase)).ToArray();
         if (_markdownOutline is { } cached && ReferenceEquals(index, _markdownOutlineBase) &&

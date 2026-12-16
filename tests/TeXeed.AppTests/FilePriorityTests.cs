@@ -75,7 +75,7 @@ internal static partial class Program
             .Single(button => Equals(button.Tag, name)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Sidebar("outline");
         await Settle();
-        var outline = (DocumentOutline)window.FindName("OutlineTree");
+        var outline = Descendants<DocumentOutline>(window).Single(x => x.IsVisible);
         var headings = (TreeView)outline.FindName("Tree");
         bool Showing(string title) => outline.IsVisible && headings.Items.Count == 1 &&
             headings.Items[0] is OutlineNode node && node.Title == title;
@@ -86,13 +86,37 @@ internal static partial class Program
         editor.Document.Insert(4, "本");
         await WaitUntilAsync(() => Showing("笔记本"), "Markdown draft heading not refreshed");
         Invoke(window, "ActivateFile", main); await Settle();
-        Check(Showing("Introduction"), "TeX outline did not return");
+        var projectOutline = Descendants<DocumentOutline>(window).Single(x => x.IsVisible);
+        var projectHeadings = (TreeView)projectOutline.FindName("Tree");
+        Check(!outline.IsVisible && projectHeadings.Items.Count == 1 &&
+            projectHeadings.Items[0] is OutlineNode { Title: "Introduction" }, "TeX outline did not return");
         Invoke(window, "ActivateFile", note); await Settle();
         Check(Showing("笔记本"), "Tab lost unsaved Markdown outline");
         Check(!((OutlineNode)headings.Items[0]).IsExpanded, "Tab switch lost the Markdown fold");
         editor.Undo();
         await WaitUntilAsync(() => Showing("笔记"), "Heading undo did not refresh");
         Capture(window, Path.Combine(output, "mixed-outline.png"));
+        editor.Undo();
+        editor.Document.Insert(editor.Document.TextLength,
+            string.Concat(Enumerable.Range(1, 100).Select(i => $"\n## 条目 {i}\n\n正文\n")));
+        await WaitUntilAsync(() => outline.FilteredItemCount == 101, "Long Markdown outline not refreshed");
+        outline.SetAllExpanded(true);
+        await Settle();
+        var scroll = Descendants<ScrollViewer>(headings).First();
+        scroll.ScrollToVerticalOffset(600);
+        await Settle();
+        var rowBefore = Descendants<TreeViewItem>(headings).First(x => x.IsVisible &&
+            x.Header is OutlineNode { Title: "条目 25" });
+        var top = rowBefore.TranslatePoint(default, headings).Y;
+        Check(top >= 0 && top < headings.ActualHeight, "Missing visible middle heading");
+        Invoke(window, "ActivateFile", main); await Settle();
+        Check(projectOutline.IsVisible && !outline.IsVisible,
+            "Inactive Markdown outline intercepted the project view");
+        Invoke(window, "ActivateFile", note); await Settle();
+        Check(!projectOutline.IsVisible && outline.IsVisible && rowBefore.IsVisible &&
+            rowBefore.Header is OutlineNode { Title: "条目 25" } &&
+            Math.Abs(rowBefore.TranslatePoint(default, headings).Y - top) <= 1,
+            "Switching tabs rebuilt or displaced the visible Markdown heading");
         editor.Undo();
         Sidebar("files"); await Settle();
         editor.Document.Insert(editor.Document.TextLength, "未保存内容\n"); var document = editor.Document; var caret = editor.CaretOffset;

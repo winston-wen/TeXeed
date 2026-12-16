@@ -35,7 +35,7 @@ public partial class MainWindow
     private void CollapseAll_Click(object sender, RoutedEventArgs e) => SetSidebarTreeExpanded(false);
     private void SetSidebarTreeExpanded(bool expanded)
     {
-        if (_sidebar == "outline") OutlineTree.SetAllExpanded(expanded);
+        if (_sidebar == "outline") ActiveOutline.SetAllExpanded(expanded);
         else if (_sidebar == "bookmarks") BookmarkTree.SetAllExpanded(expanded);
         else if (_sidebar == "files")
             foreach (var item in FileTreeNodes(FileTree.Items).Where(item => item.Tag is null)) item.IsExpanded = expanded;
