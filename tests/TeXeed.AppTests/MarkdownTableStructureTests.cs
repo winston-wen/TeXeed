@@ -633,6 +633,62 @@ internal static partial class Program
         Console.WriteLine("PASS: unedited table previews reused, active cell edit and undo refreshed.");
     }
 
+    private static async Task CheckTableMoveSelectionAsync(MainWindow window, string output)
+    {
+        var failures = new List<string>();
+        foreach (var same in new[] { false, true })
+        {
+            var source = same
+                ? "Intro\n\n| A | A |\n| --- | --- |\n| Echo five | Echo five |\n| Echo five | Echo five |\n\nEnd"
+                : "Intro\n\n| A | B |\n| --- | --- |\n| Echo five | Bravo |\n| Delta | Golf |\n\nEnd";
+            var path = Path.Combine(output, $"move-{same}.md");
+            File.WriteAllText(path, source);
+            var editor = await OpenMarkdownFixtureAsync(window, path, source);
+            var table = Descendants<MarkdownTableEditor>(editor).Single();
+            table.FocusCell(1, 0, 2);
+            await SettleMarkdownAsync(window, editor);
+            var initial = editor.Document.UndoStack.CanUndo;
+            foreach (var (key, row, col, length) in new[] {
+                (Key.Right, 1, 1, 0), (Key.Down, 2, 1, 0), (Key.Left, 2, 0, 2), (Key.Up, 1, 0, 2) })
+            {
+                ((TextBox)Keyboard.FocusedElement).Select(2, length);
+                var start = GC.GetTotalAllocatedBytes(true);
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                await SendMarkdownArrow(window, editor, key, alt: true);
+                timer.Stop();
+                var bytes = GC.GetTotalAllocatedBytes(true) - start;
+                var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+                var input = (TextBox)Keyboard.FocusedElement;
+                var tag = (input.Parent as Border)?.Tag;
+                var ok = Equals(tag, (row, col)) && input.Text == "Echo five" &&
+                    input.SelectionStart == 2 && input.SelectionLength == length;
+                Console.WriteLine($"MoveCell,{same},{key},{timer.Elapsed.TotalMilliseconds:F3},{bytes},{visible},{ok}");
+                if (!ok) failures.Add($"same={same}, Alt+{key} at {tag}, selection {input.SelectionStart}+{input.SelectionLength}");
+                if (key == Key.Left && !same) Capture(window, Path.Combine(output, "moved-selection.png"));
+            }
+            if (editor.Text != source || same && initial != editor.Document.UndoStack.CanUndo)
+                throw new Exception("Moving equal cells changed the undo state or round trip lost source");
+        }
+        if (failures.Count != 0) throw new Exception(string.Join(Environment.NewLine, failures));
+
+        const string multiline = "Intro\r\n\r\n| A | B |\r\n| --- | --- |\r\n| 首行<br />Echo five | Bravo |\r\n\r\nEnd";
+        var file = Path.Combine(output, "move-break.md");
+        File.WriteAllText(file, multiline);
+        var document = await OpenMarkdownFixtureAsync(window, file, multiline);
+        Descendants<MarkdownTableEditor>(document).Single().FocusCell(1, 0);
+        await SettleMarkdownAsync(window, document);
+        var active = (TextBox)Keyboard.FocusedElement;
+        active.Select(active.Text.IndexOf("Echo", StringComparison.Ordinal), 4);
+        await SendMarkdownArrow(window, document, Key.Right, alt: true);
+        if (Keyboard.FocusedElement is not TextBox { SelectedText: "Echo" } ||
+            !document.Text.Contains("| Bravo | 首行<br />Echo five |"))
+            throw new Exception("Column move lost the selection after a cell break");
+        document.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, document);
+        if (document.Text != multiline) throw new Exception("One undo did not restore the original row");
+        Console.WriteLine("PASS: Alt+arrow preserves caret and selection, identical cells, multiline selection and undo.");
+    }
+
     private static async Task CheckTableStructureAsync(MainWindow window, string output)
     {
         var path = Path.Combine(Directory.CreateDirectory(Path.Combine(output, "table-fixture")).FullName, "table.md");

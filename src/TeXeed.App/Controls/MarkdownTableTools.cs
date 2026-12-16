@@ -18,12 +18,15 @@ internal sealed partial class MarkdownTableEditor
     private (Cell From, bool Column, Point Point)? _drag;
     private Cell? _destination;
 
-    internal void FocusCell(int row, int column, int? caret = null)
+    internal void FocusCell(int row, int column, int? caret = null) =>
+        FocusCell(row, column, caret, 0);
+
+    internal void FocusCell(int row, int column, int? caret, int selectionLength)
     {
         if ((uint)row >= _layout.Rows.Count || (uint)column >= _layout.Columns.Count) return;
         Activate(_cells[row * _layout.Columns.Count + column]);
         if (caret.HasValue && _sourceEditor is { } input)
-            input.Select(Math.Min(caret.Value, input.Text.Length), 0);
+            input.Select(Math.Min(caret.Value, input.Text.Length), selectionLength);
     }
 
     internal void Execute(TableAction action, int target = 0, int width = 0, bool firstColumn = false)
@@ -41,6 +44,19 @@ internal sealed partial class MarkdownTableEditor
         {
             if (_tools != null) _tools.ToolTip = "无法安全调整表格，请检查源码中的分隔符。";
             return;
+        }
+        // The cell's editor includes visual newlines after break tags. Its
+        // offsets remain valid because a move preserves the entire field.
+        if (action is TableAction.MoveRow or TableAction.MoveColumn &&
+            cell == _activeCell && _selection == null && _sourceEditor is { } input)
+        {
+            change = change with { Caret = input.SelectionStart, SelectionLength = input.SelectionLength };
+            if (change.Markdown == Source)
+            {
+                // Even identical neighbors have distinct destinations.
+                FocusCell(change.Row, change.Column, change.Caret, change.SelectionLength);
+                return;
+            }
         }
         if (change.Markdown == Source) return;
         HideTools();
