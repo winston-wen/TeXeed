@@ -217,7 +217,11 @@ public sealed partial class LatexEditor
                     var depth = line?.QuoteDepth ?? 0;
                     if (line?.Rich is { Decoration.Container: { Label.Length: > 0 } container } block && line.Line == block.First)
                     {
+                        // Use the list's display number even when each source marker is "1.".
                         var text = container.Label is "-" or "*" or "+" ? "•" : container.Label;
+                        if (line.Inlines is [{ Kind: MarkdownInlineKind.Marker, Value: { } marker }, ..] &&
+                            marker != MarkdownDocumentLayout.ListIndent)
+                            text = marker;
                         var label = new FormattedText(text, System.Globalization.CultureInfo.CurrentCulture,
                             FlowDirection.LeftToRight, ReadingTypeface, owner.VisualSize, Brush("EditorForeground"),
                             VisualTreeHelper.GetDpi(view).PixelsPerDip);

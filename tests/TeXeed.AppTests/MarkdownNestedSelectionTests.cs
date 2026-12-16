@@ -8,8 +8,49 @@ using TeXeed.App.Controls;
 
 internal static partial class Program
 {
+    private static async Task CheckListTableNumberAsync(MainWindow window, string output)
+    {
+        const string source = "Intro\n\n1. List\n2. | A | B |\n   |---|---|\n   | Alpha | Bravo |\n3. Next\n\nEnd";
+        var path = Path.Combine(output, "list-numbers.md");
+        File.WriteAllText(path, source);
+        var editor = await OpenMarkdownFixtureAsync(window, path, source);
+        editor.CaretOffset = 0;
+        await SettleMarkdownAsync(window, editor);
+        var view = editor.TextArea.TextView;
+        byte[] Marker()
+        {
+            var table = Descendants<MarkdownTableEditor>(editor).Single();
+            var origin = table.TranslatePoint(default, view);
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)view.ActualWidth, (int)view.ActualHeight,
+                96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            bitmap.Render(view);
+            var rect = new Int32Rect((int)origin.X - 33, (int)origin.Y, 32, (int)table.RowDefinitions[0].ActualHeight);
+            var pixels = new byte[rect.Width * rect.Height * 4];
+            bitmap.CopyPixels(rect, pixels, rect.Width * 4, 0);
+            return pixels;
+        }
+
+        var expected = Marker();
+        var repeated = source.Replace("2.", "1.").Replace("3.", "1.");
+        editor.Document.Replace(0, source.Length, repeated);
+        await SettleMarkdownAsync(window, editor);
+        Capture(window, Path.Combine(output, "list-numbers.png"));
+        if (editor.Text != repeated || !Marker().SequenceEqual(expected))
+            throw new Exception("Repeated source markers should display the same second item");
+        editor.Document.Replace(repeated.IndexOf("1.", StringComparison.Ordinal), 1, "6");
+        await SettleMarkdownAsync(window, editor);
+        if (Marker().SequenceEqual(expected)) throw new Exception("Number did not follow the changed list start");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != repeated || !Marker().SequenceEqual(expected)) throw new Exception("Marker undo");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("Original numbering lost");
+    }
+
     private static async Task CheckNestedTableSelectionAsync(MainWindow window, string output)
     {
+        await CheckListTableNumberAsync(window, output);
         foreach (var (name, lead, indent, gap, nl) in new[] {
             ("bullet", "- ", "  ", "", "\r\n"),
             ("quote", "> ", "> ", ">", "\n"),
