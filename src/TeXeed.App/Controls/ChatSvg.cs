@@ -15,6 +15,83 @@ internal sealed record ChatSvg(Geometry Geometry, Rect Bounds, double Baseline, 
     internal IReadOnlyList<Slice> InlineSlices { get; private init; } = [];
     internal bool HasBreakMetrics { get; private init; }
     internal string? CjkFont { get; private init; }
+    // The WPF bounds walker turns a GeometryGroup into path figures on every
+    // reattachment. Encode the transformed curves once, off the UI thread.
+    // Keep the lifetime tied to the renderer's bounded cache, including slices.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Task<ChatSvg>, Task<ChatSvg>> Paths = new();
+
+    internal static Task<ChatSvg> ForDocument(Task<ChatSvg> render) =>
+        Paths.GetValue(render, static task => Task.Run(async () =>
+        {
+            var svg = await task.ConfigureAwait(false);
+            // A glyph can occur in many positions and also in the line-break
+            // slices. Decode each distinct outline just once for this formula.
+            var outlines = new Dictionary<Geometry, PathGeometry>();
+            return svg with
+            {
+                Geometry = Encode(svg.Geometry, outlines),
+                InlineSlices = svg.InlineSlices.Select(s => s with { Geometry = Encode(s.Geometry, outlines) }).ToArray()
+            };
+        }));
+
+    private static Geometry Encode(Geometry source, Dictionary<Geometry, PathGeometry> outlines)
+    {
+        if (source is not GeometryGroup { FillRule: FillRule.Nonzero }) return source;
+        var stream = new StreamGeometry { FillRule = FillRule.Nonzero };
+        using (var data = stream.Open())
+            if (!Write(source, Matrix.Identity, data, outlines)) return source;
+        stream.Freeze();
+        return stream;
+    }
+
+    private static bool Write(Geometry node, Matrix parent, StreamGeometryContext data,
+        Dictionary<Geometry, PathGeometry> outlines)
+    {
+        if (node is GeometryGroup group)
+        {
+            var next = group.Transform.Value * parent;
+            foreach (var child in group.Children)
+                if (!Write(child, next, data, outlines)) return false;
+            return true;
+        }
+
+        if (!outlines.TryGetValue(node, out var path))
+            outlines.Add(node, path = PathGeometry.CreateFromGeometry(node));
+        var matrix = path.Transform.Value * parent;
+        Point Map(Point point) => matrix.Transform(point);
+        foreach (var figure in path.Figures)
+        {
+            data.BeginFigure(Map(figure.StartPoint), figure.IsFilled, figure.IsClosed);
+            foreach (var segment in figure.Segments)
+            {
+                var stroke = segment.IsStroked;
+                var smooth = segment.IsSmoothJoin;
+                switch (segment)
+                {
+                    case LineSegment l: data.LineTo(Map(l.Point), stroke, smooth); break;
+                    case BezierSegment b: data.BezierTo(Map(b.Point1), Map(b.Point2), Map(b.Point3), stroke, smooth); break;
+                    case QuadraticBezierSegment q: data.QuadraticBezierTo(Map(q.Point1), Map(q.Point2), stroke, smooth); break;
+                    case PolyLineSegment l:
+                        foreach (var p in l.Points) data.LineTo(Map(p), stroke, smooth);
+                        break;
+                    case PolyBezierSegment b:
+                        var points = b.Points;
+                        for (var i = 0; i < points.Count; i += 3)
+                            data.BezierTo(Map(points[i]), Map(points[i + 1]), Map(points[i + 2]), stroke, smooth);
+                        break;
+                    case PolyQuadraticBezierSegment q:
+                        var pairs = q.Points;
+                        for (var i = 0; i < pairs.Count; i += 2)
+                            data.QuadraticBezierTo(Map(pairs[i]), Map(pairs[i + 1]), stroke, smooth);
+                        break;
+                    // Preserve the original geometry for unsupported SVG segments.
+                    default: return false;
+                }
+            }
+        }
+        return true;
+    }
+
     internal static ChatSvg Read(string path)
     {
         using var reader = XmlReader.Create(path, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 4_000_000 });

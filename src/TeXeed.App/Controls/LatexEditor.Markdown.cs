@@ -1882,7 +1882,7 @@ public sealed partial class LatexEditor
         private ChatFormula Formula(string source, bool display, ChatSvg? asset = null)
         {
             var formula = new ChatFormula(source, display, asset: asset,
-                joinBatch: display || asset != null ? null : _joinBatch ??= JoinFormulaBatch);
+                joinBatch: display || asset != null ? null : _joinBatch ??= JoinFormulaBatch, document: true);
             if (display) formula.HorizontalAlignment = HorizontalAlignment.Center;
             TextElement.SetFontSize(formula, VisualSize);
             formula.SetResourceReference(TextElement.ForegroundProperty, "EditorForeground");

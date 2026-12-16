@@ -1148,8 +1148,67 @@ internal static partial class Program
         Console.WriteLine("PASS: normal and wide tables reuse detached layout and accept editing.");
     }
 
+    private static void CheckMarkdownFormulaInk(ChatSvg svg, ChatSvg encoded, bool display, int slice)
+    {
+        foreach (var scale in new[] { 1, 2 })
+        {
+            (Size Size, double Baseline, byte[] Pixels) Render(bool useEncoded)
+            {
+                var formula = new ChatFormula("test", display, asset: useEncoded ? encoded : svg);
+                if (slice >= 0) formula.SetInlineSlice(slice);
+                System.Windows.Documents.TextElement.SetFontSize(formula, 18);
+                System.Windows.Documents.TextElement.SetForeground(formula,
+                    scale == 1 ? System.Windows.Media.Brushes.Black : System.Windows.Media.Brushes.White);
+                formula.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                var size = formula.DesiredSize;
+                formula.Arrange(new Rect(size));
+                var width = (int)Math.Ceiling(size.Width * scale);
+                var height = (int)Math.Ceiling(size.Height * scale);
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96 * scale, 96 * scale,
+                    System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(formula);
+                var pixels = new byte[width * height * 4];
+                bitmap.CopyPixels(pixels, width * 4, 0);
+                return (size, TextBlock.GetBaselineOffset(formula), pixels);
+            }
+            var reference = Render(false);
+            var current = Render(true);
+            if (current.Size != reference.Size || current.Baseline != reference.Baseline)
+                throw new Exception("SVG encoding changed the formula box");
+            var ink = 0L;
+            var error = 0L;
+            for (var i = 0; i < current.Pixels.Length; i++)
+            {
+                ink += reference.Pixels[i];
+                error += Math.Abs(current.Pixels[i] - reference.Pixels[i]);
+            }
+            Console.WriteLine($"SVG ink display={display} slice={slice} scale={scale} ink={ink} difference={error}");
+            if (ink == 0 || error > ink / 1000) throw new Exception("SVG encoding differs from direct vector rendering");
+        }
+    }
+
     private static async Task CheckLongMarkdownFormulasAsync(MainWindow window, string output)
     {
+        var nested = ChatSvg.Read(System.Xml.Linq.XElement.Parse("""
+            <svg viewBox="0 0 40 18">
+              <defs>
+                <path id="a" d="M0 0 L4 0 L4 3 Q2 5 0 3 Z" />
+                <use id="b" href="#a" transform="scale(0.5)" />
+              </defs>
+              <g transform="translate(2 3) scale(1.5)">
+                <use href="#a" x="1" y="2" />
+                <use href="#a" x="6" y="2" />
+                <use href="#b" x="12" y="2" />
+                <rect x="0" y="7" width="18" height="0.25" />
+              </g>
+            </svg>
+            """), "nested.svg");
+        var task = Task.FromResult(nested);
+        var encoded = await ChatSvg.ForDocument(task);
+        if (encoded.Geometry is not System.Windows.Media.StreamGeometry { IsFrozen: true } ||
+            !ReferenceEquals(encoded, await ChatSvg.ForDocument(task)))
+            throw new Exception("Document formula did not reuse its frozen path");
+        CheckMarkdownFormulaInk(nested, encoded, false, -1);
         var path = Path.Combine(output, "long.md");
         var sum = string.Join("+", Enumerable.Range(1, 32).Select(i => $"a_{{{i}}}^2"));
         var text = "开头\r\n\r\n前文 $" + sum + "$ 后文\r\n\r\n$$\r\n" + sum + "\r\n$$\r\n\r\n结束";
@@ -1168,6 +1227,15 @@ internal static partial class Program
         if (parts.Length < 2 || line.TextLines.Count < 2 || parts.Sum(p => p.DocumentLength) != sum.Length + 2)
             throw new Exception($"Inline wrap failed: {parts.Length} pieces, {line.TextLines.Count} lines. {errors}");
         var display = Descendants<ChatFormulaHost>(editor).Single();
+        if (display.Formula.Asset is not { Geometry: System.Windows.Media.StreamGeometry } svg)
+            throw new Exception("Missing display SVG");
+        CheckMarkdownFormulaInk(await ChatTexRenderer.RenderAsync(sum, true), svg, true, -1);
+        var inline = Descendants<ChatFormula>(editor).First(f => f.Asset?.InlineSlices.Count > 1);
+        var reference = await ChatTexRenderer.RenderAsync(sum, false);
+        var slices = inline.Asset!;
+        CheckMarkdownFormulaInk(reference, slices, false, -1);
+        foreach (var i in new[] { 0, slices.InlineSlices.Count / 2, slices.InlineSlices.Count - 1 })
+            CheckMarkdownFormulaInk(reference, slices, false, i);
         if (display.Child is not ScrollViewer { ScrollableWidth: > 0 } viewer) throw new Exception("Display overflow: " + errors);
         foreach (var right in new[] { false, true })
         {

@@ -14,6 +14,7 @@ internal static partial class Program
         {
             index++;
             var bytes = File.ReadAllBytes(path);
+            var allocated = GC.GetTotalAllocatedBytes(true);
             await CallAsync(window, "OpenAsync", path);
             var editor = (LatexEditor)window.FindName("Editor");
             window.Activate();
@@ -32,6 +33,18 @@ internal static partial class Program
                 Console.WriteLine($"Error: {f.Source[..Math.Min(f.Source.Length, 64)]} => {f.Error![..Math.Min(f.Error!.Length, 100)]}");
             if (all.Any(f => f.Error != null)) throw new Exception("Sample formulas failed to render");
             await WaitForMarkdownAssetsAsync(window, editor);
+            var coldBytes = GC.GetTotalAllocatedBytes(true) - allocated;
+            int VisibleCount() => Descendants<System.Windows.FrameworkElement>(editor)
+                .Count(e => e.IsVisible && !VisibleBounds(e, window).IsEmpty);
+            Console.WriteLine($"Sample {index} cold bytes={coldBytes} visible={VisibleCount()}");
+            if (Environment.GetEnvironmentVariable("TEXEED_MARKDOWN_REPEAT_WHEEL") == "1")
+            {
+                allocated = GC.GetTotalAllocatedBytes(true);
+                await CheckSampleWheelAsync(window, editor, Path.Combine(output, $"warm-{index}.csv"));
+                await WaitForMarkdownAssetsAsync(window, editor);
+                var warmBytes = GC.GetTotalAllocatedBytes(true) - allocated;
+                Console.WriteLine($"Sample {index} warm bytes={warmBytes} visible={VisibleCount()}");
+            }
             Capture(window, Path.Combine(output, $"sample-{index}.png"));
             foreach (var image in layout.Blocks.Where(i => i.Kind == MarkdownBlockKind.Image))
             {

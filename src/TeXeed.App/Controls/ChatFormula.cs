@@ -27,20 +27,21 @@ internal sealed class ChatFormula : FrameworkElement
         TextElement.FontSizeProperty.OverrideMetadata(typeof(ChatFormula),
             new FrameworkPropertyMetadata(15d, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
     }
-    internal ChatFormula(string source, bool display, Action? layoutChanged = null, ChatSvg? asset = null, Func<Task>? joinBatch = null)
+    internal ChatFormula(string source, bool display, Action? layoutChanged = null, ChatSvg? asset = null, Func<Task>? joinBatch = null, bool document = false)
     {
         Source = source; _display = display; _layoutChanged = layoutChanged;
         ToolTip = "LaTeX 排版中…\n" + source;
         System.Windows.Automation.AutomationProperties.SetName(this, source);
         _svg = asset;
         if (asset is not null) { ToolTip = Source; RenderTask = Task.CompletedTask; }
-        else RenderTask = LoadAsync(joinBatch);
+        else RenderTask = LoadAsync(joinBatch, document);
     }
-    private async Task LoadAsync(Func<Task>? joinBatch)
+    private async Task LoadAsync(Func<Task>? joinBatch, bool document)
     {
         try
         {
             var render = ChatTexRenderer.RenderAsync(Source, _display);
+            if (document) render = ChatSvg.ForDocument(render);
             var pending = !render.IsCompleted;
             var asset = await render;
             if (pending && joinBatch != null) await joinBatch();
