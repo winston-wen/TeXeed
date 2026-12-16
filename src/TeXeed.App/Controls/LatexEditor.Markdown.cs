@@ -152,7 +152,8 @@ public sealed partial class LatexEditor
                 return;
             }
             if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None &&
-                (_markdown?.TryInsertOutsideBlock("") == true || _markdown?.TryInsertFence() == true))
+                (_markdown?.TryInsertOutsideBlock("") == true || _markdown?.TryInsertFence() == true ||
+                 _markdown?.TrySplitInlineCode() == true))
             {
                 e.Handled = true;
                 return;

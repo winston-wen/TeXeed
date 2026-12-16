@@ -836,10 +836,72 @@ internal static partial class Program
         Console.WriteLine("PASS: empty prose pairs, skip, Backspace, Delete, URL entry, escapes, code, math, rapid input and undo.");
     }
 
+    private static async Task CheckInlineCodeBreaksAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        var area = editor.TextArea;
+        // Bars mark the caret or the two selection boundaries.
+        async Task Check(string before, string after, bool backwards = false, string nl = "\r\n")
+        {
+            var first = before.IndexOf('|');
+            var last = Math.Max(first, before.LastIndexOf('|') - 1);
+            var source = before.Replace("|", "") + nl + nl + "尾段";
+            var result = after.Replace("\n", nl) + nl + nl + "尾段";
+            var caret = result.IndexOf('|');
+            var split = result.Remove(caret, 1);
+            editor.Text = source;
+            Keyboard.Focus(area);
+            area.Caret.Offset = backwards ? first : last;
+            area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, backwards ? last : first, area.Caret.Offset);
+            await SettleMarkdownAsync(window, editor);
+            if (!area.IsKeyboardFocused || editor.SelectedText != source[first..last]) throw new Exception("Code selection lost");
+            await SendMarkdownArrow(window, editor, Key.Enter);
+            if (editor.Text != split || editor.SelectionLength != 0 || editor.CaretOffset != caret)
+                throw new Exception($"Code Enter {before} gave {editor.Text} at {editor.CaretOffset}, expected {result}");
+            if (before == "甲 `be|ta` 乙") Capture(window, Path.Combine(output, "inline-code-enter.png"));
+            SendUnicodeInput(GetFocus(), 0x0102, 'Z', 1);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != split.Insert(caret, "Z") || !editor.Undo() || editor.Text != split ||
+                !editor.Undo() || editor.Text != source)
+                throw new Exception("Typing or undo after splitting inline code failed for " + before);
+            await SettleMarkdownAsync(window, editor);
+        }
+
+        await Check("甲 `be|ta` 乙", "甲 `be`\n\n`|ta` 乙");
+        await Check("`be|ta`", "`be`\n\n`|ta`", nl: "\n");
+        await Check("A `|beta` B", "A \n\n|`beta` B");
+        await Check("A `beta|` B", "A `beta`\n\n| B");
+        await Check("A `|beta|` B", "A \n\n| B", backwards: true);
+        await Check("A `|be|ta` B", "A \n\n`|ta` B");
+        await Check("A `be|ta|` B", "A `be`\n\n| B");
+        foreach (var backwards in new[] { false, true })
+            await Check("A `b|et|a` B", "A `b`\n\n`|a` B", backwards);
+        await Check("甲 ``ab|`cd`` 乙", "甲 ``ab``\n\n`` |`cd `` 乙");
+        await Check("甲 ``ab`|cd`` 乙", "甲 `` ab` ``\n\n``|cd`` 乙");
+        await Check("A **`be|ta`** B", "A **`be`**\n\n**`|ta`** B");
+        await Check("A [`be|ta`](demo.md) B", "A [`be`](demo.md)\n\n[`|ta`](demo.md) B");
+        await Check("> > 甲 `be|ta`", "> > 甲 `be`\n> >\n> > `|ta`");
+        await Check("9. A `be|ta`", "9. A `be`\n10. `|ta`");
+        await Check("> - [x] A `b|et|a`", "> - [x] A `b`\n> - [ ] `|a`", backwards: true);
+        var tail = "\r\n\r\n" + new string('春', 16300);
+        const string row = "> - [x] A **`beta`** B";
+        editor.Text = row + tail;
+        Keyboard.Focus(area);
+        editor.Select(row.IndexOf("ta", StringComparison.Ordinal), 0);
+        await SettleMarkdownAsync(window, editor);
+        // Keep the keystrokes together while the new layout is still pending.
+        SendUnicodeInput(GetFocus(), 0x0102, 'K', 1);
+        await SendMarkdownArrow(window, editor, Key.Enter);
+        const string head = "> - [x] A **`beK`**\r\n> - [ ] **`";
+        if (editor.Text != head + "ta`** B" + tail || editor.CaretOffset != head.Length)
+            throw new Exception("Fast inline code Enter used stale positions: " + editor.Text[..50]);
+        Console.WriteLine("PASS: inline code Enter, delimiters, selection, wrappers, quotes, lists, input and undo.");
+    }
+
     private static async Task CheckParagraphGapsAsync(MainWindow window, LatexEditor editor, string output)
     {
         var original = editor.Text;
         await CheckSelectedProseAsync(window, editor, output);
+        await CheckInlineCodeBreaksAsync(window, editor, output);
         await CheckProsePairsAsync(window, editor, output);
         var view = editor.TextArea.TextView;
         foreach (var nl in new[] { "\r\n", "\n" })

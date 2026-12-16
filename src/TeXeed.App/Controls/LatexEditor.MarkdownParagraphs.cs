@@ -8,6 +8,123 @@ public sealed partial class LatexEditor
 {
     private sealed partial class MarkdownPresentation
     {
+        internal bool TrySplitInlineCode()
+        {
+            if (_editor.IsReadOnly || _editor.HasMultipleCarets ||
+                _editor.TextArea.Selection is RectangleSelection) return false;
+            var length = _editor.SelectionLength;
+            var start = length == 0 ? _editor.CaretOffset : _editor.SelectionStart;
+            var line = _document.GetLineByOffset(start);
+            if (!_lines.TryGetValue(line, out var info) || info.Code || info.Rich != null ||
+                start + length > line.EndOffset) return false;
+            var from = start - info.OffsetDelta;
+            var growth = line.Length - (info.LayoutEnd - info.LayoutOffset);
+            foreach (var span in info.Inlines)
+            {
+                if (span.Start > from) break;
+                if (span.Kind != MarkdownInlineKind.Code || span.End + growth < from + length ||
+                    span.RevealStart < info.LayoutOffset || span.RevealStart + span.RevealLength > info.LayoutEnd) continue;
+                if (!Current && !PendingCodeInput(span.Start + info.OffsetDelta, span.Length, growth)) continue;
+                return SplitCodeSpan(info, span, from, from + length, growth);
+            }
+            return false;
+        }
+
+        // Enter can arrive before a long document has parsed the previous
+        // keystrokes. Reuse the delimiters only for edits inside this one span.
+        private bool PendingCodeInput(int start, int length, int growth)
+        {
+            if (_layoutVersion == null) return false;
+            var end = start + length;
+            foreach (var edit in _layoutVersion.GetChangesTo(_document.Version))
+            {
+                if (edit.Offset < start || edit.Offset + edit.RemovalLength > end ||
+                    edit.InsertedText.Text.AsSpan().IndexOfAny('\r', '\n', '`') >= 0 ||
+                    edit.RemovedText.Text.AsSpan().IndexOfAny('\r', '\n', '`') >= 0) return false;
+                end += edit.InsertionLength - edit.RemovalLength;
+            }
+            return end == start + length + growth && end > start &&
+                _document.GetCharAt(start) != '`' && _document.GetCharAt(end - 1) != '`';
+        }
+
+        private bool SplitCodeSpan(LineDecoration info, MarkdownInlineDecoration code, int from, int to, int growth)
+        {
+            var delta = info.OffsetDelta;
+            var open = code.RevealStart;
+            var end = open + code.RevealLength;
+            var fence = _document.GetText(open + delta, code.Start - open);
+            var left = from > code.Start;
+            var right = to < code.End + growth;
+            var atStart = !left && from == to;
+            var close = left ? fence : "";
+            var reopen = right ? fence : "";
+            if (!left) from = open;
+            if (!right) to = end + growth;
+
+            // A literal backtick touching its new delimiter would change the
+            // length of the run. Code spans discard one paired padding space.
+            var padLeft = left && _document.GetCharAt(from + delta - 1) == '`';
+            var padRight = right && _document.GetCharAt(to + delta) == '`';
+            if (padLeft) close = " " + close;
+            if (padRight) reopen += " ";
+
+            // Close enclosing emphasis and links inside out. Reuse the exact
+            // source, including a link's destination, title or reference label.
+            var spans = info.Inlines;
+            for (var i = spans.Length - 1; i >= 0; i--)
+            {
+                var outer = spans[i];
+                if (outer.Kind != MarkdownInlineKind.Hidden || outer.Start != outer.RevealStart ||
+                    outer.End > open || outer.Start < info.LayoutOffset) continue;
+                var limit = outer.Start + outer.RevealLength;
+                if (limit <= end || limit > info.LayoutEnd) continue;
+                foreach (var last in spans[(i + 1)..])
+                {
+                    if (last.Start < end || last.Kind != MarkdownInlineKind.Hidden ||
+                        last.RevealStart != outer.Start || last.End != limit) continue;
+                    if (outer.End == from) from = outer.Start;
+                    else close += _document.GetText(last.Start + delta + growth, last.Length);
+                    if (last.Start + growth == to) to = limit + growth;
+                    else reopen = _document.GetText(outer.Start + delta, outer.Length) + reopen;
+                    break;
+                }
+            }
+
+            var breakText = CodeParagraphBreak(info);
+            var start = from + delta;
+            if (!_editor.CanReplaceRange(start, to - from, true) ||
+                padLeft && !_editor.CanReplaceRange(code.Start + delta, 0, true) ||
+                padRight && !_editor.CanReplaceRange(code.End + delta + growth, 0, true)) return false;
+            using (_document.RunUpdate())
+            {
+                if (padRight) _document.Insert(code.End + delta + growth, " ");
+                _document.Replace(start, to - from, close + breakText + reopen);
+                if (padLeft) _document.Insert(code.Start + delta, " ");
+            }
+            _editor.TextArea.ClearSelection();
+            _editor.CaretOffset = start + (padLeft ? 1 : 0) + close.Length + breakText.Length +
+                (atStart ? 0 : reopen.Length);
+            _editor.TextArea.Caret.BringCaretToView();
+            return true;
+        }
+
+        private string CodeParagraphBreak(LineDecoration info)
+        {
+            var newline = TextUtilities.GetNewLineFromDocument(_document, info.Line.LineNumber);
+            if (info.QuoteDepth == 0 && info.ListDepth == 0) return newline + newline;
+            var text = _document.GetText(info.Line);
+            var prefix = QuotePrefixLength(text, info.QuoteDepth);
+            var quote = text[..prefix];
+            if (quote.EndsWith('>')) quote += " ";
+            // A list inside a quote can share its line with the quote prefix
+            // without having a separate top-level list decoration.
+            var content = text[prefix..];
+            var item = ItemPrefix.Match(content);
+            if (item.Success) return newline + quote + NextItemPrefix(content, item);
+            if (info.ListDepth > 0) quote += LeadingWhitespace(content);
+            return newline + quote.TrimEnd() + newline + quote;
+        }
+
         private bool IsProseSelection(DocumentLine line, int start, int length, bool split)
         {
             if (!Current || start + length > line.EndOffset ||

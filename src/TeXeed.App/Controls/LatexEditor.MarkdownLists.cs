@@ -17,6 +17,14 @@ public sealed partial class LatexEditor
             @"^(?<indent> *)(?<marker>[-+*]|[0-9]{1,9}[.)])(?:[ \t]+|$)(?:\[(?<check>[ xX])\](?:[ \t]+|$))?",
             RegexOptions.CultureInvariant);
 
+        private static string NextItemPrefix(string text, Match match)
+        {
+            var marker = match.Groups["marker"].Value;
+            var task = marker.Length == 1 && match.Groups["check"].Success;
+            return text[..match.Groups["indent"].Length] + (marker.Length > 1 ? NextNumber(marker) : marker) +
+                (task ? " [ ] " : " ");
+        }
+
         internal bool TryListKey(Key key, ModifierKeys modifiers)
         {
             if (_editor.SelectionLength != 0 || _editor.HasMultipleCarets ||
@@ -75,9 +83,6 @@ public sealed partial class LatexEditor
             var match = ItemPrefix.Match(text);
             if (!match.Success) return false;
             if (info is { Code: true } or { Rich: not null } or { Heading: > 0 }) return false;
-            var indent = match.Groups["indent"].Length;
-            var marker = match.Groups["marker"].Value;
-            var task = marker.Length == 1 && match.Groups["check"].Success;
             if (key == Key.Enter)
             {
                 if (match.Length == text.Length)
@@ -88,18 +93,15 @@ public sealed partial class LatexEditor
                 else
                 {
                     if (offset < line.Offset + match.Length) return false;
-                    if (marker.Length > 1)
-                    {
-                        marker = NextNumber(marker);
-                    }
-                    var prefix = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber) +
-                        text[..indent] + marker + (task ? " [ ] " : " ");
+                    var prefix = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber) + NextItemPrefix(text, match);
                     _document.Insert(offset, prefix);
                     _editor.CaretOffset = offset + prefix.Length;
                 }
             }
             else
             {
+                var indent = match.Groups["indent"].Length;
+                var marker = match.Groups["marker"].Value;
                 var outdent = modifiers == ModifierKeys.Shift;
                 var target = indent;
                 var newMarker = marker;
