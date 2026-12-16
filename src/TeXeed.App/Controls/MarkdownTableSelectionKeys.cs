@@ -71,6 +71,7 @@ internal sealed partial class MarkdownTableEditor
             key is Key.Left or Key.Right && modifiers is ModifierKeys.Shift or (ModifierKeys.Control | ModifierKeys.Shift));
         if (shiftVertical && (_farProse ?? (_prose is { FromProse: false } ? _prose : null)) is { } moving)
         {
+            moving.AtTableEdge = false;
             MoveInProse(current, input, moving, key == Key.Up);
             return true;
         }
@@ -107,6 +108,14 @@ internal sealed partial class MarkdownTableEditor
             }
             if (modifiers == ModifierKeys.Shift || modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
             {
+                // In a list or quote the table edge and the paragraph break
+                // are separate keyboard stops, even at the same source offset.
+                if (prose.Nested && prose.Offset == prose.Edge && modifiers == ModifierKeys.Shift &&
+                    towards == prose.AtTableEdge)
+                {
+                    prose.AtTableEdge = !towards;
+                    return true;
+                }
                 if (!towards && prose.Offset == prose.Edge)
                 {
                     ReleaseProse();
@@ -253,6 +262,7 @@ internal sealed partial class MarkdownTableEditor
                 if (AdjacentProse?.Invoke(backward) is { } outside)
                 {
                     var preferred = _verticalX;
+                    outside.AtTableEdge = outside.Nested && !vertical && !word;
                     ExtendIntoProse(input, a, anchor, outside, EntryOffset(outside, vertical));
                     _verticalX = preferred;
                 }
@@ -352,6 +362,8 @@ internal sealed partial class MarkdownTableEditor
         internal string Text { get; set; } = InitialText;
         internal int Row { get; set; }
         internal int? Entry { get; set; }
+        internal bool Nested { get; init; }
+        internal bool AtTableEdge { get; set; }
         internal bool FromProse { get; set; }
         internal int Position => Start + Offset;
         internal int Edge => InitialStart + (Before ? InitialText.Length : 0) - Start;

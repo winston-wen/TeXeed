@@ -375,7 +375,7 @@ internal sealed partial class MarkdownTableEditor
     private void ReplaceRange(string value)
     {
         if (_selection is not { } range) return;
-        var prose = _prose;
+        var prose = _prose is { AtTableEdge: true } ? null : _prose;
         if (prose != null && _farProse is { } far)
         {
             CancelTracking();
@@ -419,7 +419,7 @@ internal sealed partial class MarkdownTableEditor
         {
             e.Handled = true;
             var (text, html) = _layout.SelectedContent(range);
-            if (_prose is { } outside)
+            if (_prose is { AtTableEdge: false } outside)
             {
                 html = null;
                 text = outside.Before ? outside.SelectedText + "\r\n" + text : text + "\r\n" + outside.SelectedText;
