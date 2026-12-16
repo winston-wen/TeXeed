@@ -81,6 +81,8 @@ public sealed partial class MarkdownView
 
     private bool _renderCellBreaks, _renderDocumentCell, _renderCellUnderlines;
 
+    private static readonly FontFamily ReturnSignFont = new("Segoe UI Symbol");
+
     private void AddCellLiteral(InlineCollection target, string text, bool escaped)
     {
         var start = 0;
@@ -88,7 +90,14 @@ public sealed partial class MarkdownView
         {
             if (escaped && match.Index == 0) continue;
             if (match.Index > start) AddFormText(target, text[start..match.Index]);
-            var marker = new Run(match.Value);
+            // Keep the return sign with the preceding character in a narrow column.
+            var marker = new Run("\u202f↵")
+            {
+                FontFamily = ReturnSignFont,
+                FontSize = FontSize * .88,
+                FontWeight = FontWeights.Normal,
+                FontStyle = FontStyles.Normal
+            };
             marker.SetResourceReference(TextElement.ForegroundProperty, "Muted");
             target.Add(marker);
             target.Add(new LineBreak());

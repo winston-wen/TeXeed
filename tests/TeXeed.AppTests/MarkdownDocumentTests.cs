@@ -888,7 +888,31 @@ internal static partial class Program
         if (rich.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().SelectMany(p => p.Inlines)
                 .OfType<System.Windows.Documents.LineBreak>().Count() != 1)
             throw new Exception("Preview did not render the cell break");
+        var marker = rich.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().SelectMany(p => p.Inlines)
+            .OfType<System.Windows.Documents.Run>().Single(r => r.Text.Contains('↵'));
+        if (marker.FontSize >= rich.FontSize || marker.Text.Contains('<'))
+            throw new Exception("Expected a compact return sign");
         Capture(window, Path.Combine(output, "cell-break-reading.png"));
+        var face = new Typeface(rich.FontFamily, rich.FontStyle, rich.FontWeight, rich.FontStretch);
+        const string firstLine = "非密码学随机源的输出";
+        const string secondLine = "详见“黑名单随机源”";
+        rich.Width = rich.FontSize * 11.5 + 10;
+        rich.HorizontalAlignment = HorizontalAlignment.Left;
+        foreach (var tag in new[] { "<br />", "<br>", "<br/>", "<BR />" })
+        {
+            rich.RenderTableCell(firstLine + tag + secondLine, TextAlignment.Left, face, rich.FontSize);
+            await SettleMarkdownAsync(window, editor);
+            var runs = rich.Document.Blocks.OfType<System.Windows.Documents.Paragraph>().SelectMany(p => p.Inlines)
+                .OfType<System.Windows.Documents.Run>().ToArray();
+            if (string.Concat(runs.Select(r => r.Text)).Replace("\u202f", "") != firstLine + "↵" + secondLine ||
+                Math.Abs(breakCell.ActualHeight - activeHeight) > 1)
+                throw new Exception($"Extra line for {tag}: {breakCell.ActualHeight} vs {activeHeight}");
+            if (tag == "<br />") Capture(window, Path.Combine(output, "cell-return-narrow.png"));
+        }
+        rich.ClearValue(FrameworkElement.WidthProperty);
+        rich.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
+        rich.RenderTableCell("纸<br />笔", TextAlignment.Left, face, rich.FontSize);
+        await SettleMarkdownAsync(window, editor);
         multiline = await ActivateCellAsync(firstTable, 1, 0);
         if (multiline.LineCount != 2) throw new Exception("Cell lost its second line on reentry");
         multiline.Select(9, 0);
