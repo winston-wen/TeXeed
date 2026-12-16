@@ -183,6 +183,7 @@ internal static partial class Program
                     await CheckVerticalTableSelectionAsync(window, output);
                     await CheckQuotedTablesAsync(window, output);
                     await CheckQuotedPicturesAsync(window, output);
+                    await CheckMarkdownHtmlPasteAsync(window, output);
                     await CheckNestedTableSelectionAsync(window, output);
                     await CheckTableBoundaryAsync(window, output, vertical: true);
                     await CheckTableBoundaryAsync(window, output, multiple: true);

@@ -1,8 +1,5 @@
 using System.IO;
-using System.Net;
 using System.Runtime.InteropServices;
-using System.Text;
-using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
@@ -32,8 +29,13 @@ public sealed partial class LatexEditor
         // without opening the clipboard or requesting delayed bitmap data.
         CommandManager.AddPreviewCanExecuteHandler(this, (_, e) =>
         {
-            if (e.Command != ApplicationCommands.Paste || !MarkdownPasteTarget) return;
-            if (e.Parameter is IDataObject || HasPictureFormat())
+            if (e.Command != ApplicationCommands.Paste) return;
+            if (e.Parameter is IDataObject)
+            {
+                e.CanExecute = MarkdownPasteTarget;
+                e.Handled = true;
+            }
+            else if (MarkdownPasteTarget && HasPictureFormat())
             {
                 e.CanExecute = true;
                 e.Handled = true;
@@ -41,8 +43,16 @@ public sealed partial class LatexEditor
         });
         CommandManager.AddPreviewExecutedHandler(this, (_, e) =>
         {
-            if (e.Command == ApplicationCommands.Paste && MarkdownPasteTarget && (e.Parameter is IDataObject || HasPictureFormat()))
-                e.Handled = PasteMarkdownImage(e.Parameter as IDataObject);
+            if (e.Command != ApplicationCommands.Paste) return;
+            // An explicit data object owns the entire command. AvalonEdit's
+            // default handler would read the system clipboard a second time.
+            if (e.Parameter is IDataObject data)
+            {
+                e.Handled = true;
+                PasteMarkdownImage(data);
+            }
+            else if (e.Parameter == null && MarkdownPasteTarget && HasPictureFormat())
+                e.Handled = PasteMarkdownImage();
         });
 
         static bool HasPictureFormat() => Available(DataFormats.FileDrop) || Available(DataFormats.Bitmap) ||
@@ -77,9 +87,14 @@ public sealed partial class LatexEditor
             {
                 if (data.GetData(DataFormats.Html, false) is string html)
                 {
-                    markdown = HtmlPictures(html);
-                    if (markdown == null && (data.GetDataPresent(DataFormats.UnicodeText) || data.GetDataPresent(DataFormats.Text)))
-                        return false;
+                    var hasText = data.GetDataPresent(DataFormats.UnicodeText) || data.GetDataPresent(DataFormats.Text);
+                    markdown = ReadMarkdownHtml(html, hasText, out var mixed);
+                    if (markdown == null && hasText) return false;
+                    if (markdown == null && mixed)
+                    {
+                        MarkdownPasteFailed?.Invoke("无法完整粘贴这段图文。请分开复制文字和图片。");
+                        return true;
+                    }
                 }
                 if (markdown == null)
                 {
@@ -96,6 +111,8 @@ public sealed partial class LatexEditor
             if (!MarkdownPasteTarget || Document != document || document.Version != version || file != CurrentFilePath ||
                 SelectionStart != start || SelectionLength != length || !CanReplaceRange(start, length, true)) return true;
             markdown ??= SavePastedImage(file, bitmap!);
+            if (markdown.Contains('\n'))
+                markdown = markdown.ReplaceLineEndings(TextUtilities.GetNewLineFromDocument(document, document.GetLineByOffset(start).LineNumber));
             if (_markdown?.TryInsertOutsideBlock(markdown) != true)
                 TextArea.Selection.ReplaceSelectionWithText(markdown);
             TextArea.Caret.BringCaretToView();
@@ -128,41 +145,6 @@ public sealed partial class LatexEditor
             throw;
         }
         return $"![图片](assets/{name})";
-    }
-
-    [GeneratedRegex("""\s+(?<name>[^\s=/>]+)(?:\s*=\s*(?:"(?<value>[^"]*)"|'(?<value>[^']*)'|(?<value>[^\s>]+)))?""",
-        RegexOptions.NonBacktracking)]
-    private static partial Regex PictureAttributes();
-
-    private static string? HtmlPictures(string html)
-    {
-        if (html.Length > 4_000_000 || !html.Contains("<img", StringComparison.OrdinalIgnoreCase)) return null;
-        var start = html.IndexOf("<!--StartFragment-->", StringComparison.OrdinalIgnoreCase);
-        var end = html.LastIndexOf("<!--EndFragment-->", StringComparison.OrdinalIgnoreCase);
-        if (start >= 0 && end > start) html = html[start..end];
-        var output = new StringBuilder();
-        foreach (var match in MarkdownTableClipboard.Tokens().EnumerateMatches(html))
-        {
-            var token = html.AsSpan(match.Index, match.Length);
-            if (token.Trim().IsEmpty || token.StartsWith("<!--")) continue;
-            if (token.Length < 3 || token[0] != '<' || token[^1] != '>') return null;
-            var tag = token[1..^1].TrimEnd('/');
-            var space = tag.IndexOfAny(" \t\r\n");
-            var name = (space < 0 ? tag : tag[..space]).ToString().ToLowerInvariant();
-            if (name is "html" or "/html" or "body" or "/body" or "span" or "/span" or "p" or "/p" or "div" or "/div") continue;
-            if (name != "img" || space < 0) return null;
-            string? src = null, alt = null;
-            foreach (Match attribute in PictureAttributes().Matches(tag[space..].ToString()))
-            {
-                var key = attribute.Groups["name"].Value;
-                if (key.Equals("src", StringComparison.OrdinalIgnoreCase)) src = WebUtility.HtmlDecode(attribute.Groups["value"].Value);
-                if (key.Equals("alt", StringComparison.OrdinalIgnoreCase)) alt = WebUtility.HtmlDecode(attribute.Groups["value"].Value);
-            }
-            if (!Uri.TryCreate(src, UriKind.Absolute, out var uri) || !uri.IsFile || uri.IsUnc || uri.Host.Length != 0 ||
-                !IsLocalPicture(uri.LocalPath) || !File.Exists(uri.LocalPath)) return null;
-            output.Append(ImageReference(uri.LocalPath, alt?.ReplaceLineEndings(" ")));
-        }
-        return output.Length == 0 ? null : output.ToString();
     }
 
     private sealed partial class MarkdownPresentation
