@@ -42,6 +42,7 @@ public sealed partial class LatexEditor : TextEditor
     internal bool IsMarkdownSourceMode => CurrentFilePath is { } path && _sessions.TryGetValue(path, out var session) && session.MarkdownSourceMode;
     private bool IsLiveMarkdown => IsMarkdownDocument && !IsMarkdownSourceMode;
     partial void InitializeMarkdownEditing();
+    partial void DeferMarkdownLocation(ref bool defer);
     partial void RefreshMarkdownPresentation();
     partial void StopMarkdownPresentation();
     partial void RefreshMarkdownBlockAccess();
@@ -132,13 +133,20 @@ public sealed partial class LatexEditor : TextEditor
         };
         TextArea.Caret.PositionChanged += (_, _) =>
         {
-            if (!_changingDocument && CurrentLocation is { } location)
-                CursorLocationChanged?.Invoke(this, location);
+            if (_changingDocument) return;
+            var defer = false;
+            DeferMarkdownLocation(ref defer);
+            if (!defer) NotifyCursorLocation();
         };
         TextArea.TextEntering += OnTextEntering;
         TextArea.TextEntered += OnTextEntered;
         PreviewKeyDown += OnEditorKeyDown;
         Unloaded += (_, _) => CloseCompletion();
+    }
+
+    private void NotifyCursorLocation()
+    {
+        if (CurrentLocation is { } location) CursorLocationChanged?.Invoke(this, location);
     }
 
     public void SetProjectFiles(IEnumerable<ProjectFile> files) => _files = files.ToArray();

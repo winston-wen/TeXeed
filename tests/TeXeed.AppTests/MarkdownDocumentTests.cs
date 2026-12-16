@@ -734,6 +734,74 @@ internal static partial class Program
         Console.WriteLine("PASS: Enter over a prose selection, wrapping in either direction, inline source edits and undo.");
     }
 
+    private static async Task CheckInlineClickAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        const string prefix = "Intro\r\n\r\n";
+        var area = editor.TextArea;
+        var view = area.TextView;
+        Point At(int column) => view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(3, column + 1),
+            VisualYPosition.LineMiddle) - view.ScrollOffset;
+        async Task Click(string marked, bool right, bool open = false, bool twice = false)
+        {
+            var expected = prefix.Length + marked.IndexOf('|');
+            var row = marked.Replace("|", "");
+            var source = prefix + row + "\r\n\r\nEnd";
+            var first = row.IndexOf("Alpha", StringComparison.Ordinal);
+            editor.Text = source;
+            Keyboard.Focus(area);
+            editor.Select(open ? prefix.Length + first + 2 : 1, 0);
+            editor.ScrollToHome();
+            await SettleMarkdownAsync(window, editor);
+            var column = first + (right ? 4 : 0);
+            var width = At(column + 1).X - At(column).X;
+            if (width <= 0) throw new Exception($"Missing glyph in {marked}");
+            var point = At(column) + new Vector(width * (right ? .78 : .22), 0);
+            SourceLocation? reported = null;
+            void Observe(object? sender, SourceLocation location) => reported = location;
+            editor.CursorLocationChanged += Observe;
+            try
+            {
+                await MarkdownDragAsync(window, view, point, default, null);
+                await SettleMarkdownAsync(window, editor);
+            }
+            finally { editor.CursorLocationChanged -= Observe; }
+            if (reported == null || reported != editor.CurrentLocation)
+                throw new Exception($"Stale reported column after click in {marked}: {reported}");
+            if (!area.IsKeyboardFocused || editor.SelectionLength != 0 || editor.CaretOffset != expected)
+                throw new Exception($"Click in {marked} (open={open}) landed at {editor.CaretOffset - prefix.Length}");
+            if (row.StartsWith("[**", StringComparison.Ordinal))
+                Capture(window, Path.Combine(output, "nested-link-click.png"));
+            var edited = source.Insert(expected, "Z");
+            if (twice)
+            {
+                await MarkdownDragAsync(window, view, point, default, null);
+                await SettleMarkdownAsync(window, editor);
+                if (editor.SelectedText != "Alpha" || editor.SelectionStart != prefix.Length + first)
+                    throw new Exception($"Double click in {marked} selected [{editor.SelectedText}]");
+                edited = source.Replace("Alpha", "Z");
+            }
+            SendUnicodeInput(GetFocus(), 0x0102, 'Z', 1);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != edited || !editor.Undo() || editor.Text != source)
+                throw new Exception($"Typing or undo at {marked} changed the surrounding markup");
+            await SettleMarkdownAsync(window, editor);
+        }
+
+        await Click("A |`Alpha` B", false);
+        await Click("A [Alpha](demo.md)| B", true);
+        await Click("|**Alpha**", false);
+        await Click("[**Alpha**](demo.md)|", true);
+        await Click("A [Beta](demo.md)|[Alpha](next.md) B", false);
+        await Click("A **Alpha**|`next` B", true);
+        await Click("A `|Alpha` B", false, open: true);
+        await Click("A [Alpha|](demo.md) B", true, open: true);
+        await Click("## |Alpha", false);
+        await Click("A [**Alpha**](demo.md)| B", true, twice: true);
+        await Click("A |__Alpha__ B", false, twice: true);
+        await Click("A [Alpha](demo.md)| B", true, twice: true);
+        Console.WriteLine("PASS: single and double clicks on inline edges, adjacent links, headings, typing and undo.");
+    }
+
     private static async Task CheckProsePairsAsync(MainWindow window, LatexEditor editor, string output)
     {
         async Task Place(string marked)
@@ -968,6 +1036,7 @@ internal static partial class Program
     {
         var original = editor.Text;
         await CheckSelectedProseAsync(window, editor, output);
+        await CheckInlineClickAsync(window, editor, output);
         await CheckInlineBreaksAsync(window, editor, output);
         await CheckProsePairsAsync(window, editor, output);
         var view = editor.TextArea.TextView;
