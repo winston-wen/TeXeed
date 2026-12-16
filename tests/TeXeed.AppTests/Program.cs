@@ -175,6 +175,7 @@ internal static partial class Program
                     await CheckMarkdownDocumentAsync(window, output);
                     await CheckMarkdownProjectAsync(window, output);
                     await CheckDocumentCodeBlockAsync(window, output);
+                    await CheckNestedFencesAsync(window, output);
                     await CheckFormattedParagraphInputAsync(window, output);
                     await CheckTableCellShortcutsAsync(window, output);
                     await CheckTableWordSelectionAsync(window, output);

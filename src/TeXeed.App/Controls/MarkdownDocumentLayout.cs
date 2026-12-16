@@ -22,7 +22,7 @@ internal readonly record struct MarkdownInlineDecoration(int Start, int Length, 
 }
 
 internal readonly record struct MarkdownBlockDecoration(int Start, int Length, MarkdownBlockKind Kind,
-    int Level = 0, string? Value = null, string? EquationTag = null, bool OpenFence = false, bool Fenced = false, int PreviousListColumn = 0)
+    int Level = 0, string? Value = null, string? EquationTag = null, bool OpenFence = false, bool Fenced = false, int PreviousListColumn = 0, MarkdownFenceContainer? Container = null)
 {
     internal int End => Start + Length;
 }
@@ -414,16 +414,12 @@ internal sealed class MarkdownDocumentLayout
 
         private void AddCode(FencedCodeBlock fence, int start, int end)
         {
-            _blocks.Add(new(start, end - start, MarkdownBlockKind.Code, Value: fence.Info,
-                OpenFence: fence.ClosingFencedCharCount == 0, Fenced: true));
-            if (fence.ClosingFencedCharCount == 0) return;
-            AddInline(start, LineEnd(start), MarkdownInlineKind.Hidden);
-            var closingLine = LineStart(end - 1);
-            // Container prefixes (for example "> > ") precede the closer.
-            var closingMark = closingLine;
-            while (closingMark < end && source[closingMark] != fence.FencedChar) closingMark++;
-            if (closingLine > start && closingMark < end && source[closingMark] == fence.FencedChar)
-                AddInline(closingMark, end, MarkdownInlineKind.Hidden);
+            int first = LineStart(start);
+            int last = LineEnd(end);
+            var open = fence.ClosingFencedCharCount == 0;
+            var container = open ? null : new MarkdownFenceContainer(source.AsSpan(first, last - first), start - first);
+            _blocks.Add(new(first, last - first, MarkdownBlockKind.Code, fence.OpeningFencedCharCount, fence.Info,
+                OpenFence: open, Fenced: true, Container: container));
         }
 
         private void AddChildren(ContainerInline inlines, Inline? skipped = null)

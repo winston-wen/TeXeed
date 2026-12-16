@@ -1301,14 +1301,29 @@ internal static partial class Program
         Capture(window, Path.Combine(output, "code-nested.png"));
         if (editor.TextArea.TextView.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(15, 1),
             VisualYPosition.LineMiddle).X > 1) throw new Exception("List continuation acquired code numbers");
-        foreach (var row in new[] { 4, 5, 11, 12, 19, 20 })
+        var nestedEditors = Descendants<MarkdownCodeEditor>(editor).ToArray();
+        if (nestedEditors.Length != 2) throw new Exception("Missing quoted or list code editor");
+        foreach (var nestedEditor in nestedEditors)
         {
-            var left = editor.TextArea.TextView.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(row, row < 6 ? 3 : 1),
-                VisualYPosition.LineMiddle).X;
-            if (left < (row < 6 ? 85 : 18)) throw new Exception($"No code number gutter at {row}: {left}");
+            var textView = nestedEditor.Body.TextArea.TextView;
+            foreach (var row in new[] { 2, 3 })
+            {
+                var point = textView.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(row, 1), VisualYPosition.LineMiddle);
+                var left = textView.TranslatePoint(point, editor.TextArea.TextView).X;
+                if (left < (nestedEditor.Body.Text.Contains("let x") ? 85 : 18) || !nestedEditor.Body.ShowLineNumbers)
+                    throw new Exception($"Missing nested code gutter at {row}: {left}");
+            }
         }
-        editor.CaretOffset = editor.Document.GetLineByNumber(4).EndOffset;
-        editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+        foreach (var row in new[] { 19, 20 })
+        {
+            var left = editor.TextArea.TextView.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(row, 1),
+                VisualYPosition.LineMiddle).X;
+            if (left < 18) throw new Exception($"No code number gutter at {row}: {left}");
+        }
+        var quotedBody = nestedEditors.Single(code => code.Body.Text.Contains("let x")).Body;
+        quotedBody.TextArea.Focus();
+        quotedBody.CaretOffset = quotedBody.Document.GetLineByNumber(2).EndOffset;
+        System.Windows.Documents.EditingCommands.EnterParagraphBreak.Execute(null, quotedBody.TextArea);
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != nestedCode.Replace("> x++;", "> \n> x++;")) throw new Exception("Quoted code lost its prefix");
         editor.Undo();

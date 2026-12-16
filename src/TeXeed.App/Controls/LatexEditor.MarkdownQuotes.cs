@@ -211,6 +211,15 @@ public sealed partial class LatexEditor
                             if (elements[i] is InlineCodeText code) code.DrawBackground(drawing, background, view.ScrollOffset);
                     }
                     var depth = line?.QuoteDepth ?? 0;
+                    if (line?.Rich is { Decoration.Container: { Label.Length: > 0 } container } block && line.Line == block.First)
+                    {
+                        var text = container.Label is "-" or "*" or "+" ? "•" : container.Label;
+                        var label = new FormattedText(text, System.Globalization.CultureInfo.CurrentCulture,
+                            FlowDirection.LeftToRight, ReadingTypeface, owner.VisualSize, Brush("EditorForeground"),
+                            VisualTreeHelper.GetDpi(view).PixelsPerDip);
+                        drawing.DrawText(label, new Point(owner.BlockIndent(block.Decoration) - label.Width - 6 - view.HorizontalOffset,
+                            visual.VisualTop - view.VerticalOffset));
+                    }
                     if (line is { CodeLine: > 0 })
                     {
                         var x = depth == 0 ? 0 : Width(depth);

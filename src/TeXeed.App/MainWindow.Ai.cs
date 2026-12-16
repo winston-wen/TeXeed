@@ -128,9 +128,11 @@ public partial class MainWindow
         if (_project is null || _transitioning || editor.CurrentFilePath is not { } path || editor.Document is null) return;
         if (code != null && (!code.IsLoaded || code.Anchor.IsDeleted)) return;
         var area = code?.Body.TextArea ?? editor.TextArea;
-        var origin = code?.Anchor.Offset ?? 0;
+        int SourceOffset(int offset) => code == null ? offset : editor.MarkdownCodeOffset(code, offset);
         var segments = area.Selection.Segments.Where(segment => segment.Length > 0)
-            .Select(s => (StartOffset: origin + s.StartOffset, EndOffset: origin + s.EndOffset, s.Length)).ToArray();
+            .Select(s => (StartOffset: SourceOffset(s.StartOffset), EndOffset: SourceOffset(s.EndOffset)))
+            .Select(s => (s.StartOffset, s.EndOffset, Length: s.EndOffset - s.StartOffset)).ToArray();
+        if (segments.Any(s => s.StartOffset < 0 || s.Length <= 0)) return;
         CancelOtherMarkingModes(keepEditor: editor);
         if (segments.Length == 0)
         {
