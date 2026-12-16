@@ -299,7 +299,18 @@ public sealed partial class LatexEditor
     {
         private const int BackgroundParseThreshold = 16000;
         private static readonly FontFamily ReadingFont = ChatReadingTypography.Family;
-        private Typeface SourceFace => new(_editor.FontFamily, FontStyles.Normal, _editor.FontWeight, FontStretches.Normal);
+        private Typeface? _sourceFace;
+        private Typeface SourceFace
+        {
+            get
+            {
+                var family = _editor.FontFamily;
+                var weight = _editor.FontWeight;
+                if (_sourceFace == null || _sourceFace.FontFamily != family || _sourceFace.Weight != weight)
+                    _sourceFace = new Typeface(family, FontStyles.Normal, weight, FontStretches.Normal);
+                return _sourceFace;
+            }
+        }
         private static readonly Typeface ReadingTypeface = new(ReadingFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
         private static readonly Typeface HeadingTypeface = new(ReadingFont, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         private static readonly Typeface CheckBoxTypeface = new("Segoe UI Symbol");
@@ -2059,6 +2070,7 @@ public sealed partial class LatexEditor
         {
             private LineDecoration? _line;
             private MarkdownInlineDecoration? _item;
+            private int _inlineIndex, _delta;
             private RichBlock? _rich;
             private FormulaPiece[]? _pieces;
             private int _next;
@@ -2071,6 +2083,8 @@ public sealed partial class LatexEditor
                 var first = context.VisualLine.FirstDocumentLine;
                 var current = owner.Current;
                 _line = current ? owner._lines.GetValueOrDefault(first) : null;
+                _inlineIndex = 0;
+                _delta = _line?.OffsetDelta ?? 0;
                 _rich = _line?.Rich is { } block && block.First == _line.Line && !block.RevealedAt(owner._caretLine?.Rich) ? block : null;
                 if (owner._upcomingBlocks is not { Count: > 0 } queue || !current) return;
                 if (queue.Remove(first, out var upcoming)) owner.PrepareBlock(upcoming);
@@ -2113,7 +2127,7 @@ public sealed partial class LatexEditor
                 // Ordinary ASCII can fit at half width in the editor font.
                 var fitsFullWidth = length * advance < available;
                 if (!fitsFullWidth && prefix * advance + code.Length * owner._editor.FontSize * .7 >= available) return true;
-                for (int i = code.Start + line.OffsetDelta, end = i + code.Length; i < end; i++)
+                for (int i = code.Start + _delta, end = i + code.Length; i < end; i++)
                 {
                     var value = owner._document.GetCharAt(i);
                     if (fitsFullWidth ? FixedGridUnicode.EmojiMarker(value) : value > 127) return true;
@@ -2132,12 +2146,17 @@ public sealed partial class LatexEditor
                 if (_line.Rich is { Decoration.Kind: MarkdownBlockKind.Image or MarkdownBlockKind.Math } block &&
                     block.Last == _line.Line && block.RevealedAt(owner._caretLine?.Rich))
                     return startOffset <= block.Last.EndOffset ? block.Last.EndOffset : -1;
-                foreach (var item in _line.Inlines)
+                // AvalonEdit asks each generator for the next offset in source order.
+                // Another generator can win, so keep the candidate until we pass it.
+                var items = _line.Inlines;
+                for (; _inlineIndex < items.Length; _inlineIndex++)
                 {
+                    ref readonly var item = ref items[_inlineIndex];
+                    var position = item.Start + _delta;
+                    if (position < startOffset) continue;
                     var code = item.Kind == MarkdownInlineKind.Code;
                     if (!item.IsReplacement && !code) continue;
-                    var position = item.Start + _line.OffsetDelta;
-                    if (position < startOffset || (code ? !NeedsCodeWrapping(item) : Reveals(_line, item, owner._caret))) continue;
+                    if (code ? !NeedsCodeWrapping(item) : Reveals(_line, item, owner._caret)) continue;
                     _item = item;
                     return position;
                 }
@@ -2306,7 +2325,11 @@ public sealed partial class LatexEditor
         private sealed class HiddenMarker(int length) : VisualLineElement(1, length)
         {
             public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) =>
-                new TextCharacters("\u2060", TextRunProperties);
+                // The outer markers supply the reading font metrics on rows
+                // made entirely of code. Interior markers need no glyph shaping.
+                RelativeTextOffset == 0 || RelativeTextOffset + DocumentLength == context.VisualLine.FirstDocumentLine.Length
+                    ? new TextCharacters("\u2060", TextRunProperties)
+                    : new TextHidden(1);
         }
 
         private sealed class TaskMarker(string text, int length) : FormattedTextElement(text, length)
@@ -2331,19 +2354,16 @@ public sealed partial class LatexEditor
                 var typeface = code
                     ? owner.SourceFace
                     : (heading > 0 ? HeadingTypeface : ReadingTypeface);
-                ChangeLinePart(line.Offset, line.EndOffset, element =>
-                {
-                    element.TextRunProperties.SetTypeface(typeface);
-                    element.TextRunProperties.SetFontRenderingEmSize(code ? owner._editor.FontSize : size * factor);
-                });
-                if (info is null) return;
+                ApplyLineFont(line, typeface, code ? owner._editor.FontSize : size * factor);
+                if (info is null || info.Inlines.IsEmpty) return;
+                var delta = info.OffsetDelta;
                 foreach (var style in info.Inlines)
                 {
                     if (style.IsReplacement) continue;
-                    var start = style.Start + info.OffsetDelta;
+                    var start = style.Start + delta;
                     if (style.Kind is MarkdownInlineKind.Link or MarkdownInlineKind.Code && style.RevealStart >= 0 && Reveals(info, style, owner._caret))
                     {
-                        var left = style.RevealStart + info.OffsetDelta;
+                        var left = style.RevealStart + delta;
                         ChangeLinePart(Math.Max(line.Offset, left), Math.Min(line.EndOffset, left + style.RevealLength), element =>
                         {
                             element.TextRunProperties.SetTypeface(owner.SourceFace);
@@ -2355,12 +2375,33 @@ public sealed partial class LatexEditor
                 foreach (var marker in info.Inlines)
                     if (marker.IsReplacement && Reveals(info, marker, owner._caret))
                     {
-                        var start = marker.Start + info.OffsetDelta;
+                        var start = marker.Start + delta;
                         var end = start + marker.Length;
                         if (marker.Kind == MarkdownInlineKind.Math) ColorizeMath(start, end);
                         else ChangeLinePart(start, end, element => element.TextRunProperties.SetForegroundBrush(Brush("Muted")));
                     }
             }
+
+            private void ApplyLineFont(DocumentLine line, Typeface face, double size)
+            {
+                if (line.Length == 0) return;
+                // A plain paragraph already spans exactly one text element.
+                if (CurrentElements.Count == 1 && CurrentElements[0] is VisualLineText text &&
+                    text.RelativeTextOffset == 0 && text.DocumentLength == line.Length)
+                {
+                    text.TextRunProperties.SetTypeface(face);
+                    text.TextRunProperties.SetFontRenderingEmSize(size);
+                    return;
+                }
+                ApplyRangeFont(line, face, size);
+            }
+
+            private void ApplyRangeFont(DocumentLine line, Typeface face, double size) =>
+                ChangeLinePart(line.Offset, line.EndOffset, element =>
+                {
+                    element.TextRunProperties.SetTypeface(face);
+                    element.TextRunProperties.SetFontRenderingEmSize(size);
+                });
 
             private void ColorizeMath(int start, int end)
             {

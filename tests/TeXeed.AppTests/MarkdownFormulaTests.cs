@@ -8,6 +8,52 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 internal static partial class Program
 {
+    private static async Task CheckDenseInlineAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        const string prefix = "段首\n\n";
+        const string group = "看 **示例** $x$、`a.b` 和 [说明](a.md)，";
+        const int count = 36;
+        var paragraph = string.Concat(Enumerable.Repeat(group, count));
+        var source = prefix + paragraph + "\n\n末尾";
+        Keyboard.Focus(editor.TextArea);
+        editor.Document.Text = source;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var view = editor.TextArea.TextView;
+        void Check(int active = -1)
+        {
+            var visual = view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3));
+            var positions = visual.Elements.OfType<InlineObjectElement>().Where(e => e.Element is Border { Child: ChatFormula })
+                .Select(e => e.RelativeTextOffset).ToArray();
+            var expected = Enumerable.Range(0, count).Where(i => i != active)
+                .Select(i => i * group.Length + group.IndexOf('$'));
+            if (!positions.SequenceEqual(expected) || visual.TextLines.Count < 2)
+                throw new Exception($"Dense paragraph at {active} lost or repeated a formula: {string.Join(",", positions)}");
+        }
+        Check();
+        Capture(window, Path.Combine(output, "dense-inline.png"));
+        foreach (var index in new[] { count - 1, 0, count / 2 })
+        {
+            editor.CaretOffset = prefix.Length + index * group.Length + group.IndexOf('$') + 1;
+            await SettleMarkdownAsync(window, editor);
+            Check(index);
+        }
+        editor.Select(prefix.Length, paragraph.Length);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.SelectedText != paragraph) throw new Exception("Dense selection lost source delimiters");
+        editor.Select(1, 0);
+        editor.TextArea.PerformTextInput("新");
+        await SettleMarkdownAsync(window, editor);
+        Check();
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        Check();
+        if (editor.Text != source) throw new Exception("Dense paragraph changed after undo");
+        Console.WriteLine("PASS: dense mixed inline offsets, first/middle/last caret, selection and undo.");
+    }
+
     private static async Task CheckCodeSpacingAsync(MainWindow window, LatexEditor editor, string output)
     {
         const string start = "前文\r\n\r\n";
@@ -949,6 +995,7 @@ internal static partial class Program
             throw new Exception("Tall Markdown editor was retained as a short fence");
         await CheckNeighboringCodeAsync(window, editor, output);
         await CheckCodeSpacingAsync(window, editor, output);
+        await CheckDenseInlineAsync(window, editor, output);
         await CheckMarkdownCodeMenuAsync(window, editor, output);
         await CheckMarkdownBlockReturnAsync(window, editor, output);
         await CheckCodeEmojiAsync(window, editor, output);
