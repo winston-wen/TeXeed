@@ -1368,6 +1368,35 @@ internal static partial class Program
                 }
                 finally { SetKeyboardState(old); }
             }
+            var failures = new List<string>();
+            async Task DeleteAtEnd(string name, string source, int row, string expected)
+            {
+                editor.Text = source;
+                var join = editor.Document.GetLineByNumber(row).EndOffset;
+                editor.CaretOffset = join;
+                await SettleMarkdownAsync(window, editor);
+                var bytes = GC.GetTotalAllocatedBytes(true);
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                await Press(46, 0x153);
+                clock.Stop();
+                var allocated = GC.GetTotalAllocatedBytes(true) - bytes;
+                Console.WriteLine($"DeleteEdge,{name},{clock.Elapsed.TotalMilliseconds:F2},{allocated},{Descendants<FrameworkElement>(editor).Count(x => x.IsVisible)}");
+                if (editor.Text != expected || editor.CaretOffset != join)
+                    failures.Add($"Delete at {name} left {editor.CaretOffset}: {editor.Text}");
+                if (nl == "\n") Capture(window, Path.Combine(output, $"delete-{name}.png"));
+                editor.Undo();
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != source) throw new Exception($"Undo at {name} changed source");
+            }
+            await DeleteAtEnd("nested", sample, 6, sample.Replace(nl + "> > Charlie", "Charlie"));
+            await DeleteAtEnd("quote", $"> Alpha{nl}>{nl}> Beta{nl}> Charlie", 1, $"> AlphaBeta{nl}> Charlie");
+            await DeleteAtEnd("bullet", $"- First{nl}- Second", 1, "- FirstSecond");
+            await DeleteAtEnd("ordered", $"1. A{nl}   1. B{nl}   2. C", 2, $"1. A{nl}   1. BC");
+            await DeleteAtEnd("checked", $"- [x] First{nl}- [ ] Second", 1, "- [x] FirstSecond");
+            await DeleteAtEnd("unchecked", $"- [ ] Third{nl}- [x] Fourth", 1, "- [ ] ThirdFourth");
+            if (failures.Count != 0) throw new Exception(string.Join(Environment.NewLine, failures));
+            editor.Text = sample;
+            await SettleMarkdownAsync(window, editor);
             editor.CaretOffset = editor.Document.GetLineByNumber(7).EndOffset;
             await Press(0x24, 0x147);
             await Press(8, 14);

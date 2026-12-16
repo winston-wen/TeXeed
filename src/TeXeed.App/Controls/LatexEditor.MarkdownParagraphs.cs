@@ -58,6 +58,39 @@ public sealed partial class LatexEditor
             return destination;
         }
 
+        // Delete joins visible text. Consume only structural prefixes of
+        // adjacent peers. A merged task keeps the first checkbox.
+        private int ForwardJoinOffset(DocumentLine line, DocumentLine next)
+        {
+            if (_lines.GetValueOrDefault(line) is not { Code: false, Rich: null, Heading: 0 } left)
+                return -1;
+            if (left.QuoteDepth > 0 && left.ListDepth == 0)
+            {
+                bool Peer(DocumentLine row, out int prefix)
+                {
+                    prefix = 0;
+                    if (_lines.GetValueOrDefault(row) is not
+                        { Code: false, Rich: null, Heading: 0, ListDepth: 0 } info ||
+                        info.QuoteDepth != left.QuoteDepth) return false;
+                    prefix = info.QuotePrefix;
+                    return prefix > 0;
+                }
+                if (!Peer(next, out var prefix)) return -1;
+                if (prefix == next.Length && next.NextLine is { } following && Peer(following, out var more))
+                    return following.Offset + more;
+                return next.Offset + prefix;
+            }
+            if (left.ListDepth == 0 || _lines.GetValueOrDefault(next) is not
+                { Code: false, Rich: null, Heading: 0, QuoteDepth: 0 } right ||
+                right.ListDepth != left.ListDepth) return -1;
+            var first = ItemPrefix.Match(_document.GetText(line));
+            var second = ItemPrefix.Match(_document.GetText(next));
+            if (!first.Success || !second.Success || first.Groups["check"].Success != second.Groups["check"].Success ||
+                first.Groups["indent"].Length != second.Groups["indent"].Length ||
+                first.Groups["marker"].Value[^1] != second.Groups["marker"].Value[^1]) return -1;
+            return next.Offset + second.Length;
+        }
+
         internal bool TryJoinParagraph(Key key)
         {
             if (!Current || _editor.IsReadOnly || _editor.HasMultipleCarets || _editor.SelectionLength != 0)
@@ -67,7 +100,13 @@ public sealed partial class LatexEditor
             var back = key == Key.Back;
             if (offset != (back ? line.Offset : line.EndOffset)) return false;
             var direct = back ? line.PreviousLine : line.NextLine;
-            if (direct == null || !IsSeparator(direct)) return false;
+            if (direct == null) return false;
+            if (!back)
+            {
+                var end = ForwardJoinOffset(line, direct);
+                if (end > offset) return RemoveJoin(offset, end);
+            }
+            if (!IsSeparator(direct)) return false;
             var other = AdjacentLine(line, back);
             if (other == null) return false;
             var left = back ? other : line;
@@ -83,6 +122,11 @@ public sealed partial class LatexEditor
                 to = direct.Offset;
             else if (Blank(left) && left.PreviousLine is { } before && !IsSeparator(before) && Blank(before))
                 from = direct.EndOffset;
+            return RemoveJoin(from, to);
+        }
+
+        private bool RemoveJoin(int from, int to)
+        {
             if (to <= from || !_editor.CanReplaceRange(from, to - from, true)) return false;
             _document.Remove(from, to - from);
             _editor.CaretOffset = from;
