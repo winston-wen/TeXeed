@@ -418,9 +418,23 @@ public sealed partial class LatexEditor
 
     internal void InsertMarkdownTable() => _markdown?.TryInsertTable(Key.T, ModifierKeys.Control);
 
+    private static double MarkdownMargin(double width) => Math.Max(20, Math.Floor((width - 880) / 2));
+
+    private double _measuringMarkdownWidth;
+
+    protected override Size MeasureOverride(Size constraint)
+    {
+        if (_markdown == null || !double.IsFinite(constraint.Width)) return base.MeasureOverride(constraint);
+        // AvalonEdit constructs the new visual lines before SizeChanged. Give
+        // embedded images the incoming column width during this measure pass.
+        _measuringMarkdownWidth = constraint.Width - 2 * MarkdownMargin(constraint.Width);
+        try { return base.MeasureOverride(constraint); }
+        finally { _measuringMarkdownWidth = 0; }
+    }
+
     private void UpdateMarkdownPadding()
     {
-        var margin = Math.Max(20, Math.Floor((ActualWidth - 880) / 2));
+        var margin = MarkdownMargin(ActualWidth);
         var padding = IsLiveMarkdown ? new Thickness(margin, 22, margin, 0) : new Thickness(12, 14, 0, 0);
         if (Padding != padding) Padding = padding;
     }
@@ -1466,7 +1480,14 @@ public sealed partial class LatexEditor
             var width = PreviewWidth;
             foreach (var line in _view.VisualLines)
             {
-                if (_lines.GetValueOrDefault(line.FirstDocumentLine)?.Rich is not { } block ||
+                var info = _lines.GetValueOrDefault(line.FirstDocumentLine);
+                if (info?.InlinePreviews is { } previews)
+                {
+                    foreach (var (_, weak) in previews)
+                        if (weak.TryGetTarget(out var box) && box.Child is MarkdownPicture && box.IsVisible)
+                            SizeInlinePicture(box, info);
+                }
+                if (info?.Rich is not { } block ||
                     block.First != line.FirstDocumentLine || block.Preview is not { } preview || !preview.TryGetTarget(out var frame) ||
                     !frame.IsVisible || frame.MaxWidth == Math.Max(60, width - BlockIndent(block.Decoration))) continue;
                 RenderRich(block);
@@ -2477,8 +2498,7 @@ public sealed partial class LatexEditor
             {
                 if (item.Kind == MarkdownInlineKind.Image)
                 {
-                    preview.MaxWidth = Math.Min(320, PreviewWidth);
-                    SeparatePictures(preview, line, item);
+                    SizeInlinePicture(preview, line);
                     if (preview.Child is MarkdownPicture picture)
                         picture.UpdateAlt(PictureAlt(_document.GetText(line.Line.Offset + column, item.Length)));
                 }
@@ -2489,27 +2509,31 @@ public sealed partial class LatexEditor
                 : DocumentPicture(_document.GetText(line.Line.Offset + column, item.Length), item.Value);
             var openingLength = item.Kind == MarkdownInlineKind.Math
                 ? MathOpeningLength(line.Line.Offset + column) : 0;
-            preview = EditableObject(content, line.Line, column + openingLength,
-                item.Kind == MarkdownInlineKind.Image ? Math.Min(320, PreviewWidth) : double.PositiveInfinity);
-            if (item.Kind == MarkdownInlineKind.Image) SeparatePictures(preview, line, item);
+            preview = EditableObject(content, line.Line, column + openingLength);
+            if (item.Kind == MarkdownInlineKind.Image)
+            {
+                // The two sides of neighbouring images add up to one 6 DIP gap.
+                preview.Padding = new Thickness(2, 0, 4, 0);
+                SizeInlinePicture(preview, line);
+            }
             (line.InlinePreviews ??= [])[column] = new(preview);
             if (content is ChatFormula formula)
                 _ = SplitFormulaAsync(formula, preview, line.Line, column, openingLength, item.Length);
             return preview;
         }
 
-        private static void SeparatePictures(Border preview, LineDecoration line, MarkdownInlineDecoration item)
+        private void SizeInlinePicture(Border preview, LineDecoration line)
         {
-            // Adjacent images can share a background. Separate them without
-            // inserting whitespace into the Markdown or moving a lone image.
-            var padding = default(Thickness);
-            foreach (var prior in line.Inlines)
-                if (prior.Kind == MarkdownInlineKind.Image && prior.End == item.Start)
-                {
-                    padding = new Thickness(6, 0, 0, 0);
-                    break;
-                }
-            if (preview.Padding != padding) preview.Padding = padding;
+            // An inline image can wrap to the next row. Limit it by the whole
+            // continuation row so preceding words never shrink the picture.
+            var indent = (line.QuoteDepth > 0 ? _lineLayout.Width(line.QuoteDepth) : 0)
+                + line.ListDepth * VisualSize * 2;
+            // Allow for AvalonEdit's end-of-line caret and a trailing space.
+            const double lineEnd = 8;
+            var column = _editor._measuringMarkdownWidth > 0 ? _editor._measuringMarkdownWidth :
+                _editor.ActualWidth - _editor.Padding.Left - _editor.Padding.Right;
+            var width = Math.Max(1, column - indent - lineEnd);
+            if (preview.MaxWidth != width) preview.MaxWidth = width;
         }
 
         private int MathOpeningLength(int start) =>
@@ -3554,6 +3578,7 @@ public sealed partial class LatexEditor
                         props.SetFontRenderingEmSize(owner._editor.FontSize);
                         break;
                     case MarkdownInlineKind.Link:
+                        if (element is InlineObjectElement { Element: Border { Child: MarkdownPicture } }) break;
                         props.SetForegroundBrush(Brush("Accent")); props.SetTextDecorations(TextDecorations.Underline); break;
                 }
             }

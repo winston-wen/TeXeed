@@ -177,6 +177,7 @@ internal static partial class Program
             var picture = Descendants<MarkdownPicture>(editor).Single();
             var box = (Border)picture.Parent;
             var x = picture.TranslatePoint(default, view).X;
+            var frameLeft = box.TranslatePoint(default, view).X;
             void CheckImage()
             {
                 var current = Descendants<MarkdownPicture>(editor).Single();
@@ -242,8 +243,30 @@ internal static partial class Program
             editor.Document.Insert(source.IndexOf("![", StringComparison.Ordinal) + image.Length, " 后文");
             await SettleMarkdownAsync(window, editor);
             await WaitForMarkdownAssetsAsync(window, editor);
-            if (Descendants<MarkdownPicture>(editor).Single().ActualWidth > 321)
-                throw new Exception("Text following a quoted image lost its inline layout");
+            var inline = Descendants<MarkdownPicture>(editor).Single();
+            var inlineRow = view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(5));
+            var afterImage = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(
+                editor.Document.GetLocation(editor.Text.IndexOf("后文", StringComparison.Ordinal))), VisualYPosition.LineMiddle)
+                - view.ScrollOffset;
+            var origin = inline.TranslatePoint(default, view);
+            if (Math.Abs(inline.ActualWidth - 536) > 1 || inlineRow.TextLines.Count != 1 ||
+                Math.Abs(origin.X - frameLeft - 2) > 1 || afterImage.X < origin.X + inline.ActualWidth + 4 ||
+                Math.Abs(afterImage.Y - origin.Y - inline.ActualHeight / 2) > 2)
+                throw new Exception($"Quoted inline picture at {origin} {inline.RenderSize}, following text at {afterImage}");
+            try
+            {
+                editor.MaxWidth = 400;
+                await SettleMarkdownAsync(window, editor);
+                var constrained = Descendants<MarkdownPicture>(editor).Single();
+                if (constrained.ActualWidth > 321)
+                    throw new Exception("Text following a quoted image lost its inline layout");
+                if (Math.Abs(constrained.ActualWidth - (view.ActualWidth - frameLeft - 14)) > 1 ||
+                    Math.Abs(constrained.ActualHeight - constrained.ActualWidth * 60 / 536) > 1 ||
+                    Math.Abs(constrained.TranslatePoint(default, view).X - origin.X) > 1)
+                    throw new Exception($"Quoted inline picture did not fit the narrow column: {constrained.RenderSize}");
+            }
+            finally { editor.MaxWidth = originalWidth; }
+            await SettleMarkdownAsync(window, editor);
             editor.Undo();
             await SettleMarkdownAsync(window, editor);
             await WaitForMarkdownAssetsAsync(window, editor);
@@ -2194,9 +2217,11 @@ internal static partial class Program
         editor.CaretOffset = 0;
         await SettleMarkdownAsync(window, editor);
         await WaitForMarkdownAssetsAsync(window, editor);
-        var inline = (FrameworkElement)Row(10).Elements.OfType<InlineObjectElement>().Single().Element;
+        var inline = (Border)Row(10).Elements.OfType<InlineObjectElement>().Single().Element;
         var bitmap = Descendants<Image>(inline).Single();
-        if (inline.ActualWidth > bitmap.ActualWidth + 1)
+        var imageLeft = bitmap.TranslatePoint(default, inline).X;
+        if (inline.Child is not MarkdownPicture content || content.ActualWidth > bitmap.ActualWidth + 1 ||
+            Math.Abs(imageLeft - 2) > .5 || Math.Abs(inline.ActualWidth - bitmap.ActualWidth - imageLeft - 4) > .5)
             throw new Exception($"Inline picture left a gap: {inline.ActualWidth} vs {bitmap.ActualWidth}");
         await MarkdownDragAsync(window, inline, new Point(12, 10), new Vector(), null);
         await SettleMarkdownAsync(window, editor);
