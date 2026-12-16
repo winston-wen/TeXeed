@@ -84,6 +84,9 @@ public sealed partial class LatexEditor
 // This surface is outside the document's measure, selection and hit-test paths.
 internal sealed class MarkdownFormulaTip : Adorner
 {
+    private const double PreviewScale = 20 / (10 * 72d / 72.27);
+    private const double RowGap = 5;
+    private const double ProseRow = 27;
     private readonly TextView _view;
     private readonly AdornerLayer _layer;
     private ChatSvg? _asset;
@@ -137,7 +140,7 @@ internal sealed class MarkdownFormulaTip : Adorner
     {
         _available = available;
         _drawing = new DrawingGroup();
-        var ink = (Brush)_view.FindResource("EditorForeground");
+        var ink = (Brush)_view.FindResource(ThemeManager.Current.IsDark ? "Ink" : "EditorBackground");
         using (var dc = _drawing.Open())
         {
             if (_asset is not { } svg)
@@ -150,7 +153,7 @@ internal sealed class MarkdownFormulaTip : Adorner
             }
             else
             {
-                var scale = AiChatTypography.FontSize / (10 * 72d / 72.27);
+                const double scale = PreviewScale;
                 var height = Math.Max(1, svg.Bounds.Height * scale);
                 double x = 0, y = 0, width = 0;
                 void Piece(Geometry paths, double left, double advance)
@@ -158,7 +161,7 @@ internal sealed class MarkdownFormulaTip : Adorner
                     if (x > 0 && x + advance > available)
                     {
                         x = 0;
-                        y += height + 5;
+                        y += height + RowGap;
                     }
                     dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, x - left * scale, y - svg.Bounds.Y * scale));
                     dc.DrawGeometry(ink, null, paths);
@@ -175,6 +178,65 @@ internal sealed class MarkdownFormulaTip : Adorner
         _drawing.Freeze();
     }
 
+    // Reserve the full height of every occupied row, including continuations
+    // and inline objects. Only inspect lines already laid out for this frame.
+    private double FreeSpaceStart(double y, double height)
+    {
+        var edge = 4d;
+        var visible = _view.VisualLines;
+        for (var i = 0; i < visible.Count; i++)
+        {
+            var line = visible[i];
+            var row = line.VisualTop - _view.VerticalOffset;
+            if (row >= y + height) break;
+            if (row + line.Height <= y) continue;
+            var rows = line.TextLines;
+            for (var j = 0; j < rows.Count && row < y + height; j++)
+            {
+                var text = rows[j];
+                row += text.Height;
+                if (row > y && text.Width > 0)
+                    edge = Math.Max(edge, text.Start + text.Width - _view.HorizontalOffset + 12);
+            }
+        }
+        return edge;
+    }
+
+    // Reflow a long preview beside the next paragraph only if all slices
+    // fit at full scale. Do not create a second drawing to try this layout.
+    private double PreviewWidth(Size size, double y)
+    {
+        var full = size.Width - 28;
+        if (_asset is not { InlineSlices.Count: > 1 } svg || svg.Bounds.Width * PreviewScale <= full)
+            return full;
+        var row = Math.Max(1, svg.Bounds.Height * PreviewScale);
+        var minRows = Math.Ceiling(svg.Bounds.Width * PreviewScale / full);
+        var minHeight = minRows * (row + RowGap) - RowGap + 12;
+        for (var gap = 0d; gap <= 2 * ProseRow; gap += ProseRow)
+        {
+            var side = FreeSpaceStart(y + gap, minHeight);
+            if (side <= 4) return full;
+            var width = Math.Floor(size.Width - side - 24);
+            if (width < Math.Max(200, full * .4)) continue;
+            var height = row;
+            var x = 0d;
+            for (var i = 0; i < svg.InlineSlices.Count; i++)
+            {
+                var advance = svg.InlineSlices[i].Width * PreviewScale;
+                if (advance > width) return full;
+                if (x + advance > width)
+                {
+                    x = 0;
+                    height += row + RowGap;
+                }
+                x += advance;
+            }
+            if (height <= size.Height / 2 - 24 && y + gap + height + 16 <= size.Height &&
+                FreeSpaceStart(y + gap, height + 12) <= side) return width;
+        }
+        return full;
+    }
+
     protected override void OnRender(DrawingContext dc)
     {
         PreviewBounds = Rect.Empty;
@@ -189,35 +251,44 @@ internal sealed class MarkdownFormulaTip : Adorner
         var top = At(_caret, VisualYPosition.TextTop);
         var bottom = At(_caret, VisualYPosition.TextBottom);
         if (bottom.Y <= 0 || top.Y >= size.Height) return;
-        var left = At(_start, VisualYPosition.TextTop);
-        var right = At(_end, VisualYPosition.TextBottom);
-        var available = size.Width - 28;
+        var left = At(_start, VisualYPosition.LineTop);
+        var right = At(_end, VisualYPosition.LineBottom);
+        var available = PreviewWidth(size, right.Y + 3);
         if (_drawing == null || _available != available) BuildDrawing(available);
         var zoom = Math.Min(1, Math.Min(available / _content.Width, (size.Height / 2 - 24) / _content.Height));
-        var w = _content.Width * zoom + 18;
-        var h = _content.Height * zoom + 10;
-        var center = Math.Abs(left.Y - top.Y) < 1 && Math.Abs(right.Y - bottom.Y) < 1
+        // Multiplying back after scale-to-fit can exceed the limit by one ULP.
+        var w = Math.Min(_content.Width * zoom, available) + 20;
+        var h = _content.Height * zoom + 12;
+        var center = line.GetTextLine(line.GetVisualColumn(_start - first), false) ==
+            line.GetTextLine(line.GetVisualColumn(_end - first), false)
             ? (left.X + right.X) / 2 : top.X;
-        var x = Math.Clamp(center - w / 2, 4, size.Width - w - 4);
+        var x = Math.Clamp(center - w / 2, 4, Math.Max(4, size.Width - w - 4));
         // Keep all wrapped source rows clear before falling back to the
         // actual caret row when the source itself fills the viewport.
         var y = right.Y + 3;
         if (y + h > size.Height - 4) y = left.Y - 3 - h;
         if (y < 4) y = bottom.Y + 3 + h <= size.Height - 4 ? bottom.Y + 3 : top.Y - 3 - h;
-        // A stacked fraction may be taller than the paragraph gap.
-        // Use spare space on its own row when there is enough of it.
-        if (h > 27 && h <= 44 && line.TextLines.Count == 1)
+        bool TryPlace(double candidate)
         {
-            var side = line.GetVisualPosition(line.VisualLength, VisualYPosition.TextTop).X - _view.HorizontalOffset + 12;
-            var middle = (top.Y + bottom.Y - h) / 2;
-            if (side >= 4 && side + w <= size.Width - 4 && middle >= 4 && middle + h <= size.Height - 4)
-                (x, y) = (side, middle);
+            if (candidate < 4 || candidate + h > size.Height - 4) return false;
+            var side = FreeSpaceStart(candidate, h);
+            if (side + w > size.Width - 4) return false;
+            (x, y) = (Math.Max(side, x), candidate);
+            return true;
+        }
+        // Prefer the end of a short line. Near the bottom keep the tip
+        // above the source. Allow up to two rows of clearance for prose.
+        if (!(line.TextLines.Count == 1 && y > top.Y && TryPlace((top.Y + bottom.Y - h) / 2)) &&
+            !TryPlace(y) && !TryPlace(left.Y - 3 - h))
+        {
+            for (var gap = ProseRow; gap <= 2 * ProseRow; gap += ProseRow)
+                if (TryPlace(right.Y + 3 + gap) || TryPlace(left.Y - 3 - h - gap)) break;
         }
         if (y < 0) return;
         PreviewBounds = new Rect(x, y, w, h);
-        dc.DrawRoundedRectangle((Brush)_view.FindResource("PanelBackground"),
+        dc.DrawRoundedRectangle((Brush)_view.FindResource(ThemeManager.Current.IsDark ? "SidebarBackground" : "Ink"),
             new Pen((Brush)_view.FindResource("Guide"), 1), PreviewBounds, 5, 5);
-        dc.PushTransform(new MatrixTransform(zoom, 0, 0, zoom, x + 9, y + 5));
+        dc.PushTransform(new MatrixTransform(zoom, 0, 0, zoom, x + 10, y + 6));
         dc.DrawDrawing(_drawing);
         dc.Pop();
     }

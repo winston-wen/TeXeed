@@ -2545,11 +2545,75 @@ internal static partial class Program
         if (ActiveFormulaTip(editor) != null) throw new Exception("Formula preview survived source mode");
         editor.ToggleMarkdownSourceMode();
         editor.Select(1, 0);
+        var width = editor.Width;
+        try
+        {
+            await CheckFormulaTipClearanceAsync(window, editor, output, "wide");
+            editor.Width = 495;
+            await CheckFormulaTipClearanceAsync(window, editor, output, "narrow");
+        }
+        finally { editor.Width = width; }
         editor.Text = original;
         editor.ScrollToHome();
         await SettleMarkdownAsync(window, editor);
         if (ActiveFormulaTip(editor) != null) throw new Exception("Preview remained over ordinary prose");
         Console.WriteLine("PASS: four inline preview forms, scroll, edge placement, updates, undo, switching and source mode.");
+    }
+
+    private static async Task CheckFormulaTipClearanceAsync(MainWindow window, LatexEditor editor, string output, string layout)
+    {
+        var view = editor.TextArea.TextView;
+        var sum = string.Join("+", Enumerable.Range(1, 42).Select(i => $"x_{{{i}}}"));
+        foreach (var formula in new[] { @"\sqrt{1+\frac{x_i^2}{2}}", @"\frac{p+q}{2}", sum })
+        {
+            var after = formula.StartsWith(@"\frac", StringComparison.Ordinal)
+                ? string.Concat(Enumerable.Repeat("公式后面的文字继续折行。", 8)) : "后得到结论。";
+            var source = "开头\r\n\r\n样本 5 代入 $" + formula + "$ " + after +
+                "\r\n\r\n下一段解释符号的含义，编辑公式时仍需看清这行字。\r\n\r\n尾段\r\n\r\n" +
+                string.Concat(Enumerable.Repeat("继续阅读下面的内容。\r\n\r\n", 8));
+            editor.Text = source;
+            editor.Select(1, 0);
+            editor.ScrollToHome();
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+            editor.Select(source.IndexOf('$') + 1, formula.Length);
+            await SettleMarkdownAsync(window, editor);
+            var tip = await CheckFormulaTipAsync(editor, formula);
+            await SettleMarkdownAsync(window, editor);
+            await WaitUntilAsync(() => view.VisualLinesValid && !tip.PreviewBounds.IsEmpty &&
+                ActiveFormulaTip(editor) == tip, "Missing layout for the visible formula preview");
+            var frame = tip.PreviewBounds;
+            foreach (var line in view.VisualLines)
+            {
+                var y = line.VisualTop - view.VerticalOffset;
+                foreach (var row in line.TextLines)
+                {
+                    var occupied = new Rect(row.Start - view.HorizontalOffset, y, row.Width, row.Height);
+                    if (row.Width > 0 && frame.IntersectsWith(occupied))
+                        throw new Exception($"Preview {frame} obscured row {occupied} for {formula}");
+                    y += row.Height;
+                }
+            }
+            if (editor.Text != source || editor.SelectedText != formula || frame.Height < 32)
+                throw new Exception($"Unexpected preview scale or selection for {formula}: {frame}");
+            if (formula == sum)
+            {
+                if (layout == "narrow" && view.ActualWidth > 495)
+                    throw new Exception($"Expected a narrow editor, got {view.ActualWidth}");
+                Capture(window, Path.Combine(output, $"formula-tip-clearance-{layout}.png"));
+            }
+            editor.Select(1, 0);
+        }
+        Console.WriteLine("PASS: inline previews clear the source, wrapped continuation and following paragraph.");
+        var unbroken = new string('x', 130);
+        editor.Text = "开头\r\n\r\n$" + unbroken + "$\r\n\r\n下文";
+        editor.ScrollToHome();
+        editor.Select(editor.Text.IndexOf('$') + 1, unbroken.Length);
+        await SettleMarkdownAsync(window, editor);
+        var scaled = await CheckFormulaTipAsync(editor, unbroken);
+        if (Math.Abs(scaled.PreviewBounds.Width - (view.RenderSize.Width - 8)) > .1 || editor.SelectedText != unbroken)
+            throw new Exception($"Unbroken preview did not scale to fit {view.RenderSize}: {scaled.PreviewBounds}");
+        editor.Select(1, 0);
     }
 
     private static void CheckMarkdownBaselines(LatexEditor editor, int number)
