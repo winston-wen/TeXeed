@@ -175,19 +175,32 @@ public sealed partial class LatexEditor
             return newline + quote.TrimEnd() + newline + quote;
         }
 
-        private bool IsProseSelection(DocumentLine line, int start, int length, bool split)
+        internal bool TryInsertMathTab()
+        {
+            if (_editor.IsReadOnly || _editor.HasMultipleCarets ||
+                _editor.TextArea.Selection is RectangleSelection) return false;
+            var length = _editor.SelectionLength;
+            var start = length == 0 ? _editor.CaretOffset : _editor.SelectionStart;
+            if (!InlineMathBody(start, out var left, out var right) || start < left ||
+                start + length > right || !_editor.CanReplaceRange(start, length, true)) return false;
+            _document.Replace(start, length, "\t");
+            _editor.TextArea.ClearSelection();
+            _editor.CaretOffset = start + 1;
+            _editor.TextArea.Caret.BringCaretToView();
+            return true;
+        }
+
+        private bool IsProseSelection(DocumentLine line, int start, int length)
         {
             if (!Current || start + length > line.EndOffset ||
                 _editor.TextArea.Selection is RectangleSelection || start < ProseStart(line)) return false;
             if (_lines.GetValueOrDefault(line) is { } info)
             {
-                if (info.Code || info.Rich != null || (split && (info.ListDepth > 0 || info.Heading > 0))) return false;
-                // Keep source editing inside inline objects. A paragraph break
-                // must also leave matching emphasis markers on the same line.
+                if (info.Code || info.Rich != null) return false;
                 var from = start - info.OffsetDelta;
                 foreach (var item in info.Inlines)
                     if (item.Start < from + length && item.End > from &&
-                        (split || item.Kind is MarkdownInlineKind.Math or MarkdownInlineKind.Code or
+                        (item.Kind is MarkdownInlineKind.Math or MarkdownInlineKind.Code or
                             MarkdownInlineKind.Link or MarkdownInlineKind.Image or MarkdownInlineKind.Hidden or
                             MarkdownInlineKind.Marker or MarkdownInlineKind.Task)) return false;
             }
@@ -234,7 +247,7 @@ public sealed partial class LatexEditor
                 (offset > 1 && _document.GetCharAt(offset - 2) == '\\') ||
                 !_editor.TextArea.Selection.IsEmpty || _editor.IsReadOnly || _editor.HasMultipleCarets) return false;
             var pending = PendingPairAt(offset, pair[1], empty: true);
-            var canRemove = Current ? IsProseSelection(_document.GetLineByOffset(offset), offset - 1, 2, split: false) :
+            var canRemove = Current ? IsProseSelection(_document.GetLineByOffset(offset), offset - 1, 2) :
                 pending && _editor.CanReplaceRange(offset - 1, 2, true);
             if (!canRemove) return false;
             if (pending) _pendingPairs!.Pop();
@@ -256,7 +269,7 @@ public sealed partial class LatexEditor
             if (Brackets(text[0]) is { } pair)
             {
                 if (!char.IsWhiteSpace(next) && next is not ('(' or '[' or '{' or ')' or ']' or '}' or '>')) return false;
-                if (!IsProseSelection(line, offset, 0, split: false)) return false;
+                if (!IsProseSelection(line, offset, 0)) return false;
                 _document.Insert(offset, pair);
                 if (_document.TextLength > BackgroundParseThreshold)
                 {
@@ -271,7 +284,7 @@ public sealed partial class LatexEditor
             {
                 if (next != text[0]) return false;
                 var pending = PendingPairAt(offset, next);
-                var canSkip = Current ? IsProseSelection(line, offset, 0, split: false) || AtClosingMarker(line, offset, next) : pending;
+                var canSkip = Current ? IsProseSelection(line, offset, 0) || AtClosingMarker(line, offset, next) : pending;
                 if (!canSkip) return false;
                 if (pending) _pendingPairs!.Pop();
             }
@@ -305,7 +318,7 @@ public sealed partial class LatexEditor
             if (close == null || _editor.IsReadOnly || _editor.HasMultipleCarets) return false;
             var start = _editor.SelectionStart;
             var length = _editor.SelectionLength;
-            if (!IsProseSelection(_document.GetLineByOffset(start), start, length, split: false)) return false;
+            if (!IsProseSelection(_document.GetLineByOffset(start), start, length)) return false;
             var backwards = _editor.CaretOffset == start;
             _document.Replace(start, length, text + _editor.SelectedText + close);
             var area = _editor.TextArea;

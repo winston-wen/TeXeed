@@ -866,6 +866,46 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
         }
 
+        foreach (var backwards in new[] { false, true })
+        {
+            var nl = backwards ? "\n" : "\r\n";
+            foreach (var item in new[] { "$p+q$", "$$p+q$$", @"\(p+q\)", @"\[p+q\]", "`beta`",
+                "[link](demo.md)", "**bold**", "*text*", "~~cross~~", "![pic](missing.png)",
+                "$p+q$ 和 `code`、[link](demo.md)", "**a `code` b**" })
+                await Check($"Alp|ha {item} Br|avo", "Alp\n\n|avo", backwards, nl);
+            await Check("**Alp|ha $x$ Br|avo**", "**Alp**\n\n**|avo**", backwards, nl);
+            await Check("*Alp|ha Br|avo*", "*Alp*\n\n*|avo*", backwards, nl);
+            await Check("~~Alp|ha Br|avo~~", "~~Alp~~\n\n~~|avo~~", backwards, nl);
+            await Check("<u>Alp|ha Br|avo</u>", "<u>Alp</u>\n\n<u>|avo</u>", backwards, nl);
+            await Check("**Alp|ha** [Br|avo](demo.md)", "**Alp\n\n|avo](demo.md)", backwards, nl);
+            await Check("Alp|ha `Br|avo`", "Alp\n\n|avo`", backwards, nl);
+        }
+        await Check("甲 **ab|cd** 乙", "甲 **ab**\n\n**|cd** 乙");
+        foreach (var (open, close) in new[] { ("$", "$"), ("$$", "$$"), (@"\(", @"\)"), (@"\[", @"\]") })
+        {
+            await Check($"A {open}|p+q|{close} B", $"A {open}\n\n|{close} B");
+            var source = $"A {open}p+q{close} B\r\n\r\n尾段";
+            foreach (var onBody in new[] { true, false })
+            {
+                editor.Text = source;
+                Keyboard.Focus(area);
+                var start = 2 + open.Length + (onBody ? 0 : 3);
+                var length = onBody ? 3 : 0;
+                editor.Select(start, length);
+                await SettleMarkdownAsync(window, editor);
+                var tab = CreateKey(window, Key.Tab, Keyboard.PreviewKeyDownEvent);
+                area.RaiseEvent(tab);
+                await SettleMarkdownAsync(window, editor);
+                var inserted = source.Remove(start, length).Insert(start, "\t");
+                if (!tab.Handled || editor.Text != inserted || editor.CaretOffset != start + 1 ||
+                    editor.SelectionLength != 0 || !area.IsKeyboardFocused)
+                    throw new Exception($"Tab inside {open} lost its source position");
+                SendUnicodeInput(GetFocus(), 0x0102, 'Z', 1);
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != inserted.Insert(start + 1, "Z") || !editor.Undo() || editor.Text != inserted ||
+                    !editor.Undo() || editor.Text != source) throw new Exception($"Tab undo failed in {open}");
+            }
+        }
         await Check("甲 `be|ta` 乙", "甲 `be`\n\n`|ta` 乙");
         await Check("`be|ta`", "`be`\n\n`|ta`", nl: "\n");
         await Check("A `|beta` B", "A \n\n|`beta` B");

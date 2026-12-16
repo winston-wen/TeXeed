@@ -218,6 +218,7 @@ public sealed partial class LatexEditor
                 return;
             }
             if (_markdown.TryInsertTable(e.Key, Keyboard.Modifiers) ||
+                (e.Key == Key.Tab && Keyboard.Modifiers == ModifierKeys.None && _markdown.TryInsertMathTab()) ||
                 (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && _markdown.TrySplitParagraph()))
                 e.Handled = true;
         };
@@ -1572,12 +1573,28 @@ public sealed partial class LatexEditor
             var length = _editor.SelectionLength;
             var offset = length == 0 ? _editor.CaretOffset : _editor.SelectionStart;
             var line = _document.GetLineByOffset(offset);
-            if (length != 0 && !IsProseSelection(line, offset, length, split: true)) return false;
-            if (line.Length == 0 || _lines.GetValueOrDefault(line) is { Code: true } or { Rich: not null } or { QuoteDepth: > 0 })
+            var info = _lines.GetValueOrDefault(line);
+            if (line.Length == 0 || info is { Code: true } or { Rich: not null } or { QuoteDepth: > 0 })
                 return false;
+            // Replacing a selection can remove entire inline objects. Only
+            // pairing typed punctuation requires an uninterrupted prose run.
+            if (length != 0 && (!Current || offset + length > line.EndOffset ||
+                info is { ListDepth: > 0 } or { Heading: > 0 } || _editor.TextArea.Selection is RectangleSelection ||
+                offset < ProseStart(line) || !_editor.CanReplaceRange(offset, length, true))) return false;
             var text = _document.GetText(line);
             if (string.IsNullOrWhiteSpace(text) || text.StartsWith("    ", StringComparison.Ordinal) ||
                 System.Text.RegularExpressions.Regex.IsMatch(text, @"^\s*(?:>|[-+*]\s|\d+[.)]\s|~~~|\x60\x60\x60)")) return false;
+            if (info != null && Current)
+            {
+                var from = offset - info.OffsetDelta;
+                foreach (var span in info.Inlines)
+                {
+                    if (span.Start > from) break;
+                    if (span.End >= from + length && span.Kind is MarkdownInlineKind.Bold or MarkdownInlineKind.Italic
+                        or MarkdownInlineKind.Strike or MarkdownInlineKind.Underline)
+                        return SplitInlineSpan(info, span, from, from + length, 0);
+                }
+            }
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
             // A run already bounded by two separators needs just one extra
             // source line to create one more editable paragraph.
