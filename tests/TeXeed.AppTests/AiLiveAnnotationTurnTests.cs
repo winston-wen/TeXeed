@@ -180,8 +180,13 @@ internal static partial class Program
         try
         {
             var submit = (Button)panel.FindName("SubmitButton");
-            if (!submit.IsVisible || !submit.IsEnabled || ((TextBox)panel.FindName("Composer")).Text.Length != 0)
-                throw new Exception("The selected TODO must be sendable with an empty composer");
+            // Opening the tab and selecting a model can still have pending UI work.
+            await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            await WaitUntilAsync(() => !(bool)Field(panel, "_modelPreferenceSaving")!,
+                "Model selection did not finish saving before the source TODO send");
+            var composer = (TextBox)panel.FindName("Composer");
+            if (!submit.IsVisible || !submit.IsEnabled || composer.Text.Length != 0)
+                throw new Exception($"The selected TODO must be sendable with an empty composer: visible={submit.IsVisible}, enabled={submit.IsEnabled}, length={composer.Text.Length}");
             submit.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var body = await handler.Received.Task.WaitAsync(TimeSpan.FromSeconds(10));
             var sent = body["input"]!.AsArray().Last(item => item?["role"]?.ToString() == "user")!["content"]!.AsArray();
