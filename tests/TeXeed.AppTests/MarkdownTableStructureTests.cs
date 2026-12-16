@@ -234,6 +234,17 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             if (editor.Text != source) throw new Exception($"Table bold toggle lost source: {editor.Text}");
             Range(3, 2, 7, 2);
+            RevisionShortcut(window, input, Key.U);
+            await SettleMarkdownAsync(window, editor);
+            var underlined = source.Replace("abcdef | ghi | jkl", "ab<u>cdef</u> | <u>ghi</u> | <u>jkl</u>")
+                .Replace("mno | pqrstu", "<u>mno</u> | <u>pq</u>rstu");
+            if (editor.Text != underlined || !input.IsKeyboardFocused)
+                throw new Exception("Cross-cell underline lost text or focus: " + editor.Text);
+            Range(3, 5, 7, 5);
+            RevisionShortcut(window, input, Key.U);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != source) throw new Exception("Cross-cell underline toggle changed source");
+            Range(3, 2, 7, 2);
             if (reverse) TextCompositionManager.StartComposition(new TextComposition(InputManager.Current, input, "替换"));
             else input.RaiseEvent(CreateKey(window, Key.Delete, Keyboard.PreviewKeyDownEvent));
             await SettleMarkdownAsync(window, editor);
@@ -254,6 +265,13 @@ internal static partial class Program
         ApplicationCommands.Undo.Execute(null, ActiveInput());
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != source) throw new Exception("One undo did not restore all styled cells");
+        await MarkdownDragAsync(window, Table(), first, last - first, null);
+        RevisionShortcut(window, ActiveInput(), Key.U);
+        await SettleMarkdownAsync(window, editor);
+        if (!editor.Text.Contains("<u>mno</u>")) throw new Exception("Cross-row underline missing");
+        ApplicationCommands.Undo.Execute(null, ActiveInput());
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("One undo did not restore all underlined cells");
         Table().FocusCell(1, 0);
         await SettleMarkdownAsync(window, editor);
         await MarkdownDragAsync(window, Table(), first, last - first, null);

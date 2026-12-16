@@ -11,8 +11,13 @@ internal readonly record struct MarkdownEmphasis(string Text, int Start, int End
         var original = new MarkdownEmphasis(text, start, end);
         bool caret = start == end;
         if (caret && segment) return original;
-        var marker = key == Key.B ? "**" : "*";
-        var kind = key == Key.B ? MarkdownInlineKind.Bold : MarkdownInlineKind.Italic;
+        var (marker, closing, kind) = key switch
+        {
+            Key.B => ("**", "**", MarkdownInlineKind.Bold),
+            Key.I => ("*", "*", MarkdownInlineKind.Italic),
+            Key.U => ("<u>", "</u>", MarkdownInlineKind.Underline),
+            _ => throw new ArgumentOutOfRangeException(nameof(key))
+        };
         var count = marker.Length;
         // Keep a leading list marker or thematic break out of the inline parser.
         ReadOnlySpan<MarkdownInlineDecoration> inline = text.AsSpan().IndexOfAny("*_[`$\\:@<.") < 0
@@ -36,10 +41,11 @@ internal readonly record struct MarkdownEmphasis(string Text, int Start, int End
             }
         }
 
-        if (caret && start >= count && end + count <= text.Length &&
-            text.AsSpan(start - count, 2 * count).SequenceEqual(marker + marker) &&
-            (start == count || text[start - count - 1] != '*') && (end + count == text.Length || text[end + count] != '*'))
-            return new(text.Remove(start - count, 2 * count), start - count, start - count);
+        if (caret && start >= count && end + closing.Length <= text.Length &&
+            text.AsSpan(start - count, count).SequenceEqual(marker) && text.AsSpan(end).StartsWith(closing) &&
+            (key == Key.U || (start == count || text[start - count - 1] != '*') &&
+                (end + count == text.Length || text[end + count] != '*')))
+            return new(text.Remove(start - count, count + closing.Length), start - count, start - count);
 
         // Match the parsed delimiter count. In particular **word** is not
         // already italic, and removing bold from ***word*** keeps italics.
@@ -49,14 +55,19 @@ internal readonly record struct MarkdownEmphasis(string Text, int Start, int End
             var left = item.Start - 2;
             var right = item.End - 2;
             var open = left - count;
-            var close = right + count;
-            if (open < 0 || close > text.Length || text[open] is not ('*' or '_') ||
+            var close = right + closing.Length;
+            if (open < 0 || close > text.Length) continue;
+            if (key == Key.U)
+            {
+                if (!text.AsSpan(open).StartsWith(marker) || !text.AsSpan(right).StartsWith(closing)) continue;
+            }
+            else if (text[open] is not ('*' or '_') ||
                 !text.AsSpan(open, count).SequenceEqual(text.AsSpan(right, count))) continue;
             if (start < open || end > close) continue;
             if (caret && (start < left || start > right)) continue;
             var from = Math.Clamp(start, left, right) - count;
             var to = Math.Clamp(end, left, right) - count;
-            return new(text.Remove(right, count).Remove(open, count), from, to);
+            return new(text.Remove(right, closing.Length).Remove(open, count), from, to);
         }
 
         int first = start, last = end;
@@ -70,7 +81,29 @@ internal readonly record struct MarkdownEmphasis(string Text, int Start, int End
             while (last > first && char.IsWhiteSpace(text[last - 1])) last--;
             if (first == last) return original;
         }
-        string value = text.Insert(last, marker).Insert(first, marker);
+        if (key == Key.U && !caret)
+        {
+            // If the selection crosses an existing pair, keep its unselected
+            // text underlined and never leave a dangling or nested delimiter.
+            int left = first, right = last, removed = 0, from = first, to = last;
+            foreach (var item in inline)
+            {
+                if (item.Kind != MarkdownInlineKind.Underline) continue;
+                var open = item.Start - 2 - count;
+                var close = item.End - 2;
+                if (open >= last || close + closing.Length <= first) continue;
+                left = Math.Min(left, open);
+                right = Math.Max(right, close + closing.Length);
+                if (first > open) from -= count;
+                if (last > open) to -= count;
+                if (last > close) to -= closing.Length;
+                text = text.Remove(close - removed, closing.Length).Remove(open - removed, count);
+                removed += count + closing.Length;
+            }
+            if (removed != 0)
+                return new(text.Insert(right - removed, closing).Insert(left, marker), from + count, to + count);
+        }
+        string value = text.Insert(last, closing).Insert(first, marker);
         return caret ? new(value, start + count, start + count)
             : new(value, first + count, last + count);
     }

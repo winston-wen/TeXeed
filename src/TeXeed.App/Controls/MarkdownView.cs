@@ -330,6 +330,9 @@ public sealed partial class MarkdownView : RichTextBox
     private void AddInlines(InlineCollection target, ContainerInline source, int depth)
     {
         if (depth > 32) return;
+        var tags = _renderCellUnderlines ? MarkdownUnderline.Find(source) : null;
+        int tagIndex = 0;
+        var parent = target;
         foreach (var inline in source)
         {
             switch (inline)
@@ -339,8 +342,24 @@ public sealed partial class MarkdownView : RichTextBox
                     try
                     {
                         var text = ChatMarkdown.RestoreSpaces(literal.Content.ToString(), _restoringSpacedEmphasis);
-                        if (_renderCellBreaks) AddCellLiteral(target, text, literal.IsFirstCharacterEscaped);
-                        else AddFormText(target, text);
+                        int cursor = 0;
+                        while (tags != null && tagIndex < tags.Count && tags[tagIndex].Literal == literal)
+                        {
+                            var tag = tags[tagIndex++];
+                            if (tag.Offset > cursor)
+                                AddCellLiteral(target, text[cursor..tag.Offset], cursor == 0 && literal.IsFirstCharacterEscaped);
+                            if (tag.Opening)
+                            {
+                                var underline = new Span { TextDecorations = TextDecorations.Underline };
+                                parent.Add(underline);
+                                target = underline.Inlines;
+                            }
+                            else target = parent;
+                            cursor = tag.Offset + tag.Length;
+                        }
+                        if (cursor != 0 && cursor == text.Length) break;
+                        if (_renderCellBreaks) AddCellLiteral(target, text[cursor..], cursor == 0 && literal.IsFirstCharacterEscaped);
+                        else AddFormText(target, text[cursor..]);
                     }
                     finally { _standaloneFormLine = false; }
                     break;

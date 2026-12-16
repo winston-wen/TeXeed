@@ -500,7 +500,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     {
         if (_activeCell is not { } current) return;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
-        if (Keyboard.Modifiers == ModifierKeys.Control && key is Key.B or Key.I && sender is TextBox formatting)
+        if (Keyboard.Modifiers == ModifierKeys.Control && key is Key.B or Key.I or Key.U && sender is TextBox formatting)
         {
             e.Handled = true;
             if (!e.IsRepeat) ToggleEmphasis(current, formatting, key);

@@ -113,10 +113,22 @@ internal sealed class MarkdownDocumentLayout
 
     private static void AppendHeadingText(StringBuilder text, ContainerInline inlines, string source)
     {
+        var tags = MarkdownUnderline.Find(inlines);
+        int index = 0;
         foreach (var inline in inlines)
             switch (inline)
             {
-                case LiteralInline literal: text.Append(literal.Content.AsSpan()); break;
+                case LiteralInline literal:
+                    var content = literal.Content.AsSpan();
+                    int cursor = 0;
+                    while (tags != null && index < tags.Count && tags[index].Literal == literal)
+                    {
+                        var tag = tags[index++];
+                        text.Append(content[cursor..tag.Offset]);
+                        cursor = tag.Offset + tag.Length;
+                    }
+                    text.Append(content[cursor..]);
+                    break;
                 case HtmlEntityInline entity: text.Append(entity.Transcoded.AsSpan()); break;
                 case CodeInline code: text.Append(code.Content); break;
                 case MathInline math: text.Append(math.Content.AsSpan()); break;
@@ -133,6 +145,7 @@ internal sealed class MarkdownDocumentLayout
 
     private sealed class Builder(string source)
     {
+        private readonly bool _hasUnderline = source.Contains("<u>", StringComparison.Ordinal);
         private readonly List<MarkdownInlineDecoration> _inlines = [];
         private readonly List<MarkdownBlockDecoration> _blocks = [];
 
@@ -331,6 +344,19 @@ internal sealed class MarkdownDocumentLayout
 
         private void AddChildren(ContainerInline inlines, Inline? skipped = null)
         {
+            if (_hasUnderline && MarkdownUnderline.Find(inlines) is { } tags)
+            {
+                for (int i = 0; i < tags.Count; i += 2)
+                {
+                    var left = tags[i].Position;
+                    var right = tags[i + 1].Position;
+                    if (left < 0 || right + 4 > source.Length || left + 3 > right ||
+                        !source.AsSpan(left).StartsWith("<u>") || !source.AsSpan(right).StartsWith("</u>")) continue;
+                    AddInline(left, left + 3, MarkdownInlineKind.Hidden, revealStart: left, revealEnd: right + 4);
+                    AddInline(left + 3, right, MarkdownInlineKind.Underline);
+                    AddInline(right, right + 4, MarkdownInlineKind.Hidden, revealStart: left, revealEnd: right + 4);
+                }
+            }
             foreach (var inline in inlines)
                 if (!ReferenceEquals(inline, skipped)) Add(inline);
         }
@@ -339,21 +365,6 @@ internal sealed class MarkdownDocumentLayout
         {
             switch (inline)
             {
-                case LiteralInline literal when TryInlineBounds(literal.Span, out var start, out var end):
-                    var text = source.AsSpan(start, end - start);
-                    for (var open = text.IndexOf("<u>"); open >= 0; open = text.IndexOf("<u>"))
-                    {
-                        var close = text[(open + 3)..].IndexOf("</u>");
-                        if (close < 0) break;
-                        var left = start + open;
-                        var right = left + 3 + close;
-                        AddInline(left, left + 3, MarkdownInlineKind.Hidden, revealStart: left, revealEnd: right + 4);
-                        AddInline(left + 3, right, MarkdownInlineKind.Underline);
-                        AddInline(right, right + 4, MarkdownInlineKind.Hidden, revealStart: left, revealEnd: right + 4);
-                        start = right + 4;
-                        text = source.AsSpan(start, end - start);
-                    }
-                    break;
                 case EmphasisInline emphasis:
                     AddEmphasis(emphasis);
                     AddChildren(emphasis);

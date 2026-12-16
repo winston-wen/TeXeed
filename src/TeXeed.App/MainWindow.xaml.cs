@@ -945,7 +945,7 @@ public partial class MainWindow : Window
         { e.Handled = true; if (!e.IsRepeat) ToggleFullscreen(); return; }
         if (modifiers != ModifierKeys.Control) return;
         // The focused Markdown surface owns emphasis, including in a table.
-        if (e.Key is Key.B or Key.I && (Editor.MarkdownTextFocused ||
+        if (e.Key is Key.B or Key.I or Key.U && (Editor.MarkdownTextFocused ||
             Keyboard.FocusedElement is TextBox { Tag: MarkdownTableEditor })) return;
         if (e.Key == Key.I)
         {

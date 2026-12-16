@@ -29,9 +29,10 @@ public sealed partial class MarkdownView
             .OfType<Markdig.Extensions.Tables.TableRow>().FirstOrDefault()?
             .OfType<Markdig.Extensions.Tables.TableCell>().FirstOrDefault();
         _renderDocumentCell = true;
+        _renderCellUnderlines = source.Contains("<u>", StringComparison.Ordinal);
         _renderCellBreaks = source.Contains("<br", StringComparison.OrdinalIgnoreCase);
         try { if (cell is not null) AddBlocks(document.Blocks, cell, 0); }
-        finally { _renderCellBreaks = _renderDocumentCell = false; }
+        finally { _renderCellBreaks = _renderDocumentCell = _renderCellUnderlines = false; }
         if (document.Blocks.Count == 0) document.Blocks.Add(new Paragraph(new Run(source)));
         foreach (var block in document.Blocks)
         {
@@ -78,7 +79,7 @@ public sealed partial class MarkdownView
         return result.ToString();
     }
 
-    private bool _renderCellBreaks, _renderDocumentCell;
+    private bool _renderCellBreaks, _renderDocumentCell, _renderCellUnderlines;
 
     private void AddCellLiteral(InlineCollection target, string text, bool escaped)
     {

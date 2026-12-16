@@ -76,7 +76,7 @@ public sealed partial class LatexEditor
         PreviewKeyDown += (_, e) =>
         {
             if (!TextArea.IsKeyboardFocused || !IsMarkdownDocument) return;
-            if (_markdown != null && Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.B or Key.I)
+            if (_markdown != null && Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.B or Key.I or Key.U)
             {
                 e.Handled = true;
                 if (!e.IsRepeat) _markdown.ToggleEmphasis(e.Key);
