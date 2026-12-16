@@ -8,6 +8,73 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 internal static partial class Program
 {
+    private static async Task CheckCodeSpacingAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        const string start = "前文\r\n\r\n";
+        const string first = "~~~js\r\nconst first = 1;\r\n~~~";
+        const string second = "~~~js\r\nconst second = 2;\r\n~~~";
+        const string end = "\r\n\r\n后文";
+        var source = start + first + "\r\n\r\n" + second + end;
+        var split = start.Length + first.Length + 2;
+        Keyboard.Focus(editor.TextArea);
+        editor.Text = source;
+        editor.CaretOffset = split;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var view = editor.TextArea.TextView;
+
+        (double First, double Second) CheckFrames(string stage, string expected, bool prose, int minGap)
+        {
+            var blocks = Descendants<MarkdownCodeEditor>(editor).OrderBy(b => b.TranslatePoint(default, view).Y).ToArray();
+            if (editor.Text != expected || blocks.Length != 2 ||
+                blocks[0].Body.Text != first || blocks[1].Body.Text != second)
+                throw new Exception($"Code contents changed at {stage}: {editor.Text}");
+            var top = (Border)blocks[0].Parent;
+            var bottom = (Border)blocks[1].Parent;
+            var startY = top.TranslatePoint(new Point(0, top.ActualHeight), view).Y;
+            var endY = bottom.TranslatePoint(default, view).Y;
+            Console.WriteLine($"Code gap {stage} {endY - startY:F2} DIP");
+            if (endY - startY < minGap - .5) throw new Exception($"Adjoining code frames at {stage}");
+            if (prose)
+            {
+                var text = view.GetVisualLine(editor.Document.GetLineByOffset(split).LineNumber)!;
+                if (text.VisualTop - view.VerticalOffset < startY - .5 ||
+                    text.VisualTop + text.Height - view.VerticalOffset > endY + .5)
+                    throw new Exception($"Code frame intruded into prose at {stage}");
+            }
+            return (blocks[0].TranslatePoint(default, view).Y, blocks[1].TranslatePoint(default, view).Y);
+        }
+
+        var original = CheckFrames("blank", source, false, 9);
+        editor.TextArea.PerformTextInput("中间文字");
+        await SettleMarkdownAsync(window, editor);
+        var typed = CheckFrames("typed", source.Insert(split, "中间文字"), true, 0);
+        if (Math.Abs(typed.First - original.First) > 1) throw new Exception("Typing moved the preceding code");
+        Capture(window, Path.Combine(output, "code-spacing-typed.png"));
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        var restored = CheckFrames("undo", source, false, 9);
+        if (Math.Abs(restored.First - original.First) > 1 || Math.Abs(restored.Second - original.Second) > 1)
+            throw new Exception("Undo moved neighboring code");
+        editor.Document.Remove(split, 2);
+        await SettleMarkdownAsync(window, editor);
+        var direct = CheckFrames("direct", source.Remove(split, 2), false, 4);
+        if (Math.Abs(direct.First - original.First) > 1 ||
+            Math.Abs(original.Second - direct.Second - view.DefaultLineHeight) > 1)
+            throw new Exception("Removing the separator shifted code by more than its own line");
+        Capture(window, Path.Combine(output, "code-spacing-direct.png"));
+        var body = Descendants<MarkdownCodeEditor>(editor).Single(b => b.Body.Text == first).Body;
+        body.TextArea.Focus();
+        body.Select(first.Length - 3, 3);
+        await SettleMarkdownAsync(window, editor);
+        if (!body.TextArea.IsKeyboardFocused || body.SelectedText != "~~~")
+            throw new Exception("Adjacent code blocked closing delimiter selection");
+        Keyboard.Focus(editor.TextArea);
+        editor.Document.UndoStack.Undo();
+        await SettleMarkdownAsync(window, editor);
+        CheckFrames("restored", source, false, 9);
+    }
+
     private static async Task CheckNeighboringCodeAsync(MainWindow window, LatexEditor editor, string output)
     {
         Keyboard.Focus(editor.TextArea);
@@ -843,6 +910,7 @@ internal static partial class Program
         if (Field(presentation, "_recentCode") is Border?[] recent && recent.Any(f => f?.Child == attached))
             throw new Exception("Tall Markdown editor was retained as a short fence");
         await CheckNeighboringCodeAsync(window, editor, output);
+        await CheckCodeSpacingAsync(window, editor, output);
         await CheckMarkdownBlockReturnAsync(window, editor, output);
         await CheckCodeEmojiAsync(window, editor, output);
         var prefix = "普通文本普通文本普通文本普通文本普通文本 ";

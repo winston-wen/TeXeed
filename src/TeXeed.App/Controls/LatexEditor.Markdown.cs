@@ -700,7 +700,13 @@ public sealed partial class LatexEditor
             var firstLayout = _layoutVersion is null || _document.TextLength > BackgroundParseThreshold && !_tableChange;
             foreach (var (line, next) in lines)
                 if (previous.TryGetValue(line, out var old))
+                {
                     next.ReusePreviews(old);
+                    // Edits to a separator need not rebuild either visual line.
+                    if (next.Rich is { Decoration.Kind: MarkdownBlockKind.Code } code && code.First == line &&
+                        code.Preview?.TryGetTarget(out var frame) == true)
+                        PadCode(frame, code, lines);
+                }
             _lines = lines;
             _layoutVersion = version;
             RestoreCollapsed();
@@ -1093,7 +1099,7 @@ public sealed partial class LatexEditor
                 if (preview.Child is MarkdownCodeEditor code)
                 {
                     code.Width = width;
-                    PadCode(preview, block);
+                    PadCode(preview, block, _lines);
                     code.Sync(block.Source);
                     return preview;
                 }
@@ -1122,7 +1128,7 @@ public sealed partial class LatexEditor
                         return true;
                     }, UndoTable, key => LeaveBlock(block, key)) { Width = width };
                 preview = new Border { Child = code, MaxWidth = width, CornerRadius = new CornerRadius(9) };
-                PadCode(preview, block);
+                PadCode(preview, block, _lines);
                 preview.SetResourceReference(Border.BackgroundProperty, "PanelBackground");
                 block.Preview = new(preview);
                 return preview;
@@ -1239,13 +1245,23 @@ public sealed partial class LatexEditor
             return true;
         }
 
-        private static void PadCode(Border frame, RichBlock block)
+        private static void PadCode(Border frame, RichBlock block, Dictionary<DocumentLine, LineDecoration> lines)
         {
-            // Extend into blank separators only. The measured line heights remain unchanged.
-            var top = block.First.PreviousLine is { Length: 0 } ? 7 : 0;
-            var bottom = block.Last.NextLine is { Length: 0 } ? 7 : 0;
-            frame.Margin = new Thickness(0, -top, 0, -bottom);
+            static bool IsCode(DocumentLine? row, Dictionary<DocumentLine, LineDecoration> map) =>
+                row != null && map.GetValueOrDefault(row)?.Rich?.Decoration.Kind == MarkdownBlockKind.Code;
+
+            // Share one blank separator between both frames. With no blank row,
+            // leave a narrow gap below the closing delimiter without moving it.
+            var prior = block.First.PreviousLine;
+            var next = block.Last.NextLine;
+            var top = prior is not { Length: 0 } ? 0 : IsCode(prior.PreviousLine, lines) ? 4 : 7;
+            var bottom = next is not { Length: 0 } ? 0 : IsCode(next.NextLine, lines) ? 4 : 7;
+            var gap = bottom > 0 ? 0 : IsCode(next, lines) ? 4 : 2;
+            var margin = new Thickness(0, -top, 0, gap - bottom);
+            if (frame.Margin == margin) return;
+            frame.Margin = margin;
             frame.Padding = new Thickness(0, top, 0, bottom);
+            if (frame.Child is MarkdownCodeEditor editor) editor.Margin = new Thickness(0, 0, 0, -gap);
         }
 
         internal bool TryInsertFence()
