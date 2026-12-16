@@ -1720,7 +1720,6 @@ public sealed partial class LatexEditor
 
         private DocumentLine? _wheelLine;
         private double _wheelTop, _wheelTarget;
-        private DispatcherOperation? _wheelUpdate;
         private ITextSourceVersion? _wheelVersion;
         private double _wheelOrigin;
         private int _wheelPasses;
@@ -1732,7 +1731,7 @@ public sealed partial class LatexEditor
             _wheelStarted = Stopwatch.GetTimestamp();
             if (target <= 0 || target >= _view.VerticalOffset || !Current)
             {
-                _wheelLine = null;
+                ClearWheelAnchor();
                 return;
             }
             _wheelOrigin = _wheelTarget = target;
@@ -1750,15 +1749,22 @@ public sealed partial class LatexEditor
             _wheelLine = anchor.FirstDocumentLine;
             _wheelTop = anchor.VisualTop;
             _wheelVersion = _document.Version;
-            // Loaded handlers may replace placeholders and queue another measure.
-            _wheelUpdate ??= _view.Dispatcher.InvokeAsync(AdjustWheel, DispatcherPriority.Input);
+            // Resolve newly measured heights before WPF presents the first frame.
+            // A dispatcher callback at Input priority can run one frame too late.
+            _view.LayoutUpdated += AdjustWheel;
         }
 
-        private void AdjustWheel()
+        private void ClearWheelAnchor()
         {
-            _wheelUpdate = null;
-            var line = _wheelLine;
+            if (_wheelLine == null) return;
+            _view.LayoutUpdated -= AdjustWheel;
             _wheelLine = null;
+        }
+
+        private void AdjustWheel(object? sender, EventArgs e)
+        {
+            var line = _wheelLine;
+            ClearWheelAnchor();
             if (line == null || line.IsDeleted || !_attached || _document.Version != _wheelVersion ||
                 !_view.VisualLinesValid || _view.VerticalOffset != _wheelTarget) return;
             var target = _wheelOrigin + (_view.GetVisualTopByDocumentLine(line.LineNumber) - _wheelTop);
@@ -1772,7 +1778,7 @@ public sealed partial class LatexEditor
             {
                 _wheelTarget = target;
                 _wheelLine = line;
-                _wheelUpdate = _view.Dispatcher.InvokeAsync(AdjustWheel, DispatcherPriority.Input);
+                _view.LayoutUpdated += AdjustWheel;
             }
         }
 
@@ -1966,9 +1972,7 @@ public sealed partial class LatexEditor
             _view.ElementGenerators.Remove(_lineLayout);
             _view.BackgroundRenderers.Remove(_lineLayout);
             _view.LineTransformers.Remove(_typography);
-            _wheelUpdate?.Abort();
-            _wheelUpdate = null;
-            _wheelLine = null;
+            ClearWheelAnchor();
             _pendingCode = null;
             _pendingTable = null;
             _blockMeasure?.Abort();

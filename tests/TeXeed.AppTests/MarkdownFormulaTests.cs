@@ -54,6 +54,62 @@ internal static partial class Program
         Console.WriteLine("PASS: dense mixed inline offsets, first/middle/last caret, selection and undo.");
     }
 
+    private static async Task CheckColdWheelFramesAsync(MainWindow window, LatexEditor editor)
+    {
+        Keyboard.Focus(editor.TextArea);
+        editor.Text = string.Concat(Enumerable.Range(1, 100).Select(i =>
+            $"## Heading {i}\r\n\r\n" + string.Concat(Enumerable.Repeat("long paragraph ", 12)) + "\r\n\r\n"));
+        editor.CaretOffset = 0;
+        // Skip the middle so the first upward wheel encounters unmeasured paragraphs.
+        editor.ScrollToEnd();
+        await SettleMarkdownAsync(window, editor);
+        editor.ScrollToEnd();
+        await SettleMarkdownAsync(window, editor);
+        var view = editor.TextArea.TextView;
+        var step = SystemParameters.WheelScrollLines < 0 ? view.ActualHeight :
+            SystemParameters.WheelScrollLines * view.DefaultLineHeight;
+        if (step <= 0 || step >= view.ActualHeight * .4)
+        {
+            Console.WriteLine("Cold wheel frame check requires line scrolling below 40% of the viewport.");
+            return;
+        }
+        double maxError = 0;
+        int frames = 0, changes = 0;
+        for (int i = 0; i < 24; i++)
+        {
+            var anchor = view.VisualLines.MinBy(l => Math.Abs(l.VisualTop - view.VerticalOffset - view.ActualHeight * .4))!;
+            var id = anchor.FirstDocumentLine.LineNumber;
+            var origin = anchor.VisualTop - view.VerticalOffset;
+            var offset = view.VerticalOffset;
+            // Inspect every presented layout, including any transient overshoot before idle.
+            void Frame(object? sender, EventArgs args)
+            {
+                if (!view.VisualLinesValid) return;
+                if (view.GetVisualLine(id) is not { } line)
+                {
+                    maxError = double.PositiveInfinity;
+                    return;
+                }
+                frames++;
+                var delta = line.VisualTop - view.VerticalOffset - origin;
+                maxError = Math.Max(maxError, Math.Abs(delta - step));
+            }
+            System.Windows.Media.CompositionTarget.Rendering += Frame;
+            try
+            {
+                view.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, 120)
+                    { RoutedEvent = Mouse.PreviewMouseWheelEvent });
+                await Task.Delay(24);
+                await SettleMarkdownAsync(window, editor);
+                if (Math.Abs(view.VerticalOffset - offset + step) > 1) changes++;
+            }
+            finally { System.Windows.Media.CompositionTarget.Rendering -= Frame; }
+        }
+        Console.WriteLine($"Cold wheel frames={frames} height changes={changes} peak error={maxError:F3} DIP");
+        if (frames == 0 || changes == 0 || maxError > 1)
+            throw new Exception($"Cold wheel frame check failed: {frames} frames, {changes} corrections, {maxError:F3} DIP peak error");
+    }
+
     private static async Task CheckCodeSpacingAsync(MainWindow window, LatexEditor editor, string output)
     {
         const string start = "前文\r\n\r\n";
@@ -995,6 +1051,7 @@ internal static partial class Program
             throw new Exception("Tall Markdown editor was retained as a short fence");
         await CheckNeighboringCodeAsync(window, editor, output);
         await CheckCodeSpacingAsync(window, editor, output);
+        await CheckColdWheelFramesAsync(window, editor);
         await CheckDenseInlineAsync(window, editor, output);
         await CheckMarkdownCodeMenuAsync(window, editor, output);
         await CheckMarkdownBlockReturnAsync(window, editor, output);

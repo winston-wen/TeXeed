@@ -1,0 +1,9 @@
+version,sample,phase,frames,movingFrames,reverseFrames,peakReverseDip,codePairs,maxCodeDriftDip,maxBorderDriftDip
+0.7.70,1,warm,944,659,0,0,716,0.0,0.0
+0.7.70,2,warm,235,171,0,0,31,0.0,0.0
+0.7.70,1,wheel,1057,668,2,23.383,802,0.0,0.0
+0.7.70,2,wheel,164,113,0,0,29,0.0,0.0
+0.7.71,1,warm,984,659,0,0,731,0.0,0.0
+0.7.71,2,warm,229,171,0,0,29,0.0,0.0
+0.7.71,1,wheel,1001,658,0,0,787,0.0,0.0
+0.7.71,2,wheel,176,113,0,0,31,0.0,0.0
