@@ -163,6 +163,7 @@ internal static partial class Program
                         // same latex and dvisvgm tools as long-formula rendering.
                         await CheckFormulaEditingAsync(window, output);
                         await CheckTableFormulaPreviewAsync(window, output);
+                        await CheckLateMarkdownMathAsync(window, output);
                     }
                     await CloseAndObserveAsync(window, "Markdown formulas"); result = 0; return;
                 }

@@ -1853,8 +1853,6 @@ public sealed partial class LatexEditor
             }
             ClearViewportAnchor();
             if (!_view.VisualLinesValid || _view.VisualLines.Count == 0) return;
-            _gestureOrigin = _gestureTarget = target;
-            _gesturePasses = 0;
             var lines = _view.VisualLines;
             // The top row can itself be replaced when the preceding block
             // comes into view. Follow the paragraph that will occupy the
@@ -1863,6 +1861,13 @@ public sealed partial class LatexEditor
             var anchor = lines[0];
             for (int i = 1; i < lines.Count && lines[i].VisualTop <= middle; i++)
                 anchor = lines[i];
+            AnchorViewportLine(anchor, target);
+        }
+
+        private void AnchorViewportLine(VisualLine anchor, double target)
+        {
+            _gestureOrigin = _gestureTarget = target;
+            _gesturePasses = 0;
             _gestureLine = anchor.FirstDocumentLine;
             _gestureTop = anchor.VisualTop;
             _gestureVersion = _document.Version;
@@ -2064,9 +2069,30 @@ public sealed partial class LatexEditor
         private Task JoinFormulaBatch() => _formulaBatch is { IsCompleted: false } batch
             ? batch : _formulaBatch = Task.Delay(12);
 
+        private Action? _beforeFormulaResize;
+        private void AnchorFormulaResize()
+        {
+            // The first pending formula captures the visible paragraph for
+            // the entire batch. Never replace an in-flight wheel or drag.
+            if (_gestureLine != null || !_attached || !Current || !_view.IsVisible ||
+                _view.VerticalOffset <= 0 || !_view.VisualLinesValid) return;
+            // A paragraph may gain a wrapped line at its bottom. Preserve the
+            // nearest line start rather than the start of a long enclosing block.
+            var lines = _view.VisualLines;
+            if (lines.Count == 0) return;
+            var readingY = _view.VerticalOffset + _view.ActualHeight * .4;
+            var anchor = lines[0];
+            for (int i = 1; i < lines.Count; i++)
+            {
+                if (Math.Abs(lines[i].VisualTop - readingY) >= Math.Abs(anchor.VisualTop - readingY)) break;
+                anchor = lines[i];
+            }
+            AnchorViewportLine(anchor, _view.VerticalOffset);
+        }
+
         private ChatFormula Formula(string source, bool display, ChatSvg? asset = null)
         {
-            var formula = new ChatFormula(source, display, asset: asset,
+            var formula = new ChatFormula(source, display, _beforeFormulaResize ??= AnchorFormulaResize, asset: asset,
                 joinBatch: display || asset != null ? null : _joinBatch ??= JoinFormulaBatch, document: true);
             if (display) formula.HorizontalAlignment = HorizontalAlignment.Center;
             TextElement.SetFontSize(formula, VisualSize);

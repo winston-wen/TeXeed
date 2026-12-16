@@ -1896,6 +1896,77 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
     }
 
+    private static async Task CheckLateMarkdownMathAsync(MainWindow window, string output)
+    {
+        var workers = (SemaphoreSlim)typeof(ChatTexRenderer).GetField("Workers",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!;
+        foreach (var key in new[] { "display", "inline", "boundary" })
+        {
+            var display = key == "display";
+            var path = Path.Combine(output, $"delayed-{key}.md");
+            var formula = display ? "$$\n" + @"\begin{aligned}a&=1\\b&=2\\c&=3\\d&=4\\e&=5\end{aligned}" + "\n$$"
+                : key == "inline" ? @"段内 $\dfrac{\dfrac{a}{b}}{\dfrac{c}{d}}$ 公式"
+                : @"边界 $\dfrac{\dfrac{p}{q}}{\dfrac{r}{s}}$ 公式";
+            var prose = string.Concat(Enumerable.Range(1, 36).Select(i => $"第 {i} 段内容\n\n"));
+            var source = prose + formula + "\n\n" + prose;
+            File.WriteAllText(path, source);
+            var editor = await OpenMarkdownFixtureAsync(window, path, source);
+            var view = editor.TextArea.TextView;
+            var row = editor.Document.GetLineByOffset(editor.Text.IndexOf('$')).LineNumber;
+            int held = 0;
+            try
+            {
+                for (; held < 2; held++)
+                    if (!await workers.WaitAsync(TimeSpan.FromSeconds(20))) throw new TimeoutException("TeX worker busy");
+                editor.ScrollToLine(row);
+                await SettleMarkdownAsync(window, editor);
+                var placeholder = view.GetVisualLine(row)!;
+                var target = key == "boundary"
+                    ? placeholder.VisualTop + placeholder.Height - view.ActualHeight * .4 + 3
+                    : placeholder.VisualTop - view.ActualHeight * .12;
+                editor.ScrollToVerticalOffset(target);
+                await SettleMarkdownAsync(window, editor);
+                var pending = Descendants<ChatFormula>(editor).Single();
+                if (pending.RenderTask.IsCompleted) throw new Exception("Expected a pending formula");
+                var anchor = view.VisualLines.MinBy(l => Math.Abs(l.VisualTop - view.VerticalOffset - view.ActualHeight * .45))!;
+                int line = anchor.FirstDocumentLine.LineNumber;
+                double origin = anchor.VisualTop - view.VerticalOffset, height = pending.ActualHeight;
+                double error = 0;
+                int frames = 0;
+                void Check(object? sender, EventArgs e)
+                {
+                    if (!view.VisualLinesValid) return;
+                    frames++;
+                    error = Math.Max(error, Math.Abs((view.GetVisualLine(line)?.VisualTop ?? double.PositiveInfinity)
+                        - view.VerticalOffset - origin));
+                }
+                System.Windows.Media.CompositionTarget.Rendering += Check;
+                try
+                {
+                    var startBytes = GC.GetTotalAllocatedBytes(true);
+                    var timer = System.Diagnostics.Stopwatch.StartNew();
+                    workers.Release(held);
+                    held = 0;
+                    await pending.RenderTask.WaitAsync(TimeSpan.FromSeconds(25));
+                    await SettleMarkdownAsync(window, editor);
+                    await Task.Delay(100);
+                    Check(null, EventArgs.Empty);
+                    await SettleMarkdownAsync(window, editor);
+                    timer.Stop();
+                    var bytes = GC.GetTotalAllocatedBytes(true) - startBytes;
+                    var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+                    Console.WriteLine($"LateCost,{key},{timer.Elapsed.TotalMilliseconds:F2},{bytes},{visible}");
+                }
+                finally { System.Windows.Media.CompositionTarget.Rendering -= Check; }
+                Console.WriteLine($"LateMath,{key},{height:F2},{pending.ActualHeight:F2},{error:F2},{frames}");
+                Capture(window, Path.Combine(output, $"late-{key}.png"));
+                if (pending.Asset == null || pending.ActualHeight < height + 5 || error > 1 || frames < 2)
+                    throw new Exception($"Delayed {key} moved line {line} by {error} DIP, {pending.Error}");
+            }
+            finally { if (held > 0) workers.Release(held); }
+        }
+    }
+
     private static async Task CheckFormulaEditingAsync(MainWindow window, string output)
     {
         var path = Path.Combine(output, "formula-edit.md");

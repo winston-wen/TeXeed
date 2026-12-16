@@ -53,7 +53,10 @@ internal sealed class ChatFormula : FrameworkElement
             Error = ex.Message;
             ToolTip = Error + "\n" + Source;
         }
-        _layoutChanged?.Invoke(); InvalidateMeasure(); InvalidateVisual();
+        // A document cache hit has not participated in layout yet. Only an
+        // already visible placeholder needs its reading position preserved.
+        if (!document || IsLoaded) _layoutChanged?.Invoke();
+        InvalidateMeasure(); InvalidateVisual();
     }
     private double FontSize => (double)GetValue(TextElement.FontSizeProperty);
     private double Em => FontSize * (_display ? 1.15 : 1);
