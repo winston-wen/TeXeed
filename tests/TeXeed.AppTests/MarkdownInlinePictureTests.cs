@@ -29,8 +29,15 @@ internal static partial class Program
         {
             var pictures = Descendants<MarkdownPicture>(editor).Where(p => p.IsVisible)
                 .OrderBy(p => p.TranslatePoint(default, view).Y).ToArray();
-            if (pictures.Length != 3 || ((IScrollInfo)view).ExtentWidth > view.ActualWidth + 1)
-                throw new Exception($"Inline pictures {pictures.Length}, extent {((IScrollInfo)view).ExtentWidth} vs {view.ActualWidth}");
+            // AvalonEdit reports the longest formatted row plus 3 DIP, even
+            // when horizontal scrolling is disabled. Check actual line ends.
+            var rows = view.VisualLines.SelectMany(line => line.TextLines).ToArray();
+            var right = rows.Max(row => row.Start + row.Width);
+            var withSpaces = rows.Max(row => row.Start + row.WidthIncludingTrailingWhitespace);
+            var extent = ((IScrollInfo)view).ExtentWidth;
+            if (pictures.Length != 3 || view.HorizontalOffset != 0 || right > view.ActualWidth + .01 ||
+                Math.Abs(extent - withSpaces - 3) > .01)
+                throw new Exception($"Inline pictures {pictures.Length}, right {right}, with spaces {withSpaces}, extent {extent} vs {view.ActualWidth}");
             var images = new Image[3];
             for (int i = 0; i < pictures.Length; i++)
             {
@@ -42,7 +49,8 @@ internal static partial class Program
                 if (p.Child is not Image { Source: not null } pic ||
                     Math.Abs(inset - 2) > .5 || Math.Abs(host.ActualWidth - p.ActualWidth - inset - 4) > .5 ||
                     Math.Abs(pic.ActualWidth - expected) > 1 || Math.Abs(pic.ActualHeight - expected * 60 / 536) > 1 ||
-                    pic.TranslatePoint(default, view).X < indent + 1)
+                    pic.TranslatePoint(default, view).X < indent + 1 ||
+                    host.TranslatePoint(new Point(host.ActualWidth, 0), view).X > view.ActualWidth + .01)
                     throw new Exception($"Inline picture {i}, width {p.ActualWidth} vs {expected}, inset {inset}");
                 images[i] = pic;
             }
@@ -72,6 +80,13 @@ internal static partial class Program
             await Ready();
             if (editor.Text != text.Remove(text.IndexOf("进度图", StringComparison.Ordinal), 3).Insert(text.IndexOf("进度图", StringComparison.Ordinal), "更新") || Verify()[0].ToolTip as string != "更新")
                 throw new Exception("Inline image edit changed surrounding text or lost the preview");
+            editor.MaxWidth = 623;
+            await Ready();
+            Verify();
+            editor.MaxWidth = 748;
+            await Ready();
+            Verify();
+            Capture(window, Path.Combine(output, "inline-picture-edge.png"));
             editor.MaxWidth = 820;
             await Ready();
             Verify();
