@@ -695,7 +695,9 @@ public sealed partial class LatexEditor
                 }
                 if (block.Kind == MarkdownBlockKind.ListItem)
                 {
-                    At(first).ListDepth = (ushort)block.Level;
+                    var itemLine = At(first);
+                    itemLine.ListDepth = (ushort)block.Level;
+                    itemLine.PreviousListColumn = block.PreviousListColumn;
                     continue;
                 }
                 if (block.Kind is not (MarkdownBlockKind.Heading or MarkdownBlockKind.Code or MarkdownBlockKind.Quote)) continue;
@@ -817,7 +819,7 @@ public sealed partial class LatexEditor
 
         private static bool SamePresentation(LineDecoration old, LineDecoration next, LineDecoration? previousLine, int previousColumn, int caret)
         {
-            if (old.Heading != next.Heading || old.ListDepth != next.ListDepth || old.CodeLine != next.CodeLine ||
+            if (old.Heading != next.Heading || old.ListDepth != next.ListDepth || old.PreviousListColumn != next.PreviousListColumn || old.CodeLine != next.CodeLine ||
                 old.QuoteDepth != next.QuoteDepth || old.QuotePrefix != next.QuotePrefix) return false;
             if (old.Rich is { } rich)
                 return next.Rich is { } current && current.First == rich.First && current.Last == rich.Last &&
@@ -973,7 +975,7 @@ public sealed partial class LatexEditor
             Reveals(line.LayoutOffset, line.LayoutEnd, item, caret < 0 ? -1 : caret - line.OffsetDelta);
 
         private static bool Reveals(int start, int end, MarkdownInlineDecoration item, int caret) =>
-            item is { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.QuoteIndent } ? false :
+            item is { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.QuoteIndent or MarkdownDocumentLayout.ListIndent } ? false :
             item.RevealStart >= 0 ? caret >= item.RevealStart && caret <= item.RevealStart + item.RevealLength
                 : caret >= start && caret <= end;
 
@@ -2085,6 +2087,9 @@ public sealed partial class LatexEditor
             internal int QuoteDepth { get; set; }
             internal int QuotePrefix { get; set; }
             internal ushort ListDepth { get; set; }
+            // Zero starts a list, positive values locate the previous item's
+            // content, and -1 marks a continuation paragraph without a bullet.
+            internal int PreviousListColumn { get; set; }
             internal int CodeLine { get; set; }
             internal bool Code => CodeLine != 0;
             internal RichBlock? Rich { get; set; }

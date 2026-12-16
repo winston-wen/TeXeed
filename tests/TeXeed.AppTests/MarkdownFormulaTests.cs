@@ -1369,6 +1369,50 @@ internal static partial class Program
                 finally { SetKeyboardState(old); }
             }
             var failures = new List<string>();
+            async Task ListBack(string name, string source, string expected, string target)
+            {
+                editor.Text = source;
+                var start = source.IndexOf(target, StringComparison.Ordinal);
+                editor.CaretOffset = start + target.Length;
+                await SettleMarkdownAsync(window, editor);
+                var bytes = GC.GetTotalAllocatedBytes(true);
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                await Press(0x24, 0x147);
+                var home = editor.CaretOffset;
+                await Press(8, 14);
+                clock.Stop();
+                var allocated = GC.GetTotalAllocatedBytes(true) - bytes;
+                Console.WriteLine($"ListBack,{name},{clock.Elapsed.TotalMilliseconds:F2},{allocated},{Descendants<FrameworkElement>(editor).Count(x => x.IsVisible)}");
+                if (home != start || editor.Text != expected || editor.CaretOffset != expected.IndexOf(target, StringComparison.Ordinal))
+                    failures.Add($"{name} Home {home}/{start} Backspace {editor.CaretOffset}: {editor.Text}");
+                if (nl == "\n") Capture(window, Path.Combine(output, $"back-{name}.png"));
+                if (name is "peer" or "ordered" or "middle" && editor.Text == expected)
+                {
+                    var previous = editor.Document.GetLineByNumber(1);
+                    var next = editor.Document.GetLineByNumber(3);
+                    var joinAt = previous.Length;
+                    var firstText = joinAt - (name == "middle" ? 4 : 5);
+                    if (Math.Abs(X(1, firstText + 1) - X(3, editor.CaretOffset - next.Offset + 1)) > 1)
+                        failures.Add($"{name} continuation not aligned");
+                    editor.CaretOffset = next.EndOffset;
+                    await Press(0x24, 0x147);
+                    await Press(8, 14);
+                    if (editor.Text != expected.Remove(joinAt, expected.IndexOf(target, StringComparison.Ordinal) - joinAt) || editor.CaretOffset != joinAt)
+                        failures.Add($"{name} second Backspace: {editor.Text}");
+                    editor.Undo();
+                    await SettleMarkdownAsync(window, editor);
+                }
+                if (source != editor.Text) editor.Undo();
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != source) failures.Add($"Undo at {name} changed source");
+            }
+            await ListBack("task", $"- [x] Done{nl}- [ ] Later", $"Done{nl}{nl}- [ ] Later", "Done");
+            await ListBack("peer", $"- First{nl}- Second{nl}- Third", $"- First{nl}{nl}  Second{nl}- Third", "Second");
+            await ListBack("nested", $"1. Root{nl}   - Child{nl}   - Other", $"1. Root{nl}2. Child{nl}   - Other", "Child");
+            await ListBack("four", $"- A{nl}  - B{nl}    - C{nl}      1. D", $"- A{nl}  - B{nl}    - C{nl}    - D", "D");
+            await ListBack("ordered", $"10. First{nl}11. Second", $"10. First{nl}{nl}    Second", "Second");
+            await ListBack("middle", $"- [x] Done{nl}- [ ] Later", $"- [x] Done{nl}{nl}  Later", "Later");
+            await ListBack("solo", "1. Single", "Single", "Single");
             async Task DeleteAtEnd(string name, string source, int row, string expected)
             {
                 editor.Text = source;

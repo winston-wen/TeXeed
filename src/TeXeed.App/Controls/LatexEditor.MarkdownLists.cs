@@ -19,15 +19,63 @@ public sealed partial class LatexEditor
 
         internal bool TryListKey(Key key, ModifierKeys modifiers)
         {
-            if (_editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets ||
-                (key != Key.Enter && key != Key.Tab) || (modifiers != ModifierKeys.None && (key != Key.Tab || modifiers != ModifierKeys.Shift)))
-                return false;
+            if (_editor.SelectionLength != 0 || _editor.HasMultipleCarets ||
+                key is not (Key.Enter or Key.Tab or Key.Home or Key.Back) ||
+                (modifiers != ModifierKeys.None && (key != Key.Tab || modifiers != ModifierKeys.Shift)) ||
+                (_editor.IsReadOnly && key != Key.Home)) return false;
             var offset = _editor.CaretOffset;
             var line = _document.GetLineByOffset(offset);
+            var info = _lines.GetValueOrDefault(line);
+            if (key is Key.Home or Key.Back)
+            {
+                if (!Current || info is not { ListDepth: > 0, Code: false, Rich: null } ||
+                    info.Inlines.IsEmpty || info.Inlines[0] is not
+                        { Kind: MarkdownInlineKind.Task or MarkdownInlineKind.Marker } prefix ||
+                    prefix.Start != info.LayoutOffset) return false;
+                var start = line.Offset + prefix.Length;
+                if (key == Key.Home)
+                {
+                    var visual = _view.GetOrConstructVisualLine(line);
+                    var caret = _editor.TextArea.Caret;
+                    if (visual.GetTextLine(caret.VisualColumn, caret.Position.IsAtEndOfLine) != visual.TextLines[0])
+                        return false;
+                    _editor.CaretOffset = start;
+                    caret.BringCaretToView();
+                    return true;
+                }
+                if (offset != start || !_editor.CanReplaceRange(line.Offset, prefix.Length, true)) return false;
+                if (info.PreviousListColumn < 0)
+                {
+                    var prior = line.PreviousLine;
+                    while (prior != null && Blank(prior)) prior = prior.PreviousLine;
+                    if (prior == null || _lines.GetValueOrDefault(prior) is { Code: true } or { Rich: not null })
+                        return false;
+                    return RemoveJoin(prior.EndOffset, offset);
+                }
+                if (info.PreviousListColumn > 0 || info.ListDepth == 1)
+                {
+                    var nl = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
+                    var before = line.PreviousLine is { } prev && !Blank(prev) ? nl : "";
+                    var indentText = new string(' ', info.PreviousListColumn);
+                    var after = info.ListDepth == 1 && info.PreviousListColumn == 0 &&
+                        line.NextLine is { } nextRow && !Blank(nextRow) ? nl : "";
+                    var from = line.Offset;
+                    var end = line.EndOffset;
+                    using (_document.RunUpdate())
+                    {
+                        if (after.Length > 0) _document.Insert(end, after);
+                        _document.Replace(from, prefix.Length, before + indentText);
+                    }
+                    _editor.CaretOffset = from + before.Length + indentText.Length;
+                    _editor.TextArea.Caret.BringCaretToView();
+                    return true;
+                }
+                // The first nested item becomes a sibling of its parent.
+                modifiers = ModifierKeys.Shift;
+            }
             var text = _document.GetText(line);
             var match = ItemPrefix.Match(text);
             if (!match.Success) return false;
-            var info = _lines.GetValueOrDefault(line);
             if (info is { Code: true } or { Rich: not null } or { Heading: > 0 }) return false;
             var indent = match.Groups["indent"].Length;
             var marker = match.Groups["marker"].Value;
@@ -79,7 +127,9 @@ public sealed partial class LatexEditor
                     break;
                 }
                 if (indent == target) return true;
-                if (marker.Length > 1)
+                if (key == Key.Back && previousMarker.Length > 0)
+                    newMarker = previousMarker.Length > 1 ? NextNumber(previousMarker) : previousMarker;
+                else if (marker.Length > 1)
                 {
                     // A new ordered child must start at 1 to interrupt the parent's paragraph.
                     var sibling = outdent ? previousMarker : "";

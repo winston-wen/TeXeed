@@ -22,7 +22,7 @@ internal readonly record struct MarkdownInlineDecoration(int Start, int Length, 
 }
 
 internal readonly record struct MarkdownBlockDecoration(int Start, int Length, MarkdownBlockKind Kind,
-    int Level = 0, string? Value = null, string? EquationTag = null, bool OpenFence = false, bool Fenced = false)
+    int Level = 0, string? Value = null, string? EquationTag = null, bool OpenFence = false, bool Fenced = false, int PreviousListColumn = 0)
 {
     internal int End => Start + Length;
 }
@@ -32,6 +32,7 @@ internal readonly record struct MarkdownHeading(int Line, int Level, string Titl
 /// <summary>Projects Markdown formatting onto the existing source offsets, without rewriting the document.</summary>
 internal sealed class MarkdownDocumentLayout
 {
+    internal const string ListIndent = "\u200b";
     internal const string QuoteIndent = "\u3000\u3000\u3000";
     internal static readonly MarkdownPipeline Pipeline = CreatePipeline();
 
@@ -300,12 +301,14 @@ internal sealed class MarkdownDocumentLayout
         private void AddList(ListBlock list)
         {
             long order = long.TryParse(list.OrderedStart, NumberStyles.None, CultureInfo.InvariantCulture, out var first) ? first : 1;
+            var previousColumn = 0;
             foreach (var child in list)
             {
                 if (child is not ListItemBlock item || !TryBounds(item.Span, out var start, out var end)) continue;
                 var paragraph = item.FirstOrDefault() as ParagraphBlock;
                 var task = paragraph is null ? null : FirstContent(paragraph) as TaskList;
                 var taskRendered = false;
+                var depth = 0;
                 var markerEnd = start;
                 if (list.IsOrdered)
                     while (markerEnd < end && char.IsAsciiDigit(source[markerEnd])) markerEnd++;
@@ -313,13 +316,15 @@ internal sealed class MarkdownDocumentLayout
                 {
                     var marker = list.IsOrdered ? order.ToString(CultureInfo.InvariantCulture) + "." : "•";
                     var prefix = LineStart(start);
-                    var depth = 0;
                     if (source.AsSpan(prefix, start - prefix).Trim().IsEmpty)
                     {
                         for (Block? parent = item; parent != null; parent = parent.Parent)
                             if (parent is ListItemBlock) depth++;
                     }
-                    AddBlock(start, end, MarkdownBlockKind.ListItem, depth, marker);
+                    _blocks.Add(new(start, end - start, MarkdownBlockKind.ListItem, depth, marker,
+                        PreviousListColumn: previousColumn));
+                    var padding = SkipSpace(markerEnd + 1, LineEnd(markerEnd)) - markerEnd - 1;
+                    previousColumn = markerEnd + 1 - prefix + (padding is >= 1 and <= 4 ? padding : 1);
                     void AddMarker(int after, MarkdownInlineKind kind, string label)
                     {
                         if (depth == 0) AddInline(start, after, kind, label, start, after);
@@ -337,6 +342,14 @@ internal sealed class MarkdownDocumentLayout
                 order++;
                 foreach (var nested in item)
                 {
+                    // A paragraph under the same bullet has no visible marker.
+                    if (depth > 0 && nested is ParagraphBlock && !ReferenceEquals(nested, paragraph) &&
+                        TryBounds(nested.Span, out var body, out _) && LineStart(body) is var left &&
+                        left < body && source.AsSpan(left, body - left).Trim().IsEmpty)
+                    {
+                        _blocks.Add(new(left, body - left, MarkdownBlockKind.ListItem, depth, PreviousListColumn: -1));
+                        AddInline(left, body, MarkdownInlineKind.Marker, ListIndent);
+                    }
                     if (taskRendered && ReferenceEquals(nested, paragraph)) AddChildren(paragraph!.Inline!, task);
                     else Add(nested);
                 }
