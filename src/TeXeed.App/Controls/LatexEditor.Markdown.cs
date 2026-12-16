@@ -904,7 +904,21 @@ public sealed partial class LatexEditor
                     (_preparedLanguages ??= new(StringComparer.OrdinalIgnoreCase)).Add(token))
                     MarkdownCodeEditor.PrepareLanguage(token, block.Source);
                 if (block.Source.Length <= BackgroundParseThreshold && block.Preview?.TryGetTarget(out _) != true)
-                    _pendingCode ??= new PendingCode(block);
+                {
+                    // More than one opening row can enter the look-ahead range
+                    // before the first prepared block is actually on screen.
+                    ref var slot = ref _pendingCode;
+                    int queued = 0;
+                    while (slot != null)
+                    {
+                        queued++;
+                        slot = ref slot.Next;
+                    }
+                    slot = new PendingCode(block);
+                    // Twelve source rows hold at most six pairs of delimiters.
+                    // Bound the queue even when input outruns the dispatcher.
+                    if (queued >= 6) _pendingCode = _pendingCode!.Next;
+                }
             }
         }
 
@@ -924,6 +938,7 @@ public sealed partial class LatexEditor
         {
             internal readonly RichBlock Block = block;
             internal MarkdownCodeEditor? Editor;
+            internal PendingCode? Next;
             internal int Rows;
         }
 
@@ -965,7 +980,12 @@ public sealed partial class LatexEditor
         {
             _blockMeasure = null;
             if (_pendingTable != null && !IsApproaching(_pendingTable.Block)) _pendingTable = null;
-            if (_pendingCode != null && !IsApproaching(_pendingCode.Block)) _pendingCode = null;
+            ref var slot = ref _pendingCode;
+            while (slot is { } item)
+            {
+                if (!IsApproaching(item.Block)) slot = item.Next;
+                else slot = ref item.Next;
+            }
             // Avoid adding speculative layout to an already expensive wheel event.
             if (_batchStarted != 0 && Stopwatch.GetElapsedTime(_batchStarted).TotalMilliseconds >= 5) return;
             if (_pendingTable is { } table)
@@ -973,18 +993,20 @@ public sealed partial class LatexEditor
                 PrepareTableLayout(table);
                 return;
             }
-            if (_pendingCode is not { } pending) return;
+            slot = ref _pendingCode;
+            while (slot?.Editor is { } ready && slot.Rows >= Math.Min(ready.Body.Document.LineCount, 32))
+                slot = ref slot.Next;
+            if (slot is not { } pending) return;
             var block = pending.Block;
             if (pending.Editor == null)
             {
                 if (RenderRich(block) is Border { Child: MarkdownCodeEditor code })
                     pending.Editor = code;
-                else _pendingCode = null;
+                else slot = pending.Next;
                 return;
             }
             var editor = pending.Editor;
             var limit = Math.Min(editor.Body.Document.LineCount, 32);
-            if (pending.Rows >= limit) return;
             pending.Rows = Math.Min(limit, pending.Rows == 0 ? 3 : pending.Rows + 7);
             editor.Measure(new Size(editor.Width, pending.Rows * editor.Body.TextArea.TextView.DefaultLineHeight));
         }
@@ -1921,10 +1943,25 @@ public sealed partial class LatexEditor
                 base.StartGeneration(context);
                 _pieces = null;
                 var first = context.VisualLine.FirstDocumentLine;
-                _line = owner.Current ? owner._lines.GetValueOrDefault(first) : null;
-                if (owner._upcomingBlocks is { Count: > 0 } queue && queue.Remove(first, out var upcoming) && owner.Current)
-                    owner.PrepareBlock(upcoming);
+                var current = owner.Current;
+                _line = current ? owner._lines.GetValueOrDefault(first) : null;
                 _rich = _line?.Rich is { } block && block.First == _line.Line && !block.RevealedAt(owner._caretLine?.Rich) ? block : null;
+                if (owner._upcomingBlocks is not { Count: > 0 } queue || !current) return;
+                if (queue.Remove(first, out var upcoming)) owner.PrepareBlock(upcoming);
+                // Only the first line of a mounted block is generated. Several
+                // distinct triggers can fall in its last twelve source rows.
+                if (_rich == null || _rich.Last == first || queue.Count == 0) return;
+                int last = _rich.Last.LineNumber;
+                var row = owner._document.GetLineByNumber(Math.Max(first.LineNumber + 1, last - 11));
+                for (; row != null; row = row.NextLine)
+                {
+                    if (queue.TryGetValue(row, out upcoming) && upcoming.Decoration.Kind == MarkdownBlockKind.Code)
+                    {
+                        queue.Remove(row);
+                        owner.PrepareBlock(upcoming);
+                    }
+                    if (row == _rich.Last) break;
+                }
             }
 
             private bool NeedsCodeWrapping(MarkdownInlineDecoration code)

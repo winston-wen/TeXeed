@@ -8,6 +8,49 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 internal static partial class Program
 {
+    private static async Task CheckNeighboringCodeAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        Keyboard.Focus(editor.TextArea);
+        var gap = string.Concat(Enumerable.Repeat("正文\n\n", 45));
+        var first = "~~~js\n" + string.Concat(Enumerable.Repeat("const value = 1;\n", 28)) + "~~~";
+        const string second = "~~~js\nconst second = 2;\n~~~";
+        const string third = "~~~js\nconst third = 3;\n~~~";
+        var source = gap + first + "\n\n" + second + "\n\n" + third + "\n\n" + gap;
+        editor.Text = source;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        var state = Field(editor, "_markdown")!;
+        var view = editor.TextArea.TextView;
+        // Both look-ahead rows are inside the first fence, which AvalonEdit
+        // displays as one visual object. Walk through it at normal wheel speed.
+        var prepared = new List<MarkdownCodeEditor>();
+        for (var i = 0; i < 70; i++)
+        {
+            editor.ScrollToVerticalOffset(view.VerticalOffset + 3 * view.DefaultLineHeight);
+            await SettleMarkdownAsync(window, editor);
+            if (view.VisualLines[^1].LastDocumentLine.LineNumber < 120) continue;
+            if (Descendants<MarkdownCodeEditor>(editor).Count() > 1) break;
+            for (var item = Field(state, "_pendingCode"); item != null; item = Field(item, "Next"))
+            {
+                if (Field(item, "Editor") is MarkdownCodeEditor code && !code.IsLoaded &&
+                    code.Body.TextArea.TextView.VisualLinesValid &&
+                    code.Body.TextArea.TextView.VisualLines.Count == 3 && !prepared.Contains(code))
+                    prepared.Add(code);
+            }
+            if (prepared.Count == 2) break;
+        }
+        if (prepared.Count != 2 || prepared[0].Body.Text != second || prepared[1].Body.Text != third)
+            throw new Exception($"Expected both upcoming code blocks in document order, got {prepared.Count}");
+        editor.ScrollToLine(126);
+        await SettleMarkdownAsync(window, editor);
+        if (prepared.Any(code => !code.IsLoaded || !Descendants<MarkdownCodeEditor>(editor).Contains(code)) ||
+            Field(state, "_pendingCode") != null || editor.Text != source)
+            throw new Exception("Neighboring code blocks were recreated or changed when mounted");
+        Capture(window, Path.Combine(output, "code-neighbors.png"));
+        Console.WriteLine("PASS: consecutive short code blocks prepared behind one visible fence and reused in order.");
+    }
+
     private static async Task CheckMarkdownBlockReturnAsync(MainWindow window, LatexEditor editor, string output)
     {
         Keyboard.Focus(editor.TextArea);
@@ -621,6 +664,7 @@ internal static partial class Program
         Capture(window, Path.Combine(output, "code-staged.png"));
         if (Field(presentation, "_recentCode") is Border?[] recent && recent.Any(f => f?.Child == attached))
             throw new Exception("Tall Markdown editor was retained as a short fence");
+        await CheckNeighboringCodeAsync(window, editor, output);
         await CheckMarkdownBlockReturnAsync(window, editor, output);
         await CheckCodeEmojiAsync(window, editor, output);
         var prefix = "普通文本普通文本普通文本普通文本普通文本 ";
