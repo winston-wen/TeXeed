@@ -525,6 +525,50 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             if (Descendants<MarkdownCodeEditor>(editor).Count() != 2)
                 throw new Exception("Fence redo damaged following block");
+            foreach (var tail in new[] { "已有正文", "已有 `code` 和 $x$" })
+            {
+                Keyboard.Focus(editor.TextArea);
+                editor.Text = beforeFence + tail + following;
+                editor.CaretOffset = beforeFence.Length;
+                await SettleMarkdownAsync(window, editor);
+                foreach (var ch in marker + "js")
+                {
+                    editor.TextArea.PerformTextInput(ch.ToString());
+                    await SettleMarkdownAsync(window, editor);
+                    CheckDraft("typing before existing prose");
+                }
+                var draft = beforeFence + marker + "js" + tail + following;
+                if (editor.Text != draft || editor.CaretOffset != beforeFence.Length + marker.Length + 2)
+                    throw new Exception("Caret moved into the original paragraph while typing an opener");
+                editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+                await SettleMarkdownAsync(window, editor);
+                var inserted = marker + "js" + nl + nl + marker;
+                if (editor.Text != beforeFence + inserted + nl + tail + following ||
+                    Descendants<MarkdownCodeEditor>(editor).Count() != 2 ||
+                    !Descendants<MarkdownCodeEditor>(editor).Single(c => c.Body.Text == inserted).Body.TextArea.IsKeyboardFocused)
+                    throw new Exception("Opening fence at paragraph start consumed existing text: " + editor.Text);
+                Keyboard.Focus(editor.TextArea);
+                editor.Document.UndoStack.Undo();
+                await SettleMarkdownAsync(window, editor);
+                if (editor.Text != draft) throw new Exception("Inserted block undo lost paragraph");
+                CheckDraft("undo before existing prose");
+            }
+            Keyboard.Focus(editor.TextArea);
+            editor.Text = beforeFence + "  原段落";
+            editor.CaretOffset = beforeFence.Length + 2;
+            await SettleMarkdownAsync(window, editor);
+            foreach (var ch in marker) editor.TextArea.PerformTextInput(ch.ToString());
+            await SettleMarkdownAsync(window, editor);
+            editor.CaretOffset = 0;
+            await SettleMarkdownAsync(window, editor);
+            editor.CaretOffset = beforeFence.Length + 2 + marker.Length;
+            await SettleMarkdownAsync(window, editor);
+            editor.TextArea.RaiseEvent(CreateKey(window, Key.Enter, Keyboard.PreviewKeyDownEvent));
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != beforeFence + "  " + marker + nl + nl + "  " + marker + nl + "原段落" ||
+                !Descendants<MarkdownCodeEditor>(editor).Single().Body.TextArea.IsKeyboardFocused)
+                throw new Exception("Returning to an indented opener lost the paragraph: " + editor.Text);
+            Console.WriteLine("PASS: fence insertion before prose, following block, undo, indent and caret return.");
             Keyboard.Focus(editor.TextArea);
             editor.Text = beforeFence + nl + "manual" + nl + following;
             editor.CaretOffset = beforeFence.Length;

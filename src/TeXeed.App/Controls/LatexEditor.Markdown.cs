@@ -357,10 +357,11 @@ public sealed partial class LatexEditor
         {
             if (input.Length == 0 || input[0] is not ('`' or '~') || _editor.SelectionLength != 0) return;
             var line = _document.GetLineByOffset(_editor.CaretOffset);
-            if (line.EndOffset != _editor.CaretOffset || line.Length > 5 ||
+            var prefixLength = _editor.CaretOffset - line.Offset;
+            if (prefixLength > 5 ||
                 _lines.GetValueOrDefault(line) is { Code: true } or { Rich: not null }) return;
-            var prefix = _document.GetText(line).AsSpan().TrimStart(' ');
-            if (line.Length - prefix.Length <= 3 && prefix.Length <= 2 && !prefix.ContainsAnyExcept(input[0]) &&
+            var prefix = _document.GetText(line.Offset, prefixLength).AsSpan().TrimStart(' ');
+            if (prefixLength - prefix.Length <= 3 && prefix.Length <= 2 && !prefix.ContainsAnyExcept(input[0]) &&
                 input.Length >= 3 - prefix.Length && !input.AsSpan(0, 3 - prefix.Length).ContainsAnyExcept(input[0]) &&
                 input.AsSpan().IndexOfAny('\r', '\n') < 0)
                 RememberFence(line, input[0]);
@@ -368,7 +369,7 @@ public sealed partial class LatexEditor
 
         // DocumentLine identities survive edits before the opener and undo of
         // the generated closing rows. Only protect blocks that already existed.
-        private Dictionary<DocumentLine, DocumentLine>? _fenceGuards;
+        private Dictionary<DocumentLine, DocumentLine?>? _fenceGuards;
 
         private void RememberFence(DocumentLine line, char marker)
         {
@@ -381,7 +382,10 @@ public sealed partial class LatexEditor
                     !block.Source.AsSpan().TrimStart(' ').StartsWith(marker == '`' ? "```" : "~~~")) continue;
                 next = row;
             }
-            if (next != null) (_fenceGuards ??= [])[line] = next;
+            // Remember a split paragraph even when no later fence exists.
+            // Leaving and returning to the opener must still allow completion.
+            if (next != null || _editor.CaretOffset < line.EndOffset)
+                (_fenceGuards ??= [])[line] = next;
         }
 
         private readonly record struct FenceDraft(int Offset, int Length, int Limit);
@@ -393,13 +397,13 @@ public sealed partial class LatexEditor
             {
                 foreach (var (row, next) in _fenceGuards)
                 {
-                    if (row.IsDeleted || next.IsDeleted || row.Offset >= next.Offset || row.Length < 3 ||
+                    if (row.IsDeleted || next != null && (next.IsDeleted || row.Offset >= next.Offset) || row.Length < 3 ||
                         _document.GetCharAt(row.Offset) is not ('`' or '~' or ' '))
                     {
                         _fenceGuards.Remove(row);
                         continue;
                     }
-                    (drafts ??= []).Add(new(row.Offset, row.Length, next.Offset));
+                    (drafts ??= []).Add(new(row.Offset, row.Length, next?.Offset ?? _document.TextLength));
                 }
                 if (_fenceGuards.Count == 0) _fenceGuards = null;
             }
@@ -1208,14 +1212,17 @@ public sealed partial class LatexEditor
             if (_editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
             var offset = _editor.CaretOffset;
             var line = _document.GetLineByOffset(offset);
-            if (offset != line.EndOffset || line.Length < 3) return false;
+            // A newly typed opener may sit directly before an existing paragraph.
+            // Split only a draft here, never an arbitrary line in a loaded file.
+            bool split = offset != line.EndOffset;
+            bool draft = line == _typedFence || _fenceGuards?.ContainsKey(line) == true;
+            if (line.Length < 3 || (split && !draft)) return false;
             var marker = line.Offset;
             while (marker < offset && marker - line.Offset < 3 && _document.GetCharAt(marker) == ' ') marker++;
             if (offset - marker < 3 || _document.GetCharAt(marker) is not ('`' or '~')) return false;
             // Validate the current keystroke, including its container context. For a
             // new opener the later blocks cannot supply its closing delimiter.
-            var source = line == _typedFence || _fenceGuards?.ContainsKey(line) == true
-                ? _document.GetText(0, offset) : _document.Text;
+            var source = draft ? _document.GetText(0, offset) : _document.Text;
             if (_fenceGuards != null) source = MaskDrafts(source, FenceDrafts(), line.Offset);
             var blocks = Markdig.Markdown.Parse(source, MarkdownDocumentLayout.Pipeline);
             var fence = blocks.OfType<Markdig.Syntax.FencedCodeBlock>().FirstOrDefault(b => b.Span.Start == marker);
@@ -1223,6 +1230,7 @@ public sealed partial class LatexEditor
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
             var indent = new string(' ', marker - line.Offset);
             var suffix = newline + newline + indent + new string(fence.FencedChar, fence.OpeningFencedCharCount);
+            if (split) suffix += newline;
             ChangeTable(() => _document.Insert(offset, suffix));
             FocusInsertedBlock(line.Offset, preview =>
             {
