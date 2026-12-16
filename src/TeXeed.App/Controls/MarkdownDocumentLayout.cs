@@ -40,11 +40,26 @@ internal sealed class MarkdownDocumentLayout
     private static MarkdownPipeline CreatePipeline()
     {
         var builder = new MarkdownPipelineBuilder()
-        .UsePreciseSourceLocation().EnableTrackTrivia().UsePipeTables().UseTaskLists()
+        .UsePreciseSourceLocation().EnableTrackTrivia().UsePipeTables()
         .UseEmphasisExtras().UseCjkFriendlyEmphasis().UseAutoLinks().DisableHtml();
         builder.BlockParsers.Insert(0, new DocumentFormulaBlockParser());
+        builder.InlineParsers.Insert(0, new TaskMarkerParser());
         builder.InlineParsers.Insert(0, new DocumentFormulaInlineParser());
         return builder.Build();
+    }
+
+    // Only a leading, separate [x] or [ ] marks a task. Let the link
+    // parser see labels such as [x](url), including those inside lists.
+    private sealed class TaskMarkerParser : TaskListInlineParser
+    {
+        public override bool Match(Markdig.Parsers.InlineProcessor processor, ref Markdig.Helpers.StringSlice slice)
+        {
+            if (processor.Block is not ParagraphBlock { Parent: ListItemBlock item } paragraph ||
+                item[0] != paragraph || processor.GetSourcePosition(slice.Start) != paragraph.Span.Start ||
+                (slice.Start + 3 <= slice.End && !char.IsWhiteSpace(slice.PeekChar(3))))
+                return false;
+            return base.Match(processor, ref slice);
+        }
     }
 
     private readonly List<MarkdownInlineDecoration> _inlines;

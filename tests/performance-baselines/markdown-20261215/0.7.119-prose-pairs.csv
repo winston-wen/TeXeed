@@ -1,0 +1,649 @@
+version,batch,fixture,iteration,elapsed_ms,allocated_bytes,visible_elements,caret,text
+0.7.118,g,open,0,9.798,59256,14,11,AlphaBravo(
+0.7.118,g,open,1,1.934,50664,14,11,AlphaBravo(
+0.7.118,g,open,2,2.324,50664,14,11,AlphaBravo(
+0.7.118,g,open,3,2.065,50912,14,11,AlphaBravo(
+0.7.118,g,open,4,2.03,50664,14,11,AlphaBravo(
+0.7.118,g,open,5,17.316,51208,14,11,AlphaBravo(
+0.7.118,g,open,6,2.06,50648,14,11,AlphaBravo(
+0.7.118,g,open,7,2.049,50848,14,11,AlphaBravo(
+0.7.118,g,open,8,1.839,50648,14,11,AlphaBravo(
+0.7.118,g,open,9,1.82,50648,14,11,AlphaBravo(
+0.7.118,g,open,10,1.803,50944,14,11,AlphaBravo(
+0.7.118,g,open,11,1.816,50648,14,11,AlphaBravo(
+0.7.118,g,skip,0,1.963,70120,14,12,AlphaBravo())
+0.7.118,g,skip,1,1.925,52520,14,12,AlphaBravo())
+0.7.118,g,skip,2,1.756,52520,14,12,AlphaBravo())
+0.7.118,g,skip,3,1.653,52768,14,12,AlphaBravo())
+0.7.118,g,skip,4,1.661,52520,14,12,AlphaBravo())
+0.7.118,g,skip,5,1.879,52520,14,12,AlphaBravo())
+0.7.118,g,skip,6,1.738,52864,14,12,AlphaBravo())
+0.7.118,g,skip,7,1.671,52520,14,12,AlphaBravo())
+0.7.118,g,skip,8,1.684,52520,14,12,AlphaBravo())
+0.7.118,g,skip,9,1.669,52960,14,12,AlphaBravo())
+0.7.118,g,skip,10,2.333,52520,14,12,AlphaBravo())
+0.7.118,g,skip,11,2.014,52520,14,12,AlphaBravo())
+0.7.118,g,back,0,30.765,73912,14,10,AlphaBravo)
+0.7.118,g,back,1,13.165,65864,14,10,AlphaBravo)
+0.7.118,g,back,2,13.278,65912,14,10,AlphaBravo)
+0.7.118,g,back,3,12.631,65960,14,10,AlphaBravo)
+0.7.118,g,back,4,12.668,66008,14,10,AlphaBravo)
+0.7.118,g,back,5,28.064,66056,14,10,AlphaBravo)
+0.7.118,g,back,6,13.533,66104,14,10,AlphaBravo)
+0.7.118,g,back,7,28.921,66152,14,10,AlphaBravo)
+0.7.118,g,back,8,28.547,66200,14,10,AlphaBravo)
+0.7.118,g,back,9,12.623,66248,14,10,AlphaBravo)
+0.7.118,g,back,10,28.581,88600,14,10,AlphaBravo)
+0.7.118,g,back,11,12.72,66344,14,10,AlphaBravo)
+0.7.118,g,word,0,3.238,70672,14,5,Alph(aBravo
+0.7.118,g,word,1,2.449,52312,14,5,Alph(aBravo
+0.7.118,g,word,2,1.997,52312,14,5,Alph(aBravo
+0.7.118,g,word,3,1.651,53136,14,5,Alph(aBravo
+0.7.118,g,word,4,2.032,52312,14,5,Alph(aBravo
+0.7.118,g,word,5,1.978,52312,14,5,Alph(aBravo
+0.7.118,g,word,6,2.012,53232,14,5,Alph(aBravo
+0.7.118,g,word,7,2.068,52312,14,5,Alph(aBravo
+0.7.118,g,word,8,2.022,52312,14,5,Alph(aBravo
+0.7.118,g,word,9,1.967,53328,14,5,Alph(aBravo
+0.7.118,g,word,10,1.907,52312,14,5,Alph(aBravo
+0.7.118,g,word,11,2.476,52312,14,5,Alph(aBravo
+0.7.118,g,literal,0,2.621,55520,14,11,AlphaBravox
+0.7.118,g,literal,1,2.039,50648,14,11,AlphaBravox
+0.7.118,g,literal,2,2.031,50648,14,11,AlphaBravox
+0.7.118,g,literal,3,2.133,51856,14,11,AlphaBravox
+0.7.118,g,literal,4,2.051,50648,14,11,AlphaBravox
+0.7.118,g,literal,5,2.09,50648,14,11,AlphaBravox
+0.7.118,g,literal,6,2.094,51952,14,11,AlphaBravox
+0.7.118,g,literal,7,2.08,50648,14,11,AlphaBravox
+0.7.118,g,literal,8,2.145,50648,14,11,AlphaBravox
+0.7.118,g,literal,9,2.366,52048,14,11,AlphaBravox
+0.7.118,g,literal,10,2.402,50648,14,11,AlphaBravox
+0.7.118,g,literal,11,1.852,50648,14,11,AlphaBravox
+0.7.118,g,escape,0,2.57,57000,14,12,AlphaBravo\[
+0.7.118,g,escape,1,2.095,51896,14,12,AlphaBravo\[
+0.7.118,g,escape,2,2.071,51896,14,12,AlphaBravo\[
+0.7.118,g,escape,3,2.017,53488,14,12,AlphaBravo\[
+0.7.118,g,escape,4,1.81,51896,14,12,AlphaBravo\[
+0.7.118,g,escape,5,1.567,51896,14,12,AlphaBravo\[
+0.7.118,g,escape,6,2.059,53584,14,12,AlphaBravo\[
+0.7.118,g,escape,7,1.714,51896,14,12,AlphaBravo\[
+0.7.118,g,escape,8,2.03,51896,14,12,AlphaBravo\[
+0.7.118,g,escape,9,1.998,53680,14,12,AlphaBravo\[
+0.7.118,g,escape,10,1.468,51896,14,12,AlphaBravo\[
+0.7.118,g,escape,11,1.537,51896,14,12,AlphaBravo\[
+0.7.118,g,code,0,3.701,89792,14,9,Alpha `b( `
+0.7.118,g,code,1,2.638,85272,14,9,Alpha `b( `
+0.7.118,g,code,2,2.242,85272,14,9,Alpha `b( `
+0.7.118,g,code,3,2.856,87248,14,9,Alpha `b( `
+0.7.118,g,code,4,2.757,85272,14,9,Alpha `b( `
+0.7.118,g,code,5,2.601,85272,14,9,Alpha `b( `
+0.7.118,g,code,6,2.59,87344,14,9,Alpha `b( `
+0.7.118,g,code,7,2.583,85272,14,9,Alpha `b( `
+0.7.118,g,code,8,3.061,85272,14,9,Alpha `b( `
+0.7.118,g,code,9,2.395,87440,14,9,Alpha `b( `
+0.7.118,g,code,10,2.521,85272,14,9,Alpha `b( `
+0.7.118,g,code,11,3.408,85272,14,9,Alpha `b( `
+0.7.118,g,long,0,2.128,131408,26,11,AlphaBravo(
+0.7.118,g,long,1,1.661,131408,26,11,AlphaBravo(
+0.7.118,g,long,2,1.968,131408,26,11,AlphaBravo(
+0.7.118,g,long,3,1.667,131408,26,11,AlphaBravo(
+0.7.118,g,long,4,2.462,131408,26,11,AlphaBravo(
+0.7.118,g,long,5,2.327,131408,26,11,AlphaBravo(
+0.7.118,g,long,6,2.105,131408,26,11,AlphaBravo(
+0.7.118,g,long,7,2.353,131408,26,11,AlphaBravo(
+0.7.118,g,long,8,2.39,131408,26,11,AlphaBravo(
+0.7.118,g,long,9,2.32,131408,26,11,AlphaBravo(
+0.7.118,g,long,10,2.016,131408,26,11,AlphaBravo(
+0.7.118,g,long,11,2.151,131408,26,11,AlphaBravo(
+0.7.118,g,list,0,7.567,609976,26,13,- AlphaBravo(
+0.7.118,g,list,1,6.989,593032,26,13,- AlphaBravo(
+0.7.118,g,list,2,5.149,593080,26,13,- AlphaBravo(
+0.7.118,g,list,3,6.376,592496,26,13,- AlphaBravo(
+0.7.118,g,list,4,7.101,593224,26,13,- AlphaBravo(
+0.7.118,g,list,5,7.009,593272,26,13,- AlphaBravo(
+0.7.118,g,list,6,7.675,592696,26,13,- AlphaBravo(
+0.7.118,g,list,7,5.728,592744,26,13,- AlphaBravo(
+0.7.118,g,list,8,5.608,592496,26,13,- AlphaBravo(
+0.7.118,g,list,9,5.368,592888,26,13,- AlphaBravo(
+0.7.118,g,list,10,5.481,592936,26,13,- AlphaBravo(
+0.7.118,g,list,11,5.395,592496,26,13,- AlphaBravo(
+0.7.119,g,open,0,11.625,60976,14,11,AlphaBravo()
+0.7.119,g,open,1,2.409,52384,14,11,AlphaBravo()
+0.7.119,g,open,2,2.008,52384,14,11,AlphaBravo()
+0.7.119,g,open,3,2.151,52632,14,11,AlphaBravo()
+0.7.119,g,open,4,2.055,52384,14,11,AlphaBravo()
+0.7.119,g,open,5,17.888,53056,14,11,AlphaBravo()
+0.7.119,g,open,6,1.716,52368,14,11,AlphaBravo()
+0.7.119,g,open,7,2.115,52568,14,11,AlphaBravo()
+0.7.119,g,open,8,2.066,52368,14,11,AlphaBravo()
+0.7.119,g,open,9,2.403,52368,14,11,AlphaBravo()
+0.7.119,g,open,10,2.143,52664,14,11,AlphaBravo()
+0.7.119,g,open,11,2.248,52368,14,11,AlphaBravo()
+0.7.119,g,skip,0,2.617,54376,14,12,AlphaBravo()
+0.7.119,g,skip,1,1.556,36848,14,12,AlphaBravo()
+0.7.119,g,skip,2,1.294,36848,14,12,AlphaBravo()
+0.7.119,g,skip,3,1.492,37096,14,12,AlphaBravo()
+0.7.119,g,skip,4,1.548,36848,14,12,AlphaBravo()
+0.7.119,g,skip,5,1.26,36848,14,12,AlphaBravo()
+0.7.119,g,skip,6,1.505,37192,14,12,AlphaBravo()
+0.7.119,g,skip,7,1.387,36848,14,12,AlphaBravo()
+0.7.119,g,skip,8,1.333,36848,14,12,AlphaBravo()
+0.7.119,g,skip,9,1.302,37288,14,12,AlphaBravo()
+0.7.119,g,skip,10,1.27,36848,14,12,AlphaBravo()
+0.7.119,g,skip,11,1.262,36848,14,12,AlphaBravo()
+0.7.119,g,back,0,24.532,65896,14,10,AlphaBravo
+0.7.119,g,back,1,28.91,61512,14,10,AlphaBravo
+0.7.119,g,back,2,28.217,61560,14,10,AlphaBravo
+0.7.119,g,back,3,28.612,61608,14,10,AlphaBravo
+0.7.119,g,back,4,27.573,61656,14,10,AlphaBravo
+0.7.119,g,back,5,28.911,61704,14,10,AlphaBravo
+0.7.119,g,back,6,28.706,61752,14,10,AlphaBravo
+0.7.119,g,back,7,16.859,61800,14,10,AlphaBravo
+0.7.119,g,back,8,28.454,84192,14,10,AlphaBravo
+0.7.119,g,back,9,27.935,61936,14,10,AlphaBravo
+0.7.119,g,back,10,28.044,61944,14,10,AlphaBravo
+0.7.119,g,back,11,28.045,61992,14,10,AlphaBravo
+0.7.119,g,word,0,3.74,70672,14,5,Alph(aBravo
+0.7.119,g,word,1,2.262,52312,14,5,Alph(aBravo
+0.7.119,g,word,2,2.18,52312,14,5,Alph(aBravo
+0.7.119,g,word,3,2.207,53136,14,5,Alph(aBravo
+0.7.119,g,word,4,2.2,52312,14,5,Alph(aBravo
+0.7.119,g,word,5,2.078,52312,14,5,Alph(aBravo
+0.7.119,g,word,6,2.118,53232,14,5,Alph(aBravo
+0.7.119,g,word,7,1.722,52312,14,5,Alph(aBravo
+0.7.119,g,word,8,1.727,52312,14,5,Alph(aBravo
+0.7.119,g,word,9,1.893,53328,14,5,Alph(aBravo
+0.7.119,g,word,10,1.706,52312,14,5,Alph(aBravo
+0.7.119,g,word,11,1.93,52312,14,5,Alph(aBravo
+0.7.119,g,literal,0,2.995,55520,14,11,AlphaBravox
+0.7.119,g,literal,1,2.293,50648,14,11,AlphaBravox
+0.7.119,g,literal,2,2.164,50648,14,11,AlphaBravox
+0.7.119,g,literal,3,2.294,51856,14,11,AlphaBravox
+0.7.119,g,literal,4,1.821,50648,14,11,AlphaBravox
+0.7.119,g,literal,5,1.807,50648,14,11,AlphaBravox
+0.7.119,g,literal,6,1.762,51952,14,11,AlphaBravox
+0.7.119,g,literal,7,1.884,50648,14,11,AlphaBravox
+0.7.119,g,literal,8,1.853,50648,14,11,AlphaBravox
+0.7.119,g,literal,9,1.785,52048,14,11,AlphaBravox
+0.7.119,g,literal,10,1.888,50648,14,11,AlphaBravox
+0.7.119,g,literal,11,1.834,50648,14,11,AlphaBravox
+0.7.119,g,escape,0,2.573,57000,14,12,AlphaBravo\[
+0.7.119,g,escape,1,2.124,51896,14,12,AlphaBravo\[
+0.7.119,g,escape,2,1.948,51896,14,12,AlphaBravo\[
+0.7.119,g,escape,3,1.949,53488,14,12,AlphaBravo\[
+0.7.119,g,escape,4,1.929,51896,14,12,AlphaBravo\[
+0.7.119,g,escape,5,2.15,51896,14,12,AlphaBravo\[
+0.7.119,g,escape,6,2.471,53584,14,12,AlphaBravo\[
+0.7.119,g,escape,7,2.231,51896,14,12,AlphaBravo\[
+0.7.119,g,escape,8,1.793,51896,14,12,AlphaBravo\[
+0.7.119,g,escape,9,2.402,53680,14,12,AlphaBravo\[
+0.7.119,g,escape,10,2.135,51896,14,12,AlphaBravo\[
+0.7.119,g,escape,11,1.772,51896,14,12,AlphaBravo\[
+0.7.119,g,code,0,6.0,89792,14,9,Alpha `b( `
+0.7.119,g,code,1,2.423,85272,14,9,Alpha `b( `
+0.7.119,g,code,2,3.091,85272,14,9,Alpha `b( `
+0.7.119,g,code,3,3.295,87248,14,9,Alpha `b( `
+0.7.119,g,code,4,3.402,85272,14,9,Alpha `b( `
+0.7.119,g,code,5,3.369,85272,14,9,Alpha `b( `
+0.7.119,g,code,6,3.317,87344,14,9,Alpha `b( `
+0.7.119,g,code,7,3.67,85272,14,9,Alpha `b( `
+0.7.119,g,code,8,3.95,85272,14,9,Alpha `b( `
+0.7.119,g,code,9,3.825,87440,14,9,Alpha `b( `
+0.7.119,g,code,10,4.719,85272,14,9,Alpha `b( `
+0.7.119,g,code,11,3.975,85272,14,9,Alpha `b( `
+0.7.119,g,long,0,4.601,133408,26,11,AlphaBravo()
+0.7.119,g,long,1,2.431,133232,26,11,AlphaBravo()
+0.7.119,g,long,2,2.25,133232,26,11,AlphaBravo()
+0.7.119,g,long,3,2.321,133232,26,11,AlphaBravo()
+0.7.119,g,long,4,2.537,133232,26,11,AlphaBravo()
+0.7.119,g,long,5,2.437,133232,26,11,AlphaBravo()
+0.7.119,g,long,6,2.09,133232,26,11,AlphaBravo()
+0.7.119,g,long,7,2.511,133232,26,11,AlphaBravo()
+0.7.119,g,long,8,2.353,133232,26,11,AlphaBravo()
+0.7.119,g,long,9,1.79,133232,26,11,AlphaBravo()
+0.7.119,g,long,10,2.51,133232,26,11,AlphaBravo()
+0.7.119,g,long,11,2.322,133232,26,11,AlphaBravo()
+0.7.119,g,list,0,5.863,613424,26,13,- AlphaBravo()
+0.7.119,g,list,1,6.27,596480,26,13,- AlphaBravo()
+0.7.119,g,list,2,6.823,596528,26,13,- AlphaBravo()
+0.7.119,g,list,3,8.448,595944,26,13,- AlphaBravo()
+0.7.119,g,list,4,8.409,596672,26,13,- AlphaBravo()
+0.7.119,g,list,5,5.922,596720,26,13,- AlphaBravo()
+0.7.119,g,list,6,8.601,596064,26,13,- AlphaBravo()
+0.7.119,g,list,7,9.622,595944,26,13,- AlphaBravo()
+0.7.119,g,list,8,7.381,596240,26,13,- AlphaBravo()
+0.7.119,g,list,9,7.297,596288,26,13,- AlphaBravo()
+0.7.119,g,list,10,8.182,595944,26,13,- AlphaBravo()
+0.7.119,g,list,11,6.322,596432,26,13,- AlphaBravo()
+0.7.119,h,open,0,11.116,60976,14,11,AlphaBravo()
+0.7.119,h,open,1,2.07,52384,14,11,AlphaBravo()
+0.7.119,h,open,2,2.428,52384,14,11,AlphaBravo()
+0.7.119,h,open,3,2.424,52632,14,11,AlphaBravo()
+0.7.119,h,open,4,2.385,52384,14,11,AlphaBravo()
+0.7.119,h,open,5,13.684,53728,14,11,AlphaBravo()
+0.7.119,h,open,6,2.427,52368,14,11,AlphaBravo()
+0.7.119,h,open,7,1.952,52568,14,11,AlphaBravo()
+0.7.119,h,open,8,2.149,52368,14,11,AlphaBravo()
+0.7.119,h,open,9,2.001,52368,14,11,AlphaBravo()
+0.7.119,h,open,10,1.787,52664,14,11,AlphaBravo()
+0.7.119,h,open,11,2.114,52368,14,11,AlphaBravo()
+0.7.119,h,skip,0,2.035,54376,14,12,AlphaBravo()
+0.7.119,h,skip,1,1.462,36848,14,12,AlphaBravo()
+0.7.119,h,skip,2,1.294,36848,14,12,AlphaBravo()
+0.7.119,h,skip,3,2.097,37096,14,12,AlphaBravo()
+0.7.119,h,skip,4,1.788,36848,14,12,AlphaBravo()
+0.7.119,h,skip,5,3.565,36848,14,12,AlphaBravo()
+0.7.119,h,skip,6,2.053,37192,14,12,AlphaBravo()
+0.7.119,h,skip,7,1.243,36848,14,12,AlphaBravo()
+0.7.119,h,skip,8,1.443,36848,14,12,AlphaBravo()
+0.7.119,h,skip,9,1.434,37288,14,12,AlphaBravo()
+0.7.119,h,skip,10,1.49,36848,14,12,AlphaBravo()
+0.7.119,h,skip,11,1.376,36848,14,12,AlphaBravo()
+0.7.119,h,back,0,30.641,65896,14,10,AlphaBravo
+0.7.119,h,back,1,12.334,61512,14,10,AlphaBravo
+0.7.119,h,back,2,14.711,61560,14,10,AlphaBravo
+0.7.119,h,back,3,12.799,61608,14,10,AlphaBravo
+0.7.119,h,back,4,13.627,61656,14,10,AlphaBravo
+0.7.119,h,back,5,13.917,61704,14,10,AlphaBravo
+0.7.119,h,back,6,6.852,61752,14,10,AlphaBravo
+0.7.119,h,back,7,19.319,61800,14,10,AlphaBravo
+0.7.119,h,back,8,11.76,61848,14,10,AlphaBravo
+0.7.119,h,back,9,12.373,61896,14,10,AlphaBravo
+0.7.119,h,back,10,18.763,61944,14,10,AlphaBravo
+0.7.119,h,back,11,11.785,61992,14,10,AlphaBravo
+0.7.119,h,word,0,3.023,70672,14,5,Alph(aBravo
+0.7.119,h,word,1,1.628,52312,14,5,Alph(aBravo
+0.7.119,h,word,2,1.622,52312,14,5,Alph(aBravo
+0.7.119,h,word,3,1.598,53136,14,5,Alph(aBravo
+0.7.119,h,word,4,1.624,52312,14,5,Alph(aBravo
+0.7.119,h,word,5,1.598,52312,14,5,Alph(aBravo
+0.7.119,h,word,6,1.642,53232,14,5,Alph(aBravo
+0.7.119,h,word,7,2.336,52312,14,5,Alph(aBravo
+0.7.119,h,word,8,2.108,52312,14,5,Alph(aBravo
+0.7.119,h,word,9,2.66,53328,14,5,Alph(aBravo
+0.7.119,h,word,10,1.905,52312,14,5,Alph(aBravo
+0.7.119,h,word,11,1.946,52312,14,5,Alph(aBravo
+0.7.119,h,literal,0,2.929,55520,14,11,AlphaBravox
+0.7.119,h,literal,1,2.699,50648,14,11,AlphaBravox
+0.7.119,h,literal,2,2.155,50648,14,11,AlphaBravox
+0.7.119,h,literal,3,2.034,51856,14,11,AlphaBravox
+0.7.119,h,literal,4,2.164,50648,14,11,AlphaBravox
+0.7.119,h,literal,5,1.909,50648,14,11,AlphaBravox
+0.7.119,h,literal,6,2.054,51952,14,11,AlphaBravox
+0.7.119,h,literal,7,1.957,50648,14,11,AlphaBravox
+0.7.119,h,literal,8,1.938,50648,14,11,AlphaBravox
+0.7.119,h,literal,9,2.238,52048,14,11,AlphaBravox
+0.7.119,h,literal,10,2.179,50648,14,11,AlphaBravox
+0.7.119,h,literal,11,2.186,50648,14,11,AlphaBravox
+0.7.119,h,escape,0,3.202,57000,14,12,AlphaBravo\[
+0.7.119,h,escape,1,4.662,51896,14,12,AlphaBravo\[
+0.7.119,h,escape,2,2.079,51896,14,12,AlphaBravo\[
+0.7.119,h,escape,3,2.386,53488,14,12,AlphaBravo\[
+0.7.119,h,escape,4,2.809,51896,14,12,AlphaBravo\[
+0.7.119,h,escape,5,2.877,51896,14,12,AlphaBravo\[
+0.7.119,h,escape,6,2.529,53584,14,12,AlphaBravo\[
+0.7.119,h,escape,7,2.097,51896,14,12,AlphaBravo\[
+0.7.119,h,escape,8,1.819,51896,14,12,AlphaBravo\[
+0.7.119,h,escape,9,2.2,53680,14,12,AlphaBravo\[
+0.7.119,h,escape,10,3.088,51896,14,12,AlphaBravo\[
+0.7.119,h,escape,11,6.86,51896,14,12,AlphaBravo\[
+0.7.119,h,code,0,3.648,89792,14,9,Alpha `b( `
+0.7.119,h,code,1,3.082,85272,14,9,Alpha `b( `
+0.7.119,h,code,2,3.165,85272,14,9,Alpha `b( `
+0.7.119,h,code,3,3.052,87248,14,9,Alpha `b( `
+0.7.119,h,code,4,3.068,85272,14,9,Alpha `b( `
+0.7.119,h,code,5,3.722,85272,14,9,Alpha `b( `
+0.7.119,h,code,6,2.761,87344,14,9,Alpha `b( `
+0.7.119,h,code,7,2.707,85272,14,9,Alpha `b( `
+0.7.119,h,code,8,3.056,85272,14,9,Alpha `b( `
+0.7.119,h,code,9,3.076,87440,14,9,Alpha `b( `
+0.7.119,h,code,10,3.102,85272,14,9,Alpha `b( `
+0.7.119,h,code,11,3.101,85272,14,9,Alpha `b( `
+0.7.119,h,long,0,4.879,133408,26,11,AlphaBravo()
+0.7.119,h,long,1,2.462,133232,26,11,AlphaBravo()
+0.7.119,h,long,2,2.175,133232,26,11,AlphaBravo()
+0.7.119,h,long,3,2.85,133232,26,11,AlphaBravo()
+0.7.119,h,long,4,2.962,133232,26,11,AlphaBravo()
+0.7.119,h,long,5,2.52,133232,26,11,AlphaBravo()
+0.7.119,h,long,6,2.349,133232,26,11,AlphaBravo()
+0.7.119,h,long,7,2.276,133232,26,11,AlphaBravo()
+0.7.119,h,long,8,1.667,133232,26,11,AlphaBravo()
+0.7.119,h,long,9,2.071,133232,26,11,AlphaBravo()
+0.7.119,h,long,10,1.78,133232,26,11,AlphaBravo()
+0.7.119,h,long,11,1.752,133232,26,11,AlphaBravo()
+0.7.119,h,list,0,7.316,613424,26,13,- AlphaBravo()
+0.7.119,h,list,1,7.233,596480,26,13,- AlphaBravo()
+0.7.119,h,list,2,7.614,596528,26,13,- AlphaBravo()
+0.7.119,h,list,3,8.461,595944,26,13,- AlphaBravo()
+0.7.119,h,list,4,8.078,596672,26,13,- AlphaBravo()
+0.7.119,h,list,5,8.769,596720,26,13,- AlphaBravo()
+0.7.119,h,list,6,10.1,596064,26,13,- AlphaBravo()
+0.7.119,h,list,7,7.146,595944,26,13,- AlphaBravo()
+0.7.119,h,list,8,9.304,596240,26,13,- AlphaBravo()
+0.7.119,h,list,9,7.923,596288,26,13,- AlphaBravo()
+0.7.119,h,list,10,7.443,595944,26,13,- AlphaBravo()
+0.7.119,h,list,11,7.363,596432,26,13,- AlphaBravo()
+0.7.118,h,open,0,8.747,59256,14,11,AlphaBravo(
+0.7.118,h,open,1,1.959,50664,14,11,AlphaBravo(
+0.7.118,h,open,2,1.983,50664,14,11,AlphaBravo(
+0.7.118,h,open,3,1.912,50912,14,11,AlphaBravo(
+0.7.118,h,open,4,2.008,50664,14,11,AlphaBravo(
+0.7.118,h,open,5,12.668,51208,14,11,AlphaBravo(
+0.7.118,h,open,6,1.864,50648,14,11,AlphaBravo(
+0.7.118,h,open,7,1.783,50848,14,11,AlphaBravo(
+0.7.118,h,open,8,1.679,50648,14,11,AlphaBravo(
+0.7.118,h,open,9,1.675,50648,14,11,AlphaBravo(
+0.7.118,h,open,10,1.849,50944,14,11,AlphaBravo(
+0.7.118,h,open,11,1.818,50648,14,11,AlphaBravo(
+0.7.118,h,skip,0,2.271,70120,14,12,AlphaBravo())
+0.7.118,h,skip,1,1.689,52520,14,12,AlphaBravo())
+0.7.118,h,skip,2,1.59,52520,14,12,AlphaBravo())
+0.7.118,h,skip,3,1.552,52768,14,12,AlphaBravo())
+0.7.118,h,skip,4,1.576,52520,14,12,AlphaBravo())
+0.7.118,h,skip,5,1.473,52520,14,12,AlphaBravo())
+0.7.118,h,skip,6,1.457,52864,14,12,AlphaBravo())
+0.7.118,h,skip,7,1.46,52520,14,12,AlphaBravo())
+0.7.118,h,skip,8,1.466,52520,14,12,AlphaBravo())
+0.7.118,h,skip,9,2.082,52960,14,12,AlphaBravo())
+0.7.118,h,skip,10,1.459,52520,14,12,AlphaBravo())
+0.7.118,h,skip,11,1.464,52520,14,12,AlphaBravo())
+0.7.118,h,back,0,29.662,73912,14,10,AlphaBravo)
+0.7.118,h,back,1,13.654,65864,14,10,AlphaBravo)
+0.7.118,h,back,2,13.37,65912,14,10,AlphaBravo)
+0.7.118,h,back,3,13.989,65960,14,10,AlphaBravo)
+0.7.118,h,back,4,12.874,66008,14,10,AlphaBravo)
+0.7.118,h,back,5,12.891,66056,14,10,AlphaBravo)
+0.7.118,h,back,6,13.795,66104,14,10,AlphaBravo)
+0.7.118,h,back,7,14.011,66152,14,10,AlphaBravo)
+0.7.118,h,back,8,13.176,66200,14,10,AlphaBravo)
+0.7.118,h,back,9,13.959,66248,14,10,AlphaBravo)
+0.7.118,h,back,10,12.94,66296,14,10,AlphaBravo)
+0.7.118,h,back,11,14.107,66344,14,10,AlphaBravo)
+0.7.118,h,word,0,2.155,70672,14,5,Alph(aBravo
+0.7.118,h,word,1,1.665,52312,14,5,Alph(aBravo
+0.7.118,h,word,2,2.289,52312,14,5,Alph(aBravo
+0.7.118,h,word,3,2.092,53136,14,5,Alph(aBravo
+0.7.118,h,word,4,1.483,52312,14,5,Alph(aBravo
+0.7.118,h,word,5,1.487,52312,14,5,Alph(aBravo
+0.7.118,h,word,6,12.354,53232,14,5,Alph(aBravo
+0.7.118,h,word,7,3.226,52312,14,5,Alph(aBravo
+0.7.118,h,word,8,2.628,52312,14,5,Alph(aBravo
+0.7.118,h,word,9,2.065,53328,14,5,Alph(aBravo
+0.7.118,h,word,10,2.147,52312,14,5,Alph(aBravo
+0.7.118,h,word,11,2.156,52312,14,5,Alph(aBravo
+0.7.118,h,literal,0,2.16,55520,14,11,AlphaBravox
+0.7.118,h,literal,1,1.576,50648,14,11,AlphaBravox
+0.7.118,h,literal,2,1.498,50648,14,11,AlphaBravox
+0.7.118,h,literal,3,1.498,51856,14,11,AlphaBravox
+0.7.118,h,literal,4,2.454,50648,14,11,AlphaBravox
+0.7.118,h,literal,5,1.996,50648,14,11,AlphaBravox
+0.7.118,h,literal,6,2.042,51952,14,11,AlphaBravox
+0.7.118,h,literal,7,2.144,50648,14,11,AlphaBravox
+0.7.118,h,literal,8,2.165,50648,14,11,AlphaBravox
+0.7.118,h,literal,9,2.269,52048,14,11,AlphaBravox
+0.7.118,h,literal,10,2.026,50648,14,11,AlphaBravox
+0.7.118,h,literal,11,2.253,50648,14,11,AlphaBravox
+0.7.118,h,escape,0,1.919,57000,14,12,AlphaBravo\[
+0.7.118,h,escape,1,1.564,51896,14,12,AlphaBravo\[
+0.7.118,h,escape,2,1.522,51896,14,12,AlphaBravo\[
+0.7.118,h,escape,3,1.89,53488,14,12,AlphaBravo\[
+0.7.118,h,escape,4,2.195,51896,14,12,AlphaBravo\[
+0.7.118,h,escape,5,2.11,51896,14,12,AlphaBravo\[
+0.7.118,h,escape,6,1.878,53584,14,12,AlphaBravo\[
+0.7.118,h,escape,7,1.894,51896,14,12,AlphaBravo\[
+0.7.118,h,escape,8,1.858,51896,14,12,AlphaBravo\[
+0.7.118,h,escape,9,1.888,53680,14,12,AlphaBravo\[
+0.7.118,h,escape,10,2.197,51896,14,12,AlphaBravo\[
+0.7.118,h,escape,11,1.494,51896,14,12,AlphaBravo\[
+0.7.118,h,code,0,4.132,89792,14,9,Alpha `b( `
+0.7.118,h,code,1,3.021,85272,14,9,Alpha `b( `
+0.7.118,h,code,2,2.941,85272,14,9,Alpha `b( `
+0.7.118,h,code,3,3.001,87248,14,9,Alpha `b( `
+0.7.118,h,code,4,2.927,85272,14,9,Alpha `b( `
+0.7.118,h,code,5,3.047,85272,14,9,Alpha `b( `
+0.7.118,h,code,6,2.922,87344,14,9,Alpha `b( `
+0.7.118,h,code,7,3.212,85272,14,9,Alpha `b( `
+0.7.118,h,code,8,4.214,85272,14,9,Alpha `b( `
+0.7.118,h,code,9,3.791,87440,14,9,Alpha `b( `
+0.7.118,h,code,10,3.287,85272,14,9,Alpha `b( `
+0.7.118,h,code,11,2.777,85272,14,9,Alpha `b( `
+0.7.118,h,long,0,2.437,131408,26,11,AlphaBravo(
+0.7.118,h,long,1,1.998,131408,26,11,AlphaBravo(
+0.7.118,h,long,2,1.815,131408,26,11,AlphaBravo(
+0.7.118,h,long,3,1.503,131408,26,11,AlphaBravo(
+0.7.118,h,long,4,2.125,131408,26,11,AlphaBravo(
+0.7.118,h,long,5,2.306,131408,26,11,AlphaBravo(
+0.7.118,h,long,6,2.168,131408,26,11,AlphaBravo(
+0.7.118,h,long,7,1.589,131408,26,11,AlphaBravo(
+0.7.118,h,long,8,1.651,131408,26,11,AlphaBravo(
+0.7.118,h,long,9,2.017,131408,26,11,AlphaBravo(
+0.7.118,h,long,10,1.941,131408,26,11,AlphaBravo(
+0.7.118,h,long,11,2.115,131408,26,11,AlphaBravo(
+0.7.118,h,list,0,8.092,609976,26,13,- AlphaBravo(
+0.7.118,h,list,1,6.079,593032,26,13,- AlphaBravo(
+0.7.118,h,list,2,6.982,593080,26,13,- AlphaBravo(
+0.7.118,h,list,3,8.087,592496,26,13,- AlphaBravo(
+0.7.118,h,list,4,5.328,593224,26,13,- AlphaBravo(
+0.7.118,h,list,5,7.711,593272,26,13,- AlphaBravo(
+0.7.118,h,list,6,5.808,592696,26,13,- AlphaBravo(
+0.7.118,h,list,7,7.696,592744,26,13,- AlphaBravo(
+0.7.118,h,list,8,7.517,592496,26,13,- AlphaBravo(
+0.7.118,h,list,9,9.058,592888,26,13,- AlphaBravo(
+0.7.118,h,list,10,7.324,592936,26,13,- AlphaBravo(
+0.7.118,h,list,11,7.047,592496,26,13,- AlphaBravo(
+0.7.118,i,open,0,11.472,59256,14,11,AlphaBravo(
+0.7.118,i,open,1,2.693,50664,14,11,AlphaBravo(
+0.7.118,i,open,2,2.799,50664,14,11,AlphaBravo(
+0.7.118,i,open,3,2.621,50912,14,11,AlphaBravo(
+0.7.118,i,open,4,3.234,50664,14,11,AlphaBravo(
+0.7.118,i,open,5,19.249,51544,14,11,AlphaBravo(
+0.7.118,i,open,6,2.118,50648,14,11,AlphaBravo(
+0.7.118,i,open,7,2.21,50848,14,11,AlphaBravo(
+0.7.118,i,open,8,2.128,50648,14,11,AlphaBravo(
+0.7.118,i,open,9,2.27,50648,14,11,AlphaBravo(
+0.7.118,i,open,10,1.95,50944,14,11,AlphaBravo(
+0.7.118,i,open,11,1.991,50648,14,11,AlphaBravo(
+0.7.118,i,skip,0,2.234,70120,14,12,AlphaBravo())
+0.7.118,i,skip,1,1.832,52520,14,12,AlphaBravo())
+0.7.118,i,skip,2,2.122,52520,14,12,AlphaBravo())
+0.7.118,i,skip,3,1.926,52768,14,12,AlphaBravo())
+0.7.118,i,skip,4,2.477,52520,14,12,AlphaBravo())
+0.7.118,i,skip,5,2.143,52520,14,12,AlphaBravo())
+0.7.118,i,skip,6,1.882,52864,14,12,AlphaBravo())
+0.7.118,i,skip,7,1.849,52520,14,12,AlphaBravo())
+0.7.118,i,skip,8,1.826,52520,14,12,AlphaBravo())
+0.7.118,i,skip,9,1.923,52960,14,12,AlphaBravo())
+0.7.118,i,skip,10,1.899,52520,14,12,AlphaBravo())
+0.7.118,i,skip,11,1.909,52520,14,12,AlphaBravo())
+0.7.118,i,back,0,27.128,73912,14,10,AlphaBravo)
+0.7.118,i,back,1,13.335,65864,14,10,AlphaBravo)
+0.7.118,i,back,2,14.016,65912,14,10,AlphaBravo)
+0.7.118,i,back,3,12.387,65960,14,10,AlphaBravo)
+0.7.118,i,back,4,12.234,66008,14,10,AlphaBravo)
+0.7.118,i,back,5,12.772,66056,14,10,AlphaBravo)
+0.7.118,i,back,6,12.78,66104,14,10,AlphaBravo)
+0.7.118,i,back,7,13.616,66152,14,10,AlphaBravo)
+0.7.118,i,back,8,13.117,66200,14,10,AlphaBravo)
+0.7.118,i,back,9,17.284,66248,14,10,AlphaBravo)
+0.7.118,i,back,10,6.526,66296,14,10,AlphaBravo)
+0.7.118,i,back,11,13.518,66344,14,10,AlphaBravo)
+0.7.118,i,word,0,3.309,70672,14,5,Alph(aBravo
+0.7.118,i,word,1,2.632,52312,14,5,Alph(aBravo
+0.7.118,i,word,2,2.966,52312,14,5,Alph(aBravo
+0.7.118,i,word,3,3.846,53136,14,5,Alph(aBravo
+0.7.118,i,word,4,2.27,52312,14,5,Alph(aBravo
+0.7.118,i,word,5,2.164,52312,14,5,Alph(aBravo
+0.7.118,i,word,6,2.349,53232,14,5,Alph(aBravo
+0.7.118,i,word,7,1.989,52312,14,5,Alph(aBravo
+0.7.118,i,word,8,1.969,52312,14,5,Alph(aBravo
+0.7.118,i,word,9,2.269,53328,14,5,Alph(aBravo
+0.7.118,i,word,10,2.123,52312,14,5,Alph(aBravo
+0.7.118,i,word,11,2.099,52312,14,5,Alph(aBravo
+0.7.118,i,literal,0,2.52,55520,14,11,AlphaBravox
+0.7.118,i,literal,1,1.867,50648,14,11,AlphaBravox
+0.7.118,i,literal,2,1.704,50648,14,11,AlphaBravox
+0.7.118,i,literal,3,1.547,51856,14,11,AlphaBravox
+0.7.118,i,literal,4,2.197,50648,14,11,AlphaBravox
+0.7.118,i,literal,5,3.541,50648,14,11,AlphaBravox
+0.7.118,i,literal,6,2.227,51952,14,11,AlphaBravox
+0.7.118,i,literal,7,2.504,50648,14,11,AlphaBravox
+0.7.118,i,literal,8,2.769,50672,14,11,AlphaBravox
+0.7.118,i,literal,9,2.005,52048,14,11,AlphaBravox
+0.7.118,i,literal,10,2.055,50648,14,11,AlphaBravox
+0.7.118,i,literal,11,2.248,50648,14,11,AlphaBravox
+0.7.118,i,escape,0,2.374,57000,14,12,AlphaBravo\[
+0.7.118,i,escape,1,1.972,51896,14,12,AlphaBravo\[
+0.7.118,i,escape,2,8.252,51896,14,12,AlphaBravo\[
+0.7.118,i,escape,3,2.395,53488,14,12,AlphaBravo\[
+0.7.118,i,escape,4,2.242,51896,14,12,AlphaBravo\[
+0.7.118,i,escape,5,2.201,51896,14,12,AlphaBravo\[
+0.7.118,i,escape,6,2.008,53584,14,12,AlphaBravo\[
+0.7.118,i,escape,7,2.4,51896,14,12,AlphaBravo\[
+0.7.118,i,escape,8,2.234,51896,14,12,AlphaBravo\[
+0.7.118,i,escape,9,2.411,53680,14,12,AlphaBravo\[
+0.7.118,i,escape,10,2.717,51896,14,12,AlphaBravo\[
+0.7.118,i,escape,11,2.753,51896,14,12,AlphaBravo\[
+0.7.118,i,code,0,3.854,89792,14,9,Alpha `b( `
+0.7.118,i,code,1,3.051,85272,14,9,Alpha `b( `
+0.7.118,i,code,2,4.141,85272,14,9,Alpha `b( `
+0.7.118,i,code,3,2.592,87248,14,9,Alpha `b( `
+0.7.118,i,code,4,5.211,85272,14,9,Alpha `b( `
+0.7.118,i,code,5,4.766,85272,14,9,Alpha `b( `
+0.7.118,i,code,6,4.728,87344,14,9,Alpha `b( `
+0.7.118,i,code,7,3.959,85272,14,9,Alpha `b( `
+0.7.118,i,code,8,3.321,85272,14,9,Alpha `b( `
+0.7.118,i,code,9,4.01,87440,14,9,Alpha `b( `
+0.7.118,i,code,10,4.692,85272,14,9,Alpha `b( `
+0.7.118,i,code,11,3.077,85272,14,9,Alpha `b( `
+0.7.118,i,long,0,2.88,131408,26,11,AlphaBravo(
+0.7.118,i,long,1,2.298,131408,26,11,AlphaBravo(
+0.7.118,i,long,2,2.056,131408,26,11,AlphaBravo(
+0.7.118,i,long,3,2.284,131408,26,11,AlphaBravo(
+0.7.118,i,long,4,2.882,131408,26,11,AlphaBravo(
+0.7.118,i,long,5,2.437,131408,26,11,AlphaBravo(
+0.7.118,i,long,6,2.526,131408,26,11,AlphaBravo(
+0.7.118,i,long,7,2.96,131408,26,11,AlphaBravo(
+0.7.118,i,long,8,2.055,131408,26,11,AlphaBravo(
+0.7.118,i,long,9,3.229,131408,26,11,AlphaBravo(
+0.7.118,i,long,10,9.03,131408,26,11,AlphaBravo(
+0.7.118,i,long,11,2.904,131408,26,11,AlphaBravo(
+0.7.118,i,list,0,9.585,609976,26,13,- AlphaBravo(
+0.7.118,i,list,1,7.571,593032,26,13,- AlphaBravo(
+0.7.118,i,list,2,8.485,593080,26,13,- AlphaBravo(
+0.7.118,i,list,3,6.289,592496,26,13,- AlphaBravo(
+0.7.118,i,list,4,6.452,593224,26,13,- AlphaBravo(
+0.7.118,i,list,5,10.339,593272,26,13,- AlphaBravo(
+0.7.118,i,list,6,7.476,592696,26,13,- AlphaBravo(
+0.7.118,i,list,7,9.031,592744,26,13,- AlphaBravo(
+0.7.118,i,list,8,6.673,592496,26,13,- AlphaBravo(
+0.7.118,i,list,9,8.363,592888,26,13,- AlphaBravo(
+0.7.118,i,list,10,6.708,592936,26,13,- AlphaBravo(
+0.7.118,i,list,11,6.251,592496,26,13,- AlphaBravo(
+0.7.119,i,open,0,11.976,60976,14,11,AlphaBravo()
+0.7.119,i,open,1,2.051,52384,14,11,AlphaBravo()
+0.7.119,i,open,2,2.977,52384,14,11,AlphaBravo()
+0.7.119,i,open,3,2.247,52632,14,11,AlphaBravo()
+0.7.119,i,open,4,2.272,52384,14,11,AlphaBravo()
+0.7.119,i,open,5,15.793,53056,14,11,AlphaBravo()
+0.7.119,i,open,6,2.115,52368,14,11,AlphaBravo()
+0.7.119,i,open,7,1.967,52568,14,11,AlphaBravo()
+0.7.119,i,open,8,1.969,52368,14,11,AlphaBravo()
+0.7.119,i,open,9,2.001,52368,14,11,AlphaBravo()
+0.7.119,i,open,10,2.462,52664,14,11,AlphaBravo()
+0.7.119,i,open,11,1.959,52368,14,11,AlphaBravo()
+0.7.119,i,skip,0,1.98,54376,14,12,AlphaBravo()
+0.7.119,i,skip,1,1.324,36848,14,12,AlphaBravo()
+0.7.119,i,skip,2,1.496,36848,14,12,AlphaBravo()
+0.7.119,i,skip,3,1.317,37096,14,12,AlphaBravo()
+0.7.119,i,skip,4,1.333,36848,14,12,AlphaBravo()
+0.7.119,i,skip,5,1.313,36848,14,12,AlphaBravo()
+0.7.119,i,skip,6,1.309,37192,14,12,AlphaBravo()
+0.7.119,i,skip,7,1.572,36848,14,12,AlphaBravo()
+0.7.119,i,skip,8,1.502,36848,14,12,AlphaBravo()
+0.7.119,i,skip,9,1.298,37288,14,12,AlphaBravo()
+0.7.119,i,skip,10,1.268,36848,14,12,AlphaBravo()
+0.7.119,i,skip,11,1.256,36848,14,12,AlphaBravo()
+0.7.119,i,back,0,28.651,65896,14,10,AlphaBravo
+0.7.119,i,back,1,12.506,61512,14,10,AlphaBravo
+0.7.119,i,back,2,13.338,61560,14,10,AlphaBravo
+0.7.119,i,back,3,13.457,61608,14,10,AlphaBravo
+0.7.119,i,back,4,14.09,61656,14,10,AlphaBravo
+0.7.119,i,back,5,12.79,61704,14,10,AlphaBravo
+0.7.119,i,back,6,13.29,61752,14,10,AlphaBravo
+0.7.119,i,back,7,13.796,61800,14,10,AlphaBravo
+0.7.119,i,back,8,11.836,61848,14,10,AlphaBravo
+0.7.119,i,back,9,12.794,61896,14,10,AlphaBravo
+0.7.119,i,back,10,14.671,61944,14,10,AlphaBravo
+0.7.119,i,back,11,13.0,61992,14,10,AlphaBravo
+0.7.119,i,word,0,3.881,70672,14,5,Alph(aBravo
+0.7.119,i,word,1,2.248,52312,14,5,Alph(aBravo
+0.7.119,i,word,2,2.125,52312,14,5,Alph(aBravo
+0.7.119,i,word,3,2.107,53136,14,5,Alph(aBravo
+0.7.119,i,word,4,1.98,52312,14,5,Alph(aBravo
+0.7.119,i,word,5,1.821,52312,14,5,Alph(aBravo
+0.7.119,i,word,6,1.705,53232,14,5,Alph(aBravo
+0.7.119,i,word,7,1.805,52312,14,5,Alph(aBravo
+0.7.119,i,word,8,2.031,52312,14,5,Alph(aBravo
+0.7.119,i,word,9,2.401,53328,14,5,Alph(aBravo
+0.7.119,i,word,10,2.51,52312,14,5,Alph(aBravo
+0.7.119,i,word,11,2.325,52312,14,5,Alph(aBravo
+0.7.119,i,literal,0,3.176,55520,14,11,AlphaBravox
+0.7.119,i,literal,1,2.544,50648,14,11,AlphaBravox
+0.7.119,i,literal,2,2.711,50648,14,11,AlphaBravox
+0.7.119,i,literal,3,2.124,51856,14,11,AlphaBravox
+0.7.119,i,literal,4,2.843,50648,14,11,AlphaBravox
+0.7.119,i,literal,5,2.278,50648,14,11,AlphaBravox
+0.7.119,i,literal,6,2.016,51952,14,11,AlphaBravox
+0.7.119,i,literal,7,2.11,50648,14,11,AlphaBravox
+0.7.119,i,literal,8,2.092,50648,14,11,AlphaBravox
+0.7.119,i,literal,9,1.685,52048,14,11,AlphaBravox
+0.7.119,i,literal,10,1.549,50648,14,11,AlphaBravox
+0.7.119,i,literal,11,1.565,50648,14,11,AlphaBravox
+0.7.119,i,escape,0,2.205,57000,14,12,AlphaBravo\[
+0.7.119,i,escape,1,1.806,51896,14,12,AlphaBravo\[
+0.7.119,i,escape,2,1.828,51896,14,12,AlphaBravo\[
+0.7.119,i,escape,3,1.935,53488,14,12,AlphaBravo\[
+0.7.119,i,escape,4,2.212,51896,14,12,AlphaBravo\[
+0.7.119,i,escape,5,1.84,51896,14,12,AlphaBravo\[
+0.7.119,i,escape,6,3.619,53584,14,12,AlphaBravo\[
+0.7.119,i,escape,7,3.88,51896,14,12,AlphaBravo\[
+0.7.119,i,escape,8,2.116,51896,14,12,AlphaBravo\[
+0.7.119,i,escape,9,2.043,53680,14,12,AlphaBravo\[
+0.7.119,i,escape,10,2.077,51896,14,12,AlphaBravo\[
+0.7.119,i,escape,11,2.277,51896,14,12,AlphaBravo\[
+0.7.119,i,code,0,3.951,89792,14,9,Alpha `b( `
+0.7.119,i,code,1,3.134,85272,14,9,Alpha `b( `
+0.7.119,i,code,2,2.815,85272,14,9,Alpha `b( `
+0.7.119,i,code,3,2.722,87248,14,9,Alpha `b( `
+0.7.119,i,code,4,4.466,85272,14,9,Alpha `b( `
+0.7.119,i,code,5,3.884,85272,14,9,Alpha `b( `
+0.7.119,i,code,6,2.702,87344,14,9,Alpha `b( `
+0.7.119,i,code,7,2.509,85272,14,9,Alpha `b( `
+0.7.119,i,code,8,3.07,85272,14,9,Alpha `b( `
+0.7.119,i,code,9,3.944,87440,14,9,Alpha `b( `
+0.7.119,i,code,10,3.696,85272,14,9,Alpha `b( `
+0.7.119,i,code,11,2.835,85272,14,9,Alpha `b( `
+0.7.119,i,long,0,4.586,133408,26,11,AlphaBravo()
+0.7.119,i,long,1,3.397,133232,26,11,AlphaBravo()
+0.7.119,i,long,2,2.882,133232,26,11,AlphaBravo()
+0.7.119,i,long,3,2.628,133232,26,11,AlphaBravo()
+0.7.119,i,long,4,2.935,133232,26,11,AlphaBravo()
+0.7.119,i,long,5,2.199,133232,26,11,AlphaBravo()
+0.7.119,i,long,6,2.446,133232,26,11,AlphaBravo()
+0.7.119,i,long,7,3.302,133232,26,11,AlphaBravo()
+0.7.119,i,long,8,2.849,133232,26,11,AlphaBravo()
+0.7.119,i,long,9,1.78,133232,26,11,AlphaBravo()
+0.7.119,i,long,10,2.356,133232,26,11,AlphaBravo()
+0.7.119,i,long,11,2.163,133232,26,11,AlphaBravo()
+0.7.119,i,list,0,8.092,613424,26,13,- AlphaBravo()
+0.7.119,i,list,1,6.841,596480,26,13,- AlphaBravo()
+0.7.119,i,list,2,8.775,596528,26,13,- AlphaBravo()
+0.7.119,i,list,3,6.074,595944,26,13,- AlphaBravo()
+0.7.119,i,list,4,7.668,596672,26,13,- AlphaBravo()
+0.7.119,i,list,5,7.63,596720,26,13,- AlphaBravo()
+0.7.119,i,list,6,7.402,596064,26,13,- AlphaBravo()
+0.7.119,i,list,7,8.328,595944,26,13,- AlphaBravo()
+0.7.119,i,list,8,12.065,596240,26,13,- AlphaBravo()
+0.7.119,i,list,9,13.294,596288,26,13,- AlphaBravo()
+0.7.119,i,list,10,14.639,595944,26,13,- AlphaBravo()
+0.7.119,i,list,11,10.571,596432,26,13,- AlphaBravo()

@@ -27,13 +27,115 @@ public sealed partial class LatexEditor
             return _editor.CanReplaceRange(start, length, true);
         }
 
-        internal bool TryWrapProseSelection(string text)
+        private static string? Brackets(char left) => left switch
+        {
+            '(' => "()", '[' => "[]", '{' => "{}", _ => null
+        };
+
+        // Long documents can still be parsing the previous keystroke. Only
+        // trust delimiters inserted here while the inline layout is stale.
+        private Stack<(TextAnchor Left, TextAnchor Right, string Pair)>? _pendingPairs;
+
+        private void DiscardExitedPairs(int offset)
+        {
+            while (_pendingPairs != null && _pendingPairs.TryPeek(out var p))
+            {
+                if (p.Left.IsDeleted || p.Right.IsDeleted || p.Left.Offset >= offset || p.Right.Offset < offset ||
+                    p.Right.Offset >= _document.TextLength || _document.GetCharAt(p.Left.Offset) != p.Pair[0] ||
+                    _document.GetCharAt(p.Right.Offset) != p.Pair[1])
+                {
+                    _pendingPairs.Pop();
+                    continue;
+                }
+                break;
+            }
+        }
+
+        private bool PendingPairAt(int offset, char close, bool empty = false)
+        {
+            DiscardExitedPairs(offset);
+            return _pendingPairs != null && _pendingPairs.TryPeek(out var p) &&
+                p.Right.Offset == offset && p.Pair[1] == close && (!empty || p.Left.Offset == offset - 1);
+        }
+
+        internal bool TryRemoveEmptyPair()
+        {
+            var offset = _editor.CaretOffset;
+            if (offset == 0 || offset >= _document.TextLength ||
+                Brackets(_document.GetCharAt(offset - 1)) is not { } pair ||
+                _document.GetCharAt(offset) != pair[1] ||
+                (offset > 1 && _document.GetCharAt(offset - 2) == '\\') ||
+                !_editor.TextArea.Selection.IsEmpty || _editor.IsReadOnly || _editor.HasMultipleCarets) return false;
+            var pending = PendingPairAt(offset, pair[1], empty: true);
+            var canRemove = Current ? IsProseSelection(_document.GetLineByOffset(offset), offset - 1, 2, split: false) :
+                pending && _editor.CanReplaceRange(offset - 1, 2, true);
+            if (!canRemove) return false;
+            if (pending) _pendingPairs!.Pop();
+            _document.Remove(offset - 1, 2);
+            _editor.TextArea.Caret.BringCaretToView();
+            return true;
+        }
+
+        internal bool TryProsePair(string text)
+        {
+            if (text.Length != 1 || text[0] is not ('(' or '[' or '{' or ')' or ']' or '}' or '"' or '\'')) return false;
+            if (!_editor.TextArea.Selection.IsEmpty) return TryWrapProseSelection(text);
+            if (text[0] is '"' or '\'' || _editor.IsReadOnly || _editor.HasMultipleCarets) return false;
+            var offset = _editor.CaretOffset;
+            // Leave escaped Markdown and TeX delimiters to the source editor.
+            if (offset != 0 && _document.GetCharAt(offset - 1) == '\\') return false;
+            var next = offset == _document.TextLength ? '\n' : _document.GetCharAt(offset);
+            var line = _document.GetLineByOffset(offset);
+            if (Brackets(text[0]) is { } pair)
+            {
+                if (!char.IsWhiteSpace(next) && next is not ('(' or '[' or '{' or ')' or ']' or '}' or '>')) return false;
+                if (!IsProseSelection(line, offset, 0, split: false)) return false;
+                _document.Insert(offset, pair);
+                if (_document.TextLength > BackgroundParseThreshold)
+                {
+                    DiscardExitedPairs(offset);
+                    var left = _document.CreateAnchor(offset);
+                    var right = _document.CreateAnchor(offset + 1);
+                    left.MovementType = right.MovementType = AnchorMovementType.AfterInsertion;
+                    (_pendingPairs ??= new()).Push((left, right, pair));
+                }
+            }
+            else
+            {
+                if (next != text[0]) return false;
+                var pending = PendingPairAt(offset, next);
+                var canSkip = Current ? IsProseSelection(line, offset, 0, split: false) || AtClosingMarker(line, offset, next) : pending;
+                if (!canSkip) return false;
+                if (pending) _pendingPairs!.Pop();
+            }
+            _editor.CaretOffset = offset + 1;
+            _editor.TextArea.Caret.BringCaretToView();
+            return true;
+        }
+
+        // A URL or task may become a formatted object as it is being typed.
+        private bool AtClosingMarker(DocumentLine line, int offset, char next)
+        {
+            if (next is not (')' or ']') || _lines.GetValueOrDefault(line) is not { Code: false, Rich: null } info) return false;
+            foreach (var item in info.Inlines)
+            {
+                if (next == ']' && item.Kind == MarkdownInlineKind.Task &&
+                    offset >= item.Start + info.OffsetDelta && offset < item.End + info.OffsetDelta) return true;
+                if (next == ')' && item.End + info.OffsetDelta == offset + 1 &&
+                    (item.Kind == MarkdownInlineKind.Image ||
+                     item.Kind == MarkdownInlineKind.Hidden && _document.GetCharAt(item.Start + info.OffsetDelta) == ']'))
+                    return true;
+            }
+            return false;
+        }
+
+        private bool TryWrapProseSelection(string text)
         {
             var close = text switch
             {
                 "(" => ")", "[" => "]", "{" => "}", "\"" or "'" => text, _ => null
             };
-            if (close == null || _editor.TextArea.Selection.IsEmpty || _editor.IsReadOnly || _editor.HasMultipleCarets) return false;
+            if (close == null || _editor.IsReadOnly || _editor.HasMultipleCarets) return false;
             var start = _editor.SelectionStart;
             var length = _editor.SelectionLength;
             if (!IsProseSelection(_document.GetLineByOffset(start), start, length, split: false)) return false;

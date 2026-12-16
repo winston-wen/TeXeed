@@ -298,7 +298,7 @@ internal static partial class Program
         var old = new byte[256];
         if (!GetKeyboardState(old)) throw new Exception("Cannot read arrow key state");
         var vk = KeyInterop.VirtualKeyFromKey(key);
-        var scan = key switch { Key.Enter => 0x1c, Key.Left => 0x4b, Key.Right => 0x4d, Key.Up => 0x48, Key.Down => 0x50, Key.Home => 0x47, Key.End => 0x4f, _ => throw new ArgumentException() };
+        var scan = key switch { Key.Back => 0x0e, Key.Delete => 0x53, Key.Enter => 0x1c, Key.Left => 0x4b, Key.Right => 0x4d, Key.Up => 0x48, Key.Down => 0x50, Key.Home => 0x47, Key.End => 0x4f, _ => throw new ArgumentException() };
         var handle = GetFocus();
         try
         {
@@ -635,10 +635,113 @@ internal static partial class Program
         Console.WriteLine("PASS: Enter over a prose selection, wrapping in either direction, inline source edits and undo.");
     }
 
+    private static async Task CheckProsePairsAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        async Task Place(string marked)
+        {
+            var offset = marked.IndexOf('|');
+            editor.Text = marked.Remove(offset, 1);
+            editor.Select(offset, 0);
+            editor.CaretOffset = offset;
+            Keyboard.Focus(editor.TextArea);
+            await SettleMarkdownAsync(window, editor);
+            if (!editor.TextArea.IsKeyboardFocused) throw new Exception("No focus for bracket input");
+            Check(marked);
+        }
+        void Check(string expected)
+        {
+            var actual = editor.Text.Insert(editor.CaretOffset, "|");
+            if (actual != expected || editor.SelectionLength != 0)
+                throw new Exception($"Prose bracket input expected {expected}, got {actual}, selection {editor.SelectionLength}");
+        }
+        async Task Type(string text)
+        {
+            foreach (var c in text)
+            {
+                SendUnicodeInput(GetFocus(), 0x0102, c, 1);
+                await SettleMarkdownAsync(window, editor);
+            }
+        }
+        async Task Undo(string expected)
+        {
+            if (!editor.Undo() || editor.Text != expected) throw new Exception("Undo after pairing: " + editor.Text);
+            await SettleMarkdownAsync(window, editor);
+        }
+        foreach (var pair in new[] { "()", "[]", "{}" })
+        {
+            await Place("甲| 乙");
+            await Type(pair[..1]);
+            Check("甲" + pair[0] + "|" + pair[1] + " 乙");
+            if (pair == "()") Capture(window, Path.Combine(output, "prose-pair.png"));
+            await SendMarkdownArrow(window, editor, Key.Back);
+            Check("甲| 乙");
+            await Undo("甲" + pair + " 乙");
+            await Undo("甲 乙");
+            await Place("Ab|");
+            await Type(pair);
+            Check("Ab" + pair + "|");
+            await Undo("Ab");
+        }
+        await Place("Ab(|)");
+        await SendMarkdownArrow(window, editor, Key.Delete);
+        Check("Ab(|");
+        await Undo("Ab()");
+        await Place("Ab|");
+        await Type("((x))");
+        Check("Ab((x))|");
+        await Place("甲|\r\n\r\n乙");
+        await Type("[x](x)");
+        Check("甲[x](x)|\r\n\r\n乙");
+        foreach (var prefix in new[] { "- 正文", "- " })
+        {
+            await Place(prefix + "|");
+            await Type("[x](x)");
+            Check(prefix + "[x](x)|");
+        }
+        const string tasks = "- 正文[x](x)\n- [x] done\n- [x](x) test\n- 正文[x]";
+        var markers = MarkdownDocumentLayout.Parse(tasks).Inlines.ToArray();
+        if (markers.Count(m => m.Kind == MarkdownInlineKind.Task) != 1 ||
+            markers.Count(m => m.Kind == MarkdownInlineKind.Link) != 2)
+            throw new Exception("List links and task markers were confused");
+        await Place(tasks + "\n\n后文|");
+        Capture(window, Path.Combine(output, "list-task-links.png"));
+        await Place("首段\n\n|");
+        await Type("(");
+        Check("首段\n\n(|)");
+        foreach (var (marked, input) in new[]
+        {
+            ("A|b", "("), ("甲|，乙", "["), ("A|", "'"), ("A|", "\""),
+            (@"A\|", "("), (@"\|", "["), ("甲 `a| b` 乙", "("),
+            ("甲 $a| + b$ 乙", "("), ("甲 [a| b](x) 乙", "("), ("甲 [x](a|) 乙", "("),
+            ("```cs\nx| \n```", "(")
+        })
+        {
+            await Place(marked);
+            await Type(input);
+            Check(marked.Replace("|", input + "|"));
+            await Undo(marked.Replace("|", ""));
+        }
+        // Deliver the next character before background paragraph parsing can
+        // finish. Compare the entire source, including the untouched tail.
+        var tail = string.Concat(Enumerable.Repeat("\r\n\r\n后文 " + new string('x', 90), 180));
+        foreach (var prefix in new[] { "正文", "- 正文", "> 正文", "# 正文", "正文\r\n续行" })
+        foreach (var keys in new[] { "((x))", "[x](x)", "![a](a.png)", @"\(x\)" })
+        {
+            await Place(prefix + "|" + tail);
+            var handle = GetFocus();
+            foreach (var c in keys) SendUnicodeInput(handle, 0x0102, c, 1);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != prefix + keys + tail || editor.CaretOffset != prefix.Length + keys.Length)
+                throw new Exception($"Rapid input after {prefix}: {keys} at {editor.CaretOffset}, got {editor.Text[..32]}");
+        }
+        Console.WriteLine("PASS: empty prose pairs, skip, Backspace, Delete, URL entry, escapes, code, math, rapid input and undo.");
+    }
+
     private static async Task CheckParagraphGapsAsync(MainWindow window, LatexEditor editor, string output)
     {
         var original = editor.Text;
         await CheckSelectedProseAsync(window, editor, output);
+        await CheckProsePairsAsync(window, editor, output);
         var view = editor.TextArea.TextView;
         foreach (var nl in new[] { "\r\n", "\n" })
         {

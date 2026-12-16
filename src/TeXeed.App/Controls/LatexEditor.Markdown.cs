@@ -123,7 +123,7 @@ public sealed partial class LatexEditor
             }
             if (Keyboard.Modifiers == ModifierKeys.None &&
                 (e.Key == Key.Home && _markdown?.TryQuoteHome() == true ||
-                 e.Key == Key.Back && _markdown?.TryBackspaceQuote() == true ||
+                 e.Key == Key.Back && (_markdown?.TryBackspaceQuote() == true || _markdown?.TryRemoveEmptyPair() == true) ||
                  e.Key is Key.Back or Key.Delete && _markdown?.TryJoinParagraph(e.Key) == true ||
                  e.Key == Key.Enter && (_markdown?.TryContinueQuote() == true || TryCompleteMarkdownDisplay())))
             {
@@ -181,7 +181,7 @@ public sealed partial class LatexEditor
         TextArea.TextEntering += (_, e) =>
         {
             if (_markdown == null || e.Handled || e.Text.Length == 0) return;
-            if (_markdown.TryInsertOutsideBlock(e.Text) || _markdown.TryWrapProseSelection(e.Text)) e.Handled = true;
+            if (_markdown.TryInsertOutsideBlock(e.Text) || _markdown.TryProsePair(e.Text)) e.Handled = true;
             else _markdown.BeginFence(e.Text);
         };
         TextChanged += (_, _) => _markdown?.Reparse();
