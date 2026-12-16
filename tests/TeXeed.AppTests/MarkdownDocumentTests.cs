@@ -1160,6 +1160,60 @@ internal static partial class Program
         Console.WriteLine("PASS: Markdown in a TeX project kept the PDF tab and the TeX draft, and saved independently.");
     }
 
+    private static async Task CheckMarkdownReloadTabsAsync(MainWindow window, string output)
+    {
+        const string source = "Intro\n\n| A | B |\n| --- | --- |\n| Echo five | Bravo |\n\nEnd";
+        var folder = Directory.CreateDirectory(Path.Combine(output, "reload-tabs")).FullName;
+        var files = Enumerable.Range(0, 8).Select(i => Path.Combine(folder, $"page{i}.md")).ToArray();
+        foreach (var file in files) File.WriteAllText(file, source);
+        var editor = await OpenMarkdownFixtureAsync(window, files[0], source);
+        foreach (var path in files.Skip(1).Take(5))
+        {
+            await CallAsync(window, "OpenExplorerFileAsync", path);
+            await SettleMarkdownAsync(window, editor);
+        }
+        var overlap = false;
+        for (var i = 6; i < files.Length; i++)
+        {
+            var changed = source + $" external {i}";
+            File.WriteAllText(files[1], changed);
+            await WaitUntilAsync(() => (bool)Field(window, "_externalChangePending")!, "Missing Markdown file notification");
+            var start = GC.GetTotalAllocatedBytes(true);
+            var clock = Stopwatch.StartNew();
+            var refresh = CallAsync(window, "ReloadExternalAsync");
+            await Dispatcher.Yield(DispatcherPriority.Normal);
+            await CallAsync(window, "OpenExplorerFileAsync", files[i]);
+            overlap |= !refresh.IsCompleted;
+            if (editor.CurrentFilePath != files[i]) throw new Exception("New Markdown tab did not open");
+            await refresh;
+            await SettleMarkdownAsync(window, editor);
+            var opened = clock.Elapsed.TotalMilliseconds;
+            await WaitUntilAsync(() => !(bool)Field(window, "_refreshing")! && !(bool)Field(window, "_externalChangePending")!,
+                "External refresh did not settle");
+            await SettleMarkdownAsync(window, editor);
+            clock.Stop();
+            var bytes = GC.GetTotalAllocatedBytes(true) - start;
+            var project = (TexProject)Field(window, "_project")!;
+            var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+            Console.WriteLine($"ReloadTab,{i},{opened:F2},{clock.Elapsed.TotalMilliseconds:F2},{bytes},{visible},{editor.CurrentFilePath == files[i]}");
+            if (editor.CurrentFilePath != files[i] || editor.Text != source ||
+                !project.Files.Any(f => f.Path == files[1] && f.Content == changed) ||
+                !files.Take(i + 1).All(path => project.Files.Any(f => f.Path == path)))
+                throw new Exception($"External reload lost a file or switched page{i} to {Path.GetFileName(editor.CurrentFilePath)}");
+        }
+        if (!overlap) throw new Exception("No file opened during the external refresh");
+        var table = Descendants<MarkdownTableEditor>(editor).Single();
+        table.FocusCell(1, 0, 2);
+        await SettleMarkdownAsync(window, editor);
+        await SendMarkdownArrow(window, editor, Key.Right, alt: true);
+        if (editor.CurrentFilePath != files[^1] || !editor.Text.Contains("| Bravo | Echo five |"))
+            throw new Exception("Row operation targeted the wrong document after refresh");
+        editor.Undo();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("Could not undo after external refresh");
+        Console.WriteLine("PASS: concurrent Markdown tab open, external edit, active table move and undo.");
+    }
+
     private static async Task CheckFormattedParagraphInputAsync(MainWindow window, string output)
     {
         var rows = new[] { "正文示例", "**粗体**示例", "*斜体*示例", "「引文」示例", "2026年示例", "\u0060count\u0060示例" };

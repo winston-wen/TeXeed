@@ -169,6 +169,7 @@ internal static partial class Program
                 }
                 if (args.Contains("--markdown-document-native"))
                 {
+                    await CheckMarkdownReloadTabsAsync(window, output);
                     await CheckMarkdownDocumentAsync(window, output);
                     await CheckMarkdownProjectAsync(window, output);
                     await CheckDocumentCodeBlockAsync(window, output);

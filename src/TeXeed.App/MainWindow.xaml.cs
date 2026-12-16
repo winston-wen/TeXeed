@@ -744,18 +744,25 @@ public partial class MainWindow : Window
             { if (session == _session) { _externalChangePending = true; _assetChangePending |= assetChanged; } return; }
             // Keep detached tabs in this editing session. Their saved baseline remains
             // available for conflict detection if the now-unreferenced file changes on disk.
+            var snapshot = _project;
             var detached = new List<ProjectFile>();
-            foreach (var file in _project.Files.Where(f => _tabs.Contains(f.Path, StringComparer.OrdinalIgnoreCase) &&
+            foreach (var file in snapshot.Files.Where(f => _tabs.Contains(f.Path, StringComparer.OrdinalIgnoreCase) &&
                 !updated.Files.Any(next => next.Path.Equals(f.Path, StringComparison.OrdinalIgnoreCase))))
             {
                 if (!File.Exists(file.Path)) continue;
                 // Detached editor tabs must also see changes made by shell commands.
-                try { detached.Add(await TeXeed.App.AI.AiWorkspaceFiles.ReadAsync(_project.Root, file.RelativePath, CancellationToken.None)); }
+                try { detached.Add(await TeXeed.App.AI.AiWorkspaceFiles.ReadAsync(snapshot.Root, file.RelativePath, CancellationToken.None)); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { detached.Add(file); }
             }
-            if (session != _session || _transitioning || _closing || _changes.Count > 0)
-            { if (session == _session) _externalChangePending = true; return; }
-            updated = updated with { Files = updated.Files.Concat(detached).ToArray(), IsolateEntryOutputs = _project.IsolateEntryOutputs };
+            // Opening a new file while detached tabs are being read replaces
+            // the project. Its absence from this scan is not a deletion.
+            if (session != _session || _transitioning || _closing || _changes.Count > 0 ||
+                !ReferenceEquals(snapshot, _project))
+            {
+                if (session == _session) { _externalChangePending = true; _assetChangePending |= assetChanged; }
+                return;
+            }
+            updated = updated with { Files = updated.Files.Concat(detached).ToArray(), IsolateEntryOutputs = snapshot.IsolateEntryOutputs };
             var changed = assetChanged || updated.Files.Count != _project.Files.Count || updated.Files.Any(f => !_project.Files.Any(old => old.Path == f.Path && old.Content == f.Content));
             _project = updated;
             if (!previewCurrent)
