@@ -60,6 +60,32 @@ internal static partial class Program
         }
     }
 
+    private static void CheckMarkdownHeaderChanges()
+    {
+        foreach (var nl in new[] { "\r\n", "\n" })
+        {
+            const string header = "| A | B | C |";
+            const string divider = "| :--- | :---: | ---: |";
+            const string first = @"| 左\|右 | $x^2$ |  丙  |";
+            const string last = "| 丁 | 戊 | 己 |";
+            var lines = string.Join(nl, header, divider, first, last);
+            var layout = MarkdownTableLayout.Parse(lines)!;
+            var promoted = layout.Change(TableAction.DeleteRow, 0, 1);
+            if (promoted?.Markdown != string.Join(nl, first, divider, last) || promoted?.Column != 1 || promoted?.Row != 0)
+                throw new Exception("Row promotion lost markup, spacing or column alignment");
+            var one = MarkdownTableLayout.Parse(promoted.Value.Markdown)!.Change(TableAction.DeleteRow, 1, 2);
+            if (one?.Markdown != first + nl + divider || one?.Row != 0 || one?.Column != 2)
+                throw new Exception("Deleting the final data row damaged the header");
+            var remaining = MarkdownTableLayout.Parse(one.Value.Markdown)!;
+            if (remaining.Change(TableAction.DeleteRow, 0, 0) != null ||
+                remaining.Change(TableAction.InsertBelow, 0, 0)?.Markdown != first + nl + divider + nl + "|  |  |  |")
+                throw new Exception("Header-only table failed to retain the divider or insert a new row");
+            var shortRow = MarkdownTableLayout.Parse(string.Join(nl, header, divider, "| 左 | 右 |", last));
+            if (shortRow?.Change(TableAction.DeleteRow, 0, 0)?.Markdown != string.Join(nl, "| 左 | 右 |  |", divider, last))
+                throw new Exception("Short first row did not acquire a missing header field");
+        }
+    }
+
     private static async Task CheckTableRangeAsync(MainWindow window, LatexEditor editor, string output)
     {
         const string table = "| A | B | C |\r\n| :--- | --- | ---: |\r\n| abcdef | ghi | jkl |\r\n| mno | pqrstu | vwx |";
@@ -82,12 +108,13 @@ internal static partial class Program
             return result;
         }
         TextBox ActiveInput() => (TextBox)Keyboard.FocusedElement;
-        void Shift(Key key)
+        void Shift(Key key, bool control = false)
         {
             var saved = new byte[256];
             if (!GetKeyboardState(saved)) throw new Exception("Cannot read thread keys");
             var keys = new byte[256];
             keys[0x10] = keys[0xa0] = 128;
+            if (control) keys[0x11] = keys[0xa2] = 128;
             try
             {
                 if (!SetKeyboardState(keys)) throw new Exception("Cannot set Shift");
@@ -104,6 +131,70 @@ internal static partial class Program
             if (actual is not TableTextRange r || r != new TableTextRange(a, start, b, end))
                 throw new Exception($"Expected {a}:{start} to {b}:{end}, got {actual} ({ActiveInput().SelectedText})");
         }
+        CheckMarkdownHeaderChanges();
+        Table().FocusCell(0, 1);
+        await SettleMarkdownAsync(window, editor);
+        Shift(Key.Tab);
+        await SettleMarkdownAsync(window, editor);
+        if (ActiveInput().SelectedText != "A" || editor.Text != source)
+            throw new Exception("Shift+Tab from the second column should select the first header");
+        var added = source.Replace("| abcdef", "|  |  |  |\r\n| abcdef");
+        Shift(Key.Tab);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != added || Keyboard.FocusedElement is not TextBox { Text.Length: 0, Parent: Border firstCell } ||
+            !Equals(firstCell.Tag, (1, 0)))
+            throw new Exception("Shift+Tab at the first header missed the new first data cell: " + editor.Text);
+        Capture(window, Path.Combine(output, "table-first-backtab.png"));
+        Shift(Key.Tab);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != added || ActiveInput().SelectedText != "C")
+            throw new Exception("Shift+Tab from the first data cell did not select the last header");
+        Table().FocusCell(0, 0, 0);
+        await SettleMarkdownAsync(window, editor);
+        Shift(Key.Tab);
+        await SettleMarkdownAsync(window, editor);
+        SendUnicodeInput(GetFocus(), 0x0102, '新', 1);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != added.Replace("|  |  |  |\r\n| abcdef", "| 新 |  |  |\r\n|  |  |  |\r\n| abcdef"))
+            throw new Exception("Repeated first-header insertion misplaced text: " + editor.Text);
+        for (var i = 0; i < 3; i++)
+        {
+            editor.Document.UndoStack.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (i == 1 && editor.Text != added || i == 2 && editor.Text != source)
+                throw new Exception("First-header insertion undo damaged source: " + editor.Text);
+        }
+        Console.WriteLine("PASS: first-header Shift+Tab, repeated insertion, focus, typing, traversal and undo.");
+        async Task DeleteFrom(int row, int column, int target, string expected)
+        {
+            Table().FocusCell(row, column, 0);
+            await SettleMarkdownAsync(window, editor);
+            Shift(Key.Back, control: true);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != expected || Keyboard.FocusedElement is not TextBox { Parent: Border parent } ||
+                !Equals(parent.Tag, (target, column)))
+                throw new Exception($"Deleting row {row} lost focus or markup: {editor.Text}");
+        }
+        var firstPromoted = prefix + "| abcdef | ghi | jkl |\r\n| :--- | --- | ---: |\r\n| mno | pqrstu | vwx |" + suffix;
+        var onlyHeader = prefix + "| abcdef | ghi | jkl |\r\n| :--- | --- | ---: |" + suffix;
+        await DeleteFrom(0, 1, 0, firstPromoted);
+        await DeleteFrom(1, 1, 0, onlyHeader);
+        await DeleteFrom(0, 1, 0, onlyHeader);
+        Capture(window, Path.Combine(output, "table-only-header.png"));
+        Table().FocusCell(0, 0);
+        await SettleMarkdownAsync(window, editor);
+        Shift(Key.Tab);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != onlyHeader.Insert(onlyHeader.Length - suffix.Length, "\r\n|  |  |  |") ||
+            ActiveInput().Parent is not Border fresh || !Equals(fresh.Tag, (1, 0)))
+            throw new Exception("Adding a row to a header-only table failed: " + editor.Text);
+        foreach (var expected in new[] { onlyHeader, firstPromoted, source })
+        {
+            editor.Document.UndoStack.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != expected) throw new Exception("Table row undo failed: " + editor.Text);
+        }
+        Console.WriteLine("PASS: Ctrl+Shift+Backspace header promotion, final row, reinsert and undo.");
         Table().FocusCell(1, 0, 6);
         await SettleMarkdownAsync(window, editor);
         Shift(Key.Right);

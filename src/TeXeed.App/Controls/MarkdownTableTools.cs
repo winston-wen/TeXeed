@@ -131,7 +131,7 @@ internal sealed partial class MarkdownTableEditor
         Add("在下方插入行", () => Execute(TableAction.InsertBelow), true, "Ctrl+Enter");
         Add("上移行", () => Execute(TableAction.MoveRow, r - 1), r > 1, "Alt+↑");
         Add("下移行", () => Execute(TableAction.MoveRow, r + 1), r > 0 && r + 1 < _layout.Rows.Count, "Alt+↓");
-        Add("删除行", () => Execute(TableAction.DeleteRow), r > 0 && _layout.Rows.Count > 2, "Ctrl+Shift+Backspace");
+        Add("删除行", () => Execute(TableAction.DeleteRow), _layout.Rows.Count > 1, "Ctrl+Shift+Backspace");
         menu.Items.Add(new Separator());
         Add("在左侧插入列", () => Execute(TableAction.InsertLeft));
         Add("在右侧插入列", () => Execute(TableAction.InsertRight));

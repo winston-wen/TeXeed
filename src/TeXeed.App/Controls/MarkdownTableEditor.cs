@@ -564,7 +564,7 @@ internal sealed partial class MarkdownTableEditor : Grid
                 Activate(_cells[next]);
                 _sourceEditor!.SelectAll();
             }
-            else if (next == _cells.Count) Execute(TableAction.InsertBelow, firstColumn: true);
+            else if (next < 0 || next == _cells.Count) Execute(TableAction.InsertBelow, firstColumn: true);
             else ReturnToDocument();
             e.Handled = true;
         }

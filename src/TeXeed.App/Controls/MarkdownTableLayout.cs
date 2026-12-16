@@ -90,7 +90,9 @@ internal sealed partial class MarkdownTableLayout
                 rows[i] = layout with { Cells = cells };
             }
         }
-        return source.AsSpan(rows[^1].End).Trim().IsEmpty ? new(source, columns, rows) : null;
+        // The separator remains the last physical line when there are no data rows.
+        var end = rows.Length == 1 ? separator.End : rows[^1].End;
+        return source.AsSpan(end).Trim().IsEmpty ? new(source, columns, rows) : null;
     }
 
     internal bool TryGetEdit(int row, int column, string value, out MarkdownTableEdit edit)

@@ -95,7 +95,7 @@ internal sealed partial class MarkdownTableLayout
             case TableAction.InsertBelow: rows.Insert(++row, -1); break;
             case TableAction.InsertLeft: cols.Insert(column, -1); break;
             case TableAction.InsertRight: cols.Insert(++column, -1); break;
-            case TableAction.DeleteRow when row > 0 && rows.Count > 2: rows.RemoveAt(row); break;
+            case TableAction.DeleteRow when rows.Count > 1: rows.RemoveAt(row); break;
             case TableAction.DeleteColumn when cols.Count > 1: cols.RemoveAt(column); break;
             case TableAction.MoveRow when row > 0 && target > 0 && target < rows.Count:
                 Move(rows, row, target); row = target; break;
@@ -120,12 +120,25 @@ internal sealed partial class MarkdownTableLayout
             text = FormatSource(newline);
         else if (action is TableAction.InsertAbove or TableAction.InsertBelow or TableAction.MoveRow or TableAction.DeleteRow)
         {
-            // Row operations leave the header, divider, spacing, optional
-            // outer pipes and original Markdown of each surviving row alone.
+            // Keep the original divider and surviving rows verbatim. When a
+            // short data row becomes the header, supply missing header fields.
             var divider = Rows[0].End;
             while (divider < Source.Length && Source[divider] is '\r' or '\n') divider++;
+            var dividerEnd = LineEnd(Source, divider);
             var result = new System.Text.StringBuilder(Source.Length);
-            result.Append(Source, 0, LineEnd(Source, divider));
+            if (rows[0] == 0)
+                result.Append(Source, 0, dividerEnd);
+            else
+            {
+                var promoted = Rows[rows[0]];
+                if (promoted.SourceCellCount == Columns.Count)
+                {
+                    var start = Source.AsSpan(0, promoted.End).LastIndexOfAny('\r', '\n') + 1;
+                    result.Append(Source, start, promoted.End - start);
+                }
+                else result.Append(Join(promoted.Cells.Select(cell => cell.Markdown)));
+                result.Append(Source, Rows[0].End, dividerEnd - Rows[0].End);
+            }
             foreach (var r in rows.Skip(1))
             {
                 if (r < 0)
@@ -139,7 +152,7 @@ internal sealed partial class MarkdownTableLayout
                 if (Source[start] == '\n' && start > 0 && Source[start - 1] == '\r') start--;
                 result.Append(Source, start, end - start);
             }
-            result.Append(Source.AsSpan(Rows[^1].End));
+            result.Append(Source.AsSpan(Rows.Count == 1 ? dividerEnd : Rows[^1].End));
             text = result.ToString();
         }
         else

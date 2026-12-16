@@ -216,6 +216,21 @@ internal sealed class MarkdownDocumentLayout
         private bool TryRichParagraph(ParagraphBlock paragraph, int start, int end)
         {
             if (!TryLineRange(start, end, out var lineStart, out var lineEnd)) return false;
+            // With trivia tracking, Markdig can classify a header and divider
+            // followed by a newline as prose. Verify the two lines in isolation.
+            var text = source.AsSpan(lineStart, lineEnd - lineStart);
+            var split = text.IndexOfAny('\r', '\n');
+            if (split > 0 && text[..split].Contains('|'))
+            {
+                var divider = text[(split + 1)..];
+                if (text[split] == '\r' && divider.StartsWith("\n")) divider = divider[1..];
+                if (divider.Contains('|') && divider.Contains('-') && !divider.ContainsAnyExcept(" |:-\t") &&
+                    MarkdownTableLayout.Parse(text.ToString()) is { Rows.Count: 1 })
+                {
+                    AddBlock(lineStart, lineEnd, MarkdownBlockKind.Table);
+                    return true;
+                }
+            }
             var inline = FirstContent(paragraph);
             if (inline is null || !TryInlineBounds(inline.Span, out var contentStart, out var contentEnd) ||
                 SkipSpace(lineStart, contentStart) != contentStart || SkipSpace(contentEnd, lineEnd) != lineEnd)
