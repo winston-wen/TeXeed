@@ -638,6 +638,99 @@ internal static partial class Program
         Console.WriteLine("PASS: unedited table previews reused, active cell edit and undo refreshed.");
     }
 
+    private static async Task CheckVerticalTableSelectionAsync(MainWindow window, string output)
+    {
+        const string source = "Intro\r\n\r\n| Head1 | Head2 | Head3 |\r\n| --- | --- | --- |\r\n" +
+            "| Alpha | WWWWWWWW | Charlie |\r\n| Delta | iiiiiiiiiiiiiiiiiiii | Foxtrot |\r\n" +
+            "| Golf | WWWWWWWW | India |\r\n\r\nEnd";
+        var path = Path.Combine(output, "table-vertical.md");
+        File.WriteAllText(path, source);
+        var editor = await OpenMarkdownFixtureAsync(window, path, source);
+        MarkdownTableEditor Table() => Descendants<MarkdownTableEditor>(editor).Single();
+        async Task<TextBox> Start(int row)
+        {
+            Table().FocusCell(row, 1, 3);
+            await SettleMarkdownAsync(window, editor);
+            return (TextBox)Keyboard.FocusedElement;
+        }
+        Task Step(Key key) => SendMarkdownArrow(window, editor, key, shift: true);
+        void Check(int first, int start, int last, int end)
+        {
+            var actual = Field(Table(), "_selection");
+            if (!Equals(actual, new TableTextRange(first, start, last, end)))
+                throw new Exception($"Vertical selection [{actual}] expected {first}:{start} to {last}:{end}");
+        }
+        var narrow = await Start(2);
+        var positions = Enumerable.Range(0, narrow.Text.Length + 1)
+            .Select(i => narrow.TranslatePoint(narrow.GetRectFromCharacterIndex(i).TopLeft, Table()).X).ToArray();
+        var input = await Start(1);
+        var x = input.TranslatePoint(input.GetRectFromCharacterIndex(3).TopLeft, Table()).X;
+        int aligned = Enumerable.Range(0, positions.Length).MinBy(i => Math.Abs(positions[i] - x));
+        if (aligned <= 3 || aligned >= positions.Length - 1) throw new Exception("Need contrasting glyph widths");
+        var before = GC.GetTotalAllocatedBytes(true);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 3; i++) await Step(Key.Down);
+        watch.Stop();
+        var bytes = GC.GetTotalAllocatedBytes(true) - before;
+        var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+        var range = (TableTextRange)Field(Table(), "_selection")!;
+        Console.WriteLine($"VerticalTable,{watch.Elapsed.TotalMilliseconds:F3},{bytes},{visible},{range.End},{aligned}");
+        Capture(window, Path.Combine(output, "vertical-narrow.png"));
+        Check(4, 3, 7, aligned);
+        for (int i = 0; i < 3; i++) await Step(Key.Down);
+        Check(4, 3, 10, 3);
+        await Step(Key.Up);
+        Check(4, 3, 9, 4);
+        await Step(Key.Up);
+        Check(4, 3, 8, 0);
+        await Step(Key.Up);
+        Check(4, 3, 7, aligned);
+        for (int i = 0; i < 3; i++) await Step(Key.Up);
+        if (input.CaretIndex != 3 || input.SelectionLength != 0 || Field(Table(), "_selection") != null)
+            throw new Exception("Vertical selection did not return to the anchor");
+        await Start(3);
+        for (int i = 0; i < 3; i++) await Step(Key.Up);
+        Check(7, aligned, 10, 3);
+        await Step(Key.Right);
+        Check(7, aligned + 1, 10, 3);
+        if (editor.Text != source) throw new Exception("Vertical navigation changed the source");
+        editor.TextArea.Focus();
+        await SettleMarkdownAsync(window, editor);
+        var wrapped = source.Replace("iiiiiiiiiiiiiiiiiiii", string.Join(" ", Enumerable.Repeat("iiiiiiiiiiiiiiii", 14)));
+        var wrappedPath = Path.Combine(output, "table-vertical-wrap.md");
+        File.WriteAllText(wrappedPath, wrapped);
+        editor = await OpenMarkdownFixtureAsync(window, wrappedPath, wrapped);
+        var multiline = await Start(2);
+        int lines = multiline.LineCount;
+        if (lines < 3) throw new Exception("Expected at least three wrapped lines");
+        // At fractional line heights, line-index queries can repeat a soft
+        // wrap boundary. Measure the actual caret positions on each row.
+        var offsets = Enumerable.Range(0, multiline.Text.Length + 1)
+            .Select(i => (Index: i, Point: multiline.TranslatePoint(multiline.GetRectFromCharacterIndex(i).TopLeft, Table())))
+            .GroupBy(p => p.Point.Y).Select(row => row.MinBy(p => Math.Abs(p.Point.X - x)).Index).ToArray();
+        if (offsets.Length != lines) throw new Exception("Could not measure every line");
+        input = await Start(1);
+        await Step(Key.Down);
+        await Step(Key.Down);
+        foreach (var offset in offsets)
+        {
+            await Step(Key.Down);
+            Check(4, 3, 7, offset);
+        }
+        Capture(window, Path.Combine(output, "vertical-wrapped.png"));
+        await Step(Key.Down);
+        Check(4, 3, 8, 0);
+        foreach (var offset in offsets.Reverse())
+        {
+            await Step(Key.Up);
+            Check(4, 3, 7, offset);
+        }
+        for (int i = 0; i < 3; i++) await Step(Key.Up);
+        if (input.CaretIndex != 3 || input.SelectionLength != 0 || editor.Text != wrapped)
+            throw new Exception("Vertical selection failed to retract through wrapped lines");
+        Console.WriteLine($"PASS: vertical table selection, {lines} wrapped lines, both directions, return to anchor.");
+    }
+
     private static async Task CheckTableBoundaryAsync(MainWindow window, string output, bool fromProse = false, bool through = false)
     {
         const string source = "Intro\r\n\r\n| Head1 | Head2 | Head3 |\r\n| --- | --- | --- |\r\n" +

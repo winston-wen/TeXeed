@@ -13,6 +13,8 @@ internal sealed partial class MarkdownTableEditor
     private int _rangeAnchor;
     private int _rangeEndpoint;
     private int? _localAnchor;
+    private double? _verticalX;
+    private int _verticalLine;
 
     private void SelectEndpointCell()
     {
@@ -54,6 +56,8 @@ internal sealed partial class MarkdownTableEditor
 
     private bool HandleRangeKey(Cell current, TextBox input, Key key, ModifierKeys modifiers)
     {
+        if (key is not (Key.Up or Key.Down or Key.LeftShift or Key.RightShift) || modifiers != ModifierKeys.Shift)
+            _verticalX = null;
         var fromProse = _prose is { FromProse: true } && key is Key.Left or Key.Right &&
             modifiers is ModifierKeys.Shift or (ModifierKeys.Control | ModifierKeys.Shift);
         if (_farProse is { } far && key is Key.Left or Key.Right)
@@ -160,7 +164,26 @@ internal sealed partial class MarkdownTableEditor
         var text = b == a ? input.Text : _endSource;
         if (vertical)
         {
-            // Let WPF select within wrapped lines of the active editor.
+            // The target X belongs to the table, not to the current cell.
+            // A short or off-column line must not change subsequent hits.
+            if (_verticalX == null)
+            {
+                if (!input.IsArrangeValid || _endText is { IsArrangeValid: false }) UpdateLayout();
+                if (_endText is { } other && other.Inlines.FirstInline is Run left)
+                {
+                    var caret = left.ContentEnd.GetCharacterRect(LogicalDirection.Backward);
+                    if (!caret.IsEmpty)
+                    {
+                        _verticalX = other.TranslatePoint(caret.TopLeft, this).X;
+                        _verticalLine = Math.Max(0, (int)(caret.Y / other.LineHeight));
+                    }
+                }
+                else
+                {
+                    var caret = input.GetRectFromCharacterIndex(offset);
+                    if (!caret.IsEmpty) _verticalX = input.TranslatePoint(caret.TopLeft, this).X;
+                }
+            }
             if (b == a)
             {
                 var line = input.GetLineIndexFromCharacterIndex(offset);
@@ -170,7 +193,7 @@ internal sealed partial class MarkdownTableEditor
                     return false;
                 }
             }
-            else if (NextEndpointLine(offset, backward) is int lineEnd)
+            else if (NextEndpointLine(backward) is int lineEnd)
             {
                 PaintRange(input, anchor, a, b, lineEnd);
                 return true;
@@ -205,11 +228,20 @@ internal sealed partial class MarkdownTableEditor
             }
             var target = _cells[b];
             if (b != a) PrepareEndpoint(a, target, null);
-            // Vertical extension follows reading order. At a row boundary the
-            // new cell lies on the opposite side of the original column.
-            bool atEnd = vertical && _layout.Columns.Count > 1 &&
-                target.Column == (backward ? _layout.Columns.Count - 1 : 0) ? !backward : backward;
-            offset = atEnd ? (b == a ? input.Text.Length : _endSource.Length) : 0;
+            if (vertical && _verticalX is double x)
+            {
+                if (b == a)
+                {
+                    var y = backward ? input.ActualHeight - 1 : 1;
+                    offset = Position(input, new Point(x - input.TranslatePoint(default, this).X, y));
+                }
+                else
+                {
+                    _verticalLine = backward ? LastEndpointLine() : 0;
+                    offset = VerticalHit(x);
+                }
+            }
+            else offset = backward ? (b == a ? input.Text.Length : _endSource.Length) : 0;
         }
 
         if (b == a)
@@ -332,17 +364,28 @@ internal sealed partial class MarkdownTableEditor
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern void ubrk_close(nint iterator);
 
-    private int? NextEndpointLine(int offset, bool backward)
+    private int LastEndpointLine() =>
+        Math.Max(0, (int)Math.Round(_endText!.ActualHeight / _endText.LineHeight) - 1);
+
+    private int VerticalHit(double x)
     {
         var text = _endText!;
-        if (!text.IsArrangeValid) UpdateLayout();
-        if (text.Inlines.FirstInline is not Run left) return null;
-        var position = left.ContentEnd;
-        var caret = position.GetCharacterRect(LogicalDirection.Backward);
-        if (caret.IsEmpty) return null;
-        var y = caret.Y + (backward ? -.5 : 1.5) * caret.Height;
-        if (y < 0 || y >= text.ActualHeight) return null;
-        var hit = HitEndpoint(new Point(caret.X, y));
-        return (backward ? hit < offset : hit > offset) ? hit : null;
+        double local = x - text.TranslatePoint(default, this).X;
+        if (LastEndpointLine() == 0)
+        {
+            if (local <= 0) return 0;
+            if (local >= text.ActualWidth) return _endSource.Length;
+        }
+        return HitEndpoint(new Point(local, (_verticalLine + .5) * text.LineHeight));
+    }
+
+    private int? NextEndpointLine(bool backward)
+    {
+        if (_verticalX is not double x) return null;
+        if (!_endText!.IsArrangeValid) UpdateLayout();
+        int next = _verticalLine + (backward ? -1 : 1);
+        if (next < 0 || next > LastEndpointLine()) return null;
+        _verticalLine = next;
+        return VerticalHit(x);
     }
 }

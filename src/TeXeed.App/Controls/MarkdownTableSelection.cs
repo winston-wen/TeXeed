@@ -47,6 +47,7 @@ internal sealed partial class MarkdownTableEditor
 
     private bool ExtendToPointer(Cell origin, MouseButtonEventArgs e)
     {
+        _verticalX = null;
         var point = e.GetPosition(this);
         if (_selection == null && CellAt(point) == origin) return false;
         if (!CaptureMouse()) return false;
@@ -353,6 +354,7 @@ internal sealed partial class MarkdownTableEditor
             for (int i = range.First + 1; i < range.Last; i++)
                 SetEnclosedCell(_cells[i], false);
         }
+        _verticalX = null;
         _localAnchor = null;
         _selection = null;
         _rangeTint = null;

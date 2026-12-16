@@ -177,6 +177,7 @@ internal static partial class Program
                     await CheckFormattedParagraphInputAsync(window, output);
                     await CheckTableCellShortcutsAsync(window, output);
                     await CheckTableWordSelectionAsync(window, output);
+                    await CheckVerticalTableSelectionAsync(window, output);
                     await CheckTableBoundaryAsync(window, output);
                     await CheckTableBoundaryAsync(window, output, fromProse: true);
                     await CheckTableBoundaryAsync(window, output, fromProse: true, through: true);
