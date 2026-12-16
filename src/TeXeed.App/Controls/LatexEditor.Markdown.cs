@@ -1706,19 +1706,12 @@ public sealed partial class LatexEditor
             if (!_attached || !Current || anchor.First.IsDeleted ||
                 _lines.GetValueOrDefault(anchor.First)?.Rich is not { } block) return null;
             var line = TableNeighbor(before ? block.First : block.Last, before);
-            var nested = block.Decoration.Level > 0;
             if (line == null || !Ordinary(line)) return null;
-            if (nested)
-            {
-                var info = _lines.GetValueOrDefault(line);
-                if (block.Decoration.Container is { } container)
-                {
-                    if (info?.ListDepth != container.ListDepth || info.QuoteDepth != container.Quotes) return null;
-                }
-                else if (info?.QuoteDepth != block.Decoration.Level || info.ListDepth != 0) return null;
-            }
+            // The two sides can belong to different lists or quote levels.
+            // Never include the prose marker in a selection that starts inside the table.
             var version = _document.Version;
-            var start = nested ? ProseStart(line) : line.Offset;
+            var start = ProseStart(line);
+            var nested = block.Decoration.Level > 0 || start != line.Offset;
             var text = _document.GetText(start, line.EndOffset - start);
             if (text.Length == 0) return null;
             var edge = before ? line.EndOffset : start;
@@ -1824,23 +1817,22 @@ public sealed partial class LatexEditor
                 area.Caret.BringCaretToView();
             }
 
-            string ContinueParagraph(string value)
+            string ContinueParagraph(int from, string value)
             {
-                if (!nested || !value.AsSpan().ContainsAny('\r', '\n')) return value;
-                // A neighboring item may have a different marker width (9. vs 10.).
-                var first = before ? line : TableNeighbor(block.First, true);
-                var prefix = block.Decoration.Container != null && first != null
-                    ? MarkdownBlockContainer.Continue(_document.GetText(first.Offset, ProseStart(first) - first.Offset))
-                    : _document.GetText(block.First.Offset, TablePrefix(block, block.First));
-                return value.ReplaceLineEndings(TextUtilities.GetNewLineFromDocument(_document, block.First.LineNumber) + prefix);
+                if (!value.AsSpan().ContainsAny('\r', '\n')) return value;
+                var first = _document.GetLineByOffset(from);
+                var length = ProseStart(first) - first.Offset;
+                if (length == 0 && !nested) return value;
+                var prefix = length == 0 ? "" : MarkdownBlockContainer.Continue(_document.GetText(first.Offset, length));
+                return value.ReplaceLineEndings(TextUtilities.GetNewLineFromDocument(_document, first.LineNumber) + prefix);
             }
 
             void Replace(int offset, TableChange change, string inserted)
             {
                 if (!Valid() || _editor.IsReadOnly) return;
                 int tableStart = block.First.Offset;
-                inserted = ContinueParagraph(inserted);
                 int from = before ? start + offset : edge;
+                inserted = ContinueParagraph(from, inserted);
                 int count = Math.Abs(start + offset - edge);
                 // When a whole paragraph disappears, keep just one separator
                 // between the surviving blocks and leave extra blank lines alone.
@@ -1855,7 +1847,7 @@ public sealed partial class LatexEditor
                     count = gap.NextLine.Offset - from;
                 var tableLength = block.Last.EndOffset - tableStart;
                 var revised = change.Markdown == block.Source ? null :
-                    nested && change.Markdown.Length > 0 ? RestoreTablePrefixes(block, change.Markdown) : change.Markdown;
+                    block.Decoration.Level > 0 && change.Markdown.Length > 0 ? RestoreTablePrefixes(block, change.Markdown) : change.Markdown;
                 area.Focus();
                 area.ClearSelection();
                 // Apply both parts from the end of the document, preserving
@@ -1910,7 +1902,7 @@ public sealed partial class LatexEditor
                 if (!Valid() || _editor.IsReadOnly) return;
                 area.Focus();
                 area.ClearSelection();
-                value = ContinueParagraph(value);
+                value = ContinueParagraph(from, value);
                 _document.Replace(from, to - from, value);
                 _editor.Select(from + value.Length, 0);
                 area.Caret.BringCaretToView();

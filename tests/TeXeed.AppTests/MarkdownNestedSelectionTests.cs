@@ -59,16 +59,38 @@ internal static partial class Program
             ("double", "> > ", "> > ", "> >", "\r\n"),
             ("siblings", "- ", "  ", "", "\n"),
             ("digits", "9. ", "    ", "", "\r\n"),
-            ("nested-items", "- Parent\n  1. ", "     ", "", "\n") })
+            ("nested-items", "- Parent\n  1. ", "     ", "", "\n"),
+            ("child-table", "- ", "     ", "", "\n"),
+            ("four-level", "- Root\r\n  1. Branch\r\n     - ", "          ", "", "\r\n"),
+            ("child-quote", "> ", "> > ", ">", "\n"),
+            ("outer-quote", "> > ", "> ", ">", "\r\n"),
+            ("plain-around", "", "> ", "", "\n"),
+            ("quote-around", "> ", "", "", "\r\n") })
         {
             var (marker, next) = name switch
             {
                 "siblings" => ("- ", "- "),
                 "digits" => ("10. ", "11. "),
                 "nested-items" => ("  2. ", "  3. "),
+                "child-table" => ("  1. ", "- "),
+                "four-level" => ("       1. ", "- "),
+                "child-quote" => (indent, "> "),
+                "outer-quote" => (indent, "> > "),
+                "plain-around" => (indent, ""),
+                "quote-around" => (indent, "> "),
                 _ => (indent, indent)
             };
-            var between = name == "siblings" ? nl : nl + gap + nl;
+            var between = name is "siblings" or "child-table" or "four-level" ? nl : nl + gap + nl;
+            var continuation = name switch
+            {
+                "digits" => "   ",
+                "child-table" => "  ",
+                "four-level" => "       ",
+                "child-quote" or "quote-around" => "> ",
+                "outer-quote" => "> > ",
+                "plain-around" => "",
+                _ => indent
+            };
             var source = "Intro" + nl + nl + lead + "List" + between + marker + "| A | B |" + nl +
                 indent + "|---|---|" + nl + indent + "| Alpha | Bravo |" + between + next + "Next" + nl + nl + "End";
             var path = Path.Combine(output, "selection-" + name + ".md");
@@ -166,7 +188,7 @@ internal static partial class Program
                     box.RaiseEvent(new DataObjectPastingEventArgs(new DataObject(DataFormats.UnicodeText, "甲\r\n乙"), false, DataFormats.UnicodeText));
                 else box.RaiseEvent(CreateKey(window, Key.Delete, Keyboard.PreviewKeyDownEvent));
                 await SettleMarkdownAsync(window, editor);
-                if (editor.Text != source.Replace("List", i == 5 ? "Lis甲" + nl + (name == "digits" ? "   " : indent) + "乙" : "Lis").Replace("| A |", "|  |"))
+                if (editor.Text != source.Replace("List", i == 5 ? "Lis甲" + nl + continuation + "乙" : "Lis").Replace("| A |", "|  |"))
                     throw new Exception(name + " delete " + editor.Text);
                 await Undo();
             }
