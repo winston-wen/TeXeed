@@ -1,11 +1,22 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using TeXeed.App;
 using TeXeed.App.Controls;
 
 internal static partial class Program
 {
+    private static void CheckMarkdownTitleInk(OutlineTitleViewport title)
+    {
+        var heading = (OutlineNode)title.DataContext;
+        var expected = (SolidColorBrush)title.FindResource(heading.IsViewportHighlighted ? "Accent" : "Ink");
+        var parts = Descendants<TextBlock>(title).ToList();
+        if (!title.IsPlainText || !parts.Any(t => t is LatexTitleBlock) || !parts.Any(t => t.Text == "…") ||
+            parts.Any(t => t.Foreground is not SolidColorBrush ink || ink.Color != expected.Color || ink.Opacity != expected.Opacity))
+            throw new Exception($"Wrong title or ellipsis color for {heading.Title}, highlighted={heading.IsViewportHighlighted}");
+    }
+
     private static async Task CheckLongMarkdownOutlineAsync(MainWindow window, LatexEditor editor, string output)
     {
         var outline = (DocumentOutline)window.FindName("OutlineTree");
@@ -58,12 +69,14 @@ internal static partial class Program
         Heading(first).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await SettleMarkdownAsync(window, editor);
         if (first.IsExpanded) throw new Exception("First group did not collapse");
+        CheckMarkdownTitleInk(Descendants<OutlineTitleViewport>(Heading(first)).Single());
         scroll.ScrollToEnd();
         await SettleMarkdownAsync(window, editor);
         DoubleClickHeading(window, Heading(last));
         await SettleMarkdownAsync(window, editor);
         if (editor.CurrentLocation?.Line != lines.Count || !last.HasCaret)
             throw new Exception("Reused final heading did not navigate to its current line");
+        CheckMarkdownTitleInk(Descendants<OutlineTitleViewport>(Heading(last)).Single());
         var row = editor.Document.GetLineByNumber(lines.Count);
         editor.Document.Replace(row.Offset, row.Length, "### 新末项");
         await WaitUntilAsync(() => last.Title == "新末项", "Last heading did not refresh");
@@ -160,16 +173,22 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         if (root.IsViewportHighlighted || !child.IsViewportHighlighted)
             throw new Exception($"Markdown viewport lost its subsection after undo: {editor.VisibleSourceRange}");
+        var parentTitle = Descendants<OutlineTitleViewport>(tree).Single(t => t.DataContext == root);
+        CheckMarkdownTitleInk(parentTitle);
+        CheckMarkdownTitleInk(Descendants<OutlineTitleViewport>(button).Single());
         CaptureOutline(outline, System.IO.Path.Combine(folder, "markdown-outline-open.png"));
         root.IsExpanded = false;
         await SettleMarkdownAsync(window, editor);
         if (!root.IsViewportHighlighted || child.IsViewportHighlighted)
             throw new Exception("Folding the Markdown outline did not transfer viewport highlighting");
+        CheckMarkdownTitleInk(parentTitle);
         CaptureOutline(outline, System.IO.Path.Combine(folder, "markdown-outline-folded.png"));
         root.IsExpanded = true;
         await SettleMarkdownAsync(window, editor);
         if (root.IsViewportHighlighted || !child.IsViewportHighlighted)
             throw new Exception("Reopening the Markdown outline left its parent highlighted");
+        CheckMarkdownTitleInk(parentTitle);
+        CheckMarkdownTitleInk(Descendants<OutlineTitleViewport>(tree).Single(t => t.DataContext == child));
         Console.WriteLine("PASS: Markdown outline hierarchy, heading navigation, edit refresh and literal title text.");
     }
 }

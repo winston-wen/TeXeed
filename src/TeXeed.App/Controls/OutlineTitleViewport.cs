@@ -25,6 +25,7 @@ public sealed class OutlineTitleViewport : FrameworkElement
     private readonly TextBlock _ellipsis = new() { Text = "…", IsHitTestVisible = false };
     private readonly VisualCollection _visuals;
     private readonly TranslateTransform _translate = new();
+    private SolidColorBrush? _plainInk;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(25) };
     private long _pauseUntil, _lastTick;
     private int _direction = 1;
@@ -48,6 +49,35 @@ public sealed class OutlineTitleViewport : FrameworkElement
     }
     protected override int VisualChildrenCount => _visuals.Count;
     protected override Visual GetVisualChild(int index) => _visuals[index];
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property != TextBlock.ForegroundProperty && e.Property != IsPlainTextProperty) return;
+
+        // Scrolling changes the highlight, not the shape of a Markdown title.
+        // Recolor the existing glyphs without replacing either text block's brush.
+        if (IsPlainText && GetValue(TextBlock.ForegroundProperty) is SolidColorBrush ink)
+        {
+            if (_plainInk == null)
+            {
+                _plainInk = new SolidColorBrush(ink.Color) { Opacity = ink.Opacity };
+                _title.Foreground = _ellipsis.Foreground = _plainInk;
+            }
+            else
+            {
+                _plainInk.Color = ink.Color;
+                _plainInk.Opacity = ink.Opacity;
+            }
+        }
+        else if (_plainInk != null)
+        {
+            _plainInk = null;
+            _title.ClearValue(TextBlock.ForegroundProperty);
+            _ellipsis.ClearValue(TextBlock.ForegroundProperty);
+        }
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         _title.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
