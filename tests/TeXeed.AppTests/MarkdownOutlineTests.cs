@@ -84,6 +84,43 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         CaptureOutline(outline, System.IO.Path.Combine(output, "markdown-outline-top.png"));
         Console.WriteLine("PASS: long Markdown outline, fold, bottom navigation, rename, filter and return.");
+
+        foreach (var nl in new[] { "\n", "\r\n" })
+        {
+            var gap = nl + nl;
+            editor.Text = "# 首节" + gap + "正文" + gap + "尾节" + nl + "---";
+            await WaitUntilAsync(() => outline.FilteredItemCount == 2, "Missing Setext heading");
+            var snapshot = Field(window, "_outlineIndex");
+            editor.CaretOffset = editor.Document.GetLineByNumber(3).EndOffset;
+            editor.TextArea.PerformTextInput("补充");
+            var timer = (DispatcherTimer)Field(window, "_indexTimer")!;
+            if (!timer.IsEnabled) throw new Exception("Missing delayed refresh");
+            await WaitUntilAsync(() => !timer.IsEnabled, "Delayed outline refresh did not finish");
+            if (!ReferenceEquals(snapshot, Field(window, "_outlineIndex")) || !editor.Text.Contains("正文补充"))
+                throw new Exception("Prose edit rebuilt the Markdown outline");
+
+            void Check(params (string Title, int Line)[] expected)
+            {
+                Invoke(window, "RefreshIndex");
+                var index = (TeXeed.Core.ProjectIndex)Field(window, "_outlineIndex")!;
+                if (!index.Outline.Select(x => (x.Title, x.Line)).SequenceEqual(expected))
+                    throw new Exception("Stale headings for " + editor.Text);
+            }
+            editor.Document.Insert(editor.Document.GetLineByNumber(5).EndOffset, "修改");
+            Check(("首节", 1), ("尾节修改", 5));
+            editor.Document.Insert(editor.Document.GetLineByNumber(3).Offset, "## ");
+            Check(("首节", 1), ("正文补充", 3), ("尾节修改", 5));
+            editor.Undo();
+            editor.Document.Insert(editor.Document.GetLineByNumber(3).EndOffset, gap + "第二段");
+            Check(("首节", 1), ("尾节修改", 7));
+            editor.Text = "$$" + gap + "x" + gap + "# 调用" + gap + "y$$";
+            Check();
+            editor.Document.Insert(editor.Document.GetLineByNumber(3).EndOffset, "$$");
+            Check(("调用", 5));
+            editor.Undo();
+            Check();
+        }
+        Console.WriteLine("PASS: isolated prose reuses outline, Setext, ATX, paragraph breaks and math boundaries invalidate it.");
     }
 
     private static async Task CheckMarkdownOutlineAsync(MainWindow window, string file, LatexEditor editor)

@@ -9,6 +9,41 @@ public partial class MainWindow
     private ProjectFile[] _markdownOutlineSources = [];
     private ProjectIndex? _markdownOutlineBase, _markdownOutline;
 
+    // Only skip the parser when the complete change fits in one isolated
+    // prose line. A Setext underline or a display formula can change which
+    // lines are headings even when no '#' was edited.
+    private static bool SameMarkdownHeadings(ProjectFile before, ProjectFile after)
+    {
+        if (before == after) return true;
+        if (before.Path != after.Path) return false;
+        var oldText = before.Content.AsSpan();
+        var newText = after.Content.AsSpan();
+        var common = oldText.CommonPrefixLength(newText);
+        var start = oldText[..common].LastIndexOf('\n') + 1;
+        if (start > 0)
+        {
+            var previous = oldText[..(start - 1)];
+            if (previous.EndsWith("\r")) previous = previous[..^1];
+            if (!previous.IsEmpty && previous[^1] != '\n') return false;
+        }
+        static int ProseLength(ReadOnlySpan<char> text)
+        {
+            if (text.IsEmpty || !char.IsLetter(text[0])) return -1;
+            var end = text.IndexOfAny('\r', '\n');
+            if (end < 0) end = text.Length;
+            var line = text[..end].TrimEnd();
+            if (line.EndsWith("$$") || line.EndsWith(@"\]")) return -1;
+            var rest = text[end..];
+            if (rest.StartsWith("\r")) rest = rest[1..];
+            if (rest.StartsWith("\n")) rest = rest[1..];
+            return rest.IsEmpty || rest[0] is '\n' or '\r' ? end : -1;
+        }
+        var oldLength = ProseLength(oldText[start..]);
+        var newLength = ProseLength(newText[start..]);
+        return oldLength >= 0 && newLength >= 0 &&
+            oldText[(start + oldLength)..].SequenceEqual(newText[(start + newLength)..]);
+    }
+
     private ProjectIndex WithMarkdownOutline(ProjectIndex index, IReadOnlyList<ProjectFile> files)
     {
         if (_project?.IsMarkdown != true)
@@ -20,8 +55,22 @@ public partial class MainWindow
         }
         var sources = files.Where(file => file.Kind == ProjectFileKind.Markdown).ToArray();
         if (_markdownOutline is { } cached && ReferenceEquals(index, _markdownOutlineBase) &&
-            sources.SequenceEqual(_markdownOutlineSources))
-            return cached;
+            sources.Length == _markdownOutlineSources.Length)
+        {
+            var i = 0;
+            while (i < sources.Length && SameMarkdownHeadings(_markdownOutlineSources[i], sources[i])) i++;
+            if (i == sources.Length)
+            {
+                for (i = 0; i < sources.Length; i++)
+                {
+                    var file = sources[i];
+                    if (!ReferenceEquals(_markdownOutlineSources[i], file))
+                        _markdownOutlineFiles[file.Path] = (file, _markdownOutlineFiles[file.Path].Entries);
+                }
+                _markdownOutlineSources = sources;
+                return cached;
+            }
+        }
 
         var outline = new List<IndexEntry>();
         foreach (var file in sources)
