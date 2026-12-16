@@ -1259,7 +1259,12 @@ public sealed partial class LatexEditor
             if (pending.Editor == null)
             {
                 if (RenderRich(block) is Border { Child: MarkdownCodeEditor code })
+                {
                     pending.Editor = code;
+                    // Initialize the text view separately from the first batch of code rows.
+                    if (_batchStarted == 0 || Stopwatch.GetElapsedTime(_batchStarted).TotalMilliseconds < 5)
+                        code.Measure(new Size(code.Width, code.Body.TextArea.TextView.DefaultLineHeight));
+                }
                 else slot = pending.Next;
                 return;
             }
@@ -1416,6 +1421,7 @@ public sealed partial class LatexEditor
                 if (preview.Child is MarkdownCodeEditor code)
                 {
                     code.Body.IsReadOnly = _editor.IsReadOnly;
+                    if (code.Body.FontWeight != _editor.FontWeight) code.Body.FontWeight = _editor.FontWeight;
                     code.Width = width;
                     PadCode(preview, block, _lines);
                     code.Sync(block.Source);

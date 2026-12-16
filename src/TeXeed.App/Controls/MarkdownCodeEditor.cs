@@ -13,9 +13,8 @@ namespace TeXeed.App.Controls;
 
 internal sealed partial class MarkdownCodeEditor : DockPanel
 {
-    internal TextEditor Body { get; } = new();
+    internal TextEditor Body { get; } = new CodeTextEditor();
     private string? _token;
-    private CodeContrast? _contrast;
     private string _source = "";
     private bool _syncing;
     private bool _interacted;
@@ -265,25 +264,19 @@ internal sealed partial class MarkdownCodeEditor : DockPanel
         };
     }
 
-    private sealed class CodeContrast : ICSharpCode.AvalonEdit.Rendering.DocumentColorizingTransformer
-    {
-        protected override void ColorizeLine(ICSharpCode.AvalonEdit.Document.DocumentLine line)
-        {
-            if (!Services.ThemeManager.Current.IsDark) return;
-            ChangeLinePart(line.Offset, line.EndOffset, element =>
-            {
-                var props = element.TextRunProperties;
-                if (props.ForegroundBrush is not SolidColorBrush { Color: var color } ||
-                    color.R * 3 + color.G * 6 + color.B > 1250) return;
-                props.SetForegroundBrush(color.B > color.R && color.B > color.G ? Brushes.LightSkyBlue :
-                    color.R > color.G ? Brushes.LightSalmon : color.G > color.B ? Brushes.DarkSeaGreen : Brushes.Gainsboro);
-            });
-        }
-    }
-
     private static IHighlightingDefinition? ResolveLanguage(string token)
     {
         if (token.Length == 0) return null;
+        switch (token.ToLowerInvariant())
+        {
+            case "csharp": token = "cs"; break;
+            case "python3": token = "py"; break;
+            case "asm" or "nasm": return CodeGrammar.Assembly.Value;
+            case "rs" or "rust": return CodeGrammar.Rust.Value;
+            case "sh" or "bash" or "shell" or "zsh": return CodeGrammar.Shell.Value;
+            case "go" or "golang": return CodeGrammar.Go.Value;
+            case "ts" or "tsx" or "typescript": return CodeGrammar.TypeScript.Value;
+        }
         var manager = HighlightingManager.Instance;
         return manager.GetDefinitionByExtension("." + token) ?? manager.GetDefinition(token)
             ?? manager.HighlightingDefinitions.FirstOrDefault(
@@ -328,13 +321,7 @@ internal sealed partial class MarkdownCodeEditor : DockPanel
             _refreshMenu = null;
             _token = header[..end].ToString();
             var language = ResolveLanguage(_token);
-            if (language != Body.SyntaxHighlighting)
-            {
-                var transformers = Body.TextArea.TextView.LineTransformers;
-                if (_contrast != null) transformers.Remove(_contrast);
-                Body.SyntaxHighlighting = language;
-                if (language != null) transformers.Add(_contrast ??= new CodeContrast());
-            }
+            if (language != Body.SyntaxHighlighting) Body.SyntaxHighlighting = language;
         }
         if (!initial && Body.Text != source)
         {
