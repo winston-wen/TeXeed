@@ -10,6 +10,7 @@ namespace TeXeed.App.Controls;
 internal sealed partial class MarkdownTableEditor
 {
     private bool _selecting;
+    private int? _returnOffset;
     private int? _anchor;
     private Point _lastPointer;
     private Cell? _endCell;
@@ -59,6 +60,18 @@ internal sealed partial class MarkdownTableEditor
         return true;
     }
 
+    internal bool DragFromProse(int anchor, MouseEventArgs e)
+    {
+        if (!SelectFromProse(true, anchor) && !SelectFromProse(false, anchor)) return false;
+        if (!CaptureMouse()) { ClearRange(); return false; }
+        _anchor = _rangeAnchor;
+        _press = (_activeCell!, e.GetPosition(this));
+        _lastPointer = new Point(double.NaN, double.NaN);
+        UpdateLayout();
+        DragText(e);
+        return true;
+    }
+
     private void DragText(MouseEventArgs e)
     {
         if (_selecting || _press is not { } press || _drag != null) return;
@@ -83,6 +96,33 @@ internal sealed partial class MarkdownTableEditor
         if (_anchor != null && point == _lastPointer) { e.Handled = true; return; }
         _lastPointer = point;
         var target = CellAt(point);
+        if (_prose is { FromProse: true } originProse)
+        {
+            e.Handled = true;
+            var box = _sourceEditor!;
+            if ((originProse.Before ? point.Y < 0 : point.Y >= ActualHeight) &&
+                originProse.Hit(e) is int local)
+            {
+                // Keep capture until release so dragging back into the table
+                // still uses the original prose anchor.
+                _returnOffset = local;
+                PaintEntry(box, Index(press.Cell), _rangeAnchor);
+                originProse.Retract(originProse.Offset, local, false);
+                return;
+            }
+            if (_returnOffset != null)
+            {
+                _returnOffset = null;
+                originProse.Highlight(originProse.Offset);
+            }
+            if (target == press.Cell)
+            {
+                PaintEntry(box, Index(target), Position(box, e.GetPosition(box)));
+                return;
+            }
+            PaintPointerEndpoint(press.Cell, target, point, e);
+            return;
+        }
         var before = point.Y < 0;
         if (_prose != null && before != _prose.Before) ReleaseProse();
         var prose = before || point.Y >= ActualHeight
@@ -113,7 +153,13 @@ internal sealed partial class MarkdownTableEditor
             input.Select(Math.Min(_anchor.Value, end), Math.Abs(end - _anchor.Value));
             return;
         }
-        var a = Index(press.Cell);
+        PaintPointerEndpoint(press.Cell, target, point, e);
+    }
+
+    private void PaintPointerEndpoint(Cell origin, Cell target, Point point, MouseEventArgs e)
+    {
+        var input = _sourceEditor!;
+        var a = Index(origin);
         var offset = PrepareEndpoint(a, target, point);
         var other = _endText!;
         if (offset == null)
@@ -121,7 +167,7 @@ internal sealed partial class MarkdownTableEditor
             if (!other.IsArrangeValid) UpdateLayout();
             offset = HitEndpoint(e.GetPosition(other));
         }
-        PaintRange(input, _anchor.Value, a, Index(target), offset.Value);
+        PaintRange(input, _anchor!.Value, a, Index(target), offset.Value);
     }
 
     private void ExtendIntoProse(TextBox input, int origin, int anchor, ProseSelection prose, int position)
@@ -272,6 +318,7 @@ internal sealed partial class MarkdownTableEditor
 
     private void CancelTracking()
     {
+        _returnOffset = null;
         _press = null;
         if (_anchor == null) return;
         _anchor = null;

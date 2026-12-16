@@ -23,16 +23,49 @@ internal sealed partial class MarkdownTableEditor
         _localAnchor = 0;
     }
 
+    internal bool SelectFromProse(bool before, int anchor)
+    {
+        if (AdjacentProse?.Invoke(before) is not { } prose ||
+            (uint)(anchor - prose.Start) > prose.Text.Length) return false;
+        var origin = before ? 0 : _cells.Count - 1;
+        Activate(_cells[origin], 0);
+        _prose = prose;
+        prose.FromProse = true;
+        prose.Offset = anchor - prose.Start;
+        prose.Highlight(prose.Offset);
+        // Entering backwards includes the last cell. Forward entry reaches
+        // the beginning of the header before selecting its first character.
+        PaintEntry(_sourceEditor!, origin, 0);
+        return true;
+    }
+
+    private void PaintEntry(TextBox input, int origin, int offset)
+    {
+        if (_selection is { } prior)
+            for (int i = prior.First + 1; i < prior.Last; i++) SetEnclosedCell(_cells[i], false);
+        RestoreEndpoint();
+        _rangeAnchor = _prose!.Before ? 0 : input.Text.Length;
+        _rangeEndpoint = offset;
+        int start = Math.Min(_rangeAnchor, offset), end = Math.Max(_rangeAnchor, offset);
+        input.Select(start, end - start);
+        input.CaretBrush = System.Windows.Media.Brushes.Transparent;
+        _selection = new(origin, SourceIndex(input.Text, start), origin, SourceIndex(input.Text, end));
+    }
+
     private bool HandleRangeKey(Cell current, TextBox input, Key key, ModifierKeys modifiers)
     {
-        if (_prose is { } prose && key is Key.Left or Key.Right)
+        var fromProse = _prose is { FromProse: true } && key is Key.Left or Key.Right &&
+            modifiers is ModifierKeys.Shift or (ModifierKeys.Control | ModifierKeys.Shift);
+        if (!fromProse && _prose is { } prose && key is Key.Left or Key.Right)
         {
             bool towards = (key == Key.Left) == prose.Before;
             if (modifiers == ModifierKeys.None)
             {
-                var origin = _rangeAnchor;
+                var origin = prose.FromProse ? _rangeEndpoint : _rangeAnchor;
+                var target = _endCell;
                 ClearRange();
                 if (towards) prose.Collapse(prose.Offset);
+                else if (prose.FromProse && target != null) Activate(target, origin);
                 else input.CaretIndex = origin;
                 return true;
             }
@@ -57,7 +90,7 @@ internal sealed partial class MarkdownTableEditor
             }
         }
         if (_prose != null && key is Key.Home or Key.End or Key.PageUp or Key.PageDown) ClearRange();
-        if (_prose != null && key is Key.Up or Key.Down or Key.Left or Key.Right) ReleaseProse();
+        if (!fromProse && _prose != null && key is Key.Up or Key.Down or Key.Left or Key.Right) ReleaseProse();
         if (modifiers == (ModifierKeys.Control | ModifierKeys.Alt) && key is Key.Left or Key.Right)
         {
             // Jump outside the selection in reading order. A selection ending
@@ -102,9 +135,9 @@ internal sealed partial class MarkdownTableEditor
         var b = _endCell == null ? a : Index(_endCell);
         var start = input.SelectionStart;
         var end = start + input.SelectionLength;
-        int anchor = b != a ? _rangeAnchor :
+        int anchor = fromProse || b != a ? _rangeAnchor :
             _localAnchor == end ? end : _localAnchor == start ? start : backward ? end : start;
-        int offset = b != a ? _rangeEndpoint : anchor == start ? end : start;
+        int offset = fromProse || b != a ? _rangeEndpoint : anchor == start ? end : start;
         bool vertical = key is Key.Up or Key.Down;
         var text = b == a ? input.Text : _endSource;
         if (vertical)
@@ -134,6 +167,16 @@ internal sealed partial class MarkdownTableEditor
             b += backward ? -1 : 1;
             if ((uint)b >= _cells.Count)
             {
+                if (fromProse)
+                {
+                    var outsideAnchor = _prose!;
+                    if (backward == outsideAnchor.Before)
+                    {
+                        ClearRange();
+                        outsideAnchor.Retract(outsideAnchor.Offset, outsideAnchor.Edge, true);
+                    }
+                    return true;
+                }
                 if (!vertical && AdjacentProse?.Invoke(backward) is { } outside)
                 {
                     ExtendIntoProse(input, a, anchor, outside, outside.Edge);
@@ -151,6 +194,12 @@ internal sealed partial class MarkdownTableEditor
 
         if (b == a)
         {
+            if (fromProse)
+            {
+                PaintEntry(input, a, offset);
+                input.BringIntoView();
+                return true;
+            }
             if (_endCell != null) ClearRange();
             _localAnchor = anchor;
             input.Select(Math.Min(anchor, offset), Math.Abs(anchor - offset));
@@ -166,8 +215,9 @@ internal sealed partial class MarkdownTableEditor
     }
 
     internal sealed record ProseSelection(string Text, bool Before, Func<MouseEventArgs, int?> Hit, Action<int> Highlight, Action Clear,
-        Action<int> Collapse, Action<int, TableChange, string> Replace)
+        Action<int> Collapse, Action<int, TableChange, string> Replace, int Start, Action<int, int, bool> Retract)
     {
+        internal bool FromProse { get; set; }
         internal int Edge => Before ? Text.Length : 0;
         internal int Offset { get; set; } = Before ? Text.Length : 0;
     }

@@ -236,7 +236,13 @@ internal sealed partial class MarkdownTableEditor : Grid
         if (_press is not { } press) return;
         if (_anchor != null)
         {
+            var endpoint = _returnOffset;
             CancelTracking();
+            if (endpoint is int local && _prose is { FromProse: true } prose)
+            {
+                ClearRange();
+                prose.Retract(prose.Offset, local, true);
+            }
             e.Handled = true;
             return;
         }

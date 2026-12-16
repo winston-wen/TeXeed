@@ -178,6 +178,7 @@ internal static partial class Program
                     await CheckTableCellShortcutsAsync(window, output);
                     await CheckTableWordSelectionAsync(window, output);
                     await CheckTableBoundaryAsync(window, output);
+                    await CheckTableBoundaryAsync(window, output, fromProse: true);
                     await CheckCellGlyphPositionAsync(window, output);
                     await CheckTableMoveSelectionAsync(window, output);
                     await CheckTableStructureAsync(window, output);

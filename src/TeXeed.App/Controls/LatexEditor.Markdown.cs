@@ -130,6 +130,13 @@ public sealed partial class LatexEditor
                 return;
             }
             if (_markdown is null) return;
+            if (e.Key is Key.Left or Key.Right &&
+                Keyboard.Modifiers is ModifierKeys.Shift or (ModifierKeys.Control | ModifierKeys.Shift) &&
+                _markdown.TrySelectIntoTable(e.Key == Key.Left))
+            {
+                e.Handled = true;
+                return;
+            }
             if (e.Key is Key.Left or Key.Right && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift)
             {
                 if (Keyboard.Modifiers == ModifierKeys.None && _markdown.CollapseImageLabel(e.Key))
@@ -190,6 +197,21 @@ public sealed partial class LatexEditor
             else if (ReferenceEquals(e.NewFocus, TextArea)) TextArea.Caret.Show();
         };
         var view = TextArea.TextView;
+        TextArea.PreviewMouseMove += (_, e) =>
+        {
+            if (_markdown == null || IsReadOnly || !TextArea.IsMouseCaptured ||
+                e.LeftButton != MouseButtonState.Pressed || e.RightButton != MouseButtonState.Released ||
+                Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) || HasMultipleCarets) return;
+            var point = e.GetPosition(view);
+            for (var node = VisualTreeHelper.HitTest(view, point)?.VisualHit;
+                 node != null && node != view; node = VisualTreeHelper.GetParent(node))
+            {
+                if (node is not MarkdownTableEditor table) continue;
+                int anchor = SelectionStart + (CaretOffset == SelectionStart ? SelectionLength : 0);
+                if (table.DragFromProse(anchor, e)) e.Handled = true;
+                break;
+            }
+        };
         view.MouseHover += (_, e) => _markdown?.PreviewFootnote(e.GetPosition(view));
         view.MouseHoverStopped += (_, _) => _markdown?.CloseFootnote();
         view.ScrollOffsetChanged += (_, _) => _markdown?.CloseFootnote();
@@ -1585,7 +1607,17 @@ public sealed partial class LatexEditor
                 else FocusTableChange(tableStart, change);
             }
 
-            return new(text, before, Hit, Highlight, Clear, Collapse, Replace);
+            void Retract(int offset, int endpoint, bool finish)
+            {
+                if (!Valid()) return;
+                if (finish) area.Focus();
+                area.Caret.Offset = start + endpoint;
+                area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, start + offset, start + endpoint);
+                if (!finish) owned = area.Selection;
+                area.Caret.BringCaretToView();
+            }
+
+            return new(text, before, Hit, Highlight, Clear, Collapse, Replace, start, Retract);
         }
 
         private void RestructureTable(RichBlock anchor, string source, TableChange change)
@@ -1733,6 +1765,23 @@ public sealed partial class LatexEditor
                 _editor.TextArea.Caret.VisualColumn = element.VisualColumn + (key == Key.Right ? element.VisualLength : 0);
                 return;
             }
+        }
+
+        internal bool TrySelectIntoTable(bool back)
+        {
+            if (!Current || _editor.IsReadOnly || _editor.HasMultipleCarets) return false;
+            int offset = _editor.CaretOffset;
+            var line = _document.GetLineByOffset(offset);
+            if (offset != (back ? line.Offset : line.EndOffset) ||
+                AdjacentLine(line, back) is not { } adjacent ||
+                _lines.GetValueOrDefault(adjacent)?.Rich is not { Decoration.Kind: MarkdownBlockKind.Table } target)
+                return false;
+            int anchor = _editor.SelectionStart + (back ? _editor.SelectionLength : 0);
+            if (anchor < line.Offset || anchor > line.EndOffset) return false;
+            var visual = _view.GetOrConstructVisualLine(target.First);
+            var preview = visual.Elements.OfType<InlineObjectElement>().FirstOrDefault()?.Element as Border;
+            var table = preview?.Child as MarkdownTableEditor ?? (preview?.Child as ScrollViewer)?.Content as MarkdownTableEditor;
+            return table?.SelectFromProse(!back, anchor) == true;
         }
 
         internal bool TryEnterBlock(Key key)

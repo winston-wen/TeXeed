@@ -9,7 +9,7 @@ using TeXeed.App.Controls;
 
 internal static partial class Program
 {
-    private static async Task MarkdownDragAsync(MainWindow window, FrameworkElement target, Point start, Vector delta, bool? rightFirst, int steps = 1, bool shift = false, bool contextMenu = false, bool middle = false)
+    private static async Task MarkdownDragAsync(MainWindow window, FrameworkElement target, Point start, Vector delta, bool? rightFirst, int steps = 1, bool shift = false, bool contextMenu = false, bool middle = false, Vector? returnTo = null)
     {
         var source = (HwndSource)PresentationSource.FromVisual(window)!;
         var keys = new byte[256];
@@ -62,6 +62,11 @@ internal static partial class Program
             }
             for (int i = 1; i <= steps; i++)
                 await Send(0x200, rightFirst == null ? 1 : 3, p + delta * ((double)i / steps));
+            if (returnTo is Vector back)
+            {
+                delta = back;
+                await Send(0x200, 1, p + delta);
+            }
             if (rightFirst != null) await Send(right ? 0x205u : 0x202u, right ? 1 : 2, p + delta);
             await Send(rightFirst == false ? 0x205u : 0x202u, 0, p + delta);
             if (Mouse.Captured != null) throw new Exception($"Markdown drag remained captured by {Mouse.Captured}");
@@ -633,11 +638,11 @@ internal static partial class Program
         Console.WriteLine("PASS: unedited table previews reused, active cell edit and undo refreshed.");
     }
 
-    private static async Task CheckTableBoundaryAsync(MainWindow window, string output)
+    private static async Task CheckTableBoundaryAsync(MainWindow window, string output, bool fromProse = false)
     {
         const string source = "Intro\r\n\r\n| Head1 | Head2 | Head3 |\r\n| --- | --- | --- |\r\n" +
             "| Golf seven | Hotel eight | India nine |\r\n\r\nEnd";
-        var path = Path.Combine(output, "boundary.md");
+        var path = Path.Combine(output, fromProse ? "prose-to-table.md" : "boundary.md");
         File.WriteAllText(path, source);
         var editor = await OpenMarkdownFixtureAsync(window, path, source);
         MarkdownTableEditor Table() => Descendants<MarkdownTableEditor>(editor).Single();
@@ -679,6 +684,82 @@ internal static partial class Program
             await SettleMarkdownAsync(window, editor);
             if (editor.Text != source || editor.Document.UndoStack.CanUndo)
                 throw new Exception("Table and prose did not undo together");
+        }
+
+        if (fromProse)
+        {
+            async Task Place(int position)
+            {
+                Keyboard.Focus(editor.TextArea);
+                editor.Select(position, 0);
+                await SettleMarkdownAsync(window, editor);
+            }
+            string? Selected() => Keyboard.FocusedElement is TextBox box ? Copy(box) : null;
+            await Place(4);
+            await Extend(Key.Right);
+            var initial = GC.GetTotalAllocatedBytes(true);
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            await Extend(Key.Right);
+            await Extend(Key.Right);
+            timer.Stop();
+            var allocated = GC.GetTotalAllocatedBytes(true) - initial;
+            var count = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+            var selected = Selected();
+            Console.WriteLine($"ProseToTable,{timer.Elapsed.TotalMilliseconds:F3},{allocated},{count},{selected == "o\r\nH"}");
+            Capture(window, Path.Combine(output, "from-before.png"));
+            if (selected != "o\r\nH") throw new Exception($"Entered first cell [{selected}] {editor.SelectedText}");
+            await Extend(Key.Left);
+            await Extend(Key.Left);
+            if (!editor.TextArea.IsKeyboardFocused || editor.SelectedText != "o" || editor.CaretOffset != 5)
+                throw new Exception("Did not retract to preceding paragraph");
+            await Extend(Key.Right, true);
+            await Extend(Key.Right, true);
+            await Extend(Key.Right);
+            await Extend(Key.Right);
+            if (Selected() != "o\r\nHead1\tH") throw new Exception($"Across headers [{Selected()}]");
+            await Remove((TextBox)Keyboard.FocusedElement, Key.Delete, "Intr\r\n\r\n|", "India nine |\r\n\r\nEnd");
+            await Place(source.Length - 2);
+            await Extend(Key.Left);
+            await Extend(Key.Left);
+            if (Selected() != "India nine\r\nE") throw new Exception($"Entered last cell [{Selected()}]");
+            await Extend(Key.Left);
+            await Extend(Key.Left, true);
+            Capture(window, Path.Combine(output, "from-after.png"));
+            if (Selected() != "eight\tIndia nine\r\nE") throw new Exception($"Reverse across cells [{Selected()}]");
+            await Extend(Key.Right, true);
+            await Extend(Key.Right);
+            await Extend(Key.Right);
+            if (Selected() != "ndia nine\r\nE") throw new Exception($"Retracted [{Selected()}]");
+            await Remove((TextBox)Keyboard.FocusedElement, Key.Back, "Intro\r\n\r\n| Head1", "\r\n\r\nnd");
+            foreach (var forward in new[] { true, false })
+            {
+                int anchor = forward ? 4 : source.Length - 2;
+                await Place(anchor);
+                var surface = editor.TextArea.TextView;
+                var pos = surface.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(
+                    editor.Document.GetLocation(anchor)), ICSharpCode.AvalonEdit.Rendering.VisualYPosition.LineMiddle) - surface.ScrollOffset;
+                var grid = Table();
+                var begin = surface.TranslatePoint(pos, grid);
+                var row = grid.RowDefinitions[forward ? 0 : 1];
+                var stop = new Point(grid.ColumnDefinitions[1].Offset + 10, row.Offset + row.ActualHeight / 2);
+                await MarkdownDragAsync(window, surface, pos, stop - begin, null, steps: 12);
+                await SettleMarkdownAsync(window, editor);
+                var result = Selected();
+                Capture(window, Path.Combine(output, forward ? "drag-before.png" : "drag-after.png"));
+                if (result != (forward ? "o\r\nHead1\t" : "Hotel eight\tIndia nine\r\nE"))
+                    throw new Exception($"Drag from prose {forward} [{result}] outer [{editor.SelectedText}]");
+                await SendMarkdownArrow(window, editor, forward ? Key.Left : Key.Right);
+                if (!editor.TextArea.IsKeyboardFocused || editor.CaretOffset != anchor || editor.SelectionLength != 0)
+                    throw new Exception("Failed to collapse to prose");
+                await Task.Delay((int)GetDoubleClickTime() + 30);
+                var edge = surface.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(
+                    editor.Document.GetLocation(forward ? 5 : source.Length - 3)), ICSharpCode.AvalonEdit.Rendering.VisualYPosition.LineMiddle) - surface.ScrollOffset;
+                await MarkdownDragAsync(window, surface, pos, stop - begin, null, steps: 12, returnTo: edge - pos);
+                await SettleMarkdownAsync(window, editor);
+                if (!editor.TextArea.IsKeyboardFocused || editor.SelectedText != (forward ? "o" : "E"))
+                    throw new Exception($"Drag did not retract {forward} [{editor.SelectedText}]");
+            }
+            return;
         }
 
         var input = await Start(1, 1, 6);
