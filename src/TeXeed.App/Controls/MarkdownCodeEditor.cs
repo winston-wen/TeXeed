@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Highlighting;
 
 namespace TeXeed.App.Controls;
@@ -14,6 +15,32 @@ internal sealed class MarkdownCodeEditor : DockPanel
     private CodeContrast? _contrast;
     private string _source = "";
     private bool _syncing;
+    private bool _interacted;
+    internal DocumentLine Anchor { get; private set; }
+
+    // Only recycle passive previews. An editor the user entered may still
+    // own selection, keyboard state or a pending input operation.
+    internal bool CanRecycle => !_interacted && !IsLoaded && !IsMouseCaptureWithin &&
+        Body.SelectionLength == 0 && Body.CaretOffset == 0 && Body.HorizontalOffset == 0 &&
+        !Body.Document.UndoStack.CanUndo && !Body.Document.UndoStack.CanRedo;
+
+    protected override void OnIsKeyboardFocusWithinChanged(DependencyPropertyChangedEventArgs e)
+    {
+        if (IsKeyboardFocusWithin) _interacted = true;
+        base.OnIsKeyboardFocusWithinChanged(e);
+    }
+
+    internal void Rebind(DocumentLine anchor, string source)
+    {
+        Anchor = anchor;
+        _syncing = true;
+        try
+        {
+            Body.Document = new TextDocument(source);
+            Sync(source);
+        }
+        finally { _syncing = false; }
+    }
 
     private sealed class CodeNumbers : ICSharpCode.AvalonEdit.Editing.LineNumberMargin
     {
@@ -71,9 +98,10 @@ internal sealed class MarkdownCodeEditor : DockPanel
         }
     }
 
-    internal MarkdownCodeEditor(string source, FontFamily font, FontWeight weight, double size, bool readOnly,
-        Func<string, int, int, string, bool> replace, Action<bool> undo, Action<Key> exit)
+    internal MarkdownCodeEditor(DocumentLine anchor, string source, FontFamily font, FontWeight weight, double size, bool readOnly,
+        Func<DocumentLine, string, int, int, string, bool> replace, Action<bool> undo, Action<DocumentLine, Key> exit)
     {
+        Anchor = anchor;
         Body.Loaded += (_, _) => SizeHorizontalBar(Body);
         static bool SizeHorizontalBar(DependencyObject node)
         {
@@ -147,7 +175,7 @@ internal sealed class MarkdownCodeEditor : DockPanel
                 }))
             {
                 e.Handled = true;
-                exit(e.Key);
+                exit(Anchor, e.Key);
             }
             else if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && e.Key is Key.Z or Key.Y)
             {
@@ -165,7 +193,7 @@ internal sealed class MarkdownCodeEditor : DockPanel
             while (prefix < Math.Min(previous.Length, next.Length) && previous[prefix] == next[prefix]) prefix++;
             var tail = 0;
             while (tail < Math.Min(previous.Length, next.Length) - prefix && previous[^(tail + 1)] == next[^(tail + 1)]) tail++;
-            if (!replace(prior, prefix, previous.Length - prefix - tail, next[prefix..^tail]))
+            if (!replace(Anchor, prior, prefix, previous.Length - prefix - tail, next[prefix..^tail]))
                 Sync(prior, true);
             else Sync(next);
         };

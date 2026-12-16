@@ -122,8 +122,15 @@ internal static partial class Program
     {
         Keyboard.Focus(editor.TextArea);
         var gap = string.Concat(Enumerable.Repeat("正文\n\n", 40));
-        string Pair(int i) => $"~~~js\nconst value = {i};\n~~~\n\n| A | B |\n|---|---|\n| 第{i}项 | 乙 |\n\n";
-        var source = string.Concat(Enumerable.Range(0, 14).Select(i => Pair(i) + gap));
+        string Pair(int i)
+        {
+            var language = i switch { 3 => "cs", 13 => "", _ => "js" };
+            // The second block is taller. Keep all start lines 88 rows apart.
+            var extra = i == 1 ? "\n" : "";
+            return $"~~~{language}\nconst value = {i};{extra}\n~~~\n\n| A | B |\n|---|---|\n| 第{i}项 | 乙 |\n\n" +
+                (i == 1 ? gap[..^1] : gap);
+        }
+        var source = string.Concat(Enumerable.Range(0, 14).Select(Pair));
         editor.Text = source;
         editor.CaretOffset = 0;
         editor.ScrollToHome();
@@ -139,7 +146,38 @@ internal static partial class Program
             if (!code.Body.Text.Contains($"value = {i};") || !table.Source.Contains($"第{i}项"))
                 throw new Exception($"Incorrect content on returning to block {i}");
         }
-        for (int i = 0; i < 14; i++) await Visit(i);
+        await Visit(0);
+        var protectedCode = Descendants<MarkdownCodeEditor>(editor).Single();
+        protectedCode.Body.TextArea.Focus();
+        protectedCode.Body.Select(7, 3);
+        Keyboard.Focus(editor.TextArea);
+        await Visit(1);
+        var taller = Descendants<MarkdownCodeEditor>(editor).Single();
+        await Visit(2);
+        await Visit(3);
+        var passive = Descendants<MarkdownCodeEditor>(editor).Single();
+        var previous = passive.Body.Document;
+        if (passive.Body.SyntaxHighlighting == null) throw new Exception("C# highlighting missing before reuse");
+        for (int i = 4; i < 14; i++) await Visit(i);
+        if (taller.Body.Document.LineCount != 4 || !taller.Body.Text.Contains("value = 1;"))
+            throw new Exception("Different height code frames should not be exchanged");
+        if (protectedCode.Body.SelectionLength != 3 || !protectedCode.Body.Text.Contains("value = 0;"))
+            throw new Exception("Recycling consumed an edited or selected block");
+        if (Descendants<MarkdownCodeEditor>(editor).Single() != passive || passive.Body.Document == previous ||
+            passive.Body.SelectionLength != 0 || passive.Body.Document.UndoStack.CanUndo ||
+            passive.Body.SyntaxHighlighting != null || editor.Text != source)
+            throw new Exception("A passive code frame did not transfer cleanly to an unhighlighted block");
+        previous.Insert(0, "detached");
+        await Visit(3);
+        if (Descendants<MarkdownCodeEditor>(editor).Single() == passive || editor.Text != source)
+            throw new Exception("The old source retained the recycled editor");
+        await Visit(13);
+        passive.Body.TextArea.Focus();
+        passive.Body.RaiseEvent(CreateKey(window, Key.Escape, Keyboard.PreviewKeyDownEvent));
+        await SettleMarkdownAsync(window, editor);
+        if (!editor.TextArea.IsKeyboardFocused || editor.TextArea.Caret.Line != 4 + 13 * 88)
+            throw new Exception($"Escape from recycled code reached line {editor.TextArea.Caret.Line}");
+        Console.WriteLine("PASS: passive code frame reuse, independent document, language reset, protected selection and exit.");
         var codeFrames = Cache("_recentCode");
         var tableFrames = Cache("_recentTables");
         if (codeFrames.Length != 12 || codeFrames.Any(f => f == null) ||

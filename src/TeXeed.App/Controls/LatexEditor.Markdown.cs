@@ -1084,6 +1084,49 @@ public sealed partial class LatexEditor
                 Remember(_recentTables ??= new Border?[6], frame);
         }
 
+        private Border? RecycleCode(RichBlock block)
+        {
+            // Keep the most recent half for immediate reversal. In the older
+            // half prefer the oldest matching height. Changing the scroll
+            // extent on reattachment can invalidate the whole outer view.
+            var recent = _recentCode;
+            if (recent == null || recent[^1] == null || block.Source.Length > 4096) return null;
+            var rows = block.Last.LineNumber - block.First.LineNumber + 1;
+            if (rows > 32) return null;
+            for (var i = recent.Length - 1; i >= recent.Length / 2; i--)
+            {
+                if (recent[i] is not { IsLoaded: false, Parent: null, Child: MarkdownCodeEditor code } frame ||
+                    code.Body.Document.LineCount != rows || !code.CanRecycle ||
+                    VisualTreeHelper.GetParent(frame) != null || code.Anchor.IsDeleted ||
+                    _lines.GetValueOrDefault(code.Anchor)?.Rich is not { } prior || prior == block ||
+                    prior.Preview?.TryGetTarget(out var old) != true || old != frame ||
+                    code.Body.IsReadOnly != _editor.IsReadOnly || code.Body.FontSize != _editor.FontSize ||
+                    code.Body.FontFamily != _editor.FontFamily || code.Body.FontWeight != _editor.FontWeight)
+                    continue;
+                Array.Copy(recent, i + 1, recent, i, recent.Length - i - 1);
+                recent[^1] = null;
+                prior.Preview = null;
+                code.Rebind(block.First, block.Source);
+                return frame;
+            }
+            return null;
+        }
+
+        private bool ReplaceCode(DocumentLine first, string source, int offset, int length, string value)
+        {
+            if (!_attached || !Current || _editor.IsReadOnly || first.IsDeleted ||
+                _lines.GetValueOrDefault(first)?.Rich is not { Decoration.Kind: MarkdownBlockKind.Code } live ||
+                live.First != first || live.Source != source) return false;
+            ChangeTable(() => _document.Replace(first.Offset + offset, length, value));
+            return true;
+        }
+
+        private void LeaveCode(DocumentLine first, Key key)
+        {
+            if (!first.IsDeleted && _lines.GetValueOrDefault(first)?.Rich is { } block)
+                LeaveBlock(block, key);
+        }
+
         private FrameworkElement RenderRich(RichBlock block)
         {
             var decoration = block.Decoration;
@@ -1119,17 +1162,17 @@ public sealed partial class LatexEditor
             }
             if (decoration.Kind == MarkdownBlockKind.Code)
             {
-                var code = new MarkdownCodeEditor(block.Source, _editor.FontFamily, _editor.FontWeight, _editor.FontSize, _editor.IsReadOnly,
-                    (source, offset, length, value) =>
-                    {
-                        if (!_attached || !Current || _editor.IsReadOnly || block.First.IsDeleted ||
-                            _lines.GetValueOrDefault(block.First)?.Rich is not { } live || live.Source != source) return false;
-                        ChangeTable(() => _document.Replace(live.First.Offset + offset, length, value));
-                        return true;
-                    }, UndoTable, key => LeaveBlock(block, key)) { Width = width };
-                preview = new Border { Child = code, MaxWidth = width, CornerRadius = new CornerRadius(9) };
+                preview = RecycleCode(block);
+                if (preview == null)
+                {
+                    var code = new MarkdownCodeEditor(block.First, block.Source, _editor.FontFamily, _editor.FontWeight,
+                        _editor.FontSize, _editor.IsReadOnly, ReplaceCode, UndoTable, LeaveCode);
+                    preview = new Border { Child = code, CornerRadius = new CornerRadius(9) };
+                    preview.SetResourceReference(Border.BackgroundProperty, "PanelBackground");
+                }
+                preview.MaxWidth = width;
+                ((MarkdownCodeEditor)preview.Child).Width = width;
                 PadCode(preview, block, _lines);
-                preview.SetResourceReference(Border.BackgroundProperty, "PanelBackground");
                 block.Preview = new(preview);
                 return preview;
             }
