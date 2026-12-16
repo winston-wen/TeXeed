@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace TeXeed.App.Controls;
 
-internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScroll, Func<bool>? markdown = null)
+internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScroll, LatexEditor? markdown = null)
 {
     private ScrollViewer? _horizontal;
     private ScrollViewer? _vertical;
@@ -13,7 +13,7 @@ internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScr
     private Axis _x, _y;
     private bool _captured, _dragging;
 
-    internal static void Attach(ScrollViewer viewer, Action beforeScroll, Func<bool>? markdown = null)
+    internal static void Attach(ScrollViewer viewer, Action beforeScroll, LatexEditor? markdown = null)
     {
         var controller = new DragScrollController(viewer, beforeScroll, markdown);
         if (markdown == null) viewer.PreviewMouseDown += controller.MouseDown;
@@ -23,7 +23,7 @@ internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScr
     private void MouseDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton is not (MouseButton.Left or MouseButton.Right) || !BothPressed(e)) return;
-        if (markdown != null && !markdown()) return;
+        if (markdown != null && !markdown.IsMarkdownDocument) return;
         var position = e.GetPosition(viewer);
         var horizontal = FindHorizontalScroller(position);
         var vertical = viewer;
@@ -79,7 +79,12 @@ internal sealed class DragScrollController(ScrollViewer viewer, Action beforeScr
         var x = horizontal is not null && (ReferenceEquals(horizontal, viewer) || viewer.IsAncestorOf(horizontal))
             ? _x.Move(horizontal.HorizontalOffset, horizontal.ScrollableWidth, delta.X) : null;
         if (x is not null || y is not null) beforeScroll();
-        if (y is { } top) vertical.ScrollToVerticalOffset(top);
+        if (y is { } top)
+        {
+            if (markdown != null && ReferenceEquals(vertical, viewer))
+                markdown.ScrollMarkdownViewport(viewer, top);
+            else vertical.ScrollToVerticalOffset(top);
+        }
         if (x is { } left) horizontal!.ScrollToHorizontalOffset(left);
         e.Handled = true;
     }

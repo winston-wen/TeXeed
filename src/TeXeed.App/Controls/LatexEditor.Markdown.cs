@@ -24,6 +24,20 @@ public sealed partial class LatexEditor
     internal event EventHandler? MarkdownModeChanged;
     internal event Action<string>? MarkdownLinkRequested;
 
+    // Resolve both pointer gestures against the same text before newly visible rows change height.
+    internal void ScrollMarkdownViewport(ScrollViewer? viewer, double target)
+    {
+        var scroll = (System.Windows.Controls.Primitives.IScrollInfo)TextArea.TextView;
+        if (viewer != null && (!IsLiveMarkdown || viewer != scroll.ScrollOwner))
+        {
+            viewer.ScrollToVerticalOffset(target);
+            return;
+        }
+        _markdown?.TrackViewportMove(target);
+        scroll.SetVerticalOffset(target);
+        scroll.ScrollOwner?.InvalidateScrollInfo();
+    }
+
     partial void InitializeMarkdownEditing()
     {
         EnableMarkdownImagePaste();
@@ -41,7 +55,7 @@ public sealed partial class LatexEditor
                 if (attached != viewer)
                 {
                     attached = viewer;
-                    DragScrollController.Attach(viewer, () => { }, () => IsMarkdownDocument);
+                    DragScrollController.Attach(viewer, () => { }, this);
                 }
                 break;
             }
@@ -68,9 +82,7 @@ public sealed partial class LatexEditor
             var step = lines < 0 ? view.ActualHeight : lines * view.DefaultLineHeight;
             var scroll = (System.Windows.Controls.Primitives.IScrollInfo)view;
             var target = scroll.VerticalOffset - step * e.Delta / Mouse.MouseWheelDeltaForOneLine;
-            _markdown?.TrackWheel(target);
-            scroll.SetVerticalOffset(target);
-            scroll.ScrollOwner?.InvalidateScrollInfo();
+            ScrollMarkdownViewport(scroll.ScrollOwner, target);
             e.Handled = true;
         };
         PreviewKeyDown += (_, e) =>
@@ -177,6 +189,8 @@ public sealed partial class LatexEditor
         };
         TextArea.PreviewMouseLeftButtonDown += (_, e) =>
         {
+            if (Keyboard.Modifiers == ModifierKeys.None && e.RightButton == MouseButtonState.Released)
+                _markdown?.TrackPointerDown(e.GetPosition(TextArea.TextView).Y);
             pressedTask = Keyboard.Modifiers == ModifierKeys.None && e.RightButton == MouseButtonState.Released
                 ? _markdown?.TaskAt(e.GetPosition(TextArea.TextView)) ?? -1 : -1;
             if (pressedTask >= 0) e.Handled = true;
@@ -993,14 +1007,14 @@ public sealed partial class LatexEditor
         private PendingTable? _pendingTable;
         private PendingCode? _pendingCode;
         private DispatcherOperation? _blockMeasure;
-        private long _wheelStarted;
+        private long _gestureStarted;
 
         // Do at most one stage after a layout pass. Normal rendering still
         // handles direct jumps and previews that were collected before use.
         private void ScheduleBlockMeasure()
         {
-            var started = _wheelStarted;
-            _wheelStarted = 0;
+            var started = _gestureStarted;
+            _gestureStarted = 0;
             if ((_pendingCode == null && _pendingTable == null) || _blockMeasure != null) return;
             _blockMeasure = _view.Dispatcher.InvokeAsync(MeasureBlockBatch, DispatcherPriority.Background);
             _batchStarted = started;
@@ -1027,7 +1041,7 @@ public sealed partial class LatexEditor
                 if (!IsApproaching(item.Block)) slot = item.Next;
                 else slot = ref item.Next;
             }
-            // Avoid adding speculative layout to an already expensive wheel event.
+            // Avoid adding speculative layout to an already expensive scroll event.
             if (_batchStarted != 0 && Stopwatch.GetElapsedTime(_batchStarted).TotalMilliseconds >= 5) return;
             if (_pendingTable is { } table)
             {
@@ -1718,67 +1732,75 @@ public sealed partial class LatexEditor
             return new MarkdownPicture(uri, alt, static () => { }, dimensions) { IsHitTestVisible = false };
         }
 
-        private DocumentLine? _wheelLine;
-        private double _wheelTop, _wheelTarget;
-        private ITextSourceVersion? _wheelVersion;
-        private double _wheelOrigin;
-        private int _wheelPasses;
+        private DocumentLine? _gestureLine;
+        private double _gestureTop, _gestureTarget;
+        private ITextSourceVersion? _gestureVersion;
+        private double _gestureOrigin;
+        private int _gesturePasses;
 
         // The first newly visible line can undergo several measure passes as
         // its formula loads. Anchor the previously visible text across them.
-        internal void TrackWheel(double target)
+        internal void TrackPointerDown(double y)
         {
-            _wheelStarted = Stopwatch.GetTimestamp();
-            if (target <= 0 || target >= _view.VerticalOffset || !Current)
+            // Moving an offscreen caret can remeasure its former paragraph above the pointer.
+            if (!Current || !_view.VisualLinesValid || _view.VisualLines.Count == 0 ||
+                _editor.TextArea.Caret.Line >= _view.VisualLines[0].FirstDocumentLine.LineNumber) return;
+            TrackViewportMove(_view.VerticalOffset, y);
+        }
+
+        internal void TrackViewportMove(double target, double? pointerY = null)
+        {
+            _gestureStarted = pointerY == null ? Stopwatch.GetTimestamp() : 0;
+            if (target <= 0 || (pointerY == null && target >= _view.VerticalOffset) || !Current)
             {
-                ClearWheelAnchor();
+                ClearViewportAnchor();
                 return;
             }
-            _wheelOrigin = _wheelTarget = target;
-            _wheelPasses = 0;
-            if (_wheelLine != null || !_view.VisualLinesValid || _view.VisualLines.Count == 0) return;
+            _gestureOrigin = _gestureTarget = target;
+            _gesturePasses = 0;
+            if (_gestureLine != null || !_view.VisualLinesValid || _view.VisualLines.Count == 0) return;
             var lines = _view.VisualLines;
-            if (target >= lines[0].VisualTop) return;
+            if (pointerY == null && target >= lines[0].VisualTop) return;
             // The top row can itself be replaced when the preceding block
             // comes into view. Follow the paragraph that will occupy the
             // center after the gesture, before any formula changes its height.
-            var middle = target + _view.ActualHeight / 2;
+            var middle = target + (pointerY ?? _view.ActualHeight / 2);
             var anchor = lines[0];
             for (int i = 1; i < lines.Count && lines[i].VisualTop <= middle; i++)
                 anchor = lines[i];
-            _wheelLine = anchor.FirstDocumentLine;
-            _wheelTop = anchor.VisualTop;
-            _wheelVersion = _document.Version;
+            _gestureLine = anchor.FirstDocumentLine;
+            _gestureTop = anchor.VisualTop;
+            _gestureVersion = _document.Version;
             // Resolve newly measured heights before WPF presents the first frame.
             // A dispatcher callback at Input priority can run one frame too late.
-            _view.LayoutUpdated += AdjustWheel;
+            _view.LayoutUpdated += AdjustViewportMove;
         }
 
-        private void ClearWheelAnchor()
+        private void ClearViewportAnchor()
         {
-            if (_wheelLine == null) return;
-            _view.LayoutUpdated -= AdjustWheel;
-            _wheelLine = null;
+            if (_gestureLine == null) return;
+            _view.LayoutUpdated -= AdjustViewportMove;
+            _gestureLine = null;
         }
 
-        private void AdjustWheel(object? sender, EventArgs e)
+        private void AdjustViewportMove(object? sender, EventArgs e)
         {
-            var line = _wheelLine;
-            ClearWheelAnchor();
-            if (line == null || line.IsDeleted || !_attached || _document.Version != _wheelVersion ||
-                !_view.VisualLinesValid || _view.VerticalOffset != _wheelTarget) return;
-            var target = _wheelOrigin + (_view.GetVisualTopByDocumentLine(line.LineNumber) - _wheelTop);
-            if (Math.Abs(target - _wheelTarget) < .01) return;
+            var line = _gestureLine;
+            ClearViewportAnchor();
+            if (line == null || line.IsDeleted || !_attached || _document.Version != _gestureVersion ||
+                !_view.VisualLinesValid || _view.VerticalOffset != _gestureTarget) return;
+            var target = _gestureOrigin + (_view.GetVisualTopByDocumentLine(line.LineNumber) - _gestureTop);
+            if (Math.Abs(target - _gestureTarget) < .01) return;
             var scroll = (System.Windows.Controls.Primitives.IScrollInfo)_view;
             scroll.SetVerticalOffset(target);
             scroll.ScrollOwner?.InvalidateScrollInfo();
             // A correction can bring another unmeasured line into the viewport.
             // Recheck against the original gesture, never compound corrections.
-            if (++_wheelPasses < 3)
+            if (++_gesturePasses < 3)
             {
-                _wheelTarget = target;
-                _wheelLine = line;
-                _view.LayoutUpdated += AdjustWheel;
+                _gestureTarget = target;
+                _gestureLine = line;
+                _view.LayoutUpdated += AdjustViewportMove;
             }
         }
 
@@ -1972,7 +1994,7 @@ public sealed partial class LatexEditor
             _view.ElementGenerators.Remove(_lineLayout);
             _view.BackgroundRenderers.Remove(_lineLayout);
             _view.LineTransformers.Remove(_typography);
-            ClearWheelAnchor();
+            ClearViewportAnchor();
             _pendingCode = null;
             _pendingTable = null;
             _blockMeasure?.Abort();

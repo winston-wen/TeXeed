@@ -54,6 +54,42 @@ internal static partial class Program
         Console.WriteLine("PASS: dense mixed inline offsets, first/middle/last caret, selection and undo.");
     }
 
+    private static async Task CheckColdDragAsync(MainWindow window, LatexEditor editor)
+    {
+        const int distance = 56;
+        var view = editor.TextArea.TextView;
+        foreach (var rightFirst in new[] { false, true })
+        {
+            Keyboard.Focus(editor.TextArea);
+            var source = string.Concat(Enumerable.Range(1, 100).Select(i =>
+                $"## Section {i} {rightFirst}\r\n\r\n" + string.Concat(Enumerable.Repeat("long paragraph ", 12)) + "\r\n\r\n"));
+            editor.Text = source;
+            editor.CaretOffset = 0;
+            await SettleMarkdownAsync(window, editor);
+            editor.ScrollToVerticalOffset(editor.ExtentHeight * .65);
+            await SettleMarkdownAsync(window, editor);
+            // Keep the caret above the viewport on the first press and cross unmeasured rows.
+            var changes = 0;
+            for (var i = 0; i < 12; i++)
+            {
+                var line = view.VisualLines.MinBy(l => Math.Abs(l.VisualTop - view.VerticalOffset - view.ActualHeight * .4))!;
+                var number = line.FirstDocumentLine.LineNumber;
+                var offset = view.VerticalOffset;
+                var origin = line.VisualTop - offset;
+                var start = new Point(80 + 16 * (i % 4), view.ActualHeight * .25);
+                await MarkdownDragAsync(window, view, start, new Vector(0, distance), rightFirst, steps: 4);
+                await SettleMarkdownAsync(window, editor);
+                if (view.GetVisualLine(number) is not { } after) throw new Exception($"Lost dragged paragraph {number}");
+                var moved = after.VisualTop - view.VerticalOffset - origin;
+                if (Math.Abs(moved - distance) > 1 || editor.Text != source)
+                    throw new Exception($"Cold drag {i} right first={rightFirst}: line {number} moved {moved:F3} DIP");
+                if (Math.Abs(offset - view.VerticalOffset - distance) > 1) changes++;
+            }
+            if (changes == 0) throw new Exception("Drag fixture missed newly measured paragraphs");
+            Console.WriteLine($"PASS: 12 cold drags, right first={rightFirst}, height corrections={changes}");
+        }
+    }
+
     private static async Task CheckColdWheelFramesAsync(MainWindow window, LatexEditor editor)
     {
         Keyboard.Focus(editor.TextArea);
@@ -1052,6 +1088,7 @@ internal static partial class Program
         await CheckNeighboringCodeAsync(window, editor, output);
         await CheckCodeSpacingAsync(window, editor, output);
         await CheckColdWheelFramesAsync(window, editor);
+        await CheckColdDragAsync(window, editor);
         await CheckDenseInlineAsync(window, editor, output);
         await CheckMarkdownCodeMenuAsync(window, editor, output);
         await CheckMarkdownBlockReturnAsync(window, editor, output);
