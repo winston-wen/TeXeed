@@ -8,7 +8,7 @@ public sealed partial class LatexEditor
 {
     private sealed partial class MarkdownPresentation
     {
-        internal bool TrySplitInlineCode()
+        internal bool TrySplitInline()
         {
             if (_editor.IsReadOnly || _editor.HasMultipleCarets ||
                 _editor.TextArea.Selection is RectangleSelection) return false;
@@ -19,58 +19,94 @@ public sealed partial class LatexEditor
                 start + length > line.EndOffset) return false;
             var from = start - info.OffsetDelta;
             var growth = line.Length - (info.LayoutEnd - info.LayoutOffset);
+            MarkdownInlineDecoration? link = null;
             foreach (var span in info.Inlines)
             {
                 if (span.Start > from) break;
+                // Only a Markdown label with its own pair of brackets can be
+                // reopened. Autolinks and reference definitions are plain URLs.
+                if (span.Kind == MarkdownInlineKind.Link && span.RevealStart == span.Start - 1 &&
+                    span.RevealStart >= info.LayoutOffset && span.RevealStart + span.RevealLength <= info.LayoutEnd &&
+                    from < span.RevealStart + span.RevealLength + growth &&
+                    _document.GetCharAt(span.RevealStart + info.OffsetDelta) == '[')
+                    link = span;
                 if (span.Kind != MarkdownInlineKind.Code || span.End + growth < from + length ||
                     span.RevealStart < info.LayoutOffset || span.RevealStart + span.RevealLength > info.LayoutEnd) continue;
-                if (!Current && !PendingCodeInput(span.Start + info.OffsetDelta, span.Length, growth)) continue;
-                return SplitCodeSpan(info, span, from, from + length, growth);
+                if (!Current && !PendingInlineInput(span, info.OffsetDelta, growth)) continue;
+                return SplitInlineSpan(info, span, from, from + length, growth);
             }
-            return false;
+            if (link is not { } label || !Current && !PendingInlineInput(label, info.OffsetDelta, growth)) return false;
+            if (from + length > label.End + growth)
+            {
+                // Keep the address together on the preceding line. A selection
+                // wholly inside the destination still replaces only those characters.
+                var end = label.RevealStart + label.RevealLength + growth;
+                if (length > 0 && (from < label.End + growth + 2 || from + length >= end ||
+                    !_editor.CanReplaceRange(start, length, true))) return false;
+                return SplitInlineSpan(info, label, end, end, growth, length);
+            }
+            if (length == 0)
+            {
+                // Never separate an escape from its punctuation. A formula in
+                // the label stays intact when the caret is inside its TeX.
+                foreach (var item in info.Inlines)
+                    if (item.Kind is MarkdownInlineKind.Math or MarkdownInlineKind.Image &&
+                        item.Start < from && from < item.End && item.End <= label.End)
+                        from = item.End;
+                var prefix = from;
+                while (prefix > label.Start && _document.GetCharAt(prefix - 1 + info.OffsetDelta) == '\\') prefix--;
+                if (((from - prefix) & 1) != 0) from--;
+            }
+            return SplitInlineSpan(info, label, from, from + length, growth);
         }
 
         // Enter can arrive before a long document has parsed the previous
         // keystrokes. Reuse the delimiters only for edits inside this one span.
-        private bool PendingCodeInput(int start, int length, int growth)
+        private bool PendingInlineInput(MarkdownInlineDecoration span, int delta, int growth)
         {
             if (_layoutVersion == null) return false;
-            var end = start + length;
+            var start = span.Start + delta;
+            var end = start + span.Length;
+            var markers = span.Kind == MarkdownInlineKind.Code ? "\r\n`" : "\r\n`[]\\*_~$<>";
             foreach (var edit in _layoutVersion.GetChangesTo(_document.Version))
             {
                 if (edit.Offset < start || edit.Offset + edit.RemovalLength > end ||
-                    edit.InsertedText.Text.AsSpan().IndexOfAny('\r', '\n', '`') >= 0 ||
-                    edit.RemovedText.Text.AsSpan().IndexOfAny('\r', '\n', '`') >= 0) return false;
+                    edit.InsertedText.Text.AsSpan().ContainsAny(markers.AsSpan()) ||
+                    edit.RemovedText.Text.AsSpan().ContainsAny(markers.AsSpan())) return false;
                 end += edit.InsertionLength - edit.RemovalLength;
             }
-            return end == start + length + growth && end > start &&
+            return end == start + span.Length + growth && end > start &&
                 _document.GetCharAt(start) != '`' && _document.GetCharAt(end - 1) != '`';
         }
 
-        private bool SplitCodeSpan(LineDecoration info, MarkdownInlineDecoration code, int from, int to, int growth)
+        private bool SplitInlineSpan(LineDecoration info, MarkdownInlineDecoration span, int from, int to, int growth,
+            int removeInTarget = 0)
         {
             var delta = info.OffsetDelta;
-            var open = code.RevealStart;
-            var end = open + code.RevealLength;
-            var fence = _document.GetText(open + delta, code.Start - open);
-            var left = from > code.Start;
-            var right = to < code.End + growth;
-            var atStart = !left && from == to;
+            var code = span.Kind == MarkdownInlineKind.Code;
+            var open = code ? span.RevealStart : from;
+            var end = code ? open + span.RevealLength : to - growth;
+            var fence = code ? _document.GetText(open + delta, span.Start - open) : "";
+            var left = from > span.Start;
+            var right = to < span.End + growth;
+            var atStart = code && !left && from == to;
             var close = left ? fence : "";
             var reopen = right ? fence : "";
-            if (!left) from = open;
-            if (!right) to = end + growth;
+            if (code && !left) from = open;
+            if (code && !right) to = end + growth;
 
             // A literal backtick touching its new delimiter would change the
             // length of the run. Code spans discard one paired padding space.
-            var padLeft = left && _document.GetCharAt(from + delta - 1) == '`';
-            var padRight = right && _document.GetCharAt(to + delta) == '`';
+            var padLeft = code && left && _document.GetCharAt(from + delta - 1) == '`';
+            var padRight = code && right && _document.GetCharAt(to + delta) == '`';
             if (padLeft) close = " " + close;
             if (padRight) reopen += " ";
 
             // Close enclosing emphasis and links inside out. Reuse the exact
             // source, including a link's destination, title or reference label.
             var spans = info.Inlines;
+            string? reference = null;
+            var referenceOffset = 0;
             for (var i = spans.Length - 1; i >= 0; i--)
             {
                 var outer = spans[i];
@@ -82,33 +118,47 @@ public sealed partial class LatexEditor
                 {
                     if (last.Start < end || last.Kind != MarkdownInlineKind.Hidden ||
                         last.RevealStart != outer.Start || last.End != limit) continue;
+                    var isLabel = outer.Length == 1 && _document.GetCharAt(outer.Start + delta) == '[';
+                    var suffix = _document.GetText(last.Start + delta + growth, last.Length);
+                    // A collapsed reference [name][] uses the original label as
+                    // its lookup key. Spell it out before changing either half.
+                    if (isLabel && suffix == "][]" && (!code || to < last.Start + growth))
+                    {
+                        reference = _document.GetText(outer.End + delta, last.Start + growth - outer.End);
+                        referenceOffset = last.End + delta + growth - 1;
+                        suffix = "][" + reference + "]";
+                    }
                     if (outer.End == from) from = outer.Start;
-                    else close += _document.GetText(last.Start + delta + growth, last.Length);
-                    if (last.Start + growth == to) to = limit + growth;
+                    else close += suffix;
+                    if (last.Start + growth == to && (!isLabel || code)) to = limit + growth;
                     else reopen = _document.GetText(outer.Start + delta, outer.Length) + reopen;
                     break;
                 }
             }
 
-            var breakText = CodeParagraphBreak(info);
+            var breakText = InlineParagraphBreak(info);
             var start = from + delta;
             if (!_editor.CanReplaceRange(start, to - from, true) ||
-                padLeft && !_editor.CanReplaceRange(code.Start + delta, 0, true) ||
-                padRight && !_editor.CanReplaceRange(code.End + delta + growth, 0, true)) return false;
+                reference != null && !_editor.CanReplaceRange(referenceOffset, 0, true) ||
+                padLeft && !_editor.CanReplaceRange(span.Start + delta, 0, true) ||
+                padRight && !_editor.CanReplaceRange(span.End + delta + growth, 0, true)) return false;
             using (_document.RunUpdate())
             {
-                if (padRight) _document.Insert(code.End + delta + growth, " ");
+                var removeStart = removeInTarget == 0 ? 0 : _editor.SelectionStart;
+                if (reference != null) _document.Insert(referenceOffset, reference);
+                if (padRight) _document.Insert(span.End + delta + growth, " ");
                 _document.Replace(start, to - from, close + breakText + reopen);
-                if (padLeft) _document.Insert(code.Start + delta, " ");
+                if (padLeft) _document.Insert(span.Start + delta, " ");
+                if (removeInTarget > 0) _document.Remove(removeStart, removeInTarget);
             }
             _editor.TextArea.ClearSelection();
-            _editor.CaretOffset = start + (padLeft ? 1 : 0) + close.Length + breakText.Length +
+            _editor.CaretOffset = start - removeInTarget + (padLeft ? 1 : 0) + close.Length + breakText.Length +
                 (atStart ? 0 : reopen.Length);
             _editor.TextArea.Caret.BringCaretToView();
             return true;
         }
 
-        private string CodeParagraphBreak(LineDecoration info)
+        private string InlineParagraphBreak(LineDecoration info)
         {
             var newline = TextUtilities.GetNewLineFromDocument(_document, info.Line.LineNumber);
             if (info.QuoteDepth == 0 && info.ListDepth == 0) return newline + newline;

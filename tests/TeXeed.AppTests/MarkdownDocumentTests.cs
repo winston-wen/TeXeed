@@ -836,7 +836,7 @@ internal static partial class Program
         Console.WriteLine("PASS: empty prose pairs, skip, Backspace, Delete, URL entry, escapes, code, math, rapid input and undo.");
     }
 
-    private static async Task CheckInlineCodeBreaksAsync(MainWindow window, LatexEditor editor, string output)
+    private static async Task CheckInlineBreaksAsync(MainWindow window, LatexEditor editor, string output)
     {
         var area = editor.TextArea;
         // Bars mark the caret or the two selection boundaries.
@@ -853,16 +853,16 @@ internal static partial class Program
             area.Caret.Offset = backwards ? first : last;
             area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, backwards ? last : first, area.Caret.Offset);
             await SettleMarkdownAsync(window, editor);
-            if (!area.IsKeyboardFocused || editor.SelectedText != source[first..last]) throw new Exception("Code selection lost");
+            if (!area.IsKeyboardFocused || editor.SelectedText != source[first..last]) throw new Exception("Inline selection lost");
             await SendMarkdownArrow(window, editor, Key.Enter);
             if (editor.Text != split || editor.SelectionLength != 0 || editor.CaretOffset != caret)
-                throw new Exception($"Code Enter {before} gave {editor.Text} at {editor.CaretOffset}, expected {result}");
+                throw new Exception($"Inline Enter {before} gave {editor.Text} at {editor.CaretOffset}, expected {result}");
             if (before == "甲 `be|ta` 乙") Capture(window, Path.Combine(output, "inline-code-enter.png"));
             SendUnicodeInput(GetFocus(), 0x0102, 'Z', 1);
             await SettleMarkdownAsync(window, editor);
             if (editor.Text != split.Insert(caret, "Z") || !editor.Undo() || editor.Text != split ||
                 !editor.Undo() || editor.Text != source)
-                throw new Exception("Typing or undo after splitting inline code failed for " + before);
+                throw new Exception("Typing or undo after splitting inline content failed for " + before);
             await SettleMarkdownAsync(window, editor);
         }
 
@@ -895,13 +895,40 @@ internal static partial class Program
         if (editor.Text != head + "ta`** B" + tail || editor.CaretOffset != head.Length)
             throw new Exception("Fast inline code Enter used stale positions: " + editor.Text[..50]);
         Console.WriteLine("PASS: inline code Enter, delimiters, selection, wrappers, quotes, lists, input and undo.");
+
+        await Check("A [li|nk](demo.md) B", "A [li](demo.md)\n\n[|nk](demo.md) B", nl: "\n");
+        await Check("A [|link](demo.md) B", "A \n\n[|link](demo.md) B");
+        await Check("A [link|](demo.md) B", "A [link](demo.md)\n\n[|](demo.md) B");
+        await Check("A [|link|](demo.md) B", "A \n\n[|](demo.md) B", backwards: true);
+        foreach (var backwards in new[] { false, true })
+            await Check("A [l|in|k](demo.md) B", "A [l](demo.md)\n\n[|k](demo.md) B", backwards);
+        await Check("A [li|nk]() B", "A [li]()\n\n[|nk]() B");
+        await Check("A [link](de|mo.md) B", "A [link](demo.md)\n\n| B");
+        await Check("A [link](de|mo|.md) B", "A [link](de.md)\n\n| B", backwards: true);
+        await Check("A [link](|demo.md|) B", "A [link]()\n\n| B");
+        await Check("[a\\|]b](#local)", "[a](#local)\n\n[|\\]b](#local)");
+        await Check("[**li|nk**](x.md)", "[**li**](x.md)\n\n[**|nk**](x.md)");
+        await Check("> - [x] [li|nk](#local)", "> - [x] [li](#local)\n> - [ ] [|nk](#local)");
+        await Check("A [li|nk](<a b.md> \"T\")", "A [li](<a b.md> \"T\")\n\n[|nk](<a b.md> \"T\")");
+        await Check("[li|nk][ref]\n\n[ref]: demo.md", "[li][ref]\n\n[|nk][ref]\n\n[ref]: demo.md", nl: "\n");
+        await Check("[re|f][]\n\n[ref]: demo.md", "[re][ref]\n\n[|f][ref]\n\n[ref]: demo.md", nl: "\n");
+        const string linkRow = "> - [x] A **[link](demo.md)** B";
+        editor.Text = linkRow + tail;
+        editor.Select(linkRow.IndexOf("nk", StringComparison.Ordinal), 0);
+        await SettleMarkdownAsync(window, editor);
+        SendUnicodeInput(GetFocus(), 0x0102, 'K', 1);
+        await SendMarkdownArrow(window, editor, Key.Enter);
+        const string left = "> - [x] A **[liK](demo.md)**\r\n> - [ ] **[";
+        if (editor.Text != left + "nk](demo.md)** B" + tail || editor.CaretOffset != left.Length)
+            throw new Exception("Fast link Enter used stale positions: " + editor.Text[..65]);
+        Console.WriteLine("PASS: link labels, destinations, references, selection, nesting, rapid input and undo.");
     }
 
     private static async Task CheckParagraphGapsAsync(MainWindow window, LatexEditor editor, string output)
     {
         var original = editor.Text;
         await CheckSelectedProseAsync(window, editor, output);
-        await CheckInlineCodeBreaksAsync(window, editor, output);
+        await CheckInlineBreaksAsync(window, editor, output);
         await CheckProsePairsAsync(window, editor, output);
         var view = editor.TextArea.TextView;
         foreach (var nl in new[] { "\r\n", "\n" })
@@ -1973,17 +2000,34 @@ internal static partial class Program
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != source) throw new Exception("Link undo changed text");
         var view = editor.TextArea.TextView;
-        var point = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(3, 4), VisualYPosition.LineMiddle) - view.ScrollOffset;
         var keys = new byte[256];
         if (!GetKeyboardState(keys)) throw new Exception("Cannot read modifier state");
-        try
+        async Task ClickLink(int line, int column)
         {
-            var ctrl = new byte[256];
-            ctrl[0x11] = ctrl[0xA2] = 0x80;
-            SetKeyboardState(ctrl);
-            await MarkdownDragAsync(window, view, point, new Vector(), null);
+            var point = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(line, column), VisualYPosition.LineMiddle) - view.ScrollOffset;
+            await CtrlClick(point);
         }
-        finally { SetKeyboardState(keys); }
+        const string localLink = "阅读笔记\r\n\r\n[打开标题](#结论-1)\r\n\r\n## 结论 1 的详细说明\r\n\r\n## 结论 1";
+        editor.Text = localLink;
+        editor.Select(localLink.IndexOf("标题", StringComparison.Ordinal), 0);
+        await SettleMarkdownAsync(window, editor);
+        await SendMarkdownArrow(window, editor, Key.Enter);
+        var split = localLink.Replace("打开标题", "打开](#结论-1)\r\n\r\n[标题");
+        if (editor.Text != split) throw new Exception("Local link split changed its target");
+        foreach (var line in new[] { 3, 5 })
+        {
+            editor.Select(1, 0);
+            await SettleMarkdownAsync(window, editor);
+            await ClickLink(line, 3);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != split || editor.CaretOffset != editor.Document.GetLineByNumber(7).Offset)
+                throw new Exception("Split link did not reach first matching heading from line " + line);
+        }
+        if (!editor.Undo() || editor.Text != localLink) throw new Exception("Link split undo after navigation");
+        editor.Text = source;
+        editor.Select(1, 0);
+        await SettleMarkdownAsync(window, editor);
+        await ClickLink(3, 4);
         await WaitUntilAsync(() => editor.CurrentFilePath == other, "Ctrl+click did not open relative Markdown link");
         await SettleMarkdownAsync(window, editor);
         if (editor.Document.GetLineByOffset(editor.CaretOffset).LineNumber != 3)

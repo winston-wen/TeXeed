@@ -562,7 +562,10 @@ internal sealed class MarkdownDocumentLayout
 
         private void AddLink(LinkInline link)
         {
-            if (string.IsNullOrEmpty(link.Url) || !TryInlineBounds(link.Span, out var start, out var end)) return;
+            if (!TryInlineBounds(link.Span, out var start, out var end)) return;
+            // Ctrl+K creates a valid label before the user fills in the address.
+            if (string.IsNullOrEmpty(link.Url) &&
+                (link.IsImage || link.IsAutoLink || !source.AsSpan(start, end - start).EndsWith("]()"))) return;
             if (link.IsImage)
             {
                 if (HasImageTarget(link))
