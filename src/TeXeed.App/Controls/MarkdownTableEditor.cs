@@ -411,13 +411,16 @@ internal sealed partial class MarkdownTableEditor : Grid
         var input = new TextBox
         {
             FontFamily = _font, FontSize = _fontSize,
+            // WPF reserves two DIP at each side of the text host for the caret.
+            // Give the editor the same usable width and origin as the preview.
+            Margin = new Thickness(-2, 0, -2, 0),
             Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0),
             TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, IsUndoEnabled = false,
             // Let the cell own right-click commands even over the active text.
             ContextMenu = null, AcceptsReturn = true, Tag = this
         };
         TextBlock.SetLineHeight(input, AiChatTypography.LineHeight);
-        TextBlock.SetLineStackingStrategy(input, LineStackingStrategy.BlockLineHeight);
+        TextBlock.SetLineStackingStrategy(input, LineStackingStrategy.MaxHeight);
         input.SetResourceReference(TextBox.ForegroundProperty, "EditorForeground");
         input.SetResourceReference(TextBox.CaretBrushProperty, "EditorForeground");
         input.SetResourceReference(TextBox.SelectionBrushProperty, "TextSelectionBackground");

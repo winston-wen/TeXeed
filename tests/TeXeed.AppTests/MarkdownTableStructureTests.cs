@@ -633,6 +633,64 @@ internal static partial class Program
         Console.WriteLine("PASS: unedited table previews reused, active cell edit and undo refreshed.");
     }
 
+    private static async Task CheckCellGlyphPositionAsync(MainWindow window, string output)
+    {
+        const string label = "Echo 参数 five";
+        var wrapped = string.Join(" ", Enumerable.Repeat(label, 5));
+        var source = $"Intro\n\n| {label} | {label} | {label} |\n| :--- | :---: | ---: |\n" +
+            $"| {label} | {label} | {label} |\n| {wrapped} | {wrapped} | {wrapped} |\n\nEnd";
+        var path = Path.Combine(output, "cell-glyphs.md");
+        File.WriteAllText(path, source);
+        var editor = await OpenMarkdownFixtureAsync(window, path, source);
+        var table = Descendants<MarkdownTableEditor>(editor).Single();
+        var root = (FrameworkElement)window.Content;
+        var errors = new List<string>();
+        Rect Ink(Border cell)
+        {
+            // Isolate glyphs from the selection, cell backgrounds and grid lines.
+            var child = cell.Child;
+            if (child is TextBox input)
+            {
+                input.CaretBrush = System.Windows.Media.Brushes.Transparent;
+                input.Foreground = System.Windows.Media.Brushes.Magenta;
+            }
+            else ((TextBlock)child).Foreground = System.Windows.Media.Brushes.Magenta;
+            root.UpdateLayout();
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight,
+                96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            bitmap.Render(root);
+            var p = cell.TranslatePoint(new Point(), root);
+            var rect = new Int32Rect((int)p.X, (int)p.Y, (int)cell.ActualWidth, (int)cell.ActualHeight);
+            var pixels = new byte[rect.Width * rect.Height * 4];
+            bitmap.CopyPixels(rect, pixels, rect.Width * 4, 0);
+            var bounds = Rect.Empty;
+            for (int i = 0; i < pixels.Length; i += 4)
+                if (pixels[i] - pixels[i + 1] > 90 && pixels[i + 2] - pixels[i + 1] > 90)
+                    bounds.Union(new Point(rect.X + i / 4 % rect.Width, rect.Y + i / 4 / rect.Width));
+            if (bounds.IsEmpty) throw new Exception($"No glyphs in {cell.Tag}");
+            return bounds;
+        }
+        for (int row = 0; row < 3; row++)
+        for (int col = 0; col < 3; col++)
+        {
+            var cell = table.Children.OfType<Border>().Single(b => Equals(b.Tag, (row, col)));
+            var preview = Ink(cell);
+            if (row == 2 && preview.Height < 40) throw new Exception("Cell did not wrap");
+            var start = GC.GetTotalAllocatedBytes(true);
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            table.FocusCell(row, col, 0);
+            await SettleMarkdownAsync(window, editor);
+            timer.Stop();
+            var bytes = GC.GetTotalAllocatedBytes(true) - start;
+            var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+            var edit = Ink(cell);
+            var shift = new[] { edit.Left - preview.Left, edit.Top - preview.Top, edit.Right - preview.Right, edit.Bottom - preview.Bottom };
+            Console.WriteLine($"CellInk,{row},{col},{timer.Elapsed.TotalMilliseconds:F3},{bytes},{visible},{string.Join(",", shift)}");
+            if (shift.Any(d => Math.Abs(d) > 1)) errors.Add($"{cell.Tag} {preview} -> {edit}");
+        }
+        if (editor.Text != source || errors.Count > 0) throw new Exception("Moving cell glyphs " + string.Join("; ", errors));
+    }
+
     private static async Task CheckTableMoveSelectionAsync(MainWindow window, string output)
     {
         var failures = new List<string>();
