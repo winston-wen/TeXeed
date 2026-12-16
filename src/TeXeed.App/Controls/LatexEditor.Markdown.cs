@@ -345,7 +345,21 @@ public sealed partial class LatexEditor
                 return _sourceFace;
             }
         }
-        private static readonly Typeface ReadingTypeface = new(ReadingFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        private static readonly Typeface ReadingTypeface = BodyTypeface();
+
+        // Preserve the same font fallback order and advances. Set the metrics
+        // on this document face only, so taller math and images can still grow.
+        private static Typeface BodyTypeface()
+        {
+            var family = new FontFamily
+            {
+                Baseline = MarkdownBaseline / AiChatTypography.FontSize,
+                LineSpacing = MarkdownLineHeight / AiChatTypography.FontSize
+            };
+            var target = ReadingFont.Source.Replace("./#", ReadingFont.BaseUri.AbsoluteUri + "#");
+            family.FamilyMaps.Add(new FontFamilyMap { Target = target });
+            return new Typeface(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        }
         private static readonly Typeface HeadingTypeface = new(ReadingFont, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         private static readonly Typeface CheckBoxTypeface = new("Segoe UI Symbol");
         private readonly LatexEditor _editor;
@@ -2297,6 +2311,14 @@ public sealed partial class LatexEditor
 
             public override int GetFirstInterestedOffset(int startOffset)
             {
+                var first = CurrentContext.VisualLine.FirstDocumentLine;
+                // Only a shared separator between prose rows needs extra height.
+                // Blocks reserve their own caret rows, including unfinished fences.
+                if (first.Length == 0 && startOffset == first.Offset && owner.Current &&
+                    first.PreviousLine is { Length: > 0 } previous && first.NextLine is { Length: > 0 } next &&
+                    owner.IsSeparator(first) &&
+                    owner._lines.GetValueOrDefault(previous) is not ({ Rich: not null } or { Code: true }) &&
+                    owner._lines.GetValueOrDefault(next) is not ({ Rich: not null } or { Code: true })) return startOffset;
                 if (_pieces != null && _offset == startOffset) return startOffset;
                 if (_rich is { } rich && rich.First.Offset == startOffset) return startOffset;
                 if (_rich is { RevealOnCaret: false } && startOffset == owner._document.TextLength) return startOffset;
@@ -2325,6 +2347,8 @@ public sealed partial class LatexEditor
 
             public override VisualLineElement? ConstructElement(int offset)
             {
+                if (CurrentContext.VisualLine.FirstDocumentLine.Length == 0)
+                    return new OutsideRow(paragraphGap: true);
                 if (_rich is { } rich && offset == rich.First.Offset)
                 {
                     var element = owner.RenderRich(rich);
@@ -2388,7 +2412,7 @@ public sealed partial class LatexEditor
                     var rows = visual.TextLines;
                     var em = TextRunProperties.FontRenderingEmSize;
                     // Code-only rows have a shorter ascent than mixed prose.
-                    double Center(TextLine line) => line.Baseline - Math.Min(em * .45, line.Height * .285);
+                    double Center(TextLine line) => line.Baseline - Math.Min(em * (grid ? .46 : .42), line.Height * .285);
                     for (int i = 0; i < rows.Count; i++)
                     {
                         var row = rows[i];
@@ -2401,7 +2425,7 @@ public sealed partial class LatexEditor
                             // Keep a two-DIP gap centered between adjacent rows,
                             // even when only one of them contains Chinese prose.
                             var center = Center(row);
-                            var half = em * .68;
+                            var half = em * (2.0 / 3);
                             var top = center - half;
                             var bottom = center + half;
                             if (i > 0)
@@ -2451,7 +2475,11 @@ public sealed partial class LatexEditor
 
             public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context)
             {
-                if (!grid) return base.CreateTextRun(startVisualColumn, context);
+                if (!grid)
+                {
+                    TextRunProperties.SetBaselineAlignment(BaselineAlignment.Center);
+                    return base.CreateTextRun(startVisualColumn, context);
+                }
                 _text ??= ParentVisualLine.Document.GetText(ParentVisualLine.StartOffset + RelativeTextOffset, DocumentLength);
                 var index = startVisualColumn - VisualColumn;
                 var count = System.Globalization.StringInfo.GetNextTextElementLength(_text, index);
@@ -2464,7 +2492,7 @@ public sealed partial class LatexEditor
 
         // The file ends at the block's closing delimiter. Reserve the next
         // baseline without inserting a newline or moving any existing row.
-        private sealed class OutsideRow() : VisualLineElement(1, 0)
+        private sealed class OutsideRow(bool paragraphGap = false) : VisualLineElement(1, 0)
         {
             private static readonly (double Height, double Baseline) Metrics = MeasureText();
 
@@ -2480,10 +2508,10 @@ public sealed partial class LatexEditor
             {
                 TextRunProperties.SetTypeface(ReadingTypeface);
                 TextRunProperties.SetFontRenderingEmSize(AiChatTypography.FontSize);
-                return new OutsideRun(TextRunProperties, context.TextView);
+                return new OutsideRun(TextRunProperties, context.TextView, paragraphGap);
             }
 
-            private sealed class OutsideRun(TextRunProperties properties, TextView view) : TextEmbeddedObject
+            private sealed class OutsideRun(TextRunProperties properties, TextView view, bool paragraphGap) : TextEmbeddedObject
             {
                 public override LineBreakCondition BreakBefore => LineBreakCondition.BreakAlways;
                 public override LineBreakCondition BreakAfter => LineBreakCondition.BreakRestrained;
@@ -2493,6 +2521,7 @@ public sealed partial class LatexEditor
                 public override TextRunProperties Properties => properties;
                 public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth)
                 {
+                    if (paragraphGap) return new(0, 24, 17);
                     var gap = view.DefaultLineHeight;
                     return new(Math.Max(1, view.ActualWidth - 1), gap + Metrics.Height, gap + Metrics.Baseline);
                 }

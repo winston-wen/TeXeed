@@ -211,6 +211,8 @@ public sealed partial class LatexEditor
         }
     }
 
+    private const double MarkdownLineHeight = 27, MarkdownBaseline = 20;
+
     internal sealed class FixedGridRun : TextEmbeddedObject
     {
         private readonly GridGlyph? _glyph;
@@ -279,13 +281,22 @@ public sealed partial class LatexEditor
         public override CharacterBufferReference CharacterBufferReference => new();
         public override int Length => _length;
         public override TextRunProperties Properties => _properties;
-        public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth) => new(_width, _height, _baseline);
-        public override Rect ComputeBoundingBox(bool rightToLeft, bool sideways) => new(0, -_baseline, _width, _height);
+        // Keep the original glyph metrics for drawing. Only the outer Markdown
+        // row takes the additional leading, including rows made entirely of code.
+        internal TextEmbeddedObjectMetrics GlyphMetrics => new(_width, _height, _baseline);
+        private double Lift => _inlineCode ? _properties.FontRenderingEmSize * (2d / 15) : 0;
+        public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth)
+        {
+            if (!_inlineCode) return GlyphMetrics;
+            var baseline = Math.Max(MarkdownBaseline, _baseline + Lift);
+            return new(_width, baseline + Math.Max(MarkdownLineHeight - MarkdownBaseline, _height - _baseline - Lift), baseline);
+        }
+        public override Rect ComputeBoundingBox(bool rightToLeft, bool sideways) => new(0, -_baseline - Lift, _width, _height);
 
         public override void Draw(DrawingContext drawingContext, Point origin, bool rightToLeft, bool sideways)
         {
             if (_glyph is null) return;
-            drawingContext.PushTransform(new TranslateTransform(origin.X, origin.Y - _baseline));
+            drawingContext.PushTransform(new TranslateTransform(origin.X, origin.Y - _baseline - Lift));
             if (_sprite is ImageSource image) DrawSprite(drawingContext, image);
             else drawingContext.DrawDrawing((_sprite as PendingSprite)?.Drawing ?? _glyph.Drawing);
             drawingContext.Pop();

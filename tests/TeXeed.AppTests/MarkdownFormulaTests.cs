@@ -8,6 +8,39 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 internal static partial class Program
 {
+    private static async Task CheckProseSpacingAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        const string chinese = "在同一段里，正文应当顺着栏宽自然折行。看完这一行再往下读，仍然能找到上一句说到的地方。";
+        const string latin = "A second line keeps the same font and leaves room for the next sentence. ";
+        const string mixed = "正文包含 `example(x)` 和 **加粗文字**，相邻的行应该容易分辨。";
+        var source = string.Join("\n\n", new[] { chinese, latin, mixed, chinese, mixed }.Select(x => x + x + x));
+        editor.Text = source;
+        editor.CaretOffset = 0;
+        editor.ScrollToHome();
+        var view = editor.TextArea.TextView;
+        await SettleMarkdownAsync(window, editor);
+        for (int i = 0; i < 12; i++)
+        {
+            var before = GC.GetTotalAllocatedBytes(true);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            view.Redraw();
+            await SettleMarkdownAsync(window, editor);
+            watch.Stop();
+            var bytes = GC.GetTotalAllocatedBytes(true) - before;
+            var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+            Console.WriteLine($"ProseSpacing,{i},{watch.Elapsed.TotalMilliseconds:F3},{bytes},{visible}");
+        }
+        Capture(window, Path.Combine(output, "prose-spacing.png"));
+        for (var number = 1; number <= 5; number++)
+        {
+            var line = view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(number));
+            var gap = number % 2 == 0;
+            if (!gap && line.TextLines.Count < 2 || line.TextLines.Any(row => Math.Abs(row.Height - (gap ? 24 : 27)) > .1))
+                throw new Exception($"Unexpected Markdown line spacing on line {number}: {line.Height}");
+        }
+        if (editor.Text != source) throw new Exception("Paragraph spacing changed source");
+    }
+
     private static async Task CheckInlineCodeFrameAsync(MainWindow window, LatexEditor editor, string output)
     {
         const string example = "正文`x`，调用`example(x)`和``a`b``。";
@@ -1270,6 +1303,7 @@ internal static partial class Program
         await CheckColdDragAsync(window, editor);
         await CheckRepeatPanAsync(window, editor);
         await CheckLongMarkdownOutlineAsync(window, editor, output);
+        await CheckProseSpacingAsync(window, editor, output);
         await CheckInlineCodeFrameAsync(window, editor, output);
         await CheckDenseInlineAsync(window, editor, output);
         await CheckMarkdownCodeMenuAsync(window, editor, output);
@@ -1298,7 +1332,10 @@ internal static partial class Program
         var props = runs[0].Properties;
         var reference = new System.Windows.Media.FormattedText(token, props.CultureInfo, FlowDirection.LeftToRight,
             props.Typeface, props.FontRenderingEmSize, props.ForegroundBrush, System.Windows.Media.VisualTreeHelper.GetDpi(view).PixelsPerDip);
-        var metrics = runs.Select(run => run.Format(view.ActualWidth)).ToArray();
+        var metrics = runs.Cast<LatexEditor.FixedGridRun>().Select(run => run.GlyphMetrics).ToArray();
+        if (runs.Any(run => Math.Abs(run.Format(view.ActualWidth).Height - 27) > .05 ||
+                            Math.Abs(run.Format(view.ActualWidth).Baseline - 20) > .05))
+            throw new Exception("Wrapped Markdown code lost the body line height");
         var baselineError = metrics.Max(m => Math.Abs(m.Baseline - reference.Baseline));
         var heightError = metrics.Max(m => Math.Abs(m.Height - reference.Height));
         Console.WriteLine($"Inline grid reference {reference.Baseline:F3}/{reference.Height:F3}, max deviations {baselineError:F3}/{heightError:F3} DIP");
