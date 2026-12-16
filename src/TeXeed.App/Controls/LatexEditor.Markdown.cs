@@ -115,7 +115,8 @@ public sealed partial class LatexEditor
                 e.Handled = true;
                 return;
             }
-            if (_markdown?.TryListKey(e.Key, Keyboard.Modifiers) == true)
+            if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && _markdown?.TryListBlockEnter() == true ||
+                _markdown?.TryListKey(e.Key, Keyboard.Modifiers) == true)
             {
                 e.Handled = true;
                 return;
@@ -305,14 +306,16 @@ public sealed partial class LatexEditor
             {
                 if (block.Span.Start > line.EndOffset) break;
                 if (block.Span.End < line.Offset) continue;
-                if (quotePrefix > 0 && block is Markdig.Syntax.QuoteBlock quote) return CanComplete(quote);
+                if (quotePrefix > 0 && block is Markdig.Syntax.ContainerBlock nested &&
+                    block is Markdig.Syntax.QuoteBlock or Markdig.Syntax.ListBlock or Markdig.Syntax.ListItemBlock)
+                    return CanComplete(nested);
                 return block is Markdig.Syntax.ParagraphBlock;
             }
             return true;
         }
         if (!CanComplete(blocks)) return false;
         var newline = TextUtilities.GetNewLineFromDocument(Document, line.LineNumber);
-        var next = newline + prefix;
+        var next = newline + MarkdownBlockContainer.Continue(prefix);
         Document.Insert(offset, next + next + (line.Length == column ? close : ""));
         CaretOffset = offset + next.Length;
         TextArea.Caret.BringCaretToView();
@@ -471,7 +474,7 @@ public sealed partial class LatexEditor
             if (_lines.GetValueOrDefault(line) is { Code: true } or { Rich: not null }) return;
             if (prefixLength > 5 && !IsContainerStart(_document.GetCharAt(line.Offset))) return;
             var prefix = _document.GetText(line.Offset, prefixLength).AsSpan();
-            prefix = prefix[MarkdownFenceContainer.PrefixLength(prefix)..];
+            prefix = prefix[MarkdownBlockContainer.PrefixLength(prefix)..];
             if (prefix.Length <= 2 && !prefix.ContainsAnyExcept(input[0]) &&
                 input.Length >= 3 - prefix.Length && !input.AsSpan(0, 3 - prefix.Length).ContainsAnyExcept(input[0]) &&
                 input.AsSpan().IndexOfAny('\r', '\n') < 0)
@@ -506,7 +509,7 @@ public sealed partial class LatexEditor
 
         private static bool IsFenceHeader(ReadOnlySpan<char> text)
         {
-            var header = text[MarkdownFenceContainer.PrefixLength(text)..];
+            var header = text[MarkdownBlockContainer.PrefixLength(text)..];
             return header.StartsWith("```") || header.StartsWith("~~~");
         }
 
@@ -556,7 +559,7 @@ public sealed partial class LatexEditor
                 drafts[i] = default;
                 if (draft.Offset <= closedThrough || draft.Offset == except || draft.Offset + draft.Length > text.Length) continue;
                 var line = text.AsSpan(draft.Offset, draft.Length);
-                var prefix = MarkdownFenceContainer.PrefixLength(line);
+                var prefix = MarkdownBlockContainer.PrefixLength(line);
                 var header = line[prefix..];
                 if (header.Length < 3 || header[0] is not ('`' or '~')) continue;
                 var count = header.Length - header.TrimStart(header[0]).Length;
@@ -566,7 +569,7 @@ public sealed partial class LatexEditor
                 bool closed = false;
                 foreach (var row in between.EnumerateLines())
                 {
-                    int indent = MarkdownFenceContainer.PrefixLength(row);
+                    int indent = MarkdownBlockContainer.PrefixLength(row);
                     var candidate = row[indent..];
                     if (indent > prefix + 3 || candidate.Length < count || candidate[0] != header[0] ||
                         row[..indent].Count('>') != line[..prefix].Count('>') ||
@@ -1301,7 +1304,7 @@ public sealed partial class LatexEditor
         private double BlockIndent(MarkdownBlockDecoration decoration) =>
             decoration.Container is { } container
                 ? (container.Quotes > 0 ? _lineLayout.Width(container.Quotes) : 0)
-                    + VisualSize * Math.Max(0, container.Continuation.Length - 2 * container.Quotes)
+                    + VisualSize * 2 * container.ListDepth
                 : decoration is { Kind: MarkdownBlockKind.Table or MarkdownBlockKind.Math or MarkdownBlockKind.Image, Level: > 0 }
                 ? _lineLayout.Width(decoration.Level) : 0;
 
@@ -1407,8 +1410,8 @@ public sealed partial class LatexEditor
                 }
             };
             preview = decoration.Kind == MarkdownBlockKind.Math && block.First.NextLine is { } body
-                ? EditableObject(content, body, _lines.GetValueOrDefault(body)?.QuotePrefix ?? 0, width)
-                : EditableObject(content, block.First, decoration.Start - block.LayoutStart, width);
+                ? EditableObject(content, body, decoration.Container?.PrefixAt(1) ?? _lines.GetValueOrDefault(body)?.QuotePrefix ?? 0, width)
+                : EditableObject(content, block.First, decoration.Container?.PrefixAt(0) ?? decoration.Start - block.LayoutStart, width);
             if (previewLeft > 0) preview.Margin = new Thickness(previewLeft, 0, 0, 0);
             if (decoration.Kind == MarkdownBlockKind.Image)
             {
@@ -1542,7 +1545,7 @@ public sealed partial class LatexEditor
             var first = _document.GetCharAt(line.Offset);
             if (first is not ('`' or '~') && !IsContainerStart(first)) return false;
             var header = _document.GetText(line.Offset, offset - line.Offset);
-            var marker = line.Offset + MarkdownFenceContainer.PrefixLength(header);
+            var marker = line.Offset + MarkdownBlockContainer.PrefixLength(header);
             if (offset - marker < 3 || _document.GetCharAt(marker) is not ('`' or '~')) return false;
             // Validate the current keystroke, including its container context. For a
             // new opener the later blocks cannot supply its closing delimiter.
@@ -1563,7 +1566,7 @@ public sealed partial class LatexEditor
             var fence = Find(blocks);
             if (fence is not { ClosingFencedCharCount: 0, OpeningFencedCharCount: >= 3 }) return false;
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
-            var indent = MarkdownFenceContainer.Continue(header.AsSpan(0, marker - line.Offset));
+            var indent = MarkdownBlockContainer.Continue(header.AsSpan(0, marker - line.Offset));
             var continuation = fence.Parent is Markdig.Syntax.MarkdownDocument ? "" : indent;
             var suffix = newline + continuation + newline + indent + new string(fence.FencedChar, fence.OpeningFencedCharCount);
             if (split) suffix += newline + continuation;
@@ -1579,6 +1582,28 @@ public sealed partial class LatexEditor
             return true;
         }
 
+        internal bool TryListBlockEnter()
+        {
+            if (!Current || _editor.IsReadOnly || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
+            var offset = _editor.CaretOffset;
+            var line = _document.GetLineByOffset(offset);
+            var info = _lines.GetValueOrDefault(line);
+            if (info?.Rich is { Decoration.Kind: MarkdownBlockKind.Math, Decoration.Container: { } container } math &&
+                (line != math.Last || offset < line.EndOffset))
+            {
+                var insert = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber) + container.Continuation;
+                _document.Insert(offset, insert);
+                _editor.CaretOffset = offset + insert.Length;
+                return true;
+            }
+            if (info is not { ListDepth: > 0, Rich: null, Code: false }) return false;
+            var text = _document.GetText(line);
+            var length = MarkdownBlockContainer.PrefixLength(text);
+            if (length == 0) return false;
+            return _editor.TryCompleteMarkdownDisplay(length) ||
+                text.AsSpan(length).StartsWith("|") && TryInsertTable(Key.Enter, ModifierKeys.None);
+        }
+
         internal bool TryInsertTable(Key key, ModifierKeys modifiers)
         {
             var dialog = key == Key.T && modifiers == ModifierKeys.Control;
@@ -1586,14 +1611,16 @@ public sealed partial class LatexEditor
             if (!Current || _editor.IsReadOnly || _editor.SelectionLength != 0) return false;
             var offset = _editor.CaretOffset;
             var line = _document.GetLineByOffset(offset);
-            if (_lines.GetValueOrDefault(line) is { Code: true } or { Rich: not null }) return false;
+            var info = _lines.GetValueOrDefault(line);
+            if (info is { Code: true } or { Rich: not null }) return false;
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
+            var prefixLength = info is { ListDepth: > 0 }
+                ? MarkdownBlockContainer.PrefixLength(_document.GetText(line)) : info?.QuotePrefix ?? 0;
             if (!dialog)
             {
-                var quoteLength = _lines.GetValueOrDefault(line)?.QuotePrefix ?? 0;
-                if (offset != line.EndOffset || line.Length - quoteLength < 3 ||
-                    _document.GetCharAt(line.Offset + quoteLength) != '|') return false;
-                var header = _document.GetText(line.Offset + quoteLength, line.Length - quoteLength);
+                if (offset != line.EndOffset || line.Length - prefixLength < 3 ||
+                    _document.GetCharAt(line.Offset + prefixLength) != '|') return false;
+                var header = _document.GetText(line.Offset + prefixLength, line.Length - prefixLength);
                 if (!header.EndsWith('|')) return false;
                 var count = 0;
                 var escaped = false;
@@ -1607,10 +1634,10 @@ public sealed partial class LatexEditor
                 var markdown = header + blank[blank.IndexOf(newline, StringComparison.Ordinal)..];
                 if (MarkdownTableLayout.Parse(markdown) is not { } layout || layout.Columns.Count != count ||
                     layout.Rows[0].SourceCellCount != count) return false;
-                if (quoteLength > 0)
+                if (prefixLength > 0)
                 {
-                    var marker = _document.GetText(line.Offset, quoteLength);
-                    markdown = marker + markdown.Replace(newline, newline + marker);
+                    var marker = _document.GetText(line.Offset, prefixLength);
+                    markdown = marker + markdown.Replace(newline, newline + MarkdownBlockContainer.Continue(marker));
                 }
                 ApplyTableChange(line.Offset, line.Length, new(markdown, 1, 0));
                 return true;
@@ -1621,11 +1648,11 @@ public sealed partial class LatexEditor
                 var prefix = offset == line.Offset ? "" : newline + newline;
                 var suffix = offset == line.EndOffset ? "" : newline + newline;
                 var table = MarkdownTableLayout.EmptyTable(size.Rows, size.Columns, newline);
-                if (_lines.GetValueOrDefault(line) is { QuotePrefix: > 0 } quote && offset >= line.Offset + quote.QuotePrefix)
+                if (prefixLength > 0 && offset >= line.Offset + prefixLength)
                 {
-                    var marker = _document.GetText(line.Offset, quote.QuotePrefix);
+                    var marker = MarkdownBlockContainer.Continue(_document.GetText(line.Offset, prefixLength));
                     var separator = newline + marker.TrimEnd() + newline;
-                    prefix = offset == line.Offset + quote.QuotePrefix ? "" : separator + marker;
+                    prefix = offset == line.Offset + prefixLength ? "" : separator + marker;
                     if (suffix.Length > 0) suffix = separator + marker;
                     table = table.Replace(newline, newline + marker);
                 }
@@ -1883,17 +1910,20 @@ public sealed partial class LatexEditor
                 _lines.GetValueOrDefault(anchor.First)?.Rich is not { } block || block.Source != source) return;
             int length = block.Decoration.Level == 0 ? source.Length : block.Last.EndOffset - block.First.Offset;
             if (block.Decoration.Level > 0 && change.Markdown.Length > 0)
-                change = change with { Markdown = RestoreQuotePrefixes(block, change.Markdown) };
+                change = change with { Markdown = RestoreTablePrefixes(block, change.Markdown) };
             ApplyTableChange(block.First.Offset, length, change);
         }
 
-        private string RestoreQuotePrefixes(RichBlock block, string body)
+        private int TablePrefix(RichBlock block, DocumentLine row) =>
+            block.Decoration.Container?.PrefixAt(row.LineNumber - block.First.LineNumber) ?? _lines[row].QuotePrefix;
+
+        private string RestoreTablePrefixes(RichBlock block, string body)
         {
             var result = new System.Text.StringBuilder();
             var row = block.First;
             for (int i = 0; i < body.Length;)
             {
-                var prefix = _lines[row].QuotePrefix;
+                var prefix = TablePrefix(block, row);
                 result.Append(_document.GetText(row.Offset, prefix));
                 var end = body.IndexOf('\n', i);
                 int next = end < 0 ? body.Length : end + 1;
@@ -1958,7 +1988,7 @@ public sealed partial class LatexEditor
                     {
                         var preceding = source.AsSpan(0, edit.Start);
                         var row = _document.GetLineByNumber(block.First.LineNumber + preceding.Count('\n'));
-                        offset = row.Offset + _lines[row].QuotePrefix + edit.Start - preceding.LastIndexOf('\n') - 1;
+                        offset = row.Offset + TablePrefix(block, row) + edit.Start - preceding.LastIndexOf('\n') - 1;
                     }
                     _document.Replace(offset, edit.Length, edit.Text);
                 }
@@ -2656,6 +2686,8 @@ public sealed partial class LatexEditor
                 }
                 static bool CanReuse(RichBlock oldBlock, RichBlock next)
                 {
+                    if (next.Decoration.Container?.Continuation != oldBlock.Decoration.Container?.Continuation ||
+                        next.Decoration.Container?.ListDepth != oldBlock.Decoration.Container?.ListDepth) return false;
                     if (next.Decoration.Kind == MarkdownBlockKind.Table) return oldBlock.Decoration.Level == next.Decoration.Level;
                     if (next.Decoration.Kind == MarkdownBlockKind.Code) return true;
                     if (oldBlock.Decoration.Value != next.Decoration.Value) return false;

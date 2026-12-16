@@ -2,18 +2,21 @@ using System.Text;
 
 namespace TeXeed.App.Controls;
 
-// Offsets in the code editor exclude Markdown container prefixes. Each row
+// Embedded blocks exclude Markdown container prefixes. Each row
 // keeps its own offset because ">x" and "> x" may occur in the same block.
-internal sealed class MarkdownFenceContainer
+internal sealed class MarkdownBlockContainer
 {
     private readonly List<(int Start, int Removed)> _rows = [];
     internal string Source { get; }
     internal string Continuation { get; }
     internal string Label { get; }
     internal int Quotes { get; }
+    internal int ListDepth { get; }
+    internal int PrefixAt(int row) => _rows[row].Removed - (row == 0 ? 0 : _rows[row - 1].Removed);
 
-    internal MarkdownFenceContainer(ReadOnlySpan<char> block, int opening)
+    internal MarkdownBlockContainer(ReadOnlySpan<char> block, int opening, int listDepth = 0)
     {
+        ListDepth = listDepth;
         var prefix = block[..opening];
         Continuation = Continue(prefix);
         Quotes = prefix.Count('>');

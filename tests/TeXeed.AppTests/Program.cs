@@ -166,6 +166,7 @@ internal static partial class Program
                         await CheckLateMarkdownMathAsync(window, output);
                         await CheckReferenceParagraphAsync(window, output);
                         await CheckQuotedMathAsync(window, output);
+                        await CheckListBlocksAsync(window, output);
                     }
                     await CloseAndObserveAsync(window, "Markdown formulas"); result = 0; return;
                 }

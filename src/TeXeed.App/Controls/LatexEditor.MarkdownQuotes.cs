@@ -156,7 +156,8 @@ public sealed partial class LatexEditor
                 base.StartGeneration(context);
                 _line = owner.Current ? owner._lines.GetValueOrDefault(context.VisualLine.FirstDocumentLine) : null;
                 _indentPending = _line is { QuoteDepth: > 0, Rich: null } or { CodeLine: > 0 } ||
-                    _line is { QuoteDepth: > 0, Rich: { } rich } && rich.RevealedAt(owner._caretLine?.Rich);
+                    _line?.Rich is { } rich && (_line.QuoteDepth > 0 || rich.Decoration.Container != null) &&
+                    rich.RevealedAt(owner._caretLine?.Rich);
                 _imageIndex = _line is { Rich: null } && _line == owner._caretLine ? 0 : -1;
             }
 
@@ -182,6 +183,9 @@ public sealed partial class LatexEditor
                 if (offset != line.Line.Offset)
                     return new InlineObjectElement(0, owner.RenderInline(line, line.Inlines[_imageIndex++]));
                 _indentPending = false;
+                if (line.Rich is { Decoration.Container: { } container } block)
+                    return new Indent(container.PrefixAt(line.Line.LineNumber - block.First.LineNumber),
+                        owner.BlockIndent(block.Decoration), 0);
                 double width = line.QuoteDepth == 0 ? 0 : Width(line.QuoteDepth);
                 if (line.CodeLine > 0)
                 {

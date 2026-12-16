@@ -22,7 +22,7 @@ internal readonly record struct MarkdownInlineDecoration(int Start, int Length, 
 }
 
 internal readonly record struct MarkdownBlockDecoration(int Start, int Length, MarkdownBlockKind Kind,
-    int Level = 0, string? Value = null, string? EquationTag = null, bool OpenFence = false, bool Fenced = false, int PreviousListColumn = 0, MarkdownFenceContainer? Container = null)
+    int Level = 0, string? Value = null, string? EquationTag = null, bool OpenFence = false, bool Fenced = false, int PreviousListColumn = 0, MarkdownBlockContainer? Container = null)
 {
     internal int End => Start + Length;
 }
@@ -206,6 +206,10 @@ internal sealed class MarkdownDocumentLayout
             if (!TryBounds(block.Span, out var start, out var end)) return;
             switch (block)
             {
+                case MdTable listTable when ListDepth(listTable) > 0:
+                    start = ListTableStart(listTable, start);
+                    TryListBlock(listTable, start, TableEnd(listTable, start, start), MarkdownBlockKind.Table);
+                    return;
                 case MdTable table:
                     if (topLevel && TryLineRange(start, TableEnd(table, start, end), out var tableStart, out var tableEnd))
                         AddBlock(tableStart, tableEnd, MarkdownBlockKind.Table);
@@ -214,12 +218,17 @@ internal sealed class MarkdownDocumentLayout
                     // Table cells keep their source markers when the table cannot be rendered as a unit.
                     return;
                 case DocumentFormulaBlock math:
-                    if (math.QuotedBody is { } body && math.ContentEnd > math.ContentStart)
-                        AddBlock(LineStart(start), LineEnd(end), MarkdownBlockKind.Math, math.QuoteDepth, body.ToString().Trim());
+                    if (math.ContainerBody is { } body && math.ContentEnd > math.ContentStart && ListDepth(math) > 0)
+                        TryListBlock(math, start, LineEnd(end), MarkdownBlockKind.Math, body.ToString().Trim());
+                    else if (math.ContainerBody is { } quotedBody && math.ContentEnd > math.ContentStart)
+                        AddBlock(LineStart(start), LineEnd(end), MarkdownBlockKind.Math, math.QuoteDepth, quotedBody.ToString().Trim());
                     else if (topLevel && math.ContentEnd > math.ContentStart &&
                         TryLineRange(start, end, out var mathStart, out var mathEnd))
                         AddBlock(mathStart, mathEnd, MarkdownBlockKind.Math,
                             value: source[math.ContentStart..math.ContentEnd].Trim());
+                    return;
+                case ParagraphBlock item when item.Parent is ListItemBlock or QuoteBlock && ListDepth(item) > 0 &&
+                    TryListParagraph(item, start, end):
                     return;
                 case ParagraphBlock { Parent: QuoteBlock } quoted when source.AsSpan(start, end - start).Contains('|') &&
                     TryQuotedTable(quoted, start, LineEnd(end)):
@@ -261,6 +270,43 @@ internal sealed class MarkdownDocumentLayout
                 foreach (var child in container) Add(child);
             if (block is LeafBlock { Inline: { } inlines })
                 AddChildren(inlines);
+        }
+
+        private static int ListDepth(Block block)
+        {
+            int depth = 0;
+            for (var parent = block.Parent; parent != null; parent = parent.Parent)
+                if (parent is ListItemBlock) depth++;
+            return depth;
+        }
+
+        private bool TryListParagraph(ParagraphBlock paragraph, int start, int end)
+        {
+            var last = LineEnd(end);
+            if (FirstContent(paragraph) is LinkInline { IsImage: true, Url.Length: > 0 } image &&
+                HasImageTarget(image) && TryInlineBounds(image.Span, out int left, out int right) &&
+                left >= start && SkipSpace(start, left) == left && SkipSpace(right, last) == last)
+                return TryListBlock(paragraph, left, last, MarkdownBlockKind.Image, image.Url);
+            return source.AsSpan(start, end - start).Contains('|') &&
+                TryListBlock(paragraph, start, last, MarkdownBlockKind.Table);
+        }
+
+        private bool TryListBlock(Block block, int start, int end, MarkdownBlockKind kind, string? value = null)
+        {
+            var first = LineStart(start);
+            var raw = source.AsSpan(first, end - first);
+            var opening = MarkdownBlockContainer.PrefixLength(raw);
+            if (opening == 0 || opening >= raw.Length) return false;
+            var depth = ListDepth(block);
+            var container = new MarkdownBlockContainer(raw, opening, depth);
+            if (kind == MarkdownBlockKind.Table)
+            {
+                if (MarkdownTableLayout.Parse(container.Source) is not { } layout ||
+                    block is ParagraphBlock && layout.Rows.Count != 1) return false;
+                value = container.Source;
+            }
+            _blocks.Add(new(first, end - first, kind, depth, value, Container: container));
+            return true;
         }
 
         private bool TryRichParagraph(ParagraphBlock paragraph, int start, int end)
@@ -417,7 +463,7 @@ internal sealed class MarkdownDocumentLayout
             int first = LineStart(start);
             int last = LineEnd(end);
             var open = fence.ClosingFencedCharCount == 0;
-            var container = open ? null : new MarkdownFenceContainer(source.AsSpan(first, last - first), start - first);
+            var container = open ? null : new MarkdownBlockContainer(source.AsSpan(first, last - first), start - first, ListDepth(fence));
             _blocks.Add(new(first, last - first, MarkdownBlockKind.Code, fence.OpeningFencedCharCount, fence.Info,
                 OpenFence: open, Fenced: true, Container: container));
         }
@@ -620,6 +666,24 @@ internal sealed class MarkdownDocumentLayout
                 block is ParagraphBlock && layout.Rows.Count != 1) return false;
             AddBlock(first, end, MarkdownBlockKind.Table, depth, stripped);
             return true;
+        }
+
+        private int ListTableStart(MdTable listTable, int start)
+        {
+            var first = LineStart(start);
+            // An empty list table header can leave Markdig pointing at
+            // the divider. Recover only an immediately preceding empty row.
+            if (listTable.Count > 0 && listTable[0].Span.End < 0 && first > 0)
+            {
+                var previousEnd = first - 1;
+                if (previousEnd > 0 && source[previousEnd] == '\n' && source[previousEnd - 1] == '\r') previousEnd--;
+                var previous = LineStart(previousEnd);
+                var row = source.AsSpan(previous, previousEnd - previous);
+                var header = row[MarkdownBlockContainer.PrefixLength(row)..];
+                if (header.Contains('|') && !header.ContainsAnyExcept(" |\t") &&
+                    source.AsSpan(first, LineEnd(start) - first).Contains('-')) start = previous;
+            }
+            return start;
         }
 
         private int TableEnd(MdTable table, int start, int end)

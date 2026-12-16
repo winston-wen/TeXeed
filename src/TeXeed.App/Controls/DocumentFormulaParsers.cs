@@ -53,7 +53,7 @@ internal sealed class DocumentFormulaInlineParser : InlineParser
 internal sealed class DocumentFormulaBlock(BlockParser parser, string close, int contentStart) : LeafBlock(parser)
 {
     public int QuoteDepth { get; init; }
-    public System.Text.StringBuilder? QuotedBody { get; init; }
+    public System.Text.StringBuilder? ContainerBody { get; init; }
     public string CloseMarker { get; } = close;
     public int ContentStart { get; } = contentStart;
     public int ContentEnd { get; set; }
@@ -68,7 +68,13 @@ internal sealed class DocumentFormulaBlockParser : BlockParser
         if (processor.IsCodeIndent) return BlockState.None;
         int depth = 0;
         ContainerBlock? container = processor.CurrentContainer;
-        while (container is QuoteBlock) { depth++; container = container.Parent; }
+        int listWidth = 0;
+        while (container is QuoteBlock or ListItemBlock or ListBlock)
+        {
+            if (container is QuoteBlock) depth++;
+            if (container is ListItemBlock item) listWidth += item.ColumnWidth;
+            container = container.Parent;
+        }
         if (container is not MarkdownDocument) return BlockState.None;
         var line = processor.Line;
         var marker = line.AsSpan().TrimEnd();
@@ -89,13 +95,19 @@ internal sealed class DocumentFormulaBlockParser : BlockParser
                 if (trimmed[..prefix].Count('>') != depth) break;
                 trimmed = trimmed[prefix..];
             }
+            if (listWidth > 0 && !trimmed.IsEmpty)
+            {
+                var inner = trimmed.TrimStart();
+                if (trimmed.Length - inner.Length < listWidth) break;
+                trimmed = inner;
+            }
             if (trimmed.EndsWith(close)) { found = true; break; }
             if (trimmed.TrimStart().SequenceEqual(marker)) break;
         }
         if (!found) return BlockState.None;
         processor.NewBlocks.Push(new DocumentFormulaBlock(this, close, line.End + 1)
         {
-            QuoteDepth = depth, QuotedBody = depth > 0 ? new() : null,
+            QuoteDepth = depth, ContainerBody = depth > 0 || listWidth > 0 ? new() : null,
             Span = new SourceSpan(line.Start, line.End),
             Line = processor.LineIndex, Column = processor.Column
         });
@@ -108,8 +120,8 @@ internal sealed class DocumentFormulaBlockParser : BlockParser
         var line = processor.Line;
         var content = line.AsSpan().TrimEnd();
         var closes = content.EndsWith(formula.CloseMarker);
-        // Markdig has consumed this line's quote markers, including optional spaces.
-        if (formula.QuotedBody is { } body)
+        // Markdig has consumed this line's container prefixes, including optional spaces.
+        if (formula.ContainerBody is { } body)
             body.Append(closes ? content[..^formula.CloseMarker.Length] : line.AsSpan()).Append('\n');
         if (!closes) return BlockState.ContinueDiscard;
         formula.ContentEnd = line.Start + content.Length - formula.CloseMarker.Length;

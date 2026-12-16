@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Markdig.Syntax;
 
 namespace TeXeed.App.Controls;
 
@@ -25,7 +26,7 @@ internal static partial class MarkdownMathNotation
 
     internal static int FindEquation(string source, string key)
     {
-        foreach (var block in Markdig.Markdown.Parse(source, MarkdownDocumentLayout.Pipeline).OfType<DocumentFormulaBlock>())
+        foreach (var block in Markdig.Markdown.Parse(source, MarkdownDocumentLayout.Pipeline).Descendants<DocumentFormulaBlock>())
         {
             if (block.ContentEnd <= block.ContentStart) continue;
             foreach (Match match in Metadata().Matches(source[block.ContentStart..block.ContentEnd]))
