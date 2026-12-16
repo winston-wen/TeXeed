@@ -10,7 +10,9 @@ internal sealed partial class MarkdownCodeEditor
     protected override void OnPreviewTextInput(TextCompositionEventArgs e)
     {
         base.OnPreviewTextInput(e);
-        if (e.Handled || e.Text.Length != 1 || !Body.TextArea.IsKeyboardFocused || Body.IsReadOnly) return;
+        if (e.Handled || e.Text.Length == 0 || !Body.TextArea.IsKeyboardFocused || Body.IsReadOnly) return;
+        RevealAfterInput();
+        if (e.Text.Length != 1) return;
         var key = e.Text[0];
         if (key is not ('(' or '[' or '{' or ')' or ']' or '}' or '"' or '\'' or '`')) return;
         if (TryTypePair(key)) e.Handled = true;

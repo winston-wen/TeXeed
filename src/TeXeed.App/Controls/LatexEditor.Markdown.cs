@@ -1441,7 +1441,7 @@ public sealed partial class LatexEditor
                 preview = RecycleCode(block);
                 if (preview == null)
                 {
-                    var code = new MarkdownCodeEditor(block.First, block.Source, _editor.FontFamily, _editor.FontWeight,
+                    var code = new MarkdownCodeEditor(_view, block.First, block.Source, _editor.FontFamily, _editor.FontWeight,
                         _editor.FontSize, _editor.IsReadOnly, ReplaceCode, UndoTable, LeaveCode);
                     preview = new Border { Child = code, CornerRadius = new CornerRadius(9) };
                     preview.SetResourceReference(Border.BackgroundProperty, "PanelBackground");

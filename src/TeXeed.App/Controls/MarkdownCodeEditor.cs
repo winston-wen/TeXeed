@@ -1,10 +1,13 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Highlighting;
+using ICSharpCode.AvalonEdit.Rendering;
 
 namespace TeXeed.App.Controls;
 
@@ -99,10 +102,56 @@ internal sealed partial class MarkdownCodeEditor : DockPanel
         }
     }
 
-    internal MarkdownCodeEditor(DocumentLine anchor, string source, FontFamily font, FontWeight weight, double size, bool readOnly,
+    private readonly TextView _viewport;
+    private DispatcherOperation? _reveal;
+    private double _inputOffset;
+
+    // The full-height editor has no vertical scroll range of its own. Reveal
+    // the actual caret line after a key edit, never the entire embedded block.
+    private void RevealAfterInput()
+    {
+        if (_reveal != null || !Body.TextArea.IsKeyboardFocused || !IsVisible) return;
+        _inputOffset = _viewport.VerticalOffset;
+        _reveal = Dispatcher.InvokeAsync(RevealLine, DispatcherPriority.Loaded);
+    }
+
+    private void RevealLine()
+    {
+        _reveal = null;
+        var area = Body.TextArea;
+        if (!area.IsKeyboardFocused || !IsVisible || !_viewport.IsAncestorOf(this) ||
+            _inputOffset != _viewport.VerticalOffset || !area.TextView.VisualLinesValid) return;
+        var view = area.TextView;
+        var line = view.GetVisualLine(area.Caret.Line);
+        if (line == null) return;
+        // Direct replacements (pairing and newline) bypass AvalonEdit's
+        // normal horizontal caret reveal. Show the indentation on a new row.
+        var horizontal = (IScrollInfo)view;
+        if (horizontal.ExtentWidth > horizontal.ViewportWidth && horizontal.ViewportWidth > 0)
+        {
+            var x = view.GetVisualPosition(area.Caret.Position, VisualYPosition.LineMiddle).X;
+            var right = horizontal.ViewportWidth - 3;
+            var left = horizontal.HorizontalOffset;
+            if (x < left || x > left + right)
+            {
+                horizontal.SetHorizontalOffset(x < left ? Math.Max(0, x - right / 4) : x - right);
+                horizontal.ScrollOwner?.InvalidateScrollInfo();
+            }
+        }
+        var top = view.TranslatePoint(new Point(0, line.VisualTop - view.VerticalOffset), _viewport).Y;
+        var bottom = top + line.Height;
+        var delta = top < 0 ? top : Math.Max(0, bottom - _viewport.ActualHeight);
+        if (Math.Abs(delta) < .01) return;
+        var scroll = (IScrollInfo)_viewport;
+        scroll.SetVerticalOffset(_inputOffset + delta);
+        scroll.ScrollOwner?.InvalidateScrollInfo();
+    }
+
+    internal MarkdownCodeEditor(TextView viewport, DocumentLine anchor, string source, FontFamily font, FontWeight weight, double size, bool readOnly,
         Func<DocumentLine, string, int, int, string, bool> replace, Action<bool> undo, Action<DocumentLine, Key> exit)
     {
         Anchor = anchor;
+        _viewport = viewport;
         _undo = undo;
         Body.Loaded += (_, _) => SizeHorizontalBar(Body);
         static bool SizeHorizontalBar(DependencyObject node)
@@ -148,6 +197,8 @@ internal sealed partial class MarkdownCodeEditor : DockPanel
         ICSharpCode.AvalonEdit.Document.ITextSourceVersion? version = null;
         AddHandler(Mouse.PreviewMouseDownEvent, new MouseButtonEventHandler((_, e) =>
         {
+            _reveal?.Abort();
+            _reveal = null;
             if (e.ChangedButton == MouseButton.Left && e.RightButton == MouseButtonState.Released)
             {
                 selection = area.Selection;
@@ -166,7 +217,13 @@ internal sealed partial class MarkdownCodeEditor : DockPanel
         Sync(source);
         Body.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Back && Keyboard.Modifiers == ModifierKeys.None && RemoveEmptyPair())
+            if (e.Key is Key.Home or Key.End or Key.Left or Key.Right or Key.Up or Key.Down or Key.PageUp or Key.PageDown ||
+                !Body.IsReadOnly && (e.Key is Key.Enter or Key.Tab or Key.Back or Key.Delete ||
+                    Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.V or Key.X))
+                RevealAfterInput();
+            if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && InsertCodeLine())
+                e.Handled = true;
+            else if (e.Key == Key.Back && Keyboard.Modifiers == ModifierKeys.None && RemoveEmptyPair())
                 e.Handled = true;
             else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.A)
             {
