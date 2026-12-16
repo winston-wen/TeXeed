@@ -1137,6 +1137,7 @@ internal static partial class Program
         await CheckColdWheelFramesAsync(window, editor);
         await CheckColdDragAsync(window, editor);
         await CheckRepeatPanAsync(window, editor);
+        await CheckLongMarkdownOutlineAsync(window, editor, output);
         await CheckDenseInlineAsync(window, editor, output);
         await CheckMarkdownCodeMenuAsync(window, editor, output);
         await CheckMarkdownBlockReturnAsync(window, editor, output);

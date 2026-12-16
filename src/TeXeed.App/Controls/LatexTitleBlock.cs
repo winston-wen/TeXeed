@@ -22,9 +22,13 @@ public sealed class LatexTitleBlock : TextBlock
     private static void Rebuild(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
         var block = (LatexTitleBlock)target;
+        if (block.IsPlainText)
+        {
+            block.Text = block.Latex;
+            return;
+        }
         block.Inlines.Clear();
-        if (block.IsPlainText) block.Inlines.Add(new Run(block.Latex));
-        else Add(block.Inlines, LatexTitle.Parse(block.Latex), block.FontSize);
+        Add(block.Inlines, LatexTitle.Parse(block.Latex), block.FontSize);
     }
 
     private static void Add(InlineCollection inlines, IReadOnlyList<TitlePart> parts, double size)

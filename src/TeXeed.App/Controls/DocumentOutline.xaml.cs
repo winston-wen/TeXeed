@@ -190,6 +190,10 @@ public partial class DocumentOutline : UserControl
         if (!string.Equals(mainPath, _mainPath, StringComparison.OrdinalIgnoreCase))
         {
             _roots.Clear(); _nodes.Clear(); _filterFolds.Clear(); _mainPath = mainPath;
+            // Only realize Markdown headings around the viewport. Keep folds in the node model.
+            var virtualize = !JoinFiles && ProjectFile.IsMarkdownPath(mainPath);
+            VirtualizingPanel.SetIsVirtualizing(Tree, virtualize);
+            ScrollViewer.SetCanContentScroll(Tree, virtualize);
         }
         var next = new Dictionary<NodeKey, OutlineNode>();
         var occurrences = new Dictionary<(string Path, int Level, string Title), int>();
