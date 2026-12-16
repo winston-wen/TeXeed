@@ -115,6 +115,7 @@ if (!$Suite) {
                 Invoke-WpfCheck '--ai-heading-prompt-only' -Offscreen
             }
             Workspace {
+                Invoke-WpfCheck '--file-priority-only'
                 Invoke-WpfCheck '--ai-turn-fold-only'
                 Invoke-WpfCheck '--ai-source-link-only' -Offscreen
                 Invoke-WpfCheck '--mixed-dock-only'

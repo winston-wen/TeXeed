@@ -192,6 +192,7 @@ public partial class MainWindow : Window
             ResetDirectoryCatalog();
             RestoreSidebarOrder(iconOrder);
             _sidebarIndex = preparedIndex; _outlineIndex = null;
+            OutlineTree.ResetDocumentFolds();
             foreach (var sourceEditor in Editors) sourceEditor.ClearSession(); Preview.Clear();
             CloseWelcomeSettings(); Workspace.Visibility = Visibility.Visible; Welcome.Visibility = Visibility.Collapsed;
             Title = project.Name + " — TeXeed";
@@ -315,7 +316,7 @@ public partial class MainWindow : Window
             else { _liveTimer.Stop(); if (_settings.LivePreview) ScheduleLiveBuild(); }
         }
         if (compileEdit || wasDirty != isDirty) RefreshTabs();
-        if (file.Kind != ProjectFileKind.Markdown || _sidebar == "search" || _project.IsMarkdown && _sidebar == "outline")
+        if (file.Kind != ProjectFileKind.Markdown || _sidebar == "search" || _sidebar == "outline")
         { _indexTimer.Stop(); _indexTimer.Start(); }
         if (_changes.Count == 0) QueueExternalRefresh();
         Status(_changes.Count == 0 ? "已保存" : ProjectFile.IsMarkdownPath(file.Path) || _project.IsMarkdown ? "已修改 · Ctrl+S 保存"
@@ -639,6 +640,7 @@ public partial class MainWindow : Window
         if (_project == null) return;
         var files = CurrentFiles().ToArray(); var index = WithMarkdownOutline(_sidebarIndex.Update(files), files);
         foreach (var sourceEditor in Editors) sourceEditor.SetProjectFiles(files);
+        SidebarTitle.ContextMenu = _sidebar == "files" ? ExplorerFileMenu(_project.Root, directory: true) : null;
         SidebarTitle.ToolTip = (_sidebar == "files" ? _project.Root + "\n" : "") + $"{files.Length} 个依赖文件 · {index.Labels.Count} 个标签\n{index.Citations.Count} 条参考文献";
         if (_project.Warnings.Count > 0) SidebarTitle.ToolTip += "\n" + string.Join(Environment.NewLine, _project.Warnings);
         FileTree.Visibility = _sidebar == "files" ? Visibility.Visible : Visibility.Collapsed;
@@ -649,7 +651,7 @@ public partial class MainWindow : Window
         RefreshBookmarks(index);
         if (!ReferenceEquals(_outlineIndex, index))
         {
-            OutlineTree.Update(index.Outline, _project.MainPath, index.Todos);
+            OutlineTree.Update(index.Outline, _outlineDocument ?? _project.MainPath, _outlineDocument == null ? index.Todos : null);
             _outlineIndex = index;
         }
         OutlineTree.MarkCaret(Editor.CurrentLocation);

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,25 +18,64 @@ public partial class MainWindow
     private string? _explorerDragPath;
     private bool _suppressExplorerClick;
 
-    private ContextMenu ExplorerFileMenu(string path)
+    internal static ProcessStartInfo ExplorerSelection(string path) =>
+        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),
+            $"/select,\"{Path.GetFullPath(path)}\"") { UseShellExecute = false };
+
+    // A directory can contain thousands of rows. Resolve the invoking row
+    // each time a shared menu opens, independently of the selected document.
+    private ContextMenu? _folderMenu, _texMenu, _fileMenu;
+    private ContextMenu ExplorerFileMenu(string path, bool directory = false)
+    {
+        if (directory) return _folderMenu ??= CreateExplorerMenu(true, false);
+        if (Path.GetExtension(path).Equals(".tex", StringComparison.OrdinalIgnoreCase))
+            return _texMenu ??= CreateExplorerMenu(false, true);
+        return _fileMenu ??= CreateExplorerMenu(false, false);
+    }
+
+    private ContextMenu CreateExplorerMenu(bool directory, bool tex)
     {
         var menu = new ContextMenu();
-        if (Path.GetExtension(path).Equals(".tex", StringComparison.OrdinalIgnoreCase))
+        var reveal = new MenuItem { Header = "在资源管理器中显示" };
+        var path = "";
+        menu.Opened += (_, _) =>
+        {
+            path = menu.PlacementTarget switch
+            {
+                TreeViewItem row => (directory ? row.ToolTip : row.Tag) as string ?? "",
+                Button button => button.Tag as string ?? "",
+                _ when menu.PlacementTarget == SidebarTitle => _project?.Root ?? "",
+                _ => ""
+            };
+            reveal.Tag = path;
+            reveal.IsEnabled = Path.Exists(path);
+        };
+        reveal.Click += (_, _) =>
+        {
+            if (!Path.Exists(path)) { Status("文件或文件夹已不存在：" + path); return; }
+            try { Process.Start(ExplorerSelection(path))?.Dispose(); }
+            catch (Exception ex) { Error(ex); }
+        };
+        if (tex)
         {
             var openEntry = new MenuItem { Header = "作为主文件打开" };
             openEntry.Click += async (_, _) => await OpenProjectEntryAsync(path);
             menu.Items.Add(openEntry);
         }
-        var rename = new MenuItem { Header = "重命名" };
-        rename.Click += (_, _) => ShowExplorerRename(path);
-        var priority = new MenuItem();
-        priority.Click += async (_, _) => await SetPriorityFilesAsync([path], !_priorityFiles.Contains(path, StringComparer.OrdinalIgnoreCase));
-        menu.Items.Add(rename); menu.Items.Add(priority);
-        menu.Opened += (_, _) =>
+        if (!directory)
         {
-            rename.IsEnabled = priority.IsEnabled = File.Exists(path) && !_transitioning && !_closing;
-            priority.Header = _priorityFiles.Contains(path, StringComparer.OrdinalIgnoreCase) ? "取消优先显示" : "优先显示";
-        };
+            var rename = new MenuItem { Header = "重命名" };
+            rename.Click += (_, _) => ShowExplorerRename(path);
+            var priority = new MenuItem();
+            priority.Click += async (_, _) => await SetPriorityFilesAsync([path], !_priorityFiles.Contains(path, StringComparer.OrdinalIgnoreCase));
+            menu.Items.Add(rename); menu.Items.Add(priority);
+            menu.Opened += (_, _) =>
+            {
+                rename.IsEnabled = priority.IsEnabled = File.Exists(path) && !_transitioning && !_closing;
+                priority.Header = _priorityFiles.Contains(path, StringComparer.OrdinalIgnoreCase) ? "取消优先显示" : "优先显示";
+            };
+        }
+        menu.Items.Add(reveal);
         return menu;
     }
     private void RefreshPriorityFiles()

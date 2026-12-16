@@ -24,6 +24,14 @@ public partial class DocumentOutline : UserControl
     public int FilteredItemCount => _nodes.Values.Count(node => node.IsSearchVisible);
     private Dictionary<NodeKey, OutlineNode> _nodes = [];
     private string? _mainPath;
+    private readonly Dictionary<string, HashSet<NodeKey>> _documentFolds = new(StringComparer.OrdinalIgnoreCase);
+
+    internal void ResetDocumentFolds()
+    {
+        _documentFolds.Clear();
+        _mainPath = null;
+    }
+
     private (string Path, int FirstLine, int LastLine)? _visibleRange;
     private bool _updating;
     private SourceLocation? _caret;
@@ -187,8 +195,20 @@ public partial class DocumentOutline : UserControl
         _todos = todos ?? [];
         _updating = true;
         foreach (var node in _nodes.Values) node.PropertyChanged -= NodeChanged;
+        HashSet<NodeKey>? restore = null;
         if (!string.Equals(mainPath, _mainPath, StringComparison.OrdinalIgnoreCase))
         {
+            if (_mainPath != null && !JoinFiles)
+            {
+                foreach (var (key, node) in _nodes)
+                {
+                    if (node.IsExpanded || node.Children.Count == 0) continue;
+                    if (!_documentFolds.TryGetValue(_mainPath, out var folds))
+                        _documentFolds[_mainPath] = folds = [];
+                    folds.Add(key);
+                }
+            }
+            _documentFolds.Remove(mainPath, out restore);
             _roots.Clear(); _nodes.Clear(); _filterFolds.Clear(); _mainPath = mainPath;
             // Only realize Markdown headings around the viewport. Keep folds in the node model.
             var virtualize = !JoinFiles && ProjectFile.IsMarkdownPath(mainPath);
@@ -229,6 +249,7 @@ public partial class DocumentOutline : UserControl
             }
             while (parents.TryPeek(out var parent) && parent.Entry.Level >= entry.Level) parents.Pop();
             node.Update(entry, Path.GetDirectoryName(mainPath)!, parents.Count + 1);
+            if (restore?.Contains(key) == true) node.IsExpanded = false;
             next.Add(key, node); children[node] = [];
             parents.TryPeek(out var container);
             node.OutlineParent = container;

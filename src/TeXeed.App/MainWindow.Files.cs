@@ -250,7 +250,7 @@ public partial class MainWindow
                 {
                     Header = Path.GetFileName(entry.Path) + (entry.Path.Equals(_project.MainPath, StringComparison.OrdinalIgnoreCase) ? "  · 主文件" : ""),
                     HeaderTemplate = (DataTemplate)FileTree.FindResource("ProjectFileHeader"), Uid = id, Tag = entry.IsDirectory ? null : entry.Path,
-                    ToolTip = entry.Path
+                    ToolTip = entry.Path, ContextMenu = ExplorerFileMenu(entry.Path, entry.IsDirectory)
                 };
                 _fileNodeCache[id] = node;
                 if (entry.IsDirectory)
@@ -259,7 +259,6 @@ public partial class MainWindow
                     node.Expanded += (_, e) => { if (ReferenceEquals(e.OriginalSource, node)) { Populate(node); if (_catalogDirty) InvalidateDirectoryCatalog(); } };
                     if (_fileTreeFiltering || _fileTreeExpanded.GetValueOrDefault(id, false)) { Populate(node); node.IsExpanded = true; }
                 }
-                else node.ContextMenu = ExplorerFileMenu(entry.Path);
                 if (!entry.IsDirectory && string.Equals(entry.Path, selectedPath, StringComparison.OrdinalIgnoreCase)) node.IsSelected = true;
                 return node;
             }

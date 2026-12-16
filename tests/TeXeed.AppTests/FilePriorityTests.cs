@@ -17,15 +17,37 @@ internal static partial class Program
         var checks = 0; void Check(bool ok, string message) { checks++; if (!ok) throw new Exception(message); }
         var root = Path.Combine(output, "priority-project"); Directory.CreateDirectory(Path.Combine(root, ".texeed", "jobs"));
         var main = Path.Combine(root, "main.tex"); var note = Path.Combine(root, "notes.md"); var extra = Path.Combine(root, "extra.tex");
-        File.WriteAllText(main, "\\documentclass{article}\n\\begin{document}\nTest\n\\end{document}\n"); File.WriteAllText(note, "# 笔记\n"); File.WriteAllText(extra, "额外源码\n");
+        File.WriteAllText(main, "\\documentclass{article}\n\\begin{document}\n\\section{Introduction}\nTest\n\\end{document}\n"); File.WriteAllText(note, "# 笔记\n"); File.WriteAllText(extra, "额外源码\n");
         await CallAsync(window, "OpenAsync", main);
         ((Panel)window.FindName("WorkspaceIconBar")).Children.OfType<Button>().Single(button => Equals(button.Tag, "files")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await EnsureDirectoryTreeAsync(window);
         var tree = (TreeView)window.FindName("FileTree"); var priority = (StackPanel)window.FindName("PriorityList");
         TreeViewItem Row(string path) => tree.Items.OfType<TreeViewItem>().Single(row => Equals(row.Tag, path));
         async Task Settle() { window.UpdateLayout(); await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle); await Task.Delay(40); window.UpdateLayout(); }
+        async Task CheckReveal(FrameworkElement row, string expected)
+        {
+            var menu = row.ContextMenu;
+            menu.PlacementTarget = row;
+            menu.IsOpen = true;
+            await Settle();
+            var item = menu.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "在资源管理器中显示"));
+            Check(item.IsEnabled && Equals(item.Tag, expected), "Explorer target mismatch");
+            var start = MainWindow.ExplorerSelection((string)item.Tag);
+            Check(File.Exists(start.FileName) && start.Arguments == "/select,\"" + expected + "\"", "Invalid Explorer selection");
+            menu.IsOpen = false;
+            await Settle();
+            menu.ClearValue(ContextMenu.PlacementTargetProperty);
+        }
+        await CheckReveal(Row(note), note);
+        await CheckReveal(Row(main), main);
+        await CheckReveal(Row(extra), extra);
+        var folder = Path.Combine(root, ".texeed");
+        var directory = tree.Items.OfType<TreeViewItem>().Single(x => Equals(x.ToolTip, folder));
+        await CheckReveal(directory, folder);
+        await CheckReveal((FrameworkElement)window.FindName("SidebarTitle"), root);
+        Check(directory.ContextMenu.Items.Count == 1, "Folder inherited file-only actions");
         var originalRow = Row(main);
-        Check(Row(note).ContextMenu.Items.Count == 2 && (string)((MenuItem)Row(note).ContextMenu.Items[0]).Header == "重命名", "File menu contains extra commands or lacks rename");
+        Check(Row(note).ContextMenu.Items.Count == 3 && (string)((MenuItem)Row(note).ContextMenu.Items[0]).Header == "重命名", "File menu contains extra commands or lacks rename");
         await CallAsync(window, "SetPriorityFilesAsync", new[] { note }, true); await Settle();
         Check(priority.Children.OfType<Button>().Single().Tag is string path && path == note, "Context command did not add the file to the priority section");
         var data = new DataObject("TeXeed.ProjectFile", extra);
@@ -40,13 +62,39 @@ internal static partial class Program
         await CallAsync(window, "SetPriorityFilesAsync", new[] { note }, true);
         Check(priority.Children.Count == 2, "Repeated priority action duplicated the file");
         var pinnedMenu = priority.Children.OfType<Button>().First().ContextMenu;
+        await CheckReveal(priority.Children.OfType<Button>().First(), note);
+        pinnedMenu.PlacementTarget = priority.Children.OfType<Button>().First();
         pinnedMenu.IsOpen = true; await Settle();
-        Check((string)((MenuItem)pinnedMenu.Items[1]).Header == "取消优先显示" && pinnedMenu.Items.Count == 2, "Pinned file menu does not offer the two expected actions"); pinnedMenu.IsOpen = false;
+        Check((string)((MenuItem)pinnedMenu.Items[1]).Header == "取消优先显示" && pinnedMenu.Items.Count == 3, "Pinned file menu does not offer the expected actions"); pinnedMenu.IsOpen = false; pinnedMenu.ClearValue(ContextMenu.PlacementTargetProperty);
         await CallAsync(window, "SetPriorityFilesAsync", new[] { extra }, false);
         Check(ProjectExplorerSettings.Load(root).SequenceEqual(new[] { note }) && File.Exists(extra), "Cancel priority removed the actual file or failed to persist");
         var editor = (LatexEditor)window.FindName("Editor");
         Invoke(window, "OpenExplorerFile", note);
         for (var i = 0; i < 100 && editor.CurrentFilePath != note; i++) await Task.Delay(20);
+        void Sidebar(string name) => ((Panel)window.FindName("WorkspaceIconBar")).Children.OfType<Button>()
+            .Single(button => Equals(button.Tag, name)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Sidebar("outline");
+        await Settle();
+        var outline = (DocumentOutline)window.FindName("OutlineTree");
+        var headings = (TreeView)outline.FindName("Tree");
+        bool Showing(string title) => outline.IsVisible && headings.Items.Count == 1 &&
+            headings.Items[0] is OutlineNode node && node.Title == title;
+        Check(Showing("笔记"), "Markdown in TeX workspace showed " + string.Join(",", headings.Items.OfType<OutlineNode>().Select(n => n.Title)));
+        editor.Document.Insert(editor.Document.TextLength, "\n## 小节\n");
+        await WaitUntilAsync(() => outline.FilteredItemCount == 2, "Missing Markdown child heading");
+        ((OutlineNode)headings.Items[0]).IsExpanded = false;
+        editor.Document.Insert(4, "本");
+        await WaitUntilAsync(() => Showing("笔记本"), "Markdown draft heading not refreshed");
+        Invoke(window, "ActivateFile", main); await Settle();
+        Check(Showing("Introduction"), "TeX outline did not return");
+        Invoke(window, "ActivateFile", note); await Settle();
+        Check(Showing("笔记本"), "Tab lost unsaved Markdown outline");
+        Check(!((OutlineNode)headings.Items[0]).IsExpanded, "Tab switch lost the Markdown fold");
+        editor.Undo();
+        await WaitUntilAsync(() => Showing("笔记"), "Heading undo did not refresh");
+        Capture(window, Path.Combine(output, "mixed-outline.png"));
+        editor.Undo();
+        Sidebar("files"); await Settle();
         editor.Document.Insert(editor.Document.TextLength, "未保存内容\n"); var document = editor.Document; var caret = editor.CaretOffset;
         var renamed = Path.Combine(root, "renamed_note.md");
         await CallAsync(window, "RenameExplorerFileAsync", note, "renamed_note.md"); await Settle();

@@ -44,16 +44,28 @@ public partial class MainWindow
             oldText[(start + oldLength)..].SequenceEqual(newText[(start + newLength)..]);
     }
 
+    private string? _outlineDocument;
+    private string? MarkdownOutlineTarget => Editor.IsMarkdownDocument ? Editor.CurrentFilePath : null;
+
+    private void RefreshOutlineTarget()
+    {
+        if (_sidebar == "outline" && !_transitioning && !_closing &&
+            !string.Equals(_outlineDocument, MarkdownOutlineTarget, StringComparison.OrdinalIgnoreCase))
+            RefreshIndex();
+    }
+
     private ProjectIndex WithMarkdownOutline(ProjectIndex index, IReadOnlyList<ProjectFile> files)
     {
-        if (_project?.IsMarkdown != true)
+        _outlineDocument = MarkdownOutlineTarget;
+        if (_outlineDocument is null)
         {
             _markdownOutlineFiles.Clear();
             _markdownOutlineSources = [];
             _markdownOutlineBase = _markdownOutline = null;
             return index;
         }
-        var sources = files.Where(file => file.Kind == ProjectFileKind.Markdown).ToArray();
+        var sources = files.Where(file => file.Kind == ProjectFileKind.Markdown &&
+            file.Path.Equals(_outlineDocument, StringComparison.OrdinalIgnoreCase)).ToArray();
         if (_markdownOutline is { } cached && ReferenceEquals(index, _markdownOutlineBase) &&
             sources.Length == _markdownOutlineSources.Length)
         {
