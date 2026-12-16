@@ -1160,6 +1160,94 @@ internal static partial class Program
         Console.WriteLine("PASS: Markdown in a TeX project kept the PDF tab and the TeX draft, and saved independently.");
     }
 
+    private static async Task CheckFormattedParagraphInputAsync(MainWindow window, string output)
+    {
+        var rows = new[] { "正文示例", "**粗体**示例", "*斜体*示例", "「引文」示例", "2026年示例", "\u0060count\u0060示例" };
+        var source = "# 开头\n\n" + string.Join("\n\n", rows) + "\n\n| 项目 | 数量 |\n|---|---|\n| 笔 | 2 |\n\n" +
+            string.Concat(Enumerable.Range(1, 750).Select(i => $"## 节 {i}\n\n文本与 **重点** 和 *斜体*。\n\n"));
+        var path = Path.Combine(output, "formatted-input.md");
+        File.WriteAllText(path, source);
+        var editor = await OpenMarkdownFixtureAsync(window, path, source);
+        editor.ScrollToHome();
+        var view = editor.TextArea.TextView;
+        var timer = (DispatcherTimer)Field(window, "_indexTimer")!;
+        async Task Settle()
+        {
+            await SettleMarkdownAsync(window, editor);
+            if (timer.IsEnabled) await WaitUntilAsync(() => !timer.IsEnabled, "Waiting for paragraph index");
+            await SettleMarkdownAsync(window, editor);
+        }
+        var failures = new List<int>();
+        for (var i = 0; i < rows.Length; i++)
+        {
+            var offset = source.IndexOf(rows[i], StringComparison.Ordinal) + rows[i].Length - 1;
+            editor.CaretOffset = offset;
+            await Settle();
+            var presentation = Field(editor, "_markdown")!;
+            var lines = Field(presentation, "_lines");
+            var index = Field(window, "_outlineIndex");
+            var top = view.GetVisualLine(15)!.VisualTop - view.VerticalOffset;
+            double shift = 0;
+            void Check(object? sender, EventArgs e)
+            {
+                if (!view.VisualLinesValid) return;
+                var table = view.GetVisualLine(15);
+                shift = Math.Max(shift, table == null ? 10000 : Math.Abs(table.VisualTop - view.VerticalOffset - top));
+            }
+            view.VisualLinesChanged += Check;
+            try
+            {
+                var before = GC.GetTotalAllocatedBytes(true);
+                var watch = Stopwatch.StartNew();
+                editor.TextArea.PerformTextInput("新");
+                await SettleMarkdownAsync(window, editor);
+                var layout = watch.Elapsed.TotalMilliseconds;
+                await Settle();
+                watch.Stop();
+                var bytes = GC.GetTotalAllocatedBytes(true) - before;
+                var visible = Descendants<FrameworkElement>(editor).Count(e => e.IsVisible);
+                Check(null, EventArgs.Empty);
+                var local = ReferenceEquals(lines, Field(presentation, "_lines"));
+                var reused = index != null && ReferenceEquals(index, Field(window, "_outlineIndex"));
+                Console.WriteLine($"ProseInput,{i},{layout:F2},{watch.Elapsed.TotalMilliseconds:F2},{bytes},{visible},{shift:F2},{local},{reused}");
+                if (!local || !reused || shift > .1) failures.Add(i);
+                if (editor.Text != source.Insert(offset, "新") || editor.CaretOffset != offset + 1)
+                    throw new Exception("Paragraph input lost source or caret");
+                editor.Undo();
+                await Settle();
+                if (editor.Text != source || shift > .1 || !ReferenceEquals(lines, Field(presentation, "_lines")))
+                    failures.Add(i);
+            }
+            finally { view.VisualLinesChanged -= Check; }
+        }
+        if (failures.Count > 0) throw new Exception("Rebuilt or displaced formatted paragraphs " + string.Join(",", failures));
+
+        // Both sides of an edit matter. Turning a rule, list, or reference
+        // definition into prose must invalidate the old block and vice versa.
+        foreach (var (block, prose) in new[] {
+            ("***", "**粗体**"), ("___", "_斜体_"), ("* 列表", "*斜体*"),
+            ("21. 数字", "21年"), ("1) 列表", "1项"), ("[链接]: file.md", "「链接」") })
+        {
+            var previous = "# 前文\n\n" + block + "\n\n[链接]\n\n# 后文";
+            editor.Text = previous;
+            await SettleMarkdownAsync(window, editor);
+            var row = editor.Document.GetLineByNumber(3);
+            var presentation = Field(editor, "_markdown")!;
+            var oldLines = Field(presentation, "_lines");
+            editor.Document.Replace(row.Offset, row.Length, prose);
+            await SettleMarkdownAsync(window, editor);
+            var next = Field(presentation, "_lines");
+            if (ReferenceEquals(oldLines, next)) throw new Exception("Stale block after removing " + block);
+            editor.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != previous || ReferenceEquals(next, Field(presentation, "_lines")))
+                throw new Exception("Stale block after restoring " + block);
+        }
+        editor.Text = source;
+        await Settle();
+        Console.WriteLine("PASS: formatted prose, adjacent table, outline reuse, structural conversion and undo.");
+    }
+
     private static async Task CheckParagraphAsync(MainWindow window, LatexEditor editor, string folder, int repetitions)
     {
         var path = Path.Combine(folder, $"typing-{repetitions}.md");

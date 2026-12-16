@@ -64,6 +64,27 @@ internal sealed class MarkdownDocumentLayout
         return builder.Build();
     }
 
+    // A prefix must rule out block openers on its own, even when only the
+    // unchanged part of a line is available. Never accept a partial number.
+    internal static bool StartsProse(ReadOnlySpan<char> text)
+    {
+        if (text.IsEmpty) return false;
+        var first = text[0];
+        if (char.IsLetter(first) || first == '(' || first > 127 &&
+            char.GetUnicodeCategory(first) is UnicodeCategory.OpenPunctuation or UnicodeCategory.InitialQuotePunctuation)
+            return true;
+        if (char.IsAsciiDigit(first))
+        {
+            var i = 1;
+            while (i < text.Length && char.IsAsciiDigit(text[i])) i++;
+            return i < text.Length && text[i] is not ('.' or ')');
+        }
+        if (first is not ('*' or '_' or '\u0060')) return false;
+        var count = 1;
+        while (count < text.Length && text[count] == first) count++;
+        return count <= (first == '\u0060' ? 2 : 3) && count < text.Length && char.IsLetterOrDigit(text[count]);
+    }
+
     // An isolated paragraph can use the ordinary parser without looking up
     // document-wide equation numbers or reference link definitions.
     internal static MarkdownDocumentLayout? ParseParagraph(string text, int offset)

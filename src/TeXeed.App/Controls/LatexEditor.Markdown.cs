@@ -570,18 +570,26 @@ public sealed partial class LatexEditor
             var line = _document.GetLineByOffset(edit.Offset);
             if (line.Length is 0 or > 4096 ||
                 edit.Offset + edit.InsertionLength > line.EndOffset ||
-                line.PreviousLine is { Length: > 0 } || line.NextLine is { Length: > 0 } ||
-                !char.IsLetter(_document.GetCharAt(line.Offset))) return false;
-            // A new first character may have replaced a block opener or a
-            // reference definition, even when the new line looks like prose.
-            if (edit.Offset == line.Offset && (edit.RemovalLength > 0
-                ? !char.IsLetter(edit.RemovedText.GetCharAt(0))
-                : line.Length == edit.InsertionLength || !char.IsLetter(_document.GetCharAt(line.Offset + edit.InsertionLength))))
-                return false;
+                line.PreviousLine is { Length: > 0 } || line.NextLine is { Length: > 0 }) return false;
             var old = _lines.GetValueOrDefault(line);
             if (old is { Rich: not null } or { Code: true } or { Heading: > 0 } or { ListDepth: > 0 } or { QuoteDepth: > 0 })
                 return false;
-            var layout = MarkdownDocumentLayout.ParseParagraph(_document.GetText(line), line.Offset);
+            var text = _document.GetText(line);
+            var prefix = text.AsSpan(0, edit.Offset - line.Offset);
+            if (!MarkdownDocumentLayout.StartsProse(prefix))
+            {
+                // An edit in the opener can remove a list, a fence or a
+                // document-wide definition. Check both sides of that edit.
+                if (!MarkdownDocumentLayout.StartsProse(text)) return false;
+                var tail = text.AsSpan(prefix.Length + edit.InsertionLength);
+                if (prefix.IsEmpty && edit.RemovalLength == 0)
+                {
+                    if (!MarkdownDocumentLayout.StartsProse(tail)) return false;
+                }
+                else if (!MarkdownDocumentLayout.StartsProse(string.Concat(prefix, edit.RemovedText.Text.AsSpan(), tail)))
+                    return false;
+            }
+            var layout = MarkdownDocumentLayout.ParseParagraph(text, line.Offset);
             if (layout == null) return false;
             LineDecoration? next = null;
             if (layout.Inlines.Length > 0)

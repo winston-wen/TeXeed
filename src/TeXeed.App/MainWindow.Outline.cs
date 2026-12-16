@@ -30,9 +30,9 @@ public partial class MainWindow
         }
         static int ProseLength(ReadOnlySpan<char> text)
         {
-            if (text.IsEmpty || !char.IsLetter(text[0])) return -1;
             var end = text.IndexOfAny('\r', '\n');
             if (end < 0) end = text.Length;
+            if (!MarkdownDocumentLayout.StartsProse(text[..end])) return -1;
             var line = text[..end].TrimEnd();
             if (line.EndsWith("$$") || line.EndsWith(@"\]")) return -1;
             var rest = text[end..];
