@@ -22,7 +22,7 @@ public sealed partial class LatexEditor
     {
         DataObject.AddPastingHandler(TextArea, (_, e) =>
         {
-            if (MarkdownPasteTarget && (CaretOffset == 0 || CaretOffset == Document.TextLength) &&
+            if (!e.CommandCancelled && ReferenceEquals(e.OriginalSource, TextArea) && MarkdownPasteTarget &&
                 (e.FormatToApply == DataFormats.UnicodeText || e.FormatToApply == DataFormats.Text) &&
                 e.DataObject.GetData(e.FormatToApply) is string { Length: > 0 } text &&
                 _markdown?.TryInsertOutsideBlock(text) == true)

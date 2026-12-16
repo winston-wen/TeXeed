@@ -1312,15 +1312,18 @@ public sealed partial class LatexEditor
             if (!Current || _editor.IsReadOnly || _editor.HasMultipleCarets || _editor.SelectionLength != 0 ||
                 !_editor.TextArea.IsKeyboardFocused || !_editor.CanReplaceRange(offset, 0, true)) return false;
             var line = _document.GetLineByOffset(offset);
-            if (_lines.GetValueOrDefault(line)?.Rich is not { RevealOnCaret: false } block) return false;
+            if (_lines.GetValueOrDefault(line)?.Rich is not { RevealOnCaret: false } block)
+                return InsertBesideFence(line, text, caretInText);
             var before = offset == block.First.Offset;
             if (!before && offset != block.Last.EndOffset) return false;
             var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
-            var separator = interior || block.Decoration.Kind == MarkdownBlockKind.Table ? newline + newline : newline;
             var value = text.ReplaceLineEndings(newline);
-            // Keep a separator beyond the caret when pasting before a block.
-            if (!before && value.StartsWith(newline, StringComparison.Ordinal))
-                separator = separator.Length == newline.Length || value.AsSpan(newline.Length).StartsWith(newline) ? "" : newline;
+            // Count line breaks already present on the pasted edge.
+            var separator = newline + newline;
+            if (before ? value.EndsWith(separator, StringComparison.Ordinal) : value.StartsWith(separator, StringComparison.Ordinal))
+                separator = "";
+            else if (before ? value.EndsWith(newline, StringComparison.Ordinal) : value.StartsWith(newline, StringComparison.Ordinal))
+                separator = newline;
             _document.Insert(offset, before ? value + separator : separator + value);
             _editor.CaretOffset = offset + (before ? 0 : separator.Length) + (caretInText ?? value.Length);
             if (!before && Current && !block.First.IsDeleted)
@@ -2243,8 +2246,8 @@ public sealed partial class LatexEditor
                     if (element is Border frame) owner.RememberBlock(rich, frame);
                     return new InlineObjectElement(rich.Last.EndOffset - offset, element);
                 }
-                if (_rich is { RevealOnCaret: false } end && offset == owner._document.TextLength)
-                    return new OutsideRow(end.Decoration.Kind == MarkdownBlockKind.Table);
+                if (_rich is { RevealOnCaret: false } && offset == owner._document.TextLength)
+                    return new OutsideRow();
                 if (_line?.Rich is { Decoration.Kind: MarkdownBlockKind.Image or MarkdownBlockKind.Math } block && offset == block.Last.EndOffset)
                     return new PreviewRow(owner.RenderRich(block), owner._view.ActualWidth);
                 if (_item is { Kind: MarkdownInlineKind.Math } math)
@@ -2334,7 +2337,7 @@ public sealed partial class LatexEditor
 
         // The file ends at the block's closing delimiter. Reserve the next
         // baseline without inserting a newline or moving any existing row.
-        private sealed class OutsideRow(bool table) : VisualLineElement(1, 0)
+        private sealed class OutsideRow() : VisualLineElement(1, 0)
         {
             private static readonly (double Height, double Baseline) Metrics = MeasureText();
 
@@ -2350,10 +2353,10 @@ public sealed partial class LatexEditor
             {
                 TextRunProperties.SetTypeface(ReadingTypeface);
                 TextRunProperties.SetFontRenderingEmSize(AiChatTypography.FontSize);
-                return new OutsideRun(TextRunProperties, context.TextView, table);
+                return new OutsideRun(TextRunProperties, context.TextView);
             }
 
-            private sealed class OutsideRun(TextRunProperties properties, TextView view, bool table) : TextEmbeddedObject
+            private sealed class OutsideRun(TextRunProperties properties, TextView view) : TextEmbeddedObject
             {
                 public override LineBreakCondition BreakBefore => LineBreakCondition.BreakAlways;
                 public override LineBreakCondition BreakAfter => LineBreakCondition.BreakRestrained;
@@ -2363,7 +2366,7 @@ public sealed partial class LatexEditor
                 public override TextRunProperties Properties => properties;
                 public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth)
                 {
-                    var gap = table ? view.DefaultLineHeight : 0;
+                    var gap = view.DefaultLineHeight;
                     return new(Math.Max(1, view.ActualWidth - 1), gap + Metrics.Height, gap + Metrics.Baseline);
                 }
                 public override Rect ComputeBoundingBox(bool rightToLeft, bool sideways) => Rect.Empty;

@@ -260,7 +260,7 @@ internal static partial class Program
             if (endY - startY < minGap - .5) throw new Exception($"Adjoining code frames at {stage}");
             if (prose)
             {
-                var text = view.GetVisualLine(editor.Document.GetLineByOffset(split).LineNumber)!;
+                var text = view.GetVisualLine(editor.Document.GetLineByOffset(split + 2).LineNumber)!;
                 if (text.VisualTop - view.VerticalOffset < startY - .5 ||
                     text.VisualTop + text.Height - view.VerticalOffset > endY + .5)
                     throw new Exception($"Code frame intruded into prose at {stage}");
@@ -269,11 +269,9 @@ internal static partial class Program
         }
 
         var original = CheckFrames("blank", source, false, 9);
-        // Exercise the single-gap layout after a source edit. The separator
-        // itself cannot receive a live insertion caret.
-        editor.Document.Insert(split, "中间文字");
+        editor.TextArea.PerformTextInput("中间文字");
         await SettleMarkdownAsync(window, editor);
-        var typed = CheckFrames("typed", source.Insert(split, "中间文字"), true, 0);
+        var typed = CheckFrames("typed", source.Insert(split, "\r\n中间文字\r\n"), true, 0);
         if (Math.Abs(typed.First - original.First) > 1) throw new Exception("Typing moved the preceding code");
         Capture(window, Path.Combine(output, "code-spacing-typed.png"));
         editor.Document.UndoStack.Undo();
@@ -298,6 +296,42 @@ internal static partial class Program
         editor.Document.UndoStack.Undo();
         await SettleMarkdownAsync(window, editor);
         CheckFrames("restored", source, false, 9);
+        foreach (var nl in new[] { "\r\n", "\n" })
+        foreach (var above in new[] { true, false })
+        {
+            var fence = first.ReplaceLineEndings(nl);
+            var prefix = above ? "上段" : fence;
+            var suffix = above ? fence : "下段";
+            var src = prefix + nl + nl + suffix;
+            editor.Text = src;
+            editor.CaretOffset = 0;
+            await SettleMarkdownAsync(window, editor);
+            var slot = prefix.Length + nl.Length;
+            var point = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(
+                editor.Document.GetLocation(slot)), VisualYPosition.LineMiddle) - view.ScrollOffset;
+            await MarkdownDragAsync(window, view, point + new Vector(50, 0), default, null);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.CaretOffset != slot || editor.Text != src)
+                throw new Exception($"Fence slot unavailable above={above}, caret={editor.CaretOffset} vs {slot}");
+            editor.TextArea.PerformTextInput("新");
+            editor.TextArea.PerformTextInput("段");
+            await SettleMarkdownAsync(window, editor);
+            var expected = prefix + nl + nl + "新段" + nl + nl + suffix;
+            if (editor.Text != expected || editor.CaretOffset != expected.IndexOf("新段", StringComparison.Ordinal) + 2)
+                throw new Exception($"Fence paragraph lost separation above={above}: {editor.Text}");
+            var prose = view.GetVisualLine(editor.TextArea.Caret.Line)!;
+            var frame = (Border)Descendants<MarkdownCodeEditor>(editor).Single().Parent;
+            var frameTop = frame.TranslatePoint(default, view).Y;
+            var proseTop = prose.VisualTop - view.VerticalOffset;
+            var distance = above ? frameTop - proseTop - prose.Height : proseTop - frameTop - frame.ActualHeight;
+            Console.WriteLine($"Fence paragraph above={above}, gap={distance:F2} DIP");
+            if (distance < view.DefaultLineHeight - 7.5) throw new Exception("Missing visible paragraph gap");
+            Capture(window, Path.Combine(output, above ? "code-above.png" : "code-below.png"));
+            editor.Undo();
+            if (editor.Text != src) editor.Undo();
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != src) throw new Exception("Fence slot undo lost spacing");
+        }
     }
 
     private static async Task CheckNeighboringCodeAsync(MainWindow window, LatexEditor editor, string output)
@@ -789,7 +823,7 @@ internal static partial class Program
         editor.TextArea.PerformTextInput("正文");
         await SettleMarkdownAsync(window, editor);
         CheckOutside(belowLongBlock, "long code");
-        if (editor.Text != fenced + "\r\n正文") throw new Exception("Long fence exit did not retain source");
+        if (editor.Text != fenced + "\r\n\r\n正文") throw new Exception("Long fence exit did not retain source");
         editor.Document.UndoStack.Undo();
         await SettleMarkdownAsync(window, editor);
         if (editor.Text != fenced) throw new Exception("Long fence exit undo failed");
@@ -1004,7 +1038,7 @@ internal static partial class Program
                 editor.TextArea.PerformTextInput("正文");
                 await SettleMarkdownAsync(window, editor);
                 if (!beforeBlock) CheckOutside(outside, direction.ToString());
-                var expectedEdge = beforeBlock ? "正文" + nl + original : original + nl + "正文";
+                var expectedEdge = beforeBlock ? "正文" + nl + nl + original : original + nl + nl + "正文";
                 if (editor.Text != expectedEdge || editor.CaretOffset != (beforeBlock ? 2 : expectedEdge.Length) ||
                     Descendants<MarkdownCodeEditor>(editor).Single().Body.Text != original)
                     throw new Exception($"Typing after {direction} damaged fence: {editor.Text}");
@@ -1020,7 +1054,7 @@ internal static partial class Program
                     var paste = new DataObjectPastingEventArgs(data, false, DataFormats.UnicodeText);
                     editor.TextArea.RaiseEvent(paste);
                     var chunk = "甲" + nl + "乙";
-                    if (!paste.CommandCancelled || editor.Text != (beforeBlock ? chunk + nl + original : original + nl + chunk))
+                    if (!paste.CommandCancelled || editor.Text != (beforeBlock ? chunk + nl + nl + original : original + nl + nl + chunk))
                         throw new Exception($"Paste after {direction} failed: {editor.Text}");
                 }
                 else

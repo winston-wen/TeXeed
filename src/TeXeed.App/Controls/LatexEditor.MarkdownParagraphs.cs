@@ -23,10 +23,33 @@ public sealed partial class LatexEditor
             _lines.GetValueOrDefault(previous)?.CodeLine != -1 &&
             (!Blank(previous) || !Blank(next));
 
+        // A blank beside a fence doubles as a place to start a new paragraph.
+        // It only becomes content when the user actually types or pastes.
+        private bool BesideFence(DocumentLine line) =>
+            line.Length == 0 && _lines.GetValueOrDefault(line)?.Rich == null &&
+            (line.PreviousLine is { } prior && _lines.GetValueOrDefault(prior)?.Rich?.Decoration.Kind == MarkdownBlockKind.Code ||
+             line.NextLine is { } next && _lines.GetValueOrDefault(next)?.Rich?.Decoration.Kind == MarkdownBlockKind.Code);
+
+        private bool InsertBesideFence(DocumentLine line, string text, int? caretInText)
+        {
+            if (!BesideFence(line)) return false;
+            var newline = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
+            var value = text.ReplaceLineEndings(newline);
+            var prefix = line.PreviousLine is { } prior && !Blank(prior) && !value.StartsWith(newline, StringComparison.Ordinal)
+                ? newline : "";
+            var suffix = line.NextLine is { } next && !Blank(next) && !value.EndsWith(newline, StringComparison.Ordinal)
+                ? newline : "";
+            var offset = line.Offset;
+            _document.Insert(offset, prefix + value + suffix);
+            _editor.CaretOffset = offset + prefix.Length + (caretInText ?? value.Length);
+            _editor.TextArea.Caret.BringCaretToView();
+            return true;
+        }
+
         private int SnapParagraphCaret(int offset)
         {
             var line = _document.GetLineByOffset(offset);
-            if (!IsSeparator(line)) return offset;
+            if (!IsSeparator(line) || BesideFence(line)) return offset;
             var previous = line.PreviousLine!;
             var next = line.NextLine!;
             var destination = Blank(previous) || _lines.GetValueOrDefault(previous)?.Rich != null && !Blank(next)
