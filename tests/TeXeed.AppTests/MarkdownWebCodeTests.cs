@@ -26,7 +26,7 @@ internal static partial class Program
             var file = Path.Combine(output, $"paste-web-{n}.md");
             File.WriteAllText(file, original);
             var editor = await OpenMarkdownFixtureAsync(window, file, original);
-            async Task Check(string input, string fragment, string result, string? capture = null)
+            async Task Check(string input, string fragment, string result, string? capture = null, bool resume = false)
             {
                 n++;
                 var first = input.IndexOf('|');
@@ -61,14 +61,25 @@ internal static partial class Program
                 if (code?.Body.TextArea.IsKeyboardFocused == true)
                     RevisionShortcut(window, code.Body.TextArea, Key.Z);
                 else if (!editor.Undo()) throw new Exception($"Missing undo {n}");
-                if (editor.Text != source || editor.SelectedText != selected ||
-                    !editor.Redo() || editor.Text != changed || !editor.Undo() || editor.Text != source)
+                if (editor.Text != source || editor.SelectedText != selected || !editor.Redo() || editor.Text != changed)
                     throw new Exception($"Web code history {n}: {editor.Text}, selected {editor.SelectedText}");
+                if (resume)
+                {
+                    await SettleMarkdownAsync(window, editor);
+                    if (!editor.TextArea.IsKeyboardFocused || editor.CaretOffset != caret || editor.SelectionLength != 0)
+                        throw new Exception($"Web paste redo selection {n}");
+                    editor.TextArea.PerformTextInput("Z");
+                    await SettleMarkdownAsync(window, editor);
+                    if (editor.Text != changed.Insert(caret, "Z") || !editor.Undo() || editor.Text != changed)
+                        throw new Exception($"Web paste continuation {n}");
+                }
+                if (!editor.Undo() || editor.Text != source) throw new Exception($"Final paste undo {n}");
                 await SettleMarkdownAsync(window, editor);
             }
             try
             {
                 await Check("甲|换|乙", html, "甲|乙\n\n" + block, "python");
+                await Check("甲|换|乙", "<pre><!--<li>-->one\ntwo</pre>", "甲|乙\n\n```\none\ntwo\n```");
                 await Check("||甲乙", html, block + "\n\n|甲乙");
                 await Check("甲乙||", html, "甲乙|\n\n" + block);
                 await Check("甲||乙", single, "甲int a;|乙");
@@ -95,25 +106,48 @@ internal static partial class Program
                 await Check("甲||乙", "<p>示例</p>" + html, "甲示例\n\n" + block + "\n\n|乙");
                 await Check("> > 甲||乙", html, "> > 甲|乙\n> >\n> > " + block.Replace("\n", "\n> > "));
                 await Check("> - 甲||乙", html, "> - 甲\n>\n> - " + block.Replace("\n", "\n>   ") + "\n>\n> - |乙");
+                const string quote = "<blockquote><p>引甲</p><p>引乙</p></blockquote>";
+                const string list = "<ul><li>配置<ol start='3'><li>读</li><li>运行 <code>f()</code></li></ol></li><li>检查</li></ul>";
+                const string items = "- 配置\n  1. 读\n  2. 运行 `f()`\n- 检查";
+                await Check("甲|换|乙", quote, "甲引甲|乙\n\n> 引乙", resume: true);
+                await Check("||甲乙", quote, "> 引甲\n>\n> 引乙|甲乙", resume: true);
+                await Check("甲||", "<blockquote>行一<br>行二</blockquote>", "甲行一\n行二|", resume: true);
+                await Check("|甲乙|", "<blockquote>外层<blockquote>内部</blockquote>小结</blockquote>",
+                    "> 外层\n>\n> > 内部\n>\n> 小结|", "nested", true);
+                await Check("甲|换|乙", list, "甲|乙\n\n" + items, "steps", true);
+                await Check("||甲乙", list, items + "|\n\n甲乙", resume: true);
+                await Check("甲||", list, "甲|\n\n" + items, resume: true);
+                await Check("|甲乙|", list, items + "|", resume: true);
+                await Check("甲||乙", list + "<p>小结</p>", "甲\n\n" + items + "\n\n小结|乙", resume: true);
+                await Check("甲||乙", "<p>步骤</p>" + list, "甲步骤\n\n" + items + "|\n\n乙", resume: true);
+                await Check("甲||乙", "<h3>小节</h3><p>内容</p>", "甲小节\n\n内容|乙", resume: true);
+                await Check("|甲乙|", "<div><h2>小节</h2><blockquote>见 <a href='demo.md'>说明</a></blockquote>" +
+                    "<ol><li>打开<ul><li>编辑</li></ul></li><li><b>保存</b></li></ol></div>",
+                    "## 小节\n\n> 见 [说明](demo.md)\n\n1. 打开\n   - 编辑\n2. **保存**|", "article", true);
+                await Check("|甲乙|", "<ul><li><p>一</p><p>二</p></li><li>三</li></ul>", "- 一\n\n  二\n\n- 三|", resume: true);
+                await Check("|甲乙|", "<h2>代码</h2><pre>one\n\ntwo</pre>", "## 代码\n\n```|\none\n\ntwo\n```");
                 foreach (var source in new[] { "甲`inline`乙", "甲$x+1$乙", "甲[示例](#目标)乙" })
                 {
                     editor.Text = source;
                     Keyboard.Focus(editor.TextArea);
                     editor.Select(3, 0);
                     await SettleMarkdownAsync(window, editor);
-                    if (editor.PasteMarkdownImage(Data(html)) || editor.Text != source)
+                    if (editor.PasteMarkdownImage(Data(html)) || editor.PasteMarkdownImage(Data(list)) || editor.Text != source)
                         throw new Exception("Block paste inside an inline object");
                 }
                 editor.Text = original;
                 editor.Select(0, 2);
                 await SettleMarkdownAsync(window, editor);
                 foreach (var bad in new[] { "<pre>open", "<pre><code>x</pre>", "<pre><img src='file:///bad'></pre>",
-                    "<pre><script>hidden</script></pre>", "<pre> </pre>" })
+                    "<pre><script>hidden</script></pre>", "<pre> </pre>", "<li>游离</li>", "<ol>漏项</ol>",
+                    "<ul><li>截断</ul>", "<blockquote><a href='javascript:test'>链接</a></blockquote>",
+                    "<div><h2>正文</h2><script>hidden</script></div>", "<h3>开头</h2>",
+                    string.Concat(Enumerable.Repeat("<blockquote>", 33)) + "深" + string.Concat(Enumerable.Repeat("</blockquote>", 33)) })
                     if (editor.PasteMarkdownImage(Data(bad)) || editor.SelectedText != "前文")
                         throw new Exception("Unsafe partial code import");
             }
             finally { editor.Text = original; editor.Select(0, 0); }
         }
-        Console.WriteLine($"PASS: {n} HTML code pastes, language, indentation, quote/list placement, undo/redo and fallback.");
+        Console.WriteLine($"PASS: {n} HTML block pastes, code, quotes, lists, headings, undo/redo, typing and fallback.");
     }
 }

@@ -14,13 +14,17 @@ public sealed partial class LatexEditor
 
     private static class PasteFormats
     {
+        internal static readonly SearchValues<string> BlockTags = SearchValues.Create(
+            ["<blockquote", "<ul", "<ol", "<li", "<h1", "<h2", "<h3", "<h4", "<h5", "<h6"],
+            StringComparison.OrdinalIgnoreCase);
+
         // Plain editor copies commonly include a span for each colour run.
         internal static readonly SearchValues<string> RichTags = SearchValues.Create(
             ["<img", "<a ", "<a\n", "<a\t", "<a\r", "<b>", "<b ", "<strong", "<em", "<i>", "<i ",
                 "<code", "<pre", "<del", "<s>", "<s ", "<strike"], StringComparison.OrdinalIgnoreCase);
     }
 
-    private readonly record struct PastedBlocks(bool First, bool Last, bool Only, string? SingleLine);
+    private readonly record struct PastedBlocks(bool First, bool Last, bool Only, string? SingleLine, WebEdges? Web = null);
 
     // Convert a complete fragment before changing the document. Never render HTML,
     // fetch linked content, or replace surrounding prose with a bitmap fallback.
@@ -34,7 +38,20 @@ public sealed partial class LatexEditor
         var last = html.LastIndexOf("<!--EndFragment-->", StringComparison.OrdinalIgnoreCase);
         var bounded = first >= 0 && last >= first + marker.Length;
         var fragment = bounded ? html.AsSpan(first + marker.Length, last - first - marker.Length) : html.AsSpan();
+        if (fragment.ContainsAny(PasteFormats.BlockTags) && HasWebBlock(fragment))
+        {
+            mixed = true;
+            return hasText && !bounded ? null : ReadWebBlocks(fragment, out blocks);
+        }
         if (hasText && !fragment.ContainsAny(PasteFormats.RichTags)) return null;
+        return ReadMarkdownRuns(fragment, hasText, bounded, out mixed, out blocks);
+    }
+
+    private static string? ReadMarkdownRuns(ReadOnlySpan<char> fragment, bool hasText, bool bounded,
+        out bool mixed, out PastedBlocks? blocks)
+    {
+        mixed = false;
+        blocks = default;
         var output = new StringBuilder();
         var stack = new Stack<(string Tag, string Close, int Start)>();
         var formatted = false;

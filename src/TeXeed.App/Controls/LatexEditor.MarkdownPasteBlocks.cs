@@ -8,6 +8,7 @@ public sealed partial class LatexEditor
     {
         internal bool PasteBlocks(int start, int length, string value, PastedBlocks blocks)
         {
+            if (blocks.Web is { } web) return PasteWebBlocks(start, length, value, blocks, web);
             var line = _document.GetLineByOffset(start);
             var last = _document.GetLineByOffset(start + length);
             var info = _lines.GetValueOrDefault(line);
