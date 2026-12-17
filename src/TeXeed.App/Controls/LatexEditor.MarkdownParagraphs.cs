@@ -179,7 +179,16 @@ public sealed partial class LatexEditor
             return newline + quote.TrimEnd() + newline + quote;
         }
 
-        internal bool TryInsertMathTab()
+        internal bool TryInsertMathTab() => ReplaceInlineMathSelection("\t", paste: false);
+
+        internal bool TryPasteInlineMath(string text)
+        {
+            // A final newline copied with a line of TeX would split the inline formula.
+            if (text[0] is not ('\r' or '\n') && text[^1] is not ('\r' or '\n')) return false;
+            return ReplaceInlineMathSelection(text, paste: true);
+        }
+
+        private bool ReplaceInlineMathSelection(string text, bool paste)
         {
             if (_editor.IsReadOnly || _editor.HasMultipleCarets ||
                 _editor.TextArea.Selection is RectangleSelection) return false;
@@ -187,9 +196,18 @@ public sealed partial class LatexEditor
             var start = length == 0 ? _editor.CaretOffset : _editor.SelectionStart;
             if (!InlineMathBody(start, out var left, out var right) || start < left ||
                 start + length > right || !_editor.CanReplaceRange(start, length, true)) return false;
-            _document.Replace(start, length, "\t");
+            if (paste)
+            {
+                var body = text.AsSpan().Trim("\r\n");
+                if (body.IsEmpty && length == 0) return true;
+                text = body.ToString();
+                if (body.ContainsAny('\r', '\n'))
+                    text = text.ReplaceLineEndings(TextUtilities.GetNewLineFromDocument(_document,
+                        _document.GetLineByOffset(start).LineNumber));
+            }
+            _document.Replace(start, length, text);
             _editor.TextArea.ClearSelection();
-            _editor.CaretOffset = start + 1;
+            _editor.CaretOffset = start + text.Length;
             _editor.TextArea.Caret.BringCaretToView();
             return true;
         }
