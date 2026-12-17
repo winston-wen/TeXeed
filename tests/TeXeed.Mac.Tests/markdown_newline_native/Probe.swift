@@ -81,8 +81,8 @@ import Darwin
         let caretBefore = NSRange(location: childEnd, length: 0)
         try check(window.makeFirstResponder(textView), "Could not focus the original document")
         textView.setSelectedRange(caretBefore)
-        let nativeEOL = baseline ? "\n" : "\r\n"
-        let indent = baseline ? "" : "  "
+        let nativeEOL = "\r\n"
+        let indent = baseline ? "  " : "  - "
         let insert = nativeEOL + indent
         let afterReturn = (authored as NSString).replacingCharacters(in: caretBefore, with: insert)
         let caretAfter = NSRange(location: childEnd + insert.utf16.count, length: 0)
@@ -109,7 +109,7 @@ import Darwin
         undo.redo()
         try check(exact(textView.string, afterReturn) && (baseline || textView.selectedRange() == caretAfter),
                   "One redo did not restore the complete newline and indent")
-        let inserted = "- 新子项"
+        let inserted = baseline ? "- 新子项" : "新子项"
         textView.insertText(inserted, replacementRange: caretAfter)
         let firstSaved = (afterReturn as NSString).replacingCharacters(in: caretAfter, with: inserted)
         try check(try exact(textView.string, firstSaved) && diskEquals(original),
@@ -160,6 +160,7 @@ import Darwin
         _ = try await until("table Return restores document focus") { window.firstResponder === textView ? true : nil }
         try check(exact(textView.string, afterMixed), "Returning from the native cell inserted a source newline")
         let boundaries = try checkOtherEditors()
+        if !baseline { try await checkLiveKeys() }
         try check(front == NSWorkspace.shared.frontmostApplication?.processIdentifier && app.activationPolicy() == .prohibited,
                   "The test changed the foreground")
         return ["baseline": baseline, "inPlaceNewline": insert, "rawSelectionReplacement": replacement,
@@ -204,7 +205,7 @@ import Darwin
                 try await waitForMarkdownLayout(editor, view: view)
                 view.setSelectedRange(NSRange(location: NSMaxRange(target), length: 0))
                 view.keyDown(with: enter)
-                view.insertText("- 新子项", replacementRange: view.selectedRange())
+                view.insertText(CommandLine.arguments.contains("--redo-before") ? "- 新子项" : "新子项", replacementRange: view.selectedRange())
                 try check(app.mainMenu?.performKeyEquivalent(with: toggle) == true && !editor.isPresentingMarkdown,
                           "The A capture could not inspect the source")
             } else {
@@ -302,6 +303,76 @@ import Darwin
         markdown.keyDown(with: keyEvent)
         return ["texSingle": true, "texMultiple": true, "compositionResult": markdown.string,
                 "compositionRetainedMark": markdown.hasMarkedText()]
+    }
+
+    private static func checkLiveKeys() async throws {
+        let window = MarkdownProbeWindow(contentRect: NSRect(x: -4200, y: 50, width: 900, height: 660),
+                                         styleMask: [.titled], backing: .buffered, defer: false)
+        let editor = SourceEditor(frame: window.contentLayoutRect)
+        window.contentView = editor
+        let cases: [(String, String, UInt16, NSEvent.ModifierFlags)] = [
+            ("甲│乙\n", "甲\n\n│乙\n", 36, []),
+            ("甲│\n\n\n乙", "甲\n\n│\n\n乙", 36, []),
+            ("- [x] 甲\n  Z\n  Q│乙", "- [x] 甲\n  Z\n  Q\n- [ ] │乙", 36, []),
+            ("> - 正文│\n", "> - 正文\n>   │\n", 36, .shift),
+            ("999999999. a│\n", "999999999. a\n1. │\n", 36, []),
+            ("甲│乙\n", "甲\n│乙\n", 36, .shift),
+            ("## 甲│乙\n", "## 甲\n\n## │乙\n", 36, .shift),
+            ("9) 一│二\n", "9) 一\n10) │二\n", 36, []),
+            ("- [x] 好│\n", "- [x] 好\n- [ ] │\n", 36, []),
+            ("- [x] 好│\n", "- [x] 好\n  │\n", 36, .shift),
+            ("- 甲\n- │", "- 甲\n│", 36, []),
+            ("10. a\n11. b│\n    - c\n      1. d\n        * e\n尾", "10. a\n    1. b│\n       - c\n         1. d\n           * e\n尾", 48, []),
+            ("10. a\n    1. b│\n       - c", "10. a\n11. b│\n    - c", 48, .shift),
+            ("$$│\n", "$$\n│\n$$\n", 36, []),
+            ("\\[│\\]\n", "\\[\n│\n\\]\n", 36, []),
+            ("~~~swift│\n", "~~~swift\n│\n~~~\n", 36, []),
+            ("~~~\n- a│\n~~~", "~~~\n- a\n│\n~~~", 36, [])
+        ]
+        let source = "## 标题文字\n\n~~~swift\nlet value = 1\n~~~\n\n尾"
+        editor.openDocument(path: "/fixture/visibility.md", text: source)
+        let body = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing live body")
+        window.makeFirstResponder(body)
+        try await waitForMarkdownLayout(editor, view: body)
+        let manager = try need(body.layoutManager, "Missing layout")
+        func hidden(_ offset: Int) -> Bool {
+            manager.ensureLayout(forCharacterRange: NSRange(location: offset, length: 1))
+            return manager.propertyForGlyph(at: manager.glyphIndexForCharacter(at: offset)).contains(.null)
+        }
+        body.setSelectedRange(NSRange(location: source.utf16.count, length: 0))
+        try await until("inactive heading") { hidden(0) ? true : nil }
+        try check(!hidden((source as NSString).range(of: "~~~").location) &&
+                  !hidden((source as NSString).range(of: "~~~", options: .backwards).location), "Hidden code fences")
+        body.setSelectedRange(NSRange(location: 6, length: 0))
+        try await until("heading at text caret") { !hidden(0) ? true : nil }
+        for (index, sample) in cases.enumerated() {
+            let (input, output, code, modifiers) = sample
+            let original = input.replacingOccurrences(of: "│", with: "")
+            let expected = output.replacingOccurrences(of: "│", with: "")
+            let start = NSRange(location: (input as NSString).range(of: "│").location, length: 0)
+            let end = NSRange(location: (output as NSString).range(of: "│").location, length: 0)
+            editor.openDocument(path: "/fixture/keys-\(index).md", text: original)
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing editor")
+            window.makeFirstResponder(view)
+            try await waitForMarkdownLayout(editor, view: view)
+            view.setSelectedRange(start)
+            view.keyDown(with: try key(code, code == 36 ? "\r" : modifiers.isEmpty ? "\t" : "\u{19}", modifiers: modifiers, window: window))
+            try check(exact(view.string, expected) && view.selectedRange() == end,
+                      "Case \(index) got \(String(reflecting: view.string)) \(view.selectedRange()), expected \(output)")
+            let undo = try need(view.undoManager, "Missing undo")
+            undo.undo()
+            try check(exact(view.string, original) && view.selectedRange() == start, "Undo failed for \(index)")
+            undo.redo()
+            try check(exact(view.string, expected) && view.selectedRange() == end, "Redo failed for \(index)")
+            if input == "- 甲\n- │" {
+                view.insertText("乙", replacementRange: end)
+                try check(view.string == "- 甲\n\n乙", "List exit lost its separator")
+                undo.undo()
+                try check(view.string == expected && view.selectedRange() == end, "List exit undo failed")
+                view.insertText("丙\n丁", replacementRange: end)
+                try check(view.string == "- 甲\n\n丙\n丁", "List exit history lost its pending separator")
+            }
+        }
     }
 
     private static func waitForMarkdownLayout(_ editor: SourceEditor, view: NSTextView) async throws {

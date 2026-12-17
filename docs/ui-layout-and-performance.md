@@ -3757,3 +3757,17 @@ KUMA 0.6.42 的外层滚动区从 (80,160) 按四个方向键分别移动 16 DIP
 ### macOS 0.6.42 build 400 合并关系图共线线段并回归预览阅读位置和重试按键
 
 按 KUMA 0.6.42 的绘制结果合并相交的同列竖线，保留每条有向边的水平段和箭头。三条分支验证两条竖线，x=74 的线段从 51 到 285。按图结构变化计算，重绘复用。独立复测 399 和 400 的打开中位为 3.166 和 3.173 ms，500 ms 净堆分别为 36288 和 31168 字节，可见控件均为 31。重开项目核对前后台 PDF 和状态栏、跨栏改名与草稿。14 页 PDF 在 1.8 倍缩放下快速切换 12 次保持第 11 页。中止和 HTTP 400 后核对重试单按、重复和松开空格，保留点击与 Enter。[测量与回归](../tests/performance-baselines/macos-ai-graph-reading-regression-20261215/)
+
+### macOS Markdown 即时编辑的列表换行
+
+使用 [原生按键夹具](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) 对照构建 400（`6e93684d`）与 401。两端各用对应版本的桥接程序，传入 `--compare 6e93684d --before-bridge 旧桥接程序 --bridge 新桥接程序 --samples 9`。同一份带 BOM 和 CRLF 的文稿中，在嵌套子项末尾按 Return。构建 400 只复制缩进，401 同时写入列表标记和空格。计时直到异步解析和 TextKit 更新完成，每对交替次序，排除首对预热。内存取操作前后 malloc 在用字节差，不代表累计分配量。
+
+| AppKit 样本中位数 | 400 | 401 | 配对差中位数 |
+|---|---:|---:|---:|
+| 按键至排版完成（ms） | 207.64 | 208.40 | +0.01 |
+| 净存活堆（B） | 204800 | 204224 | +4144 |
+| 可见源码控件 | 0 | 0 | 0 |
+
+[初版样本](../tests/performance-baselines/macos-markdown-keys-20261218/paired-regex.json) 中，首次续项使用正则识别容器、列表和围栏，九对净存活堆全部增加，配对差中位数 +108640 B。按 ASCII 前缀读取标记、仅在出现相应起始字符时匹配引用和围栏后，[复测](../tests/performance-baselines/macos-markdown-keys-20261218/paired.json) 的差值分布在 −56720 至 +82112 B，五增四减。新增标记进入排版和撤销记录，现有净堆采样无法分离这部分成本。与[早期同夹具](../tests/performance-baselines/macos-markdown-newline-20261206/paired.json) 的 224.58 ms、214944 B、0 个控件相比，两项中位数均降低。
+
+Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-wen/TeXeed/blob/a6a468f29da33e2f12f0c14d9bcc64ca31368436/src/TeXeed.App/Controls/LatexEditor.MarkdownLists.cs)。[原生探针](../tests/TeXeed.Mac.Tests/markdown_newline_native/Probe.swift) 逐项核对光标和撤销重做，并检查标题与代码围栏的实际字形可见性。另用 `--windows-fixtures-only` 对照[历史 Windows 文件字节](../tests/performance-baselines/macos-markdown-newline-20261206/windows-2235abb.json)，[AppKit 保存结果](../tests/performance-baselines/macos-markdown-keys-20261218/appkit-fixtures.json) 的 A、B 文件 SHA-256 均相同。

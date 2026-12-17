@@ -154,7 +154,7 @@ struct MarkdownEditorLayout: Decodable {
     private let storage: NSTextStorage
     private let container: NSTextContainer
     private var sourcePath: String
-    private var layout: MarkdownEditorLayout?
+    private(set) var layout: MarkdownEditorLayout?
     private var parseTask: Task<Void, Never>?
     private var layoutRequest = 0
     private let math: AIReadingMath

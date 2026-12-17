@@ -716,9 +716,13 @@ Markdown 表格的输入尚在提交时，切换源码标签会等这次输入�
 
 原位排版的链接随主题使用强调色并保留下划线。行内代码使用等宽字体，底色沿用主题面板色。深浅主题切换保持原有光标和源码内容。 [原生颜色与切换记录](../tests/performance-baselines/macos-markdown-inline-theme-20261206/)
 
-在原位排版和 Markdown 源码中，Return 沿用物理行的空格和 Tab 缩进。拆分文本或替换选区后，光标停在新一行的缩进末尾。换行沿用所在行的分隔符，未以换行结尾的末行沿用上一行。同一次撤销恢复换行、缩进和原选区。原位表格沿用单元格内的 Enter 操作。两端用两份 UTF-8 BOM 和 CRLF 夹具实测了嵌套列表里新增同级子项，以及源码中用 Shift+Return 替换选区并保留 Tab、空格和剩余文字。两份文件保存后的 SHA-256 均一致。重做选区换行时，两端都选中新插入的换行。Mac 实测 CRLF 夹具仅选中两个 UTF-16 单元，按向右键将光标放在新行开头的偏移 9。LF 夹具仅选中一个单元。 [Windows 事件记录](../tests/performance-baselines/macos-markdown-newline-20261206/windows-2235abb.json) · [Mac 重做与文件字节](../tests/performance-baselines/macos-markdown-newline-20261206/matching-fixtures-redo-appkit.json)
+### Markdown 即时编辑的换行与缩进
 
-七对样本中，从 Return 到异步排版完成的用时中位数为 225.65 → 224.58 ms，净存活堆内存的配对差中位数为 −174,352 字节，可见源码控件数未变。 [原生回归](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) · [原始字节与配对样本](../tests/performance-baselines/macos-markdown-newline-20261206/)
+正文按 Return 分段，Shift+Return 在段内换行。在 ATX 标题中移动光标时，标题开头的井号保持可见。Shift+Return 拆开标题时，后半行沿用同级井号。围栏代码的起止标记可直接选择和修改。独立的 `$$`、`\[` 或未闭合的代码围栏后按 Return，补齐结束标记，光标留在中间一行。
+
+非空列表项按 Return 续项，有序列表保留数字后的点或右括号，任务列表的新项未勾选。Shift+Return 在当前项内续行。空项按 Return 退出，文末的段落间隔在首次输入时补齐。Tab 按上一同级标记的宽度缩进，Shift+Tab 退到父级，随项移动后续缩进内容。一次撤销可恢复移动前的编号、子项和光标。
+
+源码模式下，Return 沿用物理行的空格和 Tab 缩进。换行沿用所在行的分隔符，未以换行结尾的末行沿用上一行。原位表格沿用单元格内的 Enter 操作。两端的 UTF-8 BOM、CRLF 样本覆盖新增同级子项和在源码中用 Shift+Return 替换选区。重做选区换行时选中新插入的换行，向右键移至下一行开头。[Windows 历史字节记录](../tests/performance-baselines/macos-markdown-newline-20261206/windows-2235abb.json) · [Mac 即时编辑实测](../tests/performance-baselines/macos-markdown-keys-20261218/)
 
 CRLF 夹具的七对源码重做样本中，从重做到完成源码布局的用时中位数为 1.14 → 1.42 ms。重做时额外绘制换行选区，可见源码控件数未变，净存活堆内存的配对差中位数为 −704 字节。 [重做配对样本](../tests/performance-baselines/macos-markdown-newline-20261206/redo-paired.json)
 

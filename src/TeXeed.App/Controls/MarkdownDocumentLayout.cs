@@ -213,7 +213,7 @@ internal sealed class MarkdownDocumentLayout
 
             var lineEnd = LineEnd(start);
             var contentStart = SkipSpace(start + heading.Level, lineEnd);
-            AddInline(start, contentStart, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: contentStart);
+            AddInline(start, contentStart, MarkdownInlineKind.Hidden, revealStart: LineStart(start), revealEnd: lineEnd);
             // Markdig reports the end of the heading text before optional closing hashes.
             if (end < lineEnd && IsSpace(source[end]))
             {
@@ -275,12 +275,6 @@ internal sealed class MarkdownDocumentLayout
         private void AddCode(FencedCodeBlock fence, int start, int end)
         {
             AddBlock(start, end, MarkdownBlockKind.Code, value: fence.Info);
-            if (fence.ClosingFencedCharCount == 0) return;
-            AddInline(start, LineEnd(start), MarkdownInlineKind.Hidden);
-            var closingLine = LineStart(end - 1);
-            var closingMark = SkipSpace(closingLine, end);
-            if (closingLine > start && closingMark < end && source[closingMark] == fence.FencedChar)
-                AddInline(closingMark, end, MarkdownInlineKind.Hidden);
         }
 
         private void AddChildren(ContainerInline inlines, Inline? skipped = null)

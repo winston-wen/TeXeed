@@ -97,6 +97,7 @@ def main():
     parser.add_argument("--samples", type=int, default=1)
     parser.add_argument("--candidate-probe", type=Path)
     parser.add_argument("--before-probe", type=Path)
+    parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -142,7 +143,8 @@ def main():
                 warmupPairs=int(bool(old)), before=[], candidate=[])
     for index in range(args.samples + data["warmupPairs"]):
         for label, binary in runs if index % 2 == 0 else list(reversed(runs)):
-            row = replay(binary, bridge, run / f"{label}-{index}", baseline=label == "before", measure=bool(old))
+            runtime = args.before_bridge.resolve() if label == "before" and args.before_bridge else bridge
+            row = replay(binary, runtime, run / f"{label}-{index}", baseline=label == "before", measure=bool(old))
             if index >= data["warmupPairs"]:
                 data[label].append(row)
     if old:

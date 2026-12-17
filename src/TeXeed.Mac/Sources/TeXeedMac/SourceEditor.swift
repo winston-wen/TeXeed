@@ -1688,7 +1688,10 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     var annotate: (([NSRange]) -> Void)?
     var cancelAnnotation: (() -> Void)?
     var markdownFocusChanged: (() -> Void)?
-    weak var markdownHistory: MarkdownTextPresentation?
+    weak var markdownHistory: MarkdownTextPresentation? {
+        didSet { listExit = nil }
+    }
+    private var listExit: MarkdownEdit.ListExit?
     var drawMarkdownObjects: ((NSRect) -> Void)?
     var openMarkdownLink: ((NSPoint) -> Bool)?
     var revealMarkdownObject: ((NSPoint) -> Bool)?
@@ -1786,6 +1789,8 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             if !hasAdditionalCarets { complete(nil) }
             return
         }
+        if [36, 76].contains(event.keyCode), modifiers.intersection([.shift, .control, .command, .option]) == .shift,
+           performMarkdownEdit({ $0.enter(soft: true) }) { return }
         let precedingDelimiter = typedSourceDelimiter
         if modifiers.isDisjoint(with: [.control, .command]), let characters = event.characters,
            Self.sourceDelimiterKeys.contains(characters) {
@@ -1816,11 +1821,13 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func insertTab(_ sender: Any?) {
         if hasAdditionalCarets { editAdditionalCarets(.tab); return }
+        if performMarkdownEdit({ $0.indent(outdent: false) }) { return }
         if tab?(false) != true { super.insertTab(sender) }
     }
 
     override func insertBacktab(_ sender: Any?) {
         if hasAdditionalCarets { editAdditionalCarets(.outdent); return }
+        if performMarkdownEdit({ $0.indent(outdent: true) }) { return }
         if tab?(true) != true { super.insertBacktab(sender) }
     }
 
@@ -2062,6 +2069,12 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             editAdditionalCarets(.insert(text, pair: true))
         } else {
             clearAdditionalCarets()
+            if let text, !text.isEmpty, let exit = listExit, isEditable, !hasMarkedText(), !isProvisionalComposition,
+               exit.offset == (string as NSString).length, selectedRange() == NSRange(location: exit.offset, length: 0),
+               replacementRange.location == NSNotFound || replacementRange == selectedRange() {
+                applyMarkdownEdit(exit.insertion(text))
+                return
+            }
             if let text, text == typedSourceDelimiter, (replacementRange.location == NSNotFound || replacementRange == selectedRange()),
                insertSourceDelimiter(text) { return }
             super.insertText(value, replacementRange: replacementRange)
@@ -2141,9 +2154,32 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         if hasAdditionalCarets {
             editAdditionalCarets(.newline)
         } else if copiesMarkdownIndentOnReturn, isEditable, !hasMarkedText(), !isProvisionalComposition {
-            insertMarkdownLineBreak()
+            if !performMarkdownEdit({ $0.enter(soft: false) }) { insertMarkdownLineBreak() }
         } else {
             super.insertNewline(sender)
+        }
+    }
+
+    private func performMarkdownEdit(_ action: (MarkdownEditing) -> MarkdownEdit?) -> Bool {
+        guard let presentation = markdownHistory, isEditable, !hasAdditionalCarets,
+              !hasMarkedText(), !isProvisionalComposition else { return false }
+        let source = string as NSString
+        let selection = selectedRange()
+        let line = source.lineRange(for: NSRange(location: selection.location, length: 0))
+        let newline = lineDelimiter(at: selection.location, in: source)
+            ?? (line.location > 0 ? lineDelimiter(at: line.location - 1, in: source) : nil)
+            ?? Self.sourceClipboardNewline
+        guard let edit = action(MarkdownEditing(source, selection, layout: presentation.layout, newline: newline)) else { return false }
+        applyMarkdownEdit(edit)
+        return true
+    }
+
+    private func applyMarkdownEdit(_ edit: MarkdownEdit) {
+        if edit.range.length > 0 || !edit.text.isEmpty {
+            _ = withSeparateUndoGroup {
+                replaceSourceRange(edit.range, with: edit.text, selection: NSRange(location: edit.caret, length: 0),
+                                   restoringListExit: edit.listExit)
+            }
         }
     }
 
@@ -2294,7 +2330,9 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     @discardableResult
     func replaceSourceRange(_ range: NSRange, with text: String, selection: NSRange,
-                            historySelections: (undo: NSRange, redo: NSRange)? = nil, revealSelection: Bool = true) -> Bool {
+                            historySelections: (undo: NSRange, redo: NSRange)? = nil, revealSelection: Bool = true,
+                            restoringListExit: MarkdownEdit.ListExit? = nil) -> Bool {
+        let previousExit = listExit
         guard let storage = textStorage else { return false }
         let previous = (storage.string as NSString).substring(with: range)
         let previousSelection = historySelections?.undo ?? selectedRange()
@@ -2308,18 +2346,21 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         documentUndo.registerUndo(withTarget: self) { editor in
             MainActor.assumeIsolated {
                 editor.replaceSourceRange(replacement, with: previous, selection: previousSelection,
-                                          historySelections: historySelections.map { ($0.redo, $0.undo) }, revealSelection: revealSelection)
+                                          historySelections: historySelections.map { ($0.redo, $0.undo) }, revealSelection: revealSelection,
+                                          restoringListExit: previousExit)
             }
         }
         storage.replaceCharacters(in: range, with: text)
         setSelectedRange(selection)
         didChangeText()
+        listExit = markdownHistory == nil ? nil : restoringListExit
         if revealSelection { scrollRangeToVisible(selection) }
         breakUndoCoalescing()
         return true
     }
 
     override func didChangeText() {
+        listExit = nil
         sourceSelectionAnchor = nil
         if !applyingCaretEdit, !isProvisionalComposition { clearAdditionalCarets() }
         super.didChangeText()
