@@ -33,14 +33,16 @@ final class MarkdownTextContainer: NSTextContainer {
         var offset: CGFloat = 0
         var contentWidth: CGFloat?
         var changed = false
+        let language: String?
         let syntax: MarkdownCodeSyntax?
         var tokens: [MarkdownCodeSyntax.Run]?
         var painted = IndexSet()
         var worker: Task<[MarkdownCodeSyntax.Run], Never>?
         deinit { worker?.cancel() }
 
-        init(range: NSRange, source: NSString, font: NSFont, syntax: MarkdownCodeSyntax?) {
-            self.syntax = syntax
+        init(range: NSRange, source: NSString, font: NSFont, language: String?) {
+            self.language = language
+            self.syntax = MarkdownCodeSyntax(label: language)
             self.range = range
             var starts = [0]
             var index = range.location
@@ -80,11 +82,11 @@ final class MarkdownTextContainer: NSTextContainer {
         for block in blocks where block.kind == .code && block.level > 0 && NSMaxRange(block.range) <= source.length {
             let index = next.count
             let previous = index < old.count ? old[index] : nil
-            let syntax = MarkdownCodeSyntax(label: block.value)
-            if !changedFont, let previous, !previous.changed, previous.range == block.range, previous.syntax == syntax {
+            let language = block.value?.lowercased()
+            if !changedFont, let previous, !previous.changed, previous.range == block.range, previous.language == language {
                 next.append(previous)
             } else {
-                let frame = Frame(range: block.range, source: source, font: font, syntax: syntax)
+                let frame = Frame(range: block.range, source: source, font: font, language: language)
                 if let previous, previous.range.location == block.start { frame.offset = previous.offset }
                 if frame.count > 1 { next.append(frame) }
             }
@@ -292,6 +294,17 @@ final class MarkdownTextContainer: NSTextContainer {
         frame.offset = next
         manager.invalidateLayout(forCharacterRange: frame.range, actualCharacterRange: nil)
         view.setNeedsDisplay(bounds(frame), avoidAdditionalLayout: true)
+    }
+
+    func frame(at point: NSPoint) -> Frame? {
+        visible(view.visibleRect).first { bounds($0).contains(point) }
+    }
+
+    func frame(containing selection: NSRange) -> Frame? {
+        let offset = selection.location
+        let target = Self.frame(at: offset, in: frames) ?? (offset > 0 ? Self.frame(at: offset - 1, in: frames) : nil)
+        guard let target, NSMaxRange(selection) <= NSMaxRange(target.range) else { return nil }
+        return target
     }
 
     func wheel(at point: NSPoint, delta: CGFloat) -> Bool {

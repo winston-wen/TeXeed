@@ -50,6 +50,9 @@ import Darwin
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
+        if CommandLine.arguments.contains("--menu") || CommandLine.arguments.contains("--menu-indent") {
+            return try await codeMenu(baseline: baseline)
+        }
         if CommandLine.arguments.contains("--colors") || CommandLine.arguments.contains("--colors-warm") {
             return try await codeColors(baseline: baseline)
         }
@@ -870,6 +873,161 @@ import Darwin
         try check(view.string == original.replacingOccurrences(of: "纸笔", with: "纸<br />墨笔"), "Exit \(view.string)")
         try check(tableText.string.contains("纸↵\u{2028}墨笔") && tableText.string.filter { $0 == "↵" }.count == 2,
                   "Table preview \(tableText.string)")
+        return data
+    }
+
+    private static func codeMenu(baseline: Bool) async throws -> [String: Any] {
+        let window = MarkdownProbeWindow(contentRect: NSRect(x: -4200, y: 30, width: 760, height: 720),
+                                         styleMask: [.titled], backing: .buffered, defer: false)
+        let editor = SourceEditor(frame: window.contentLayoutRect)
+        window.contentView = editor
+        defer { SourceEditor.menuBoard.releaseGlobally() }
+        let content = "function f(){\r\nreturn 3;\r\n}"
+        let fence = "~~~js\r\n" + content + "\r\n~~~"
+        let source = "前文\r\n\r\n" + fence + "\r\n\r\n后文"
+        let word = (source as NSString).range(of: "return")
+        var serial = 0
+        func open(_ text: String) async throws -> NSTextView {
+            serial += 1
+            editor.openDocument(path: "/fixture/code-menu\(serial).md", text: text)
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing menu editor")
+            window.makeFirstResponder(view)
+            try await waitForMarkdownLayout(editor, view: view)
+            return view
+        }
+        func menu(_ view: NSTextView, _ offset: Int, control: Bool = false) throws -> NSMenu {
+            let box = view.firstRect(forCharacterRange: NSRange(location: offset, length: 1), actualRange: nil)
+            let point = window.convertPoint(fromScreen: NSPoint(x: box.midX, y: box.midY))
+            let event = try need(NSEvent.mouseEvent(with: control ? .leftMouseDown : .rightMouseDown, location: point,
+                modifierFlags: control ? [.control] : [], timestamp: 0, windowNumber: window.windowNumber,
+                context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Context menu event")
+            let target = try need(view as? TeXeedWindowContextMenu, "Context menu target")
+            target.prepareWindowContextMenu(for: event)
+            return try need(target.windowContextMenu(at: point), "Code menu")
+        }
+        func choose(_ menu: NSMenu, _ title: String) throws {
+            let item = try need(menu.item(withTitle: title), "No \(title) in \(menu.items.map(\.title))")
+            try check(item.isEnabled, "Disabled \(title)")
+            menu.performActionForItem(at: menu.index(of: item))
+        }
+        func selected(_ view: NSTextView) -> String { (view.string as NSString).substring(with: view.selectedRange()) }
+        let initial = mallocBytes()
+        let start = DispatchTime.now().uptimeNanoseconds
+        let view = try await open(source)
+        view.setSelectedRange(word)
+        let first = try menu(view, word.location + 2)
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let live = mallocBytes() - initial
+        let before = mallocBytes()
+        let begin = DispatchTime.now().uptimeNanoseconds
+        if CommandLine.arguments.contains("--menu-indent") {
+            let available = first.item(withTitle: "为选中内容调整缩进")?.isEnabled == true
+            if available { try choose(first, "为选中内容调整缩进") }
+            try await waitForMarkdownLayout(editor, view: view)
+            let typed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            let net = mallocBytes() - before
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            if !baseline {
+                try check(available && selected(view) == "    return" && view.string == source.replacingOccurrences(of: "return 3;", with: "    return 3;"),
+                          "Timed indentation changed source or selection")
+            }
+            return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                    "typeMS": typed, "typeBytes": net, "available": available, "selected": selected(view)]
+        }
+        try choose(first, "全选")
+        let next = try menu(view, word.location + 1, control: true)
+        try choose(next, "全选")
+        let typed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        let net = mallocBytes() - before
+        let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+            "typeMS": typed, "typeBytes": net, "menuItems": first.items.count, "selected": selected(view)]
+        if baseline { return data }
+        try check(selected(view) == content && view.string == source, "Selected \(selected(view))")
+        for modifier: NSEvent.ModifierFlags in [.command, .control] {
+            try check(view.performKeyEquivalent(with: try key(0, "a", modifiers: modifier, window: window)) && selected(view) == content,
+                      "Shortcut \(modifier) selected \(selected(view))")
+        }
+        try choose(try menu(view, word.location + 2), "全选（含定界符）")
+        try check(selected(view) == fence, "Fence \(String(reflecting: selected(view)))")
+        view.setSelectedRange(word)
+        let copy = try menu(view, word.location + 2)
+        try choose(copy, "复制代码块内容")
+        try check(SourceEditor.menuBoard.string(forType: .string) == content && selected(view) == "return" && view.string == source, "Copy body")
+        if CommandLine.arguments.contains("--measure") { return data }
+        var opened: [[String]] = []
+        let observer = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { note in
+            MainActor.assumeIsolated {
+                guard let menu = note.object as? NSMenu, menu.items.contains(where: { $0.target === view }) else { return }
+                opened.append(menu.items.map(\.title))
+                let dismiss = Timer(timeInterval: 0.025, repeats: false) { _ in
+                    MainActor.assumeIsolated { menu.cancelTrackingWithoutAnimation() }
+                }
+                RunLoop.main.add(dismiss, forMode: .eventTracking)
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        view.keyDown(with: try key(109, "\u{f70d}", modifiers: [.shift, .function], window: window))
+        try check(opened.count == 1 && opened[0].contains("复制代码块内容"), "Keyboard menu \(opened)")
+        view.isEditable = false
+        let readOnly = try menu(view, word.location + 2)
+        try check(readOnly.item(withTitle: "为整个代码块调整缩进")?.isEnabled == false, "Writable read-only menu")
+        view.isEditable = true
+        view.setSelectedRange(word)
+        let indented = source.replacingOccurrences(of: "return 3;", with: "    return 3;")
+        try choose(try menu(view, word.location + 2), "为选中内容调整缩进")
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == indented && selected(view) == "    return", "Selection indentation \(view.string) \(view.selectedRange())")
+        try choose(try menu(view, word.location + 6), "撤销")
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == source, "Selection undo")
+        try choose(try menu(view, word.location + 2), "重做")
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == indented, "Selection redo")
+        view.undoManager?.undo()
+        try await waitForMarkdownLayout(editor, view: view)
+        view.setSelectedRange(NSRange(location: word.location + 3, length: 0))
+        try choose(try menu(view, word.location + 3), "为整个代码块调整缩进")
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == indented && view.selectedRange().location == word.location + 7,
+                  "Caret moved \(view.selectedRange()) expected \(word.location + 7)")
+        try choose(try menu(view, word.location + 7), "撤销")
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == source, "Block undo")
+        try check(try menu(view, 0).item(withTitle: "复制代码块内容") == nil, "Body menu over prose")
+        let template = try await open("a\n\n~~~js\nconst s = \u{60}one\n two\u{60};\n~~~\n\nb")
+        try check(try menu(template, 10).item(withTitle: "为整个代码块调整缩进")?.isEnabled == false, "Unsafe template")
+        let spaces = "\n  alpha  \n\n  beta \n"
+        let raw = "before\n\n~~~~txt\n" + spaces + "\n~~~~\n\nafter"
+        let txt = try await open(raw)
+        let inner = (raw as NSString).range(of: "alpha").location
+        try choose(try menu(txt, inner), "全选")
+        try check(selected(txt) == spaces, "Trimmed whitespace")
+        try choose(try menu(txt, inner), "复制代码块内容")
+        try check(SourceEditor.menuBoard.string(forType: .string) == spaces, "Copy trimmed whitespace")
+        let both = source + "\r\n\r\n" + raw
+        let multiple = try await open(both)
+        multiple.setSelectedRange(word)
+        let otherMenu = try menu(multiple, (both as NSString).range(of: "alpha").location)
+        try choose(otherMenu, "复制代码块内容")
+        try check(SourceEditor.menuBoard.string(forType: .string) == spaces && multiple.selectedRange().length == 0, "Wrong click target")
+        let stale = try menu(multiple, word.location)
+        let insertion = multiple.selectedRange()
+        multiple.insertText("x", replacementRange: insertion)
+        multiple.setSelectedRange(insertion)
+        let snapshot = multiple.string
+        try choose(stale, "为整个代码块调整缩进")
+        try check(exact(multiple.string, snapshot), "Stale menu wrote to document")
+        let nested = "~~~js\nfunction f(){\nconst r = /[{/]/;\nif (a) { // }\n  \nrun(\"{}\");\n}\n}\n~~~"
+        let nestedView = try await open(nested)
+        try choose(try menu(nestedView, 10), "为整个代码块调整缩进")
+        try await waitForMarkdownLayout(editor, view: nestedView)
+        try check(nestedView.string == "~~~js\nfunction f(){\n    const r = /[{/]/;\n    if (a) { // }\n  \n        run(\"{}\");\n    }\n}\n~~~",
+                  "Nested indentation \(nestedView.string)")
+        let quote = try await open("> ~~~js\n> if (a) {\n> go();\n> }\n> ~~~")
+        try choose(try menu(quote, 12), "为整个代码块调整缩进")
+        try await waitForMarkdownLayout(editor, view: quote)
+        try check(quote.string == "> ~~~js\n> if (a) {\n>     go();\n> }\n> ~~~", "Quote indentation \(quote.string)")
         return data
     }
 

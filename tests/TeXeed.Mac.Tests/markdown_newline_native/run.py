@@ -41,8 +41,13 @@ def build(source, folder, jobs):
 '''
     delegate.write_text(content)
     editor = copies / "SourceEditor.swift"
-    editor.write_text(editor.read_text() + '''
+    contents = editor.read_text()
+    original = "private var sourcePasteboard: NSPasteboard { NSPasteboard.general }"
+    if "复制代码块内容" in contents and original not in contents:
+        raise RuntimeError("Cannot isolate the code menu clipboard")
+    editor.write_text(contents.replace(original, "private var sourcePasteboard: NSPasteboard { SourceEditor.menuBoard }") + '''
 @MainActor extension SourceEditor {
+    static let menuBoard = NSPasteboard.withUniqueName()
     var probeMarkdownLayoutReady: Bool { activeDocument.markdownPresentation?.verifiedLayout != nil }
     var probeInlineKinds: [String] { activeDocument.markdownPresentation?.verifiedLayout?.inlines.map { String(describing: $0.kind) } ?? [] }
     var probeAdditionalCarets: Bool { activeDocument.textView.hasAdditionalCarets }
@@ -110,7 +115,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm"])
+    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -171,7 +176,7 @@ def main():
             metrics = ["milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"]
             if args.control:
                 data["control"] = args.control
-                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm"):
+                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent"):
                     metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))

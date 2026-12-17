@@ -685,7 +685,10 @@ private enum Probe {
         try check(field !== source && field.string == "表格选择", "Did not focus local input")
         field.setSelectedRange(NSRange(location: 1, length: 0))
         let local = try require(field.menu(for: pointer(.rightMouseDown, cellPoint, in: host)), "Local menu missing")
-        try check(local.items.map(\.title) == ["剪切", "复制", "粘贴"] && local.item(withTitle: "复制")?.isEnabled == false,
+        try check(local.items.map(\.title) == ["剪切", "复制", "粘贴", "", "表格"] &&
+                  local.items.prefix(3).allSatisfy { $0.target === field } &&
+                  local.item(withTitle: "复制")?.isEnabled == false && local.item(withTitle: "剪切")?.isEnabled == false &&
+                  local.item(withTitle: "表格")?.submenu?.item(withTitle: "删除列")?.target is MarkdownNativeTable,
                   "Document no-selection changes leaked into the empty local selection")
         try check(board.data(forType: marker) == Data([1]) && editor.text == markdown && (try Data(contentsOf: file)) == saved,
                   "Local actions or whole-line source commands wrote the fixture to disk")

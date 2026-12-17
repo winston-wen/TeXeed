@@ -1879,6 +1879,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         guard hasSourceDocument, !hasMarkedText(),
               [.control, .command].contains(event.modifierFlags.intersection(.deviceIndependentFlagsMask)) else { return false }
         switch event.charactersIgnoringModifiers?.lowercased() {
+        case "a" where window?.firstResponder === self && currentCodeFrame != nil: selectAll(nil)
         case "c" where canCopySourceLine: copy(nil)
         case "x" where canCutSourceLine: cut(nil)
         case "v": return pasteSourceLineIfPresent()
@@ -1953,8 +1954,92 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         scroll.reflectScrolledClipView(clip)
     }
 
+    private enum CodeAction { case body, fence, copyBody, indentSelection, indentAll, undo, redo, cut, copy, paste }
+    private struct CodeCommand {
+        let action: CodeAction
+        let frame: MarkdownCodeLayout.Frame
+        let revision: UInt64
+        let selection: NSRange
+    }
+
+    private var codeRevision: UInt64 = 0
+
+    private var currentCodeFrame: MarkdownCodeLayout.Frame? {
+        guard !hasMarkedText(), !hasAdditionalCarets, !isProvisionalComposition else { return nil }
+        return markdownHistory?.code.frame(containing: selectedRange())
+    }
+
+    override func selectAll(_ sender: Any?) {
+        guard let frame = currentCodeFrame, let source = textStorage?.mutableString else { super.selectAll(sender); return }
+        let body = frame.content(in: source)
+        restoreMarkdownSelection(anchor: body.location, end: NSMaxRange(body))
+    }
+
+    @objc private func selectEntireDocument(_ sender: Any?) { super.selectAll(sender) }
+
+    private func appendCodeCommands(_ menu: NSMenu, frame: MarkdownCodeLayout.Frame) {
+        guard let source = textStorage?.mutableString else { return }
+        let body = frame.content(in: source)
+        let selection = selectedRange()
+        let selected = selection.length > 0
+        func add(_ title: String, _ action: CodeAction, _ enabled: Bool, _ key: String = "") {
+            let item = NSMenuItem(title: title, action: #selector(runCodeCommand(_:)), keyEquivalent: key)
+            item.target = self
+            item.representedObject = CodeCommand(action: action, frame: frame, revision: codeRevision, selection: selection)
+            item.isEnabled = enabled
+            item.keyEquivalentModifierMask = action == .redo ? [.command, .shift] : .command
+            menu.addItem(item)
+        }
+        add("撤销", .undo, canUndoDocumentEdit, "z")
+        add("重做", .redo, canRedoDocumentEdit, "z")
+        menu.addItem(.separator())
+        add("剪切", .cut, selected && isEditable, "x")
+        add("复制", .copy, selected, "c")
+        add("粘贴", .paste, isEditable, "v")
+        add("全选", .body, body.length > 0, "a")
+        add("全选（含定界符）", .fence, true)
+        menu.addItem(.separator())
+        add("复制代码块内容", .copyBody, body.length > 0)
+        if frame.supportsCodeIndentation {
+            let safe = isEditable && frame.safeToIndent(source, body: body)
+            add("为选中内容调整缩进", .indentSelection, safe && NSIntersectionRange(selection, body).length > 0)
+            add("为整个代码块调整缩进", .indentAll, safe)
+        }
+    }
+
+    @objc private func runCodeCommand(_ item: NSMenuItem) {
+        guard item.isEnabled, let command = item.representedObject as? CodeCommand,
+              command.revision == codeRevision, selectedRange() == command.selection,
+              currentCodeFrame === command.frame, let source = textStorage?.mutableString else { return }
+        let frame = command.frame
+        switch command.action {
+        case .undo: undo(item)
+        case .redo: redo(item)
+        case .cut: if isEditable { cut(item) }
+        case .copy: copy(item)
+        case .paste: if isEditable { paste(item) }
+        case .body: selectAll(item)
+        case .fence: restoreMarkdownSelection(anchor: frame.range.location, end: NSMaxRange(frame.range))
+        case .copyBody:
+            let string = source.substring(with: frame.content(in: source))
+            let board = sourcePasteboard
+            board.clearContents()
+            if !board.setString(string, forType: .string) { NSSound.beep() }
+        case .indentSelection, .indentAll:
+            let selection = command.selection
+            guard isEditable, let edit = frame.indent(source, selection: selection, selectedOnly: command.action == .indentSelection) else { return }
+            let backward = trackedSourceAnchor(for: selection) == NSMaxRange(selection)
+            if withSeparateUndoGroup(isolateEvent: true, {
+                replaceSourceRange(edit.range, with: edit.text, selection: edit.selection)
+            }) {
+                rememberSourceAnchor(backward ? NSMaxRange(edit.selection) : edit.selection.location, in: edit.selection)
+            }
+        }
+    }
+
     override func menu(for event: NSEvent) -> NSMenu? {
-        sourceContextMenu(selection: prepareSourceContextMenu(for: event))
+        let selection = prepareSourceContextMenu(for: event)
+        return sourceContextMenu(selection: selection, code: markdownHistory?.code.frame(at: convert(event.locationInWindow, from: nil)))
     }
 
     func prepareWindowContextMenu(for event: NSEvent) {
@@ -1962,7 +2047,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     func windowContextMenu(at point: NSPoint) -> NSMenu? {
-        sourceContextMenu(selection: annotationRanges)
+        sourceContextMenu(selection: annotationRanges, code: markdownHistory?.code.frame(at: convert(point, from: nil)))
     }
 
     private func openSourceContextMenuFromKeyboard() -> Bool {
@@ -1976,13 +2061,24 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         let box = convert(window.convertFromScreen(screen), from: nil)
         let point = NSPoint(x: min(max(box.minX, viewport.minX), viewport.maxX),
                             y: min(max(isFlipped ? box.maxY : box.minY, viewport.minY), viewport.maxY))
-        sourceContextMenu(selection: annotationRanges).popUp(positioning: nil, at: point, in: self)
+        sourceContextMenu(selection: annotationRanges, code: currentCodeFrame).popUp(positioning: nil, at: point, in: self)
         return true
     }
 
     private func prepareSourceContextMenu(for event: NSEvent) -> [NSRange] {
         userInteraction?(event)
-        return contextSelection(at: convert(event.locationInWindow, from: nil))
+        let point = convert(event.locationInWindow, from: nil)
+        let selection = contextSelection(at: point)
+        if !hasMarkedText(), let frame = markdownHistory?.code.frame(at: point) {
+            window?.makeFirstResponder(self)
+            if currentCodeFrame !== frame {
+                clearAdditionalCarets()
+                let index = min(NSMaxRange(frame.range), max(frame.range.location, characterIndexForInsertion(at: point)))
+                setSelectedRange(NSRange(location: index, length: 0))
+                return []
+            }
+        }
+        return selection
     }
 
     func markdownTableContextMenu(at point: NSPoint) -> NSMenu {
@@ -1991,7 +2087,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         return sourceContextMenu(selection: contextSelection(at: convert(point, from: nil)))
     }
 
-    private func sourceContextMenu(selection: [NSRange]) -> NSMenu {
+    private func sourceContextMenu(selection: [NSRange], code: MarkdownCodeLayout.Frame? = nil) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         @discardableResult
@@ -2009,13 +2105,17 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
                                     enabled: annotationAvailable?() == true, target: self,
                                     action: #selector(annotateFromMenu(_:)), selection: selection.map(NSValue.init(range:)))
         menu.addItem(.separator())
+        if let code, currentCodeFrame === code {
+            appendCodeCommands(menu, frame: code)
+            return menu
+        }
         item("撤销", #selector(undo(_:)), enabled: canUndoDocumentEdit, key: "z")
         item("重做", #selector(redo(_:)), enabled: canRedoDocumentEdit, key: "z", modifiers: [.command, .shift])
         menu.addItem(.separator())
         item("剪切", #selector(cut(_:)), enabled: canCutSourceLine || isEditable && !selection.isEmpty, key: "x")
         item("复制", #selector(copy(_:)), enabled: canCopySourceLine || !selection.isEmpty, key: "c")
         item("粘贴", #selector(paste(_:)), enabled: isEditable && sourcePasteboard.availableType(from: [.string]) != nil, key: "v")
-        item("全选", #selector(selectAll(_:)), enabled: !string.isEmpty, key: "a")
+        item("全选", markdownHistory == nil ? #selector(selectAll(_:)) : #selector(selectEntireDocument(_:)), enabled: !string.isEmpty, key: "a")
         menu.addItem(.separator())
         let commands: [(String, SourceContextCommand)] = [
             ("切换注释", .comment), ("增加缩进", .indent), ("减少缩进", .outdent),
@@ -2494,6 +2594,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func didChangeText() {
+        codeRevision &+= 1
         listExit = nil
         sourceSelectionAnchor = nil
         if !applyingCaretEdit, !isProvisionalComposition { clearAdditionalCarets() }

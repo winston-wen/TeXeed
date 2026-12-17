@@ -98,6 +98,23 @@ enum MarkdownCodeSyntax: String, Sendable {
         func unit(_ i: Int) -> UInt16 { i < n ? source.character(at: i) : 0 }
         func digit(_ c: UInt16) -> Bool { c >= 48 && c <= 57 }
         func letter(_ c: UInt16) -> Bool { c == 95 || (65...90).contains(c) || (97...122).contains(c) }
+        // Match the JavaScript literal contexts used when inserting a newline.
+        func regexEnd(_ slash: Int) -> Int? {
+            var before = slash
+            while before > 0 && (unit(before - 1) == 32 || unit(before - 1) == 9) { before -= 1 }
+            guard before == 0 || [10, 13, 61, 40, 44, 58, 91].contains(unit(before - 1)) else { return nil }
+            var index = slash + 1, inClass = false
+            while index < n {
+                let ch = unit(index)
+                if ch == 10 || ch == 13 { break }
+                if ch == 92 { index += 1 }
+                else if ch == 91 { inClass = true }
+                else if ch == 93 { inClass = false }
+                else if ch == 47 && !inClass { return index + 1 }
+                index += 1
+            }
+            return nil
+        }
         var i = 0
         while i < n {
             if Task.isCancelled { return [] }
@@ -118,6 +135,9 @@ enum MarkdownCodeSyntax: String, Sendable {
                 while i < n && !(unit(i) == 42 && unit(i + 1) == 47) { i += 1 }
                 i = min(n, i + 2)
                 emit(.comment)
+            } else if c == 47 && (self == .javascript || self == .typescript), let end = regexEnd(start) {
+                i = end
+                emit(.math)
             } else if self == .html && c == 60 && next == 33 && unit(i+1) == 45 && unit(i+2) == 45 {
                 i += 3
                 while i < n && !(unit(i) == 45 && unit(i+1) == 45 && unit(i+2) == 62) { i += 1 }
