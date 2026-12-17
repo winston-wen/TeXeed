@@ -68,7 +68,7 @@ public sealed partial class LatexEditor
             _document.Replace(start, length, value + suffix);
             _editor.TextArea.ClearSelection();
             _editor.CaretOffset = start + value.Length;
-            RevealListCaret();
+            RevealEditCaret();
             return true;
         }
 
@@ -218,7 +218,7 @@ public sealed partial class LatexEditor
                     _document.UndoStack.PushOptional(history);
                 }
             }
-            RevealListCaret();
+            RevealEditCaret();
             return true;
         }
 

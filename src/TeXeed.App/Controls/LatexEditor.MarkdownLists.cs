@@ -47,28 +47,6 @@ public sealed partial class LatexEditor
         }
 
         private (DocumentLine Row, string Prefix, bool AtEnd)? _listExit;
-        private (int Request, int Offset)? _listCaret;
-
-        private void RevealListCaret()
-        {
-            _editor.TextArea.Caret.BringCaretToView();
-            if (!Current) _listCaret = (_request, _editor.CaretOffset);
-        }
-
-        // Long documents first reveal the unformatted row. Only correct a
-        // clipped caret after reflow, never follow a later reading gesture.
-        private void FinishListCaret()
-        {
-            if (_listCaret is not { } pending) return;
-            _listCaret = null;
-            if (pending.Request != _request || pending.Offset != _editor.CaretOffset ||
-                !_editor.TextArea.IsKeyboardFocused || _editor.SelectionLength != 0 ||
-                _view.GetVisualLine(_editor.TextArea.Caret.Line) == null) return;
-            var rect = _editor.TextArea.Caret.CalculateCaretRectangle();
-            rect.Inflate(0, 3);
-            if (rect.Bottom > _view.VerticalOffset + _view.ActualHeight || rect.Top < _view.VerticalOffset)
-                _view.MakeVisible(rect);
-        }
 
         private int ListExitIndent(DocumentLine row)
         {
@@ -95,7 +73,7 @@ public sealed partial class LatexEditor
             var value = text.ReplaceLineEndings(nl + prefix);
             _document.Insert(offset, before + value);
             _editor.CaretOffset = offset + before.Length + (caretInText ?? value.Length);
-            RevealListCaret();
+            RevealEditCaret();
             return true;
         }
 
@@ -273,7 +251,7 @@ public sealed partial class LatexEditor
                     _editor.CaretOffset = Math.Max(line.Offset, offset + delta + markerChange);
                 }
             }
-            if (key == Key.Enter) RevealListCaret();
+            if (key == Key.Enter) RevealEditCaret();
             else _editor.TextArea.Caret.BringCaretToView();
             return true;
         }

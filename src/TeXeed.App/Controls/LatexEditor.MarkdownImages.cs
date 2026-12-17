@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.AvalonEdit.Document;
@@ -114,6 +115,92 @@ public sealed partial class LatexEditor
 
     private sealed partial class MarkdownPresentation
     {
+        // List and quote markers belong to their containers. Never consume
+        // them while joining an ordinary paragraph to a standalone picture.
+        private static bool PlainPicture(RichBlock? block) =>
+            block is { Decoration: { Kind: MarkdownBlockKind.Image, Level: 0, Container: null } } &&
+            block.First == block.Last;
+
+        private bool PictureProse(DocumentLine line) =>
+            _lines.GetValueOrDefault(line) is not ({ Rich: not null } or { Heading: > 0 } or
+                { ListDepth: > 0 } or { QuoteDepth: > 0 } or { Code: true }) && !Blank(line);
+
+        private int AfterDeletedPicture(DocumentLine picture)
+        {
+            var next = AdjacentLine(picture, false);
+            if (next == null || Blank(next)) return picture.EndOffset;
+            var info = _lines.GetValueOrDefault(next);
+            if (PlainPicture(info?.Rich)) return next.Offset;
+            if (info is { Rich: not null } or { Code: true }) return picture.EndOffset;
+            if (info is not { Heading: > 0 }) return ProseStart(next);
+            // Only an ATX heading has a leading marker on the same line.
+            foreach (var item in info.Inlines)
+                if (item.Kind == MarkdownInlineKind.Hidden && item.Start == info.LayoutOffset &&
+                    _document.GetCharAt(next.Offset) == '#') return next.Offset + item.Length;
+            return picture.EndOffset;
+        }
+
+        private bool SelectPictureLabel(DocumentLine line, ReadOnlySpan<char> source, int column = 0)
+        {
+            if (column > source.Length) return false;
+            var image = source[column..].TrimStart();
+            if (!image.StartsWith("![")) return false;
+            var end = ImageAltEnd(image);
+            if (end < 2) return false;
+            _editor.Select(line.Offset + source.Length - image.Length + 2, end - 2);
+            _editor.TextArea.Caret.BringCaretToView();
+            return true;
+        }
+
+        internal bool TrySelectAcrossPicture(Key key)
+        {
+            if (!Current || _editor.HasMultipleCarets) return false;
+            var area = _editor.TextArea;
+            var offset = area.Caret.Offset;
+            var line = _document.GetLineByOffset(offset);
+            var back = key is Key.Left or Key.Up;
+            var vertical = key is Key.Up or Key.Down;
+            if (!vertical && offset != (back ? line.Offset : line.EndOffset)) return false;
+            var adjacent = AdjacentLine(line, back);
+            if (adjacent == null) return false;
+            var anchor = area.Selection.IsEmpty ? offset : _document.GetOffset(area.Selection.StartPosition.Location);
+            int destination;
+            if (!vertical && PlainPicture(_lines.GetValueOrDefault(line)?.Rich))
+            {
+                // Retract a selection made from the adjacent text. From a
+                // caret inside the source, Shift still selects literal text.
+                if (area.Selection.IsEmpty || anchor < adjacent.Offset || anchor > adjacent.EndOffset ||
+                    !PictureProse(adjacent)) return false;
+                destination = back ? adjacent.EndOffset : adjacent.Offset;
+            }
+            else
+            {
+                if (!PlainPicture(_lines.GetValueOrDefault(adjacent)?.Rich) || !PictureProse(line)) return false;
+                destination = back ? adjacent.EndOffset : adjacent.Offset;
+                if (vertical)
+                {
+                    var other = AdjacentLine(adjacent, back);
+                    if (other == null || !PictureProse(other)) return false;
+                    var visual = _view.GetOrConstructVisualLine(line);
+                    var caret = area.Caret;
+                    if (visual.GetTextLine(caret.VisualColumn, caret.Position.IsAtEndOfLine) !=
+                        visual.TextLines[back ? 0 : visual.TextLines.Count - 1]) return false;
+                    var target = _view.GetOrConstructVisualLine(other);
+                    var x = _view.GetVisualPosition(caret.Position, VisualYPosition.LineMiddle).X;
+                    var row = target.TextLines[back ? target.TextLines.Count - 1 : 0];
+                    destination = other.Offset + target.GetRelativeOffset(target.GetVisualColumn(row, x, false));
+                    // Reversing across a shorter line should return to the original column.
+                    if (anchor >= other.Offset && anchor <= other.EndOffset &&
+                        target.GetTextLine(target.GetVisualColumn(anchor - other.Offset), false) == row)
+                        destination = anchor;
+                }
+            }
+            area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, anchor, destination);
+            area.Caret.Offset = destination;
+            area.Caret.BringCaretToView();
+            return true;
+        }
+
         internal bool IsEmbeddedBlock(int line) => Current &&
             _lines.GetValueOrDefault(_document.GetLineByNumber(line)) is { Rich: not null } or { Code: true };
 

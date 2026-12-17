@@ -469,7 +469,7 @@ public sealed partial class LatexEditor
             return next.Offset + second.Length;
         }
 
-        internal bool TryJoinParagraph(Key key)
+        internal bool TryJoinParagraph(Key key, bool byWord = false)
         {
             if (!Current || _editor.IsReadOnly || _editor.HasMultipleCarets || _editor.SelectionLength != 0)
                 return false;
@@ -479,7 +479,7 @@ public sealed partial class LatexEditor
             if (offset != (back ? line.Offset : line.EndOffset)) return false;
             var direct = back ? line.PreviousLine : line.NextLine;
             if (direct == null) return false;
-            if (!back)
+            if (!back && !byWord)
             {
                 var end = ForwardJoinOffset(line, direct);
                 if (end > offset) return RemoveJoin(offset, end);
@@ -489,7 +489,16 @@ public sealed partial class LatexEditor
             if (other == null) return false;
             var left = back ? other : line;
             var right = back ? line : other;
-            // Do not merge prose into a fence, table, image or display formula.
+            var picture = _lines.GetValueOrDefault(other)?.Rich;
+            if (PlainPicture(picture) && PictureProse(line))
+            {
+                // A forward word deletion consumes the picture. Backspace
+                // joins the suffix without touching the target or its label.
+                if (byWord && !back) return RemoveJoin(offset, AfterDeletedPicture(other));
+                return RemoveJoin(left.EndOffset, right.Offset, picture: true);
+            }
+            if (byWord) return false;
+            // Preserve the source boundary of other block editors.
             if (_lines.GetValueOrDefault(left) is { Rich: not null } or { Code: true } ||
                 _lines.GetValueOrDefault(right) is { Rich: not null } or { Code: true }) return false;
             var from = left.EndOffset;
@@ -503,11 +512,12 @@ public sealed partial class LatexEditor
             return RemoveJoin(from, to);
         }
 
-        private bool RemoveJoin(int from, int to)
+        private bool RemoveJoin(int from, int to, bool picture = false)
         {
             if (to <= from || !_editor.CanReplaceRange(from, to - from, true)) return false;
             _document.Remove(from, to - from);
             _editor.CaretOffset = from;
+            if (picture) TrackPictureInput();
             _editor.TextArea.Caret.BringCaretToView();
             return true;
         }

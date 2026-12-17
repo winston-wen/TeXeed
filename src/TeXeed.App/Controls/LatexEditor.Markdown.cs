@@ -37,6 +37,7 @@ public sealed partial class LatexEditor
 
     protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
     {
+        _markdown?.CancelEditReveal();
         _markdownClick = null;
         if (e.ChangedButton != MouseButton.Left || e.ClickCount != 2) _markdownWord = null;
         if (e.LeftButton != MouseButtonState.Pressed || e.RightButton != MouseButtonState.Pressed)
@@ -186,10 +187,16 @@ public sealed partial class LatexEditor
                 return;
             }
             if (_markdown is null) return;
+            if (e.Key is Key.Delete or Key.Back && Keyboard.Modifiers == ModifierKeys.Control &&
+                _markdown.TryJoinParagraph(e.Key, byWord: true))
+            {
+                e.Handled = true;
+                return;
+            }
             if ((e.Key is Key.Left or Key.Right &&
                  Keyboard.Modifiers is ModifierKeys.Shift or (ModifierKeys.Control | ModifierKeys.Shift) ||
                  e.Key is Key.Up or Key.Down && Keyboard.Modifiers == ModifierKeys.Shift) &&
-                _markdown.TrySelectIntoTable(e.Key))
+                (_markdown.TrySelectIntoTable(e.Key) || _markdown.TrySelectAcrossPicture(e.Key)))
             {
                 e.Handled = true;
                 return;
@@ -209,8 +216,9 @@ public sealed partial class LatexEditor
                 }
                 _markdown.SkipImagePreview(e.Key);
             }
-            if (Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Left or Key.Right or Key.Up or Key.Down &&
-                _markdown.TryEnterBlock(e.Key))
+            if ((Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Left or Key.Right or Key.Up or Key.Down ||
+                 Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.Left or Key.Right) &&
+                _markdown.TryEnterBlock(e.Key, Keyboard.Modifiers == ModifierKeys.Control))
             {
                 e.Handled = true;
                 return;
@@ -241,6 +249,7 @@ public sealed partial class LatexEditor
             else _markdown.BeginFence(e.Text);
         };
         TextChanged += (_, _) => _markdown?.Reparse();
+        TextArea.TextEntered += (_, _) => _markdown?.TrackPictureInput();
         TextArea.Caret.PositionChanged += (_, _) => QueueMarkdownCaretUpdate();
         TextArea.LostMouseCapture += (_, _) =>
         {
@@ -2464,14 +2473,14 @@ public sealed partial class LatexEditor
             return table.SelectFromProse(!back, anchor, _view.TranslatePoint(point, table).X, offset);
         }
 
-        internal bool TryEnterBlock(Key key)
+        internal bool TryEnterBlock(Key key, bool byWord)
         {
             if (!Current || _editor.SelectionLength != 0 || _editor.HasMultipleCarets) return false;
             var offset = _editor.CaretOffset;
             var line = _document.GetLineByOffset(offset);
             var back = key is Key.Left or Key.Up;
             var block = _lines.GetValueOrDefault(line)?.Rich;
-            if (!_editor.IsReadOnly && block is { RevealOnCaret: false } && offset == (back ? block.Last.EndOffset : block.First.Offset))
+            if (!byWord && !_editor.IsReadOnly && block is { RevealOnCaret: false } && offset == (back ? block.Last.EndOffset : block.First.Offset))
                 return EnterBlock(block, back);
             if (key == Key.Left && offset != line.Offset || key == Key.Right && offset != line.EndOffset) return false;
             var adjacent = AdjacentLine(line, back);
@@ -2501,6 +2510,10 @@ public sealed partial class LatexEditor
                     destination = other.StartOffset + other.GetRelativeOffset(column);
                 }
             }
+            if (!_editor.IsReadOnly && neighbor != null && PlainPicture(neighbor) && PictureProse(line) &&
+                SelectPictureLabel(neighbor.First, neighbor.Source))
+                return true;
+            if (byWord) return false;
             if (embedded) return EnterBlock(neighbor!, back);
 
             // Leave only the interior of a blank run available for editing.
@@ -2760,7 +2773,7 @@ public sealed partial class LatexEditor
 
         internal void TrackViewportMove(double target, double? pointerY = null)
         {
-            _listCaret = null;
+            _editCaret = null;
             _gestureStarted = pointerY == null ? Stopwatch.GetTimestamp() : 0;
             if (target <= 0 || !Current)
             {
@@ -2888,12 +2901,65 @@ public sealed partial class LatexEditor
             if (_caretLayer.RenderTransform != _caretTransform) _caretLayer.RenderTransform = _caretTransform;
         }
 
+        private (int Request, int Offset, bool PictureOnly)? _editCaret;
+        private bool _checkingCaret;
+
+        internal void CancelEditReveal() => _editCaret = null;
+
+        private void RevealEditCaret()
+        {
+            _editor.TextArea.Caret.BringCaretToView();
+            if (!Current) _editCaret = (_request, _editor.CaretOffset, false);
+        }
+
+        internal void TrackPictureInput()
+        {
+            // A keystroke immediately after joining can supersede the pending
+            // layout before the image is known to belong to the edited line.
+            if (!Current) _editCaret = (_request, _editor.CaretOffset, true);
+        }
+
+        // VisualLinesChanged fires inside measurement. Moving the viewport
+        // there can leave the text and the caret in different coordinate frames.
+        private void FinishEditCaret(object? sender, EventArgs e)
+        {
+            _view.LayoutUpdated -= FinishEditCaret;
+            _checkingCaret = false;
+            if (_editCaret is not { } pending || !_view.VisualLinesValid || !Current) return;
+            _editCaret = null;
+            var area = _editor.TextArea;
+            if (pending.Request != _request || pending.Offset != _editor.CaretOffset ||
+                !area.IsKeyboardFocused || _editor.SelectionLength != 0 ||
+                _view.GetVisualLine(area.Caret.Line) is not { } line) return;
+            if (pending.PictureOnly)
+            {
+                var found = false;
+                foreach (var element in line.Elements)
+                {
+                    if (element is not InlineObjectElement { Element: MarkdownObjectBorder { Child: MarkdownPicture picture } box }) continue;
+                    found = true;
+                    // The placeholder does not have the final baseline.
+                    if (picture.Child is not Image && !box.PictureError)
+                        _editCaret = pending;
+                }
+                if (!found) return;
+            }
+            var rect = area.Caret.CalculateCaretRectangle();
+            rect.Inflate(0, 3);
+            if (rect.Bottom > _view.VerticalOffset + _view.ActualHeight || rect.Top < _view.VerticalOffset)
+                _view.MakeVisible(rect);
+        }
+
         // AvalonEdit measures the embedded baseline but arranges the control
         // at the row top. Match the baseline of the actual wrapped row.
         private void AlignInlineObjects(object? sender, EventArgs e)
         {
             if (!_view.VisualLinesValid || !Current) return;
-            FinishListCaret();
+            if (_editCaret != null && !_checkingCaret)
+            {
+                _checkingCaret = true;
+                _view.LayoutUpdated += FinishEditCaret;
+            }
             ScheduleBlockMeasure();
             PositionCaret(sender, e);
             var lines = _view.VisualLines;
@@ -2922,6 +2988,7 @@ public sealed partial class LatexEditor
         private sealed class MarkdownObjectBorder : Border
         {
             internal bool PictureError { get; set; }
+            internal int SourceColumn { get; set; }
 
             // The side margins of a centered image belong to the document.
             protected override HitTestResult? HitTestCore(PointHitTestParameters hit)
@@ -2947,7 +3014,7 @@ public sealed partial class LatexEditor
         {
             var box = new MarkdownObjectBorder
             {
-                Child = content, Background = Brushes.Transparent, MaxWidth = maxWidth,
+                Child = content, Background = Brushes.Transparent, MaxWidth = maxWidth, SourceColumn = column,
                 Cursor = Cursors.IBeam, Focusable = false, ClipToBounds = true
             };
             Point? press = null;
@@ -2958,7 +3025,7 @@ public sealed partial class LatexEditor
                 var block = _lines.GetValueOrDefault(line)?.Rich;
                 if ((block?.ShowImageSource == true || block == null && line == _caretLine?.Line) &&
                     picture.Child is TextBlock loading) FormatImageStatus(loading, "正在读取");
-                picture.LoadFinished = () => FinishPicture(line, column, box);
+                picture.LoadFinished = () => FinishPicture(line, box.SourceColumn, box);
             }
             box.PreviewMouseLeftButtonDown += (_, e) =>
             {
@@ -2976,7 +3043,7 @@ public sealed partial class LatexEditor
                     (e.GetPosition(box) - start).Length > SystemParameters.MinimumHorizontalDragDistance) return;
                 _editor.TextArea.Focus();
                 _editor.TextArea.ClearSelection();
-                _editor.CaretOffset = line.Offset + Math.Min(line.Length, column);
+                _editor.CaretOffset = line.Offset + Math.Min(line.Length, box.SourceColumn);
                 if (content is ChatFormula && InlineMathBody(_editor.CaretOffset, out var left, out var right))
                 {
                     var area = _editor.TextArea;
@@ -2985,11 +3052,7 @@ public sealed partial class LatexEditor
                 }
                 else if (content is MarkdownPicture or TextBlock)
                 {
-                    var text = _document.GetText(line);
-                    var imageStart = column;
-                    while (imageStart < text.Length && char.IsWhiteSpace(text[imageStart])) imageStart++;
-                    if (text.AsSpan(imageStart).StartsWith("![") && ImageAltEnd(text[imageStart..]) is var end && end >= 2)
-                        _editor.Select(line.Offset + imageStart + 2, end - 2);
+                    SelectPictureLabel(line, _document.GetText(line), box.SourceColumn);
                 }
                 _editor.UpdateMarkdownCaret();
                 e.Handled = true;
@@ -3034,7 +3097,7 @@ public sealed partial class LatexEditor
             label.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
         }
 
-        private static int ImageAltEnd(string source)
+        private static int ImageAltEnd(ReadOnlySpan<char> source)
         {
             var depth = 1;
             for (var i = 2; i < source.Length; i++)
@@ -3106,6 +3169,7 @@ public sealed partial class LatexEditor
             _blockMeasure?.Abort();
             _blockMeasure = null;
             _view.VisualLinesChanged -= AlignInlineObjects;
+            if (_checkingCaret) _view.LayoutUpdated -= FinishEditCaret;
             _view.ScrollOffsetChanged -= PositionCaret;
             _editor.TextArea.Caret.PositionChanged -= PositionCaret;
             _editor.TextArea.IsKeyboardFocusedChanged -= FocusCaret;
@@ -3179,6 +3243,19 @@ public sealed partial class LatexEditor
                     box?.TryGetTarget(out var preview) == true && preview.Child is MarkdownPicture { Child: Image };
 
                 if (old.InlinePreviews is not { } previews) return;
+                // Inserting text before a single loaded image moves its source
+                // column. Preserve the decoded pixels and update the hit target.
+                if (Line == old.Line && Inlines is [{ Kind: MarkdownInlineKind.Image } moved] &&
+                    old.Inlines is [{ Kind: MarkdownInlineKind.Image } prior] && moved.Value == prior.Value &&
+                    moved.Start - LayoutOffset != prior.Start - old.LayoutOffset &&
+                    previews.TryGetValue(prior.Start - old.LayoutOffset, out var saved) &&
+                    saved.TryGetTarget(out var existing) &&
+                    existing is MarkdownObjectBorder { Child: MarkdownPicture { Child: Image } } box)
+                {
+                    box.SourceColumn = moved.Start - LayoutOffset;
+                    (InlinePreviews ??= [])[box.SourceColumn] = saved;
+                    return;
+                }
                 foreach (var item in Inlines)
                 {
                     if (item.Kind is not (MarkdownInlineKind.Math or MarkdownInlineKind.Image)) continue;
