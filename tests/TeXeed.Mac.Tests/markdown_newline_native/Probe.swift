@@ -51,7 +51,7 @@ import Darwin
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
-        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") }) { return try await mathInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") || $0 == "--word-click" }) { return try await mathInput(baseline: baseline) }
         if CommandLine.arguments.contains("--split") { return try await split(baseline: baseline) }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
             return try await emphasis(baseline: baseline)
@@ -1715,6 +1715,93 @@ import Darwin
             target.cacheDisplay(in: rect, to: bitmap)
             let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
             try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(name + ".png"))
+        }
+        if CommandLine.arguments.contains("--word-click") {
+            let prefix = "Intro\r\n\r\n"
+            var rows: [(String, String, Int, CGFloat, Bool)] = [
+                ("请检查公式编号", "公式", 1, 0.30, false),
+                ("修改Markdown文档", "Markdown", 4, 0.30, false),
+                ("前面有两个变量 B", "变量", 0, 0.30, false),
+                ("甲**检查公式编号**乙", "检查", 0, 0.22, false),
+                ("甲`检查公式编号`乙", "公式", 0, 0.30, false),
+                ("甲[另见](a.md)[检查公式编号](b.md)[下文](next.md)乙", "编号", 1, 0.78, false),
+                ("甲[**检查公式编号**](demo.md)乙", "公式", 1, 0.30, true),
+                ("> 请检查公式编号", "公式", 0, 0.30, false)
+            ]
+            let measuring = CommandLine.arguments.contains("--measure")
+            let initial = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            if !measuring {
+                rows += [("__Alpha__ B", "Alpha", 0, 0.25, false),
+                         ("__file_name__ B", "file_name", 3, 0.25, false),
+                         ("# 检查公式编号", "检查", 1, 0.75, false),
+                         ("正文[公式](test.md)编号", "公式", 0, 0.25, false)]
+            }
+            let doc = prefix + rows.map { $0.0 }.joined(separator: "\r\n\r\n") + "\r\n\r\nEnd"
+            let target = try await open(doc)
+            let manager = try need(target.layoutManager, "Missing layout")
+            let container = try need(target.textContainer, "Missing container")
+            manager.ensureLayout(for: container)
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - initial
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            var passed = 0, failures = [String]()
+            let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            for _ in 0..<(measuring ? 5 : 1) {
+                var position = prefix.utf16.count
+                for (row, word, index, fraction, expanded) in rows {
+                    let local = (row as NSString).range(of: word)
+                    let desired = NSRange(location: position + local.location, length: local.length)
+                    position += row.utf16.count + 4
+                    target.setSelectedRange(NSRange(location: expanded ? desired.location + 1 : 0, length: 0))
+                    editor.layoutSubtreeIfNeeded()
+                    let run = manager.glyphRange(forCharacterRange: NSRange(location: desired.location + index, length: 1), actualCharacterRange: nil)
+                    let box = manager.boundingRect(forGlyphRange: run, in: container)
+                    try check(box.width > 0, "Missing glyph \(row)")
+                    let point = target.convert(NSPoint(x: box.minX + box.width * fraction + target.textContainerOrigin.x,
+                                                       y: box.midY + target.textContainerOrigin.y), to: nil)
+                    func event(_ type: NSEvent.EventType, _ count: Int, _ shift: CGFloat = 0) throws -> NSEvent {
+                        try need(NSEvent.mouseEvent(with: type, location: NSPoint(x: point.x + shift, y: point.y),
+                            modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                            context: nil, eventNumber: count, clickCount: count, pressure: 1), "Word pointer")
+                    }
+                    NSApp.postEvent(try event(.leftMouseUp, 1), atStart: true)
+                    target.mouseDown(with: try event(.leftMouseDown, 1))
+                    editor.layoutSubtreeIfNeeded()
+                    try check(target.selectedRange().length == 0, "Unexpected single selection")
+                    NSApp.postEvent(try event(.leftMouseUp, 2, 1), atStart: true)
+                    NSApp.postEvent(try event(.leftMouseDragged, 2, 1), atStart: true)
+                    if !measuring { SourceEditor.wordSelections = [] }
+                    target.mouseDown(with: try event(.leftMouseDown, 2))
+                    if let held = SourceEditor.wordSelections {
+                        SourceEditor.wordSelections = nil
+                        if held.isEmpty || !held.allSatisfy({ $0 == desired }) { failures.append("Held \(row) \(held) vs \(desired)") }
+                    }
+                    editor.layoutSubtreeIfNeeded()
+                    let result = target.selectedRange()
+                    if result == desired && window.firstResponder === target { passed += 1 }
+                    else { failures.append("\(row) got \(result) \((doc as NSString).substring(with: result)) expected \(desired)"); continue }
+                    if !measuring {
+                        if row == rows[0].0 {
+                            NSApp.postEvent(try event(.leftMouseUp, 3), atStart: true)
+                            target.mouseDown(with: try event(.leftMouseDown, 3))
+                            let line = (doc as NSString).substring(with: target.selectedRange())
+                            try check(line.trimmingCharacters(in: .newlines) == row, "Triple click \(line.debugDescription)")
+                            target.setSelectedRange(result)
+                        }
+                        target.insertText("Z", replacementRange: result)
+                        try await waitForMarkdownLayout(editor, view: target)
+                        try check(exact(target.string, (doc as NSString).replacingCharacters(in: desired, with: "Z")), "Replace \(word)")
+                        target.undoManager?.undo()
+                        try await waitForMarkdownLayout(editor, view: target)
+                        try check(exact(target.string, doc), "Restore \(word)")
+                    }
+                }
+            }
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            let net = mallocBytes() - heap
+            if !baseline { try check(failures.isEmpty, failures.prefix(8).joined(separator: "\n")) }
+            return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                    "typeMS": duration, "typeBytes": net, "correct": passed, "failures": Array(failures.prefix(8))]
         }
         if CommandLine.arguments.contains("--math-words") {
             let measuring = CommandLine.arguments.contains("--measure")

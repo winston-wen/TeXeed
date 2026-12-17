@@ -72,8 +72,11 @@ def build(source, folder, jobs):
     contents = contents.replace("private func trackedSourceAnchor(", "fileprivate func trackedSourceAnchor(")
     contents = contents.replace("super.paste(sender)", "_ = super.readSelection(from: sourcePasteboard, type: .string)")
     contents = contents.replace("private func pictureDrag(_ board", "fileprivate func pictureDrag(_ board")
+    setting = "super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelecting)"
+    contents = contents.replace(setting, setting + "\n        if stillSelecting { SourceEditor.wordSelections?.append(selectedRange()) }")
     editor.write_text(contents.replace(original, "private var sourcePasteboard: NSPasteboard { SourceEditor.menuBoard }") + '''
 @MainActor extension SourceEditor {
+    static var wordSelections: [NSRange]?
     static let menuBoard = NSPasteboard.withUniqueName()
     func probeDrop(_ point: NSPoint, _ mask: NSDragOperation, _ commit: Bool) -> NSDragOperation {
         ''' + drop + '''
@@ -118,7 +121,7 @@ def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False,
         flags.append("--paragraphs")
     if indent_only:
         flags.append("--indent-only")
-    timeout = 90 if control in ("split", "math", "math-line", "math-words", "pictures", "pictures-small", "transfer", "transfer-bitmap") else 25
+    timeout = 90 if control in ("split", "math", "math-line", "math-words", "word-click", "pictures", "pictures-small", "transfer", "transfer-bitmap") else 25
     if control in ("web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
         timeout = 150
     result = subprocess.run([binary, source, "--before" if baseline else "--candidate", *flags], capture_output=True,
@@ -159,7 +162,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
+    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -230,7 +233,7 @@ def main():
                 metrics.extend(["resizeMS", "immediateMS", "switchSyncMS", "switchMS", "switchBytes", "firstFrame"])
             if args.control:
                 data["control"] = args.control
-                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
+                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
                     metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))

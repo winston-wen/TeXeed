@@ -1748,6 +1748,8 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     private var resumeTypingGroup = false
     private var carets: [EditorCaret] = []
     private var caretGesture: CaretGesture?
+    private var markdownClick: (point: NSPoint, hit: Int, time: TimeInterval)?
+    private var markdownWord: (range: NSRange, start: Int)?
     private var sourceSelectionAnchor: (range: NSRange, offset: Int)?
     private var highlightedSourceLine: NSRange?
     private var sourceLineBackground: NSColor?
@@ -2016,6 +2018,62 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         return true
     }
 
+    override func selectionRange(forProposedRange proposed: NSRange, granularity: NSSelectionGranularity) -> NSRange {
+        // The first click can expose Markdown delimiters under the pointer.
+        // Resolve the word against the original glyph until a real drag begins.
+        if let word = markdownWord, granularity == .selectByWord, proposed.length <= 1,
+           abs(proposed.location - word.start) <= 1 {
+            return word.range
+        }
+        return super.selectionRange(forProposedRange: proposed, granularity: granularity)
+    }
+
+    private func markdownWordRange(at hit: Int, in storage: NSTextStorage) -> NSRange {
+        var range = storage.doubleClick(at: hit)
+        // AppKit includes underscores in identifiers. Clip only markup
+        // delimiters, retaining literal underscores in the selected word.
+        if let layout = markdownHistory?.verifiedLayout,
+           storage.mutableString.range(of: "_", options: .literal, range: range).location != NSNotFound {
+            var low = 0, high = layout.inlines.count
+            while low < high {
+                let mid = low + (high - low) / 2
+                if layout.inlines[mid].start < range.location { low = mid + 1 } else { high = mid }
+            }
+            for item in layout.inlines[low...] {
+                if item.start >= NSMaxRange(range) { break }
+                guard item.kind == .hidden else { continue }
+                let end = NSMaxRange(item.range)
+                if end <= hit && end > range.location {
+                    range = NSRange(location: end, length: NSMaxRange(range) - end)
+                } else if item.start > hit {
+                    range.length = item.start - range.location
+                }
+            }
+        }
+        return range
+    }
+
+    private func trackMarkdownClick(_ event: NSEvent, at point: NSPoint) {
+        let first = markdownClick
+        markdownClick = nil
+        guard markdownHistory != nil, !hasMarkedText(), !hasAdditionalCarets,
+              event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift]) else { return }
+        if event.clickCount == 2, let first, event.timestamp - first.time <= NSEvent.doubleClickInterval,
+           hypot(point.x - first.point.x, point.y - first.point.y) <= 4,
+           let storage = textStorage, first.hit < storage.length {
+            markdownWord = (markdownWordRange(at: first.hit, in: storage), characterIndexForInsertion(at: point))
+        } else if event.clickCount == 1, let manager = layoutManager, let container = textContainer {
+            let local = NSPoint(x: point.x - textContainerOrigin.x, y: point.y - textContainerOrigin.y)
+            let glyph = manager.glyphIndex(for: local, in: container)
+            guard manager.isValidGlyphIndex(glyph),
+                  manager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container).contains(local) else { return }
+            let hit = manager.characterIndexForGlyph(at: glyph)
+            guard let source = textStorage?.mutableString, hit < source.length,
+                  let scalar = Unicode.Scalar(source.character(at: hit)), CharacterSet.alphanumerics.contains(scalar) else { return }
+            markdownClick = (point, hit, event.timestamp)
+        }
+    }
+
     override func mouseDown(with event: NSEvent) {
         markdownHistory?.cancelPasteReveal()
         userInteraction?(event)
@@ -2031,7 +2089,9 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             let shiftAnchor = modifiers.contains(.shift) ? trackedSourceAnchor(for: previous) ?? previous.location : nil
             clearAdditionalCarets()
             let dragAnchor = markdownHistory != nil && event.clickCount == 1 ? characterIndexForInsertion(at: point) : nil
+            trackMarkdownClick(event, at: point)
             super.mouseDown(with: event)
+            markdownWord = nil
             if let dragAnchor, let up = NSApp.currentEvent, up.type == .leftMouseUp, up.window === window,
                hypot(up.locationInWindow.x - event.locationInWindow.x, up.locationInWindow.y - event.locationInWindow.y) > 3,
                markdownHistory?.dragIntoTable(anchor: dragAnchor, point: convert(up.locationInWindow, from: nil)) == true { return }
@@ -2910,6 +2970,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func didChangeText() {
+        markdownClick = nil
         codeRevision &+= 1
         listExit = nil
         sourceSelectionAnchor = nil
