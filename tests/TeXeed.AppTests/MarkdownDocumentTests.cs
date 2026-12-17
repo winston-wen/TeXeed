@@ -420,12 +420,12 @@ internal static partial class Program
         var old = new byte[256];
         if (!GetKeyboardState(old)) throw new Exception("Cannot read arrow key state");
         var vk = KeyInterop.VirtualKeyFromKey(key);
-        var scan = key switch { Key.Back => 0x0e, Key.Delete => 0x53, Key.Enter => 0x1c, Key.Left => 0x4b, Key.Right => 0x4d, Key.Up => 0x48, Key.Down => 0x50, Key.Home => 0x47, Key.End => 0x4f, _ => throw new ArgumentException() };
+        var scan = key switch { Key.Z => 0x2c, Key.Y => 0x15, Key.Back => 0x0e, Key.Delete => 0x53, Key.Enter => 0x1c, Key.Left => 0x4b, Key.Right => 0x4d, Key.Up => 0x48, Key.Down => 0x50, Key.Home => 0x47, Key.End => 0x4f, _ => throw new ArgumentException() };
         var handle = GetFocus();
         try
         {
             var state = new byte[256];
-            var data = (scan << 16) | 0x01000001;
+            var data = (scan << 16) | (key is Key.Z or Key.Y ? 1 : 0x01000001);
             state[vk] = 128;
             if (shift) state[0x10] = state[0xa0] = 128;
             if (control) state[0x11] = state[0xa2] = 128;

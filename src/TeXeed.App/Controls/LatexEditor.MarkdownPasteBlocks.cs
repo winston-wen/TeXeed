@@ -34,7 +34,7 @@ public sealed partial class LatexEditor
             var right = start + length < last.EndOffset;
             if (blocks is { Only: true, SingleLine: { } text } && left)
             {
-                _editor.TextArea.Selection.ReplaceSelectionWithText(text);
+                ReplacePastedSelection(text);
                 _editor.TextArea.Caret.BringCaretToView();
                 return true;
             }
@@ -67,16 +67,14 @@ public sealed partial class LatexEditor
                     if (length > 0) _document.Remove(start, length);
                     if (left) _document.Insert(at - length, separator + prefix + value);
                     else _document.Insert(at, value + separator + prefix);
+                    FinishPaste(left ? start : start + value.Length + separator.Length + prefix.Length, value);
                 }
-                _editor.Select(left ? start : start + value.Length + separator.Length + prefix.Length, 0);
             }
             else
             {
                 if (blocks.First && left) value = separator + prefix + value;
                 if (blocks.Last && right) value += separator + prefix;
-                _document.Replace(start, length, value);
-                _editor.Select(start + value.Length, 0);
-                if (blocks.Only) FocusPastedCode(line.Offset);
+                ReplacePasteRange(start, length, value, blocks.Only ? line.Offset : start + value.Length, blocks.Only);
             }
             _editor.TextArea.Caret.BringCaretToView();
             return true;
@@ -118,9 +116,7 @@ public sealed partial class LatexEditor
                     left ? NextItemPrefix(source, item) : source[..item.Length];
                 value += separator + quote + tail;
             }
-            _document.Replace(start, length, value);
-            _editor.Select(start + value.Length, 0);
-            if (!right) FocusPastedCode(header);
+            ReplacePasteRange(start, length, value, right ? start + value.Length : header, !right);
             _editor.TextArea.Caret.BringCaretToView();
             return true;
         }

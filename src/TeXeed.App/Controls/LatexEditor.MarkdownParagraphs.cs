@@ -238,9 +238,13 @@ public sealed partial class LatexEditor
                     text = text.ReplaceLineEndings(TextUtilities.GetNewLineFromDocument(_document,
                         _document.GetLineByOffset(start).LineNumber));
             }
-            _document.Replace(start, length, text);
-            _editor.TextArea.ClearSelection();
-            _editor.CaretOffset = start + text.Length;
+            if (paste) ReplacePasteRange(start, length, text, start + text.Length);
+            else
+            {
+                _document.Replace(start, length, text);
+                _editor.TextArea.ClearSelection();
+                _editor.CaretOffset = start + text.Length;
+            }
             _editor.TextArea.Caret.BringCaretToView();
             return true;
         }

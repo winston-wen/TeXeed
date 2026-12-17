@@ -2913,7 +2913,7 @@ public sealed partial class LatexEditor
             if (_caretLayer.RenderTransform != _caretTransform) _caretLayer.RenderTransform = _caretTransform;
         }
 
-        private (int Request, int Offset, bool PictureOnly)? _editCaret;
+        private (ITextSourceVersion Version, int Offset, bool PictureOnly)? _editCaret;
         private bool _checkingCaret;
 
         internal void CancelEditReveal() => _editCaret = null;
@@ -2921,14 +2921,14 @@ public sealed partial class LatexEditor
         private void RevealEditCaret()
         {
             _editor.TextArea.Caret.BringCaretToView();
-            if (!Current) _editCaret = (_request, _editor.CaretOffset, false);
+            if (!Current) _editCaret = (_document.Version, _editor.CaretOffset, false);
         }
 
         internal void TrackPictureInput()
         {
             // A keystroke immediately after joining can supersede the pending
             // layout before the image is known to belong to the edited line.
-            if (!Current) _editCaret = (_request, _editor.CaretOffset, true);
+            if (!Current) _editCaret = (_document.Version, _editor.CaretOffset, true);
         }
 
         // VisualLinesChanged fires inside measurement. Moving the viewport
@@ -2940,7 +2940,7 @@ public sealed partial class LatexEditor
             if (_editCaret is not { } pending || !_view.VisualLinesValid || !Current) return;
             _editCaret = null;
             var area = _editor.TextArea;
-            if (pending.Request != _request || pending.Offset != _editor.CaretOffset ||
+            if (pending.Version != _document.Version || pending.Offset != _editor.CaretOffset ||
                 !area.IsKeyboardFocused || _editor.SelectionLength != 0 ||
                 _view.GetVisualLine(area.Caret.Line) is not { } line) return;
             if (pending.PictureOnly)
@@ -2957,6 +2957,18 @@ public sealed partial class LatexEditor
                 if (!found) return;
             }
             var rect = area.Caret.CalculateCaretRectangle();
+            if (pending.PictureOnly)
+            {
+                // Keep a wrapped image beside the insertion point readable.
+                // For an image taller than the viewport, reveal just the caret.
+                var row = line.GetTextLine(Math.Clamp(area.Caret.VisualColumn, 0, line.VisualLength),
+                    area.Caret.Position.IsAtEndOfLine);
+                if (row.Height + 6 <= _view.ActualHeight)
+                {
+                    rect.Y = line.GetTextLineVisualYPosition(row, VisualYPosition.LineTop);
+                    rect.Height = row.Height;
+                }
+            }
             rect.Inflate(0, 3);
             if (rect.Bottom > _view.VerticalOffset + _view.ActualHeight || rect.Top < _view.VerticalOffset)
                 _view.MakeVisible(rect);
@@ -3171,6 +3183,7 @@ public sealed partial class LatexEditor
             CloseFootnote();
             _recentCode = _recentTables = null;
             _attached = false;
+            _editCaret = null;
             _request++;
             // Keep at most the most recently used Markdown layout and its visible
             // media while another tab is selected. Document versions gate reuse.
@@ -3189,6 +3202,7 @@ public sealed partial class LatexEditor
             _view.VisualLinesChanged -= AlignInlineObjects;
             _editor.TextArea.SelectionChanged -= PictureSelectionChanged;
             if (_checkingCaret) _view.LayoutUpdated -= FinishEditCaret;
+            _checkingCaret = false;
             _view.ScrollOffsetChanged -= PositionCaret;
             _editor.TextArea.Caret.PositionChanged -= PositionCaret;
             _editor.TextArea.IsKeyboardFocusedChanged -= FocusCaret;

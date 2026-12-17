@@ -149,20 +149,6 @@ public sealed partial class LatexEditor
 
     private sealed partial class MarkdownPresentation
     {
-        private sealed class WebPasteCaret(MarkdownPresentation owner, int offset, bool code) : IUndoableOperation
-        {
-            private readonly WeakReference<MarkdownPresentation> _owner = new(owner);
-
-            public void Undo() { } // AvalonEdit restores the original selection.
-
-            public void Redo()
-            {
-                if (!_owner.TryGetTarget(out var target) || !target._attached) return;
-                target._editor.Select(offset, 0);
-                if (code) target.FocusPastedCode(offset);
-            }
-        }
-
         private bool PasteWebBlocks(int start, int length, string value, PastedBlocks blocks, WebEdges edges)
         {
             var line = _document.GetLineByOffset(start);
@@ -224,9 +210,7 @@ public sealed partial class LatexEditor
                 }
                 var code = edges.Last == "pre";
                 if (code) caret += right ? gap.Length : -edges.CodeLength - (nl.Length - 1) * edges.CodeBreaks;
-                var history = new WebPasteCaret(this, caret, code && !right);
-                _document.UndoStack.PushOptional(history);
-                history.Redo();
+                FinishPaste(caret, inline, code && !right);
             }
             _editor.TextArea.Caret.BringCaretToView();
             return true;

@@ -19,12 +19,13 @@ public sealed partial class LatexEditor
     {
         DataObject.AddPastingHandler(TextArea, (_, e) =>
         {
-            if (!e.CommandCancelled && ReferenceEquals(e.OriginalSource, TextArea) && MarkdownPasteTarget &&
-                (e.FormatToApply == DataFormats.UnicodeText || e.FormatToApply == DataFormats.Text) &&
-                e.DataObject.GetData(e.FormatToApply) is string { Length: > 0 } text &&
-                (_markdown?.TryInsertOutsideBlock(text) == true ||
-                 !e.IsDragDrop && _markdown?.TryPasteInlineSource(text) == true))
+            if (e.CommandCancelled || !ReferenceEquals(e.OriginalSource, TextArea) || !MarkdownPasteTarget ||
+                e.FormatToApply != DataFormats.UnicodeText && e.FormatToApply != DataFormats.Text ||
+                e.DataObject.GetData(e.FormatToApply) is not string { Length: > 0 } text || _markdown == null) return;
+            if (_markdown.TryInsertOutsideBlock(text) || !e.IsDragDrop && _markdown.TryPasteInlineSource(text))
                 e.CancelCommand();
+            else if (!e.IsDragDrop)
+                _markdown.ObserveTextPaste(e, text);
         });
         // AvalonEdit normally enables Paste only for text. Check format IDs
         // without opening the clipboard or requesting delayed bitmap data.
@@ -117,8 +118,8 @@ public sealed partial class LatexEditor
                 markdown = markdown.ReplaceLineEndings(TextUtilities.GetNewLineFromDocument(document, document.GetLineByOffset(start).LineNumber));
             if (blocks is { } code)
                 return _markdown?.PasteBlocks(start, length, markdown, code) == true;
-            if (_markdown?.TryInsertOutsideBlock(markdown) != true)
-                TextArea.Selection.ReplaceSelectionWithText(markdown);
+            if (!_markdown.TryInsertOutsideBlock(markdown))
+                _markdown.ReplacePastedSelection(markdown);
             TextArea.Caret.BringCaretToView();
             return true;
         }
@@ -153,6 +154,77 @@ public sealed partial class LatexEditor
 
     private sealed partial class MarkdownPresentation
     {
+        private sealed class PasteCaret(MarkdownPresentation owner, int offset, bool picture, bool code) : IUndoableOperation
+        {
+            private readonly WeakReference<MarkdownPresentation> _owner = new(owner);
+
+            public void Undo() { } // AvalonEdit restores the original selection.
+
+            public void Redo()
+            {
+                if (!_owner.TryGetTarget(out var target) || !target._attached) return;
+                target._editor.Select(offset, 0);
+                if (code) target.FocusPastedCode(offset);
+                if (picture) target.TrackPastedPicture(offset);
+            }
+        }
+
+        // At this point the document already has the pasted version but the
+        // asynchronous layout request may not have started yet.
+        private void TrackPastedPicture(int offset) => _editCaret = (_document.Version, offset, true);
+
+        private void FinishPaste(int offset, string value, bool code = false)
+        {
+            var history = new PasteCaret(this, offset, !code && value.Contains("![", StringComparison.Ordinal), code);
+            _document.UndoStack.PushOptional(history);
+            history.Redo();
+        }
+
+        private void ReplacePasteRange(int start, int length, string value, int offset, bool code = false)
+        {
+            using (_document.RunUpdate())
+            {
+                _document.Replace(start, length, value);
+                FinishPaste(offset, value, code);
+            }
+        }
+
+        // Let AvalonEdit handle text formats, line endings and the original
+        // selection. Append the final caret to the same undo group only when
+        // the paste actually replaces that selection.
+        internal void ObserveTextPaste(DataObjectPastingEventArgs args, string text)
+        {
+            var length = _editor.SelectionLength;
+            var picture = text.Contains("![", StringComparison.Ordinal);
+            if (length == 0 && !picture) return;
+            var start = _editor.SelectionStart;
+            void Changed(object? sender, DocumentChangeEventArgs edit)
+            {
+                _document.Changed -= Changed;
+                if (args.CommandCancelled || !_attached || edit.Offset != start || edit.RemovalLength != length ||
+                    edit.InsertionLength == 0 || !SamePasteText(edit.InsertedText.Text, text)) return;
+                int offset = start + edit.InsertionLength;
+                _document.UndoStack.PushOptional(new PasteCaret(this, offset, picture, false));
+                if (picture) TrackPastedPicture(offset);
+            }
+            _document.Changed += Changed;
+            // A later event handler can cancel the command without an edit.
+            _view.Dispatcher.InvokeAsync(() => _document.Changed -= Changed);
+
+            static bool SamePasteText(string inserted, string expected) =>
+                inserted == expected || expected.AsSpan().ContainsAny('\r', '\n') &&
+                inserted.ReplaceLineEndings("\n") == expected.ReplaceLineEndings("\n");
+        }
+
+        internal void ReplacePastedSelection(string value)
+        {
+            using (_document.RunUpdate())
+            {
+                _editor.TextArea.Selection.ReplaceSelectionWithText(value);
+                FinishPaste(_editor.CaretOffset, value);
+            }
+        }
+
         internal bool AllowsPicture(int start, int end)
         {
             if (!Current) return false;

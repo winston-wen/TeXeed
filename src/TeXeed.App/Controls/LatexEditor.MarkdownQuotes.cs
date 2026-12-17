@@ -65,9 +65,7 @@ public sealed partial class LatexEditor
             }
             if ((long)prefix.Length * text.AsSpan().Count('\n') > 4_000_000) return false;
             var value = text.ReplaceLineEndings(nl + prefix);
-            _document.Replace(start, length, value + suffix);
-            _editor.TextArea.ClearSelection();
-            _editor.CaretOffset = start + value.Length;
+            ReplacePasteRange(start, length, value + suffix, start + value.Length);
             RevealEditCaret();
             return true;
         }
