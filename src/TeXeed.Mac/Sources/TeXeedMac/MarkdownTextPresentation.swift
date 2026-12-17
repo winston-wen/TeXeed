@@ -487,6 +487,8 @@ struct MarkdownEditorLayout: Decodable {
         }
     }
 
+    private var codeTabStyle: NSParagraphStyle?
+
     private func applyTypography(in requested: NSRange? = nil) {
         let all = NSRange(location: 0, length: storage.length)
         let extent = requested.map { NSIntersectionRange($0, all) } ?? all
@@ -499,6 +501,16 @@ struct MarkdownEditorLayout: Decodable {
         storage.removeAttribute(.strikethroughStyle, range: extent)
         storage.removeAttribute(.underlineStyle, range: extent)
         storage.removeAttribute(.backgroundColor, range: extent)
+        if requested == nil { code.resetColors() }
+        // Removing the paragraph attribute from ordinary text makes AppKit repair the
+        // whole paragraph during typing, obscuring the character range of a new fence.
+        if let old = codeTabStyle {
+            storage.enumerateAttribute(.paragraphStyle, in: extent) { value, range, _ in
+                if let style = value as? NSParagraphStyle, style == old {
+                    storage.addAttribute(.paragraphStyle, value: NSParagraphStyle.default, range: range)
+                }
+            }
+        }
         manager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: extent)
         if let layout {
             let palette = Palette(dark: dark)
@@ -513,7 +525,16 @@ struct MarkdownEditorLayout: Decodable {
                     storage.addAttribute(.font, value: NSFont.systemFont(ofSize: textFont.pointSize * headingFactors[block.level], weight: .semibold), range: range)
                 } else if block.kind == .code {
                     let range = NSIntersectionRange(block.range, extent)
-                    if range.length > 0 { storage.addAttribute(.font, value: sourceFont, range: range) }
+                    if range.length > 0 {
+                        storage.addAttribute(.font, value: sourceFont, range: range)
+                        if source.range(of: "\t", options: .literal, range: range).location != NSNotFound {
+                            let style = NSMutableParagraphStyle()
+                            style.tabStops = []
+                            style.defaultTabInterval = ("    " as NSString).size(withAttributes: [.font: sourceFont]).width
+                            codeTabStyle = style
+                            storage.addAttribute(.paragraphStyle, value: style, range: range)
+                        }
+                    }
                 }
             }
             for item in layout.inlines where !item.isReplacement && NSMaxRange(item.range) <= all.length {

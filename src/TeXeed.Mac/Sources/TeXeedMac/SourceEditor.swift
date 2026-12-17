@@ -2539,6 +2539,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func draw(_ dirtyRect: NSRect) {
+        markdownHistory?.code.prepareColors(dirtyRect)
         super.draw(dirtyRect)
         markdownHistory?.code.foreground(dirtyRect)
         drawMarkdownObjects?(dirtyRect)
@@ -3195,7 +3196,7 @@ private final class SourceLineRuler: NSRulerView, TeXeedWindowContextMenu {
     }
 }
 
-private enum SourceLanguage {
+enum SourceLanguage {
     case tex, bibliography, markdown
 
     enum Kind { case command, comment, math, brace, number, field }
@@ -3250,7 +3251,7 @@ private enum SourceLanguage {
     ]
 }
 
-private struct EditorPalette {
+struct EditorPalette {
     let dark: Bool
     var background: NSColor { color(dark ? 0x2C2525 : 0xFFFFFF) }
     var foreground: NSColor { color(dark ? 0xD8CCC8 : 0x1F2328) }

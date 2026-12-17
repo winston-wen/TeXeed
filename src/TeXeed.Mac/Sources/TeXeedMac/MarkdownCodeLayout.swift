@@ -33,8 +33,14 @@ final class MarkdownTextContainer: NSTextContainer {
         var offset: CGFloat = 0
         var contentWidth: CGFloat?
         var changed = false
+        let syntax: MarkdownCodeSyntax?
+        var tokens: [MarkdownCodeSyntax.Run]?
+        var painted = IndexSet()
+        var worker: Task<[MarkdownCodeSyntax.Run], Never>?
+        deinit { worker?.cancel() }
 
-        init(range: NSRange, source: NSString, font: NSFont) {
+        init(range: NSRange, source: NSString, font: NSFont, syntax: MarkdownCodeSyntax?) {
+            self.syntax = syntax
             self.range = range
             var starts = [0]
             var index = range.location
@@ -74,10 +80,11 @@ final class MarkdownTextContainer: NSTextContainer {
         for block in blocks where block.kind == .code && block.level > 0 && NSMaxRange(block.range) <= source.length {
             let index = next.count
             let previous = index < old.count ? old[index] : nil
-            if !changedFont, let previous, !previous.changed, previous.range == block.range {
+            let syntax = MarkdownCodeSyntax(label: block.value)
+            if !changedFont, let previous, !previous.changed, previous.range == block.range, previous.syntax == syntax {
                 next.append(previous)
             } else {
-                let frame = Frame(range: block.range, source: source, font: font)
+                let frame = Frame(range: block.range, source: source, font: font, syntax: syntax)
                 if let previous, previous.range.location == block.start { frame.offset = previous.offset }
                 if frame.count > 1 { next.append(frame) }
             }
@@ -155,6 +162,60 @@ final class MarkdownTextContainer: NSTextContainer {
         let thumb = NSRect(x: track.minX + (track.width - length) * min(1, frame.offset / maximum),
                            y: track.minY, width: length, height: 7)
         return (track, thumb)
+    }
+
+    func resetColors() {
+        for frame in frames { frame.painted.removeAll() }
+    }
+
+    // Temporary ink leaves paragraph metrics, the source and the undo manager untouched.
+    func prepareColors(_ rect: NSRect) {
+        guard !frames.isEmpty, let source = manager.textStorage?.mutableString else { return }
+        let active = visible(rect)
+        guard !active.isEmpty else { return }
+        let origin = view.textContainerOrigin
+        let area = rect.offsetBy(dx: -origin.x, dy: -origin.y)
+        let glyphs = manager.glyphRange(forBoundingRect: area, in: container)
+        let characters = manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+        for frame in active {
+            guard let syntax = frame.syntax, frame.count > 2, frame.last <= source.length else { continue }
+            let start = frame.row(1)
+            let body = NSRange(location: start, length: frame.last - start)
+            let clip = NSIntersectionRange(body, characters)
+            guard clip.length > 0 else { continue }
+            let local = (clip.location - start)..<(NSMaxRange(clip) - start)
+            if frame.painted.contains(integersIn: local) { continue }
+            if frame.tokens == nil {
+                guard frame.worker == nil else { continue }
+                let text = source.substring(with: body)
+                if body.length > 8192 {
+                    let worker = Task.detached(priority: .userInitiated) { syntax.scan(text) }
+                    frame.worker = worker
+                    Task { [weak self, weak frame] in
+                        let runs = await worker.value
+                        guard let self, let frame, !worker.isCancelled, self.frames.contains(where: { $0 === frame }) else { return }
+                        frame.tokens = runs
+                        frame.worker = nil
+                        self.view.needsDisplay = true
+                    }
+                    continue
+                }
+                frame.tokens = syntax.scan(text)
+            }
+            guard let tokens = frame.tokens else { continue }
+            let ink = palette.dark ? MarkdownCodeInk.dark : MarkdownCodeInk.light
+            var lo = 0, hi = tokens.count
+            while lo < hi {
+                let mid = (lo + hi) / 2
+                if NSMaxRange(tokens[mid].range) <= local.lowerBound { lo = mid + 1 } else { hi = mid }
+            }
+            for token in tokens[lo...] {
+                if token.range.location >= local.upperBound { break }
+                let range = NSRange(location: start + token.range.location, length: token.range.length)
+                manager.addTemporaryAttribute(.foregroundColor, value: ink.colors[token.kind]!, forCharacterRange: range)
+            }
+            frame.painted.insert(integersIn: local)
+        }
     }
 
     func background(_ rect: NSRect) {

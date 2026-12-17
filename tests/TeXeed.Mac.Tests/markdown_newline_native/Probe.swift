@@ -50,6 +50,9 @@ import Darwin
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
+        if CommandLine.arguments.contains("--colors") || CommandLine.arguments.contains("--colors-warm") {
+            return try await codeColors(baseline: baseline)
+        }
         if CommandLine.arguments.contains("--pairs") || CommandLine.arguments.contains("--pairs-warm") {
             return try await pairKeys(baseline: baseline)
         }
@@ -870,6 +873,162 @@ import Darwin
         return data
     }
 
+    private static func codeColors(baseline: Bool) async throws -> [String: Any] {
+        let window = MarkdownProbeWindow(contentRect: NSRect(x: -4200, y: 30, width: 760, height: 1580),
+                                         styleMask: [.titled], backing: .buffered, defer: false)
+        let editor = SourceEditor(frame: window.contentLayoutRect)
+        window.contentView = editor
+        editor.darkTheme = true
+        let cases = [
+            ("ts", "const s: string = \u{60}中文\u{60}", "//"), ("go", "var s = \u{60}中文\u{60}", "//"),
+            ("rust", "let s = r#\"中文\"#", "//"), ("sh", "echo \"中文\"", "#"),
+            ("csharp", "string s = \"中文\";", "//"), ("cpp", "const char* s = \"中文\";", "//"),
+            ("py", "print(\"中文\")", "#"), ("sql", "SELECT '中文'", "--"), ("asm", "MOV eax, \"中文\"", ";")
+        ]
+        var text = "Intro\r\n\r\n"
+        var rows: [(Int, Int, Int, Int, Int)] = []
+        for (label, code, comment) in cases {
+            let marker = label == "sql" || label == "cpp" ? "~~~" : String(repeating: "\u{60}", count: 3)
+            let head = text.utf16.count
+            text += marker + label + "\r\n"
+            let start = text.utf16.count
+            text += code + "  " + comment + " 说明\r\n"
+            rows.append((head, start, start + (code as NSString).range(of: "中").location, text.utf16.count - 4, text.utf16.count))
+            text += marker + "\r\n\r\n"
+        }
+        text += "~~~c\r\n\tint count = 1;\r\n    int total = 2;\r\n~~~\r\n\r\nEnd"
+        let bytes = mallocBytes()
+        let start = DispatchTime.now().uptimeNanoseconds
+        editor.openDocument(path: "/fixture/theme.md", text: text)
+        let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing color test view")
+        window.makeFirstResponder(view)
+        try await waitForMarkdownLayout(editor, view: view)
+        let manager = try need(view.layoutManager, "Layout")
+        let container = try need(view.textContainer, "Container")
+        let storage = try need(view.textStorage, "Storage")
+        let caret = NSRange(location: rows[0].2, length: 0)
+        view.setSelectedRange(caret)
+        func render() throws -> NSBitmapImageRep {
+            manager.ensureLayout(for: container)
+            let rect = view.visibleRect
+            let bitmap = try need(view.bitmapImageRepForCachingDisplay(in: rect), "Missing bitmap")
+            view.cacheDisplay(in: rect, to: bitmap)
+            return bitmap
+        }
+        func ink(_ index: Int) -> NSColor {
+            (manager.temporaryAttribute(.foregroundColor, atCharacterIndex: index, effectiveRange: nil) as? NSColor)
+                ?? (storage.attribute(.foregroundColor, at: index, effectiveRange: nil) as? NSColor) ?? .clear
+        }
+        func luminance(_ value: NSColor) -> CGFloat {
+            let rgb = value.usingColorSpace(NSColorSpace(cgColorSpace: CGColorSpace(name: CGColorSpace.linearSRGB)!)!)!
+            return rgb.redComponent * 0.2126 + rgb.greenComponent * 0.7152 + rgb.blueComponent * 0.0722 + 0.05
+        }
+        func validate(_ dark: Bool, _ bitmap: NSBitmapImageRep) throws {
+            guard !baseline else { return }
+            if !CommandLine.arguments.contains("--measure") {
+                let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+                try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(dark ? "dark.png" : "light.png"))
+            }
+            let plain = ink(0)
+            let gold = NSColor(srgbRed: dark ? 249.0/255 : 10.0/255, green: dark ? 204.0/255 : 48.0/255, blue: dark ? 108.0/255 : 105.0/255, alpha: 1)
+            let bg = luminance(Palette(dark: dark).panel)
+            for (i, (head, word, literal, note, tail)) in rows.enumerated() {
+                try check(ink(head+3) == plain && ink(tail) == plain && ink(word) != plain && ink(literal) == gold &&
+                          ink(note) != plain && ink(note) != gold, "Tokens \(cases[i].0) dark=\(dark) \(ink(word)) \(ink(literal)) \(ink(note)) plain \(plain)")
+                for j in word..<tail {
+                    let fg = luminance(ink(j))
+                    try check(max(fg / bg, bg / fg) >= 4.5, "Contrast \(j) theme \(dark)")
+                }
+            }
+            try check(view.selectedRange() == caret && exact(view.string, text), "Theme changed source or caret")
+        }
+        let first = try render()
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let live = mallocBytes() - bytes
+        try validate(true, first)
+        if CommandLine.arguments.contains("--colors-warm") {
+            editor.darkTheme = false
+            _ = try render()
+            editor.darkTheme = true
+            _ = try render()
+        }
+        let before = mallocBytes()
+        let begin = DispatchTime.now().uptimeNanoseconds
+        editor.darkTheme = false
+        let second = try render()
+        let typed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        let net = mallocBytes() - before
+        let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        try validate(false, second)
+        let result: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+            "typeMS": typed, "typeBytes": net, "colored": rows.filter { ink($0.2) != ink(0) }.count]
+        if baseline || CommandLine.arguments.contains("--measure") { return result }
+        func x(_ word: String) -> CGFloat {
+            let glyph = manager.glyphIndexForCharacter(at: (text as NSString).range(of: word).location)
+            return manager.location(forGlyphAt: glyph).x
+        }
+        try check(abs(x("int count") - x("int total")) <= 1 && x("int count") > 0, "Tab \(x("int count")) spaces \(x("int total"))")
+        let tab = (text as NSString).range(of: "\t")
+        view.setSelectedRange(NSRange(location: tab.location, length: 0))
+        view.keyDown(with: try key(124, "\u{f703}", modifiers: .shift, window: window))
+        try check(view.selectedRange() == tab, "Shift-Right did not select one tab")
+        view.insertText(" ", replacementRange: tab)
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(exact(view.string, text.replacingOccurrences(of: "\t", with: " ")), "Tab replacement")
+        view.undoManager?.undo()
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(exact(view.string, text), "Tab undo")
+        view.setSelectedRange(caret)
+        view.insertText("a", replacementRange: caret)
+        try await waitForMarkdownLayout(editor, view: view)
+        _ = try render()
+        try check(ink(caret.location) == ink(caret.location+1) && ink(caret.location) != ink(0), "Lost template color")
+        view.undoManager?.undo()
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(exact(view.string, text), "Color undo")
+        let label = NSRange(location: rows[0].0+3, length: 2)
+        view.setSelectedRange(label)
+        view.insertText("xx", replacementRange: label)
+        try await waitForMarkdownLayout(editor, view: view)
+        _ = try render()
+        try check(ink(caret.location) == ink(0) && ink(rows[1].2) != ink(0), "Stale language")
+        view.setSelectedRange(NSRange(location: 0, length: 0))
+        for char in "~~~" { view.insertText(String(char), replacementRange: view.selectedRange()) }
+        try await waitForMarkdownLayout(editor, view: view)
+        _ = try render()
+        try check(ink(3) == ink(0) && ink(rows[1].2 + 3) != ink(0), "Draft above tabbed code")
+        let long = "~~~ts\n" + String(repeating: "const message = \"中\" // note\n", count: 650) + "/* 多行\nconst x */\nconst last = 123\n~~~"
+        editor.openDocument(path: "/fixture/long.ts.md", text: long)
+        let large = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Long code editor")
+        window.makeFirstResponder(large)
+        try await waitForMarkdownLayout(editor, view: large)
+        let layout = try need(large.layoutManager, "Large layout")
+        func color(_ index: Int) -> NSColor? {
+            layout.temporaryAttribute(.foregroundColor, atCharacterIndex: index, effectiveRange: nil) as? NSColor
+        }
+        func redraw() throws {
+            let rect = large.visibleRect
+            let bitmap = try need(large.bitmapImageRepForCachingDisplay(in: rect), "Long bitmap")
+            large.cacheDisplay(in: rect, to: bitmap)
+        }
+        let last = (long as NSString).range(of: "const last")
+        let comment = (long as NSString).range(of: "const x")
+        _ = try await until("asynchronous tokenization") {
+            try redraw()
+            return color(6)
+        }
+        try check(color(last.location) == nil, "Offscreen tokens applied")
+        large.setSelectedRange(last)
+        large.scrollRangeToVisible(last)
+        try redraw()
+        try check(color(last.location) != nil && color(comment.location) != nil && color(last.location) != color(comment.location),
+                  "Missing last line or multiline comment")
+        large.scroll(.zero)
+        try redraw()
+        try check(color(6) == color(last.location) && exact(large.string, long) && large.selectedRange() == last, "Scroll changed code")
+        return result
+    }
+
     private static func codeKeys(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {
         let long = "let longLine = " + String(repeating: "0123456789", count: 26)
         let lines = ["上段", "", "~~~swift", "let first = 123", long, "let last = 456", "~~~", "", "下段",
@@ -978,7 +1137,7 @@ import Darwin
         for char in "~~~" { guarded.insertText(String(char), replacementRange: guarded.selectedRange()) }
         try await waitForMarkdownLayout(editor, view: guarded)
         guarded.setSelectedRange(NSRange(location: 0, length: 0))
-        try check(gutter("existing();", guarded) > 30 && gutter("后文", guarded) < 5, "Draft swallowed next block")
+        try check(gutter("existing();", guarded) > 30 && gutter("后文", guarded) < 5, "Draft swallowed next block: \(gutter("existing();", guarded)), \(gutter("后文", guarded)) \(String(reflecting: guarded.string))")
         guarded.setSelectedRange(NSRange(location: insertion + 3, length: 0))
         guarded.keyDown(with: try key(36, "\r", window: window))
         try await waitForMarkdownLayout(editor, view: guarded)
