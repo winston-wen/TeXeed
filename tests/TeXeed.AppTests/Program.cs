@@ -199,6 +199,7 @@ internal static partial class Program
                     await CheckTableMoveSelectionAsync(window, output);
                     await CheckTableStructureAsync(window, output);
                     await CheckMarkdownListsAsync(window, output);
+                    await CheckListExitAsync(window, output);
                     await CloseAndObserveAsync(window, "Markdown document"); result = 0; return;
                 }
                 if (args.Contains("--markdown-performance-native"))

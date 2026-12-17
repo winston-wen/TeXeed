@@ -25,6 +25,103 @@ public sealed partial class LatexEditor
                 (task ? " [ ] " : " ");
         }
 
+        // At EOF an empty item leaves just the existing final line break.
+        // Materialize its paragraph separator on the first input. Track the
+        // parent prefix for a multiline paste in a quote or nested list.
+        private sealed class ListExitHistory(MarkdownPresentation owner, int offset, string prefix, bool atEnd)
+            : IUndoableOperation
+        {
+            private readonly WeakReference<MarkdownPresentation> _owner = new(owner);
+            public void Undo()
+            {
+                if (_owner.TryGetTarget(out var target)) target._listExit = null;
+            }
+            public void Redo()
+            {
+                if (!_owner.TryGetTarget(out var target) || !target._attached) return;
+                target._listExit = atEnd || prefix.Length > 0
+                    ? (target._document.GetLineByOffset(offset), prefix, atEnd) : null;
+                // The inserted text can include a separator after the caret.
+                target._editor.CaretOffset = offset;
+            }
+        }
+
+        private (DocumentLine Row, string Prefix, bool AtEnd)? _listExit;
+        private (int Request, int Offset)? _listCaret;
+
+        private void RevealListCaret()
+        {
+            _editor.TextArea.Caret.BringCaretToView();
+            if (!Current) _listCaret = (_request, _editor.CaretOffset);
+        }
+
+        // Long documents first reveal the unformatted row. Only correct a
+        // clipped caret after reflow, never follow a later reading gesture.
+        private void FinishListCaret()
+        {
+            if (_listCaret is not { } pending) return;
+            _listCaret = null;
+            if (pending.Request != _request || pending.Offset != _editor.CaretOffset ||
+                !_editor.TextArea.IsKeyboardFocused || _editor.SelectionLength != 0 ||
+                _view.GetVisualLine(_editor.TextArea.Caret.Line) == null) return;
+            var rect = _editor.TextArea.Caret.CalculateCaretRectangle();
+            rect.Inflate(0, 3);
+            if (rect.Bottom > _view.VerticalOffset + _view.ActualHeight || rect.Top < _view.VerticalOffset)
+                _view.MakeVisible(rect);
+        }
+
+        private int ListExitIndent(DocumentLine row)
+        {
+            if (_listExit is not { } exit || row != exit.Row || exit.Prefix.Length == 0 ||
+                exit.Prefix.Contains('>') || (exit.AtEnd ? row.Length != 0 || row.NextLine != null :
+                    row.Length != exit.Prefix.Length || _document.GetText(row) != exit.Prefix)) return 0;
+            var item = exit.AtEnd ? row.PreviousLine : row.PreviousLine?.PreviousLine;
+            return item != null && _lines.TryGetValue(item, out var prior) ? Math.Max(0, prior.ListDepth - 1) : 0;
+        }
+
+        private bool TryWriteAfterList(int offset, string text, int? caretInText)
+        {
+            if (_listExit is not { } exit || exit.Row.IsDeleted || exit.Row.EndOffset != offset ||
+                _document.GetLineByOffset(offset) != exit.Row || _editor.IsReadOnly || _editor.HasMultipleCarets ||
+                _editor.SelectionLength != 0 || !_editor.TextArea.IsKeyboardFocused ||
+                !_editor.CanReplaceRange(offset, 0, true)) return false;
+            var (row, prefix, atEnd) = exit;
+            if (atEnd ? row.Length != 0 || row.NextLine != null :
+                row.Length != prefix.Length || _document.GetText(row) != prefix) return false;
+            if (!atEnd && !text.AsSpan().ContainsAny('\r', '\n')) return false;
+            var nl = TextUtilities.GetNewLineFromDocument(_document, row.LineNumber);
+            var before = atEnd ? prefix + nl + prefix : "";
+            var value = text.ReplaceLineEndings(nl + prefix);
+            _document.Insert(offset, before + value);
+            _editor.CaretOffset = offset + before.Length + (caretInText ?? value.Length);
+            RevealListCaret();
+            return true;
+        }
+
+        private void ExitList(DocumentLine line, string quote, string indent)
+        {
+            var nl = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber);
+            var prefix = quote + indent;
+            var separator = quote.Length > 0 ? quote.TrimEnd() : indent;
+            var previous = line.PreviousLine;
+            var next = line.NextLine;
+            var needsGap = previous != null && !Blank(previous);
+            var defer = needsGap && next == null && quote.Length == 0;
+            // A row next to nonblank prose is a separator. Reserve a row on
+            // each such side so the caret lands on the editable paragraph.
+            var before = needsGap && !defer ? separator + nl : "";
+            var after = next != null && !Blank(next) ? nl + separator : "";
+            var start = line.Offset;
+            using (_document.RunUpdate())
+            {
+                _document.Replace(start, line.Length, defer ? "" : before + prefix + after);
+                var caret = start + before.Length + (defer ? 0 : prefix.Length);
+                var history = new ListExitHistory(this, caret, prefix, defer);
+                history.Redo();
+                _document.UndoStack.PushOptional(history);
+            }
+        }
+
         internal bool TryListKey(Key key, ModifierKeys modifiers)
         {
             if (_editor.SelectionLength != 0 || _editor.HasMultipleCarets ||
@@ -81,20 +178,23 @@ public sealed partial class LatexEditor
                 return true;
             }
             var text = _document.GetText(line);
-            var match = ItemPrefix.Match(text);
+            var quoteLength = key != Key.Enter ? 0 : Current ? info?.QuotePrefix ?? 0 : QuotePrefixLength(text, int.MaxValue);
+            var content = text[quoteLength..];
+            var match = ItemPrefix.Match(content);
             if (!match.Success) return false;
             if (info is { Code: true } or { Rich: not null } or { Heading: > 0 }) return false;
             if (key == Key.Enter)
             {
-                if (match.Length == text.Length)
+                if (match.Length == content.Length)
                 {
-                    _document.Remove(line.Offset, line.Length);
-                    _editor.CaretOffset = line.Offset;
+                    if (!_editor.CanReplaceRange(line.Offset, line.Length, true)) return false;
+                    ExitList(line, text[..quoteLength], match.Groups["indent"].Value);
                 }
                 else
                 {
-                    if (offset < line.Offset + match.Length) return false;
-                    var prefix = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber) + NextItemPrefix(text, match);
+                    if (offset < line.Offset + quoteLength + match.Length) return false;
+                    var prefix = TextUtilities.GetNewLineFromDocument(_document, line.LineNumber) +
+                        text[..quoteLength] + NextItemPrefix(content, match);
                     _document.Insert(offset, prefix);
                     _editor.CaretOffset = offset + prefix.Length;
                 }
@@ -171,7 +271,8 @@ public sealed partial class LatexEditor
                     _editor.CaretOffset = Math.Max(line.Offset, offset + delta + markerChange);
                 }
             }
-            _editor.TextArea.Caret.BringCaretToView();
+            if (key == Key.Enter) RevealListCaret();
+            else _editor.TextArea.Caret.BringCaretToView();
             return true;
         }
 

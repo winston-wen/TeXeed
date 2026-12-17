@@ -652,12 +652,13 @@ public sealed partial class LatexEditor
             return header.StartsWith("```") || header.StartsWith("~~~");
         }
 
+        // Replacing an entire document can detach a DocumentLine before
+        // AvalonEdit marks it as deleted.
+        private bool Live(DocumentLine row) => !row.IsDeleted && row.EndOffset <= _document.TextLength &&
+            ReferenceEquals(row, _document.GetLineByOffset(row.Offset));
+
         private FenceDraft[] FenceDrafts()
         {
-            // Replacing an entire document can detach a DocumentLine before
-            // AvalonEdit marks it as deleted.
-            bool Live(DocumentLine row) => !row.IsDeleted && row.EndOffset <= _document.TextLength &&
-                ReferenceEquals(row, _document.GetLineByOffset(row.Offset));
             List<FenceDraft>? drafts = null;
             if (_fenceGuards != null)
             {
@@ -1061,6 +1062,14 @@ public sealed partial class LatexEditor
 
         private void RedrawLine(LineDecoration line, LineDecoration? replacement = null)
         {
+            // A draft can change the height of the two untouched blank rows
+            // reserved for its closing fence and the following paragraph gap.
+            if ((line.CodeLine == -1 || replacement?.CodeLine == -1) && Live(line.Line) &&
+                line.Line.NextLine is { IsDeleted: false, Length: 0 } closer)
+            {
+                _view.Redraw(closer);
+                if (closer.NextLine is { IsDeleted: false, Length: 0 } gap) _view.Redraw(gap);
+            }
             var rich = replacement?.Rich ?? line.Rich;
             if (rich is not null && !rich.First.IsDeleted && !rich.Last.IsDeleted)
                 _view.Redraw(rich.First.Offset, rich.Last.EndOffset - rich.First.Offset);
@@ -1691,6 +1700,7 @@ public sealed partial class LatexEditor
         internal bool TryInsertOutsideBlock(string text, int? caretInText = null)
         {
             var offset = _editor.CaretOffset;
+            if (_listExit != null && TryWriteAfterList(offset, text, caretInText)) return true;
             var interior = offset != 0 && offset != _document.TextLength;
             if (interior && _document.GetCharAt(offset - 1) is not ('\r' or '\n') &&
                 _document.GetCharAt(offset) is not ('\r' or '\n')) return false;
@@ -2743,6 +2753,7 @@ public sealed partial class LatexEditor
 
         internal void TrackViewportMove(double target, double? pointerY = null)
         {
+            _listCaret = null;
             _gestureStarted = pointerY == null ? Stopwatch.GetTimestamp() : 0;
             if (target <= 0 || !Current)
             {
@@ -2875,6 +2886,7 @@ public sealed partial class LatexEditor
         private void AlignInlineObjects(object? sender, EventArgs e)
         {
             if (!_view.VisualLinesValid || !Current) return;
+            FinishListCaret();
             ScheduleBlockMeasure();
             PositionCaret(sender, e);
             var lines = _view.VisualLines;
@@ -3271,13 +3283,18 @@ public sealed partial class LatexEditor
             public override int GetFirstInterestedOffset(int startOffset)
             {
                 var first = CurrentContext.VisualLine.FirstDocumentLine;
-                // Only a shared separator between prose rows needs extra height.
-                // Blocks reserve their own caret rows, including unfinished fences.
+                // An editable blank paragraph needs the same baseline before
+                // and after typing. Embedded blocks reserve their own edge rows.
                 if (first.Length == 0 && startOffset == first.Offset && owner.Current &&
-                    first.PreviousLine is { Length: > 0 } previous && first.NextLine is { Length: > 0 } next &&
-                    owner.IsSeparator(first) &&
+                    first.PreviousLine is { } previous &&
+                    (owner._listExit is { AtEnd: true } exit && exit.Row == first && first.NextLine == null ||
+                    first.NextLine is { } next && _line is not ({ Rich: not null } or { Code: true }) &&
                     owner._lines.GetValueOrDefault(previous) is not ({ Rich: not null } or { Code: true }) &&
-                    owner._lines.GetValueOrDefault(next) is not ({ Rich: not null } or { Code: true })) return startOffset;
+                    // The first empty line may become the closing fence.
+                    // Keep its following gap at the code frame's edge height.
+                    !(previous.Length == 0 && previous.PreviousLine is { } body &&
+                      owner._lines.GetValueOrDefault(body)?.CodeLine == -1) &&
+                    owner._lines.GetValueOrDefault(next) is not ({ Rich: not null } or { Code: true }))) return startOffset;
                 if (_pieces != null && _offset == startOffset) return startOffset;
                 // A formula may have consumed entire source rows. Continue
                 // scanning its last row for code, links and further formulas.
@@ -3314,8 +3331,9 @@ public sealed partial class LatexEditor
 
             public override VisualLineElement? ConstructElement(int offset)
             {
-                if (CurrentContext.VisualLine.FirstDocumentLine.Length == 0)
-                    return new OutsideRow(paragraphGap: true);
+                if (CurrentContext.VisualLine.FirstDocumentLine is { Length: 0 } empty)
+                    return new OutsideRow(empty.NextLine == null ? 24 + MarkdownLineHeight :
+                        owner.IsSeparator(empty) ? 24 : MarkdownLineHeight);
                 if (_rich is { } rich && offset == rich.First.Offset)
                 {
                     var element = owner.RenderRich(rich);
@@ -3466,7 +3484,7 @@ public sealed partial class LatexEditor
 
         // The file ends at the block's closing delimiter. Reserve the next
         // baseline without inserting a newline or moving any existing row.
-        private sealed class OutsideRow(bool paragraphGap = false) : VisualLineElement(1, 0)
+        private sealed class OutsideRow(double height = 0) : VisualLineElement(1, 0)
         {
             private static readonly (double Height, double Baseline) Metrics = MeasureText();
 
@@ -3478,14 +3496,25 @@ public sealed partial class LatexEditor
             }
 
             public override int GetVisualColumn(int relativeTextOffset) => VisualColumn;
+            // An empty paragraph has one document position. The trailing
+            // edge of its height placeholder must not add a second stop.
+            public override bool HandlesLineBorders => height > 0;
+            public override int GetNextCaretPosition(int visualColumn, LogicalDirection direction, CaretPositioningMode mode)
+            {
+                if (height == 0) return base.GetNextCaretPosition(visualColumn, direction, mode);
+                var before = direction == LogicalDirection.Forward
+                    ? visualColumn < VisualColumn : visualColumn > VisualColumn;
+                return before ? VisualColumn : -1;
+            }
+
             public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context)
             {
                 TextRunProperties.SetTypeface(ReadingTypeface);
                 TextRunProperties.SetFontRenderingEmSize(AiChatTypography.FontSize);
-                return new OutsideRun(TextRunProperties, context.TextView, paragraphGap);
+                return new OutsideRun(TextRunProperties, context.TextView, height);
             }
 
-            private sealed class OutsideRun(TextRunProperties properties, TextView view, bool paragraphGap) : TextEmbeddedObject
+            private sealed class OutsideRun(TextRunProperties properties, TextView view, double height) : TextEmbeddedObject
             {
                 public override LineBreakCondition BreakBefore => LineBreakCondition.BreakAlways;
                 public override LineBreakCondition BreakAfter => LineBreakCondition.BreakRestrained;
@@ -3495,7 +3524,7 @@ public sealed partial class LatexEditor
                 public override TextRunProperties Properties => properties;
                 public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth)
                 {
-                    if (paragraphGap) return new(0, 24, 17);
+                    if (height > 0) return new(0, height, height - (MarkdownLineHeight - MarkdownBaseline));
                     var gap = view.DefaultLineHeight;
                     return new(Math.Max(1, view.ActualWidth - 1), gap + Metrics.Height, gap + Metrics.Baseline);
                 }

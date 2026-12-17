@@ -5,6 +5,8 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Keep pixel assertions active on isolated desktops without a display. -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Media.ShouldRenderEvenWhenNoDisplayDevicesAreAvailable" Value="true" />
     <ProjectReference Include="../../src/TeXeed.Core/TeXeed.Core.csproj" />
     <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
     <!-- Markdown rendering and AI anchors run in AppTests with the full application resources. -->

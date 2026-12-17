@@ -151,6 +151,7 @@ public sealed partial class LatexEditor
             private int _imageIndex;
             private bool _indentPending;
             private int _softIndent;
+            private int _exitIndent;
 
             public override void StartGeneration(ITextRunConstructionContext context)
             {
@@ -158,7 +159,8 @@ public sealed partial class LatexEditor
                 var row = context.VisualLine.FirstDocumentLine;
                 _line = owner.Current ? owner._lines.GetValueOrDefault(row) : null;
                 _softIndent = owner._softDepth > 0 && owner.PendingSoftRow(row) ? owner._softDepth : 0;
-                _indentPending = _softIndent > 0 || _line is { QuoteDepth: > 0, Rich: null } or { CodeLine: > 0 } ||
+                _exitIndent = owner._listExit == null ? 0 : owner.ListExitIndent(row);
+                _indentPending = _exitIndent > 0 || _softIndent > 0 || _line is { QuoteDepth: > 0, Rich: null } or { CodeLine: > 0 } ||
                     _line?.Rich is { } rich && (_line.QuoteDepth > 0 || rich.Decoration.Container != null) &&
                     rich.RevealedAt(owner._caretLine?.Rich);
                 _imageIndex = _line is { Rich: null } && (_line == owner._caretLine || _line.HasBrokenImage) ? 0 : -1;
@@ -182,6 +184,13 @@ public sealed partial class LatexEditor
 
             public override VisualLineElement? ConstructElement(int offset)
             {
+                if (_indentPending && _exitIndent > 0)
+                {
+                    _indentPending = false;
+                    var row = CurrentContext.VisualLine.FirstDocumentLine;
+                    return new Indent(row.Length, owner.VisualSize * 2 * _exitIndent, 0,
+                        row.NextLine == null ? 24 + MarkdownLineHeight : MarkdownLineHeight);
+                }
                 if (_indentPending && _softIndent > 0)
                 {
                     _indentPending = false;
@@ -270,16 +279,16 @@ public sealed partial class LatexEditor
                 }
             }
 
-            private sealed class Indent(int length, double width, int number) : VisualLineElement(Math.Max(1, length), length)
+            private sealed class Indent(int length, double width, int number, double height = 0) : VisualLineElement(Math.Max(1, length), length)
             {
                 public override bool IsWhitespace(int visualColumn) => true;
                 public override int GetVisualColumn(int relativeTextOffset) =>
                     DocumentLength == 0 ? VisualColumn + VisualLength : base.GetVisualColumn(relativeTextOffset);
                 public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) =>
-                    new Space(VisualLength, width, TextRunProperties, context.TextView, number);
+                    new Space(VisualLength, width, TextRunProperties, context.TextView, number, height);
             }
 
-            internal sealed class Space(int length, double width, TextRunProperties properties, TextView view, int number) : TextEmbeddedObject
+            internal sealed class Space(int length, double width, TextRunProperties properties, TextView view, int number, double height = 0) : TextEmbeddedObject
             {
                 public override LineBreakCondition BreakBefore => LineBreakCondition.BreakRestrained;
                 public override LineBreakCondition BreakAfter => LineBreakCondition.BreakRestrained;
@@ -288,7 +297,8 @@ public sealed partial class LatexEditor
                 public override int Length => length;
                 public override TextRunProperties Properties => properties;
                 public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth) =>
-                    new(width, view.DefaultLineHeight, view.DefaultBaseline);
+                    height > 0 ? new(width, height, height - (MarkdownLineHeight - MarkdownBaseline))
+                        : new(width, view.DefaultLineHeight, view.DefaultBaseline);
                 public override Rect ComputeBoundingBox(bool rightToLeft, bool sideways) =>
                     number > 0 ? new Rect(0, -view.DefaultBaseline, width, view.DefaultLineHeight) : Rect.Empty;
                 public override void Draw(DrawingContext drawingContext, Point origin, bool rightToLeft, bool sideways)
