@@ -338,7 +338,7 @@ import Darwin
         let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
         let live = mallocBytes() - bytes
         let controls = views(editor).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
-        if CommandLine.arguments.contains("--structure") {
+        if CommandLine.arguments.contains("--structure") || CommandLine.arguments.contains("--range") {
             func press(_ code: UInt16, _ flags: NSEvent.ModifierFlags = []) throws {
                 let keys: [UInt16: String] = [123: "\u{f702}", 124: "\u{f703}", 125: "\u{f701}", 126: "\u{f700}",
                     36: "\r", 48: flags == .shift ? "\u{19}" : "\t", 51: "\u{7f}"]
@@ -347,6 +347,116 @@ import Darwin
             func menu(_ title: String) throws {
                 let item = try need(input.menu(for: click)?.item(withTitle: "表格")?.submenu?.item(withTitle: title), title)
                 try check(item.isEnabled && NSApp.sendAction(item.action!, to: item.target, from: item), "Unavailable \(title)")
+            }
+            if CommandLine.arguments.contains("--range") {
+                let board = NSPasteboard.withUniqueName()
+                defer { board.releaseGlobally() }
+                func copy() throws -> String {
+                    board.clearContents()
+                    let accepted = input.writeSelection(to: board, types: input.writablePasteboardTypes)
+                    if !baseline { try check(accepted, "Range copy") }
+                    return board.string(forType: .string) ?? ""
+                }
+                func undo() async throws {
+                    try check(input.performKeyEquivalent(with: key(6, "z", modifiers: .command, window: window)), "Undo range")
+                    try await waitForMarkdownLayout(editor, view: view)
+                    try check(view.string == original, "Undo range changed fields \(view.string)")
+                }
+                input.setSelectedRange(NSRange(location: 1, length: 0))
+                let before = mallocBytes()
+                let typed = DispatchTime.now().uptimeNanoseconds
+                for _ in 0..<3 { try press(124, .shift) }
+                let text = try copy()
+                try await waitForMarkdownLayout(editor, view: view)
+                var data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                    "typeMS": Double(DispatchTime.now().uptimeNanoseconds - typed) / 1_000_000,
+                    "typeBytes": mallocBytes() - before, "copied": text]
+                if baseline {
+                    try check(!text.contains("\t"), "Unexpected cross-cell copy in preceding version")
+                    return data
+                }
+                try check(text == "笔\t前" && board.string(forType: .html)?.contains("<td>前</td>") == true, "Partial copy \(text)")
+                try press(123, .shift)
+                try check(try copy() == "笔\t", "Contract to boundary")
+                try press(124, .shift)
+                input.insertText("甲", replacementRange: input.selectedRange())
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(view.string == original.replacingOccurrences(of: "纸笔 | 前", with: "纸甲 | "), "Replace \(view.string)")
+                try await undo()
+                try press(48)
+                input.setSelectedRange(NSRange(location: 1, length: 0))
+                for _ in 0..<3 { try press(123, .shift) }
+                try check(try copy() == "笔\t前", "Reverse copy")
+                try press(51)
+                try check(view.string.contains("| 纸 | <BR/>后 |"), "Delete partial \(view.string)")
+                try await undo()
+                input.setSelectedRange(NSRange(location: 1, length: 0))
+                for _ in 0..<3 { try press(124, .shift) }
+                input.setMarkedText("mo", selectedRange: NSRange(location: 2, length: 0),
+                                    replacementRange: NSRange(location: NSNotFound, length: 0))
+                try check(view.string == original, "Unconfirmed composition changed source")
+                input.insertText("墨", replacementRange: NSRange(location: NSNotFound, length: 0))
+                try check(view.string.contains("| 纸墨 | <BR/>后 |") && !input.hasMarkedText(), "IME range \(view.string)")
+                try await undo()
+                try press(48)
+                input.setSelectedRange(NSRange(location: 7, length: 0))
+                for _ in 0..<3 { try press(124, .shift) }
+                try check(try copy() == "后\r\n\u{60}" && board.string(forType: .html) == nil, "Ragged range")
+                try press(123)
+                try press(48, .shift)
+                input.setSelectedRange(NSRange(location: 1, length: 1))
+                board.clearContents()
+                board.setString("<table><tr><td><b>一</b></td><td>二|</td></tr><tr><td>三</td><td>四</td></tr></table>", forType: .html)
+                board.setString("fallback", forType: .string)
+                let pasteBytes = mallocBytes()
+                let paste = DispatchTime.now().uptimeNanoseconds
+                try check(input.readSelection(from: board, type: .html), "Grid paste refused")
+                try await waitForMarkdownLayout(editor, view: view)
+                data["pasteMS"] = Double(DispatchTime.now().uptimeNanoseconds - paste) / 1_000_000
+                data["pasteBytes"] = mallocBytes() - pasteBytes
+                try check(view.string.contains("| 纸**一** | 二\\|前<BR/>后 |") && view.string.contains("| 三\u{60}<br>\u{60} | 四\\<br> |")
+                    && input.selectedRange().location == 1 && input.string.hasPrefix("四"), "Grid paste \(view.string) \(input.string)")
+                try await undo()
+                board.clearContents()
+                board.setString("<table><tr><td colspan='2'>不可合并</td></tr></table>", forType: .html)
+                board.setString("普通", forType: .string)
+                input.selectAll(nil)
+                try check(input.readSelection(from: board, type: .html) && input.string == "普通", "Plain fallback")
+                try await undo()
+                try press(36)
+                func box(_ word: String) throws -> NSRect {
+                    let index = (tableText.string as NSString).range(of: word).location
+                    try check(index != NSNotFound, "Missing \(word) \(tableText.string)")
+                    let manager = try need(tableText.layoutManager, "Missing table layout")
+                    let style = try need(tableText.textStorage?.attribute(.paragraphStyle, at: index, effectiveRange: nil) as? NSParagraphStyle, "Style")
+                    let block = try need(style.textBlocks.first as? NSTextTableBlock, "Block")
+                    let bounds = manager.boundsRect(for: block, at: manager.glyphIndexForCharacter(at: index), effectiveRange: nil)
+                    return tableText.convert(bounds.offsetBy(dx: tableText.textContainerOrigin.x, dy: tableText.textContainerOrigin.y), to: nil)
+                }
+                func drag(_ from: NSPoint, _ to: NSPoint) throws {
+                    func event(_ type: NSEvent.EventType, _ point: NSPoint) throws -> NSEvent {
+                        try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: 0,
+                            windowNumber: window.windowNumber, context: nil, eventNumber: 2, clickCount: 1, pressure: 1), "Drag")
+                    }
+                    tableText.mouseDown(with: try event(.leftMouseDown, from))
+                    tableText.mouseDragged(with: try event(.leftMouseDragged, to))
+                    tableText.mouseUp(with: try event(.leftMouseUp, to))
+                }
+                let a = try box("A"), b = try box("B")
+                try drag(.init(x: a.midX, y: a.maxY - 2), .init(x: b.midX, y: b.midY))
+                try check(view.string.hasPrefix("| B | A |"), "Drag column \(view.string)")
+                try await undo()
+                try press(36)
+                let r = try box("纸笔"), below = try box("<br>")
+                try drag(.init(x: r.minX + 2, y: r.midY), .init(x: below.midX, y: below.midY))
+                try check(view.string.hasSuffix("| 纸笔 | 前<BR/>后 |\n\n末行"), "Drag row \(view.string)")
+                try await undo()
+                try press(36)
+                let origin = try box("纸笔"), destination = try box("前")
+                try drag(.init(x: origin.minX + 8, y: origin.midY), .init(x: destination.maxX - 14, y: destination.midY))
+                let dragged = try copy()
+                try check(dragged.contains("纸笔\t前"), "Mouse range \(dragged)")
+                return data
             }
             let initial = mallocBytes()
             let begin = DispatchTime.now().uptimeNanoseconds

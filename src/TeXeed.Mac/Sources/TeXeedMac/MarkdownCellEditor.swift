@@ -53,10 +53,31 @@ struct MarkdownCellEditor {
         let column: Int
         let columns: [String?]
         let rows: [[MarkdownEditorLayout.Table.Cell]]
+        let caret: Int?
 
         func table(at start: Int) -> MarkdownEditorLayout.Table {
             .init(start: start, source: source, columns: columns, rows: rows)
         }
+    }
+
+    enum RangeOperation: Int32 { case replace = 1, pasteHTML }
+
+    private typealias RangeEdit = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32, Int32, Int32,
+                                                  UnsafePointer<UInt16>?, Int32, UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer?
+    private let rangeEdit: RangeEdit?
+
+    func editRange(_ source: String, first: Int, start: Int, last: Int, end: Int,
+                   operation: RangeOperation, value: String) throws -> Snapshot? {
+        guard let rangeEdit, let length = Int32(exactly: source.utf16.count),
+              let size = Int32(exactly: value.utf16.count) else { throw BridgeError(message: "无法处理表格选区。") }
+        var count: Int32 = 0
+        let result = Array(source.utf16).withUnsafeBufferPointer { raw in
+            Array(value.utf16).withUnsafeBufferPointer { payload in
+                rangeEdit(raw.baseAddress, length, Int32(first), Int32(start), Int32(last), Int32(end),
+                          operation.rawValue, payload.baseAddress, size, &count)
+            }
+        }
+        return try decode(result, count: count, as: Snapshot.self)
     }
 
     private typealias Change = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32, Int32, Int32,
@@ -77,6 +98,7 @@ struct MarkdownCellEditor {
               let cells = dlsym(library, "texeed_markdown_table_cells"),
               let release = dlsym(library, "texeed_markdown_free") else { return nil }
         // The .NET Native AOT runtime remains loaded for the process lifetime.
+        self.rangeEdit = dlsym(library, "texeed_markdown_table_range").map { unsafeBitCast($0, to: RangeEdit.self) }
         self.change = dlsym(library, "texeed_markdown_table_change").map { unsafeBitCast($0, to: Change.self) }
         self.edit = unsafeBitCast(edit, to: Edit.self)
         self.cells = unsafeBitCast(cells, to: Cells.self)

@@ -8,7 +8,7 @@ namespace TeXeed.Mac.MarkdownEdit;
 
 internal sealed record CellPatch(MarkdownTableEdit Edit, MarkdownLiveCell Cell);
 
-internal sealed record TableSnapshot(string Source, int Row, int Column, string?[] Columns, MarkdownLiveCell[][] Rows);
+internal sealed record TableSnapshot(string Source, int Row, int Column, string?[] Columns, MarkdownLiveCell[][] Rows, int? Caret = null);
 
 [JsonSerializable(typeof(TableSnapshot))]
 [JsonSerializable(typeof(CellPatch))]
@@ -53,6 +53,46 @@ internal static class NativeMarkdownTable
         }
     }
 
+    private static TableSnapshot Snapshot(MarkdownTableLayout table, int row, int column, int? caret = null) =>
+        new(table.Source, row, column, table.Columns.Select(value => value?.ToString().ToLowerInvariant()).ToArray(),
+            table.Rows.Select(r => r.Cells.Select(MarkdownDocumentLayout.BuildLiveCell).ToArray()).ToArray(), caret);
+
+    [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_table_range")]
+    public static unsafe nint EditRange(ushort* source, int length, int first, int start, int last, int end,
+        int operation, ushort* value, int valueLength, int* outputLength)
+    {
+        try
+        {
+            var table = MarkdownTableLayout.Parse(new string((char*)source, 0, length));
+            if (table == null || first < 0 || first > last || last >= table.Rows.Count * table.Columns.Count)
+                return Fail(outputLength, -1);
+            var width = table.Columns.Count;
+            var cell = table.Rows[first / width].Cells[first % width].Text;
+            if ((uint)start > cell.Length || (uint)end > table.Rows[last / width].Cells[last % width].Text.Length ||
+                first == last && start > end) return Fail(outputLength, -1);
+            var range = new TableTextRange(first, start, last, end);
+            var input = valueLength == 0 ? "" : new string((char*)value, 0, valueLength);
+            TableChange? change;
+            if (operation == 1)
+                change = table.ReplaceSelection(range, MarkdownTableBreaks.Paste(input).ReplaceLineEndings(""));
+            else
+            {
+                var grid = MarkdownTableClipboard.Read(input);
+                if (grid == null) return Fail(outputLength, 0);
+                change = first == last
+                    ? table.PasteGrid(first / width, first % width, cell, start, end - start, grid)
+                    : table.PasteGrid(range, grid);
+            }
+            if (change is not { } updated || MarkdownTableLayout.Parse(updated.Markdown) is not { } parsed)
+                return Fail(outputLength, -1);
+            return Encode(Snapshot(parsed, updated.Row, updated.Column, updated.Caret), Json.TableSnapshot, outputLength);
+        }
+        catch (Exception)
+        {
+            return Fail(outputLength, -2);
+        }
+    }
+
     // A negative action reads the complete shape after undo or redo.
     [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_table_change")]
     public static unsafe nint Change(ushort* source, int sourceLength, int action, int row, int column,
@@ -73,9 +113,7 @@ internal static class NativeMarkdownTable
                 row = change.Row;
                 column = change.Column;
             }
-            var columns = table.Columns.Select(value => value?.ToString().ToLowerInvariant()).ToArray();
-            var rows = table.Rows.Select(r => r.Cells.Select(MarkdownDocumentLayout.BuildLiveCell).ToArray()).ToArray();
-            return Encode(new(table.Source, row, column, columns, rows), Json.TableSnapshot, outputLength);
+            return Encode(Snapshot(table, row, column), Json.TableSnapshot, outputLength);
         }
         catch (Exception)
         {

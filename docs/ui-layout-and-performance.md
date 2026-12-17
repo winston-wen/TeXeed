@@ -3835,3 +3835,19 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 [统一使用 405 运行库](../tests/performance-baselines/macos-markdown-structure-20261218/shared-runtime.json)后，八次跨格用时配对差仍为 +0.16 ms，净堆差转为 −9248 B。首次测量的增加未稳定复现。Tab 沿用同一输入框，未创建菜单或请求结构改写。首次移列至后台排版完成用时中位数 207.11 ms，净堆 −707312 B，包含前面操作的释放。旧版无移列命令。该场景只统计 NSControl，输入框另由焦点和实际选区断言覆盖。
 
 [右键菜单测量](../tests/performance-baselines/macos-markdown-structure-20261218/menu.json)使用 [216 字节夹具和原测量方法](../tests/performance-baselines/macos-markdown-table-context-20261205/README.md)，两个探针共用 405 运行库。打开菜单中位数 10.30 → 10.16 ms，关闭后稳定用时 75.18 → 79.06 ms，净堆 1582016 → 1672320 B，逐对差中位数分别为 −0.06 ms、+1.83 ms、−280624 B。可见控件含文字框均为 3，一级命令由 3 增至 4。子菜单只在格内打开菜单时创建。历史构建 20 的相应中位数为 9.67 ms、71.48 ms、1730432 B、3 个控件，运行库版本不同。复测使用 `markdown_table_context_native/run.py --baseline 08b53187 --measure 7`。
+
+### Markdown 跨格选区、拖动与表格粘贴
+
+用 [AppKit 探针](../tests/TeXeed.Mac.Tests/markdown_newline_native/Probe.swift) 的 `--cells --control range` 在 1100 × 760 窗口中点击「纸笔」，从两字中间连续按三次 Shift+右方向键，写入独立命名的剪贴板并等待布局确认。0.7.5（`4673a538`）只复制「笔」，0.7.6 复制「笔」、制表符和「前」，并提供 HTML 表格。两版各用对应的发布运行库。交替运行，预热一对，保留[七对原始样本](../tests/performance-baselines/macos-markdown-range-20261218/range.json)。堆数据取 malloc 在用字节差，控件数只含可见 NSControl。
+
+| 指标 | 0.7.5 中位数 | 0.7.6 中位数 | 配对差中位数 |
+| --- | ---: | ---: | ---: |
+| 打开至进格（ms） | 206.39 | 208.48 | +7.71 |
+| 首显净堆（B） | 2129504 | 2017536 | −168624 |
+| 扩选并复制（ms） | 4.20 | 3.44 | −0.69 |
+| 扩选并复制净堆（B） | 255840 | 180864 | −74976 |
+| 可见源码控件 | 0 | 0 | 0 |
+
+[首次实现](../tests/performance-baselines/macos-markdown-range-20261218/reparsed.json)为复制调用原生动态库重新解析整表，扩选并复制的中位数为 4.36 ms、1218624 B。直接读取已排版的单元格后，保留相同的文字和 HTML 断言，减少了约 1 MB 首次净堆。修改选区仍通过动态库校验。首次粘贴含粗体和竖线的 2 × 2 HTML 表格，至排版确认的中位数为 209.58 ms，净堆 1760416 B，包括解析 HTML、校验各格、生成新表和撤销记录。旧版没有对应的多格写入。
+
+两端的范围替换和 HTML 表格解析沿用 Windows `a6a468f2` 的 MarkdownTableRange.cs 与 MarkdownTableClipboard.cs。原生事件覆盖双向扩选、收回、跨行非矩形选区、输入法确认前后的文稿和撤销、合并单元格的纯文本回退、表头拖列、首列拖行和高行内从短文本开始拖选。测试通过命名剪贴板传入 HTML 和文本，不依赖外部应用。

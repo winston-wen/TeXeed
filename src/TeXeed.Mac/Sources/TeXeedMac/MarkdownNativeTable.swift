@@ -51,6 +51,282 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private var pendingSizeNotification = false
     private var retryDrafts: [Address: String] = [:]
 
+    private struct Span {
+        let anchor: Int
+        let endCell: Address
+        let offset: Int
+    }
+
+    private enum Gesture {
+        case text(Int)
+        case reorder(Address, Bool, NSPoint)
+    }
+
+    private var span: Span?
+    private var gesture: Gesture?
+    private var dragDestination: Address?
+    private var localAnchor: Int?
+
+    private func index(_ address: Address) -> Int {
+        address.row * (model?.columns.count ?? 0) + address.column
+    }
+
+    fileprivate func clearSpan(redraw: Bool = true) {
+        localAnchor = nil
+        guard span != nil else { return }
+        span = nil
+        if redraw { render() }
+    }
+
+    private func select(to end: Address, offset: Int, anchor: Int) {
+        guard let active, let target = cell(at: end) else { return }
+        let position = max(0, min(offset, target.editingText.utf16.count))
+        let boundary = end == active ? position : index(end) < index(active) ? 0 : input.string.utf16.count
+        input.setSelectedRange(NSRange(location: min(anchor, boundary), length: abs(anchor - boundary)))
+        localAnchor = anchor
+        let old = span?.endCell
+        span = active == end ? nil : Span(anchor: anchor, endCell: end, offset: position)
+        if old != span?.endCell { render() }
+        else if span != nil { highlight() }
+        if let range = cellRange(end) { table.reveal(range) }
+    }
+
+    private func highlight() {
+        guard let active, let manager = surface.layoutManager else { return }
+        let color = NSColor.selectedTextBackgroundColor
+        if let span, let range = cellRange(span.endCell) {
+            let forward = index(active) < index(span.endCell)
+            let n = min(span.offset, range.length - 1)
+            manager.removeTemporaryAttribute(.backgroundColor, forCharacterRange: range)
+            let selected = NSRange(location: range.location + (forward ? 0 : n), length: forward ? n : range.length - 1 - n)
+            if selected.length > 0 { manager.addTemporaryAttribute(.backgroundColor, value: color, forCharacterRange: selected) }
+        }
+    }
+
+    private func extend(_ key: UInt16, word: Bool) -> Bool {
+        guard let active, let model else { return false }
+        let back = key == 123 || key == 126
+        let vertical = key >= 125
+        let selection = input.selectedRange()
+        let prior = localAnchor.flatMap { $0 == selection.location || $0 == NSMaxRange(selection) ? $0 : nil }
+        let anchor = span?.anchor ?? prior ?? (back ? NSMaxRange(selection) : selection.location)
+        let end = span?.endCell ?? active
+        let text = (end == active ? input.string : cell(at: end)?.editingText ?? "") as NSString
+        let offset = span?.offset ?? (anchor == selection.location ? NSMaxRange(selection) : selection.location)
+        guard offset <= text.length, anchor <= input.string.utf16.count else { return false }
+        if !vertical && (back ? offset > 0 : offset < text.length) {
+            let unit = text.rangeOfComposedCharacterSequence(at: back ? offset - 1 : offset)
+            let next = word ? NSAttributedString(string: text as String).nextWord(from: offset, forward: !back)
+                            : (back ? unit.location : NSMaxRange(unit))
+            select(to: end, offset: next, anchor: anchor)
+            return true
+        }
+        if vertical && end == active && !input.onBoundaryLine(offset, up: back) {
+            localAnchor = anchor
+            return false
+        }
+        let next = index(end) + (back ? -1 : 1)
+        let width = model.columns.count
+        guard (0..<(model.rows.count * width)).contains(next) else { return span != nil }
+        let address = Address(row: next / width, column: next % width)
+        let length = cell(at: address)?.editingText.utf16.count ?? 0
+        select(to: address, offset: back ? length : 0, anchor: anchor)
+        if vertical, let box = rect(for: address), let origin = rect(for: active) {
+            let x = origin.midX < box.minX ? box.minX + 2 : box.maxX - 2
+            let point = NSPoint(x: x, y: back ? box.maxY - 5 : box.minY + 5)
+            select(to: address, offset: hitOffset(address, point), anchor: anchor)
+        }
+        return true
+    }
+
+    private func hitOffset(_ address: Address, _ point: NSPoint) -> Int {
+        if active == address {
+            var local = input.convert(point, from: surface)
+            // Tall neighbors leave padding below the last line. Keep the pointer's horizontal position.
+            if let manager = input.layoutManager, let container = input.textContainer {
+                let bottom = max(manager.usedRect(for: container).maxY, manager.extraLineFragmentUsedRect.maxY)
+                local.y = min(local.y, input.textContainerOrigin.y + max(0, bottom - 2))
+            }
+            return min(input.string.utf16.count, input.characterIndexForInsertion(at: local))
+        }
+        guard let range = cellRange(address) else { return 0 }
+        return max(0, min(range.length - 1, surface.characterIndexForInsertion(at: point) - range.location))
+    }
+
+    fileprivate func beginMouse(_ event: NSEvent) -> Bool {
+        guard !input.isComposing else { return false }
+        gesture = nil
+        return beginPointer(surface.convert(event.locationInWindow, from: nil), shift: event.modifierFlags.contains(.shift))
+    }
+
+    fileprivate func followMouse(_ event: NSEvent, finished: Bool) -> Bool {
+        guard gesture != nil else { return false }
+        trackPointer(surface.convert(event.locationInWindow, from: nil), finished: finished)
+        return true
+    }
+
+    private func beginPointer(_ point: NSPoint, shift: Bool) -> Bool {
+        guard let address = address(at: point), let box = rect(for: address) else { return false }
+        if shift, let active {
+            let anchor = span?.anchor ?? localAnchor ?? input.selectedRange().location
+            if active != address { select(to: address, offset: 0, anchor: anchor) }
+            select(to: address, offset: hitOffset(address, point), anchor: anchor)
+            gesture = .text(anchor)
+            return true
+        }
+        clearSpan()
+        let column = address.row == 0 && point.y - box.minY <= 5
+        let row = address.column == 0 && address.row > 0 && point.x - box.minX <= 6
+        if active != address {
+            guard activate(address, selectAll: false, pointer: point) else { return false }
+        } else if !column && !row {
+            input.setSelectedRange(NSRange(location: hitOffset(address, point), length: 0))
+            window?.makeFirstResponder(input)
+        }
+        gesture = column || row ? .reorder(address, column, point) : .text(input.selectedRange().location)
+        return true
+    }
+
+    private func trackPointer(_ point: NSPoint, finished: Bool) {
+        guard let gesture, let active else { return }
+        defer { if finished { self.gesture = nil } }
+        switch gesture {
+        case .text(let anchor):
+            guard !finished, let address = address(at: point) else { return }
+            if address != active && span?.endCell != address { select(to: address, offset: 0, anchor: anchor) }
+            select(to: address, offset: hitOffset(address, point), anchor: anchor)
+        case let .reorder(from, column, start):
+            let target = hypot(point.x - start.x, point.y - start.y) >= 4 ? address(at: point) : nil
+            let destination = !column && target?.row == 0 ? nil : target
+            if finished {
+                let redraw = dragDestination != nil
+                dragDestination = nil
+                if let destination {
+                    let delta = column ? destination.column - from.column : destination.row - from.row
+                    if delta != 0 { change(column ? .moveColumn : .moveRow, delta: delta) }
+                }
+                if redraw { render() }
+            } else if dragDestination != destination {
+                dragDestination = destination
+                render()
+            }
+        }
+    }
+
+    private struct CellRange {
+        let first: Int
+        let start: Int
+        let last: Int
+        let end: Int
+    }
+
+    private func selectionRange() -> CellRange? {
+        guard let active, retryDrafts.isEmpty, let origin = cell(at: active),
+              origin.text.utf16.elementsEqual(input.sourceText.utf16) else { return nil }
+        let selection = input.selectedRange()
+        let end = span?.endCell ?? active
+        guard let target = cell(at: end) else { return nil }
+        func sourceIndex(_ text: String, _ position: Int) -> Int {
+            text.utf16.prefix(position).reduce(0) { $0 + ($1 == 10 ? 0 : 1) }
+        }
+        var first = index(active), last = index(end)
+        var start = sourceIndex(input.string, span?.anchor ?? selection.location)
+        var finish = sourceIndex(target.editingText, span?.offset ?? NSMaxRange(selection))
+        if first > last { swap(&first, &last); swap(&start, &finish) }
+        return CellRange(first: first, start: start, last: last, end: finish)
+    }
+
+    fileprivate func selected(_ operation: MarkdownCellEditor.RangeOperation, value: String = "") -> Bool {
+        guard let model, case let .native(editor) = editingMode, let range = selectionRange() else { return false }
+        do {
+            guard let next = try editor.editRange(model.source, first: range.first, start: range.start, last: range.last,
+                                                  end: range.end, operation: operation, value: value) else { return false }
+            install(next, previous: model, moving: false, firstColumn: false)
+            return true
+        } catch {
+            onError?(error.localizedDescription)
+            return false
+        }
+    }
+
+    fileprivate var hasSpan: Bool { span != nil }
+
+    fileprivate func restoreCompositionAnchor() {
+        guard let span, let active, let cell = cell(at: active) else { return }
+        setInput(cell.editingText, preservingSelection: false)
+        select(to: span.endCell, offset: span.offset, anchor: span.anchor)
+    }
+
+    fileprivate func selectEndpoint() {
+        guard let span else { return }
+        activate(span.endCell, selectAll: true)
+    }
+
+    func pasteCells(from board: NSPasteboard) -> Bool {
+        if let html = board.string(forType: .html), html.utf16.count <= 4_000_000,
+           html.range(of: "<table", options: .caseInsensitive) != nil,
+           selected(.pasteHTML, value: html) { return true }
+        if span != nil, let text = board.string(forType: .string) {
+            _ = selected(.replace, value: text)
+            return true
+        }
+        return false
+    }
+
+    func copyCells(to board: NSPasteboard) -> Bool {
+        guard span != nil, let model, let range = selectionRange() else { return false }
+        // Read the same unescaped fields as SelectedContent, without reparsing for a read-only copy.
+        let width = model.columns.count
+        let rectangular = range.first / width == range.last / width ||
+            (range.first % width == 0 && range.last % width == width - 1)
+        var text = ""
+        var html = "<html><body><table><tr>"
+        for i in range.first...range.last {
+            let column = i % width
+            if i > range.first {
+                text += column == 0 ? "\r\n" : "\t"
+                if rectangular && column == 0 { html += "</tr><tr>" }
+            }
+            let field = model.rows[i / width][column].text as NSString
+            let start = i == range.first ? range.start : 0
+            let end = i == range.last ? range.end : field.length
+            let value = field.substring(with: NSRange(location: start, length: end - start))
+            text += value
+            if rectangular {
+                let escaped = value.replacingOccurrences(of: "&", with: "&amp;")
+                    .replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: ">", with: "&gt;")
+                html += "<td>\(escaped)</td>"
+            }
+        }
+        board.clearContents()
+        guard board.setString(text, forType: .string) else { return false }
+        if rectangular { board.setString(html + "</tr></table></body></html>", forType: .html) }
+        return true
+    }
+
+    fileprivate func rangeKey(_ event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection([.shift, .control, .option, .command])
+        let key = event.keyCode
+        if (123...126).contains(key), flags == .shift || flags == [.shift, .control] {
+            return extend(key, word: flags.contains(.control))
+        }
+        localAnchor = nil
+        guard let span, let active else { return false }
+        if (123...126).contains(key), flags.isEmpty {
+            let takeEnd = (key == 123 || key == 126) == (index(span.endCell) < index(active))
+            clearSpan()
+            if takeEnd { activate(span.endCell, selectAll: false) }
+            input.setSelectedRange(NSRange(location: takeEnd ? span.offset : span.anchor, length: 0))
+            return true
+        }
+        if key == 51 || key == 117 {
+            _ = selected(.replace)
+            return true
+        }
+        if key == 48 || key == 36 || key == 53 || key == 76 { clearSpan() }
+        return false
+    }
+
     init(frame frameRect: NSRect, edits: MarkdownTableEditQueue) {
         self.edits = edits
         super.init(frame: frameRect)
@@ -76,6 +352,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         sourceFont = font
         availableWidth = width
 
+        if shapeChanged { clearSpan(redraw: false) }
         if let active, let current = cell(at: active) {
             if !input.isComposing {
                 let cellFont = active.row == 0 ? NSFont.systemFont(ofSize: font.pointSize, weight: .semibold) : font
@@ -101,6 +378,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
 
     func retire() {
         if active != nil { input.removeFromSuperview() }
+        clearSpan(redraw: false)
         active = nil
         math.onReady = nil
         edits.remove(self)
@@ -130,7 +408,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         setAccessibilityLabel("Markdown 表格")
         setAccessibilityIdentifier("TeXeed.MarkdownNativeTable")
         addSubview(table)
-        surface.clicked = { [weak self] point in self?.activateCell(at: point) == true }
+        surface.owner = self
         table.setAccessibilityLabel("Markdown 表格")
         math.onReady = { [weak self] _ in self?.render() }
     }
@@ -138,6 +416,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private func makeInput() -> MarkdownNativeCellInput {
         let input = MarkdownNativeCellInput()
         input.delegate = self
+        input.owner = self
         input.isRichText = false
         input.allowsUndo = false
         input.isHorizontallyResizable = false
@@ -161,6 +440,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         input.leave = { [weak self] in self?.deactivate(returning: true) }
         input.undoSource = { [weak self] redo in
             guard let self else { return }
+            clearSpan()
             stageInput()
             onHistory?(redo)
         }
@@ -192,26 +472,26 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         return area.offsetBy(dx: surface.textContainerOrigin.x, dy: surface.textContainerOrigin.y)
     }
 
-    private func activateCell(at point: NSPoint) -> Bool {
+    private func address(at point: NSPoint) -> Address? {
         guard let manager = surface.layoutManager, let container = surface.textContainer,
-              let storage = surface.textStorage, storage.length > 0 else { return false }
+              let storage = surface.textStorage, storage.length > 0 else { return nil }
         let position = NSPoint(x: point.x - surface.textContainerOrigin.x, y: point.y - surface.textContainerOrigin.y)
         let index = manager.characterIndexForGlyph(at: manager.glyphIndex(for: position, in: container))
         if index < storage.length,
            let style = storage.attribute(.paragraphStyle, at: index, effectiveRange: nil) as? NSParagraphStyle,
            let block = style.textBlocks.first as? NSTextTableBlock {
             let address = Address(row: block.startingRow, column: block.startingColumn)
-            if rect(for: address)?.contains(point) == true { return activate(address, selectAll: false, pointer: point) }
+            if rect(for: address)?.contains(point) == true { return address }
         }
         // TextKit can snap padded edges to the adjacent glyph. Check the actual cell bounds in that row.
         for row in ranges.indices {
             guard let lane = rect(for: Address(row: row, column: 0)), point.y >= lane.minY, point.y <= lane.maxY else { continue }
             for column in ranges[row].indices {
                 let address = Address(row: row, column: column)
-                if rect(for: address)?.contains(point) == true { return activate(address, selectAll: false, pointer: point) }
+                if rect(for: address)?.contains(point) == true { return address }
             }
         }
-        return false
+        return nil
     }
 
     @discardableResult
@@ -223,6 +503,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         }
         stageInput()
         guard let cell = cell(at: address) else { return false }
+        clearSpan(redraw: false)
         active = address
         reservedHeight = 0
         let value = draft(at: address) ?? retryDrafts[address] ?? cell.editingText
@@ -242,7 +523,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         if selectAll {
             input.setSelectedRange(NSRange(location: 0, length: length))
         } else {
-            let caret = pointer.map { input.characterIndexForInsertion(at: input.convert($0, from: surface)) }
+            let caret = pointer.map { hitOffset(address, $0) }
             input.setSelectedRange(NSRange(location: min(caret ?? length, length), length: 0))
         }
         return true
@@ -277,10 +558,14 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             onError?("无法安全调整表格，请检查源码中的分隔符。")
             return
         }
+        install(next, previous: previous, moving: action == .moveRow || action == .moveColumn, firstColumn: firstColumn)
+    }
+
+    private func install(_ next: MarkdownCellEditor.Snapshot, previous: MarkdownEditorLayout.Table,
+                         moving: Bool, firstColumn: Bool) {
         let selection = input.selectedRange()
-        let moving = action == .moveRow || action == .moveColumn
         if next.source.utf16.elementsEqual(previous.source.utf16) {
-            guard moving else { return }
+            guard moving || next.caret != nil else { return }
         } else {
             let range = NSRange(location: 0, length: previous.source.utf16.count)
             // Keep the old shape until the document accepts the entire undoable replacement.
@@ -290,6 +575,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                 return
             }
         }
+        clearSpan(redraw: false)
         active = nil
         if next.rows.isEmpty {
             input.removeFromSuperview()
@@ -298,13 +584,17 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         }
         model = next.table(at: previous.start)
         let destination = Address(row: next.row, column: firstColumn ? 0 : next.column)
-        if activate(destination, selectAll: false), moving, NSMaxRange(selection) <= input.string.utf16.count {
+        guard activate(destination, selectAll: false) else { return }
+        if let caret = next.caret {
+            input.setSelectedRange(NSRange(location: min(caret, input.string.utf16.count), length: 0))
+        } else if moving, NSMaxRange(selection) <= input.string.utf16.count {
             input.setSelectedRange(selection)
         }
     }
 
     private func cellMenu() -> NSMenu {
         let menu = TeXeedTextContextMenu.editing(input)
+        if span != nil { menu.items.prefix(2).forEach { $0.isEnabled = true } }
         guard case .native = editingMode, let active, let model else { return menu }
         let commands = NSMenu(title: "表格")
         commands.autoenablesItems = false
@@ -359,6 +649,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         guard active != nil else { return }
         if input.hasMarkedText() { input.unmarkText() }
         stageInput()
+        clearSpan(redraw: false)
         active = nil
         reservedHeight = 0
         input.removeFromSuperview()
@@ -524,11 +815,24 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                             spacer.bounds = NSRect(x: 0, y: 0, width: 0.01, height: reservedHeight)
                             text.append(NSAttributedString(attachment: spacer))
                         }
+                    } else if span?.endCell == Address(row: row, column: column) {
+                        text.append(NSAttributedString(string: cell.editingText.replacingOccurrences(of: "\n", with: "\u{2028}"),
+                                                       attributes: attributes))
                     } else {
                         text.append(renderCell(cell, attributes: attributes, width: cellWidth, specs: &specs))
                     }
                     text.append(NSAttributedString(string: "\n", attributes: attributes))
-                    line.append(NSRange(location: start, length: text.length - start))
+                    let range = NSRange(location: start, length: text.length - start)
+                    line.append(range)
+                    let address = Address(row: row, column: column)
+                    if let active, let span, index(address) > min(index(active), index(span.endCell)),
+                       index(address) < max(index(active), index(span.endCell)) {
+                        text.addAttribute(.backgroundColor, value: NSColor.selectedTextBackgroundColor, range: range)
+                    }
+                    if let dragDestination, case .reorder(_, let columnDrag, _) = gesture,
+                       columnDrag ? column == dragDestination.column : row == dragDestination.row {
+                        text.addAttribute(.backgroundColor, value: NSColor.selectedTextBackgroundColor, range: range)
+                    }
                 }
                 newRanges.append(line)
             }
@@ -542,6 +846,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             math.request(specs)
             if !positionInput() { break }
         }
+        if span != nil { highlight() }
         placeLayout(remeasure: false)
     }
 
@@ -783,11 +1088,18 @@ final class MarkdownTableEditQueue {
 
 @MainActor
 private final class MarkdownTableSurface: NSTextView {
-    var clicked: ((NSPoint) -> Bool)?
+    weak var owner: MarkdownNativeTable?
     override func mouseDown(with event: NSEvent) {
-        let modifiers = event.modifierFlags.intersection([.control, .command, .option])
-        if modifiers.isEmpty, clicked?(convert(event.locationInWindow, from: nil)) == true { return }
+        if event.clickCount == 1, event.modifierFlags.intersection([.control, .command, .option]).isEmpty,
+           owner?.beginMouse(event) == true { return }
+        owner?.clearSpan()
         super.mouseDown(with: event)
+    }
+    override func mouseDragged(with event: NSEvent) {
+        if owner?.followMouse(event, finished: false) != true { super.mouseDragged(with: event) }
+    }
+    override func mouseUp(with event: NSEvent) {
+        if owner?.followMouse(event, finished: true) != true { super.mouseUp(with: event) }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? { nil }
@@ -795,6 +1107,20 @@ private final class MarkdownTableSurface: NSTextView {
 
 @MainActor
 private final class MarkdownNativeCellInput: NSTextView {
+    weak var owner: MarkdownNativeTable?
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount == 1, event.modifierFlags.intersection([.control, .command, .option]).isEmpty,
+           owner?.beginMouse(event) == true { return }
+        owner?.clearSpan()
+        super.mouseDown(with: event)
+    }
+    override func mouseDragged(with event: NSEvent) {
+        if owner?.followMouse(event, finished: false) != true { super.mouseDragged(with: event) }
+    }
+    override func mouseUp(with event: NSEvent) {
+        if owner?.followMouse(event, finished: true) != true { super.mouseUp(with: event) }
+    }
+
     var tableMenu: (() -> NSMenu?)?
     var arrow: ((UInt16, Bool) -> Void)?
     var structure: ((MarkdownCellEditor.Action, Int) -> Void)?
@@ -824,12 +1150,75 @@ private final class MarkdownNativeCellInput: NSTextView {
         return true
     }
 
+    override func selectAll(_ sender: Any?) {
+        owner?.selectEndpoint()
+        super.selectAll(sender)
+    }
+
+    override func writeSelection(to board: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool {
+        guard owner?.hasSpan == true else { return super.writeSelection(to: board, types: types) }
+        return owner?.copyCells(to: board) == true
+    }
+
+    override func readSelection(from board: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        if owner?.pasteCells(from: board) == true { return true }
+        if let text = board.string(forType: .string) {
+            insertText(text, replacementRange: selectedRange())
+            return true
+        }
+        return super.readSelection(from: board, type: type)
+    }
+
+    override func copy(_ sender: Any?) {
+        guard owner?.hasSpan == true else { super.copy(sender); return }
+        _ = owner?.copyCells(to: .general)
+    }
+
+    override func cut(_ sender: Any?) {
+        guard owner?.hasSpan == true else { super.cut(sender); return }
+        if owner?.copyCells(to: .general) == true { _ = owner?.selected(.replace) }
+    }
+
     override func paste(_ sender: Any?) {
-        guard let text = NSPasteboard.general.string(forType: .string) else { super.paste(sender); return }
+        let board = NSPasteboard.general
+        if owner?.pasteCells(from: board) == true { return }
+        guard let text = board.string(forType: .string) else { super.paste(sender); return }
         insertText(text, replacementRange: selectedRange())
     }
 
+    override func validateUserInterfaceItem(_ item: NSValidatedUserInterfaceItem) -> Bool {
+        if owner?.hasSpan == true, item.action == #selector(copy(_:)) || item.action == #selector(cut(_:)) { return true }
+        return super.validateUserInterfaceItem(item)
+    }
+
+    override func setMarkedText(_ value: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        guard !confirmingComposition, owner?.hasSpan == true else {
+            super.setMarkedText(value, selectedRange: selectedRange, replacementRange: replacementRange)
+            return
+        }
+        confirmingComposition = true
+        defer { confirmingComposition = false }
+        super.setMarkedText(value, selectedRange: selectedRange, replacementRange: replacementRange)
+        if !hasMarkedText() { owner?.restoreCompositionAnchor() }
+    }
+
     override func insertText(_ value: Any, replacementRange: NSRange) {
+        // NSTextView may reenter both text methods while unmarking the candidate.
+        if confirmingComposition {
+            super.insertText(value, replacementRange: replacementRange)
+            return
+        }
+        if owner?.hasSpan == true, let text = (value as? String) ?? (value as? NSAttributedString)?.string {
+            if hasMarkedText() {
+                confirmingComposition = true
+                super.unmarkText()
+                owner?.restoreCompositionAnchor()
+                confirmingComposition = false
+                if text.isEmpty { return }
+            }
+            _ = owner?.selected(.replace, value: text)
+            return
+        }
         // AppKit finishes updating its selection and spelling ranges after textDidChange.
         // Apply the projected line breaks only once that insertion has returned.
         let nested = inserting
@@ -858,10 +1247,14 @@ private final class MarkdownNativeCellInput: NSTextView {
 
     override func unmarkText() {
         if hasMarkedText(), !confirmingComposition {
+            let pending = owner?.hasSpan == true ? (string as NSString).substring(with: markedRange()) : nil
             confirmingComposition = true
             super.unmarkText()
+            if pending != nil { owner?.restoreCompositionAnchor() }
             confirmingComposition = false
-            if !hasMarkedText() { committedInput?() }
+            if let pending {
+                if !pending.isEmpty { _ = owner?.selected(.replace, value: pending) }
+            } else if !hasMarkedText() { committedInput?() }
         } else {
             super.unmarkText()
         }
@@ -873,20 +1266,26 @@ private final class MarkdownNativeCellInput: NSTextView {
         let count = string.utf16.count
         if key == 123 { return caret.location == 0 }
         if key == 124 { return caret.location == count }
-        if control || count == 0 { return true }
+        return control || onBoundaryLine(caret.location, up: key == 126)
+    }
+
+    func onBoundaryLine(_ offset: Int, up: Bool) -> Bool {
+        let count = string.utf16.count
+        if count == 0 { return true }
         guard let manager = layoutManager, let container = textContainer else { return false }
         manager.ensureLayout(for: container)
         // A trailing hard break has a separate, glyphless final line.
-        if caret.location == count && manager.extraLineFragmentTextContainer != nil { return key == 125 }
-        let glyph = manager.glyphIndexForCharacter(at: min(count - 1, caret.location))
+        if offset == count && manager.extraLineFragmentTextContainer != nil { return !up }
+        let glyph = manager.glyphIndexForCharacter(at: min(count - 1, offset))
         var line = NSRange()
         _ = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
-        if key == 126 { return line.location == 0 }
+        if up { return line.location == 0 }
         return NSMaxRange(line) == manager.numberOfGlyphs && manager.extraLineFragmentTextContainer == nil
     }
 
     override func keyDown(with event: NSEvent) {
         if !hasMarkedText() {
+            if owner?.rangeKey(event) == true { return }
             let modifiers = event.modifierFlags.intersection([.control, .command, .option, .shift])
             switch event.keyCode {
             case 123...126:
