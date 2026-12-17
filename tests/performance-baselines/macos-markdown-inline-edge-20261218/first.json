@@ -1,0 +1,253 @@
+{
+  "beforeRevision": "4541d0ae",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "controls": 2,
+      "correct": 9,
+      "failures": [
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}",
+        "[**Alpha**](demo.md)| got 8, second {69, 0} expected {81, 0}",
+        "A [Beta](demo.md)|[Alpha](next.md) B got 18, second {103, 0} expected {102, 0}",
+        "A **Alpha**|`next` B got 9, second {133, 0} expected {135, 0}",
+        "A [**Alpha**](demo.md)| B got 10, second {203, 5} expected {203, 5}",
+        "A |__Alpha__ B got 4, second {230, 5} expected {230, 5}",
+        "A [Alpha](demo.md)| B got 8, second {246, 5} expected {246, 5}",
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}"
+      ],
+      "milliseconds": 313.631667,
+      "netLiveMallocBytes": 950480,
+      "typeBytes": 766384,
+      "typeMS": 16.435209
+    },
+    {
+      "controls": 2,
+      "correct": 9,
+      "failures": [
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}",
+        "[**Alpha**](demo.md)| got 8, second {69, 0} expected {81, 0}",
+        "A [Beta](demo.md)|[Alpha](next.md) B got 18, second {103, 0} expected {102, 0}",
+        "A **Alpha**|`next` B got 9, second {133, 0} expected {135, 0}",
+        "A [**Alpha**](demo.md)| B got 10, second {203, 5} expected {203, 5}",
+        "A |__Alpha__ B got 4, second {230, 5} expected {230, 5}",
+        "A [Alpha](demo.md)| B got 8, second {246, 5} expected {246, 5}",
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}"
+      ],
+      "milliseconds": 322.66675,
+      "netLiveMallocBytes": 609840,
+      "typeBytes": 761232,
+      "typeMS": 17.781709
+    },
+    {
+      "controls": 2,
+      "correct": 9,
+      "failures": [
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}",
+        "[**Alpha**](demo.md)| got 8, second {69, 0} expected {81, 0}",
+        "A [Beta](demo.md)|[Alpha](next.md) B got 18, second {103, 0} expected {102, 0}",
+        "A **Alpha**|`next` B got 9, second {133, 0} expected {135, 0}",
+        "A [**Alpha**](demo.md)| B got 10, second {203, 5} expected {203, 5}",
+        "A |__Alpha__ B got 4, second {230, 5} expected {230, 5}",
+        "A [Alpha](demo.md)| B got 8, second {246, 5} expected {246, 5}",
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}"
+      ],
+      "milliseconds": 199.544291,
+      "netLiveMallocBytes": 1402544,
+      "typeBytes": 766016,
+      "typeMS": 20.366334
+    },
+    {
+      "controls": 2,
+      "correct": 9,
+      "failures": [
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}",
+        "[**Alpha**](demo.md)| got 8, second {69, 0} expected {81, 0}",
+        "A [Beta](demo.md)|[Alpha](next.md) B got 18, second {103, 0} expected {102, 0}",
+        "A **Alpha**|`next` B got 9, second {133, 0} expected {135, 0}",
+        "A [**Alpha**](demo.md)| B got 10, second {203, 5} expected {203, 5}",
+        "A |__Alpha__ B got 4, second {230, 5} expected {230, 5}",
+        "A [Alpha](demo.md)| B got 8, second {246, 5} expected {246, 5}",
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}"
+      ],
+      "milliseconds": 322.8505,
+      "netLiveMallocBytes": 675808,
+      "typeBytes": 757232,
+      "typeMS": 21.296333
+    },
+    {
+      "controls": 2,
+      "correct": 9,
+      "failures": [
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}",
+        "[**Alpha**](demo.md)| got 8, second {69, 0} expected {81, 0}",
+        "A [Beta](demo.md)|[Alpha](next.md) B got 18, second {103, 0} expected {102, 0}",
+        "A **Alpha**|`next` B got 9, second {133, 0} expected {135, 0}",
+        "A [**Alpha**](demo.md)| B got 10, second {203, 5} expected {203, 5}",
+        "A |__Alpha__ B got 4, second {230, 5} expected {230, 5}",
+        "A [Alpha](demo.md)| B got 8, second {246, 5} expected {246, 5}",
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}"
+      ],
+      "milliseconds": 308.91925,
+      "netLiveMallocBytes": 383424,
+      "typeBytes": 766400,
+      "typeMS": 16.595458
+    },
+    {
+      "controls": 2,
+      "correct": 9,
+      "failures": [
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}",
+        "[**Alpha**](demo.md)| got 8, second {69, 0} expected {81, 0}",
+        "A [Beta](demo.md)|[Alpha](next.md) B got 18, second {103, 0} expected {102, 0}",
+        "A **Alpha**|`next` B got 9, second {133, 0} expected {135, 0}",
+        "A [**Alpha**](demo.md)| B got 10, second {203, 5} expected {203, 5}",
+        "A |__Alpha__ B got 4, second {230, 5} expected {230, 5}",
+        "A [Alpha](demo.md)| B got 8, second {246, 5} expected {246, 5}",
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}"
+      ],
+      "milliseconds": 312.114542,
+      "netLiveMallocBytes": 825728,
+      "typeBytes": 766400,
+      "typeMS": 16.227
+    },
+    {
+      "controls": 2,
+      "correct": 9,
+      "failures": [
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}",
+        "[**Alpha**](demo.md)| got 8, second {69, 0} expected {81, 0}",
+        "A [Beta](demo.md)|[Alpha](next.md) B got 18, second {103, 0} expected {102, 0}",
+        "A **Alpha**|`next` B got 9, second {133, 0} expected {135, 0}",
+        "A [**Alpha**](demo.md)| B got 10, second {203, 5} expected {203, 5}",
+        "A |__Alpha__ B got 4, second {230, 5} expected {230, 5}",
+        "A [Alpha](demo.md)| B got 8, second {246, 5} expected {246, 5}",
+        "A |`Alpha` B got 3, second {12, 0} expected {11, 0}",
+        "A [Alpha](demo.md)| B got 8, second {32, 0} expected {42, 0}",
+        "|**Alpha** got 2, second {50, 0} expected {48, 0}"
+      ],
+      "milliseconds": 199.616375,
+      "netLiveMallocBytes": 1133776,
+      "typeBytes": 758704,
+      "typeMS": 20.5315
+    }
+  ],
+  "candidate": [
+    {
+      "controls": 2,
+      "correct": 36,
+      "failures": [],
+      "milliseconds": 315.115542,
+      "netLiveMallocBytes": 664320,
+      "typeBytes": 773456,
+      "typeMS": 20.483542
+    },
+    {
+      "controls": 2,
+      "correct": 36,
+      "failures": [],
+      "milliseconds": 202.262083,
+      "netLiveMallocBytes": 1325584,
+      "typeBytes": 783888,
+      "typeMS": 17.357708
+    },
+    {
+      "controls": 2,
+      "correct": 36,
+      "failures": [],
+      "milliseconds": 203.365208,
+      "netLiveMallocBytes": 940784,
+      "typeBytes": 780832,
+      "typeMS": 20.243917
+    },
+    {
+      "controls": 2,
+      "correct": 36,
+      "failures": [],
+      "milliseconds": 324.109541,
+      "netLiveMallocBytes": 631760,
+      "typeBytes": 772032,
+      "typeMS": 19.080917
+    },
+    {
+      "controls": 2,
+      "correct": 36,
+      "failures": [],
+      "milliseconds": 318.696333,
+      "netLiveMallocBytes": 683056,
+      "typeBytes": 783824,
+      "typeMS": 21.377
+    },
+    {
+      "controls": 2,
+      "correct": 36,
+      "failures": [],
+      "milliseconds": 319.644042,
+      "netLiveMallocBytes": 694816,
+      "typeBytes": 773200,
+      "typeMS": 19.50625
+    },
+    {
+      "controls": 2,
+      "correct": 36,
+      "failures": [],
+      "milliseconds": 314.490666,
+      "netLiveMallocBytes": 683680,
+      "typeBytes": 773456,
+      "typeMS": 16.568458
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 312.114542,
+      "candidateMedian": 315.115542,
+      "pairedDeltaMedian": 3.8209170000000086
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 825728,
+      "candidateMedian": 683680,
+      "pairedDeltaMedian": -130912
+    },
+    "controls": {
+      "beforeMedian": 2,
+      "candidateMedian": 2,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 17.781709,
+      "candidateMedian": 19.50625,
+      "pairedDeltaMedian": -0.12241699999999867
+    },
+    "typeBytes": {
+      "beforeMedian": 766016,
+      "candidateMedian": 773456,
+      "pairedDeltaMedian": 14800
+    }
+  },
+  "control": "inline-edge"
+}

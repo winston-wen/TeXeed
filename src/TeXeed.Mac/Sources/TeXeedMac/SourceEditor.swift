@@ -1749,6 +1749,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     private var carets: [EditorCaret] = []
     private var caretGesture: CaretGesture?
     private var markdownClick: (point: NSPoint, hit: Int, time: TimeInterval)?
+    private var markdownEdge: (from: Int, caret: [NSValue])?
     private var markdownWord: (range: NSRange, start: Int)?
     private var sourceSelectionAnchor: (range: NSRange, offset: Int)?
     private var highlightedSourceLine: NSRange?
@@ -1977,6 +1978,11 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         if let anchor = sourceSelectionAnchor, ranges.count != 1 || ranges.first?.rangeValue != anchor.range {
             sourceSelectionAnchor = nil
         }
+        if let edge = markdownEdge, ranges.count == 1,
+           ranges[0].rangeValue == NSRange(location: edge.from, length: 0) {
+            super.setSelectedRanges(edge.caret, affinity: affinity, stillSelecting: stillSelecting)
+            return
+        }
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelecting)
     }
 
@@ -2090,7 +2096,12 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             clearAdditionalCarets()
             let dragAnchor = markdownHistory != nil && event.clickCount == 1 ? characterIndexForInsertion(at: point) : nil
             trackMarkdownClick(event, at: point)
+            if let dragAnchor, modifiers.isDisjoint(with: [.command, .option, .control, .shift]),
+               let target = markdownHistory?.inlineClickTarget(dragAnchor) {
+                markdownEdge = (dragAnchor, [NSValue(range: NSRange(location: target, length: 0))])
+            }
             super.mouseDown(with: event)
+            markdownEdge = nil
             markdownWord = nil
             if let dragAnchor, let up = NSApp.currentEvent, up.type == .leftMouseUp, up.window === window,
                hypot(up.locationInWindow.x - event.locationInWindow.x, up.locationInWindow.y - event.locationInWindow.y) > 3,

@@ -323,6 +323,42 @@ struct MarkdownEditorLayout: Decodable {
         return next
     }
 
+    // Hidden opening markers belong to the word on their right, closing
+    // markers to the word on their left. Cross only one kind at a time.
+    func inlineClickTarget(_ offset: Int) -> Int? {
+        guard !needsLayout, offset >= 0, offset <= storage.length else { return nil }
+        let opening = offset > 0 && hidden.contains(offset - 1)
+        guard opening || hidden.contains(offset) else { return nil }
+        var low = 0, high = decorations.count
+        while low < high {
+            let mid = low + (high - low) / 2
+            if decorations[mid].range.location < offset { low = mid + 1 } else { high = mid }
+        }
+        var index = opening ? low - 1 : low
+        var target = offset
+        while decorations.indices.contains(index) {
+            let item = decorations[index]
+            guard item.object == nil, let reveal = item.reveal, !revealed.contains(index) else { break }
+            let range = item.range
+            if opening {
+                guard NSMaxRange(range) == target, range.location == reveal.location else { break }
+                target = range.location
+                index -= 1
+            } else {
+                guard range.location == target, NSMaxRange(range) == NSMaxRange(reveal) else { break }
+                target = NSMaxRange(range)
+                index += 1
+            }
+        }
+        guard target != offset else { return nil }
+        let marker = storage.mutableString.character(at: opening ? target : offset)
+        // Heading and container prefixes remain outside the paragraph body.
+        switch marker {
+        case 42, 95, 126, 96, 91, 93, 60: return target // * _ ~ ` [ ] <
+        default: return nil
+        }
+    }
+
     func refreshPictureEdge() { applyReveal() }
     private var tableViews: [Int: MarkdownNativeTable] = [:]
     private var unverifiedTables: Set<Int> = []

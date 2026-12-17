@@ -51,7 +51,7 @@ import Darwin
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
-        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") || $0 == "--word-click" }) { return try await mathInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") || $0 == "--word-click" || $0 == "--inline-edge" }) { return try await mathInput(baseline: baseline) }
         if CommandLine.arguments.contains("--split") { return try await split(baseline: baseline) }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
             return try await emphasis(baseline: baseline)
@@ -1715,6 +1715,92 @@ import Darwin
             target.cacheDisplay(in: rect, to: bitmap)
             let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
             try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(name + ".png"))
+        }
+        if CommandLine.arguments.contains("--inline-edge") {
+            let prefix = "Intro\r\n\r\n"
+            let rows: [(String, Bool, Bool, Bool)] = [
+                ("A |`Alpha` B", false, false, false),
+                ("A [Alpha](demo.md)| B", true, false, false),
+                ("|**Alpha**", false, false, false),
+                ("[**Alpha**](demo.md)|", true, false, false),
+                ("A [Beta](demo.md)|[Alpha](next.md) B", false, false, false),
+                ("A **Alpha**|`next` B", true, false, false),
+                ("A `|Alpha` B", false, true, false),
+                ("A [Alpha|](demo.md) B", true, true, false),
+                ("## |Alpha", false, false, false),
+                ("A [**Alpha**](demo.md)| B", true, false, true),
+                ("A |__Alpha__ B", false, false, true),
+                ("A [Alpha](demo.md)| B", true, false, true)
+            ]
+            let measuring = CommandLine.arguments.contains("--measure")
+            let initial = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            let doc = prefix + rows.map { $0.0.replacingOccurrences(of: "|", with: "") }.joined(separator: "\r\n\r\n") + "\r\n\r\nEnd"
+            let target = try await open(doc)
+            let manager = try need(target.layoutManager, "Missing layout")
+            let container = try need(target.textContainer, "Missing container")
+            manager.ensureLayout(for: container)
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            let live = mallocBytes() - initial
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            var passed = 0, failures = [String]()
+            let heap = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            for _ in 0..<(measuring ? 3 : 1) {
+                var position = prefix.utf16.count
+                for (marked, right, expanded, twice) in rows {
+                    let row = marked.replacingOccurrences(of: "|", with: "")
+                    let expected = position + (marked as NSString).range(of: "|").location
+                    let word = position + (row as NSString).range(of: "Alpha").location
+                    target.setSelectedRange(NSRange(location: expanded ? word + 2 : 1, length: 0))
+                    editor.layoutSubtreeIfNeeded()
+                    let run = manager.glyphRange(forCharacterRange: NSRange(location: word + (right ? 4 : 0), length: 1), actualCharacterRange: nil)
+                    let box = manager.boundingRect(forGlyphRange: run, in: container)
+                    try check(box.width > 0, "Missing glyph \(marked)")
+                    let point = target.convert(NSPoint(x: box.minX + box.width * (right ? 0.78 : 0.22) + target.textContainerOrigin.x,
+                                                       y: box.midY + target.textContainerOrigin.y), to: nil)
+                    func click(_ count: Int) throws {
+                        func event(_ type: NSEvent.EventType) throws -> NSEvent {
+                            try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                context: nil, eventNumber: count, clickCount: count, pressure: 1), "Edge mouse")
+                        }
+                        NSApp.postEvent(try event(.leftMouseUp), atStart: true)
+                        target.mouseDown(with: try event(.leftMouseDown))
+                        editor.layoutSubtreeIfNeeded()
+                    }
+                    var columns = [Int]()
+                    if !measuring {
+                        editor.onSelectionChange = { [weak editor] in
+                            if let editor { columns.append(editor.location.column) }
+                        }
+                    }
+                    try click(1)
+                    editor.onSelectionChange = nil
+                    let result = target.selectedRange()
+                    if !measuring {
+                        try check(columns.last == expected - position + 1 && editor.location.column == columns.last,
+                                  "Stale column \(marked): \(columns), final \(editor.location.column)")
+                    }
+                    if twice { try click(2) }
+                    let edit = NSRange(location: twice ? word : expected, length: twice ? 5 : 0)
+                    if result == NSRange(location: expected, length: 0), target.selectedRange() == edit,
+                       window.firstResponder === target { passed += 1 }
+                    else { failures.append("\(marked) got \(result.location - position), second \(target.selectedRange()) expected \(edit)") }
+                    position += row.utf16.count + 4
+                    if !measuring && target.selectedRange() == edit {
+                        target.insertText("Z", replacementRange: edit)
+                        try await waitForMarkdownLayout(editor, view: target)
+                        try check(exact(target.string, (doc as NSString).replacingCharacters(in: edit, with: "Z")), "Replace \(marked)")
+                        target.undoManager?.undo()
+                        try await waitForMarkdownLayout(editor, view: target)
+                        try check(exact(target.string, doc), "Undo \(marked)")
+                    }
+                }
+            }
+            let total = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let net = mallocBytes() - heap
+            if !baseline { try check(failures.isEmpty, failures.prefix(12).joined(separator: "\n")) }
+            return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                    "typeMS": total, "typeBytes": net, "correct": passed, "failures": Array(failures.prefix(12))]
         }
         if CommandLine.arguments.contains("--word-click") {
             let prefix = "Intro\r\n\r\n"
