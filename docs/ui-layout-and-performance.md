@@ -3760,7 +3760,7 @@ KUMA 0.6.42 的外层滚动区从 (80,160) 按四个方向键分别移动 16 DIP
 
 ### macOS Markdown 即时编辑的列表换行
 
-使用 [原生按键夹具](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) 对照构建 400（`6e93684d`）与 401。两端各用对应版本的桥接程序，传入 `--compare 6e93684d --before-bridge 旧桥接程序 --bridge 新桥接程序 --samples 9`。同一份带 BOM 和 CRLF 的文稿中，在嵌套子项末尾按 Return。构建 400 只复制缩进，401 同时写入列表标记和空格。计时直到异步解析和 TextKit 更新完成，每对交替次序，排除首对预热。内存取操作前后 malloc 在用字节差，不代表累计分配量。
+使用 [原生按键夹具](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) 对照构建 400（`6e93684d`）与 401。两端各用对应版本的桥接程序，使用构建 401 的探针并传入 `--compare 6e93684d --before-bridge 旧桥接程序 --bridge 新桥接程序 --samples 9`。同一份带 BOM 和 CRLF 的文稿中，在嵌套子项末尾按 Return。构建 400 只复制缩进，401 同时写入列表标记和空格。计时直到异步解析和 TextKit 更新完成，每对交替次序，排除首对预热。内存取操作前后 malloc 在用字节差，不代表累计分配量。
 
 | AppKit 样本中位数 | 400 | 401 | 配对差中位数 |
 |---|---:|---:|---:|
@@ -3771,3 +3771,19 @@ KUMA 0.6.42 的外层滚动区从 (80,160) 按四个方向键分别移动 16 DIP
 [初版样本](../tests/performance-baselines/macos-markdown-keys-20261218/paired-regex.json) 中，首次续项使用正则识别容器、列表和围栏，九对净存活堆全部增加，配对差中位数 +108640 B。按 ASCII 前缀读取标记、仅在出现相应起始字符时匹配引用和围栏后，[复测](../tests/performance-baselines/macos-markdown-keys-20261218/paired.json) 的差值分布在 −56720 至 +82112 B，五增四减。新增标记进入排版和撤销记录，现有净堆采样无法分离这部分成本。与[早期同夹具](../tests/performance-baselines/macos-markdown-newline-20261206/paired.json) 的 224.58 ms、214944 B、0 个控件相比，两项中位数均降低。
 
 Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-wen/TeXeed/blob/a6a468f29da33e2f12f0c14d9bcc64ca31368436/src/TeXeed.App/Controls/LatexEditor.MarkdownLists.cs)。[原生探针](../tests/TeXeed.Mac.Tests/markdown_newline_native/Probe.swift) 逐项核对光标和撤销重做，并检查标题与代码围栏的实际字形可见性。另用 `--windows-fixtures-only` 对照[历史 Windows 文件字节](../tests/performance-baselines/macos-markdown-newline-20261206/windows-2235abb.json)，[AppKit 保存结果](../tests/performance-baselines/macos-markdown-keys-20261218/appkit-fixtures.json) 的 A、B 文件 SHA-256 均相同。
+
+### macOS Markdown 的空段、方向键与合段
+
+[Windows 0.7.150 的空段用例](https://github.com/winston-wen/TeXeed/blob/a6a468f29da33e2f12f0c14d9bcc64ca31368436/tests/TeXeed.AppTests/MarkdownDocumentTests.cs#L1142-L1233) 与 KUMA 留存的 `doc7133c` 专项覆盖 1 至 5 个空行。Mac 用 [原生探针](../tests/TeXeed.Mac.Tests/markdown_newline_native/Probe.swift) 和 `--paragraphs` 逐行点击，核对双向移动、源码切换、退格、向前删除、撤销以及围栏两侧首次输入。奇数个空行用 LF，偶数个用 CRLF。[实际行框与左右键停点](../tests/performance-baselines/macos-markdown-paragraphs-20261218/functional.json) 以点和 UTF-16 位置计。
+
+用 `run.py --paragraphs --compare b9a5c722 --samples 7 --bridge <桥接程序>` 比较构建 401 和 402。每份文稿往返十次，共 220 次方向键。旧版使用相同按键次数，仍会停在分隔行。预热一对后交替顺序，记录五份文稿各自的按键至 TextKit 布局耗时及 malloc 净在用字节差，并逐项求和。测试不改源码。另去掉 `--paragraphs` 测量列表 Return 到异步排版完成的开销。
+
+| 七对样本中位数 | 401 | 402 | 配对差中位数 |
+|---|---:|---:|---:|
+| 方向键合计（ms） | 51.19 | 54.85 | +4.56 |
+| 方向键净在用堆（B） | 1561392 | 1605424 | +44032 |
+| Return 至排版完成（ms） | 207.43 | 210.04 | +1.14 |
+| Return 净在用堆（B） | 228880 | 203200 | −26224 |
+| 两场景可见源码控件 | 0 | 0 | 0 |
+
+[单次往返](../tests/performance-baselines/macos-markdown-paragraphs-20261218/initial.json) 中，不同文稿偶有 3～6 ms 的停顿，候选还在两次计时之间执行了功能检查。分开功能检查并增加至[十次往返](../tests/performance-baselines/macos-markdown-paragraphs-20261218/ten-passes.json) 后，方向键配对耗时差中位数 +11.15 ms。跨段需要识别分隔空行和独立内容块。改为按需读取行内容，按源码起点二分查找独立块，普通左右移动跳过分段计算。[复测](../tests/performance-baselines/macos-markdown-paragraphs-20261218/paired.json) 每次方向键平均增加约 0.021 ms（按配对差中位数折算），净堆差在 −178640 至 +549040 B 间，四增三减。净在用堆包含 AppKit 留存的选择和布局对象，不能据此确定累计分配量或单个对象的成本。[列表换行复测](../tests/performance-baselines/macos-markdown-paragraphs-20261218/return.json) 比 401 的历史样本 208.40 ms 慢 1.64 ms，净堆比当时的 204224 B 低 1024 B。

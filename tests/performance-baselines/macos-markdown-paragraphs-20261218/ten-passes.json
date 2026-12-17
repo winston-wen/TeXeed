@@ -1,0 +1,1509 @@
+{
+  "beforeRevision": "b9a5c722",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 5.909791,
+          "netLiveMallocBytes": 191296,
+          "stops": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 2.409417,
+          "netLiveMallocBytes": 153152,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 6.972667,
+          "netLiveMallocBytes": 226256,
+          "stops": [
+            2,
+            3,
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 13.90375,
+          "netLiveMallocBytes": 425520,
+          "stops": [
+            2,
+            4,
+            6,
+            8,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 17.60025,
+          "netLiveMallocBytes": 559728,
+          "stops": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            5,
+            4,
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 5.113834,
+          "netLiveMallocBytes": 182560,
+          "stops": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 3.965541,
+          "netLiveMallocBytes": 153008,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 13.575292,
+          "netLiveMallocBytes": 225792,
+          "stops": [
+            2,
+            3,
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 13.491541,
+          "netLiveMallocBytes": 348944,
+          "stops": [
+            2,
+            4,
+            6,
+            8,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 18.027375,
+          "netLiveMallocBytes": 568000,
+          "stops": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            5,
+            4,
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 4.781291,
+          "netLiveMallocBytes": 182368,
+          "stops": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 2.868875,
+          "netLiveMallocBytes": 153024,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 6.134208,
+          "netLiveMallocBytes": 228160,
+          "stops": [
+            2,
+            3,
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 8.8605,
+          "netLiveMallocBytes": 348960,
+          "stops": [
+            2,
+            4,
+            6,
+            8,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 14.308167,
+          "netLiveMallocBytes": 568000,
+          "stops": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            5,
+            4,
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 4.684459,
+          "netLiveMallocBytes": 190800,
+          "stops": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 1.936291,
+          "netLiveMallocBytes": 153088,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 5.533,
+          "netLiveMallocBytes": 228976,
+          "stops": [
+            2,
+            3,
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 15.547542,
+          "netLiveMallocBytes": 433856,
+          "stops": [
+            2,
+            4,
+            6,
+            8,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 14.595875,
+          "netLiveMallocBytes": 568064,
+          "stops": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            5,
+            4,
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 9.504125,
+          "netLiveMallocBytes": 191952,
+          "stops": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 2.037,
+          "netLiveMallocBytes": 153488,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 8.273375,
+          "netLiveMallocBytes": 286304,
+          "stops": [
+            2,
+            3,
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 12.729417,
+          "netLiveMallocBytes": 348064,
+          "stops": [
+            2,
+            4,
+            6,
+            8,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 15.820167,
+          "netLiveMallocBytes": 463568,
+          "stops": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            5,
+            4,
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 9.294041,
+          "netLiveMallocBytes": 194368,
+          "stops": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 7.03425,
+          "netLiveMallocBytes": 152704,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 8.020667,
+          "netLiveMallocBytes": 286928,
+          "stops": [
+            2,
+            3,
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 8.089542,
+          "netLiveMallocBytes": 433872,
+          "stops": [
+            2,
+            4,
+            6,
+            8,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 20.671875,
+          "netLiveMallocBytes": 562384,
+          "stops": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            5,
+            4,
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 6.0895,
+          "netLiveMallocBytes": 191488,
+          "stops": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 2.254375,
+          "netLiveMallocBytes": 152672,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 8.238042,
+          "netLiveMallocBytes": 292560,
+          "stops": [
+            2,
+            3,
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 8.677666,
+          "netLiveMallocBytes": 348960,
+          "stops": [
+            2,
+            4,
+            6,
+            8,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18
+          ],
+          "milliseconds": 17.370834,
+          "netLiveMallocBytes": 561504,
+          "stops": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            5,
+            4,
+            3,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 4.525542,
+          "netLiveMallocBytes": 181184,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            24,
+            27
+          ],
+          "milliseconds": 1.975916,
+          "netLiveMallocBytes": 153216,
+          "stops": [
+            2,
+            8,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 15.800917,
+          "netLiveMallocBytes": 292272,
+          "stops": [
+            2,
+            4,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 20.752958,
+          "netLiveMallocBytes": 351504,
+          "stops": [
+            2,
+            6,
+            8,
+            12,
+            8,
+            6,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 15.422292,
+          "netLiveMallocBytes": 562608,
+          "stops": [
+            2,
+            4,
+            5,
+            6,
+            8,
+            6,
+            5,
+            4,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 4.961542,
+          "netLiveMallocBytes": 185728,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            24,
+            27
+          ],
+          "milliseconds": 5.711791,
+          "netLiveMallocBytes": 156704,
+          "stops": [
+            2,
+            8,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 6.783458,
+          "netLiveMallocBytes": 886080,
+          "stops": [
+            2,
+            4,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 13.752334,
+          "netLiveMallocBytes": 435904,
+          "stops": [
+            2,
+            6,
+            8,
+            12,
+            8,
+            6,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 16.36825,
+          "netLiveMallocBytes": 568288,
+          "stops": [
+            2,
+            4,
+            5,
+            6,
+            8,
+            6,
+            5,
+            4,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 10.163125,
+          "netLiveMallocBytes": 190288,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            24,
+            27
+          ],
+          "milliseconds": 1.927125,
+          "netLiveMallocBytes": 153568,
+          "stops": [
+            2,
+            8,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 10.09825,
+          "netLiveMallocBytes": 292144,
+          "stops": [
+            2,
+            4,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 15.179166,
+          "netLiveMallocBytes": 427136,
+          "stops": [
+            2,
+            6,
+            8,
+            12,
+            8,
+            6,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 10.736083,
+          "netLiveMallocBytes": 568224,
+          "stops": [
+            2,
+            4,
+            5,
+            6,
+            8,
+            6,
+            5,
+            4,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 8.344083,
+          "netLiveMallocBytes": 183680,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            24,
+            27
+          ],
+          "milliseconds": 7.069166,
+          "netLiveMallocBytes": 156592,
+          "stops": [
+            2,
+            8,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 15.369875,
+          "netLiveMallocBytes": 283184,
+          "stops": [
+            2,
+            4,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 20.03525,
+          "netLiveMallocBytes": 350320,
+          "stops": [
+            2,
+            6,
+            8,
+            12,
+            8,
+            6,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 13.479583,
+          "netLiveMallocBytes": 568432,
+          "stops": [
+            2,
+            4,
+            5,
+            6,
+            8,
+            6,
+            5,
+            4,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 9.188667,
+          "netLiveMallocBytes": 180928,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            24,
+            27
+          ],
+          "milliseconds": 3.038,
+          "netLiveMallocBytes": 153568,
+          "stops": [
+            2,
+            8,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 6.507333,
+          "netLiveMallocBytes": 286880,
+          "stops": [
+            2,
+            4,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 12.435583,
+          "netLiveMallocBytes": 435856,
+          "stops": [
+            2,
+            6,
+            8,
+            12,
+            8,
+            6,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 18.343792,
+          "netLiveMallocBytes": 452352,
+          "stops": [
+            2,
+            4,
+            5,
+            6,
+            8,
+            6,
+            5,
+            4,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 4.801958,
+          "netLiveMallocBytes": 190032,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            24,
+            27
+          ],
+          "milliseconds": 8.029417,
+          "netLiveMallocBytes": 156336,
+          "stops": [
+            2,
+            8,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 16.953167,
+          "netLiveMallocBytes": 226992,
+          "stops": [
+            2,
+            4,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 16.049958,
+          "netLiveMallocBytes": 351376,
+          "stops": [
+            2,
+            6,
+            8,
+            12,
+            8,
+            6,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 19.84275,
+          "netLiveMallocBytes": 461920,
+          "stops": [
+            2,
+            4,
+            5,
+            6,
+            8,
+            6,
+            5,
+            4,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "paragraphs": [
+        {
+          "blankLines": 1,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 5.402709,
+          "netLiveMallocBytes": 190096,
+          "stops": [
+            2,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 2,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            24,
+            27
+          ],
+          "milliseconds": 3.873916,
+          "netLiveMallocBytes": 153632,
+          "stops": [
+            2,
+            8,
+            2
+          ]
+        },
+        {
+          "blankLines": 3,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 11.423667,
+          "netLiveMallocBytes": 226560,
+          "stops": [
+            2,
+            4,
+            6,
+            4,
+            2
+          ]
+        },
+        {
+          "blankLines": 4,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 8.502292,
+          "netLiveMallocBytes": 430448,
+          "stops": [
+            2,
+            6,
+            8,
+            12,
+            8,
+            6,
+            2
+          ]
+        },
+        {
+          "blankLines": 5,
+          "controls": 0,
+          "heights": [
+            27,
+            24,
+            27,
+            27,
+            27,
+            24,
+            27
+          ],
+          "milliseconds": 16.135584,
+          "netLiveMallocBytes": 562544,
+          "stops": [
+            2,
+            4,
+            5,
+            6,
+            8,
+            6,
+            5,
+            4,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 46.795875,
+      "candidateMedian": 49.513375,
+      "pairedDeltaMedian": 11.150708000000002
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 1547184,
+      "candidateMedian": 1542208,
+      "pairedDeltaMedian": 16096
+    },
+    "controls": {
+      "beforeMedian": 0,
+      "candidateMedian": 0,
+      "pairedDeltaMedian": 0
+    }
+  }
+}
