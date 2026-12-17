@@ -1618,6 +1618,19 @@ struct MarkdownEditorLayout: Decodable {
         }
     }
 
+    private var tools: MarkdownTableTools?
+
+    func showTools(for table: MarkdownNativeTable, alignment: String?, palette: Palette) {
+        if tools == nil { tools = MarkdownTableTools() }
+        tools?.display(table, in: textView, alignment: alignment, palette: palette)
+    }
+
+    func hideTools(for table: MarkdownNativeTable) {
+        guard tools?.owner === table else { return }
+        tools?.owner = nil
+        tools?.removeFromSuperview()
+    }
+
     private func placeTables() {
         guard textView.window != nil else { return }
         let origin = textView.textContainerOrigin
@@ -1632,6 +1645,7 @@ struct MarkdownEditorLayout: Decodable {
                 frame.origin.x += inset
                 frame.size.width -= inset
                 table.frame = frame
+                if table.isEditing { table.updateTools() }
             } else { table.removeFromSuperview() }
         }
     }

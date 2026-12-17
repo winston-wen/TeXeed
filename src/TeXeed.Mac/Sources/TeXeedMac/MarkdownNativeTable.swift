@@ -46,7 +46,9 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private var availableWidth: CGFloat = 0
     private var hasMedia = false
     private var ranges: [[NSRange]] = []
-    private var active: Address?
+    private var active: Address? {
+        didSet { if active == nil { presentation?.hideTools(for: self) } }
+    }
     private var updatingInput = false
     private var reservedHeight: CGFloat = 0
     private let edits: MarkdownTableEditQueue
@@ -288,7 +290,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         verticalX = nil
         guard span != nil else { return }
         span = nil
-        if redraw { render() }
+        if redraw { render(); updateTools() }
     }
 
     private func select(to end: Address, offset: Int, anchor: Int) {
@@ -299,7 +301,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         localAnchor = anchor
         let old = span?.endCell
         span = active == end ? nil : Span(anchor: anchor, endCell: end, offset: position)
-        if old != span?.endCell { render() }
+        if old != span?.endCell { render(); updateTools() }
         else if span != nil { highlight() }
         if let range = cellRange(end) { table.reveal(range) }
     }
@@ -795,6 +797,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         render()
         if let range = cellRange(address) { table.reveal(range) }
         window?.makeFirstResponder(input)
+        updateTools()
         let length = value.utf16.count
         if selectAll {
             input.setSelectedRange(NSRange(location: 0, length: length))
@@ -824,8 +827,38 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         }
     }
 
+    // A reverse selection keeps its text editor at the anchor. Structural edits
+    // use the first selected cell in document order.
+    private var structureTarget: Address? {
+        guard let active else { return nil }
+        if let end = span?.endCell, index(end) < index(active) { return end }
+        return active
+    }
+
+    func updateTools() {
+        guard case .native = editingMode, let body, superview === body, let model,
+              let address = structureTarget, model.columns.indices.contains(address.column),
+              window?.firstResponder === input || choosingSize else { return }
+        presentation?.showTools(for: self, alignment: model.columns[address.column], palette: palette)
+    }
+
+    func performTool(_ button: NSButton) {
+        guard active != nil, !input.isComposing, !choosingSize else { return }
+        switch button.tag {
+        case 0: chooseSize()
+        case 1: change(.alignLeft)
+        case 2: change(.alignCenter)
+        case 3: change(.alignRight)
+        case 4:
+            let commands = structureMenu()
+            commands.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.minY), in: button)
+        case 5: change(.deleteTable)
+        default: break
+        }
+    }
+
     private func change(_ action: Action, delta: Int = 0, firstColumn: Bool = false) {
-        guard let address = active, !input.isComposing, case let .native(editor) = editingMode else { return }
+        guard let address = structureTarget, !input.isComposing, case let .native(editor) = editingMode else { return }
         stageInput()
         guard let previous = model, retryDrafts.isEmpty else { return }
         let target = (action == .moveRow ? address.row : address.column) + delta
@@ -836,7 +869,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             onError?("无法安全调整表格，请检查源码中的分隔符。")
             return
         }
-        install(next, previous: previous, moving: action == .moveRow || action == .moveColumn, firstColumn: firstColumn)
+        install(next, previous: previous, moving: span == nil && (action == .moveRow || action == .moveColumn), firstColumn: firstColumn)
     }
 
     private func install(_ next: MarkdownCellEditor.Snapshot, previous: MarkdownEditorLayout.Table,
@@ -873,8 +906,32 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private func cellMenu() -> NSMenu {
         let menu = TeXeedTextContextMenu.editing(input)
         if hasSpan { menu.items.prefix(2).forEach { $0.isEnabled = true } }
-        guard case .native = editingMode, let active, let model else { return menu }
+        guard case .native = editingMode, active != nil, model != nil else { return menu }
+        if span != nil {
+            menu.addItem(withTitle: "删除所选内容", action: #selector(clearCells), keyEquivalent: "").target = self
+        }
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "表格", action: nil, keyEquivalent: "").submenu = structureMenu()
+        return menu
+    }
+
+    @objc private func clearCells() { _ = selected(.replace) }
+
+    private func copyTable(to board: NSPasteboard) -> Bool {
+        guard active != nil, !input.isComposing else { return false }
+        stageInput()
+        guard let model, retryDrafts.isEmpty else { return false }
+        board.clearContents()
+        return board.setString(model.source, forType: .string)
+    }
+
+    @objc private func copySource() {
+        if !copyTable(to: .general) { onError?("无法复制表格，请检查当前输入或剪贴板。") }
+    }
+
+    private func structureMenu() -> NSMenu {
         let commands = NSMenu(title: "表格")
+        guard let active = structureTarget, let model else { return commands }
         commands.autoenablesItems = false
         func add(_ title: String, _ action: Action, _ delta: Int = 0, enabled: Bool = true) {
             let item = commands.addItem(withTitle: title, action: #selector(performTableAction(_:)), keyEquivalent: "")
@@ -887,13 +944,13 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         add("在下方插入行", .insertBelow)
         add("上移行", .moveRow, -1, enabled: active.row > 1)
         add("下移行", .moveRow, 1, enabled: active.row > 0 && active.row + 1 < model.rows.count)
-        add("删除行", .deleteRow, enabled: model.rows.count > 1)
+        add(span == nil ? "删除行" : "删除第 \(active.row + 1) 行", .deleteRow, enabled: model.rows.count > 1)
         commands.addItem(.separator())
         add("在左侧插入列", .insertLeft)
         add("在右侧插入列", .insertRight)
         add("左移列", .moveColumn, -1, enabled: active.column > 0)
         add("右移列", .moveColumn, 1, enabled: active.column + 1 < model.columns.count)
-        add("删除列", .deleteColumn, enabled: model.columns.count > 1)
+        add(span == nil ? "删除列" : "删除第 \(active.column + 1) 列", .deleteColumn, enabled: model.columns.count > 1)
         commands.addItem(.separator())
         add("左对齐", .alignLeft)
         add("居中对齐", .alignCenter)
@@ -901,11 +958,10 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         add("默认对齐", .alignDefault)
         commands.addItem(.separator())
         add("调整表格大小…", .resize)
+        commands.addItem(withTitle: "复制表格", action: #selector(copySource), keyEquivalent: "").target = self
         add("格式化表格源码", .format)
         add("删除表格", .deleteTable)
-        menu.addItem(.separator())
-        menu.addItem(withTitle: "表格", action: nil, keyEquivalent: "").submenu = commands
-        return menu
+        return commands
     }
 
     @objc private func performTableAction(_ sender: NSMenuItem) {

@@ -83,6 +83,9 @@ def build(source, folder, jobs):
     }
 }
 """)
+    table = copies / "MarkdownNativeTable.swift"
+    if table.exists():
+        table.write_text(table.read_text().replace("copyTable(to: .general)", "copyTable(to: SourceEditor.menuBoard)"))
     editor = copies / "SourceEditor.swift"
     contents = editor.read_text()
     original = "private var sourcePasteboard: NSPasteboard { NSPasteboard.general }"
@@ -209,7 +212,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
+    parser.add_argument("--control", choices=["literal", "repeat", "tools", "tools-warm", "structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -284,7 +287,7 @@ def main():
                 metrics.extend(["resizeMS", "immediateMS", "switchSyncMS", "switchMS", "switchBytes", "firstFrame"])
             if args.control:
                 data["control"] = args.control
-                if args.control not in ("structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
+                if args.control not in ("tools", "tools-warm", "structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
                     metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))

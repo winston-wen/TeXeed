@@ -1042,7 +1042,9 @@ private final class EquationWheelEvent: NSEvent {
             try check(NSApp.sendAction(item.action!, to: item.target, from: item), "Resize action")
             return try await choose()
         }
-        let smaller = try await resize()
+        let resizeTool = try need(views(editor).compactMap { $0 as? NSButton }.first { $0.toolTip == "调整表格大小" }, "Resize toolbar")
+        resizeTool.performClick(nil)
+        let smaller = try await choose()
         try set(smaller, "2", "1")
         try check(smaller.subviews.compactMap { $0 as? NSTextField }.contains { $0.stringValue.contains("删除") }, "Shrink warning")
         try capture(smaller, "shrink")
@@ -1262,7 +1264,7 @@ private final class EquationWheelEvent: NSEvent {
         let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
         let live = mallocBytes() - bytes
         let controls = views(editor).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
-        if CommandLine.arguments.contains("--structure") || CommandLine.arguments.contains("--range") {
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--tools") }) || CommandLine.arguments.contains("--structure") || CommandLine.arguments.contains("--range") {
             func press(_ code: UInt16, _ flags: NSEvent.ModifierFlags = []) throws {
                 let keys: [UInt16: String] = [123: "\u{f702}", 124: "\u{f703}", 125: "\u{f701}", 126: "\u{f700}",
                     36: "\r", 48: flags == .shift ? "\u{19}" : "\t", 51: "\u{7f}"]
@@ -1382,6 +1384,12 @@ private final class EquationWheelEvent: NSEvent {
                 try check(dragged.contains("纸笔\t前"), "Mouse range \(dragged)")
                 return data
             }
+            if CommandLine.arguments.contains("--tools-warm") {
+                try press(48)
+                try press(48, .shift)
+                view.displayIfNeeded()
+                try await waitForMarkdownLayout(editor, view: view)
+            }
             let initial = mallocBytes()
             let begin = DispatchTime.now().uptimeNanoseconds
             for _ in 0..<4 {
@@ -1393,7 +1401,96 @@ private final class EquationWheelEvent: NSEvent {
             try await waitForMarkdownLayout(editor, view: view)
             var result: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
                 "typeMS": Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000, "typeBytes": mallocBytes() - initial]
+            if CommandLine.arguments.contains("--tools-warm") { return result }
             if baseline { return result }
+            if CommandLine.arguments.contains("--tools") {
+                func tool(_ label: String) throws -> NSButton {
+                    let matches = views(editor).compactMap { $0 as? NSButton }.filter { $0.toolTip == label }
+                    let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Tool document")
+                    let button = try need(matches.first, "Missing \(label)")
+                    let center = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: view)
+                    try check(matches.count == 1 && !button.visibleRect.isEmpty && button.image != nil &&
+                              view.hitTest(view.convert(center, to: view.superview)) === button, "Unreachable \(label) \(center)")
+                    return button
+                }
+                let left = try tool("左对齐")
+                let bar = try need(left.superview, "Tool host")
+                try check(bar.frame.minX == table.frame.minX && bar.frame.width == table.frame.width &&
+                          !bar.frame.intersects(table.frame), "Bar \(bar.frame) table \(table.frame)")
+                for name in ["居中对齐", "右对齐", "更多表格操作", "删除表格", "调整表格大小"] { _ = try tool(name) }
+                let clip = SourceEditor.menuBoard
+                defer { clip.releaseGlobally() }
+                var opened = [String]()
+                let observer = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { note in
+                    MainActor.assumeIsolated {
+                        guard let menu = note.object as? NSMenu else { return }
+                        opened = menu.items.map(\.title)
+                        let dismiss = Timer(timeInterval: 0.025, repeats: false) { _ in
+                            MainActor.assumeIsolated { menu.cancelTrackingWithoutAnimation() }
+                        }
+                        RunLoop.main.add(dismiss, forMode: .eventTracking)
+                    }
+                }
+                try tool("更多表格操作").performClick(nil)
+                NotificationCenter.default.removeObserver(observer)
+                try check(opened.contains("复制表格") && opened.contains("在左侧插入列") && window.firstResponder === input,
+                          "More menu \(opened)")
+                try menu("复制表格")
+                try check(clip.string(forType: .string) == original.components(separatedBy: "\n\n")[0], "Table Markdown copy")
+                try press(48)
+                input.setSelectedRange(NSRange(location: 0, length: 0))
+                for _ in 0..<2 { try press(123, .shift) }
+                let commands = try need(input.menu(for: click)?.item(withTitle: "表格")?.submenu, "Range menu")
+                try check(commands.item(withTitle: "删除第 1 列") != nil && commands.item(withTitle: "删除第 2 行") != nil,
+                          "Reverse range target \(commands.items.map(\.title))")
+                for (name, marker) in [("左对齐", ":---"), ("居中对齐", ":---:"), ("右对齐", "---:")] {
+                    let button = try tool(name)
+                    button.performClick(nil)
+                    try await waitForMarkdownLayout(editor, view: view)
+                    try check(window.firstResponder === input && input.string == "纸笔" &&
+                              view.string == original.replacingOccurrences(of: "| --- | --- |", with: "| \(marker) | --- |"),
+                              "\(name) target \(view.string)")
+                    try check(button.contentTintColor == Palette(dark: true).accent && button.superview === bar, "Highlight \(name)")
+                }
+                let rect = view.visibleRect
+                let bitmap = try need(view.bitmapImageRepForCachingDisplay(in: rect), "Toolbar bitmap")
+                view.cacheDisplay(in: rect, to: bitmap)
+                let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+                try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("tools.png"))
+                try menu("默认对齐")
+                try check(view.string == original, "Reset alignment")
+                try press(36)
+                try check(bar.superview == nil && window.firstResponder === view, "Tools linger after exit")
+                table.focusFirstCell(header: true)
+                try check(try tool("左对齐") === left, "Tools recreated")
+                try tool("删除表格").performClick(nil)
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(view.string == "\n\n末行" && bar.superview == nil && window.firstResponder === view, "Delete table")
+                editor.undoMarkdownTableEdit(redo: false)
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(view.string == original, "Undo delete table")
+                let pair = "Intro\n\n" + original + "\n\n" + original
+                editor.openDocument(path: "/fixture/pair.md", text: pair)
+                let document = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Pair document")
+                window.makeFirstResponder(document)
+                try await waitForMarkdownLayout(editor, view: document)
+                let grids: [MarkdownNativeTable] = try await until("Two tables") {
+                    let list = views(editor).compactMap { $0 as? MarkdownNativeTable }.sorted { $0.frame.minY < $1.frame.minY }
+                    return list.count == 2 ? list : nil
+                }
+                grids[0].focusFirstCell(header: true)
+                let first = try tool("左对齐")
+                for grid in grids {
+                    grid.focusFirstCell(header: true)
+                    try await waitForMarkdownLayout(editor, view: document)
+                    let current = try tool("左对齐")
+                    try check(current === first && current.superview?.frame.maxY == grid.frame.minY, "Toolbar ownership")
+                }
+                editor.toggleMarkdownPresentation()
+                try check(first.window == nil, "Tools in source mode")
+                try check(document.string == pair, "Switch changed source")
+                return result
+            }
             input.setSelectedRange(NSRange(location: 2, length: 0))
             try press(124)
             try check(input.string == "前<BR/>\n后" && input.selectedRange().location == 0, "Right edge")
