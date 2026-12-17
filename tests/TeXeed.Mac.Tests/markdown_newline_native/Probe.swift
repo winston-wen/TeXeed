@@ -77,6 +77,9 @@ private final class EquationWheelEvent: NSEvent {
         if CommandLine.arguments.contains("--pairs") || CommandLine.arguments.contains("--pairs-warm") {
             return try await pairKeys(baseline: baseline)
         }
+        if CommandLine.arguments.contains("--embedded-tables") || CommandLine.arguments.contains("--table-header") {
+            return try await embeddedTables(editor, window: window, baseline: baseline)
+        }
         if CommandLine.arguments.contains("--cells") {
             return try await cellKeys(editor, window: window, baseline: baseline)
         }
@@ -726,6 +729,142 @@ private final class EquationWheelEvent: NSEvent {
             try press(123, [])
         }
         return data
+    }
+
+    private static func embeddedTables(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {
+        let cases: [(String, String, String, String, Int)] = [
+            ("> Quoted\n>\n", "> ", ">", "> ", 0),
+            ("> > Quoted\n> >\n", "> > ", "> >", "> > ", 0),
+            ("- 列表\n\n", "  ", "  ", "  ", 1),
+            ("1. 列表\n\n", "   ", "   ", "   ", 1),
+            ("- 父项\n  1. 子项\n\n", "     ", "     ", "     ", 2),
+            ("- 一级\n  1. 二级\n     - 三级\n       1. 四级\n\n", "          ", "          ", "          ", 4),
+            ("", "- ", "  ", "  ", 1), ("", "3. ", "   ", "   ", 1),
+            ("", "> - ", ">   ", ">   ", -1), ("", "- > ", "  >", "  > ", -1)
+        ]
+        var result: [String: Any] = [:]
+        let measuring = CommandLine.arguments.contains("--measure")
+        if CommandLine.arguments.contains("--table-header") {
+            let rows = cases + [("", "", "", "", 0), ("", "1. ", "   ", "   ", 1)]
+            for (i, (lead, head, _, prefix, _)) in rows.enumerated() {
+                let nl = i % 2 == 0 ? "\r\n" : "\n"
+                let doc = ("Intro\n\n" + lead + head + "| A\\|B | C |").replacingOccurrences(of: "\n", with: nl)
+                let bytes = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+                editor.openDocument(path: "/fixture/header-\(i).md", text: doc)
+                let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "No body")
+                window.makeFirstResponder(view)
+                view.setSelectedRange(NSRange(location: doc.utf16.count, length: 0))
+                try await waitForMarkdownLayout(editor, view: view)
+                let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+                let live = mallocBytes() - bytes
+                let before = DispatchTime.now().uptimeNanoseconds, heap = mallocBytes()
+                view.keyDown(with: try key(36, "\r", window: window))
+                let immediate = window.firstResponder as? NSTextView
+                if !baseline {
+                    try check(immediate != nil && immediate !== view && immediate?.string == "", "Header focus \(i) \(view.string.debugDescription)")
+                }
+                let current = try need(immediate, "Focus")
+                current.insertText("新", replacementRange: current.selectedRange())
+                try await waitForMarkdownLayout(editor, view: view)
+                let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+                result = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                          "typeMS": Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000, "typeBytes": mallocBytes() - heap]
+                if baseline { return result }
+                let blank = doc + nl + prefix + "| --- | --- |" + nl + prefix + "|  |  |"
+                try check(exact(view.string, blank.replacingOccurrences(of: "|  |  |", with: "| 新 |  |")), "Header typing \(i) \(view.string.debugDescription)")
+                if measuring { return result }
+                for expected in [blank, doc] {
+                    editor.undoMarkdownTableEdit(redo: false)
+                    try await waitForMarkdownLayout(editor, view: view)
+                    try check(exact(view.string, expected), "Undo header \(i): \(view.string.debugDescription)")
+                }
+            }
+            for (i, value) in ["~~~\n| a | b |", "    | A | B |", "普通行 | A |", "| A \\|"].enumerated() {
+                editor.openDocument(path: "/fixture/not-header-\(i).md", text: value)
+                let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Body")
+                window.makeFirstResponder(view)
+                view.setSelectedRange(NSRange(location: value.utf16.count, length: 0))
+                try await waitForMarkdownLayout(editor, view: view)
+                view.keyDown(with: try key(36, "\r", window: window))
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(!view.string.contains("---") && window.firstResponder === view, "Unexpected table \(view.string)")
+            }
+            return result
+        }
+        for (i, (lead, head, divider, prefix, depth)) in cases.enumerated() {
+            let nl = i % 2 == 0 ? "\r\n" : "\n"
+            let raw = "Intro\n\n" + lead + head + "| Head1 | Head2 | Head3 |\n" + divider + "| --- | --- | --- |\n" +
+                prefix + "| Alpha | Bravo | Charlie |\n" + (depth == 0 ? divider + "\n" + prefix + "End\n" : "") + "\nLast"
+            let doc = raw.replacingOccurrences(of: "\n", with: nl)
+            let bytes = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            editor.openDocument(path: "/fixture/embedded-\(i).md", text: doc)
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "No body")
+            window.makeFirstResponder(view)
+            view.setSelectedRange(NSRange(location: 0, length: 0))
+            try await waitForMarkdownLayout(editor, view: view)
+            try await Task.sleep(for: .milliseconds(40))
+            editor.layoutSubtreeIfNeeded()
+            view.displayIfNeeded()
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - bytes
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let grids = views(editor).compactMap { $0 as? MarkdownNativeTable }
+            let heap = mallocBytes(), before = DispatchTime.now().uptimeNanoseconds
+            for _ in 0..<6 { view.needsDisplay = true; view.displayIfNeeded() }
+            result = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls, "tables": grids.count,
+                      "typeMS": Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000, "typeBytes": mallocBytes() - heap]
+            if baseline { return result }
+            let table = try need(grids.first, "No table \(i): \(doc)")
+            let text = try need(views(table).compactMap { $0 as? NSTextView }.first, "No table view")
+            let cell = (text.string as NSString).range(of: "Bravo")
+            try check(cell.location != NSNotFound && grids.count == 1, "Bad table \(i): \(text.string)")
+            if depth >= 0 {
+                let base = view.textContainerOrigin.x + (view.textContainer?.lineFragmentPadding ?? 0)
+                var expect = base + CGFloat(depth * 36)
+                if depth == 0 {
+                    let quoted = (doc as NSString).range(of: "Quoted")
+                    expect = view.convert(window.convertFromScreen(view.firstRect(forCharacterRange: quoted, actualRange: nil)), from: nil).minX
+                }
+                try check(abs(table.frame.minX - expect) < 1.1, "Inset \(i) \(table.frame) expected \(expect)")
+            }
+            if measuring { return result }
+            func capture(_ tag: String) throws {
+                let rect = view.visibleRect
+                let bitmap = try need(view.bitmapImageRepForCachingDisplay(in: rect), "Bitmap")
+                view.cacheDisplay(in: rect, to: bitmap)
+                let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+                try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("table-\(i)-\(tag).png"))
+            }
+            try capture("read")
+            let screen = text.firstRect(forCharacterRange: cell, actualRange: nil)
+            let point = window.convertPoint(fromScreen: NSPoint(x: screen.midX, y: screen.midY))
+            let click = try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Click")
+            text.mouseDown(with: click)
+            let input = try need(window.firstResponder as? NSTextView, "No cell input")
+            try check(input.string == "Bravo", "Bad cell \(i): \(input.string)")
+            input.insertText("X", replacementRange: NSRange(location: 5, length: 0))
+            try await waitForMarkdownLayout(editor, view: view)
+            let revised = doc.replacingOccurrences(of: "Bravo", with: "BravoX")
+            try check(exact(view.string, revised), "Edit \(i): \(view.string)")
+            input.keyDown(with: try key(36, "\r", modifiers: .control, window: window))
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(input.string.isEmpty, "New row \(i): \(input.string)")
+            input.insertText("新", replacementRange: input.selectedRange())
+            try await waitForMarkdownLayout(editor, view: view)
+            let expected = revised.replacingOccurrences(of: "Charlie |", with: "Charlie |" + nl + prefix + "| 新 |  |  |")
+            try check(exact(view.string, expected), "Insert \(i): \(view.string.debugDescription)")
+            try capture("active")
+            for step in 0..<3 {
+                let target = try need(window.firstResponder as? NSTextView, "Undo focus \(i) \(step)")
+                if target === view { editor.undoMarkdownTableEdit(redo: false) }
+                else { try check(target.performKeyEquivalent(with: key(6, "z", modifiers: .command, window: window)), "Undo \(i) \(step)") }
+                try await waitForMarkdownLayout(editor, view: view)
+                if step == 1 { try check(exact(view.string, revised), "Structure undo \(i): \(view.string)") }
+            }
+            try check(exact(view.string, doc), "Undo \(i): \(view.string)")
+        }
+        return result
     }
 
     private static func cellKeys(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {

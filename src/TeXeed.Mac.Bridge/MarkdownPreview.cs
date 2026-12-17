@@ -83,7 +83,8 @@ internal static class MarkdownPreview
 
     internal static CellResult EditCell(string source, int? row, int? column, string value)
     {
-        var table = MarkdownTableLayout.Parse(source) ?? throw new InvalidDataException("此处的表格已有改动，请重新打开单元格。");
+        var container = MarkdownBlockContainer.ForTable(source);
+        var table = MarkdownTableLayout.Parse(container?.Source ?? source) ?? throw new InvalidDataException("此处的表格已有改动，请重新打开单元格。");
         if (row is not { } r || column is not { } c || (uint)r >= (uint)table.Rows.Count || (uint)c >= (uint)table.Columns.Count)
             throw new ArgumentException("找不到所选单元格。");
         if (MarkdownTableLayout.NormalizeInput(value) == table.Rows[r].Cells[c].Text)
@@ -95,7 +96,8 @@ internal static class MarkdownPreview
         {
             var position = layout.Rows[r].Cells[c];
             var cell = Render(position.Markdown, editable: false);
-            return new(changed, layout.Source, CellTexts(layout), cell.Html, cell.Formulas, MarkdownDocumentLayout.BuildLiveCell(position));
+            if (container != null) changed = container.MapCell(changed);
+            return new(changed, container?.RestoreTable(source, layout.Source) ?? layout.Source, CellTexts(layout), cell.Html, cell.Formulas, MarkdownDocumentLayout.BuildLiveCell(position));
         }
     }
 

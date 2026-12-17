@@ -24,11 +24,12 @@ internal static partial class Program
         var tables = new List<object>();
         foreach (var block in layout.Blocks.Where(block => block.Kind == MarkdownBlockKind.Table))
         {
-            if (MarkdownTableLayout.Parse(text.Substring(block.Start, block.Length)) is not { } table) continue;
+            var raw = text.Substring(block.Start, block.Length);
+            if (MarkdownTableLayout.Parse(block.Value ?? raw) is not { } table) continue;
             tables.Add(new
             {
                 block.Start,
-                table.Source,
+                Source = raw,
                 table.Columns,
                 Rows = table.Rows.Select(row => row.Cells.Select(MarkdownDocumentLayout.BuildLiveCell).ToArray()).ToArray()
             });

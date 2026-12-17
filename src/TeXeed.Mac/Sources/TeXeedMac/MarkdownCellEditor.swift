@@ -44,7 +44,7 @@ struct MarkdownCellEditor {
 
     // Raw values match TableAction in MarkdownTableStructure.cs.
     enum Action: Int32 {
-        case snapshot = -1, insertAbove, insertBelow, insertLeft, insertRight, deleteRow, deleteColumn
+        case completeHeader = -2, snapshot = -1, insertAbove, insertBelow, insertLeft, insertRight, deleteRow, deleteColumn
         case moveRow, moveColumn, alignLeft, alignCenter, alignRight, alignDefault, resize, deleteTable, format
     }
 

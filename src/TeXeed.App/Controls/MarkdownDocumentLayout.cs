@@ -216,6 +216,13 @@ internal sealed partial class MarkdownDocumentLayout
             if (!TryBounds(block.Span, out var start, out var end)) return;
             switch (block)
             {
+                case MdTable table when !topLevel:
+                    start = ListTableStart(table, start);
+                    TryEmbeddedTable(table, start, TableEnd(table, start, start));
+                    return;
+                case ParagraphBlock paragraph when !topLevel && source.AsSpan(start, end - start).Contains('|') &&
+                    TryEmbeddedTable(paragraph, start, LineEnd(end)):
+                    return;
                 case MdTable table:
                     if (topLevel && TryLineRange(start, TableEnd(table, start, end), out var tableStart, out var tableEnd))
                         AddBlock(tableStart, tableEnd, MarkdownBlockKind.Table);
@@ -552,6 +559,44 @@ internal sealed partial class MarkdownDocumentLayout
             lineStart = LineStart(start);
             lineEnd = LineEnd(end);
             return SkipSpace(lineStart, start) == start && SkipSpace(end, lineEnd) == lineEnd;
+        }
+
+        private int ListTableStart(MdTable listTable, int start)
+        {
+            var first = LineStart(start);
+            // An empty list table header can leave Markdig pointing at
+            // the divider. Recover only an immediately preceding empty row.
+            if (listTable.Count > 0 && listTable[0].Span.End < 0 && first > 0)
+            {
+                var previousEnd = first - 1;
+                if (previousEnd > 0 && source[previousEnd] == '\n' && source[previousEnd - 1] == '\r') previousEnd--;
+                var previous = LineStart(previousEnd);
+                var row = source.AsSpan(previous, previousEnd - previous);
+                var header = row[MarkdownBlockContainer.PrefixLength(row)..];
+                if (header.Contains('|') && !header.ContainsAnyExcept(" |\t") &&
+                    source.AsSpan(first, LineEnd(start) - first).Contains('-')) start = previous;
+            }
+            return start;
+        }
+
+        private bool TryEmbeddedTable(Block block, int start, int end)
+        {
+            int lists = 0, quotes = 0;
+            for (var parent = block.Parent; parent != null; parent = parent.Parent)
+            {
+                if (parent is ListItemBlock) lists++;
+                if (parent is QuoteBlock) quotes++;
+            }
+            if (lists + quotes == 0) return false;
+            int first = LineStart(start);
+            var raw = source[first..end];
+            var container = MarkdownBlockContainer.ForTable(raw);
+            if (container == null || container.Quotes != quotes ||
+                MarkdownTableLayout.Parse(container.Source) is not { } table ||
+                block is ParagraphBlock && table.Rows.Count != 1) return false;
+            // The editor owns the physical range, including each row's own prefix.
+            AddBlock(first, end, MarkdownBlockKind.Table, lists, container.Source);
+            return true;
         }
 
         private int TableEnd(MdTable table, int start, int end)

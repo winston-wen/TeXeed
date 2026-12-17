@@ -2589,6 +2589,15 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         if hasAdditionalCarets {
             editAdditionalCarets(.newline)
         } else if isMarkdownDocument, isEditable, !hasMarkedText(), !isProvisionalComposition {
+            if let markdownHistory, let source = textStorage?.mutableString, selectedRange().location > 0,
+               source.character(at: selectedRange().location - 1) == 124 {
+                let offset = selectedRange().location
+                let line = source.lineRange(for: NSRange(location: offset - 1, length: 0))
+                let newline = lineDelimiter(at: offset - 1, in: source)
+                    ?? (line.location > 0 ? lineDelimiter(at: line.location - 1, in: source) : nil)
+                    ?? Self.sourceClipboardNewline
+                if markdownHistory.completeTableHeader(at: selectedRange(), newline: newline) { return }
+            }
             if markdownHistory == nil, selectedRange().length == 0,
                let edit = markdownPosition(allowSourceMode: true)?.completeDisplay(sourceMode: true) {
                 applyMarkdownEdit(edit)

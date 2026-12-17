@@ -14,6 +14,9 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     var editingMode: MarkdownCellEditing = .unavailable
 
     private(set) var preferredHeight: CGFloat = 0
+    var leadingInset: CGFloat = 0
+    var listMarker: String?
+    var quoteEdges: [CGFloat] = []
     var isEditing: Bool { active != nil }
 
     fileprivate struct Address: Hashable {
@@ -90,6 +93,10 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private func edge(_ before: Bool) -> Address? {
         guard let model, !model.rows.isEmpty, !model.columns.isEmpty else { return nil }
         return before ? Address(row: 0, column: 0) : Address(row: model.rows.count - 1, column: model.columns.count - 1)
+    }
+
+    func focusFirstBodyCell() {
+        activate(Address(row: 1, column: 0), selectAll: false)
     }
 
     func enterFromBody(before: Bool, anchor: Int?, entry: Int, x: CGFloat?) -> Bool {
@@ -623,7 +630,10 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                 }
             }
         } else if active != nil {
+            // Undo can remove the row that owned the focused input.
+            let restoreBody = window?.firstResponder === input
             deactivate(returning: false)
+            if restoreBody, let body { body.window?.makeFirstResponder(body) }
         }
         if shapeChanged || styleChanged || mediaWidthChanged || ranges.isEmpty { render() }
         else {

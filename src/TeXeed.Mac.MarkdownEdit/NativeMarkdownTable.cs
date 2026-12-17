@@ -31,13 +31,15 @@ internal static class NativeMarkdownTable
         try
         {
             var raw = new string((char*)source, 0, sourceLength);
+            var container = MarkdownBlockContainer.ForTable(raw);
+            raw = container?.Source ?? raw;
             var input = new string((char*)value, 0, valueLength);
             var normalized = MarkdownTableLayout.NormalizeInput(input);
             var oldValue = new ReadOnlySpan<char>((char*)previous, previousLength);
             if (MarkdownTableLayout.TryEditPaddedLiteral(raw, row, column, columns, oldValue, normalized, out var literal))
             {
                 if (normalized.AsSpan().SequenceEqual(oldValue)) return Fail(outputLength, 0);
-                return Encode(new(literal, new(normalized, normalized, [])), Json.CellPatch, outputLength);
+                return Encode(new(container?.MapCell(literal) ?? literal, new(normalized, normalized, [])), Json.CellPatch, outputLength);
             }
             var table = MarkdownTableLayout.Parse(raw);
             if (table is null || (uint)row >= (uint)table.Rows.Count || (uint)column >= (uint)table.Columns.Count)
@@ -47,7 +49,7 @@ internal static class NativeMarkdownTable
             if (!table.TryReplaceCell(row, column, input, out var edit, out var next)) return Fail(outputLength, -1);
             if (string.Equals(table.Source, next!.Source, StringComparison.Ordinal)) return Fail(outputLength, 0);
             var cell = MarkdownDocumentLayout.BuildLiveCell(next.Rows[row].Cells[column]);
-            return Encode(new(edit, cell), Json.CellPatch, outputLength);
+            return Encode(new(container?.MapCell(edit) ?? edit, cell), Json.CellPatch, outputLength);
         }
         catch (Exception)
         {
@@ -97,7 +99,9 @@ internal static class NativeMarkdownTable
     {
         try
         {
-            var table = MarkdownTableLayout.Parse(new string((char*)source, 0, length));
+            var raw = new string((char*)source, 0, length);
+            var container = MarkdownBlockContainer.ForTable(raw);
+            var table = MarkdownTableLayout.Parse(container?.Source ?? raw);
             if (table == null || first < 0 || first > last || last >= table.Rows.Count * table.Columns.Count)
                 return Fail(outputLength, -1);
             var width = table.Columns.Count;
@@ -109,7 +113,7 @@ internal static class NativeMarkdownTable
             {
                 if (table.FormatCells(range, (EmphasisKey)operation) is not { } format) return Fail(outputLength, 0);
                 var snapshot = Snapshot(format.Layout, first / width, first % width);
-                return Encode(snapshot with { Selection = format.Range }, Json.TableSnapshot, outputLength);
+                return Encode(snapshot with { Selection = format.Range, Source = container?.RestoreTable(raw, snapshot.Source) ?? snapshot.Source }, Json.TableSnapshot, outputLength);
             }
             var input = valueLength == 0 ? "" : new string((char*)value, 0, valueLength);
             TableChange? change;
@@ -125,7 +129,9 @@ internal static class NativeMarkdownTable
             }
             if (change is not { } updated || MarkdownTableLayout.Parse(updated.Markdown) is not { } parsed)
                 return Fail(outputLength, -1);
-            return Encode(Snapshot(parsed, updated.Row, updated.Column, updated.Caret), Json.TableSnapshot, outputLength);
+            var result = Snapshot(parsed, updated.Row, updated.Column, updated.Caret);
+            if (container != null) result = result with { Source = container.RestoreTable(raw, result.Source) };
+            return Encode(result, Json.TableSnapshot, outputLength);
         }
         catch (Exception)
         {
@@ -133,15 +139,52 @@ internal static class NativeMarkdownTable
         }
     }
 
-    // A negative action reads the complete shape after undo or redo.
+    // Validate the completed block in its real document. A sequence of
+    // pipes in a fence or a four-space code paragraph is never a table.
+    private static TableSnapshot? CompleteHeader(string source, int start, int end, string newline)
+    {
+        if (start < 0 || end > source.Length || end - start < 3 || source[end - 1] != '|') return null;
+        var line = source.AsSpan(start, end - start);
+        var opening = MarkdownBlockContainer.PrefixLength(line);
+        var header = line[opening..];
+        if (header.Length < 3 || header[0] != '|') return null;
+        int columns = -1;
+        bool escaped = false;
+        foreach (var ch in header)
+        {
+            if (ch == '|' && !escaped) columns++;
+            escaped = ch == '\\' && !escaped;
+        }
+        if (columns < 1 || escaped) return null;
+        var blank = MarkdownTableLayout.EmptyTable(2, columns, newline);
+        var suffix = blank[blank.IndexOf(newline, StringComparison.Ordinal)..];
+        if (MarkdownTableLayout.Parse(header.ToString() + suffix) is not { } parsed ||
+            parsed.Columns.Count != columns || parsed.Rows[0].SourceCellCount != columns) return null;
+        if (opening > 0)
+            suffix = suffix.Replace(newline, newline + MarkdownBlockContainer.Continue(line[..opening]));
+        var completed = source.Insert(end, suffix);
+        if (!MarkdownDocumentLayout.Parse(completed).Blocks.Any(block => block.Kind == MarkdownBlockKind.Table &&
+            block.Start == start && block.End == end + suffix.Length)) return null;
+        return Snapshot(parsed, 1, 0) with { Source = line.ToString() + suffix };
+    }
+
+    // -2 completes a header, -1 reads the shape after undo or redo.
     [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_table_change")]
     public static unsafe nint Change(ushort* source, int sourceLength, int action, int row, int column,
         int target, int width, int* outputLength)
     {
         try
         {
-            var table = MarkdownTableLayout.Parse(new string((char*)source, 0, sourceLength));
+            var raw = new string((char*)source, 0, sourceLength);
+            if (action == -2)
+            {
+                var completed = CompleteHeader(raw, row, column, target == 2 ? "\r\n" : "\n");
+                return completed == null ? Fail(outputLength, 0) : Encode(completed, Json.TableSnapshot, outputLength);
+            }
+            var container = MarkdownBlockContainer.ForTable(raw);
+            var table = MarkdownTableLayout.Parse(container?.Source ?? raw);
             if (table is null) return Fail(outputLength, -1);
+            int removed = action == (int)TableAction.DeleteRow ? Math.Max(1, row) + 1 : -1;
             if (action >= 0)
             {
                 if (table.Change((TableAction)action, row, column, target, width) is not { } change)
@@ -153,7 +196,13 @@ internal static class NativeMarkdownTable
                 row = change.Row;
                 column = change.Column;
             }
-            return Encode(Snapshot(table, row, column), Json.TableSnapshot, outputLength);
+            var result = Snapshot(table, row, column);
+            if (container != null)
+            {
+                int inserted = (TableAction)action is TableAction.InsertAbove or TableAction.InsertBelow ? row + 1 : -1;
+                result = result with { Source = container.RestoreTable(raw, table.Source, inserted, removed) };
+            }
+            return Encode(result, Json.TableSnapshot, outputLength);
         }
         catch (Exception)
         {
@@ -166,7 +215,9 @@ internal static class NativeMarkdownTable
     {
         try
         {
-            var table = MarkdownTableLayout.Parse(new string((char*)source, 0, sourceLength));
+            var raw = new string((char*)source, 0, sourceLength);
+            var container = MarkdownBlockContainer.ForTable(raw);
+            var table = MarkdownTableLayout.Parse(container?.Source ?? raw);
             if (table is null) return Fail(outputLength, -1);
             var rows = table.Rows.Select(row => row.Cells.Select(MarkdownDocumentLayout.BuildLiveCell).ToArray()).ToArray();
             return Encode(rows, Json.MarkdownLiveCellArrayArray, outputLength);

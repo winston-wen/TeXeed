@@ -645,6 +645,28 @@ struct MarkdownEditorLayout: Decodable {
         return applyBoundaryEdit?(range, replacement, NSRange(location: caret, length: 0)) == true
     }
 
+    func completeTableHeader(at selection: NSRange, newline: String) -> Bool {
+        let source = storage.mutableString
+        let end = selection.location
+        guard selection.length == 0, end >= 3, end <= source.length, source.character(at: end - 1) == 124,
+              end == source.length || [10, 13].contains(source.character(at: end)),
+              case let .native(parser) = MarkdownCellEditing.shared else { return false }
+        let first = source.lineRange(for: NSRange(location: end - 1, length: 0)).location
+        guard let completed = parser.restructure(storage.string, action: .completeHeader, row: first, column: end,
+                                                 target: newline.utf16.count) else { return false }
+        let model = completed.table(at: first)
+        let range = NSRange(location: first, length: end - first)
+        // Install the parsed cells in the same keystroke so fast input does
+        // not land in the divider while the document parse is pending.
+        if layout == nil { layout = MarkdownEditorLayout(blocks: [], inlines: [], tables: [], imageAlternativeText: nil) }
+        cellEditing = .native(parser)
+        guard replaceBoundary(range, expected: source, replacement: completed.source, caret: first, table: model) else { return false }
+        textView.scrollRangeToVisible(NSRange(location: first, length: 1))
+        placeTables()
+        tableViews[first]?.focusFirstBodyCell()
+        return true
+    }
+
     func enterTable(key: UInt16, selecting: Bool, anchor: Int, offset: Int) -> Bool {
         guard !tableViews.isEmpty, let tables = layout?.tables else { return false }
         let back = key == 123 || key == 126
@@ -875,7 +897,12 @@ struct MarkdownEditorLayout: Decodable {
             }
         }
         var prefixes = IndexSet()
-        for quote in quotedRows.values where !quote.prefix.isEmpty {
+        // The table owns the entire physical block. Do not also install
+        // replacement glyphs for its quote bars or list marker.
+        for table in layout.tables ?? [] {
+            prefixes.insert(integersIn: table.start..<NSMaxRange(table.range))
+        }
+        for quote in quotedRows.values where !quote.prefix.isEmpty && !prefixes.contains(quote.start) {
             prefixes.insert(integersIn: quote.start..<NSMaxRange(quote.range))
             next.append(Decoration(range: quote.range, reveal: nil, object: nil))
         }
@@ -972,7 +999,27 @@ struct MarkdownEditorLayout: Decodable {
             view.onError = { [weak self] problem in self?.onError?(problem) }
             view.loadImage = { [weak self] path in self?.localImage(path) }
             view.onSizeChanged = nil
-            view.display(table, width: width, palette: Palette(dark: dark), font: readingFont, verified: !unverifiedTables.contains(table.start))
+            if let block = atomicBlocks.first(where: { $0.kind == .table && $0.start == table.start }) {
+                view.leadingInset = 0
+                view.listMarker = nil
+                view.quoteEdges = []
+                if block.value != nil {
+                    let header = (table.source as NSString).lineRange(for: NSRange(location: 0, length: 0))
+                    let end = table.start + header.length
+                    let containers = layout?.blocks.filter { $0.start < end && NSMaxRange($0.range) > table.start } ?? []
+                    let quotes = containers.filter { $0.kind == .quote }
+                    let listed = quotes.filter { $0.level > 0 }.count
+                    let outside = quotes.count - listed
+                    let step = ("▏ " as NSString).size(withAttributes: [.font: readingFont]).width
+                    let outer = listed > 0 && outside > 0 ? 67.5 + CGFloat(outside - 1) * 17.1 : CGFloat(outside) * step
+                    let edge = CGFloat(block.level) * 36 + outer
+                    view.leadingInset = min(width - 20, edge + CGFloat(listed) * 21.24)
+                    view.listMarker = containers.last { $0.kind == .listItem && $0.start >= table.start }?.value
+                    view.quoteEdges = (0..<outside).map { listed > 0 ? 50.4 + CGFloat($0) * 17.1 : CGFloat($0) * step }
+                        + (0..<listed).map { edge + CGFloat($0) * 21.24 }
+                }
+            }
+            view.display(table, width: width - view.leadingInset, palette: Palette(dark: dark), font: readingFont, verified: !unverifiedTables.contains(table.start))
             view.onSizeChanged = { [weak self] in self?.refreshDecorations() }
             let bounds = NSRect(x: 0, y: -2, width: width, height: view.preferredHeight)
             result.append(Decoration(range: table.range, reveal: nil, object: Object(content: .table(view), bounds: bounds)))
@@ -1408,7 +1455,16 @@ struct MarkdownEditorLayout: Decodable {
                 image.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: opacity, respectFlipped: true, hints: nil)
             case let .label(text): text.draw(in: frame)
             case let .imageCaption(text): text.draw(with: frame, options: [.usesLineFragmentOrigin])
-            case .table: break
+            case let .table(view):
+                color.withAlphaComponent(0.35).setFill()
+                for edge in view.quoteEdges where edge < view.leadingInset {
+                    NSRect(x: frame.minX + edge, y: frame.minY, width: 3, height: frame.height).fill()
+                }
+                if let marker = view.listMarker {
+                    let label = NSAttributedString(string: marker, attributes: [.font: readingFont, .foregroundColor: color])
+                    let edge = view.quoteEdges.first(where: { $0 >= 36 && $0 < view.leadingInset }) ?? view.leadingInset
+                    label.draw(at: NSPoint(x: frame.minX + edge - label.size().width - 8, y: frame.minY + 6))
+                }
             case .rule:
                 color.withAlphaComponent(0.25).setFill()
                 NSRect(x: frame.minX, y: frame.midY, width: frame.width, height: 1).fill()
@@ -1443,7 +1499,11 @@ struct MarkdownEditorLayout: Decodable {
         for (index, table) in tableViews {
             if let object = objects[index], NSLocationInRange(index, visible) || table.isEditing {
                 if table.superview !== textView { textView.addSubview(table) }
-                table.frame = objectFrame(from: index, bounds: object.bounds)
+                var frame = objectFrame(from: index, bounds: object.bounds)
+                let inset = min(table.leadingInset, max(0, frame.width - 20))
+                frame.origin.x += inset
+                frame.size.width -= inset
+                table.frame = frame
             } else { table.removeFromSuperview() }
         }
     }
