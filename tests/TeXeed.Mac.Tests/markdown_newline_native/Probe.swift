@@ -50,6 +50,9 @@ import Darwin
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
+        if CommandLine.arguments.contains("--pairs") || CommandLine.arguments.contains("--pairs-warm") {
+            return try await pairKeys(baseline: baseline)
+        }
         if CommandLine.arguments.contains("--cells") {
             return try await cellKeys(editor, window: window, baseline: baseline)
         }
@@ -315,6 +318,115 @@ import Darwin
         markdown.keyDown(with: keyEvent)
         return ["texSingle": true, "texMultiple": true, "compositionResult": markdown.string,
                 "compositionRetainedMark": markdown.hasMarkedText()]
+    }
+
+    private static func pairKeys(baseline: Bool) async throws -> [String: Any] {
+        let window = MarkdownProbeWindow(contentRect: NSRect(x: -4200, y: 50, width: 900, height: 660),
+                                         styleMask: [.titled], backing: .buffered, defer: false)
+        let editor = SourceEditor(frame: window.contentLayoutRect)
+        window.contentView = editor
+        var serial = 0
+        func place(_ marked: String) async throws -> NSTextView {
+            serial += 1
+            let parts = marked.components(separatedBy: "|")
+            editor.openDocument(path: "/fixture/pairs\(serial).md", text: parts.joined())
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Markdown editor")
+            window.makeFirstResponder(view)
+            try await waitForMarkdownLayout(editor, view: view)
+            view.setSelectedRange(NSRange(location: parts[0].utf16.count, length: parts.count == 3 ? parts[1].utf16.count : 0))
+            return view
+        }
+        func expect(_ view: NSTextView, _ marked: String) throws {
+            let parts = marked.components(separatedBy: "|")
+            let range = NSRange(location: parts[0].utf16.count, length: parts.count == 3 ? parts[1].utf16.count : 0)
+            try check(exact(view.string, parts.joined()) && view.selectedRange() == range,
+                      "Expected \(marked.prefix(80)), got \(view.string.prefix(80)) \(view.selectedRange())")
+        }
+        func type(_ view: NSTextView, _ chars: String) throws {
+            let codes: [Character: UInt16] = ["(":25, ")":29, "[":33, "]":30, "{":33, "}":30, "\"":39, "'":39, "\r":36, "\u{7f}":51]
+            for c in chars {
+                view.keyDown(with: try key(codes[c] ?? 0, String(c), modifiers: "(){}\"".contains(c) ? .shift : [], window: window))
+            }
+        }
+        if CommandLine.arguments.contains("--pairs-warm") {
+            let warm = try await place("~~~js\r\nfunction f() {|}\r\n~~~")
+            try type(warm, "\r")
+            try await waitForMarkdownLayout(editor, view: warm)
+        }
+        let initial = mallocBytes()
+        let start = DispatchTime.now().uptimeNanoseconds
+        let first = try await place("~~~js\r\nfunction f() {|}\r\n~~~")
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let live = mallocBytes() - initial
+        let bytes = mallocBytes()
+        let begin = DispatchTime.now().uptimeNanoseconds
+        try type(first, "\r")
+        try await waitForMarkdownLayout(editor, view: first)
+        let typed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        let net = mallocBytes() - bytes
+        let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+            "typeMS": typed, "typeBytes": net, "source": first.string]
+        if baseline { return data }
+        try expect(first, "~~~js\r\nfunction f() {\r\n    |\r\n}\r\n~~~")
+        if CommandLine.arguments.contains("--measure") { return data }
+        first.undoManager?.undo()
+        try check(first.string == "~~~js\r\nfunction f() {}\r\n~~~", "Undo expansion")
+        for (language, input, output) in [
+            ("js", "function f() {|}", "function f() {\n    |\n}"),
+            ("json", "    \"items\": [|]", "    \"items\": [\n        |\n    ]"),
+            ("py", "if ok: # note|", "if ok: # note\n    |"),
+            ("python", "if ok:\n\tif x:|", "if ok:\n\tif x:\n        |"),
+            ("python", "def f():\n    return x|", "def f():\n    return x\n|"),
+            ("python", "out = f(a,|", "out = f(a,\n        |"),
+            ("python", "if ok:|  run()", "if ok:\n    |run()"),
+            ("python", "    # if x:|", "    # if x:\n    |"),
+            ("cpp", "void f() {\n    if (ok) { // yes|", "void f() {\n    if (ok) { // yes\n        |"),
+            ("c", "f(|)", "f(\n|)"),
+            ("js", "const r = /{/;|", "const r = /{/;\n|"),
+            ("js", "/* multi\n  if(x) {|", "/* multi\n  if(x) {\n  |"),
+            ("js", "if (x) {|old|", "if (x) {\n    |"),
+            ("", "\titems = [|]", "\titems = [\n\t|\n\t]"),
+            ("text", "  alpha|", "  alpha\n  |"),
+        ] {
+            let header = "~~~" + language + "\n"
+            let view = try await place(header + input + "\n~~~")
+            try type(view, "\r")
+            try expect(view, header + output + "\n~~~")
+        }
+        for (input, keys, output) in [
+            ("甲| 乙", "(", "甲(|) 乙"), ("甲(|) 乙", "\u{7f}", "甲| 乙"),
+            ("Ab|", "((x))", "Ab((x))|"), ("甲|乙|丙", "[", "甲[|乙|]丙"),
+            ("- |", "[x](x)", "- [x](x)|"), ("- 正文|", "[x](x)", "- 正文[x](x)|"),
+            ("~~~js\nf|;\n~~~", "(", "~~~js\nf(|);\n~~~"),
+            ("~~~js\nx = |\n~~~", "\"", "~~~js\nx = \"|\"\n~~~"),
+            ("~~~py\nx = \"a|\"\n~~~", "\"", "~~~py\nx = \"a\"|\n~~~"),
+            ("~~~js\n|a\nb|\n~~~", "{", "~~~js\n{|a\nb|}\n~~~"),
+            ("A|b", "(", "A(|b"), ("甲|，乙", "[", "甲[|，乙"), ("A\\|", "(", "A\\(|"),
+            ("甲 $a| + b$ 乙", "(", "甲 $a(| + b$ 乙"), ("甲 [a| b](x) 乙", "(", "甲 [a(| b](x) 乙")
+        ] {
+            let view = try await place(input)
+            try type(view, keys)
+            try expect(view, output)
+        }
+        let erase = try await place("甲| 乙")
+        try type(erase, "(\u{7f}")
+        try expect(erase, "甲| 乙")
+        erase.undoManager?.undo()
+        try expect(erase, "甲(|) 乙")
+        erase.undoManager?.undo()
+        try expect(erase, "甲| 乙")
+        let tail = String(repeating: "\r\n\r\n后文 " + String(repeating: "x", count: 90), count: 180)
+        for (prefix, keys) in [("正文", "((x))"), ("- 正文", "[x](x)"), ("> 正文", "![a](a.png)"), ("# 正文", "\\(x\\)")] {
+            let view = try await place(prefix + "|" + tail)
+            try type(view, keys)
+            try await waitForMarkdownLayout(editor, view: view)
+            try expect(view, prefix + keys + "|" + tail)
+        }
+        _ = try await place("- 正文[x](x)\n- [x] done\n- [x](x) test\n- 正文[x]|")
+        let kinds = editor.probeInlineKinds
+        try check(kinds.filter { $0 == "task" }.count == 1 && kinds.filter { $0 == "link" }.count == 2, "Task links \(kinds)")
+        return data
     }
 
     private static func boundaryKeys(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {

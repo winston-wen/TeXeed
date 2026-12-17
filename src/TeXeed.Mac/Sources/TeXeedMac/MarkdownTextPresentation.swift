@@ -221,6 +221,11 @@ struct MarkdownEditorLayout: Decodable {
 
     private static func readingPointSize(forSourceSize size: CGFloat) -> CGFloat { max(12, size + 1) }
 
+    var inputInlines: [MarkdownEditorLayout.Inline] { layout?.inlines ?? [] }
+    var codeEditor: MarkdownCellEditor? {
+        if case let .native(editor) = cellEditing { return editor }
+        return nil
+    }
     var verifiedLayout: MarkdownEditorLayout? { needsLayout ? nil : layout }
 
     func start(color: NSColor, dark: Bool, previous: MarkdownEditorLayout?) {

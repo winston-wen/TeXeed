@@ -441,3 +441,156 @@ struct MarkdownFenceDrafts {
         return masked as String? ?? text
     }
 }
+
+extension MarkdownEditing {
+    struct PairEdit {
+        let replacement: String?
+        let result: NSRange
+    }
+
+    // Fence markers and the language label remain ordinary source text.
+    private func body(of fence: MarkdownEditorLayout.Block, range: NSRange) -> (Int, String)? {
+        guard fence.kind == .code, fence.level > 0, NSMaxRange(fence.range) <= source.length else { return nil }
+        let opening = Row(source, fence.start)
+        let closing = Row(source, NSMaxRange(fence.range) - 1)
+        guard opening.next <= range.location, NSMaxRange(range) < closing.start else { return nil }
+        let lead = source.substring(with: NSRange(location: opening.start, length: fence.start - opening.start))
+        let quote = Self.quotePrefix(lead)
+        let prefix = quote + spaces(lead.utf16.count - quote.utf16.count)
+        guard range.location >= row.start + prefix.utf16.count || !row.text.hasPrefix(prefix) else { return nil }
+        return (opening.next, prefix)
+    }
+
+    private static func closer(_ key: UInt16, language: String?) -> UInt16? {
+        switch key {
+        case 40: return 41
+        case 91: return 93
+        case 123: return 125
+        case 34, 39: return key
+        case 96:
+            guard let language, ["js", "javascript", "jsx", "ts", "typescript", "tsx", "json", "go", "sh",
+                                  "bash", "shell", "sql"].contains(language.lowercased()) else { return nil }
+            return key
+        default: return nil
+        }
+    }
+
+    private func prose(_ range: NSRange, inlines: [MarkdownEditorLayout.Inline], skipping: UInt16? = nil) -> Bool {
+        guard block == nil, NSMaxRange(range) <= row.end else { return false }
+        let quote = Self.quotePrefix(row.text)
+        let content = String(row.text.dropFirst(quote.count))
+        let marker = Item(content)?.length ?? 0
+        if range.location < row.start + quote.utf16.count + marker && skipping != 93 { return false }
+        for item in inlines where item.start < NSMaxRange(range) && NSMaxRange(item.range) > range.location {
+            switch item.kind {
+            case .bold, .italic, .strike: continue
+            case .task where skipping == 93: continue
+            case .image, .hidden:
+                if skipping == 41, NSMaxRange(item.range) == range.location + 1,
+                   item.kind == .image || source.character(at: item.start) == 93 { continue }
+                return false
+            default: return false
+            }
+        }
+        return true
+    }
+
+    func pair(_ key: UInt16, inlines: [MarkdownEditorLayout.Inline]) -> PairEdit? {
+        let offset = selection.location
+        let code = block.flatMap { body(of: $0, range: selection) != nil ? $0 : nil }
+        let close = Self.closer(key, language: code?.value)
+        let previous = offset == 0 ? 10 : source.character(at: offset - 1)
+        let next = offset == source.length ? 10 : source.character(at: offset)
+        let end = NSRange(location: offset + 1, length: selection.length)
+        if selection.length > 0 {
+            guard let close, code != nil || prose(selection, inlines: inlines) else { return nil }
+            let wrapped = String(UnicodeScalar(key)!) + source.substring(with: selection) + String(UnicodeScalar(close)!)
+            return PairEdit(replacement: wrapped, result: end)
+        }
+        let quote = key == close
+        if code == nil {
+            guard previous != 92, !quote, prose(selection, inlines: inlines, skipping: key) else { return nil }
+        }
+        if next == key {
+            if [41, 93, 125].contains(key) { return PairEdit(replacement: nil, result: end) }
+            if quote {
+                var inside = false
+                var i = row.start
+                while i < offset {
+                    let c = source.character(at: i)
+                    if c == 92 { i += 1 }
+                    else if c == key { inside.toggle() }
+                    i += 1
+                }
+                if code?.value?.isEmpty != false || inside { return PairEdit(replacement: nil, result: end) }
+            }
+        }
+        guard let close else { return nil }
+        if quote {
+            func word(_ unit: UInt16) -> Bool {
+                unit == 95 || UnicodeScalar(unit).map(CharacterSet.alphanumerics.contains) == true
+            }
+            if previous == key || word(previous) || word(next) { return nil }
+        } else if UnicodeScalar(next).map(CharacterSet.whitespacesAndNewlines.contains) != true {
+            let allowed: [UInt16] = code == nil ? [40, 91, 123, 41, 93, 125, 62] : [41, 93, 125, 62, 58, 59, 34, 39]
+            guard allowed.contains(next) else { return nil }
+        }
+        return PairEdit(replacement: String(decoding: [key, close], as: UTF16.self), result: end)
+    }
+
+    func removePair(inlines: [MarkdownEditorLayout.Inline]) -> MarkdownEdit? {
+        let offset = selection.location
+        guard selection.length == 0, offset > row.start, offset < row.end else { return nil }
+        let key = source.character(at: offset - 1)
+        let range = NSRange(location: offset - 1, length: 2)
+        guard let close = Self.closer(key, language: block?.value), close == source.character(at: offset) else { return nil }
+        if let block {
+            guard body(of: block, range: range) != nil else { return nil }
+        } else {
+            guard key != close, (offset < 2 || source.character(at: offset - 2) != 92),
+                  prose(range, inlines: inlines) else { return nil }
+        }
+        return MarkdownEdit(range, "")
+    }
+
+    func codeReturn(editor: MarkdownCellEditor?) -> MarkdownEdit? {
+        guard let block, let (first, prefix) = body(of: block, range: selection) else { return nil }
+        let start = selection.location
+        let end = NSMaxRange(selection)
+        let last = end <= row.end ? row : Row(source, end)
+        var rest = end
+        while rest < last.end && [32, 9].contains(source.character(at: rest)) { rest += 1 }
+        let next = rest < last.end ? source.character(at: rest) : 0
+        let pair = start == end && ((next == 125 && source.character(at: start - 1) == 123) ||
+                                     (next == 93 && source.character(at: start - 1) == 91)) && rest == end
+        let content = row.start + (row.text.hasPrefix(prefix) ? prefix.utf16.count : 0)
+        var leading = content
+        var columns = 0
+        while leading < start {
+            let unit = source.character(at: leading)
+            guard unit == 32 || unit == 9 else { break }
+            columns += unit == 9 ? 4 - columns % 4 : 1
+            leading += 1
+        }
+        var inner = source.substring(with: NSRange(location: content, length: leading - content))
+        var outer = inner
+        let local = start - first > 32768
+        let from = local ? row.start : first
+        if let editor, let language = block.value, !language.isEmpty, start - from <= 32768 {
+            var context = source.substring(with: NSRange(location: from, length: start - from))
+            if !prefix.isEmpty {
+                context = context.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: .newlines).map {
+                    $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : $0
+                }.joined(separator: "\n")
+            }
+            if let result = editor.codeIndent(language: language, context: context, columns: columns,
+                                               pair: pair, next: next, local: local) {
+                inner = spaces(result.inner)
+                outer = spaces(result.outer)
+            }
+        }
+        let line = newline + prefix + inner
+        return MarkdownEdit(NSRange(location: start, length: rest - start), line + (pair ? newline + prefix + outer : ""),
+                            caret: start + line.utf16.count)
+    }
+}

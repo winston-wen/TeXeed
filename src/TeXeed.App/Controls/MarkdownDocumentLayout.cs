@@ -36,9 +36,30 @@ internal sealed record MarkdownLiveCell(string Text, string Markdown, MarkdownIn
 /// <summary>Projects Markdown formatting onto the existing source offsets, without rewriting the document.</summary>
 internal sealed partial class MarkdownDocumentLayout
 {
-    internal static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
-        .UsePreciseSourceLocation().EnableTrackTrivia().UsePipeTables().UseTaskLists()
-        .UseEmphasisExtras().UseCjkFriendlyEmphasis().UseMathematics().UseAutoLinks().DisableHtml().Build();
+    internal static readonly MarkdownPipeline Pipeline = CreatePipeline();
+
+    private static MarkdownPipeline CreatePipeline()
+    {
+        var builder = new MarkdownPipelineBuilder()
+            .UsePreciseSourceLocation().EnableTrackTrivia().UsePipeTables()
+            .UseEmphasisExtras().UseCjkFriendlyEmphasis().UseMathematics().UseAutoLinks().DisableHtml();
+        builder.InlineParsers.Insert(0, new TaskMarkerParser());
+        return builder.Build();
+    }
+
+    // Only a leading, separate [x] or [ ] marks a task. Let the link
+    // parser see labels such as [x](url), including those inside lists.
+    private sealed class TaskMarkerParser : TaskListInlineParser
+    {
+        public override bool Match(Markdig.Parsers.InlineProcessor processor, ref Markdig.Helpers.StringSlice slice)
+        {
+            if (processor.Block is not ParagraphBlock { Parent: ListItemBlock item } paragraph ||
+                item[0] != paragraph || processor.GetSourcePosition(slice.Start) != paragraph.Span.Start ||
+                (slice.Start + 3 <= slice.End && !char.IsWhiteSpace(slice.PeekChar(3))))
+                return false;
+            return base.Match(processor, ref slice);
+        }
+    }
 
     private readonly List<MarkdownInlineDecoration> _inlines;
     internal ReadOnlySpan<MarkdownInlineDecoration> Inlines => CollectionsMarshal.AsSpan(_inlines);

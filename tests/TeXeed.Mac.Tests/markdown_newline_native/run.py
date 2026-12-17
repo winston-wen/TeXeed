@@ -44,6 +44,7 @@ def build(source, folder, jobs):
     editor.write_text(editor.read_text() + '''
 @MainActor extension SourceEditor {
     var probeMarkdownLayoutReady: Bool { activeDocument.markdownPresentation?.verifiedLayout != nil }
+    var probeInlineKinds: [String] { activeDocument.markdownPresentation?.verifiedLayout?.inlines.map { String(describing: $0.kind) } ?? [] }
     var probeAdditionalCarets: Bool { activeDocument.textView.hasAdditionalCarets }
 }
 ''')
@@ -109,7 +110,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm"])
+    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -170,7 +171,7 @@ def main():
             metrics = ["milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"]
             if args.control:
                 data["control"] = args.control
-                if args.control not in ("structure", "range", "boundary", "boundary-warm"):
+                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm"):
                     metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))
@@ -178,7 +179,7 @@ def main():
                     pairedDeltaMedian=median(y - x for x, y in zip(a, b, strict=True)))
         (run / ("cells.json" if args.cells else "code.json")).write_text(json.dumps(data, indent=2) + "\n")
         if args.control:
-            print("PASS table edits", args.control)
+            print("PASS Markdown", args.control)
             return
         print("PASS table breaks, paste, preview and undo" if args.cells else "PASS code layout, drag, caret, edit, undo and mode switch")
         return

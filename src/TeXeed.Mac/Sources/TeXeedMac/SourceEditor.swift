@@ -1737,6 +1737,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     private var highlightedSourceLine: NSRange?
     private var sourceLineBackground: NSColor?
     private var applyingCaretEdit = false
+    private static let markdownDelimiters: Set<String> = ["(", ")", "[", "]", "{", "}", "\"", "'", "\u{60}"]
     private var typedSourceDelimiter: String?
     private var composition: CaretComposition?
     private var restoringNativeComposition = false
@@ -1825,7 +1826,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
            performMarkdownEdit({ $0.enter(soft: true) }) { return }
         let precedingDelimiter = typedSourceDelimiter
         if modifiers.isDisjoint(with: [.control, .command]), let characters = event.characters,
-           Self.sourceDelimiterKeys.contains(characters) {
+           Self.sourceDelimiterKeys.contains(characters) || (markdownHistory != nil && Self.markdownDelimiters.contains(characters)) {
             typedSourceDelimiter = characters
         } else {
             typedSourceDelimiter = nil
@@ -2127,9 +2128,24 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             if let text, replacementRange.location == NSNotFound || replacementRange == selectedRange(),
                writeMarkdownParagraph(text) { return }
             if let text, text == typedSourceDelimiter, (replacementRange.location == NSNotFound || replacementRange == selectedRange()),
-               insertSourceDelimiter(text) { return }
+               (insertMarkdownDelimiter(text) || insertSourceDelimiter(text)) { return }
             super.insertText(value, replacementRange: replacementRange)
         }
+    }
+
+    private func insertMarkdownDelimiter(_ value: String) -> Bool {
+        guard let markdownHistory, isEditable, let key = value.utf16.first,
+              let edit = markdownPosition()?.pair(key, inlines: markdownHistory.inputInlines) else { return false }
+        let selection = selectedRange()
+        let reverse = trackedSourceAnchor(for: selection) == NSMaxRange(selection)
+        if let replacement = edit.replacement {
+            guard replaceSourceRange(selection, with: replacement, selection: edit.result) else { return false }
+            rememberSourceAnchor(reverse ? NSMaxRange(edit.result) : edit.result.location, in: edit.result)
+        } else {
+            setSelectedRange(edit.result)
+            scrollRangeToVisible(edit.result)
+        }
+        return true
     }
 
     private func insertSourceDelimiter(_ value: String) -> Bool {
@@ -2186,7 +2202,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func deleteBackward(_ sender: Any?) {
         if hasAdditionalCarets { editAdditionalCarets(.backward); return }
-        if performMarkdownEdit({ $0.join(back: true) }) { return }
+        if let markdownHistory, performMarkdownEdit({ $0.removePair(inlines: markdownHistory.inputInlines) ?? $0.join(back: true) }) { return }
         let selection = selectedRange()
         guard usesTeXCompletion, isEditable, !hasMarkedText(), !isProvisionalComposition, selection.length == 0,
               let range = delimiterDeletion(source: string as NSString, at: selection.location) else {
@@ -2207,7 +2223,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         if hasAdditionalCarets {
             editAdditionalCarets(.newline)
         } else if copiesMarkdownIndentOnReturn, isEditable, !hasMarkedText(), !isProvisionalComposition {
-            if !performMarkdownEdit({ $0.enter(soft: false) }) { insertMarkdownLineBreak() }
+            if !performMarkdownEdit({ $0.codeReturn(editor: markdownHistory?.codeEditor) ?? $0.enter(soft: false) }) { insertMarkdownLineBreak() }
         } else {
             super.insertNewline(sender)
         }

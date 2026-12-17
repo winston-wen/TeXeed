@@ -62,6 +62,23 @@ struct MarkdownCellEditor {
 
     enum RangeOperation: Int32 { case replace = 1, pasteHTML }
 
+    private typealias Indent = @convention(c) (UnsafePointer<UInt16>?, Int32, UnsafePointer<UInt16>?, Int32,
+                                               Int32, Int32, UInt16, Int32, UnsafeMutablePointer<Int32>) -> Int32
+    private let indent: Indent?
+
+    func codeIndent(language: String, context: String, columns: Int, pair: Bool, next: UInt16,
+                    local: Bool) -> (inner: Int, outer: Int)? {
+        guard let indent, language.utf16.count <= 64, context.utf16.count <= 32768 else { return nil }
+        var outer: Int32 = 0
+        let inner = Array(language.utf16).withUnsafeBufferPointer { token in
+            Array(context.utf16).withUnsafeBufferPointer { text in
+                indent(token.baseAddress, Int32(token.count), text.baseAddress, Int32(text.count), Int32(columns),
+                       pair ? 1 : 0, next, local ? 1 : 0, &outer)
+            }
+        }
+        return inner < 0 ? nil : (Int(inner), Int(outer))
+    }
+
     private typealias RangeEdit = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32, Int32, Int32,
                                                   UnsafePointer<UInt16>?, Int32, UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer?
     private let rangeEdit: RangeEdit?
@@ -98,6 +115,7 @@ struct MarkdownCellEditor {
               let cells = dlsym(library, "texeed_markdown_table_cells"),
               let release = dlsym(library, "texeed_markdown_free") else { return nil }
         // The .NET Native AOT runtime remains loaded for the process lifetime.
+        self.indent = dlsym(library, "texeed_markdown_code_indent").map { unsafeBitCast($0, to: Indent.self) }
         self.rangeEdit = dlsym(library, "texeed_markdown_table_range").map { unsafeBitCast($0, to: RangeEdit.self) }
         self.change = dlsym(library, "texeed_markdown_table_change").map { unsafeBitCast($0, to: Change.self) }
         self.edit = unsafeBitCast(edit, to: Edit.self)
