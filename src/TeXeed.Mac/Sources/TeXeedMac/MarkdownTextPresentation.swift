@@ -313,7 +313,10 @@ struct MarkdownEditorLayout: Decodable {
                 if provisional { unverifiedTables.insert(start) }
             }
         }
-        if let retained {
+        if let retainedBoundaryTable {
+            unverifiedTables.remove(retainedBoundaryTable.start)
+            layout = layout?.retainingTable(retainedBoundaryTable)
+        } else if let retained {
             let updated = NSRange(location: retained.start, length: retained.range.length + delta)
             if NSMaxRange(updated) <= storage.length, updated.length > 0 {
                 let raw = (storage.string as NSString).substring(with: updated)
@@ -382,6 +385,67 @@ struct MarkdownEditorLayout: Decodable {
     func viewportChanged() {
         if abs(viewportWidth - lastWidth) >= 0.5 { refreshDecorations() }
         schedulePlacement()
+    }
+
+    var applyBoundaryEdit: ((NSRange, String, NSRange) -> Bool)?
+    var restoreBodySelection: ((Int, Int) -> Void)?
+    private var retainedBoundaryTable: MarkdownEditorLayout.Table?
+
+    func replaceBoundary(_ range: NSRange, expected: NSString, replacement: String, caret: Int,
+                         table: MarkdownEditorLayout.Table?) -> Bool {
+        guard NSMaxRange(range) <= storage.length, storage.length == expected.length,
+              storage.mutableString.substring(with: range).utf16.elementsEqual(expected.substring(with: range).utf16) else { return false }
+        retainedBoundaryTable = table
+        defer { retainedBoundaryTable = nil }
+        return applyBoundaryEdit?(range, replacement, NSRange(location: caret, length: 0)) == true
+    }
+
+    func enterTable(key: UInt16, selecting: Bool, anchor: Int, offset: Int) -> Bool {
+        guard !tableViews.isEmpty, let tables = layout?.tables else { return false }
+        let back = key == 123 || key == 126
+        let vertical = key >= 125
+        let text = storage.mutableString
+        if !vertical {
+            let index = back ? offset - 1 : offset
+            guard index >= 0, index < text.length, [10, 13].contains(text.character(at: index)) else { return false }
+        }
+        let line = text.lineRange(for: NSRange(location: offset, length: 0))
+        var end = NSMaxRange(line)
+        while end > line.location && [10, 13].contains(text.character(at: end - 1)) { end -= 1 }
+        if !vertical && offset != (back ? line.location : end) { return false }
+        var cursor = back ? line.location : end
+        while back ? cursor > 0 : cursor < text.length {
+            let c = text.character(at: back ? cursor - 1 : cursor)
+            if c != 10 && c != 13 { break }
+            cursor += back ? -1 : 1
+        }
+        guard let model = tables.first(where: { back ? NSMaxRange($0.range) == cursor : $0.start == cursor }),
+              let table = tableViews[model.start] else { return false }
+        var x: CGFloat?
+        if vertical {
+            let point = textView.firstRect(forCharacterRange: NSRange(location: offset, length: 0), actualRange: nil)
+            let edge = textView.firstRect(forCharacterRange: NSRange(location: back ? line.location : end, length: 0), actualRange: nil)
+            guard abs(point.midY - edge.midY) < 1, let window = textView.window else { return false }
+            x = window.convertPoint(fromScreen: point.origin).x
+        }
+        if table.superview == nil {
+            textView.scrollRangeToVisible(NSRange(location: model.start, length: 0))
+            placeTables()
+        }
+        return table.enterFromBody(before: !back, anchor: selecting ? anchor : nil, entry: offset, x: x)
+    }
+
+    func dragIntoTable(anchor: Int, point: NSPoint) -> Bool {
+        guard !tableViews.isEmpty else { return false }
+        let hit = textView.characterIndexForInsertion(at: point)
+        for model in layout?.tables ?? [] {
+            guard let table = tableViews[model.start], table.superview === textView else { continue }
+            let before = anchor < model.start
+            guard before || anchor >= NSMaxRange(model.range) else { continue }
+            guard table.frame.contains(point) || (before ? hit >= NSMaxRange(model.range) : hit < model.start) else { continue }
+            return table.dragFromBody(before: before, anchor: anchor, point: point)
+        }
+        return false
     }
 
     var editingCell: Bool { tableViews.values.contains(where: \.isEditing) }
@@ -555,6 +619,8 @@ struct MarkdownEditorLayout: Decodable {
         for table in tables where NSMaxRange(table.range) <= storage.length {
             let view = old[table.start] ?? MarkdownNativeTable(frame: .zero, edits: tableEdits)
             tableViews[table.start] = view
+            view.body = textView
+            view.presentation = self
             view.editingMode = cellEditing
             view.captureSourceSelection = { [weak self] in self?.captureTableSelection?() }
             view.onApplyEdit = { [weak self] start, expected, patch, replacement, _, selection in

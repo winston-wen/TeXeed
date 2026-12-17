@@ -47,6 +47,9 @@ import Darwin
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
         let menus = NSApp.mainMenu
+        if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
+            return try await boundaryKeys(editor, window: window, baseline: baseline)
+        }
         if CommandLine.arguments.contains("--cells") {
             return try await cellKeys(editor, window: window, baseline: baseline)
         }
@@ -312,6 +315,186 @@ import Darwin
         markdown.keyDown(with: keyEvent)
         return ["texSingle": true, "texMultiple": true, "compositionResult": markdown.string,
                 "compositionRetainedMark": markdown.hasMarkedText()]
+    }
+
+    private static func boundaryKeys(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {
+        let original = "Intro\r\n\r\n| Head1 | Head2 | Head3 |\r\n| --- | --- | --- |\r\n| Golf seven | Hotel eight | India nine |\r\n\r\nEnd"
+        let length = original.utf16.count
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let initial = mallocBytes()
+        let start = DispatchTime.now().uptimeNanoseconds
+        editor.openDocument(path: "/fixture/table-boundary.md", text: original)
+        let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing document")
+        func place(_ offset: Int) {
+            window.makeFirstResponder(view)
+            view.setSelectedRange(NSRange(location: offset, length: 0))
+        }
+        place(4)
+        try await waitForMarkdownLayout(editor, view: view)
+        let grid: MarkdownNativeTable = try await until("mounted grid") {
+            views(editor).compactMap { $0 as? MarkdownNativeTable }.first { !$0.visibleRect.isEmpty }
+        }
+        let surface = try need(views(grid).compactMap { $0 as? NSTextView }.first, "Grid surface")
+        if CommandLine.arguments.contains("--boundary-warm") {
+            let box = surface.firstRect(forCharacterRange: (surface.string as NSString).range(of: "Head1"), actualRange: nil)
+            let point = window.convertPoint(fromScreen: NSPoint(x: box.midX, y: box.midY))
+            let down = try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 3, clickCount: 1, pressure: 1), "Warm click")
+            surface.mouseDown(with: down)
+            let input = try need(window.firstResponder as? NSTextView, "Cell focus")
+            try check(input.string == "Head1", "Warm header")
+            input.keyDown(with: try key(36, "\r", window: window))
+            place(4)
+        }
+        func focused() throws -> NSTextView {
+            try need(window.firstResponder as? NSTextView, "No text focus")
+        }
+        func press(_ code: UInt16, _ flags: NSEvent.ModifierFlags = .shift) throws {
+            let keys: [UInt16: String] = [123: "\u{f702}", 124: "\u{f703}", 125: "\u{f701}", 126: "\u{f700}", 51: "\u{7f}"]
+            try focused().keyDown(with: key(code, keys[code]!, modifiers: flags, window: window))
+        }
+        func copy() throws -> String {
+            board.clearContents()
+            let input = try focused()
+            _ = input.writeSelection(to: board, types: input.writablePasteboardTypes)
+            return board.string(forType: .string) ?? ""
+        }
+        func undo() async throws {
+            editor.undoMarkdownTableEdit(redo: false)
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(view.string == original, "Joint undo \(view.string)")
+        }
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let live = mallocBytes() - initial
+        try press(124)
+        let bytes = mallocBytes()
+        let begin = DispatchTime.now().uptimeNanoseconds
+        try press(124)
+        try press(124)
+        let copied = try copy()
+        try await waitForMarkdownLayout(editor, view: view)
+        let typed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        let net = mallocBytes() - bytes
+        let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+            "typeMS": typed, "typeBytes": net, "copied": copied]
+        if baseline { return data }
+        try check(copied == "o\r\nH" && window.firstResponder !== view, "Entry [\(copied)] \(view.selectedRange())")
+        try press(123)
+        try press(123)
+        try check(window.firstResponder === view && view.selectedRange() == NSRange(location: 4, length: 1), "Return to Intro")
+        for _ in 0..<8 { try press(124) }
+        try check(try copy() == "o\r\nHead1\tH", "Across headers [\(try copy())]")
+        try press(51, [])
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == original.replacingOccurrences(of: "Intro", with: "Intr")
+            .replacingOccurrences(of: "Head1", with: "").replacingOccurrences(of: "Head2", with: "ead2"),
+                  "Delete before \(view.string)")
+        try await undo()
+        place(length - 2)
+        try press(123)
+        try press(123)
+        try check(try copy() == "India nine\r\nE", "Backward [\(try copy())]")
+        try press(123)
+        try press(123, [.control, .shift])
+        try check(try copy() == "eight\tIndia nine\r\nE", "Word [\(try copy())]")
+        try press(124, [.control, .shift])
+        try press(124)
+        try press(124)
+        try check(try copy() == "ndia nine\r\nE", "Retract [\(try copy())]")
+        try press(51, [])
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == original.replacingOccurrences(of: "India nine", with: "I").replacingOccurrences(of: "End", with: "nd"),
+                  "Delete after \(view.string)")
+        try await undo()
+        place(5)
+        try press(124, [])
+        try check(try focused().string == "Head1", "Body to header")
+        try focused().setSelectedRange(NSRange(location: 1, length: 0))
+        for _ in 0..<3 { try press(123) }
+        try check(try copy() == "o\r\nH", "Back to Intro [\(try copy())]")
+        board.clearContents()
+        board.setString("甲\n乙", forType: .string)
+        try check(try focused().readSelection(from: board, type: .string), "Body paste")
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == original.replacingOccurrences(of: "Intro", with: "Intr甲\r\n乙")
+            .replacingOccurrences(of: "Head1", with: "ead1") && window.firstResponder === view, "Paste \(view.string)")
+        try await undo()
+        place(length - 3)
+        try press(123, [])
+        try check(try focused().string == "India nine", "Body to last cell")
+        try focused().setSelectedRange(NSRange(location: 5, length: 0))
+        for _ in 0..<7 { try press(124) }
+        try check(try copy() == " nine\r\nE", "End copy [\(try copy())]")
+        let input = try focused()
+        input.insertText("X", replacementRange: input.selectedRange())
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string.contains("IndiaX |") && view.string.hasSuffix("\r\n\r\nnd") && window.firstResponder === input, "End edit \(view.string)")
+        try await undo()
+        let full = "o\r\nHead1\tHead2\tHead3\r\nGolf seven\tHotel eight\tIndia nine\r\nE"
+        for forward in [true, false] {
+            place(forward ? 4 : length - 2)
+            for _ in 0..<65 {
+                try press(forward ? 124 : 123)
+                if try copy() == full { break }
+            }
+            try check(try copy() == full, "Through \(forward) [\(try copy())]")
+            try press(51, [])
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(view.string == "Intrnd", "Whole-table deletion \(view.string)")
+            try await undo()
+        }
+        place(length - 3)
+        try press(123, [])
+        try focused().setSelectedRange(NSRange(location: 3, length: 0))
+        try press(125)
+        try check(try copy() == "ia nine\r\nEnd", "Vertical exit [\(try copy())]")
+        try press(126)
+        try check(try focused().selectedRange() == NSRange(location: 3, length: 0), "Vertical return \(try focused().selectedRange())")
+        for before in [true, false] {
+            let origin = before ? 5 : length - 1
+            place(origin)
+            let down: UInt16 = before ? 125 : 126, up: UInt16 = before ? 126 : 125
+            try press(down)
+            let entry = try copy()
+            try check(before ? entry.hasPrefix("\r\nHe") : entry == "India nine\r\nEn", "Vertical entry [\(entry)]")
+            try press(down)
+            try check(try copy() == (before ? "\r\nHead1\t" : "Hotel eight\tIndia nine\r\nEn"), "Next vertical [\(try copy())]")
+            try press(up)
+            try check(try copy() == entry, "Return to entry [\(try copy())]")
+            try press(up)
+            try check(window.firstResponder === view && view.selectedRange() == NSRange(location: origin, length: 0), "Return to body")
+        }
+        func point(_ text: NSTextView, _ index: Int) -> NSPoint {
+            let box = text.firstRect(forCharacterRange: NSRange(location: index, length: 0), actualRange: nil)
+            return window.convertPoint(fromScreen: NSPoint(x: box.minX + 0.5, y: box.midY))
+        }
+        func mouse(_ kind: NSEvent.EventType, _ point: NSPoint) throws -> NSEvent {
+            try need(NSEvent.mouseEvent(with: kind, location: point, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 3, clickCount: 1, pressure: 1), "Pointer")
+        }
+        place(5)
+        try press(124, [])
+        let field = try focused()
+        field.mouseDown(with: try mouse(.leftMouseDown, point(field, 1)))
+        field.mouseDragged(with: try mouse(.leftMouseDragged, point(view, 4)))
+        field.mouseUp(with: try mouse(.leftMouseUp, point(view, 4)))
+        try check(try copy() == "o\r\nH", "Drag to body [\(try copy())]")
+        try press(123, [])
+        try check(window.firstResponder === view, "Collapse drag")
+        let current = try need(views(editor).compactMap { $0 as? MarkdownNativeTable }.first, "Missing grid")
+        let restored = try need(views(current).compactMap { $0 as? NSTextView }.first, "Grid surface")
+        for through in [false, true] {
+            let from = point(view, 4)
+            let to = through ? point(view, length - 2) : point(restored, (restored.string as NSString).range(of: "Head1").location + 1)
+            NSApp.postEvent(try mouse(.leftMouseUp, to), atStart: true)
+            NSApp.postEvent(try mouse(.leftMouseDragged, to), atStart: true)
+            view.mouseDown(with: try mouse(.leftMouseDown, from))
+            try check(try copy() == (through ? full : "o\r\nH"), "Drag from prose [\(try copy())]")
+            try press(123, [])
+        }
+        return data
     }
 
     private static func cellKeys(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {

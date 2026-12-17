@@ -1199,6 +1199,15 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
                                                         sourceFont: textView.sourceFont, math: markdownMath)
             markdownPresentation = presentation
             textView.markdownHistory = presentation
+            presentation.applyBoundaryEdit = { [weak self] range, text, selection in
+                guard let self, textView.isEditable else { return false }
+                return textView.withSeparateUndoGroup(isolateEvent: true) {
+                    self.textView.replaceSourceRange(range, with: text, selection: selection, revealSelection: false)
+                }
+            }
+            presentation.restoreBodySelection = { [weak self] anchor, end in
+                self?.textView.restoreMarkdownSelection(anchor: anchor, end: end)
+            }
             presentation.captureTableSelection = { [weak self] in self?.captureMarkdownTableSelection() }
             presentation.applyRawTablePatch = { [weak self] start, source, localRange, replacement, selection in
                 let tableRange = NSRange(location: start, length: source.utf16.count)
@@ -1798,6 +1807,16 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         if hasAdditionalCarets, modifiers.contains(.shift), [123, 124, 125, 126].contains(event.keyCode) {
             clearAdditionalCarets()
         }
+        if let markdownHistory, (123...126).contains(event.keyCode), isEditable, !hasMarkedText(), !hasAdditionalCarets,
+           modifiers.isDisjoint(with: [.command, .option]) {
+            let selection = selectedRange()
+            let backwards = event.keyCode == 123 || event.keyCode == 126
+            let anchor = trackedSourceAnchor(for: selection) ?? (backwards ? NSMaxRange(selection) : selection.location)
+            let offset = anchor == selection.location ? NSMaxRange(selection) : selection.location
+            if (selection.length == 0 || modifiers.contains(.shift)),
+               markdownHistory.enterTable(key: event.keyCode, selecting: modifiers.contains(.shift),
+                                          anchor: anchor, offset: offset) { return }
+        }
         if usesTeXCompletion, isEditable, modifiers == .control, event.keyCode == 49, !hasMarkedText() {
             if !hasAdditionalCarets { complete(nil) }
             return
@@ -1880,7 +1899,11 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             let previous = selectedRange()
             let shiftAnchor = modifiers.contains(.shift) ? trackedSourceAnchor(for: previous) ?? previous.location : nil
             clearAdditionalCarets()
+            let dragAnchor = markdownHistory != nil && event.clickCount == 1 ? characterIndexForInsertion(at: point) : nil
             super.mouseDown(with: event)
+            if let dragAnchor, let up = NSApp.currentEvent, up.type == .leftMouseUp, up.window === window,
+               hypot(up.locationInWindow.x - event.locationInWindow.x, up.locationInWindow.y - event.locationInWindow.y) > 3,
+               markdownHistory?.dragIntoTable(anchor: dragAnchor, point: convert(up.locationInWindow, from: nil)) == true { return }
             snapMarkdownCaret()
             let current = selectedRange()
             if current.length > 0, current != previous || trackedSourceAnchor(for: current) == nil {
@@ -2026,6 +2049,15 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         let primary = selectedRange()
         let towardEnd = hasAdditionalCarets || trackedSourceAnchor(for: primary) == primary.location
         return towardEnd ? NSMaxRange(primary) : primary.location
+    }
+
+    func restoreMarkdownSelection(anchor: Int, end: Int) {
+        guard max(anchor, end) <= string.utf16.count else { return }
+        let range = NSRange(location: min(anchor, end), length: abs(end - anchor))
+        window?.makeFirstResponder(self)
+        setSelectedRange(range, affinity: end < anchor ? .upstream : .downstream, stillSelecting: false)
+        rememberSourceAnchor(anchor, in: range)
+        scrollRangeToVisible(NSRange(location: end, length: 0))
     }
 
     private func trackedSourceAnchor(for selection: NSRange) -> Int? {

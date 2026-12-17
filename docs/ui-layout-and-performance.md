@@ -3851,3 +3851,21 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 [首次实现](../tests/performance-baselines/macos-markdown-range-20261218/reparsed.json)为复制调用原生动态库重新解析整表，扩选并复制的中位数为 4.36 ms、1218624 B。直接读取已排版的单元格后，保留相同的文字和 HTML 断言，减少了约 1 MB 首次净堆。修改选区仍通过动态库校验。首次粘贴含粗体和竖线的 2 × 2 HTML 表格，至排版确认的中位数为 209.58 ms，净堆 1760416 B，包括解析 HTML、校验各格、生成新表和撤销记录。旧版没有对应的多格写入。
 
 两端的范围替换和 HTML 表格解析沿用 Windows `a6a468f2` 的 MarkdownTableRange.cs 与 MarkdownTableClipboard.cs。原生事件覆盖双向扩选、收回、跨行非矩形选区、输入法确认前后的文稿和撤销、合并单元格的纯文本回退、表头拖列、首列拖行和高行内从短文本开始拖选。测试通过命名剪贴板传入 HTML 和文本，不依赖外部应用。
+
+### 正文与表格的跨区域选择
+
+[AppKit 原生复测](../tests/TeXeed.Mac.Tests/markdown_newline_native/Probe.swift)使用 Windows `a6a468f2` 的 `CheckTableBoundaryAsync` 夹具。1100 × 760 窗口，CRLF，Intro 和 End 之间是三列表格。从 Intro 的 o 前开始按 Shift+右方向键。选中 o 后计时，再扩选两步，复制到命名剪贴板并等待排版确认。0.7.6（`40285ccd`）复制出 o 和三个换行，0.7.7 得到 o、CRLF 和 H。两版使用各自的发布运行库，一对预热后交替先后顺序。堆是 malloc 在用字节差，控件数包含可见 NSControl 和 NSTextView。
+
+[初测](../tests/performance-baselines/macos-markdown-boundary-20261218/initial.json)中旧版返回时表格可能尚未挂到窗口，控件数中位数为 1。复测在计时前等待表格实际可见，使用 `--cells --control boundary` 取[七对样本](../tests/performance-baselines/macos-markdown-boundary-20261218/boundary.json)。
+
+| 指标 | 0.7.6 中位数 | 0.7.7 中位数 | 配对差中位数 |
+| --- | ---: | ---: | ---: |
+| 首显（ms） | 202.68 | 206.67 | +5.19 |
+| 首显净堆（B） | 834576 | 515632 | +5952 |
+| 扩选及复制（ms） | 1.37 | 3.71 | +2.40 |
+| 扩选净堆（B） | 32768 | 111072 | +104640 |
+| 可见控件 | 2 | 3 | +1 |
+
+首次跨入表格会建立单元格输入框、切换焦点、排版活动格并标出正文选区。两版都先点击 Head1、按 Return 再从原处开始，使用 `--cells --control boundary-warm` 取[五对样本](../tests/performance-baselines/macos-markdown-boundary-20261218/warm.json)。复用输入框后，扩选与复制用时中位数 1.35 → 1.77 ms，净堆 33280 → 72128 B，配对差中位数分别为 +0.61 ms 和 +38848 B。活动输入框使可见控件仍增加一个。切换焦点和活动格排版仍需执行，首次构造的开销只在第一次进入发生。
+
+功能断言覆盖从正文和单元格双向进入、跨列按词收回、上下键横向位置、鼠标拖动、两侧分别覆盖、跨过整表后删除及一次撤销。复测正文与表格选区时保留了上一版的格内跨格、行列调整、输入法、段落、围栏和字节保存测试。

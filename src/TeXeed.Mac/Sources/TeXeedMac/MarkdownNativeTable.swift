@@ -51,6 +51,201 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private var pendingSizeNotification = false
     private var retryDrafts: [Address: String] = [:]
 
+    weak var body: NSTextView?
+    weak var presentation: MarkdownTextPresentation?
+    private var prose: MarkdownTableProse?
+    private var farProse: MarkdownTableProse?
+    private var verticalX: CGFloat?
+
+    private func verticalOffset(_ address: Address, up: Bool) -> Int {
+        guard let x = verticalX, let box = rect(for: address) else { return 0 }
+        let local = surface.convert(NSPoint(x: x, y: 0), from: nil).x
+        if local <= box.minX { return 0 }
+        if local >= box.maxX { return cell(at: address)?.editingText.utf16.count ?? 0 }
+        return hitOffset(address, NSPoint(x: local, y: up ? box.maxY - 6 : box.minY + 6))
+    }
+
+    private func verticalProse(_ side: MarkdownTableProse, up: Bool, entering: Bool) -> Bool {
+        guard let body, let window, let x = verticalX else { return false }
+        let caret = body.firstRect(forCharacterRange: NSRange(location: side.position, length: 0), actualRange: nil)
+        let y = window.convertPoint(fromScreen: caret.origin).y + caret.height * (entering ? 0.5 : up ? 1.5 : -0.5)
+        let point = body.convert(NSPoint(x: x, y: y), from: nil)
+        var target = body.characterIndexForInsertion(at: point)
+        if !entering && up != side.before {
+            let edge = body.firstRect(forCharacterRange: NSRange(location: side.edge, length: 0), actualRange: nil)
+            if abs(edge.midY - caret.midY) < 1 { return false }
+        }
+        if !entering && (up ? target >= side.position : target <= side.position) { target = side.limit }
+        side.move(to: target)
+        body.scrollRangeToVisible(NSRange(location: side.position, length: 0))
+        return true
+    }
+
+    private func adjacent(_ before: Bool, anchor: Int? = nil, entry: Int? = nil) -> MarkdownTableProse? {
+        guard let model, let body, let presentation else { return nil }
+        return MarkdownTableProse(view: body, table: model.range, blocks: presentation.atomicBlocks,
+                                  before: before, anchor: anchor, entry: entry)
+    }
+
+    private func edge(_ before: Bool) -> Address? {
+        guard let model, !model.rows.isEmpty, !model.columns.isEmpty else { return nil }
+        return before ? Address(row: 0, column: 0) : Address(row: model.rows.count - 1, column: model.columns.count - 1)
+    }
+
+    func enterFromBody(before: Bool, anchor: Int?, entry: Int, x: CGFloat?) -> Bool {
+        guard let destination = edge(before), window != nil else { return false }
+        let side = anchor == nil ? nil : adjacent(before, anchor: anchor, entry: entry)
+        if anchor != nil && side == nil { return false }
+        if active != destination && !activate(destination, selectAll: false) { return false }
+        clearSpan()
+        let count = input.string.utf16.count
+        var offset = before || side != nil ? 0 : count
+        verticalX = x
+        if x != nil { offset = verticalOffset(destination, up: !before) }
+        if let side {
+            // AppKit may still be displaying the raw drag range over the pipe rows.
+            body?.setSelectedRange(NSRange(location: side.position, length: 0))
+            prose = side
+            side.highlight()
+            select(to: destination, offset: offset, anchor: before ? 0 : count)
+        } else {
+            input.setSelectedRange(NSRange(location: min(offset, count), length: 0))
+        }
+        return true
+    }
+
+    func dragFromBody(before: Bool, anchor: Int, point: NSPoint) -> Bool {
+        guard let body, enterFromBody(before: before, anchor: anchor, entry: anchor, x: nil) else { return false }
+        let local = surface.convert(point, from: body)
+        let start = before ? 0 : input.string.utf16.count
+        gesture = .text(start)
+        trackPointer(local, finished: false)
+        gesture = nil
+        return true
+    }
+
+    private func leaveToBody(_ anchor: Int, _ position: Int) {
+        deactivate(returning: false)
+        presentation?.restoreBodySelection?(anchor, position)
+    }
+
+    private func releaseProse() {
+        prose?.clear()
+        farProse?.clear()
+        prose = nil
+        farProse = nil
+    }
+
+    private func extendOutside(before: Bool, anchor: Int, point: NSPoint? = nil) -> Bool {
+        guard let target = edge(before), let cell = cell(at: target) else { return false }
+        if let origin = prose, origin.fromBody && origin.before == before {
+            let position = point.flatMap { p in body?.characterIndexForInsertion(at: p) } ?? origin.entry
+            leaveToBody(origin.position, position)
+            return true
+        }
+        guard let side = adjacent(before) else { return false }
+        if prose?.fromBody == true {
+            farProse?.clear()
+            farProse = side
+        } else {
+            releaseProse()
+            prose = side
+        }
+        select(to: target, offset: before ? 0 : cell.editingText.utf16.count, anchor: anchor)
+        if let point, let body { side.move(to: body.characterIndexForInsertion(at: point)) }
+        else if verticalX != nil { _ = verticalProse(side, up: before, entering: true) }
+        return true
+    }
+
+    private func stepOutside(_ key: UInt16, flags: NSEvent.ModifierFlags) -> Bool {
+        guard let origin = prose else { return false }
+        let back = key == 123 || key == 126
+        if flags.isEmpty {
+            if origin.before == back { leaveToBody(origin.position, origin.position) }
+            else if let farProse { leaveToBody(farProse.position, farProse.position) }
+            else {
+                let destination = origin.fromBody ? span?.endCell : nil
+                let offset = origin.fromBody ? span?.offset ?? (origin.before ? NSMaxRange(input.selectedRange()) : input.selectedRange().location)
+                                            : span?.anchor ?? localAnchor ?? 0
+                clearSpan()
+                if let destination { activate(destination, selectAll: false) }
+                input.setSelectedRange(NSRange(location: min(offset, input.string.utf16.count), length: 0))
+            }
+            return true
+        }
+        guard flags == .shift || flags == [.control, .shift],
+              let moving = farProse ?? (origin.fromBody ? nil : origin) else { return false }
+        if key >= 125 {
+            if verticalProse(moving, up: back, entering: false) { return true }
+            moving.clear()
+            if farProse != nil { farProse = nil } else { prose = nil }
+            if let target = edge(moving.before) {
+                let anchor = span?.anchor ?? localAnchor ?? 0
+                select(to: target, offset: verticalOffset(target, up: back), anchor: anchor)
+            }
+            return true
+        }
+        if back != moving.before && moving.position == moving.edge {
+            moving.clear()
+            if farProse != nil { farProse = nil } else { prose = nil }
+        } else {
+            moving.step(back: back, word: flags.contains(.control))
+            body?.scrollRangeToVisible(NSRange(location: moving.position, length: 0))
+        }
+        return true
+    }
+
+    private func replaceBoundary(_ value: String, next: MarkdownCellEditor.Snapshot?) -> Bool {
+        guard let prose, let model, let presentation else { return false }
+        let source = prose.source
+        let start = model.start
+        let end = NSMaxRange(model.range)
+        guard end <= source.length, source.substring(with: model.range).utf16.elementsEqual(model.source.utf16) else { return false }
+        let insertion = value.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            .replacingOccurrences(of: "\n", with: model.source.contains("\r\n") ? "\r\n" : "\n")
+        let range: NSRange
+        let replacement: String
+        let caret: Int
+        var retained: MarkdownEditorLayout.Table?
+        if let farProse {
+            let lower = min(prose.position, farProse.position)
+            range = NSRange(location: lower, length: abs(prose.position - farProse.position))
+            replacement = insertion
+            caret = lower + insertion.utf16.count
+        } else if let next, prose.before {
+            let gap = NSRange(location: prose.edge, length: start - prose.edge)
+            let removeGap = insertion.isEmpty && prose.position == prose.limit && prose.limit == 0 &&
+                (gap.length == 2 && source.substring(with: gap) == "\n\n" ||
+                 gap.length == 4 && source.substring(with: gap) == "\r\n\r\n")
+            range = NSRange(location: prose.position, length: end - prose.position)
+            replacement = insertion + (removeGap ? "" : source.substring(with: gap)) + next.source
+            caret = prose.position + insertion.utf16.count
+        } else if let next {
+            var through = prose.position
+            if through > prose.edge && through < source.length {
+                let gap = source.substring(with: NSRange(location: through, length: min(4, source.length - through)))
+                if gap.hasPrefix("\r\n\r\n") { through += 4 }
+                else if gap.hasPrefix("\n\n") { through += 2 }
+            }
+            range = NSRange(location: start, length: through - start)
+            replacement = next.source + source.substring(with: NSRange(location: end, length: prose.edge - end))
+            caret = start + next.source.utf16.count
+            retained = next.table(at: start)
+        } else { return false }
+        guard presentation.replaceBoundary(range, expected: source, replacement: replacement, caret: caret, table: retained)
+        else { return false }
+        clearSpan(redraw: false)
+        if let retained, let next {
+            self.model = retained
+            active = nil
+            activate(Address(row: next.row, column: next.column), selectAll: false)
+            input.setSelectedRange(NSRange(location: min(next.caret ?? 0, input.string.utf16.count), length: 0))
+        } else {
+            presentation.restoreBodySelection?(caret, caret)
+        }
+        return true
+    }
+
     private struct Span {
         let anchor: Int
         let endCell: Address
@@ -73,6 +268,8 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
 
     fileprivate func clearSpan(redraw: Bool = true) {
         localAnchor = nil
+        releaseProse()
+        verticalX = nil
         guard span != nil else { return }
         span = nil
         if redraw { render() }
@@ -115,11 +312,13 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         let offset = span?.offset ?? (anchor == selection.location ? NSMaxRange(selection) : selection.location)
         guard offset <= text.length, anchor <= input.string.utf16.count else { return false }
         if !vertical && (back ? offset > 0 : offset < text.length) {
-            let unit = text.rangeOfComposedCharacterSequence(at: back ? offset - 1 : offset)
-            let next = word ? NSAttributedString(string: text as String).nextWord(from: offset, forward: !back)
-                            : (back ? unit.location : NSMaxRange(unit))
+            let next = MarkdownTableProse.step(text, offset, back: back, word: word)
             select(to: end, offset: next, anchor: anchor)
             return true
+        }
+        if vertical, verticalX == nil, let window {
+            let rect = input.firstRect(forCharacterRange: NSRange(location: min(offset, input.string.utf16.count), length: 0), actualRange: nil)
+            verticalX = window.convertPoint(fromScreen: rect.origin).x
         }
         if vertical && end == active && !input.onBoundaryLine(offset, up: back) {
             localAnchor = anchor
@@ -127,15 +326,13 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         }
         let next = index(end) + (back ? -1 : 1)
         let width = model.columns.count
-        guard (0..<(model.rows.count * width)).contains(next) else { return span != nil }
+        guard (0..<(model.rows.count * width)).contains(next) else {
+            return extendOutside(before: back, anchor: anchor) || span != nil
+        }
         let address = Address(row: next / width, column: next % width)
         let length = cell(at: address)?.editingText.utf16.count ?? 0
         select(to: address, offset: back ? length : 0, anchor: anchor)
-        if vertical, let box = rect(for: address), let origin = rect(for: active) {
-            let x = origin.midX < box.minX ? box.minX + 2 : box.maxX - 2
-            let point = NSPoint(x: x, y: back ? box.maxY - 5 : box.minY + 5)
-            select(to: address, offset: hitOffset(address, point), anchor: anchor)
-        }
+        if vertical { select(to: address, offset: verticalOffset(address, up: back), anchor: anchor) }
         return true
     }
 
@@ -192,7 +389,16 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         defer { if finished { self.gesture = nil } }
         switch gesture {
         case .text(let anchor):
-            guard !finished, let address = address(at: point) else { return }
+            guard !finished else { return }
+            guard let address = address(at: point) else {
+                if let body, point.y < 0 || point.y > surface.bounds.maxY {
+                    _ = extendOutside(before: point.y < 0, anchor: anchor, point: body.convert(point, from: surface))
+                }
+                return
+            }
+            if prose?.fromBody != true { releaseProse() }
+            farProse?.clear()
+            farProse = nil
             if address != active && span?.endCell != address { select(to: address, offset: 0, anchor: anchor) }
             select(to: address, offset: hitOffset(address, point), anchor: anchor)
         case let .reorder(from, column, start):
@@ -239,8 +445,10 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     fileprivate func selected(_ operation: MarkdownCellEditor.RangeOperation, value: String = "") -> Bool {
         guard let model, case let .native(editor) = editingMode, let range = selectionRange() else { return false }
         do {
+            if farProse != nil { return replaceBoundary(value, next: nil) }
             guard let next = try editor.editRange(model.source, first: range.first, start: range.start, last: range.last,
-                                                  end: range.end, operation: operation, value: value) else { return false }
+                                                  end: range.end, operation: operation, value: prose?.before == true ? "" : value) else { return false }
+            if prose != nil { return replaceBoundary(value, next: next) }
             install(next, previous: model, moving: false, firstColumn: false)
             return true
         } catch {
@@ -249,24 +457,35 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         }
     }
 
-    fileprivate var hasSpan: Bool { span != nil }
+    fileprivate var hasSpan: Bool { span != nil || prose != nil }
+
+    private var compositionOffset = 0
+    fileprivate func captureCompositionOffset() {
+        let selection = input.selectedRange()
+        compositionOffset = localAnchor == selection.location ? NSMaxRange(selection) : selection.location
+    }
 
     fileprivate func restoreCompositionAnchor() {
-        guard let span, let active, let cell = cell(at: active) else { return }
+        guard let active, let cell = cell(at: active) else { return }
         setInput(cell.editingText, preservingSelection: false)
-        select(to: span.endCell, offset: span.offset, anchor: span.anchor)
+        if let span { select(to: span.endCell, offset: span.offset, anchor: span.anchor) }
+        else if let prose {
+            let anchor = localAnchor ?? 0
+            let offset = prose.fromBody ? compositionOffset : (prose.before ? 0 : cell.editingText.utf16.count)
+            select(to: active, offset: offset, anchor: anchor)
+        }
     }
 
     fileprivate func selectEndpoint() {
-        guard let span else { return }
+        guard let span else { clearSpan(); return }
         activate(span.endCell, selectAll: true)
     }
 
     func pasteCells(from board: NSPasteboard) -> Bool {
-        if let html = board.string(forType: .html), html.utf16.count <= 4_000_000,
+        if prose == nil, let html = board.string(forType: .html), html.utf16.count <= 4_000_000,
            html.range(of: "<table", options: .caseInsensitive) != nil,
            selected(.pasteHTML, value: html) { return true }
-        if span != nil, let text = board.string(forType: .string) {
+        if hasSpan, let text = board.string(forType: .string) {
             _ = selected(.replace, value: text)
             return true
         }
@@ -274,11 +493,11 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     }
 
     func copyCells(to board: NSPasteboard) -> Bool {
-        guard span != nil, let model, let range = selectionRange() else { return false }
+        guard hasSpan, let model, let range = selectionRange() else { return false }
         // Read the same unescaped fields as SelectedContent, without reparsing for a read-only copy.
         let width = model.columns.count
-        let rectangular = range.first / width == range.last / width ||
-            (range.first % width == 0 && range.last % width == width - 1)
+        let rectangular = prose == nil && (range.first / width == range.last / width ||
+            (range.first % width == 0 && range.last % width == width - 1))
         var text = ""
         var html = "<html><body><table><tr>"
         for i in range.first...range.last {
@@ -298,6 +517,9 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                 html += "<td>\(escaped)</td>"
             }
         }
+        for side in [prose, farProse].compactMap({ $0 }) {
+            text = side.before ? side.text + "\r\n" + text : text + "\r\n" + side.text
+        }
         board.clearContents()
         guard board.setString(text, forType: .string) else { return false }
         if rectangular { board.setString(html + "</tr></table></body></html>", forType: .html) }
@@ -307,10 +529,17 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     fileprivate func rangeKey(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection([.shift, .control, .option, .command])
         let key = event.keyCode
+        if key < 125 || key > 126 || flags != .shift { verticalX = nil }
+        if (123...126).contains(key), stepOutside(key, flags: flags) { return true }
         if (123...126).contains(key), flags == .shift || flags == [.shift, .control] {
             return extend(key, word: flags.contains(.control))
         }
-        localAnchor = nil
+        if hasSpan && (key == 51 || key == 117) {
+            _ = selected(.replace)
+            return true
+        }
+        if key == 48 || key == 36 || key == 53 || key == 76 { clearSpan() }
+        if !hasSpan { localAnchor = nil }
         guard let span, let active else { return false }
         if (123...126).contains(key), flags.isEmpty {
             let takeEnd = (key == 123 || key == 126) == (index(span.endCell) < index(active))
@@ -319,11 +548,6 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             input.setSelectedRange(NSRange(location: takeEnd ? span.offset : span.anchor, length: 0))
             return true
         }
-        if key == 51 || key == 117 {
-            _ = selected(.replace)
-            return true
-        }
-        if key == 48 || key == 36 || key == 53 || key == 76 { clearSpan() }
         return false
     }
 
@@ -538,7 +762,9 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         let distance = control || key < 125 ? 1 : columns
         let next = active.row * columns + active.column + (backwards ? -distance : distance)
         guard (0..<(columns * model.rows.count)).contains(next) else {
-            deactivate(returning: true, before: backwards)
+            if let side = adjacent(backwards) {
+                leaveToBody(side.edge, side.edge)
+            } else { deactivate(returning: true, before: backwards) }
             return
         }
         if activate(Address(row: next / columns, column: next % columns), selectAll: false), !backwards {
@@ -594,7 +820,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
 
     private func cellMenu() -> NSMenu {
         let menu = TeXeedTextContextMenu.editing(input)
-        if span != nil { menu.items.prefix(2).forEach { $0.isEnabled = true } }
+        if hasSpan { menu.items.prefix(2).forEach { $0.isEnabled = true } }
         guard case .native = editingMode, let active, let model else { return menu }
         let commands = NSMenu(title: "表格")
         commands.autoenablesItems = false
@@ -1196,6 +1422,7 @@ private final class MarkdownNativeCellInput: NSTextView {
             super.setMarkedText(value, selectedRange: selectedRange, replacementRange: replacementRange)
             return
         }
+        if !hasMarkedText() { owner?.captureCompositionOffset() }
         confirmingComposition = true
         defer { confirmingComposition = false }
         super.setMarkedText(value, selectedRange: selectedRange, replacementRange: replacementRange)

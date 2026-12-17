@@ -1,0 +1,108 @@
+import AppKit
+
+/// A body endpoint uses document UTF-16 positions. Cell endpoints stay in editable field coordinates.
+@MainActor
+final class MarkdownTableProse {
+    let source: NSString
+    let before: Bool
+    let edge: Int
+    let limit: Int
+    let fromBody: Bool
+    let entry: Int
+    var position: Int
+    private weak var manager: NSLayoutManager?
+    private var painted: NSRange?
+
+    init?(view: NSTextView, table: NSRange, blocks: [MarkdownEditorLayout.Block], before: Bool,
+          anchor: Int? = nil, entry: Int? = nil) {
+        let text = view.string as NSString
+        let boundary = before ? table.location : NSMaxRange(table)
+        guard boundary <= text.length else { return nil }
+        var cursor = boundary
+        while before ? cursor > 0 : cursor < text.length {
+            let c = text.character(at: before ? cursor - 1 : cursor)
+            if c != 13 && c != 10 { break }
+            cursor += before ? -1 : 1
+        }
+        let limit = before
+            ? blocks.last(where: { NSMaxRange($0.range) <= boundary }).map { NSMaxRange($0.range) } ?? 0
+            : blocks.first(where: { $0.start >= boundary })?.start ?? text.length
+        guard before ? cursor > limit : cursor < limit else { return nil }
+        var outer = limit
+        while outer != cursor {
+            let c = text.character(at: before ? outer : outer - 1)
+            if c != 13 && c != 10 { break }
+            outer += before ? 1 : -1
+        }
+        let line = text.lineRange(for: NSRange(location: cursor, length: 0))
+        let content = text.substring(with: line)
+        let prefix = content.range(of: #"^[ \t]*(?:>[ \t]?)*(?:(?:[-+*]|[0-9]+[.)])[ \t]+(?:\[[xX ]\][ \t]+)?)?"#, options: .regularExpression)
+        if let prefix {
+            let count = content[prefix].utf16.count
+            if count > 0 {
+                if before { outer = line.location + count }
+                else { cursor += count }
+            }
+        }
+        let point = anchor ?? cursor
+        guard (min(outer, cursor)...max(outer, cursor)).contains(point), before ? outer < cursor : outer > cursor else { return nil }
+        self.source = text
+        self.manager = view.layoutManager
+        self.before = before
+        self.limit = outer
+        self.edge = cursor
+        self.position = point
+        self.entry = entry ?? cursor
+        self.fromBody = anchor != nil
+    }
+
+    var selection: NSRange { NSRange(location: min(position, edge), length: abs(position - edge)) }
+    var text: String { source.substring(with: selection) }
+
+    func move(to target: Int) {
+        position = min(max(target, min(edge, limit)), max(edge, limit))
+        highlight()
+    }
+
+    func step(back: Bool, word: Bool) {
+        guard back ? position > 0 : position < source.length else { return }
+        var next = Self.step(source, position, back: back, word: word)
+        while next != limit && next != edge && (back ? next > 0 : next < source.length) {
+            let c = source.character(at: back ? next - 1 : next)
+            if c != 10 && c != 13 { break }
+            next += back ? -1 : 1
+        }
+        move(to: next)
+    }
+
+    static func step(_ text: NSString, _ position: Int, back: Bool, word: Bool) -> Int {
+        let unit = text.rangeOfComposedCharacterSequence(at: back ? position - 1 : position)
+        if !word { return back ? unit.location : NSMaxRange(unit) }
+        var offset = position
+        if back {
+            while offset > 0 && [9, 32].contains(text.character(at: offset - 1)) { offset -= 1 }
+            if offset == 0 { return 0 }
+        }
+        let line = text.lineRange(for: NSRange(location: back ? offset - 1 : offset, length: 0))
+        let content = NSAttributedString(string: text.substring(with: line))
+        var next = line.location + content.nextWord(from: offset - line.location, forward: !back)
+        if !back {
+            while next < text.length && [9, 32].contains(text.character(at: next)) { next += 1 }
+        }
+        return next
+    }
+
+    func highlight() {
+        clear()
+        guard let manager, selection.length > 0, NSMaxRange(selection) <= manager.textStorage?.length ?? 0 else { return }
+        manager.addTemporaryAttribute(.backgroundColor, value: NSColor.selectedTextBackgroundColor, forCharacterRange: selection)
+        painted = selection
+    }
+
+    func clear() {
+        if let painted, let manager, NSMaxRange(painted) <= manager.textStorage?.length ?? 0 {
+            manager.removeTemporaryAttribute(.backgroundColor, forCharacterRange: painted)
+        }
+        painted = nil
+    }
+}
