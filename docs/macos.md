@@ -714,6 +714,12 @@ Markdown 行内公式使用 `$…$`、`$$…$$`、`\(…\)` 或 `\[…\]`。美�
 
 粘贴到行内公式或反引号代码内部时，去除整段内容首尾的回车和换行，保留空格与内部换行，换行符沿用所在文稿。选区触及定界符时沿用普通粘贴。跨行代码保留同一对反引号，引用及列表的续行标记按所在容器排版。 [原生测试](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) 使用 `--cells --control math`。
 
+本地图片按原尺寸等比缩小到正文栏宽。行内图片左侧留 2 点、右侧留 4 点，列表和引用按续行宽度排版。单击图片选中替代文字，源码下方保留图片，改名只改文稿。⌘ 单击链接包裹的图片可跳转到同文档的简单标题锚点。图片未能加载时保留文字提示和原始路径。
+
+在行内图片左侧按 → 越过一张，按 Shift+→ 选中完整引用。配合 Option 或 Control 可移动、选中或向前删除连续的图片和中间的标点与空白。反向扩选可缩回。单按向前删除键（Fn+Delete）只删除开头的感叹号，在右侧按退格只删末尾右括号。从右边首次按 ← 显示图片源码，再按可编辑路径。
+
+从相邻普通段落用方向键进入独立图片时选中替代文字。Shift 加左右方向键选中段间分隔，Shift 加上下方向键跨图选择，尽量保持水平位置。段末向前删除、段首退格可把独立图片并入当前段。配合 Option 或 Control 向前删除时移除图片引用并接上下文，原图文件保留。切换到源码后没有编辑时，返回就地编辑直接恢复已验证的排版和表格编辑能力。 [图片回放](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) 使用 `--cells --control pictures`。
+
 独立 Markdown 的「项目文件」显示文稿所在目录并随磁盘变化更新。从树中点开文件后，键盘焦点留在树中。用「文件 → 打开」加入同目录的 Markdown 后，焦点进入编辑器。两种方式都保留已开的标签及草稿。⌘S 保存活动标签，其他未保存的草稿仍可继续编辑。 [Mac 原生复测](../tests/TeXeed.Mac.Tests/markdown_project_workspace_native/run.py) · [Windows 同夹具](../tests/performance-baselines/macos-markdown-project-workspace-20261206/windows-2235abb.json)
 
 源码的「编辑」菜单、右键菜单和 ⌘Z／⌘⇧Z 共用当前文件的撤销与重做记录。切到另一文件再回来，仍可继续本文件的撤销和重做。Markdown 原位表格也沿用所属文档的撤销与重做记录。 [原生复测，使用 --source-undo](../tests/TeXeed.Mac.Tests/markdown_project_workspace_native/run.py)

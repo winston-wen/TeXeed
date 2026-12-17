@@ -42,8 +42,16 @@ def build(source, folder, jobs):
     delegate.write_text(content)
     presentation = copies / "MarkdownTextPresentation.swift"
     tip = "(tipBounds, tip?.pieces.count ?? 0)" if "private var tipBounds" in presentation.read_text() else "(.zero, 0)"
+    preview = "previewFrame()" if "private func previewFrame()" in presentation.read_text() else "nil"
     presentation.write_text(presentation.read_text() + """
 @MainActor extension MarkdownTextPresentation {
+    var probePreview: NSRect? { """ + preview + """ }
+    var probePictures: [NSRect] {
+        objects.keys.sorted().compactMap { start in
+            guard let object = objects[start], case .image = object.content else { return nil }
+            return objectFrame(from: start, bounds: object.bounds)
+        }
+    }
     var probeTip: (NSRect, Int) { """ + tip + """ }
     var probeMathFrames: [NSRect] {
         objects.keys.sorted().compactMap { start in
@@ -64,6 +72,8 @@ def build(source, folder, jobs):
 @MainActor extension SourceEditor {
     static let menuBoard = NSPasteboard.withUniqueName()
     var probeMarkdownLayoutReady: Bool { activeDocument.markdownPresentation?.verifiedLayout != nil }
+    var probePreview: NSRect? { activeDocument.markdownPresentation?.probePreview }
+    var probePictures: [NSRect] { activeDocument.markdownPresentation?.probePictures ?? [] }
     var probeTip: (NSRect, Int) { activeDocument.markdownPresentation?.probeTip ?? (.zero, 0) }
     var probeMathFrames: [NSRect] { activeDocument.markdownPresentation?.probeMathFrames ?? [] }
     var probeInlineKinds: [String] { activeDocument.markdownPresentation?.verifiedLayout?.inlines.map { String(describing: $0.kind) } ?? [] }
@@ -95,7 +105,7 @@ def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False,
     if indent_only:
         flags.append("--indent-only")
     result = subprocess.run([binary, source, "--before" if baseline else "--candidate", *flags], capture_output=True,
-                            text=True, env=env, timeout=90 if control in ("split", "math", "math-line") else 25)
+                            text=True, env=env, timeout=90 if control in ("split", "math", "math-line", "pictures", "pictures-small") else 25)
     (directory / "probe.log").write_text(result.stdout + result.stderr, encoding="utf-8")
     if result.returncode:
         raise RuntimeError(result.stderr or result.stdout)
@@ -132,7 +142,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line"])
+    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "pictures", "pictures-small"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -191,9 +201,11 @@ def main():
         if old:
             data["measures"] = {}
             metrics = ["milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"]
+            if args.control in ("pictures", "pictures-small"):
+                metrics.extend(["resizeMS", "immediateMS", "switchSyncMS", "switchMS", "switchBytes", "firstFrame"])
             if args.control:
                 data["control"] = args.control
-                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line"):
+                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "pictures", "pictures-small"):
                     metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))

@@ -47,6 +47,7 @@ import Darwin
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
         let menus = NSApp.mainMenu
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--pictures") }) { return try await pictureInput(baseline: baseline) }
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
@@ -878,6 +879,245 @@ import Darwin
         try check(view.string == original.replacingOccurrences(of: "纸笔", with: "纸<br />墨笔"), "Exit \(view.string)")
         try check(tableText.string.contains("纸↵\u{2028}墨笔") && tableText.string.filter { $0 == "↵" }.count == 2,
                   "Table preview \(tableText.string)")
+        return data
+    }
+
+    private static func pictureInput(baseline: Bool) async throws -> [String: Any] {
+        let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+        let window = MarkdownProbeWindow(contentRect: NSRect(x: -4300, y: 50, width: 820, height: 730),
+                                         styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let editor = SourceEditor(frame: window.contentLayoutRect)
+        window.contentView = editor
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        func fixture(_ name: String, width: Int) throws -> Data {
+            let bitmap = try need(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: 60,
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                bytesPerRow: width * 4, bitsPerPixel: 32), "Fixture bitmap")
+            for y in 0..<60 {
+                for x in 0..<width {
+                    let p = bitmap.bitmapData!.advanced(by: (y * width + x) * 4)
+                    p[0] = 25; p[1] = UInt8(80 + x * 100 / width); p[2] = 170; p[3] = 255
+                }
+            }
+            let data = try need(bitmap.representation(using: .png, properties: [:]), "PNG")
+            try data.write(to: folder.appendingPathComponent(name))
+            return data
+        }
+        let pixels = try fixture("key.png", width: 180)
+        let small = CommandLine.arguments.contains("--pictures-small")
+        let line = try fixture("line.png", width: small ? 180 : 536)
+        var serial = 0
+        func open(_ text: String, _ position: Int) async throws -> NSTextView {
+            serial += 1
+            editor.openDocument(path: folder.appendingPathComponent("case\(serial).md").path, text: text)
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "No image editor")
+            window.makeFirstResponder(view)
+            view.setSelectedRange(NSRange(location: position, length: 0))
+            try await waitForMarkdownLayout(editor, view: view)
+            return view
+        }
+        func capture(_ view: NSTextView, _ name: String) throws {
+            let rect = view.visibleRect
+            let bitmap = try need(view.bitmapImageRepForCachingDisplay(in: rect), "No picture bitmap")
+            view.cacheDisplay(in: rect, to: bitmap)
+            try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(name + ".png"))
+        }
+        func click(_ view: NSTextView, _ frame: NSRect, command: Bool = false) throws {
+            let point = view.convert(NSPoint(x: frame.midX, y: frame.midY), to: nil)
+            view.mouseDown(with: try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point,
+                modifierFlags: command ? .command : [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 1, clickCount: 1, pressure: 1), "Click picture"))
+        }
+        let img = "![进度图](line.png)"
+        let original = "开头\n\n甲\(img)乙\n\n- 列表 \(img) 末尾\n\n前文 [\(img)](#说明) 后文\n\n# 说明\n\n结束。"
+        let initial = mallocBytes()
+        let start = DispatchTime.now().uptimeNanoseconds
+        let view = try await open(original, 0)
+        let frames = editor.probePictures
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let live = mallocBytes() - initial
+        try check(frames.count == 3, "Expected three images, got \(frames)")
+        if !baseline { try check(frames.allSatisfy { abs($0.width - (small ? 186 : 542)) <= 1 }, "Natural size \(frames)") }
+        let measure = CommandLine.arguments.contains("--measure")
+        if !measure { try capture(view, "wide") }
+        let bytes = mallocBytes()
+        let begin = DispatchTime.now().uptimeNanoseconds
+        window.setContentSize(NSSize(width: 470, height: 730))
+        editor.layoutSubtreeIfNeeded()
+        let narrow = editor.probePictures
+        try check(narrow.count == 3, "Missing narrow images")
+        let resize = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        try click(view, narrow[0])
+        let immediate = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        let selection = view.selectedRange()
+        if !baseline { try check(selection == (original as NSString).range(of: "进度图"), "Picture label \(selection)") }
+        view.insertText("更新", replacementRange: selection)
+        try await waitForMarkdownLayout(editor, view: view)
+        let typed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        let net = mallocBytes() - bytes
+        let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        var data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+            "resizeMS": resize, "typeMS": typed, "immediateMS": immediate, "typeBytes": net, "source": view.string,
+            "wide": frames.map(\.width), "narrow": narrow.map(\.width)]
+        if !baseline {
+            try check(exact(view.string, (original as NSString).replacingCharacters(in: selection, with: "更新")), "Picture label replace")
+            let sizeOK = small ? narrow.allSatisfy { abs($0.width - 186) < 1 } :
+                narrow[0].width > 340 && abs(narrow[0].width - narrow[1].width - 36) < 1
+            try check(sizeOK && narrow.allSatisfy {
+                abs(($0.width - 6) * 60 / (small ? 180 : 536) - $0.height) < 1 && $0.maxX <= view.visibleRect.maxX
+            }, "Image limits \(narrow)")
+            if !measure { try capture(view, "editing") }
+            try check(editor.probePreview != nil, "No retained picture")
+        }
+        view.undoManager?.undo()
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == original, "Picture undo")
+        view.setSelectedRange(NSRange(location: 0, length: 0))
+        let heap = mallocBytes()
+        let toggle = DispatchTime.now().uptimeNanoseconds
+        editor.toggleMarkdownPresentation()
+        editor.toggleMarkdownPresentation()
+        let firstFrame = editor.probePictures.count
+        data["firstFrame"] = firstFrame
+        data["switchSyncMS"] = Double(DispatchTime.now().uptimeNanoseconds - toggle) / 1_000_000
+        if !baseline { try check(firstFrame == 3, "Pictures missing on return") }
+        _ = try await until("three restored pictures") { editor.probePictures.count == 3 ? true : nil }
+        data["switchMS"] = Double(DispatchTime.now().uptimeNanoseconds - toggle) / 1_000_000
+        data["switchBytes"] = mallocBytes() - heap
+        if measure || baseline { return data }
+        try capture(view, "narrow")
+        for width in [623, 748, 820] {
+            window.setContentSize(NSSize(width: CGFloat(width), height: 730))
+            editor.layoutSubtreeIfNeeded()
+            let boxes = editor.probePictures
+            try check(boxes.count == 3 && boxes.allSatisfy { $0.maxX <= view.visibleRect.maxX + 0.5 }, "Edge \(width): \(boxes)")
+        }
+        try click(view, editor.probePictures[2], command: true)
+        try check(view.selectedRange().location == (original as NSString).range(of: "# 说明").location, "Local image link")
+        let a = "![甲图](key.png)", b = "![乙图](key.png)"
+        func send(_ target: NSTextView, _ keys: String) throws {
+            for k in keys {
+                let code: UInt16 = switch k {
+                case "←", "L", "l", "<": 123
+                case "→", "R", "r", ">": 124
+                case "↑", "U": 126
+                case "↓", "D": 125
+                case "B", "b": 51
+                default: 117
+                }
+                let text = code == 51 ? "\u{7f}" : code == 117 ? "\u{f728}" : String(UnicodeScalar([123:0xf702,124:0xf703,125:0xf701,126:0xf700][Int(code)]!)!)
+                var mods: NSEvent.ModifierFlags = []
+                if "LRUD<>".contains(k) { mods.insert(.shift) }
+                if "lr<>BX".contains(k) { mods.insert(.control) }
+                target.keyDown(with: try key(code, text, modifiers: mods, window: window))
+            }
+        }
+        func run(_ input: String, _ keys: String, _ expected: String, _ selected: String = "", reverse: String = "") async throws {
+            let source = input.replacingOccurrences(of: "|", with: "")
+            let start = (input as NSString).range(of: "|").location
+            let target = try await open(source, start)
+            try check(!editor.probePictures.isEmpty || editor.probePreview != nil, "Setup \(input)")
+            try send(target, keys)
+            let sel = target.selectedRange()
+            let actual = (target.string as NSString).substring(with: sel)
+            try check(exact(actual, selected), "Selected \(input) \(keys) got \(actual.debugDescription) wanted \(selected.debugDescription)")
+            if selected == a || selected == a+b {
+                board.clearContents()
+                let copied = target.writeSelection(to: board, types: target.writablePasteboardTypes)
+                try check(board.string(forType: .string) == selected, "Copy \(keys) \(copied) \(String(describing: board.string(forType: .string)))")
+                if source == "甲" + a + b + "乙" && (keys == "R" || keys == "RR") {
+                    try check(editor.probePictures.count == 2, "Selection hid an image")
+                    try capture(target, "selected-" + keys)
+                }
+            }
+            if !reverse.isEmpty {
+                try send(target, reverse)
+                try check(target.selectedRange() == NSRange(location: start, length: 0), "Reverse \(input) \(keys)")
+                try send(target, keys)
+            }
+            let deleted = !exact(target.string, source)
+            target.insertText("Z", replacementRange: target.selectedRange())
+            try check(exact(target.string, expected) && target.selectedRange().location == (expected as NSString).range(of: "Z").location + 1,
+                      "Input \(input) \(keys) got \(target.string.debugDescription) wanted \(expected.debugDescription)")
+            target.undoManager?.undo()
+            if deleted { target.undoManager?.undo() }
+            try check(exact(target.string, source), "Undo \(input) \(keys) got \(target.string)")
+            target.undoManager?.redo()
+            if deleted { target.undoManager?.redo() }
+            try check(exact(target.string, expected), "Redo \(input) \(keys)")
+        }
+        for gap in ["", " ", "  ", "，", "-", "和", "a", "1"] {
+            let pair = a + gap + b
+            let rest = ["和", "a", "1"].contains(gap) ? gap + b : ""
+            try await run("甲|" + pair + "乙", "X", "甲Z" + rest + "乙")
+            try await run("甲|" + pair + "乙", ">", "甲Z" + rest + "乙", rest.isEmpty ? pair : a)
+            try await run("甲|" + pair + "乙", "><", "甲Z" + pair + "乙")
+        }
+        let front = "甲|" + a + b + "乙", back = "甲" + a + b + "|乙"
+        let after = "甲" + a + b + "Z乙"
+        try await run(front, "R", "甲Z" + b + "乙", a)
+        try await run(front, "RR", "甲Z乙", a+b)
+        try await run(front, ">L", "甲Z" + b + "乙", a)
+        try await run(front, "RL", "甲Z" + a+b + "乙")
+        try await run(front, "→", "甲" + a + "Z" + b + "乙")
+        for k in ["r", ">→"] { try await run(front, k, after) }
+        try await run(front, ">←", "甲Z" + a+b + "乙")
+        for k in ["L", "<>", "B", "←→"] { try await run(back, k, after) }
+        for k in ["←←", "l"] { try await run(back, k, "甲" + a + b.dropLast() + "Z)乙") }
+        try await run(back, "b", "甲" + a + b.dropLast() + "Z乙")
+        try await run(front, "x", "甲Z" + a.dropFirst() + b + "乙")
+        try await run("甲![甲|图](key.png)乙", "R", "甲![甲Z](key.png)乙", "图")
+        try await run("甲![甲图](key.|png)乙", "R", "甲![甲图](key.Zng)乙", "p")
+        for prefix in ["> 甲", "- 甲", "开头\r\n\r\n甲"] {
+            try await run(prefix + "|" + a + "乙", "R", prefix + "Z乙", a)
+        }
+        for suffix in ["[链接](note.md)", "$x$"] { try await run("甲|" + a + suffix, ">", "甲Z" + suffix, a) }
+        try await run("甲|" + a + "乙\n\n后文", "R>r", "甲" + a + "乙\n\nZ后文")
+        try await run("甲|" + a + "乙\r\n\r\n后文", "RR→", "甲" + a + "乙Z\r\n\r\n后文")
+        let left = "文甲乙丙丁戊己", right = "另甲乙丙丁戊己庚辛壬癸"
+        for gap in ["\r\n\r\n", "\n\n"] {
+            let l = left + gap, r = gap + right
+            try await run(left + "|" + gap + a + r, "x", left + "Z" + a + r)
+            for k in ["b", "B"] { try await run(l + a + gap + "|" + right, k, l + a + "Z" + right) }
+            for k in ["→", "r", "↓"] { try await run(left + "|" + gap + a + r, k, l + "![Z](key.png)" + r, "甲图") }
+            for k in ["←", "l", "↑"] { try await run(l + a + gap + "|" + right, k, l + "![Z](key.png)" + r, "甲图") }
+            try await run(left + "|" + gap + a + r, "R", left + "Z" + a + r, gap, reverse: "L")
+            try await run(l + a + gap + "|" + right, "L", l + a + "Z" + right, gap, reverse: "R")
+            for x in [0, 2, 4] {
+                let head = String(left.prefix(x)), tail = String(right.dropFirst(x))
+                let selected = String(left.dropFirst(x)) + gap + a + gap + String(right.prefix(x))
+                try await run(head + "|" + left.dropFirst(x) + gap + a + r, "D", head + "Z" + tail, selected, reverse: "U")
+                try await run(l + a + gap + right.prefix(x) + "|" + tail, "U", head + "Z" + tail, selected, reverse: "D")
+            }
+            for (tail, content) in [("", ""), ("## 标题 **重**", "标题 **重**"), ("- 项目", "项目"), ("1. 有序", "有序"),
+                                    ("- [ ] 任务", "任务"), ("> 引用", "引用"), (b,b)] {
+                try await run(left + "|" + gap + a + (tail.isEmpty ? "" : gap + tail), "X", left + "Z" + content)
+            }
+            for alt in ["", "图[甲]乙"] {
+                try await run(left + "|" + gap + "![\(alt)](key.png)" + r, "→", l + "![Z](key.png)" + r, alt)
+            }
+        }
+        let lead = String(repeating: "这是一个很长的段落。\r\n\r\n", count: 1500) + "结尾\r\n\r\n之前正文"
+        let end = "\r\n\r\n后续正文"
+        let long = try await open(lead + "\r\n\r\n" + a + end, lead.utf16.count)
+        long.scrollRangeToVisible(long.selectedRange())
+        try send(long, "x")
+        long.insertText("Z", replacementRange: long.selectedRange())
+        try await waitForMarkdownLayout(editor, view: long)
+        let box = try need(editor.probePictures.first, "Missing joined image")
+        let caret = long.convert(window.convertFromScreen(long.firstRect(forCharacterRange: long.selectedRange(), actualRange: nil)), from: nil)
+        try check(long.string == lead + "Z" + a + end && abs(caret.midY - box.midY) < 5 &&
+                  box.midY > long.visibleRect.minY + 10 && box.midY < long.visibleRect.maxY - 10,
+                  "Image at bottom \(box) caret \(caret) in \(long.visibleRect)")
+        long.insertText("甲乙", replacementRange: long.selectedRange())
+        try await waitForMarkdownLayout(editor, view: long)
+        try capture(long, "bottom")
+        try click(long, try need(editor.probePictures.first, "Image after typing"))
+        try check(long.selectedRange() == NSRange(location: lead.utf16.count + 5, length: 2), "Label after join \(long.selectedRange())")
+        let saved = try Data(contentsOf: folder.appendingPathComponent("key.png"))
+        let savedLine = try Data(contentsOf: folder.appendingPathComponent("line.png"))
+        try check(saved == pixels && savedLine == line, "Image file changed")
         return data
     }
 

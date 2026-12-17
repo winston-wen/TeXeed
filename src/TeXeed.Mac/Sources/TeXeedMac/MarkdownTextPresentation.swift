@@ -127,7 +127,7 @@ struct MarkdownEditorLayout: Decodable {
             return nil
         }
         let adjustedInlines = inlines.compactMap { item -> Inline? in
-            guard let range = adjust(item.range, keepOverlaps: !item.isReplacement) else { return nil }
+            guard let range = adjust(item.range, keepOverlaps: !item.isReplacement || item.kind == .image) else { return nil }
             let reveal = item.revealStart < 0 ? nil : adjust(NSRange(location: item.revealStart, length: item.revealLength), keepOverlaps: true)
             return Inline(start: range.location, length: range.length, kind: item.kind, value: item.value,
                           revealStart: reveal?.location ?? -1, revealLength: reveal?.length ?? 0)
@@ -181,6 +181,24 @@ struct MarkdownEditorLayout: Decodable {
     private var layout: MarkdownEditorLayout? {
         didSet {
             codeCharacters.removeAll()
+            pictureIndents.removeAll(keepingCapacity: true)
+            if let layout {
+                // The bridge returns both sequences in source order. Walk container
+                // boundaries only when a picture needs a continuation indent.
+                var cursor = 0
+                var ends = [Int]()
+                for item in layout.inlines where item.kind == .image {
+                    ends.removeAll { $0 <= item.start }
+                    while cursor < layout.blocks.count && layout.blocks[cursor].start <= item.start {
+                        let block = layout.blocks[cursor]
+                        if (block.kind == .listItem || block.kind == .quote) && NSMaxRange(block.range) > item.start {
+                            ends.append(NSMaxRange(block.range))
+                        }
+                        cursor += 1
+                    }
+                    if !ends.isEmpty { pictureIndents[item.start] = CGFloat(ends.count) * 36 }
+                }
+            }
             atomicBlocks = (layout?.blocks ?? []).filter {
                 $0.kind == .code || $0.kind == .math || $0.kind == .table || $0.kind == .image
             }.sorted { $0.start < $1.start }
@@ -195,6 +213,9 @@ struct MarkdownEditorLayout: Decodable {
     private let math: AIReadingMath
     private let images = NSCache<NSString, NSImage>()
     private var decorations: [Decoration] = []
+    let pictures = MarkdownPictureNavigation()
+    private var picturePreview: (picture: MarkdownPicture, object: Object)?
+    func refreshPictureEdge() { applyReveal() }
     private var tableViews: [Int: MarkdownNativeTable] = [:]
     private var unverifiedTables: Set<Int> = []
     private var needsLayout = true
@@ -246,22 +267,23 @@ struct MarkdownEditorLayout: Decodable {
     }
     var verifiedLayout: MarkdownEditorLayout? { needsLayout ? nil : layout }
 
-    func start(color: NSColor, dark: Bool, previous: MarkdownEditorLayout?) {
+    // A verified layout already has the matching cell editor. Restore both
+    // before the first draw after returning from an unmodified source view.
+    typealias Snapshot = (layout: MarkdownEditorLayout, editing: MarkdownCellEditing)
+    var snapshot: Snapshot? { verifiedLayout.map { ($0, cellEditing) } }
+
+    func start(color: NSColor, dark: Bool, previous: Snapshot?) {
         self.color = color
         self.dark = dark
-        layout = previous
+        layout = previous?.layout
+        cellEditing = previous?.editing ?? .unavailable
         needsLayout = previous == nil
         applyTypography()
         updateCaret()
         if needsLayout {
             requestLayout(delay: false)
         } else {
-            Task { [weak self] in
-                let editing = await MarkdownCellEditing.load.value
-                guard let self, manager.delegate === self else { return }
-                cellEditing = editing
-                refreshDecorations()
-            }
+            refreshDecorations()
         }
     }
 
@@ -510,6 +532,8 @@ struct MarkdownEditorLayout: Decodable {
         }
     }
 
+    private var pictureIndents = [Int: CGFloat]()
+    private var pictureStyles = [CGFloat: NSParagraphStyle]()
     private var codeTabStyle: NSParagraphStyle?
 
     private func applyTypography(in requested: NSRange? = nil) {
@@ -527,9 +551,9 @@ struct MarkdownEditorLayout: Decodable {
         if requested == nil { code.resetColors() }
         // Removing the paragraph attribute from ordinary text makes AppKit repair the
         // whole paragraph during typing, obscuring the character range of a new fence.
-        if let old = codeTabStyle {
+        if codeTabStyle != nil || !pictureStyles.isEmpty {
             storage.enumerateAttribute(.paragraphStyle, in: extent) { value, range, _ in
-                if let style = value as? NSParagraphStyle, style == old {
+                if let style = value as? NSParagraphStyle, style == codeTabStyle || style == pictureStyles[style.headIndent] {
                     storage.addAttribute(.paragraphStyle, value: NSParagraphStyle.default, range: range)
                 }
             }
@@ -559,6 +583,15 @@ struct MarkdownEditorLayout: Decodable {
                         }
                     }
                 }
+            }
+            for (position, indent) in pictureIndents where NSLocationInRange(position, extent) {
+                let range = source.lineRange(for: NSRange(location: position, length: 0))
+                if pictureStyles[indent] == nil {
+                    let style = NSMutableParagraphStyle()
+                    style.headIndent = indent
+                    pictureStyles[indent] = style
+                }
+                if let style = pictureStyles[indent] { storage.addAttribute(.paragraphStyle, value: style, range: range) }
             }
             for item in layout.inlines where !item.isReplacement && NSMaxRange(item.range) <= all.length {
                 let range = NSIntersectionRange(item.range, extent)
@@ -590,6 +623,7 @@ struct MarkdownEditorLayout: Decodable {
         let old = decorations
         guard let layout else { return }
         var next: [Decoration] = []
+        var photos = [MarkdownPicture]()
         var specs: [AIMathSpec] = []
         let width = viewportWidth
         lastWidth = width
@@ -610,7 +644,11 @@ struct MarkdownEditorLayout: Decodable {
             case .thematicBreak: object = Object(content: .rule, bounds: NSRect(x: 0, y: -3, width: width, height: 13))
             default: object = nil
             }
-            if let object { next.append(Decoration(range: range, reveal: range, object: object)) }
+            if let object {
+                if block.kind == .image, case .image = object.content,
+                   let photo = MarkdownPicture(range, in: source, standalone: true, indent: 0) { photos.append(photo) }
+                next.append(Decoration(range: range, reveal: range, object: object))
+            }
         }
         var coveredUntil = 0
         for (position, item) in layout.inlines.enumerated() where item.start >= coveredUntil && item.isReplacement && NSMaxRange(item.range) <= source.length &&
@@ -640,7 +678,11 @@ struct MarkdownEditorLayout: Decodable {
                     continue
                 }
                 object = formula(spec, width: width)
-            case .image: object = image(item.value, alternative: layout.imageAlternativeText?[item.start], width: min(320, width))
+            case .image:
+                let indent = pictureIndents[item.start] ?? 0
+                object = image(item.value, alternative: layout.imageAlternativeText?[item.start], width: max(1, width - indent - 14), inline: true)
+                if let object, case .image = object.content,
+                   let photo = MarkdownPicture(item.range, in: source, standalone: false, indent: indent) { photos.append(photo) }
             default: object = nil
             }
             if item.kind == .hidden || object != nil {
@@ -649,6 +691,7 @@ struct MarkdownEditorLayout: Decodable {
             }
         }
         next.append(contentsOf: tableDecorations(layout.tables ?? [], width: width))
+        pictures.rebuild(photos)
         decorations = next.sorted { $0.range.location < $1.range.location }
         math.request(specs)
         applyReveal(refresh: true, formerly: old)
@@ -711,13 +754,13 @@ struct MarkdownEditorLayout: Decodable {
         return result
     }
 
-    private func image(_ path: String?, alternative: String?, width: CGFloat) -> Object? {
+    private func image(_ path: String?, alternative: String?, width: CGFloat, inline: Bool = false) -> Object? {
         guard let path else { return nil }
         let url = localImageURL(path)
         if let url, let loaded = loadLocalImage(url) {
             let ratio = min(1, width / loaded.size.width)
             let size = NSSize(width: loaded.size.width * ratio, height: loaded.size.height * ratio)
-            return Object(content: .image(loaded), bounds: NSRect(x: 0, y: -3, width: size.width, height: size.height))
+            return Object(content: .image(loaded), bounds: NSRect(x: 0, y: -4, width: size.width + (inline ? 6 : 0), height: size.height))
         }
         var caption = "[图片] " + (alternative ?? "")
         if url != nil { caption += " · 无法读取此图片格式或地址" }
@@ -778,11 +821,21 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     private func applyReveal(refresh: Bool = false, formerly old: [Decoration] = []) {
+        pictures.moved(caret)
         var shows = IndexSet()
+        var preview: (MarkdownPicture, Object)?
         for (index, decoration) in decorations.enumerated() {
+            if let picture = pictures.pictures[decoration.range.location], let object = decoration.object {
+                if pictures.showsSource(picture, at: caret) {
+                    shows.insert(index)
+                    preview = (picture, object)
+                }
+                continue
+            }
             if let range = decoration.reveal, caret >= range.location, caret <= NSMaxRange(range) { shows.insert(index) }
         }
         guard refresh || shows != revealed else { return }
+        picturePreview = preview
         var changed: [NSRange] = []
         if refresh {
             changed = old.map(\.range) + decorations.map(\.range)
@@ -969,7 +1022,13 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     func draw(in dirtyRect: NSRect) {
-        defer { if tip != nil { drawTip() } else { tipBounds = .zero } }
+        defer {
+            if let preview = picturePreview, case let .image(image) = preview.object.content,
+               let frame = previewFrame(), frame.intersects(dirtyRect) {
+                image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            }
+            if tip != nil { drawTip() } else { tipBounds = .zero }
+        }
         guard !objects.isEmpty else { return }
         let origin = textView.textContainerOrigin
         let local = dirtyRect.offsetBy(dx: -origin.x, dy: -origin.y)
@@ -978,7 +1037,14 @@ struct MarkdownEditorLayout: Decodable {
         for (start, object) in objects where NSLocationInRange(start, visible) {
             let frame = objectFrame(from: start, bounds: object.bounds)
             switch object.content {
-            case let .image(image): image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            case let .image(image):
+                var bounds = frame
+                var opacity: CGFloat = 1
+                if let photo = pictures.pictures[start] {
+                    if !photo.standalone { bounds.origin.x += 2; bounds.size.width -= 6 }
+                    if NSIntersectionRange(textView.selectedRange(), photo.range) == photo.range { opacity = 0.62 }
+                }
+                image.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: opacity, respectFlipped: true, hints: nil)
             case let .label(text): text.draw(in: frame)
             case let .imageCaption(text): text.draw(with: frame, options: [.usesLineFragmentOrigin])
             case .table: break
@@ -1021,14 +1087,48 @@ struct MarkdownEditorLayout: Decodable {
         }
     }
 
+    // Reserve space below the source row without introducing an extra caret stop.
+    var pictureCaretBottom: CGFloat? { previewFrame().map { $0.minY - 5 } }
+
+    private func previewFrame() -> NSRect? {
+        guard let preview = picturePreview else { return nil }
+        let glyph = manager.glyphIndexForCharacter(at: preview.picture.end - 1)
+        let line = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+        let origin = textView.textContainerOrigin
+        let size = preview.object.bounds.size
+        return NSRect(x: origin.x + container.lineFragmentPadding + preview.picture.indent,
+                      y: origin.y + line.maxY - size.height, width: size.width - (preview.picture.standalone ? 0 : 6), height: size.height)
+    }
+
     func openLink(at point: NSPoint) -> Bool {
-        let index = textView.characterIndexForInsertion(at: point)
-        guard let href = layout?.inlines.first(where: { $0.kind == .link && NSLocationInRange(index, $0.range) })?.value,
-              let url = URL(string: href), let scheme = url.scheme, ["http", "https", "mailto"].contains(scheme) else { return false }
+        let index = pictures.pictures.keys.first { start in
+            guard let object = objects[start] else { return false }
+            return objectFrame(from: start, bounds: object.bounds).contains(point)
+        } ?? textView.characterIndexForInsertion(at: point)
+        guard let layout, let href = layout.inlines.first(where: { $0.kind == .link && NSLocationInRange(index, $0.range) })?.value else { return false }
+        if href.hasPrefix("#") {
+            let key = String(href.dropFirst()).removingPercentEncoding ?? String(href.dropFirst())
+            for block in layout.blocks where block.kind == .heading {
+                let title = storage.mutableString.substring(with: block.range).trimmingCharacters(in: CharacterSet(charactersIn: " #\t"))
+                if title == key || title.replacingOccurrences(of: " ", with: "-").lowercased() == key.lowercased() {
+                    let target = NSRange(location: block.start, length: 0)
+                    textView.setSelectedRange(target)
+                    textView.scrollRangeToVisible(target)
+                    return true
+                }
+            }
+            return false
+        }
+        guard let url = URL(string: href), let scheme = url.scheme, ["http", "https", "mailto"].contains(scheme) else { return false }
         return NSWorkspace.shared.open(url)
     }
 
     func revealObject(at point: NSPoint) -> Bool {
+        if let preview = picturePreview, previewFrame()?.contains(point) == true {
+            textView.window?.makeFirstResponder(textView)
+            textView.setSelectedRange(preview.picture.label)
+            return true
+        }
         let origin = textView.textContainerOrigin
         let glyph = manager.glyphIndex(for: NSPoint(x: point.x - origin.x, y: point.y - origin.y), in: container)
         guard manager.isValidGlyphIndex(glyph) else { return false }
@@ -1038,7 +1138,7 @@ struct MarkdownEditorLayout: Decodable {
         case .image, .imageCaption, .rule:
             textView.window?.makeFirstResponder(textView)
             let formula = layout?.inlines.first { $0.kind == .math && NSLocationInRange(index, $0.range) }
-            textView.setSelectedRange(formula?.body(in: storage.mutableString) ?? NSRange(location: index, length: 0))
+            textView.setSelectedRange(pictures.pictures[index]?.label ?? formula?.body(in: storage.mutableString) ?? NSRange(location: index, length: 0))
             updateCaret()
             return true
         case .label, .table:
@@ -1112,6 +1212,9 @@ struct MarkdownEditorLayout: Decodable {
         let extra = max(0, minimum - ascent - descent)
         ascent += extra / 2
         descent += extra / 2
+        if let preview = picturePreview, NSLocationInRange(preview.picture.end - 1, characters) {
+            descent += preview.object.bounds.height + 5
+        }
         guard ascent + descent > lineFragment.pointee.height else { return false }
         baseline.pointee = ascent
         lineFragment.pointee.size.height = ascent + descent

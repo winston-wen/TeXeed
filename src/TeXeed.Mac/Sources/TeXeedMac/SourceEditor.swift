@@ -1057,7 +1057,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     var usesTeXCommands: Bool { language != .markdown }
     var isPresentingMarkdown: Bool { markdownPresentation != nil }
     private(set) var markdownPresentation: MarkdownTextPresentation?
-    private var previouslyPresentedMarkdown: MarkdownEditorLayout?
+    private var previouslyPresentedMarkdown: MarkdownTextPresentation.Snapshot?
     private lazy var markdownMath = AIReadingMath()
     var markdownError: ((String) -> Void)?
     private var preferredWrap = true
@@ -1221,7 +1221,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
             presentation.start(color: palette.foreground, dark: palette.dark, previous: previous)
             textView.snapMarkdownCaret()
         } else {
-            previouslyPresentedMarkdown = language == .markdown ? markdownPresentation?.verifiedLayout : nil
+            previouslyPresentedMarkdown = language == .markdown ? markdownPresentation?.snapshot : nil
             markdownPresentation?.stop()
             markdownPresentation = nil
             textView.markdownHistory = nil
@@ -1873,6 +1873,25 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         }
         if hasAdditionalCarets, modifiers.contains(.shift), [123, 124, 125, 126].contains(event.keyCode) {
             clearAdditionalCarets()
+        }
+        if let presentation = markdownHistory, !presentation.pictures.isEmpty, isEditable,
+           (123...126).contains(event.keyCode) || event.keyCode == 51 || event.keyCode == 117,
+           !hasMarkedText(), !isProvisionalComposition, !hasAdditionalCarets, !modifiers.contains(.command),
+           let layout = presentation.verifiedLayout, let source = textStorage?.mutableString {
+            let selection = selectedRange()
+            let reverse = event.keyCode == 123 || event.keyCode == 126
+            let anchor = trackedSourceAnchor(for: selection) ?? (reverse ? NSMaxRange(selection) : selection.location)
+            let offset = anchor == selection.location ? NSMaxRange(selection) : selection.location
+            if let action = presentation.pictures.action(key: event.keyCode, shift: modifiers.contains(.shift),
+                    word: !modifiers.isDisjoint(with: [.control, .option]), anchor: anchor, offset: offset,
+                    source: source, layout: layout, view: self) {
+                switch action {
+                case let .select(from, to): restoreMarkdownSelection(anchor: from, end: to)
+                case let .remove(range): applyMarkdownEdit(MarkdownEdit(range, ""))
+                case .refresh: presentation.refreshPictureEdge()
+                }
+                return
+            }
         }
         if let markdownHistory, (123...126).contains(event.keyCode), isEditable, !hasMarkedText(), !hasAdditionalCarets,
            modifiers.isDisjoint(with: [.command, .option]) {
@@ -2718,6 +2737,14 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         guard row.height > 0 else { return nil }
         let highlight = NSRect(x: area.minX, y: row.minY + origin.y, width: area.width, height: row.height).intersection(area)
         return highlight.isEmpty ? nil : highlight
+    }
+
+    override func drawInsertionPoint(in rect: NSRect, color: NSColor, turnedOn flag: Bool) {
+        var box = rect
+        if let bottom = markdownHistory?.pictureCaretBottom, rect.minY < bottom {
+            box.size.height = min(rect.height, bottom - rect.minY)
+        }
+        super.drawInsertionPoint(in: box, color: color, turnedOn: flag)
     }
 
     override func draw(_ dirtyRect: NSRect) {

@@ -60,7 +60,7 @@ import AppKit
                       && viewMenu?.item(withTitle: "编译输出")?.isEnabled == false,
                       "Markdown menus did not reflect the active in-place editor")
             let chrome = walk(workspace).compactMap { $0 as? NSButton }
-            try check(chrome.contains { $0.title == "展开输出" && $0.isHidden }
+            try check(chrome.contains { $0.title == "⌃ 展开输出" && $0.accessibilityLabel() == "展开输出" && $0.isHidden }
                       && chrome.contains { $0.title == "就地编辑" && !$0.isHiddenOrHasHiddenAncestor
                           && $0.accessibilityLabel() == "切换到 Markdown 源码" },
                       "Markdown status bar showed compiler output or the wrong mode action")
@@ -177,7 +177,7 @@ import AppKit
                                                 y: inset.y + imageRow.minY + imagePosition.y - 15), to: nil)
         source.mouseDown(with: click(at: imagePoint, in: window))
         try await until("clicking the rendered image reveals the author syntax in the same editor") {
-            source.selectedRange() == NSRange(location: graphic.location, length: 0) && !projected(graphic)
+            source.selectedRange() == NSRange(location: graphic.location + 2, length: 3) && !projected(graphic)
         }
         let missingImages = [
             ("![本地坏图](missing-parity.png)", "[图片] 本地坏图 · 无法读取此图片格式或地址"),
@@ -234,7 +234,7 @@ import AppKit
                     && filesMenu?.item(withTitle: "保存并编译")?.isEnabled == true
                     && viewMenu?.item(withTitle: "编译输出")?.isEnabled == true
                     && walk(workspace).compactMap { $0 as? NSButton }.contains {
-                        $0.title == "展开输出" && !$0.isHiddenOrHasHiddenAncestor
+                        $0.title == "⌃ 展开输出" && $0.accessibilityLabel() == "展开输出" && !$0.isHiddenOrHasHiddenAncestor
                     }
             }
             print("PASS Markdown commands, compiler disclosure, source switch and TeX restoration")

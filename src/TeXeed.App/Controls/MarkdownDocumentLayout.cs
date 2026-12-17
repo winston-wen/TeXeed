@@ -263,7 +263,7 @@ internal sealed partial class MarkdownDocumentLayout
                 return false;
             switch (inline)
             {
-                case LinkInline { IsImage: true, Reference: null } image when !string.IsNullOrEmpty(image.Url):
+                case LinkInline { IsImage: true } image when !string.IsNullOrEmpty(image.Url) && (image.Reference is null || image.LabelSpan.Length > 0):
                     AddBlock(lineStart, lineEnd, MarkdownBlockKind.Image, value: image.Url);
                     RecordImageAlternativeText(lineStart, image);
                     return true;
@@ -437,7 +437,7 @@ internal sealed partial class MarkdownDocumentLayout
             // Keep the label editable while its address is still empty.
             if (string.IsNullOrEmpty(link.Url) &&
                 (link.IsImage || link.IsAutoLink || !source.AsSpan(start, end - start).EndsWith("]()"))) return;
-            if (link.IsImage && link.Reference is not null) return;
+            if (link.IsImage && link.Reference is not null && link.LabelSpan.Length == 0) return;
             if (link.IsImage)
             {
                 AddInline(start, end, MarkdownInlineKind.Image, link.Url, start, end);
