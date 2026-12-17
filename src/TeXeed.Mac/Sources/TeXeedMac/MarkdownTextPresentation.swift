@@ -177,6 +177,8 @@ struct MarkdownEditorLayout: Decodable {
     let code: MarkdownCodeLayout
     private var sourceFont: NSFont
     private var codeCharacters = IndexSet()
+    private(set) var quotedRows = [Int: MarkdownListedQuote]()
+    private var quoteStyles = [CGFloat: NSParagraphStyle]()
     private(set) var atomicBlocks = [MarkdownEditorLayout.Block]()
     private var layout: MarkdownEditorLayout? {
         didSet {
@@ -202,6 +204,21 @@ struct MarkdownEditorLayout: Decodable {
             atomicBlocks = (layout?.blocks ?? []).filter {
                 $0.kind == .code || $0.kind == .math || $0.kind == .table || $0.kind == .image
             }.sorted { $0.start < $1.start }
+            quotedRows = MarkdownListedQuote.rows(layout?.blocks ?? [], source: storage.mutableString)
+            if !quotedRows.isEmpty {
+                for block in atomicBlocks where block.kind != .image {
+                    var position = block.start
+                    while position < min(storage.length, NSMaxRange(block.range)) {
+                        let line = storage.mutableString.lineRange(for: NSRange(location: position, length: 0))
+                        quotedRows.removeValue(forKey: line.location)
+                        position = NSMaxRange(line)
+                    }
+                }
+                for start in pictureIndents.keys {
+                    let line = storage.mutableString.lineRange(for: NSRange(location: start, length: 0))
+                    if let quote = quotedRows[line.location] { pictureIndents[start] = quote.indent }
+                }
+            }
             code.update(atomicBlocks, source: storage.mutableString, font: sourceFont, dark: dark)
             for block in atomicBlocks where block.kind == .code {
                 codeCharacters.insert(integersIn: block.start..<NSMaxRange(block.range))
@@ -551,9 +568,9 @@ struct MarkdownEditorLayout: Decodable {
         if requested == nil { code.resetColors() }
         // Removing the paragraph attribute from ordinary text makes AppKit repair the
         // whole paragraph during typing, obscuring the character range of a new fence.
-        if codeTabStyle != nil || !pictureStyles.isEmpty {
+        if codeTabStyle != nil || !pictureStyles.isEmpty || !quoteStyles.isEmpty {
             storage.enumerateAttribute(.paragraphStyle, in: extent) { value, range, _ in
-                if let style = value as? NSParagraphStyle, style == codeTabStyle || style == pictureStyles[style.headIndent] {
+                if let style = value as? NSParagraphStyle, style == codeTabStyle || style == pictureStyles[style.headIndent] || style == quoteStyles[style.headIndent] {
                     storage.addAttribute(.paragraphStyle, value: NSParagraphStyle.default, range: range)
                 }
             }
@@ -592,6 +609,16 @@ struct MarkdownEditorLayout: Decodable {
                     pictureStyles[indent] = style
                 }
                 if let style = pictureStyles[indent] { storage.addAttribute(.paragraphStyle, value: style, range: range) }
+            }
+            for quote in quotedRows.values where NSLocationInRange(quote.start, extent) {
+                let line = source.lineRange(for: NSRange(location: quote.start, length: 0))
+                if quoteStyles[quote.indent] == nil {
+                    let style = NSMutableParagraphStyle()
+                    style.firstLineHeadIndent = quote.indent
+                    style.headIndent = quote.indent
+                    quoteStyles[quote.indent] = style
+                }
+                if let style = quoteStyles[quote.indent] { storage.addAttribute(.paragraphStyle, value: style, range: line) }
             }
             for item in layout.inlines where !item.isReplacement && NSMaxRange(item.range) <= all.length {
                 let range = NSIntersectionRange(item.range, extent)
@@ -650,10 +677,16 @@ struct MarkdownEditorLayout: Decodable {
                 next.append(Decoration(range: range, reveal: range, object: object))
             }
         }
+        var prefixes = IndexSet()
+        for quote in quotedRows.values where !quote.prefix.isEmpty {
+            prefixes.insert(integersIn: quote.start..<NSMaxRange(quote.range))
+            next.append(Decoration(range: quote.range, reveal: nil, object: nil))
+        }
         var coveredUntil = 0
         for (position, item) in layout.inlines.enumerated() where item.start >= coveredUntil && item.isReplacement && NSMaxRange(item.range) <= source.length &&
             !rich.contains(where: { NSIntersectionRange($0.range, item.range).length > 0 }) {
             let reveal: NSRange?
+            if prefixes.contains(item.start) { continue }
             if item.revealStart >= 0 {
                 reveal = NSRange(location: item.revealStart, length: item.revealLength)
             } else {
@@ -1029,11 +1062,29 @@ struct MarkdownEditorLayout: Decodable {
             }
             if tip != nil { drawTip() } else { tipBounds = .zero }
         }
-        guard !objects.isEmpty else { return }
+        guard !objects.isEmpty || !quotedRows.isEmpty else { return }
         let origin = textView.textContainerOrigin
         let local = dirtyRect.offsetBy(dx: -origin.x, dy: -origin.y)
         let visibleGlyphs = manager.glyphRange(forBoundingRect: local, in: container)
         let visible = manager.characterRange(forGlyphRange: visibleGlyphs, actualGlyphRange: nil)
+        if !quotedRows.isEmpty {
+            manager.enumerateLineFragments(forGlyphRange: visibleGlyphs) { [self] rect, _, _, glyphs, _ in
+                let index = manager.characterIndexForGlyph(at: glyphs.location)
+                let start = storage.mutableString.lineRange(for: NSRange(location: index, length: 0)).location
+                guard let quote = quotedRows[start] else { return }
+                let base = origin.x + container.lineFragmentPadding
+                color.withAlphaComponent(0.35).setFill()
+                for level in 0..<quote.depth {
+                    let x = level < quote.outer ? 50.4 + CGFloat(level) * 17.1 : quote.listEdge + CGFloat(level - quote.outer) * 21.24
+                    NSRect(x: base + x - 3, y: origin.y + rect.minY, width: 3, height: rect.height).fill()
+                }
+                if let marker = quote.marker, index <= NSMaxRange(quote.range) {
+                    let text = NSAttributedString(string: marker, attributes: [.font: readingFont, .foregroundColor: color])
+                    let baseline = origin.y + rect.minY + manager.location(forGlyphAt: glyphs.location).y
+                    text.draw(at: NSPoint(x: base + quote.listEdge - 8 - text.size().width, y: baseline - readingFont.ascender))
+                }
+            }
+        }
         for (start, object) in objects where NSLocationInRange(start, visible) {
             let frame = objectFrame(from: start, bounds: object.bounds)
             switch object.content {

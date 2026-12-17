@@ -104,8 +104,11 @@ struct MarkdownEditing {
     private var block: MarkdownEditorLayout.Block? { protectedBlock(row) }
     private let newline: String
     private let drafts: MarkdownFenceDrafts
+    private let quotedRows: [Int: MarkdownListedQuote]
 
-    init(_ source: NSString, _ selection: NSRange, blocks: [MarkdownEditorLayout.Block], newline: String, drafts: MarkdownFenceDrafts = .init()) {
+    init(_ source: NSString, _ selection: NSRange, blocks: [MarkdownEditorLayout.Block], newline: String, drafts: MarkdownFenceDrafts = .init(),
+         quotedRows: [Int: MarkdownListedQuote] = [:]) {
+        self.quotedRows = quotedRows
         self.source = source
         self.selection = selection
         self.newline = newline
@@ -385,7 +388,7 @@ struct MarkdownEditing {
         guard !inlines.isEmpty, block == nil, NSMaxRange(selection) <= row.end else { return normal }
         var separator = normal?.text ?? (soft ? newline : newline + newline)
         if let normal, normal.range != selection { return normal }
-        if selection.length > 0 {
+        if selection.length > 0 && listedQuote == nil {
             let prefix = Self.quotePrefix(row.text)
             if let item = Item((row.text as NSString).substring(from: prefix.utf16.count)),
                selection.location >= row.start + prefix.utf16.count + item.length {
@@ -438,6 +441,9 @@ struct MarkdownEditing {
             }
         }
         guard block == nil else { return nil }
+        if let listed = listedQuote, offset >= NSMaxRange(listed.range) {
+            return continueQuote(listed, soft: soft)
+        }
         if let item, selection.length == 0, column >= item.length {
             if soft { return MarkdownEdit(selection, newline + quote + spaces(item.indent + item.marker.count + 1)) }
             let indent = spaces(item.indent)
@@ -779,7 +785,8 @@ extension MarkdownEditing {
             return MarkdownEdit(selection, inline, caret: caret)
         }
 
-        let quote = start == row.start ? "" : Self.quotePrefix(row.text)
+        let listed = start == row.start ? nil : listedQuote
+        let quote = listed?.prefix ?? (start == row.start ? "" : Self.quotePrefix(row.text))
         let content = (row.text as NSString).substring(from: quote.utf16.count)
         let item = start == row.start ? nil : Item(content)
         let from = row.start + quote.utf16.count + (item?.length ?? 0)
@@ -794,8 +801,8 @@ extension MarkdownEditing {
         }
         let left = at > from + title
         if edges.only, let one = edges.singleLine, left { return MarkdownEdit(selection, one) }
-        let prefix = quote.hasSuffix(">") ? quote + " " : quote
-        let separator = newline + (quote.lastIndex(of: ">").map { String(quote[...$0]) } ?? "") + newline
+        let prefix = listed?.continuation ?? (quote.hasSuffix(">") ? quote + " " : quote)
+        let separator = newline + (prefix.lastIndex(of: ">").map { String(prefix[...$0]) } ?? "") + newline
         let width = fenceWidth(value)
         func nested(_ indent: String) -> String? {
             if indent.isEmpty { return value }
@@ -830,5 +837,106 @@ extension MarkdownEditing {
         if edges.first && left { code = separator + prefix + code }
         if edges.last && right { code += separator + prefix }
         return MarkdownEdit(NSRange(location: at, length: end - at), code, caret: edges.only ? at + width : nil)
+    }
+}
+
+extension MarkdownEditing {
+    private var listedQuote: MarkdownListedQuote? {
+        if let current = quotedRows[row.start] { return current }
+        // A second Return may precede the next Markdig result.
+        let text = row.text
+        guard text.contains(">") else { return nil }
+        if let direct = MarkdownListedQuote.read(text, start: row.start) { return direct }
+        guard let prior = previous(row) else { return nil }
+        let earlier = previous(prior)
+        let parent = quotedRows[prior.start] ?? earlier.flatMap { quotedRows[$0.start] }
+        guard let parent, text.hasPrefix(parent.continuation) || text == parent.continuation.dropLast() else { return nil }
+        return MarkdownListedQuote.read(text, start: row.start, depth: parent.depth,
+                                       listed: parent.listed, lists: parent.lists, inherited: parent.continuation)
+    }
+
+    private func continueQuote(_ quote: MarkdownListedQuote, soft: Bool) -> MarkdownEdit {
+        let prefix = quote.continuation
+        if !soft, selection.location == row.end, selection.length == 0,
+           row.text.dropFirst(quote.prefix.count).allSatisfy({ $0 == " " || $0 == "\t" }),
+           let last = quote.prefix.lastIndex(of: ">") {
+            let outer = String(quote.prefix[..<last])
+            if let spacer = previous(row), spacer.text == quote.prefix.dropLast(quote.prefix.last?.isWhitespace == true ? 1 : 0) {
+                let blank = previous(spacer)?.text.hasPrefix(outer) == true ? outer : String(outer.reversed().drop(while: { $0 == " " }).reversed())
+                return MarkdownEdit(NSRange(location: spacer.start, length: row.end - spacer.start), blank + newline + outer)
+            }
+            return MarkdownEdit(row.range, outer)
+        }
+        let blank = prefix.lastIndex(of: ">").map { String(prefix[...$0]) } ?? ""
+        return MarkdownEdit(selection, soft ? newline + prefix : newline + blank + newline + prefix)
+    }
+
+    var quoteHome: Int? {
+        guard block == nil else { return nil }
+        if let quote = listedQuote { return NSMaxRange(quote.range) }
+        let prefix = Self.quotePrefix(row.text)
+        guard !prefix.isEmpty else { return nil }
+        let item = Item(String(row.text.dropFirst(prefix.count)))
+        return row.start + prefix.utf16.count + (item?.length ?? 0)
+    }
+
+    func quoteBackspace() -> MarkdownEdit? {
+        guard selection.length == 0, selection.location == quoteHome else { return nil }
+        let listed = listedQuote
+        let prefix = listed?.prefix ?? Self.quotePrefix(row.text)
+        let at = selection.location
+        if at > row.start + prefix.utf16.count {
+            return MarkdownEdit(NSRange(location: row.start + prefix.utf16.count, length: at - row.start - prefix.utf16.count), "")
+        }
+        if at == row.end { return basicEnter(soft: false) }
+        if let prior = previous(row), !prior.blank, protectedBlock(prior) == nil {
+            let earlier = quotedRows[prior.start]?.prefix ?? Self.quotePrefix(prior.text)
+            if prior.text.utf16.count > earlier.utf16.count,
+               prefix.isEmpty || (!earlier.isEmpty && earlier.filter({ $0 == ">" }).count == prefix.filter({ $0 == ">" }).count &&
+                    listed?.marker == nil) {
+                return MarkdownEdit(NSRange(location: prior.end, length: at - prior.end), "")
+            }
+        }
+        guard let last = prefix.lastIndex(of: ">") else { return nil }
+        let outer = String(prefix[..<last])
+        var end = row.end, next = following(row)
+        var replacement = outer + String(row.text.dropFirst(prefix.count))
+        while let line = next, !line.blank, protectedBlock(line) == nil {
+            let child = quotedRows[line.start]?.prefix ?? Self.quotePrefix(line.text)
+            guard !child.isEmpty, child.filter({ $0 == ">" }).count == prefix.filter({ $0 == ">" }).count,
+                  let index = child.lastIndex(of: ">"), line.text.count > child.count,
+                  quotedRows[line.start]?.marker == nil else { break }
+            replacement += source.substring(with: NSRange(location: end, length: line.start - end))
+            replacement += String(child[..<index]) + String(line.text.dropFirst(child.count))
+            end = line.end
+            next = following(line)
+        }
+        return MarkdownEdit(NSRange(location: row.start, length: end - row.start), replacement,
+                            caret: row.start + outer.utf16.count)
+    }
+
+    func pasteQuoted(_ text: String) -> MarkdownEdit? {
+        guard block == nil, NSMaxRange(selection) <= row.end,
+              text.utf8.contains(10) || text.utf8.contains(13) else { return nil }
+        let prefix: String
+        var tail = ""
+        if let quote = listedQuote, selection.location >= NSMaxRange(quote.range) {
+            prefix = quote.continuation
+        } else {
+            let quote = Self.quotePrefix(row.text)
+            let body = String(row.text.dropFirst(quote.count))
+            if !quote.isEmpty, let item = Item(body), selection.location >= row.start + quote.utf16.count + item.length {
+                prefix = quote + spaces(item.indent + item.marker.count + 1)
+                if NSMaxRange(selection) < row.end {
+                    tail = newline + quote + spaces(item.indent) + item.successor + (item.task ? " [ ] " : " ")
+                }
+            } else if row.end == selection.location, body.allSatisfy({ $0 == " " || $0 == "\t" }), !row.text.isEmpty {
+                prefix = row.text
+            } else { return nil }
+        }
+        let normalized = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+        guard normalized.utf8.filter({ $0 == 10 }).count * prefix.utf16.count <= 4_000_000 else { return nil }
+        let value = normalized.replacingOccurrences(of: "\n", with: newline + prefix)
+        return MarkdownEdit(selection, value + tail, caret: selection.location + value.utf16.count)
     }
 }

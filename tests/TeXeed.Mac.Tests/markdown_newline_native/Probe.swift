@@ -47,7 +47,7 @@ import Darwin
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
         let menus = NSApp.mainMenu
-        if CommandLine.arguments.contains(where: { $0.hasPrefix("--web") || $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--listed") || $0.hasPrefix("--web") || $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
@@ -928,6 +928,117 @@ import Darwin
             view.mouseDown(with: try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point,
                 modifierFlags: command ? .command : [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
                 eventNumber: 1, clickCount: 1, pressure: 1), "Click picture"))
+        }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--listed") }) {
+            let clip = SourceEditor.menuBoard
+            defer { clip.releaseGlobally() }
+            _ = try fixture("quote-item.png", width: 360)
+            window.setContentSize(NSSize(width: 820, height: 960))
+            let original = "开头\n\n- > 首行 \u{60}abc\u{60} $x+1$\n  > 续行\n  >\n  > ![图](quote-item.png)\n\n" +
+                "隔开\n\n- > > 两层\n  > > 继续\n\n隔开\n\n- 父项\n  - > 子项\n    > 第二行\n\n" +
+                "隔开\n\n10. > 有序\n省略标记\n\n隔开\n\n> - > 内外\n>   > 末行\n\n末段"
+            let long = CommandLine.arguments.contains("--listed-long")
+            let body = original + (long ? String(repeating: "\n\n普通段落\n\n- > 引用文字\n  > 继续说明", count: 300) : "")
+            let initial = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            let view = try await open(body, 0)
+            _ = try await until("Quote formula") { !editor.probeMathFrames.isEmpty ? true : nil }
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - initial
+            func point(_ word: String) -> NSPoint {
+                let range = (body as NSString).range(of: word)
+                let rect = view.firstRect(forCharacterRange: NSRange(location: range.location, length: 0), actualRange: nil)
+                return view.convert(window.convertFromScreen(rect), from: nil).origin
+            }
+            let pairs = [("首行", "续行"), ("两层", "继续"), ("子项", "第二行"), ("有序", "省略标记"), ("内外", "末行")]
+            let columns = pairs.map { (a,b) in [point(a).x, point(b).x, point(b).y - point(a).y] }
+            let picture = try need(editor.probePictures.first(where: { abs($0.width - 366) < 1 }), "Missing quote image")
+            let measure = CommandLine.arguments.contains("--measure")
+            if !measure { try capture(view, "quote") }
+            let left = columns[0][0]
+            if !baseline {
+                try check(columns.allSatisfy { abs($0[0] - $0[1]) <= 1 && abs($0[2] - 27) <= 1 } &&
+                          left > 36 && columns[1][0] > left && abs(columns[2][0] - left - 36) <= 1 &&
+                          abs(columns[3][0] - left) <= 1 && columns[4][0] > left && abs(picture.minX - left) <= 1,
+                          "Quote columns \(columns) image \(picture.minX)")
+            }
+            let at = (body as NSString).range(of: "首行").location + 1
+            view.setSelectedRange(NSRange(location: at, length: 0))
+            let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            view.insertNewline(nil)
+            view.insertText("Z", replacementRange: view.selectedRange())
+            let immediate = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            try await waitForMarkdownLayout(editor, view: view)
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            let bytes = mallocBytes() - heap
+            if !baseline { try check(view.string == body.replacingOccurrences(of: "首行", with: "首\n  >\n  > Z行"), "Listed Return \(view.string.prefix(65))") }
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                "typeMS": duration, "typeBytes": bytes, "immediateMS": immediate, "columns": columns, "pictureX": picture.minX]
+            if baseline || measure { return data }
+            var count = 0
+            var errors = [String]()
+            for (head, prefix, outdent, afterBack) in [
+                ("- > ", "  > ", "\n\n  ", "- "),
+                ("1. > ", "   > ", "\n\n   ", "1. "),
+                ("- > > ", "  > > ", "\n  >\n  > ", "- > "),
+                ("> - ", ">   ", "\n>\n> ", "> "),
+                ("- > 前文\n  > ", "  > ", "\n  \n  ", "- > 前文"),
+                ("- 之前\n\n  > ", "  > ", "\n  \n  ", "- 之前\n\n  ")
+            ] {
+                let item = head == "> - "
+                let paragraph = item ? "\n> - " : "\n" + String(prefix.dropLast()) + "\n" + prefix
+                for (action, result) in [
+                    ("Enter", head + "ABC" + paragraph + "ZDEF"),
+                    ("Soft", head + "ABC\n" + prefix + "ZDEF"),
+                    ("Home", head + "ZABCDEF"),
+                    ("HomeBack", afterBack + "ZABCDEF"),
+                    ("EndExit", head + "ABCDEF" + outdent + "Z"),
+                    ("Paste", head + "ABC甲\n" + prefix + "乙" + (item ? "\n> - " : "") + "DEF"),
+                    ("EndPaste", head + "ABCDEF" + paragraph + "甲\n" + prefix + "乙"),
+                    ("EndExitPaste", head + "ABCDEF" + outdent + "甲\n" + outdent.components(separatedBy: "\n").last! + "乙")
+                ] {
+                    let nl = count % 2 == 0 ? "\r\n" : "\n"
+                    count += 1
+                    func document(_ body: String) -> String { ("开头\n\n" + body + "\n\n末尾").replacingOccurrences(of: "\n", with: nl) }
+                    let source = document(head + "ABCDEF"), expected = document(result)
+                    let offset = (source as NSString).range(of: "DEF").location + (action.hasPrefix("End") ? 3 : 0)
+                    let target = try await open(source, offset)
+                    if action.hasPrefix("Home") {
+                        target.keyDown(with: try key(115, "\u{f729}", window: window))
+                        if action == "HomeBack" { target.deleteBackward(nil) }
+                    } else if action != "Paste" {
+                        if action == "Soft" { target.keyDown(with: try key(36, "\r", modifiers: .shift, window: window)) }
+                        else { target.insertNewline(nil) }
+                        if action.hasPrefix("EndExit") {
+                            try await waitForMarkdownLayout(editor, view: target)
+                            target.insertNewline(nil)
+                        }
+                    }
+                    try await waitForMarkdownLayout(editor, view: target)
+                    if action.hasSuffix("Paste") {
+                        clip.clearContents()
+                        clip.setString("甲\n乙", forType: .string)
+                        target.paste(nil)
+                    } else { target.insertText("Z", replacementRange: target.selectedRange()) }
+                    try await waitForMarkdownLayout(editor, view: target)
+                    let caret = (expected as NSString).range(of: action.hasSuffix("Paste") ? "乙" : "Z").location + 1
+                    if !exact(target.string, expected) || target.selectedRange() != NSRange(location: caret, length: 0) {
+                        errors.append("\(count) \(action) \(target.string.debugDescription) @\(target.selectedRange()) vs \(expected.debugDescription) @\(caret)")
+                        continue
+                    }
+                    var steps = 0
+                    while !exact(target.string, source), steps < 3, target.undoManager?.canUndo == true {
+                        target.undoManager?.undo()
+                        steps += 1
+                    }
+                    if !exact(target.string, source) { errors.append("\(count) \(action) undo"); continue }
+                    for _ in 0..<steps { target.undoManager?.redo() }
+                    try await waitForMarkdownLayout(editor, view: target)
+                    if !exact(target.string, expected) { errors.append("\(count) \(action) redo") }
+                }
+            }
+            try check(count == 48 && errors.isEmpty, errors.joined(separator: "\n"))
+            return data
         }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--web") }) {
             struct WebCase: Decodable {

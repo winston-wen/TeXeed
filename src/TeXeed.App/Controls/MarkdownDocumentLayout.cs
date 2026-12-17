@@ -309,7 +309,10 @@ internal sealed partial class MarkdownDocumentLayout
 
         private void AddQuote(QuoteBlock quote, int start, int end)
         {
-            AddBlock(start, end, MarkdownBlockKind.Quote);
+            var listDepth = 0;
+            for (var parent = quote.Parent; parent != null; parent = parent.Parent)
+                if (parent is ListItemBlock) listDepth++;
+            AddBlock(start, end, MarkdownBlockKind.Quote, listDepth);
             foreach (var line in quote.QuoteLines)
             {
                 if (!line.QuoteChar) continue;

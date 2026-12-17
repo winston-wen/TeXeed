@@ -1884,6 +1884,18 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         if hasAdditionalCarets, modifiers.contains(.shift), [123, 124, 125, 126].contains(event.keyCode) {
             clearAdditionalCarets()
         }
+        if (event.keyCode == 115 && modifiers.isDisjoint(with: [.shift, .control, .option, .command]) ||
+            event.keyCode == 123 && modifiers.intersection([.command, .control, .shift, .option]) == .command),
+           let home = markdownPosition()?.quoteHome, let manager = layoutManager, home < string.utf16.count {
+            let glyph = manager.glyphIndexForCharacter(at: home)
+            var line = NSRange()
+            _ = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
+            let characters = manager.characterRange(forGlyphRange: line, actualGlyphRange: nil)
+            if selectedRange().location <= NSMaxRange(characters) {
+                restoreMarkdownSelection(anchor: home, end: home)
+                return
+            }
+        }
         if let presentation = markdownHistory, !presentation.pictures.isEmpty, isEditable,
            (123...126).contains(event.keyCode) || event.keyCode == 51 || event.keyCode == 117,
            !hasMarkedText(), !isProvisionalComposition, !hasAdditionalCarets, !modifiers.contains(.command),
@@ -2408,7 +2420,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func deleteBackward(_ sender: Any?) {
         if hasAdditionalCarets { editAdditionalCarets(.backward); return }
-        if let markdownHistory, performMarkdownEdit({ $0.removePair(inlines: markdownHistory.inputInlines) ?? $0.join(back: true) }) { return }
+        if let markdownHistory, performMarkdownEdit({ $0.removePair(inlines: markdownHistory.inputInlines) ?? $0.quoteBackspace() ?? $0.join(back: true) }) { return }
         let selection = selectedRange()
         guard usesTeXCompletion, isEditable, !hasMarkedText(), !isProvisionalComposition, selection.length == 0,
               let range = delimiterDeletion(source: string as NSString, at: selection.location) else {
@@ -2446,7 +2458,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         let newline = lineDelimiter(at: selection.location, in: source)
             ?? (line.location > 0 ? lineDelimiter(at: line.location - 1, in: source) : nil)
             ?? Self.sourceClipboardNewline
-        return MarkdownEditing(source, selection, blocks: presentation.atomicBlocks, newline: newline, drafts: presentation.drafts)
+        return MarkdownEditing(source, selection, blocks: presentation.atomicBlocks, newline: newline, drafts: presentation.drafts, quotedRows: presentation.quotedRows)
     }
 
     func snapMarkdownCaret() {
@@ -2746,6 +2758,8 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             if let layout = markdownHistory?.verifiedLayout, let value = sourcePasteboard.string(forType: .string),
                !value.isEmpty, performMarkdownEdit({ $0.inlineInput(value, inlines: layout.inlines) }) { return }
             if pasteSourceLineIfPresent() { return }
+            if markdownHistory != nil, let value = sourcePasteboard.string(forType: .string),
+               performMarkdownEdit({ $0.pasteQuoted(value) }) { return }
             if markdownHistory != nil, let value = sourcePasteboard.string(forType: .string), writeMarkdownParagraph(value) { return }
             super.paste(sender)
             return
