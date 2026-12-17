@@ -7138,7 +7138,7 @@ private extension NSAttributedString.Key {
         guard let (range, _) = mentionQuery else { return }
         let previous = composer.string
         loadingDraft = true
-        composer.insertText(candidate.token + " ", replacementRange: range)
+        composer.insertLiteral(candidate.token + " ", replacementRange: range)
         loadingDraft = false
         refreshSend()
         onMention?(.init(kind: "reference", path: candidate.path, mentionToken: candidate.token),
@@ -8778,7 +8778,7 @@ extension NSAttributedString.Key {
     func keyboardFocusWithinChanged(_ focused: Bool) { onFocus?(focused) }
 }
 
-@MainActor final class AIComposer: NSTextView, TeXeedPointerContextMenu {
+@MainActor final class AIComposer: CurrencyTextView, TeXeedPointerContextMenu {
     override func resetCursorRects() {
         guard let viewport = enclosingScrollView as? AIComposerViewport else { super.resetCursorRects(); return }
         let text = convert(viewport.textHitArea, from: viewport).intersection(visibleRect)
@@ -8817,7 +8817,7 @@ extension NSAttributedString.Key {
             editor.setSelectedRange(prior)
             editor.scrollRangeToVisible(prior)
         }
-        insertText(prefix, replacementRange: range)
+        insertLiteral(prefix, replacementRange: range)
         breakUndoCoalescing()
         draftUndo.endUndoGrouping()
     }

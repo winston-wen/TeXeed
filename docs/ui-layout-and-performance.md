@@ -4295,3 +4295,10 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 [搜索和提示变化](../tests/performance-baselines/macos-ai-composer-references-20261218/new-viewport-layout.json)同步 11.23 → 11.47，含延迟 448.68 → 436.80，净堆 582880 → 589408 B，控件均为 20。[键盘往返](../tests/performance-baselines/macos-ai-composer-references-20261218/new-keyboard-order.json)分发 33.56 → 32.87，净堆 1562640 → 1532848 B，控件均为 21。末组与其他编译重叠，[单独复测](../tests/performance-baselines/macos-ai-composer-references-20261218/keyboard-recheck.json)为 16.35 → 14.34，净堆 1549488 → 1541680 B。另用 `ai_reader_resize_native --verify --matching-footer --verify-footer` 验证正文位置、搜索和改宽，`ai_disconnected_native` 验证无连接时的按钮命中、草稿与状态。未激活的离屏窗口使用 AppKit 命中测试向控件分派左键，文本控件按可接收焦点状态转交焦点。
 
 [原型七对样本](../tests/performance-baselines/macos-ai-composer-references-20261218/browser.json)用同目录 bench.cjs，以 47206841 的原型目录作参数。Chromium 交替改宽并操作计数按钮，耗时 488.17 → 493.23，页面任务 200.37 → 205.38，JS 堆增长 1612288 → 1609120 B，回收后净增 1523724 → 1520344 B，控件均为 9。原型覆盖输入、排队、引用、附件、媒体、关系图切换及草稿恢复。
+
+## macOS 0.7.39 键入货币符号
+
+以 cf6a2f7a 为首组同场景基线。[原生脚本](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) 用 `--cells --control currency` 和 `currency-off`，预热一对后交替七对。文稿已打开，先等就地排版并定位，再连续插入 20 句共 100 次，计入最后的异步解析和显示。以下为中位数，时间单位 ms，堆为 malloc 存活字节净变化，含释放。两组编辑器可见控件均为 2，设置页另有一个复选框。
+
+- [启用](../tests/performance-baselines/macos-currency-input-20261218/enabled.json)时用「设￥x€为整数。」与旧版直接键入美元符号生成相同公式。定位 376.43 → 379.25，净堆 −213152 → −210064 B。同步输入 118.66 → 108.91，含延迟 329.41 → 321.79，净堆 11718160 → 11732032 B，配对差中位数 −528 B。
+- [关闭](../tests/performance-baselines/macos-currency-input-20261218/disabled.json)时两端都保留原字符。定位 379.31 → 382.11，净堆 −217712 → −221904 B。同步输入 111.50 → 120.06，含延迟 318.80 → 328.60，净堆 22961600 → 22957712 B。[与回归同时运行的复测](../tests/performance-baselines/macos-currency-input-20261218/disabled-concurrent.json)含延迟 328.27 → 334.84，净堆 22958560 → 22959216 B。关闭时短路跳过 Unicode 扫描，仍经过输入分派和防止粘贴二次转换的状态保护。两组各有正负耗时差，保留约 7–10 ms 的输入增量观察。净堆个别配对相差约 11 或 22 MB，方向不一致，不能据此推算单次字符转换分配。

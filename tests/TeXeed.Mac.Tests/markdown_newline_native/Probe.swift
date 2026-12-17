@@ -1,6 +1,9 @@
 import AppKit
 import Darwin
 
+private let currencySuite = ProcessInfo.processInfo.environment["TEXEED_CURRENCY_SUITE"] ?? UUID().uuidString
+let currencyProbeDefaults = UserDefaults(suiteName: currencySuite)!
+
 private final class EquationWheelEvent: NSEvent {
     override var type: NSEvent.EventType { .scrollWheel }
     override var window: NSWindow? { nil }
@@ -21,6 +24,12 @@ private final class EquationWheelEvent: NSEvent {
     struct Failure: LocalizedError { let errorDescription: String? }
 
     static func main() {
+        if CommandLine.arguments.contains("--reopen-currency") {
+            let view = AIComposer()
+            view.insertText("￥", replacementRange: NSRange(location: 0, length: 0))
+            currencyProbeDefaults.removePersistentDomain(forName: currencySuite)
+            exit(view.string == "$" ? 0 : 3)
+        }
         let app = NSApplication.shared
         guard app.activationPolicy() == .prohibited || app.setActivationPolicy(.prohibited) else { exit(2) }
         Task {
@@ -88,6 +97,188 @@ private final class EquationWheelEvent: NSEvent {
         if CommandLine.arguments.contains("--embedded-tables") || CommandLine.arguments.contains("--table-header") {
             return try await embeddedTables(editor, window: window, baseline: baseline)
         }
+        func save(_ expected: String) async throws {
+            let files = menus?.item(withTitle: "文件")?.submenu
+            files?.update()
+            let save = try need(files?.item(withTitle: "保存"), "Missing actual document Save")
+            try check(NSApp.sendAction(try need(save.action, "Missing Save action"), to: save.target, from: save),
+                      "The document save action did not run")
+            _ = try await until("matching saved UTF-8 BOM and line endings") {
+                try Data(contentsOf: file) == bom + Data(expected.utf8) ? true : nil
+            }
+        }
+        if CommandLine.arguments.contains("--currency") || CommandLine.arguments.contains("--currency-off") {
+            defer { SourceEditor.menuBoard.releaseGlobally() }
+            defer { withExtendedLifetime(delegate) {} }
+            let option = "replaceCurrencySymbols"
+            let measuring = CommandLine.arguments.contains("--measure")
+            let enabled = CommandLine.arguments.contains("--currency") && !baseline
+            func setting(_ initial: Bool, _ save: Bool) async throws {
+                let item = try need(menus?.item(withTitle: "排版")?.submenu?.item(withTitle: "设置…"), "No settings")
+                try check(NSApp.sendAction(try need(item.action, "Missing action"), to: item.target, from: item), "Open settings")
+                let sheet = try await until("settings") { window.attachedSheet }
+                let buttons = views(sheet.contentView).compactMap { $0 as? NSButton }
+                let toggle = try need(buttons.first { $0.accessibilityIdentifier() == "TeXeed.Settings.ReplaceCurrencySymbols" }, "No option")
+                try check(toggle.state == (initial ? .on : .off) && !toggle.visibleRect.isEmpty, "Currency switch initial state")
+                toggle.performClick(nil)
+                try need(buttons.first { $0.title == (save ? "保存" : "取消") }, "No close").performClick(nil)
+                _ = try await until("settings close") { window.attachedSheet == nil ? true : nil }
+                try await Task.sleep(for: .milliseconds(50))
+                try check(currencyProbeDefaults.bool(forKey: option) == (save ? !initial : initial), "Currency persistence")
+            }
+            let symbols = "￥¥€£₿₩₹＄\u{11FDD}", dollars = String(repeating: "$", count: 9)
+            let board = SourceEditor.menuBoard
+            board.clearContents()
+            board.setString(symbols, forType: .string)
+            let host = MarkdownProbeWindow(contentRect: window.frame, styleMask: [.titled], backing: .buffered, defer: false)
+            let composer = AIComposer(frame: host.contentLayoutRect)
+            host.contentView = composer
+            composer.isRichText = false
+            composer.allowsUndo = true
+            host.makeFirstResponder(composer)
+            if measuring {
+                currencyProbeDefaults.set(enabled, forKey: option)
+                defer { currencyProbeDefaults.removePersistentDomain(forName: currencySuite) }
+                composer.insertText("￥", replacementRange: composer.selectedRange())
+                try check(composer.string == (enabled ? "$" : "￥"), "Preference load")
+            } else {
+                composer.insertText("￥", replacementRange: composer.selectedRange())
+                try check(composer.string == "￥", "Currency default")
+                if enabled {
+                    try await setting(false, false)
+                    try await setting(false, true)
+                }
+            }
+            let initial = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            try await waitForMarkdownLayout(editor, view: textView)
+            window.makeFirstResponder(textView)
+            textView.setSelectedRange(NSRange(location: authored.utf16.count, length: 0))
+            let opened = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
+            let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            // Compare the same rendered formulas when the older version needs literal dollars.
+            let reference = baseline && CommandLine.arguments.contains("--currency")
+            let phrase = reference ? ["设", "$", "x", "$", "为整数。"] : ["设", "￥", "x", "€", "为整数。"]
+            for _ in 0..<20 {
+                for part in phrase { textView.insertText(part, replacementRange: textView.selectedRange()) }
+            }
+            let sync = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1e6
+            try await waitForMarkdownLayout(editor, view: textView)
+            textView.displayIfNeeded()
+            let total = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1e6
+            let net = mallocBytes() - heap
+            let count = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let data: [String: Any] = ["milliseconds": opened, "netLiveMallocBytes": heap - initial, "controls": count,
+                                       "typeMS": total, "typeBytes": net, "immediateMS": sync]
+            let expected = authored + String(repeating: enabled ? "设$x$为整数。" : phrase.joined(), count: 20)
+            try check(exact(textView.string, expected) && textView.selectedRange().location == expected.utf16.count, "Live currency \(textView.string.suffix(40))")
+            if measuring || !enabled { return data }
+            textView.paste(nil)
+            try check(exact(textView.string, expected + symbols), "Paste changed currency")
+            try await save(expected + symbols)
+            editor.toggleMarkdownPresentation()
+            textView.setSelectedRange(NSRange(location: 0, length: 2))
+            textView.insertText(NSAttributedString(string: "￥x￥"), replacementRange: textView.selectedRange())
+            try check(textView.string.hasPrefix("$x$父"), "Raw Markdown currency \(textView.string.prefix(8))")
+            let source = SourceEditor(frame: host.contentLayoutRect)
+            host.contentView = source
+            func open(_ path: String, _ text: String) throws -> NSTextView {
+                source.openDocument(path: "/fixture/" + path, text: text)
+                let view = try need(views(source).compactMap { $0 as? NSTextView }.first, "Missing source")
+                host.makeFirstResponder(view)
+                view.setSelectedRange(NSRange(location: text.utf16.count, length: 0))
+                return view
+            }
+            for ext in ["sty", "bib", "cls", "txt", "TeX", "MD", "markdown"] {
+                let view = try open("test." + ext, "已有￥")
+                let allowed = ["TeX", "MD", "markdown"].contains(ext)
+                view.insertText(symbols + "元$😀", replacementRange: view.selectedRange())
+                let result = "已有￥" + (allowed ? dollars : symbols) + "元$😀"
+                try check(view.string == result, "Source \(ext) \(view.string)")
+                view.undoManager?.undo()
+                try check(view.string == "已有￥", "Undo \(ext)")
+                view.undoManager?.redo()
+                try check(view.string == result, "Redo \(ext)")
+            }
+            let renamed = try open("rename.tex", "")
+            source.renameSession("/fixture/rename.tex", to: "/fixture/rename.sty")
+            renamed.insertText("£", replacementRange: renamed.selectedRange())
+            source.renameSession("/fixture/rename.sty", to: "/fixture/rename.tex")
+            renamed.insertText("€", replacementRange: renamed.selectedRange())
+            try check(renamed.string == "£$", "Renamed source")
+            let tex = try open("multi.tex", "A\nB")
+            tex.setSelectedRange(NSRange(location: 1, length: 0))
+            let glyph = tex.firstRect(forCharacterRange: NSRange(location: 2, length: 1), actualRange: nil)
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                let e = try need(NSEvent.mouseEvent(with: type, location: host.convertPoint(fromScreen: .init(x: glyph.maxX - 0.5, y: glyph.midY)),
+                    modifierFlags: .option, timestamp: 0, windowNumber: host.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Multi")
+                if type == .leftMouseDown { tex.mouseDown(with: e) } else { tex.mouseUp(with: e) }
+            }
+            try check(source.probeAdditionalCarets, "No additional caret")
+            tex.insertText("£", replacementRange: tex.selectedRange())
+            try check(tex.string == "A$\nB$", "Multi \(tex.string)")
+            tex.setMarkedText("€", selectedRange: NSRange(location: 1, length: 0), replacementRange: tex.selectedRange())
+            tex.unmarkText()
+            try check(tex.string == "A$$\nB$$", "Multi IME \(tex.string)")
+            let blocks = try open("blocks.md", "| A | B |\n| --- | --- |\n| 原文 | B |\n\n```txt\nabc\n```\n\n末尾")
+            try await waitForMarkdownLayout(source, view: blocks)
+            blocks.setSelectedRange((blocks.string as NSString).range(of: "abc"))
+            blocks.insertText("£", replacementRange: blocks.selectedRange())
+            try check(blocks.string.contains("\n$\n"), "Code")
+            try await waitForMarkdownLayout(source, view: blocks)
+            let table = try await until("currency table") { views(source).compactMap { $0 as? MarkdownNativeTable }.first }
+            table.focusFirstCell(header: false)
+            let cell = try need(host.firstResponder as? NSTextView, "Missing table input")
+            cell.selectAll(nil)
+            cell.insertText("€", replacementRange: cell.selectedRange())
+            try check(cell.string == "$" && blocks.string.contains("| $ |"), "Table \(blocks.string)")
+            cell.selectAll(nil)
+            try check(cell.readSelection(from: board, type: .string) && cell.string == symbols, "Table paste")
+            for view in [composer, AICommentTextView(), currencyRevisionProbe(), NSTextView()] {
+                host.contentView = view
+                view.isRichText = false
+                host.makeFirstResponder(view)
+                view.string = "原文￥"
+                view.setSelectedRange(NSRange(location: 0, length: 2))
+                view.insertText("￥x￥", replacementRange: view.selectedRange())
+                if type(of: view) == NSTextView.self {
+                    try check(view.string == "￥x￥￥", "Unrelated editor")
+                    continue
+                }
+                try check(view.string == "$x$￥" && view.selectedRange().location == 3, "AI \(type(of: view)) \(view.string)")
+                if view === composer {
+                    view.undoManager?.undo()
+                    try check(view.string == "原文￥", "Undo AI \(view.string)")
+                    view.undoManager?.redo()
+                    try check(view.string == "$x$￥", "Redo AI")
+                }
+                view.setSelectedRange(NSRange(location: 1, length: 1))
+                view.setMarkedText("€", selectedRange: NSRange(location: 1, length: 0), replacementRange: view.selectedRange())
+                try check(view.hasMarkedText() && view.string == "$€$￥", "Marked text \(view.string)")
+                view.insertText("£", replacementRange: view.markedRange())
+                try check(view.string == "$$$￥", "IME commit \(view.string)")
+                view.setMarkedText("€", selectedRange: NSRange(location: 1, length: 0), replacementRange: view.selectedRange())
+                view.unmarkText()
+                try check(view.string == "$$$$￥", "Unmark \(view.string)")
+                view.selectAll(nil)
+                try check(view.readSelection(from: board, type: .string) && view.string == symbols, "Paste \(type(of: view)) \(view.string)")
+            }
+            try check(currencyProbeDefaults.synchronize(), "Settings flush")
+            let relaunch = Process()
+            relaunch.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
+            relaunch.arguments = ["--reopen-currency"]
+            try relaunch.run()
+            relaunch.waitUntilExit()
+            try check(relaunch.terminationStatus == 0, "Currency setting restart")
+            try await setting(true, true)
+            currencyProbeDefaults.removePersistentDomain(forName: currencySuite)
+            host.contentView = composer
+            composer.selectAll(nil)
+            composer.insertText("￥", replacementRange: composer.selectedRange())
+            try check(composer.string == "￥", "Live disable")
+            return data
+        }
+
+
         if CommandLine.arguments.contains("--cells") {
             return try await cellKeys(editor, window: window, baseline: baseline)
         }
@@ -103,16 +294,6 @@ private final class EquationWheelEvent: NSEvent {
             try check(menus?.performKeyEquivalent(with: switchKey) == true && editor.isPresentingMarkdown == live,
                       "The command-slash key did not switch the same Markdown document")
             try check(window.firstResponder === textView, "Mode change moved focus to a different editor")
-        }
-        func save(_ expected: String) async throws {
-            let files = menus?.item(withTitle: "文件")?.submenu
-            files?.update()
-            let save = try need(files?.item(withTitle: "保存"), "Missing actual document Save")
-            try check(NSApp.sendAction(try need(save.action, "Missing Save action"), to: save.target, from: save),
-                      "The document save action did not run")
-            _ = try await until("matching saved UTF-8 BOM and line endings") {
-                try Data(contentsOf: file) == bom + Data(expected.utf8) ? true : nil
-            }
         }
         func diskEquals(_ data: Data) throws -> Bool { try Data(contentsOf: file) == data }
         func ready(_ fragment: String) async throws {

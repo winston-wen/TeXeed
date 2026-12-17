@@ -2,6 +2,8 @@
  width:min(100%,760px); padding:clamp(18px,4vw,36px); overflow:auto;
  line-height:1.5; font-size:14px;
 }
+.settings .currency-option { display:flex; align-items:center; gap:8px; margin-top:24px }
+.settings .currency-option input { width:auto; margin:0; accent-color:var(--focus) }
 .settings h2 { margin:0 0 28px; font-size:24px; line-height:1.3; font-weight:550 }
 .settings h3 { margin:0; font-size:17px; line-height:1.45; font-weight:550 }
 .connection-heading,.field-action,.editor-actions { display:flex; align-items:center; gap:10px }

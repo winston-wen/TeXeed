@@ -1016,7 +1016,7 @@ import AppKit
     }
 }
 
-@MainActor final class AICommentTextView: NSTextView {
+@MainActor final class AICommentTextView: CurrencyTextView {
     override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.atPointer(event.locationInWindow, in: self) }
     var done: (() -> Void)?
     var pasteImage: ((Data) -> Void)?

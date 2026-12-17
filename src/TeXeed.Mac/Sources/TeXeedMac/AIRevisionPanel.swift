@@ -662,7 +662,7 @@ private final class RevisionPartBox: NSObject {
     }
 }
 
-@MainActor private final class AIRevisionTextView: NSTextView, TeXeedPointerContextMenu {
+@MainActor private final class AIRevisionTextView: CurrencyTextView, TeXeedPointerContextMenu {
     var context: (() -> NSMenu?)?
     var onContextMenu: ((NSMenu, NSPoint, NSView) -> Bool)?
     var onSave: (() -> Void)?

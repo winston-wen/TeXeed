@@ -3178,6 +3178,7 @@ import UniformTypeIdentifiers
             }
             state.followMode = choice.follow
             state.debounceMs = choice.debounce
+            CurrencyInput.enabled = choice.replaceCurrencySymbols
             state.livePreview = choice.live
             invert = choice.invert
             crop = choice.crop

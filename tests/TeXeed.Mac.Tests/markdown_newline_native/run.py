@@ -10,6 +10,7 @@ import shutil
 from statistics import median
 import subprocess
 import tempfile
+import uuid
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -26,6 +27,11 @@ MEASURES = ["millisecondsThroughTextAndLayout", "netLiveMallocBytes", "visibleSo
 def build(source, folder, jobs):
     copies = folder / "sources"
     shutil.copytree(source, copies)
+    currency = copies / "CurrencyInput.swift"
+    if currency.exists():
+        currency.write_text(currency.read_text().replace("UserDefaults.standard", "currencyProbeDefaults"))
+    revision = copies / "AIRevisionPanel.swift"
+    revision.write_text(revision.read_text() + "\n@MainActor func currencyRevisionProbe() -> NSTextView { AIRevisionTextView() }\n")
     delegate = copies / "AppDelegate.swift"
     content = delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1)
     content += '''
@@ -160,6 +166,7 @@ def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False,
         source.write_bytes(FIXTURE.encode("utf-8-sig"))
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(directory / "core"),
                TEXEED_MAC_BRIDGE=str(bridge))
+    env["TEXEED_CURRENCY_SUITE"] = "org.texeed.currency." + uuid.uuid4().hex
     flags = ["--measure"] if measure else []
     if cells:
         flags.append("--cells")
@@ -171,7 +178,7 @@ def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False,
         flags.append("--paragraphs")
     if indent_only:
         flags.append("--indent-only")
-    timeout = 220 if control == "boundary-nested" else 90 if control in ("split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "pan-table", "pan-selection", "pan-source", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap") else 25
+    timeout = 220 if control == "boundary-nested" else 90 if control in ("split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "currency", "currency-off", "pan-table", "pan-selection", "pan-source", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap") else 25
     if control in ("web", "web-code", "web-series", "guides", "guides-warm", "guides-long", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
         timeout = 150
     result = subprocess.run([binary, source, "--before" if baseline else "--candidate", *flags], capture_output=True,
@@ -212,7 +219,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat", "tools", "tools-warm", "structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "pan-table", "pan-selection", "pan-source", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "guides", "guides-warm", "guides-long", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
+    parser.add_argument("--control", choices=["literal", "repeat", "tools", "tools-warm", "structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "currency", "currency-off", "pan-table", "pan-selection", "pan-source", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "guides", "guides-warm", "guides-long", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -271,6 +278,8 @@ def main():
         if old:
             data["measures"] = {}
             metrics = ["milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"]
+            if args.control in ("currency", "currency-off"):
+                metrics.append("immediateMS")
             if args.control in ("pan-table", "pan-selection", "pan-source"):
                 metrics.extend(["immediateMS", "distance"])
             if args.control in ("math-middle", "math-middle-wide"):
@@ -289,7 +298,7 @@ def main():
                 metrics.extend(["resizeMS", "immediateMS", "switchSyncMS", "switchMS", "switchBytes", "firstFrame"])
             if args.control:
                 data["control"] = args.control
-                if args.control not in ("tools", "tools-warm", "structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "pan-table", "pan-selection", "pan-source", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "guides", "guides-warm", "guides-long", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
+                if args.control not in ("tools", "tools-warm", "structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "currency", "currency-off", "pan-table", "pan-selection", "pan-source", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "guides", "guides-warm", "guides-long", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
                     metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))

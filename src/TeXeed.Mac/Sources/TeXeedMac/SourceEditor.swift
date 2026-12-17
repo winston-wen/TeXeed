@@ -1144,6 +1144,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
                                                    name: event, object: textView.undoManager)
         }
 
+        textView.acceptsCurrencyInput = CurrencyInput.accepts(path: path)
         textView.hasSourceDocument = !path.isEmpty
         textView.minSize = .zero
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
@@ -1224,6 +1225,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     func updateLanguage(for path: String) {
         self.path = path
         markdownPresentation?.updatePath(path)
+        textView.acceptsCurrencyInput = CurrencyInput.accepts(path: path)
         let next = SourceLanguage(path: path)
         guard language != next else { return }
         language = next
@@ -1779,7 +1781,7 @@ private final class EditorScrollView: NSScrollView {
 }
 
 @MainActor
-private final class EditorTextView: NSTextView, TeXeedWindowContextMenu, ReadingDragSurface {
+private final class EditorTextView: CurrencyTextView, TeXeedWindowContextMenu, ReadingDragSurface {
     private static let sourceLineType = NSPasteboard.PasteboardType("org.texeed.source-line")
     private static let sourceClipboardNewline = "\r\n"
     private static let sourceDelimiterKeys: Set<String> = ["{", "[", "}", "]"]
@@ -2545,7 +2547,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu, Reading
         if caretGesture != nil { endCaretGesture(event) } else { super.otherMouseUp(with: event) }
     }
 
-    override func insertText(_ value: Any, replacementRange: NSRange) {
+    override func insertCommitted(_ value: Any, replacementRange: NSRange) {
         let text = (value as? NSAttributedString)?.string ?? (value as? String)
         if let composition, let text,
            replacementRange.location == NSNotFound || replacementRange == markedRange() || replacementRange == selectedRange() {
@@ -2571,7 +2573,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu, Reading
                     if documentUndo.groupingLevel > 1 { documentUndo.endUndoGrouping() }
                 }
             }
-            super.insertText(value, replacementRange: replacementRange)
+            super.insertCommitted(value, replacementRange: replacementRange)
         }
     }
 
@@ -2637,7 +2639,8 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu, Reading
         }
         let marked = markedRange()
         guard marked.location != NSNotFound else { restorePrecomposition(composition); return }
-        let text = (string as NSString).substring(with: marked)
+        let candidate = (string as NSString).substring(with: marked)
+        let text = acceptsCurrencyInput ? CurrencyInput.converted(candidate) ?? candidate : candidate
         restorePrecomposition(composition)
         if !text.isEmpty { editAdditionalCarets(.insert(text, pair: false)) }
     }
@@ -3280,7 +3283,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu, Reading
         documentUndo.disableUndoRegistration()
         let marked = markedRange()
         if marked.location != NSNotFound {
-            super.insertText(pending.primaryText, replacementRange: marked)
+            super.insertCommitted(pending.primaryText, replacementRange: marked)
         } else {
             super.unmarkText()
         }

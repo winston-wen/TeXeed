@@ -4,6 +4,7 @@ import AppKit
     struct Choice {
         let settings: BridgeSettings
         let follow: Int
+        let replaceCurrencySymbols: Bool
         let live: Bool
         let invert: Bool
         let crop: Bool
@@ -30,6 +31,7 @@ import AppKit
     private let enginePath = NSTextField()
     private let synctexPath = NSTextField()
     private let follow = NSPopUpButton()
+    private let currency = NSButton(checkboxWithTitle: "输入时将货币符号（￥、€、£ 等）替换为 $", target: nil, action: nil)
     private let live = NSButton(checkboxWithTitle: "修改后自动保存并编译", target: nil, action: nil)
     private let invert = NSButton(checkboxWithTitle: "PDF 反色预览（导出保持原色）", target: nil, action: nil)
     private let crop = NSButton(checkboxWithTitle: "PDF 自动裁边", target: nil, action: nil)
@@ -89,6 +91,8 @@ import AppKit
         synctexPath.placeholderString = "自动检测或填入可执行文件的绝对路径"
         self.follow.addItems(withTitles: ["不跟随", "跟随源码光标", "跟随源码视区", "双向跟随"])
         self.follow.selectItem(at: min(max(follow, 0), 3))
+        currency.state = CurrencyInput.enabled ? .on : .off
+        currency.setAccessibilityIdentifier("TeXeed.Settings.ReplaceCurrencySymbols")
         self.live.state = live ? .on : .off
         self.invert.state = invert ? .on : .off
         self.crop.state = crop ? .on : .off
@@ -144,7 +148,8 @@ import AppKit
             settings.synctexPath = synctexPath.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             settings.autoWidthMaximumCm = validMaximumWidth ?? originalWidth
             complete(.init(
-                settings: settings, follow: follow.indexOfSelectedItem, live: live.state == .on,
+                settings: settings, follow: follow.indexOfSelectedItem,
+                replaceCurrencySymbols: currency.state == .on, live: live.state == .on,
                 invert: invert.state == .on, crop: crop.state == .on, compress: compress.state == .on,
                 debounce: delay, sourceFont: fontPreferences
             ))
@@ -343,6 +348,7 @@ import AppKit
             [label("自动宽度上限"), widthRow],
             [label("编辑器字体"), sourceFont.family],
             [NSGridCell.emptyContentView, editNumbers],
+            [NSGridCell.emptyContentView, currency],
             [NSGridCell.emptyContentView, live],
             [NSGridCell.emptyContentView, invert],
             [NSGridCell.emptyContentView, crop],

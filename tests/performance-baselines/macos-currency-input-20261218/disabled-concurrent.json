@@ -1,0 +1,153 @@
+{
+  "beforeRevision": "cf6a2f7a",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "controls": 2,
+      "immediateMS": 115.504708,
+      "milliseconds": 424.772792,
+      "netLiveMallocBytes": -347216,
+      "typeBytes": 493008,
+      "typeMS": 316.043083
+    },
+    {
+      "controls": 2,
+      "immediateMS": 121.041958,
+      "milliseconds": 390.970417,
+      "netLiveMallocBytes": -311616,
+      "typeBytes": 22966528,
+      "typeMS": 329.74475
+    },
+    {
+      "controls": 2,
+      "immediateMS": 135.983875,
+      "milliseconds": 390.791083,
+      "netLiveMallocBytes": -327872,
+      "typeBytes": 453168,
+      "typeMS": 337.514333
+    },
+    {
+      "controls": 2,
+      "immediateMS": 146.794833,
+      "milliseconds": 401.057458,
+      "netLiveMallocBytes": -252288,
+      "typeBytes": 22962064,
+      "typeMS": 351.910125
+    },
+    {
+      "controls": 2,
+      "immediateMS": 110.006541,
+      "milliseconds": 457.582,
+      "netLiveMallocBytes": -319920,
+      "typeBytes": 541872,
+      "typeMS": 316.736166
+    },
+    {
+      "controls": 2,
+      "immediateMS": 121.942125,
+      "milliseconds": 479.020458,
+      "netLiveMallocBytes": -250032,
+      "typeBytes": 22974512,
+      "typeMS": 328.273125
+    },
+    {
+      "controls": 2,
+      "immediateMS": 113.412209,
+      "milliseconds": 386.309541,
+      "netLiveMallocBytes": -221456,
+      "typeBytes": 22958560,
+      "typeMS": 321.884459
+    }
+  ],
+  "candidate": [
+    {
+      "controls": 2,
+      "immediateMS": 87.5065,
+      "milliseconds": 367.857833,
+      "netLiveMallocBytes": -222240,
+      "typeBytes": 22962208,
+      "typeMS": 291.201833
+    },
+    {
+      "controls": 2,
+      "immediateMS": 148.053375,
+      "milliseconds": 387.823292,
+      "netLiveMallocBytes": -211264,
+      "typeBytes": 22958256,
+      "typeMS": 356.37875
+    },
+    {
+      "controls": 2,
+      "immediateMS": 132.087834,
+      "milliseconds": 383.1875,
+      "netLiveMallocBytes": -220752,
+      "typeBytes": 22959216,
+      "typeMS": 334.844417
+    },
+    {
+      "controls": 2,
+      "immediateMS": 109.27225,
+      "milliseconds": 374.364541,
+      "netLiveMallocBytes": -227600,
+      "typeBytes": 22967648,
+      "typeMS": 314.668292
+    },
+    {
+      "controls": 2,
+      "immediateMS": 116.676,
+      "milliseconds": 385.897041,
+      "netLiveMallocBytes": -207920,
+      "typeBytes": 22952384,
+      "typeMS": 333.084041
+    },
+    {
+      "controls": 2,
+      "immediateMS": 138.673375,
+      "milliseconds": 364.526417,
+      "netLiveMallocBytes": -217008,
+      "typeBytes": 22965360,
+      "typeMS": 355.580042
+    },
+    {
+      "controls": 2,
+      "immediateMS": 131.571125,
+      "milliseconds": 367.137416,
+      "netLiveMallocBytes": -220304,
+      "typeBytes": 11722000,
+      "typeMS": 338.517375
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 401.057458,
+      "candidateMedian": 374.364541,
+      "pairedDeltaMedian": -26.692917000000023
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": -311616,
+      "candidateMedian": -220304,
+      "pairedDeltaMedian": 100352
+    },
+    "controls": {
+      "beforeMedian": 2,
+      "candidateMedian": 2,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 328.273125,
+      "candidateMedian": 334.844417,
+      "pairedDeltaMedian": 16.347874999999988
+    },
+    "typeBytes": {
+      "beforeMedian": 22958560,
+      "candidateMedian": 22959216,
+      "pairedDeltaMedian": 5584
+    },
+    "immediateMS": {
+      "beforeMedian": 121.041958,
+      "candidateMedian": 131.571125,
+      "pairedDeltaMedian": 6.669459000000003
+    }
+  },
+  "control": "currency-off"
+}

@@ -317,7 +317,7 @@ private struct MarkdownCellEdit: Decodable {
     """
 }
 
-@MainActor private final class MarkdownCellTextView: NSTextView {
+@MainActor private final class MarkdownCellTextView: CurrencyTextView {
     var navigate: ((Int) -> Void)?
     var leave: (() -> Void)?
     var undoSource: ((Bool) -> Void)?

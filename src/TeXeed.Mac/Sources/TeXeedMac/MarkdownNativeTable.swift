@@ -1514,7 +1514,7 @@ private final class MarkdownTableSurface: NSTextView {
 }
 
 @MainActor
-private final class MarkdownNativeCellInput: NSTextView {
+private final class MarkdownNativeCellInput: CurrencyTextView {
     weak var owner: MarkdownNativeTable?
     override func mouseDown(with event: NSEvent) {
         if event.clickCount == 1, event.modifierFlags.intersection([.control, .command, .option]).isEmpty,
@@ -1571,7 +1571,7 @@ private final class MarkdownNativeCellInput: NSTextView {
     override func readSelection(from board: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
         if owner?.pasteCells(from: board) == true { return true }
         if let text = board.string(forType: .string) {
-            insertText(text, replacementRange: selectedRange())
+            insertLiteral(text, replacementRange: selectedRange())
             return true
         }
         return super.readSelection(from: board, type: type)
@@ -1591,7 +1591,7 @@ private final class MarkdownNativeCellInput: NSTextView {
         let board = NSPasteboard.general
         if owner?.pasteCells(from: board) == true { return }
         guard let text = board.string(forType: .string) else { super.paste(sender); return }
-        insertText(text, replacementRange: selectedRange())
+        insertLiteral(text, replacementRange: selectedRange())
     }
 
     override func validateUserInterfaceItem(_ item: NSValidatedUserInterfaceItem) -> Bool {
@@ -1611,10 +1611,10 @@ private final class MarkdownNativeCellInput: NSTextView {
         if !hasMarkedText() { owner?.restoreCompositionAnchor() }
     }
 
-    override func insertText(_ value: Any, replacementRange: NSRange) {
+    override func insertCommitted(_ value: Any, replacementRange: NSRange) {
         // NSTextView may reenter both text methods while unmarking the candidate.
         if confirmingComposition {
-            super.insertText(value, replacementRange: replacementRange)
+            super.insertCommitted(value, replacementRange: replacementRange)
             return
         }
         if owner?.hasSpan == true, let text = (value as? String) ?? (value as? NSAttributedString)?.string {
@@ -1648,10 +1648,10 @@ private final class MarkdownNativeCellInput: NSTextView {
                     result += "\n"
                 }
             }
-            super.insertText(result, replacementRange: replacementRange)
+            super.insertCommitted(result, replacementRange: replacementRange)
             return
         }
-        super.insertText(value, replacementRange: replacementRange)
+        super.insertCommitted(value, replacementRange: replacementRange)
     }
 
     override func unmarkText() {
@@ -1662,7 +1662,7 @@ private final class MarkdownNativeCellInput: NSTextView {
             if pending != nil { owner?.restoreCompositionAnchor() }
             confirmingComposition = false
             if let pending {
-                if !pending.isEmpty { _ = owner?.selected(.replace, value: pending) }
+                if !pending.isEmpty { _ = owner?.selected(.replace, value: CurrencyInput.converted(pending) ?? pending) }
             } else if !hasMarkedText() { committedInput?() }
         } else {
             super.unmarkText()

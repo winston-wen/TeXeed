@@ -1044,6 +1044,7 @@ dialog textarea { width:100%; height:220px }
    <div class="connection-heading"><button id="connection-new">新建连接向导</button></div>
    <div id="connection-list" role="list" aria-label="已保存的连接"></div>
    <p id="connection-empty" class="note" hidden>还没有保存的连接。</p>
+   <label class="currency-option"><input id="replace-currency" type="checkbox">输入时将货币符号（￥、€、£ 等）替换为 $</label>
 
   </div>
   <div id="connection-type-page" hidden>
@@ -1127,6 +1128,7 @@ dialog textarea { width:100%; height:220px }
 <script src="turn-decision.js"></script>
 <script>const annotationAdvances=/*__MENU_ADVANCES__*/;</script>
 <script src="annotation-target-menu.js"></script>
+<script src="currency-input.js"></script>
 <script src="turn-revision.js"></script>
 <script src="ai-revision-intent.js"></script>
 <script src="connection-settings.js"></script>
