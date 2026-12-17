@@ -51,7 +51,7 @@ import Darwin
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
-        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") || $0 == "--word-click" || $0 == "--inline-edge" }) { return try await mathInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") || $0 == "--word-click" || $0.hasPrefix("--display-") || $0 == "--inline-edge" }) { return try await mathInput(baseline: baseline) }
         if CommandLine.arguments.contains("--split") { return try await split(baseline: baseline) }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
             return try await emphasis(baseline: baseline)
@@ -1901,6 +1901,132 @@ import Darwin
             if !baseline { try check(failures.isEmpty, failures.prefix(12).joined(separator: "\n")) }
             return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
                     "typeMS": total, "typeBytes": net, "correct": passed, "failures": Array(failures.prefix(12))]
+        }
+        if CommandLine.arguments.contains("--display-preview") {
+            let start = DispatchTime.now().uptimeNanoseconds, initial = mallocBytes()
+            let doc = "前文\r\n\r\n$$\r\nx\r\n$$\r\n\r\n下文"
+            let view = try await open(doc)
+            _ = try await until("initial display") { editor.resolvedDisplay("x") ? true : nil }
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - initial
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let manager = try need(view.layoutManager, "Missing layout")
+            let container = try need(view.textContainer, "Missing container")
+            func row(_ word: String) -> NSRect {
+                let offset = (view.string as NSString).range(of: word).location
+                return manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: offset), effectiveRange: nil)
+                    .offsetBy(dx: view.textContainerOrigin.x, dy: view.textContainerOrigin.y)
+            }
+            let heap = mallocBytes(), before = DispatchTime.now().uptimeNanoseconds
+            view.setSelectedRange((doc as NSString).range(of: "x"))
+            view.insertText("x^2", replacementRange: view.selectedRange())
+            let sync = Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000
+            try await waitForMarkdownLayout(editor, view: view)
+            _ = try await until("edited display") { editor.resolvedDisplay("x^2") ? true : nil }
+            manager.ensureLayout(for: container)
+            editor.layoutSubtreeIfNeeded()
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000
+            let net = mallocBytes() - heap
+            let box = editor.probePreview
+            if !baseline {
+                let frame = try need(box, "Missing display preview")
+                try check(frame.minY >= row("x^2").maxY && frame.maxY <= row("下文").minY && frame.height > 5,
+                          "Preview overlaps source or next paragraph \(frame)")
+                try check(exact(view.string, doc.replacingOccurrences(of: "x", with: "x^2")), "Preview altered text")
+                if !CommandLine.arguments.contains("--measure") {
+                    try capture(view, "display-preview")
+                    view.setSelectedRange(NSRange(location: 0, length: 0))
+                    try check(editor.probePreview == nil, "Stale display preview")
+                    view.undoManager?.undo()
+                    try await waitForMarkdownLayout(editor, view: view)
+                    try check(exact(view.string, doc), "Undo edited display")
+                }
+            }
+            return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                    "typeMS": duration, "typeBytes": net, "immediateMS": sync, "preview": box != nil]
+        }
+        if CommandLine.arguments.contains("--display-enter") || CommandLine.arguments.contains("--display-warm") {
+            let measuring = CommandLine.arguments.contains("--measure")
+            var count = 0
+            let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            let base = try await open("正文\r\n\r\n$$\r\n\r\n下文")
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            let live = mallocBytes() - heap
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let enter = try key(36, "\r", window: window)
+            var data: [String: Any] = ["milliseconds": duration, "netLiveMallocBytes": live, "controls": controls]
+            for raw in [true, false] {
+                for marker in ["$$", "\\["] {
+                    let close = marker == "$$" ? marker : "\\]"
+                    for nl in ["\r\n", "\n"] {
+                        for paired in [false, true] {
+                            let prefix = "正文" + nl + nl + marker
+                            let tail = nl + nl + "下文"
+                            let doc = prefix + (paired ? close : "") + tail
+                            let view = count == 0 ? base : try await open(doc)
+                            if raw { editor.toggleMarkdownPresentation() }
+                            let start = prefix.utf16.count
+                            view.setSelectedRange(NSRange(location: start, length: 0))
+                            if measuring && CommandLine.arguments.contains("--display-warm") {
+                                view.keyDown(with: enter)
+                                view.undoManager?.undo()
+                                try check(exact(view.string, doc), "Warm-up changed text")
+                                view.setSelectedRange(NSRange(location: start, length: 0))
+                                editor.layoutSubtreeIfNeeded()
+                            }
+                            let bytes = mallocBytes(), before = DispatchTime.now().uptimeNanoseconds
+                            view.keyDown(with: enter)
+                            if !raw { try await waitForMarkdownLayout(editor, view: view) }
+                            editor.layoutSubtreeIfNeeded()
+                            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000
+                            let net = mallocBytes() - bytes
+                            count += 1
+                            let ok = exact(view.string, prefix + nl + nl + close + tail) &&
+                                view.selectedRange() == NSRange(location: start + nl.utf16.count, length: 0)
+                            if !baseline { try check(ok, "Completion raw=\(raw) \(doc.debugDescription) got \(view.string.debugDescription), \(view.selectedRange())") }
+                            if measuring {
+                                data["typeMS"] = elapsed
+                                data["typeBytes"] = net
+                                data["complete"] = ok
+                                return data
+                            }
+                            view.undoManager?.undo()
+                            try check(exact(view.string, doc), "Undo \(doc.debugDescription)")
+                            if raw { editor.toggleMarkdownPresentation() }
+                            try await waitForMarkdownLayout(editor, view: view)
+                        }
+                    }
+                }
+                for (doc, offset) in [("$$\nx\n$$", 7), ("$$\nx\n$$", 2), ("~~~\n$$\n~~~", 6), ("文中 $$", 5), ("$x$", 3)] {
+                    let view = try await open(doc)
+                    if raw { editor.toggleMarkdownPresentation() }
+                    view.setSelectedRange(NSRange(location: offset, length: 0))
+                    view.keyDown(with: enter)
+                    try check(view.string.filter { $0 == "$" }.count == doc.filter { $0 == "$" }.count,
+                              "Duplicate delimiters \(view.string.debugDescription)")
+                    if raw { editor.toggleMarkdownPresentation() }
+                    try await waitForMarkdownLayout(editor, view: view)
+                    count += 1
+                }
+            }
+            let liveView = try await open("")
+            for character in "$$" { liveView.insertText(String(character), replacementRange: liveView.selectedRange()) }
+            liveView.keyDown(with: enter)
+            try await waitForMarkdownLayout(editor, view: liveView)
+            let skeleton = liveView.string.replacingOccurrences(of: "\r\n", with: "\n")
+            try check(skeleton == "$$\n\n$$" && editor.probePreview == nil, "Empty display \(skeleton.debugDescription)")
+            liveView.insertText("x", replacementRange: liveView.selectedRange())
+            try await waitForMarkdownLayout(editor, view: liveView)
+            let box = try await until("live display x") { editor.resolvedDisplay("x") ? editor.probePreview : nil }
+            let manager = try need(liveView.layoutManager, "Display layout")
+            let glyph = manager.glyphIndexForCharacter(at: (liveView.string as NSString).range(of: "x").location)
+            let body = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).offsetBy(
+                dx: liveView.textContainerOrigin.x, dy: liveView.textContainerOrigin.y)
+            try check(box.minY >= body.maxY && box.height > 5 && liveView.visibleRect.contains(box) &&
+                      liveView.string.replacingOccurrences(of: "\r\n", with: "\n") == "$$\nx\n$$", "Display \(box) vs \(body)")
+            try capture(liveView, "display-enter")
+            data["cases"] = count
+            return data
         }
         if CommandLine.arguments.contains("--word-click") {
             let prefix = "Intro\r\n\r\n"

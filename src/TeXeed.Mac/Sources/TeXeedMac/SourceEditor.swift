@@ -2532,24 +2532,31 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         if hasAdditionalCarets {
             editAdditionalCarets(.newline)
         } else if isMarkdownDocument, isEditable, !hasMarkedText(), !isProvisionalComposition {
+            if markdownHistory == nil, selectedRange().length == 0,
+               let edit = markdownPosition(allowSourceMode: true)?.completeDisplay(sourceMode: true) {
+                applyMarkdownEdit(edit)
+                return
+            }
             if !performMarkdownEdit({ $0.codeReturn(editor: markdownHistory?.codeEditor) ?? $0.enter(soft: false, inlines: markdownHistory?.inputInlines ?? []) }) { insertMarkdownLineBreak() }
         } else {
             super.insertNewline(sender)
         }
     }
 
-    private func markdownPosition(forMovement: Bool = false) -> MarkdownEditing? {
-        guard let presentation = markdownHistory, !hasAdditionalCarets, !hasMarkedText(), !isProvisionalComposition,
+    private func markdownPosition(forMovement: Bool = false, allowSourceMode: Bool = false) -> MarkdownEditing? {
+        let presentation = markdownHistory
+        guard presentation != nil || allowSourceMode, !hasAdditionalCarets, !hasMarkedText(), !isProvisionalComposition,
               let source = textStorage?.mutableString else { return nil }
         let selection = selectedRange()
-        if forMovement {
+        if forMovement, let presentation {
             return MarkdownEditing(source, selection, blocks: presentation.atomicBlocks, newline: "")
         }
         let line = source.lineRange(for: NSRange(location: selection.location, length: 0))
         let newline = lineDelimiter(at: selection.location, in: source)
             ?? (line.location > 0 ? lineDelimiter(at: line.location - 1, in: source) : nil)
             ?? Self.sourceClipboardNewline
-        return MarkdownEditing(source, selection, blocks: presentation.atomicBlocks, newline: newline, drafts: presentation.drafts, quotedRows: presentation.quotedRows)
+        return MarkdownEditing(source, selection, blocks: presentation?.atomicBlocks ?? [], newline: newline,
+                               drafts: presentation?.drafts ?? .init(), quotedRows: presentation?.quotedRows ?? [:])
     }
 
     func snapMarkdownCaret() {
@@ -3029,7 +3036,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func drawInsertionPoint(in rect: NSRect, color: NSColor, turnedOn flag: Bool) {
         var box = rect
-        if let bottom = markdownHistory?.pictureCaretBottom, rect.minY < bottom {
+        if let bottom = markdownHistory?.previewCaretBottom, rect.minY < bottom {
             box.size.height = min(rect.height, bottom - rect.minY)
         }
         super.drawInsertionPoint(in: box, color: color, turnedOn: flag)

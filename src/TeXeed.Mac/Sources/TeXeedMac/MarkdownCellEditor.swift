@@ -5,7 +5,8 @@ enum MarkdownCellEditing {
     case bridge
     case unavailable
 
-    static let load = Task.detached(priority: .userInitiated) {
+    static let load = Task.detached(priority: .userInitiated) { shared }
+    static let shared: MarkdownCellEditing = {
         let environment = ProcessInfo.processInfo.environment
         let library = "TeXeed.Mac.MarkdownEdit.dylib"
         let bundle = Bundle.main
@@ -20,7 +21,7 @@ enum MarkdownCellEditing {
             return FileManager.default.fileExists(atPath: adjacent) ? loadLibrary(adjacent) : .bridge
         }
         return .unavailable
-    }
+    }()
 
     private static func loadLibrary(_ path: String) -> MarkdownCellEditing {
         guard let editor = MarkdownCellEditor(path: path) else { return .unavailable }
@@ -117,6 +118,16 @@ struct MarkdownCellEditor {
         return try decode(result, count: count, as: Format.self)
     }
 
+    private typealias DisplayAllowed = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32) -> Int32
+    private let displayAllowed: DisplayAllowed?
+
+    func allowsDisplay(_ source: NSString, row: NSRange, nested: Bool) -> Bool? {
+        guard let displayAllowed, let length = Int32(exactly: source.length) else { return nil }
+        return Array((source as String).utf16).withUnsafeBufferPointer {
+            displayAllowed($0.baseAddress, length, Int32(row.location), Int32(NSMaxRange(row)), nested ? 1 : 0) == 1
+        }
+    }
+
     private typealias Indent = @convention(c) (UnsafePointer<UInt16>?, Int32, UnsafePointer<UInt16>?, Int32,
                                                Int32, Int32, UInt16, Int32, UnsafeMutablePointer<Int32>) -> Int32
     private let indent: Indent?
@@ -172,6 +183,7 @@ struct MarkdownCellEditor {
         // The .NET Native AOT runtime remains loaded for the process lifetime.
         self.readHTML = dlsym(library, "texeed_markdown_read_html").map { unsafeBitCast($0, to: ReadHTML.self) }
         self.format = dlsym(library, "texeed_markdown_format_line").map { unsafeBitCast($0, to: FormatLine.self) }
+        self.displayAllowed = dlsym(library, "texeed_markdown_display_allowed").map { unsafeBitCast($0, to: DisplayAllowed.self) }
         self.indent = dlsym(library, "texeed_markdown_code_indent").map { unsafeBitCast($0, to: Indent.self) }
         self.rangeEdit = dlsym(library, "texeed_markdown_table_range").map { unsafeBitCast($0, to: RangeEdit.self) }
         self.change = dlsym(library, "texeed_markdown_table_change").map { unsafeBitCast($0, to: Change.self) }

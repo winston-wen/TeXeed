@@ -58,6 +58,7 @@ def build(source, folder, jobs):
             return objectFrame(from: start, bounds: object.bounds)
         }
     }
+    func resolvedDisplay(_ value: String) -> Bool { math.hasResolved(AIMathSpec(source: value, display: true)) }
     var probeTip: (NSRect, Int) { """ + tip + """ }
     var probeMathFrames: [NSRect] {
         objects.keys.sorted().compactMap { start in
@@ -93,6 +94,7 @@ def build(source, folder, jobs):
     var probeAnchor: Int? { activeDocument.textView.trackedSourceAnchor(for: activeDocument.textView.selectedRange()) }
     var probeCodeCount: Int { activeDocument.markdownPresentation?.code.frames.count ?? 0 }
     var probeMarkdownLayoutReady: Bool { activeDocument.markdownPresentation?.verifiedLayout != nil }
+    func resolvedDisplay(_ value: String) -> Bool { activeDocument.markdownPresentation?.resolvedDisplay(value) == true }
     var probePreview: NSRect? { activeDocument.markdownPresentation?.probePreview }
     var probeUnreadable: Int { activeDocument.markdownPresentation?.probeUnreadable ?? 0 }
     var probePictures: [NSRect] { activeDocument.markdownPresentation?.probePictures ?? [] }
@@ -128,7 +130,7 @@ def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False,
         flags.append("--paragraphs")
     if indent_only:
         flags.append("--indent-only")
-    timeout = 90 if control in ("split", "math", "math-line", "math-words", "word-click", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap") else 25
+    timeout = 90 if control in ("split", "math", "math-line", "math-words", "word-click", "display-enter", "display-warm", "display-preview", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap") else 25
     if control in ("web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
         timeout = 150
     result = subprocess.run([binary, source, "--before" if baseline else "--candidate", *flags], capture_output=True,
@@ -169,7 +171,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
+    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "display-enter", "display-warm", "display-preview", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -230,7 +232,7 @@ def main():
             metrics = ["milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"]
             if args.control in ("continuation", "continuation-text"):
                 metrics.extend(["immediateMS", "clip"])
-            if args.control in ("listed", "listed-long"):
+            if args.control in ("listed", "listed-long", "display-preview"):
                 metrics.append("immediateMS")
             if args.control in ("web", "web-code"):
                 metrics.extend(["immediateMS", "objects", "repeatSyncMS", "repeatMS", "repeatBytes"])
@@ -240,7 +242,7 @@ def main():
                 metrics.extend(["resizeMS", "immediateMS", "switchSyncMS", "switchMS", "switchBytes", "firstFrame"])
             if args.control:
                 data["control"] = args.control
-                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
+                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "display-enter", "display-warm", "display-preview", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
                     metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))

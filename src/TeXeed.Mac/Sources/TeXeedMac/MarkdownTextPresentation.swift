@@ -161,6 +161,7 @@ struct MarkdownEditorLayout: Decodable {
         let reveal: NSRange?
         let object: Object?
         var formulaIndex: Int? = nil
+        var displayFormula = false
     }
 
     private struct Object {
@@ -258,7 +259,16 @@ struct MarkdownEditorLayout: Decodable {
     private let images = NSCache<NSString, NSImage>()
     private var decorations: [Decoration] = []
     let pictures = MarkdownPictureNavigation()
-    private var picturePreview: (picture: MarkdownPicture, object: Object)?
+    // The last source line reserves space below its baseline for a single
+    // preview. No attachment character is added to the editable text.
+    private struct SourcePreview {
+        let end: Int
+        let selection: NSRange
+        let indent: CGFloat
+        let width: CGFloat
+        let object: Object
+    }
+    private var sourcePreview: SourcePreview?
     // A formula can have multiple visual fragments. Always move within its
     // single UTF-16 source range, even when the first piece is off screen.
     func formulaDestination(at offset: Int, back: Bool, word: Bool, extending: Bool) -> Int? {
@@ -833,6 +843,7 @@ struct MarkdownEditorLayout: Decodable {
             switch block.kind {
             case .math:
                 let spec = AIMathSpec(source: block.value ?? "", display: true)
+                guard !spec.source.isEmpty else { continue }
                 specs.append(spec)
                 object = formula(spec, width: width)
             case .image:
@@ -844,7 +855,7 @@ struct MarkdownEditorLayout: Decodable {
             if let object {
                 if block.kind == .image, case .image = object.content,
                    let photo = MarkdownPicture(range, in: source, standalone: true, indent: 0) { photos.append(photo) }
-                next.append(Decoration(range: range, reveal: range, object: object))
+                next.append(Decoration(range: range, reveal: range, object: object, displayFormula: block.kind == .math))
             }
         }
         var prefixes = IndexSet()
@@ -1027,19 +1038,28 @@ struct MarkdownEditorLayout: Decodable {
     private func applyReveal(refresh: Bool = false, formerly old: [Decoration] = [], reusing prefix: Int = 0) {
         pictures.moved(caret)
         var shows = IndexSet()
-        var preview: (MarkdownPicture, Object)?
+        var preview: SourcePreview?
         for (index, decoration) in decorations.enumerated() {
             if let picture = pictures.pictures[decoration.range.location], let object = decoration.object {
                 if pictures.showsSource(picture, at: caret) {
                     shows.insert(index)
-                    preview = (picture, object)
+                    preview = SourcePreview(end: picture.end, selection: picture.label, indent: picture.indent,
+                                            width: object.bounds.width - (picture.standalone ? 0 : 6), object: object)
                 }
                 continue
             }
-            if let range = decoration.reveal, caret >= range.location, caret <= NSMaxRange(range) { shows.insert(index) }
+            if let range = decoration.reveal, caret >= range.location, caret <= NSMaxRange(range) {
+                shows.insert(index)
+                if decoration.displayFormula, let object = decoration.object {
+                    let start = storage.mutableString.lineRange(for: NSRange(location: range.location, length: 0))
+                    let body = min(NSMaxRange(start), NSMaxRange(range))
+                    preview = SourcePreview(end: NSMaxRange(range), selection: NSRange(location: body, length: 0),
+                                            indent: 0, width: object.bounds.width, object: object)
+                }
+            }
         }
         guard refresh || shows != revealed else { return }
-        picturePreview = preview
+        sourcePreview = preview
         var changed: [NSRange] = []
         if refresh {
             // Invalidating a stable hidden heading forces TextKit to lay out
@@ -1237,7 +1257,7 @@ struct MarkdownEditorLayout: Decodable {
 
     func draw(in dirtyRect: NSRect) {
         defer {
-            if let preview = picturePreview, case let .image(image) = preview.object.content,
+            if let preview = sourcePreview, case let .image(image) = preview.object.content,
                let frame = previewFrame(), frame.intersects(dirtyRect) {
                 image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
             }
@@ -1320,16 +1340,16 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     // Reserve space below the source row without introducing an extra caret stop.
-    var pictureCaretBottom: CGFloat? { previewFrame().map { $0.minY - 5 } }
+    var previewCaretBottom: CGFloat? { previewFrame().map { $0.minY - 5 } }
 
     private func previewFrame() -> NSRect? {
-        guard let preview = picturePreview else { return nil }
-        let glyph = manager.glyphIndexForCharacter(at: preview.picture.end - 1)
+        guard let preview = sourcePreview else { return nil }
+        let glyph = manager.glyphIndexForCharacter(at: preview.end - 1)
         let line = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
         let origin = textView.textContainerOrigin
         let size = preview.object.bounds.size
-        return NSRect(x: origin.x + container.lineFragmentPadding + preview.picture.indent,
-                      y: origin.y + line.maxY - size.height, width: size.width - (preview.picture.standalone ? 0 : 6), height: size.height)
+        return NSRect(x: origin.x + container.lineFragmentPadding + preview.indent,
+                      y: origin.y + line.maxY - size.height, width: preview.width, height: size.height)
     }
 
     func openLink(at point: NSPoint) -> Bool {
@@ -1356,9 +1376,9 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     func revealObject(at point: NSPoint) -> Bool {
-        if let preview = picturePreview, previewFrame()?.contains(point) == true {
+        if let preview = sourcePreview, previewFrame()?.contains(point) == true {
             textView.window?.makeFirstResponder(textView)
-            textView.setSelectedRange(preview.picture.label)
+            textView.setSelectedRange(preview.selection)
             return true
         }
         let origin = textView.textContainerOrigin
@@ -1444,7 +1464,7 @@ struct MarkdownEditorLayout: Decodable {
         let extra = max(0, minimum - ascent - descent)
         ascent += extra / 2
         descent += extra / 2
-        if let preview = picturePreview, NSLocationInRange(preview.picture.end - 1, characters) {
+        if let preview = sourcePreview, NSLocationInRange(preview.end - 1, characters) {
             descent += preview.object.bounds.height + 5
         }
         guard ascent + descent > lineFragment.pointee.height else { return false }

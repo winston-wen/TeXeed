@@ -720,6 +720,8 @@ Markdown 行内公式使用 `$…$`、`$$…$$`、`\(…\)` 或 `\[…\]`。美�
 
 双击正文选词时，以第一次按下时命中的字为准。粗体和行内代码标记出现后，即使文字移位，第二次点击仍选中原词。选区排除两侧用作格式标记的下划线，保留 `file_name` 这类词里的下划线。选中链接文字后直接输入会保留链接地址。中文和中英文混排的词界由 AppKit 判断。三击沿用系统选行。[原生回放](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) 用 `--cells --control word-click` 检查按住期间和松开后的选区、替换及撤销。
 
+就地编辑和源码模式中，单独输入 `$$` 或 `\[` 后按 Return，光标进入公式正文，结束标记另起一行。若同一行已经写好成对标记，可在中间按 Return 拆成三行。保留原有换行和最多三个前导空格。代码块、已识别的行间公式和句末的美元符号不再补全。就地编辑在非空公式源码下方显示排版预览，离开公式时恢复正文中的公式。用 [AppKit 回放](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) 的 `--cells --control display-enter` 和 `--cells --control display-preview` 检查补全、撤销、输入和预览位置。
+
 行内公式中用 Option 或 Control 配合左右方向键按词移动。向左从公式内部或右边界回到开头。向右越过反斜杠定界的公式；美元定界的公式先停到起始标记内侧。进入正文后，有空白的公式直接到末尾，紧凑表达式按运算符的间距和当前列决定整式跳过或按源码分词。上下标分组里的运算符不计入外层。折到多行的公式共用整个源码区间。普通方向键逐字移动，加 Shift 可以单独选中末尾的美元符号。[原生回放](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) 用 `--cells --control math-words` 检查定位、输入、撤销及源码模式。
 
 粘贴到行内公式或反引号代码内部时，去除整段内容首尾的回车和换行，保留空格与内部换行，换行符沿用所在文稿。选区触及定界符时沿用普通粘贴。跨行代码保留同一对反引号，引用及列表的续行标记按所在容器排版。 [原生测试](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) 使用 `--cells --control math`。

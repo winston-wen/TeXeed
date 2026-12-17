@@ -383,7 +383,32 @@ struct MarkdownEditing {
         return MarkdownEdit(NSRange(location: from, length: to - from), before + reopen + tail, caret: caret)
     }
 
+    func completeDisplay(sourceMode: Bool) -> MarkdownEdit? {
+        let offset = selection.location
+        guard selection.length == 0, offset >= row.start + 2, offset <= row.end, row.end - offset <= 2 else { return nil }
+        let last = source.character(at: offset - 1)
+        guard last == 36 || last == 91 else { return nil }
+        let opening = source.substring(with: NSRange(location: offset - 2, length: 2))
+        guard opening == "$$" || opening == "\\[" else { return nil }
+        let close = opening == "$$" ? "$$" : "\\]"
+        guard offset == row.end || source.substring(with: NSRange(location: offset, length: row.end - offset)) == close else { return nil }
+        let before = source.substring(with: NSRange(location: row.start, length: offset - 2 - row.start))
+        let quote = sourceMode ? "" : Self.quotePrefix(before)
+        let remaining = String(before.dropFirst(quote.count))
+        let item = sourceMode ? nil : Item(remaining)
+        let leader = item?.length ?? 0
+        let indent = remaining.dropFirst(leader)
+        guard indent.count <= 3, indent.allSatisfy({ $0 == " " }) else { return nil }
+        if case let .native(editor) = MarkdownCellEditing.shared,
+           let allowed = editor.allowsDisplay(source, row: row.range, nested: !quote.isEmpty || item != nil) {
+            guard allowed else { return nil }
+        } else if sourceMode || block != nil { return nil }
+        let line = newline + quote + spaces(leader + indent.count)
+        return MarkdownEdit(selection, line + line + (offset == row.end ? close : ""), caret: offset + line.utf16.count)
+    }
+
     func enter(soft: Bool, inlines: [MarkdownEditorLayout.Inline] = []) -> MarkdownEdit? {
+        if !soft, let completion = completeDisplay(sourceMode: false) { return completion }
         let normal = basicEnter(soft: soft)
         guard !inlines.isEmpty, block == nil, NSMaxRange(selection) <= row.end else { return normal }
         var separator = normal?.text ?? (soft ? newline : newline + newline)
@@ -416,14 +441,6 @@ struct MarkdownEditing {
             let body = String(content.dropFirst(leader))
             let indent = body.prefix { $0 == " " }.count
             let prefix = quote + spaces(leader + indent)
-            if block == nil && indent <= 3 && column == leader + indent + 2 {
-                let rest = String(body.dropFirst(indent))
-                if ["$$", "$$$$", "\\[", "\\[\\]"].contains(rest) {
-                    let close = rest.utf16.count == 2 ? (rest == "$$" ? "$$" : "\\]") : ""
-                    let line = newline + prefix
-                    return MarkdownEdit(selection, line + line + close, caret: offset + line.utf16.count)
-                }
-            }
             let split = offset < row.end && drafts.contains(row.start + quote.utf16.count + leader + indent)
             let header = split ? (body as NSString).substring(to: max(0, column - leader)) : body
             if offset == row.end || split, body.dropFirst(indent).first == "`" || body.dropFirst(indent).first == "~",
