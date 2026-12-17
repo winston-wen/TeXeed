@@ -90,7 +90,7 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .app-tab button { width:20px; height:22px; padding:0; border:0; display:grid; place-items:center; color:var(--quiet); flex:none }
 .app-tab button:hover { color:var(--ink); background:#cf8fa021 }
 .app-tab button svg { width:14px; height:14px }
-.chat { --branch-height:25.29px; --find-height:30.25px; --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:calc(7px + var(--branch-height) + 3px) auto minmax(0,1fr) auto auto }
+.chat { --branch-height:25.29px; --find-height:30.25px; --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:calc(7px + var(--branch-height) + 3px) auto minmax(0,1fr) auto auto auto }
 .branch-toolbar { --ink:#fff1f3; --hover:#4b4242; --line:#403838 }
 [data-theme="light"] .branch-toolbar { --ink:#1f2328; --hover:#ddf4ff; --line:#d0d7de }
 .branch-toolbar { grid-row:1; position:relative; display:flex; align-items:center; margin:7px 14px 3px 20px; height:var(--branch-height) }
@@ -542,8 +542,10 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .activity-numbers pre { text-align:right; padding:0 13px 0 0 }
 
 /* The editor, pending items and two footer groups share the panel guides. */
-.composer-shell { --control-size:24px; --composer-focus:#c9798c; --composer-paper:#332c2c; grid-row:5; position:relative; border-top:1px solid var(--guide); background:var(--composer-paper); padding:0 15px 0 21px; margin:0; min-width:0; overflow:hidden }
-.composer-shell:focus-within { border-top-color:var(--composer-focus) }
+.composer-shell { --control-size:24px; --composer-focus:#c9798c; --composer-paper:#332c2c; grid-row:6; position:relative; border-top:1px solid #403838; background:var(--composer-paper); padding:0 15px 0 21px; margin:0; min-width:0; overflow:hidden }
+.composer-badges { grid-row:5; margin-top:3px; padding:2px 15px 2px 27px; border-top:1px solid #5b5353; background:#332c2c; --control-size:24px; --toolbar-ink:#c3b7b8; --toolbar-hover:#4b4242; --composer-focus:#c9798c }
+:root[data-theme="light"] .composer-badges { border-top-color:#d0d7de; background:#f0f2f5; --toolbar-ink:#656d76; --toolbar-hover:#ddf4ff; --composer-focus:#0969da }
+:root .composer-badges:has(+ .composer-shell:focus-within) { border-top-color:var(--composer-focus) }
 .composer-input::placeholder { color:var(--quiet); opacity:1 }
 .composer-shell > .review-pinned-summary { width:100% }
 .composer-toolbar { --toolbar-ink:#c3b7b8; --toolbar-hover:#4b4242; padding:4px 11px 11px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center }
@@ -554,11 +556,9 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-primary #options-button { margin-right:2px }
 .composer-secondary { gap:8px; justify-self:end; max-width:100% }
 .composer-toolbar[data-compact] { grid-template-columns:minmax(0,1fr); row-gap:2px }
-.composer-toolbar[data-wrap-badges] .composer-primary { flex-wrap:wrap }
-.composer-toolbar[data-wrap-badges] .composer-badges { flex-basis:100% }
 .models { gap:7px }
-.composer-toolbar button,.composer-toolbar select { height:var(--control-size); min-height:var(--control-size); margin:0; padding-block:0; border-radius:5px; font:13px/17.29px var(--sans) }
-.composer-toolbar button { display:inline-flex; align-items:center; justify-content:center }
+.composer-badges button,.composer-toolbar button,.composer-toolbar select { height:var(--control-size); min-height:var(--control-size); margin:0; padding-block:0; border-radius:5px; font:13px/17.29px var(--sans) }
+.composer-badges button,.composer-toolbar button { display:inline-flex; align-items:center; justify-content:center }
 .composer-toolbar select { appearance:none; field-sizing:content; flex:none; background:transparent; border:0; padding-inline:8px; color:var(--toolbar-ink); cursor:default; text-overflow:ellipsis }
 .composer-toolbar select:enabled:hover { background:var(--toolbar-hover) }
 .composer-toolbar select:disabled { opacity:.45 }
@@ -584,7 +584,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-shell .icon-button { background:transparent; color:#c3b7b8; cursor:pointer; display:inline-grid; place-items:center; width:var(--control-size); min-width:var(--control-size); height:var(--control-size); padding:0; border:0 }
 .composer-shell .icon-button svg { width:16px; height:16px; stroke-width:1.6 }
 .composer-output { width:var(--control-size); display:grid; place-items:center; flex:none }
-:root[data-theme="light"] .composer-shell { --composer-focus:#0969da }
+:root[data-theme="light"] .composer-shell { --composer-focus:#0969da; --composer-paper:#f0f2f5; border-top-color:#d8dee4 }
 :root[data-theme="light"] .composer-shell .icon-button { color:#656d76 }
 .composer-shell .icon-button.send { border-radius:50%; background:var(--composer-focus); color:#2c2525 }
 :root[data-theme="light"] .composer-shell .icon-button.send { color:#fff }
@@ -993,6 +993,7 @@ dialog textarea { width:100%; height:220px }
   <div class="search" id="search" hidden><button id="search-next" aria-label="下一个匹配">↓</button><button id="search-prev" aria-label="上一个匹配">↑</button><span id="search-count">0</span><input id="search-input" aria-label="查找当前 AI 对话" title="查找问题和回答"></div>
   <div class="reading-shell" id="reading-shell"><div class="reader" id="reader" tabindex="0" aria-label="AI 对话记录"><div class="thread" id="thread"></div></div><span class="reading-vertical-rail" role="scrollbar" aria-label="纵向阅读滚动条" aria-controls="reader" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-disabled="true"><i></i></span></div>
   <div id="status" class="status" role="status" hidden></div>
+  <div class="composer-badges"><button id="entries-button" aria-label="编辑本次圈点" aria-controls="entries-dialog" aria-expanded="false">引用 · 0</button><button id="attachments-button" aria-label="附件" aria-controls="attachments-dialog" aria-expanded="false">附件 · 0</button></div>
   <div class="composer-shell">
    <section class="composer-follow-ups" id="composer-follow-ups" aria-label="待处理消息" hidden>
     <div class="composer-queue-header"><button type="button" id="resume-composer-queue" hidden>继续排队</button><span class="composer-queue-label" id="composer-queue-heading">待处理消息</span></div>
@@ -1007,7 +1008,6 @@ dialog textarea { width:100%; height:220px }
     <div class="composer-primary">
      <button class="icon-button" id="options-button" aria-label="添加圈点与对话操作" title="添加圈点与对话操作"><svg class="icon" viewBox="0 0 16 16"><path d="M8,1 V15 M1,8 H15"/></svg></button>
      <select class="permission" id="permission" aria-label="会话权限"><option>完全访问</option><option>执行前询问</option><option>只读</option></select>
-     <div class="composer-badges"><button id="entries-button" aria-label="编辑本次圈点" aria-controls="entries-dialog" aria-expanded="false">引用 · 0</button><button id="attachments-button" aria-label="附件" aria-controls="attachments-dialog" aria-expanded="false">附件 · 0</button></div>
     </div>
     <div class="composer-secondary">
      <div class="models" id="models"><span class="usage" id="context-usage" aria-label="上下文使用百分比">—</span><span id="composer-workspace" class="composer-workspace"></span><select id="model" aria-label="AI 对话模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><select class="effort" id="effort" aria-label="AI 推理强度"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
@@ -4630,7 +4630,6 @@ const connections = setupConnectionSettings(KEY, $('composer-workspace'), syncPr
 
 const composerShell=$('composer').closest('.composer-shell');
 const composerToolbar=composerShell.querySelector('.composer-toolbar');
-const composerBadges=composerToolbar.querySelector('.composer-badges');
 function sizeComposerToolbar(){
  const width=composerShell.getBoundingClientRect().width;
  if(!width)return;
@@ -4640,16 +4639,12 @@ function sizeComposerToolbar(){
  const connection=$('composer-workspace'),limit=Math.min(118,Math.max(0,width-model-effort-114));
  const labelWidth=Math.min(limit,connection.scrollWidth),newLimit=limit+'px';
  if(connection.style.maxWidth!==newLimit)connection.style.maxWidth=newLimit;
- // Wrapped badges fill the row. Measure the buttons so widening can restore a single row.
- const badgesWidth=$('entries-button').getBoundingClientRect().width+6+$('attachments-button').getBoundingClientRect().width;
- const wrapBadges=width<32+permission+6+badgesWidth+58;
- composerToolbar.toggleAttribute('data-wrap-badges',wrapBadges);
- composerToolbar.toggleAttribute('data-compact',wrapBadges||width<permission+model+effort+labelWidth+175);
+ composerToolbar.toggleAttribute('data-compact',width<permission+model+effort+labelWidth+175);
 }
 const composerToolbarSize=new ResizeObserver(sizeComposerToolbar);
 for(const element of [composerShell,$('permission'),$('model'),$('effort'),$('composer-workspace')])composerToolbarSize.observe(element);
 const composerToolbarContent=new MutationObserver(sizeComposerToolbar);
-for(const element of [composerBadges,$('composer-workspace')])composerToolbarContent.observe(element,{childList:true,subtree:true,characterData:true});
+composerToolbarContent.observe($('composer-workspace'),{childList:true,subtree:true,characterData:true});
 const findField=$('search-input');
 let findOffset=0;
 findField.oninput=search;

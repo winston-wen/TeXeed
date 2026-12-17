@@ -349,7 +349,7 @@ import Darwin
                     let frames = try require(samples["\(stage)-\(width)"]?["frames"] as? [String: [CGFloat]],
                                              "Missing \(stage) panel at \(width)")
                     let clip = try require(frames["viewport"], "Missing \(stage) viewport at \(width)")
-                    let expected: CGFloat = width == 440 ? 513.71 : 539.71
+                    let expected: CGFloat = width == 440 ? 481.71 : 507.71
                     try check(abs(clip[3] - expected) <= 0.5, "Unexpected full-panel viewport height at \(width)")
                 }
             }
@@ -574,10 +574,12 @@ import Darwin
             let addFrame = rasterFrame(try locate("添加圈点与对话操作"), in: view)
             let panel = named("TeXeed.AI.ComposerPanel")
             if !baseline {
+                let row = try require(named("TeXeed.AI.ComposerBadgesViewport"), "Missing reference row")
                 try check(panel != nil && footer.isDescendant(of: panel!) && editor.isDescendant(of: panel!) &&
-                          reference.isDescendant(of: footer) && attachment.isDescendant(of: footer) &&
-                          refFrame.minY >= editorFrame.maxY && refFrame.minX < attachmentFrame.minX,
-                          "References/attachments are not in the footer after the editor")
+                          reference.isDescendant(of: row) && attachment.isDescendant(of: row) &&
+                          refFrame.maxY + 3 == editorFrame.minY && refFrame.minX == 27 &&
+                          refFrame.midY == attachmentFrame.midY && refFrame.maxX + 6 == attachmentFrame.minX,
+                          "References row: \(refFrame), \(attachmentFrame), editor \(editorFrame)")
                 try check(addFrame.minX == 32 && abs(guideFrame.maxX - (width - 26)) <= 0.25 &&
                           guideFrame.size == CGSize(width: 24, height: 24) &&
                           queueFrame.size == CGSize(width: 24, height: 24) &&
@@ -589,7 +591,7 @@ import Darwin
                 if width < 420 {
                     try check(modelFrame.minY > refFrame.minY && modelFrame.midY == sendFrame.midY, "Narrow compact model/send did not move below references")
                 } else {
-                    try check(modelFrame.midY == refFrame.midY && modelFrame.midY == sendFrame.midY, "Normal compact threshold moved model unexpectedly at \(width)")
+                    try check(modelFrame.midY == addFrame.midY && modelFrame.midY == sendFrame.midY, "Normal compact threshold moved model unexpectedly at \(width)")
                 }
                 try check(abs(view.bounds.width - width) < 0.1 && abs(footerFrame.width - (width - 36)) < 0.1,
                           "Composer controls expanded the pane beyond requested width")
@@ -708,24 +710,24 @@ import Darwin
         view.showComposerCatalog(.init(profile: AIProfile(id: "gpt", name: "GPT", baseUrl: "", model: "gpt",
             reasoningEffort: "high", kind: "responses"), models: models))
         view.show(try JSONDecoder().decode(AINotebook.self, from: fixture))
-        let footer = try require(descendants(view).compactMap { $0 as? AIComposerFooter }.first, "Missing cold footer")
-        let badges = descendants(footer).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerBadgesViewport" }
+        _ = try require(descendants(view).compactMap { $0 as? AIComposerFooter }.first, "Missing cold footer")
+        let badges = descendants(view).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerBadgesViewport" }
         var samples: [[String: Any]] = []
-        func inspect(_ stage: String, count: Int, compact: Bool, allowsBadgeClip: Bool = false) throws {
+        func inspect(_ stage: String, count: Int, compact: Bool) throws {
             host.layoutSubtreeIfNeeded()
-            let image = try snapshot(footer)
-            let scale = CGFloat(image.pixelsWide) / footer.bounds.width
+            let image = try snapshot(view)
+            let scale = CGFloat(image.pixelsWide) / view.bounds.width
             let expected = ["完全访问", "引用 · \(count)", "附件 · \(count)", "GPT-6.2-Astra", "高"]
             let controls = try expected.map { title in
-                try require(descendants(footer).compactMap { $0 as? NSButton }.first {
+                try require(descendants(view).compactMap { $0 as? NSButton }.first {
                     $0.title == title && !$0.isHiddenOrHasHiddenAncestor
                 }, "Missing \(title) at \(stage)")
             }
             var info: [[String: Any]] = []
             for control in controls {
-                let frame = rasterFrame(control, in: footer)
+                let frame = rasterFrame(control, in: view)
                 let visible = badges.flatMap {
-                    control.isDescendant(of: $0) ? frame.intersection(rasterFrame($0, in: footer)) : nil
+                    control.isDescendant(of: $0) ? frame.intersection(rasterFrame($0, in: view)) : nil
                 } ?? frame
                 let textWidth = AIBranchNavigationTypography.advance(control.title, size: 13)
                 let painted = ink(in: frame, image: image, scale: scale)
@@ -743,30 +745,21 @@ import Darwin
                 }
                 let referenceImage = try snapshot(reference)
                 let full = ink(in: reference.bounds, image: referenceImage, scale: 4)
-                if !baseline && allowsBadgeClip && visible.width < frame.width - 0.25 {
-                    try check(badges?.clipsToBounds == true, "\(stage) has no clipping viewport for the counts")
-                    if !visible.isEmpty {
-                        let crop = CGRect(x: 8 - (frame.width - textWidth) / 2 + visible.minX - frame.minX, y: 0,
-                                          width: visible.width, height: visible.height)
-                        let expectedWidth = ink(in: crop, image: referenceImage, scale: 4)?.width ?? 0
-                        let actualWidth = ink(in: visible, image: image, scale: scale)?.width ?? 0
-                        try check(abs(expectedWidth - actualWidth) <= 1,
-                                  "\(stage) expected \(expectedWidth) points of badge ink, measured \(actualWidth)")
-                    }
-                } else if !baseline && (stage != "minimum-grid-260" || control === controls[0] || control === controls[1] || control === controls[2]) {
-                    try check(frame.minX >= 0 && frame.maxX <= footer.bounds.width + 0.25 &&
-                              frame.width >= textWidth && control.visibleRect.width >= frame.width - 0.25 &&
+                if !baseline && (stage != "minimum-grid-260" || control === controls[0] || control === controls[1] || control === controls[2]) {
+                    try check(frame.minX >= 0 && frame.maxX <= view.bounds.width + 0.25 &&
+                              frame.width >= textWidth && visible.width >= frame.width - 0.25 && control.visibleRect.width >= frame.width - 0.25 &&
                               painted != nil && full != nil && abs(painted!.width - full!.width) <= 0.5,
                               "\(stage) clipped \(control.title): frame \(frame), text \(textWidth), ink \(String(describing: painted)), full \(String(describing: full))")
                 }
                 info.append(["title": control.title, "width": frame.width, "textWidth": textWidth,
                              "inkWidth": painted?.width ?? 0, "fullInkWidth": full?.width ?? 0, "visibleWidth": visible.width])
             }
-            let offset = rasterFrame(controls[3], in: footer).midY - rasterFrame(controls[2], in: footer).midY
+            let offset = rasterFrame(controls[3], in: view).midY - rasterFrame(controls[0], in: view).midY
             if !baseline { try check(offset == (compact ? 26 : 0), "Wrong row at \(stage): \(offset)") }
-            if !baseline && stage == "minimum-grid-260" {
-                try check(rasterFrame(controls[1], in: footer).midY - rasterFrame(controls[0], in: footer).midY == 26,
-                          "Badges did not stay together on their overflow row")
+            if !baseline {
+                try check(rasterFrame(controls[1], in: view).midY == rasterFrame(controls[2], in: view).midY &&
+                          rasterFrame(controls[1], in: view).maxY < rasterFrame(controls[0], in: view).minY,
+                          "Counts left the reference row")
             }
             samples.append(["stage": stage, "width": view.bounds.width, "rowOffset": offset, "controls": info])
             if capture && (stage == "cold-572" || stage == "same-width-128" || stage == "minimum-grid-260") {
@@ -775,7 +768,7 @@ import Darwin
         }
         try inspect("cold-572", count: 0, compact: false)
         paneWidth.constant = 490
-        try inspect("one-row-pressure-490", count: 0, compact: false, allowsBadgeClip: true)
+        try inspect("one-row-pressure-490", count: 0, compact: false)
         paneWidth.constant = 380
         try inspect("shrink-380", count: 0, compact: true)
         paneWidth.constant = 572
@@ -793,7 +786,7 @@ import Darwin
         view.show(try JSONDecoder().decode(AINotebook.self, from: JSONSerialization.data(withJSONObject: record)), replaceDraft: false)
         try inspect("same-width-128", count: 128, compact: false)
         paneWidth.constant = 520
-        try inspect("one-row-pressure-520", count: 128, compact: false, allowsBadgeClip: true)
+        try inspect("one-row-pressure-520", count: 128, compact: false)
         paneWidth.constant = 380
         try inspect("shrink-128", count: 128, compact: true)
         paneWidth.constant = 260
@@ -814,30 +807,40 @@ import Darwin
         view.layoutSubtreeIfNeeded()
         let panel = try require(descendants(view).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerPanel" },
                                 "Missing composer panel in focus window")
-        let divider = try require(panel.subviews.first { $0.frame.height == 1 }, "Missing focus divider")
+        let inner = try require(panel.subviews.first { $0.frame.height == 1 }, "Missing inner divider")
+        let divider = try require(descendants(view).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerOuterLine" }, "Missing focus divider")
         let editor = try require(descendants(panel).compactMap { $0 as? NSTextView }.first { $0 is AIComposer },
                                  "Missing native composer")
         let reader = try require(descendants(view).compactMap { $0 as? AIReadingTextView }.first,
                                  "Missing keyboard reader")
         let footerInput = NSTextField(frame: CGRect(x: 1, y: 1, width: 32, height: 20))
         panel.addSubview(footerInput)
-        let start = divider.layer?.backgroundColor
-        try check(window.makeFirstResponder(editor) && divider.layer?.backgroundColor == start,
-                  "First responder in an inactive window colored the focus divider")
-        window.simulatedKey = true
-        window.becomeKey()
-        let focused = divider.layer?.backgroundColor
-        try check(focused != nil && focused != start, "Key activation did not highlight the composer")
-        try check(window.makeFirstResponder(footerInput) && divider.layer?.backgroundColor == focused,
-                  "Moving to another child turned off focus within its composer")
-        try check(window.makeFirstResponder(reader) && divider.layer?.backgroundColor == start,
-                  "Moving focus to reading did not clear the divider")
-        try check(window.makeFirstResponder(editor) && divider.layer?.backgroundColor == focused,
-                  "Re-entering the composer did not highlight the divider")
-        window.simulatedKey = false
-        window.resignKey()
-        try check(divider.layer?.backgroundColor == start && editor.string == notebook.conversations[0].draft,
-                  "Inactive window kept the focus border or changed its draft")
+        for dark in [true, false] {
+            view.applyTheme(dark: dark)
+            let palette = Palette(dark: dark)
+            let faint = (dark ? palette.line : palette.practiceGuide).cgColor
+            let start = divider.layer?.backgroundColor
+            try check(inner.layer?.backgroundColor == faint && start == (dark ? palette.practiceGuide : palette.line).cgColor, "Divider contrast")
+            try check(window.makeFirstResponder(editor) && divider.layer?.backgroundColor == start,
+                      "First responder in an inactive window colored the focus divider")
+            window.simulatedKey = true
+            window.becomeKey()
+            let focused = divider.layer?.backgroundColor
+            try check(focused == palette.chatFocus.cgColor && focused != start && inner.layer?.backgroundColor == faint, "Key activation did not highlight the composer")
+            try check(window.makeFirstResponder(footerInput) && divider.layer?.backgroundColor == focused,
+                      "Moving to another child turned off focus within its composer")
+            let refs = try require(descendants(view).first { $0.accessibilityIdentifier() == "TeXeed.AI.References" }, "Missing reference button")
+            try check(window.makeFirstResponder(refs) && divider.layer?.backgroundColor == start &&
+                      inner.layer?.backgroundColor == faint, "Reference button inherited input focus")
+            try check(window.makeFirstResponder(reader) && divider.layer?.backgroundColor == start,
+                      "Moving focus to reading did not clear the divider")
+            try check(window.makeFirstResponder(editor) && divider.layer?.backgroundColor == focused,
+                      "Re-entering the composer did not highlight the divider")
+            window.simulatedKey = false
+            window.resignKey()
+            try check(divider.layer?.backgroundColor == start && editor.string == notebook.conversations[0].draft,
+                      "Inactive window kept the focus border or changed its draft")
+        }
     }
 
     private static func checkToolbar(baseline: Bool) throws -> [[String: Any]] {
@@ -858,9 +861,9 @@ import Darwin
         pane.showComposerCatalog(.init(profile: AIProfile(id:"demo", name:"个人账户", baseUrl:"", model:"demo",
                                                       reasoningEffort:"", kind:"responses"), models:models))
         pane.show(notebook)
-        let footer = try require(descendants(pane).compactMap { $0 as? AIComposerFooter }.first, "Missing footer")
+        _ = try require(descendants(pane).compactMap { $0 as? AIComposerFooter }.first, "Missing footer")
         let samples: [(String, [CGFloat])] = [
-            ("会话权限",[64,692,68,24]), ("引用 · 0",[138,692,52.95,24]), ("附件 · 0",[196.95,692,52.95,24]),
+            ("会话权限",[64,692,68,24]), ("引用 · 0",[27,580,52.95,24]), ("附件 · 0",[85.95,580,52.95,24]),
             ("上下文使用百分比",[548.75,696.68,23.25,14.63]), ("当前工作区",[579,695.36,52,17.29]),
             ("AI 对话模型",[638,692,94,24]), ("AI 推理强度",[737,692,81,24])
         ]
@@ -871,7 +874,7 @@ import Darwin
             let pointer = try require(NSEvent.enterExitEvent(with: .mouseEntered, location: .zero, modifierFlags: [],
                 timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 0, trackingNumber: 0, userData: nil), "pointer")
             for (label, expected) in samples {
-                let control = try require(descendants(footer).compactMap { $0 as? NSControl }.first {
+                let control = try require(descendants(pane).compactMap { $0 as? NSControl }.first {
                     ($0.accessibilityLabel() ?? ($0 as? NSButton)?.title) == label
                 }, label)
                 let box = dimensions(rasterFrame(control, in: pane))

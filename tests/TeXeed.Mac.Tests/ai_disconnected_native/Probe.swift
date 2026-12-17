@@ -118,7 +118,17 @@ import AppKit
                         context: nil, eventNumber: 1, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)!
                 }
                 NSApp.postEvent(event(.leftMouseUp), atStart: true)
-                window.sendEvent(event(.leftMouseDown))
+                let down = event(.leftMouseDown)
+                if window.isKeyWindow && NSApp.isActive {
+                    window.sendEvent(down)
+                } else {
+                    // An inactive offscreen window may discard a synthetic first click.
+                    guard let hit = host.hitTest(host.superview?.convert(point, from: nil) ?? point) else {
+                        throw Failure(message: "No target at \(x), \(y)")
+                    }
+                    if hit is NSTextView && hit.acceptsFirstResponder { window.makeFirstResponder(hit) }
+                    hit.mouseDown(with: down)
+                }
                 if let up = NSApp.nextEvent(matching: .leftMouseUp, until: .distantPast, inMode: .default, dequeue: true) {
                     window.sendEvent(up)
                 }
@@ -165,16 +175,17 @@ import AppKit
                     try check(window.makeFirstResponder(plus), "plus")
                     try click(803,687.5)
                     try check(abs(viewport.contentView.bounds.minY - 40) < 0.01 && window.firstResponder === plus &&
-                              ruler.visibleLabels().map(\.number) == [3,4,5], "rail page")
+                              ruler.visibleLabels().map(\.number) == [3,4,5], "rail page y=\(viewport.contentView.bounds.minY) focus=\(String(describing: window.firstResponder)) labels=\(ruler.visibleLabels().map(\.number))")
                 }
                 if width == 520 {
                     let files = try button("附件 · 0"), refs = try button("引用 · 0")
-                    try check(files.visibleRect.intersection(files.bounds).isEmpty && abs(refs.visibleRect.intersection(refs.bounds).width - 46) < 0.5, "badge clipping refs=\(refs.visibleRect) files=\(files.visibleRect) frames=\(fields)")
+                    try check([files, refs].allSatisfy { abs($0.visibleRect.intersection($0.bounds).width - $0.bounds.width) < 0.5 },
+                              "Reference row clips buttons at 520 points")
                     let center = files.convert(NSPoint(x: files.bounds.midX, y: files.bounds.midY), to: nil)
                     let hit = pane.hitTest(center)
-                    try check(hit !== files && hit !== refs, "badge intercepted click outside clipped column")
+                    try check(hit === files, "Attachment center missed the button")
                     try check(window.makeFirstResponder(refs) && pane.moveConversationFocus(reverse: false) &&
-                              window.firstResponder === files, "clipped attachment loses Tab focus")
+                              window.firstResponder === files, "attachment loses Tab focus")
                 }
                 layouts[String(Int(width))] = fields
             }

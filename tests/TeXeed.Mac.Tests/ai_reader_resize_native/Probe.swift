@@ -82,8 +82,8 @@ import Darwin
         try await Task.sleep(for: .milliseconds(160))
         let footer = try need(views(pane).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerFooter" },
                               "missing composer footer")
-        let badgeViewport = views(footer).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerBadgesViewport" }
-        let footerControls = views(footer).compactMap { $0 as? NSControl }.filter { $0.accessibilityLabel() != nil }
+        let badgeViewport = views(pane).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerBadgesViewport" }
+        let footerControls = (views(footer) + (badgeViewport.flatMap { $0.isDescendant(of: footer) ? nil : views($0) } ?? [])).compactMap { $0 as? NSControl }.filter { $0.accessibilityLabel() != nil }
         var captures: [[String: Any]] = []
         var capturedWheelDeltas: [CGFloat] = []
         let labels = kuma ? ["鹭字", "鹤字", "雁字", "雀字", "鲸字", "燕字", "凤字", "柏字", "柳字", "松字", "竹字"] :

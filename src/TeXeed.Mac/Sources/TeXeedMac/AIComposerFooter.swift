@@ -3,68 +3,45 @@ import CoreText
 
 @MainActor final class AIComposerFooter: NSView {
     private let left: NSStackView
-    private let badges: NSStackView
-    private let badgesViewport = NSView()
     private let right: NSStackView
     private let connection: NSTextField
     private let usage: NSTextField
     private let titleButtons: [NSButton]
     private var choiceWidths: [NSLayoutConstraint] = []
-    private var countWidths: [NSLayoutConstraint] = []
     private var connectionLimit: NSLayoutConstraint!
     private var preferredConnection: NSLayoutConstraint!
     private var usageWidth: NSLayoutConstraint!
     private var footerHeight: NSLayoutConstraint!
     private var rightTop: NSLayoutConstraint!
-    private var badgesTop: NSLayoutConstraint!
-    private var badgesInline: NSLayoutConstraint!
-    private var badgesBelow: NSLayoutConstraint!
-    private var badgesUntilModels: NSLayoutConstraint!
-    private var badgesUntilEdge: NSLayoutConstraint!
     private var compact = false
-    private var wrapsBadges = false
     private var measuredText: [String] = []
     private var measuredWidths: [CGFloat] = []
     private var panelWidth: CGFloat?
 
-    init(add: NSButton, permission: NSButton, references: NSButton, attachments: NSButton,
+    init(add: NSButton, permission: NSButton,
          usage: NSTextField, connection: NSTextField, model: NSButton, effort: NSButton,
          send: NSButton, stop: NSButton) {
         left = NSStackView(views: [add, permission])
-        badges = NSStackView(views: [references, attachments])
         right = NSStackView(views: [usage, connection, model, effort, stop, send])
-        titleButtons = [permission, model, effort, references, attachments]
+        titleButtons = [permission, model, effort]
         self.connection = connection
         self.usage = usage
         super.init(frame: .zero)
         setAccessibilityIdentifier("TeXeed.AI.ComposerFooter")
-        for row in [left, badges, right] {
+        for row in [left, right] {
             row.orientation = .horizontal
             row.alignment = .centerY
             row.spacing = 7
             row.translatesAutoresizingMaskIntoConstraints = false
-            if row !== badges { addSubview(row) }
+            addSubview(row)
         }
         left.setCustomSpacing(8, after: add)
-        badges.spacing = 6
-        badgesViewport.setAccessibilityIdentifier("TeXeed.AI.ComposerBadgesViewport")
-        badgesViewport.clipsToBounds = true
-        badgesViewport.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(badgesViewport)
-        badgesViewport.addSubview(badges)
         right.edgeInsets.left = 8
         right.setCustomSpacing(5, after: model)
         right.setCustomSpacing(8, after: effort)
         choiceWidths = zip([permission, model, effort], [65.0, 94.0, 48.0]).map { button, size in
             let width = button.widthAnchor.constraint(equalToConstant: size)
             width.priority = .init(760)
-            return width
-        }
-        // These captions change after the pane has already been laid out. Reserve
-        // their measured width rather than relying on AppKit's cached cell size.
-        countWidths = [references, attachments].map { button in
-            let width = button.widthAnchor.constraint(equalToConstant: 0)
-            width.priority = .init(780)
             return width
         }
         usage.setContentCompressionResistancePriority(.init(755), for: .horizontal)
@@ -74,26 +51,17 @@ import CoreText
         usageWidth = usage.widthAnchor.constraint(equalToConstant: 11)
         footerHeight = heightAnchor.constraint(equalToConstant: 39)
         rightTop = right.topAnchor.constraint(equalTo: topAnchor, constant: 4)
-        badgesTop = badgesViewport.topAnchor.constraint(equalTo: topAnchor, constant: 4)
-        badgesInline = badgesViewport.leadingAnchor.constraint(equalTo: left.trailingAnchor, constant: 6)
-        badgesBelow = badgesViewport.leadingAnchor.constraint(equalTo: left.leadingAnchor)
-        badgesUntilModels = badgesViewport.trailingAnchor.constraint(equalTo: right.leadingAnchor)
-        badgesUntilEdge = badgesViewport.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -11)
         let layout: [NSLayoutConstraint] = [
-            footerHeight, rightTop, badgesTop, badgesInline, badgesUntilModels, connectionLimit, preferredConnection, usageWidth,
+            footerHeight, rightTop, connectionLimit, preferredConnection, usageWidth,
             left.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 11),
             left.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -11),
             left.topAnchor.constraint(equalTo: topAnchor, constant: 4),
             left.heightAnchor.constraint(equalToConstant: 24),
-            badgesViewport.heightAnchor.constraint(equalToConstant: 24),
-            badges.leadingAnchor.constraint(equalTo: badgesViewport.leadingAnchor),
-            badges.topAnchor.constraint(equalTo: badgesViewport.topAnchor),
-            badges.heightAnchor.constraint(equalToConstant: 24),
             right.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -11),
             right.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 11),
             right.heightAnchor.constraint(equalToConstant: 24)
         ]
-        NSLayoutConstraint.activate(choiceWidths + countWidths + layout)
+        NSLayoutConstraint.activate(choiceWidths + layout)
     }
 
     required init?(coder: NSCoder) { nil }
@@ -104,13 +72,10 @@ import CoreText
         if titles != measuredText {
             measuredText = titles
             measuredWidths = titleButtons.map { button in
-                (button as? AIComposerCountButton)?.advance ?? AIBranchNavigationTypography.advance(button.title, size: 13)
+                AIBranchNavigationTypography.advance(button.title, size: 13)
             }
             measuredWidths.append(AIBranchNavigationTypography.advance(connection.stringValue, size: 13))
             usageWidth.constant = AIBranchNavigationTypography.advance(usage.stringValue, size: 11)
-            for (offset, width) in countWidths.enumerated() {
-                width.constant = measuredWidths[3 + offset] + 10
-            }
         }
         let bodyWidth = self.panelWidth ?? bounds.width + 36
         guard bodyWidth > 36 else { return }
@@ -122,35 +87,12 @@ import CoreText
         }
         let connectionMax = max(0, min(118, bodyWidth - modelWidth - effortWidth - 114))
         if connectionLimit.constant != connectionMax { connectionLimit.constant = connectionMax }
-        let connectionWidth = min(connectionMax, measuredWidths[5])
+        let connectionWidth = min(connectionMax, measuredWidths[3])
         if preferredConnection.constant != connectionWidth { preferredConnection.constant = connectionWidth }
-        // The right-hand model and send group determines the row break. The middle column clips its badges when space runs out.
-        let leftWidth = 24 + 8 + permissionWidth + 6 + countWidths[0].constant + 6 + countWidths[1].constant
-        let nextWrapsBadges = bodyWidth < leftWidth + 36 + 22
-        let next = nextWrapsBadges || bodyWidth < permissionWidth + modelWidth + effortWidth + connectionWidth + 175
-        guard next != compact || nextWrapsBadges != wrapsBadges else { return }
-        if nextWrapsBadges != wrapsBadges {
-            if nextWrapsBadges {
-                badgesInline.isActive = false
-                badgesBelow.isActive = true
-            } else {
-                badgesBelow.isActive = false
-                badgesInline.isActive = true
-            }
-        }
-        if next != compact {
-            if next {
-                badgesUntilModels.isActive = false
-                badgesUntilEdge.isActive = true
-            } else {
-                badgesUntilEdge.isActive = false
-                badgesUntilModels.isActive = true
-            }
-            compact = next
-        }
-        wrapsBadges = nextWrapsBadges
-        badgesTop.constant = wrapsBadges ? 30 : 4
-        rightTop.constant = wrapsBadges ? 56 : compact ? 30 : 4
+        let next = bodyWidth < permissionWidth + modelWidth + effortWidth + connectionWidth + 175
+        guard next != compact else { return }
+        compact = next
+        rightTop.constant = compact ? 30 : 4
         footerHeight.constant = rightTop.constant + 24 + 11
     }
 }
@@ -192,6 +134,18 @@ import CoreText
 }
 
 /// Measure and paint the same shaped line, including when a count gains digits.
+@MainActor final class AIComposerReferenceRow: NSView {
+    var paper: NSColor = .clear {
+        didSet { if oldValue != paper { needsDisplay = true } }
+    }
+    override var isFlipped: Bool { true }
+    override func draw(_ dirtyRect: NSRect) {
+        paper.setFill()
+        // Leave the three-point gap and the focus rule above the reference background.
+        NSRect(x: 0, y: 4, width: bounds.width, height: bounds.height - 4).fill()
+    }
+}
+
 @MainActor final class AIComposerCountButton: AIChatTextButton {
     private var palette = Palette(dark: true)
     private var cached: (title: String, line: CTLine, width: CGFloat)?
@@ -206,7 +160,10 @@ import CoreText
         return shaped
     }
 
-    var advance: CGFloat { caption.width }
+    override var intrinsicContentSize: NSSize { NSSize(width: caption.width + 10, height: 24) }
+    override var title: String {
+        didSet { if title != oldValue { invalidateIntrinsicContentSize() } }
+    }
 
     func style(_ palette: Palette) {
         guard self.palette.dark != palette.dark else { return }

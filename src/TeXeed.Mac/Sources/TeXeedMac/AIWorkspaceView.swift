@@ -164,6 +164,8 @@ private extension NSAttributedString.Key {
     private let composer = AIComposer()
     private let composerLines = AIComposerLineNumbers(scrollView: nil, orientation: .verticalRuler)
     private weak var composerPanel: NSView?
+    private weak var composerReferences: AIComposerReferenceRow?
+    private weak var composerInnerLine: NSView?
     private weak var composerDivider: NSView?
     private var composerHeight: NSLayoutConstraint?
     private var requestedComposerHeight = AIComposerLineNumbers.defaultEditorHeight
@@ -718,6 +720,8 @@ private extension NSAttributedString.Key {
         let paper = composerPaper
         composer.backgroundColor = paper
         if let composerPanel { paint(composerPanel, paper) }
+        composerReferences?.paper = paper
+        if let composerInnerLine { paint(composerInnerLine, dark ? palette.line : palette.practiceGuide) }
         updateComposerDivider(focused: composerPanelHasFocus)
         composer.textColor = palette.ink
         composer.insertionPointColor = palette.ink
@@ -1383,13 +1387,38 @@ private extension NSAttributedString.Key {
             status.bottomAnchor.constraint(equalTo: notice.bottomAnchor)
         ])
 
+        // The reference row uses reading space and stays outside the input focus group.
+        let references = AIComposerReferenceRow()
+        composerReferences = references
+        references.clipsToBounds = true
+        references.setAccessibilityIdentifier("TeXeed.AI.ComposerBadgesViewport")
+        attach(references, to: root)
+        let outer = NSView()
+        outer.setAccessibilityIdentifier("TeXeed.AI.ComposerOuterLine")
+        composerDivider = outer
+        for child in [outer, referencesButton, attachmentsButton] {
+            child.translatesAutoresizingMaskIntoConstraints = false
+            references.addSubview(child)
+        }
+        NSLayoutConstraint.activate([
+            references.heightAnchor.constraint(equalToConstant: 32),
+            outer.topAnchor.constraint(equalTo: references.topAnchor, constant: 3),
+            outer.leadingAnchor.constraint(equalTo: references.leadingAnchor),
+            outer.trailingAnchor.constraint(equalTo: references.trailingAnchor),
+            outer.heightAnchor.constraint(equalToConstant: 1),
+            referencesButton.topAnchor.constraint(equalTo: outer.bottomAnchor, constant: 2),
+            referencesButton.leadingAnchor.constraint(equalTo: references.leadingAnchor, constant: 27),
+            attachmentsButton.topAnchor.constraint(equalTo: referencesButton.topAnchor),
+            attachmentsButton.leadingAnchor.constraint(equalTo: referencesButton.trailingAnchor, constant: 6)
+        ])
+
         let panel = AIComposerFocusPanel()
         panel.setAccessibilityIdentifier("TeXeed.AI.ComposerPanel")
         panel.onFocus = { [weak self] focused in self?.updateComposerDivider(focused: focused) }
         attach(panel, to: root)
         composerPanel = panel
         let divider = NSView()
-        composerDivider = divider
+        composerInnerLine = divider
         let composerContent = NSStackView()
         composerContent.orientation = .vertical
         composerContent.alignment = .leading
@@ -1513,8 +1542,8 @@ private extension NSAttributedString.Key {
         }
         referencesButton.setAccessibilityIdentifier("TeXeed.AI.References")
         attachmentsButton.setAccessibilityIdentifier("TeXeed.AI.Attachments")
-        let footer = AIComposerFooter(add: addAttachment, permission: permissionButton, references: referencesButton,
-                                      attachments: attachmentsButton, usage: contextUsage, connection: connectionName,
+        let footer = AIComposerFooter(add: addAttachment, permission: permissionButton,
+                                      usage: contextUsage, connection: connectionName,
                                       model: modelButton, effort: effortButton, send: sendButton, stop: stopButton)
         composerFooter = footer
         attach(footer, to: composerContent)
@@ -6990,7 +7019,7 @@ private extension NSAttributedString.Key {
     }
 
     private func updateComposerDivider(focused: Bool) {
-        if let composerDivider { paint(composerDivider, focused ? palette.chatFocus : palette.practiceGuide) }
+        if let composerDivider { paint(composerDivider, focused ? palette.chatFocus : (palette.dark ? palette.practiceGuide : palette.line)) }
     }
     func focusComposer() { window?.makeFirstResponder(composer) }
 

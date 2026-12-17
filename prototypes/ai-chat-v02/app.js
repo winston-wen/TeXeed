@@ -3267,7 +3267,6 @@ const connections = setupConnectionSettings(KEY, $('composer-workspace'), syncPr
 
 const composerShell=$('composer').closest('.composer-shell');
 const composerToolbar=composerShell.querySelector('.composer-toolbar');
-const composerBadges=composerToolbar.querySelector('.composer-badges');
 function sizeComposerToolbar(){
  const width=composerShell.getBoundingClientRect().width;
  if(!width)return;
@@ -3277,16 +3276,12 @@ function sizeComposerToolbar(){
  const connection=$('composer-workspace'),limit=Math.min(118,Math.max(0,width-model-effort-114));
  const labelWidth=Math.min(limit,connection.scrollWidth),newLimit=limit+'px';
  if(connection.style.maxWidth!==newLimit)connection.style.maxWidth=newLimit;
- // Wrapped badges fill the row. Measure the buttons so widening can restore a single row.
- const badgesWidth=$('entries-button').getBoundingClientRect().width+6+$('attachments-button').getBoundingClientRect().width;
- const wrapBadges=width<32+permission+6+badgesWidth+58;
- composerToolbar.toggleAttribute('data-wrap-badges',wrapBadges);
- composerToolbar.toggleAttribute('data-compact',wrapBadges||width<permission+model+effort+labelWidth+175);
+ composerToolbar.toggleAttribute('data-compact',width<permission+model+effort+labelWidth+175);
 }
 const composerToolbarSize=new ResizeObserver(sizeComposerToolbar);
 for(const element of [composerShell,$('permission'),$('model'),$('effort'),$('composer-workspace')])composerToolbarSize.observe(element);
 const composerToolbarContent=new MutationObserver(sizeComposerToolbar);
-for(const element of [composerBadges,$('composer-workspace')])composerToolbarContent.observe(element,{childList:true,subtree:true,characterData:true});
+composerToolbarContent.observe($('composer-workspace'),{childList:true,subtree:true,characterData:true});
 const findField=$('search-input');
 let findOffset=0;
 findField.oninput=search;

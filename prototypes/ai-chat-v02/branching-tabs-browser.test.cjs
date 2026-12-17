@@ -22,7 +22,7 @@ catch { console.log('SKIP relationship tabs browser: Playwright unavailable'); p
     await page.locator('#composer').fill('主会话草稿');
     await page.locator('#demo-running').click();
     await page.locator('#demo-assets').click();
-    const chat = page.locator('#conversation-toolbar, #reader-view, #composer-pane, #demo-running-status, #status');
+    const chat = page.locator('#conversation-toolbar, #reader-view, .composer-references, #composer-pane, #demo-running-status, #status');
     const map = page.locator('#relation-map');
     async function checkView(showMap) {
       assert.equal(await map.isVisible(), showMap);

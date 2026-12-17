@@ -1715,7 +1715,7 @@ Apple M6、macOS 27.2.1 使用优化构建与同一离屏窗口和会话，以 `
 
 构建 109 对齐 AI 编辑区层级，KUMA 以 Windows 0.6.20 `2235abb6` 的真实窗口验证。引用和附件归入底栏；21／15 点面板内边距、33 点行号列和 24 点动作控件建立共用辅助线。深浅主题两端的 20 点行框中，输入和行号的 Sarasa 基线从 Mac 构建 108 的 17 点对齐到 15.44 点。构建 108 与 109 七对原生样本中，首开、拉宽、拉窄的同步配对差中位数为 +0.642、+0.009、+0.009 ms，含延迟布局为 +0.790、+1.817、+0.936 ms；净堆为 −48,528、+256、−1,408 B。全分栏可见控件由 29 降至 28。 [两端控件坐标、基线、浏览器与原生配对数据](../tests/performance-baselines/macos-ai-composer-structure-20261206/)
 
-底栏的「引用」「附件」按完整标题测量，保留左右各 5 点的边距。载入会话和变更数量时同步更新，不以调整分栏作为重新测量条件。底栏先允许已有省略规则的连接名让出空间，再将上下文、连接、模型、推理强度和发送整体移到下一行。极窄分栏的首行放不下权限与两个完整计数时，两个计数一起占独立行。原生复测从 572 点直接打开，再无改宽将计数从 0 改为 128；收窄、放宽都以实际绘出的字形而非按钮标题字符串验收。 [原生探针](../tests/TeXeed.Mac.Tests/ai_composer_footer_native/run.py) · [原型复测](../prototypes/ai-chat-v02/composer-grid-browser.test.cjs)
+编辑区上方的「引用」「附件」按完整标题测量，保留左右各 5 点的边距。载入会话和变更数量时同步更新，不以调整分栏作为重新测量条件。底栏先允许已有省略规则的连接名让出空间，再将上下文、连接、模型、推理强度和发送整体移到下一行。两个计数始终独占一行。原生复测从 572 点直接打开，再无改宽将计数从 0 改为 128；收窄、放宽都以实际绘出的字形而非按钮标题字符串验收。 [原生探针](../tests/TeXeed.Mac.Tests/ai_composer_footer_native/run.py) · [原型复测](../prototypes/ai-chat-v02/composer-grid-browser.test.cjs)
 
 KUMA 原版中，输入滚动轨道铺满 81 DIP 区段，而文字与行号在 12／60／9 DIP 总高内裁剪。相同的 12 行草稿在两端的滚动范围为 180，滑块为 14 × 24，从轨道内 y=0 移至 y=57；无溢出时不显示轨道。原生复测还覆盖拖曳、按住轨道连续翻页和折行变化。 [Windows 参照及校验](../tests/performance-baselines/windows-ai-composer-2235abb6/) · [复测证据](../tests/performance-baselines/macos-ai-composer-full-rail-20261206/)
 
@@ -1725,7 +1725,7 @@ KUMA 原版中，输入滚动轨道铺满 81 DIP 区段，而文字与行号在 
 
 AppKit 的精确布局尺寸与 2 倍屏幕取整后的窗口外框分别核对。空附件在 KUMA 为 480 × 82.58 DIP，Mac 同样宽、原生外框取整到 83 点；「完成」外框和附件标题实际对齐区的差不超过一个物理像素。修改分栏时验证浮窗继续锚在入口，下方正文草稿保持。 [空表 AppKit 复测](../tests/TeXeed.Mac.Tests/ai_composer_items_native/run.py) · [空表浏览器复测](../prototypes/ai-chat-v02/composer-items-browser.test.cjs)
 
-非空引用从复选框、标题和移除入口一行开始，下一行是「查看上下文」展开器，下面是就地批注。附件条目中复选框、路径、移除入口同行；图片保留 36 点见方的行盒，36 × 16 的等比例缩略图在行内垂直居中。仍在底栏焦点时，Tab 与 Shift+Tab 按原版在相邻的权限、引用、附件和模型控件间移动，浮窗不关闭。点击批注框或条目复选框后，浮窗取得该项的键盘焦点；Esc 不关闭、不撤销这次输入或选择。批注按引用身份批量落盘；已有图片不会被纯文字更新替换。Ctrl+Enter 或 macOS 的 ⌘Enter 确认本条并关闭，不提交主草稿。回归覆盖同一浮窗先后编辑两条、保存时保留被编辑控件的身份和焦点、批次校验失败不部分写入、附件选择和已有图片的持久化。 [KUMA 原版及逐条矩形](../tests/performance-baselines/windows-ai-composer-2235abb6/items-popup-rows.md) · [AppKit 与浏览器原始配对](../tests/performance-baselines/macos-ai-inline-reference-20261207/)
+非空引用从复选框、标题和移除入口一行开始，下一行是「查看上下文」展开器，下面是就地批注。附件条目中复选框、路径、移除入口同行；图片保留 36 点见方的行盒，36 × 16 的等比例缩略图在行内垂直居中。在编辑区控件间，Tab 与 Shift+Tab 按原版在相邻的权限、引用、附件和模型控件间移动，浮窗不关闭。点击批注框或条目复选框后，浮窗取得该项的键盘焦点；Esc 不关闭、不撤销这次输入或选择。批注按引用身份批量落盘；已有图片不会被纯文字更新替换。Ctrl+Enter 或 macOS 的 ⌘Enter 确认本条并关闭，不提交主草稿。回归覆盖同一浮窗先后编辑两条、保存时保留被编辑控件的身份和焦点、批次校验失败不部分写入、附件选择和已有图片的持久化。 [KUMA 原版及逐条矩形](../tests/performance-baselines/windows-ai-composer-2235abb6/items-popup-rows.md) · [AppKit 与浏览器原始配对](../tests/performance-baselines/macos-ai-inline-reference-20261207/)
 
 权限、模型和推理列表由窗口持有，焦点行、高亮行和已选值分别维护。列表只装入可见行与焦点行；不为短列表预建长目录的控件。两栏合成目录中，构建 114 相比构建 113 首次展开配对中位数快 2.87 ms，收起稳定后的净堆少约 823 KB，改动前后的可见控件数相同。底栏首开会增加标签布局和指针跟踪的开销；窄栏复测仍检查实际绘出字形和草稿焦点。 [原生两组配对、浏览器及使用限制](../tests/performance-baselines/macos-ai-composer-selectors-20261207/)
 
@@ -4274,3 +4274,24 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 双表焦点测试 `markdown_cell_focus_native` 需要写回尚未完成的编辑。用不带同目录 MarkdownEdit 动态库的桥接入口验证 Esc 后留在正文、Esc 后进第二张表、Return 后点正文，均保留新位置与未保存草稿。正式版同步编辑路径另由表格换行、粘贴、选区、结构和撤销测试覆盖。
 
 同场景对照[0.7.34 的表格工具栏](../tests/performance-baselines/macos-markdown-table-tools-20261218/tools.json)，该版首显 361.90 ms，八次换格 6.17 ms，复用后 3.31 ms。此次与其他回归并行，[首次换格](../tests/performance-baselines/macos-markdown-table-pan-20261218/tools.json)首显 392.90 → 395.92 ms、净堆 1796944 → 1818640 B，八次换格 6.33 → 6.55 ms、净堆 837872 → 830992 B。换格净堆配对差中位数 +375040 B，范围 −1112720 至 +401696 B。[复用后](../tests/performance-baselines/macos-markdown-table-pan-20261218/warm.json)首显 393.47 → 396.75 ms、净堆 1781952 → 1816384 B，换格 3.14 → 3.39 ms、净堆 568992 → 546496 B，换格净堆配对差 −3968 B。两次均为六个工具按钮。换格重排时需保留活动列宽，并核对各列最小宽度，只有公式超过均分宽度才排序。同步换格耗时配对差分别为 +0.31 和 +0.16 ms，净堆增加未稳定复现。
+
+### AI 输入框上方的引用与附件（macOS 0.7.38）
+
+以 Windows 0.7.149 的 AiPanel.xaml 和 ThemeManager.cs 为准。引用与附件入口在阅读区和输入框之间，外线深色用 Guide、浅色用 Line，主编辑区内获得焦点时用 ChatFocus，内线取较淡的另一色。两按钮按字形宽度加 10 点确定尺寸，距左边缘 27 点，间隔 6 点。[原生坐标和实际字形](../tests/performance-baselines/macos-ai-composer-references-20261218/geometry.json)覆盖深浅主题、初始加载、同宽下计数从 0 变成 128 及缩窄到 260 点。新位置按 Windows 源码推导并在 Mac 实测，历史 KUMA 坐标仅用于未移动的控件。
+
+使用 `ai_composer_footer_native/run.py --baseline 47206841 --samples 7`，分别默认、加 `--windows-fonts`、`--viewport-layout` 和 `--keyboard-order`。同一优化探针、同一会话交替回放，预热一对，下表为七对中位数。耗时单位 ms，净堆按在用字节差，稳态含等待 36 ms 与后续布局。原夹具的 widen 步骤维持 850 点宽，实际由窄变宽另测 380 → 572 及 520 → 970。底栏可见控件数从 12 到 10，面板仍为 19。
+
+| 字体与操作 | 同步布局 | 稳态 | 净堆 B |
+| --- | --- | --- | --- |
+| [默认首开](../tests/performance-baselines/macos-ai-composer-references-20261218/new-default.json) | 77.12 → 73.77 | 115.60 → 112.67 | 8772432 → 8660992 |
+| 850 点 | 0.007 → 0.008 | 39.83 → 41.93 | −1728 → −1696 |
+| 380 点 | 1.032 → 0.991 | 41.16 → 41.70 | 1017600 → 1147296 |
+| [Windows 字体首开](../tests/performance-baselines/macos-ai-composer-references-20261218/new-windows-fonts.json) | 77.63 → 72.99 | 114.65 → 112.05 | 8768704 → 8652096 |
+| 850 点 | 0.006 → 0.006 | 40.54 → 38.84 | −1984 → −1984 |
+| 380 点 | 0.985 → 0.939 | 41.57 → 39.91 | 1018800 → 1144960 |
+
+[先前同夹具样本](../tests/performance-baselines/macos-ai-composer-badges-20261214/)默认首开同步最低 65.02，缩窄同步最低 0.957，缩窄稳态最低 38.96。此次新旧版首开均慢于该记录。首版新栏嵌套堆栈和裁切容器，[视口测试](../tests/performance-baselines/macos-ai-composer-references-20261218/viewport-layout.json)多两个视图。改成引用栏直接放置按钮并由按钮报告固有尺寸后，视图数恢复至 52。两套字体每次缩窄都增加净堆，配对差 +124320 和 +125776 B。首次打开时则减少 116672 和 114992 B。合计三个阶段配对差 +8656 和 +12288 B，包含独立布局和绘制边界的开销。数值受系统释放时机影响，无法从净堆单独推算累计分配。
+
+[搜索和提示变化](../tests/performance-baselines/macos-ai-composer-references-20261218/new-viewport-layout.json)同步 11.23 → 11.47，含延迟 448.68 → 436.80，净堆 582880 → 589408 B，控件均为 20。[键盘往返](../tests/performance-baselines/macos-ai-composer-references-20261218/new-keyboard-order.json)分发 33.56 → 32.87，净堆 1562640 → 1532848 B，控件均为 21。末组与其他编译重叠，[单独复测](../tests/performance-baselines/macos-ai-composer-references-20261218/keyboard-recheck.json)为 16.35 → 14.34，净堆 1549488 → 1541680 B。另用 `ai_reader_resize_native --verify --matching-footer --verify-footer` 验证正文位置、搜索和改宽，`ai_disconnected_native` 验证无连接时的按钮命中、草稿与状态。未激活的离屏窗口使用 AppKit 命中测试向控件分派左键，文本控件按可接收焦点状态转交焦点。
+
+[原型七对样本](../tests/performance-baselines/macos-ai-composer-references-20261218/browser.json)用同目录 bench.cjs，以 47206841 的原型目录作参数。Chromium 交替改宽并操作计数按钮，耗时 488.17 → 493.23，页面任务 200.37 → 205.38，JS 堆增长 1612288 → 1609120 B，回收后净增 1523724 → 1520344 B，控件均为 9。原型覆盖输入、排队、引用、附件、媒体、关系图切换及草稿恢复。

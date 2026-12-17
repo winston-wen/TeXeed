@@ -101,7 +101,7 @@ def main():
     parser.add_argument("--debug", action="store_true")
     parser.add_argument("--verify", action="store_true", help="assert Windows reading behavior instead of only recording")
     parser.add_argument("--matching-footer", action="store_true", help="Use the Windows 0.6.29 KUMA profile and model captions")
-    parser.add_argument("--verify-footer", action="store_true", help="Assert the measured Windows narrow footer and attachment clip")
+    parser.add_argument("--verify-footer", action="store_true", help="Assert the measured Windows narrow footer and reference row")
     parser.add_argument("--variant", choices=("plain", "mixed", "kuma"), action="append")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -155,20 +155,21 @@ def main():
             before, narrow, restored = (states[phase] for phase in ("grid-before", "grid-narrow-settled", "grid-restore-settled"))
             for state in (before, narrow, restored):
                 assert abs(state["footerHeight"] - 39) <= 0.5, state["footerControls"]
-                assert abs(state["viewportSize"][1] - 445.71) <= 0.5, state["viewportSize"]
+                assert abs(state["viewportSize"][1] - 413.71) <= 0.5, state["viewportSize"]
             found = {control["label"]: control for control in narrow["footerControls"]}
             assert found["当前工作区"]["value"] == "GPT", found
             attachments = next(control for control in found.values() if control["value"] == "附件 · 0")
-            assert 0 < attachments["visibleWidth"] < attachments["frame"][2], found
+            assert abs(attachments["visibleWidth"] - attachments["frame"][2]) <= 0.5, found
             reference = ROOT / "tests/performance-baselines/macos-ai-reader-width-20261209/kuma.json"
             windows = json.loads(reference.read_text())["panelFooterAt520DIP"]
             labels = ("添加圈点与对话操作", "会话权限", "引用 · 0", "附件 · 0", "上下文使用百分比",
                       "当前工作区", "AI 对话模型", "AI 推理强度", "发送")
             for label, target in zip(labels, windows, strict=True):
                 actual = found[label]["frame"]
+                if label in ("引用 · 0", "附件 · 0"):
+                    x = 27 if label == "引用 · 0" else 27 + found["引用 · 0"]["frame"][2] + 6
+                    target = {"frame": [x, target["frame"][1] - 112, *target["frame"][2:]]}
                 assert max(abs(a - b) for a, b in zip(actual, target["frame"], strict=True)) <= 0.5, (label, actual, target)
-            clipped = next(control["clippedFrame"][2] for control in windows if "clippedFrame" in control)
-            assert abs(attachments["visibleWidth"] - clipped) <= 0.5, found
         print(f"PASS captures: {variant}", flush=True)
 
 

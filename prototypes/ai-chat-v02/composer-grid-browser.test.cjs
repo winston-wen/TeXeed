@@ -166,8 +166,18 @@ async function checkPanelGuides(page, width) {
   const compact = width < 440;
   assert.deepEqual(geometry.footer, [compact ? 65 : 39, 4, 11, 11]);
   assert.equal(geometry.rows[1] - geometry.rows[0], compact ? 26 : 0);
-  assert.deepEqual(geometry.controls, ['options-button', 'permission', 'entries-button', 'attachments-button',
+  assert.deepEqual(geometry.controls, ['entries-button', 'attachments-button', 'options-button', 'permission',
     'context-usage', 'composer-workspace', 'model', 'effort', 'send']);
+  for (const light of [true, false]) {
+    await page.evaluate(light => document.documentElement.dataset.theme = light ? 'light' : 'dark', light);
+    const lines = () => page.evaluate(() => ['.composer-badges', '.composer-shell'].map(
+      selector => getComputedStyle(document.querySelector(selector)).borderTopColor));
+    await page.locator('#entries-button').focus();
+    const inner = light ? 'rgb(216, 222, 228)' : 'rgb(64, 56, 56)';
+    assert.deepEqual(await lines(), [light ? 'rgb(208, 215, 222)' : 'rgb(91, 83, 83)', inner]);
+    await page.locator('#composer').focus();
+    assert.deepEqual(await lines(), [light ? 'rgb(9, 105, 218)' : 'rgb(201, 121, 140)', inner]);
+  }
   await page.locator('#attachments-button').click();
   await page.locator('#prototype-attachments').setInputFiles({ name: 'draft.txt', mimeType: 'text/plain', buffer: Buffer.from('sample') });
   assert.equal(await page.locator('#attachments-button').textContent(), '附件 · 1');
@@ -265,8 +275,8 @@ async function checkReferenceClipping(browser) {
     await page.setViewportSize({width:520,height:790});
     const narrow=await sample();
     assert.equal(narrow.height,39);
-    assert.equal(narrow.modelTop,narrow.attachmentTop);
-    assert(narrow.visible>0&&narrow.visible<narrow.full&&narrow.referenceRight<=narrow.clipRight,JSON.stringify(narrow));
+    assert(narrow.modelTop > narrow.attachmentTop);
+    assert(narrow.visible===narrow.full&&narrow.referenceRight<=narrow.clipRight,JSON.stringify(narrow));
     await page.setViewportSize({width:970,height:790});
     const restored=await sample();
     assert.equal(restored.visible,restored.full);
