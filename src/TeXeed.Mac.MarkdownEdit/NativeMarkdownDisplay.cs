@@ -6,6 +6,20 @@ namespace TeXeed.Mac.MarkdownEdit;
 
 internal static class NativeMarkdownDisplay
 {
+    // Resolve the whole formula on rendered math, or the exact clicked
+    // command in ordinary prose. Return a one-based editor line.
+    [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_equation_line")]
+    public static unsafe int EquationLine(ushort* source, int length, int start, int count, int column)
+    {
+        if (source == null || start < 0 || count <= 0 || start > length - count || length < 0) return 0;
+        try
+        {
+            var key = MarkdownMathNotation.ReferenceKey(new string((char*)source, start, count), column);
+            return key == null ? 0 : MarkdownMathNotation.FindEquation(new string((char*)source, 0, length), key);
+        }
+        catch (Exception) { return 0; }
+    }
+
     // A closing dollar pair looks like an opener. Read the current snapshot
     // even when the asynchronous layout has not caught up with typing.
     [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_display_allowed")]

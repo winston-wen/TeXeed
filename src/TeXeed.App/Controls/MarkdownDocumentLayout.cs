@@ -23,7 +23,7 @@ internal readonly record struct MarkdownInlineDecoration(int Start, int Length, 
 }
 
 internal readonly record struct MarkdownBlockDecoration(int Start, int Length, MarkdownBlockKind Kind,
-    int Level = 0, string? Value = null)
+    int Level = 0, string? Value = null, string? EquationTag = null)
 {
     internal int End => Start + Length;
 }
@@ -200,6 +200,7 @@ internal sealed partial class MarkdownDocumentLayout
 
         internal MarkdownDocumentLayout Build()
         {
+            MarkdownMathNotation.Prepare(_blocks, _inlines, null);
             _inlines.Sort(static (left, right) => left.Start.CompareTo(right.Start));
             _blocks.Sort(static (left, right) => left.Start.CompareTo(right.Start));
             return new(_inlines, _blocks);

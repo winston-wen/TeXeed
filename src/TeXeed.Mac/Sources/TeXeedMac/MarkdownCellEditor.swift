@@ -118,6 +118,18 @@ struct MarkdownCellEditor {
         return try decode(result, count: count, as: Format.self)
     }
 
+    private typealias EquationLine = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32) -> Int32
+    private let equationLine: EquationLine?
+
+    func referenceTarget(_ source: NSString, range: NSRange, column: Int) -> Int? {
+        guard let equationLine, let length = Int32(exactly: source.length),
+              source.range(of: "\\", options: .literal, range: range).location != NSNotFound else { return nil }
+        let line = Array((source as String).utf16).withUnsafeBufferPointer {
+            equationLine($0.baseAddress, length, Int32(range.location), Int32(range.length), Int32(column))
+        }
+        return line > 0 ? Int(line) : nil
+    }
+
     private typealias DisplayAllowed = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32) -> Int32
     private let displayAllowed: DisplayAllowed?
 
@@ -183,6 +195,7 @@ struct MarkdownCellEditor {
         // The .NET Native AOT runtime remains loaded for the process lifetime.
         self.readHTML = dlsym(library, "texeed_markdown_read_html").map { unsafeBitCast($0, to: ReadHTML.self) }
         self.format = dlsym(library, "texeed_markdown_format_line").map { unsafeBitCast($0, to: FormatLine.self) }
+        self.equationLine = dlsym(library, "texeed_markdown_equation_line").map { unsafeBitCast($0, to: EquationLine.self) }
         self.displayAllowed = dlsym(library, "texeed_markdown_display_allowed").map { unsafeBitCast($0, to: DisplayAllowed.self) }
         self.indent = dlsym(library, "texeed_markdown_code_indent").map { unsafeBitCast($0, to: Indent.self) }
         self.rangeEdit = dlsym(library, "texeed_markdown_table_range").map { unsafeBitCast($0, to: RangeEdit.self) }

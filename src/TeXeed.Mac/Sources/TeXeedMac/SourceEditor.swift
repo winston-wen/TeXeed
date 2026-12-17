@@ -1202,6 +1202,11 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
                                                         sourceFont: textView.sourceFont, math: markdownMath)
             markdownPresentation = presentation
             textView.markdownHistory = presentation
+            presentation.revealEquationLine = { [weak self] line in
+                guard let self, self.lineStarts.indices.contains(line - 1) else { return }
+                self.textView.window?.makeFirstResponder(self.textView)
+                self.textView.scrollRangeToVisible(NSRange(location: self.lineStarts[line - 1], length: 1))
+            }
             presentation.applyBoundaryEdit = { [weak self] range, text, selection in
                 guard let self, textView.isEditable else { return false }
                 return textView.withSeparateUndoGroup(isolateEvent: true) {

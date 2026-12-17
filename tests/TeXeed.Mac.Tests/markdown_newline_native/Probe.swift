@@ -51,7 +51,7 @@ import Darwin
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
-        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") || $0 == "--word-click" || $0.hasPrefix("--display-") || $0 == "--inline-edge" }) { return try await mathInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") || $0 == "--word-click" || $0.hasPrefix("--display-") || $0.hasPrefix("--equation-") || $0 == "--inline-edge" }) { return try await mathInput(baseline: baseline) }
         if CommandLine.arguments.contains("--split") { return try await split(baseline: baseline) }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
             return try await emphasis(baseline: baseline)
@@ -1901,6 +1901,89 @@ import Darwin
             if !baseline { try check(failures.isEmpty, failures.prefix(12).joined(separator: "\n")) }
             return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
                     "typeMS": total, "typeBytes": net, "correct": passed, "failures": Array(failures.prefix(12))]
+        }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--equation-") }) {
+            let control = CommandLine.arguments.contains("--equation-control")
+            let lead = "前文 $\\eqref{foo}$ 和 $\\ref{foo}$、$\\Z$\r\n\r\n正文 \\eqref{foo}"
+            let body = "\\begin{align}a&=1\\\\\r\n\r\nb&=2\\end{align}\\label{foo}\\tag{A}"
+            let gap = String(repeating: "\r\n\r\n隔行", count: 30)
+            let tagged = lead + gap + "\r\n\r\n$$\r\n" + body + "\r\n$$\r\n\r\n下文" + gap
+            let expected = "\\begin{aligned}a&=1\\\\\nb&=2\\end{aligned}"
+            let ready = "前文 $\\text{(A)}$ 和 $\\text{A}$、$\\mathbb{Z}$\r\n\r\n正文 \\eqref{foo}"
+            let doc = control ? ready + gap + "\r\n\r\n$$\r\n" + expected + "\r\n$$\r\n\r\n下文" + gap : tagged
+            let initial = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            let view = try await open(doc)
+            let manager = try need(view.layoutManager, "Missing layout")
+            let container = try need(view.textContainer, "Missing container")
+            let at = (doc as NSString).range(of: "$$").location
+            func frame(_ index: Int) -> NSRect {
+                let glyph = manager.glyphIndexForCharacter(at: index)
+                return manager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container)
+                    .offsetBy(dx: view.textContainerOrigin.x, dy: view.textContainerOrigin.y)
+            }
+            func jump(_ index: Int) throws {
+                let box = frame(index)
+                let point = view.convert(NSPoint(x: box.midX, y: box.midY), to: nil)
+                func mouse(_ type: NSEvent.EventType) throws -> NSEvent {
+                    try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: .command,
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                        context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Reference click")
+                }
+                NSApp.postEvent(try mouse(.leftMouseUp), atStart: true)
+                view.mouseDown(with: try mouse(.leftMouseDown))
+                editor.layoutSubtreeIfNeeded()
+            }
+            func settle(_ tag: String) async throws {
+                try await waitForMarkdownLayout(editor, view: view)
+                _ = try await until("display and inline assets " + tag) {
+                    editor.resolvedDisplay(editor.probeDisplayValue) && editor.probeMathFrames.count >= 3 ? true : nil
+                }
+                manager.ensureLayout(for: container)
+                editor.layoutSubtreeIfNeeded()
+                if !baseline {
+                    try check(editor.probeDisplayValue.replacingOccurrences(of: "\r\n", with: "\n") == expected &&
+                        editor.probeTag == (control ? "" : tag) && editor.probeInlineMath == ["\\text{(" + tag + ")}", "\\text{" + tag + "}", "\\mathbb{Z}"],
+                        "Projection \(editor.probeDisplayValue.debugDescription) \(editor.probeTag) \(editor.probeInlineMath)")
+                }
+            }
+            try await settle("A")
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - initial
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let marker = (doc as NSString).range(of: "A}")
+            let bytes = mallocBytes(), before = DispatchTime.now().uptimeNanoseconds
+            let selection = control ? NSRange(location: 0, length: ready.utf16.count) : NSRange(location: marker.location, length: 1)
+            let replacement = control ? ready.replacingOccurrences(of: "A", with: "B") : "B"
+            view.setSelectedRange(selection)
+            view.insertText(replacement, replacementRange: selection)
+            view.setSelectedRange(NSRange(location: 0, length: 0))
+            try await settle("B")
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000
+            let net = mallocBytes() - bytes
+            try check(exact(view.string, (doc as NSString).replacingCharacters(in: selection, with: replacement)), "Equation tag edit altered source")
+            let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                "typeMS": duration, "typeBytes": net, "tag": editor.probeTag]
+            if control || baseline || CommandLine.arguments.contains("--measure") { return data }
+            view.undoManager?.undo()
+            view.setSelectedRange(NSRange(location: 0, length: 0))
+            try await settle("A")
+            try check(exact(view.string, doc), "Undo tag")
+            view.scrollRangeToVisible(NSRange(location: 0, length: 0))
+            editor.layoutSubtreeIfNeeded()
+            try capture(view, "reference")
+            for index in [(doc as NSString).range(of: "$\\eqref").location, (doc as NSString).range(of: "正文").location + 5] {
+                view.scrollRangeToVisible(NSRange(location: 0, length: 0))
+                try check(!frame(at).intersects(view.visibleRect), "Display must start offscreen")
+                try jump(index)
+                try check(frame(at).intersects(view.visibleRect) && exact(view.string, doc), "Reference failed at \(index) to \(frame(at)) in \(view.visibleRect)")
+                try capture(view, "jump-\(index)")
+            }
+            let single = "前文\n\n$$\nU=x^2\n\\label{eq:float-random}$$\n\n后文"
+            let other = try await open(single)
+            _ = try await until("same-line tag") { editor.resolvedDisplay("U=x^2") ? true : nil }
+            try check(editor.probeTag == "eq:float-random" && exact(other.string, single), "Same-line display label")
+            try capture(other, "same-line")
+            return data
         }
         if CommandLine.arguments.contains("--display-preview") {
             let start = DispatchTime.now().uptimeNanoseconds, initial = mallocBytes()

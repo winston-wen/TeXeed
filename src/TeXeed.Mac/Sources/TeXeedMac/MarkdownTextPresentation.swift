@@ -82,6 +82,7 @@ struct MarkdownEditorLayout: Decodable {
         let kind: Kind
         let level: Int
         let value: String?
+        var equationTag: String? = nil
 
         var range: NSRange { NSRange(location: start, length: length) }
     }
@@ -135,7 +136,7 @@ struct MarkdownEditorLayout: Decodable {
         }
         let adjustedBlocks = blocks.compactMap { item -> Block? in
             guard let range = adjust(item.range, keepOverlaps: item.kind != .table) else { return nil }
-            return Block(start: range.location, length: range.length, kind: item.kind, level: item.level, value: item.value)
+            return Block(start: range.location, length: range.length, kind: item.kind, level: item.level, value: item.value, equationTag: item.equationTag)
         }
         let adjustedTables = tables?.compactMap { table -> Table? in
             guard let range = adjust(table.range, keepOverlaps: false) else { return nil }
@@ -381,6 +382,7 @@ struct MarkdownEditorLayout: Decodable {
     private let tableEdits = MarkdownTableEditQueue()
     private var lastWidth: CGFloat = 0
     private var dark = false
+    var revealEquationLine: ((Int) -> Void)?
     var captureTableSelection: (() -> MarkdownTableSelection?)?
     var applyRawTablePatch: ((Int, String, NSRange, String, MarkdownTableSelection?) -> Bool)?
     var returnToDocument: ((Int, Bool) -> Void)?
@@ -845,7 +847,7 @@ struct MarkdownEditorLayout: Decodable {
                 let spec = AIMathSpec(source: block.value ?? "", display: true)
                 guard !spec.source.isEmpty else { continue }
                 specs.append(spec)
-                object = formula(spec, width: width)
+                object = displayFormula(spec, tag: block.equationTag, width: width)
             case .image:
                 object = image(block.value, alternative: layout.imageAlternativeText?[block.start], width: width)
                 if object == nil { unreadable(block.range) }
@@ -1026,6 +1028,30 @@ struct MarkdownEditorLayout: Decodable {
             start = next
         }
         return result
+    }
+
+    // A label and its equation share one box in reading and editing modes.
+    // Reserve the tag before sizing the TeX image so neither covers the other.
+    private func displayFormula(_ spec: AIMathSpec, tag: String?, width: CGFloat) -> Object? {
+        guard let tag else { return formula(spec, width: width) }
+        let font = NSFont(name: "CambriaMath", size: readingFont.pointSize)
+            ?? NSFont(name: "TimesNewRomanPSMT", size: readingFont.pointSize) ?? readingFont
+        let style = NSMutableParagraphStyle()
+        style.lineBreakMode = .byTruncatingTail
+        style.alignment = .right
+        let label = NSAttributedString(string: "(" + tag + ")", attributes: [.font: font, .foregroundColor: color, .paragraphStyle: style])
+        let labelSize = label.size()
+        let reserve = min(ceil(labelSize.width) + 2, width * 0.5)
+        guard let body = formula(spec, width: max(1, width - reserve - 12)), case let .image(image) = body.content else { return nil }
+        let size = NSSize(width: width, height: ceil(max(body.bounds.height, labelSize.height)))
+        let composed = NSImage(size: size, flipped: true) { box in
+            let ink = NSRect(x: box.minX, y: box.midY - image.size.height / 2, width: image.size.width, height: image.size.height)
+            image.draw(in: ink, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            label.draw(in: NSRect(x: box.maxX - reserve, y: box.midY - labelSize.height / 2, width: reserve, height: ceil(labelSize.height)))
+            return true
+        }
+        composed.cacheMode = .never
+        return Object(content: .image(composed), bounds: NSRect(origin: NSPoint(x: 0, y: -4), size: size))
     }
 
     private func formula(_ spec: AIMathSpec, width: CGFloat) -> Object? {
@@ -1357,6 +1383,20 @@ struct MarkdownEditorLayout: Decodable {
             guard let object = objects[start] else { return false }
             return objectFrame(from: start, bounds: object.bounds).contains(point)
         } ?? textView.characterIndexForInsertion(at: point)
+        if let layout = verifiedLayout, let codeEditor, let revealEquationLine {
+            let origin = textView.textContainerOrigin
+            let glyph = manager.glyphIndex(for: NSPoint(x: point.x - origin.x, y: point.y - origin.y), in: container)
+            let hit = manager.isValidGlyphIndex(glyph) ? manager.characterIndexForGlyph(at: glyph) : index
+            let source = storage.mutableString
+            if hit < source.length && !codeCharacters.contains(hit) {
+                let formula = layout.inlines.first { $0.kind == .math && NSLocationInRange(hit, $0.range) }
+                let scope = formula?.range ?? source.lineRange(for: NSRange(location: hit, length: 0))
+                if let target = codeEditor.referenceTarget(source, range: scope, column: formula == nil ? hit - scope.location : -1) {
+                    revealEquationLine(target)
+                    return true
+                }
+            }
+        }
         guard let layout, let href = layout.inlines.first(where: { $0.kind == .link && NSLocationInRange(index, $0.range) })?.value else { return false }
         if href.hasPrefix("#") {
             let key = String(href.dropFirst()).removingPercentEncoding ?? String(href.dropFirst())
