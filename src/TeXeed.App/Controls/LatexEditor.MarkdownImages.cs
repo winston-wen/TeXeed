@@ -121,6 +121,204 @@ public sealed partial class LatexEditor
             block is { Decoration: { Kind: MarkdownBlockKind.Image, Level: 0, Container: null } } &&
             block.First == block.Last;
 
+        // An image has a rendered edge and an editable end at the same source
+        // offset. Entering it from the right first exposes the destination.
+        internal enum PictureEdge : byte { None, Source, BackwardSelection, Editing, JustExited }
+
+        // While editing the source, one arrow moves one character, including
+        // the first step back from the adjacent text. A fresh approach from
+        // the right instead lands on the rendered edge before opening it.
+        private void MovePictureEdge(LineDecoration line, int from, int to)
+        {
+            var previous = line.PictureEdge;
+            var next = PictureEdge.None;
+            if (_editor.SelectionLength == 0)
+            {
+                if (previous == PictureEdge.Editing && to == from + 1) next = PictureEdge.JustExited;
+                else if (previous == PictureEdge.JustExited && to == from - 1) next = PictureEdge.Editing;
+                else if (to == from + 1 && line.InlinePreviews != null)
+                {
+                    foreach (var item in line.Inlines)
+                        if (item.Kind == MarkdownInlineKind.Image && to == item.End + line.OffsetDelta)
+                        {
+                            next = PictureEdge.Editing;
+                            break;
+                        }
+                }
+            }
+            if (previous == next) return;
+            line.PictureEdge = next;
+            if (!line.Line.IsDeleted) _view.Redraw(line.Line);
+        }
+
+        internal bool TryInlinePictureKey(Key key, ModifierKeys modifiers)
+        {
+            var delete = key is Key.Back or Key.Delete;
+            if (!Current || _editor.HasMultipleCarets ||
+                (modifiers & ~(ModifierKeys.Control | ModifierKeys.Shift)) != 0 ||
+                delete && ((modifiers & ModifierKeys.Shift) != 0 || _editor.SelectionLength != 0)) return false;
+            var area = _editor.TextArea;
+            var offset = area.Caret.Offset;
+            if (LineAt(offset) is not { Rich: null, Code: false } line || line.Inlines.IsEmpty) return false;
+            var word = (modifiers & ModifierKeys.Control) != 0;
+            var extend = (modifiers & ModifierKeys.Shift) != 0;
+            var back = key is Key.Left or Key.Back;
+            var anchor = area.Selection.IsEmpty ? offset : _document.GetOffset(area.Selection.StartPosition.Location);
+            if (line.PictureEdge == PictureEdge.Source && key == Key.Right && anchor == offset && !extend)
+            {
+                line.PictureEdge = PictureEdge.None;
+                _view.Redraw(line.Line);
+                return true;
+            }
+            if (line.PictureEdge == PictureEdge.BackwardSelection && anchor == offset)
+            {
+                if (!extend) line.PictureEdge = key == Key.Back ? PictureEdge.Source : PictureEdge.None;
+                if (line.PictureEdge == PictureEdge.None) _view.Redraw(line.Line);
+                return true;
+            }
+            var items = line.Inlines;
+            var delta = line.OffsetDelta;
+            for (int i = 0; i < items.Length; i++)
+            {
+                ref readonly var image = ref items[i];
+                var start = image.Start + delta;
+                if (start > offset) break;
+                if (image.Kind != MarkdownInlineKind.Image ||
+                    line.HasBrokenImage && PictureError(line.InlinePreviews?.GetValueOrDefault(image.Start - line.LayoutOffset)))
+                    continue;
+                var end = image.End + delta;
+                // A plain deletion edits the delimiter itself, even when the
+                // layout represents the complete image as one visual object.
+                if (delete && !word)
+                {
+                    if (offset == (back ? end : start)) return Remove(back ? offset - 1 : offset, 1);
+                    continue;
+                }
+                if (anchor != offset && !extend)
+                {
+                    if (Math.Min(offset, anchor) > start || Math.Max(offset, anchor) < end) continue;
+                    if (!word) return MoveTo(back ? Math.Min(anchor, offset) : Math.Max(anchor, offset));
+                    // Ctrl+Right continues from the active end of the range.
+                    if (!back && anchor < offset && offset == line.Line.EndOffset &&
+                        AdjacentLine(line.Line, false) is { } next && PictureProse(next))
+                        return MoveTo(next.Offset);
+                    return false;
+                }
+                if (back)
+                {
+                    if (end != offset)
+                    {
+                        if (!word || !extend || anchor >= offset || end > offset || start < anchor ||
+                            i + 1 < items.Length && items[i + 1].Start + delta < offset ||
+                            !PictureGap(end, offset)) continue;
+                    }
+                    if (extend && anchor < offset)
+                    {
+                        if (word)
+                        {
+                            // Retract a run without passing the original anchor.
+                            for (var j = i - 1; j >= 0; j--)
+                            {
+                                ref readonly var previous = ref items[j];
+                                if (previous.Kind != MarkdownInlineKind.Image || previous.Start + delta < anchor ||
+                                    !PictureGap(previous.End + delta, start)) break;
+                                start = previous.Start + delta;
+                            }
+                        }
+                        return MoveTo(Math.Max(start, anchor));
+                    }
+                    if (anchor != offset) return false;
+                    if (word && key == Key.Left && !extend) return MoveTo(offset - 1);
+                    if (line.PictureEdge is PictureEdge.Source or PictureEdge.Editing) return false;
+                    MoveCaret(offset);
+                    line.PictureEdge = extend ? PictureEdge.BackwardSelection : PictureEdge.Source;
+                    _view.Redraw(line.Line);
+                    area.Caret.BringCaretToView();
+                    return true;
+                }
+                if (start != offset) continue;
+                var target = word ? PictureWordEnd(line, i) : end;
+                return delete ? Remove(offset, target - offset) : MoveTo(anchor > offset ? Math.Min(anchor, target) : target);
+            }
+            return false;
+
+            bool Remove(int start, int length)
+            {
+                if (_editor.IsReadOnly || !_editor.CanReplaceRange(start, length, false)) return true;
+                _document.Remove(start, length);
+                _editor.Select(start, 0);
+                area.Caret.BringCaretToView();
+                return true;
+            }
+
+            bool MoveTo(int target)
+            {
+                if (extend)
+                {
+                    area.Selection = ICSharpCode.AvalonEdit.Editing.Selection.Create(area, anchor, target);
+                    area.Caret.Offset = target;
+                }
+                else if (area.Selection.IsEmpty) area.Caret.Offset = target;
+                else _editor.Select(target, 0);
+                area.Caret.BringCaretToView();
+                return true;
+            }
+        }
+
+        private bool PictureGap(int from, int to)
+        {
+            for (var i = from; i < to; i++)
+                if (!PictureSeparator(_document.GetCharAt(i))) return false;
+            return true;
+        }
+
+        private static bool PictureSeparator(char c) =>
+            char.IsWhiteSpace(c) || char.IsPunctuation(c) && c is not ('[' or ']' or '(' or ')' or '*' or '_' or '\\');
+
+        private int PictureWordEnd(LineDecoration line, int index)
+        {
+            var items = line.Inlines;
+            var delta = line.OffsetDelta;
+            var end = items[index].End + delta;
+            // Stop before other markup, even when its opening delimiter is
+            // punctuation. Only adjacent image spans can extend the run.
+            for (int j = index + 1; ; j++)
+            {
+                var limit = j < items.Length ? items[j].Start + delta : line.Line.EndOffset;
+                while (end < limit && PictureSeparator(_document.GetCharAt(end))) end++;
+                if (end != limit || j == items.Length || items[j].Kind != MarkdownInlineKind.Image ||
+                    line.HasBrokenImage && PictureError(line.InlinePreviews?.GetValueOrDefault(items[j].Start - line.LayoutOffset)))
+                    return end;
+                end = items[j].End + delta;
+            }
+        }
+
+        // AvalonEdit paints selection behind inline controls. Let the native
+        // highlight show through opaque images without dimming partial edits.
+        private bool _visiblePictures;
+
+        private void ShadePicture(MarkdownPicture picture, int start, int length)
+        {
+            var range = _editor.TextArea.Selection.SurroundingSegment;
+            var opacity = length > 0 && range != null && range.Offset <= start && range.EndOffset >= start + length ? .62 : 1;
+            if (picture.Opacity != opacity) picture.Opacity = opacity;
+        }
+
+        private void PictureSelectionChanged(object? sender, EventArgs e)
+        {
+            if (!_visiblePictures || !_view.VisualLinesValid) return;
+            var lines = _view.VisualLines;
+            for (var i = 0; i < lines.Count; i++)
+            {
+                var line = lines[i];
+                if (_lines.GetValueOrDefault(line.FirstDocumentLine)?.InlinePreviews == null) continue;
+                var elements = line.Elements;
+                for (var j = 0; j < elements.Count; j++)
+                    if (elements[j] is InlineObjectElement { Element: MarkdownObjectBorder { Child: MarkdownPicture picture } } item)
+                        ShadePicture(picture, line.StartOffset + item.RelativeTextOffset, item.DocumentLength);
+            }
+        }
+
         private bool PictureProse(DocumentLine line) =>
             _lines.GetValueOrDefault(line) is not ({ Rich: not null } or { Heading: > 0 } or
                 { ListDepth: > 0 } or { QuoteDepth: > 0 } or { Code: true }) && !Blank(line);

@@ -187,6 +187,12 @@ public sealed partial class LatexEditor
                 return;
             }
             if (_markdown is null) return;
+            if (e.Key is Key.Left or Key.Right or Key.Back or Key.Delete &&
+                _markdown.TryInlinePictureKey(e.Key, Keyboard.Modifiers))
+            {
+                e.Handled = true;
+                return;
+            }
             if (e.Key is Key.Delete or Key.Back && Keyboard.Modifiers == ModifierKeys.Control &&
                 _markdown.TryJoinParagraph(e.Key, byWord: true))
             {
@@ -598,6 +604,7 @@ public sealed partial class LatexEditor
             _view.BackgroundRenderers.Add(_lineLayout);
             _view.LineTransformers.Add(_typography);
             _view.VisualLinesChanged += AlignInlineObjects;
+            _editor.TextArea.SelectionChanged += PictureSelectionChanged;
             _view.ScrollOffsetChanged += PositionCaret;
             _editor.TextArea.Caret.PositionChanged += PositionCaret;
             _editor.TextArea.IsKeyboardFocusedChanged += FocusCaret;
@@ -1093,6 +1100,7 @@ public sealed partial class LatexEditor
 
         private static bool SamePresentation(LineDecoration old, LineDecoration next, LineDecoration? previousLine, int previousColumn, int caret)
         {
+            if (old.PictureEdge != PictureEdge.None) return false;
             if (old.Heading != next.Heading || old.ListDepth != next.ListDepth || old.PreviousListColumn != next.PreviousListColumn || old.CodeLine != next.CodeLine ||
                 old.QuoteDepth != next.QuoteDepth || old.QuotePrefix != next.QuotePrefix ||
                 old.ListedQuotes != next.ListedQuotes || old.QuoteListDepth != next.QuoteListDepth) return false;
@@ -1219,6 +1227,8 @@ public sealed partial class LatexEditor
             _caretColumn = after == null ? 0 : caret - after.Line.Offset;
             RefreshFormulaTip(after, caret);
             if (oldCaret == caret) return;
+            if (before != null && (before.PictureEdge != PictureEdge.None || before == after && before.InlinePreviews != null))
+                MovePictureEdge(before, oldCaret, before == after ? caret : -1);
             _caret = caret;
             _caretLine = after;
             var previousBlock = before?.Rich is { RevealOnCaret: true } ? before.Rich : null;
@@ -1298,13 +1308,15 @@ public sealed partial class LatexEditor
 
         private static bool Reveals(LineDecoration line, MarkdownInlineDecoration item, int caret) =>
             Reveals(line.LayoutOffset, line.LayoutEnd, item, caret < 0 ? -1 : caret - line.OffsetDelta) ||
-            item.Kind == MarkdownInlineKind.Image && line.HasBrokenImage &&
-                PictureError(line.InlinePreviews?.GetValueOrDefault(item.Start - line.LayoutOffset));
+            item.Kind == MarkdownInlineKind.Image &&
+                (line.PictureEdge is not (PictureEdge.None or PictureEdge.JustExited) && caret == item.End + line.OffsetDelta ||
+                 line.HasBrokenImage && PictureError(line.InlinePreviews?.GetValueOrDefault(item.Start - line.LayoutOffset)));
 
         private static bool PictureError(WeakReference<Border>? preview) =>
             preview?.TryGetTarget(out var box) == true && box is MarkdownObjectBorder { PictureError: true };
 
         private static bool Reveals(int start, int end, MarkdownInlineDecoration item, int caret) =>
+            item.Kind == MarkdownInlineKind.Image ? caret > item.Start && caret < item.End :
             item is { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.ListIndent } ? false :
             item.RevealStart >= 0 ? caret >= item.RevealStart && caret <= item.RevealStart + item.RevealLength
                 : caret >= start && caret <= end;
@@ -2963,6 +2975,7 @@ public sealed partial class LatexEditor
             ScheduleBlockMeasure();
             PositionCaret(sender, e);
             var lines = _view.VisualLines;
+            _visiblePictures = false;
             for (var i = 0; i < lines.Count; i++)
             {
                 var line = lines[i];
@@ -2973,6 +2986,11 @@ public sealed partial class LatexEditor
                 {
                     if (elements[j] is not InlineObjectElement { Element: MarkdownObjectBorder box } item ||
                         box.Child is not (ChatFormula or MarkdownPicture)) continue;
+                    if (box.Child is MarkdownPicture picture)
+                    {
+                        _visiblePictures = true;
+                        ShadePicture(picture, line.StartOffset + item.RelativeTextOffset, item.DocumentLength);
+                    }
                     // Small optical lift for TeX against the CJK reading face.
                     var y = line.GetTextLine(item.VisualColumn, false).Baseline - TextBlock.GetBaselineOffset(box) - (box.Child is ChatFormula ? .75 : 0);
                     if (!double.IsFinite(y)) continue;
@@ -3169,6 +3187,7 @@ public sealed partial class LatexEditor
             _blockMeasure?.Abort();
             _blockMeasure = null;
             _view.VisualLinesChanged -= AlignInlineObjects;
+            _editor.TextArea.SelectionChanged -= PictureSelectionChanged;
             if (_checkingCaret) _view.LayoutUpdated -= FinishEditCaret;
             _view.ScrollOffsetChanged -= PositionCaret;
             _editor.TextArea.Caret.PositionChanged -= PositionCaret;
@@ -3195,6 +3214,7 @@ public sealed partial class LatexEditor
             internal int CodeLine { get; set; }
             internal bool Code => CodeLine != 0;
             internal bool HasBrokenImage { get; set; }
+            internal PictureEdge PictureEdge { get; set; }
             internal RichBlock? Rich { get; set; }
             private MarkdownDocumentLayout.InlineRange _range;
             internal ReadOnlySpan<MarkdownInlineDecoration> Inlines => _range.Items;
