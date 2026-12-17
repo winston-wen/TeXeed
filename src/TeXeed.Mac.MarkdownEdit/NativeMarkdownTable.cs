@@ -8,7 +8,8 @@ namespace TeXeed.Mac.MarkdownEdit;
 
 internal sealed record CellPatch(MarkdownTableEdit Edit, MarkdownLiveCell Cell);
 
-internal sealed record TableSnapshot(string Source, int Row, int Column, string?[] Columns, MarkdownLiveCell[][] Rows, int? Caret = null, TableTextRange? Selection = null);
+internal sealed record TableSnapshot(string Source, int Row, int Column, string?[] Columns, MarkdownLiveCell[][] Rows, int? Caret = null, TableTextRange? Selection = null,
+    string? Leading = null, string? Trailing = null, int? ReplaceStart = null);
 
 [JsonSerializable(typeof(MarkdownHtmlClipboard.Fragment))]
 [JsonSerializable(typeof(MarkdownEmphasis))]
@@ -168,7 +169,33 @@ internal static class NativeMarkdownTable
         return Snapshot(parsed, 1, 0) with { Source = line.ToString() + suffix };
     }
 
-    // -2 completes a header, -1 reads the shape after undo or redo.
+    private static TableSnapshot? InsertTable(string source, int offset, int rows, int columns)
+    {
+        if ((uint)offset > source.Length || rows < 2 || columns < 1 || (long)rows * columns > 10000) return null;
+        var start = source.AsSpan(0, offset).LastIndexOfAny('\r', '\n') + 1;
+        int end = offset;
+        while (end < source.Length && source[end] is not ('\r' or '\n')) end++;
+        var newline = end < source.Length ? (source.AsSpan(end).StartsWith("\r\n") ? "\r\n" : "\n")
+            : start > 0 && (start < 2 || source[start - 2] != '\r') ? "\n" : "\r\n";
+        var opening = MarkdownBlockContainer.PrefixLength(source.AsSpan(start, end - start));
+        if (offset < start + opening && offset != start) return null;
+        var marker = offset >= start + opening ? source.Substring(start, opening) : "";
+        var continuation = MarkdownBlockContainer.Continue(marker);
+        var gap = newline + continuation.TrimEnd() + newline;
+        var leading = offset == start + marker.Length ? "" : gap;
+        var trailing = offset == end ? "" : gap + continuation;
+        var replaceStart = leading.Length == 0 ? start : offset;
+        var blank = MarkdownTableLayout.EmptyTable(rows, columns, newline);
+        var raw = (leading.Length == 0 ? marker : continuation) + blank.Replace(newline, newline + continuation);
+        var completed = source[..replaceStart] + leading + raw + trailing + source[offset..];
+        var first = replaceStart + leading.Length;
+        if (!MarkdownDocumentLayout.Parse(completed).Blocks.Any(block => block.Kind == MarkdownBlockKind.Table &&
+            block.Start == first && block.Length == raw.Length)) return null;
+        if (MarkdownTableLayout.Parse(blank) is not { } table) return null;
+        return Snapshot(table, 0, 0) with { Source = raw, Leading = leading, Trailing = trailing, ReplaceStart = replaceStart };
+    }
+
+    // Negative actions create a new block or read a snapshot after undo.
     [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_table_change")]
     public static unsafe nint Change(ushort* source, int sourceLength, int action, int row, int column,
         int target, int width, int* outputLength)
@@ -176,6 +203,11 @@ internal static class NativeMarkdownTable
         try
         {
             var raw = new string((char*)source, 0, sourceLength);
+            if (action == -3)
+            {
+                var insertedTable = InsertTable(raw, row, target, width);
+                return insertedTable == null ? Fail(outputLength, 0) : Encode(insertedTable, Json.TableSnapshot, outputLength);
+            }
             if (action == -2)
             {
                 var completed = CompleteHeader(raw, row, column, target == 2 ? "\r\n" : "\n");
@@ -187,6 +219,8 @@ internal static class NativeMarkdownTable
             int removed = action == (int)TableAction.DeleteRow ? Math.Max(1, row) + 1 : -1;
             if (action >= 0)
             {
+                if ((TableAction)action == TableAction.Resize && (target < 2 || width < 1 || (long)target * width > 10000))
+                    return Fail(outputLength, -1);
                 if (table.Change((TableAction)action, row, column, target, width) is not { } change)
                     return Fail(outputLength, -1);
                 if (change.Markdown.Length == 0)

@@ -645,6 +645,42 @@ struct MarkdownEditorLayout: Decodable {
         return applyBoundaryEdit?(range, replacement, NSRange(location: caret, length: 0)) == true
     }
 
+    var canInsertTable: Bool {
+        let selection = textView.selectedRange()
+        return textView.isEditable && !editingCell && !textView.hasMarkedText() && textView.selectedRanges.count == 1 &&
+            selection.length == 0 && selection.location <= storage.length &&
+            !atomicBlocks.contains { selection.location >= $0.start && selection.location <= NSMaxRange($0.range) }
+    }
+
+    func chooseTableSize() {
+        guard canInsertTable, let window = textView.window, case let .native(parser) = MarkdownCellEditing.shared else { return }
+        let request = layoutRequest
+        let selection = textView.selectedRange()
+        MarkdownTableSize.choose(in: window) { [weak self] size in
+            guard let self, let size, self.textView.window != nil, !self.textView.isHiddenOrHasHiddenAncestor,
+                  self.layoutRequest == request, self.canInsertTable, self.textView.selectedRange() == selection else { return }
+            self.insertTable(at: selection.location, rows: size.rows, columns: size.columns, parser: parser)
+        }
+    }
+
+    private func insertTable(at offset: Int, rows: Int, columns: Int, parser: MarkdownCellEditor) {
+        guard let snapshot = parser.restructure(storage.string, action: .insert, row: offset, target: rows, width: columns),
+              let leading = snapshot.leading, let trailing = snapshot.trailing, let start = snapshot.replaceStart,
+              start >= 0, start <= offset else {
+            onError?("当前位置无法插入表格，请在正文或空行中重试。")
+            return
+        }
+        let first = start + leading.utf16.count
+        let model = snapshot.table(at: first)
+        if layout == nil { layout = MarkdownEditorLayout(blocks: [], inlines: [], tables: [], imageAlternativeText: nil) }
+        cellEditing = .native(parser)
+        guard replaceBoundary(NSRange(location: start, length: offset - start), expected: storage.mutableString,
+                              replacement: leading + snapshot.source + trailing, caret: first, table: model) else { return }
+        textView.scrollRangeToVisible(NSRange(location: first, length: 1))
+        placeTables()
+        tableViews[first]?.focusFirstCell(header: true)
+    }
+
     func completeTableHeader(at selection: NSRange, newline: String) -> Bool {
         let source = storage.mutableString
         let end = selection.location
@@ -663,7 +699,7 @@ struct MarkdownEditorLayout: Decodable {
         guard replaceBoundary(range, expected: source, replacement: completed.source, caret: first, table: model) else { return false }
         textView.scrollRangeToVisible(NSRange(location: first, length: 1))
         placeTables()
-        tableViews[first]?.focusFirstBodyCell()
+        tableViews[first]?.focusFirstCell(header: false)
         return true
     }
 

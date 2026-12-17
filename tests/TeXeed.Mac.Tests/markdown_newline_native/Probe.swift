@@ -54,6 +54,9 @@ private final class EquationWheelEvent: NSEvent {
         let editor = workspace.editor
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
+        if CommandLine.arguments.contains("--table-size") {
+            return try await tableSize(editor, window: window, delegate: delegate, view: textView, baseline: baseline)
+        }
         if CommandLine.arguments.contains("--local-links") {
             defer { withExtendedLifetime(delegate) {} }
             return try await localLinks(workspace, window: window, file: file, delegate: delegate, baseline: baseline)
@@ -728,6 +731,166 @@ private final class EquationWheelEvent: NSEvent {
             try check(try copy() == (through ? full : "o\r\nH"), "Drag from prose [\(try copy())]")
             try press(123, [])
         }
+        return data
+    }
+
+    private static func tableSize(_ editor: SourceEditor, window: NSWindow, delegate: AppDelegate,
+                                  view: NSTextView, baseline: Bool) async throws -> [String: Any] {
+        let original = view.string
+        let offset = (original as NSString).range(of: "末行").location + 2
+        window.makeFirstResponder(view)
+        view.setSelectedRange(NSRange(location: offset, length: 0))
+        try await waitForMarkdownLayout(editor, view: view)
+        let edit = try need(NSApp.mainMenu?.item(withTitle: "编辑")?.submenu, "Edit menu")
+        let command = edit.item(withTitle: "插入表格…")
+        func choose() async throws -> NSView {
+            let sheet: NSWindow = try await until("picker sheet") { window.attachedSheet }
+            let picker: NSView = try await until("table size grid") {
+                views(sheet.contentView).first { String(describing: type(of: $0)) == "MarkdownTableSize" }
+            }
+            try await Task.sleep(for: .milliseconds(100))
+            return picker
+        }
+        func show() async throws -> NSView {
+            let item = try need(command, "Insert menu item")
+            try check(item.keyEquivalent == "t" && item.keyEquivalentModifierMask == .control &&
+                delegate.validateMenuItem(item) && !item.isHidden && NSApp.sendAction(item.action!, to: item.target, from: item), "Insert action")
+            return try await choose()
+        }
+        func fields(_ picker: NSView) throws -> [NSTextField] {
+            let fields = picker.subviews.compactMap { $0 as? NSTextField }.filter { $0.isEditable }.sorted { $0.frame.minX < $1.frame.minX }
+            try check(fields.count == 2, "Size fields")
+            return fields
+        }
+        func set(_ picker: NSView, _ c: String, _ r: String) throws {
+            let fields = try fields(picker)
+            picker.window?.makeFirstResponder(nil)
+            fields[0].stringValue = c
+            fields[1].stringValue = r
+            NotificationCenter.default.post(name: NSControl.textDidChangeNotification, object: fields[1])
+            fields[1].delegate?.controlTextDidChange?(Notification(name: NSControl.textDidChangeNotification, object: fields[1]))
+        }
+        func button(_ title: String) throws -> NSButton {
+            try need(views(window.attachedSheet?.contentView).compactMap { $0 as? NSButton }.first { $0.title == title }, title)
+        }
+        func close() async throws {
+            _ = try await until("sheet closed") { window.attachedSheet == nil ? true : nil }
+            try await Task.sleep(for: .milliseconds(35))
+        }
+        func click(_ picker: NSView, col: Int, row: Int) throws {
+            let sheet = try need(picker.window, "Picker parent")
+            let loc = picker.convert(NSPoint(x: col * 40 - 20, y: 242 - row * 21 + 10), to: nil)
+            func mouse(_ type: NSEvent.EventType) throws -> NSEvent {
+                try need(NSEvent.mouseEvent(with: type, location: loc, modifierFlags: [], timestamp: 0,
+                    windowNumber: sheet.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Mouse")
+            }
+            picker.mouseMoved(with: try mouse(.mouseMoved))
+            picker.mouseDown(with: try mouse(.leftMouseDown))
+            picker.mouseUp(with: try mouse(.leftMouseUp))
+        }
+        func capture(_ picker: NSView, _ name: String) throws {
+            let box = picker.bounds
+            let rep = try need(picker.bitmapImageRepForCachingDisplay(in: box), "Picker bitmap")
+            picker.cacheDisplay(in: box, to: rep)
+            let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+            try rep.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(name + ".png"))
+        }
+        let bytes = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+        let picker = baseline ? nil : try await show()
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let live = mallocBytes() - bytes
+        let controls = views(window.attachedSheet?.contentView).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count
+        let blank = "|  |  |  |\r\n| --- | --- | --- |\r\n|  |  |  |\r\n|  |  |  |"
+        let expected = (original as NSString).replacingCharacters(in: NSRange(location: offset, length: 0), with: "\r\n\r\n" + blank)
+        if let picker {
+            try check(try fields(picker).map(\.stringValue) == ["3", "2"], "Default")
+            try capture(picker, "picker")
+            try set(picker, "2", "4999")
+            try check(try button("确定").isEnabled, "10000 limit")
+            try set(picker, "2", "5000")
+            try check(try !button("确定").isEnabled, "Oversize")
+            try set(picker, "0", "1")
+            try check(try !button("确定").isEnabled, "Zero columns")
+            try set(picker, "3", "2")
+        }
+        let heap = mallocBytes(), before = DispatchTime.now().uptimeNanoseconds
+        if baseline { view.insertText("\r\n\r\n" + blank, replacementRange: view.selectedRange()) }
+        else { try button("确定").performClick(nil); try await close() }
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(exact(view.string, expected), "Insert \(view.string.debugDescription)")
+        let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+            "typeMS": Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000, "typeBytes": mallocBytes() - heap]
+        if baseline { return data }
+        let input = try need(window.firstResponder as? NSTextView, "Header focus")
+        try check(input !== view && input.string.isEmpty, "Header focus")
+        if CommandLine.arguments.contains("--measure") { return data }
+        input.insertText("题目", replacementRange: input.selectedRange())
+        try await waitForMarkdownLayout(editor, view: view)
+        let titled = view.string
+        try check(titled.contains("| 题目 |  |  |"), "First header")
+        func resize() async throws -> NSView {
+            let event = try key(0, "a", window: window)
+            let item = try need(input.menu(for: event)?.item(withTitle: "表格")?.submenu?.item(withTitle: "调整表格大小…"), "Resize item")
+            try check(NSApp.sendAction(item.action!, to: item.target, from: item), "Resize action")
+            return try await choose()
+        }
+        let smaller = try await resize()
+        try set(smaller, "2", "1")
+        try check(smaller.subviews.compactMap { $0 as? NSTextField }.contains { $0.stringValue.contains("删除") }, "Shrink warning")
+        try capture(smaller, "shrink")
+        try button("取消").performClick(nil)
+        try await close()
+        try check(exact(view.string, titled) && window.firstResponder === input, "Cancel lost focus or changed document")
+        let grid = try await resize()
+        try click(grid, col: 2, row: 1)
+        try await close()
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string.contains("| 题目 |  |\r\n| --- | --- |\r\n|  |  |"), "Resize \(view.string.debugDescription)")
+        for state in [titled, expected, original] {
+            editor.undoMarkdownTableEdit(redo: false)
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(exact(view.string, state), "Undo \(view.string.debugDescription)")
+        }
+        window.makeFirstResponder(view)
+        let end = (original as NSString).range(of: "父项").location + 2
+        view.setSelectedRange(NSRange(location: end, length: 0))
+        editor.toggleMarkdownPresentation()
+        edit.delegate?.menuNeedsUpdate?(edit)
+        try check(command?.isHidden == true, "Insert visible in source mode")
+        editor.toggleMarkdownPresentation()
+        try await waitForMarkdownLayout(editor, view: view)
+        view.setSelectedRange(NSRange(location: end, length: 0))
+        try check(view.performKeyEquivalent(with: key(17, "t", modifiers: .control, window: window)), "Control-T after mode switch")
+        let list = try await choose()
+        edit.delegate?.menuNeedsUpdate?(edit)
+        try check(command?.isHidden == false, "Missing insert command")
+        try click(list, col: 2, row: 2)
+        try await close()
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string.hasPrefix("- 父项\r\n\r\n  |  |  |\r\n  | --- | --- |\r\n  |  |  |\r\n  |  |  |"), "List \(view.string.debugDescription)")
+        editor.undoMarkdownTableEdit(redo: false)
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(exact(view.string, original), "List undo")
+        window.makeFirstResponder(view)
+        let anchor = (original as NSString).range(of: "末行").location + 1
+        view.setSelectedRange(NSRange(location: anchor, length: 0))
+        let middle = try await show()
+        try click(middle, col: 1, row: 1)
+        try await close()
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string.contains("末\r\n\r\n|  |\r\n| --- |\r\n|  |\r\n\r\n行"), "Split paragraph \(view.string.debugDescription)")
+        editor.undoMarkdownTableEdit(redo: false)
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(exact(view.string, original), "Paragraph undo")
+        window.makeFirstResponder(view)
+        view.setSelectedRange(NSRange(location: anchor, length: 0))
+        let stale = try await show()
+        view.insertText("改", replacementRange: view.selectedRange())
+        let draft = view.string
+        try click(stale, col: 1, row: 1)
+        try await close()
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(exact(view.string, draft) && draft.contains("末改行"), "Stale dialog overwrote the draft")
         return data
     }
 

@@ -2954,6 +2954,12 @@ import UniformTypeIdentifiers
         aiHistoryMenu.addItem(manage)
     }
 
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        if let item = menu.items.first(where: { $0.action == #selector(insertMarkdownTable) }) {
+            item.isHidden = language != "Markdown" || !workspace.editor.isPresentingMarkdown || !workspace.editor.isEditable
+        }
+    }
+
     func menuWillOpen(_ menu: NSMenu) {
         guard menu === aiHistoryMenu else { return }
         installRecentItems()
@@ -3040,6 +3046,7 @@ import UniformTypeIdentifiers
     }
     @objc private func replace() { workspace.editor.find(replacing: true) }
     @objc private func complete() { workspace.editor.complete() }
+    @objc private func insertMarkdownTable() { workspace.editor.insertMarkdownTable() }
     @objc private func sourceMode() { if language == "Markdown" { toggleMarkdown() } else { workspace.editor.toggleComments() } }
     @objc private func indent() { workspace.editor.indent() }
     @objc private func outdent() { workspace.editor.indent(outdent: true) }
@@ -3235,6 +3242,7 @@ import UniformTypeIdentifiers
         add(files, "关闭当前标签", #selector(closeTab), "w")
         add(files, "关闭项目", #selector(closeWorkspace), "w", [.command, .shift])
         let edit = menu("编辑", mnemonic: "e")
+        edit.delegate = self
         responderItem(edit, "撤销", "undo:", "z")
         responderItem(edit, "重做", "redo:", "z", [.command, .shift])
         edit.addItem(.separator())
@@ -3247,6 +3255,7 @@ import UniformTypeIdentifiers
         add(edit, "替换", #selector(replace), "h", [.command, .option])
         add(edit, "补全", #selector(complete), " ", .control)
         add(edit, "切换注释", #selector(sourceMode), "/")
+        add(edit, "插入表格…", #selector(insertMarkdownTable), "t", .control)
         add(edit, "增加缩进", #selector(indent), "]")
         add(edit, "减少缩进", #selector(outdent), "[")
         add(edit, "格式化文档", #selector(format), "f", [.command, .shift])
@@ -3302,6 +3311,8 @@ import UniformTypeIdentifiers
             if focusedAIRevision != nil { item.title = "完成整理"; return true }
             item.title = language == "Markdown" || project?.isMarkdown == true ? "保存" : "保存并编译"
             return !state.opening && (state.activePath != nil || project?.isMarkdown == false)
+        case #selector(insertMarkdownTable):
+            return language == "Markdown" && workspace.editor.canInsertMarkdownTable
         case #selector(sourceMode):
             item.title = language == "Markdown" ? workspace.editor.markdownModeActionTitle : "切换注释"
             return state.activePath != nil

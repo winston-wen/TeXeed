@@ -44,7 +44,7 @@ struct MarkdownCellEditor {
 
     // Raw values match TableAction in MarkdownTableStructure.cs.
     enum Action: Int32 {
-        case completeHeader = -2, snapshot = -1, insertAbove, insertBelow, insertLeft, insertRight, deleteRow, deleteColumn
+        case insert = -3, completeHeader = -2, snapshot = -1, insertAbove, insertBelow, insertLeft, insertRight, deleteRow, deleteColumn
         case moveRow, moveColumn, alignLeft, alignCenter, alignRight, alignDefault, resize, deleteTable, format
     }
 
@@ -52,6 +52,8 @@ struct MarkdownCellEditor {
         let source: String
         let row: Int
         let column: Int
+        let leading, trailing: String?
+        let replaceStart: Int?
         let columns: [String?]
         let rows: [[MarkdownEditorLayout.Table.Cell]]
         let caret: Int?

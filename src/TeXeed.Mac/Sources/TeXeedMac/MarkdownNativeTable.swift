@@ -95,8 +95,8 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         return before ? Address(row: 0, column: 0) : Address(row: model.rows.count - 1, column: model.columns.count - 1)
     }
 
-    func focusFirstBodyCell() {
-        activate(Address(row: 1, column: 0), selectAll: false)
+    func focusFirstCell(header: Bool) {
+        activate(Address(row: header ? 0 : 1, column: 0), selectAll: false)
     }
 
     func enterFromBody(before: Bool, anchor: Int?, entry: Int, x: CGFloat?) -> Bool {
@@ -890,6 +890,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         add("右对齐", .alignRight)
         add("默认对齐", .alignDefault)
         commands.addItem(.separator())
+        add("调整表格大小…", .resize)
         add("格式化表格源码", .format)
         add("删除表格", .deleteTable)
         menu.addItem(.separator())
@@ -899,7 +900,32 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
 
     @objc private func performTableAction(_ sender: NSMenuItem) {
         guard let action = Action(rawValue: Int32(sender.tag)) else { return }
+        if action == .resize { chooseSize(); return }
         change(action, delta: sender.representedObject as? Int ?? 0)
+    }
+
+    private var choosingSize = false
+
+    private func chooseSize() {
+        guard let window, let address = active, !input.isComposing, !choosingSize,
+              case let .native(editor) = editingMode else { return }
+        stageInput()
+        guard let previous = model, retryDrafts.isEmpty else { return }
+        choosingSize = true
+        MarkdownTableSize.choose(in: window, rows: previous.rows.count, columns: previous.columns.count) { [weak self] size in
+            guard let self else { return }
+            self.choosingSize = false
+            guard let window = self.window, self.active == address, let current = self.model,
+                  current.start == previous.start, current.source.utf16.elementsEqual(previous.source.utf16) else { return }
+            window.makeFirstResponder(self.input)
+            guard let size, size.rows != current.rows.count || size.columns != current.columns.count else { return }
+            guard let next = editor.restructure(current.source, action: .resize, row: address.row,
+                                                column: address.column, target: size.rows, width: size.columns) else {
+                self.onError?("无法安全调整表格，请检查源码中的分隔符。")
+                return
+            }
+            self.install(next, previous: current, moving: false, firstColumn: false)
+        }
     }
 
     private func navigate(_ step: Int) {
@@ -947,7 +973,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     func textDidEndEditing(_ notification: Notification) {
         guard !updatingInput else { return }
         Task { [weak self] in
-            guard let self, input.window?.firstResponder !== input else { return }
+            guard let self, !choosingSize, input.window?.firstResponder !== input else { return }
             deactivate(returning: false)
         }
     }

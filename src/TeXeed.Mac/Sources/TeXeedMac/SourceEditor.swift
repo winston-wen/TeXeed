@@ -73,6 +73,13 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var isViewportAtStart: Bool { activeDocument.navigationState.verticalOffset <= 0.01 }
     var isPresentingMarkdown: Bool { activeDocument.isPresentingMarkdown }
     var markdownModeActionTitle: String { isPresentingMarkdown ? "切换到 Markdown 源码" : "切换到就地编辑" }
+    var canInsertMarkdownTable: Bool {
+        hasDocumentKeyboardFocus && !activeDocument.textView.hasAdditionalCarets &&
+            activeDocument.markdownPresentation?.canInsertTable == true
+    }
+    func insertMarkdownTable() {
+        if canInsertMarkdownTable { activeDocument.markdownPresentation?.chooseTableSize() }
+    }
     var isEditingMarkdownCell: Bool { activeDocument.markdownPresentation?.editingCell == true }
     var hasPendingMarkdownCell: Bool { activeDocument.markdownPresentation?.pendingTableEdit == true }
 
@@ -1931,7 +1938,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         if event.keyCode == 109, !event.isARepeat,
            event.modifierFlags.intersection([.control, .shift, .command, .option]) == .shift,
            openSourceContextMenuFromKeyboard() { return }
-        if handleMarkdownEmphasis(event) || handleSourceLineShortcut(event) { return }
+        if handleTableInsertion(event) || handleMarkdownEmphasis(event) || handleSourceLineShortcut(event) { return }
         if isAnnotationMarking, event.keyCode == 53 {
             cancelAnnotation?()
             return
@@ -2055,7 +2062,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if handleMarkdownEmphasis(event) || handleSourceLineShortcut(event) { return true }
+        if handleTableInsertion(event) || handleMarkdownEmphasis(event) || handleSourceLineShortcut(event) { return true }
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "j", let sync {
             userInteraction?(event)
@@ -2063,6 +2070,14 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             return true
         }
         return super.performKeyEquivalent(with: event)
+    }
+
+    private func handleTableInsertion(_ event: NSEvent) -> Bool {
+        guard event.modifierFlags.intersection([.control, .shift, .command, .option]) == .control,
+              event.charactersIgnoringModifiers?.lowercased() == "t", window?.firstResponder === self,
+              !hasAdditionalCarets, let markdownHistory, markdownHistory.canInsertTable else { return false }
+        if !event.isARepeat { markdownHistory.chooseTableSize() }
+        return true
     }
 
     private func handleSourceLineShortcut(_ event: NSEvent) -> Bool {
