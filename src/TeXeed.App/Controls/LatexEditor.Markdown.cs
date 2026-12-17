@@ -24,8 +24,8 @@ public sealed partial class LatexEditor
     private DispatcherOperation? _markdownCaretUpdate;
     private bool _deferredMarkdownCaret;
     private bool _pendingMarkdownLocation;
-    private (Point Start, ITextSourceVersion Version, bool Double)? _markdownClick;
-    private (ITextSourceVersion Version, int Offset)? _markdownWord;
+    private (Point Start, ITextSourceVersion Version, bool Double, (int Start, int End)? Word)? _markdownClick;
+    private (ITextSourceVersion Version, Point Point, int? Offset)? _markdownWord;
     internal Task MarkdownLayoutTask => _markdown?.LayoutTask ?? Task.CompletedTask;
     internal event EventHandler? MarkdownModeChanged;
     internal event Action<string>? MarkdownLinkRequested;
@@ -39,7 +39,7 @@ public sealed partial class LatexEditor
     {
         _markdown?.CancelEditReveal();
         _markdownClick = null;
-        if (e.ChangedButton != MouseButton.Left || e.ClickCount != 2) _markdownWord = null;
+        if (e.ChangedButton != MouseButton.Left || e.ClickCount == 1) _markdownWord = null;
         if (e.LeftButton != MouseButtonState.Pressed || e.RightButton != MouseButtonState.Pressed)
         {
             _beforeMarkdownPan = null;
@@ -272,6 +272,18 @@ public sealed partial class LatexEditor
         static bool Dragged(Point start, Point end) =>
             Math.Abs(end.X - start.X) >= SystemParameters.MinimumHorizontalDragDistance ||
             Math.Abs(end.Y - start.Y) >= SystemParameters.MinimumVerticalDragDistance;
+        void SelectWord((int Start, int End) range)
+        {
+            if (SelectionStart != range.Start || SelectionLength != range.End - range.Start)
+                Select(range.Start, range.End - range.Start);
+        }
+        // Replace AvalonEdit's identifier selection before the first frame of
+        // the second press. Keep its capture and word-drag handling intact.
+        TextArea.AddHandler(Mouse.MouseDownEvent, new MouseButtonEventHandler((_, e) =>
+        {
+            if (_markdownClick is { Word: { } range } click && Document.Version == click.Version &&
+                TextArea.IsKeyboardFocused && TextArea.IsMouseCaptured) SelectWord(range);
+        }), true);
         // AvalonEdit repeats the hit test on release. Resolve hidden markers
         // after that hit, while the line still shows its reading layout.
         TextArea.AddHandler(Mouse.MouseUpEvent, new MouseButtonEventHandler((_, e) =>
@@ -284,13 +296,11 @@ public sealed partial class LatexEditor
                 Dragged(click.Start, e.GetPosition(view))) return;
             if (click.Double)
             {
-                if (_markdownWord is { } word && word.Version == click.Version)
-                    _markdown.SelectInlineWord(word.Offset);
-                _markdownWord = null;
+                if (click.Word is { } range) SelectWord(range);
             }
             else if (SelectionLength == 0)
             {
-                if (_markdown.InlineWordHit(click.Start) is int hit) _markdownWord = (click.Version, hit);
+                _markdownWord = (click.Version, click.Start, _markdown.InlineWordHit(click.Start));
                 if (_markdown.InlineClickTarget() is int target) TextArea.Caret.Offset = target;
             }
         }), true);
@@ -300,7 +310,15 @@ public sealed partial class LatexEditor
                 e.LeftButton != MouseButtonState.Pressed || e.RightButton != MouseButtonState.Released ||
                 Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) || HasMultipleCarets) return;
             var point = e.GetPosition(view);
-            if (_markdownClick is { } click && Dragged(click.Start, point)) _markdownClick = null;
+            if (_markdownClick is { } click)
+            {
+                if (Dragged(click.Start, point)) _markdownClick = null;
+                else if (click.Word != null)
+                {
+                    e.Handled = true;
+                    return;
+                }
+            }
             int anchor = SelectionStart + (CaretOffset == SelectionStart ? SelectionLength : 0);
             for (var node = VisualTreeHelper.HitTest(view, point)?.VisualHit;
                  node != null && node != view; node = VisualTreeHelper.GetParent(node))
@@ -326,6 +344,10 @@ public sealed partial class LatexEditor
         };
         TextArea.PreviewMouseLeftButtonDown += (_, e) =>
         {
+            // The scroll viewer has now deducted the press that completed a
+            // two-button pan. The editor's preview saw the raw click count.
+            var first = _markdownWord;
+            _markdownWord = null;
             pressedTask = -1;
             if (_markdown != null && Keyboard.Modifiers == ModifierKeys.None && e.RightButton == MouseButtonState.Released)
             {
@@ -333,8 +355,12 @@ public sealed partial class LatexEditor
                 _markdown.TrackPointerDown(point.Y);
                 pressedTask = _markdown.TaskAt(point);
                 if (pressedTask < 0 && !IsReadOnly && !HasMultipleCarets &&
-                    (e.ClickCount == 1 || e.ClickCount == 2 && _markdownWord != null))
-                    _markdownClick = (point, Document.Version, e.ClickCount == 2);
+                    (e.ClickCount == 1 || e.ClickCount == 2 && first != null))
+                {
+                    var range = e.ClickCount == 2 && first is { } word && word.Version == Document.Version
+                        ? _markdown.InlineWordRange(word.Point, word.Offset) : null;
+                    _markdownClick = (point, Document.Version, e.ClickCount == 2, range);
+                }
             }
             if (pressedTask >= 0) e.Handled = true;
             if (Keyboard.Modifiers == ModifierKeys.Control && _markdown?.OpenLink(e.GetPosition(TextArea.TextView)) == true)
@@ -474,12 +500,15 @@ public sealed partial class LatexEditor
         UpdateMarkdownCaret();
     }
 
-    // A click on a hidden delimiter has a provisional column until release.
+    // Hidden delimiters and double clicks can both produce provisional columns.
     // Publish only the final location to the status bar and outline.
     partial void DeferMarkdownLocation(ref bool defer)
     {
-        defer = _pendingMarkdownLocation = _markdownClick is { Double: false } && Mouse.LeftButton == MouseButtonState.Pressed &&
-            _markdown?.InlineClickTarget() != null;
+        // During mouse-up AvalonEdit first restores the whole identifier.
+        // Wait until our release handler has committed the final word.
+        defer = _pendingMarkdownLocation = _markdownClick is { } click &&
+            (click.Word != null || !click.Double && Mouse.LeftButton == MouseButtonState.Pressed &&
+                _markdown?.InlineClickTarget() != null);
     }
 
     private void QueueMarkdownCaretUpdate()
@@ -2721,8 +2750,6 @@ public sealed partial class LatexEditor
         private double _gestureOrigin;
         private int _gesturePasses;
 
-        // The first newly visible line can undergo several measure passes as
-        // its formula loads. Anchor the previously visible text across them.
         // The first click reveals source. Its brackets can move underneath a
         // stationary pointer before the second click selects a word.
         internal int? InlineWordHit(Point point)
@@ -2739,20 +2766,46 @@ public sealed partial class LatexEditor
             return null;
         }
 
-        internal void SelectInlineWord(int hit)
+        internal (int Start, int End)? InlineWordRange(Point point, int? original)
         {
-            if (!Current || LineAt(hit) is not { } line || !char.IsLetterOrDigit(_document.GetCharAt(hit))) return;
+            if (!Current) return null;
+            // Plain text has no markers to reveal. Defer its hit test until
+            // the second press so ordinary clicks need no extra layout.
+            int hit;
+            if (original is int offset) hit = offset;
+            else
+            {
+                if (!_view.VisualLinesValid || _view.GetPositionFloor(point + _view.ScrollOffset) is not { } pos) return null;
+                var row = _document.GetLineByNumber(pos.Line);
+                if (pos.Column > row.Length) return null;
+                hit = row.Offset + pos.Column - 1;
+            }
+            var line = LineAt(hit);
+            if (line is { Code: true } or { Rich: not null } || !char.IsLetterOrDigit(_document.GetCharAt(hit))) return null;
             var start = TextUtilities.GetNextCaretPosition(_document, hit + 1, LogicalDirection.Backward, CaretPositioningMode.WordBorderOrSymbol);
             var end = TextUtilities.GetNextCaretPosition(_document, hit, LogicalDirection.Forward, CaretPositioningMode.WordBorderOrSymbol);
             // Underscore markers can themselves be word characters.
-            foreach (var item in line.Inlines)
+            if (line != null)
             {
-                if (item.Kind != MarkdownInlineKind.Hidden) continue;
-                if (item.End + line.OffsetDelta <= hit) start = Math.Max(start, item.End + line.OffsetDelta);
-                if (item.Start + line.OffsetDelta > hit) end = Math.Min(end, item.Start + line.OffsetDelta);
+                foreach (var item in line.Inlines)
+                {
+                    if (item.Kind != MarkdownInlineKind.Hidden) continue;
+                    if (item.End + line.OffsetDelta <= hit) start = Math.Max(start, item.End + line.OffsetDelta);
+                    if (item.Start + line.OffsetDelta > hit) end = Math.Min(end, item.Start + line.OffsetDelta);
+                }
             }
-            if (start >= 0 && start <= hit && end > hit && (_editor.SelectionStart != start || _editor.SelectionLength != end - start))
-                _editor.Select(start, end - start);
+            if (start < 0 || start > hit || end <= hit) return null;
+            // AvalonEdit treats consecutive Han characters and adjoining
+            // Latin letters as one identifier. Segment within the markup.
+            var run = _document.GetText(start, end - start);
+            if (run.AsSpan().ContainsAnyInRange('\u3400', '\u9fff') &&
+                MarkdownWordBreaks.At(run, hit - start) is { } word)
+            {
+                end = start + word.End;
+                start += word.Start;
+            }
+            else if (original == null) return null;
+            return (start, end);
         }
 
         internal int? InlineClickTarget()
@@ -2788,6 +2841,8 @@ public sealed partial class LatexEditor
             return target == column ? null : start + target;
         }
 
+        // The first newly visible line can undergo several measure passes as
+        // its formula loads. Anchor the previously visible text across them.
         internal void TrackPointerDown(double y)
         {
             // Moving an offscreen caret can remeasure its former paragraph above the pointer.

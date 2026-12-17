@@ -256,6 +256,23 @@ internal static partial class Program
         await MarkdownDragAsync(window, view, At(2), default, null);
         await MarkdownDragAsync(window, view, At(14), At(19) - At(14), null, steps: 4);
         if (editor.SelectedText != "third") throw new Exception($"Ordinary drag after pan selected '{editor.SelectedText}'");
+        const string chinese = "请检查公式编号 对照结果";
+        editor.Text = string.Concat(Enumerable.Repeat(chinese + "\r\n\r\n", 80));
+        editor.Select(0, 0);
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        foreach (var rightFirst in new[] { true, false })
+        {
+            await MarkdownDragAsync(window, view, At(2), default, null);
+            var target = At(5) + new Vector(4, 0);
+            await MarkdownDragAsync(window, view, target, new Vector(0, -1), rightFirst);
+            await MarkdownDragAsync(window, view, target, default, null);
+            if (editor.SelectionLength != 0) throw new Exception("Single click selected text after two-button pan");
+            await MarkdownDragAsync(window, view, target, default, null);
+            if (editor.SelectedText != "公式") throw new Exception($"Chinese double click after pan selected '{editor.SelectedText}'");
+            await MarkdownDragAsync(window, view, target, default, null);
+            if (editor.SelectedText != chinese) throw new Exception("Chinese triple click after pan missed the line");
+        }
         Console.WriteLine("PASS: alternating repeat pan over text and trailing space, click, word, line and drag selection.");
     }
 

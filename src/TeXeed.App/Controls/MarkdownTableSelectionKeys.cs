@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -401,64 +400,12 @@ internal sealed partial class MarkdownTableEditor
 
     private static int StepText(string text, int offset, bool backward, bool word)
     {
-        if (word && WordBoundary(text, offset, backward) is int boundary) return boundary;
+        if (word && MarkdownWordBreaks.Step(text, offset, backward) is int boundary) return boundary;
         if (!backward) return offset + StringInfo.GetNextTextElementLength(text.AsSpan(offset));
         var starts = StringInfo.ParseCombiningCharacters(text);
         int i = Array.BinarySearch(starts, offset);
         return starts[(i < 0 ? ~i : i) - 1];
     }
-
-    // The moving end can be a rendered cell with no TextBox. Use the same
-    // Unicode word boundaries on both sides, including CJK dictionary breaks.
-    private static unsafe int? WordBoundary(string text, int offset, bool backward)
-    {
-        if (!_hasWordBreaks) return null;
-        try
-        {
-            fixed (char* characters = text)
-            {
-                int status = 0;
-                var iterator = ubrk_open(1 /* UBRK_WORD */, null, characters, text.Length, ref status);
-                if (iterator == 0) return null;
-                try
-                {
-                    if (status > 0) return null;
-                    // Spaces following a word travel with the word. Do not
-                    // consume a hard line break as trailing whitespace.
-                    static bool Space(char c) => c is not ('\r' or '\n') && char.IsWhiteSpace(c);
-                    if (backward)
-                    {
-                        while (offset > 0 && Space(text[offset - 1])) offset--;
-                        return offset == 0 ? 0 : Math.Max(0, ubrk_preceding(iterator, offset));
-                    }
-                    var next = ubrk_following(iterator, offset);
-                    if (next < 0) return text.Length;
-                    while (next < text.Length && Space(text[next])) next++;
-                    return next;
-                }
-                finally { ubrk_close(iterator); }
-            }
-        }
-        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
-        {
-            _hasWordBreaks = false;
-            return null;
-        }
-    }
-
-    private static bool _hasWordBreaks = true;
-    [DllImport("icu.dll", ExactSpelling = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern unsafe nint ubrk_open(int type, byte* locale, char* text, int length, ref int status);
-    [DllImport("icu.dll", ExactSpelling = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int ubrk_following(nint iterator, int offset);
-    [DllImport("icu.dll", ExactSpelling = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int ubrk_preceding(nint iterator, int offset);
-    [DllImport("icu.dll", ExactSpelling = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern void ubrk_close(nint iterator);
 
     private int LastEndpointLine() =>
         Math.Max(0, (int)Math.Round(_endText!.ActualHeight / _endText.LineHeight) - 1);

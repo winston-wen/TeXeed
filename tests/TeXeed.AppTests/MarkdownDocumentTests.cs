@@ -823,6 +823,74 @@ internal static partial class Program
         await Click("A |__Alpha__ B", false, twice: true);
         await Click("A [Alpha](demo.md)| B", true, twice: true);
         Console.WriteLine("PASS: single and double clicks on inline edges, adjacent links, headings, typing and undo.");
+
+        async Task SelectWord(string row, string word, int index, double fraction, bool open = false)
+        {
+            var source = prefix + row + "\r\n\r\nEnd";
+            var first = row.IndexOf(word, StringComparison.Ordinal);
+            editor.Text = source;
+            editor.Select(1, 0);
+            editor.ScrollToHome();
+            Keyboard.Focus(area);
+            await SettleMarkdownAsync(window, editor);
+            // Start away from the target to reset the native click count.
+            await MarkdownDragAsync(window, view, view.GetVisualPosition(
+                new ICSharpCode.AvalonEdit.TextViewPosition(1, 2), VisualYPosition.LineMiddle) - view.ScrollOffset, default, null);
+            if (open) editor.Select(prefix.Length + first + 1, 0);
+            await SettleMarkdownAsync(window, editor);
+            var column = first + index;
+            var width = At(column + 1).X - At(column).X;
+            if (width <= 0) throw new Exception($"Missing character in {row}");
+            var point = At(column) + new Vector(width * fraction, 0);
+            await MarkdownDragAsync(window, view, point, default, null);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.SelectionLength != 0) throw new Exception($"Unexpected single-click selection in {row}");
+            string? held = null, releasing = null;
+            var reports = new List<SourceLocation>();
+            void Press(object sender, MouseButtonEventArgs e) => held = editor.SelectedText;
+            void Release(object sender, MouseButtonEventArgs e) => releasing = editor.SelectedText;
+            void Observe(object? sender, SourceLocation location) => reports.Add(location);
+            area.AddHandler(Mouse.MouseDownEvent, new MouseButtonEventHandler(Press), true);
+            area.AddHandler(Mouse.PreviewMouseUpEvent, new MouseButtonEventHandler(Release), true);
+            editor.CursorLocationChanged += Observe;
+            try
+            {
+                await MarkdownDragAsync(window, view, point, new Vector(1, 0), null);
+                await SettleMarkdownAsync(window, editor);
+            }
+            finally
+            {
+                area.RemoveHandler(Mouse.MouseDownEvent, new MouseButtonEventHandler(Press));
+                area.RemoveHandler(Mouse.PreviewMouseUpEvent, new MouseButtonEventHandler(Release));
+                editor.CursorLocationChanged -= Observe;
+            }
+            if (held != word || releasing != word || reports.Any(location => location != editor.CurrentLocation))
+                throw new Exception($"Transient selection or stale column in {row}: [{held}] to [{releasing}], {string.Join(", ", reports)}");
+            if (editor.SelectedText != word || editor.SelectionStart != prefix.Length + first || !area.IsKeyboardFocused)
+                throw new Exception($"Double click in {row} selected [{editor.SelectedText}] instead of {word}");
+            if (row.Contains("next.md")) Capture(window, Path.Combine(output, "word-between-links.png"));
+            SendUnicodeInput(GetFocus(), 0x0102, 'Z', 1);
+            await SettleMarkdownAsync(window, editor);
+            if (editor.Text != source.Remove(prefix.Length + first, word.Length).Insert(prefix.Length + first, "Z") ||
+                !editor.Undo() || editor.Text != source)
+                throw new Exception($"Word replacement or undo changed surrounding text in {row}");
+            await SettleMarkdownAsync(window, editor);
+        }
+
+        // A word step includes the following space even if the first
+        // character spans two UTF-16 code units.
+        if (MarkdownWordBreaks.Step("🙂 词", 0, false) != 3 || MarkdownWordBreaks.Step("🙂 词", 3, true) != 0 ||
+            MarkdownWordBreaks.At("🙂 词", 0) != (0, 2) || MarkdownWordBreaks.At("🙂 词", 1) != (0, 2))
+            throw new Exception("Supplementary character changed the word boundary");
+        await SelectWord("请检查公式编号", "公式", 1, .30);
+        await SelectWord("修改Markdown文档", "Markdown", 4, .30);
+        await SelectWord("前面有两个变量 B", "变量", 0, .30);
+        await SelectWord("甲**检查公式编号**乙", "检查", 0, .22);
+        await SelectWord("甲`检查公式编号`乙", "公式", 0, .30);
+        await SelectWord("甲[另见](a.md)[检查公式编号](b.md)[下文](next.md)乙", "编号", 1, .78);
+        await SelectWord("甲[**检查公式编号**](demo.md)乙", "公式", 1, .30, open: true);
+        await SelectWord("> 请检查公式编号", "公式", 0, .30);
+        Console.WriteLine("PASS: Chinese and mixed-script double clicks, link edges, expanded markup, replacement and undo.");
     }
 
     private static async Task CheckProsePairsAsync(MainWindow window, LatexEditor editor, string output)
