@@ -115,7 +115,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent"])
+    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -176,7 +176,7 @@ def main():
             metrics = ["milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"]
             if args.control:
                 data["control"] = args.control
-                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent"):
+                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm"):
                     metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))

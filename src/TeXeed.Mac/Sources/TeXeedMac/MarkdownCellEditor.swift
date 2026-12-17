@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 enum MarkdownCellEditing {
     case native(MarkdownCellEditor)
@@ -54,13 +54,41 @@ struct MarkdownCellEditor {
         let columns: [String?]
         let rows: [[MarkdownEditorLayout.Table.Cell]]
         let caret: Int?
+        struct Selection: Decodable { let first, start, last, end: Int }
+        let selection: Selection?
 
         func table(at start: Int) -> MarkdownEditorLayout.Table {
             .init(start: start, source: source, columns: columns, rows: rows)
         }
     }
 
-    enum RangeOperation: Int32 { case replace = 1, pasteHTML }
+    enum RangeOperation: Int32 {
+        case replace = 1, pasteHTML, bold, italic, underline
+
+        static func emphasis(_ event: NSEvent) -> Self? {
+            guard event.modifierFlags.intersection([.control, .command, .option, .shift]) == .control else { return nil }
+            switch event.charactersIgnoringModifiers?.lowercased() {
+            case "b": return .bold
+            case "i": return .italic
+            case "u": return .underline
+            default: return nil
+            }
+        }
+    }
+
+    struct Format: Decodable { let text: String; let start, end: Int }
+    private typealias FormatLine = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32, Int32,
+                                                    UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer?
+    private let format: FormatLine?
+
+    func formatLine(_ line: String, start: Int, end: Int, operation: RangeOperation, segment: Bool) throws -> Format? {
+        guard let format, let length = Int32(exactly: line.utf16.count) else { return nil }
+        var count: Int32 = 0
+        let result = Array(line.utf16).withUnsafeBufferPointer {
+            format($0.baseAddress, length, Int32(start), Int32(end), operation.rawValue, segment ? 1 : 0, &count)
+        }
+        return try decode(result, count: count, as: Format.self)
+    }
 
     private typealias Indent = @convention(c) (UnsafePointer<UInt16>?, Int32, UnsafePointer<UInt16>?, Int32,
                                                Int32, Int32, UInt16, Int32, UnsafeMutablePointer<Int32>) -> Int32
@@ -115,6 +143,7 @@ struct MarkdownCellEditor {
               let cells = dlsym(library, "texeed_markdown_table_cells"),
               let release = dlsym(library, "texeed_markdown_free") else { return nil }
         // The .NET Native AOT runtime remains loaded for the process lifetime.
+        self.format = dlsym(library, "texeed_markdown_format_line").map { unsafeBitCast($0, to: FormatLine.self) }
         self.indent = dlsym(library, "texeed_markdown_code_indent").map { unsafeBitCast($0, to: Indent.self) }
         self.rangeEdit = dlsym(library, "texeed_markdown_table_range").map { unsafeBitCast($0, to: RangeEdit.self) }
         self.change = dlsym(library, "texeed_markdown_table_change").map { unsafeBitCast($0, to: Change.self) }

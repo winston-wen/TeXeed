@@ -1788,12 +1788,77 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         scrollRangeToVisible(NSRange(location: caret, length: 0))
     }
 
+    private func handleMarkdownEmphasis(_ event: NSEvent) -> Bool {
+        guard window?.firstResponder === self, let presentation = markdownHistory,
+              !hasMarkedText(), !isProvisionalComposition,
+              let operation = MarkdownCellEditor.RangeOperation.emphasis(event) else { return false }
+        guard isEditable, !hasAdditionalCarets, let source = textStorage?.mutableString,
+              let editor = presentation.codeEditor else { return true }
+        let selection = selectedRange()
+        let end = NSMaxRange(selection)
+        let first = source.lineRange(for: NSRange(location: selection.location, length: 0)).location
+        let last = source.lineRange(for: NSRange(location: end, length: 0)).location
+        let blocks = presentation.inputBlocks
+        var blockIndex = 0, line = first, delta = 0
+        var from = selection.location, to = end
+        var edits: [(NSRange, String)] = []
+        do {
+            while line <= last {
+                var next = 0, limit = 0
+                source.getLineStart(nil, end: &next, contentsEnd: &limit, for: NSRange(location: line, length: 0))
+                if line == last { to = end + delta }
+                defer { line = max(line + 1, next) }
+                if line == limit && first != last { continue }
+                while blockIndex < blocks.count && NSMaxRange(blocks[blockIndex].range) <= line { blockIndex += 1 }
+                let range = NSRange(location: line, length: limit - line)
+                let text = source.substring(with: range)
+                if !(selection.length == 0 && selection.location == line + 2 && text == "****") {
+                    let protected = blocks[blockIndex...].prefix { $0.start < next }.contains {
+                        switch $0.kind {
+                        case .table, .math, .image, .code, .thematicBreak: return true
+                        default: return false
+                        }
+                    }
+                    if protected { continue }
+                }
+                guard let change = try editor.formatLine(text, start: max(0, selection.location - line),
+                                                         end: min(limit, end) - line, operation: operation, segment: first != last) else { continue }
+                if line == first { from = line + change.start }
+                if line == last { to = line + delta + change.end }
+                delta += change.text.utf16.count - range.length
+                // Preserve anchors outside the delimiters and the original line separator.
+                let old = text as NSString, new = change.text as NSString
+                let common = min(old.length, new.length)
+                var left = 0, right = 0
+                while left < common && old.character(at: left) == new.character(at: left) { left += 1 }
+                while right < common - left && old.character(at: old.length - right - 1) == new.character(at: new.length - right - 1) { right += 1 }
+                edits.append((NSRange(location: line + left, length: old.length - left - right),
+                              new.substring(with: NSRange(location: left, length: new.length - left - right))))
+            }
+        } catch {
+            presentation.onError?("无法应用 Markdown 格式。")
+            return true
+        }
+        guard !edits.isEmpty, from <= to, to <= source.length + delta else { return true }
+        let backward = trackedSourceAnchor(for: selection) == end
+        let result = NSRange(location: from, length: to - from)
+        withSeparateUndoGroup(isolateEvent: true) {
+            for index in edits.indices.reversed() {
+                let (range, text) = edits[index]
+                let target = index == 0 ? result : NSRange(location: range.location, length: 0)
+                guard replaceSourceRange(range, with: text, selection: target, revealSelection: index == 0) else { return }
+            }
+        }
+        rememberSourceAnchor(backward ? to : from, in: result)
+        return true
+    }
+
     override func keyDown(with event: NSEvent) {
         userInteraction?(event)
         if event.keyCode == 109, !event.isARepeat,
            event.modifierFlags.intersection([.control, .shift, .command, .option]) == .shift,
            openSourceContextMenuFromKeyboard() { return }
-        if handleSourceLineShortcut(event) { return }
+        if handleMarkdownEmphasis(event) || handleSourceLineShortcut(event) { return }
         if isAnnotationMarking, event.keyCode == 53 {
             cancelAnnotation?()
             return
@@ -1865,7 +1930,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if handleSourceLineShortcut(event) { return true }
+        if handleMarkdownEmphasis(event) || handleSourceLineShortcut(event) { return true }
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "j", let sync {
             userInteraction?(event)

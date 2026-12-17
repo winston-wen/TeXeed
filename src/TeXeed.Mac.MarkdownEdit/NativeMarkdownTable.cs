@@ -8,8 +8,9 @@ namespace TeXeed.Mac.MarkdownEdit;
 
 internal sealed record CellPatch(MarkdownTableEdit Edit, MarkdownLiveCell Cell);
 
-internal sealed record TableSnapshot(string Source, int Row, int Column, string?[] Columns, MarkdownLiveCell[][] Rows, int? Caret = null);
+internal sealed record TableSnapshot(string Source, int Row, int Column, string?[] Columns, MarkdownLiveCell[][] Rows, int? Caret = null, TableTextRange? Selection = null);
 
+[JsonSerializable(typeof(MarkdownEmphasis))]
 [JsonSerializable(typeof(TableSnapshot))]
 [JsonSerializable(typeof(CellPatch))]
 [JsonSerializable(typeof(MarkdownLiveCell[][]))]
@@ -57,6 +58,23 @@ internal static class NativeMarkdownTable
         new(table.Source, row, column, table.Columns.Select(value => value?.ToString().ToLowerInvariant()).ToArray(),
             table.Rows.Select(r => r.Cells.Select(MarkdownDocumentLayout.BuildLiveCell).ToArray()).ToArray(), caret);
 
+    [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_format_line")]
+    public static unsafe nint FormatLine(ushort* source, int length, int start, int end, int operation,
+        int segment, int* outputLength)
+    {
+        try
+        {
+            if (start < 0 || end < start || end > length || operation is < 3 or > 5) return Fail(outputLength, -1);
+            var text = length == 0 ? "" : new string((char*)source, 0, length);
+            var next = MarkdownEmphasis.Line(text, start, end, (EmphasisKey)operation, segment != 0);
+            return next.Text == text ? Fail(outputLength, 0) : Encode(next, Json.MarkdownEmphasis, outputLength);
+        }
+        catch (Exception)
+        {
+            return Fail(outputLength, -2);
+        }
+    }
+
     [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_table_range")]
     public static unsafe nint EditRange(ushort* source, int length, int first, int start, int last, int end,
         int operation, ushort* value, int valueLength, int* outputLength)
@@ -71,6 +89,12 @@ internal static class NativeMarkdownTable
             if ((uint)start > cell.Length || (uint)end > table.Rows[last / width].Cells[last % width].Text.Length ||
                 first == last && start > end) return Fail(outputLength, -1);
             var range = new TableTextRange(first, start, last, end);
+            if (operation is >= 3 and <= 5)
+            {
+                if (table.FormatCells(range, (EmphasisKey)operation) is not { } format) return Fail(outputLength, 0);
+                var snapshot = Snapshot(format.Layout, first / width, first % width);
+                return Encode(snapshot with { Selection = format.Range }, Json.TableSnapshot, outputLength);
+            }
             var input = valueLength == 0 ? "" : new string((char*)value, 0, valueLength);
             TableChange? change;
             if (operation == 1)

@@ -442,6 +442,38 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         return CellRange(first: first, start: start, last: last, end: finish)
     }
 
+    fileprivate func toggleEmphasis(_ operation: MarkdownCellEditor.RangeOperation) {
+        guard input.isEditable, !input.isComposing, prose == nil, farProse == nil, let origin = active else { return }
+        stageInput()
+        guard let previous = model, case let .native(editor) = editingMode, let range = selectionRange() else { return }
+        do {
+            guard let next = try editor.editRange(previous.source, first: range.first, start: range.start,
+                                                  last: range.last, end: range.end, operation: operation, value: ""),
+                  let selection = next.selection else { return }
+            let width = previous.columns.count
+            let backward = index(origin) == range.last && range.first != range.last
+            let last = backward ? range.first : range.last
+            let destination = Address(row: last / width, column: last % width)
+            install(next, previous: previous, moving: false, firstColumn: false, focused: origin)
+            guard active == origin, model?.source == next.source, let target = cell(at: destination) else { return }
+            // Stored cell offsets exclude the display newline after each <br />.
+            func expanded(_ text: String, _ offset: Int) -> Int {
+                var result = 0, remaining = offset
+                for unit in text.utf16 {
+                    if remaining == 0 && unit != 10 && unit != 13 { break }
+                    if unit != 10 && unit != 13 { remaining -= 1 }
+                    result += 1
+                }
+                return result
+            }
+            let a = expanded(input.string, backward ? selection.end : selection.start)
+            let b = expanded(target.editingText, backward ? selection.start : selection.end)
+            select(to: destination, offset: b, anchor: a)
+        } catch {
+            onError?(error.localizedDescription)
+        }
+    }
+
     fileprivate func selected(_ operation: MarkdownCellEditor.RangeOperation, value: String = "") -> Bool {
         guard let model, case let .native(editor) = editingMode, let range = selectionRange() else { return false }
         do {
@@ -788,7 +820,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     }
 
     private func install(_ next: MarkdownCellEditor.Snapshot, previous: MarkdownEditorLayout.Table,
-                         moving: Bool, firstColumn: Bool) {
+                         moving: Bool, firstColumn: Bool, focused: Address? = nil) {
         let selection = input.selectedRange()
         if next.source.utf16.elementsEqual(previous.source.utf16) {
             guard moving || next.caret != nil else { return }
@@ -809,7 +841,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             return
         }
         model = next.table(at: previous.start)
-        let destination = Address(row: next.row, column: firstColumn ? 0 : next.column)
+        let destination = focused ?? Address(row: next.row, column: firstColumn ? 0 : next.column)
         guard activate(destination, selectAll: false) else { return }
         if let caret = next.caret {
             input.setSelectedRange(NSRange(location: min(caret, input.string.utf16.count), length: 0))
@@ -1126,6 +1158,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                     let trait: NSFontTraitMask = inline.kind == .bold ? .boldFontMask : .italicFontMask
                     result.addAttribute(.font, value: NSFontManager.shared.convert(font, toHaveTrait: trait), range: range)
                 }
+            case .underline: result.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: inline.range)
             case .strike: result.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: inline.range)
             case .code:
                 result.addAttributes([.font: NSFont.monospacedSystemFont(ofSize: sourceFont.pointSize, weight: .regular),
@@ -1510,7 +1543,15 @@ private final class MarkdownNativeCellInput: NSTextView {
         return NSMaxRange(line) == manager.numberOfGlyphs && manager.extraLineFragmentTextContainer == nil
     }
 
+    private func handleFormat(_ event: NSEvent) -> Bool {
+        guard window?.firstResponder === self, !isComposing, let owner,
+              let action = MarkdownCellEditor.RangeOperation.emphasis(event) else { return false }
+        owner.toggleEmphasis(action)
+        return true
+    }
+
     override func keyDown(with event: NSEvent) {
+        if handleFormat(event) { return }
         if !hasMarkedText() {
             if owner?.rangeKey(event) == true { return }
             let modifiers = event.modifierFlags.intersection([.control, .command, .option, .shift])
@@ -1554,6 +1595,7 @@ private final class MarkdownNativeCellInput: NSTextView {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if handleFormat(event) { return true }
         let modifiers = event.modifierFlags.intersection([.control, .command, .option, .shift])
         if modifiers.contains(.command) || modifiers.contains(.control) {
             switch event.charactersIgnoringModifiers?.lowercased() {

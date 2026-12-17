@@ -483,7 +483,7 @@ extension MarkdownEditing {
         if range.location < row.start + quote.utf16.count + marker && skipping != 93 { return false }
         for item in inlines where item.start < NSMaxRange(range) && NSMaxRange(item.range) > range.location {
             switch item.kind {
-            case .bold, .italic, .strike: continue
+            case .bold, .italic, .underline, .strike: continue
             case .task where skipping == 93: continue
             case .image, .hidden:
                 if skipping == 41, NSMaxRange(item.range) == range.location + 1,

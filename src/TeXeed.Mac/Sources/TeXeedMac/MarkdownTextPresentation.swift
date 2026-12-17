@@ -42,7 +42,7 @@ import AppKit
 
 struct MarkdownEditorLayout: Decodable {
     struct Inline: Decodable {
-        enum Kind: String, Decodable { case hidden, bold, italic, strike, code, link, math, image, marker, task, cellBreak }
+        enum Kind: String, Decodable { case hidden, bold, italic, underline, strike, code, link, math, image, marker, task, cellBreak }
         let start: Int
         let length: Int
         let kind: Kind
@@ -54,7 +54,7 @@ struct MarkdownEditorLayout: Decodable {
         var isReplacement: Bool {
             switch kind {
             case .hidden, .math, .image, .marker, .task, .cellBreak: true
-            case .bold, .italic, .strike, .code, .link: false
+            case .bold, .italic, .underline, .strike, .code, .link: false
             }
         }
     }
@@ -221,6 +221,7 @@ struct MarkdownEditorLayout: Decodable {
 
     private static func readingPointSize(forSourceSize size: CGFloat) -> CGFloat { max(12, size + 1) }
 
+    var inputBlocks: [MarkdownEditorLayout.Block] { layout?.blocks ?? [] }
     var inputInlines: [MarkdownEditorLayout.Inline] { layout?.inlines ?? [] }
     var codeEditor: MarkdownCellEditor? {
         if case let .native(editor) = cellEditing { return editor }
@@ -546,6 +547,8 @@ struct MarkdownEditorLayout: Decodable {
                         let font = value as? NSFont ?? textFont
                         storage.addAttribute(.font, value: fonts.convert(font, toHaveTrait: item.kind == .bold ? .boldFontMask : .italicFontMask), range: run)
                     }
+                case .underline:
+                    storage.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: range)
                 case .strike:
                     storage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: range)
                 case .code:

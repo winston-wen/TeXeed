@@ -50,6 +50,9 @@ import Darwin
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
+            return try await emphasis(baseline: baseline)
+        }
         if CommandLine.arguments.contains("--menu") || CommandLine.arguments.contains("--menu-indent") {
             return try await codeMenu(baseline: baseline)
         }
@@ -873,6 +876,179 @@ import Darwin
         try check(view.string == original.replacingOccurrences(of: "纸笔", with: "纸<br />墨笔"), "Exit \(view.string)")
         try check(tableText.string.contains("纸↵\u{2028}墨笔") && tableText.string.filter { $0 == "↵" }.count == 2,
                   "Table preview \(tableText.string)")
+        return data
+    }
+
+    private static func emphasis(baseline: Bool) async throws -> [String: Any] {
+        let window = MarkdownProbeWindow(contentRect: NSRect(x: -4300, y: 50, width: 900, height: 700),
+                                         styleMask: [.titled], backing: .buffered, defer: false)
+        let editor = SourceEditor(frame: window.contentLayoutRect)
+        window.contentView = editor
+        var serial = 0
+        func open(_ text: String, _ start: Int = 0, _ length: Int = 0) async throws -> NSTextView {
+            serial += 1
+            editor.openDocument(path: "/fixture/format\(serial).md", text: text)
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing format editor")
+            window.makeFirstResponder(view)
+            try await waitForMarkdownLayout(editor, view: view)
+            view.setSelectedRange(NSRange(location: start, length: length))
+            return view
+        }
+        func toggle(_ view: NSTextView, _ letter: String, direct: Bool = false) throws {
+            let event = try key(letter == "b" ? 11 : letter == "i" ? 34 : 32, letter, modifiers: .control, window: window)
+            if direct { view.keyDown(with: event); return }
+            let handled = view.performKeyEquivalent(with: event)
+            try check(baseline || handled, "Unhandled Ctrl+\(letter) \(view.string.prefix(45))")
+        }
+        let cells = CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis-grid") })
+        let blocks = "## 标题一\r\n\r\n> 引文\r\n\r\n- [ ] 练习内容"
+        let grid = "示例 <u>正文*斜体*和**加粗**</u>，正常文字\r\n\r\n| 姓名 | 说明 |\r\n| :--- | ---: |\r\n| abcdef | ghi |\r\n| mno | pqrstu |"
+        let initial = mallocBytes()
+        let start = DispatchTime.now().uptimeNanoseconds
+        let view = try await open(cells ? grid : blocks, 0, cells ? 0 : blocks.utf16.count - 2)
+        var field = view
+        var surface: NSTextView?
+        func extend(_ input: NSTextView, right: Bool, times: Int) throws {
+            for _ in 0..<times {
+                input.keyDown(with: try key(right ? 124 : 123, right ? "\u{f703}" : "\u{f702}", modifiers: .shift, window: window))
+            }
+        }
+        if cells {
+            let table: MarkdownNativeTable = try await until("format grid") { views(editor).compactMap { $0 as? MarkdownNativeTable }.first }
+            let text = try need(views(table).compactMap { $0 as? NSTextView }.first, "Grid surface")
+            surface = text
+            let screen = text.firstRect(forCharacterRange: (text.string as NSString).range(of: "abcdef"), actualRange: nil)
+            let point = window.convertPoint(fromScreen: NSPoint(x: screen.midX, y: screen.midY))
+            text.mouseDown(with: try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Grid click"))
+            field = try need(window.firstResponder as? NSTextView, "Grid focus")
+            try check(field.string == "abcdef", "Wrong field \(field.string)")
+            field.setSelectedRange(NSRange(location: 2, length: 0))
+            try extend(field, right: true, times: 7)
+        }
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let live = mallocBytes() - initial
+        if CommandLine.arguments.contains(where: { $0.hasSuffix("-warm") }) {
+            for _ in 0..<2 {
+                try toggle(field, "u")
+                try await waitForMarkdownLayout(editor, view: view)
+            }
+            try check(exact(view.string, cells ? grid : blocks), "Warm round trip changed source")
+            if !cells { view.setSelectedRange(NSRange(location: 0, length: blocks.utf16.count - 2)) }
+        }
+        let bytes = mallocBytes()
+        let begin = DispatchTime.now().uptimeNanoseconds
+        try toggle(field, "u")
+        let immediate = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        try await waitForMarkdownLayout(editor, view: view)
+        let typed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        let net = mallocBytes() - bytes
+        let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+            "typeMS": typed, "immediateMS": immediate, "typeBytes": net, "source": view.string]
+        if baseline { return data }
+        let expected = cells ? grid.replacingOccurrences(of: "abcdef | ghi", with: "ab<u>cdef</u> | <u>gh</u>i")
+                             : "## <u>标题一</u>\r\n\r\n> <u>引文</u>\r\n\r\n- [ ] <u>练习</u>内容"
+        try check(exact(view.string, expected), "Expected \(expected), got \(view.string) field \(field.selectedRange())")
+        if CommandLine.arguments.contains("--measure") { return data }
+        if cells {
+            try check(view.textStorage?.attribute(.underlineStyle, at: 6, effectiveRange: nil) != nil, "Missing nested underline")
+            try toggle(field, "u")
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(exact(view.string, grid), "Repeated cross-cell toggle \(view.string)")
+            try check(field.performKeyEquivalent(with: key(6, "z", modifiers: .command, window: window)), "Grid undo")
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(exact(view.string, expected), "Grid undo source \(view.string)")
+            try check(field.performKeyEquivalent(with: key(6, "z", modifiers: [.command, .shift], window: window)), "Grid redo")
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(exact(view.string, grid), "Grid redo \(view.string)")
+            field.keyDown(with: try key(48, "\t", window: window))
+            try check(field.string == "ghi", "Tab after redo \(field.string)")
+            field.setSelectedRange(NSRange(location: 2, length: 0))
+            try extend(field, right: false, times: 7)
+            try toggle(field, "b")
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(view.string == grid.replacingOccurrences(of: "abcdef | ghi", with: "ab**cdef** | **gh**i") && field.string == "**gh**i",
+                      "Backwards range \(view.string) \(field.string)")
+            try toggle(field, "b")
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(view.string == grid, "Remove bold \(view.string)")
+            field.keyDown(with: try key(48, "\u{19}", modifiers: .shift, window: window))
+            field.setSelectedRange(NSRange(location: 2, length: 2))
+            for (letter, body) in [("b","ab**cd**ef"), ("i","ab***cd***ef"), ("b","ab*cd*ef"), ("i","abcdef"),
+                                   ("u","ab<u>cd</u>ef"), ("i","ab<u>*cd*</u>ef"), ("u","ab*cd*ef"), ("i","abcdef"),
+                                   ("u","ab<u>cd</u>ef"), ("i","ab<u>*cd*</u>ef")] {
+                try toggle(field, letter, direct: true)
+                try check(field.string == body && (field.string as NSString).substring(with: field.selectedRange()) == "cd",
+                          "Cell \(body) got \(field.string) \(field.selectedRange())")
+            }
+            field.keyDown(with: try key(36, "\r", window: window))
+            try await waitForMarkdownLayout(editor, view: view)
+            let rendered = try need(surface, "Surface")
+            let index = (rendered.string as NSString).range(of: "abcdef").location
+            try check(index != NSNotFound && rendered.textStorage?.attribute(.underlineStyle, at: index + 2, effectiveRange: nil) != nil,
+                      "Missing formatted cell \(rendered.string)")
+            let font = try need(rendered.textStorage?.attribute(.font, at: index + 2, effectiveRange: nil) as? NSFont, "Missing nested font")
+            let oblique = rendered.textStorage?.attribute(.obliqueness, at: index + 2, effectiveRange: nil) as? NSNumber
+            try check(NSFontManager.shared.traits(of: font).contains(.italicFontMask) || (oblique?.doubleValue ?? 0) > 0,
+                      "Cell italic absent: \(font.fontName)")
+            let regular = (view.string as NSString).range(of: "加粗").location
+            let strong = try need(view.textStorage?.attribute(.font, at: regular, effectiveRange: nil) as? NSFont, "Missing bold")
+            try check(NSFontManager.shared.traits(of: strong).contains(.boldFontMask), "Nested bold absent: \(strong.fontName)")
+            let rect = view.visibleRect
+            let bitmap = try need(view.bitmapImageRepForCachingDisplay(in: rect), "No format bitmap")
+            view.cacheDisplay(in: rect, to: bitmap)
+            let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+            try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("formatted.png"))
+            return data
+        }
+        view.undoManager?.undo()
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(exact(view.string, blocks), "One-step undo \(view.string)")
+        view.undoManager?.redo()
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(exact(view.string, expected), "Multi-line redo \(view.string)")
+        let single = try await open("abcdef ghi", 2, 2)
+        for (letter, body) in [("b","ab**cd**ef"), ("i","ab***cd***ef"), ("b","ab*cd*ef"), ("i","abcdef"),
+                               ("u","ab<u>cd</u>ef"), ("i","ab<u>*cd*</u>ef"), ("u","ab*cd*ef"), ("i","abcdef")] {
+            try toggle(single, letter, direct: true)
+            try check(single.string == body + " ghi" && (single.string as NSString).substring(with: single.selectedRange()) == "cd",
+                      "Toggle \(body) got \(single.string) \(single.selectedRange())")
+        }
+        for (text, offset, length, letter, formatted) in [
+            ("abcdef ghi",2,0,"b","**abcdef** ghi"), ("例子：测一下",2,0,"b","**例子**：测一下"),
+            ("x_1",2,0,"b","**x_1**"), ("abc-def",2,0,"b","**abc**-def"), ("a  bb",2,0,"b","a **** bb"),
+            ("",0,0,"b","****"), ("",0,0,"u","<u></u>"), ("**word**",1,0,"i","**word**"),
+            ("ab<u>cd</u>ef",5,7,"u","ab<u>cde</u>f"), ("<u>ab</u>cd<u>ef</u>",4,11,"u","<u>abcdef</u>"),
+            ("<u>abcdef</u> ghi",5,2,"u","abcdef ghi"), ("**abcdef** ghi",4,2,"b","abcdef ghi")
+        ] {
+            let input = try await open(text, offset, length)
+            try toggle(input, letter)
+            try check(input.string == formatted, "Word \(text) -> \(input.string), expected \(formatted)")
+            if length == 0 && text != formatted {
+                try await waitForMarkdownLayout(editor, view: input)
+                try toggle(input, letter)
+                try check(input.string == text, "Undo marker \(input.string)")
+            }
+        }
+        for text in ["a \u{60}token\u{60} b", "a $token$ b", "a [x](token) b", "a <https://token.test> b", "a https://token.test b", "~~~js\ntoken\n~~~"] {
+            let input = try await open(text, (text as NSString).range(of: "token").location + 2)
+            try toggle(input, "b")
+            try toggle(input, "u")
+            try check(input.string == text, "Protected syntax \(input.string)")
+        }
+        let typing = try await open("abc  def", 4)
+        try toggle(typing, "u")
+        typing.keyDown(with: try key(0, "a", window: window))
+        try check(typing.string == "abc <u>a</u> def", "Typing into underline \(typing.string)")
+        let identifier = try await open("甲🇨🇳abc例子", 6)
+        try toggle(identifier, "b")
+        try check(identifier.string == "甲🇨🇳**abc**例子" && identifier.selectedRange().location == 8, "Word grapheme \(identifier.string)")
+        let literal = try await open("\u{60}<u>code</u>\u{60} \\<u>escaped</u>\n\n<u>unclosed")
+        try check(!editor.probeInlineKinds.contains("underline"), "Literal tag")
+        literal.isEditable = false
+        try toggle(literal, "b")
+        try check(literal.string.hasPrefix("\u{60}<u>"), "Read-only")
         return data
     }
 

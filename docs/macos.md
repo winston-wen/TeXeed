@@ -706,6 +706,8 @@ TeX 和 Markdown 源码滚动到底时，末行可以到达视口顶端的正文
 
 Markdown 在同一个源码标签内就地排版。右键「格式化文档」在 Markdown 中保留当前内容；TeX 标签从原菜单执行格式化。光标进入粗体、斜体或公式时，当前范围显示原始写法，移开后恢复排版。用「编辑 → 切换到 Markdown 源码」或 ⌘/ 查看全篇源码，菜单随后显示「切换到就地编辑」。独立 Markdown 项目隐藏编译输出入口，「文件」菜单显示「保存」。切换保留文档草稿、撤销记录、光标和顶部可见行。文档大纲使用 Markdown 标题，修改后跟随草稿更新。
 
+在 Markdown 正文或表格编辑框内按 Control+B、Control+I、Control+U 切换加粗、斜体和下划线。⌘B 仍控制侧栏。可跨段选择正文，或在表内正向、反向跨格选择。一次撤销恢复整次改动。混选正文和表格时不执行格式命令。标题、引用和任务列表的行首标记留在格式之外，行内代码、公式及链接地址保留原文。下划线写成 `<u>…</u>`，大纲略去配对标签，保留代码中的字面标签。
+
 独立 Markdown 的「项目文件」显示文稿所在目录并随磁盘变化更新。从树中点开文件后，键盘焦点留在树中。用「文件 → 打开」加入同目录的 Markdown 后，焦点进入编辑器。两种方式都保留已开的标签及草稿。⌘S 保存活动标签，其他未保存的草稿仍可继续编辑。 [Mac 原生复测](../tests/TeXeed.Mac.Tests/markdown_project_workspace_native/run.py) · [Windows 同夹具](../tests/performance-baselines/macos-markdown-project-workspace-20261206/windows-2235abb.json)
 
 源码的「编辑」菜单、右键菜单和 ⌘Z／⌘⇧Z 共用当前文件的撤销与重做记录。切到另一文件再回来，仍可继续本文件的撤销和重做。Markdown 原位表格也沿用所属文档的撤销与重做记录。 [原生复测，使用 --source-undo](../tests/TeXeed.Mac.Tests/markdown_project_workspace_native/run.py)
