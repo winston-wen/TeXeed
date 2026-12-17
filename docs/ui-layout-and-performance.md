@@ -4182,3 +4182,18 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 `menu-pan` 在同一窗口手势入口发送六步拖动，每步请求绘制。旧版未接管手势，横纵位移均为 0。新版移动 64 和 35 点。同步时间 0.063 → 15.015 ms，含松手后等待的配对差 +19.62 ms、−25760 B。功能回放另走窗口完整的按下、跟踪和松开分派。
 
 普通代码片沿用 0.7.10 测试，当时打开 204.18 ms，缩进含延迟排版 193.38 ms。[此次首测](../tests/performance-baselines/macos-markdown-nested-code-20261218/indent-initial.json)打开 350.04 → 350.95 ms，缩进 201.70 → 201.26 ms。正式复测打开配对差 +5.33 ms、−2496 B，缩进 +1.72 ms、+2576 B。两轮打开净堆变化方向不同。当前版本的同机首开时间比历史样本长，缩进命令在顶层不需要逐行去除容器标记。
+
+### macOS 0.7.32 Markdown 中键自动滚动
+
+在 `markdown_newline_native/run.py` 使用 `--cells --control math-middle` 和 `--cells --control math-middle-wide` 对照 Windows `MarkdownFormulaTests.CheckMarkdownMiddleAsync`。离屏 AppKit 窗口用 Quartz 生成中键事件，交给编辑器和自动滚动控制器。指针横纵各移 6 点时检查原位和定时器。沿一个轴偏移 92 点，用与定时器相同的推进函数执行 100 ms。正文和带编号的 32 项公式分别移动 32 点，公式横移不改变正文纵坐标。移回中心等待 120 ms，核对选区方向、输入焦点、原文和指示。按住中键拖动另用实际定时器检查移动和松手停止。
+
+补测 Shift 加中键、链接、Esc、滚轮、再次点击、切换模式和文稿。60 行双层引用代码片同时向右下移动，再反向回到双轴起点，检查两轴到达边界时停止计时。代码片和公式在按下时确定横向目标，正文滚动视图负责纵向。共用阅读组件还通过 `pdf_context_native --autoscroll` 的 60 页 PDF 和 `ai_reader_autoscroll_native` 的会话回放。两者沿用[原阅读区夹具](../tests/performance-baselines/macos-reader-autoscroll-20261205/)。
+
+正式运行库对照 0.7.31（`cf0ef783`）。每组预热一对，交错测七对，以下为中位数。旧版走相同中键入口，两个场景位移均为 0。两版分别统计启动前和指示显示时的可见 AppKit 视图。整段耗时含回到中心后的 120 ms 等待。
+
+| 场景 | 打开 ms | 打开净堆 B | 启动 ms | 启动净堆 B | 整段 ms | 整段净堆 B |
+| --- | --- | --- | --- | --- | --- | --- |
+| [正文](../tests/performance-baselines/macos-markdown-middle-20261218/prose.json) | 354.15 → 353.52 | 498304 → 538864 | 0.221 → 0.972 | 3344 → 13056 | 126.82 → 128.58 | −104672 → −113120 |
+| [宽公式](../tests/performance-baselines/macos-markdown-middle-20261218/wide.json) | 821.23 → 824.11 | 2751568 → 2764288 | 0.199 → 0.873 | 3344 → −19456 | 127.84 → 125.97 | 544960 → 526736 |
+
+两版启动前均为 7 个可见视图，新版启动时为 8 个。[正文初测](../tests/performance-baselines/macos-markdown-middle-20261218/initial.json)与[公式初测](../tests/performance-baselines/macos-markdown-middle-20261218/wide-initial.json)启动分别为 0.805 和 0.818 ms。正式复测启动的配对差为 +0.645 和 +0.676 ms。正文启动的净堆增量七对均为正，范围 9712 至 13200 B，中位数 +10224 B，来自临时指示视图、滚动状态和事件监听。静止时不运行定时器。宽公式启动的净堆差范围 −523280 至 +484832 B，包含排版后释放与缓存变化，不能用净值推算累计分配。打开阶段的配对耗时差分别为 +1.14 与 +12.26 ms，尚未创建滚动组件。

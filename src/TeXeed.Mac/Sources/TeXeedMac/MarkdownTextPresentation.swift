@@ -1190,6 +1190,35 @@ struct MarkdownEditorLayout: Decodable {
         return frame.contains(point) ? (scroll, frame) : nil
     }
 
+    func beginAutoScroll(_ event: NSEvent, in scrollView: NSScrollView) -> Bool {
+        guard event.buttonNumber == 2, event.modifierFlags.intersection([.command, .control, .shift, .option]).isEmpty else { return false }
+        guard let window = scrollView.window else { return false }
+        let local = event.window == nil ? window.convertPoint(fromScreen: event.locationInWindow) : event.locationInWindow
+        let point = textView.convert(local, from: nil)
+        if let layout = verifiedLayout, !layout.inlines.isEmpty {
+            let origin = textView.textContainerOrigin
+            let position = NSPoint(x: point.x - origin.x, y: point.y - origin.y)
+            let glyph = manager.glyphIndex(for: position, in: container)
+            if manager.isValidGlyphIndex(glyph),
+               linkTarget(at: point, local: position, glyph: glyph, hit: manager.characterIndexForGlyph(at: glyph), layout: layout) != nil {
+                return false
+            }
+        }
+        var fragment = code.autoScroll(at: point)
+        if fragment == nil, let (scroll, frame) = equationHit(point), scroll.limit > 0.5 {
+            fragment = .init(destination: { [weak scroll] dx in
+                guard let scroll else { return nil }
+                let x = min(scroll.limit, max(0, scroll.offset + dx))
+                return abs(x - scroll.offset) > 0.001 ? x : nil
+            }, scrollTo: { [weak self, weak scroll] x in
+                scroll?.offset = x
+                self?.textView.setNeedsDisplay(frame)
+            })
+        }
+        return ReadingAutoScroll.begin(event, in: scrollView, profile: .markdown, fragment: fragment,
+                                       onFirstMovement: { [weak self] in self?.cancelPasteReveal() })
+    }
+
     func fragmentPan(at point: NSPoint) -> ((CGFloat) -> Void)? {
         if let codePan = code.pan(at: point) { return codePan }
         guard !objects.isEmpty || sourcePreview != nil, let (scroll, frame) = equationHit(point) else { return nil }
@@ -1742,6 +1771,20 @@ struct MarkdownEditorLayout: Decodable {
         tip.text.draw(with: tip.frame.insetBy(dx: 12, dy: 8), options: [.usesLineFragmentOrigin, .usesFontLeading])
     }
 
+    private func linkTarget(at point: NSPoint, local: NSPoint, glyph: Int, hit: Int, layout: MarkdownEditorLayout) -> String? {
+        // TextKit returns the next insertion point on the right half of a glyph.
+        // Hit-test the rendered character so adjacent spaces cannot open a link.
+        guard let link = layout.inlines.first(where: { $0.kind == .link && NSLocationInRange(hit, $0.range) }),
+              let href = link.value, !href.isEmpty else { return nil }
+        if let object = objects[hit], pictures.pictures[hit] != nil {
+            guard objectFrame(from: hit, bounds: object.bounds).contains(point) else { return nil }
+        } else {
+            let bounds = manager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container)
+            guard bounds.contains(local) else { return nil }
+        }
+        return href
+    }
+
     func openLink(at point: NSPoint) -> Bool {
         closeFootnote()
         if previewFootnote(at: point) { return true }
@@ -1764,16 +1807,7 @@ struct MarkdownEditorLayout: Decodable {
                 }
             }
         }
-        // TextKit returns the next insertion point on the right half of a glyph.
-        // Hit-test the rendered character so adjacent spaces cannot open a link.
-        guard let link = layout.inlines.first(where: { $0.kind == .link && NSLocationInRange(hit, $0.range) }),
-              let href = link.value, !href.isEmpty else { return false }
-        if let object = objects[hit], pictures.pictures[hit] != nil {
-            guard objectFrame(from: hit, bounds: object.bounds).contains(point) else { return false }
-        } else {
-            let bounds = manager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container)
-            guard bounds.contains(local) else { return false }
-        }
+        guard let href = linkTarget(at: point, local: local, glyph: glyph, hit: hit, layout: layout) else { return false }
         guard let url = URL(string: href), let scheme = url.scheme else {
             guard let followLocalLink else { return false }
             followLocalLink(href)

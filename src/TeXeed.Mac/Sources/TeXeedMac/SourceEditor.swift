@@ -1241,6 +1241,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
 
     private func setMarkdownPresentation(_ enabled: Bool) {
         guard enabled != isPresentingMarkdown else { return }
+        ReadingAutoScroll.stop(in: scrollView)
         let anchor = MarkdownSourceViewport.capture(in: textView)
         let previous = previouslyPresentedMarkdown
         previouslyPresentedMarkdown = nil
@@ -1737,6 +1738,16 @@ private final class SourceScrollCanvas: NSView, TeXeedWindowContextMenu {
 
 @MainActor
 private final class EditorScrollView: NSScrollView {
+    override func viewWillMove(toWindow next: NSWindow?) {
+        if window !== next { ReadingAutoScroll.stop(in: self) }
+        super.viewWillMove(toWindow: next)
+    }
+
+    override func viewDidHide() {
+        ReadingAutoScroll.stop(in: self)
+        super.viewDidHide()
+    }
+
     var userInteraction: (() -> Void)?
 
     override func layout() {
@@ -2237,6 +2248,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu, Reading
 
     override func otherMouseDown(with event: NSEvent) {
         userInteraction?(event)
+        if let markdownHistory, let scroll = enclosingScrollView, markdownHistory.beginAutoScroll(event, in: scroll) { return }
         if usesTeXCompletion, event.buttonNumber == 2 { beginCaretGesture(event, additive: false) }
         else { super.otherMouseDown(with: event) }
     }

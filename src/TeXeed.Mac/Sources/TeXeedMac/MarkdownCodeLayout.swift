@@ -365,6 +365,18 @@ final class MarkdownTextContainer: NSTextContainer {
         return target
     }
 
+    func autoScroll(at point: NSPoint) -> ReadingAutoScroll.Horizontal? {
+        guard !frames.isEmpty, let frame = frame(at: point), limit(frame) > 0.5 else { return nil }
+        return .init(destination: { [weak self, weak frame] dx in
+            guard let self, let frame else { return nil }
+            let x = min(limit(frame), max(0, frame.offset + dx))
+            return abs(x - frame.offset) > 0.001 ? x : nil
+        }, scrollTo: { [weak self, weak frame] x in
+            guard let frame else { return }
+            self?.scroll(frame, to: x)
+        })
+    }
+
     func pan(at point: NSPoint) -> ((CGFloat) -> Void)? {
         guard !frames.isEmpty, let frame = frame(at: point) else { return nil }
         return { [weak self, weak frame] dx in

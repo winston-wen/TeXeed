@@ -1,7 +1,14 @@
 import AppKit
 
 @MainActor final class ReadingAutoScroll: NSObject {
-    enum Profile { case preview, conversation }
+    enum Profile { case preview, conversation, markdown }
+
+    // Markdown fragments have a local horizontal offset inside a single text view.
+    struct Horizontal {
+        let destination: (CGFloat) -> CGFloat?
+        let scrollTo: (CGFloat) -> Void
+    }
+    private let fragment: Horizontal?
 
     private static let deadZone: CGFloat = 12
     private static var active: ReadingAutoScroll?
@@ -24,17 +31,18 @@ import AppKit
     private var dragged = false
     private var moved = false
 
-    static func begin(_ event: NSEvent, in scroll: NSScrollView, profile: Profile = .preview,
+    static func begin(_ event: NSEvent, in scroll: NSScrollView, profile: Profile = .preview, fragment: Horizontal? = nil,
                       onScrolled: (() -> Void)? = nil, onFirstMovement: (() -> Void)? = nil) -> Bool {
         let modifiers = event.modifierFlags.intersection([.command, .control, .shift, .option])
         guard active == nil, event.type == .otherMouseDown, event.buttonNumber == 2, modifiers.isEmpty,
               let window = scroll.window, !scroll.isHiddenOrHasHiddenAncestor,
               let point = point(for: event, in: window),
               scroll.contentView.bounds.contains(scroll.contentView.convert(point, from: nil)) else { return false }
-        let axes = scrollableAxes(of: scroll.contentView)
+        var axes = scrollableAxes(of: scroll.contentView)
+        if profile == .markdown { axes.horizontal = fragment != nil }
         guard axes.horizontal || axes.vertical else { return false }
         active = ReadingAutoScroll(scroll: scroll, window: window, anchor: point, axes: axes,
-                                   profile: profile, onScrolled: onScrolled, onFirstMovement: onFirstMovement)
+                                   profile: profile, fragment: fragment, onScrolled: onScrolled, onFirstMovement: onFirstMovement)
         return true
     }
 
@@ -47,12 +55,13 @@ import AppKit
     }
 
     private init(scroll: NSScrollView, window: NSWindow, anchor: NSPoint, axes: (horizontal: Bool, vertical: Bool),
-                 profile: Profile, onScrolled: (() -> Void)?, onFirstMovement: (() -> Void)?) {
+                 profile: Profile, fragment: Horizontal?, onScrolled: (() -> Void)?, onFirstMovement: (() -> Void)?) {
         self.scroll = scroll
         self.window = window
         self.anchor = anchor
         self.pointer = anchor
         self.profile = profile
+        self.fragment = fragment
         previousCursor = profile == .conversation ? NSCursor.current : nil
         self.onScrolled = onScrolled
         self.onFirstMovement = onFirstMovement
@@ -104,7 +113,7 @@ import AppKit
             stop()
             return true
         case .scrollWheel:
-            if profile == .preview || atVerticalWheelLimit(event, in: scroll.contentView) { stop() }
+            if profile != .conversation || atVerticalWheelLimit(event, in: scroll.contentView) { stop() }
         case .keyDown:
             stop()
             return event.keyCode == 53
@@ -140,7 +149,7 @@ import AppKit
         pointer = position
         if middleDown && hypot(pointer.x - anchor.x, pointer.y - anchor.y) > Self.deadZone { dragged = true }
         positionIndicator(in: scroll)
-        guard proposedOrigin(after: 0.016, in: scroll) != nil else { stopTimer(); return }
+        guard movement(after: 0.016, in: scroll) != nil else { stopTimer(); return }
         if timer == nil {
             lastTick = ProcessInfo.processInfo.systemUptime
             let timer = Timer(timeInterval: 0.016, target: self, selector: #selector(tick(_:)), userInfo: nil, repeats: true)
@@ -154,31 +163,39 @@ import AppKit
         return (distance < 0 ? -1 : 1) * min(1800, (abs(distance) - deadZone) * 4)
     }
 
-    private func proposedOrigin(after seconds: Double, in scroll: NSScrollView) -> NSPoint? {
+    private func movement(after seconds: Double, in scroll: NSScrollView) -> (outer: NSPoint, localX: CGFloat?)? {
         let clip = scroll.contentView
         let bounds = clip.bounds
         let unit = clip.convert(NSSize(width: 1, height: 1), from: nil)
         let axes = Self.scrollableAxes(of: clip)
-        let dx = axes.horizontal ? Self.speed(pointer.x - anchor.x) * seconds * abs(unit.width) : 0
+        let dx = (profile == .markdown ? fragment != nil : axes.horizontal) ? Self.speed(pointer.x - anchor.x) * seconds * abs(unit.width) : 0
         let dy = axes.vertical ? Self.speed(pointer.y - anchor.y) * seconds * abs(unit.height) * (clip.isFlipped ? -1 : 1) : 0
         guard dx != 0 || dy != 0 else { return nil }
-        let origin = clip.constrainBoundsRect(bounds.offsetBy(dx: dx, dy: dy)).origin
-        return hypot(origin.x - bounds.minX, origin.y - bounds.minY) > 0.001 ? origin : nil
+        let localX = dx == 0 ? nil : fragment?.destination(dx)
+        let outer = clip.constrainBoundsRect(bounds.offsetBy(dx: fragment == nil ? dx : 0, dy: dy)).origin
+        guard localX != nil || hypot(outer.x - bounds.minX, outer.y - bounds.minY) > 0.001 else { return nil }
+        return (outer, localX)
     }
 
     @objc private func tick(_ timer: Timer) {
-        guard let scroll, scroll.window === window, !scroll.isHiddenOrHasHiddenAncestor else { stop(); return }
         let now = ProcessInfo.processInfo.systemUptime
-        let elapsed = min(max(0, now - lastTick), 0.1)
+        advance(now - lastTick)
         lastTick = now
-        guard let origin = proposedOrigin(after: elapsed, in: scroll) else { stopTimer(); return }
+    }
+
+    private func advance(_ seconds: Double) {
+        guard let scroll, scroll.window === window, !scroll.isHiddenOrHasHiddenAncestor else { stop(); return }
+        guard let next = movement(after: min(max(0, seconds), 0.1), in: scroll) else { stopTimer(); return }
         if !moved {
             moved = true
             onFirstMovement?()
             guard Self.active === self else { return }
         }
-        scroll.contentView.scroll(to: origin)
-        scroll.reflectScrolledClipView(scroll.contentView)
+        if let x = next.localX { fragment?.scrollTo(x) }
+        if next.outer != scroll.contentView.bounds.origin {
+            scroll.contentView.scroll(to: next.outer)
+            scroll.reflectScrolledClipView(scroll.contentView)
+        }
         onScrolled?()
     }
 

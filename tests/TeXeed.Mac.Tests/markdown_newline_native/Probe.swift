@@ -2,6 +2,8 @@ import AppKit
 import Darwin
 
 private final class EquationWheelEvent: NSEvent {
+    override var type: NSEvent.EventType { .scrollWheel }
+    override var window: NSWindow? { nil }
     var point = NSPoint.zero
     var dx: CGFloat = 0
     override var locationInWindow: NSPoint { point }
@@ -2310,6 +2312,135 @@ private final class EquationWheelEvent: NSEvent {
             target.cacheDisplay(in: rect, to: bitmap)
             let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
             try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(name + ".png"))
+        }
+        if CommandLine.arguments.contains("--math-middle") || CommandLine.arguments.contains("--math-middle-wide") {
+            let wide = CommandLine.arguments.contains("--math-middle-wide")
+            let sum = (1...32).map { "a_{\($0)}^2" }.joined(separator: "+")
+            let intro = "引言\r\n\r\n"
+            let doc = intro + (wide ? "$$\r\n" + sum + "\\tag{A}\r\n$$\r\n\r\n" : "") +
+                (1...100).map { "第 \($0) 段正文" }.joined(separator: "\r\n\r\n")
+            let bytes = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            let view = try await open(doc)
+            if wide { _ = try await until("middle formula") { editor.resolvedDisplay(sum) && !editor.probePictures.isEmpty ? true : nil } }
+            editor.layoutSubtreeIfNeeded()
+            let scroll = try need(view.enclosingScrollView, "No outer scroll")
+            let clip = scroll.contentView
+            let selection = NSRange(location: 0, length: 2)
+            editor.probeSelect(2, 0)
+            clip.scroll(to: .zero)
+            view.displayIfNeeded()
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - bytes
+            func count() -> Int { views(editor).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count }
+            let controls = count()
+            var anchor = view.convert(NSPoint(x: 180, y: 100), to: nil)
+            if wide {
+                let frame = try need(editor.probePictures.first, "No display frame")
+                anchor = view.convert(NSPoint(x: frame.minX + 200, y: frame.minY + 12), to: nil)
+            }
+            func marker() -> Bool { scroll.subviews.contains { String(describing: type(of: $0)) == "AutoScrollIndicator" } }
+            var receiver = view
+            func pointer(_ type: NSEvent.EventType, x: CGFloat = 0, y: CGFloat = 0, flags: NSEvent.ModifierFlags = []) throws {
+                let point = NSPoint(x: anchor.x + x, y: anchor.y - y)
+                let screen = window.convertPoint(toScreen: point)
+                let quartz = CGPoint(x: screen.x, y: CGDisplayBounds(CGMainDisplayID()).maxY - screen.y)
+                let kind: CGEventType = switch type {
+                case .otherMouseDown: .otherMouseDown
+                case .otherMouseUp: .otherMouseUp
+                case .otherMouseDragged: .otherMouseDragged
+                default: .mouseMoved
+                }
+                let raw = try need(CGEvent(mouseEventSource: nil, mouseType: kind, mouseCursorPosition: quartz, mouseButton: .center), "Middle event")
+                raw.flags = flags.contains(.shift) ? .maskShift : []
+                let event = try need(NSEvent(cgEvent: raw), "AppKit middle event")
+                if ReadingAutoScroll.consume(event) { return }
+                if type == .otherMouseDown {
+                    try check(event.buttonNumber == 2, "Button \(event.buttonNumber)")
+                    receiver.otherMouseDown(with: event)
+                }
+            }
+            func arm() throws { try pointer(.otherMouseDown); try pointer(.otherMouseUp) }
+            func distance() -> CGFloat { wide ? editor.probeOffset : clip.bounds.minY }
+            let origin = distance()
+            let heap = mallocBytes(), before = DispatchTime.now().uptimeNanoseconds
+            try arm()
+            let armMS = Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000
+            let armBytes = mallocBytes() - heap
+            let activeViews = count()
+            try check(marker() != baseline, "Middle activation wide=\(wide), visible=\(view.visibleRect), point=\(anchor)")
+            try pointer(.mouseMoved, x: 6, y: 6)
+            ReadingAutoScroll.probeAdvance(0.1)
+            try check(!ReadingAutoScroll.probeTimer && distance() == origin, "Drift")
+            try pointer(.mouseMoved, x: wide ? 92 : 0, y: wide ? 0 : 92)
+            ReadingAutoScroll.probeAdvance(0.1)
+            try pointer(.mouseMoved)
+            try await Task.sleep(for: .milliseconds(120))
+            view.displayIfNeeded()
+            let moved = distance() - origin
+            let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                "armMS": armMS, "armBytes": armBytes, "activeViews": activeViews, "distance": moved,
+                "typeMS": Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000, "typeBytes": mallocBytes() - heap]
+            if baseline { return data }
+            try check(abs(moved - 32) <= 1 && marker() && !ReadingAutoScroll.probeTimer &&
+                view.selectedRange() == selection && window.firstResponder === view && editor.probeAnchor == 2 &&
+                exact(doc, view.string) && (!wide || clip.bounds.minY == 0), "Middle movement \(data)")
+            if !CommandLine.arguments.contains("--measure") {
+                let rect = scroll.bounds
+                let bitmap = try need(scroll.bitmapImageRepForCachingDisplay(in: rect), "Marker capture")
+                scroll.cacheDisplay(in: rect, to: bitmap)
+                let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+                try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("middle.png"))
+            }
+            if wide { try arm() }
+            else { _ = ReadingAutoScroll.consume(try key(53, "\u{1b}", window: window)) }
+            try check(!marker(), "Middle stop")
+            if CommandLine.arguments.contains("--measure") { return data }
+            try pointer(.otherMouseDown, flags: .shift)
+            try check(!marker(), "Modified click")
+            try pointer(.otherMouseDown)
+            try pointer(.otherMouseDragged, x: wide ? 100 : 0, y: wide ? 0 : 100)
+            try await Task.sleep(for: .milliseconds(140))
+            try pointer(.otherMouseUp)
+            try check(!marker() && distance() > origin + moved, "Hold and drag \(distance())")
+            try arm()
+            _ = ReadingAutoScroll.consume(EquationWheelEvent())
+            try check(!marker(), "Wheel did not stop")
+            try arm()
+            editor.toggleMarkdownPresentation()
+            try check(!marker(), "Mode cleanup")
+            editor.toggleMarkdownPresentation()
+            try await waitForMarkdownLayout(editor, view: view)
+            try arm()
+            try check(marker(), "Re-arm before switching")
+            _ = try await open("Other")
+            try check(!marker() && exact(view.string, doc), "Switch cleanup")
+            if !wide {
+                let code = "Intro\n\n> > ~~~js\n" + String(repeating: "> > const x = '" + String(repeating: "x", count: 190) + "';\n", count: 60) + "> > ~~~\n\nEnd"
+                let target = try await open(code)
+                let outer = try need(target.enclosingScrollView, "Code scroller")
+                anchor = target.convert(NSPoint(x: 220, y: 165), to: nil)
+                receiver = target
+                try arm()
+                try pointer(.mouseMoved, x: 92, y: 92)
+                ReadingAutoScroll.probeAdvance(0.1)
+                try check(abs(editor.probeCodeX - 32) <= 1 && abs(outer.contentView.bounds.minY - 32) <= 1, "Diagonal code movement")
+                try pointer(.mouseMoved, x: -92, y: -92)
+                ReadingAutoScroll.probeAdvance(0.1)
+                ReadingAutoScroll.probeAdvance(0.1)
+                try check(!ReadingAutoScroll.probeTimer && editor.probeCodeX == 0 && outer.contentView.bounds.minY == 0 &&
+                          exact(target.string, code), "Stop at both limits")
+                _ = ReadingAutoScroll.consume(try key(53, "\u{1b}", window: window))
+                let links = "Link [local](#target)\n\n" + doc
+                let link = try await open(links)
+                let hit = link.firstRect(forCharacterRange: (links as NSString).range(of: "local"), actualRange: nil)
+                anchor = window.convertPoint(fromScreen: NSPoint(x: hit.midX, y: hit.midY))
+                receiver = link
+                try arm()
+                try check(!ReadingAutoScroll.probeTimer && link.enclosingScrollView?.subviews.contains {
+                    String(describing: type(of: $0)) == "AutoScrollIndicator"
+                } == false, "Middle click on link")
+            }
+            return data
         }
         if CommandLine.arguments.contains("--inline-edge") {
             let prefix = "Intro\r\n\r\n"
