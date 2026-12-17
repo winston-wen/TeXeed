@@ -181,6 +181,7 @@ struct MarkdownEditorLayout: Decodable {
     let code: MarkdownCodeLayout
     private var sourceFont: NSFont
     private var codeCharacters = IndexSet()
+    private var codePrefixes = IndexSet()
     private(set) var quotedRows = [Int: MarkdownListedQuote]()
     private var quoteStyles = [CGFloat: NSParagraphStyle]()
     private(set) var atomicBlocks = [MarkdownEditorLayout.Block]()
@@ -942,6 +943,23 @@ struct MarkdownEditorLayout: Decodable {
         var prefixes = IndexSet()
         // The table owns the entire physical block. Do not also install
         // replacement glyphs for its quote bars or list marker.
+        // Keep noneditable prefixes out of the per-caret reveal list.
+        codePrefixes.removeAll()
+        for frame in code.frames where !frame.continuation.isEmpty {
+            let depth = layout.blocks.filter { $0.kind == .listItem && $0.start <= frame.codeStart(0) &&
+                NSMaxRange($0.range) > frame.codeStart(0) }.count
+            let block = MarkdownEditorLayout.Block(start: frame.range.location, length: frame.range.length,
+                                                     kind: .code, level: depth, value: nil)
+            let margin = blockMargin(block, width: width)
+            frame.margin = margin
+            frame.inset = min(margin.inset, max(0, width - frame.gutter - 40))
+            for i in 0..<frame.count {
+                let cut = frame.prefix(i)
+                if cut.length == 0 { continue }
+                codePrefixes.insert(integersIn: cut.location..<NSMaxRange(cut))
+            }
+        }
+        prefixes.formUnion(codePrefixes)
         for table in layout.tables ?? [] {
             prefixes.insert(integersIn: table.start..<NSMaxRange(table.range))
         }
@@ -1172,6 +1190,16 @@ struct MarkdownEditorLayout: Decodable {
         return frame.contains(point) ? (scroll, frame) : nil
     }
 
+    func fragmentPan(at point: NSPoint) -> ((CGFloat) -> Void)? {
+        if let codePan = code.pan(at: point) { return codePan }
+        guard !objects.isEmpty || sourcePreview != nil, let (scroll, frame) = equationHit(point) else { return nil }
+        return { [weak self, weak scroll] dx in
+            guard let scroll else { return }
+            scroll.offset = min(scroll.limit, max(0, scroll.offset + dx))
+            self?.textView.setNeedsDisplay(frame)
+        }
+    }
+
     func wheelEquation(at point: NSPoint, delta: CGFloat) -> Bool {
         guard let (scroll, frame) = equationHit(point) else { return false }
         scroll.offset = min(scroll.limit, max(0, scroll.offset - delta))
@@ -1278,7 +1306,10 @@ struct MarkdownEditorLayout: Decodable {
                 stable += 1
             }
             changed = old.dropFirst(stable).map(\.range) + decorations.dropFirst(stable).map(\.range)
-            hidden.removeAll()
+            hidden = codePrefixes
+            for frame in code.frames where !frame.continuation.isEmpty && NSMaxRange(frame.range) > prefix {
+                changed.append(frame.range)
+            }
             objects.removeAll(keepingCapacity: true)
             for (index, decoration) in decorations.enumerated() where !shows.contains(index) { showDecoration(decoration) }
         } else {
@@ -1468,6 +1499,11 @@ struct MarkdownEditorLayout: Decodable {
             }
             if tip != nil { drawTip() } else { tipBounds = .zero }
             drawFootnote(in: dirtyRect)
+        }
+        if !code.frames.isEmpty {
+            for frame in code.visible(dirtyRect) {
+                if let margin = frame.margin { drawMargin(margin, code.bounds(frame).offsetBy(dx: -frame.inset, dy: 0)) }
+            }
         }
         guard !objects.isEmpty || !quotedRows.isEmpty else { return }
         let origin = textView.textContainerOrigin

@@ -19,7 +19,11 @@ extension ReadingDragSurface {
         let horizontal: NSScrollView?
         let text: AIReadingTextView?
 
-        var canScroll: Bool { horizontal != nil || Self.overflows(.vertical, in: vertical) }
+        // TextKit code and formula fragments have independent horizontal origins.
+        var moveFragment: ((CGFloat) -> Void)? = nil
+        var restorePress: (() -> Void)? = nil
+
+        var canScroll: Bool { moveFragment != nil || horizontal != nil || Self.overflows(.vertical, in: vertical) }
 
         enum Axis { case horizontal, vertical }
 
@@ -47,6 +51,8 @@ extension ReadingDragSurface {
     private var pointer: NSPoint
     private var previousCursor: NSCursor?
     private var interruptedNativeLeftPress = false
+    private let restorePress: (() -> Void)?
+    private var moveFragment: ((CGFloat) -> Void)?
 
     var ended: Bool { phase == .ended }
     var tracksNativeLeftPress: Bool { phase == .pressed && buttons == 1 }
@@ -62,6 +68,7 @@ extension ReadingDragSurface {
         self.surface = target.surface
         vertical = target.vertical
         sourceText = target.text
+        restorePress = target.restorePress
         originalSelection = target.text?.selectedRanges
         originalAffinity = target.text?.selectionAffinity ?? .downstream
     }
@@ -97,6 +104,7 @@ extension ReadingDragSurface {
                   target.vertical === vertical, target.canScroll else { return phase != .pressed }
             buttons |= down
             horizontal = target.horizontal
+            moveFragment = target.moveFragment
             pointer = event.locationInWindow
             phase = .dragging
             cancelContext()
@@ -105,7 +113,7 @@ extension ReadingDragSurface {
             target.text?.interruptReadingPointerGesture()
             // The right press has already selected any hit formula or picture.
             // Only the synthetic end of a native left press needs rollback.
-            if down == 2 { restoreSelection() }
+            if down == 2 || restorePress != nil { restoreSelection() }
             if previousCursor == nil {
                 previousCursor = NSCursor.current
                 window.disableCursorRects()
@@ -155,6 +163,7 @@ extension ReadingDragSurface {
     }
 
     private func restoreSelection() {
+        restorePress?()
         guard let sourceText, let originalSelection, sourceText.selectedRanges != originalSelection,
               let length = sourceText.textStorage?.length,
               originalSelection.allSatisfy({ NSMaxRange($0.rangeValue) <= length }) else { return }
@@ -186,6 +195,7 @@ extension ReadingDragSurface {
             if nested === vertical { nextOuter.origin.x = x }
             else if x != clip.bounds.minX { nextHorizontal = NSPoint(x: x, y: clip.bounds.minY) }
         }
+        if delta.x != 0 { moveFragment?(delta.x) }
         let outer = outerClip.constrainBoundsRect(nextOuter).origin
         guard outer != outerOrigin || nextHorizontal != nil else { return }
         surface?.readingDragDidMove(finished: false)

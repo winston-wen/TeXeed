@@ -10,7 +10,7 @@ extension MarkdownCodeLayout.Frame {
         }
         var end = 0
         source.getLineStart(nil, end: nil, contentsEnd: &end, for: NSRange(location: row(count - 2), length: 0))
-        return NSRange(location: row(1), length: end - row(1))
+        return NSRange(location: codeStart(1), length: end - codeStart(1))
     }
 
     var supportsCodeIndentation: Bool {
@@ -40,9 +40,6 @@ extension MarkdownCodeLayout.Frame {
         let start = source.lineRange(for: NSRange(location: target.location, length: 0)).location
         var end = 0
         source.getLineStart(nil, end: nil, contentsEnd: &end, for: NSRange(location: NSMaxRange(target) - 1, length: 0))
-        let opening = source.lineRange(for: NSRange(location: range.location, length: 0))
-        let lead = source.substring(with: NSRange(location: opening.location, length: range.location - opening.location))
-        let prefix = String(lead.map { $0 == ">" || $0 == "\t" ? $0 : " " }) as NSString
         let tokens = syntax.scan(source.substring(with: NSRange(location: body.location, length: end - body.location)))
         var token = 0
         var depth = 0, continuation = 0
@@ -56,14 +53,7 @@ extension MarkdownCodeLayout.Frame {
             if offset >= end { break }
             var limit = 0
             source.getLineStart(nil, end: nil, contentsEnd: &limit, for: NSRange(location: offset, length: 0))
-            var base = offset
-            if prefix.length > 0 {
-                // Do not consume quotation markers or the indentation required by an enclosing list.
-                if source.range(of: prefix as String, options: [.anchored, .literal],
-                                range: NSRange(location: offset, length: limit - offset)).location == offset {
-                    base += prefix.length
-                } else if lead.contains(">") && limit > offset { return nil }
-            }
+            let base = codeStart(line)
             var first = base
             while first < limit && [9, 32].contains(source.character(at: first)) { first += 1 }
             if first >= limit { continue }

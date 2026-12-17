@@ -14,7 +14,7 @@ final class MarkdownTextContainer: NSTextContainer {
                                           writingDirection: baseWritingDirection, remaining: remainingRect)
         if let frame = MarkdownCodeLayout.frame(at: characterIndex, in: codeFrames) {
             let scroll = characterIndex == frame.last ? 0 : frame.offset
-            rect.origin.x += frame.gutter - scroll
+            rect.origin.x += frame.inset + frame.gutter - scroll
             rect.size.width = max(rect.width, 1_000_000)
             remainingRect?.pointee = .zero
         }
@@ -30,6 +30,37 @@ final class MarkdownTextContainer: NSTextContainer {
         func row(_ index: Int) -> Int { range.location + starts[index] }
         var last: Int { row(count - 1) }
         let gutter: CGFloat
+        var inset: CGFloat = 0
+        var margin: MarkdownTextPresentation.BlockMargin?
+        let continuation: String
+        private let prefixes: [Int]
+        func codeStart(_ line: Int) -> Int { row(line) + (prefixes.isEmpty ? 0 : prefixes[line]) }
+        func prefix(_ line: Int) -> NSRange { NSRange(location: row(line), length: codeStart(line) - row(line)) }
+
+        // The physical text retains every marker, including optional spaces after >.
+        func visibleText(_ source: NSString, in selection: NSRange) -> String {
+            guard !prefixes.isEmpty else { return source.substring(with: selection) }
+            var result = "", cursor = selection.location
+            for i in starts.indices {
+                if row(i) >= NSMaxRange(selection) { break }
+                let cut = NSIntersectionRange(prefix(i), selection)
+                if cut.length == 0 { continue }
+                result += source.substring(with: NSRange(location: cursor, length: cut.location - cursor))
+                cursor = NSMaxRange(cut)
+            }
+            return result + source.substring(with: NSRange(location: cursor, length: NSMaxRange(selection) - cursor))
+        }
+
+        func hiddenPrefix(at offset: Int) -> NSRange? {
+            guard !prefixes.isEmpty else { return nil }
+            var lo = 0, hi = count
+            while lo < hi {
+                let mid = (lo + hi) / 2
+                if row(mid) <= offset { lo = mid + 1 } else { hi = mid }
+            }
+            guard lo > 0, codeStart(lo - 1) >= offset else { return nil }
+            return prefix(lo - 1)
+        }
         var offset: CGFloat = 0
         var contentWidth: CGFloat?
         var changed = false
@@ -40,7 +71,7 @@ final class MarkdownTextContainer: NSTextContainer {
         var worker: Task<[MarkdownCodeSyntax.Run], Never>?
         deinit { worker?.cancel() }
 
-        init(range: NSRange, source: NSString, font: NSFont, language: String?) {
+        init(range: NSRange, source: NSString, font: NSFont, language: String?, opening: Int) {
             self.language = language
             self.syntax = MarkdownCodeSyntax(label: language)
             self.range = range
@@ -51,6 +82,17 @@ final class MarkdownTextContainer: NSTextContainer {
                 if index < NSMaxRange(range) { starts.append(index - range.location) }
             }
             self.starts = starts
+            if opening > range.location {
+                let lead = source.substring(with: NSRange(location: range.location, length: opening - range.location))
+                let follow = MarkdownEditing.fenceContinuation(lead)
+                continuation = follow
+                prefixes = starts.map { offset in
+                    offset == 0 ? lead.utf16.count : MarkdownEditing.fenceCut(source, at: range.location + offset, prefix: follow)
+                }
+            } else {
+                continuation = ""
+                prefixes = []
+            }
             let digits = max(2, String(max(0, starts.count - 2)).count)
             gutter = 14 + ceil(("0" as NSString).size(withAttributes: [.font: font]).width * CGFloat(digits)) + 12
         }
@@ -83,11 +125,14 @@ final class MarkdownTextContainer: NSTextContainer {
             let index = next.count
             let previous = index < old.count ? old[index] : nil
             let language = block.value?.lowercased()
-            if !changedFont, let previous, !previous.changed, previous.range == block.range, previous.language == language {
+            let first = source.lineRange(for: NSRange(location: block.start, length: 0)).location
+            let physical = NSRange(location: first, length: NSMaxRange(block.range) - first)
+            if !changedFont, let previous, !previous.changed, previous.range == physical,
+               previous.codeStart(0) == block.start, previous.language == language {
                 next.append(previous)
             } else {
-                let frame = Frame(range: block.range, source: source, font: font, language: language)
-                if let previous, previous.range.location == block.start { frame.offset = previous.offset }
+                let frame = Frame(range: physical, source: source, font: font, language: language, opening: block.start)
+                if let previous, previous.range.location == first { frame.offset = previous.offset }
                 if frame.count > 1 { next.append(frame) }
             }
         }
@@ -119,16 +164,16 @@ final class MarkdownTextContainer: NSTextContainer {
         return frames[low - 1]
     }
 
-    private func bounds(_ frame: Frame) -> NSRect {
+    func bounds(_ frame: Frame) -> NSRect {
         let origin = view.textContainerOrigin
-        let first = manager.glyphIndexForCharacter(at: frame.range.location)
-        let last = manager.glyphIndexForCharacter(at: frame.last)
+        let first = manager.glyphIndexForCharacter(at: frame.codeStart(0))
+        let last = manager.glyphIndexForCharacter(at: frame.codeStart(frame.count - 1))
         let top = manager.lineFragmentRect(forGlyphAt: first, effectiveRange: nil).minY
         let bottom = manager.lineFragmentRect(forGlyphAt: last, effectiveRange: nil).maxY
-        return NSRect(x: origin.x + padding, y: origin.y + top, width: width, height: bottom - top)
+        return NSRect(x: origin.x + padding + frame.inset, y: origin.y + top, width: width - frame.inset, height: bottom - top)
     }
 
-    private func visible(_ rect: NSRect) -> [Frame] {
+    func visible(_ rect: NSRect) -> [Frame] {
         guard !frames.isEmpty else { return [] }
         let origin = view.textContainerOrigin
         let area = rect.offsetBy(dx: -origin.x, dy: -origin.y).insetBy(dx: 0, dy: -12)
@@ -151,7 +196,7 @@ final class MarkdownTextContainer: NSTextContainer {
             }
             frame.contentWidth = ceil(maximum)
         }
-        return max(0, (frame.contentWidth ?? 0) + frame.gutter + 14 - width)
+        return max(0, (frame.contentWidth ?? 0) + frame.inset + frame.gutter + 14 - width)
     }
 
     private func slider(_ frame: Frame, _ box: NSRect) -> (track: NSRect, thumb: NSRect)? {
@@ -192,7 +237,17 @@ final class MarkdownTextContainer: NSTextContainer {
             if frame.painted.contains(integersIn: local) { continue }
             if frame.tokens == nil {
                 guard frame.worker == nil else { continue }
-                let text = source.substring(with: body)
+                let text: String
+                if frame.continuation.isEmpty { text = source.substring(with: body) }
+                else {
+                    let masked = NSMutableString(string: source.substring(with: body))
+                    for i in 1..<(frame.count - 1) {
+                        let cut = frame.prefix(i)
+                        masked.replaceCharacters(in: NSRange(location: cut.location - start, length: cut.length),
+                                                 with: String(repeating: " ", count: cut.length))
+                    }
+                    text = masked as String
+                }
                 if body.length > 8192 {
                     let worker = Task.detached(priority: .userInitiated) { syntax.scan(text) }
                     frame.worker = worker
@@ -272,7 +327,7 @@ final class MarkdownTextContainer: NSTextContainer {
                 if frame.row(middle) < visible.location { low = middle + 1 } else { high = middle }
             }
             for i in low..<(frame.count - 1) {
-                let offset = frame.row(i)
+                let offset = frame.codeStart(i)
                 if offset >= NSMaxRange(visible) { break }
                 if offset < visible.location { continue }
                 let glyph = manager.glyphIndexForCharacter(at: offset)
@@ -308,6 +363,14 @@ final class MarkdownTextContainer: NSTextContainer {
         let target = Self.frame(at: offset, in: frames) ?? (offset > 0 ? Self.frame(at: offset - 1, in: frames) : nil)
         guard let target, NSMaxRange(selection) <= NSMaxRange(target.range) else { return nil }
         return target
+    }
+
+    func pan(at point: NSPoint) -> ((CGFloat) -> Void)? {
+        guard !frames.isEmpty, let frame = frame(at: point) else { return nil }
+        return { [weak self, weak frame] dx in
+            guard let self, let frame, frames.contains(where: { $0 === frame }) else { return }
+            scroll(frame, to: frame.offset + dx)
+        }
     }
 
     func wheel(at point: NSPoint, delta: CGFloat) -> Bool {
@@ -346,7 +409,7 @@ final class MarkdownTextContainer: NSTextContainer {
         if caret >= frame.last { scroll(frame, to: 0); return }
         let glyph = manager.glyphIndexForCharacter(at: caret)
         let x = manager.location(forGlyphAt: glyph).x - padding
-        let room = width - frame.gutter - 14
+        let room = width - frame.inset - frame.gutter - 14
         if x < frame.offset { scroll(frame, to: x) }
         else if x > frame.offset + room - 2 { scroll(frame, to: x - room + 2) }
     }

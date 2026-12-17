@@ -475,7 +475,7 @@ struct MarkdownEditing {
                     let last = Row(source, NSMaxRange(block.range) - 1)
                     if last.text.trimmingCharacters(in: .whitespaces).hasPrefix(fence) { return nil }
                 }
-                let inner = newline + (quote.isEmpty && item == nil ? "" : prefix)
+                let inner = newline + prefix
                 return MarkdownEdit(selection, inner + newline + prefix + fence + (split ? inner : ""), caret: offset + inner.utf16.count)
             }
         }
@@ -601,6 +601,7 @@ struct MarkdownFenceDrafts {
                 let row = source.lineRange(for: NSRange(location: position, length: 0))
                 let body = source.substring(with: row).trimmingCharacters(in: .whitespacesAndNewlines)
                     .drop(while: { $0 == ">" || $0 == " " })
+                if NSMaxRange(row) > limit { break }
                 if body.hasPrefix(fence) && body.allSatisfy({ $0 == fence.first }) {
                     closedThrough = position
                     break
@@ -621,6 +622,30 @@ extension MarkdownEditing {
         let result: NSRange
     }
 
+    static func fenceContinuation(_ lead: String) -> String {
+        String(lead.map { $0 == ">" || $0 == "\t" ? $0 : " " })
+    }
+
+    static func fenceCut(_ source: NSString, at start: Int, prefix: String) -> Int {
+        var i = start
+        for unit in prefix.utf16 {
+            if unit == 62 {
+                while i < source.length && [32, 9].contains(source.character(at: i)) { i += 1 }
+                guard i < source.length, source.character(at: i) == 62 else { break }
+                i += 1
+            } else if i < source.length && [32, 9].contains(source.character(at: i)) { i += 1 }
+        }
+        return i - start
+    }
+
+    func insertNestedCode(_ value: String) -> MarkdownEdit? {
+        guard value.contains(where: { $0.isNewline }), let block,
+              let (_, prefix) = body(of: block, range: selection), !prefix.isEmpty else { return nil }
+        let text = value.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            .replacingOccurrences(of: "\n", with: newline + prefix)
+        return MarkdownEdit(selection, text)
+    }
+
     // Fence markers and the language label remain ordinary source text.
     private func body(of fence: MarkdownEditorLayout.Block, range: NSRange) -> (Int, String)? {
         guard fence.kind == .code, fence.level > 0, NSMaxRange(fence.range) <= source.length else { return nil }
@@ -628,9 +653,8 @@ extension MarkdownEditing {
         let closing = Row(source, NSMaxRange(fence.range) - 1)
         guard opening.next <= range.location, NSMaxRange(range) < closing.start else { return nil }
         let lead = source.substring(with: NSRange(location: opening.start, length: fence.start - opening.start))
-        let quote = Self.quotePrefix(lead)
-        let prefix = quote + spaces(lead.utf16.count - quote.utf16.count)
-        guard range.location >= row.start + prefix.utf16.count || !row.text.hasPrefix(prefix) else { return nil }
+        let prefix = Self.fenceContinuation(lead)
+        guard range.location >= row.start + Self.fenceCut(source, at: row.start, prefix: prefix) else { return nil }
         return (opening.next, prefix)
     }
 
@@ -736,7 +760,7 @@ extension MarkdownEditing {
         let next = rest < last.end ? source.character(at: rest) : 0
         let pair = start == end && ((next == 125 && source.character(at: start - 1) == 123) ||
                                      (next == 93 && source.character(at: start - 1) == 91)) && rest == end
-        let content = row.start + (row.text.hasPrefix(prefix) ? prefix.utf16.count : 0)
+        let content = row.start + Self.fenceCut(source, at: row.start, prefix: prefix)
         var leading = content
         var columns = 0
         while leading < start {
@@ -753,7 +777,7 @@ extension MarkdownEditing {
             var context = source.substring(with: NSRange(location: from, length: start - from))
             if !prefix.isEmpty {
                 context = context.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: .newlines).map {
-                    $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : $0
+                    String($0.dropFirst(Self.fenceCut($0 as NSString, at: 0, prefix: prefix)))
                 }.joined(separator: "\n")
             }
             if let result = editor.codeIndent(language: language, context: context, columns: columns,

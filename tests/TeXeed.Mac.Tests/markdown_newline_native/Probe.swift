@@ -71,7 +71,7 @@ private final class EquationWheelEvent: NSEvent {
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
             return try await emphasis(baseline: baseline)
         }
-        if CommandLine.arguments.contains("--menu") || CommandLine.arguments.contains("--menu-indent") {
+        if CommandLine.arguments.contains("--menu") || CommandLine.arguments.contains("--menu-pan") || CommandLine.arguments.contains("--menu-nested") || CommandLine.arguments.contains("--menu-indent") {
             return try await codeMenu(baseline: baseline)
         }
         if CommandLine.arguments.contains("--colors") || CommandLine.arguments.contains("--colors-warm") {
@@ -3320,6 +3320,174 @@ private final class EquationWheelEvent: NSEvent {
             menu.performActionForItem(at: menu.index(of: item))
         }
         func selected(_ view: NSTextView) -> String { (view.string as NSString).substring(with: view.selectedRange()) }
+        if CommandLine.arguments.contains("--menu-pan") {
+            let text = "Intro\n\n> > ~~~js\n" + String(repeating: "> > const x = '" + String(repeating: "x", count: 190) + "';\n", count: 60) + "> > ~~~\n\nEnd"
+            let bytes = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            let view = try await open(text)
+            view.setSelectedRange(NSRange(location: 0, length: 0))
+            view.displayIfNeeded()
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - bytes
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let scroll = try need(view.enclosingScrollView, "No scroll")
+            let point = view.convert(NSPoint(x: 240, y: 190), to: nil)
+            let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            func send(_ type: NSEvent.EventType, _ step: Int = 0) throws {
+                let p = NSPoint(x: point.x - CGFloat(step) * 64 / 6, y: point.y + CGFloat(step) * 35 / 6)
+                let event = try need(NSEvent.mouseEvent(with: type, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Pan event")
+                _ = window.handleReadingDrag(event)
+            }
+            try send(.rightMouseDown)
+            try send(.leftMouseDown)
+            for i in 1...6 { try send(.leftMouseDragged, i); view.displayIfNeeded() }
+            try send(.rightMouseUp, 6)
+            try send(.leftMouseUp, 6)
+            let sync = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            try await Task.sleep(for: .milliseconds(120))
+            view.displayIfNeeded()
+            let x = editor.probeCodeX, y = scroll.contentView.bounds.minY
+            if !baseline { try check(abs(x - 64) <= 1 && abs(y - 35) <= 1, "Measured pan \(x) \(y)") }
+            return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls, "x": x, "y": y, "syncMS": sync,
+                    "typeMS": Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000, "typeBytes": mallocBytes() - heap]
+        }
+        if CommandLine.arguments.contains("--menu-nested") {
+            let doc = "前文\n\n> 引用\n>\n> ~~~js\n> let x = 1;\n>x++;\n> ~~~\n\n- 列表\n\n  ~~~\n  first\n  second\n  ~~~\n\n后文"
+            let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            let view = try await open(doc)
+            view.setSelectedRange(NSRange(location: 0, length: 0))
+            view.displayIfNeeded()
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            let live = mallocBytes() - heap
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let bytes = mallocBytes(), redraw = DispatchTime.now().uptimeNanoseconds
+            for _ in 0..<8 { view.needsDisplay = true; view.displayIfNeeded() }
+            let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                "typeMS": Double(DispatchTime.now().uptimeNanoseconds - redraw) / 1_000_000, "typeBytes": mallocBytes() - bytes]
+            if baseline { return data }
+            try check(editor.probeCodeCount == 2, "Expected two nested fences")
+            func capture(_ target: NSTextView, _ name: String) throws {
+                let rect = target.visibleRect
+                let bitmap = try need(target.bitmapImageRepForCachingDisplay(in: rect), "Missing bitmap")
+                target.cacheDisplay(in: rect, to: bitmap)
+                let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+                try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(name + ".png"))
+            }
+            if !CommandLine.arguments.contains("--measure") { try capture(view, "nested") }
+            for (first, last, prefix) in [("let x = 1;", "x++;", "> "), ("first", "second", "  ")] {
+                let a = (doc as NSString).range(of: first), b = (doc as NSString).range(of: last)
+                func left(_ at: Int) -> CGFloat {
+                    let box = view.firstRect(forCharacterRange: NSRange(location: at, length: 1), actualRange: nil)
+                    return view.convert(window.convertFromScreen(box), from: nil).minX
+                }
+                let marker = (doc as NSString).range(of: "~~~", options: .backwards, range: NSRange(location: 0, length: a.location)).location
+                let closer = (doc as NSString).range(of: "~~~", range: NSRange(location: b.location, length: doc.utf16.count - b.location)).location
+                let edges = [marker, a.location, b.location, closer].map(left)
+                try check(edges[0] > view.textContainerOrigin.x + 40 && edges.allSatisfy { abs($0 - edges[0]) < 1.1 }, "Fence columns \(edges)")
+                if CommandLine.arguments.contains("--measure") { continue }
+                view.setSelectedRange(a)
+                view.selectAll(nil)
+                try check(view.selectedRange() == NSRange(location: a.location, length: NSMaxRange(b) - a.location), "Body selection \(view.selectedRange())")
+                view.copy(nil)
+                let board = SourceEditor.menuBoard
+                try check(board.string(forType: .string) == first + "\n" + last, "Body copy \(board.string(forType: .string) ?? "-")")
+                try choose(menu(view, a.location + 1), "全选（含定界符）")
+                try check(view.selectedRange() == NSRange(location: marker, length: closer + 3 - marker), "Fence selection")
+                view.setSelectedRange(NSRange(location: NSMaxRange(a), length: 0))
+                view.moveRight(nil)
+                try check(view.selectedRange().location == b.location, "Right across prefix")
+                view.moveLeft(nil)
+                try check(view.selectedRange().location == NSMaxRange(a), "Left across prefix")
+                view.deleteForward(nil)
+                try check(view.string.contains(first + last), "Join \(view.string.debugDescription)")
+                view.undoManager?.undo()
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(exact(view.string, doc), "Join undo")
+                for paste in [false, true] {
+                    view.setSelectedRange(NSRange(location: NSMaxRange(a), length: 0))
+                    if paste {
+                        board.clearContents()
+                        board.setString("\r\nmore", forType: .string)
+                        view.paste(nil)
+                    } else { view.insertText("\nmore", replacementRange: view.selectedRange()) }
+                    try await waitForMarkdownLayout(editor, view: view)
+                    try check(exact(view.string, doc.replacingOccurrences(of: first, with: first + "\n" + prefix + "more")), "Nested insertion \(view.string.debugDescription)")
+                    view.undoManager?.undo()
+                    try await waitForMarkdownLayout(editor, view: view)
+                    try check(exact(view.string, doc), "Insertion undo")
+                }
+            }
+            if CommandLine.arguments.contains("--measure") { return data }
+            for (lead, prefix, nl) in [("", "> ", "\r\n"), ("", "> > ", "\n"), ("- 列表\n\n", "  ", "\n")] {
+                for fence in ["~~~", String(repeating: "\u{60}", count: 3)] {
+                    let start = "前文" + nl + nl + lead + prefix
+                    let tail = nl + prefix + "正文" + nl + prefix + fence + nl + prefix + "later" + nl + prefix + fence + nl + nl + "末尾"
+                    let target = try await open(start + (lead.isEmpty ? tail : String(tail.dropFirst(1 + prefix.count))))
+                    target.setSelectedRange(NSRange(location: start.utf16.count, length: 0))
+                    for ch in fence + "js" { target.insertText(String(ch), replacementRange: target.selectedRange()) }
+                    try await waitForMarkdownLayout(editor, view: target)
+                    try check(editor.probeCodeCount == 1 && target.selectedRange().location == start.utf16.count + 5, "Draft \(target.string.debugDescription)")
+                    target.insertNewline(nil)
+                    try await waitForMarkdownLayout(editor, view: target)
+                    let left = start + fence + "js" + nl + prefix
+                    let right = nl + prefix + fence + tail
+                    try check(exact(target.string, left + right) && editor.probeCodeCount == 2, "New block \(target.string.debugDescription), expected \((left + right).debugDescription)")
+                    target.insertText("ok", replacementRange: target.selectedRange())
+                    try check(exact(target.string, left + "ok" + right), "Focus \(target.string.debugDescription)")
+                }
+            }
+            for label in ["- ", "1. "] {
+                let start = "前文\n\n" + label
+                let target = try await open(start)
+                target.setSelectedRange(NSRange(location: start.utf16.count, length: 0))
+                target.insertText("~~~js", replacementRange: target.selectedRange())
+                target.insertNewline(nil)
+                try await waitForMarkdownLayout(editor, view: target)
+                let pad = String(repeating: " ", count: label.count)
+                try check(exact(target.string, start + "~~~js\n" + pad + "\n" + pad + "~~~") && editor.probeCodeCount == 1, "Direct \(target.string.debugDescription)")
+                try capture(target, "direct-\(label.count)")
+            }
+            let tall = "Intro\n\n> > ~~~js\n" + String(repeating: "> > const x = '" + String(repeating: "x", count: 190) + "';\n", count: 60) + "> > ~~~\n\nEnd"
+            for right in [true, false] {
+                let target = try await open(tall)
+                let scroll = try need(target.enclosingScrollView, "No outer scroll")
+                let selection = NSRange(location: 1, length: 3)
+                editor.probeSelect(NSMaxRange(selection), selection.location)
+                scroll.contentView.scroll(to: .zero)
+                target.displayIfNeeded()
+                let start = target.convert(NSPoint(x: 240, y: 190), to: nil)
+                func event(_ type: NSEvent.EventType, _ step: Int = 0) throws -> NSEvent {
+                    let p = NSPoint(x: start.x - CGFloat(step) * 64 / 6, y: start.y + CGFloat(step) * 35 / 6)
+                    return try need(NSEvent.mouseEvent(with: type, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                        windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Pan event")
+                }
+                if right {
+                    window.sendEvent(try event(.rightMouseDown))
+                    window.sendEvent(try event(.leftMouseDown))
+                } else {
+                    NSApp.postEvent(try event(.leftMouseUp, 6), atStart: true)
+                    NSApp.postEvent(try event(.rightMouseDown), atStart: true)
+                    window.sendEvent(try event(.leftMouseDown))
+                    if !window.readingDragOwnsRelease {
+                        if let down = NSApp.nextEvent(matching: .rightMouseDown, until: .distantPast, inMode: .default, dequeue: true) {
+                            window.sendEvent(down)
+                        }
+                    }
+                    _ = NSApp.nextEvent(matching: .leftMouseUp, until: .distantPast, inMode: .default, dequeue: true)
+                }
+                try check(window.readingDragOwnsRelease, "Missing chord right=\(right)")
+                for step in 1...6 { window.sendEvent(try event(right ? .leftMouseDragged : .rightMouseDragged, step)) }
+                window.sendEvent(try event(right ? .rightMouseUp : .leftMouseUp, 6))
+                window.sendEvent(try event(right ? .leftMouseUp : .rightMouseUp, 6))
+                try await Task.sleep(for: .milliseconds(120))
+                try check(!window.readingDragOwnsRelease && abs(editor.probeCodeX - 64) <= 1 &&
+                          abs(scroll.contentView.bounds.minY - 35) <= 1 && target.selectedRange() == selection &&
+                          editor.probeAnchor == NSMaxRange(selection) && window.firstResponder === target && exact(target.string, tall),
+                          "Pan right=\(right) x=\(editor.probeCodeX) y=\(scroll.contentView.bounds.minY) selection=\(target.selectedRange()) anchor=\(String(describing: editor.probeAnchor))")
+                try capture(target, "nested-pan-\(right)")
+            }
+            return data
+        }
         let initial = mallocBytes()
         let start = DispatchTime.now().uptimeNanoseconds
         let view = try await open(source)

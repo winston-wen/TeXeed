@@ -1751,7 +1751,7 @@ private final class EditorScrollView: NSScrollView {
 }
 
 @MainActor
-private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
+private final class EditorTextView: NSTextView, TeXeedWindowContextMenu, ReadingDragSurface {
     private static let sourceLineType = NSPasteboard.PasteboardType("org.texeed.source-line")
     private static let sourceClipboardNewline = "\r\n"
     private static let sourceDelimiterKeys: Set<String> = ["{", "[", "}", "]"]
@@ -1769,6 +1769,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     var markdownFocusChanged: (() -> Void)?
     weak var markdownHistory: MarkdownTextPresentation? {
         didSet {
+            if oldValue !== markdownHistory { (window as? TeXeedWindow)?.cancelReadingDrag(for: self) }
             listExit = nil
             dropCaret = nil
         }
@@ -2149,6 +2150,31 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         }
     }
 
+    func dragScrollTarget(at point: NSPoint, hit: NSView) -> ReadingDragGesture.Target? {
+        guard let history = markdownHistory, let scroll = enclosingScrollView, hit === self,
+              !hasMarkedText(), !isProvisionalComposition, !hasAdditionalCarets else { return nil }
+        let ranges = selectedRanges, affinity = selectionAffinity, anchor = sourceSelectionAnchor
+        let revision = codeRevision, origin = scroll.contentView.bounds.origin
+        let responder = window?.firstResponder
+        return .init(surface: self, vertical: scroll, horizontal: nil, text: nil,
+                     moveFragment: history.fragmentPan(at: convert(point, from: nil)),
+                     restorePress: { [weak self, weak history, weak scroll, weak responder] in
+            guard let self, let history, markdownHistory === history, codeRevision == revision, let scroll else { return }
+            if let responder, window?.firstResponder !== responder { window?.makeFirstResponder(responder) }
+            if selectedRanges != ranges || selectionAffinity != affinity {
+                setSelectedRanges(ranges, affinity: affinity, stillSelecting: false)
+            }
+            sourceSelectionAnchor = anchor
+            if scroll.contentView.bounds.origin != origin {
+                scroll.contentView.scroll(to: origin)
+                scroll.reflectScrolledClipView(scroll.contentView)
+            }
+        })
+    }
+
+    func readingDragDidStart() { markdownHistory?.cancelPasteReveal() }
+    func readingDragDidMove(finished: Bool) {}
+
     override func mouseDown(with event: NSEvent) {
         markdownHistory?.cancelPasteReveal()
         userInteraction?(event)
@@ -2172,6 +2198,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             super.mouseDown(with: event)
             markdownEdge = nil
             markdownWord = nil
+            if (window as? TeXeedWindow)?.readingDragOwnsRelease == true { return }
             if let dragAnchor, let up = NSApp.currentEvent, up.type == .leftMouseUp, up.window === window,
                hypot(up.locationInWindow.x - event.locationInWindow.x, up.locationInWindow.y - event.locationInWindow.y) > 3,
                markdownHistory?.dragIntoTable(anchor: dragAnchor, point: convert(up.locationInWindow, from: nil)) == true { return }
@@ -2291,9 +2318,9 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         case .copy: copy(item)
         case .paste: if isEditable { paste(item) }
         case .body: selectAll(item)
-        case .fence: restoreMarkdownSelection(anchor: frame.range.location, end: NSMaxRange(frame.range))
+        case .fence: restoreMarkdownSelection(anchor: frame.codeStart(0), end: NSMaxRange(frame.range))
         case .copyBody:
-            let string = source.substring(with: frame.content(in: source))
+            let string = frame.visibleText(source, in: frame.content(in: source))
             let board = sourcePasteboard
             board.clearContents()
             if !board.setString(string, forType: .string) { NSSound.beep() }
@@ -2497,8 +2524,11 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             editAdditionalCarets(.insert(text, pair: true))
         } else {
             clearAdditionalCarets()
-            if let text, replacementRange.location == NSNotFound || replacementRange == selectedRange(),
-               writeMarkdownParagraph(text) { return }
+            if let text, replacementRange.location == NSNotFound || replacementRange == selectedRange() {
+                if text.utf16.count > 1, currentCodeFrame?.continuation.isEmpty == false,
+                   performMarkdownEdit({ $0.insertNestedCode(text) }) { return }
+                if writeMarkdownParagraph(text) { return }
+            }
             if let text, text == typedSourceDelimiter, (replacementRange.location == NSNotFound || replacementRange == selectedRange()),
                (insertMarkdownDelimiter(text) || insertSourceDelimiter(text)) { return }
             // A Markdown command can finish the typing group before AppKit closes
@@ -2581,7 +2611,29 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         if !text.isEmpty { editAdditionalCarets(.insert(text, pair: false)) }
     }
 
+    private func crossCodePrefix(back: Bool, deleting: Bool) -> Bool {
+        guard selectedRange().length == 0, let frame = currentCodeFrame, !frame.continuation.isEmpty,
+              let source = textStorage?.mutableString else { return false }
+        let caret = selectedRange().location
+        let line = source.lineRange(for: selectedRange())
+        let start = back ? line.location : NSMaxRange(line)
+        guard start > frame.range.location, start < NSMaxRange(frame.range),
+              let prefix = frame.hiddenPrefix(at: start), prefix.length > 0 else { return false }
+        var previous = 0
+        source.getLineStart(nil, end: nil, contentsEnd: &previous, for: NSRange(location: start - 1, length: 0))
+        let next = NSMaxRange(prefix)
+        guard caret == (back ? next : previous) else { return false }
+        if deleting {
+            guard isEditable else { return false }
+            applyMarkdownEdit(MarkdownEdit(NSRange(location: previous, length: next - previous), ""))
+        } else {
+            setSelectedRange(NSRange(location: back ? previous : next, length: 0))
+        }
+        return true
+    }
+
     override func deleteBackward(_ sender: Any?) {
+        if crossCodePrefix(back: true, deleting: true) { return }
         if hasAdditionalCarets { editAdditionalCarets(.backward); return }
         if let markdownHistory, performMarkdownEdit({ $0.removePair(inlines: markdownHistory.inputInlines) ?? $0.quoteBackspace() ?? $0.join(back: true) }) { return }
         let selection = selectedRange()
@@ -2596,6 +2648,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func deleteForward(_ sender: Any?) {
+        if crossCodePrefix(back: false, deleting: true) { return }
         if hasAdditionalCarets { editAdditionalCarets(.forward); return }
         if !performMarkdownEdit({ $0.join(back: false) }) { super.deleteForward(sender) }
     }
@@ -2658,11 +2711,11 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func moveLeft(_ sender: Any?) {
-        if !movePastMarkdownGap(back: true) { super.moveLeft(sender) }
+        if !crossCodePrefix(back: true, deleting: false), !movePastMarkdownGap(back: true) { super.moveLeft(sender) }
     }
 
     override func moveRight(_ sender: Any?) {
-        if !movePastMarkdownGap(back: false) { super.moveRight(sender) }
+        if !crossCodePrefix(back: false, deleting: false), !movePastMarkdownGap(back: false) { super.moveRight(sender) }
     }
 
     // TextKit remembers the preferred x coordinate across consecutive vertical moves.
@@ -2769,12 +2822,22 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func copy(_ sender: Any?) {
-        if canCopySourceLine { _ = writeSourceLine() }
+        if let frame = currentCodeFrame, !frame.continuation.isEmpty, selectedRange().length > 0,
+           let source = textStorage?.mutableString {
+            let board = sourcePasteboard
+            board.clearContents()
+            _ = board.setString(frame.visibleText(source, in: selectedRange()), forType: .string)
+        } else if canCopySourceLine { _ = writeSourceLine() }
         else if hasAdditionalCarets { _ = copyCaretRanges() }
         else { super.copy(sender) }
     }
 
     override func cut(_ sender: Any?) {
+        if isEditable, currentCodeFrame?.continuation.isEmpty == false, selectedRange().length > 0 {
+            copy(sender)
+            applyMarkdownEdit(MarkdownEdit(selectedRange(), ""))
+            return
+        }
         if !hasAdditionalCarets {
             guard canCutSourceLine else { super.cut(sender); return }
             if let line = writeSourceLine(), isEditable, line.length > 0 {
@@ -2932,6 +2995,8 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func paste(_ sender: Any?) {
+        if currentCodeFrame?.continuation.isEmpty == false, let text = sourcePasteboard.string(forType: .string),
+           performMarkdownEdit({ $0.insertNestedCode(text) }) { return }
         if pasteRichMarkdown(sourcePasteboard) { return }
         guard hasAdditionalCarets else {
             if let layout = markdownHistory?.verifiedLayout, let value = sourcePasteboard.string(forType: .string),
