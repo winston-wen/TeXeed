@@ -47,6 +47,9 @@ import Darwin
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
         let menus = NSApp.mainMenu
+        if CommandLine.arguments.contains("--paragraphs") {
+            return try await paragraphKeys(editor, window: window, baseline: baseline)
+        }
         let returnKey = try key(36, "\r", window: window)
         let switchKey = try key(44, "/", modifiers: .command, window: window)
         func switchMode(_ live: Bool) throws {
@@ -82,7 +85,7 @@ import Darwin
         try check(window.makeFirstResponder(textView), "Could not focus the original document")
         textView.setSelectedRange(caretBefore)
         let nativeEOL = "\r\n"
-        let indent = baseline ? "  " : "  - "
+        let indent = CommandLine.arguments.contains("--indent-only") ? "  " : "  - "
         let insert = nativeEOL + indent
         let afterReturn = (authored as NSString).replacingCharacters(in: caretBefore, with: insert)
         let caretAfter = NSRange(location: childEnd + insert.utf16.count, length: 0)
@@ -109,7 +112,7 @@ import Darwin
         undo.redo()
         try check(exact(textView.string, afterReturn) && (baseline || textView.selectedRange() == caretAfter),
                   "One redo did not restore the complete newline and indent")
-        let inserted = baseline ? "- 新子项" : "新子项"
+        let inserted = CommandLine.arguments.contains("--indent-only") ? "- 新子项" : "新子项"
         textView.insertText(inserted, replacementRange: caretAfter)
         let firstSaved = (afterReturn as NSString).replacingCharacters(in: caretAfter, with: inserted)
         try check(try exact(textView.string, firstSaved) && diskEquals(original),
@@ -303,6 +306,117 @@ import Darwin
         markdown.keyDown(with: keyEvent)
         return ["texSingle": true, "texMultiple": true, "compositionResult": markdown.string,
                 "compositionRetainedMark": markdown.hasMarkedText()]
+    }
+
+    private static func paragraphKeys(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {
+        let timing = CommandLine.arguments.contains("--measure")
+        let controls = { views(editor).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count }
+        let keys: [UInt16: String] = [123: "\u{f702}", 124: "\u{f703}", 125: "\u{f701}", 126: "\u{f700}", 51: "\u{7f}", 117: "\u{f728}"]
+        var records = [[String: Any]]()
+        for count in 1...5 {
+            let newline = count.isMultiple(of: 2) ? "\r\n" : "\n"
+            let text = "甲乙" + String(repeating: newline, count: count + 1) + "丙丁"
+            editor.openDocument(path: "/fixture/gap-\(count).md", text: text)
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing gap view")
+            _ = window.makeFirstResponder(view)
+            try await waitForMarkdownLayout(editor, view: view)
+            let manager = try need(view.layoutManager, "Missing layout")
+            let container = try need(view.textContainer, "Missing text container")
+            let unit = newline.utf16.count
+            let target = text.utf16.count - 2
+            func place(_ offset: Int) { view.setSelectedRange(NSRange(location: offset, length: 0)) }
+            func press(_ code: UInt16) throws {
+                view.keyDown(with: try key(code, keys[code]!, window: window))
+            }
+            func frame(_ offset: Int) -> NSRect {
+                manager.ensureLayout(for: container)
+                return manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: offset), effectiveRange: nil)
+            }
+            place(2)
+            let heights = ([0] + (1...count).map { 2 + $0 * unit } + [target]).map { frame($0).height }
+            let expected = [2] + (count > 2 ? (2..<count).map { 2 + $0 * unit } : []) + [target]
+            let bytes = mallocBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            var stops = [2]
+            for pass in 0..<(timing ? 10 : 1) {
+                place(2)
+                for code: UInt16 in [124, 123] {
+                    for _ in 1..<expected.count {
+                        try press(code)
+                        if pass == 0 { stops.append(view.selectedRange().location) }
+                    }
+                }
+            }
+            editor.layoutSubtreeIfNeeded()
+            manager.ensureLayout(for: container)
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let delta = mallocBytes() - bytes
+            records.append(["blankLines": count, "heights": heights, "stops": stops, "milliseconds": elapsed,
+                            "netLiveMallocBytes": delta, "controls": controls()])
+            if baseline { continue }
+            try check(stops == expected + expected.dropLast().reversed(), "Gap \(count) stops \(stops), expected \(expected)")
+            try check(heights == [27] + (1...count).map { $0 == 1 || $0 == count ? CGFloat(24) : 27 } + [27],
+                      "Gap \(count) heights \(heights)")
+            if timing { continue }
+            for index in 1...count {
+                let offset = 2 + index * unit
+                let y = frame(offset).midY + view.textContainerOrigin.y
+                let point = view.convert(NSPoint(x: view.textContainerOrigin.x + 7, y: y), to: nil)
+                func pointer(_ type: NSEvent.EventType) throws -> NSEvent {
+                    try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: 0,
+                        windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Missing mouse event")
+                }
+                place(0)
+                NSApp.postEvent(try pointer(.leftMouseUp), atStart: true)
+                view.mouseDown(with: try pointer(.leftMouseDown))
+                let destination = index == 1 ? 2 : index == count ? target : offset
+                try check(view.selectedRange().location == destination, "Click \(count) row \(index) got \(view.selectedRange()) wanted \(destination)")
+            }
+            place(1)
+            try press(125)
+            try check(view.selectedRange().location == (count > 2 ? expected[1] : target + 1), "Down \(count) \(view.selectedRange())")
+            place(target + 1)
+            try press(126)
+            try check(view.selectedRange().location == (count > 2 ? expected[expected.count - 2] : 1), "Up \(count) \(view.selectedRange())")
+            editor.toggleMarkdownPresentation()
+            place(2 + unit)
+            editor.toggleMarkdownPresentation()
+            try check(view.selectedRange().location == 2 && view.string == text, "Mode gap \(count)")
+            if count > 2 {
+                place(expected[1])
+                editor.toggleMarkdownPresentation()
+                editor.toggleMarkdownPresentation()
+                try check(view.selectedRange().location == expected[1], "Mode lost empty paragraph")
+            }
+            for backward in [true, false] {
+                let origin = backward ? target : 2
+                place(origin)
+                try press(backward ? 51 : 117)
+                let remaining = count < 3 ? 0 : count == 3 ? 2 : count
+                let joined = "甲乙" + String(repeating: newline, count: remaining) + "丙丁"
+                try check(exact(view.string, joined), "Join \(count) back=\(backward) got \(String(reflecting:view.string))")
+                view.undoManager?.undo()
+                try check(exact(view.string, text) && view.selectedRange().location == origin, "Undo gap \(count)")
+            }
+        }
+        if !baseline && !timing {
+            let text = "甲\n\n~~~\nx\n~~~\n\n乙"
+            editor.openDocument(path: "/fixture/edge.md", text: text)
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing edge view")
+            _ = window.makeFirstResponder(view)
+            try await waitForMarkdownLayout(editor, view: view)
+            for offset in [2, text.utf16.count - 2] {
+                let range = NSRange(location: offset, length: 0)
+                view.setSelectedRange(range)
+                view.insertText("新段", replacementRange: range)
+                try check(view.string == (text as NSString).replacingCharacters(in: range, with: "\n新段\n") &&
+                          view.selectedRange().location == offset + 3, "Code edge \(offset) \(String(reflecting:view.string))")
+                view.undoManager?.undo()
+                try check(view.string == text && view.selectedRange() == range, "Code edge undo")
+                try await waitForMarkdownLayout(editor, view: view)
+            }
+        }
+        return ["paragraphs": records]
     }
 
     private static func checkLiveKeys() async throws {
