@@ -383,6 +383,8 @@ struct MarkdownEditorLayout: Decodable {
     private let tableEdits = MarkdownTableEditQueue()
     private var lastWidth: CGFloat = 0
     private var dark = false
+    var pendingLink: (() -> Void)?
+    var followLocalLink: ((String) -> Void)?
     var revealEquationLine: ((Int) -> Void)?
     var captureTableSelection: (() -> MarkdownTableSelection?)?
     var applyRawTablePatch: ((Int, String, NSRange, String, MarkdownTableSelection?) -> Bool)?
@@ -446,6 +448,7 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     func stop() {
+        pendingLink = nil
         parseTask?.cancel()
         placing?.cancel()
         tableEdits.cancelAll()
@@ -492,6 +495,7 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     func textChanged(in range: NSRange, delta: Int) {
+        pendingLink = nil
         if let pending = pasteCaret {
             pasteCaret = range.location == pending && range.length == delta ? NSMaxRange(range) : nil
         }
@@ -593,6 +597,9 @@ struct MarkdownEditorLayout: Decodable {
                 unchangedPrefix = 0
                 anchor?.restore(in: textView)
                 finishPasteReveal()
+                let jump = pendingLink
+                pendingLink = nil
+                jump?()
             } catch is CancellationError {
                 return
             } catch {
@@ -1448,16 +1455,17 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     func openLink(at point: NSPoint) -> Bool {
-        let index = pictures.pictures.keys.first { start in
-            guard let object = objects[start] else { return false }
-            return objectFrame(from: start, bounds: object.bounds).contains(point)
-        } ?? textView.characterIndexForInsertion(at: point)
-        if let layout = verifiedLayout, let codeEditor, let revealEquationLine {
-            let origin = textView.textContainerOrigin
-            let glyph = manager.glyphIndex(for: NSPoint(x: point.x - origin.x, y: point.y - origin.y), in: container)
-            let hit = manager.isValidGlyphIndex(glyph) ? manager.characterIndexForGlyph(at: glyph) : index
+        guard let layout = verifiedLayout else { return false }
+        let origin = textView.textContainerOrigin
+        let local = NSPoint(x: point.x - origin.x, y: point.y - origin.y)
+        let glyph = manager.glyphIndex(for: local, in: container)
+        guard manager.isValidGlyphIndex(glyph) else { return false }
+        let hit = manager.characterIndexForGlyph(at: glyph)
+        guard !codeCharacters.contains(hit),
+              !layout.inlines.contains(where: { $0.kind == .code && NSLocationInRange(hit, $0.range) }) else { return false }
+        if let codeEditor, let revealEquationLine {
             let source = storage.mutableString
-            if hit < source.length && !codeCharacters.contains(hit) {
+            if hit < source.length {
                 let formula = layout.inlines.first { $0.kind == .math && NSLocationInRange(hit, $0.range) }
                 let scope = formula?.range ?? source.lineRange(for: NSRange(location: hit, length: 0))
                 if let target = codeEditor.referenceTarget(source, range: scope, column: formula == nil ? hit - scope.location : -1) {
@@ -1466,21 +1474,22 @@ struct MarkdownEditorLayout: Decodable {
                 }
             }
         }
-        guard let layout, let href = layout.inlines.first(where: { $0.kind == .link && NSLocationInRange(index, $0.range) })?.value else { return false }
-        if href.hasPrefix("#") {
-            let key = String(href.dropFirst()).removingPercentEncoding ?? String(href.dropFirst())
-            for block in layout.blocks where block.kind == .heading {
-                let title = storage.mutableString.substring(with: block.range).trimmingCharacters(in: CharacterSet(charactersIn: " #\t"))
-                if title == key || title.replacingOccurrences(of: " ", with: "-").lowercased() == key.lowercased() {
-                    let target = NSRange(location: block.start, length: 0)
-                    textView.setSelectedRange(target)
-                    textView.scrollRangeToVisible(target)
-                    return true
-                }
-            }
-            return false
+        // TextKit returns the next insertion point on the right half of a glyph.
+        // Hit-test the rendered character so adjacent spaces cannot open a link.
+        guard let link = layout.inlines.first(where: { $0.kind == .link && NSLocationInRange(hit, $0.range) }),
+              let href = link.value, !href.isEmpty else { return false }
+        if let object = objects[hit], pictures.pictures[hit] != nil {
+            guard objectFrame(from: hit, bounds: object.bounds).contains(point) else { return false }
+        } else {
+            let bounds = manager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container)
+            guard bounds.contains(local) else { return false }
         }
-        guard let url = URL(string: href), let scheme = url.scheme, ["http", "https", "mailto"].contains(scheme) else { return false }
+        guard let url = URL(string: href), let scheme = url.scheme else {
+            guard let followLocalLink else { return false }
+            followLocalLink(href)
+            return true
+        }
+        guard ["http", "https", "mailto"].contains(scheme.lowercased()) else { return false }
         return NSWorkspace.shared.open(url)
     }
 

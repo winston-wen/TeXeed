@@ -573,6 +573,7 @@ import UniformTypeIdentifiers
     }
 
     private func connectSourceEditor(_ editor: SourceEditor) {
+        editor.onMarkdownLink = { [weak self] in self?.followMarkdownLink(from: $0, target: $1) }
         editor.onMarkdownError = { [weak self] problem in self?.state.updateStatus(problem) }
         editor.onChange = { [weak self, weak editor] content in
             guard let self, let path = editor?.documentPath else { return }
@@ -1940,6 +1941,40 @@ import UniformTypeIdentifiers
                 navigate(path: path, line: line, column: 1, searchResult: workspace.mode == .search)
             }
         } else { selectSource(path, fromProjectFiles: workspace.mode == .files) }
+    }
+
+    private func followMarkdownLink(from source: String, target: String) {
+        guard let root = state.entry?.project.root else { return }
+        if waitForMarkdownEdit({ $0.followMarkdownLink(from: source, target: target) }) { return }
+        let parts = target.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)
+        guard let relative = parts.first?.removingPercentEncoding, !relative.contains("\0"),
+              !relative.hasPrefix("/"), !relative.hasPrefix("~") else { return }
+        let anchor = parts.count == 2 ? parts[1].removingPercentEncoding : nil
+        let origin = URL(fileURLWithPath: source)
+        let file = relative.isEmpty ? origin : origin.deletingLastPathComponent().appendingPathComponent(relative).standardizedFileURL
+        guard ["md", "markdown"].contains(file.pathExtension.lowercased()) else { return }
+        let project = URL(fileURLWithPath: root, isDirectory: true).resolvingSymlinksInPath()
+        guard file.resolvingSymlinksInPath().pathComponents.starts(with: project.pathComponents) else {
+            state.updateStatus("链接指向项目外的文件")
+            return
+        }
+        if file.path == source, workspace.editor.documentPath == source {
+            revealMarkdownAnchor(anchor)
+            return
+        }
+        state.selectSource(file.path, willActivateFromProjectFiles: { [weak self] path in
+            self?.requestBaseSelection(WorkspaceView.sourceTabKey(path))
+        }, didActivate: { [weak self] path in
+            guard let self, self.workspace.editor.documentPath == path else { return }
+            self.revealMarkdownAnchor(anchor)
+        })
+    }
+
+    private func revealMarkdownAnchor(_ anchor: String?) {
+        let editor = workspace.editor
+        editor.focus()
+        guard let anchor else { return }
+        editor.goToMarkdownAnchor(anchor)
     }
 
     private func navigateOutline(path: String, line: Int) {

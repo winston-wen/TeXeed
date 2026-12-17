@@ -281,7 +281,8 @@ import AppKit
         scheduleIndex()
     }
 
-    func selectSource(_ rawPath: String, willActivateFromProjectFiles: ((String) -> Void)? = nil) {
+    func selectSource(_ rawPath: String, willActivateFromProjectFiles: ((String) -> Void)? = nil,
+                      didActivate: ((String) -> Void)? = nil) {
         sourceSelectionRevision += 1
         let path = cleaned(rawPath)
         let fromProjectFiles = willActivateFromProjectFiles != nil
@@ -295,6 +296,7 @@ import AppKit
             if !tabs.contains(path) { tabs.append(path) }
             activePath = path
             onState?()
+            if activePath == path { didActivate?(path) }
             return
         }
         guard let root = entry?.project.root else { return }
@@ -316,7 +318,7 @@ import AppKit
                     return
                 }
                 rememberFile(file)
-                selectSource(file.path, willActivateFromProjectFiles: willActivateFromProjectFiles)
+                selectSource(file.path, willActivateFromProjectFiles: willActivateFromProjectFiles, didActivate: didActivate)
             } catch {
                 guard isCurrent() else { return }
                 if fromProjectFiles { updateStatusMessage("无法打开项目文件：\(error.localizedDescription)") }

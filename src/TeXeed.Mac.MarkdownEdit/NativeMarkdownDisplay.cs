@@ -6,6 +6,23 @@ namespace TeXeed.Mac.MarkdownEdit;
 
 internal static class NativeMarkdownDisplay
 {
+    [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_anchor_line")]
+    public static unsafe int AnchorLine(ushort* source, int length, ushort* anchor, int count)
+    {
+        if (source == null || length <= 0 || anchor == null || count <= 0) return 0;
+        try
+        {
+            var text = new string((char*)source, 0, length);
+            var key = new string((char*)anchor, 0, count);
+            foreach (var heading in MarkdownDocumentLayout.ReadHeadings(text))
+                if (heading.Title.StartsWith(key, StringComparison.OrdinalIgnoreCase) ||
+                    heading.Title.Replace(' ', '-').StartsWith(key, StringComparison.OrdinalIgnoreCase))
+                    return heading.Line;
+            return MarkdownMathNotation.FindEquation(text, key);
+        }
+        catch (Exception) { return 0; }
+    }
+
     // Resolve the whole formula on rendered math, or the exact clicked
     // command in ordinary prose. Return a one-based editor line.
     [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_equation_line")]

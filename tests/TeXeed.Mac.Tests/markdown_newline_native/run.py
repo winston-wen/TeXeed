@@ -30,6 +30,9 @@ def build(source, folder, jobs):
     content = delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1)
     content += '''
 @MainActor extension AppDelegate {
+    func probeSelectSource(_ path: String) {
+        selectSource(path, fromProjectFiles: true)
+    }
     func openMarkdownIndentFixture(_ path: String) {
         configureMenu()
         configureWindow()
@@ -126,7 +129,15 @@ def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False,
     home.mkdir(parents=True)
     if control in ("web", "web-code", "web-series"):
         shutil.copyfile(HERE / "web-code.json", directory / "web-code.json")
-    source.write_bytes(FIXTURE.encode("utf-8-sig"))
+    if control == "local-links":
+        source.write_bytes(("开头\r\n\r\n去 [本篇](#First-Section) [前缀](#first-se) [跨文件](child%20note.md#deep-sub) [越界](../outside.md) [替身](alias.md) [公式](#eq1)\r\n\r\n"
+                            "# First Section\r\n\r\n$$\r\nx\\label{eq1}\r\n$$\r\n\r\n# First\r\n\r\n尾部").encode("utf-8-sig"))
+        (directory / "child note.md").write_bytes(("开头\n\n[回去](原位.MARKDOWN#First)\n\n" + "段落\n\n" * 40 +
+            "Deep **Subheading**\n----------------\n\n末尾").encode("utf-8-sig"))
+        (directory / "alias.md").symlink_to("../outside.md")
+        (directory.parent / "outside.md").write_text("outside", encoding="utf-8")
+    else:
+        source.write_bytes(FIXTURE.encode("utf-8-sig"))
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(directory / "core"),
                TEXEED_MAC_BRIDGE=str(bridge))
     flags = ["--measure"] if measure else []
@@ -140,7 +151,7 @@ def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False,
         flags.append("--paragraphs")
     if indent_only:
         flags.append("--indent-only")
-    timeout = 90 if control in ("split", "math", "math-line", "math-words", "word-click", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap") else 25
+    timeout = 90 if control in ("split", "math", "math-line", "math-words", "word-click", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap") else 25
     if control in ("web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
         timeout = 150
     result = subprocess.run([binary, source, "--before" if baseline else "--candidate", *flags], capture_output=True,
@@ -181,7 +192,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
+    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -240,6 +251,8 @@ def main():
         if old:
             data["measures"] = {}
             metrics = ["milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"]
+            if args.control == "local-links":
+                metrics.extend(["repeatMS", "repeatBytes", "targetControls"])
             if args.control in ("continuation", "continuation-text"):
                 metrics.extend(["immediateMS", "clip"])
             if args.control in ("listed", "listed-long", "display-preview"):
@@ -252,7 +265,7 @@ def main():
                 metrics.extend(["resizeMS", "immediateMS", "switchSyncMS", "switchMS", "switchBytes", "firstFrame"])
             if args.control:
                 data["control"] = args.control
-                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
+                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
                     metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))

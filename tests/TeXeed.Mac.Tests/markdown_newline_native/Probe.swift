@@ -54,6 +54,10 @@ private final class EquationWheelEvent: NSEvent {
         let editor = workspace.editor
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
+        if CommandLine.arguments.contains("--local-links") {
+            defer { withExtendedLifetime(delegate) {} }
+            return try await localLinks(workspace, window: window, file: file, delegate: delegate, baseline: baseline)
+        }
         let menus = NSApp.mainMenu
         if CommandLine.arguments.contains(where: { $0 == "--repair-picture" || $0 == "--picture-upward" || $0.hasPrefix("--continuation") || $0.hasPrefix("--listed") || $0.hasPrefix("--web") || $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
@@ -202,6 +206,101 @@ private final class EquationWheelEvent: NSEvent {
                 "caretBefore": caretBefore.location, "caretAfter": caretAfter.location,
                 "modeSwitch": true, "undoRedo": true, "bothSaveStages": true, "tableExit": true, "otherEditors": boundaries,
                 "millisecondsThroughTextAndLayout": elapsed, "netLiveMallocBytes": liveBytes, "visibleSourceControls": controls]
+    }
+
+    private static func localLinks(_ workspace: WorkspaceView, window: NSWindow, file: URL, delegate: AppDelegate, baseline: Bool) async throws -> [String: Any] {
+        func active(_ name: String) async throws -> NSTextView {
+            let view: NSTextView = try await until("activate " + name) {
+                guard workspace.editor.documentPath?.hasSuffix("/" + name) == true else { return nil }
+                return views(workspace.editor).compactMap { $0 as? NSTextView }.first
+            }
+            try await waitForMarkdownLayout(workspace.editor, view: view)
+            return view
+        }
+        func click(_ view: NSTextView, _ word: String, fraction: CGFloat = 0.5) throws {
+            let range = (view.string as NSString).range(of: word)
+            try check(range.location != NSNotFound, "Missing " + word)
+            view.scrollRangeToVisible(range)
+            workspace.layoutSubtreeIfNeeded()
+            let manager = try need(view.layoutManager, "layout")
+            let glyph = manager.glyphIndexForCharacter(at: range.location)
+            let box = manager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: try need(view.textContainer, "container"))
+            let origin = view.textContainerOrigin
+            let point = view.convert(NSPoint(x: origin.x + box.minX + box.width * fraction, y: origin.y + box.midY), to: nil)
+            func event(_ type: NSEvent.EventType) throws -> NSEvent {
+                try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: .command,
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Link event")
+            }
+            NSApp.postEvent(try event(.leftMouseUp), atStart: true)
+            view.mouseDown(with: try event(.leftMouseDown))
+            workspace.layoutSubtreeIfNeeded()
+        }
+        let name = file.lastPathComponent
+        let first = try await active(name)
+        let original = first.string
+        first.insertText("草稿", replacementRange: NSRange(location: original.utf16.count, length: 0))
+        try await waitForMarkdownLayout(workspace.editor, view: first)
+        let source = first.string as NSString
+        let bytes = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+        try click(first, "本篇")
+        try await waitForMarkdownLayout(workspace.editor, view: first)
+        let duration = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let net = mallocBytes() - bytes
+        let controls = views(workspace.editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let heading = source.range(of: "# First Section").location
+        if !baseline && !CommandLine.arguments.contains("--measure") {
+            try check(first.selectedRange().location == heading, "First prefix match \(first.selectedRange()) vs \(heading)")
+            try click(first, "公式")
+            try check(first.selectedRange().location == source.range(of: "$$").location, "Formula anchor")
+            try click(first, "前缀", fraction: -0.2)
+            try check(first.selectedRange().location != heading, "Adjacent space followed link")
+            try click(first, "前缀", fraction: 0.04)
+            try check(first.selectedRange().location == heading, "Hyphenated prefix")
+            try click(first, "越界")
+            try click(first, "替身")
+            try await Task.sleep(for: .milliseconds(100))
+            try check(workspace.editor.documentPath == file.path, "Outside project")
+        }
+        let bytes2 = mallocBytes(), start2 = DispatchTime.now().uptimeNanoseconds
+        for _ in 0..<20 {
+            first.setSelectedRange(NSRange(location: 0, length: 0))
+            try click(first, "本篇")
+            try check(first.selectedRange().location == heading, "Repeated heading")
+        }
+        let repeatMS = Double(DispatchTime.now().uptimeNanoseconds - start2) / 1_000_000
+        let repeatBytes = mallocBytes() - bytes2
+        let heap = mallocBytes(), before = DispatchTime.now().uptimeNanoseconds
+        if baseline {
+            delegate.probeSelectSource(file.deletingLastPathComponent().appendingPathComponent("child note.md").path)
+        } else { try click(first, "跨文件") }
+        let second = try await active("child note.md")
+        if baseline { workspace.editor.go(toLine: 85) }
+        workspace.layoutSubtreeIfNeeded()
+        do {
+            let target = (second.string as NSString).range(of: "Deep **").location
+            try check(second.selectedRange().location == target, "Setext anchor \(second.selectedRange()) vs \(target)")
+            let rect = second.firstRect(forCharacterRange: NSRange(location: target, length: 1), actualRange: nil)
+            try check(window.frame.intersects(rect), "Offscreen target \(rect)")
+        }
+        try await Task.sleep(for: .milliseconds(100))
+        workspace.layoutSubtreeIfNeeded()
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000
+        let live = mallocBytes() - heap
+        let targetControls = views(workspace.editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        if !baseline {
+            second.insertText("新增\n\n", replacementRange: NSRange(location: 0, length: 0))
+            try await waitForMarkdownLayout(workspace.editor, view: second)
+            let child = second.string
+            try click(second, "回去")
+            let restored = try await active(name)
+            try check(exact(restored.string, original + "草稿") && restored.selectedRange().location == heading, "Source draft")
+            try click(restored, "跨文件")
+            let again = try await active("child note.md")
+            try check(exact(again.string, child) && again.selectedRange().location == (child as NSString).range(of: "Deep **").location, "Target draft")
+        }
+        return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls, "typeMS": duration, "typeBytes": net,
+                "repeatMS": repeatMS, "repeatBytes": repeatBytes, "targetControls": targetControls]
     }
 
     private static func compareWindowsFixtures(_ app: NSApplication) async throws -> [String: Any] {

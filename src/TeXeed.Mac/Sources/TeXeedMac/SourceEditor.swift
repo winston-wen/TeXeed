@@ -33,6 +33,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var onAnnotationError: ((String) -> Void)?
     var onEditAnnotation: ((String, NSView) -> Void)?
     var onAnnotationViewportChanged: (() -> Void)?
+    var onMarkdownLink: ((String, String) -> Void)?
     var onMarkdownError: ((String) -> Void)?
     private(set) var annotationAnchor: NSRect?
     var completionLabels: [String] = []
@@ -124,6 +125,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         dismissSourceAnnotationPopover()
         annotationOverlay?.isHidden = true
         activeDocument.textView.clearAdditionalCarets()
+        activeDocument.markdownPresentation?.pendingLink = nil
         activeDocument.scrollView.removeFromSuperview()
         let document = documents[path] ?? EditorDocument(path: path, fontPreferences: sourceFontPreferences,
                                                         presentMarkdown: presentMarkdown)
@@ -141,6 +143,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         dismissSourceAnnotationPopover()
         annotationOverlay?.isHidden = true
         activeDocument.textView.clearAdditionalCarets()
+        activeDocument.markdownPresentation?.pendingLink = nil
         activeDocument.scrollView.removeFromSuperview()
         activePath = nil
         emptyDocument.load("")
@@ -352,6 +355,40 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         }
         let isDark = darkTheme ?? (effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
         overlay.display(pins, palette: Palette(dark: isDark))
+    }
+
+    // Opening a cold file lays out its raw text first. Scroll only after the
+    // Markdown line heights have replaced those temporary positions.
+    func goToMarkdownAnchor(_ key: String) {
+        if let presentation = activeDocument.markdownPresentation, presentation.verifiedLayout == nil {
+            presentation.pendingLink = { [weak self, weak presentation] in
+                guard let self, let presentation, self.activeDocument.markdownPresentation === presentation,
+                      !self.isHiddenOrHasHiddenAncestor else { return }
+                self.goToMarkdownAnchor(key)
+            }
+            return
+        }
+        if key.isEmpty { go(toLine: 1); return }
+        // Reuse the parsed title of the current draft, including inline formatting
+        // and Setext syntax. Source mode and formula labels use the shared parser.
+        if let layout = activeDocument.markdownPresentation?.verifiedLayout {
+            for block in layout.blocks where block.kind == .heading {
+                guard let title = block.value else { break }
+                if title.range(of: key, options: [.anchored, .caseInsensitive]) != nil ||
+                    title.replacingOccurrences(of: " ", with: "-").range(of: key, options: [.anchored, .caseInsensitive]) != nil {
+                    let view = activeDocument.textView
+                    let start = activeDocument.lineStarts[activeDocument.lineIndex(at: block.start)]
+                    let target = NSRange(location: start, length: 0)
+                    view.clearAdditionalCarets()
+                    view.setSelectedRange(target)
+                    view.scrollRangeToVisible(target)
+                    return
+                }
+            }
+        }
+        if case let .native(parser) = MarkdownCellEditing.shared, let line = parser.anchorTarget(text, key: key) {
+            go(toLine: line)
+        } else { onMarkdownError?("未找到标题或公式：" + key) }
     }
 
     func go(toLine line: Int, column: Int = 1, searchResult: Bool = false) {
@@ -875,6 +912,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         document.textView.usesTeXCompletion = document.usesTeXCommands
         document.textView.userInteraction = { [weak self, weak document] event in
             guard let self, document === activeDocument else { return }
+            activeDocument.markdownPresentation?.pendingLink = nil
             onUserInteraction?(event)
         }
         document.textView.annotationDestinations = { [weak self] in self?.annotationDestinations?() ?? [] }
@@ -904,6 +942,12 @@ final class SourceEditor: NSView, NSTextViewDelegate {
             handleAnnotation(ranges)
         }
         document.textView.cancelAnnotation = { [weak self] in self?.cancelAnnotation() }
+        document.markdownLink = { [weak self, weak document] source, href in
+            guard let self, document === activeDocument else { return }
+            if href.hasPrefix("#"), let anchor = href.dropFirst().removingPercentEncoding {
+                goToMarkdownAnchor(anchor)
+            } else { onMarkdownLink?(source, href) }
+        }
         document.markdownError = { [weak self] in self?.onMarkdownError?($0) }
         document.viewportChanged = { [weak self, weak document] in
             guard let self, document === activeDocument else { return }
@@ -1059,6 +1103,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     private(set) var markdownPresentation: MarkdownTextPresentation?
     private var previouslyPresentedMarkdown: MarkdownTextPresentation.Snapshot?
     private lazy var markdownMath = AIReadingMath()
+    var markdownLink: ((String, String) -> Void)?
     var markdownError: ((String) -> Void)?
     private var preferredWrap = true
     private let storage = NSTextStorage()
@@ -1202,6 +1247,10 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
                                                         sourceFont: textView.sourceFont, math: markdownMath)
             markdownPresentation = presentation
             textView.markdownHistory = presentation
+            presentation.followLocalLink = { [weak self] href in
+                guard let self else { return }
+                self.markdownLink?(self.path, href)
+            }
             presentation.revealEquationLine = { [weak self] line in
                 guard let self, self.lineStarts.indices.contains(line - 1) else { return }
                 self.textView.window?.makeFirstResponder(self.textView)

@@ -133,10 +133,7 @@ internal sealed partial class MarkdownDocumentLayout
         var lineStarts = document.LineStartIndexes!;
         foreach (var heading in document.Descendants<HeadingBlock>())
         {
-            if (heading.Inline is not { } inline) continue;
-            var content = new StringBuilder();
-            AppendInlineText(content, inline, source);
-            var title = string.Join(' ', content.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            var title = HeadingTitle(heading, source);
             if (title.Length == 0) continue;
             // Setext headings report the underline's line. Their source span
             // still starts at the title, including with CRLF and mixed newlines.
@@ -144,6 +141,14 @@ internal sealed partial class MarkdownDocumentLayout
             headings.Add(new(line < 0 ? ~line : line + 1, heading.Level, title));
         }
         return headings;
+    }
+
+    private static string HeadingTitle(HeadingBlock heading, string source)
+    {
+        if (heading.Inline is not { } inline) return "";
+        var content = new StringBuilder();
+        AppendInlineText(content, inline, source);
+        return string.Join(' ', content.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 
     private static void AppendInlineText(StringBuilder text, ContainerInline inlines, string source)
@@ -283,7 +288,7 @@ internal sealed partial class MarkdownDocumentLayout
 
         private void AddHeading(HeadingBlock heading, int start, int end)
         {
-            AddBlock(start, end, MarkdownBlockKind.Heading, heading.Level);
+            AddBlock(start, end, MarkdownBlockKind.Heading, heading.Level, HeadingTitle(heading, source));
             if (heading.IsSetext)
             {
                 var underline = LineStart(end - 1);

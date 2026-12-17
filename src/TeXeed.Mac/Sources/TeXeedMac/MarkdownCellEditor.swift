@@ -118,6 +118,18 @@ struct MarkdownCellEditor {
         return try decode(result, count: count, as: Format.self)
     }
 
+    private typealias AnchorLine = @convention(c) (UnsafePointer<UInt16>?, Int32, UnsafePointer<UInt16>?, Int32) -> Int32
+    private let anchorLine: AnchorLine?
+
+    func anchorTarget(_ source: String, key: String) -> Int? {
+        guard let anchorLine, let length = Int32(exactly: source.utf16.count),
+              let count = Int32(exactly: key.utf16.count) else { return nil }
+        let line = Array(source.utf16).withUnsafeBufferPointer { text in
+            Array(key.utf16).withUnsafeBufferPointer { anchorLine(text.baseAddress, length, $0.baseAddress, count) }
+        }
+        return line > 0 ? Int(line) : nil
+    }
+
     private typealias EquationLine = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32) -> Int32
     private let equationLine: EquationLine?
 
@@ -195,6 +207,7 @@ struct MarkdownCellEditor {
         // The .NET Native AOT runtime remains loaded for the process lifetime.
         self.readHTML = dlsym(library, "texeed_markdown_read_html").map { unsafeBitCast($0, to: ReadHTML.self) }
         self.format = dlsym(library, "texeed_markdown_format_line").map { unsafeBitCast($0, to: FormatLine.self) }
+        self.anchorLine = dlsym(library, "texeed_markdown_anchor_line").map { unsafeBitCast($0, to: AnchorLine.self) }
         self.equationLine = dlsym(library, "texeed_markdown_equation_line").map { unsafeBitCast($0, to: EquationLine.self) }
         self.displayAllowed = dlsym(library, "texeed_markdown_display_allowed").map { unsafeBitCast($0, to: DisplayAllowed.self) }
         self.indent = dlsym(library, "texeed_markdown_code_indent").map { unsafeBitCast($0, to: Indent.self) }

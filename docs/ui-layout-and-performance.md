@@ -4114,3 +4114,13 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 [七组配对](../tests/performance-baselines/macos-markdown-equation-scroll-20261218/wide.json) 各预热一次，对照 6796e3cd。打开至公式可见中位数 782.36 → 775.42 ms，净在用堆 2624224 → 2649168 B，配对差 −2.15 ms、+42640 B。五对堆增、两对堆减，包含图像和显示缓存。可见控件均为 1。拖动至重绘 1.73 → 1.76 ms，净在用堆 10160 → −24144 B，数值包含回收。旧版缩小整条公式，同一拖动不能横移，新版移动约 631 点。
 
 短公式沿用上节的引用文稿。[初测](../tests/performance-baselines/macos-markdown-equation-scroll-20261218/tag-first.json) 部分样本与测试程序编译重叠，打开配对差 −14.05 ms、+44128 B，旧版有一次净在用堆超过 20 MiB。[单独复测](../tests/performance-baselines/macos-markdown-equation-scroll-20261218/tag.json) 打开 775.60 → 782.93 ms、801088 → 800944 B，改写 668.54 → 668.83 ms、843600 → 844688 B。配对差分别为 +4.52 ms、+8512 B 和 +10.67 ms、+2688 B，可见控件均为 2。两次改写配对差均为正。短公式不创建滚动对象，排版对象增加可选引用，带编号图像增加裁剪操作；这些成本和 TeX 回调、图像缓存没有分开测量。上节同场景的 0.7.24 改写中位数更低（655.73 ms），保留该次记录。
+
+### macOS 0.7.26 Markdown 项目内链接
+
+用 `--cells --control local-links` 在独立项目中回放 ⌘ 单击。正文有两个同前缀标题，核对文档顺序、大小写、连字符、公式标签及前缀链接左边缘和边外空格。另查父目录和指向项目外的符号链接。跳到文件名含空格的另一篇文稿，核对第 85 行 Setext 标题的光标和屏幕位置。在两篇文稿都留有草稿时往返，按插入两行后的新位置定位。标题和公式由 [共享解析代码](../src/TeXeed.Mac.MarkdownEdit/NativeMarkdownDisplay.cs) 查找。
+
+以 3daed968 为对照，每轮预热一对，交替七对。[同样点击](../tests/performance-baselines/macos-markdown-local-links-20261218/click.json) 的旧版没有打开文件，4.62 ms 只计未跳转的点击处理。[改用项目栏打开](../tests/performance-baselines/macos-markdown-local-links-20261218/open.json) 后，打开至排版完成为 261.97 → 259.90 ms，但旧版停在开头。[两版都定位到同一行](../tests/performance-baselines/macos-markdown-local-links-20261218/immediate.json) 时，旧版在排版后定位，新版首次尝试在原始文本载入后立即定位。计入 100 ms 等待及再次布局后为 371.51 → 372.33 ms，净在用堆 1015248 → 23468816 B。为避免先滚动临时行框，新文件改在首次排版完成时定位，编辑、切换文档或用户滚动均取消待执行的定位。
+
+[延后定位](../tests/performance-baselines/macos-markdown-local-links-20261218/deferred.json) 后配对堆差仍有 +22457200 B。[同一候选程序使用两种入口](../tests/performance-baselines/macos-markdown-local-links-20261218/paths.json) 的配对差只有 −9664 B。两条路径此前都运行一次首次点击及连续 20 次文内跳转。每次通过 Native AOT 解析全文时首次点击净堆 1059728 B，连续 20 次再增 183936 B。[复用排版标题](../tests/performance-baselines/macos-markdown-local-links-20261218/titles.json) 将首次点击降到 40320 B，但其后跨文件打开的配对堆差仍有 +22442560 B。项目内相对路径仍由工作区处理，纯片段改在发起点击的编辑器中定位，省去重复解析路径、切换焦点和项目检查。
+
+[就地定位的七对样本](../tests/performance-baselines/macos-markdown-local-links-20261218/direct.json) 使用相同的完整标题和连字符，排除旧版无法匹配前缀的差异。单次点击中位数 0.332 → 0.301 ms、5808 → 4608 B，连续 20 次 1.573 → 1.649 ms、109888 → 104576 B。跨文件打开、定位及等待 100 ms 合计 372.92 → 369.26 ms，净在用堆 1012304 → 1002352 B，配对差 −5.38 ms、+3792 B。两版在原文、目标文稿的可见控件数分别为 1、2。新版仍有三次在目标文稿测到约 12.3 MB，旧版没有这些高值。延后定位、排版提供标题和同篇直接跳转的分步对照未能单独确定高值的来源。这里的堆读数是进程当时净值，未量出累计分配与回收各自的数额。
