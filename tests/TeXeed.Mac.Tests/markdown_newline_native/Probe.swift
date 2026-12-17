@@ -76,7 +76,7 @@ private final class EquationWheelEvent: NSEvent {
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
             return try await emphasis(baseline: baseline)
         }
-        if CommandLine.arguments.contains("--menu") || CommandLine.arguments.contains("--menu-pan") || CommandLine.arguments.contains("--menu-nested") || CommandLine.arguments.contains("--menu-indent") {
+        if CommandLine.arguments.contains("--pan-selection") || CommandLine.arguments.contains("--pan-source") || CommandLine.arguments.contains("--menu") || CommandLine.arguments.contains("--menu-pan") || CommandLine.arguments.contains("--menu-nested") || CommandLine.arguments.contains("--menu-indent") {
             return try await codeMenu(baseline: baseline)
         }
         if CommandLine.arguments.contains("--colors") || CommandLine.arguments.contains("--colors-warm") {
@@ -3892,6 +3892,101 @@ private final class EquationWheelEvent: NSEvent {
             menu.performActionForItem(at: menu.index(of: item))
         }
         func selected(_ view: NSTextView) -> String { (view.string as NSString).substring(with: view.selectedRange()) }
+        if CommandLine.arguments.contains("--pan-selection") || CommandLine.arguments.contains("--pan-source") {
+            let source = String(repeating: "相邻文字 abcdef\r\n\r\n", count: 40)
+            let measuring = CommandLine.arguments.contains("--measure")
+            let rawFirst = CommandLine.arguments.contains("--pan-source")
+            var data = [String: Any]()
+            for raw in [rawFirst, !rawFirst] {
+                let bytes = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+                let view = try await open(source)
+                if raw {
+                    editor.toggleMarkdownPresentation()
+                }
+                let scroll = try need(view.enclosingScrollView, "No outer scroll")
+                view.displayIfNeeded()
+                let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+                let live = mallocBytes() - bytes
+                func top() {
+                    scroll.contentView.scroll(to: .zero)
+                    scroll.reflectScrolledClipView(scroll.contentView)
+                    view.displayIfNeeded()
+                }
+                func point(_ row: Int) -> NSPoint {
+                    let offset = (source as NSString).range(of: "相邻文字").location + (row - 1) / 2 * "相邻文字 abcdef\r\n\r\n".utf16.count
+                    let box = view.firstRect(forCharacterRange: NSRange(location: offset, length: 0), actualRange: nil)
+                    return window.convertPoint(fromScreen: NSPoint(x: box.minX + 100, y: box.midY))
+                }
+                let seventh = 3 * "相邻文字 abcdef\r\n\r\n".utf16.count + 1
+                for right in [false, true] {
+                    for reverse in [false, true] {
+                        let selection = NSRange(location: reverse ? seventh : 1, length: 3)
+                        let anchor = reverse ? NSMaxRange(selection) : selection.location
+                        editor.probeSelect(anchor, reverse ? selection.location : NSMaxRange(selection))
+                        top()
+                        let origin = point(11), y = point(9).y
+                        func event(_ type: NSEvent.EventType, _ step: Int = 0) throws -> NSEvent {
+                            let p = NSPoint(x: origin.x, y: origin.y + CGFloat(step) * 7)
+                            return try need(NSEvent.mouseEvent(with: type, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Pan")
+                        }
+                        let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+                        if measuring || baseline {
+                            _ = window.handleReadingDrag(try event(.leftMouseDown))
+                            _ = window.handleReadingDrag(try event(.rightMouseDown))
+                        } else if right {
+                            window.sendEvent(try event(.rightMouseDown))
+                            window.sendEvent(try event(.leftMouseDown))
+                        } else {
+                            NSApp.postEvent(try event(.leftMouseUp, 12), atStart: true)
+                            NSApp.postEvent(try event(.rightMouseDown), atStart: true)
+                            window.sendEvent(try event(.leftMouseDown))
+                            if !window.readingDragOwnsRelease,
+                               let e = NSApp.nextEvent(matching: .rightMouseDown, until: .distantPast, inMode: .default, dequeue: true) {
+                                window.sendEvent(e)
+                            }
+                            _ = NSApp.nextEvent(matching: .leftMouseUp, until: .distantPast, inMode: .default, dequeue: true)
+                        }
+                        let claimed = window.readingDragOwnsRelease
+                        func move(_ type: NSEvent.EventType, _ step: Int) throws {
+                            let e = try event(type, step)
+                            if measuring || baseline { _ = window.handleReadingDrag(e) } else { window.sendEvent(e) }
+                        }
+                        for step in 1...12 { try move(right ? .leftMouseDragged : .rightMouseDragged, step) }
+                        try move(right ? .rightMouseUp : .leftMouseUp, 12)
+                        try move(right ? .leftMouseUp : .rightMouseUp, 12)
+                        let sync = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+                        try await Task.sleep(for: .milliseconds(120))
+                        view.displayIfNeeded()
+                        let distance = point(9).y - y
+                        let ms = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+                        let net = mallocBytes() - heap
+                        if data.isEmpty {
+                            let count = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+                            data = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": count,
+                                    "typeMS": ms, "typeBytes": net, "immediateMS": sync, "distance": distance]
+                        }
+                        if baseline { return data }
+                        try check(abs(distance - 84) < 1 && editor.probeAnchor == anchor && view.selectedRange() == selection &&
+                                  selected(view) == "邻文字" && window.firstResponder === view && exact(view.string, source),
+                                  "Pan raw=\(raw) right=\(right) reverse=\(reverse) dy=\(distance) claimed=\(claimed) origin=\(origin) clip=\(scroll.contentView.bounds) doc=\(scroll.contentView.documentRect) selection=\(view.selectedRange()) anchor=\(String(describing: editor.probeAnchor))")
+                        if measuring { return data }
+                        view.insertText("Z", replacementRange: view.selectedRange())
+                        try check(exact(view.string, (source as NSString).replacingCharacters(in: selection, with: "Z")), "Pan replacement")
+                        view.undoManager?.undo()
+                        if !raw { try await waitForMarkdownLayout(editor, view: view) }
+                        try check(exact(view.string, source), "Pan undo")
+                    }
+                }
+                for inside in [true, false] {
+                    top()
+                    editor.probeSelect(seventh, seventh + 3)
+                    _ = try menu(view, inside ? seventh + 1 : seventh + 1 + "相邻文字 abcdef\r\n\r\n".utf16.count)
+                    try check(selected(view) == (inside ? "邻文字" : ""), "Context raw=\(raw), inside=\(inside)")
+                }
+            }
+            return data
+        }
         if CommandLine.arguments.contains("--menu-pan") {
             let text = "Intro\n\n> > ~~~js\n" + String(repeating: "> > const x = '" + String(repeating: "x", count: 190) + "';\n", count: 60) + "> > ~~~\n\nEnd"
             let bytes = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds

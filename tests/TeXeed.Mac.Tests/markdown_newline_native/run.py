@@ -171,7 +171,7 @@ def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False,
         flags.append("--paragraphs")
     if indent_only:
         flags.append("--indent-only")
-    timeout = 220 if control == "boundary-nested" else 90 if control in ("split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap") else 25
+    timeout = 220 if control == "boundary-nested" else 90 if control in ("split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "pan-selection", "pan-source", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap") else 25
     if control in ("web", "web-code", "web-series", "guides", "guides-warm", "guides-long", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
         timeout = 150
     result = subprocess.run([binary, source, "--before" if baseline else "--candidate", *flags], capture_output=True,
@@ -212,7 +212,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat", "tools", "tools-warm", "structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "guides", "guides-warm", "guides-long", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
+    parser.add_argument("--control", choices=["literal", "repeat", "tools", "tools-warm", "structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "pan-selection", "pan-source", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "guides", "guides-warm", "guides-long", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -271,6 +271,8 @@ def main():
         if old:
             data["measures"] = {}
             metrics = ["milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"]
+            if args.control in ("pan-selection", "pan-source"):
+                metrics.extend(["immediateMS", "distance"])
             if args.control in ("math-middle", "math-middle-wide"):
                 metrics.extend(["armMS", "armBytes", "activeViews", "distance"])
             if args.control == "local-links":
@@ -287,7 +289,7 @@ def main():
                 metrics.extend(["resizeMS", "immediateMS", "switchSyncMS", "switchMS", "switchBytes", "firstFrame"])
             if args.control:
                 data["control"] = args.control
-                if args.control not in ("tools", "tools-warm", "structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "guides", "guides-warm", "guides-long", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
+                if args.control not in ("tools", "tools-warm", "structure", "range", "boundary", "boundary-nested", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "math-words", "word-click", "pictures-blocks", "math-middle", "math-middle-wide", "pan-selection", "pan-source", "menu-pan", "menu-nested", "display-enter", "display-warm", "display-preview", "equation-tag", "equation-control", "equation-wide", "local-links", "footnote", "embedded-tables", "table-header", "table-size", "inline-edge", "repair-picture", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "guides", "guides-warm", "guides-long", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
                     metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))

@@ -1296,6 +1296,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         updateTypingStyle()
         ruler.updateWidth()
         setWrap(preferredWrap)
+        if !enabled { scrollView.layoutSubtreeIfNeeded() }
         anchor?.restore(in: textView)
         updateCurrentSourceLine()
     }
@@ -2178,15 +2179,17 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu, Reading
     }
 
     func dragScrollTarget(at point: NSPoint, hit: NSView) -> ReadingDragGesture.Target? {
-        guard let history = markdownHistory, let scroll = enclosingScrollView, hit === self,
+        guard isMarkdownDocument, let scroll = enclosingScrollView, hit === self,
               !hasMarkedText(), !isProvisionalComposition, !hasAdditionalCarets else { return nil }
         let ranges = selectedRanges, affinity = selectionAffinity, anchor = sourceSelectionAnchor
         let revision = codeRevision, origin = scroll.contentView.bounds.origin
         let responder = window?.firstResponder
-        return .init(surface: self, vertical: scroll, horizontal: nil, text: nil,
-                     moveFragment: history.fragmentPan(at: convert(point, from: nil)),
+        let history = markdownHistory
+        let horizontal = history == nil && ReadingDragGesture.Target.overflows(.horizontal, in: scroll) ? scroll : nil
+        return .init(surface: self, vertical: scroll, horizontal: horizontal, text: nil,
+                     moveFragment: history?.fragmentPan(at: convert(point, from: nil)),
                      restorePress: { [weak self, weak history, weak scroll, weak responder] in
-            guard let self, let history, markdownHistory === history, codeRevision == revision, let scroll else { return }
+            guard let self, isMarkdownDocument, markdownHistory === history, codeRevision == revision, let scroll else { return }
             if let responder, window?.firstResponder !== responder { window?.makeFirstResponder(responder) }
             if selectedRanges != ranges || selectionAffinity != affinity {
                 setSelectedRanges(ranges, affinity: affinity, stillSelecting: false)
