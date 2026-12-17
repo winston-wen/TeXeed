@@ -1593,9 +1593,25 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.userInteraction?(nil)
     }
 
-    func textStorage(_ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions,
+    // Paragraph attribute fixing can widen a character edit to the whole quote.
+    // Keep the original range so rapid follow-up input still sees the surrounding inline spans.
+    private var pendingCharacters: (range: NSRange, delta: Int)?
+
+    func textStorage(_ textStorage: NSTextStorage, willProcessEditing editedMask: NSTextStorageEditActions,
                      range editedRange: NSRange, changeInLength delta: Int) {
+        pendingCharacters = isPresentingMarkdown && editedMask.contains(.editedCharacters) ? (editedRange, delta) : nil
+    }
+
+    func textStorage(_ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions,
+                     range processedRange: NSRange, changeInLength delta: Int) {
+        let pending = pendingCharacters
+        pendingCharacters = nil
         guard editedMask.contains(.editedCharacters) else { return }
+        let editedRange: NSRange
+        if let pending, pending.delta == delta, processedRange.location <= pending.range.location,
+           NSMaxRange(pending.range) <= NSMaxRange(processedRange) {
+            editedRange = pending.range
+        } else { editedRange = processedRange }
         if !isLoading {
             annotationAnchors?.edit(range: editedRange, delta: delta)
             if let pendingTableSelections, pendingTableSelections.count > 0 {

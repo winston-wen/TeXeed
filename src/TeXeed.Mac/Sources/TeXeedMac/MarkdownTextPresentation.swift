@@ -1049,12 +1049,11 @@ struct MarkdownEditorLayout: Decodable {
         let quotes = containers.filter { $0.kind == .quote }
         let listed = quotes.filter { $0.level > 0 }.count
         let outside = quotes.count - listed
-        let step = ("▏ " as NSString).size(withAttributes: [.font: readingFont]).width
-        let outer = listed > 0 && outside > 0 ? 67.5 + CGFloat(outside - 1) * 17.1 : CGFloat(outside) * step
+        let outer = MarkdownListedQuote.outerIndent(outside)
         let edge = CGFloat(block.level) * 36 + outer
         let inset = min(width - 20, edge + CGFloat(listed) * 21.24)
         let marker = containers.last { $0.kind == .listItem && $0.start >= block.start }?.value
-        let edges = (0..<outside).map { listed > 0 ? 47.4 + CGFloat($0) * 17.1 : CGFloat($0) * step }
+        let edges = (0..<outside).map { MarkdownListedQuote.guideEdge($0) - 3 }
             + (0..<listed).map { edge - 3 + CGFloat($0) * 21.24 }
         return BlockMargin(markerEdge: min(inset, edge), inset: inset, marker: marker, edges: edges)
     }
@@ -1538,15 +1537,17 @@ struct MarkdownEditorLayout: Decodable {
         let visibleGlyphs = manager.glyphRange(forBoundingRect: local, in: container)
         let visible = manager.characterRange(forGlyphRange: visibleGlyphs, actualGlyphRange: nil)
         if !quotedRows.isEmpty {
+            let scale = textView.window?.backingScaleFactor ?? 1
+            let guide = Palette(dark: dark).guide
             manager.enumerateLineFragments(forGlyphRange: visibleGlyphs) { [self] rect, _, _, glyphs, _ in
                 let index = manager.characterIndexForGlyph(at: glyphs.location)
                 let start = storage.mutableString.lineRange(for: NSRange(location: index, length: 0)).location
                 guard let quote = quotedRows[start] else { return }
                 let base = origin.x + container.lineFragmentPadding
-                color.withAlphaComponent(0.35).setFill()
+                guide.setFill()
                 for level in 0..<quote.depth {
-                    let x = level < quote.outer ? 50.4 + CGFloat(level) * 17.1 : quote.listEdge + CGFloat(level - quote.outer) * 21.24
-                    NSRect(x: base + x - 3, y: origin.y + rect.minY, width: 3, height: rect.height).fill()
+                    let x = level < quote.outer ? MarkdownListedQuote.guideEdge(level) : quote.listEdge + CGFloat(level - quote.outer) * 21.24
+                    drawGuide(x: base + x - 3, top: origin.y + rect.minY, bottom: origin.y + rect.maxY, scale: scale)
                 }
                 if let marker = quote.marker, index <= NSMaxRange(quote.range) {
                     let text = NSAttributedString(string: marker, attributes: [.font: readingFont, .foregroundColor: color])
@@ -1557,7 +1558,7 @@ struct MarkdownEditorLayout: Decodable {
         }
         for (start, object) in objects where NSLocationInRange(start, visible) {
             let frame = objectFrame(from: start, bounds: object.bounds)
-            if let margin = richMargins[start] { drawMargin(margin, frame.offsetBy(dx: -margin.inset, dy: 0)) }
+            if let margin = richMargins[start] { drawMargin(margin, frame.offsetBy(dx: -margin.inset, dy: 0), lineAt: start) }
             switch object.content {
             case let .image(image):
                 var bounds = frame
@@ -1570,7 +1571,7 @@ struct MarkdownEditorLayout: Decodable {
             case let .label(text): text.draw(in: frame)
             case let .imageCaption(text): text.draw(with: frame, options: [.usesLineFragmentOrigin])
             case let .table(view):
-                drawMargin(view.margin, frame, markerTop: view.markerTop)
+                drawMargin(view.margin, frame, lineAt: start, markerTop: view.markerTop)
             case .rule:
                 color.withAlphaComponent(0.25).setFill()
                 NSRect(x: frame.minX, y: frame.midY, width: frame.width, height: 1).fill()
@@ -1578,10 +1579,25 @@ struct MarkdownEditorLayout: Decodable {
         }
     }
 
-    private func drawMargin(_ margin: BlockMargin, _ frame: NSRect, markerTop: CGFloat? = nil) {
-        color.withAlphaComponent(0.35).setFill()
-        for edge in margin.edges where edge < margin.inset {
-            NSRect(x: frame.minX + edge, y: frame.minY, width: 3, height: frame.height).fill()
+    // Adjacent fragments must share the same device-pixel boundary at fractional line heights.
+    private func drawGuide(x: CGFloat, top: CGFloat, bottom: CGFloat, scale: CGFloat) {
+        let first = (top * scale).rounded() / scale
+        let last = (bottom * scale).rounded() / scale
+        NSRect(x: (x * scale).rounded() / scale, y: first, width: 3, height: last - first).fill()
+    }
+
+    private func drawMargin(_ margin: BlockMargin, _ frame: NSRect, lineAt start: Int? = nil, markerTop: CGFloat? = nil) {
+        if !margin.edges.isEmpty {
+            Palette(dark: dark).guide.setFill()
+            let scale = textView.window?.backingScaleFactor ?? 1
+            // The attachment can be shorter than its line. Include the space reserved for the baseline.
+            let line = start.map { offset in
+                manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: offset), effectiveRange: nil)
+                    .offsetBy(dx: 0, dy: textView.textContainerOrigin.y)
+            } ?? frame
+            for edge in margin.edges where edge < margin.inset {
+                drawGuide(x: frame.minX + edge, top: line.minY, bottom: line.maxY, scale: scale)
+            }
         }
         if let marker = margin.marker {
             let label = NSAttributedString(string: marker, attributes: [.font: readingFont, .foregroundColor: color])

@@ -516,6 +516,10 @@ struct MarkdownEditing {
                 prior = previous(line)
             }
         }
+        // Lazy continuation lines inherit the enclosing quote even without a literal marker.
+        if let inherited = quotedRows[row.start], inherited.listed == 0, quote.isEmpty, item == nil {
+            return continueQuote(inherited, soft: soft)
+        }
         if !soft && !quote.isEmpty && content.isEmpty, let last = quote.lastIndex(of: ">") {
             let outer = String(quote[..<last])
             if let prev = previous(row), prev.text == quote.trimmingCharacters(in: .whitespaces) {
@@ -905,7 +909,7 @@ extension MarkdownEditing {
 
 extension MarkdownEditing {
     private var listedQuote: MarkdownListedQuote? {
-        if let current = quotedRows[row.start] { return current }
+        if let current = quotedRows[row.start] { return current.listed > 0 ? current : nil }
         // A second Return may precede the next Markdig result.
         let text = row.text
         guard text.contains(">") else { return nil }
@@ -913,7 +917,7 @@ extension MarkdownEditing {
         guard let prior = previous(row) else { return nil }
         let earlier = previous(prior)
         let parent = quotedRows[prior.start] ?? earlier.flatMap { quotedRows[$0.start] }
-        guard let parent, text.hasPrefix(parent.continuation) || text == parent.continuation.dropLast() else { return nil }
+        guard let parent, parent.listed > 0, text.hasPrefix(parent.continuation) || text == parent.continuation.dropLast() else { return nil }
         return MarkdownListedQuote.read(text, start: row.start, depth: parent.depth,
                                        listed: parent.listed, lists: parent.lists, inherited: parent.continuation)
     }

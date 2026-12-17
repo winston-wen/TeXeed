@@ -82,7 +82,9 @@ final class MarkdownTableProse {
         self.limit = outer
         self.edge = cursor
         self.position = point
-        self.entry = entry ?? cursor
+        // TextKit can step over a hidden quote separator on the way into the table.
+        // Retract to an editable offset in the same paragraph, preserving vertical entry positions.
+        self.entry = min(max(entry ?? cursor, min(outer, cursor)), max(outer, cursor))
         self.fromBody = anchor != nil
     }
 

@@ -11,7 +11,11 @@ struct MarkdownListedQuote {
     let marker: String?
     var range: NSRange { NSRange(location: start, length: prefix.utf16.count) }
     var outer: Int { depth - listed }
-    var listEdge: CGFloat { CGFloat(lists) * 36 + (outer > 0 ? 67.5 + CGFloat(outer - 1) * 17.1 : 0) }
+    static func outerIndent(_ depth: Int) -> CGFloat {
+        depth > 0 ? 67.5 + CGFloat(depth - 1) * 17.1 : 0
+    }
+    static func guideEdge(_ level: Int) -> CGFloat { 50.4 + CGFloat(level) * 17.1 }
+    var listEdge: CGFloat { CGFloat(lists) * 36 + Self.outerIndent(outer) }
     var indent: CGFloat { listEdge + CGFloat(listed) * 21.24 }
 
     // Consume list markers only through the last enclosing quote. A child
@@ -54,7 +58,7 @@ struct MarkdownListedQuote {
                 follow += String(repeating: " ", count: bytes.distance(from: origin, to: i))
             }
         }
-        guard listed > 0 || inList > 0 else { return nil }
+        guard depth > 0 || inList > 0 else { return nil }
         if count < depth {
             if end == bytes.startIndex { end = bytes.drop(while: { $0 == 32 || $0 == 9 }).startIndex }
             follow = inherited ?? (follow + String(repeating: "> ", count: depth - count))
@@ -65,7 +69,6 @@ struct MarkdownListedQuote {
     }
 
     static func rows(_ blocks: [MarkdownEditorLayout.Block], source: NSString) -> [Int: Self] {
-        guard blocks.contains(where: { $0.kind == .quote && $0.level > 0 }) else { return [:] }
         var result = [Int: Self]()
         // Walk each covered line once, using the innermost active quote.
         let quotes = blocks.filter { $0.kind == .quote }
@@ -77,10 +80,9 @@ struct MarkdownListedQuote {
                 stack.removeLast()
                 inherited = nil
             }
-            if stack.last?.level ?? 0 == 0 {
+            if stack.isEmpty {
                 guard cursor < quotes.count else { break }
                 position = quotes[cursor].start
-                while let last = stack.last, NSMaxRange(last.range) <= position { stack.removeLast() }
             }
             guard position < source.length else { break }
             var start = 0, end = 0, next = 0
@@ -91,7 +93,7 @@ struct MarkdownListedQuote {
                 cursor += 1
             }
             position = next
-            guard let current = stack.last, current.level > 0 else { continue }
+            guard let current = stack.last else { continue }
             let listed = stack.reversed().prefix { $0.level > 0 }.count
             let text = source.substring(with: NSRange(location: start, length: end - start))
             if let quote = read(text, start: start, depth: stack.count, listed: listed, lists: current.level, inherited: inherited) {

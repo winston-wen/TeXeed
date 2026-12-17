@@ -64,7 +64,7 @@ private final class EquationWheelEvent: NSEvent {
             return try await localLinks(workspace, window: window, file: file, delegate: delegate, baseline: baseline)
         }
         let menus = NSApp.mainMenu
-        if CommandLine.arguments.contains(where: { $0 == "--repair-picture" || $0 == "--picture-upward" || $0.hasPrefix("--continuation") || $0.hasPrefix("--listed") || $0.hasPrefix("--web") || $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0 == "--repair-picture" || $0 == "--picture-upward" || $0.hasPrefix("--continuation") || $0.hasPrefix("--listed") || $0.hasPrefix("--guides") || $0.hasPrefix("--web") || $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
         if CommandLine.arguments.contains("--boundary-nested") {
             return try await nestedBoundary(editor, window: window, baseline: baseline)
         }
@@ -713,7 +713,7 @@ private final class EquationWheelEvent: NSEvent {
             try check(try copy() == "t\r\nA", "\(name) enter [\(try copy())]")
             try press(123)
             try press(123)
-            try check(window.firstResponder === view && view.selectedRange() == NSRange(location: anchor, length: 1), "\(name) return")
+            try check(window.firstResponder === view && view.selectedRange() == NSRange(location: anchor, length: 1), "\(name) return \(view.selectedRange()) expected \(anchor),1 body=\(window.firstResponder === view) field=\(try focused().selectedRange())")
             place(anchor)
             let surface = try need(views(try await table()).compactMap { $0 as? NSTextView }.first, "Grid surface")
             let from = point(view, anchor)
@@ -1684,6 +1684,26 @@ private final class EquationWheelEvent: NSEvent {
                           frames.allSatisfy { abs($0.minX - x) < 1 } && abs(frames[1].width - 536) < 1,
                           "Edges \(i) \(frames) vs \(x), base \(base)")
                 if CommandLine.arguments.contains("--measure") { return data }
+                if depth == 0 {
+                    let rect = view.visibleRect
+                    let bitmap = try need(view.bitmapImageRepForCachingDisplay(in: rect), "Quote blocks")
+                    view.cacheDisplay(in: rect, to: bitmap)
+                    let scale = CGFloat(bitmap.pixelsWide) / rect.width
+                    let guide = Int((base + (i == 4 ? 48.9 : 34.5) - rect.minX) * scale)
+                    let first = (doc as NSString).range(of: lead)
+                    let top = view.convert(window.convertFromScreen(view.firstRect(forCharacterRange: first, actualRange: nil)), from: nil).midY
+                    let y0 = Int((top - rect.minY) * scale)
+                    let end = Int((frames[1].midY - rect.minY) * scale)
+                    var sample = [Int](repeating: 0, count: bitmap.samplesPerPixel)
+                    bitmap.getPixel(&sample, atX: guide, y: y0)
+                    let reference = sample
+                    bitmap.getPixel(&sample, atX: guide + Int(scale * 4), y: y0)
+                    try check(sample != reference && end > y0, "Missing guide \(i)")
+                    for y in y0...end {
+                        bitmap.getPixel(&sample, atX: guide, y: y)
+                        try check(sample == reference, "Block guide \(i) broken at \(y)")
+                    }
+                }
                 try click(view, frames[1])
                 try check(view.selectedRange() == (doc as NSString).range(of: "示例"), "Alt \(i) \(view.selectedRange())")
                 view.insertText("新图", replacementRange: view.selectedRange())
@@ -2010,6 +2030,124 @@ private final class EquationWheelEvent: NSEvent {
             let bytes = try Data(contentsOf: file)
             try check(exact(target.string, source) && bytes == original, "File changed")
             return data
+        }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--guides") }) {
+            let long = CommandLine.arguments.contains("--guides-long")
+            let measuring = CommandLine.arguments.contains("--measure")
+            var result = [String: Any]()
+            for (name, nl, nested, wrap, dark) in [
+                ("nested", "\n", true, false, true), ("crlf", "\r\n", true, false, false),
+                ("single", "\n", false, false, true), ("wrap", "\r\n", true, true, true)
+            ] {
+                editor.darkTheme = dark
+                let extra = wrap ? String(repeating: "换行文字", count: 32) : ""
+                let rows = nested ? ["正文", "", "> Alpha 引用的第一行" + extra, "没有大于号的第二行", ">",
+                                     "> > Bravo 嵌套", "> > Charlie 末尾", "", "后文"]
+                                  : ["正文", "", "> First", "> Second", "", "后文"]
+                let sample = rows.joined(separator: nl)
+                let body = long ? Array(repeating: sample, count: 300).joined(separator: nl + nl) : sample
+                let source = body as NSString
+                if CommandLine.arguments.contains("--guides-warm") {
+                    let prior = try await open(body, 0)
+                    prior.displayIfNeeded()
+                }
+                let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+                let view = try await open(body, 0)
+                view.displayIfNeeded()
+                let elapsed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+                let live = mallocBytes() - heap
+                func box(_ word: String) -> NSRect {
+                    let start = source.range(of: word).location
+                    return view.convert(window.convertFromScreen(view.firstRect(forCharacterRange: NSRange(location: start, length: 0), actualRange: nil)), from: nil)
+                }
+                let first = box(nested ? "Alpha" : "First")
+                let second = box(nested ? "没有" : "Second")
+                let last = nested ? box("Charlie") : second
+                let inner = nested ? box("Bravo") : second
+                let origin = box("正文")
+                if !baseline && !measuring {
+                    try check(first.minX - origin.minX >= 45 && abs(first.minX - second.minX) <= 1 &&
+                              (!nested || (14...24).contains(inner.minX - first.minX) && abs(last.minX - inner.minX) <= 1),
+                              "\(name) margins \(origin) \(first) \(second) \(inner) \(last)")
+                    if wrap {
+                        try check(second.minY - first.minY > 54, "Quote did not wrap")
+                        let layout = try need(view.layoutManager, "Wrap layout")
+                        let glyphs = layout.glyphRange(forCharacterRange: source.range(of: extra), actualCharacterRange: nil)
+                        var edges = [CGFloat]()
+                        layout.enumerateLineFragments(forGlyphRange: glyphs) { _, used, container, _, _ in
+                            edges.append(view.textContainerOrigin.x + used.minX + container.lineFragmentPadding)
+                        }
+                        try check(edges.count > 1 && edges.allSatisfy { abs($0 - first.minX) < 1 }, "Wrapped margins \(edges)")
+                    }
+                    let rect = view.visibleRect
+                    let bitmap = try need(view.bitmapImageRepForCachingDisplay(in: rect), "Quote pixels")
+                    view.cacheDisplay(in: rect, to: bitmap)
+                    let scale = CGFloat(bitmap.pixelsWide) / rect.width
+                    let png = try need(bitmap.representation(using: .png, properties: [:]), "Guide PNG")
+                    try png.write(to: folder.appendingPathComponent("guide-" + name + ".png"))
+                    let pixels = try need(NSBitmapImageRep(data: png), "Guide raster")
+                    let color = Palette(dark: dark).guide
+                    let expected = [color.redComponent, color.greenComponent, color.blueComponent].map { Int(($0 * 255).rounded()) }
+                    var sample = [Int](repeating: 0, count: pixels.samplesPerPixel)
+                    func ink(_ x: Int, _ y: Int) -> Bool {
+                        pixels.getPixel(&sample, atX: x, y: y)
+                        return (0..<3).allSatisfy { abs(sample[$0] - expected[$0]) <= 3 }
+                    }
+                    func middle(_ line: NSRect) -> Int { Int((line.midY - rect.minY) * scale) }
+                    func guide(_ left: CGFloat, _ right: CGFloat, _ line: NSRect) throws -> Int {
+                        let a = Int((left - rect.minX) * scale), b = Int((right - rect.minX) * scale)
+                        let pixels = (a..<b).filter { ink($0, middle(line)) }
+                        try check((2...4).contains(CGFloat(pixels.count) / scale), "\(name) guide width \(pixels.count) at \(line) \(sample) expected \(expected) rect \(rect)")
+                        return pixels[pixels.count / 2]
+                    }
+                    let outer = try guide(origin.minX, first.minX, first)
+                    for y in middle(first)...middle(last) {
+                        try check(ink(outer, y), "\(name) outer break at \(y)")
+                    }
+                    try check(!ink(outer, middle(origin)) && !ink(outer, middle(box("后文"))), "\(name) guide outside quote")
+                    if nested {
+                        let x = try guide(first.minX - 5, inner.minX, inner)
+                        for y in middle(inner)...middle(last) { try check(ink(x, y), "\(name) inner break at \(y)") }
+                    }
+                }
+                if !nested { continue }
+                let pos = NSMaxRange(source.range(of: "Charlie 末尾"))
+                view.setSelectedRange(NSRange(location: pos, length: 0))
+                let bytes = mallocBytes(), timing = DispatchTime.now().uptimeNanoseconds
+                view.insertNewline(nil)
+                let immediate = Double(DispatchTime.now().uptimeNanoseconds - timing) / 1_000_000
+                try await waitForMarkdownLayout(editor, view: view)
+                view.displayIfNeeded()
+                let ms = Double(DispatchTime.now().uptimeNanoseconds - timing) / 1_000_000
+                let net = mallocBytes() - bytes
+                if result.isEmpty {
+                    let count = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+                    result = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": count,
+                              "typeMS": ms, "typeBytes": net, "immediateMS": immediate,
+                              "columns": [first.minX, second.minX, inner.minX, last.minX]]
+                }
+                if baseline { return result }
+                func inserted(_ at: Int, _ text: String) -> String { source.replacingCharacters(in: NSRange(location: at, length: 0), with: text) }
+                try check(exact(view.string, inserted(pos, nl + "> >" + nl + "> > ")), "\(name) paragraph \(view.string.prefix(160))")
+                if measuring || long { return result }
+                for value in [nl + ">" + nl + "> ", nl + nl] {
+                    view.insertNewline(nil)
+                    try await waitForMarkdownLayout(editor, view: view)
+                    try check(exact(view.string, inserted(pos, value)), "\(name) exit \(view.string.debugDescription)")
+                }
+                for _ in 0..<3 { view.undoManager?.undo() }
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(exact(view.string, body), "\(name) undo \(view.string.debugDescription)")
+                let lazy = NSMaxRange(source.range(of: "没有大于号的第二行"))
+                view.setSelectedRange(NSRange(location: lazy, length: 0))
+                view.insertNewline(nil)
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(exact(view.string, inserted(lazy, nl + ">" + nl + "> ")), "\(name) continuation \(view.string.debugDescription)")
+                view.undoManager?.undo()
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(exact(view.string, body), "\(name) continuation undo")
+            }
+            return result
         }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--listed") }) {
             let clip = SourceEditor.menuBoard
