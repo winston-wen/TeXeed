@@ -69,6 +69,7 @@ def build(source, folder, jobs):
     if "复制代码块内容" in contents and original not in contents:
         raise RuntimeError("Cannot isolate the code menu clipboard")
     drop = "activeDocument.textView.pictureDrag(Self.menuBoard, point: point, mask: mask, commit: commit) ?? []" if "func pictureDrag(" in contents else "[]"
+    contents = contents.replace("private func trackedSourceAnchor(", "fileprivate func trackedSourceAnchor(")
     contents = contents.replace("super.paste(sender)", "_ = super.readSelection(from: sourcePasteboard, type: .string)")
     contents = contents.replace("private func pictureDrag(_ board", "fileprivate func pictureDrag(_ board")
     editor.write_text(contents.replace(original, "private var sourcePasteboard: NSPasteboard { SourceEditor.menuBoard }") + '''
@@ -77,6 +78,10 @@ def build(source, folder, jobs):
     func probeDrop(_ point: NSPoint, _ mask: NSDragOperation, _ commit: Bool) -> NSDragOperation {
         ''' + drop + '''
     }
+    func probeSelect(_ anchor: Int, _ end: Int) {
+        activeDocument.textView.restoreMarkdownSelection(anchor: anchor, end: end)
+    }
+    var probeAnchor: Int? { activeDocument.textView.trackedSourceAnchor(for: activeDocument.textView.selectedRange()) }
     var probeCodeCount: Int { activeDocument.markdownPresentation?.code.frames.count ?? 0 }
     var probeMarkdownLayoutReady: Bool { activeDocument.markdownPresentation?.verifiedLayout != nil }
     var probePreview: NSRect? { activeDocument.markdownPresentation?.probePreview }
@@ -114,7 +119,7 @@ def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False,
     if indent_only:
         flags.append("--indent-only")
     timeout = 90 if control in ("split", "math", "math-line", "pictures", "pictures-small", "transfer", "transfer-bitmap") else 25
-    if control in ("web", "web-code", "web-series", "listed", "listed-long"):
+    if control in ("web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
         timeout = 150
     result = subprocess.run([binary, source, "--before" if baseline else "--candidate", *flags], capture_output=True,
                             text=True, env=env, timeout=timeout)
@@ -154,7 +159,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long"])
+    parser.add_argument("--control", choices=["literal", "repeat", "structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -213,6 +218,8 @@ def main():
         if old:
             data["measures"] = {}
             metrics = ["milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"]
+            if args.control in ("continuation", "continuation-text"):
+                metrics.extend(["immediateMS", "clip"])
             if args.control in ("listed", "listed-long"):
                 metrics.append("immediateMS")
             if args.control in ("web", "web-code"):
@@ -223,7 +230,7 @@ def main():
                 metrics.extend(["resizeMS", "immediateMS", "switchSyncMS", "switchMS", "switchBytes", "firstFrame"])
             if args.control:
                 data["control"] = args.control
-                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long"):
+                if args.control not in ("structure", "range", "boundary", "boundary-warm", "pairs", "pairs-warm", "colors", "colors-warm", "menu", "menu-indent", "emphasis", "emphasis-grid", "emphasis-warm", "emphasis-grid-warm", "split", "math", "math-line", "pictures", "pictures-small", "transfer", "transfer-bitmap", "web", "web-code", "web-series", "listed", "listed-long", "continuation", "continuation-text", "picture-upward"):
                     metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))

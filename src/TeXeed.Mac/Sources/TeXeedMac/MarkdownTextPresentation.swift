@@ -41,7 +41,7 @@ import AppKit
 }
 
 struct MarkdownEditorLayout: Decodable {
-    struct Inline: Decodable {
+    struct Inline: Decodable, Equatable {
         enum Kind: String, Decodable { case hidden, bold, italic, underline, strike, code, link, math, image, marker, task, cellBreak }
         let start: Int
         let length: Int
@@ -75,7 +75,7 @@ struct MarkdownEditorLayout: Decodable {
         }
     }
 
-    struct Block: Decodable {
+    struct Block: Decodable, Equatable {
         enum Kind: String, Decodable { case heading, quote, listItem, thematicBreak, table, code, math, image }
         let start: Int
         let length: Int
@@ -227,6 +227,32 @@ struct MarkdownEditorLayout: Decodable {
     }
     private var parseTask: Task<Void, Never>?
     private var layoutRequest = 0
+    private var pasteCaret: Int?
+
+    func revealAfterPaste(_ offset: Int) { pasteCaret = offset }
+    func cancelPasteReveal() { pasteCaret = nil }
+
+    // Only the final layout knows where the second picture wrapped. Consume
+    // this request once and leave a later wheel gesture or selection alone.
+    private func finishPasteReveal() {
+        guard let offset = pasteCaret else { return }
+        pasteCaret = nil
+        guard textView.window?.firstResponder === textView,
+              textView.selectedRange() == NSRange(location: offset, length: 0),
+              let scroll = textView.enclosingScrollView, storage.length > 0, offset <= storage.length else { return }
+        let glyph = manager.glyphIndexForCharacter(at: min(offset, storage.length - 1))
+        guard manager.isValidGlyphIndex(glyph) else { return }
+        let line = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            .offsetBy(dx: textView.textContainerOrigin.x, dy: textView.textContainerOrigin.y)
+        let visible = textView.visibleRect
+        guard line.maxY > visible.maxY || line.minY < visible.minY else { return }
+        scroll.layoutSubtreeIfNeeded()
+        let clip = scroll.contentView
+        var bounds = clip.bounds
+        bounds.origin.y = line.maxY > visible.maxY ? line.maxY - visible.height + 6 : line.minY - 6
+        clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+        scroll.reflectScrolledClipView(clip)
+    }
     private let math: AIReadingMath
     private let images = NSCache<NSString, NSImage>()
     private var decorations: [Decoration] = []
@@ -236,6 +262,7 @@ struct MarkdownEditorLayout: Decodable {
     private var tableViews: [Int: MarkdownNativeTable] = [:]
     private var unverifiedTables: Set<Int> = []
     private var needsLayout = true
+    private var unchangedPrefix = 0
     private var placing: Task<Void, Never>?
     private var editingTable: MarkdownEditorLayout.Table?
     private var cellEditing: MarkdownCellEditing = .unavailable
@@ -351,8 +378,21 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     func textChanged(in range: NSRange, delta: Int) {
+        if let pending = pasteCaret {
+            pasteCaret = range.location == pending && range.length == delta ? NSMaxRange(range) : nil
+        }
         drafts.changed(in: storage.mutableString, range: range, delta: delta, blocks: atomicBlocks)
         code.edited(range, delta: delta)
+        // Keep only complete lines preceding every edit since the last parse.
+        // A removed multiline item may have styled text before the edited line.
+        let line = storage.mutableString.lineRange(for: NSRange(location: max(0, range.location - 1), length: 0))
+        unchangedPrefix = needsLayout ? min(unchangedPrefix, line.location) : line.location
+        let limit = unchangedPrefix
+        if let layout, limit > 0,
+           layout.blocks.contains(where: { $0.start < limit && NSMaxRange($0.range) > limit }) ||
+           layout.inlines.contains(where: { $0.start < limit && NSMaxRange($0.range) > limit }) {
+            unchangedPrefix = 0
+        }
         needsLayout = true
         let previouslyEdited = NSRange(location: range.location, length: max(0, range.length - delta))
         let previous = layout?.tables
@@ -399,7 +439,7 @@ struct MarkdownEditorLayout: Decodable {
 
     func updateAfterEdit(in range: NSRange) {
         applyTypography(in: range)
-        refreshDecorations()
+        refreshDecorations(reusing: unchangedPrefix)
     }
 
     func compositionEnded() {
@@ -422,12 +462,23 @@ struct MarkdownEditorLayout: Decodable {
                 guard let self, !Task.isCancelled, !textView.hasMarkedText(), self.storage.string.utf16.elementsEqual(source.utf16) else { return }
                 cellEditing = editing
                 let anchor = MarkdownSourceViewport.capture(in: textView)
+                // Definitions and fences can change formatting upstream. Reuse a
+                // prefix only when the parser confirms all of its style spans.
+                var suffix: NSRange?
+                let limit = unchangedPrefix
+                if let layout, limit > 0, limit <= storage.length,
+                   layout.blocks.lazy.filter({ $0.start < limit }).elementsEqual(value.blocks.lazy.filter { $0.start < limit }),
+                   layout.inlines.lazy.filter({ $0.start < limit }).elementsEqual(value.inlines.lazy.filter { $0.start < limit }) {
+                    suffix = NSRange(location: limit, length: storage.length - limit)
+                }
                 layout = value
                 needsLayout = false
                 unverifiedTables.removeAll(keepingCapacity: true)
-                applyTypography()
-                refreshDecorations()
+                applyTypography(in: suffix)
+                refreshDecorations(reusing: suffix?.location ?? 0)
+                unchangedPrefix = 0
                 anchor?.restore(in: textView)
+                finishPasteReveal()
             } catch is CancellationError {
                 return
             } catch {
@@ -565,7 +616,7 @@ struct MarkdownEditorLayout: Decodable {
         storage.removeAttribute(.strikethroughStyle, range: extent)
         storage.removeAttribute(.underlineStyle, range: extent)
         storage.removeAttribute(.backgroundColor, range: extent)
-        if requested == nil { code.resetColors() }
+        code.resetColors(in: extent)
         // Removing the paragraph attribute from ordinary text makes AppKit repair the
         // whole paragraph during typing, obscuring the character range of a new fence.
         if codeTabStyle != nil || !pictureStyles.isEmpty || !quoteStyles.isEmpty {
@@ -645,7 +696,7 @@ struct MarkdownEditorLayout: Decodable {
         storage.endEditing()
     }
 
-    private func refreshDecorations() {
+    private func refreshDecorations(reusing prefix: Int = 0) {
         let source = storage.string as NSString
         let old = decorations
         guard let layout else { return }
@@ -727,7 +778,7 @@ struct MarkdownEditorLayout: Decodable {
         pictures.rebuild(photos)
         decorations = next.sorted { $0.range.location < $1.range.location }
         math.request(specs)
-        applyReveal(refresh: true, formerly: old)
+        applyReveal(refresh: true, formerly: old, reusing: prefix)
         refreshTip()
     }
 
@@ -853,7 +904,7 @@ struct MarkdownEditorLayout: Decodable {
         return Object(content: .image(image), bounds: attachment.bounds)
     }
 
-    private func applyReveal(refresh: Bool = false, formerly old: [Decoration] = []) {
+    private func applyReveal(refresh: Bool = false, formerly old: [Decoration] = [], reusing prefix: Int = 0) {
         pictures.moved(caret)
         var shows = IndexSet()
         var preview: (MarkdownPicture, Object)?
@@ -871,7 +922,17 @@ struct MarkdownEditorLayout: Decodable {
         picturePreview = preview
         var changed: [NSRange] = []
         if refresh {
-            changed = old.map(\.range) + decorations.map(\.range)
+            // Invalidating a stable hidden heading forces TextKit to lay out
+            // every paragraph between that heading and the caret again.
+            var stable = 0
+            while stable < min(old.count, decorations.count),
+                  NSMaxRange(old[stable].range) <= prefix,
+                  old[stable].object == nil, decorations[stable].object == nil,
+                  old[stable].range == decorations[stable].range,
+                  !revealed.contains(stable), !shows.contains(stable) {
+                stable += 1
+            }
+            changed = old.dropFirst(stable).map(\.range) + decorations.dropFirst(stable).map(\.range)
             hidden.removeAll()
             objects.removeAll(keepingCapacity: true)
             for (index, decoration) in decorations.enumerated() where !shows.contains(index) { showDecoration(decoration) }

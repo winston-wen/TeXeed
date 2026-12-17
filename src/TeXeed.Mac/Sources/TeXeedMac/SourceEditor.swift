@@ -1117,7 +1117,10 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
             guard scrollView?.documentView is SourceScrollCanvas else { return }
             scrollView?.needsLayout = true
         }
-        scrollView.userInteraction = { [weak textView] in textView?.userInteraction?(nil) }
+        scrollView.userInteraction = { [weak textView] in
+            textView?.markdownHistory?.cancelPasteReveal()
+            textView?.userInteraction?(nil)
+        }
         NotificationCenter.default.addObserver(self, selector: #selector(userDidScroll), name: NSScrollView.willStartLiveScrollNotification, object: scrollView)
         NotificationCenter.default.addObserver(self, selector: #selector(userDidScroll), name: NSScrollView.didLiveScrollNotification, object: scrollView)
         let clip = scrollView.contentView
@@ -1524,6 +1527,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     }
 
     @objc private func userDidScroll(_ notification: Notification) {
+        textView.markdownHistory?.cancelPasteReveal()
         textView.userInteraction?(nil)
     }
 
@@ -1865,6 +1869,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func keyDown(with event: NSEvent) {
+        if (115...126).contains(event.keyCode) { markdownHistory?.cancelPasteReveal() }
         userInteraction?(event)
         if event.keyCode == 109, !event.isARepeat,
            event.modifierFlags.intersection([.control, .shift, .command, .option]) == .shift,
@@ -1998,6 +2003,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func mouseDown(with event: NSEvent) {
+        markdownHistory?.cancelPasteReveal()
         userInteraction?(event)
         let modifiers = event.modifierFlags
         let point = convert(event.locationInWindow, from: nil)
@@ -2760,7 +2766,22 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             if pasteSourceLineIfPresent() { return }
             if markdownHistory != nil, let value = sourcePasteboard.string(forType: .string),
                performMarkdownEdit({ $0.pasteQuoted(value) }) { return }
-            if markdownHistory != nil, let value = sourcePasteboard.string(forType: .string), writeMarkdownParagraph(value) { return }
+            if canPasteRichMarkdown, let value = sourcePasteboard.string(forType: .string), !value.isEmpty {
+                if writeMarkdownParagraph(value) { return }
+                let range = selectedRange()
+                if range.length > 0 || value.contains("![") {
+                    let source = string as NSString
+                    let line = source.lineRange(for: NSRange(location: range.location, length: 0))
+                    let delimiter = lineDelimiter(at: range.location, in: source)
+                        ?? (line.location > 0 ? lineDelimiter(at: line.location - 1, in: source) : nil)
+                    let text = delimiter.map { normalizedSourceNewlines(value, delimiter: $0) } ?? value
+                    let caret = NSRange(location: range.location + text.utf16.count, length: 0)
+                    _ = withSeparateUndoGroup(isolateEvent: true) {
+                        replaceSourceRange(range, with: text, selection: caret, historySelections: (range, caret))
+                    }
+                    return
+                }
+            }
             super.paste(sender)
             return
         }
@@ -2835,11 +2856,15 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     @discardableResult
     func replaceSourceRange(_ range: NSRange, with text: String, selection: NSRange,
                             historySelections: (undo: NSRange, redo: NSRange)? = nil, revealSelection: Bool = true,
-                            restoringListExit: MarkdownEdit.ListExit? = nil) -> Bool {
+                            restoringListExit: MarkdownEdit.ListExit? = nil, restoringAnchor: Int? = nil) -> Bool {
         let previousExit = listExit
         guard let storage = textStorage else { return false }
         let previous = (storage.string as NSString).substring(with: range)
         let previousSelection = historySelections?.undo ?? selectedRange()
+        // NSTextView orders selection endpoints. Save the fixed edge independently
+        // so undo also restores the direction of a backwards replacement.
+        let previousAnchor = markdownHistory != nil && previousSelection.length > 0
+            ? trackedSourceAnchor(for: previousSelection) ?? previousSelection.location : nil
         breakUndoCoalescing()
         // NSTextView's default undo selects the restored text. Keep the original caret and selection.
         documentUndo.disableUndoRegistration()
@@ -2851,14 +2876,21 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             MainActor.assumeIsolated {
                 editor.replaceSourceRange(replacement, with: previous, selection: previousSelection,
                                           historySelections: historySelections.map { ($0.redo, $0.undo) }, revealSelection: revealSelection,
-                                          restoringListExit: previousExit)
+                                          restoringListExit: previousExit, restoringAnchor: previousAnchor)
             }
         }
         storage.replaceCharacters(in: range, with: text)
-        setSelectedRange(selection)
+        let reverse = restoringAnchor == NSMaxRange(selection) && selection.length > 0
+        setSelectedRange(selection, affinity: reverse ? .upstream : .downstream, stillSelecting: false)
         didChangeText()
+        if let restoringAnchor { rememberSourceAnchor(restoringAnchor, in: selection) }
         listExit = markdownHistory == nil ? nil : restoringListExit
-        if revealSelection { scrollRangeToVisible(selection) }
+        if revealSelection {
+            scrollRangeToVisible(selection)
+            if let markdownHistory, selection.length == 0, text.contains("![") {
+                markdownHistory.revealAfterPaste(selection.location)
+            }
+        }
         breakUndoCoalescing()
         return true
     }

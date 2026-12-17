@@ -166,8 +166,11 @@ final class MarkdownTextContainer: NSTextContainer {
         return (track, thumb)
     }
 
-    func resetColors() {
-        for frame in frames { frame.painted.removeAll() }
+    func resetColors(in extent: NSRange) {
+        // The typography pass removes temporary ink even on unchanged fences.
+        for frame in frames where NSIntersectionRange(frame.range, extent).length > 0 {
+            frame.painted.removeAll()
+        }
     }
 
     // Temporary ink leaves paragraph metrics, the source and the undo manager untouched.

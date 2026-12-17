@@ -47,7 +47,7 @@ import Darwin
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
         let menus = NSApp.mainMenu
-        if CommandLine.arguments.contains(where: { $0.hasPrefix("--listed") || $0.hasPrefix("--web") || $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0 == "--picture-upward" || $0.hasPrefix("--continuation") || $0.hasPrefix("--listed") || $0.hasPrefix("--web") || $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
@@ -890,11 +890,11 @@ import Darwin
         window.contentView = editor
         let board = NSPasteboard.withUniqueName()
         defer { board.releaseGlobally() }
-        func fixture(_ name: String, width: Int) throws -> Data {
-            let bitmap = try need(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: 60,
+        func fixture(_ name: String, width: Int, height: Int = 60) throws -> Data {
+            let bitmap = try need(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
                 bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
                 bytesPerRow: width * 4, bitsPerPixel: 32), "Fixture bitmap")
-            for y in 0..<60 {
+            for y in 0..<height {
                 for x in 0..<width {
                     let p = bitmap.bitmapData!.advanced(by: (y * width + x) * 4)
                     p[0] = 25; p[1] = UInt8(80 + x * 100 / width); p[2] = 170; p[3] = 255
@@ -928,6 +928,188 @@ import Darwin
             view.mouseDown(with: try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point,
                 modifierFlags: command ? .command : [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
                 eventNumber: 1, clickCount: 1, pressure: 1), "Click picture"))
+        }
+        if CommandLine.arguments.contains("--picture-upward") {
+            _ = try fixture("picture-upward.png", width: 860, height: 500)
+            let body = (1...80).map { "第 \($0) 段文字。\r\n\r\n" }.joined()
+            let original = body + "![图](picture-upward.png)\r\n\r\n图后第一段\r\n\r\n图后第二段\r\n\r\n图后标记\r\n\r\n" + body
+            let marker = (original as NSString).range(of: "图后标记")
+            let initial = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            let view = try await open(original, 0)
+            let scroll = try need(view.enclosingScrollView, "Missing scroll")
+            let manager = try need(view.layoutManager, "Missing layout")
+            let glyph = manager.glyphIndexForCharacter(at: marker.location)
+            let y = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY + view.textContainerOrigin.y
+            scroll.contentView.scroll(to: NSPoint(x: 0, y: y - 8))
+            scroll.reflectScrolledClipView(scroll.contentView)
+            editor.layoutSubtreeIfNeeded()
+            func row() -> CGFloat {
+                let rect = view.firstRect(forCharacterRange: marker, actualRange: nil)
+                return view.convert(window.convertFromScreen(rect), from: nil).minY - view.visibleRect.minY
+            }
+            let origin = row(), initialY = view.visibleRect.minY
+            try check((0...16).contains(origin) && editor.probePictures.first?.maxY ?? .infinity < initialY, "Initial marker \(origin)")
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - initial
+            var frames = [CGFloat](), peak: CGFloat = 0
+            let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            for direction: Int32 in [1, -1] {
+                for _ in 0..<8 {
+                    let event = try need(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1,
+                                                 wheel1: direction * 40, wheel2: 0, wheel3: 0), "Wheel")
+                    scroll.scrollWheel(with: try need(NSEvent(cgEvent: event), "Wheel event"))
+                    for _ in 0..<3 {
+                        editor.layoutSubtreeIfNeeded()
+                        let current = row()
+                        peak = max(peak, abs(current - origin - (initialY - view.visibleRect.minY)))
+                        frames.append(current)
+                        try await Task.sleep(for: .milliseconds(8))
+                    }
+                }
+                try await Task.sleep(for: .milliseconds(100))
+                if direction == 1 {
+                    let picture = try need(editor.probePictures.first, "Missing image")
+                    try check(picture.intersection(view.visibleRect).height > 150 && row() - origin > 280,
+                              "No wheel approach \(picture) in \(view.visibleRect), \(row())")
+                    if !CommandLine.arguments.contains("--measure") { try capture(view, "upward") }
+                }
+            }
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            let net = mallocBytes() - heap
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            try check(peak <= 1 && abs(row() - origin) <= 1 && exact(view.string, original), "Upward shift \(peak) samples \(frames)")
+            return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls, "typeMS": duration, "typeBytes": net,
+                    "peak": peak, "frames": frames]
+        }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--continuation") }) {
+            let board = SourceEditor.menuBoard
+            defer { board.releaseGlobally() }
+            let file = folder.appendingPathComponent("wide-paste.png")
+            let original = try fixture(file.lastPathComponent, width: 720)
+            let pair = "![甲](wide-paste.png) ![乙](wide-paste.png)"
+            let url = file.absoluteString
+            let link = "![wide-paste](\(url))"
+            let marker = "待插图"
+            let source = "# 周报\r\n\r\n" + String(repeating: "记录一次独立更新，保留已有正文和选区。\r\n\r\n", count: 800) +
+                "附录" + marker + "上文\r\n\r\n普通正文"
+            let at = (source as NSString).range(of: marker).location
+            let initial = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            let target = try await open(source, at)
+            let scroll = try need(target.enclosingScrollView, "Missing scroll view")
+            let manager = try need(target.layoutManager, "Missing manager")
+            let container = try need(target.textContainer, "Missing container")
+            func settle() async throws {
+                try await waitForMarkdownLayout(editor, view: target)
+                manager.ensureLayout(for: container)
+                editor.layoutSubtreeIfNeeded()
+            }
+            func caretBox(_ offset: Int) -> NSRect {
+                let glyph = manager.glyphIndexForCharacter(at: offset)
+                return manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                    .offsetBy(dx: target.textContainerOrigin.x, dy: target.textContainerOrigin.y)
+            }
+            func place(_ reverse: Bool, _ length: Int = 3) async throws {
+                editor.probeSelect(reverse ? at + length : at, reverse ? at : at + length)
+                try await settle()
+                let bottom = caretBox(at).maxY
+                scroll.contentView.scroll(to: NSPoint(x: 0, y: bottom - scroll.contentSize.height + 6))
+                scroll.reflectScrolledClipView(scroll.contentView)
+                editor.layoutSubtreeIfNeeded()
+                try check(abs(target.visibleRect.maxY - bottom - 6) < 1 && target.selectedRange() == NSRange(location: at, length: length),
+                          "Starting position \(bottom) vs \(target.visibleRect)")
+            }
+            try await place(false)
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - initial
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            var data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls]
+            let measure = CommandLine.arguments.contains("--measure")
+            let cases = [("picture", pair, pair), ("text", "进度已更新", "进度已更新"),
+                         ("lines", "第一行\r\n第二行", "第一行\r\n第二行"), ("html", "<p><strong>保留</strong>正文</p>", "**保留**正文"),
+                         ("files", "", link + link), ("html-image", "<img src='\(url)' alt='甲'> <img src='\(url)' alt='乙'>", "![甲](\(url)) ![乙](\(url))")]
+            for reverse in [false, true] {
+                for (name, text, expected) in cases {
+                    if measure && name != (CommandLine.arguments.contains("--continuation-text") ? "text" : "picture") { continue }
+                    try await place(reverse)
+                    board.clearContents()
+                    if name == "files" { try check(board.writeObjects([file, file] as [NSURL]), "File drop") }
+                    else if name.hasPrefix("html") { board.setString("<html><!--StartFragment-->" + text + "<!--EndFragment--></html>", forType: .html) }
+                    else { board.setString(text, forType: .string) }
+                    let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+                    target.paste(nil)
+                    let sync = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+                    try await settle()
+                    let end = at + expected.utf16.count
+                    let changed = source.replacingOccurrences(of: marker, with: expected)
+                    let pictures = expected.contains("![")
+                    func verify(_ stage: String, typed: Bool = false) throws {
+                        let offset = end + (typed ? 1 : 0)
+                        let desired = typed ? (changed as NSString).replacingCharacters(in: NSRange(location: end, length: 0), with: "Z") : changed
+                        let box = caretBox(offset)
+                        let visible = target.visibleRect
+                        try check(exact(target.string, desired) && target.selectedRange() == NSRange(location: offset, length: 0) &&
+                            box.minY >= visible.minY - 1 && box.maxY <= visible.maxY + 1,
+                            "\(name) \(stage) \(reverse) match \(exact(target.string, desired)), \(target.selectedRange()) vs \(offset), \(box) in \(visible)")
+                        if pictures {
+                            let frames = editor.probePictures
+                            try check(frames.count == 2 && frames[1].minY > frames[0].minY && frames[1].maxY <= visible.maxY + 1,
+                                "\(name) \(stage) clipped \(frames) in \(visible)")
+                        }
+                    }
+                    let clip = caretBox(end).maxY - target.visibleRect.maxY
+                    let duration = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+                    let bytes = mallocBytes() - heap
+                    data["typeMS"] = duration
+                    data["immediateMS"] = sync
+                    data["typeBytes"] = bytes
+                    data["clip"] = clip
+                    if baseline { return data }
+                    try verify("paste")
+                    if measure { return data }
+                    target.undoManager?.undo()
+                    try await settle()
+                    try check(exact(target.string, source) && target.selectedRange() == NSRange(location: at, length: 3) &&
+                        editor.probeAnchor == (reverse ? at + 3 : at), "\(name) undo \(reverse) \(target.selectedRange()) \(String(describing: editor.probeAnchor))")
+                    target.undoManager?.redo()
+                    try await settle()
+                    try verify("redo")
+                    let top = target.visibleRect.minY
+                    target.insertText("Z", replacementRange: target.selectedRange())
+                    try await settle()
+                    try verify("type", typed: true)
+                    if pictures { try check(abs(top - target.visibleRect.minY) <= 1, "Typing moved \(name)") }
+                    if pictures && reverse { try capture(target, "continue-" + name) }
+                    target.undoManager?.undo()
+                    try check(exact(target.string, changed), "Undo type \(name)")
+                    target.undoManager?.undo()
+                    try await settle()
+                    try check(exact(target.string, source), "Undo paste \(name)")
+                }
+            }
+            try await place(false, 0)
+            board.clearContents()
+            board.setString(pair, forType: .string)
+            target.paste(nil)
+            target.insertText("Z", replacementRange: target.selectedRange())
+            try await settle()
+            let end = at + pair.utf16.count + 1
+            try check(exact(target.string, (source as NSString).replacingCharacters(in: NSRange(location: at, length: 0), with: pair + "Z")) &&
+                target.selectedRange().location == end && caretBox(end).maxY <= target.visibleRect.maxY + 1, "Immediate paste")
+            target.undoManager?.undo()
+            target.undoManager?.undo()
+            try await settle()
+            try check(exact(target.string, source), "Immediate undo")
+            try await place(false)
+            target.paste(nil)
+            let wheel = try need(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: 240, wheel2: 0, wheel3: 0), "Wheel")
+            scroll.scrollWheel(with: try need(NSEvent(cgEvent: wheel), "Wheel event"))
+            try await settle()
+            try await Task.sleep(for: .milliseconds(150))
+            try check(caretBox(end - 1).maxY > target.visibleRect.maxY, "Paste jumped after wheel")
+            target.undoManager?.undo()
+            let bytes = try Data(contentsOf: file)
+            try check(exact(target.string, source) && bytes == original, "File changed")
+            return data
         }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--listed") }) {
             let clip = SourceEditor.menuBoard
