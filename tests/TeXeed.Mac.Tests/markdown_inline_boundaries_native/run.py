@@ -17,6 +17,7 @@ FIXTURES = {
     "rich.md": (
         "| A | B |\n|---|---|\n"
         "| \\[方括号\\] | **A\\_B** |\n"
+        "| \\[方括号] | \\(x+1\\) |\n"
         "| `x\\|y` | a\\|b |\n"
         "| $\\alpha^2 + \\beta^2$ | $a\\|b$ |\n"
     ),
@@ -34,6 +35,11 @@ def verify_bridge(bridge, env):
     raw = subprocess.check_output([bridge], input=request, env=env, text=True, timeout=8)
     result = json.loads(raw)
     assert result["ok"], result
+    rows = result["result"]["tables"][0]["rows"]
+    # Paired backslashes introduce TeX. A single escaped opener remains literal.
+    assert [(node["kind"], node["value"]) for node in rows[1][0]["inlines"]] == [("math", "方括号")]
+    assert [node["kind"] for node in rows[2][0]["inlines"]] == ["hidden"]
+    assert [(node["kind"], node["value"]) for node in rows[2][1]["inlines"]] == [("math", "x+1")]
     math = [node["value"] for cell in result["result"]["tables"][0]["rows"][-1]
             for node in cell["inlines"] if node["kind"] == "math"]
     assert math == [r"\alpha^2 + \beta^2", r"a\|b"], math

@@ -149,7 +149,7 @@ import Darwin
             storage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: storage.length)) { value, _, _ in
                 if let attachment = value as? NSTextAttachment, attachment.image != nil { attachments += 1 }
             }
-            return attachments >= 2
+            return attachments >= 4
         }
         try check(rich.editor.text == rich.authored, "Rich cell rendering modified the raw draft")
         try rich.assertOriginalBytes()
@@ -157,7 +157,7 @@ import Darwin
                   NSWorkspace.shared.frontmostApplication?.processIdentifier != ProcessInfo.processInfo.processIdentifier,
                   "AppKit probe promoted the hidden owner")
         try emit(["escapedCell": escapedResult, "quotedDivider": dividerResult,
-                  "richCell": ["display": ["[方括号]", "A_B", "x|y", "a|b"], "formulaAttachments": 2],
+                  "richCell": ["display": ["[方括号]", "A_B", "x|y", "a|b"], "formulaAttachments": 4],
                   "unchangedFileBytes": true, "visibleWindow": false])
     }
 

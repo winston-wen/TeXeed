@@ -42,8 +42,10 @@ internal sealed partial class MarkdownDocumentLayout
     {
         var builder = new MarkdownPipelineBuilder()
             .UsePreciseSourceLocation().EnableTrackTrivia().UsePipeTables()
-            .UseEmphasisExtras().UseCjkFriendlyEmphasis().UseMathematics().UseAutoLinks().DisableHtml();
+            .UseEmphasisExtras().UseCjkFriendlyEmphasis().UseAutoLinks().DisableHtml();
         builder.InlineParsers.Insert(0, new TaskMarkerParser());
+        builder.BlockParsers.Insert(0, new DocumentFormulaBlockParser());
+        builder.InlineParsers.Insert(0, new DocumentFormulaInlineParser());
         return builder.Build();
     }
 
@@ -176,6 +178,20 @@ internal sealed partial class MarkdownDocumentLayout
             }
     }
 
+    internal static int QuotePrefixLength(ReadOnlySpan<char> source, int depth)
+    {
+        var end = 0;
+        for (var level = 0; level < depth; level++)
+        {
+            var i = end;
+            while (i < source.Length && i - end < 3 && source[i] == ' ') i++;
+            if (i >= source.Length || source[i] != '>') break;
+            end = i + 1;
+            if (end < source.Length && source[end] is ' ' or '\t') end++;
+        }
+        return end;
+    }
+
     private sealed class Builder(string source, Action<int, string>? recordImageAlternativeText, bool renderLiteralEscapes)
     {
         private readonly bool _hasUnderline = source.Contains("<u>", StringComparison.Ordinal);
@@ -199,10 +215,12 @@ internal sealed partial class MarkdownDocumentLayout
                         AddBlock(tableStart, tableEnd, MarkdownBlockKind.Table);
                     // Table cells keep their source markers when the table cannot be rendered as a unit.
                     return;
-                case MathBlock math:
-                    if (topLevel && math.ClosingFencedCharCount > 0 &&
-                        TryLineRange(start, end, out var mathStart, out var mathEnd))
-                        AddBlock(mathStart, mathEnd, MarkdownBlockKind.Math, value: math.Lines.ToString());
+                case DocumentFormulaBlock math:
+                    if (math.ContentEnd <= math.ContentStart) return;
+                    if (math.ContainerBody is { } body)
+                        AddBlock(start, LineEnd(end), MarkdownBlockKind.Math, math.QuoteDepth, body.ToString().Trim());
+                    else if (topLevel && TryLineRange(start, end, out var mathStart, out var mathEnd))
+                        AddBlock(mathStart, mathEnd, MarkdownBlockKind.Math, value: source[math.ContentStart..math.ContentEnd].Trim());
                     return;
                 case ParagraphBlock paragraph when topLevel && TryRichParagraph(paragraph, start, end):
                     return;
@@ -248,9 +266,6 @@ internal sealed partial class MarkdownDocumentLayout
                 case LinkInline { IsImage: true, Reference: null } image when !string.IsNullOrEmpty(image.Url):
                     AddBlock(lineStart, lineEnd, MarkdownBlockKind.Image, value: image.Url);
                     RecordImageAlternativeText(lineStart, image);
-                    return true;
-                case MathInline { DelimiterCount: 2 } math:
-                    AddBlock(lineStart, lineEnd, MarkdownBlockKind.Math, value: math.Content.ToString());
                     return true;
                 default:
                     return false;
@@ -372,11 +387,13 @@ internal sealed partial class MarkdownDocumentLayout
                     AddEmphasis(emphasis);
                     AddChildren(emphasis);
                     break;
-                case CodeInline code when TryInlineBounds(code.Span, out var start, out var end):
-                    AddDelimited(start, end, code.DelimiterCount, MarkdownInlineKind.Code);
+                case CodeInline code when TryBounds(code.Span, out var start, out var end) && end == code.Span.End + 1:
+                    AddDelimited(start, end, code.DelimiterCount, MarkdownInlineKind.Code, code: code);
                     break;
-                case MathInline math when TryInlineBounds(math.Span, out var start, out var end):
-                    AddInline(start, end, MarkdownInlineKind.Math, math.Content.ToString(), start, end);
+                case MathInline math when TryBounds(math.Span, out var start, out var end) && end == math.Span.End + 1:
+                    // Keep the complete source interval, including physical newlines
+                    // and quote prefixes. Only the TeX value omits container markers.
+                    _inlines.Add(new(start, end - start, MarkdownInlineKind.Math, math.Content.ToString(), start, end - start));
                     break;
                 case LinkInline link:
                     AddLink(link);
@@ -451,23 +468,26 @@ internal sealed partial class MarkdownDocumentLayout
             recordImageAlternativeText(start, text.ToString());
         }
 
-        private void AddDelimited(int start, int end, int delimiter, MarkdownInlineKind kind, string? value = null)
+        private int AfterDelimiter(int right, int limit) =>
+            right + 1 < limit && source[right] == '\r' && source[right + 1] == '\n' ? right + 2 : right + 1;
+
+        private void AddDelimited(int start, int end, int delimiter, MarkdownInlineKind kind, string? value = null,
+            CodeInline? code = null)
         {
             if (delimiter <= 0 || end - start <= delimiter * 2) return;
-            AddInline(start, start + delimiter, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);
+            AddInline(start, start + delimiter, MarkdownInlineKind.Hidden, null, start, end);
             if (kind is MarkdownInlineKind.Code or MarkdownInlineKind.Link)
-                AddInline(start + delimiter, end - delimiter, kind, value, start, end);
+                AddInline(start + delimiter, end - delimiter, kind, value, start, end, code);
             else AddInline(start + delimiter, end - delimiter, kind, value);
-            AddInline(end - delimiter, end, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);
+            AddInline(end - delimiter, end, MarkdownInlineKind.Hidden, null, start, end);
         }
 
         private void AddInline(int start, int end, MarkdownInlineKind kind, string? value = null,
-            int revealStart = -1, int revealEnd = -1)
+            int revealStart = -1, int revealEnd = -1, CodeInline? code = null)
         {
             if (start < 0 || start >= end || end > source.Length) return;
             var item = new MarkdownInlineDecoration(start, end - start, kind, value, revealStart, revealEnd - revealStart);
-            // AvalonEdit styles can span physical lines. A replacement needs to
-            // fit on one physical line to become a single visual element.
+            // Split styles by row. Only formula replacements fold physical lines.
             while (start < end)
             {
                 var length = source.AsSpan(start, end - start).IndexOfAny('\r', '\n');
@@ -478,8 +498,29 @@ internal sealed partial class MarkdownDocumentLayout
                 }
                 if (item.IsReplacement) break;
                 if (length > 0) _inlines.Add(item with { Start = start, Length = length });
-                start += length + 1;
+                start = AfterDelimiter(start + length, end);
+                if (code != null && start < end)
+                {
+                    // The quote and list generators own the continuation prefix.
+                    // Ordinary indentation inside a code span remains editable code.
+                    var root = code.Parent;
+                    while (root?.Parent != null) root = root.Parent;
+                    start = CodeContinuation(root?.ParentBlock?.Parent, start, end);
+                }
             }
+        }
+
+        private int CodeContinuation(Block? block, int start, int end)
+        {
+            if (block == null) return start;
+            // Consume nested markers in source order, from the outside in.
+            start = CodeContinuation(block.Parent, start, end);
+            return block switch
+            {
+                QuoteBlock => start + QuotePrefixLength(source.AsSpan(start, end - start), 1),
+                ListItemBlock => SkipSpace(start, end),
+                _ => start
+            };
         }
 
         private void AddBlock(int start, int end, MarkdownBlockKind kind, int level = 0, string? value = null) =>

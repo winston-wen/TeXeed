@@ -1920,6 +1920,8 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func insertTab(_ sender: Any?) {
         if hasAdditionalCarets { editAdditionalCarets(.tab); return }
+        if let layout = markdownHistory?.verifiedLayout,
+           performMarkdownEdit({ $0.inlineInput(nil, inlines: layout.inlines) }) { return }
         if performMarkdownEdit({ $0.indent(outdent: false) }) { return }
         if tab?(false) != true { super.insertTab(sender) }
     }
@@ -2567,6 +2569,8 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func paste(_ sender: Any?) {
         guard hasAdditionalCarets else {
+            if let layout = markdownHistory?.verifiedLayout, let value = sourcePasteboard.string(forType: .string),
+               !value.isEmpty, performMarkdownEdit({ $0.inlineInput(value, inlines: layout.inlines) }) { return }
             if pasteSourceLineIfPresent() { return }
             if markdownHistory != nil, let value = sourcePasteboard.string(forType: .string), writeMarkdownParagraph(value) { return }
             super.paste(sender)

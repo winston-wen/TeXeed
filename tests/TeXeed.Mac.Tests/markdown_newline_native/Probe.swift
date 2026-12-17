@@ -50,6 +50,7 @@ import Darwin
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") }) { return try await mathInput(baseline: baseline) }
         if CommandLine.arguments.contains("--split") { return try await split(baseline: baseline) }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
             return try await emphasis(baseline: baseline)
@@ -877,6 +878,152 @@ import Darwin
         try check(view.string == original.replacingOccurrences(of: "纸笔", with: "纸<br />墨笔"), "Exit \(view.string)")
         try check(tableText.string.contains("纸↵\u{2028}墨笔") && tableText.string.filter { $0 == "↵" }.count == 2,
                   "Table preview \(tableText.string)")
+        return data
+    }
+
+    private static func mathInput(baseline: Bool) async throws -> [String: Any] {
+        let window = MarkdownProbeWindow(contentRect: NSRect(x: -4300, y: 50, width: 900, height: 700),
+                                         styleMask: [.titled], backing: .buffered, defer: false)
+        let editor = SourceEditor(frame: window.contentLayoutRect)
+        window.contentView = editor
+        var serial = 0
+        let board = SourceEditor.menuBoard
+        defer { board.releaseGlobally() }
+        func open(_ source: String) async throws -> NSTextView {
+            serial += 1
+            editor.openDocument(path: "/fixture/math\(serial).md", text: source)
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "No math editor")
+            window.makeFirstResponder(view)
+            view.setSelectedRange(NSRange(location: 0, length: 0))
+            try await waitForMarkdownLayout(editor, view: view)
+            return view
+        }
+        let tab = try key(48, "\t", window: window)
+        func paste(_ view: NSTextView, _ value: String) {
+            board.clearContents()
+            board.setString(value, forType: .string)
+            view.paste(nil)
+        }
+        func capture(_ target: NSTextView, _ name: String) throws {
+            let rect = target.visibleRect
+            let bitmap = try need(target.bitmapImageRepForCachingDisplay(in: rect), "No formula bitmap")
+            target.cacheDisplay(in: rect, to: bitmap)
+            let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+            try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(name + ".png"))
+        }
+        let single = CommandLine.arguments.contains("--math-line")
+        let original = single ? "前文\r\n\r\n甲 $x+y$ 乙和 $z+w$ 丙\r\n\r\n后文" : "前文\r\n\r\n甲$x+\r\ny$乙和$z+\r\nw$丙\r\n\r\n后文"
+        let selected = (original as NSString).range(of: single ? "z+w" : "z+\r\nw")
+        let initial = mallocBytes()
+        let start = DispatchTime.now().uptimeNanoseconds
+        let view = try await open(original)
+        if single || !baseline {
+            _ = try await until("two rendered formulas") { editor.probeMathFrames.count == 2 ? true : nil }
+        }
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let live = mallocBytes() - initial
+        if !baseline && !CommandLine.arguments.contains("--measure") { try capture(view, "read") }
+        let bytes = mallocBytes()
+        let begin = DispatchTime.now().uptimeNanoseconds
+        if single || !baseline {
+            let rects = editor.probeMathFrames
+            try check(rects[1].minX > rects[0].maxX && abs(rects[1].midY - rects[0].midY) < 3, "Row mismatch \(rects)")
+            let point = view.convert(NSPoint(x: rects[1].midX, y: rects[1].midY), to: nil)
+            let event = try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Math click")
+            view.mouseDown(with: event)
+            if !baseline { try check(view.selectedRange() == selected, "Click \(view.selectedRange()) expected \(selected)") }
+        } else { view.setSelectedRange(selected) }
+        if !baseline && !CommandLine.arguments.contains("--measure") {
+            try capture(view, "tip")
+            let (frame, pieces) = editor.probeTip
+            try check(!frame.isEmpty && pieces > 0 && view.visibleRect.contains(frame), "No rendered TeX tip \(frame), \(pieces)")
+        }
+        let click = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        view.keyDown(with: tab)
+        let immediate = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        try await waitForMarkdownLayout(editor, view: view)
+        let typed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+        let net = mallocBytes() - bytes
+        let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+            "clickMS": click, "typeMS": typed, "immediateMS": immediate, "typeBytes": net, "source": view.string]
+        if baseline { return data }
+        try check(exact(view.string, (original as NSString).replacingCharacters(in: selected, with: "\t")), "Tab \(view.string.debugDescription)")
+        if single || CommandLine.arguments.contains("--measure") { return data }
+        view.undoManager?.undo()
+        try check(exact(view.string, original) && view.selectedRange() == selected, "Multiline undo")
+        try await waitForMarkdownLayout(editor, view: view)
+        paste(view, "\nx^2\r\n")
+        try check(exact(view.string, (original as NSString).replacingCharacters(in: selected, with: "x^2")), "Multiline paste")
+        for nl in ["\r\n", "\n"] {
+            for (left, right) in [("$","$"), ("$$","$$"), ("\\(","\\)"), ("\\[","\\]"), ("`","`")] {
+                let input = "前文" + nl + nl + "甲$a$乙" + left + "p+q" + right + "丙" + nl + nl + "后文"
+                let body = (input as NSString).range(of: "p+q")
+                let target = try await open(input)
+                func replace(_ offset: Int, _ length: Int, _ clipboard: String?, _ expected: String) async throws {
+                    let selection = NSRange(location: body.location + offset, length: length)
+                    target.setSelectedRange(selection)
+                    if let clipboard { paste(target, clipboard) } else { target.keyDown(with: tab) }
+                    let changed = (input as NSString).replacingCharacters(in: selection, with: expected)
+                    try check(exact(target.string, changed) && target.selectedRange() == NSRange(location: selection.location + expected.utf16.count, length: 0),
+                        "Replace \(left) \(selection) \(String(describing: clipboard)) got \(target.string.debugDescription) \(target.selectedRange())")
+                    if length == 0 && expected.isEmpty { return }
+                    target.undoManager?.undo()
+                    try check(exact(target.string, input) && target.selectedRange() == selection, "Undo \(left) \(selection)")
+                    target.undoManager?.redo()
+                    try check(exact(target.string, changed), "Redo \(left)")
+                    target.undoManager?.undo()
+                    try await waitForMarkdownLayout(editor, view: target)
+                }
+                if left != "`" {
+                    try await replace(0, 3, nil, "\t")
+                    try await replace(3, 0, nil, "\t")
+                }
+                try await replace(0, 3, "\r\n\nx^2\r\r\n", "x^2")
+                try await replace(0, 0, "\ny", "y")
+                try await replace(3, 0, "z\r", "z")
+                try await replace(2, 1, "\n u\n v \n", " u" + nl + " v ")
+                try await replace(0, 1, "\r\n", "")
+                try await replace(0, 3, "\n\n", "")
+                try await replace(1, 0, "\r", "")
+            }
+            for (row, body) in [("> 甲$x+\n> y$乙", "x+\n> y"), ("- 甲$x+\n  y$乙", "x+\n  y"),
+                                ("甲$$x+\ny$$乙", "x+\ny"), ("甲`x+\ny`乙", "x+\ny")] {
+                let source = ("前文\n\n" + row + "\n\n后文").replacingOccurrences(of: "\n", with: nl)
+                let range = (source as NSString).range(of: body.replacingOccurrences(of: "\n", with: nl))
+                let target = try await open(source)
+                if !row.contains("`") {
+                    _ = try await until("formula \(row)") { editor.probeMathFrames.count == 1 ? true : nil }
+                }
+                target.setSelectedRange(range)
+                paste(target, "\r\nx+y\n")
+                try check(exact(target.string, (source as NSString).replacingCharacters(in: range, with: "x+y")), "Spanning \(row)")
+                target.undoManager?.undo()
+                try check(exact(target.string, source) && target.selectedRange() == range, "Spanning undo \(row)")
+            }
+        }
+        window.setContentSize(NSSize(width: 495, height: 650))
+        let sum = (1...32).map { "a_{\($0)}^2" }.joined(separator: "+")
+        let text = "开头\n\n这里的展开式为 $" + sum + "$，下文是解释。\n\n解释文字\n\n结束"
+        let long = try await open(text)
+        _ = try await until("long formula") { editor.probeMathFrames.count > 1 ? true : nil }
+        let body = (text as NSString).range(of: sum)
+        let frames = editor.probeMathFrames
+        try check(frames.last!.minY > frames.first!.minY && frames.allSatisfy { long.visibleRect.contains($0) }, "Read slices \(frames)")
+        let point = long.convert(NSPoint(x: frames.last!.midX, y: frames.last!.midY), to: nil)
+        long.mouseDown(with: try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [],
+            timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Long math click"))
+        try check(long.selectedRange() == body, "Last slice selected \(long.selectedRange())")
+        try capture(long, "long")
+        let (box, count) = editor.probeTip
+        try check(count > 1 && box.height > 45 && long.visibleRect.contains(box), "Long preview \(box) with \(count) pieces")
+        let note = long.firstRect(forCharacterRange: (text as NSString).range(of: "解释文字"), actualRange: nil)
+        let local = long.convert(window.convertFromScreen(note), from: nil)
+        try check(!box.intersects(local), "Preview \(box) covers prose \(local)")
+        long.setSelectedRange(NSRange(location: 0, length: 0))
+        try capture(long, "closed")
+        try check(editor.probeTip.0.isEmpty, "Tip did not close")
         return data
     }
 

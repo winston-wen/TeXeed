@@ -214,6 +214,27 @@ struct MarkdownEditing {
         return (text as NSString).substring(to: length)
     }
 
+    func inlineInput(_ pasted: String?, inlines: [MarkdownEditorLayout.Inline]) -> MarkdownEdit? {
+        let ends = CharacterSet(charactersIn: "\r\n")
+        if let pasted, let first = pasted.unicodeScalars.first, let last = pasted.unicodeScalars.last,
+           !ends.contains(first) && !ends.contains(last) { return nil }
+        guard block == nil else { return nil }
+        for span in inlines {
+            if span.start > selection.location { break }
+            guard span.kind == .math || (pasted != nil && span.kind == .code),
+                  span.revealStart + span.revealLength > NSMaxRange(selection),
+                  let body = span.body(in: source), selection.location >= body.location,
+                  NSMaxRange(selection) <= NSMaxRange(body) else { continue }
+            guard let pasted else { return MarkdownEdit(selection, "\t") }
+            let text = pasted.trimmingCharacters(in: ends)
+                .replacingOccurrences(of: "\r\n", with: "\n")
+                .replacingOccurrences(of: "\r", with: "\n")
+                .replacingOccurrences(of: "\n", with: newline)
+            return MarkdownEdit(selection, text)
+        }
+        return nil
+    }
+
     func indent(outdent: Bool) -> MarkdownEdit? {
         guard block == nil, selection.length == 0, let item = Item(row.text) else { return nil }
         var prior = previous(row)
@@ -285,7 +306,7 @@ struct MarkdownEditing {
             if span.kind == .link, span.revealStart == span.start - 1, span.revealStart >= row.start,
                from < end, end <= row.end, source.character(at: span.revealStart) == 91 { link = span }
             guard to <= NSMaxRange(span.range) else { continue }
-            if span.kind == .code, span.revealStart >= row.start, span.revealStart < span.start, end <= row.end {
+            if span.kind == .code, let body = span.body(in: source), from >= body.location, to <= NSMaxRange(body) {
                 code = span
             }
             if [.bold, .italic, .strike, .underline].contains(span.kind) { styled = true }
@@ -297,14 +318,15 @@ struct MarkdownEditing {
         if let code {
             leftEdge = code.revealStart
             rightEdge = leftEdge + code.revealLength
-            let end = NSMaxRange(code.range)
-            let fence = slice(leftEdge, code.start)
+            guard let body = code.body(in: source) else { return nil }
+            let end = NSMaxRange(body)
+            let fence = slice(leftEdge, body.location)
             guard end < rightEdge, slice(end, rightEdge) == fence else { return nil }
-            atStart = from == code.start && from == to
-            if from == code.start { from = leftEdge }
+            atStart = from == body.location && from == to
+            if from == body.location { from = leftEdge }
             else {
                 close = fence
-                if source.character(at: from - 1) == 96 { close = " " + close; padStart = code.start }
+                if source.character(at: from - 1) == 96 { close = " " + close; padStart = body.location }
             }
             if to == end { to = rightEdge }
             else {

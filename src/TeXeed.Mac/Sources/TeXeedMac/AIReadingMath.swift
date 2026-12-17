@@ -191,6 +191,21 @@ extension NSAttributedString.Key {
         return result
     }
 
+    func markdownSlices(_ spec: AIMathSpec, exceeding width: CGFloat, fontSize: CGFloat) -> Int {
+        guard let asset = cache.object(forKey: key(spec)),
+              asset.size.width * fontSize / (10 * 72 / 72.27) + 2 > width else { return 0 }
+        return asset.slices.count
+    }
+
+    // Document editing uses the cached TeX breakpoints at the preview's own size.
+    func markdownPreviewPieces(_ spec: AIMathSpec, color: NSColor) -> [NSImage] {
+        guard let asset = cache.object(forKey: key(spec)), asset.svg != nil else { return [] }
+        return (0..<max(1, asset.slices.count)).compactMap { index in
+            attachment(spec, color: color, maximumWidth: .greatestFiniteMagnitude,
+                       slice: asset.slices.isEmpty ? nil : index, fontSize: 20).image
+        }
+    }
+
     func attachment(_ spec: AIMathSpec, color: NSColor, maximumWidth: CGFloat = 2_000,
                     slice index: Int? = nil, fontSize: CGFloat? = nil, verticalDrawingPadding: CGFloat = 0) -> NSTextAttachment {
         let attachment = NSTextAttachment()

@@ -51,6 +51,22 @@ struct MarkdownEditorLayout: Decodable {
         let revealLength: Int
 
         var range: NSRange { NSRange(location: start, length: length) }
+        // Body ranges include the original line endings and container prefixes.
+        func body(in source: NSString) -> NSRange? {
+            guard revealStart >= 0, revealLength > 2, revealStart + revealLength <= source.length else { return nil }
+            let end = revealStart + revealLength
+            var width = 1
+            switch kind {
+            case .math:
+                if source.character(at: revealStart) == 92 || source.character(at: revealStart + 1) == 36 { width = 2 }
+            case .code:
+                while revealStart + width < end && source.character(at: revealStart + width) == 96 { width += 1 }
+            default: return nil
+            }
+            guard revealLength > 2 * width else { return nil }
+            return NSRange(location: revealStart + width, length: revealLength - 2 * width)
+        }
+
         var isReplacement: Bool {
             switch kind {
             case .hidden, .math, .image, .marker, .task, .cellBreak: true
@@ -143,6 +159,7 @@ struct MarkdownEditorLayout: Decodable {
         let range: NSRange
         let reveal: NSRange?
         let object: Object?
+        var formulaIndex: Int? = nil
     }
 
     private struct Object {
@@ -382,13 +399,18 @@ struct MarkdownEditorLayout: Decodable {
 
     func updateCaret() {
         let next = textView.window?.firstResponder === textView ? textView.selectedRange().location : -1
-        guard next != caret else { return }
+        guard next != caret else {
+            if !revealed.isEmpty { refreshTip() }
+            return
+        }
         caret = next
         applyReveal()
+        refreshTip()
         if textView.selectedRange().length == 0 { code.reveal(next) }
     }
 
     func viewportChanged() {
+        if tip != nil { textView.needsDisplay = true }
         if abs(viewportWidth - lastWidth) >= 0.5 { refreshDecorations() }
         schedulePlacement()
     }
@@ -572,7 +594,8 @@ struct MarkdownEditorLayout: Decodable {
         let width = viewportWidth
         lastWidth = width
         let rich = layout.blocks.compactMap { block -> (block: MarkdownEditorLayout.Block, range: NSRange)? in
-            guard [.math, .image, .thematicBreak].contains(block.kind),
+            if block.kind == .math, NSMaxRange(block.range) <= source.length { return (block, block.range) }
+            guard [.image, .thematicBreak].contains(block.kind),
                   let range = completeLineRange(for: block.range, in: source) else { return nil }
             return (block, range)
         }
@@ -589,7 +612,8 @@ struct MarkdownEditorLayout: Decodable {
             }
             if let object { next.append(Decoration(range: range, reveal: range, object: object)) }
         }
-        for item in layout.inlines where item.isReplacement && NSMaxRange(item.range) <= source.length &&
+        var coveredUntil = 0
+        for (position, item) in layout.inlines.enumerated() where item.start >= coveredUntil && item.isReplacement && NSMaxRange(item.range) <= source.length &&
             !rich.contains(where: { NSIntersectionRange($0.range, item.range).length > 0 }) {
             let reveal: NSRange?
             if item.revealStart >= 0 {
@@ -607,18 +631,28 @@ struct MarkdownEditorLayout: Decodable {
                 let size = text.size()
                 object = Object(content: .label(text), bounds: NSRect(x: 0, y: -4, width: size.width, height: size.height))
             case .math:
+                // Quote markers on continuation lines are part of the same replacement.
+                coveredUntil = NSMaxRange(item.range)
                 let spec = AIMathSpec(source: item.value ?? "", display: false)
                 specs.append(spec)
+                if let pieces = wrappedFormula(spec, width: width, range: item.range, index: position) {
+                    next.append(contentsOf: pieces)
+                    continue
+                }
                 object = formula(spec, width: width)
             case .image: object = image(item.value, alternative: layout.imageAlternativeText?[item.start], width: min(320, width))
             default: object = nil
             }
-            if item.kind == .hidden || object != nil { next.append(Decoration(range: item.range, reveal: reveal, object: object)) }
+            if item.kind == .hidden || object != nil {
+                next.append(Decoration(range: item.range, reveal: reveal, object: object,
+                                       formulaIndex: item.kind == .math ? position : nil))
+            }
         }
         next.append(contentsOf: tableDecorations(layout.tables ?? [], width: width))
         decorations = next.sorted { $0.range.location < $1.range.location }
         math.request(specs)
         applyReveal(refresh: true, formerly: old)
+        refreshTip()
     }
 
     private func completeLineRange(for range: NSRange, in source: NSString) -> NSRange? {
@@ -711,6 +745,31 @@ struct MarkdownEditorLayout: Decodable {
         return loaded
     }
 
+    // One source range owns all TeX slices. Use existing character positions
+    // as control glyphs so no break characters enter the editable string.
+    private func wrappedFormula(_ spec: AIMathSpec, width: CGFloat, range: NSRange, index: Int) -> [Decoration]? {
+        let size = readingFont.pointSize
+        let count = math.markdownSlices(spec, exceeding: width, fontSize: size)
+        guard count > 1, count <= range.length else { return nil }
+        let source = storage.mutableString
+        let end = NSMaxRange(range)
+        var start = range.location
+        var result = [Decoration]()
+        for part in 0..<count {
+            guard start < end else { return nil }
+            let piece = math.attachment(spec, color: color, slice: part, fontSize: size)
+            guard let image = piece.image, piece.bounds.width <= width else { return nil }
+            var next = NSMaxRange(source.rangeOfComposedCharacterSequence(at: start))
+            if part + 1 == count { next = end }
+            while next < end && (source.character(at: next) == 13 || source.character(at: next) == 10) { next += 1 }
+            guard next <= end else { return nil }
+            result.append(Decoration(range: NSRange(location: start, length: next - start), reveal: range,
+                                     object: Object(content: .image(image), bounds: piece.bounds), formulaIndex: index))
+            start = next
+        }
+        return result
+    }
+
     private func formula(_ spec: AIMathSpec, width: CGFloat) -> Object? {
         guard !spec.source.isEmpty else { return nil }
         let attachment = math.attachment(spec, color: color, maximumWidth: width, fontSize: readingFont.pointSize)
@@ -752,6 +811,17 @@ struct MarkdownEditorLayout: Decodable {
             let range = decorations[index].range
             manager.addTemporaryAttribute(.foregroundColor, value: color.withAlphaComponent(0.60), forCharacterRange: range)
         }
+        // TextKit lays out a paragraph at a time. A neighbouring collapsed
+        // formula can join the changed row to an earlier physical paragraph.
+        if !refresh {
+            for decoration in decorations.reversed() where decoration.formulaIndex != nil {
+                let range = decoration.range
+                if lines.contains(NSMaxRange(range) - 1), !lines.contains(range.location) {
+                    let line = source.lineRange(for: range)
+                    lines.insert(integersIn: line.location..<NSMaxRange(line))
+                }
+            }
+        }
         lines.rangeView.forEach { invalidate(NSRange(location: $0.lowerBound, length: $0.count)) }
         textView.needsDisplay = true
         schedulePlacement()
@@ -775,7 +845,131 @@ struct MarkdownEditorLayout: Decodable {
         anchor?.restore(in: textView)
     }
 
+    // Draw over the visible text only. The tip owns no view, hit target or document height.
+    private struct FormulaTip {
+        let range: NSRange
+        let source: String
+        let pieces: [NSImage]
+        let error: NSAttributedString?
+    }
+    private var tip: FormulaTip?
+    private var tipBounds = NSRect.zero
+
+    private func refreshTip() {
+        let selection = textView.selectedRange()
+        guard caret >= 0, !needsLayout, textView.isEditable, textView.selectedRanges.count == 1,
+              let layout, let index = revealed.first(where: { decorations[$0].formulaIndex != nil }),
+              let position = decorations[index].formulaIndex, layout.inlines.indices.contains(position),
+              let value = layout.inlines[position].value, caret > layout.inlines[position].start,
+              NSMaxRange(selection) <= NSMaxRange(layout.inlines[position].range) else {
+            if tip != nil { tip = nil; textView.needsDisplay = true }
+            return
+        }
+        let item = layout.inlines[position]
+        let spec = AIMathSpec(source: value, display: false)
+        guard math.hasResolved(spec) else { tip = nil; return }
+        if tip?.range == item.range, tip?.source == value { textView.needsDisplay = true; return }
+        let pieces = math.markdownPreviewPieces(spec, color: .white)
+        let error = pieces.isEmpty ? NSAttributedString(string: "公式暂时无法排版",
+            attributes: [.foregroundColor: NSColor.white, .font: NSFont.systemFont(ofSize: 13)]) : nil
+        tip = FormulaTip(range: item.range, source: value, pieces: pieces, error: error)
+        textView.needsDisplay = true
+    }
+
+    private func drawTip() {
+        tipBounds = .zero
+        guard let tip, caret >= 0, textView.window?.firstResponder === textView else { return }
+        let visible = textView.visibleRect.insetBy(dx: textView.textContainerInset.width + 4, dy: 4)
+        guard visible.width > 36, visible.height > 54 else { return }
+        let origin = textView.textContainerOrigin
+        let glyphs = manager.glyphRange(forBoundingRectWithoutAdditionalLayout:
+            visible.offsetBy(dx: -origin.x, dy: -origin.y), in: container)
+        guard glyphs.length > 0 else { return }
+        var rows: [NSRect] = []
+        var line = NSRect.null, sourceRows = NSRect.null
+        manager.enumerateLineFragments(forGlyphRange: glyphs) { [manager] _, used, _, glyphs, _ in
+            let characters = manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+            let rect = used.offsetBy(dx: origin.x, dy: origin.y)
+            if rect.width > 0 { rows.append(rect) }
+            if NSIntersectionRange(characters, tip.range).length > 0 {
+                sourceRows = sourceRows.union(rect)
+                if NSLocationInRange(self.caret, characters) || NSMaxRange(characters) == self.caret { line = rect }
+            }
+        }
+        guard !line.isNull, line.intersects(visible) else { return }
+        let rowHeight = tip.pieces.map { $0.size.height }.max() ?? tip.error?.size().height ?? 0
+        let full = visible.width - 20
+        func arrange(_ width: CGFloat) -> (NSSize, [NSPoint]) {
+            if let error = tip.error { return (error.size(), []) }
+            var x: CGFloat = 0, y: CGFloat = 0, widest: CGFloat = 0
+            var positions = [NSPoint]()
+            for image in tip.pieces {
+                if x > 0 && x + image.size.width > width { x = 0; y += rowHeight + 5 }
+                positions.append(NSPoint(x: x, y: y))
+                x += image.size.width
+                widest = max(widest, x)
+            }
+            return (NSSize(width: widest, height: y + rowHeight), positions)
+        }
+        let below = sourceRows.maxY + 3
+        var (content, points) = arrange(full)
+        let anchor = line.midX
+        func left(_ y: CGFloat, _ height: CGFloat) -> CGFloat {
+            var x = visible.minX
+            for row in rows where row.maxY > y && row.minY < y + height { x = max(x, row.maxX + 12) }
+            return x
+        }
+        // Try the line end, then gaps above and below, including wrapped continuations.
+        for gap in [-1, 0, 27, 54, 81, 108] {
+            for above in [false, true] {
+                if gap < 0 && (above || sourceRows.height > line.height + 1) { continue }
+                let initial = min(visible.height / 2, content.height + 12)
+                let y = gap < 0 ? line.midY - initial / 2 : above ? sourceRows.minY - 3 - initial - CGFloat(gap) : below + CGFloat(gap)
+                if y < visible.minY || y + initial > visible.maxY { continue }
+                let x = left(y, initial)
+                let available = visible.maxX - x - 20
+                if available < content.width && tip.pieces.count > 1 && available >= max(200, full * 0.4) {
+                    let (size, positions) = arrange(available)
+                    if size.width <= available && size.height + 12 <= visible.height / 2 &&
+                        y + size.height + 12 <= visible.maxY && left(y, size.height + 12) <= x {
+                        content = size
+                        points = positions
+                    }
+                }
+                guard content.width <= available, content.height + 12 <= visible.height / 2 else { continue }
+                let start = max(x, min(visible.maxX - content.width - 20, anchor - content.width / 2 - 10))
+                tipBounds = NSRect(x: start, y: y, width: content.width + 20, height: content.height + 12)
+                break
+            }
+            if !tipBounds.isEmpty { break }
+        }
+        let zoom = min(1, full / max(1, content.width), (visible.height / 2 - 12) / max(1, content.height))
+        if tipBounds.isEmpty {
+            let w = content.width * zoom + 20, h = content.height * zoom + 12
+            let y = [below, sourceRows.minY - h - 3, line.maxY + 3, line.minY - h - 3]
+                .first { $0 >= visible.minY && $0 + h <= visible.maxY }
+            guard let y else { return }
+            tipBounds = NSRect(x: max(visible.minX, min(visible.maxX - w, anchor - w / 2)), y: y, width: w, height: h)
+        }
+        let box = NSBezierPath(roundedRect: tipBounds, xRadius: 5, yRadius: 5)
+        NSColor(white: dark ? 0.18 : 0.13, alpha: 1).setFill()
+        box.fill()
+        NSColor(white: 0.52, alpha: 0.6).setStroke()
+        box.stroke()
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        let transform = NSAffineTransform()
+        transform.translateX(by: tipBounds.minX + 10, yBy: tipBounds.minY + 6)
+        transform.scale(by: zoom)
+        transform.concat()
+        tip.error?.draw(at: .zero)
+        for (image, point) in zip(tip.pieces, points) {
+            image.draw(in: NSRect(origin: point, size: image.size), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        }
+    }
+
     func draw(in dirtyRect: NSRect) {
+        defer { if tip != nil { drawTip() } else { tipBounds = .zero } }
         guard !objects.isEmpty else { return }
         let origin = textView.textContainerOrigin
         let local = dirtyRect.offsetBy(dx: -origin.x, dy: -origin.y)
@@ -843,7 +1037,8 @@ struct MarkdownEditorLayout: Decodable {
         switch object.content {
         case .image, .imageCaption, .rule:
             textView.window?.makeFirstResponder(textView)
-            textView.setSelectedRange(NSRange(location: index, length: 0))
+            let formula = layout?.inlines.first { $0.kind == .math && NSLocationInRange(index, $0.range) }
+            textView.setSelectedRange(formula?.body(in: storage.mutableString) ?? NSRange(location: index, length: 0))
             updateCaret()
             return true
         case .label, .table:
