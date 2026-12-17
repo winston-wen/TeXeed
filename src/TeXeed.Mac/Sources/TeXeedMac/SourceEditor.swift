@@ -1731,6 +1731,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
     var sourceFontChanged: (() -> Void)?
     private let documentUndo = UndoManager()
+    private var resumeTypingGroup = false
     private var carets: [EditorCaret] = []
     private var caretGesture: CaretGesture?
     private var sourceSelectionAnchor: (range: NSRange, offset: Int)?
@@ -1888,7 +1889,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             return
         }
         if [36, 76].contains(event.keyCode), modifiers.intersection([.shift, .control, .command, .option]) == .shift,
-           performMarkdownEdit({ $0.enter(soft: true) }) { return }
+           performMarkdownEdit({ $0.enter(soft: true, inlines: markdownHistory?.inputInlines ?? []) }) { return }
         let precedingDelimiter = typedSourceDelimiter
         if modifiers.isDisjoint(with: [.control, .command]), let characters = event.characters,
            Self.sourceDelimiterKeys.contains(characters) || (markdownHistory != nil && Self.markdownDelimiters.contains(characters)) {
@@ -2294,6 +2295,15 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
                writeMarkdownParagraph(text) { return }
             if let text, text == typedSourceDelimiter, (replacementRange.location == NSNotFound || replacementRange == selectedRange()),
                (insertMarkdownDelimiter(text) || insertSourceDelimiter(text)) { return }
+            // A Markdown command can finish the typing group before AppKit closes
+            // its event. Resume on the next real input so Undo never sees an empty step.
+            if resumeTypingGroup {
+                resumeTypingGroup = false
+                if documentUndo.groupsByEvent && documentUndo.groupingLevel == 0 {
+                    documentUndo.beginUndoGrouping()
+                    if documentUndo.groupingLevel > 1 { documentUndo.endUndoGrouping() }
+                }
+            }
             super.insertText(value, replacementRange: replacementRange)
         }
     }
@@ -2388,7 +2398,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         if hasAdditionalCarets {
             editAdditionalCarets(.newline)
         } else if copiesMarkdownIndentOnReturn, isEditable, !hasMarkedText(), !isProvisionalComposition {
-            if !performMarkdownEdit({ $0.codeReturn(editor: markdownHistory?.codeEditor) ?? $0.enter(soft: false) }) { insertMarkdownLineBreak() }
+            if !performMarkdownEdit({ $0.codeReturn(editor: markdownHistory?.codeEditor) ?? $0.enter(soft: false, inlines: markdownHistory?.inputInlines ?? []) }) { insertMarkdownLineBreak() }
         } else {
             super.insertNewline(sender)
         }
@@ -2473,10 +2483,12 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     private func applyMarkdownEdit(_ edit: MarkdownEdit) {
         if edit.range.length > 0 || !edit.text.isEmpty {
-            _ = withSeparateUndoGroup {
+            let pending = documentUndo.groupsByEvent && documentUndo.groupingLevel == 1
+            _ = withSeparateUndoGroup(isolateEvent: true) {
                 replaceSourceRange(edit.range, with: edit.text, selection: NSRange(location: edit.caret, length: 0),
                                    restoringListExit: edit.listExit)
             }
+            if pending { resumeTypingGroup = true }
         }
     }
 

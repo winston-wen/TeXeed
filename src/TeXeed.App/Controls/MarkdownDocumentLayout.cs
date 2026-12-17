@@ -416,9 +416,11 @@ internal sealed partial class MarkdownDocumentLayout
 
         private void AddLink(LinkInline link)
         {
-            // Keep reference links and definitions legible as written.
-            if (link.Reference is not null || string.IsNullOrEmpty(link.Url) ||
-                !TryInlineBounds(link.Span, out var start, out var end)) return;
+            if (!TryInlineBounds(link.Span, out var start, out var end)) return;
+            // Keep the label editable while its address is still empty.
+            if (string.IsNullOrEmpty(link.Url) &&
+                (link.IsImage || link.IsAutoLink || !source.AsSpan(start, end - start).EndsWith("]()"))) return;
+            if (link.IsImage && link.Reference is not null) return;
             if (link.IsImage)
             {
                 AddInline(start, end, MarkdownInlineKind.Image, link.Url, start, end);
@@ -430,9 +432,11 @@ internal sealed partial class MarkdownDocumentLayout
                 AddInline(start, end, MarkdownInlineKind.Link, link.Url);
                 return;
             }
-            if (source[start] != '[' || source[end - 1] != ')' ||
+            if (source[start] != '[' || source[end - 1] != (link.Reference is null ? ')' : ']') ||
                 link.LastChild is not { } last || !TryInlineBounds(last.Span, out _, out var textEnd) ||
                 textEnd <= start + 1 || textEnd >= end || source[textEnd] != ']') return;
+            // Bare shortcuts retain their visible brackets. Only an explicit reference has a reusable suffix.
+            if (link.Reference != null && (textEnd + 2 >= end || source[textEnd + 1] != '[')) return;
             AddInline(start, start + 1, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);
             AddInline(start + 1, textEnd, MarkdownInlineKind.Link, link.Url, start, end);
             AddInline(textEnd, end, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);

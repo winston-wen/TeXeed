@@ -268,7 +268,113 @@ struct MarkdownEditing {
     private static let fence = try! NSRegularExpression(pattern: #"^( {0,3})(`{3,}(?!`)|~{3,})(.*)$"#)
     private static let heading = try! NSRegularExpression(pattern: #"^ {0,3}(#{1,6})(?:[ \t]|$)"#)
 
-    func enter(soft: Bool) -> MarkdownEdit? {
+    // The presentation keeps source offsets current even while the next parse is pending.
+    private func splitInline(_ inlines: [MarkdownEditorLayout.Inline], separator: String, soft: Bool) -> MarkdownEdit? {
+        var from = selection.location, to = NSMaxRange(selection)
+        var low = 0, high = inlines.count
+        while low < high {
+            let mid = (low + high) / 2
+            if inlines[mid].start < row.start { low = mid + 1 } else { high = mid }
+        }
+        let spans = inlines[low...].prefix { $0.start < row.end }
+        func slice(_ a: Int, _ b: Int) -> String { source.substring(with: NSRange(location: a, length: b - a)) }
+        var code: MarkdownEditorLayout.Inline?, link: MarkdownEditorLayout.Inline?
+        var styled = false
+        for span in spans where span.start <= from {
+            let end = span.revealStart + span.revealLength
+            if span.kind == .link, span.revealStart == span.start - 1, span.revealStart >= row.start,
+               from < end, end <= row.end, source.character(at: span.revealStart) == 91 { link = span }
+            guard to <= NSMaxRange(span.range) else { continue }
+            if span.kind == .code, span.revealStart >= row.start, span.revealStart < span.start, end <= row.end {
+                code = span
+            }
+            if [.bold, .italic, .strike, .underline].contains(span.kind) { styled = true }
+        }
+        guard styled || code != nil || link != nil else { return nil }
+        var close = "", reopen = "", head = "", tail = ""
+        var leftEdge = from, rightEdge = to, atStart = false
+        var padStart: Int?, padEnd: Int?, reference: (Int, String)?
+        if let code {
+            leftEdge = code.revealStart
+            rightEdge = leftEdge + code.revealLength
+            let end = NSMaxRange(code.range)
+            let fence = slice(leftEdge, code.start)
+            guard end < rightEdge, slice(end, rightEdge) == fence else { return nil }
+            atStart = from == code.start && from == to
+            if from == code.start { from = leftEdge }
+            else {
+                close = fence
+                if source.character(at: from - 1) == 96 { close = " " + close; padStart = code.start }
+            }
+            if to == end { to = rightEdge }
+            else {
+                reopen = fence
+                if source.character(at: to) == 96 { reopen += " "; padEnd = end }
+            }
+        } else if let link {
+            let labelEnd = NSMaxRange(link.range), end = link.revealStart + link.revealLength
+            if to > labelEnd {
+                guard from == to || (from >= labelEnd + 2 && to < end) else { return nil }
+                let start = from == to ? end : from
+                let text = (from == to ? "" : slice(to, end)) + separator
+                return MarkdownEdit(NSRange(location: start, length: end - start), text)
+            }
+            if from == to {
+                for part in spans where (part.kind == .math || part.kind == .image) &&
+                    part.start < from && from < NSMaxRange(part.range) && NSMaxRange(part.range) <= labelEnd {
+                    from = NSMaxRange(part.range)
+                }
+                var first = from
+                while first > link.start && source.character(at: first - 1) == 92 { first -= 1 }
+                if (from - first) % 2 == 1 { from -= 1 }
+                to = from
+                leftEdge = from
+                rightEdge = to
+            }
+        }
+        // Match both hidden ends by their shared reveal range, innermost first.
+        for open in spans.reversed() where open.kind == .hidden && open.start == open.revealStart &&
+            NSMaxRange(open.range) <= leftEdge {
+            let limit = open.start + open.revealLength
+            guard limit > rightEdge, limit <= row.end,
+                  let last = spans.first(where: { $0.kind == .hidden && $0.start >= rightEdge &&
+                      $0.revealStart == open.start && NSMaxRange($0.range) == limit }) else { continue }
+            let prefix = source.substring(with: open.range)
+            var suffix = source.substring(with: last.range)
+            if prefix == "[", suffix == "][]", code == nil || to < last.start {
+                let key = slice(NSMaxRange(open.range), last.start)
+                suffix = "][" + key + "]"
+                reference = (limit - 1, key)
+            }
+            if NSMaxRange(open.range) == from { from = open.start } else { close += suffix }
+            if last.start == to && (prefix != "[" || code != nil) { to = limit } else { reopen = prefix + reopen }
+        }
+        // Extend the single undoable replacement only when padding or expanding a reference.
+        if let start = padStart { head = " " + slice(start, from); from = start }
+        if let end = padEnd { tail = slice(to, end) + " "; to = end }
+        if let (end, key) = reference, end >= to { tail += slice(to, end) + key; to = end }
+        let before = head + close + separator
+        let caret = from + before.utf16.count + (atStart || soft ? 0 : reopen.utf16.count)
+        return MarkdownEdit(NSRange(location: from, length: to - from), before + reopen + tail, caret: caret)
+    }
+
+    func enter(soft: Bool, inlines: [MarkdownEditorLayout.Inline] = []) -> MarkdownEdit? {
+        let normal = basicEnter(soft: soft)
+        guard !inlines.isEmpty, block == nil, NSMaxRange(selection) <= row.end else { return normal }
+        var separator = normal?.text ?? (soft ? newline : newline + newline)
+        if let normal, normal.range != selection { return normal }
+        if selection.length > 0 {
+            let prefix = Self.quotePrefix(row.text)
+            if let item = Item((row.text as NSString).substring(from: prefix.utf16.count)),
+               selection.location >= row.start + prefix.utf16.count + item.length {
+                separator = newline + prefix + (soft ? spaces(item.indent + item.marker.count + 1)
+                    : spaces(item.indent) + item.successor + (item.task ? " [ ] " : " "))
+            }
+        }
+        return splitInline(inlines, separator: separator, soft: soft) ?? normal
+    }
+
+    private func basicEnter(soft: Bool) -> MarkdownEdit? {
         let block = self.block
         let offset = selection.location
         let finish = NSMaxRange(selection)

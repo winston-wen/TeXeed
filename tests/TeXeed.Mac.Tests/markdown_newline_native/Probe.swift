@@ -50,6 +50,7 @@ import Darwin
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
+        if CommandLine.arguments.contains("--split") { return try await split(baseline: baseline) }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
             return try await emphasis(baseline: baseline)
         }
@@ -876,6 +877,115 @@ import Darwin
         try check(view.string == original.replacingOccurrences(of: "纸笔", with: "纸<br />墨笔"), "Exit \(view.string)")
         try check(tableText.string.contains("纸↵\u{2028}墨笔") && tableText.string.filter { $0 == "↵" }.count == 2,
                   "Table preview \(tableText.string)")
+        return data
+    }
+
+    // Windows CheckInlineBreaksAsync uses bars for UTF-16 selection and caret positions.
+    private static func split(baseline: Bool) async throws -> [String: Any] {
+        let window = MarkdownProbeWindow(contentRect: NSRect(x: -4300, y: 50, width: 900, height: 700),
+                                         styleMask: [.titled], backing: .buffered, defer: false)
+        let editor = SourceEditor(frame: window.contentLayoutRect)
+        window.contentView = editor
+        var serial = 0
+        func replay(_ before: String, _ after: String, _ soft: Bool = false, rapid: Bool = false, directUndo: Bool = false) async throws -> [String: Any] {
+            serial += 1
+            let nl = serial % 2 == 0 ? "\n" : "\r\n"
+            let tail = nl + nl + (rapid ? String(repeating: "春", count: 16300) : "尾段")
+            let parts = before.components(separatedBy: "|")
+            let original = parts.joined().replacingOccurrences(of: "\n", with: nl) + tail
+            let expected = after.replacingOccurrences(of: "\n", with: nl) + tail
+            let initial = mallocBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            editor.openDocument(path: "/fixture/split\(serial).md", text: original)
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing split editor")
+            window.makeFirstResponder(view)
+            try await waitForMarkdownLayout(editor, view: view)
+            view.setSelectedRange(NSRange(location: parts[0].utf16.count, length: parts.count == 3 ? parts[1].utf16.count : 0))
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - initial
+            let event = try key(36, "\r", modifiers: soft ? .shift : [], window: window)
+            let bytes = mallocBytes()
+            let begin = DispatchTime.now().uptimeNanoseconds
+            if rapid { view.insertText("K", replacementRange: view.selectedRange()) }
+            view.keyDown(with: event)
+            let immediate = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            try await waitForMarkdownLayout(editor, view: view)
+            let typed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            let net = mallocBytes() - bytes
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                "typeMS": typed, "immediateMS": immediate, "typeBytes": net, "source": view.string]
+            if baseline { return data }
+            let caret = (expected as NSString).range(of: "|").location
+            let result = expected.replacingOccurrences(of: "|", with: "")
+            try check(exact(view.string, result) && view.selectedRange() == NSRange(location: caret, length: 0),
+                "Split \(before) expected \(expected.prefix(90).debugDescription) got \(view.string.prefix(90).debugDescription) \(view.selectedRange())")
+            if CommandLine.arguments.contains("--measure") { return data }
+            if !directUndo {
+                view.insertText("Z", replacementRange: view.selectedRange())
+                try check(exact(view.string, expected.replacingOccurrences(of: "|", with: "Z")), "Input after \(before)")
+                view.undoManager?.undo()
+                try check(exact(view.string, result), "Undo typing after \(before) got \(view.string.prefix(80).debugDescription)")
+            }
+            view.undoManager?.undo()
+            let restored = rapid ? before.replacingOccurrences(of: "|", with: "K") + tail : original
+            try check(exact(view.string, restored), "Undo split \(before) got \(view.string.prefix(75).debugDescription)")
+            return data
+        }
+        let data = try await replay("A [`be|ta`](demo.md) B", "A [`be`](demo.md)\n\n[`|ta`](demo.md) B")
+        if baseline || CommandLine.arguments.contains("--measure") { return data }
+        let cases: [(String, String, Bool)] = [
+            ("**Alp|ha $x$ Br|avo**", "**Alp**\n\n**|avo**", false),
+            ("*Alp|ha Br|avo*", "*Alp*\n\n*|avo*", false),
+            ("~~Alp|ha Br|avo~~", "~~Alp~~\n\n~~|avo~~", false),
+            ("<u>Alp|ha Br|avo</u>", "<u>Alp</u>\n\n<u>|avo</u>", false),
+            ("**Alp|ha** [Br|avo](demo.md)", "**Alp\n\n|avo](demo.md)", false),
+            ("Alp|ha `Br|avo`", "Alp\n\n|avo`", false),
+            ("甲 **ab|cd** 乙", "甲 **ab**\n\n**|cd** 乙", false),
+            ("甲 **ab|cd** 乙", "甲 **ab**\n|**cd** 乙", true),
+            ("> *ab|cd*", "> *ab*\n> |*cd*", true),
+            ("- `ab|cd`", "- `ab`\n  |`cd`", true),
+            ("甲 `ab|`", "甲 `ab`\n|", true),
+            ("~~ab|cd~~", "~~ab~~\n|~~cd~~", true),
+            ("<u>ab|cd</u>", "<u>ab</u>\n|<u>cd</u>", true),
+            ("## ab|cd", "## ab\n\n## |cd", true),
+            ("[ab|cd](demo.md)", "[ab](demo.md)\n|[cd](demo.md)", true),
+            ("A `a|bc|d` B", "A `a`\n|`d` B", true),
+            ("甲 `be|ta` 乙", "甲 `be`\n\n`|ta` 乙", false),
+            ("`be|ta`", "`be`\n\n`|ta`", false),
+            ("A `|beta` B", "A \n\n|`beta` B", false),
+            ("A `beta|` B", "A `beta`\n\n| B", false),
+            ("A `|beta|` B", "A \n\n| B", false),
+            ("A `|be|ta` B", "A \n\n`|ta` B", false),
+            ("A `be|ta|` B", "A `be`\n\n| B", false),
+            ("A `b|et|a` B", "A `b`\n\n`|a` B", false),
+            ("甲 ``ab|`cd`` 乙", "甲 ``ab``\n\n`` |`cd `` 乙", false),
+            ("甲 ``ab`|cd`` 乙", "甲 `` ab` ``\n\n``|cd`` 乙", false),
+            ("A **`be|ta`** B", "A **`be`**\n\n**`|ta`** B", false),
+            ("A [`be|ta`](demo.md) B", "A [`be`](demo.md)\n\n[`|ta`](demo.md) B", false),
+            ("> > 甲 `be|ta`", "> > 甲 `be`\n> >\n> > `|ta`", false),
+            ("9. A `be|ta`", "9. A `be`\n10. `|ta`", false),
+            ("> - [x] A `b|et|a`", "> - [x] A `b`\n> - [ ] `|a`", false),
+            ("A [li|nk](demo.md) B", "A [li](demo.md)\n\n[|nk](demo.md) B", false),
+            ("A [|link](demo.md) B", "A \n\n[|link](demo.md) B", false),
+            ("A [link|](demo.md) B", "A [link](demo.md)\n\n[|](demo.md) B", false),
+            ("A [|link|](demo.md) B", "A \n\n[|](demo.md) B", false),
+            ("A [l|in|k](demo.md) B", "A [l](demo.md)\n\n[|k](demo.md) B", false),
+            ("A [li|nk]() B", "A [li]()\n\n[|nk]() B", false),
+            ("A [link](de|mo.md) B", "A [link](demo.md)\n\n| B", false),
+            ("A [link](de|mo|.md) B", "A [link](de.md)\n\n| B", false),
+            ("A [link](|demo.md|) B", "A [link]()\n\n| B", false),
+            ("[a\\|]b](#local)", "[a](#local)\n\n[|\\]b](#local)", false),
+            ("[**li|nk**](x.md)", "[**li**](x.md)\n\n[**|nk**](x.md)", false),
+            ("> - [x] [li|nk](#local)", "> - [x] [li](#local)\n> - [ ] [|nk](#local)", false),
+            ("A [li|nk](<a b.md> \"T\")", "A [li](<a b.md> \"T\")\n\n[|nk](<a b.md> \"T\")", false),
+            ("[li|nk][ref]\n\n[ref]: demo.md", "[li][ref]\n\n[|nk][ref]\n\n[ref]: demo.md", false),
+            ("[re|f][]\n\n[ref]: demo.md", "[re][ref]\n\n[|f][ref]\n\n[ref]: demo.md", false),
+        ]
+        for (input, result, soft) in cases { _ = try await replay(input, result, soft) }
+        _ = try await replay("> - [x] A **`be|ta`** B", "> - [x] A **`beK`**\n> - [ ] **`|ta`** B", rapid: true)
+        _ = try await replay("> - [x] A **[li|nk](demo.md)** B", "> - [x] A **[liK](demo.md)**\n> - [ ] **[|nk](demo.md)** B", rapid: true)
+        _ = try await replay("甲 **ab|cd**", "甲 **abK**\n\n**|cd**", rapid: true, directUndo: true)
         return data
     }
 
